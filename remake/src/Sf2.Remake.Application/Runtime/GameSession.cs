@@ -297,6 +297,12 @@ public sealed class GameSession
             _current = skipped.Snapshot;
             return skipped;
         }
+        if (envelope.Command is DialogueSegmentSkipCommand dialogueSkip)
+        {
+            var skipped = DialogueSegmentSkip.Submit(Definition, current, dialogueSkip, Rules);
+            _current = skipped.Snapshot;
+            return skipped;
+        }
         bool searchActive = current.BattleSearch is not null;
         bool discardActive = current.BattleDiscard is not null;
         bool discardInput = discardActive || envelope.Command is BeginDiscard or SelectDiscardItem ||
@@ -327,6 +333,7 @@ public sealed class GameSession
         result = ContinueStory(Definition, result, Rules);
         if (result.Failure is null && !discardInput && !(searchActive && !current.BattleSearch!.EndsTurn) && !programActive && !retreatActive && result.Snapshot.BattleGive is null && result.Snapshot.BattleSearch is null) result = BattleOutcome.Begin(Definition, result, Rules);
         result = BattleEntrySkip.Progress(current, result);
+        result = DialogueSegmentSkip.Progress(current, result);
         _current = result.Snapshot;
         return result;
     }

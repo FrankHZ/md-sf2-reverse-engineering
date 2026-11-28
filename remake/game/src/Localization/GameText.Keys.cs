@@ -741,6 +741,8 @@ internal static partial class GameText
         ["story.in-progress"] = 0,
         ["story.skip"] = 1,
         ["story.skipping"] = 0,
+        ["story.skip-segment"] = 1,
+        ["story.skipping-segment"] = 0,
         ["story.yes"] = 0,
         ["story.no"] = 0,
         ["field.return.victory.ready"] = 0,

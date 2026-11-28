@@ -30,6 +30,8 @@ internal static class ProgramRunner
             try
             {
                 if (current.Story.Wait is ChoiceWait or NameWait) current = BattleEntrySkip.Disarm(current, observations, "choice");
+                if (DialogueSegmentSkip.IsDecision(current.Story.Wait))
+                    current = DialogueSegmentSkip.Stop(current, observations, "decision");
                 if (current.Story.Wait is not null) return Finish(Result(current, observations));
                 if (current.Story.MapMusicPending)
                     current = ExplorationMusicRunner.FinishMapInitialization(definition.Exploration!, current, observations);
@@ -50,6 +52,7 @@ internal static class ProgramRunner
                         var warpEvent = new ExplorationEvent(ExplorationEventKind.Warp, null, null, null, null,
                             pendingWarp.Map, pendingWarp.Position, pendingWarp.Facing);
                         MapTransfer.Validate(definition, current, current.Exploration!, warpEvent, rules, sourcePlacement: true);
+                        current = DialogueSegmentSkip.Stop(current, observations, "warp-admission");
                         current = current.WithStory(current.Story.Copy(null, clearScriptWarp: true, clearEventCaller: true));
                         current = MapTransfer.BeginWarp(definition, current, warpEvent, observations, rules, sourcePlacement: true);
                         continue;
@@ -117,6 +120,7 @@ internal static class ProgramRunner
                             // only at their actual UpdateForce consumers (join, LEADER, entry).
                             current.Story.Copy(null), current.StopReason);
                     }
+                    current = DialogueSegmentSkip.Stop(current, observations, "field-input");
                     return Finish(Result(Stop(current, SessionStopReason.PlayerInput), observations));
                 }
                 if (!definition.Programs.TryGetValue(cursor.Program, out var program) ||
@@ -202,8 +206,9 @@ internal static class ProgramRunner
                         story = story.Copy(story.Cursor, clearWarp: true, clearScriptWarp: true);
                         var returning = eventWarp is null ? current.Story.OutcomeReturn ?? throw new BattleRuleException("outcome-return", "story.outcomeReturn")
                             : new FieldReturnAnchor(eventWarp.Map, eventWarp.Position, eventWarp.Facing);
+                        current = DialogueSegmentSkip.Stop(current, observations, "map-admission");
                         current = MapTransfer.Apply(definition, current, returning.Map, returning.Position, returning.Facing,
-                            MapLoadMode.Rebuild, story, observations, rules,
+                            MapLoadMode.Rebuild, story.Copy(story.Cursor, clearSegmentSkip: true), observations, rules,
                             sourcePlacement: eventWarp is not null || current.Story.EnteringBattle?.Outcome is { BattleOrigin: not null } board && returning.Map == board.BattleMap,
                             checkBattle: false);
                         if (!current.Story.MapMusicPending)
@@ -699,7 +704,8 @@ internal static class ProgramRunner
                             story = current.Story.Copy(cursor, new EntityWait(token, wait.Entity, Completion: wait.ScriptIdle ? EntityWaitCompletion.ScriptIdle : EntityWaitCompletion.NotBusy));
                         break;
                     case TransferToMap transfer:
-                        story = story.Copy(story.Cursor, clearWarp: true);
+                        current = DialogueSegmentSkip.Stop(current, observations, "map-admission");
+                        story = story.Copy(story.Cursor, clearWarp: true, clearSegmentSkip: true);
                         current = MapTransfer.Apply(definition, current, transfer.Map, transfer.Position, transfer.Facing,
                             transfer.Mode, story, observations, rules);
                         continue;

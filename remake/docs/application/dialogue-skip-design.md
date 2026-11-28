@@ -1,13 +1,12 @@
 # Dialogue segment skip design
 
-[Issue #2405](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2405) proposes mapped
+[Issue #2405](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2405) uses mapped
 Cancel (default Esc) to finish the current scripted dialogue segment. **High** rigor applies
 because one input can also open a menu or answer a choice, and a program can change the active
-map, renderer and input owner inside one command. This slice delivers a coverage audit and design
-for independent acceptance. Production behavior, content, saves and the live player session are
-outside its scope.
+map, renderer and input owner inside one command. The implementation covers the active field
+script root. Outcome scripts and more audio delivery policies are separate decisions.
 
-## Current coverage and disposition
+## Coverage at design acceptance
 
 **Confirmed** denotes static tracing at accepted remake commit
 `c517d819934f0c42ce6d442b3777d93419f7ac07` unless a retained observation is cited. The last column
@@ -37,7 +36,7 @@ reference projects the field owner. Service controls, system menus, naming, diag
 localization readers, debug observers and previews either have separate input ownership or
 submit no production acknowledgement.
 
-## Recommended mechanism
+## Segment and delivery contract
 
 Run a bounded delivery policy over existing field continuations. Start from a focused, projected
 `DialogueWait`, `W1TextWait` or admitted `FieldTextWait` under a live field program and without
@@ -82,9 +81,9 @@ reading. A fresh Cancel in eligible Map73 reading can finish its root through th
 load(s) and F700 write to initial Map14 control. The plank decision is a later player action.
 **Confirmed source structure:** the pinned [docks source] and [voyage source] establish the load
 and flag order. **Confirmed remake observation:** the [retained route][departure agreement]
-reaches Map14 after explicit Yes and ordinary acknowledgement. **Inferred:** the field policy
-can cover both segments through their current reducers. Exact admission and projection at the
-first Map73 reading under skip remain **Unknown**.
+reaches Map14 after explicit Yes and ordinary acknowledgement. The
+[paired field observation](#observed-field-boundary) confirms that the skip stops before Map73's
+first reading, text 2213.
 
 | Option | Tradeoff |
 | --- | --- |
@@ -125,14 +124,21 @@ first Map73 reading under skip remain **Unknown**.
   wait/revision yields or stops; a cycle that advances revision still exhausts the total budget.
   Record stop reason, owner and wait. Resume from the committed prefix.
 
-## Next implementation and acceptance
+<a id="next-implementation-and-acceptance"></a>
 
-After design acceptance, implement the shared scripted Talk/Search, zone and init field slice.
-Include transition disarm at decisions and independent map/battle admission plus inline scene
-loads for boarding. Use actual presentation for protected motions, fades, music and resources
-where delivery equivalence is unavailable. The slice includes mapped input, hint and release
-guards. Stage outcome admission and further finite music omission separately. Existing opening,
-entry, services, persistence and combat inputs retain their rules. Keep skip state transient.
+## Implementation and acceptance
+
+The shared Talk/Search, zone and init path uses `SkipDialogueSegment(wait)` and
+`AdvanceDialogueSegmentSkip` in the application session. The host supplies mapped Cancel and a
+neutral/release guard across the handoff. Presentation still owns resources, nods, fades, palette
+effects and audio while the request waits. Text delivery and eligible logical work (including
+script ticks, entity movement and view/text-window service) advance through existing reducers
+with current tokens. The interpreter clears the transient request at queued warp, ordinary map
+transfer, a decision or ordinary player control. Battle selection also clears it before the
+before-battle program takes ownership, including when map init unlocks that map's encounter. Inline scene-map
+replacement stays inside the active root. Failures retain their original code and committed
+prefix. An unhandled wait, stalled batch, operation limit or delivery timeout records a stop
+observation and leaves normal ownership in place.
 
 | Comparison | Acceptance boundary |
 | --- | --- |
@@ -159,9 +165,85 @@ Allow up to 3 GiB peak admission RAM per the existing roughly 118 MB world recip
 legal dock copy if reaching the predecessor exceeds the budget. Use isolated settings/saves
 and state observations, without media, the live instance or real save writes.
 
-**Unknown:** native parity for bound reading and focus/device edges, mixed audio observations
-across the warp seam, and eligibility across later field-owned outcomes. The paired implementation
-cases resolve the relevant uncertainties. This design slice requires no new native launch.
+### Reproduce the field slice
+
+Load the owning checkout's private-input configuration in the launching shell and set
+`DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`. Run the engine/adapter gates above. For the targeted
+engine comparison, use the locked restored test project with
+`--filter 'FullyQualifiedName~DialogueSegmentSkipTests|FullyQualifiedName~BattleEntrySkipTests|FullyQualifiedName~BattleOutcomeProgramTests'`.
+The authored tests exercise nested Talk and choice, W1/W2 and neutral RNG, direct/queued transfer
+with an inline scene and protected fade completion, scripted Search versus a chest receipt, zone
+return, Shop admission, independent battle entry (including a map init that unlocks the encounter),
+fault, stale/cancel and the operation budget.
+
+The [mapped-input observer](../../game/probes/engine_dialogue_segment_skip_observation.gd) starts
+ordinary Main in Godot Debug. Launch with the Windows `remake/tools/debug_desktop.py`
+`run_background` entry used by `debug_dev.py`. Point `SF2_EXPLORATION_OBSERVATION_OUTPUT` at
+an output JSON in a fresh external run directory and set a disposable `SF2_SAVE_ROOT` and
+`SF2_SAVE_NAMESPACE`. Use Godot arguments:
+
+```text
+--path remake/game --resolution 1920x1080 --audio-driver Dummy --max-fps 60
+--script res://probes/engine_dialogue_segment_skip_observation.gd -- <start> --input-settings <file>
+```
+
+Resolve the project/start/settings paths before launch. Enable `runInBackground` in the disposable
+input settings. Select the scenario with `SF2_DIALOGUE_SKIP_CASE`:
+
+| Case | Start and required settings |
+| --- | --- |
+| `normal`, `default`, `remap`, `swap`, `pad`, `zh` | `--authored-package` with `remake/content/authored/harbor-arrival.json`. For `remap`, set the Cancel row to keys Q, buttons East and empty axes. For `swap`, set `confirmCancel` to `swapped`. The `pad` case uses East. For `zh`, set `language` to `zh-CN` and `largeText` to true. |
+| `focus`, `disconnect` | Copy the same authored package into the disposable run and insert `{"op":"wait-ticks","ticks":600}` before the first program's Yes/No. Use that package and default bindings. A secondary native window supplies the focus change. The device-loss case sends the normal Godot notification into the host while East is held. |
+| `dock-normal`, `dock-hold`, `dock-skip` | `--load-save` with the registered #2357 `docks-ready.json` record. Resolve the accepted media selection with `debug_dev.launch_environment`. Enable an explicit debug port and use `pre_voyage_showcase_field.walk(client, (11, 14))` for the legal approach. The observer then drives the native keys. Use `accelerationMultiplier: 3` for `dock-hold`. It still acknowledges text normally and holds Shift only during eligible post-handoff automatic work. |
+
+Use one native process per run. Keep the scripted observer's own 60-second boundary deadlines
+and the external startup deadline. The observer's reports contain compact state samples and
+event receipts. Compare each pass at the same semantic stop, allowing differences in presentation
+identity counters, process time and unrelated ordinary field ticks before the initial reading.
+
+### Observed field boundary
+
+**Confirmed:** the native Map44 pair used the read-only #2357 staged dock record and the
+selected approximately 99 MB world. Both passes took the ordinary path to the captain, declined
+once and explicitly accepted on a new Talk. From Map44 text 1020, both executed the inline Map66
+scene and admitted Map73 once. Ordinary Confirm and field skip reached the same first Map73
+reading (2213, `cs-503a6:13`) after 1,064 logical ticks from the sampled reading. F74/F640
+were clear and F700 was still clear. A second Cancel then ended at Map14 (40,8) Left with F700
+set. Down settled at (40,9), before the plank.
+
+The 1× normal pass reached text 2213 but exhausted 60 seconds later at an entity wait in
+`cs-50426:71`. It establishes the first comparison only. The narrower completion comparison
+used ordinary Confirm plus 3× Shift during admitted automatic voyage work, reaching Map14 about
+47 seconds after 2213. Fresh Cancel reached it in about 7 seconds. Both paths used 5,945 logical
+ticks from 2213 to first Map14 control. The final paired records compare flags, actor motions,
+party/roster/gold and item custody, both RNG seeds and seed copy, camera/window state, logical
+music cue/history, callers, ordered map handoffs, and all 4,096 working layout words at each
+sample. They agree from boarding to the ship step after accounting for sprite receipts, audio
+generation, presentation animation counters and a 13-tick offset from ordinary field approach.
+Each final native report was under 600 KB.
+
+**Confirmed:** the authored native cases exercise default Escape, a Q remap, swapped
+Confirm/Cancel, mapped pad East, English and Chinese hints, a held/echo choice handoff,
+release and a new Back, a native focus transfer, and the device-loss notification. The skip and
+ordinary Back both leave the invitation unaccepted. A first dock skip run stopped with a probe assertion on F700
+because the observer tested integer membership against parsed JSON floats. The retained
+sample already records F700 at landing. The corrected run verifies all three flags and passes.
+Some dock runs report two ObjectDB instances at exit. The first authored
+transfer test setup needed projections for its added maps, black-before-load, a bound speaker
+and nonzero palettes before it could exercise either admission. The first device-loss probe
+assumed the batch had already reached the timer. The request was cancelled at the original
+reading. The corrected probe follows the preserved reading normally and checks fresh Back.
+
+**Unknown:** physical pad hot-unplug and hardware key state across OS focus changes, audible
+output on a real audio driver, and broader outcome and campaign-path parity.
+
+### Map-init battle admission regression
+
+The initial implementation could acknowledge new battle-entry dialogue from the same batch after
+a `MapLoaded` script unlocked that map's encounter. The authored
+`MapInitUnlockingBattleStopsFieldSkipBeforeBeforeBattleDialogue` test reproduces that route through
+the actual session. The corrected battle-selection seam logs the field skip stop before
+`battle-selected`, leaves text 101 pending, and requires a fresh battle-entry skip command.
 
 [GameRoot]: ../../game/src/GameRoot.cs
 [GameInput]: ../../game/src/Input/GameInput.cs

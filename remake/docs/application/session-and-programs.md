@@ -2268,6 +2268,15 @@ later failure boundaries, plus one compact ordinary-host authored return/movemen
 [bounded reproduction](../development-and-verification.md#authored-field-player-return) owns commands
 and the native observation's limits. Broader original-route and hardware parity remain Unknown.
 
+## Field dialogue segment skip
+
+At an eligible scripted reading, mapped Cancel requests completion of the current field
+program through normal reducers. Nested calls and inline scene loads stay in the segment.
+A choice, name editor, service, independent warp/map/battle admission or regained field
+input ends the request. Its state is transient. Protected presentation and music still
+deliver under their normal owners. The host consumes the initiating Cancel and waits for
+neutral input before routing to the next owner. See [coverage, stop rules and acceptance](dialogue-skip-design.md#implementation-and-acceptance).
+
 ## Battle-entry skip agreement
 
 Standard rigor: entry skip crosses logical service, presentation, music history and input ownership.
