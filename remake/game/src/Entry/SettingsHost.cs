@@ -152,7 +152,7 @@ public sealed partial class GameRoot
     {
         if (_settingsOverride) return GameText.Get("ui.settings.readonly");
         if (_preferences is null && _preview is null) return _settingsNotice + "\n" + GameText.Get("ui.settings.storage");
-        Dictionary<GameAction, List<InputEvent>> prepared;
+        Dictionary<GameAction, ActionBinding> prepared;
         GameText.Candidate display;
         try { prepared = GameInput.Prepare(candidate); }
         catch (ArgumentException) { return GameText.Get("ui.settings.invalid"); }

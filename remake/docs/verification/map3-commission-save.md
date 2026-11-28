@@ -322,7 +322,7 @@ borrowed event. Disposing borrowed callback arguments is not an evidenced remedy
 
 **Confirmed:** Ordinary OS keyboard events also enter the typed product input callback; wrapper
 conversion does not select a different ownership mechanism based on GDScript versus OS origin.
-The product separately allocates binding templates in `GameInput.PrepareRows`. A postmortem type
+The product at the captured revision also allocated binding templates in `GameInput.PrepareRows`. A postmortem type
 alone cannot establish which allocation produced the captured object. **Unknown:** its exact
 allocating call and whether a no-script player exit reproduces either failure. The previous ordinary
 Quit success remains one observation, not proof that ordinary exits are immune. Theme/audio warning
@@ -446,3 +446,73 @@ requires its direct locked build/observation instead. A direct comparison of 123
 found no selection changes. The shared planner file itself still selects its existing broad gates;
 the unchanged CI workflow also retains its broad `remake/*` fallback. The diagnostic is not run
 by CI. No new test platform, CI runtime job or tests of verification tools were added.
+
+## Ordinary Quit and input binding ownership
+
+**Confirmed:** Two Battle26 support-spell runs published a valid v5 slot before Windows returned
+`-1073741819` (`0xC0000005`). One confirmed the product Quit dialog. Cold Continue restored the
+battle data and EGRESS reached Map36. A later equipment run on `cc0ba7e2` also saved before the
+finalizer fault, and its independent Continue re-saved equal decoded data. These observations establish
+that the player Quit path can fail after a successful save. [Battle26 acceptance](../domain/support-spell-status-design.md#battle26-ordinary-input-and-reproduction) · [Incident and later receipts](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716)
+
+**Confirmed:** On `6cbdb304`, loading ordinary saved preferences through `SettingsStore.Load`
+constructed and discarded a complete set of native input templates during validation. Installation
+constructed another set. An invalid row late in preparation, a refused preference write and
+replacement of an installed mapping also left application-created wrappers for later finalization.
+The adapter now validates and snapshots managed `ActionBinding` values. Hints, neutral-axis checks
+and acceleration read those same values. Only installation creates a native event. Godot appends
+its own `Ref<InputEvent>` to the action, so the adapter releases its temporary wrapper as soon as
+`ActionAddEvent` returns. Incoming callback events keep their existing ownership.
+[Adapter input](../../game/src/Input/GameInput.cs) · [Pinned native InputMap](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/core/input/input_map.cpp)
+
+The ordinary confirmation reaches `QuitGame` and then `SceneTree.Quit`. Save and Quit awaits the
+store's publication result before that call. Tree exit disposes the session audio owner, which
+disconnects completion handlers, stops players, clears and disposes owned streams, and queues
+players for deletion. The existing native audio observations identify a final WAV/playback pair
+on immediate exit even with a GDScript-only owner. [Save and Quit](../../game/src/Entry/OpeningPersistenceHost.cs) · [Audio lifetime observations](host.md#audio-resource-lifetime-observation)
+
+**Confirmed:** The registered engine is Godot 4.7.2 .NET. Direct comparison of the installed
+source pin and official master `7c97c297` found identical bodies for `CSharpLanguage::finalize`,
+`get_existing_instance_binding` and the three instance binding callbacks. The managed disposable
+tracker and `GodotObject.base.cs` were also identical. In `Dispose(bool)`, the handle lookup
+precedes the branch on reference ownership. A fault there identifies neither a wrapper type nor
+an allocation site. [Managed disposal at the pin](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs) · [Compared upstream revision](https://github.com/godotengine/godot/tree/7c97c297793ce4711679491d34693a5719a79ebe)
+
+### Consumer checks
+
+Four serial processes used the same Debug adapter (MVID `ba3ebbc8-3fba-49e0-9936-a9eda8449aee`)
+and Dummy audio. The two ordinary Main runs used the background development launcher, semantic
+menu input and the registered native executable. Each selected Quit at row 4, observed Cancel
+at index 0 and confirmed Quit at index 1. Both process exit codes were collected independently
+of the last menu response.
+
+| Input and entry | Result before exit | Native exit and stderr |
+| --- | --- | --- |
+| Authored Stone Court, ordinary Main | Round 1 Movement, swordsman, no session audio. Quit warned of unsaved changes. No slot written. | 0, empty stderr |
+| Existing Stone Court Settings `transaction` observer, synthetic input | Reached the second target. Failed check `battle system Menu offers Settings`. The observer attempts to open Menu from Target. Since [#2305](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2305), that edge returns one layer and Menu opens from settled Movement. The run ended before Apply. | **Unknown**. The initial PowerShell GUI launch did not wait for the native status. The retained Godot log and JSON record the failed check. |
+| Existing Stone Court battle hold observer, synthetic key events, ordinary stored Q/F5 remap | Five checks passed. Installed hints showed Q/F5. Q accelerated movement to 1.5×. Reading held its token through Q until fresh F5. | 0, empty stderr |
+| Registered Battle01 Movement slot copied to a fresh ordinary journey, cold Continue | Witch Settings Cancel preserved preference bytes and English. Apply detected an external edit to the disposable preferences and preserved the edited bytes and active English locale. After the original bytes were restored, Apply published Chinese in the running Witch and on disk. Continue read texts 225, 226 and 224, then reached Map57 round 1 Movement with `MUSIC_BATTLE_THEME_1` playing. Quit left slot 1 byte-identical to the seed. | 0, one warning reporting two live ObjectDB instances. Their identities in this run are **Unknown**. |
+
+To repeat either ordinary path, load the checkout configuration, build the Debug adapter and
+isolate the game user directories. Select a fresh external run and unused loopback port per
+process. Use the sibling native executable from the registered installation to collect its own
+exit status. [Development launcher and Continue recipe](debug-port.md#development-default)
+
+```powershell
+python remake/tools/debug_dev.py --scenario remake/content/authored/stone-court.json --port $port --run-dir $freshRun
+# For the cold journey, select the registered battle01-movement/slot1.json as $fixture.
+python remake/tools/debug_dev.py --entry --journey --fixture-slot $fixture --port $port --run-dir $otherFreshRun
+```
+
+For the hold observer, use the [Stone Court observer command](host.md#battle-system-settings-observation)
+with `res://probes/settings_battle_hold_observation.gd` and a fresh disposable `issue1774-*` namespace.
+Set ordinary preferences to multiplier 1.5, Accelerate = Q and Confirm = F5 / South. For either
+headless observer, wait on the native process and retain its exit code, JSON, Godot log and stderr.
+The failed transaction receipt remains alongside the three completed observations.
+
+**Unknown:** Which wrapper faulted on ordinary Quit and who allocated it. The separate `InputEventKey`
+assertion does not identify its allocating site either. Keep #1716 open. Closure needs a verified
+correction for the failing owner or an applicable upstream fix validated on the ordinary path. A future
+naturally occurring failure on this adapter would exclude the retired template finalizers while
+preserving the borrowed-event and other wrapper candidates. The two exit-zero observations on
+the product menu establish only the two paths sampled here.

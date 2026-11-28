@@ -93,30 +93,23 @@ internal sealed partial class GameInput
         pad = _hintPad, layout = _hintLayout, focused = _hintFocused,
         compact = Enum.GetValues<GameAction>().ToDictionary(action => action.ToString(), CompactHint) };
 
-    internal string Hint(GameAction action) => string.Join(" / ", _bindings[action].Select(Describe));
-    internal string CompactHint(GameAction action)
-        => CompactHint(_bindings[action]);
+    internal string Hint(GameAction action) => Hint(_bindings[action]);
+    internal string CompactHint(GameAction action) => CompactHint(_bindings[action]);
+    internal string GameplayCancelHint() => CompactHint(GameplayCancelBindings(_bindings));
+    internal string GameplayCancelBindingsHint() => Hint(GameplayCancelBindings(_bindings));
 
-    internal string GameplayCancelHint() => CompactHint(_bindings[GameAction.Cancel]
-        .Where(input => !_bindings[GameAction.Menu].Any(menu => menu.AsText() == input.AsText())));
+    private string Hint(ActionBinding row) => string.Join(" / ",
+        row.Keys.Select(key => DescribeBinding(key, true)).Concat(
+            row.Buttons.Concat(row.Axes).Select(code => DescribeBinding(code, false))));
 
-    internal string GameplayCancelBindingsHint() => string.Join(" / ", _bindings[GameAction.Cancel]
-        .Where(input => !_bindings[GameAction.Menu].Any(menu => menu.AsText() == input.AsText())).Select(Describe));
-
-    private string CompactHint(IEnumerable<InputEvent> inputs)
+    private string CompactHint(ActionBinding row)
     {
-        InputEvent? binding = _hintPad is null ? inputs.OfType<InputEventKey>().FirstOrDefault() :
-            inputs.FirstOrDefault(input => input is InputEventJoypadButton or InputEventJoypadMotion);
-        // A missing pad binding remains explicitly keyboard-accessible, never a fictitious button.
-        return binding is null ? GameText.Get("input.keyboard-only", Describe(inputs.OfType<InputEventKey>().First())) : Describe(binding);
+        if (_hintPad is null) return DescribeBinding(row.Keys[0], true);
+        string? pad = row.Buttons.FirstOrDefault() ?? row.Axes.FirstOrDefault();
+        return pad is null ? GameText.Get("input.keyboard-only", DescribeBinding(row.Keys[0], true))
+            : DescribeBinding(pad, false);
     }
-    private string Describe(InputEvent input) => input switch
-    {
-        InputEventKey key => OS.GetKeycodeString(key.Keycode),
-        InputEventJoypadButton button => DescribeButton(button.ButtonIndex),
-        InputEventJoypadMotion axis => DescribeAxis(axis.Axis, axis.AxisValue),
-        _ => "",
-    };
+
     private static string DescribeAxis(JoyAxis axis, float sign) => GameText.Get(axis is JoyAxis.LeftX or JoyAxis.LeftY ? "input.left-stick" : "input.right-stick") + " " +
             (axis is JoyAxis.LeftX or JoyAxis.RightX ? sign < 0 ? "←" : "→" : sign < 0 ? "↑" : "↓");
     internal string DescribeBinding(string code, bool key) => key ? OS.GetKeycodeString(Enum.Parse<Key>(code)) :
