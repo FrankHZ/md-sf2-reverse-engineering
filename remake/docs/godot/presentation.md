@@ -26,10 +26,15 @@ Godot submits semantic inputs and projects current state.
 | **Audio & Bilingual Localization** | `SessionAudio` (3-bus Settings → Audio `#2361`, finite/loop PCM, modern fade/JOIN policy), bundled Noto Sans CJK SC font (system fallback disabled), EN/`zh-CN` UI & display catalogs. | [Audio](audio.md) · [Localization Design](../application/localization-design.md) |
 
 - **Current open boundaries & retained Unknowns:**
-  - **Open parallel work (not implemented on `main`):** `#2411` (P1 Battle08 victory `field-view-area`
-    stop on `Map72`) and `#2405` (open design-only dialogue-skip investigation). Remote near-town
-    services and a read-only overview in [modernization design](modernization-design.md) remain
-    unimplemented proposals.
+  - **Accepted narrow regressions vs. open work:** `#2414` (`fcac6b25`) closed `#2411` by fixing
+    Battle08 ordinary-victory scene coordinates and widescreen terrain within its controlled
+    ordinary-victory regression boundary
+    ([Battle08 acceptance evidence](../application/battle08-new-granseal.md#acceptance-evidence);
+    full natural Battle08 campaign progression remains outside that controlled regression).
+    `#2405` remains **open** with no production dialogue-skip implementation (design-only
+    specification merged in [Dialogue Skip Design](../application/dialogue-skip-design.md)).
+    Remote near-town services and a read-only overview in
+    [modernization design](modernization-design.md) remain unimplemented proposals.
   - **Closed dispositions (do not treat as open queues or confirmed fixes):** `#1456` closed as
     `completed` with explicit gap dispositions (broader `#438` and unreviewed physical-device /
     human visual comfort remain open/**Unknown**); `#1716` closed as `not_planned` by user decision
@@ -119,7 +124,8 @@ client of **1600×900**:
 `ContextHint` (`StoryTheme`). Panels measure shaped text before reveal, place once per window
 lifetime (top only if bottom covers subject and top is clear), mount 48×64 source portraits at
 192×256 nearest, and use Confirm-driven reading pages on overflow. Cancel never skips ordinary
-dialogue (`#2405` dialogue-skip remains open design work, unimplemented).
+dialogue ([Dialogue Skip Design](../application/dialogue-skip-design.md) for `#2405` is
+design-only, unimplemented).
 
 ### Source line reflow (#1583)
 

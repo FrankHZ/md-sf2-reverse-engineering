@@ -293,6 +293,33 @@ seam).
 `transaction`/`shortcut` Drop equality, `real`, `bad-png`; fixed neutral-release reset below modal
 early return; 2-ObjectDB warnings on private seam).
 
+## Battle system Settings — historical pre-`#2287` records
+
+Historical `#2017` and `#2191` battle Settings evidence captured with
+`res://probes/settings_battle_system_observation.gd` on `stone-court.json` (`issue2017-*`
+namespace) **before** `#2287` made `Menu` act as hierarchical `Cancel` inside battle `Target` and
+`Inspection`:
+
+- **`transaction` (historical `Target -> Menu` path):** Selected a second attack target, opened
+  shared Settings & Help via a single `menu` tap, verified Cancel draft preservation and Apply of
+  language, text, flash, graphics, guidance, diagnostics, and Confirm swap (`Enter -> F5`),
+  verifying unchanged paused battle state, disk preferences, and relocalized action message.
+- **`native-root` (historical `Target -> Menu` path):** Seeded swapped D-pad Up/Down bindings,
+  verified keyboard + installed pad focus, `Tab` details read, GUI click/drag-out/resize/focus-loss
+  draft preservation, and retired Enter vs. fresh F5 across Apply.
+- **`restart` (historical `Inspection Options -> Menu` path):** Cold process in the same namespace
+  reloading edited preferences, opening shared Settings from Inspection `Options`, and verifying
+  Battle Speed Cancel/Apply return to the same `Options` row.
+- **Current boundary:** Because `#2287` routes `Menu` as `Cancel` whenever `BattleSessionView.MenuBack`
+  is `true` (outside `Movement`), these three observer flows are superseded and **not** active
+  present-day replay recipes. Present-day checks live in
+  [`../verification/host.md#battle-system-settings-observation`](../verification/host.md#battle-system-settings-observation)
+  (`Movement`-origin `large-text`, `large-text-restart`, `auto-win`, `layout-error`),
+  [`../godot/input-remapping.md#bounded-ordinary-input-observation`](../godot/input-remapping.md#bounded-ordinary-input-observation)
+  (`system_menu_input_observation.gd`), and
+  [`../godot/input-remapping.md#reproduce-the-installed-controls`](../godot/input-remapping.md#reproduce-the-installed-controls)
+  (`settings_remap_observation.gd` / `settings_binding_edges_observation.gd`).
+
 ## Held battle rate (#1619 B/C)
 
 Probe: `res://probes/engine_battle_rate_observation.gd` (39 serial pilot launches including

@@ -7,16 +7,18 @@
 Use this entry to pick the **smallest active host/input check** for an affected Godot behavior.
 This is not a blanket acceptance checklist.
 
-- **Environment & Debug build:** Load `./local/private-inputs.ps1` (or set public tool paths per
-  [Quickstart Path B](../quickstart.md#path-b--develop-or-run-public-authored-scenarios)), force
-  `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`, build
-  `game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore` from `remake/`, and run
-  `& $env:GODOT_BIN --headless --path remake/game --editor --import --quit` on a fresh checkout
+- **Environment, `cwd` & Debug build:** From the **repository root**, load `./local/private-inputs.ps1`
+  (or set public tool paths per [Quickstart Path B](../quickstart.md#path-b--develop-or-run-public-authored-scenarios))
+  and force `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`. Build the Debug adapter from **`remake/`**
+  (`Push-Location remake; & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore; Pop-Location`,
+  or pass `remake/game/Sf2.Remake.Godot.csproj` from the repository root). On a fresh checkout, run
+  first-use Godot import from the **repository root**:
+  `& $env:GODOT_BIN --headless --path remake/game --editor --import --quit`
   ([Locked .NET Workflow](../development-and-verification.md#locked-net-workflow)).
 - **Background default & save isolation:** Use `remake/tools/debug_dev.py` (hidden Windows desktop,
   silent `Dummy` audio, fresh `--run-dir` outside Git) or headless probes by default; opt into
-  `--foreground` / `--audio` only when physical focus, visible rendering, or audio is the subject.
-  Never point probes at real player saves.
+  `--foreground` / `--audio` only when physical focus, visible rendering, saved `Run in background = Off`
+  pause behavior, or audio is the subject. Never point probes at real player saves.
 - **Screenshots:** Prohibited in functional host/gameplay probes; necessary local ignored stills
   are permitted **only** in the [dedicated production UI preview](../../game/probes/previews/README.md)
   ([visual review policy](../development-and-verification.md#dedicated-ui-preview-visual-review)).
@@ -27,9 +29,9 @@ This is not a blanket acceptance checklist.
 
 | Changed host / input behavior | Minimal current check / probe | Authoritative owner |
 | --- | --- | --- |
-| **CLI startup flags & entry rejection** | `res://probes/engine_battle_observation.gd` (`SF2_OBSERVATION_CASE=startup`) · `res://probes/host_ui_observation.gd` | [Ordinary Host Startup](#ordinary-host-startup) |
-| **Focus transfer & `Run in background`** | `debug_dev.py` wire v2 (`observe state` / `observe host` / `observe audio`) across real Windows foreground transfer (Debug + Release candidate) | [Native background playback](#native-background-playback) · [Debug Port](debug-port.md#launch-and-operate) |
-| **Settings (battle/field/title), Large text, native focus & GUI picking** | `res://probes/settings_battle_system_observation.gd` (`stone-court.json`), `res://probes/settings_remap_observation.gd`, `DesignPreview` F10 (`U` toggles Large text) | [Battle system Settings](#battle-system-settings-observation) · [Native Settings focus](#native-settings-focus-and-gui-picking) |
+| **CLI startup flags & entry rejection** | `res://probes/engine_battle_observation.gd` (`SF2_OBSERVATION_CASE=startup` with explicit `-- --authored-package <battle.json>`) · `res://probes/host_ui_observation.gd` (entry faults) | [Ordinary Host Startup](#ordinary-host-startup) |
+| **Focus transfer & `Run in background`** | `debug_dev.py --foreground` wire v2 (`observe state` / `observe host` / `observe audio`; verify `host.backgroundClockForced == false` for `Off`) across real Windows foreground transfer (Debug + Release candidate) | [Native background playback](#native-background-playback) · [Debug Port](debug-port.md#launch-and-operate) |
+| **Settings (battle/field/title), Large text, native focus & GUI picking** | `res://probes/settings_remap_observation.gd` (`native-field`), `res://probes/settings_binding_edges_observation.gd`, `res://probes/settings_battle_system_observation.gd` (`Movement`-origin `large-text` / `large-text-restart` / `auto-win` / `layout-error`), `DesignPreview` F10 (`U` toggles Large text) | [Battle system Settings](#battle-system-settings-observation) · [Native Settings focus](#native-settings-focus-and-gui-picking) |
 | **Input remapping, Menu `Escape`/`Start` precedence & dynamic hints** | `res://probes/system_menu_input_observation.gd`, `res://probes/settings_remap_observation.gd`, `res://probes/engine_active_hints_observation.gd` | [Input Remapping](../godot/input-remapping.md#reproduce-the-installed-controls) |
 | **Hold speed & battle acceleration** | `res://probes/engine_hold_speed_observation.gd`, `res://probes/engine_battle_rate_observation.gd` | [Hold speed preference](#hold-speed-preference-2168) · [Battle rate record](../evidence/host-verification-records.md#held-battle-rate-1619-bc) |
 | **Entry, Witch, Save/Load, backups & window recovery** | `res://probes/entry_ui_observation.gd`, `res://probes/entry_confirmation_observation.gd`, [Host UI cases](../godot/host-ui.md#reproduction-and-finite-evidence), [Battle Save](battle-save.md) | [Host UI](../godot/host-ui.md) · [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md) |
@@ -58,19 +60,27 @@ launches from the repository root are:
 `--opening-act <1|2|3|4>`). Unknown, duplicate, conflicting, or missing-path flags report typed
 startup `ContentError` before creating a session.
 
-Direct headless startup observation (`res://probes/engine_battle_observation.gd`):
+Direct headless battle startup observation (`res://probes/engine_battle_observation.gd`) requires an
+explicit battle package after `--` because the probe checks for a mounted `BattleSessionView`
+(omitting `-- --authored-package ...` runs default `BeginOpening()` instead and fails with
+`"Common battle view did not start."`):
 
 ```powershell
 $env:SF2_OBSERVATION_CASE = 'startup'
 $env:SF2_OBSERVATION_EXPECT_FAILURE = ''
 $env:SF2_OBSERVATION_EXPECT_ORIGIN = 'public-authored-controlled-start'
 $env:SF2_OBSERVATION_OUTPUT = Join-Path $freshRun 'startup.json'
-& $env:GODOT_BIN --headless --path remake/game --script res://probes/engine_battle_observation.gd
+$package = (Resolve-Path -LiteralPath 'remake/content/authored/stone-court.json').Path
+& $env:GODOT_BIN --headless --path remake/game --script res://probes/engine_battle_observation.gd -- --authored-package $package
 ```
 
-Set `SF2_OBSERVATION_EXPECT_FAILURE` to `unknown-startup-option`, `duplicate-startup-option`,
-`conflicting-startup-options`, or `missing-startup-path` (with the matching trailing args after
-`--`) to verify rejection; use `private-local-controlled-start` for private controlled starts.
+Use `SF2_OBSERVATION_EXPECT_ORIGIN='private-local-controlled-start'` with `-- --private-battle-start <path>`
+for private controlled battle starts. Note that `GameRoot.Fail(...)` now renders CLI startup rejections
+(`unknown-startup-option`, `duplicate-startup-option`, `conflicting-startup-options`,
+`missing-startup-path`) on `SessionEntryView` under `HostUi` without mounting `BattleSessionView`, so
+`engine_battle_observation.gd`'s legacy `SF2_OBSERVATION_EXPECT_FAILURE` branch is historical (it
+exits on `BattleSessionView == null`); inspect `GameRoot.cs` startup validation and
+`res://probes/host_ui_observation.gd` for current entry-view failure handling.
 Export presets exclude `probes/*`; repeatable local Windows Release packaging is owned by
 [Private Local Windows Candidate](../windows-local-candidate.md#build-and-run) (untouched
 second-machine execution remains **Unknown**).
@@ -81,7 +91,11 @@ Verify `Settings → Gameplay aids → Run in background` across real Windows fo
 1600×900 using the [Debug port client](debug-port.md#launch-and-operate) (`observe state`,
 `observe host`, `observe audio`) on both the Debug build and a relocated
 [Windows Release candidate](../windows-local-candidate.md#build-and-run) with disposable save
-namespaces:
+namespaces. Launch `debug_dev.py` with **`--foreground`** when verifying saved
+`Run in background = Off` pause behavior and confirm `observe host.backgroundClockForced` is `false`
+with no active background clock grant—default background `debug_dev.py` sessions intentionally run
+off-desktop and force/grant the background clock, so they cannot prove the unfocused `Off` pause
+boundary:
 
 - **Covered checks (confirmed on `db849450`):** Opening tick/music pause (Off) vs. advance (On)
   while unfocused; Settings toggle/Cancel/Reset/Apply/restart (`失焦后继续运行：开启`) and missing-field
@@ -99,40 +113,58 @@ namespaces:
 
 ### Battle system Settings observation
 
-Use [`settings_battle_system_observation.gd`](../../game/probes/settings_battle_system_observation.gd)
-with [`stone-court.json`](../../content/authored/stone-court.json), a fresh disposable external
-`SF2_SAVE_ROOT`, and a fresh `issue2017-*` namespace:
+Under current `#2287` hierarchical input precedence
+([Input Remapping](../godot/input-remapping.md#system-menu-defaults-and-input-precedence-2287)),
+pressing `Menu` inside battle `Target` or `Inspection` acts as `Cancel` (backing out one level)
+rather than opening `SystemMenu` directly; `Menu` opens `SystemMenu` from settled battle
+`Movement`.
+
+Accordingly, [`settings_battle_system_observation.gd`](../../game/probes/settings_battle_system_observation.gd)
+with [`stone-court.json`](../../content/authored/stone-court.json) and a fresh disposable external
+`SF2_SAVE_ROOT` remains active only for its **`Movement`-origin** cases:
 
 ```powershell
-$env:SF2_HOST_UI_CASE = 'transaction' # also: restart, auto-win, layout-error, native-root
-$env:SF2_HOST_UI_OUTPUT = Join-Path $freshRun 'transaction.json'
-$package = (Resolve-Path 'remake/content/authored/stone-court.json').Path
+# Large text mode (use issue2391-* namespace; see host-ui.md#settings-and-save-slots):
+#   SF2_HOST_UI_CASE = 'large-text' then 'large-text-restart' in the same namespace
+# Movement-origin debug auto-win / storage refusal (use issue2017-* namespace):
+$env:SF2_HOST_UI_CASE = 'auto-win' # or: layout-error
+$env:SF2_HOST_UI_OUTPUT = Join-Path $freshRun 'auto-win.json'
+$package = (Resolve-Path -LiteralPath 'remake/content/authored/stone-court.json').Path
 & $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
   --path remake/game --script res://probes/settings_battle_system_observation.gd `
-  --log-file (Join-Path $freshRun 'transaction.log') -- --authored-package $package
+  --log-file (Join-Path $freshRun 'auto-win.log') -- --authored-package $package
 ```
 
-- `transaction`: second target -> shared Settings & Help -> Cancel draft -> Apply language, text,
-  flash, graphics, guidance, diagnostics, Confirm swap -> verify unchanged paused battle state,
-  disk prefs, and relocalized action message.
-- `restart`: cold process in the same namespace checking persisted prefs, shared Settings return,
-  and Battle Speed Cancel/Apply return.
-- `auto-win` / `layout-error`: separate namespaces verifying paused Apply -> resumed debug victory
-  and concurrent preference-edit Apply refusal keeping draft intact.
+- `large-text` / `large-text-restart` (`issue2391-*`): default-on Large text mode (36px -> 30px),
+  Cancel/Reset/Apply, cold restart persistence, and live battle actor-card reflow.
+- `auto-win` / `layout-error` (`issue2017-*`): paused Apply -> resumed debug auto-victory and
+  concurrent external preference-edit Apply refusal keeping draft/focus/scroll intact.
+- **Superseded pre-`#2287` probe cases (do not use as active replay recipes):** `transaction`,
+  `native-root` (which enter `Target` then tap `Menu` once expecting `SystemMenu`), and `restart`
+  (which taps `Menu` once from Inspection `Options`) reflect pre-`#2287` direct `Menu` behavior;
+  their historical `#2017` / `#2191` evidence is preserved in
+  [Historical Host Verification Records](../evidence/host-verification-records.md#battle-system-settings--historical-pre-2287-records).
+  Use [`system_menu_input_observation.gd`](../godot/input-remapping.md#bounded-ordinary-input-observation)
+  to verify current battle/field/story/shop hierarchical `Menu` / `Cancel` precedence.
 
 ### Native Settings focus and GUI picking
 
-- **Battle (`settings_battle_system_observation.gd`):** Run `native-root` (seeding swapped D-pad
-  Up/Down bindings), `transaction`, `restart`, and `layout-error`. Confirms keyboard + installed
-  pad focus, `Tab` details read, GUI click/drag-out/resize/focus-loss draft preservation, and
-  retired Enter vs. fresh F5 across Apply.
-- **Field (`settings_remap_observation.gd`):** Same Godot flags with
+- **Hierarchical Menu & Battle/Field/Story/Shop precedence (`system_menu_input_observation.gd`):**
+  Current `#2287` observer verifying `Escape`/`Start` back-out precedence in battle `Target` /
+  `Inspection` and `SystemMenu` entry from settled `Movement` and exploration
+  ([bounded ordinary input observation](../godot/input-remapping.md#bounded-ordinary-input-observation)).
+- **Field Settings, Help & GUI picking (`settings_remap_observation.gd`):** Same Godot flags with
   `SF2_HOST_UI_CASE=native-field`, a fresh `issue1774-*` namespace, and
-  `--authored-package <shop-supplies.json>` (verifies Help paging, mouse Apply, and resumed field
-  clock).
-- **Title (`input-remapping.md#reproduce-the-installed-controls`):** `edges`, `reader`, and
-  `override` (read-only settings file; fixed scroll-offset restoration `0 -> 603` on return from
+  `--authored-package (Resolve-Path -LiteralPath 'remake/content/authored/shop-supplies.json').Path`
+  (verifies keyboard/pad focus, Help paging, mouse Apply, and resumed field clock).
+- **Title Settings & remapping edges (`input-remapping.md#reproduce-the-installed-controls`):**
+  `settings_remap_observation.gd` and `settings_binding_edges_observation.gd` (`edges`, `reader`, and
+  `override` for read-only settings file and scroll-offset restoration `0 -> 603` on return from
   device picker).
+- **Battle `Movement`-origin Settings (`settings_battle_system_observation.gd`):** `large-text`,
+  `large-text-restart`, `auto-win`, and `layout-error` above (historical pre-`#2287` `native-root` /
+  `transaction` / `restart` evidence is archived in
+  [Historical Host Verification Records](../evidence/host-verification-records.md#battle-system-settings--historical-pre-2287-records)).
 - **Visual review:** Open `DesignPreview` at 1600×900 -> `F10` -> Settings (`L` language, `U`
   Large text). Physical controller drivers, desktop focus transfers on other drivers, and title
   WAV ObjectDB exit warnings remain **Unknown**.
