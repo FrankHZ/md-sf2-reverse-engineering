@@ -1,21 +1,22 @@
 # Remake Implementation Architecture
 
 The remake is a deterministic modular monolith hosted by Godot. Validated content, live state and
-implemented rules determine behavior. Reference routes support external comparisons. The common
-session runs authored packages and the connected private campaign through the bilingual
-[Pacalon first visit and Map71 departure](application/pacalon-first-visit.md). Map48 selects its two battles
-by entry coordinates and unlock flags. Ketto and both Pacalon locations declare their church return points
-on the exploration maps. Church Save, battle return and field return share that destination lookup. The battlefield
-neutral list owns Higins’s lying pose until the first victory. Recruitment uses party flags and
-leaves his existing character record available to Caravan Relief.
-Creed, the mine, New Granseal, North Cliff and both Pacalon locations share settled-scene restoration. Each SF2 location owns
-its admitted population. At the cliff, Continue retains the visit latch, opened terrain, hidden actors
-and physical follower links. The [campaign agreement](application/remaining-campaign-risk-baseline.md)
-owns the playable scope. The [Polca chapter](application/polca-first-raft.md)
-documents the earlier raft boundary.
-The [Battle08–13 and raft audit](evidence/polca-raft-engine-save-audit.md) identifies current
-engine-boundary and save-compatibility risks. The [earlier engine and script audit](evidence/engine-script-boundary-review.md#post-campaign-boundary-assessment)
-covers the opening campaign through arrival on the damaged ship.
+implemented rules determine behavior, while external comparisons consume the same public entry.
+For a designer- and collaborator-facing guide to content-vs-code boundaries, save compatibility,
+and Debug starting points, start with
+[Modern Engine, Content Collaboration, and Debug Support](../../docs/design/synthesis/themes/engine-content-and-debug.md)
+(and [Local game debug port](verification/debug-port.md) for the wire v2 protocol and launcher).
+
+The common session runs both public authored packages and the connected private campaign; current
+playable chapter coverage, settled-scene restoration, location-owned return points, and remaining
+gaps belong to the [capability status](capability-status.md#campaign-feature-trace),
+[remaining campaign baseline](application/remaining-campaign-risk-baseline.md), and the
+[location](content/campaign-locations.md) and [character](content/campaign-characters.md) indexes
+(see [Pacalon first visit](application/pacalon-first-visit.md) and
+[Polca first raft](application/polca-first-raft.md) for chapter-level handoffs). Historical
+engine-boundary and save-compatibility audits live in the
+[Battle08–13 and raft audit](evidence/polca-raft-engine-save-audit.md) and the
+[earlier engine and script audit](evidence/engine-script-boundary-review.md#post-campaign-boundary-assessment).
 
 The adopted boundaries are [ADR 0011](../../docs/decisions/0011-phase4-remake-runtime-architecture.md),
 [ADR 0017](../../docs/decisions/0017-heavy-boundaries-light-internals.md) and

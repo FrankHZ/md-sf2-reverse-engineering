@@ -8,6 +8,11 @@ Godot warning and allow the game to start. Bind is exclusively to IPv4 127.0.0.1
 Any local process able to connect can read private state and operate the selected game instance.
 Use a dedicated instance, disposable save root and fresh namespace.
 
+For a designer- and collaborator-facing overview of when to use each Debug starting point, how
+content edits interact with saves, and how this port differs from the original Mega Drive debug
+routines, see [Modern Engine, Content Collaboration, and Debug Support](../../../docs/design/synthesis/themes/engine-content-and-debug.md)
+([中文入口](../../../docs/design/zh-CN/synthesis/themes/engine-content-and-debug.md)).
+
 ## Launch and operate
 
 ### Development default
