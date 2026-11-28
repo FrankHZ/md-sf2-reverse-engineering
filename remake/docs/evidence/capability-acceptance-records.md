@@ -1,13 +1,13 @@
 # Remake Capability Status — Historical Slice Agreements and Acceptance Records
 
-> - **Current playable frontier, active gaps (`#2411`, `#2409`), and system capability matrix:** [`../capability-status.md`](../capability-status.md)
+> - **Current playable frontier, active gaps (`#2411`), and system capability matrix:** [`../capability-status.md`](../capability-status.md)
 > - **Pre-split verbatim source:** [`remake/docs/capability-status.md` at `50e4c61e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/50e4c61e0ceedff7502104b4fe8fab340a9c336c/remake/docs/capability-status.md)
 
 This page preserves historical per-slice implementation agreements, acceptance chronicles, and
 pre-split milestone boundaries moved out of [`capability-status.md`](../capability-status.md) during
 `#2383` Phase A. **Do not append future unrelated tickets here**—update the current capability row
 or mechanism owner and keep single-run receipts in the owning feature doc or PR handoff. Retained
-records below never supersede current open blockers (`#2411`, `#2409`), closed `#1716` shutdown
+records below never supersede current open blockers (`#2411`), closed `#1716` shutdown
 Unknowns, `#1047` unresolved comparisons, or hardware/natural-reach Unknowns.
 
 ---
@@ -175,7 +175,7 @@ control) plus controlled high-rank elemental casts (Battle26 BOLT1/HEAL4; contro
 BLAZE4, FREEZE3–4, BOLT3–4), controlled AURA2–4 ([owner](../domain/gameplay-rules.md#private-learned-aura-ranks)),
 and DETOX4 ([owner](../domain/detox-ranks-design.md#detox-4-area-and-field-admission)).
 - **Prepared playback closures (all 26 scenes):** Flame (`#2293`: BLAZE1–4, KATON1–3, equipment
-  BLAZE2/3; *note open P2 `#2409` on BLAZE2 second-target VFX visibility*), Freeze (`#2298`:
+  BLAZE2/3; multi-recipient area lifetime updated in [`#2409`](../godot/spell-presentation.md#area-cast-flame-lifetime-2409)), Freeze (`#2298`:
   FREEZE1–4, Freeze Staff 3), Lightning (`#2301`: BOLT1–4, RAIJIN1–3, equipment BOLT1/2, enemy
   Taros Sword), Wind (`#2306`: BLAST1–4, Dark Bishop BLAST3), Kiwi breath (`#2316`), AQUA1–2
   (`#2315`). Shining Ball and Blizzard remain `NONE`. Static mounting does not prove natural reach

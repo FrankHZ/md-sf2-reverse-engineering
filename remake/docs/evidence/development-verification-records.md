@@ -10,26 +10,34 @@ during `#2383` Phase A. **Do not append future unrelated tickets here**—record
 in their owning feature/mechanism doc or PR handoff. Moving a record here never upgrades a failure
 to PASS or turns a controlled witness into natural original reach.
 
-## Shared Environment and Probe Convention
+## Replay Guidance and Historical Provenance Boundary
 
-Unless a section below overrides a flag or launcher, every historical native observation below
-followed these common rules:
-
-- Load `./local/private-inputs.ps1` in the launching shell, force `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`,
-  reuse the worktree's locked `DOTNET_BIN`, shared `DOTNET_CLI_HOME`, and pinned `GODOT_BIN`, and
-  build `remake/game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore` from `remake/`.
-- Run one serial headless/background Godot process (`--headless --audio-driver Dummy --fixed-fps 60`
-  or `--max-fps 60`) against a fresh ignored worktree-local run directory for `APPDATA`,
-  `LOCALAPPDATA`, `TEMP`/`TMP`, logs, and JSON output.
-- Probes submit ordinary mapped input and inspect live session/presenter state, projections, and
-  errors—no post-start gameplay setters, fabricated completions, or screenshots.
-- Engine/adapter checks used `uv run sf2 verify engine`, `uv run sf2 verify adapter`, and
-  `uv run sf2 verify plan --base origin/main --head HEAD` plus exact-head CI. Completed failures
-  remain preserved; passing narrow reruns do not erase prior red aggregates.
-- Retained cross-slice boundaries unless superseded by a named owner: twelve `#1047` unresolved
-  comparisons, paused `#638`, closed `#1716` native shutdown/ObjectDB warnings (user stopped
-  investigation; **not** a confirmed fix), and **Unknown** natural original timing / hardware
-  presentation / human aesthetic approval.
+- **Present-day replay guidance:** If replaying a retained probe today, use the current locked SDK
+  and Godot rules in [`../development-and-verification.md`](../development-and-verification.md#locked-net-workflow):
+  load `./local/private-inputs.ps1`, force `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`, reuse the
+  worktree's locked `DOTNET_BIN`, shared `DOTNET_CLI_HOME`, and pinned `GODOT_BIN`, and build
+  `game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore` from `remake/` (or
+  `remake/game/Sf2.Remake.Godot.csproj` from the repository root). Run serial headless/background
+  Godot processes (`--headless --audio-driver Dummy --fixed-fps 60` or `--max-fps 60`) against a
+  fresh ignored worktree-local run directory for `APPDATA`, `LOCALAPPDATA`, `TEMP`/`TMP`, logs,
+  and JSON output; probes submit mapped input and read live state/projections/errors without
+  screenshots or post-start state setters.
+- **Historical provenance (non-uniform across slices):** Individual records below were captured at
+  different points in the migration and **varied in their actual launchers, flags, SDK/tool
+  versions, and validation commands** (including historical per-slice wrappers such as
+  `local/issue1441/inputs.ps1`, `local/issue1524/run-native.ps1`, `local/issue1525/run-native.ps1`,
+  and `Review.ps1`, visible non-headless `focus` runs, and differing unit-test/planner invocations).
+  This overview does **not** retrospectively certify uniform execution across older slices; consult
+  each section's named owner, linked Issue/PR, or the pre-split verbatim file at
+  [`50e4c61e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/50e4c61e0ceedff7502104b4fe8fab340a9c336c/remake/docs/development-and-verification.md)
+  for exact original commands and completed failures. Passing narrow reruns never erase prior
+  completed red aggregates.
+- **Retained cross-slice boundaries unless superseded by a named owner:** twelve `#1047` unresolved
+  comparisons, closed `#1716` native shutdown/ObjectDB warnings (user stopped investigation; **not**
+  a confirmed fix), and **Unknown** natural original timing / hardware presentation / human
+  aesthetic approval. *(Historical references to a `#638` pause in older slices reflect that
+  slice's state at the time; `#638` was later closed `NOT_PLANNED` by user decision, which does not
+  establish a technical fix.)*
 
 ---
 
@@ -226,8 +234,8 @@ derived from `hidden-spawns.json`, `jaro-conversion.json`, `battle-drops.json`, 
 
 - **Preserved failures:** `direct-return-run1` **FAIL** (probe reconnected signal on reparent and
   read missing top-level position keys; stopped exit -1; probe fixed without product code change).
-  Audit `local/issue1373` red results remain untouched; F2/F3, `#1047` Unknowns, `#638` pause, and
-  private/natural reach remained separate.
+  Audit `local/issue1373` red results remain untouched; F2/F3, `#1047` Unknowns, the then-paused
+  `#638` (later closed `NOT_PLANNED`), and private/natural reach remained separate.
 
 ## Jaro victory authored observation
 
