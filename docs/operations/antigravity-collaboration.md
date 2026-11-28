@@ -23,6 +23,8 @@ Main-gate updates the Issue to its current bounded outcome, then posts one actio
 - Accepted base, assigned reusable checkout and topic branch.
 - Exact writable files, explicitly transferred drafts and shared-path exclusions.
 - Required reading, dependencies, acceptance checks and remaining uncertainty.
+- Scratch destination and cleanup owner: the assigned worker checkout's `local/` by default;
+  name a separate operator `local/runs/<owner>/<run>/` only for a required outside-Git run.
 - Draft PR delivery, stopped-writer requirement and the reporting destination.
 
 The user starts the Desktop executor from that comment. Main-gate does not start a competing CLI
@@ -33,6 +35,12 @@ For documentation work, check content, links, scope and the actual staged diff. 
 engine or full research suites just to validate prose. Commit only the declared public files,
 push the topic and freeze a Draft PR; do not self-merge, publish Wiki, clean shared data or start
 another Issue without its assignment.
+
+Desktop execution uses the same [directory responsibilities](local-private-inputs.md#single-volume-local-layout)
+as Codex workers. Never write scratch into the main integration checkout's `local/` or another
+worker's directory. Main-gate keeps its review/cleanup material under the operator run root.
+Report released external run directories and any remaining consumer with the completion handoff;
+main-gate performs the [post-acceptance cleanup](github-project-governance.md#worktree-selection-and-retirement).
 
 ## Completion via Codex CLI
 

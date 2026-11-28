@@ -288,6 +288,8 @@ owns media subdirectories, publication write ownership and the pilot-to-cutover 
 
 | Location relative to the operator's project root | Owner and contents |
 | --- | --- |
+| `<worker-checkout>/local/` | The assigned worker's disposable scripts, reports, caches and intermediates. Main-gate clears this scratch after acceptance and before reassigning the checkout. |
+| `<main-checkout>/local/` | Not an output destination for workers or main-gate review. Do not accumulate review scripts, logs, handoffs or generated intermediates here. A specifically required machine configuration is not a scratch allocation. |
 | `local/shared/roms/` | Registered immutable ROM selection, with its existing identity check |
 | `local/shared/sources/<role>/` | Durable private corpora and independent asset, graphics or audio repositories. Each retains its own history, writable ownership and private boundary. |
 | `<main-checkout>/private-media/` | Canonical private image/audio payload and the closed world, scene, entry and catalog files that select it. The main repository tracks the [asset metadata](../../remake/docs/content/asset-inventory.md#shared-package-retention). |
@@ -295,7 +297,14 @@ owns media subdirectories, publication write ownership and the pilot-to-cutover 
 | `local/shared/packages/<role>/<version>/` | Closed Windows delivery and other operator publications outside the canonical media root. |
 | `local/shared/toolchains/` and `local/shared/dotnet-cli-home/` | Selected installations, required distributions and SDK-owned CLI state. Keep the existing root contracts and update their configured selections together. |
 | `local/player-data/` | Operator-owned writable save roots and their backups. Keep real namespaces, settings and backups separate from installed builds and disposable saves. |
-| `local/runs/<owner>/<run>/` | Explicit external namespaces for probes and disposable saves that must sit outside Git. The checkout or operator holding the run owns their cleanup. Other checkout scratch stays in that checkout. |
+| `local/runs/<owner>/<run>/` | Main-gate review and cleanup scripts/receipts, plus explicit external namespaces for runs and disposable saves that must sit outside Git. Each run has one owner and its own directory; other worker scratch stays in that worker's checkout. Follow the [cleanup lifecycle](github-project-governance.md#worktree-selection-and-retirement). |
+
+The operator root and a Git checkout are different roots: `local/runs/` in this table is
+outside every checkout, not `<main-checkout>/local/runs/`. Resolve it from the registered operator
+configuration or an explicit absolute run root, never from the caller's current directory. Name
+the destination and cleanup owner in the dispatch or existing run note before creating outputs.
+An external path does not make a disposable run permanent; do not move all worker scratch there
+or archive it there merely to empty a worktree.
 
 Use an existing role directory when possible. Keep independent repositories outside removable
 worktrees, preserve Git metadata and local-only files, and verify the expected commit and working
