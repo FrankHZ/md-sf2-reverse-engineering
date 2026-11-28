@@ -1,5 +1,8 @@
 # Battle-entry skip
 
+For the proposed ordinary story dialogue coverage and segment boundaries, see the
+[dialogue segment skip design](../application/dialogue-skip-design.md).
+
 ## Accepted delivery contract
 
 The accepted design was committed before implementation under [Issue 1386](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1386).
