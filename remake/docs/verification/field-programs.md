@@ -33,7 +33,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 
 | Changed exploration / program behavior | Authoritative mechanism owner | Smallest active check & prerequisites | Pass / fail boundary |
 | --- | --- | --- | --- |
-| **Walking, directional hold, Talk offer, zone pass-through & release barriers** | [Session & Programs](../application/session-and-programs.md#ordinary-exploration-clock-and-save-boundary) · [Control & Talk](#continuous-exploration-control-and-contextual-talk) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `ZoneArrivalCarriesTheMoveOnlyForADirectReturn`); visible 1920×1080 `res://probes/engine_exploration_control_observation.gd` on `harbor-arrival.json` + `J`-Down `input.json`; `debug_dev.py --scenario` / `--campaign-field` + `debug_client.py` (`field up/down/left/right`, `field interact`). For hold speed (`1.5×`–`3×`), use [Host hold-speed check](host.md#hold-speed-preference-2168). | Exit 0, `passed: true`, zero Godot/script errors, live `focus_ready` (exit 2 = environment unavailable, never product PASS); release barriers disarm across dialogue, focus loss, hide, pause, warp, and battle handoff. |
+| **Walking, directional hold, Talk offer, zone pass-through & release barriers** | [Session & Programs](../application/session-and-programs.md#ordinary-exploration-clock-and-save-boundary) · [Control & Talk](#continuous-exploration-control-and-contextual-talk) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `ZoneArrivalCarriesTheMoveOnlyForADirectReturn`); visible 1920×1080 `res://probes/engine_exploration_control_observation.gd` on `harbor-arrival.json` + `J`-Down `input.json`; `debug_dev.py --scenario` / `--campaign-field` + `debug_client.py` (`field up/down/left/right`, `field interact`). For hold speed (`1.5×`–`3×`), use [Host hold-speed check](host.md#hold-speed-preference-2168). | Exit 0, `passed: true`, zero Godot/script errors, live `focus_ready` (exit 2 = environment unavailable, never product PASS); movement-hold release barriers disarm when a script, interaction, focus loss, hide, pause, warp, or battle takes ownership (Accelerate follows its own automatic-work eligibility below). |
 | **Dialogue reflow, overflow paging, Confirm, W1/D1 pauses & JOIN music Confirm** | [Presentation Dialogue](../godot/presentation.md#shared-story-dialogue-agreement) · [Field Story Waits](../application/session-and-programs.md#confirm-during-field-story-waits) · [Dialogue Skip Design](../application/dialogue-skip-design.md) *(design-only)* | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationMusicTests`, `ServiceGreetingTests`, `LocalizationDisplayTests`); headless 1920×1080/2560×1440 `res://probes/engine_dialogue_reflow_observation.gd` (authored `field*`/`w1`/`choice*`) and `res://probes/engine_dialogue_confirm_observation.gd` (authored `plain`/`field*`/`w1`/`long`); [corpus layout audit](../evidence/dialogue-corpus-layout.md). | Exit 0, `passed: true`, zero native/script errors; one fresh Confirm advances single-screen text or D1/JOIN pauses, overflow pages retain token until final page, held/echo Confirm never crosses next token, Cancel does not dismiss ordinary text on accepted `main`. |
 | **Choices, Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
@@ -42,7 +42,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 
 ## Wait, Input, and Observation Distinctions
 
-Do not collapse these five distinct mechanisms when writing or selecting verification:
+Do not collapse these six distinct mechanisms when writing or selecting verification:
 
 1. **Ordinary dialogue Confirm (`DialogueWait` / `W1TextWait` / `FieldTextWait`):** One fresh mapped
    Confirm reveals/advances a single-screen exploration text segment, pages overflow text without
@@ -62,12 +62,18 @@ Do not collapse these five distinct mechanisms when writing or selecting verific
    [music-wait-service.md](../../../docs/design/contracts/interface/music-wait-service.md#accepted-modern-finite-music-policy).
    Logical completion and real `SessionAudio` playback start/`Finished`/previous-cue restoration are
    checked separately from ordinary dialogue ticks.
-5. **Held-direction / Accelerate release barriers & `#2405` boundary:** Holding a direction or
-   Accelerate (`Shift`, `1.5×`–`3×`, verified in [Host Hold Speed](host.md#hold-speed-preference-2168))
-   disarms on story/service/choice/warp/battle handoffs, focus loss, hide, or pause and requires a
-   fresh edge after release. Mapped Cancel does **not** skip ordinary dialogue on accepted `main`
-   ([Dialogue Skip Design](../application/dialogue-skip-design.md) for `#2405` is design-only,
-   unimplemented).
+5. **Held movement (`ExplorationMovementHold`):** Owns only its ordinary field `Move` and
+   synchronous direct-return zone chain. Any script/story effect, interaction, focus loss, hide,
+   pause, warp, or battle handoff clears the pending movement hold and requires a fresh direction
+   edge after release ([Device repeat and gesture](../godot/ui-architecture.md#device-repeat-and-gesture)).
+6. **Held Accelerate (`Shift`, `1.5×`–`3×`) & `#2405` boundary:** Separate from movement hold;
+   Accelerate may continue through eligible automatic script work (such as a `TickWait`,
+   `FieldTextWait` work before its input boundary, and opening scene-map changes) and drops to `1×`
+   / requires release at reading, choice/service, focus/modal, and ordinary map/battle handoff
+   boundaries ([Held exploration acceleration](../godot/presentation.md#held-exploration-acceleration-1619-a)
+   · [Host Hold Speed](host.md#hold-speed-preference-2168)). Mapped Cancel does **not** skip
+   ordinary dialogue on accepted `main` ([Dialogue Skip Design](../application/dialogue-skip-design.md)
+   for `#2405` is design-only, unimplemented).
 
 ---
 
@@ -260,8 +266,10 @@ Domain/Application reducers (`EntityActionRunner`, `MapTransfer.Apply`, `Program
 `ExplorationDispatcher`) own pending `Move` consumption, obstruction, door/warp ordering,
 Preserve/Rebuild transfer, and invalid-destination rejection without partial publication.
 
-Run targeted `Sf2.Remake.Engine.Tests` filters from **`remake/`** (after `uv run sf2 verify engine`
-or locked restore, with `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`):
+Select only the affected `Sf2.Remake.Engine.Tests` filter from **`remake/`** after locked restore
+(`& $env:DOTNET_BIN restore tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj --locked-mode`,
+with `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`)—do not run the broad engine gate merely to
+prepare a narrow test ([Proportional Gate Guide](../development-and-verification.md#proportional-gate-guide)):
 
 | Affected program / field area | `--filter` pattern (`tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj`) |
 | --- | --- |
@@ -271,24 +279,27 @@ or locked restore, with `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`):
 | **Castle/tower init, battle entry, victory/defeat & paid retreat** | `FullyQualifiedName~CastleTowerProgramTests\|FullyQualifiedName~BattleEntryProgramTests\|FullyQualifiedName~BattleOutcomeProgramTests\|FullyQualifiedName~BattleRetreatTests\|FullyQualifiedName~AngelWingTests` |
 | **Multi-battle continuity (`Battle01→02`, `Yeel→Battle03`, sleep)** | `FullyQualifiedName~Battle01ToBattle02Tests\|FullyQualifiedName~YeelToBattle03Tests\|FullyQualifiedName~SleepAndFlyingTests` |
 
-Pair engine changes with `uv run sf2 verify adapter`, and use
+Run `uv run sf2 verify adapter` when the Godot adapter changes, and use
 [`debug_dev.py` + `debug_client.py`](debug-port.md#launch-and-operate) (`--scenario`, `--save`,
 `--field`, `--campaign-field`, `--entry`, `--opening-act`) on canonical four-role media selections
-for live 1920×1080 host inspection.
+when live 1920×1080 host/projection inspection is needed.
 
 ### Opening Search and receipts
 
 Owning contracts: [Opening New Game Admission](../content/profiles-and-trust.md#opening-new-game-admission)
-and [Opening Branch Inventory](../content/opening-branch-inventory.md).
+and [Opening Branch Inventory](../content/opening-branch-inventory.md). Select only the layer(s)
+affected by the change ([Proportional Gate Guide](../development-and-verification.md#proportional-gate-guide)):
 
-- **Engine + adapter + H2 source checks (from repository root, pinned upstream + H1 listing):**
+- **Changed original-evidence / source claims (from repository root, pinned upstream + H1 listing):**
   ```powershell
-  uv run sf2 verify engine
-  uv run sf2 verify adapter
   uv run sf2 h2 field-search-control --upstream-path $pinnedUpstream
   uv run sf2 h2 map3-optional-interactions --upstream-path $pinnedUpstream
   ```
-- **Live Search/save/revisit check:** Use `debug_dev.py --entry --journey` / `--continue-journey`
+- **Changed engine Search / custody / revisit behavior:** run the affected `Sf2.Remake.Engine.Tests`
+  filter with locked restore above (or `uv run sf2 verify engine` when broader engine behavior is
+  affected).
+- **Changed Godot Search / entry / save consumer:** run `uv run sf2 verify adapter` and observe live
+  Search/save/revisit through `debug_dev.py --entry --journey` / `--continue-journey`
   ([Debug Port](debug-port.md#launch-and-operate)) in a fresh disposable run directory outside Git
   to verify chest/item acquisition, full-pack rollback, save + cold Continue non-repeat, field Use
   of Angel Wing (`NoEffect`), and dismissal returning playable field control. Original runtime reach
