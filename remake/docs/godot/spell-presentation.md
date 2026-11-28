@@ -101,7 +101,7 @@ All **89 retail rank records across 44 families** (static table completeness ≠
 | BOOST 1 | BUFF1 v1 | **Original mechanism bound** (no-tile flash + 14× PSH 97) for learned Karna and Protect Ring Item Use with actual Magic/Item gesture and ordered AGI/DEF. | [BUFF playback](#buff-family-playback-2282) · [Support rules](../domain/support-spell-status-design.md). |
 | BOOST 2 | BUFF1 v2 | **Original mechanism bound** (selector 40 uses same setup/update as 8); learned Karna delivers mixed effective/ineffective area results with one 5 MP debit. Enemy SUPPORT unadmitted. | [BUFF playback](#buff-family-playback-2282). |
 | SLOW 1–2 | DEBUFF1 v1–v2 | **Original assets bound** (shared gray cloud group; v2 keeps selector 41 without switching to DEBUFF2 palette). Both Sarah ranks covered in Battle26. | [DEBUFF playback](#debuff-family-playback-2280) · [Support evidence](../domain/support-spell-status-design.md#battle26-ordinary-input-and-reproduction). |
-| ATTACK 1 | BUFF1 v1 | **Original mechanism bound** for admitted equipment Use (Power Ring, Protect Ring, Valkyrie, Wish Staff). Learned ATTACK and enemy AI remain unadmitted. | [BUFF playback](#buff-family-playback-2282) · [Equipment authority](../domain/equipment-use-repair-design.md). |
+| ATTACK 1 | BUFF1 v1 | **Original mechanism bound** for admitted equipment Use (Power Ring, Valkyrie, Wish Staff). Learned ATTACK and enemy AI remain unadmitted. | [BUFF playback](#buff-family-playback-2282) · [Equipment authority](../domain/equipment-use-repair-design.md). |
 | DISPEL 1 | DEBUFF1 v1 | **Original assets bound** for learned Kazin, existing Battle07 Dark Smoke AI, and Grand Cannon Item Use. | [DISPEL playback](#dispel-playback-implementation-2238) · [DEBUFF playback](#debuff-family-playback-2280). Natural reach & timing **Unknown**. |
 | MUDDLE 1–2 | DEBUFF1 v1 for both | **Original assets bound** for both learned Kazin ranks (controlled Battle26 mixed results + Battle25 rank-2 auto/cold Continue) and Giant Knuckles Item Use. | [DEBUFF playback](#debuff-family-playback-2280) · [MUDDLE 2 evidence](../domain/hostile-spells-design.md#controlled-muddle-2-and-cold-continue-in-battle25). |
 | DESOUL 1–2 | DESOUL v1–v2 | **Original assets bound** for learned Magic and Dark Sword (v1 Item) across all 26 scenes; v2 adds two souls; strike plays only on `InstantDeath`. | [DESOUL playback](#desoul-family-playback-2307) · [DESOUL rules](../domain/hostile-spells-design.md#desoul-12-implementation-and-evidence). |
@@ -238,9 +238,10 @@ suppresses status results; absent Original group keeps legacy card/message deliv
 #### BUFF family playback #2282
 #### BUFF optional-group compatibility
 
-`BuffEffectView` binds `BOOST 1–2` (`8`/`40`) and admitted `ATTACK 1` equipment (`Power Ring 19`,
-`Protect Ring 20`, `Valkyrie 80`, `Wish Staff 94`, keeping Item gesture/zero MP/silence immunity/
-one wear). Loads no spell tiles: projects source green (`$2C2`) onto the black backdrop for four
+`BuffEffectView` binds `BOOST 1–2` (`8`/`40`, including learned Karna and `Protect Ring 20` `BOOST 1`
+Item Use) and admitted `ATTACK 1` equipment (`Power Ring 19`, `Valkyrie 80`, `Wish Staff 94`),
+keeping Item gesture/zero MP/silence immunity/one wear for equipment callers. Loads no spell tiles:
+projects source green (`$2C2`) onto the black backdrop for four
 4-tick flashes, plays `77` + 14× PSH `97` (YM5 slot) at intervals `28,26,…,2`, and waits for
 completion before releasing the action token. Reduced Flash omits flashes while keeping pose, PSH
 cadence, and results. **Optional-group compatibility:** `SessionAudio.CanSelectSceneEffects` checks
