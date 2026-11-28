@@ -1183,6 +1183,12 @@ msgstr "{0}：跳过战斗开场"
 msgid "story.skipping"
 msgstr "正在跳过战斗开场……"
 
+msgid "story.skip-segment"
+msgstr "{0}：跳过本段对白"
+
+msgid "story.skipping-segment"
+msgstr "正在结束本段对白……"
+
 #. Story controls/typed battle return only; source dialogue remains unchanged.
 msgid "story.yes"
 msgstr "是"

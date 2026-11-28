@@ -169,6 +169,7 @@ public sealed partial class ExplorationSessionView : Control
         _church?.Suspend(); _shop?.Suspend(); _caravan?.Suspend();
         if (PresentationFailure is not null) { _church?.Hide(); _shop?.Hide(); _caravan?.Hide(); _churchSaveRequested = false; }
         SuspendEntrySkip();
+        SuspendDialogueSkip();
         CancelFieldWait();
         _tickTime = 0;
         _resumeAutomatic = true;
@@ -234,6 +235,7 @@ public sealed partial class ExplorationSessionView : Control
         _input.AllowAcceleration(CanAccelerate);
         if (!IsVisibleInTree() || !CanProcess() || PresentationFailure is not null)
         { SuspendClock(); return; }
+        ReleaseDialogueSkipInput();
         if (!_input.GameplayHeld) _skipRequiresRelease = false;
         if (_session.Current.Story.Wait is ChurchWait or ShopWait or CaravanWait)
         {
@@ -256,7 +258,7 @@ public sealed partial class ExplorationSessionView : Control
             if (!ChoiceButtonsHeld) Send(new ChoiceHeldInput(release.Token, false));
             return;
         }
-        if (_session.Current.Story.EntrySkip is null && _dialogue.VisibleCharacters >= 0)
+        if (_session.Current.Story is { EntrySkip: null, SegmentSkip: null } && _dialogue.VisibleCharacters >= 0)
         {
             int before = _dialogue.VisibleCharacters;
             double revealDelta = AutomaticOpeningPlayback ? gameplayDelta : delta;
@@ -264,7 +266,7 @@ public sealed partial class ExplorationSessionView : Control
             _dialogue.VisibleCharacters = (int)_revealed;
             SpeakRevealedCharacters(before, _dialogue.VisibleCharacters);
         }
-        _dialogueView.RefreshHint(_session, _input, _battleMounted, TextRevealed, CanAccelerate, AutomaticOpeningPlayback);
+        _dialogueView.RefreshHint(_session, _input, _battleMounted, TextRevealed, CanAccelerate, AutomaticOpeningPlayback, CanRequestDialogueSkip);
         if (_session.Current.Exploration is { Definition.Caravan: not null } authored &&
             _session.Definition.Exploration!.Visuals is null)
             foreach (var entity in authored.AllEntities.Where(actor => actor.WaitingForSprite && actor.SpriteReady != actor.SpriteRequest))
@@ -280,7 +282,7 @@ public sealed partial class ExplorationSessionView : Control
                 if (_handedOff || _battleHandoffPending || _result?.Failure is not null) return;
             }
             QueueRedraw();
-            if (presentation.Error is not null) { SuspendEntrySkip(); Present(); return; }
+            if (presentation.Error is not null) { SuspendEntrySkip(); SuspendDialogueSkip(); Present(); return; }
             if (beforePresentation != _session.Current.Story.Wait?.Token) { _tickTime = 0; return; }
         }
         if (_session.Current.Story.EntrySkip is not null)
@@ -289,6 +291,7 @@ public sealed partial class ExplorationSessionView : Control
             _tickTime = 0;
             return;
         }
+        if (DriveDialogueSkip(gameplayDelta)) return;
         if (_session.Current.Story.Wait is FieldTextWait { InterruptibleDelay: true } delay && GetWindow().HasFocus() && _input.TextDelayInputHeld)
         { InterruptDelay(delay); return; }
         if (_session.Current.NeedsFieldWindowService)
@@ -345,6 +348,7 @@ public sealed partial class ExplorationSessionView : Control
         if (action != GameAction.Wait) CancelFieldWait();
         if (_handedOff || !IsVisibleInTree() || _session is null || SessionPresentationOwner.IsBattle(_session.Current) || PresentationFailure is not null) return false;
         var current = _session.Current;
+        if (BlocksDialogueSkipInput) return false;
         if (current.Story.Wait is ChurchWait) { _church.Handle(action); return true; }
         if (current.Story.Wait is ShopWait) { _shop.Handle(action); return true; }
         if (current.Story.Wait is CaravanWait) { _caravan.Handle(action); return true; }
@@ -377,6 +381,8 @@ public sealed partial class ExplorationSessionView : Control
             _skipRequiresRelease = true; _choiceRequiresRelease = true;
             return Send(new SkipBattleEntry()).Failure is null;
         }
+        if (!direct && !repeating && action == GameAction.Cancel && CanRequestDialogueSkip && _dialogueView.Panel.IsVisibleInTree())
+        { BeginDialogueSkip(current.Story.Wait!.Token); return true; }
         if (action == GameAction.Wait)
         {
             if (current.HasOrdinaryFieldTime) return false;
@@ -491,6 +497,7 @@ public sealed partial class ExplorationSessionView : Control
         var submitted = _session.Submit(new(current.SessionId, revision ?? current.Revision, null, command));
         if (recoverable && submitted.Failure is not null && ReferenceEquals(current, submitted.Snapshot)) return submitted;
         _result = submitted;
+        ObserveDialogueSkipEnd(current, submitted.Snapshot);
         bool loadedMap = submitted.Observations.Any(row => row.Kind == "map-transferred" || row.Kind == "program-instruction" && row.Detail == "LoadSceneMap");
         if (loadedMap || current.Exploration?.Map != submitted.Snapshot.Exploration?.Map)
             _presentation?.ResetTerrainPhase(submitted.Snapshot.Story.SimulationTick);
@@ -555,7 +562,7 @@ public sealed partial class ExplorationSessionView : Control
         if (PresentationFailure is not null) _partyStatus.Hide();
         _partyStatus.Present(_session, _input);
         PresentFieldMenu();
-        _dialogueView.Present(_session, _input, WorldViewport, _battleMounted, TextRevealed, CanAccelerate, AutomaticOpeningPlayback);
+        _dialogueView.Present(_session, _input, WorldViewport, _battleMounted, TextRevealed, CanAccelerate, AutomaticOpeningPlayback, CanRequestDialogueSkip);
         _failureLabel.GetParent<Control>().Visible = PresentationFailure is not null;
         _failureLabel.Text = PresentationFailure is { } failure
             ? $"The scene has stopped.\n{failure.Message} ({failure.Code})" : "";
@@ -815,6 +822,7 @@ public sealed partial class ExplorationSessionView : Control
             gameplayHeld = _input.GameplayHeld, choiceRequiresRelease = _choiceRequiresRelease,
             acceleration = _input.ObserveAccelerationState(),
             entrySkip = current?.Story.EntrySkip, skipRequiresRelease = _skipRequiresRelease, battleHandoffPending = _battleHandoffPending,
+            dialogueSkip = current?.Story.SegmentSkip, dialogueSkipRequiresRelease = _dialogueSkipRequiresRelease,
             choiceProjection = new { tick = current?.Story.SimulationTick, token = (current?.Story.Wait as ChoiceWait)?.Token.Value,
                 visible = _choice.Visible, x = _choice.Position.X, y = _choice.Position.Y, width = _choice.Size.X, height = _choice.Size.Y,
                 yes = _choiceYes.Text, no = _choiceNo.Text, yesAlternate = _choiceYes.Modulate == UI.StoryTheme.Selected, noAlternate = _choiceNo.Modulate == UI.StoryTheme.Selected },

@@ -54,6 +54,13 @@ public sealed partial class GameRoot : Node
             return;
         }
         if (BlockSettingsRelease(input)) { GetViewport().SetInputAsHandled(); return; }
+        if (_exploration?.BlocksDialogueSkipInput == true)
+        {
+            _input?.Resolve(input); _input?.DisarmMovement(); _input?.DisarmWait();
+            _exploration.ReleaseDialogueSkipInput();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_releaseBarrier && input is not InputEventMouse)
         {
             _input?.Resolve(input); _input?.DisarmMovement();
@@ -248,13 +255,22 @@ public sealed partial class GameRoot : Node
 
     private void DisarmInput()
     {
+        _exploration?.SuspendDialogueSkip();
         _input?.AllowAcceleration(false); _exploration?.SuspendPacing(); _battle?.SuspendPacing();
         _input?.DisarmMovement(); _input?.DisarmWait();
         _releaseBarrier = _input?.GameplayHeld == true;
     }
 
     private void PacingDeviceChanged(long device, bool connected)
-    { _input?.HintDeviceChanged((int)device, connected); if (!connected) { _settings?.AbortCapture((int)device); _input?.ReleaseAccelerationDevice((int)device); _exploration?.SuspendPacing(); _battle?.SuspendPacing(); } }
+    {
+        _input?.HintDeviceChanged((int)device, connected);
+        if (connected) return;
+        _settings?.AbortCapture((int)device);
+        _input?.ReleaseAccelerationDevice((int)device);
+        _exploration?.SuspendDialogueSkip();
+        _exploration?.SuspendPacing();
+        _battle?.SuspendPacing();
+    }
 
     private void PacingFocusReturned()
     {

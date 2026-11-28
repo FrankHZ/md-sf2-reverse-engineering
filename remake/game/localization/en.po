@@ -1183,6 +1183,12 @@ msgstr "{0}: Skip battle intro"
 msgid "story.skipping"
 msgstr "Skipping battle intro…"
 
+msgid "story.skip-segment"
+msgstr "{0}: Skip dialogue"
+
+msgid "story.skipping-segment"
+msgstr "Finishing dialogue…"
+
 #. Story controls/typed battle return only; source dialogue remains unchanged.
 msgid "story.yes"
 msgstr "Yes"

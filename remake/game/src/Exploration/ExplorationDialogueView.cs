@@ -36,7 +36,7 @@ internal sealed partial class ExplorationDialogueView : Control
         AddChild(Panel); AddChild(_context);
         _dialogue.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
     }
-    internal void Present(GameSession session, GameInput input, WorldViewportLayout viewport, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening)
+    internal void Present(GameSession session, GameInput input, WorldViewportLayout viewport, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening, bool canSkipDialogue)
     {
         var current = session.Current;
         string previousText = _dialogue.Text;
@@ -151,9 +151,9 @@ internal sealed partial class ExplorationDialogueView : Control
         bool openWindow = current.Story.TextWindow is OpenTextWindow || current.Story.PortraitWindow is OpenPortraitWindow ||
             current.Story.Wait is DialogueWait or ChoiceWait or FieldSearchWait;
         Panel.Present(openWindow && current.Story.LogicalView?.HideWindows != true, portrait, (flags & 0x80) != 0, subject, "", openWindow);
-        RefreshHint(session, input, battleMounted, revealed, canAccelerate, automaticOpening);
+        RefreshHint(session, input, battleMounted, revealed, canAccelerate, automaticOpening, canSkipDialogue);
     }
-    internal void RefreshHint(GameSession session, GameInput input, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening)
+    internal void RefreshHint(GameSession session, GameInput input, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening, bool canSkipDialogue)
     {
         // Present may have just installed a new span after its caller sampled the old reader.
         revealed = _dialogue.VisibleCharacters < 0 || _dialogue.VisibleCharacters >= _dialogue.GetTotalCharacterCount();
@@ -178,6 +178,9 @@ internal sealed partial class ExplorationDialogueView : Control
         if (current.Story.Wait is ChoiceWait { Work: null } && !revealed) hint = GameText.Get("field.reveal", input.CompactHint(GameAction.Confirm));
         if (BattleEntrySkip.Eligible(current)) hint += current.Story.EntrySkip is null
             ? "    " + GameText.Get("story.skip", input.CompactHint(GameAction.Cancel)) : "    " + GameText.Get("story.skipping");
+        if (canSkipDialogue && Panel.Visible)
+            hint += "    " + GameText.Get("story.skip-segment", input.CompactHint(GameAction.Cancel));
+        if (current.Story.SegmentSkip is not null) hint = GameText.Get("story.skipping-segment");
         if (!Panel.Visible && current.CanWaitAtInput && canAccelerate)
         {
             string speed = GameText.Get("field.accelerate", input.CompactHint(GameAction.Accelerate));
