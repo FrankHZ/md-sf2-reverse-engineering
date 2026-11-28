@@ -1,0 +1,261 @@
+# Modern Engine, Content Collaboration, and Debug Support
+
+Use this guide when you need to decide **whether a change belongs in content or engine code**,
+**how saves stay compatible and protected**, and **which Debug starting point to use**—without
+reading C# source or raw wire protocols first. Each section gives concrete rules and limits, then
+links to the single English technical owner for exact schemas, flags, and commands.
+
+## 1. Five Everyday Workflows
+
+Start with the situation closest to what you are trying to do. Every command example below uses
+placeholders (`<runs>`, `<seed-copy>`) or public tracked paths; never point automated runs at a
+real player save profile.
+
+### 1.1 Tuning equipment numbers vs. adding a new gear effect
+
+- **When content alone is enough:** Adjusting attack/defense bonuses, weapon range, shop prices,
+  or picking from **already-implemented** effects (such as supported Use spells like `BLAZE`,
+  `HEAL`, `BOOST`, or `SPOIT`, and existing curse or prowess rules) is a **content change**—for
+  example, editing a public authored battle package like
+  `remake/content/authored/battle-equipment.json` or updating the private campaign's static item
+  and shop definitions.
+- **When engine code is required:** Adding a brand-new combat effect, a new special promotion
+  rule, an unimplemented service (such as Mithril smithing), or an unsupported spell family cannot
+  be done in JSON alone. Startup validation fails closed and rejects unsupported entries upfront
+  rather than silently skipping them.
+- **Expected result & limits:** Valid content edits take effect on the next session start without
+  changing engine code; private campaign items still need matching class/weapon art in the
+  encounter's scene package for battle visuals.
+- **Technical owners:** [Gameplay rules](../../../../remake/docs/domain/gameplay-rules.md) ·
+  [Profiles and trust](../../../../remake/docs/content/profiles-and-trust.md) ·
+  [Campaign items](../../../../remake/docs/content/campaign-items.md).
+
+### 1.2 Adjusting a story scene or battle deployment
+
+- **When to use a public authored package:** To test a self-contained exploration map, dialogue
+  choice, terrain layout, or combat formation without touching private campaign data or saves,
+  edit or copy a public authored package (such as `remake/content/authored/harbor-arrival.json` or
+  `remake/content/authored/early-ranged.json`) and launch it with `debug_dev.py --scenario <path>`
+  into a fresh `--run-dir` outside Git.
+- **When to use a controlled campaign scene start:** To inspect a specific mid-campaign story
+  transition on the private world (such as Galam's guard scene or the Granseal castle quake), use
+  a named scene definition with `debug_dev.py --campaign-field <path>` (for example,
+  `remake/tools/showcase_starts/slade-join.json` or `castle-quake.json`).
+- **Expected result & limits:** Controlled campaign starts reconstruct map population and field
+  followers from the declared flags and map setup, using source-initialized baseline stats, zero
+  gold, and fixed RNG seeds. They verify the target scene and setup—**not** carried party growth,
+  custom equipment, or natural earlier progression.
+- **Technical owners:** [Showcase starts and continuity](../../../../remake/docs/application/pre-voyage-campaign.md#showcase-starts-and-continuity) ·
+  [Session and programs](../../../../remake/docs/application/session-and-programs.md#exploration-start-setup).
+
+### 1.3 Reviewing Storm Opening Act 2 without playing Act 1 or Witch
+
+- **Why this choice:** Stepping through Act 1, Title, and Witch wastes time when you only need to
+  check Act 2's staging or fade behavior. Launch `debug_dev.py --opening-act 2` with a fresh
+  `--run-dir` and `--port`, using the registered private opening package resolved via the tracked
+  four-role `remake/docs/content/metadata/selection.json` and your configured shared input root.
+- **Expected result & limits:** Acts `1`–`4` follow their normal sequence order, start with
+  ordinary opening music and a black initial frame, and hand off to Title on completion or Skip.
+  By default the launcher runs on a hidden Windows desktop with Godot's silent `Dummy` audio
+  driver; add `--foreground` for hands-on visual or Skip checks, and add `--audio` only when
+  listening is part of the review. To verify the full Act 1 → Act 2 → Title → Witch flow, switch
+  to `--entry` in a fresh run directory—skipping Act 1 never certifies the skipped flow.
+- **Technical owners:** [Local game debug port](../../../../remake/docs/verification/debug-port.md#development-default) ·
+  [Opening session lifecycle](../../../../remake/docs/application/opening-session-lifecycle.md).
+
+### 1.4 Checking an older save or testing cold Continue safely
+
+- **Quick check on a read-only seed:** Copy the target save into a disposable location outside
+  the run directory and launch `debug_dev.py --save <seed-copy>`. The game restores that snapshot
+  directly without mounting Title or Witch, leaving `<seed-copy>` untouched. Add `--save-output`
+  if you also want in-game Save to publish a separate `staged-save.json` beside the run logs.
+- **Full Witch Continue and cold restart:** To test ordinary Witch slot selection, Save, Quit,
+  and cold restart in a second process, start with
+  `debug_dev.py --entry --journey --fixture-slot <slotN.json>` (which copies a numbered slot into
+  the fresh run's isolated save namespace), quit cleanly, then launch a sibling `--run-dir` with
+  `debug_dev.py --entry --continue-journey <first-run>`.
+- **Expected result & limits:** Direct `--save` starts reject broken or incompatible seeds rather
+  than silently repairing story flags, and closing the error panel exits that instance. Real
+  player profiles (`local/player-data/saves/<profile>/`) stay completely separate from automated
+  runs (`local/runs/`).
+- **Technical owners:** [Player profiles, fixtures and runs](../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) ·
+  [Battle Save and Continue](../../../../remake/docs/application/battle-save-and-continue.md#continuing-across-historical-opening-rosters).
+
+### 1.5 Recording an effects-only video (SFX audible, BGM muted)
+
+- **Why this choice:** Default Debug launches are silent (`Dummy` audio driver). Enabling Movie
+  Maker (`--movie`) **requires** explicit `--audio`, which switches to the real audio driver
+  without changing saved volume sliders.
+- **How to mute BGM while keeping SFX:** Either open **Settings → Audio** in-game and set
+  **Music** to **0%** while leaving **System & exploration effects** and **Battle effects** at
+  **100%**, or pass `--settings` with a format-1 preference JSON
+  (`{"formatVersion":1,"musicVolume":0,"systemEffectsVolume":100,"battleEffectsVolume":100}`) to
+  a fresh `debug_dev.py --entry --journey --audio --movie` launch.
+- **Expected result & limits:** Movie Maker writes `movie.ogv` at 60 fps (capped at 54,000
+  frames) inside `--run-dir` and can run on the hidden Windows desktop. Muting the Music bus still
+  lets finite musical cues finish logically so story waits never stall. On a follow-up
+  `--entry --continue-journey` launch, pass `--audio` (and `--movie` if recording that segment)
+  and omit `--settings`, because continuation reuses the journey's editable preferences.
+- **Technical owners:** [Effects-only recording](../../../../remake/docs/godot/audio.md#effects-only-recording) ·
+  [Local game debug port](../../../../remake/docs/verification/debug-port.md#development-default).
+
+## 2. How Engine, Content, State, and Presentation Divide Work
+
+The remake runs as a deterministic modular monolith hosted by Godot (see
+[Remake Architecture](../../../../remake/docs/architecture.md) and
+[ADR 0019](../../../decisions/0019-state-and-content-driven-remake-engine.md)). For design and
+collaboration decisions, think of four distinct jobs:
+
+1. **Game rules:** Pure, deterministic calculations for movement cost, terrain protection, combat
+   strikes, spells, EXP/level-up, items, and AI priorities. Rules never inspect comparison IDs or
+   hardcoded walkthrough steps.
+2. **Single live session:** One central session owns all active gameplay state—whether the party
+   is exploring a map, running a story script, shopping, or taking a battle turn—validates every
+   player command against the current revision, and rejects invalid or stale inputs without
+   corrupting HP, gold, or RNG.
+3. **Content loading and validation:** Reads authored JSON packages or prepared private campaign
+   content once before a session starts, checks every reference, rule capability, and private
+   provenance upfront, and keeps **reusable definitions** (maps, actors, gear, spells, scripts)
+   strictly separate from **per-session starting state** (current HP/MP, flags, positions, seeds).
+   For private development runs and local Windows exports, four runtime media roles—`gameplay`,
+   `opening`, `entry`, and `display-catalog`—are selected together through the tracked
+   `remake/docs/content/metadata/selection.json` relative to the machine's configured shared input
+   root (`SF2_SHARED_INPUT_ROOT`).
+4. **Godot presentation and input:** Translates keyboard, gamepad, or mouse actions into semantic
+   game commands, renders maps, portraits, and UI, plays audio, and reports when animations or
+   cues finish. Presentation never holds a second copy of gameplay rules or mutable story state.
+
+### What "content-driven" does—and does not—mean
+
+- **Content-driven means:** Within capabilities the engine already implements, you can change
+  dialogue, pickups, shop inventories, enemy placements, terrain legends, actor stats, or valid
+  script steps in content files without writing C# or adding scenario-specific engine branches.
+- **Content-driven does NOT mean "everything works without code":** New status mechanics, new
+  script operations, unimplemented town services (such as Mithril smithing), or unsupported battle
+  rules require explicit engine work. Unsupported data fails visibly at load or execution rather
+  than falling back silently.
+
+### What determinism actually requires
+
+Two runs behave identically **only** when they share all five prerequisites:
+
+1. the exact same validated content definitions and rule build;
+2. the exact same starting state (party, vitals, equipment, story flags, positions, battle queue);
+3. the exact same RNG seeds (both gameplay streams);
+4. the exact same sequence of player commands;
+5. no unhandled content or capability failure along the way.
+
+Do **not** assume that saves or scripted inputs remain identical across different engine versions,
+edited content definitions, or hand-edited snapshot fields.
+
+## 3. Saves, Compatibility, and Why Story Flags Alone Are Not a Save
+
+### Supported ordinary save points
+
+- **Field Save & Church Record:** Save settled walking visits as unified v6 snapshots (while
+  continuing to read older legacy v1/v3 field anchor saves). Saving is refused while riding,
+  mid-cutscene, inside shops/services, or during unfinished movement.
+- **Battle Save:** Saves an unfinished connected campaign battle at settled player movement
+  (before confirming a move or action) and resumes at that exact actor's turn. Unlike the original
+  game's consumable suspend file, Battle Continue is reusable in the remake. Saving is refused
+  during animations, enemy turns, or mid-action resolution.
+- **Explicit non-goals here:** No autosave, cloud sync, mid-script suspension, or original Mega
+  Drive SRAM import.
+
+### How content updates interact with older saves
+
+Every save checks its format version, checksum, compatible package/rules identity, and historical
+roster revision before replacing the active session:
+
+- **Supported forward roster upgrades:** Older field and battle saves from earlier campaign
+  packages (roster revisions 1–10 and later accepted additions) automatically initialize newly
+  added allies on Continue while keeping existing members' levels, stats, equipment, flags, and
+  both RNG streams intact.
+- **Incompatible edits fail safely:** If a content change breaks compatibility checks or removes
+  referenced definitions, Continue rejects the slot cleanly instead of loading a half-broken
+  party. Ordinary slot overwrites also rotate the previous primary file into an adjacent `.bak`
+  backup.
+- **Keep real player data isolated:** Keep manual play profiles under
+  `local/player-data/saves/<profile>/` (with pre-migration backups in
+  `local/player-data/backups/`), read-only regression seeds in
+  `local/player-data/fixtures/<scenario>/slotN.json`, and every automated Debug run in a fresh
+  `local/runs/<owner>/<run>/` directory outside Git.
+
+### Why story flags alone cannot reconstruct a save
+
+Story flags tell a map *which town population, door state, or event branch applies*, but they
+**cannot** uniquely determine:
+
+- who carries or equips an item (or what sits in the Caravan Depot or Deals);
+- party levels, earned stat growth, current HP/MP, learned spells, or gold;
+- live RNG seeds or one-time battle drop bits;
+- mid-script cursors, live moved NPCs, or active battle turn queues.
+
+When you need a mid-campaign starting point, choose an existing entry from the
+[Pre-voyage Debug starts and showcase table](../../../../remake/docs/application/pre-voyage-campaign.md#proposed-non-battle-debug-starts)
+and check the [campaign flag indexes](../../../../remake/docs/content/campaign-flags.md) instead
+of hand-editing flags inside a captured snapshot (hand-editing a settled snapshot breaks the link
+between the map setup and the captured live actors).
+
+## 4. Modern Debug Toolbox vs. Original Mega Drive Debug
+
+### Modern remake Debug: defaults, safety, and exact launch boundaries
+
+- **Off by default for ordinary players:** The local Debug listener is disabled unless
+  `SF2_DEBUG_PORT` is explicitly set (`1`–`65535`) and binds strictly to `127.0.0.1`. A local
+  Windows Release export candidate can also enable the same listener when launched with
+  `SF2_DEBUG_PORT` and isolated `SF2_SAVE_ROOT`/`SF2_SAVE_NAMESPACE` settings; this does **not**
+  imply that arbitrary public or commercial distributions ship with Debug enabled.
+- **Safe defaults in `remake/tools/debug_dev.py`:** Every launch requires **one explicit starting
+  target**, a **fresh, non-existing `--run-dir` outside Git** (with no symlinks or junctions), and
+  a valid `--port`. On Windows, it launches on a **separate unshown desktop** with background
+  clock enabled and Godot's **silent `Dummy` audio driver**. Non-Windows platforms currently
+  require `--foreground`.
+- **Semantic control, not a cheat setter:** Over the v2 TCP port, clients read live state,
+  projections, layout, and audio (`observe ...`) and submit the **same gameplay actions** a player
+  can take (`field`, `story`, `battle`, `menu`, `opening skip`, `witch skip`). There is no
+  mid-session flag/HP injection command. When focus pauses playback (Run in Background Off),
+  `clock run N` advances 1–120 ordinary process frames cleanly.
+
+| Starting target (choose exactly one) | What it mounts | Allowed / required modifiers in `debug_dev.py` |
+| --- | --- | --- |
+| `--save <path>` | Restores a read-only save seed directly (no Title/Witch) | Optional `--save-output` writes in-game Save to `staged-save.json` beside logs; `--settings`, `--foreground`, `--audio`, `--movie` (with `--audio`). |
+| `--scenario <path>` | Launches a self-contained public authored package | Does **not** auto-load private shared media unless `--selection` or `--shared-root` is explicitly supplied; supports `--settings`, `--foreground`, `--audio`, `--movie` (with `--audio`). |
+| `--field <path>` / `--battle <path>` | Controlled private exploration or battle start file | Auto-loads tracked four-role media selection when `SF2_SHARED_INPUT_ROOT` is set; supports `--settings`, `--foreground`, `--audio`, `--movie` (with `--audio`). |
+| `--campaign-field <path>` | Controlled full-campaign scene start (e.g., `slade-join.json`, `castle-quake.json`) | Same media selection as New Game; builds initial party from declared flags with baseline stats and zero gold. |
+| `--entry` | Explicit Opening → Title → Witch flow | Only target that allows `--journey` (editable preferences) or `--continue-journey <sibling-run>` (reuses prior journey saves/preferences; incompatible with `--journey` and `--settings`). `--fixture-slot <slotN.json>` requires `--entry --journey`. |
+| `--opening-act <1..4>` | Plays one opening act, then hands off to Title | Requires registered `SF2_PRIVATE_OPENING_CONTENT` (resolved via `selection.json` + `SF2_SHARED_INPUT_ROOT`); supports `--foreground`, `--audio`, `--movie` (with `--audio`). |
+
+### Original Mega Drive Debug is NOT the remake's Debug toolbox
+
+The original USA Mega Drive ROM contains static developer routines—`DebugModeBattleTest`,
+`CheatModeConfiguration`, and `DebugModeActionSelect` (for example, joining all 29 allies,
+setting Bowie's stats to 99, or jumping straight into battle tests). Those routines are
+**historical original-game evidence** documented in the
+[Debug Control Flow Contract](../../contracts/system/debug-control-flow.md), where natural player
+reach, UI appearance, and runtime side effects remain **Unknown**. They are **not** implemented
+as the remake's modern Debug port and do not require shipping a player-facing cheat menu.
+
+## 5. Layered Trace: Design Goal to Technical Owner
+
+| Design question | Mechanism slice | Authoritative English owner | Current support & explicit limits |
+| --- | --- | --- | --- |
+| Content edit vs. engine code? | Content admission, profiles, and deterministic rules | [Gameplay rules](../../../../remake/docs/domain/gameplay-rules.md) · [Profiles and trust](../../../../remake/docs/content/profiles-and-trust.md) · [Campaign items](../../../../remake/docs/content/campaign-items.md) | Editing numbers, text, placements, shops, and supported effects works in content; new mechanics or unimplemented services reject upfront until implemented in code. |
+| Who owns live state & determinism? | Single `GameSession`, modular monolith, disposable Godot view | [Architecture](../../../../remake/docs/architecture.md) · [ADR 0019](../../../decisions/0019-state-and-content-driven-remake-engine.md) · [Session and programs](../../../../remake/docs/application/session-and-programs.md) | Deterministic for identical content, rule build, start state, RNG seeds, and inputs; no cross-version or arbitrary state-injection guarantee. |
+| Will old saves keep working? | Unified field v6 snapshots, Battle Save/Continue, profile isolation | [Opening session lifecycle](../../../../remake/docs/application/opening-session-lifecycle.md) · [Battle Save and Continue](../../../../remake/docs/application/battle-save-and-continue.md) · [Local private inputs](../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) | Settled field/battle saves, rotating `.bak` backups, and historical roster upgrades (revisions 1–10+) supported; no autosave, cloud sync, mid-script save, or original SRAM import. |
+| How to launch & drive Debug? | Local v2 TCP port, `debug_dev.py`, effects-only recording, Windows export | [Local game debug port](../../../../remake/docs/verification/debug-port.md) · [Pre-voyage Debug starts](../../../../remake/docs/application/pre-voyage-campaign.md#proposed-non-battle-debug-starts) · [Audio recording](../../../../remake/docs/godot/audio.md#effects-only-recording) · [Windows candidate](../../../../remake/docs/windows-local-candidate.md) | Off by default for players; hidden Windows desktop + silent Dummy audio defaults; explicit targets & modifiers only; no mid-session cheat setters; non-Windows needs `--foreground`; Movie Maker caps at 54,000 frames @ 60 fps and needs `--audio`. |
+| What about original ROM debug menus? | Historical static control-flow contract | [Debug Control Flow Contract](../../contracts/system/debug-control-flow.md) | **Confirmed static** ROM structure only; natural reach, UI, and runtime behavior remain **Unknown**; completely separate from remake Debug tooling. |
+
+## Basis & Boundaries
+
+- **Evidence labels:** **Confirmed** claims trace to linked static owners, code, or recorded
+  observations; **Unknown** marks unresolved original or unobserved runtime behavior (such as
+  original ROM debug reach, human listening acceptance, or passive startup of a never-activated
+  hidden window). See [Three-Layer Boundary](../../documentation-roadmap.md#three-layer-boundary).
+- **Playable remake scope:** Current campaign playability lives in
+  [Remake Capability Status](../../../../remake/docs/capability-status.md#campaign-feature-trace).
+  This page is a designer-facing L2 map, not a full contributor quickstart (`#2385`), a bulk
+  engineering-doc cleanup (`#2383`), or a UI/UX overview (`#2386`).
+- **Publication boundary:** Maintained in the canonical repository first (`#2358`); live Wiki
+  synchronization happens separately after review. Return to the
+  [Remake Design Map](../../design-map.md).
