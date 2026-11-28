@@ -5,6 +5,9 @@ handoffs required by [the campaign issue](https://github.com/FrankHZ/md-sf2-reve
 Cross-chapter acceptance is **High** because encounter selection, field reload, recruitment and
 saved progress share party state. A local rule or content change uses **Standard** scope.
 
+The current departure uses separate Map44, Map66, Map73 and Map14 views. The
+[continuous voyage design](continuous-voyage-design.md) proposes a shared world-map camera for that route.
+
 The [Map14 plank and first deck exchange](map14-plank-deck.md) continues from Stage D with the same
 party, ordinary Map58 Continue, and a recompiled private content selection. The
 [Battle08 and New Granseal handoff](battle08-new-granseal.md) continues this route.
