@@ -150,7 +150,7 @@ internal sealed partial class BattleSceneView : Control
         _state = state; _elapsed = _revealed = 0; _frameIndex = _logicalReaction = -1; _completed = _sceneMusicStarted = false; _frames = []; _animationIndex = null;
         try
         {
-            _laser.Hide(); _aura.Hide(); ResetRasterEffects();
+            _laser.Hide(); _aura.Hide(); ResetRasterEffects(state);
             if (_detox.Active && state.Phase is BattleScenePhase.ActorExit or BattleScenePhase.Reward or BattleScenePhase.End)
                 _detox.Reset();
             if (_detox.Active && state.Phase == BattleScenePhase.SpellStop) _detox.Stop();
@@ -335,10 +335,11 @@ internal sealed partial class BattleSceneView : Control
         ArrangeStatus(state);
     }
 
-    private void ResetRasterEffects()
+    private void ResetRasterEffects(BattleSceneState? state = null)
     {
-        _attackSpell.Reset();
         _phoenixWave.Reset();
+        if (state is not null && _attackSpell.ContinueBlaze(state)) return;
+        _attackSpell.Reset();
         _effectBindings.Clear();
     }
 
@@ -357,6 +358,7 @@ internal sealed partial class BattleSceneView : Control
         if (_detox.Active) _detox.Advance(delta);
         if (_debuff.Active) _debuff.Advance(delta);
         if (_desoul.Active) _desoul.Advance(delta, cue => _audio?.PlayBattleEffect(cue));
+        _attackSpell.AdvanceBlazeContinuation(delta);
         AdvanceSummons(delta);
         _revealed += delta * _settings.CharactersPerSecond;
         if (_message.VisibleCharacters >= 0) _message.VisibleCharacters = (int)_revealed;
@@ -382,6 +384,7 @@ internal sealed partial class BattleSceneView : Control
         }
         RefreshMessageHint(state);
         _elapsed += delta;
+        _attackSpell.AdvanceBlazeContinuation(delta);
         if (_desoul.Active && !state.RequiresAcknowledgement) _desoul.Advance(delta, cue => _audio?.PlayBattleEffect(cue));
         bool desoulCast = _desoul.Active && state.Phase == BattleScenePhase.ActionAnimation;
         if (desoulCast)

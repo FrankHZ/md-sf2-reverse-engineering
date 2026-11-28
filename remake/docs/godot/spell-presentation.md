@@ -1076,8 +1076,9 @@ reported at exit. Original timing and foreground visual acceptance (#1456) remai
 
 **Standard scope ([#2105]).** Private Battles04–07 mount BLAZE2 for learned Magic. The same
 cast pose, weapon, backdrop, cast cue 77 and completion token used by BLAZE1 now carry a
-medium ground flame and ten small falling meteors with impacts. Subsequent reactions show the
-actual recipient in order. A missing rank-2 mount uses the existing primitive effect.
+medium ground flame and ten small falling meteors with impacts. In an area cast the flame stays
+visible through the ordered recipient reactions and ends before rewards. A missing rank-2 mount
+uses the existing primitive effect.
 Packages with a rank-2 namespace require all six correctly sized rasters.
 
 **Confirmed source composition.** The BLAZE2 row in `spelldefs.asm` uses
@@ -1165,6 +1166,48 @@ Godot reported ObjectDB exit warnings after control returned, with no session, s
 
 **Unknown.** Natural pre-voyage learning and casting, a live mirrored BLAZE2 caller, original
 timing, and foreground visual acceptance [#1456]. Equipment Use rules are accepted under [#2268](../domain/equipment-use-repair-design.md#whole-game-equipment-agreement-2268); its original effect playback remains a separate [#2104] boundary.
+
+### Area-cast flame lifetime #2409
+
+**Confirmed source structure.** At the pinned SF2DISASM revision, `WriteBattlesceneScript` calls
+`battlesceneScript_PerformAnimation` once, then loops over `battlesceneScript_SwitchTargets` and
+`battlesceneScript_ApplyActionEffect`. For opponents, the enemy switch updates the last enemy and
+emits the wait and sprite swap on the same scene side. The BLAZE update alternates the ground flame
+and recycles meteor slots while its active word is set. After the recipient loop,
+`battlesceneScript_End` issues `endAnimation`. Handler `bsc0D_endAnimation` signals stop and waits
+for the update toggle to clear before restoring palettes.
+[Action order](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/battleactionsengine_1.asm#L97) ·
+[Enemy switch](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/animateaction.asm#L111) ·
+[Flame update](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlescenes/animation/update/blaze.asm#L11) ·
+[Stop](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlescenes/battlesceneengine_0.asm#L1483)
+
+**Remake playback.** Prepared flame variations 2–4 keep one effect clock and raster binding
+when the committed action has multiple recipients. The existing cast pose cues the first
+meteor pass and finishes on its existing animation token. The ground flame stays visible and
+the modern meteor sequence cycles through the recipient switches, reactions and their messages.
+The same side anchor serves the incoming sprite. Leaving recipient delivery retires the effect
+before wear, rewards or scene exit. The continuation uses the battle playback clock during
+timed phases and the reading clock during acknowledgement waits. Single-recipient casts use
+the finite cast interval. Learned spells, aliases and equipment share the prepared selector.
+Cast audio and settlement follow the single action committed by the session.
+
+**Confirmed native observation.** Use the Battle04 Kazin rank-2 inputs above and the four-role
+media selection. For direct script startup leave `SF2_PRIVATE_OPENING_CONTENT` unset so the
+opening does not own input. Run the same `engine_prepared_blaze_observation.gd` from the
+locked Debug build on an isolated, muted desktop. With the current selection, the baseline
+drew the initial meteor pass and projected a hidden, empty effect on both reaction tokens.
+The fixed Original pass drew the 24×48 flame on each reaction; the HD pass with Reduced Flash
+and a held 1.5× cast used the 96×192 first flame texture on both. The effect age increases
+through the switch and the reward projection has retired it. Each pass paid MP 13→7 once,
+registered one hit each (HP 1→0 and 11→3), awarded one kill, 49 EXP and 50 gold, and opened
+Bowie's action menu. For the single-target case omit the enemy-2 position override and set
+`SF2_BLAZE_SINGLE_TARGET=1`. It draws the initial pass and retires by the sole reaction.
+The HD repeat passed and the measured working set reached 2.09 GiB against a 2 GiB budget.
+The remaining repeat was stopped. The earlier single-target receipt remains the witness.
+
+**Unknown.** Exact retail timing and palette behavior, natural reach and human visual
+acceptance. The area continuation readback covers the learned selector-33 caller; other
+caller paths share the selector binding and keep their existing acceptance boundaries.
 
 ## HEAL spell scenes
 
@@ -2097,8 +2140,9 @@ six-tick straight intervals, side bounds X32–160 or128–256, Y32–112 and wa
 1.67s for v3 and1.8s for v4. Each selected meteor slot flies and impacts once. Dragon motion
 uses floating-point trigonometry and a local deterministic visual RNG; it cannot consume
 session RNG. This is source composition/steering on the modern clock, not a reproduction of
-original fixed-point rounding, random streams, looping until scene-script stop, palette flashes,
-per-frame flicker or hardware timing. Reduced Flash holds the first flame/meteor/impact raster
+original fixed-point rounding, random streams, palette flashes, per-frame flicker or hardware
+timing. [Area-cast flame lifetime](#area-cast-flame-lifetime-2409) describes the modern loop
+through recipient delivery. Reduced Flash holds the first flame/meteor/impact raster
 and uses smooth fading. Cast cue77 remains the existing audio boundary; original per-meteor
 hover/impact cues and exact audio timing are **Unknown**. None of these choices changes ordered
 reactions, death, rewards, payment, wear or continuation tokens.
