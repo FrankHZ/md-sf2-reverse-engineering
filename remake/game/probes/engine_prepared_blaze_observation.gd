@@ -5,6 +5,8 @@ var frames_seen: Dictionary = {}
 var flights: Dictionary = {}
 var impacts: Dictionary = {}
 var reactions: Array = []
+var reaction_flames: Dictionary = {}
+var stopped := false
 var animation_token = null
 var first_projection: Dictionary = {}
 var last_effect_age := 0.0
@@ -12,6 +14,7 @@ var effect_draw_count := 0
 var rate_seen := false
 var shift := false
 var rank_two := OS.get_environment("SF2_BLAZE_RANK") == "2"
+var single_target := OS.get_environment("SF2_BLAZE_SINGLE_TARGET") == "1"
 var held_rate := OS.get_environment("SF2_BLAZE_HELD_RATE") == "1"
 const SECOND_TARGET = "enemy-2"
 var phases: Dictionary = {}
@@ -56,15 +59,40 @@ func observe_rank_two(s: Dictionary) -> void:
     check(s.allyVisible and s.enemyVisible and s.weaponVisible and s.backgroundVisible and s.groundVisible,
         "caster, first recipient, weapon, background and ground remain visible")
     check(effect.selector == 33 and effect.variation == 2 and effect.target == target_id and
-        effect.targets == [target_id, SECOND_TARGET], "source BLAZE2 selector and ordered recipients")
-    check(s.allyResource == "ally4-palette0/frame3" and s.animationIndex == 4 and not prepared.targetIsAlly and
+        effect.targets == ([target_id] if single_target else [target_id, SECOND_TARGET]), "source BLAZE2 selector and ordered recipients")
+    check(str(s.allyResource).ends_with("ally4-palette0/frame3") and s.animationIndex == 4 and not prepared.targetIsAlly and
         prepared.reducedFlash == reduced, "Kazin's ordinary pose and opponent-side composition")
     animation_token = s.waitToken
     first_projection = {"ally":s.allyResource, "enemy":s.enemyResource, "weapon":s.weaponResource,
-        "background":s.background, "ground":s.ground, "duration":prepared.duration}
+        "background":s.background, "ground":s.ground, "duration":prepared.duration,
+        "target":effect.target, "token":s.waitToken, "sprites":prepared.sprites}
     await key(KEY_ENTER)
     check(scene().scene.waitToken == animation_token, "early Confirm preserves the BLAZE2 animation token")
     if held_rate: hold_rate(true)
+
+func observe_rank_two_reaction(s: Dictionary) -> void:
+    var effect = s.attackSpell
+    if reactions.is_empty() or reactions.back().token != s.waitToken:
+        check(s.displayedAlly == caster_id and s.allyVisible and s.enemyVisible and s.backgroundVisible and
+            s.groundVisible, "live reaction follows the current recipient")
+        reactions.append({"token":s.waitToken, "target":s.displayedEnemy, "raster":s.enemyResource,
+            "amount":s.reactionAmount, "drawCountAtEntry":0 if effect == null else effect.drawCount})
+    if single_target:
+        check(effect == null or not effect.visible, "single-target flame retains its finite cast interval")
+        return
+    if effect == null or reaction_flames.has(s.displayedEnemy) or not effect.visible or \
+        effect.preparedBlazeTwo == null or effect.drawCount <= reactions.back().drawCountAtEntry:
+        return
+    for sprite in effect.preparedBlazeTwo.sprites:
+        if sprite.resource.begins_with("blaze-2/flame-") and sprite.opacity > 0 and \
+            sprite.textureWidth > 0 and sprite.textureHeight > 0:
+            check(effect.target == s.displayedEnemy and s.reactionTarget == s.displayedEnemy,
+                "continued flame is projected with the current reaction target")
+            check(sprite.x == 68 and sprite.y == 96 and (not reduced or sprite.resource.ends_with("-0")),
+                "continued flame preserves the recipient-side anchor and Reduced Flash")
+            reaction_flames[s.displayedEnemy] = {"token":s.waitToken, "phase":s.phase, "age":effect.elapsed,
+                "drawCount":effect.drawCount, "sprite":sprite}
+            return
 
 func settle() -> Dictionary:
     for step in range(1800):
@@ -85,11 +113,11 @@ func settle() -> Dictionary:
                 if not rank_two:
                     check(s.displayedAlly == (target_id if enemy_cast else caster_id) and
                         s.displayedEnemy == (caster_id if enemy_cast else target_id), "current caster and recipient")
-            if rank_two and s.phase == "Reaction" and (reactions.is_empty() or reactions.back().token != s.waitToken):
-                check(s.displayedAlly == caster_id and s.allyVisible and s.enemyVisible and s.backgroundVisible and
-                    s.groundVisible and s.attackSpell.preparedBlazeTwo == null, "live reaction follows the current recipient")
-                reactions.append({"token":s.waitToken, "target":s.displayedEnemy, "raster":s.enemyResource,
-                    "amount":s.reactionAmount})
+            if rank_two and s.phase == "Reaction":
+                observe_rank_two_reaction(s)
+            if rank_two and s.phase in ["Reward", "RewardMessage", "GrowthMessage", "GoldMessage", "End"]:
+                stopped = true
+                check(s.attackSpell == null or not s.attackSpell.visible, "flame retires before reward or exit")
             if rank_two and s.phase == "ActionAnimation" and s.attackSpell != null:
                 rate_seen = rate_seen or current.pacing.input.rate == 1.5
                 await observe_rank_two(s)
@@ -194,18 +222,27 @@ func check_rank_two(initial: Dictionary, next: Dictionary) -> void:
     check(flights.size() == 10 and impacts.size() == 10, "all ten meteors fall and reach impact")
     check(last_effect_age > first_projection.get("duration", INF) - 0.05, "animation token covers the final impact")
     check(rate_seen == held_rate and next.pacing.input.rate == 1, "held acceleration stays in playback and releases")
-    var hits := events.filter(func(e): return e.Kind == "hp")
+    var targets := [target_id] if single_target else [target_id, SECOND_TARGET]
+    var casts := events.filter(func(e): return e.Kind == "attack-spell" and e.Actor.Value == caster_id)
+    var hits := events.filter(func(e): return e.Kind == "hp" and e.Actor.Value in targets)
     var commits := events.filter(func(e): return e.Kind == "action-committed" and e.Actor.Value == caster_id)
-    check(reactions.map(func(r): return r.target) == [target_id, SECOND_TARGET] and
-        reactions.map(func(r): return r.raster).size() == 2 and reactions[0].raster != reactions[1].raster,
-        "two ordered reactions show distinct recipient art")
-    check(hits.map(func(e): return e.Actor.Value) == [target_id, SECOND_TARGET] and commits.size() == 1,
-        "one action commits each recipient's damage once and in order")
-    var before := actor(initial, SECOND_TARGET)
-    var after := actor(next, SECOND_TARGET)
-    check(after.hp > 0 and after.hp < before.hp, "second recipient survives the area hit")
+    check(reactions.map(func(r): return r.target) == targets, "reactions follow the selected recipients in order")
+    check(hits.map(func(e): return e.Actor.Value) == targets and commits.size() == 1 and casts.size() == 1,
+        "one cast commits each recipient's damage once and in order")
+    check(stopped, "observed retirement at reward or exit")
+    if not single_target:
+        check(reactions.size() == 2 and reactions[0].raster != reactions[1].raster,
+            "ordered reactions show distinct recipient art")
+        check(reaction_flames.keys() == targets, "both recipients have drawn flames during their reactions")
+        if reaction_flames.size() == 2:
+            check(reaction_flames[target_id].age >= first_projection.duration and
+                reaction_flames[SECOND_TARGET].age > reaction_flames[target_id].age,
+                "one continuously advancing effect crosses the recipient switch")
+        var before := actor(initial, SECOND_TARGET)
+        var after := actor(next, SECOND_TARGET)
+        check(after.hp > 0 and after.hp < before.hp, "second recipient survives the area hit")
     samples.append({"firstProjection":first_projection, "flights":flights.size(), "impacts":impacts.size(),
-        "lastEffectAge":last_effect_age, "drawCount":effect_draw_count, "heldRateSeen":rate_seen, "reactions":reactions, "hits":hits})
+        "lastEffectAge":last_effect_age, "drawCount":effect_draw_count, "heldRateSeen":rate_seen, "reactions":reactions, "reactionFlames":reaction_flames, "stopped":stopped, "hits":hits})
 
 func observe_enemy_cast(initial: Dictionary) -> void:
     var next := initial

@@ -3,7 +3,7 @@ using Godot;
 namespace Sf2.Remake.GodotAdapter.Battles;
 
 // Flame variations keep the retail composition and use the adapter's presentation clock.
-internal sealed class BlazeMeteorEffect(Func<int, BattleSceneRaster> frames, bool targetIsAlly, bool reducedFlash, int variation)
+internal sealed class BlazeMeteorEffect(Func<int, BattleSceneRaster> frames, bool targetIsAlly, bool reducedFlash, int variation, bool continuous = false)
 {
     internal static readonly string[] SmallResources =
     [
@@ -17,6 +17,7 @@ internal sealed class BlazeMeteorEffect(Func<int, BattleSceneRaster> frames, boo
     internal static readonly string[] DragonResources = [.. LargeResources,
         "blaze-dragon/head", "blaze-dragon/body", "blaze-dragon/tail-0", "blaze-dragon/tail-1"];
     internal int Variation => variation;
+    internal bool Continuous => continuous;
     private string[] Resources => variation == 2 ? SmallResources : variation == 3 ? LargeResources : DragonResources;
     private int MeteorCount => variation == 2 ? 10 : variation == 3 ? 14 : 4;
     private const double SpawnInterval = 0.08;
@@ -71,14 +72,15 @@ internal sealed class BlazeMeteorEffect(Func<int, BattleSceneRaster> frames, boo
 
     private IEnumerable<Sprite> Sprites(double age)
     {
-        if (age < 0 || age >= Duration) yield break;
+        if (age < 0 || (!continuous && age >= Duration)) yield break;
+        double cycleAge = continuous ? age % Duration : age;
 
         // table_1A594 / table_1A5BC. The leftward branch flips the meteor artwork.
         int startX = targetIsAlly ? 48 : 80;
         int direction = targetIsAlly ? 1 : -1;
         for (int slot = 0; slot < MeteorCount; slot++)
         {
-            double elapsed = age - slot * SpawnInterval;
+            double elapsed = cycleAge - slot * SpawnInterval;
             if (elapsed < 0 || elapsed >= Flight + Impact) continue;
             int x = startX + 6 + slot * 37 % 82;
             int drift = direction * (61 + slot * 11 % 18);
@@ -103,11 +105,11 @@ internal sealed class BlazeMeteorEffect(Func<int, BattleSceneRaster> frames, boo
             for (int part = 7; part >= 0; part--)
             {
                 int delay = part <= 5 ? part * 3 : 15 + (part - 5) * 2;
-                int tick = Math.Clamp((int)(age * 60) - delay, 0, _dragon.Length - 1);
+                int tick = Math.Clamp((int)(cycleAge * 60) - delay, 0, _dragon.Length - 1);
                 var (point, heading) = _dragon[tick];
                 int texture = part == 0 ? 6 : part <= 5 ? 7 : part == 6 ? 8 : 9;
                 float offset = part == 0 ? 0 : part <= 5 ? 4 : 8;
-                float opacity = (float)Math.Clamp(Math.Min(age * 15, (Duration - age) * 10), 0, 1);
+                float opacity = (float)Math.Clamp(Math.Min(cycleAge * 15, (Duration - cycleAge) * 10), 0, 1);
                 yield return new(texture, point + new Vector2(offset, offset), opacity,
                     part == 0 && heading is >= 64 and < 192);
             }
@@ -116,7 +118,8 @@ internal sealed class BlazeMeteorEffect(Func<int, BattleSceneRaster> frames, boo
             ? targetIsAlly ? new Vector2(172, 112) : new Vector2(68, 96)
             : targetIsAlly ? new Vector2(168, 96) : new Vector2(64, 80);
         int flameFrame = reducedFlash ? 0 : (int)(age * 10) % 2;
-        float flameOpacity = (float)Math.Clamp(Math.Min(age * 15, (Duration - age) * 10), 0, 1);
+        double flameFade = continuous ? age * 15 : Math.Min(age * 15, (Duration - age) * 10);
+        float flameOpacity = (float)Math.Clamp(flameFade, 0, 1);
         yield return new(flameFrame, flame, flameOpacity);
     }
 

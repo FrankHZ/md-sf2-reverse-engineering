@@ -62,7 +62,8 @@ internal sealed partial class AttackSpellView : Node2D
         else if (scene.AttackSpell!.Spell.Value == "blast")
             _blast = new(frames, targetIsAlly, reducedFlash, (scene.AttackAnimationSelector!.Value >> 5) + 1);
         else if (scene.AttackAnimationSelector is 33 or 65 or 97)
-            _blazeMeteors = new(frames, targetIsAlly, reducedFlash, (scene.AttackAnimationSelector.Value >> 5) + 1);
+            _blazeMeteors = new(frames, targetIsAlly, reducedFlash, (scene.AttackAnimationSelector.Value >> 5) + 1,
+                scene.AttackTargets.Count > 1);
         else
         {
             _blaze = frames;
@@ -79,6 +80,25 @@ internal sealed partial class AttackSpellView : Node2D
     {
         _elapsed = age;
         QueueRedraw();
+    }
+
+    internal bool ContinueBlaze(BattleSceneState scene)
+    {
+        // The existing cast continues through recipient changes and result delivery.
+        if (_blazeMeteors is not { Continuous: true } || scene.AttackAnimationSelector != Selector ||
+            scene.IsCurseRecoil || scene.Phase is not (BattleScenePhase.TargetExit or BattleScenePhase.TargetEnter or
+                BattleScenePhase.Reaction or BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage or
+                BattleScenePhase.ItemDroppedMessage or BattleScenePhase.ItemReceivedMessage))
+            return false;
+
+        _scene = scene;
+        return true;
+    }
+
+    internal void AdvanceBlazeContinuation(double delta)
+    {
+        if (_blazeMeteors is { Continuous: true } && _scene!.Phase != BattleScenePhase.ActionAnimation)
+            AdvancePrepared(_elapsed + delta);
     }
 
     internal int? PreparedSound()
