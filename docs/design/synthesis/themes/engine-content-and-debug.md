@@ -11,21 +11,28 @@ Start with the situation closest to what you are trying to do. Every command exa
 placeholders (`<runs>`, `<seed-copy>`) or public tracked paths; never point automated runs at a
 real player save profile.
 
-### 1.1 Tuning equipment numbers vs. adding a new gear effect
+### 1.1 Tuning a weapon's stats vs. changing private campaign gear or adding a new effect
 
-- **When content alone is enough:** Adjusting attack/defense bonuses, weapon range, shop prices,
-  or picking from **already-implemented** effects (such as supported Use spells like `BLAZE`,
-  `HEAL`, `BOOST`, or `SPOIT`, and existing curse or prowess rules) is a **content change**—for
-  example, editing a public authored battle package like
-  `remake/content/authored/battle-equipment.json` or updating the private campaign's static item
-  and shop definitions.
-- **When engine code is required:** Adding a brand-new combat effect, a new special promotion
-  rule, an unimplemented service (such as Mithril smithing), or an unsupported spell family cannot
-  be done in JSON alone. Startup validation fails closed and rejects unsupported entries upfront
-  rather than silently skipping them.
-- **Expected result & limits:** Valid content edits take effect on the next session start without
-  changing engine code; private campaign items still need matching class/weapon art in the
-  encounter's scene package for battle visuals.
+- **Standalone authored design experiment:** A rule implemented for the private campaign does
+  **not** automatically have a general switch in public authored JSON. In a standalone authored
+  battle package such as `remake/content/authored/battle-equipment.json`, weapon definitions
+  expose only **non-cursed** weapons with `attackBonus`, `minimumRange`/`maximumRange` (`1`–`3`),
+  and `classMask` (and reject weapon tables on connected authored packages). When you raise or
+  lower `attackBonus` on an initially equipped weapon in that file, you must also update the
+  wielder's starting `attack` to match `baseAttack` plus that equipped bonus, or load-time
+  validation rejects the package. Likewise, standalone authored `items` rows expose only healing,
+  poison-cure, and retreat—not arbitrary equipment Use spells or cursed gear.
+- **Private campaign content vs. new engine rules:** Full source equipment mechanics (such as
+  curses, prowess, shop prices derived from pinned source records, or exact source-shaped Use
+  bindings like `Indra Staff` and `Black Ring`) belong to the **private campaign pipeline**. Do
+  **not** hand-edit canonical private inputs or try to override private shop prices in JSON;
+  private campaign changes go through their owning producer and validation rules. Adding a
+  brand-new mechanic that neither profile implements yet (such as Mithril smithing or an
+  unimplemented spell family) requires engine code; unsupported capabilities reject explicitly at
+  load time or when reached during execution rather than silently falling back.
+- **Expected result & limits:** Valid standalone authored edits take effect on the next session
+  start without touching C# or private data; private campaign gear still needs matching
+  class/weapon art in the encounter's scene package for battle visuals.
 - **Technical owners:** [Gameplay rules](../../../../remake/docs/domain/gameplay-rules.md) ·
   [Profiles and trust](../../../../remake/docs/content/profiles-and-trust.md) ·
   [Campaign items](../../../../remake/docs/content/campaign-items.md).
@@ -127,26 +134,36 @@ collaboration decisions, think of four distinct jobs:
 
 ### What "content-driven" does—and does not—mean
 
-- **Content-driven means:** Within capabilities the engine already implements, you can change
-  dialogue, pickups, shop inventories, enemy placements, terrain legends, actor stats, or valid
-  script steps in content files without writing C# or adding scenario-specific engine branches.
-- **Content-driven does NOT mean "everything works without code":** New status mechanics, new
-  script operations, unimplemented town services (such as Mithril smithing), or unsupported battle
-  rules require explicit engine work. Unsupported data fails visibly at load or execution rather
+- **Content-driven means:** Within the fields that a given content profile actually exposes (for
+  example, standalone authored weapon `attackBonus`/range, terrain legends, placements, or
+  supported dialogue and pickups), you can iterate in data files without adding scenario-specific
+  engine branches.
+- **Content-driven does NOT mean "everything is editable in JSON" or "private rules are general
+  authored switches":** An effect implemented for the private campaign (such as cursed weapons,
+  source-derived shop prices, or specific ring/staff Use bindings) is only available through that
+  private producer and validation path—not as an arbitrary authored toggle. New mechanics,
+  unimplemented script operations, or missing services (such as Mithril smithing) require engine
+  code; unsupported data rejects explicitly either at load time or when reached during play rather
   than falling back silently.
 
 ### What determinism actually requires
 
-Two runs behave identically **only** when they share all five prerequisites:
+Two runs reach the exact same gameplay state **only** when they share all five prerequisites:
 
 1. the exact same validated content definitions and rule build;
 2. the exact same starting state (party, vitals, equipment, story flags, positions, battle queue);
 3. the exact same RNG seeds (both gameplay streams);
-4. the exact same sequence of player commands;
+4. the exact same accepted **semantic command stream—including logical simulation ticks, text
+   polls, and presentation/music completion ordering**, not merely the same player button or
+   choice order (for example, field service ticks advance entity actions and polling field text
+   advances the main RNG seed);
 5. no unhandled content or capability failure along the way.
 
-Do **not** assume that saves or scripted inputs remain identical across different engine versions,
-edited content definitions, or hand-edited snapshot fields.
+Because logical ticks and completion timing are semantic inputs, two runs with the same starting
+seeds and the same button order can still diverge if service timing or completion order differs.
+Likewise, physical key timing, window focus, frame pacing, and wall-clock video output are **not**
+automatically identical—and you should never assume identical replay across different engine
+versions, edited content definitions, or hand-edited snapshot fields.
 
 ## 3. Saves, Compatibility, and Why Story Flags Alone Are Not a Save
 
@@ -240,8 +257,8 @@ as the remake's modern Debug port and do not require shipping a player-facing ch
 
 | Design question | Mechanism slice | Authoritative English owner | Current support & explicit limits |
 | --- | --- | --- | --- |
-| Content edit vs. engine code? | Content admission, profiles, and deterministic rules | [Gameplay rules](../../../../remake/docs/domain/gameplay-rules.md) · [Profiles and trust](../../../../remake/docs/content/profiles-and-trust.md) · [Campaign items](../../../../remake/docs/content/campaign-items.md) | Editing numbers, text, placements, shops, and supported effects works in content; new mechanics or unimplemented services reject upfront until implemented in code. |
-| Who owns live state & determinism? | Single `GameSession`, modular monolith, disposable Godot view | [Architecture](../../../../remake/docs/architecture.md) · [ADR 0019](../../../decisions/0019-state-and-content-driven-remake-engine.md) · [Session and programs](../../../../remake/docs/application/session-and-programs.md) | Deterministic for identical content, rule build, start state, RNG seeds, and inputs; no cross-version or arbitrary state-injection guarantee. |
+| Content edit vs. engine code? | Content admission, profiles, and deterministic rules | [Gameplay rules](../../../../remake/docs/domain/gameplay-rules.md) · [Profiles and trust](../../../../remake/docs/content/profiles-and-trust.md) · [Campaign items](../../../../remake/docs/content/campaign-items.md) | Iterate only within the fields exposed by that profile (e.g., standalone authored non-cursed weapon `attackBonus`/range + consistent initial `attack`); private campaign items/prices stay with their owning producer rather than free JSON edits; unsupported rules reject at load or execution. |
+| Who owns live state & determinism? | Single `GameSession`, modular monolith, disposable Godot view | [Architecture](../../../../remake/docs/architecture.md) · [ADR 0019](../../../decisions/0019-state-and-content-driven-remake-engine.md) · [Session and programs](../../../../remake/docs/application/session-and-programs.md) | Deterministic for identical content, rule build, start state, RNG seeds, and accepted semantic command stream (including logical ticks and presentation/music completions); physical key timing, focus, frame pacing, wall-clock video, cross-version runs, and arbitrary state edits are not guaranteed identical. |
 | Will old saves keep working? | Unified field v6 snapshots, Battle Save/Continue, profile isolation | [Opening session lifecycle](../../../../remake/docs/application/opening-session-lifecycle.md) · [Battle Save and Continue](../../../../remake/docs/application/battle-save-and-continue.md) · [Local private inputs](../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) | Settled field/battle saves, rotating `.bak` backups, and historical roster upgrades (revisions 1–10+) supported; no autosave, cloud sync, mid-script save, or original SRAM import. |
 | How to launch & drive Debug? | Local v2 TCP port, `debug_dev.py`, effects-only recording, Windows export | [Local game debug port](../../../../remake/docs/verification/debug-port.md) · [Pre-voyage Debug starts](../../../../remake/docs/application/pre-voyage-campaign.md#proposed-non-battle-debug-starts) · [Audio recording](../../../../remake/docs/godot/audio.md#effects-only-recording) · [Windows candidate](../../../../remake/docs/windows-local-candidate.md) | Off by default for players; hidden Windows desktop + silent Dummy audio defaults; explicit targets & modifiers only; no mid-session cheat setters; non-Windows needs `--foreground`; Movie Maker caps at 54,000 frames @ 60 fps and needs `--audio`. |
 | What about original ROM debug menus? | Historical static control-flow contract | [Debug Control Flow Contract](../../contracts/system/debug-control-flow.md) | **Confirmed static** ROM structure only; natural reach, UI, and runtime behavior remain **Unknown**; completely separate from remake Debug tooling. |
