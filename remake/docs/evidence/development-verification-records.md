@@ -1,0 +1,413 @@
+# Development and Verification — Historical Slice Observation Records
+
+> - **Current commands, gates, and verification rules:** [`../development-and-verification.md`](../development-and-verification.md)
+> - **Human setup and launch routes:** [`../quickstart.md`](../quickstart.md) ([中文上手指南](../quickstart.zh-CN.md))
+> - **Pre-split verbatim source:** [`remake/docs/development-and-verification.md` at `50e4c61e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/50e4c61e0ceedff7502104b4fe8fab340a9c336c/remake/docs/development-and-verification.md)
+
+This page preserves per-slice native observation recipes, single-run measurements, completed
+failures, and retained Unknowns moved out of [`development-and-verification.md`](../development-and-verification.md)
+during `#2383` Phase A. **Do not append future unrelated tickets here**—record new slice results
+in their owning feature/mechanism doc or PR handoff. Moving a record here never upgrades a failure
+to PASS or turns a controlled witness into natural original reach.
+
+## Shared Environment and Probe Convention
+
+Unless a section below overrides a flag or launcher, every historical native observation below
+followed these common rules:
+
+- Load `./local/private-inputs.ps1` in the launching shell, force `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`,
+  reuse the worktree's locked `DOTNET_BIN`, shared `DOTNET_CLI_HOME`, and pinned `GODOT_BIN`, and
+  build `remake/game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore` from `remake/`.
+- Run one serial headless/background Godot process (`--headless --audio-driver Dummy --fixed-fps 60`
+  or `--max-fps 60`) against a fresh ignored worktree-local run directory for `APPDATA`,
+  `LOCALAPPDATA`, `TEMP`/`TMP`, logs, and JSON output.
+- Probes submit ordinary mapped input and inspect live session/presenter state, projections, and
+  errors—no post-start gameplay setters, fabricated completions, or screenshots.
+- Engine/adapter checks used `uv run sf2 verify engine`, `uv run sf2 verify adapter`, and
+  `uv run sf2 verify plan --base origin/main --head HEAD` plus exact-head CI. Completed failures
+  remain preserved; passing narrow reruns do not erase prior red aggregates.
+- Retained cross-slice boundaries unless superseded by a named owner: twelve `#1047` unresolved
+  comparisons, paused `#638`, closed `#1716` native shutdown/ObjectDB warnings (user stopped
+  investigation; **not** a confirmed fix), and **Unknown** natural original timing / hardware
+  presentation / human aesthetic approval.
+
+---
+
+## Pre-voyage Chinese consumer observation
+
+Owned by the [finite admission agreement](../application/pre-voyage-chinese-admission.md) (806
+pre-voyage world IDs, six entry aliases, 51 names; extended by [Battle08](../application/battle08-new-granseal.md)
+and [eastern Parmecia](../application/new-granseal-east-shrine.md) to 1,010 world messages and
+65 names; `--scope pre-voyage` selects the prior catalog). Keep sole corpora and historical
+209/six-alias catalogs read-only.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run python -m sf2tool.remake_localization --world $world --corpus $corpus --names $names `
+  --entry $entry --upstream $pinnedSource --previous-world $previousWorld `
+  --previous-entry $previousEntry --output local/current-catalog
+```
+
+- **Checks:** `LocalizationDisplayTests` plus `ExplorationTextWaitTests`, `Battle01ToBattle02Tests`,
+  `PartyDetailsQueryTests`, `BattleGiveSessionTests`, `BattleDiscardSessionTests`, and
+  `BattleSceneDisplayIdentityTests`/`BattleSceneTests`; `uv run sf2 verify adapter`; prior
+  executable rejecting new shape with `overlay-unavailable` while accepting retained 209-row catalog.
+- **Native probe:** `probes/PreVoyageLocalizationObservation.cs` admits the real world through
+  `OpeningNewGameReader` and production `GameSession.Start` (no field mutation or catalog
+  injection). Covers ordinary entry/aliases, Settings Apply/Cancel, fresh restart, custom name
+  equal to canonical, Talk/calibrated480, 662/663 source-zone flow, join446 NAME/CLASS, Kiwi
+  choice/no/cancel/wide name, Search4065 breaks, Party, Galam Shop, item-use/HEAL, enemy card/field
+  identity, and equivalent paused boundaries across language Apply with unchanged disposable save
+  bytes.
+- **Budget & limits:** candidate <128 KiB (one 118 MB world read), reports <32 MiB, serial native
+  <=60 s; ObjectDB exit warnings remain **Unknown** (`#1716`). Connected battle Discard remains
+  separate.
+
+## Ordinary clock and save entry
+
+Owned by [ordinary exploration clock and save boundary](../application/session-and-programs.md#ordinary-exploration-clock-and-save-boundary).
+Focused unit filter: `FullyQualifiedName~OrdinaryFieldTimeTests|FullyQualifiedName~ExplorationSessionTests|FullyQualifiedName~OpeningSaveTests|FullyQualifiedName~OpeningRestoreTests`
+(note: `PrivateSourceAiTests` requires `SF2_PRIVATE_CONTROLLED_START` pointing to
+`remake/reference/inputs/battle01-player-ready.json`, not an entry-observation controlled party).
+
+### Native reproduction
+
+Tracked observer: [`engine_ordinary_time_observation.gd`](../../game/probes/engine_ordinary_time_observation.gd),
+output via `SF2_EXPLORATION_OBSERVATION_OUTPUT`, cases via `SF2_CLOCK_CASE`. Disposable slot 1
+prepared via `OpeningNewGameReader`/`GameSession.Start`/`CaptureSave`/`OpeningSaveJson.Write`
+(main/thinking seeds `305441741`/`305397760`, recipe `map3-joined`, Map3 `(32,13)` facing 1, gold
+60, `ally-0,ally-1,ally-2`, flags `0,1,2,32,33,34,66,67,80,600,602,603`).
+
+```powershell
+$env:SF2_CLOCK_CASE = 'field'
+$env:SF2_SAVE_NAMESPACE = $disposableNamespace
+$env:SF2_EXPLORATION_OBSERVATION_OUTPUT = (Join-Path $runRoot 'native.json')
+& $env:GODOT_BIN --headless --fullscreen --path remake/game --rendering-method gl_compatibility `
+  --audio-driver Dummy --resolution 1920x1080 --fixed-fps 60 --max-fps 60 `
+  --script res://probes/engine_ordinary_time_observation.gd -- --input-settings $englishInputSettings
+```
+
+- **Cases covered:** `field` (standing sprites, held V, release walk, menu/direct/Church Save,
+  Cancel, conservative Quit), `continue` (synchronous progress equality), `focus` (visible launch
+  without `--headless`, OS focus freeze/return), `quit-pending`, `pause-pending`, `partition-a` vs.
+  `partition-b` (1 vs. 3 steps per callback reaching tick 88 and main seed `3593120717`,
+  `abs(tickDebtA-tickDebtB) < 1e-12`), `clock-policy` (animation-only vs. RNG Quit warnings, slow
+  callback 4-step cap, retained half-step debt), plus prelaunch controlled world copy (`budget`,
+  `transition`, `music` with entity141 flag 651 `clock-stress`, step `(33,13)` `clock-transition`,
+  `clock-music` text 65000 `MUSIC_JOIN` `modernEndStep=6`).
+- **Confirmed results & preserved failures:** 206 focused tests passed; earlier completed failures
+  retained (unrepresentative follower fixture, old sprite-counter expectations, native setup/focus/
+  content errors, exact float-debt comparison). Committed-plan aggregate completed 2,140 PASS /
+  2 SKIP / 3 FAIL (Caravan stationary-counter + 2 Battle01 `SF2_PRIVATE_CONTROLLED_START` input
+  mismatches; their 3 owning classes later passed 22 checks). Native runs retained 2–6 ObjectDB
+  exit warnings (**Unknown** cause). Universal follower convergence, original offscreen cadence,
+  and text-idle policy remain **Unknown**.
+
+## Galam shop and supply observation
+
+Owned by [finite purchased supplies and DETOX1](../domain/gameplay-rules.md#finite-purchased-supplies-and-detox1)
+and [private admission](../content/profiles-and-trust.md#finite-galam-shop-admission).
+Unit checks: `ShopServiceTests`, `PoisonCureTests`,
+`OpeningSaveTests.CompletedShopResourcesUseTheExistingSavePayloadAndRestoreAuthority`, optional
+`GalamShopContentTests` (`SF2_GALAM_WORLD` + `party.json`, `start-item.json`, `start-weapon.json`,
+`start-default.json` at Map16 F663 `(35,26)` entity144 / `(39,26)` entity135 / default `(17,22)`).
+
+- **World producer:** `uv run python -m sf2tool.remake_exploration_content --canonical $canonicalMapExport --upstream $pinnedSource --selection remake/reference/inputs/galam-shop-programs.json --output local/galam/world.json` (plus `--rom-path` and `--presentation-root` for native audio/rendering; Map16 `MUSIC_CASTLE` cmd 38; leave `SF2_PRIVATE_BATTLE_SCENE_CONTENT` unset).
+- **Private probe:** `remake/game/probes/engine_shop_observation.gd` (`SF2_SHOP_CASE=item|weapon`, `SF2_SHOP_ART=1`, `SF2_MENU_ASSETS_EXPECT=original`).
+- **Public authored witness:** `remake/game/probes/engine_supplies_observation.gd` with `remake/content/authored/shop-supplies.json` (Buy Seed for Medic & Antidote for Guard -> battle -> +20 HP, poison cure, DETOX1 3 MP cure Scout -> continued movement). Budget <=15 MiB, >=1 GiB free. Original natural reach, shop/audio timing, and full Map16 remain **Unknown**/**Unsupported**.
+
+## Silence observation
+
+Unit tests: `SilenceSpellTests`, `SilenceSessionTests`, `SupportDecisionTests` (plus `PrivateSourceAiTests` with `battle01-player-ready.json`).
+Native probe: `remake/game/probes/engine_silence_observation.gd` with `remake/content/authored/silence-watch.json` (EN + `zh-CN`, 45 s/run, <=15 MiB): observes SUPPORT two-area result (5 MP), packed statuses/cards, selectable silenced BLAZE (2 MP paid, no damage/EXP), expiry, effective later BLAZE, and usable subsequent movement.
+
+## Enemy spell observation
+
+Owned by [finite early enemy spell decisions](../domain/gameplay-rules.md#finite-early-enemy-spell-decisions),
+[source binding](../content/profiles-and-trust.md#early-enemy-spell-admission), and
+[capability record](capability-acceptance-records.md#early-enemy-blaze1-and-heal1).
+Unit tests: `EnemySpellDecisionTests|EnemySpellSessionTests|EnemySpellAdmissionTests` (7 private inputs + `battle01-player-ready.json` for `PrivateSourceAiTests`).
+Native probe: `res://probes/engine_enemy_spell_observation.gd` with `remake/content/authored/enemy-spells.json` (EN + `zh-CN`; historical local wrapper `local/issue1525/run-native.ps1`): Stay dispatches Mage BLAZE1 `(6,2)->(4,2)` (MP 5->3, Scout 60->53) and Cleric HEAL1 `(6,5)->(5,5)` (MP 7->4, Wounded 8->23), 2 MP events, no enemy EXP/gold, Scout regains control and moves `2->3`.
+
+## Player attack-spell observation
+
+Owned by [finite player attack spells](../domain/gameplay-rules.md#finite-player-attack-spells) and
+[attack-spell admission](../content/profiles-and-trust.md#attack-spell-admission).
+Unit tests: `AttackSpellTests|AttackSpellSessionTests|AttackSpellAdmissionTests`.
+Native probe: `res://probes/engine_attack_spell_observation.gd` (historical wrapper `local/issue1524/run-native.ps1`, 45 s/run, <1 MiB/report):
+- `SF2_ATTACK_SPELL_KIND=blaze` (EN, `remake/content/authored/attack-spells.json`): cancel magic list without MP/RNG change -> cast BLAZE2 -> hits wing (`30->20`) then center (`4->0`), MP `20->14`, +49 EXP, 1 kill, gold `100->107`, usable guard control.
+- `SF2_ATTACK_SPELL_KIND=blast` (`zh-CN`, prelaunch copy changing actor 0 to `(3,2)`, `unpromoted-priest`, `regular`, level 10): BLAST1 pays MP `20->18`, kills center, leaves wing 30, +24 EXP, gold `100->107`, usable guard control.
+- **Preserved earlier failures:** `#1491` 1,801 PASS / 6 FAIL / 1 SKIP, `school03` exit 2 / ObjectDB Unknown, `#1523` 437 PASS / 2 existing `PrivateBattleOutcomeProgramTests` failures, `#1519` observer lock-file failure.
+
+## High-rank elemental Magic observation
+
+**Confirmed in remake** (Godot 4.7.2 .NET) using controlled copies of registered `#1966` Chinese
+learned slot (Tyrin MAGE 24 -> WIZ 1 -> stored L40, bases 92 HP / 100 MP / 51 ATT / 80 DEF / 87
+AGI, equipped ATT 66, packed book `[203,204,9,205]`, 49 MP, start `(9,23)`, edge recipient
+`(12,25)`). [Source schedule (`allystats17.asm`)](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/allies/stats/allystats17.asm) ·
+[Mechanism](../domain/gameplay-rules.md#high-rank-elemental-magic).
+
+| Cast | Center | Area cells | MP | Ordered target HP before → after |
+| --- | --- | ---: | --- | --- |
+| BLAZE 4 | enemy-13 `(11,23)` | 1 | 49→39 | enemy-13 39→0 |
+| FREEZE 3 | enemy-12 `(12,23)` | 5 | 49→37 | enemy-12 40→18, enemy-13 39→19 |
+| FREEZE 4 | enemy-12 `(12,23)` | 1 | 49→37 | enemy-12 40→0 |
+| BOLT 3 | enemy-12 `(12,23)` | 13 | 49→29 | enemy-12 40→10, enemy-13 39→11, enemy-14 22→0 |
+| BOLT 4 | enemy-12 `(12,23)` | 1 | 49→29 | enemy-12 40→0 |
+
+- Each case canceled once (preserving state/RNG/queue) then committed into Karna's round-6 cursor-19
+  Movement. One BOLT 3 fork saved through Options and cold-continued v4 battle data (sequence `8->9`).
+- **Reproduction:** registered `derived/issue2162/review-v1/Review.ps1` with read-only
+  `derived/issue1957/pgnt-v3` inputs, `#1957` catalog, `#1927` entry, `#1955`/`#1966` drivers/seed
+  (6 serial runs, <=15 MiB, 45 s/child); narrow engine filter
+  `FullyQualifiedName~AttackSpell|FullyQualifiedName~EnemySpell|FullyQualifiedName~AttackItemSessionTests`.
+- **Preserved failures & limits:** initial unit run had 5 failures from reselecting directly after
+  Cancel; native pilots had transient-projection, wrong-node, and Quit-vs-Save failures; cold
+  process logged ObjectDB shutdown warning (**Unknown**). Natural acquisition and original timing/
+  animation fidelity remain **Unknown** (`#2104`).
+
+## Early ranged physical observation
+
+Unit filter: `EarlyRangedPhysicalTests|EarlyClassAdmissionTests` plus affected equipment/physical/AI/
+selection/initialization tests. Preserves retained `PrivateBattleOutcomeProgramTests`
+`Single()` failures (`ImportedGrowthMatchesTheAcceptedConnectedBattleExperienceBoundary`,
+`CompletedFlagSkipsOnlyTheAfterProgramAndRetainsItsJoinTail`), `#1491` (1,801 PASS / 6 FAIL / 1
+SKIP), `school03` exit 2, and `#1519` lock-file failure.
+
+Native witness (`remake/content/authored/early-ranged.json`, historical wrapper
+`local/issue1523/run-native.ps1 -Kind spear|bow -Language en|zh-CN`, <3 s, <250 MiB peak, <1 MiB
+JSON): lancer Unarmed (`ATT 20`, range 1) -> re-equip Short Spear (`ATT 26`, range 1–2) -> distance-2
+attack -> archer distance-2 bow -> mage Stay -> enemy action -> lancer moves; second variant
+(`unpromoted-archer`, `archer`, ATT 27, items `[173,127,127,127]`, Wooden Arrow 45, `zh-CN`).
+
+## Typed JSON object-shape observation
+
+Owned by [F2 admission correction](structure-and-quality-review.md#f2--p2-validate-json-object-shape-before-optional-field-discovery).
+Tested `AuthoredScenarioPackageReader.FromDocumentBytes` + `GameSession.Start` directly against
+Release `Domain`/`Application`/`Content` assemblies over scalar/malformed roots (`[]`, `null`, `1`,
+`true`, `"scalar"`, `{}`, `{`), valid `hidden-spawns.json` and `battle-drops.json`, malformed
+nested object shapes (`start`, `actors[0]`, `encounters[0]`, `placements[0]`, `world.programs[0]`,
+`maps[0]`, `areas[0]`, `entities[0]`, `maps[1].battle`, `presentation`), unexpected/duplicate keys,
+and `ruleProfile='unimplemented'`.
+- **Confirmed:** malformed object shapes return `ContentError/object-required`; distinct results
+  preserved for `{}`, syntax, unknown/duplicate, and unsupported rule. Engine gate: 1,594 PASS /
+  30 optional-private skips; adapter Release 0 warnings/errors.
+
+## Authored field-player return
+
+Owned by [field-player binding across connected battles](../application/session-and-programs.md#field-player-binding-across-connected-battles)
+and [B1 disposition](engine-script-boundary-review.md#b1--implemented-retain-field-player-binding-across-battle).
+Unit filter: `FullyQualifiedName~FieldPlayerReturnTests` (prior to fix, 2 named-player outcome
+cases failed with `program-entity` at after-program; preserved).
+Native witness: `res://probes/engine_host_lifecycle_observation.gd` (`SF2_HOST_LIFECYCLE_CASE=direct-return`,
+`SF2_EXPECT_FIELD_PLAYER=traveler`, `SF2_EXPECT_FIELD_SPEED=96`) on prelaunch variant of
+`battle-drops.json` (`map='arena'`, flag 401, `player='traveler'`, `speed=96`, empty `before`
+program). Passed in ~1.5 s (38 KiB total logs): real victory/return, `traveler` moved `x 768->864`
+at `y 768` with speed 96, exit 0, zero runtime errors.
+
+## Ordinary host lifecycle observation
+
+[Issue #1375](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1375) repairing
+[audit F1](structure-and-quality-review.md#f1--p1-make-host-ownership-and-return-wiring-cover-every-admitted-entry).
+Probe: `res://probes/engine_host_lifecycle_observation.gd` over 8 prelaunch authored variants
+derived from `hidden-spawns.json`, `jaro-conversion.json`, `battle-drops.json`, and
+`poison-turn.json` (actual elapsed 0.35–1.28 s at fixed-fps 60; 245,982 bytes total reports/logs).
+
+| Case | Actual result / boundary |
+| --- | --- |
+| `initial-appearance` | PASS: round 0 ordered `[returner, hidden]` tokens, blocked input, real spin/notice, exactly-once completion before queue and movement/cancel. |
+| `initial-program` | PASS: round 0 region program, camera completion, two text acks, one region run, usable battle control. |
+| `connected-appearance` | PASS: field interaction/before text, one `BattleLoad` mount beneath field-owned load/start with `ActiveBattle`, `survivor` appearance, detached field, battle control. |
+| `direct-return` | PASS (on corrected witness): direct initial battle control, physical victory, one return view, same-session field movement. |
+| `initial-prebattle` | PASS: root selects field for `ActiveBattle` load, `BattleLoad` mounts once, load/start text finishes before appearance and battle control. |
+| `ordinary-control` | PASS: unmodified `hidden-spawns.json` action/cancel, STAY, automatic work, round 2 player control. |
+| `terminal` | PASS: initial terminal Defeat label, no field attachment, input cannot restart ended battle. |
+| `battle-failure` | PASS: stopped region program displays `battle-program-instruction`, retains round 0, rejects input (expected engine diagnostic, not native error). |
+
+- **Preserved failures:** `direct-return-run1` **FAIL** (probe reconnected signal on reparent and
+  read missing top-level position keys; stopped exit -1; probe fixed without product code change).
+  Audit `local/issue1373` red results remain untouched; F2/F3, `#1047` Unknowns, `#638` pause, and
+  private/natural reach remained separate.
+
+## Jaro victory authored observation
+
+Package: `remake/content/authored/jaro-victory.json`; probe: `res://probes/engine_jaro_victory_observation.gd`;
+unit tests: `JaroVictoryTests`/`JaroVictoryProgramTests`. Observes before text -> adjacent attack
+-> battle/recruitment text -> saved field anchor return -> Left movement, plus hidden-view input
+suspension and exactly-once writes (<180 s, <2 MiB).
+
+## Poison authored observation
+
+Package: `remake/content/authored/poison-turn.json`; probe: `res://probes/engine_poison_observation.gd`;
+unit tests: `PoisonTurnTests`/`PoisonSessionTests`. Observes STAY -> champion `3->1` nonlethal
+feedback -> receiver `2->0` exhaustion, ordered removal, defeat -> next-round champion movement/
+cancel, focus/hide suspension, and exact damage/action/death counts (<180 s, <2 MiB).
+
+## Battle discard authored observation
+
+Package: `remake/content/authored/battle-discard.json`; probe: `res://probes/engine_discard_observation.gd`;
+unit tests: `BattleDiscardTests`/`BattleDiscardSessionTests`. Observes Drop (`R`), Sky Orb refusal,
+normal Herb and equipped Achilles discard, free return to ActionChoice/preview, outer Cancel
+retaining inventory/Deals, independent Equip (`E`)/Item (`I`), and focus/hide suspension. Preserves
+[predecessor failure records](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1363#issuecomment-6458523190).
+
+## Battle Give authored observation
+
+Package: `remake/content/authored/battle-give.json`; probe: `res://probes/engine_give_observation.gd`;
+unit tests: `BattleGiveTests`/`BattleGiveSessionTests`. Observes Give (`G`), normal transfer and
+full-pack exchange, equipped removals, stage cancellations, focus/hide suspension, later Equip/Herb
+use, and movement/cancel (<180 s, <2 MiB).
+
+## Connected battle Give observation
+
+Owned by [connected battle Give agreement](../domain/gameplay-rules.md#connected-battle-give-agreement).
+Unit tests: `ConnectedBattleGiveTests`, `BattleGivePersistenceTests` (in-memory v2 codec).
+Native probe: `res://probes/engine_connected_give_observation.gd` (`SF2_INSPECTION_ROUTE=keyboard`,
+`SF2_INSPECTION_START=$registeredMap57Start`, `SF2_EQUIPMENT_ZH=0|1`, `SF2_DISPLAY_CATALOG=$reviewedWorldCatalog`,
+`SF2_VIEWPORT_OUTPUT`).
+- **Confirmed:** EN/default (5.4 s) and `zh-CN`/remapped/catalog (4.3 s) both <250 KiB, exit 0,
+  zero native ERROR, 4 retained ObjectDB exit warnings. Prior probe parse failure and catalog-less
+  Chinese template-only run remain recorded separately.
+
+## Connected battle discard observation
+
+Owned by [connected battle discard agreement](../domain/gameplay-rules.md#connected-battle-discard-agreement).
+Unit tests: `ConnectedBattleDiscardTests`, `BattleDiscardPersistenceTests` (in-memory v2 codec).
+Native probe: `res://probes/engine_connected_discard_observation.gd` (same Map57 start and catalog
+env vars as connected Give).
+- **Confirmed:** EN/default (3.8 s) and `zh-CN`/remapped/catalog (3.6 s) both <250 KiB, exit 0,
+  zero native ERROR, 6 retained ObjectDB exit warnings; Chinese names resolved Chester/wooden stick/
+  Herb from selected catalog. First native failure (asserted `null` instead of Unarmed slot 4
+  sentinel) remains preserved separately.
+
+## Battle equipment authored observation
+
+Package: `remake/content/authored/battle-equipment.json`; probe: `res://probes/engine_equipment_observation.gd`;
+unit tests: `BattleEquipmentTests`/`BattleEquipmentSessionTests`. Observes carried Achilles
+ineffective attack -> next turn Equip (`E`) -> Unarmed/alternate range/Achilles preview & cancel ->
+equip Achilles -> effective Taros damage -> movement/cancel (<180 s, <2 MiB).
+
+## Connected battle equipment observation
+
+Unit tests: `ConnectedBattleEquipmentTests`, `BattleEquipmentPersistenceTests.FreeEquipmentSurvivesV2RecordRestoreActualAttackAndFieldReturn`
+(in-memory v2 codec). Native probe: `res://probes/engine_connected_equipment_observation.gd` on
+controlled Map57 start (`(8,14)`, facing 3, speed 32, flags `[0,1,2,32,33,34,66,80,401,451]`;
+`SF2_EQUIPMENT_ZH=1`, optional `SF2_EQUIPMENT_APPROACH_ONLY=1`).
+- **Confirmed (`#1646`):** EN ordinary and `zh-CN` remapped runs complete Map57 entry, free
+  Unarmed/re-equip (`ATT 8->5->8`), preview/cancel, physical damage delivery, and subsequent player
+  control (<75 s, <2 MiB). Existing ObjectDB/WAV/playback exit warnings remain **Unknown**.
+
+## AURA authored observation
+
+Package: `remake/content/authored/aura-healing.json`; probe: `res://probes/engine_aura_observation.gd`;
+unit tests: `AuraHealingTests`, `AuraHealingSessionTests`, `HealingRulesTests`
+([Issue #1359](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1359); preserves
+[predecessor failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1357#issuecomment-6451208918)).
+Observes AURA 1–4 cycling, AURA 4 self-center recovering placed/neutral/distant allies in
+source-slot order, cancel, cost/EXP/award ordering, hide/focus suspension, and next-actor movement.
+
+## Caravan authored observation
+
+Package: `remake/content/authored/caravan-travel.json`; probe: `res://probes/engine_caravan_observation.gd`;
+unit tests: `CaravanTests` (preserves [predecessor handoff](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1355#issuecomment-6445201005)).
+Observes Right boarding/shrinking, 5 river steps, landing, Down/Up walking and green zone flag,
+view hide/show suspension, and exactly two mode commits (<180 s, <5 MiB).
+
+## Jaro conversion authored observation
+
+Package: `remake/content/authored/jaro-conversion.json`; probe: `res://probes/engine_jaro_conversion_observation.gd`
+(preserves [PR #1354 failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1354#issuecomment-6434646121)).
+Observes trigger entry -> Stay -> next-round played flag & conversion -> two dialogue acks ->
+automatic ally physical combat -> played-flag suppression -> usable Down movement (<180 s, <5 MiB).
+
+## Hidden-spawn authored observation
+
+Package: `remake/content/authored/hidden-spawns.json`; probe: `res://probes/engine_hidden_spawns_observation.gd`
+(preserves [`#1351` seven failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1352#issuecomment-6434280116)
+and `#1341`–`#1349` failures). Observes trigger entry -> Stay -> enemy checked-word clear ->
+next-round `[returner, hidden]` appearance spin/fade -> kill returner -> later-round appearance ->
+Down movement (<180 s, <5 MiB).
+
+## Prism laser authored observation
+
+Package: `remake/content/authored/prism-laser.json`; probe: `res://probes/engine_prism_laser_observation.gd`;
+unit tests: `PrismLaserTests`/`PrismLaserSessionTests`. Observes off-ray Stay (no laser) -> move
+onto ray -> Stay -> Flower hits companion, leader, and sentry in source-slot order (removing two
+HP-1 targets without ally kill credit) -> leader Down movement (<180 s, <5 MiB).
+
+## Battle item-drop authored observations
+
+Packages: `remake/content/authored/battle-drops.json` and `battle-drops-full.json`; probe:
+`res://probes/engine_battle_drops_observation.gd`; unit tests: `EnemyItemDropTests`/
+`EnemyItemDropSessionTests`. Observes direct drop receipt vs. silent full-pack Deals fallback,
+field return, walking retry, and held once-flag suppression on second kill (<180 s, <5 MiB).
+
+## Leader cleanup authored observation
+
+Package: `remake/content/authored/leader-cleanup.json`; probe: `res://probes/engine_leader_cleanup_observation.gd`;
+unit tests: `LeaderCleanupTests`. Observes ferryman talk -> gate defeat -> ordered field death
+cleanup of gate and living survivor -> victory text -> usable Left exploration (<180 s, <5 MiB).
+
+## Taros authored observation
+
+Package: `remake/content/authored/taros-effectiveness.json`; probe: `res://probes/engine_taros_effectiveness_observation.gd`;
+unit tests: `TarosEffectivenessTests`. Observes non-Bowie apprentice with equipped item 61
+(ineffective, no recoil/damage) vs. bound champion (normal damage/recoil) and returned battle
+control (<180 s, <5 MiB).
+
+## Battle Search observation
+
+Owned by [`#1649`](capability-acceptance-records.md#battle-search-capability). Package:
+`remake/content/authored/battle-search.json` (plus prelaunch full-pack copy filling champion slot
+4); probe: `res://probes/engine_battle_search_observation.gd`; unit tests: `BattleSearchTests`.
+Observes unfaced Stay, delivered preview/facing, Down Search, Cancel, receipt, turn suffix, opened
+marker, full-pack free refusal/outer undo, and EN/`zh-CN` remapped captions (<75 s, <2 MiB).
+Authored fallback nouns remain distinct from the provenance-bound private `#1602` catalog.
+
+## Weapon composition observation
+
+Owned by [weapon-frame composition (`#1620`)](../godot/battle-scenes.md#weapon-frame-composition-1620).
+Probe: `res://probes/engine_weapon_layer_observation.gd` on controlled Map57 approach
+(`SF2_WEAPON_SWORD=0|1`, `SF2_WEAPON_FRONT_VARIATION=0|1`, instant `zh-CN` settings).
+- **Confirmed bounded native:** Chester knight attack (`layer1->Z1` under `body Z2`), Bowie Wooden
+  Sword Herb gesture (`sequence 0`, hold 15, both-flip weapon 50), and prelaunch authored valid-content
+  variation (`layer 1->2`, `behind->front->behind`, unchanged gameplay/RNG). Reports <60 KiB,
+  <30 s/run, zero native ERROR, ObjectDB exit warnings **Unknown**.
+- **Completed discovery failures preserved:** old layer mapping failed knight idle and early
+  teardown read freed host; two-actor march and single-actor sword attack reached defeat; initial
+  item check omitted list selection; initial static script expected ROM binaries in Git instead of
+  comparing pinned ROM sequences directly (128 bytes).
+
+## Battle Speed and message observation
+
+Owned by `#1650` (`#1686` replaced cardinal battlefield Options with Up/Down rows; use
+[current production observer](../godot/battle-interaction-baseline.md#direct-production-reproduction)
+case `retreat` for current Options/Speed/Back; pinned legacy driver at
+[`83a5d47a`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/83a5d47adcabab295420ef15a54848529180cd2e/remake/game/probes/engine_battle_speed_observation.gd)).
+Probe ran `stone-court.json` across `transaction`, `restore`, and `baseline` modes (<6 s, <100 KiB),
+proving B rollback, A/C persistence (preserving custom `47.5 cps`), preset cycling, new-process
+restore, and identical gameplay/RNG between visible and suppressed hit/coin messages.
+
+## Private world mutation probes — preserved run records
+
+Historical measurement records for [`Sf2.Remake.PrivateAdmission`](../development-and-verification.md#private-world-mutation-probes)
+(`#1569`/`#1576`, .NET 8.0.31 / `System.Text.Json 8.0.0.0`):
+
+| Expected and actual result | Bytes | Failure kind |
+| --- | ---: | --- |
+| `accepted` | 125,828,417 | none |
+| `world-rom-identity` | 125,828,417 | `ContentError` |
+| `raster-identity` | 125,799,637 | `ContentError` |
+| `missing-sprite-visual` | 125,809,545 | `ContentError` |
+| `document-size` | 146,157,627 | `ContentError` |
+
+- **Confirmed runs:** root and `remake/` invocations exited 0 in `3.03`/`3.04 s` (peak
+  `1,891,250,176`/`1,892,032,512` bytes, `146,827,114` scratch bytes); default JSON serialization
+  expanded `125,828,417` bytes to `146,157,627` bytes (`4,064,367` `\u002B` escapes), whereas
+  `UnsafeRelaxedJsonEscaping` preserved `125,828,417` bytes under the `134,217,728`-byte reader
+  guard. Synthetic 397-byte negative path/dependency checks exited 1 before writing scratch.
+- **Preserved failures:** initial run without staged 8 encounter dependencies failed
+  `private-encounter` before provenance (`local/issue1569/measurement.log` retained); subsequent
+  staged-TEMP run passed 2/0/0, final direct run passed 5/5 in `3.07 s` (`1,731,530,752` B peak;
+  original serial measurement `1.63 s` / `2,002,157,568` B peak). Preserves the completed
+  2,069 PASS / 25 FAIL / 2 SKIP aggregate and later 20 PASS / 2 FAIL disposition.
