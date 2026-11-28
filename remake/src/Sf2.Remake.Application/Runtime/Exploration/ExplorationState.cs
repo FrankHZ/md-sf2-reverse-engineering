@@ -48,9 +48,12 @@ public sealed record LogicalView(ExplorationViewArea Area, int? TargetSlot,
     LogicalViewAxis AX, LogicalViewAxis AY, LogicalViewAxis BX, LogicalViewAxis BY,
     int FollowCounter = 0, bool HideWindows = false)
 {
-    // Bound only for terrain projection during an active before-program, outside save admission.
-    [System.Text.Json.Serialization.JsonIgnore] public bool BeforeBattleFieldA { get; init; }
-    [System.Text.Json.Serialization.JsonIgnore] public bool BeforeBattleFieldB { get; init; }
+    // Bound for terrain projection during an active battle scene, outside save admission.
+    [System.Text.Json.Serialization.JsonIgnore] public bool SceneFieldA { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore] public bool SceneFieldB { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore] internal ExplorationViewArea? SceneDisplayArea { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore] public ExplorationViewArea DisplayArea => SceneDisplayArea ?? Area;
 
     // IsMapScrollingToViewTarget excludes an automatically scrolled plane.
     public bool Scrolling => Area.AutoscrollAX == 0 && Area.AutoscrollAY == 0 && (AX.Active || AY.Active) ||

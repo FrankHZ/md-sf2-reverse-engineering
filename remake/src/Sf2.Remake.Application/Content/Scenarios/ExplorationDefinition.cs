@@ -142,7 +142,7 @@ public sealed record ExplorationDisplay(byte Period, PalettePair Base, PalettePa
 internal readonly record struct FieldMapBody(MapId Map, MapSetupId? Setup);
 
 // The battle loader places a local copy at (0,0) inside the field map's working storage.
-public sealed record BeforeBattleMapCopy(WorkingMapLayout Field, WorkingMapLayout Installed, int Width, int Height)
+public sealed record BattleSceneMapCopy(WorkingMapLayout Field, WorkingMapLayout Installed, int Width, int Height)
 {
     // The explicit load reads working storage inside the installed copy, even where
     // the source and destination rectangles overlap. Outside it the field remains in place.
@@ -183,16 +183,17 @@ public sealed class ExplorationMapDefinition
     }
     private MapSetupId? BoundSetup { get; init; }
     internal FieldMapBody Body => new(Map, BoundSetup ?? Setup?.DefaultSetup);
-    public BeforeBattleMapCopy? BeforeBattleCopy { get; private set; }
+    public BattleSceneMapCopy? BattleSceneCopy { get; private set; }
 
-    internal ExplorationMapDefinition WithBeforeBattleCopy(BeforeBattleMapCopy copy)
+    internal ExplorationMapDefinition WithBattleSceneCopy(BattleSceneMapCopy copy)
     {
         var scene = (ExplorationMapDefinition)MemberwiseClone();
-        scene.BeforeBattleCopy = copy;
+        scene.BattleSceneCopy = copy;
         return scene;
     }
 
-    internal bool HasBattleSceneArea { get; private set; }
+    private IReadOnlyList<ExplorationViewArea>? SceneSourceAreas { get; set; }
+    internal bool HasBattleSceneArea => SceneSourceAreas is not null;
     public Runtime.Exploration.FieldReturnAnchor? ChurchSavepoint { get; init; }
     public CaravanDefinition? Caravan { get; }
     public FieldSearchDefinition? Search { get; }
@@ -217,15 +218,27 @@ public sealed class ExplorationMapDefinition
     internal ExplorationMapDefinition WithBattleSceneArea(MapPosition camera, int width, int height)
     {
         var areas = ViewAreas.ToArray();
-        int index = Array.FindIndex(areas, area => camera.X >= area.MinX && camera.X <= area.MaxX &&
-            camera.Y >= area.MinY && camera.Y <= area.MaxY);
-        if (index < 0) throw new BattleRuleException("field-view-area", "program.map", true);
+        var (index, _) = SelectSceneArea(camera);
         areas[index] = areas[index] with { MinX = 0, MinY = 0, MaxX = width - 1, MaxY = height - 1 };
         var scene = (ExplorationMapDefinition)MemberwiseClone();
-        scene.HasBattleSceneArea = true;
+        scene.SceneSourceAreas = SceneSourceAreas ?? ViewAreas;
         scene.ViewAreas = Array.AsReadOnly(areas);
         return scene;
     }
+
+    internal (int Index, ExplorationViewArea Source) SelectSceneArea(MapPosition camera)
+    {
+        var areas = SceneSourceAreas ?? ViewAreas;
+        for (int index = 0; index < areas.Count; index++)
+        {
+            var area = areas[index];
+            if (ContainsSceneOrigin(area, camera)) return (index, area);
+        }
+        throw new BattleRuleException("field-view-area", "program.map", true);
+    }
+
+    internal static bool ContainsSceneOrigin(ExplorationViewArea area, MapPosition camera) =>
+        camera.X >= area.MinX && camera.X <= area.MaxX && camera.Y >= area.MinY && camera.Y <= area.MaxY;
 
     internal MapSetupId? SelectedSetup(IReadOnlyList<int> flags) => Setup is null ? null :
         MapSetupSelector.Select(Setup, Setup.DefaultSetup,

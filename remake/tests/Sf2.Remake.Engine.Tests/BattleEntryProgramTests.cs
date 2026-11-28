@@ -118,7 +118,9 @@ public sealed class BattleEntryProgramTests
     [InlineData(18, 4, false, 30, 30, true)]
     [InlineData(3, 15, false, 30, 30, true)]
     [InlineData(31, 4, false, -1, -1, false)]
-    [InlineData(18, 4, true, -1, -1, false)]
+    [InlineData(3, 4, true, 11, 8, false)]
+    [InlineData(18, 4, true, 11, 8, false)]
+    [InlineData(31, 4, true, -1, -1, false)]
     public void SceneLoadKeepsItsCameraDomainUntilTheBattleLoader(int x, int y, bool victory, int maxX, int maxY, bool fieldBackground)
     {
         var session = ExplorationTextWaitTests.StartFieldText("A{W1}", configure: document =>
@@ -171,15 +173,19 @@ public sealed class BattleEntryProgramTests
         Assert.Equal(19, scene.Exploration!.Layout[0, 0]);
         Assert.Same(entry.Exploration!.Party, scene.Exploration.Party);
         Assert.DoesNotContain(910, scene.Story.Flags);
-        Assert.Null(map.BeforeBattleCopy);
+        Assert.Null(map.BattleSceneCopy);
+        var copy = Assert.IsType<BattleSceneMapCopy>(scene.Exploration.Definition.BattleSceneCopy);
         if (victory)
         {
-            Assert.Null(scene.Exploration.Definition.BeforeBattleCopy);
+            Assert.Equal(x >= 12 ? map.ViewAreas[0] : view.Area, view.DisplayArea);
+            Assert.Equal(0, ExplorationViewContext.Resolve(scene.Exploration, view).Area);
+            Assert.Equal(x >= 12, view.SceneFieldB);
+            Assert.True(view.SceneFieldA);
+            Assert.Equal(map.Layout[0, 0], copy.FieldWithSceneEdits(scene.Exploration.Layout)[0, 0]);
             return;
         }
-        var copy = Assert.IsType<BeforeBattleMapCopy>(scene.Exploration.Definition.BeforeBattleCopy);
-        Assert.Equal(fieldBackground, view.BeforeBattleFieldB);
-        Assert.True(view.BeforeBattleFieldA);
+        Assert.Equal(fieldBackground, view.SceneFieldB);
+        Assert.True(view.SceneFieldA);
         var working = scene.Exploration.Layout;
         Assert.Equal(map.Layout[0, 0], copy.FieldWithSceneEdits(working)[0, 0]);
         var reset = WorkingMapLayout.ResetScene();
@@ -204,17 +210,17 @@ public sealed class BattleEntryProgramTests
         }
         var atTarget = moved.Story.LogicalView!;
         Assert.Equal((target.X * 384, target.Y * 384), (atTarget.BX.Position, atTarget.BY.Position));
-        Assert.Equal(fieldBackground, atTarget.BeforeBattleFieldB);
-        Assert.True(atTarget.BeforeBattleFieldA);
+        Assert.Equal(fieldBackground, atTarget.SceneFieldB);
+        Assert.True(atTarget.SceneFieldA);
 
         Assert.False(Sf2.Remake.Application.Runtime.Persistence.SettledFieldSnapshot.HasStableControl(moved));
         var (retainedWorld, retainedStory) = MapTransfer.ReloadScene(moved, new(target));
-        Assert.True(retainedStory.LogicalView!.BeforeBattleFieldA);
-        Assert.Equal(fieldBackground, retainedStory.LogicalView.BeforeBattleFieldB);
+        Assert.True(retainedStory.LogicalView!.SceneFieldA);
+        Assert.Equal(fieldBackground, retainedStory.LogicalView.SceneFieldB);
         Assert.Same(changed, retainedWorld.Layout);
         var (clearedWorld, clearedStory) = MapTransfer.ReloadScene(moved, new(target, ResetLayout: true));
-        Assert.False(clearedStory.LogicalView!.BeforeBattleFieldA);
-        Assert.False(clearedStory.LogicalView.BeforeBattleFieldB);
+        Assert.False(clearedStory.LogicalView!.SceneFieldA);
+        Assert.False(clearedStory.LogicalView.SceneFieldB);
         Assert.True(clearedWorld.Layout.BlankBlockZero);
 
         var initialized = ExplorationDispatcher.Submit(definition, moved,

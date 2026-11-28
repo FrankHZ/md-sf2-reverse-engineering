@@ -33,6 +33,13 @@ slot copy and the normal Godot main scene. Graphics Settings still selects Origi
    explicit Unsupported boundary, before year-later dialogue, F707 or castle control. There
    is no admitted field-save recipe at that point.
 
+The Map72 aftermath uses the explicit camera (8,32), followed by the scripted pan towards
+(22,32) and back. The declared area (0,0)–(63,63) admits those positions and bounds the
+rendered scene. The working layout still includes the 32×30 battle copy from (1,32) to
+(0,0), with local follow bounds (0,0)–(31,29). The scene's population places Bowie
+at (14,37) Up. Camera and actor operands do not receive the battle origin offset.
+[Source and return ordering](../../../docs/research/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md)
+
 ## Acceptance evidence
 
 **Confirmed, remake.** The retained predecessor advanced from Chinese 2263 to 2264 with one
@@ -55,6 +62,29 @@ The [deck and admission source](../../../docs/research/chapters/eastern-parmecia
 [initialization](../../../docs/research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md)
 and [victory/return source](../../../docs/research/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md)
 own original-game evidence. Original natural timing and human visual assessment remain **Unknown**.
+
+**Confirmed, kiwi-v1 regression.** On the four-role media selection, a controlled
+North Cliff start with a mixed-level roster reached the after-program through ordinary
+attacks and rewards. The final kill raised gold from 980 to 1,070. The session delivered
+2468–2482, loaded Map73 with F408 clear and F508 set, and continued into the Map7
+year-later program. Its first settled field control at (11,7) accepted Up to (11,6)
+with 1,070 gold and identical flags and party across the step. This controlled battle
+establishes the victory and handoff behavior from that start.
+
+At dialogue 2468 both logical planes were at (3072,12288) in 1/384-tile units
+with Bowie at (14,37). At 1920×1080 the first drawn background block was 36 at
+(3,31). At 3840×2160 the first block was 55 at (0,26), the declared field cell.
+The working copy at that cell still held block 73 from (1,58) for script use.
+The two views drew 2,040 and 6,831 background tiles. The map's left edge clipped
+the 4K view at client x=672.
+
+To reproduce from a controlled start, use `debug_dev.py --campaign-field <start>`
+and the tracked four-role media selection. Start on Map72 at (14,37) Up with F408,
+F700 and F703 set and F458, F508 and F705 clear. The observation used active members
+0, 7, 11, 14, 16, 17, 19, 21, 22, 24, 27 and 29, with the first seven members all joined.
+Win by ordinary battle actions. Hold 2468 and read `observe state` at each client size
+before advancing. The [debug port](../verification/debug-port.md) exposes the logical view,
+entities, actual draw geometry and input state.
 
 ## Build and review
 
