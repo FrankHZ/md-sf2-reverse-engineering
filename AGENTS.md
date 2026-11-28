@@ -77,9 +77,15 @@ Consume accepted `main` only. If a slice truly depends on unmerged work, declare
 dependency and merge order. Never cite an unmerged conclusion as a repository fact or silently copy
 another topic's code.
 
-Keep ignored writable state isolated per worktree. A specifically registered immutable private input
-may be resolved read-only as described by the local-private-input owner, but writable emulator state,
-derived assets, exports, traces, reports, and scratch remain local to their owning worktree.
+Keep worker scratch in the assigned isolated worktree's `local/`; never use the integration
+checkout's `local/` for worker outputs or main-gate review scripts, reports and intermediates.
+Main-gate review/cleanup material belongs in a task-owned directory under the configured operator
+root's `local/runs/`. Runs and disposable saves that require a location outside Git also use a
+separate owned directory there; this is not a shared worker scratch pool. Other writable state
+stays isolated to its owning worktree. Registered immutable inputs remain read-only. Follow the
+[directory responsibilities](./docs/operations/local-private-inputs.md#single-volume-local-layout)
+and [cleanup lifecycle](./docs/operations/github-project-governance.md#worktree-selection-and-retirement);
+record the output destination and cleanup owner before running a task.
 
 Managed JDK, H1 binaries, .NET and Godot installations are shared through ignored machine
 configuration; maintained research tool consumers require `SF2_TOOLCHAIN_ROOT`. BizHawk executes the verified registered installation with explicit worktree-local configuration,

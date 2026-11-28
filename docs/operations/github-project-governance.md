@@ -376,8 +376,15 @@ BizHawk executes its registered installation under serial ownership with explici
 configuration/save/movie paths; follow the local-input owner for executable-base exceptions. Keep
 source/build checkouts and Python/NuGet caches owned by one worktree during its use.
 
-Treat each checkout's top-level ignored `local/` as disposable. During review it can hold scratch,
-failed runs and handoffs. Before merge, put durable findings and reproduction commands in their Git
+Choose output destinations before execution using the
+[directory responsibilities](local-private-inputs.md#single-volume-local-layout). Worker scratch
+belongs in the assigned isolated checkout's `local/`. Main-gate review and cleanup scripts/receipts
+belong under the configured operator root's `local/runs/<owner>/<run>/`, outside Git. Do not write
+either category into the integration checkout's `local/`. Dispatches name the selected destination
+and cleanup owner; no new manifest or inventory system is required.
+
+Treat an execution checkout's top-level ignored `local/` as disposable. During review it can hold
+scratch, failed runs and handoffs. Before merge, put durable findings and reproduction commands in their Git
 owners and record the acceptance result on the PR. Keep canonical private inputs, player saves and
 any package needed by a current consumer under their operator-owned roots outside all worktrees.
 For a delivery that uses local material, make the producing scratch unavailable and exercise the
@@ -388,7 +395,18 @@ including on a reused worktree. Check the exact checkout path and that writers a
 finished. If the clean check fails, repair the dependency and rerun that check before deleting.
 Use [fresh setup](./local-private-inputs.md#fresh-worktree-setup) for the next slice. Discard raw
 runs, caches and old handoffs together. Recollect historical observations if needed. This requires
-neither a file inventory nor an archive. The cleanup applies only to checkout scratch.
+neither a file inventory nor an archive. That automatic scope is the assigned checkout's scratch,
+not the whole operator `local/` tree.
+
+External disposable runs have the same review lifetime. At acceptance, the run owner reports
+which exact run directories are released and any remaining named consumer. Main-gate includes
+released directories in an explicit cleanup batch after preserving durable results in their
+tracked owner or PR; being outside Git is not a retention reason. A small current cleanup or
+cutover receipt may remain under its operator owner while it serves that purpose. Retained runs
+need a concrete consumer or unresolved reproduction and a release condition in the existing
+handoff. Preserve player data, registered fixtures, shared inputs, current publications and
+designated media projects under their own policies. Never recursively clear the operator root
+or move an entire scratch tree there as a substitute for cleanup.
 
 Main-gate creates the cleanup script for the authorized scope, or reuses a suitable existing one.
 It checks resolved targets and consumers, runs the script directly if execution is permitted,
