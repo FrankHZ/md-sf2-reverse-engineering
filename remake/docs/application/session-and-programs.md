@@ -1656,6 +1656,19 @@ the selected setup; neither entity reload inherits the old append list.
 Bound rendering uses the selected logical area and both plane origins even when no target-map
 area covers the retained player. Player-area and legacy overlay lookup apply only to unbound drawing.
 
+For a victory scene on the encounter's source map, the camera operand selects the declared
+map area before the scene installs the encounter's local follow bounds. Explicit plane
+origins still use the scripted coordinates and the selected area's parallax and offsets.
+The working layout contains the battle rectangle at (0,0) after flag and chest overlays.
+A map-space origin beyond the installed rectangle uses the declared area for clipping.
+A local origin retains encounter clipping. The existing plane binding applies to both
+before and victory scenes. Each plane starting beyond a displaced copy draws the source
+layout with later script edits. A plane starting inside the copy draws the working layout.
+The binding survives a pan and layout-retaining reload. A layout reset clears it. Explicit
+same-map reloads select the camera area again against the declared areas. An origin outside
+every declared area still fails admission. The [Battle08 handoff](battle08-new-granseal.md)
+uses the full-map camera. The [Battle21 aftermath](battle21-devils-tail.md) uses a local camera.
+
 **Confirmed (bounded remake observation):** the representative ordinary native run continues the existing same-session route from Map40 approach
 through its last marked exit Up, Map57 scene/entity replacement, explicit destination(2,8) and
 Astral135 text2292/W2 confirmation to2293/W1 input. These operands identify observation only.

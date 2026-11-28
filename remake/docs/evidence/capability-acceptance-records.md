@@ -1,13 +1,13 @@
 # Remake Capability Status — Historical Slice Agreements and Acceptance Records
 
-> - **Current playable frontier, active gaps (`#2411`), and system capability matrix:** [`../capability-status.md`](../capability-status.md)
+> - **Current playable frontier, active gaps, and system capability matrix:** [`../capability-status.md`](../capability-status.md)
 > - **Pre-split verbatim source:** [`remake/docs/capability-status.md` at `50e4c61e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/50e4c61e0ceedff7502104b4fe8fab340a9c336c/remake/docs/capability-status.md)
 
 This page preserves historical per-slice implementation agreements, acceptance chronicles, and
 pre-split milestone boundaries moved out of [`capability-status.md`](../capability-status.md) during
 `#2383` Phase A. **Do not append future unrelated tickets here**—update the current capability row
 or mechanism owner and keep single-run receipts in the owning feature doc or PR handoff. Retained
-records below never supersede current open blockers (`#2411`), closed `#1716` shutdown
+records below never supersede current capability limits, closed `#1716` shutdown
 Unknowns, `#1047` unresolved comparisons, or hardware/natural-reach Unknowns.
 
 ---
@@ -121,7 +121,7 @@ and Map14 arrival (independent human-play acceptance and original natural timing
   [Departure](../application/pre-voyage-campaign.md#tower-return-through-first-damaged-ship-control) ·
   [Castle-to-quake (`#2167`)](../application/pre-voyage-campaign.md#castle-to-quake-handoff-from-a-player-save-2167).
 - **Subsequent connected chapter owners:** [Battle08/founding](../application/battle08-new-granseal.md)
-  *(see open P1 `#2411` in [`capability-status.md`](../capability-status.md))*,
+  (the [#2411 regression](../application/battle08-new-granseal.md#acceptance-evidence) covers the original Map72 stop and the corrected return to Map7),
   [year-later/Ribble/East Shrine](../application/new-granseal-east-shrine.md),
   [Dark Caves/Polca/Bedoe](../application/dark-caves-bedoe.md),
   [Battle13/first raft](../application/polca-first-raft.md), and
