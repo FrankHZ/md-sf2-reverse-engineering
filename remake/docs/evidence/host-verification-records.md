@@ -293,6 +293,30 @@ seam).
 `transaction`/`shortcut` Drop equality, `real`, `bad-png`; fixed neutral-release reset below modal
 early return; 2-ObjectDB warnings on private seam).
 
+## Legacy battle startup observer (superseded)
+
+Historical early-host startup checks used `res://probes/engine_battle_observation.gd`
+(`SF2_OBSERVATION_CASE=startup`, `SF2_OBSERVATION_EXPECT_ORIGIN`, and
+`SF2_OBSERVATION_EXPECT_FAILURE` for `unknown-startup-option`, `duplicate-startup-option`,
+`conflicting-startup-options`, `missing-startup-path`, and `invalid-input-settings`). Both paths
+are superseded under current `GameRoot` and `WindowSupportHost`:
+
+- **Positive startup path (superseded viewport premise):** `engine_battle_observation.gd`
+  unconditionally calls `_resize(Vector2i(960, 540))` (line 47) and asserts
+  `initial.viewport.width == 960 and initial.viewport.height == 540` (line 54) before entering the
+  `startup` branch. Current `project.godot` selects a 1920×1080 `CanvasItems` canvas,
+  `WindowSupportHost.ApplyWindowCanvas` retains that canvas below design size,
+  `RefreshWindowSupport` opens `WindowRecoveryView` below 1600×900, and `BattleSessionView`
+  exposes `GetViewportRect()` (line 619) rather than physical `Window.Size`.
+- **Negative startup path (superseded host error surface):** `engine_battle_observation.gd` checks
+  `host.get_node_or_null("BattleSessionView")` (line 48) and exits on `null` before inspecting
+  `initial.failure`, whereas current `GameRoot.Fail(...)` (`GameRoot.cs:510-515`) displays typed
+  startup `ContentError` failures on `SessionEntryView` under `HostUi` without creating
+  `BattleSessionView`.
+- **Current startup verification route:** Use supported-size `debug_dev.py` + `debug_client.py`
+  and direct `GameRoot` CLI rejection checks in
+  [`../verification/host.md#ordinary-host-startup`](../verification/host.md#ordinary-host-startup).
+
 ## Battle system Settings — historical pre-`#2287` records
 
 Historical `#2017` and `#2191` battle Settings evidence captured with
