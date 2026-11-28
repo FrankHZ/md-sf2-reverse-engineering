@@ -651,8 +651,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
-      "sourceSha256": "98059064f4c209fbcb3c1bed220ac20051e34bcb19487ec6aa78b7b1a220c52d",
-      "mirrorSha256": "f61674909d998a239bfe51763ef664e6e0f1c11161613d92db45b2f80fc9fb60",
+      "sourceSha256": "731e702d4d51802823caeaaa3489e241186a798dd53ad4eaccd74ee8ddaef63a",
+      "mirrorSha256": "b4b7bdf540d2a3b7d172370e8d48d18f52dd59a1d553e3223694a51ba01a3842",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
     },
