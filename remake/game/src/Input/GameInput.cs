@@ -6,7 +6,7 @@ internal enum GameAction { Up, Right, Down, Left, Confirm, Cancel, Attack, Spell
 
 internal sealed partial class GameInput
 {
-    private readonly Dictionary<GameAction, List<InputEvent>> _bindings = [];
+    private readonly Dictionary<GameAction, ActionBinding> _bindings = [];
     private readonly Dictionary<(int Device, JoyAxis Axis), int> _axes = [];
     private readonly HashSet<(int Device, JoyButton Button)> _pressedButtons = [];
     internal InputSettings Settings { get; }
@@ -36,7 +36,7 @@ internal sealed partial class GameInput
     }
 
     // Pure admission: preparing a candidate must never install InputMap actions.
-    internal static Dictionary<GameAction, List<InputEvent>> Prepare(InputSettings settings)
+    internal static Dictionary<GameAction, ActionBinding> Prepare(InputSettings settings)
     {
         InputSettings.Validate(settings);
         return PrepareRows(settings, BaseRows(settings));
@@ -110,48 +110,43 @@ internal sealed partial class GameInput
         row.Keys.Length == 0 || row.Buttons.Length + row.Axes.Length == 0 &&
             name != "accelerate" && (name != "menu" || explicitlyBound);
 
-    private static Dictionary<GameAction, List<InputEvent>> PrepareRows(InputSettings settings, Dictionary<string, ActionBinding> bindings)
+    private static Dictionary<GameAction, ActionBinding> PrepareRows(InputSettings settings, Dictionary<string, ActionBinding> bindings)
     {
-        Dictionary<GameAction, List<InputEvent>> prepared = [];
+        Dictionary<GameAction, ActionBinding> prepared = [];
         Dictionary<string, string> identities = [];
         foreach (var (name, binding) in bindings)
         {
             if (binding is null || binding.Keys is null || binding.Buttons is null || binding.Axes is null ||
                 MissingFamily(name, binding, settings.Bindings.ContainsKey(name)))
                 throw new ArgumentException($"{name} requires keys, buttons and axes arrays, with keyboard and gamepad access.");
-            List<InputEvent> events = [];
             foreach (string key in binding.Keys)
             {
                 if (!Enum.TryParse<Key>(key, false, out var code) || !Enum.IsDefined(code) ||
                     code is Key.None or Key.Ctrl or Key.Alt or Key.Meta || code == Key.Shift && name != "accelerate" || code.ToString() != key)
                     throw new ArgumentException($"Unknown key for {name}: {key}.");
                 Unique("key:" + key, name);
-                events.Add(new InputEventKey { Keycode = code });
             }
             foreach (string button in binding.Buttons)
             {
-                JoyButton code = ButtonCode(button) ?? throw new ArgumentException($"Unknown button for {name}: {button}.");
+                _ = ButtonCode(button) ?? throw new ArgumentException($"Unknown button for {name}: {button}.");
                 Unique("button:" + button, name);
-                events.Add(new InputEventJoypadButton { ButtonIndex = code, Device = -1 });
             }
             foreach (string axis in binding.Axes)
             {
-                (JoyAxis code, float value) = AxisCode(axis) ?? throw new ArgumentException($"Unknown axis for {name}: {axis}.");
+                _ = AxisCode(axis) ?? throw new ArgumentException($"Unknown axis for {name}: {axis}.");
                 Unique("axis:" + axis, name);
-                events.Add(new InputEventJoypadMotion { Axis = code, AxisValue = value, Device = -1 });
             }
             // Godot 4.7.2 Input::MAX_EVENT is 32 across keys, buttons and signed axes.
             // Reject before any caller can persist or install a partially usable action.
-            if (events.Count > 32)
+            if (binding.Keys.Length + binding.Buttons.Length + binding.Axes.Length > 32)
                 throw new ArgumentException($"{name} supports at most 32 total key, button and axis bindings.");
-            prepared.Add(Enum.Parse<GameAction>(name, true), events);
+            prepared.Add(Enum.Parse<GameAction>(name, true),
+                new([.. binding.Keys], [.. binding.Buttons], [.. binding.Axes]));
         }
         if (settings.ConfirmCancel == "swapped")
             (prepared[GameAction.Confirm], prepared[GameAction.Cancel]) = (prepared[GameAction.Cancel], prepared[GameAction.Confirm]);
-        var cancelOnly = prepared[GameAction.Cancel].Where(input =>
-            !prepared[GameAction.Menu].Any(menu => menu.AsText() == input.AsText())).ToArray();
-        if (!cancelOnly.Any(input => input is InputEventKey) ||
-            !cancelOnly.Any(input => input is InputEventJoypadButton or InputEventJoypadMotion))
+        var cancelOnly = GameplayCancelBindings(prepared);
+        if (cancelOnly.Keys.Length == 0 || cancelOnly.Buttons.Length + cancelOnly.Axes.Length == 0)
             throw new ArgumentException("Cancel needs a keyboard and gamepad alternative distinct from Menu for gameplay entry.");
         return prepared;
         void Unique(string identity, string name)
@@ -160,6 +155,14 @@ internal sealed partial class GameInput
                 throw new ArgumentException($"Duplicate binding: {identity} ({owner}, {name}).");
             identities[identity] = name;
         }
+    }
+
+    private static ActionBinding GameplayCancelBindings(Dictionary<GameAction, ActionBinding> bindings)
+    {
+        var cancel = bindings[GameAction.Cancel];
+        var menu = bindings[GameAction.Menu];
+        return new([.. cancel.Keys.Except(menu.Keys)], [.. cancel.Buttons.Except(menu.Buttons)],
+            [.. cancel.Axes.Except(menu.Axes)]);
     }
 
     internal static JoyButton? ButtonCode(string button) => button switch
@@ -182,19 +185,35 @@ internal sealed partial class GameInput
         _ => null,
     };
 
-    internal void Apply(InputSettings candidate, Dictionary<GameAction, List<InputEvent>> prepared)
+    internal void Apply(InputSettings candidate, Dictionary<GameAction, ActionBinding> prepared)
     {
         Settings.Publish(candidate);
         _bindings.Clear();
-        foreach (var (action, events) in prepared)
+        foreach (var (action, row) in prepared)
         {
-            _bindings.Add(action, events);
-            string name = MapName(action);
+            _bindings.Add(action, row);
+            using var name = new StringName(MapName(action));
             // InputMap replacement alone can retain a held old action in Godot.
             if (InputMap.HasAction(name))
             { Godot.Input.ActionRelease(name); InputMap.EraseAction(name); }
             InputMap.AddAction(name, 0.5f);
-            foreach (var input in events) InputMap.ActionAddEvent(name, input);
+            // InputMap retains its own native Ref<InputEvent> for each installed template.
+            foreach (string key in row.Keys)
+            {
+                using var input = new InputEventKey { Keycode = Enum.Parse<Key>(key) };
+                InputMap.ActionAddEvent(name, input);
+            }
+            foreach (string button in row.Buttons)
+            {
+                using var input = new InputEventJoypadButton { ButtonIndex = ButtonCode(button)!.Value, Device = -1 };
+                InputMap.ActionAddEvent(name, input);
+            }
+            foreach (string axis in row.Axes)
+            {
+                var (code, sign) = AxisCode(axis)!.Value;
+                using var input = new InputEventJoypadMotion { Axis = code, AxisValue = sign, Device = -1 };
+                InputMap.ActionAddEvent(name, input);
+            }
         }
         DisarmMovement(); DisarmWait(); DisarmAcceleration();
         HintsChanged?.Invoke();
@@ -218,7 +237,7 @@ internal sealed partial class GameInput
         // A canceled hold must pass through a real mapped release/neutral event.
         if (!held && (InputMap.EventIsAction(input, MapName(GameAction.Wait), true) ||
             input is InputEventJoypadMotion neutral && Math.Abs(neutral.AxisValue) < 0.5f &&
-            _bindings[GameAction.Wait].Any(binding => binding is InputEventJoypadMotion axis && axis.Axis == neutral.Axis)))
+            _bindings[GameAction.Wait].Axes.Any(axis => AxisCode(axis)?.Axis == neutral.Axis)))
             _waitRequiresRelease = false;
         if (input is InputEventJoypadButton button)
         {
@@ -279,6 +298,6 @@ internal sealed partial class GameInput
         _waitRequiresRelease = WaitHeld;
     }
 
-    internal bool MenuPadAvailable => _bindings[GameAction.Menu].Any(input => input is InputEventJoypadButton or InputEventJoypadMotion);
+    internal bool MenuPadAvailable => _bindings[GameAction.Menu].Buttons.Length + _bindings[GameAction.Menu].Axes.Length > 0;
     private static string MapName(GameAction action) => "sf2_" + action.ToString().ToLowerInvariant();
 }

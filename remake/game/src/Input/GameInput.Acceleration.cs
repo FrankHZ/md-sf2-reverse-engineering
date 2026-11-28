@@ -38,7 +38,7 @@ internal sealed partial class GameInput
     private InputEventKey? WithoutAccelerationModifier(InputEvent input)
     {
         if (input is not InputEventKey { ShiftPressed: true } key ||
-            !_bindings[GameAction.Accelerate].OfType<InputEventKey>().Any(binding => binding.Keycode == Key.Shift)) return null;
+            !_bindings[GameAction.Accelerate].Keys.Contains(nameof(Key.Shift))) return null;
         var normalized = (InputEventKey)key.Duplicate();
         normalized.ShiftPressed = false;
         return normalized;
@@ -89,8 +89,7 @@ internal sealed partial class GameInput
                 pressed = button.Pressed;
                 break;
             case InputEventJoypadMotion axis:
-                bool bound = _bindings[GameAction.Accelerate].OfType<InputEventJoypadMotion>()
-                    .Any(binding => binding.Axis == axis.Axis);
+                bool bound = _bindings[GameAction.Accelerate].Axes.Any(binding => AxisCode(binding)?.Axis == axis.Axis);
                 if (!bound) return;
                 identity = (axis.Device, 2, (long)axis.Axis, Math.Abs(axis.AxisValue) < 0.5f ? 0 : Math.Sign(axis.AxisValue));
                 _accelerationSources.RemoveWhere(source => source.Kind == 2 && source.Device == axis.Device && source.Code == (long)axis.Axis && source.Location != identity.Location);
