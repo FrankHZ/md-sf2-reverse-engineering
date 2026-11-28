@@ -49,16 +49,19 @@ internal static class ExplorationViewRunner
     internal static LogicalView LoadScene(ExplorationState world, MapPosition origin, LogicalView previous)
     {
         // csc48 passes an explicit origin in eight-pixel units to LoadMap. Area
-        // selection uses that origin, independently of the retained player slot.
+        // selection uses the declared map areas, before LoadMapArea installs battle bounds.
         int x = origin.X * 384, y = origin.Y * 384;
-        var area = world.Definition.ViewAreas.FirstOrDefault(area =>
-            x >= area.MinX * 384 && x <= area.MaxX * 384 && y >= area.MinY * 384 && y <= area.MaxY * 384)
-            ?? throw new BattleRuleException("field-view-area", "program.map", true);
+        var (index, sourceArea) = world.Definition.SelectSceneArea(origin);
+        var area = world.Definition.ViewAreas[index];
         Validate(area);
         // LoadMap clears speeds and scrolling bits, not word_FFA828. Destination
         // words are unconsumed after their bits clear; csc48 has detached following.
         return new(area, null, new(Plane(x, area.ParallaxAX, area.ForegroundX)), new(Plane(y, area.ParallaxAY, area.ForegroundY)),
-            new(Plane(x, area.ParallaxBX, area.BackgroundX)), new(Plane(y, area.ParallaxBY, area.BackgroundY)), previous.FollowCounter);
+            new(Plane(x, area.ParallaxBX, area.BackgroundX)), new(Plane(y, area.ParallaxBY, area.BackgroundY)), previous.FollowCounter)
+        {
+            // An explicit origin beyond the installed crop still displays the selected map.
+            SceneDisplayArea = ExplorationMapDefinition.ContainsSceneOrigin(area, origin) ? null : sourceArea,
+        };
     }
 
     // Source uses unsigned multiply, shift, then the independent layer origin.

@@ -299,11 +299,11 @@ internal static class MapTransfer
             var field = LoadLayout(map.SelectSetup(current.Story.Flags), current.Story.Flags);
             layout = field.ApplyBlockCopy(new(region.Origin.X, region.Origin.Y, 0, 0, battle.Width, battle.Height));
             // Before LoadBattle the scene camera and actors move through the declared map
-            // area. Only the victory scene reuses the already loaded battle's view bounds.
+            // area. Victory installs battle follow bounds after selecting the source area.
             if (current.Story.Continuation == ProgramContinuation.VictoryProgramFinished)
                 map = map.WithBattleSceneArea(load.Camera, battle.Width, battle.Height);
-            else if (region.Origin.X != 0 || region.Origin.Y != 0)
-                map = map.WithBeforeBattleCopy(new(field, layout, battle.Width, battle.Height));
+            if (region.Origin.X != 0 || region.Origin.Y != 0)
+                map = map.WithBattleSceneCopy(new(field, layout, battle.Width, battle.Height));
         }
         return new(map, layout, world.Player, world.AllEntities, world.Party, world.SpriteSize,
             world.Aliases, population: world.Population, quake: world.Quake, currentEntities: world.CurrentEntities, populationSource: world.PopulationSource);
@@ -326,8 +326,8 @@ internal static class MapTransfer
         var next = reload.ResetLayout ? world.WithLayout(WorkingMapLayout.ResetScene()) : world;
         var view = ExplorationViewRunner.LoadScene(next, reload.Camera, story.LogicalView!);
         if (reload.ResetLayout) view = view with { TargetSlot = story.LogicalView!.TargetSlot };
-        else view = view with { BeforeBattleFieldA = story.LogicalView!.BeforeBattleFieldA,
-            BeforeBattleFieldB = story.LogicalView.BeforeBattleFieldB };
+        else view = view with { SceneFieldA = story.LogicalView!.SceneFieldA,
+            SceneFieldB = story.LogicalView.SceneFieldB };
         var target = view.TargetSlot is { } slot
             ? next.AllEntities.FirstOrDefault(entity => entity.Slot == slot) ?? throw new BattleRuleException("field-view-target", "story.view", true)
             : next.PlayerEntity;
@@ -361,9 +361,9 @@ internal static class MapTransfer
         if (next.Definition.BasePalette is not { Valid: true } palette)
             throw new BattleRuleException("scene-load-palette-binding", "map.basePalette", true);
         var view = ExplorationViewRunner.LoadScene(next, load.Camera, story.LogicalView!);
-        if (next.Definition.BeforeBattleCopy is { } copy)
-            view = view with { BeforeBattleFieldA = copy.StartsInField(view.AX.Position, view.AY.Position),
-                BeforeBattleFieldB = copy.StartsInField(view.BX.Position, view.BY.Position) };
+        if (next.Definition.BattleSceneCopy is { } copy)
+            view = view with { SceneFieldA = copy.StartsInField(view.AX.Position, view.AY.Position),
+                SceneFieldB = copy.StartsInField(view.BX.Position, view.BY.Position) };
         return story.Copy(story.Cursor, logicalView: view,
             logicalText: new(), textWindow: new ClosedTextWindow(),
             display: story.Display! with { Base = palette, Current = new(0, 0), Visibility = FullFadeVisibility.Black,

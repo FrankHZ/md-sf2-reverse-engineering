@@ -17,7 +17,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
     private MapId? _terrainMap;
     private WorkingMapLayout? _editedWorking, _editedField;
 
-    private WorkingMapLayout PlaneLayout(WorkingMapLayout working, BeforeBattleMapCopy? copy, bool usesField)
+    private WorkingMapLayout PlaneLayout(WorkingMapLayout working, BattleSceneMapCopy? copy, bool usesField)
     {
         if (copy is null || !usesField || working.BlankBlockZero) return working;
         if (working == copy.Installed) return copy.Field;
@@ -422,6 +422,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 else if (view is null && current.Story.CameraEntitySlot is null &&
                     current.Story.Cursor is not null && current.Story.CameraTarget is { } destination)
                 { point = new(destination.X * 24 + 12, destination.Y * 24 + 12); explicitCamera = true; }
+                if (view is not null && view.DisplayArea != view.Area) view = view with { Area = view.DisplayArea };
                 _viewport.Focus(world.Map, WorldViewportLayout.FieldBounds(world, view), point,
                     _owner.GetViewportRect().Size, explicitCamera);
                 _viewport.Advance(delta, current.Story.EntrySkip is not null);
@@ -519,9 +520,10 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var areaCells = new Rect2I((Vector2I)(_viewport.Bounds.Position / 24), (Vector2I)(_viewport.Bounds.Size / 24));
             var backgroundBounds = new Rect2I(areaCells.Position + new Vector2I(view?.Area.BackgroundX ?? 0, view?.Area.BackgroundY ?? 0), areaCells.Size);
             var foregroundBounds = new Rect2I(areaCells.Position + new Vector2I(view?.Area.ForegroundX ?? offset.X, view?.Area.ForegroundY ?? offset.Y), areaCells.Size);
-            var copy = story.Continuation == ProgramContinuation.BeforeBattleFinished ? world.Definition.BeforeBattleCopy : null;
-            var backLayout = PlaneLayout(world.Layout, copy, view?.BeforeBattleFieldB == true);
-            var frontLayout = hasForeground ? PlaneLayout(world.Layout, copy, view?.BeforeBattleFieldA == true) : backLayout;
+            var copy = story.Continuation is ProgramContinuation.BeforeBattleFinished or ProgramContinuation.VictoryProgramFinished
+                ? world.Definition.BattleSceneCopy : null;
+            var backLayout = PlaneLayout(world.Layout, copy, view?.SceneFieldB == true);
+            var frontLayout = hasForeground ? PlaneLayout(world.Layout, copy, view?.SceneFieldA == true) : backLayout;
             var backgroundDraw = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, view is null ? null : false, 0, prepare: prepare);
             bool pickupsOnA = hasForeground && view is { Area.Layer: not 0 };
             bool PickupCovered(Rect2 star) =>
