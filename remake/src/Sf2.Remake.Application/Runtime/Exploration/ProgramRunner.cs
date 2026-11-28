@@ -43,7 +43,6 @@ internal static class ProgramRunner
                         return Finish(BattleRoundContinuation.ResumeProgram(current, observations, rules));
                     if (current.Story.BattleRequest && current.Story.EventCaller is null)
                     {
-                        current = DialogueSegmentSkip.Stop(current, observations, "battle-admission");
                         current = SourceRandomBattleRunner.Consume(definition, current, observations, rules);
                         continue;
                     }

@@ -81,9 +81,9 @@ reading. A fresh Cancel in eligible Map73 reading can finish its root through th
 load(s) and F700 write to initial Map14 control. The plank decision is a later player action.
 **Confirmed source structure:** the pinned [docks source] and [voyage source] establish the load
 and flag order. **Confirmed remake observation:** the [retained route][departure agreement]
-reaches Map14 after explicit Yes and ordinary acknowledgement. **Inferred:** the field policy
-can cover both segments through their current reducers. Exact admission and projection at the
-first Map73 reading under skip remain **Unknown**.
+reaches Map14 after explicit Yes and ordinary acknowledgement. The
+[paired field observation](#observed-field-boundary) confirms that the skip stops before Map73's
+first reading, text 2213.
 
 | Option | Tradeoff |
 | --- | --- |
@@ -134,7 +134,8 @@ neutral/release guard across the handoff. Presentation still owns resources, nod
 effects and audio while the request waits. Text delivery and eligible logical work (including
 script ticks, entity movement and view/text-window service) advance through existing reducers
 with current tokens. The interpreter clears the transient request at queued warp, ordinary map
-transfer, random battle admission, a decision or ordinary player control. Inline scene-map
+transfer, a decision or ordinary player control. Battle selection also clears it before the
+before-battle program takes ownership, including when map init unlocks that map's encounter. Inline scene-map
 replacement stays inside the active root. Failures retain their original code and committed
 prefix. An unhandled wait, stalled batch, operation limit or delivery timeout records a stop
 observation and leaves normal ownership in place.
@@ -172,7 +173,8 @@ engine comparison, use the locked restored test project with
 `--filter 'FullyQualifiedName~DialogueSegmentSkipTests|FullyQualifiedName~BattleEntrySkipTests|FullyQualifiedName~BattleOutcomeProgramTests'`.
 The authored tests exercise nested Talk and choice, W1/W2 and neutral RNG, direct/queued transfer
 with an inline scene and protected fade completion, scripted Search versus a chest receipt, zone
-return, Shop admission, the independent battle entry, fault, stale/cancel and the operation budget.
+return, Shop admission, independent battle entry (including a map init that unlocks the encounter),
+fault, stale/cancel and the operation budget.
 
 The [mapped-input observer](../../game/probes/engine_dialogue_segment_skip_observation.gd) starts
 ordinary Main in Godot Debug. Launch with the Windows `remake/tools/debug_desktop.py`
@@ -234,6 +236,14 @@ reading. The corrected probe follows the preserved reading normally and checks f
 
 **Unknown:** physical pad hot-unplug and hardware key state across OS focus changes, audible
 output on a real audio driver, and broader outcome and campaign-path parity.
+
+### Map-init battle admission regression
+
+The initial implementation could acknowledge new battle-entry dialogue from the same batch after
+a `MapLoaded` script unlocked that map's encounter. The authored
+`MapInitUnlockingBattleStopsFieldSkipBeforeBeforeBattleDialogue` test reproduces that route through
+the actual session. The corrected battle-selection seam logs the field skip stop before
+`battle-selected`, leaves text 101 pending, and requires a fresh battle-entry skip command.
 
 [GameRoot]: ../../game/src/GameRoot.cs
 [GameInput]: ../../game/src/Input/GameInput.cs

@@ -161,6 +161,43 @@ public sealed class DialogueSegmentSkipTests
     }
 
     [Fact]
+    public void MapInitUnlockingBattleStopsFieldSkipBeforeBeforeBattleDialogue()
+    {
+        var session = Start("harbor-arrival", document =>
+        {
+            var start = document["start"]!;
+            start.AsObject().Remove("program");
+            start["map"] = "yard-map";
+            start["flags"] = new JsonArray();
+            var world = document["world"]!;
+            world["maps"]![1]!["onLoad"] = Parse("""{"program":"init-unlocks-battle","instruction":0}""");
+            world["programs"]!.AsArray().Add(Parse("""
+                {"id":"init-unlocks-battle","instructions":[
+                   {"op":"text-cursor","text":100},{"op":"show-text","mode":"single","speaker":null},
+                   {"op":"set-flag","flag":13,"value":true},{"op":"end"}
+                ]}
+                """));
+        });
+        Assert.Equal(ProgramContinuation.MapLoaded, session.Current.Story.Continuation);
+        Assert.DoesNotContain(13, session.Current.Story.Flags);
+        Begin(session);
+        var result = Accept(session, new AdvanceDialogueSegmentSkip());
+        var events = result.Observations.ToList();
+        int stopped = events.FindIndex(row => row.Kind == "dialogue-skip-stopped" && row.Detail == "battle-admission");
+        int selected = events.FindIndex(row => row.Kind == "battle-selected");
+        Assert.True(stopped >= 0 && selected > stopped);
+        Assert.Single(events, row => row.Kind == "text-acknowledgement-skipped");
+        Assert.DoesNotContain(events, row => row.Kind is "battle-initialized" or "battle-loaded");
+        Assert.Contains(13, session.Current.Story.Flags);
+        Assert.Null(session.Current.Story.SegmentSkip);
+        Assert.Equal(ProgramContinuation.BeforeBattleFinished, session.Current.Story.Continuation);
+        Assert.Equal(101, Assert.IsType<DialogueWait>(session.Current.Story.Wait).Text);
+        Assert.NotNull(Send(session, new AdvanceDialogueSegmentSkip()).Failure);
+        Accept(session, new SkipBattleEntry());
+        Assert.NotNull(session.Current.Story.EntrySkip);
+    }
+
+    [Fact]
     public void EntryDialogueNeedsTheIndependentBattleSkipRequest()
     {
         var session = Start("harbor-arrival", document =>
