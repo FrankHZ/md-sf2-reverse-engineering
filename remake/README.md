@@ -73,14 +73,18 @@ their own observation limits; broader #438 UI/UX and final human/aesthetic accep
 
 Follow [Quickstart Guide](./docs/quickstart.md) ([中文上手指南](./docs/quickstart.zh-CN.md)) for
 the full three-track setup (packaged Windows play, private-free public authored scenarios, and
-full private campaign play/packaging). From the repository root after the
-[locked environment setup](./docs/development-and-verification.md#locked-net-workflow):
+full private campaign play/packaging), including setting tool paths without
+`local/private-inputs.ps1`, building the **Debug** adapter from `remake/`, and running the
+first-use headless Godot resource import on a fresh checkout. From the repository root after
+configuring your shell and building Debug
+([locked environment setup](./docs/development-and-verification.md#locked-net-workflow)):
 
 ```powershell
-. ./local/private-inputs.ps1
-# Public authored scenario (no private inputs required):
+# Public authored scenario (no private inputs or local/private-inputs.ps1 required):
 & $env:GODOT_BIN --path remake/game -- --authored-package (Resolve-Path -LiteralPath 'remake/content/authored/harbor-arrival.json').Path
-# Ordinary private campaign play (after selecting a manual save profile and 4-role media selection):
+
+# Ordinary private campaign play (after dot-sourcing local/private-inputs.ps1,
+# selecting a manual save profile, and loading the 4-role media selection):
 & $env:GODOT_BIN --path remake/game
 ```
 

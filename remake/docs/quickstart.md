@@ -1,8 +1,8 @@
 # SF2 Remake — Quickstart Guide
 
-> **Language / 语言：** English | [简体中文](quickstart.zh-CN.md)  
-> **Controls & gameplay handbook:** [Player Guide](player-guide.md) ([中文操作手册](player-guide.zh-CN.md))  
-> **Content vs. code & Debug concepts:** [Modern Engine, Content Collaboration, and Debug Support](../../docs/design/synthesis/themes/engine-content-and-debug.md)
+> - **Language / 语言：** English | [简体中文](quickstart.zh-CN.md)
+> - **Controls & gameplay handbook:** [Player Guide](player-guide.md) ([中文操作手册](player-guide.zh-CN.md))
+> - **Content vs. code & Debug concepts:** [Modern Engine, Content Collaboration, and Debug Support](../../docs/design/synthesis/themes/engine-content-and-debug.md)
 
 Pick the path that matches what you have and what you want to do. You do **not** need private
 campaign assets to build the engine or play the public authored scenarios.
@@ -59,35 +59,61 @@ Missing private inputs will **not** block this path.
 
 ### 2. Configure the shell and sync dependencies
 
-Run from the repository root in PowerShell. If your host already has a checkout-local ignored
-`local/private-inputs.ps1`, dot-source it; otherwise set the four environment variables directly
-(using your own absolute paths—never commit machine paths or modify registry `PATH`):
+Run from the repository root in PowerShell. Never commit machine paths or modify user/machine
+registry `PATH`.
+
+**Option 1 — Public-only checkout (no `local/private-inputs.ps1`):** set your absolute tool paths
+directly in the current shell:
 
 ```powershell
-# Option 1: load existing checkout-local ignored config
-. ./local/private-inputs.ps1
-
-# Option 2: set public-only tool paths directly in this shell
-# $env:DOTNET_BIN = '<absolute-path-to-dotnet.exe>'
-# $env:DOTNET_CLI_HOME = '<absolute-path-to-shared-dotnet-cli-home>'
-# $env:GODOT_BIN = '<absolute-path-to-Godot_v4.7.2-stable_mono_win64.exe>'
+$env:DOTNET_BIN = '<absolute-path-to-dotnet.exe>'
+$env:DOTNET_CLI_HOME = '<absolute-path-to-shared-dotnet-cli-home>'
+$env:GODOT_BIN = '<absolute-path-to-Godot_v4.7.2-stable_mono_win64.exe>'
 $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 
 uv sync --locked
 ```
 
+**Option 2 — Existing configured checkout:** if your host already provides the ignored
+`local/private-inputs.ps1`, dot-source it instead:
+
+```powershell
+. ./local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+uv sync --locked
+```
+
 ### 3. Verify engine tests and build the adapter
 
-Both commands run in locked mode with **zero private inputs**:
+First, you can run the locked engine unit tests and **Release** adapter compilation check with
+**zero private inputs**:
 
 ```powershell
 uv run sf2 verify engine
 uv run sf2 verify adapter
 ```
 
+Because `uv run sf2 verify adapter` builds **Release** (and neither `$env:GODOT_BIN` nor
+`debug_dev.py` compiles C# on launch), build the **Debug** host from `remake/` before launching
+Godot. On a fresh checkout (when `remake/game/.godot/` has not been imported yet, or after tracked
+project resources change), also run the one-time headless Godot resource import
+([host setup owner](verification/host.md)):
+
+```powershell
+Push-Location remake
+try {
+    & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode
+    & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
+} finally { Pop-Location }
+
+# First use on a fresh checkout (or after tracked resource/PO changes):
+& $env:GODOT_BIN --headless --path remake/game --editor --import --quit
+```
+
 ### 4. Launch a public authored scenario
 
-Run an interactive visual window directly with Godot (no private media or save profile required):
+With the Debug adapter built, run an interactive visual window directly with Godot (no private
+media or save profile required):
 
 ```powershell
 & $env:GODOT_BIN --path remake/game -- --authored-package (Resolve-Path -LiteralPath 'remake/content/authored/harbor-arrival.json').Path
@@ -130,7 +156,7 @@ The tracked four-role runtime selection in
 `opening`, `entry`, `display-catalog`) resolves all private campaign packages relative to
 `$env:SF2_SHARED_INPUT_ROOT`.
 
-### 2. Build the Debug adapter
+### 2. Build the Debug adapter (and first-use Godot import)
 
 ```powershell
 Push-Location remake
@@ -138,6 +164,9 @@ try {
     & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode
     & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
 } finally { Pop-Location }
+
+# First use on a fresh checkout (or after tracked resource/PO changes):
+& $env:GODOT_BIN --headless --path remake/game --editor --import --quit
 ```
 
 *(For Release compilation checks without launching Godot, use `uv run sf2 verify adapter`.)*

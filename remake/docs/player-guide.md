@@ -1,7 +1,7 @@
 # SF2 Remake — Player & Controls Guide
 
-> **Language / 语言：** English | [简体中文](player-guide.zh-CN.md)  
-> **Setup & launch steps:** [Quickstart Guide](quickstart.md) ([中文上手指南](quickstart.zh-CN.md))
+> - **Language / 语言：** English | [简体中文](player-guide.zh-CN.md)
+> - **Setup & launch steps:** [Quickstart Guide](quickstart.md) ([中文上手指南](quickstart.zh-CN.md))
 
 This guide documents **currently implemented** controls, menus, town services, save rules, and
 modern conveniences in the remake. Planned features not yet implemented (such as New Game enemy
@@ -27,7 +27,9 @@ AI/difficulty choices or early pre-Caravan item storage) are intentionally exclu
 On-screen prompts automatically switch between **Keyboard/Mouse** and your **last-used gamepad**
 (Xbox `A/B/X/Y/LB/RB/Menu`, PlayStation `×/○/□/△/L1/R1/Options`, Nintendo `B/A/Y/X/L/R/+`, or
 generic directional labels). If you remap controls or swap Confirm/Cancel in **Settings →
-Controls**, on-screen hints and **Controls → Help** immediately reflect your installed bindings.
+Controls**, the updated bindings, on-screen hints, and **Controls → Help** take effect after a
+successful root **Apply** (not immediately while capturing a candidate or toggling the convention
+row).
 
 | Action | Default Keyboard | Default Gamepad | Main use |
 | --- | --- | --- | --- |
@@ -50,10 +52,12 @@ Controls**, on-screen hints and **Controls → Help** immediately reflect your i
   whereas pressing `X` (or Pad East) opens the **Field Action Menu** (Member / Magic / Item /
   Search). Inside any open submenu or shop/church/Caravan page, `Escape` returns one step back
   first.
-- **Hold-to-move vs. single-step targeting:** Holding a direction walks continuously in the field
-  and moves continuously across your cyan range in battle. When selecting a **battle target** (or
-  menu choice), each candidate switch requires a **fresh press** (direction or `Tab`/`RB`) so a
-  held stick or key cannot overshoot onto the wrong target.
+- **Hold-to-move vs. single-step targeting:** Holding a direction walks continuously in the field,
+  moves continuously across your cyan range in battle (repeating on tile arrival), and repeats
+  across ordinary battle command menus and Free Inspection (at a short repeat interval). When
+  selecting or committing a **battle target** (including battle Give/Discard target confirmation),
+  each candidate switch requires a **fresh press** (direction or `Tab`/`RB`) so a held stick or
+  key cannot overshoot onto the wrong target.
 - **Mouse support:** Hovering highlights list rows or previews battle targets; **left-click**
   activates on button release (dragging off or resizing cancels the click); **right-click** acts
   as Back/Cancel; **mouse wheel** scrolls long lists and item/spell descriptions. Mouse buttons
@@ -130,9 +134,14 @@ Press **System Menu** (`Escape` / `Start`) from settled exploration or base batt
 open: **Save**, **Load**, **Settings**, **New Game**, and **Quit**. Unavailable entries stay
 visible with an explanation.
 
-All changes inside **Settings** remain in a draft until you choose **Apply** on the root Settings
-screen (**Cancel** discards all unsaved edits). The footer also offers **Reset this page** (stages
-defaults for one category) and root **Reset all settings**.
+All changes inside **Settings** stay in a shared draft until you choose **Apply** on the root
+Settings screen. Returning (`Back`/Cancel) from a category page returns to the root Settings list
+while **preserving** that category's draft edits so you can visit other pages or reach root
+**Apply**; aborting a key/pad capture returns to the Controls list without backing out further.
+Leaving the **root** Settings page without clicking **Apply** discards the entire draft. Installed
+navigation, on-screen hints, and **Controls → Help** continue showing currently installed bindings
+until **Apply** succeeds. The footer also offers **Reset this page** (stages defaults for one
+category) and root **Reset all settings**.
 
 | Settings Category | Currently implemented options |
 | --- | --- |
