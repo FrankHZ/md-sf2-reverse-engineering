@@ -1,0 +1,385 @@
+# Field and Program Verification — Historical Observation Records
+
+> - **Current exploration & program verification routes:** [`../verification/field-programs.md`](../verification/field-programs.md)
+> - **Current development commands & Debug port:** [`../development-and-verification.md`](../development-and-verification.md) · [`../verification/debug-port.md`](../verification/debug-port.md)
+> - **Pre-split verbatim source:** [`remake/docs/verification/field-programs.md` at `d77ba494`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d77ba494f5dfdcc5c3ffc870f5a88476ce8f453b/remake/docs/verification/field-programs.md)
+
+This page preserves historical per-slice exploration, program, multi-battle, audio-capture, and
+localization verification records, single-run logs, and superseded probe recipes moved out of
+[`verification/field-programs.md`](../verification/field-programs.md) during `#2383` Phase B2.
+**Do not append future unrelated tickets here**—record new slice observations in their owning
+feature doc or PR handoff.
+
+## Historical Provenance vs. Present-Day Compatibility Boundary
+
+- **Do not treat legacy probes as active current-host recipes:** Most probes below remain tracked
+  under `remake/game/probes/` for historical provenance, but static inspection at `d77ba494`
+  confirms they rely on superseded host assumptions:
+  - `engine_input_accessibility_observation.gd`, `engine_battle01_admission_observation.gd`,
+    `engine_battle01_outcome_observation.gd`, `engine_battle01_to_battle02_observation.gd`,
+    `engine_battle02_outcome_observation.gd`, `engine_battle02_egress_observation.gd`,
+    `engine_battle02_angel_wing_observation.gd`, `engine_yeel_to_battle03_observation.gd`, and
+    `engine_battle03_sleep_observation.gd` resize to `960×640` / `960×540` (below current
+    `WindowSupportHost`'s `1600×900` floor) and/or expect pre-cutover physical `KEY_V` (`WaitAtInput`)
+    or legacy derived private packages.
+  - `engine_map3_opening_observation.gd`, `engine_castle_tower_observation.gd`,
+    `engine_private_exploration_observation.gd`, and `engine_story_rule_observation.gd` do not set
+    a supported `1920×1080` root size under `--headless` (and `map3-opening-start.json` predates
+    required `display` / `mapPalettes` bindings).
+  - `engine_field_rate_observation.gd`, `engine_ordinary_time_observation.gd`, and
+    `engine_exploration_control_observation.gd` (`SF2_CONTROL_CASE=cadence`) send raw `KEY_F10`
+    expecting `SystemMenuView` (superseded by `#2287` default `Escape`/`Start` Menu unless an
+    explicit legacy `F10` Menu override is configured).
+- **Non-uniform historical environments:** Recipes below used slice-specific ignored wrappers
+  (`local/issue534/*`, `local/issue1491/*`, `local/issue1492/*`, `local/issue1619/*`,
+  `local/issue1776/*`) and historical derived candidate worlds (e.g. `derived/issue2091/*`,
+  `local/issue1441/inputs.ps1`). Never substitute modern canonical packages into an old slice
+  recipe and claim it ran cleanly without reproducing it. Verify exact original commands, logs, and
+  Git objects in the pre-split verbatim file at
+  [`d77ba494`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d77ba494f5dfdcc5c3ffc870f5a88476ce8f453b/remake/docs/verification/field-programs.md).
+- **Closed dispositions & retained Unknowns:** `#1716` (`not_planned`) and `#1456` (`completed`
+  with explicit gap dispositions) were closed by user decision—intermittent ObjectDB exit warnings
+  and physical-device / human visual acceptance remain **Unknown**, not confirmed fixes. Original
+  hardware totals (`138` starts / `15,583.68017570005` s / `429,625` frames / `16,332` batches),
+  the retired H4 bulk workflow (`5,340` PASS / `2` FAIL / `40` Unavailable), `#1047`'s 12 unresolved
+  old comparisons, and prior red aggregates remain preserved as discovery evidence.
+
+---
+
+## Source Line Reflow and Confirm — Historical Records
+
+Active authored recipes live in
+[`../verification/field-programs.md#source-line-reflow-observation`](../verification/field-programs.md#source-line-reflow-observation)
+and [`#ordinary-dialogue-confirm-observation`](../verification/field-programs.md#ordinary-dialogue-confirm-observation).
+
+- **`#1583` reflow historical receipts (`engine_dialogue_reflow_observation.gd`):**
+  - Entry cases (`entry`, `entry-zh`, `entry-switch`) verified IDs 216–220 (592px width, 2/3/2/2/2 ->
+    1/2/1/2/2 EN and 1/2/1/1/1 `zh-CN`) and menu 221 at 30px body text before `#2252` pre-title
+    opening and `#2391` default-on 36px Large text; `entry-switch` exercised real menu navigation
+    and locale Apply in an external non-Git namespace.
+  - Initial 90-repeat long fixture failed on 3 s polling deadline and oversized logical dumps (fixed
+    to 30-repeat / 20 s deadline, 32 MiB revised local budget). Retained setup failures: missing
+    entry selection, missing settings `language`, invalid Chinese canonical name, unmapped `Down`,
+    nonexistent package, and open-window-only choice fix before authored-question locale retention;
+    entry+overlay runs reported 2 ObjectDB exit warnings (**Unknown**).
+- **`#1461` & `#2073` Confirm historical receipts (`engine_dialogue_confirm_observation.gd`):**
+  - Pre-change pilot reproduced old first-press reveal-only behavior (`0/55 -> 55/55`, same
+    `DialogueWait` and tick).
+  - `private-galam-pause` (`#2073`, bounded private Godot) used derived
+    `derived/issue2091/fixed-battle-backdrops-v1-candidate` and v6 slot 1 from
+    `derived/disposable-saves/issue2049-stable-kitchen/sf2-opening/slot1.json` (patched in scratch
+    to place Bowie `(18,4)` Up beside maid `entity-131` `(19,4)` with `F256` set): confirmed repeat
+    text 899 D1 interruption (4 `text-delay-interrupted` + 1 `text-w1-accepted` in the same process
+    frame, returning to Map 17 with `F256` set). Preceding visit and original hardware timing remain
+    **Unknown**.
+
+## Held movement through a source zone
+
+Historical `#1776` keyboard observation on pinned SF2DISASM
+`c834c652b6862bc5679fd7f69a38a7093206efc6` (`s3_zoneevents_609.asm`, `Map3_261_ZoneEvent1`, x=2
+wildcard checking Jaha join flag): tested at 60 Hz via ignored `./local/issue1776/run.ps1`
+(`joined`, `unjoined`, `transfer`) on two unedited copies of Map3 F609 slot 2:
+- Baseline `12852dea` dropped held Down after one Move `(2,27) -> (2,28)`; fixed host shared the
+  zone finish and second Move in one process frame (`(2,29)`), turned Left on mid-arrival direction
+  swap (`(1,28)`), relinquished held Left during unjoined Jaha recruitment (`F402` set / `F66`
+  clear), and disarmed held Left across the west-gate Battle02 handoff on Map66 (`(13,13)` held for
+  95 frames until release + fresh Right).
+- Retained initial checkout-local save-root failure and teardown ObjectDB warnings (**Unknown**).
+  Current engine rule check: `ZoneArrivalCarriesTheMoveOnlyForADirectReturn` in
+  `ExplorationSessionTests`.
+
+## Successful-step continuity (#1585)
+
+Historical `#1585` bounded observations comparing accepted `12c6d4ac` vs. changed adapter via
+`engine_exploration_control_observation.gd` (`SF2_CONTROL_CASE=cadence` / `cadence-baseline` /
+`cadence-focus`, `--max-fps 60`, `local/issue1585/{baseline04,baseline32-09,late08,speed32-10,focus11,final13,final32-14}`):
+- Speed 96 (`harbor-arrival.json`): completion -> next submit dropped `199.815 / 66.656 / 66.472 ms`
+  -> `1.259 / 1.113 / 1.197 ms` (5/5 service ticks, same logical tick and process frame).
+- Speed 32 (prelaunch copy): `64.908 / 17.067 / 17.330 ms` -> `1.328 / 1.284 / 1.262 ms` (13/13
+  service ticks).
+- Retained local startup/window-size, input-delivery ordering, and old Yes-selection observer
+  failures. Note `cadence` sends raw `KEY_F10` (pre-`#2287` default Menu); original cadence and
+  subjective feel remain **Unknown** (`#1456`).
+
+## Replaceable Story Observation
+
+Historical `#678` native pair (`engine_story_rule_observation.gd` on `story-rule-demo-a.json` and
+`story-rule-demo-b.json`, `local/issue678/native/a-NN`, `b-NN`, ~20 KiB inputs / ~212 KiB reports)
+required temporarily editing `ForGame()` to `RuleCompositions.AuthoredStory()`, rebuilding Debug,
+and restoring `ForGame() => Sf2()` afterward; the base observer also does not set `1920×1080`
+under `--headless`. Confirmed both branch paths (`repeat` / `first-visit-b`), nested 30-service
+pause, return, and West movement; preserved initial float-vs-int membership/caller and timer-PC
+observer failures. Current engine checks (`StoryPolicyReplacementTests` and
+`BattleOutcomeProgramTests`) remain active in
+[`../verification/field-programs.md#ordinary-field-action-and-warp-service`](../verification/field-programs.md#ordinary-field-action-and-warp-service).
+
+## Warp Visible Return, Motion Phase, Control Handoff & Source Idle/Caller Records
+
+Historical `#534` slices using `engine_input_accessibility_observation.gd` (`960×640`) and
+slice-local wrappers under `local/issue534/`:
+
+- **Ordinary warp visible return (`#ordinary-warp-visible-return`, PR564 `2f24f28b`):**
+  `warp-transition-private` / `-reduced` and authored `warp-transition*` cases confirmed finite
+  `FullFadeWait` (periods 1/3/6, `selected_map_palette_bindings`, `fadeInB`/`fadeOutB`/
+  `slowFadeInB`/`slowFadeOutB`, Preserve vs. Rebuild, black failure text, and hide/pause/focus
+  transfer) with identical normal/reduced entity/flag/RNG trajectories. Retained first-warp
+  `75DA` vs. `C632`, JOIN timeout, index-29 occupancy, and H4 5,340/2/40 records.
+- **First-warp Motion phase observation (`#first-warp-motion-phase-observation`, accepted base `5232a176`, PR568):**
+  `local/issue534/warp-phase-observation/{run.py,readback.py}` verified 97 identical ordered
+  observations across 85 result records (excluding `entity-sprite-ready` interleaving at event 4,
+  initial stricter equality assertion failure preserved) and exposed 25 first-return 19-field/20-slot
+  differences against `local/issue534/warp-field-return-source/prepared-review/runtime/observer.observed.json`.
+- **Ordinary source-population control handoff (`#ordinary-source-population-control-handoff`):**
+  `local/issue534/field-control-handoff/{run.py,readback.py}` confirmed `ProgramRunner` ->
+  `EntityActionRunner` player `flagsA E0 -> EF` at tick 65 / `F01B` (reducing 25 -> 24 original
+  readback diffs). Preserved initial `behavior-01` 30 PASS / 1 FAIL (missing `ClosedPortraitWindow`
+  fixture) and committed planner 657 PASS / 1 FAIL / 30 SKIP
+  (`SourceDoorChecksEntityObstructionBeforeCopyAndTraversal` corrected to require obstruction).
+- **Source idle and caller verification (`#source-idle-and-caller-verification`):**
+  `local/issue534/idle-callers/{run.py,read-native.py}` compared candidate world (6 maps / 158
+  programs / 118 source entries) against accepted `8095ce6b634038a094be4fa663e084b431345b4a`
+  (plus PR556 `f8238978` and PR564 `2f24f28b` deltas: 96 motion installs + 137 jump/idle tails) and
+  ran one `engine_h4_observation.gd` 3-step prefix (`native-01`, 169 result signals / 205 events,
+  tick 142 / `75DA`, `entity-128` cursor 0 / wait 30 / timer 1). Preserved `behavior-01` 42 PASS /
+  2 FAIL and initial three-way/cursor-type readback failures.
+
+## Explicit Field Wait (Superseded UX), Plain-Text Wait & W1 Records
+
+- **Explicit field-input gameplay Wait (`#explicit-field-input-gameplay-wait`, `#retained-explicit-wait-host-observation-superseded-ordinary-ux`):**
+  Pre-cutover host bound `WaitAtInput` to `V / Pad RightStick` (60 Hz monotonic 16,667 µs deadline,
+  releasing paused NPCs mid-motion). Observed via `engine_input_accessibility_observation.gd`
+  `field-wait-{keyboard,gamepad,remapped-keyboard,remapped-gamepad,remapped-axis-gamepad}` (with
+  `SF2_INPUT_VARIANT=random|collision` and `semantic-four-waits` checkpoint across 120/30 FPS).
+  Later superseded in ordinary play by automatic 60 Hz `ExplorationClock`
+  (`engine_ordinary_time_observation.gd`, which itself uses pre-`#2287` `KEY_F10`); do not rerun
+  `field-wait-*` as acceptance of automatic field time.
+- **Plain text-input gameplay Wait (`#plain-text-input-gameplay-wait`):**
+  `text-wait-{keyboard,remapped-gamepad,remapped-keyboard}` on lowered `cs_51614` (`close-portrait`,
+  `close-text`, `wait-ticks(10)`) and Map3 sprites 2/30 verified `WaitForText(token)` matching
+  `semantic-four-waits` across 120/30 FPS, instant/adjustable, and `collision` variants. Preserved
+  earlier focus-unavailable runs (exit 2), `#531`/`#549` failures, and hardware driver Unknowns.
+- **W1 entity-event input (`#w1-entity-event-input`):**
+  `w1-private-{instant,normal,adjusted}` (`local/issue534/w1-implementation/native-10..16`) verified
+  text 483 W1 (`F602` clear, Closed portrait, sprite 195 no portrait) entering at `75DA0000` and
+  returning `FC190000`/`FC` (0 polls), `CD4C0000`/`CD` (1 poll), `878E0000`/`87` (3 polls), with
+  20 vs. 40 cps equal-entry/return states; instant vs. adjustable legacy prefix entry differed at
+  tick 142 vs. 145 (**Unknown** whole-route equivalence). Preserved `engine-01`/`engine-02`
+  (183/4), `native-01`/`native-05` failures, and 6-instance ObjectDB exit warnings (**Unknown**).
+
+## Bound Opening Text, Portrait, Zone Caller, Camera & Nod Records
+
+Historical `#534` continuous Map3 bound-profile milestones on `engine_input_accessibility_observation.gd`
+(`960×640`, fixed 60 FPS, explicit Wait/Ack per W boundary):
+
+- **Bound opening field-text (`#bound-opening-field-text-observation`):**
+  `opening-private-{instant,adjusted,adjusted-reveal,instant-suppressed}` (`native-05/06/07`,
+  `native-09`) matched 17 boundaries (ready ticks 233/292/409, return 432 with `F601` / `C0BF0000`
+  copy `D2`; suppressed close `549 -> 558`). Authored `field-projection-{adjusted,instant}`
+  (`projection-after-01/02`) confirmed `{LEADER}` -> `Name{W2}` retention across `ViewWait`/
+  `TickWait`/`TextCloseWait` (preserving pre-fix `projection-before-06` and ObjectDB warning).
+- **Bound portrait entity-event (`#bound-portrait-entity-event-observation`):**
+  `local/issue534/portrait-event/prepare.py` (25 script ends, 25 calls, 36 portrait mappings);
+  `portrait-event-private-{instant,adjusted,adjusted-reveal}` (`native-06/07/08`) matched 1,423
+  settled states through Sarah return (`EDCD0000`, copy `95`, `(41,7)`, `F256`, texts
+  510/511/483/512/481; audio 65/67/65). Creation fix verified tick 1205 `typewriting=false`,
+  1215 typing enabled, 1216 first glyph mouth 5, 1221 first draw `749B0000 -> EBE60000`. Preserved
+  pre-fix `native-03/04/05`, `native-01/02`, `engine-behavior-02` (45/1), `review-correction-red`,
+  `frame-sampling-comparison-failure`, and prior `normal-verify-01` missing local provenance after
+  148 Python checks.
+- **Source zone caller (`#source-zone-caller-observation`):**
+  `local/issue534/zone-caller/{prepare.py,run-native.py}` (14 zone/init records);
+  `portrait-event-zone-private-*` (`native-01/02/03`) matched 1,674 settled states through Astral
+  introduction return (tick 1673 / `A9240000` copy `A9`, `(58,13)`, flags `[0,32,256,601]`, audio
+  `65->67->65->65->65`). Preserved `behavior-01` 205 PASS / 2 FAIL.
+- **Source-bound camera (`#source-bound-camera-observation`):**
+  `local/issue534/camera-lifecycle/{run-native.py,compare-native.py,check-teacher.py}`
+  (`final-native-01/02/03`) matched 5,096 settled ticks to text 531 W1 (`cs-5149a[127]`, tick 5095,
+  `6CF70000` copy `BB`, B `(912,168)->(912,144)`, A `(912,936)->(912,912)`). Verified teacher
+  `entity-142` wall occlusion at text 525 (pass 21 sprite vs. pass 22 block 120: 362 opaque wall
+  pixels covering all nontransparent sprite pixels, 214 transparent pixels unpainted; float32 edge
+  culling fixed `comparison-failure.json`). Preserved `behavior-02`, `native-02` (5,000-render
+  guard), `native-02-correction` (`focused=false`), and initial teacher-checker failures.
+- **Source-bound nod (`#source-bound-nod-observation`):**
+  `local/issue534/nod-lifecycle/{run-native.py,compare-native.py}` (`native-01/02/03`) matched
+  3,485 settled states to text 521 W1 (tick 3484 / `92610000` copy `56`; two 40-service nods at
+  3294–3334 and 3334–3374 on `entity-143`/sprite 206). Preserved `comparison-failure.json`
+  (natural-only speech receipts under `#517`) and `behavior-01/02/03` setup failures.
+
+## Consumer Boundary, Choice, Raw Text & Modern Finite-Music Records
+
+- **Consolidated field consumer boundary (`#consolidated-field-consumer-boundary-observation`):**
+  `local/issue534/consumer-boundary-observation-01/run.py` and
+  `local/issue534/field-consumer-observation-01/{run.py,readback.py}` verified `fieldLabel`
+  (Open Sans SemiBold size 16), `EntityWaitRelease` predicate-time idle at `cs-5145c` cursor 13,
+  synchronous `revealAudioPairs` (`startSequence 2`), `presentation-completion-before-submit`, and
+  generic shiver/mosaic/fade draw operands (`window-01`).
+- **Source-bound choice (`#source-bound-choice-observation`, initial head `2b7a7542`):**
+  `portrait-event-zone-nod-camera-choice-{yes,no}-private-*` verified 6 continuous runs (Yes to
+  text 536 W1 tick 5324 / `55350000` copy `EF`; No to field return tick 5385 / `61880000` copy
+  `14`; 6× teacher alpha checks). Post-review shared-window 6th-service fix re-verified
+  `local/issue534/choice-lifecycle/window-fix-review/native-yes-instant` (5,325 states, 1189–1196
+  portrait pending-fix lifecycle, 50 sound starts). Preserved 4 failing initial engine cases,
+  Yes observer-guard timeout at tick 3828, and No missing menu-draw failure.
+- **Raw field text (`#raw-field-text-observation`):**
+  `portrait-event-zone-nod-camera-choice-yes-private-{instant,reveal}-raw-text` matched 5,475
+  logical states (raw text 447 at 5352–5474) stopping at expected `UnsupportedCapability` /
+  `field-music-progress-unbound` at `cs-51614[22]` (`fullJoinComplete=false`). Preserved 263-case
+  out-of-range font-width fixture failure and initial GDScript/startup failures.
+- **Modern finite music (`#modern-finite-music-observation`):**
+  Added `modernEndStep: 505` to command 19's finite audio row; `*-modern-music` /
+  `adjustable-modern-music*` verified JOIN playback start -> `Finished` -> prior-cue restart and
+  field return (`F600`/`F66`/`F603`, joined `[0,1,2]`, active `[0,1]`, reserve `[2]`). Does not
+  cut over or pass the retired H4 comparator.
+
+## Bound Map Init, Parallax, Before-Battle, Tracking, White Palette, Entry & Victory Records
+
+Historical `#534` continuation slices extending the same `engine_input_accessibility_observation.gd`
+chain through Battle01 victory and field return:
+
+- **Bound map initialization (`#bound-map-initialization-observation`):** Added `[19, 20]` palette
+  bindings via `selected_map_palette_bindings`; `*-modern-music-map-init*` verified `F604`/`F605`,
+  palace init, `source255`, narration 2192 (null speaker, no speech), and Map19 field return.
+- **Bound field parallax (`#bound-field-parallax-observation`):** Added `[21, 40]` palette
+  bindings; `*-modern-music-field-parallax*` verified Astral refusal/acceptance, guard sprite
+  completion before `F401`/`F256`, independent A/B parallax, and 45/46 inputs stopping at
+  `Map40 (14,13)`.
+- **Bound before-battle windows (`#bound-before-battle-windows-observation`):** Recompiled `bbcs_01`
+  (explicit null detach + `wait-ticks: 1` after scene-map) + Map57 palette binding;
+  `local/issue534/before-battle-windows/run-native-post-load.py` (`native-03`, `native-04`,
+  `native-05`: `TickWait` at 13096 with 3 old entities, `EntitySetSpriteWait` at 13097 with 11
+  replacement entities, 2292 W2 -> 2293 W1) plus authored `run-authored-scene.py` (layer 0/255
+  retained player outside target area). Preserved initial CI 848 PASS / 1 FAIL / 30 SKIP.
+- **Bound physical camera tracking (`#bound-physical-camera-tracking-observation`):**
+  `local/issue534/bound-camera-tracking/run-native.py` (`native-01`) reached tracking, 2294–2296 W1,
+  and expected `full-black-fade-binding` stop (719 tracked draws / 7,909 actor projections); raw
+  probe exited 1 on two observer assertion bugs (preserved FAIL; semantic readback approved by
+  main-gate; corrected probe not re-executed).
+- **Bound white palette (`#bound-white-palette-observation`):**
+  `*-before-battle-white` (6 finite white services to Chester 2297 W1) and authored
+  `palette-mixed-warp-transition` / `remapped-reduced` (`local/issue534/bound-white-palette/`).
+- **Bound before-body & battle entry (`#bound-before-body-and-battle-entry-observation`, PR587):**
+  `local/issue534/bound-battle-entry/run-native.py` (`ordinary-normal-02`: 1,569 samples, 1 mosaic +
+  5 shivers, hidden mosaic pause at tick 14931, loader tick 15929, Battle01 first Movement ->
+  Confirm -> Cancel). Preserved `ordinary-normal-01` (6 post-handoff draw-hook script errors —
+  not clean acceptance) and CS1501/NullReference/CS1503 test failures.
+- **Bound victory and return (`#bound-victory-and-return-observation`):**
+  `*-before-battle-white-entry-victory` (`local/issue534/bound-victory-return/`) with
+  `SF2_PRIVATE_BATTLE_SCENE_CONTENT` (healing + `fieldDeath`) completed Battle01 victory through
+  after-program, nested map init, and returned field Move (preserving allowed TAB `IllegalCommand/
+  target-range` browse invariant).
+
+## Early Opening, Castle, Battle01 & Layout Reproduction Records
+
+Historical `#1047`/early-host scripts lacking `1920×1080` headless sizing or using `960×640`:
+- `engine_map3_opening_observation.gd` (`map3-opening`, `map3-decline` on `map3-opening-start.json`
+  and `tests/fixtures/h3/map3-battle01-natural-route-v1.json`), `engine_castle_tower_observation.gd`
+  (`.castle.json`), `engine_battle01_admission_observation.gd` (`960×640`, `.admission.json`), and
+  `engine_battle01_outcome_observation.gd` (`victory`/`defeat`, `.outcome.json`, reading R4a static
+  spine `sf2-map3-battle01-victory-return-static-v1`).
+- `engine_private_exploration_observation.gd` (`map21-guard`, missing-presentation, and
+  `map-layout` via `SF2_LAYOUT_OPERANDS` / `SF2_LAYOUT_CASES` on Map3 door/roof `(4,7)` and flag
+  506 `(28,24)`).
+
+## Battle01 through Battle02 — Historical Preparation, Audio Captures & Candidate Records
+
+Historical `#1045` candidate pipeline and original audio provenance (ROM 2,097,152 B SHA256
+`9ADF662D09881F58EC37D174AB01E87A7FCFB24700B5F84B26C0CD4F351509E9`, pinned SF2DISASM
+`c834c652b6862bc5679fd7f69a38a7093206efc6`, asset manifest
+`C3951D26CE7E05996584A959AC9177A79DC6FF933F249B3766651B337A36326E`):
+
+- **Preparation (`#prepare-the-selected-inputs`):** `sf2tool.remake_exploration_battles` (Battle02
+  placement ROM `1782646–1782772`, terrain `1758304–1758636`), `remake_battle_scene_content --battle 2`
+  + `--field-death-base`, `remake_audio`, `remake_authored_audio` (defeat), and
+  `remake_exploration_content` (`battle01-to-battle02-programs.json`) -> 7 maps, 259 programs, 152
+  source entries, 127,596,681 B (<128 MiB).
+- **Audio selection & BizHawk 2.11.1 capture provenance (`#audio-selection-and-evidence-boundary`):**
+  Completed finite captures (`bdddf4a58aa1a022afb11dc73294a81a5aa7bbd5`, stereo 44,100 Hz PCM16,
+  3,532,592 B each; acquisition closed):
+  - `110/CC` `A22792215FE6E761CA9411A9582765B6CD543A25E488CECD924D3103186E3650` (`179579–207649`, ch 9 `1DDD–1DF7`)
+  - `111/CC` `BDF10A4750353F11136A5DA3FD8AEB7C3CDD9827E18D82C1EFECAE4168AD99DB` (`179621–221372`, ch 11 `1E01–1E2E`)
+  - `89/BD` `9DF9A449C255165758DDB50910D0BF4F464A8AF52F0FCA9079A59E8E75B0A017` (`179476–208779`, ch 9 `1888–1893`)
+  - `65/CC` `CB4FAFE48954E3CF4E9B2F3E05B955B5F9679207190C472A4A6405DDCC0EBEA3` (`179615–193010`, ch 11 `1634–164D`)
+  - `67/CC` `E4C2720E35457AC4E290D1D6C1951280CB04C629EEF15D03296EE7C42D4A07EB` (`179512–205096`, ch 8 `168A–16A9`)
+  - `74/CC` `C4DC3CB1F08653ECBB58DF0A4BD7198E7ED411894A36C95117C2638BD8C34200` (`179621–187345`, ch 8 `17AA–17B5`)
+  - `65/C2` `A2EF2C47D13C051065C8A2118EE722EB2661E399CF446AD7C83813CA3A5666C4` (`179307–194659`)
+  - `67/C2` `FB98273D3AF7FBF12F9EEECE003E94CE2E945854A868571562EDA4D50FF5693F` (`179229–209035`)
+  - **MainTheme1 loop (**Inferred**):** 25,792,196 B SHA256 `3CCF76BDBD8C62B60985311B33DCD30C41135893E58211104A143B0FA40098A4`
+    (source `983430–4870549`, runtime loop `358968–3887119`, 80.003424 s; original loop phase **Unknown**).
+  - **Project-authored defeat cue:** retained from `8a581a82e297ea2947cc9837e661752163d2806d`
+    (196/233.08/293.66 Hz, 2 s mono 22,050 Hz, 88,244 B, SHA256
+    `C4EDFEF0D2B61BA3E521209963AB316106E7785347D8BE0AEF5B644290BA1A75`).
+- **Compiler lowering deltas (`dee915fd` -> `f2482729`):** `cs_51406`/`cs_51614` explicit join text
+  447 (32 -> 31 instructions, matching `mapscriptengine_2.asm:csc08_joinForce`) and `cs_51454`
+  `moveNextToPlayer` lowering (2 -> 5 instructions). Historical H4 reports keep their original
+  Git/compiler identity.
+- **Native route (`engine_battle01_to_battle02_observation.gd`, `960×640`) & retained results (`#retained-candidate-results-and-open-acceptance`):**
+  Confirmed Map57 `(5,12)` -> Battle01 victory -> `F609`/`F610` -> Jaha `F3`/`F35`/`F402` ->
+  Battle02 (`map66` 22×18, 4 allies / 6 enemies, `route21` after ordered-AI `route20` timeout fix).
+  Preserved initial 1,085 PASS / 16 FAIL engine run, CI 1,107/2/30 (`StartAiControl`), `report18`
+  stale string, `report19`/`defeat02`/`startup01` ObjectDB warnings, and 4 private comparison gaps
+  (`map3-opening-start.json` missing display, >128 MiB reserialized negative fixtures,
+  `Encounters.Values.Single()` assumptions, admitted `activationWord`).
+
+## Battle02 Outcomes, EGRESS, Angel Wing & Yeel through Battle03 Records
+
+All five native probes below resize to `960×640` (superseded by `WindowSupportHost` 1600×900 floor);
+their focused engine test filters remain active in
+[`../verification/field-programs.md#ordinary-field-action-and-warp-service`](../verification/field-programs.md#ordinary-field-action-and-warp-service):
+
+- **Battle02 outcomes & retry (`#battle02-outcomes-and-retry`):** `battle02-outcome-{programs,start,party}.json`
+  (world 127,597,616 B) + `engine_battle02_outcome_observation.gd` (`win` -> Map66 movement;
+  `defeat` -> Map3 recovery, church `(32,15)`, west exit -> fresh Battle02).
+- **Battle02 EGRESS (`#battle02-egress-and-walking-retry`, `#1341`):** `engine-battle02-egress-start.json`
+  + `battle02-outcome-party.json` (MP 8 vs. MP 7 copy) + `engine_battle02_egress_observation.gd`
+  (`success` / `mp7`, ~8 s pilot).
+- **Battle02 Angel Wing (`#battle02-angel-wing-and-walking-retry`, `#1343`):**
+  `engine-battle02-angel-wing-start.json` + `battle02-angel-wing-party.json` (Chester `[184,4,4,0]`
+  -> `[184,4,0,127]`, MP 0) + `engine_battle02_angel_wing_observation.gd` (`SF2_BATTLEFIELD_CASE=battle02`).
+- **Yeel guide through Battle03 (`#yeel-guide-through-battle03`):** `yeel-to-battle03-{programs,start,party}.json`
+  (world 94,006,868 B, peak 760,791,040 B) + authored encounter cue `109/C2` (240 ms, 10,628 B WAV,
+  SHA256 `5C17BAB560827640F07979795DEB495F4D7B6EE699BF4A625340F0B4E311DB06`) +
+  `engine_yeel_to_battle03_observation.gd` (`guide`/`skip`, reduced-flash check) +
+  `engine_battle03_sleep_observation.gd` (independent HP 200 party copy; sample wake in round 6).
+  Preserved 1 unlock-consumption regression fixed in `Battle01ToBattle02Tests` and `#1047`'s 12
+  unresolved comparisons.
+
+## Private Opening-World Chinese Text (#1491) & Ordinary-Defeat Legacy Display (#1492)
+
+Owning contract: [Localization Design](../application/localization-design.md#m3-private-opening-world-chinese-text).
+- **`#1491` (209 private source-backed rows):** Verified via task-local `local/issue1491/{catalog.ps1,review-record.py,run-native.ps1}`
+  (`local/issue1441/inputs.ps1`, `local/issue1471/field-01`). `school03` (29 Chinese windows,
+  `Nova7`, Map3 `(43,10)` flags 66/603) exited 2 due to float-vs-int `Array.has` observer bug
+  (preserved FAIL; `school03-record-review.json` checked recorded integer flags); `battle04` exited
+  0 (~5 s, 0.91 GiB, rows 2292–2294) with 2-instance ObjectDB warning (**Unknown**). Preserved
+  private-configured engine gate 1,801 PASS / 6 FAIL / 1 SKIP (unrelated to `DisplayCatalogReader`).
+- **`#1492` (row 363 `GameText.Dialogue`):** Verified via `local/issue1492/{direct.ps1,run-native.ps1}`
+  (zh-CN, EN, missing/invalid/unavailable fallbacks, `retained` CLEAR + `WaitForTextInput`, authored
+  `leader-cleanup`; ~2 s, <0.82 GiB, 2/4-instance ObjectDB warnings on some source-body runs).
+  Preserved initial observer/setup/signal-duplication failures in `local/issue1492/HANDOFF.md`.
+
+## Scene Visible Area — Historical `#1589` Private Records
+
+Active authored clip check and `#2414` Battle08 widescreen route live in
+[`../verification/field-programs.md#scene-visible-area-observation`](../verification/field-programs.md#scene-visible-area-observation).
+- `#1589` private cases (`SF2_VISIBILITY_CASE=school-trigger` and `transition` in
+  `engine_scene_visibility_observation.gd`) used hand-edited `map3-sarah-start.json` (`(43,11)`
+  / `(45,7)`, `display` from `map3-opening-start.json`, `KEY_Z` choice) to verify Map3 `cs_5149A`
+  text 525 clip `(0,0,1728,1080)` stopping at `X50` (108 high-priority foreground draws) and room
+  warp `X51–61/Y10–19` clip `(432,60,1056,960)`. Preserved `local/issue1589/HANDOFF.md` failures
+  (headless 64×64, unbound program entry, missing `display`, rejected layer 1, low-priority-only
+  foreground assertion) and 4-instance ObjectDB exit warning on `transition` (**Unknown**).
+
+## Held Exploration Rate (#1619 A — Historical Pre-`#2287` Record)
+
+Current hold-speed (`1.5×`–`3×`) verification lives in
+[`../verification/host.md#hold-speed-preference-2168`](../verification/host.md#hold-speed-preference-2168)
+(`engine_hold_speed_observation.gd`).
+- `#1619 A` used `engine_field_rate_observation.gd` (hardcoding pre-`#2287` `KEY_F10` for
+  `SystemMenuView` and `StartPreVoyageLocalizationObservation`) via ignored `local/issue1619/run.ps1`,
+  `local/issue1666/inputs.ps1`, and `local/issue1669/select-content.ps1`. Confirmed 6 clock runs
+  (30/60/120 FPS × 1×/1.5× agreeing at tick 60, main seed `3669142477 -> 3734744013`; wall times
+  `0.969/0.674 s`, `0.988/0.678 s`, `0.956/0.666 s`), `continue-04`, `automatic-01`, `remapped-01`,
+  `focus-02`, `transfer-01`, `stall-01` (<=4/callback), and `battle-02`. Preserved 18 pilot runs
+  including `continue-01/02/03` (`continue-02` exit 0 with `SCRIPT ERROR` — **not PASS**),
+  `focus-01`, `battle-01`, CS0136/CS0833 compiler failures, and 2/4-instance ObjectDB teardown
+  warnings (**Unknown**).
