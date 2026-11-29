@@ -92,14 +92,14 @@ authority as the existing Rohde path. The first static Down turn and 40-tick wai
 are separate instructions before the relative turn. The branch test and both text
 paths use the existing program and text bindings.
 
-Resolve the selected gameplay role with the registered private-input configuration and
-point `$source` at the pinned source checkout used above. Prepare one fresh candidate
-under checkout scratch.
+Resolve the retained `tactical-base-v1` gameplay role with the registered private-input
+configuration and point `$source` at the pinned source checkout used above. Prepare one
+fresh candidate under checkout scratch. Use this predecessor for reproduction after a
+formal role cutover.
 
 ```powershell
 . ./local/private-inputs.ps1
-$selection = Get-Content -LiteralPath remake/docs/content/metadata/selection.json -Raw | ConvertFrom-Json
-$base = Join-Path $env:SF2_SHARED_INPUT_ROOT $selection.gameplay
+$base = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/gameplay/tactical-base-v1'
 $candidate = Join-Path (Get-Location) 'local/issue2435-hassan/gameplay'
 uv run --locked python -m sf2tool.remake_hassan_content --base $base --upstream $source --output $candidate
 ```
