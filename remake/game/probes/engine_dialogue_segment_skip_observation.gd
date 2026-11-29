@@ -324,15 +324,137 @@ func cancel_event(pressed: bool, echo := false) -> void:
         Input.parse_input_event(event)
     else:
         var event := InputEventKey.new()
-        event.keycode = KEY_Q if variant == "remap" else KEY_ENTER if variant == "swap" else KEY_ESCAPE
+        event.keycode = KEY_Q if variant in ["remap", "region-remap"] else KEY_ENTER if variant == "swap" else KEY_ESCAPE
         event.pressed = pressed
         event.echo = echo
         Input.parse_input_event(event)
     Input.flush_buffered_events()
 
+# A fresh campaign start at North Cliff uses normal battle admission. Debug auto-win
+# exercises the same outcome renderer used by a victory earned through combat.
+func battle08() -> void:
+    var fast := variant.ends_with("-skip")
+    var reached := false
+    var accelerate := false
+    var held := false
+    var deadline := Time.get_ticks_msec() + 60000
+    var previous_map := ""
+    while Time.get_ticks_msec() < deadline:
+        view = host.get_node_or_null("ExplorationSessionView")
+        if not is_instance_valid(view) or not view.is_visible_in_tree():
+            var battle := host.get_node_or_null("BattleSessionView")
+            if is_instance_valid(battle) and battle.is_visible_in_tree():
+                var b: Dictionary = JSON.parse_string(battle.call("ReadObservationJson"))
+                if b.get("failure") != null:
+                    _check(false, "battle: " + str(b.failure))
+                    return
+            await process_frame
+            continue
+        var state := facts()
+        if state.get("failure") != null:
+            _check(false, "field: " + str(state.failure))
+            return
+        if state.get("map") == null:
+            await process_frame
+            continue
+        if state.map != previous_map:
+            previous_map = state.map
+            deadline = Time.get_ticks_msec() + 60000
+        if not reached and state.textId == 2470 and reading(state):
+            reached = true
+            deadline = Time.get_ticks_msec() + 60000
+            sample("victory reading", state)
+            _check(state.continuation == "VictoryProgramFinished" and state.hint.contains("Skip dialogue"),
+                "the victory reading advertises the effective skip")
+            if fast: cancel_event(true); held = true
+        if reached and state.map == "map-73" and reading(state) and samples.size() == 1:
+            sample("destination reading", state)
+            _check(state.textId == 2288 and 508.0 in state.flags and 408.0 not in state.flags,
+                "the first destination reading follows victory accounting")
+            if fast:
+                _check(state.dialogueSkip == null and held and stops.has("outcome-return"), "new init owns its reading")
+                var token = state.token
+                cancel_event(true, true)
+                await process_frame
+                _check(facts().token == token, "held repeat preserves the destination reading")
+                cancel_event(false)
+                await process_frame
+                cancel_event(true)
+                cancel_event(false)
+                held = false
+        var allow_hold: bool = reached and not fast and state.acceleration.allowed and not reading(state) and not state.canWaitAtInput
+        if allow_hold != accelerate:
+            shift_event(allow_hold)
+            accelerate = allow_hold
+        if at_tile(state, "map-7", 11, 7):
+            sample("castle control", state)
+            _check(705.0 in state.flags and (not fast or stops == ["outcome-return", "battle-returned"]),
+                "the return program finishes before castle input")
+            await _press(KEY_UP)
+            if await wait_until(func(s): return at_tile(s, "map-7", 11, 6), "legal castle step", 5):
+                sample("castle step", facts())
+            _check(reached and samples.size() == 4, "victory, destination reading and settled castle control observed")
+            return
+        if state.continuation == "BeforeBattleFinished" and state.entrySkip == null and reading(state):
+            await _press(KEY_ESCAPE)
+        elif not held and state.dialogueSkip == null and reading(state):
+            await _press(KEY_ENTER)
+        else:
+            await process_frame
+    if is_instance_valid(view): sample("deadline", facts())
+    _check(false, "North Cliff deadline at " + previous_map)
+
+func region_story() -> void:
+    view = host.get_node("BattleSessionView")
+    var deadline := Time.get_ticks_msec() + 15000
+    var requested := false
+    while Time.get_ticks_msec() < deadline:
+        await process_frame
+        var state: Dictionary = JSON.parse_string(view.call("ReadObservationJson"))
+        if state.failure != null:
+            _check(false, str(state.failure))
+            return
+        if not requested and state.story.active and state.story.visible and state.story.presented:
+            _check(state.story.panel.hint.contains("Q") and state.story.panel.hint.contains("Skip dialogue"),
+                "region reading projects the mapped Cancel")
+            samples.append({"label":"pledge", "story":state.story, "flags":state.storyFlags})
+            requested = true
+            cancel_event(true)
+        elif requested and state.stage == "Movement":
+            cancel_event(true, true)
+            await process_frame
+            var held: Dictionary = JSON.parse_string(view.call("ReadObservationJson"))
+            _check(stops == ["round-program-finished"] and held.stage == "Movement" and
+                386.0 in held.storyFlags and not held.inspection.active, "held Cancel preserves the new turn")
+            cancel_event(false)
+            await process_frame
+            await _press(KEY_ENTER)
+            var fresh: Dictionary = JSON.parse_string(view.call("ReadObservationJson"))
+            _check(fresh.stage == "ActionChoice", "fresh Confirm opens the command menu")
+            samples.append({"label":"first turn", "stage":held.stage, "storyFlags":held.storyFlags,
+                "actor":held.actor, "actors":held.actors, "skipStops":stops, "freshStage":fresh.stage})
+            return
+    _check(false, "region dialogue or playable handoff deadline")
+
 func _run() -> void:
     host = (load("res://Main.tscn") as PackedScene).instantiate()
+    if variant.begins_with("battle08") or variant == "region-remap":
+        node_added.connect(func(node: Node):
+            if node.has_signal("SessionResultObserved") and not node.is_connected("SessionResultObserved", receipt):
+                node.connect("SessionResultObserved", receipt))
     root.add_child(host)
+    if variant == "region-remap":
+        root.grab_focus()
+        await region_story()
+        _check(samples.size() == 2 and samples.back().label == "first turn", "region handoff observed")
+        _finish()
+        return
+    if variant.begins_with("battle08"):
+        root.grab_focus()
+        await battle08()
+        _check(samples.size() == 4 and samples.back().label == "castle step", "castle step observed")
+        _finish()
+        return
     if not await wait_until(func(s): return s.canWaitAtInput, "authored start"): _finish(); return
     view.connect("SessionResultObserved", receipt)
     if not root.has_focus(): root.grab_focus()

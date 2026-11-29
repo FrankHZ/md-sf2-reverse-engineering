@@ -10,6 +10,28 @@ public sealed partial class BattleSessionView
 {
     private const double PacingStep = 1.0 / 60;
     private double _pacingDebt;
+    private bool _dialogueSkipRequiresRelease;
+    private WaitToken? _skipCameraWait;
+    private ulong _skipCameraDeadline;
+
+    private bool SkippingStory => _session?.Current is { BattleRound.Program: true, Story.SegmentSkip: not null };
+    internal bool BlocksDialogueSkipInput => _dialogueSkipRequiresRelease || SkippingStory;
+    private bool DialogueButtonsHeld => _input.GameplayHeld || Godot.Input.IsMouseButtonPressed(MouseButton.Left) ||
+        Godot.Input.IsMouseButtonPressed(MouseButton.Right);
+
+    internal void ReleaseDialogueSkipInput()
+    {
+        if (_dialogueSkipRequiresRelease && GetWindow().HasFocus() && !DialogueButtonsHeld)
+            _dialogueSkipRequiresRelease = false;
+    }
+
+    internal void SuspendDialogueSkip()
+    {
+        if (!SkippingStory) return;
+        _dialogueSkipRequiresRelease = true;
+        Send(new CancelDialogueSegmentSkip());
+    }
+
     private long _pacingGeneration, _pacingSteps;
     private readonly record struct PacingOwner(Guid Session, WaitToken? Movement, WaitToken? Scene,
         WaitToken? Retreat, WaitToken? Round, WaitToken? Story, ActorRef? Actor, BattleSelectionStage? Stage, bool Reading);
@@ -25,7 +47,7 @@ public sealed partial class BattleSessionView
          current.BattleRetreat is { Phase: BattleRetreatPhase.Text } ||
          current.BattleRound is { Program: true } && current.Story.Wait is DialogueWait ||
          current.BattleScene is not null && _scene.WaitingForInput);
-    internal bool CanAccelerate => PacingReady && !_inputSuspended && GetWindow().HasFocus() && !_inspection.Active && !_inspectionRelease &&
+    internal bool CanAccelerate => PacingReady && !BlocksDialogueSkipInput && !_inputSuspended && GetWindow().HasFocus() && !_inspection.Active && !_inspectionRelease &&
         _inspectionAfterReturn is null && !ReadingBoundary;
 
     internal void SuspendPacing()
@@ -73,6 +95,28 @@ public sealed partial class BattleSessionView
     {
         SyncPacing();
         if (_resumePacing) { delta = 0; _resumePacing = false; }
+        if (_dialogueSkipRequiresRelease) ReleaseDialogueSkipInput();
+        if (SkippingStory)
+        {
+            if (_inputSuspended || !GetWindow().HasFocus()) { SuspendDialogueSkip(); return; }
+            if (_session!.Current.Story.Wait is not PresentationWait camera)
+            {
+                _skipCameraWait = null;
+                Send(new AdvanceDialogueSegmentSkip());
+                return;
+            }
+            if (_skipCameraWait != camera.Token)
+            {
+                _skipCameraWait = camera.Token;
+                _skipCameraDeadline = Time.GetTicksMsec() + 60_000;
+            }
+            if (Time.GetTicksMsec() >= _skipCameraDeadline)
+            {
+                Send(new CancelDialogueSegmentSkip(DeliveryTimedOut: true));
+                return;
+            }
+            // Camera settlement stays with the ordinary viewport and pacing clock below.
+        }
         if (_inspectionRelease && !_input.GameplayHeld) _inspectionRelease = false;
         if (_inspection.Active)
         {

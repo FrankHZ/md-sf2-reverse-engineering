@@ -9,12 +9,19 @@ public sealed record DialogueSegmentSkipState(int Operations = 0);
 public static class DialogueSegmentSkip
 {
     public static bool Eligible(SessionSnapshot current) =>
-        current.Exploration is not null && current.Story.Cursor is not null &&
-        current.Story is { EnteringBattle: null, EntrySkip: null, SegmentSkip: null,
-            Continuation: ProgramContinuation.FieldInput or ProgramContinuation.MapLoaded,
-            EventCaller: not (ItemEventContext or CaravanEntryContext) } &&
-        current.Story.Wait is DialogueWait or W1TextWait or FieldTextWait &&
-        current.StopReason is SessionStopReason.PresentationWait or SessionStopReason.SimulationWait;
+        current.Story is { Cursor: not null, EntrySkip: null, SegmentSkip: null } &&
+        current.StopReason is SessionStopReason.PresentationWait or SessionStopReason.SimulationWait &&
+        (current.BattleRound is { Program: true } && current.Story.Wait is DialogueWait ||
+         current.Exploration is not null && current.Story.Wait is (DialogueWait or W1TextWait or FieldTextWait) &&
+         current.Story.Continuation switch
+         {
+             ProgramContinuation.FieldInput or ProgramContinuation.MapLoaded =>
+                 current.Story.EnteringBattle is null && current.Story.EventCaller is not CaravanEntryContext,
+             ProgramContinuation.VictoryProgramFinished or ProgramContinuation.DefeatProgramFinished or
+                 ProgramContinuation.DefeatedProgramFinished or ProgramContinuation.OutcomeMapLoaded =>
+                 current.Story.EnteringBattle?.Outcome is not null && current.Story.OutcomeReturn is not null,
+             _ => false,
+         });
 
     internal static bool IsDecision(ProgramWait? wait) =>
         wait is ChoiceWait or NameWait or ChurchWait or ShopWait or CaravanWait;

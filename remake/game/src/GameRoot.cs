@@ -54,10 +54,11 @@ public sealed partial class GameRoot : Node
             return;
         }
         if (BlockSettingsRelease(input)) { GetViewport().SetInputAsHandled(); return; }
-        if (_exploration?.BlocksDialogueSkipInput == true)
+        if (_exploration?.BlocksDialogueSkipInput == true || _battle?.BlocksDialogueSkipInput == true)
         {
             _input?.Resolve(input); _input?.DisarmMovement(); _input?.DisarmWait();
-            _exploration.ReleaseDialogueSkipInput();
+            _exploration?.ReleaseDialogueSkipInput();
+            _battle?.ReleaseDialogueSkipInput();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -256,6 +257,7 @@ public sealed partial class GameRoot : Node
     private void DisarmInput()
     {
         _exploration?.SuspendDialogueSkip();
+        _battle?.SuspendDialogueSkip();
         _input?.AllowAcceleration(false); _exploration?.SuspendPacing(); _battle?.SuspendPacing();
         _input?.DisarmMovement(); _input?.DisarmWait();
         _releaseBarrier = _input?.GameplayHeld == true;
@@ -268,6 +270,7 @@ public sealed partial class GameRoot : Node
         _settings?.AbortCapture((int)device);
         _input?.ReleaseAccelerationDevice((int)device);
         _exploration?.SuspendDialogueSkip();
+        _battle?.SuspendDialogueSkip();
         _exploration?.SuspendPacing();
         _battle?.SuspendPacing();
     }

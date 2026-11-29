@@ -37,11 +37,16 @@ internal sealed partial class BattleStoryView : Control
         }
         Hint();
     }
+    internal bool CanRequestSkip => _wait is DialogueWait && _text.IsVisibleInTree() &&
+        CanProcess() && GetWindow().HasFocus() && DialogueSegmentSkip.Eligible(_session.Current);
+
     private void Hint()
     {
         string hint = _wait is DialogueWait
             ? GameText.Get(Revealed ? _panel.MoreBelow ? "field.more" : "story.continue" : "field.reveal",
                 _input.CompactHint(GameAction.Confirm)) : GameText.Get("story.in-progress");
+        if (_session.Current.Story.SegmentSkip is not null) hint = GameText.Get("story.skipping-segment");
+        else if (CanRequestSkip) hint += "    " + GameText.Get("story.skip-segment", _input.CompactHint(GameAction.Cancel));
         if (_input.Settings.ShowDebugDiagnostics && _wait is DialogueWait && _text.IsVisibleInTree() && GameText.Language == "zh-CN")
             hint += "\n" + GameText.Get("localization.fallback", "unmigrated-consumer");
         _panel.SetHint(hint);

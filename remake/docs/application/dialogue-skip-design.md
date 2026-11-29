@@ -3,32 +3,29 @@
 [Issue #2405](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2405) uses mapped
 Cancel (default Esc) to finish the current scripted dialogue segment. **High** rigor applies
 because one input can also open a menu or answer a choice, and a program can change the active
-map, renderer and input owner inside one command. The implementation covers the active field
-script root. Outcome scripts and more audio delivery policies are separate decisions.
+map, renderer and input owner inside one command.
 
-## Coverage at design acceptance
+## Current coverage
 
-**Confirmed** denotes static tracing at accepted remake commit
-`c517d819934f0c42ce6d442b3777d93419f7ac07` unless a retained observation is cited. The last column
-is proposed. Field reading uses mapped Confirm for reveal, overflow and acknowledgement, plus
-separate explicit Wait at admitted bound input. Held Accelerate (default Shift) applies to
-admitted automatic work and is gated at reading. The field routes through [GameRoot],
-[ExplorationSessionView], [FieldClock] and [Reading].
+Mapped Confirm still reveals, pages or acknowledges one reading. Mapped Cancel requests the
+rest of the active in-game story segment. Held Accelerate (default Shift) services eligible
+automatic work. Each input belongs to the currently projected owner. [GameRoot] · [Reading]
 
-| Production entry and counterexample | Current behavior | Proposed scope and stop |
-| --- | --- | --- |
-| Talk/Interact and entity events via [ExplorationDispatcher], [MapEventDispatcher], [ProgramRunner]. A plain NPC can face the player, open a portrait, wait on W1 and restore facing/message speed. Talk can also reach a choice or merchant. | Field reading. No general Cancel skip. | Include scripted reading and finish the caller's normal window, facing and return cleanup. Stop at field control or the next decision/owner. Interacting again is a new event. |
-| Search via [ExplorationDispatcher], [FieldSearch], [ExplorationSessionView]. A script or a direct chest/full-pack/no-result receipt can follow Search. | Scripted reading follows field rules. Direct `FieldSearchWait` has its own window service and Confirm/Cancel dismissal. | Include scripted Search once reading owns control. Keep receipt dismissal with Search. Preserve reward, chest and custody checks; never submit a new Search. |
-| Zone and init via [MapEventDispatcher], [MapTransfer], [ProgramRunner], [bound initialization]. The first quake copies layout and parks guards; repeat entry dispatches differently. | Actual Move/arrival starts the event. Field reading and eligible automatic holds. Normal init can keep control after the last text. | Include the active zone or init root. Preserve arrival, layout and flags. Stop at ordinary input return or independent root admission. |
-| Multi-line story and voyage via [ProgramRunner], [MapTransfer], [departure agreement]. Nested return, window close and inline scene loads can all be mid-segment. | Field reading. Automatic work can accelerate; no ordinary Cancel segment skip. A queued warp is consumed after outgoing program exhaustion. | Include nested calls, branches, window cleanup and inline scene loads in one root. Map44 → inline Map66 stays in boarding. Admission of Map73 init ends the request even without field input between them. |
-| Before-battle, load and start via [BattleEntrySkip], [entry skip agreement]. Real BattleLoad must mount and the first actor can be an enemy. | Mapped Cancel skips at eligible `EnteringBattle` waits in the three entry continuations. Choice and failure exclude skip. Confirm and Hold keep their ordinary contracts. | Preserve the accepted entry policy. Field skip expires before entry owns input. An eligible fresh Cancel can activate entry skip. |
-| Post-battle victory/defeat via [BattleOutcome], [BattleDefeatedProgram], [SessionPresentationOwner]. Battle08 victory has field scene work; a defeated-unit program can stage in the battle-origin scene. | Field-owned outcome reading uses field Confirm and eligible holds. Battle-owned staging follows its own reducer and renderer. Entry skip does not cover either outcome continuation. | Later admit the field-owned story subset after comparing accounting, recovery and destination handoff. Stop at the next root, decision or field input. Battle-owned staging needs its own review. |
-| Recruitment via [ProgramRunner], [ExplorationDispatcher], [Reading], [SessionAudioSkip]. Kiwi can decline or reach naming. Joining can use a finite SoundWait followed by PreviousMusic. | Choice Cancel retains choice semantics and naming has a separate editor. Confirm can shorten eligible join music delivery after required logical service. Holds apply only to eligible automatic phases. | Include scripted reading and the selected path's normal joins. Stop before Yes/No and naming. Require a new Cancel at later eligible reading. Keep actual music playback where safe delivery omission is unproven. |
-| Church, Shop, Caravan and party actions via [ProgramRunner], [ExplorationSessionView], [ChurchServiceView], [ShopServiceView], [CaravanServiceView], [FieldActionView]. A service greeting can precede payment or saving. | Service and party/menu waits own Confirm/Back, their receipts and their own navigation. Field story hold is gated during these modal waits. | Stop on service admission, even on a text-shaped greeting. Pre-service story can finish up to the modal. Payment, promotion, party action, choice, item/recipient selection and receipts keep their current owners. |
-| Pre-title automatic story via [OpeningSequenceHost], [FieldClock], [opening lifecycle]. Loading can itself be skipped. | The displayed Equipment binding or the Skip button releases the opening owner to title. [GameInput] assigns Start to Menu by default and moves inherited Equipment off Start. Older or explicitly remapped configurations can display a different binding. Shift applies to eligible automatic spans; Confirm remains at required readings. | Preserve the existing lifecycle exit and diagnostics. Releasing a boot-only owner has different state obligations from finishing an in-game program. |
-| Title, Witch and history via [SessionEntryView], [SaveSlotView], [opening lifecycle]. A farewell callback can mount a prepared Continue candidate. | Confirm reveals/advances. The displayed Equipment binding skips the initial greeting to the Witch action menu. Cancel returns from the greeting or backs out in its current contexts. Slot, preparation and restore use host state. | Keep these host workflows. No automatic callback, slot choice, overwrite, recovery dismissal or session attachment. |
-| Field decisions and host modals via [ExplorationSessionView], [PartyNameHost], [GameRoot]. Source choice entry runs automatic window work before real selection. | Confirm and Cancel (No or Back) belong to the choice context. NameWait opens the name editor. Settings, load, save and quit have host-specific input. | Stop at decision admission, including automatic choice entry. Ordinary handlers supply reveal, entry service, selection, Back, name and persistence. |
-| In-battle story, action scenes, receipt and HUD via [BattleSessionView], [BattleClock], [BattleStoryView], [BattleSceneView], [battle region agreement]. A message can gate damage, rewards, paid retreat or return. | The battle owner routes Confirm/More/Acknowledge for round story and action scenes and Search/Give/Discard/Retreat results. Held speed excludes reading boundaries. The auxiliary HUD supports guidance paging. | Keep combat acknowledgements, decisions and hints with their owners. A future battle-specific review can consider non-decision region story separately from receipts that gate accounting or a turn. |
+| Dialogue owner | Delivered input and boundary |
+| --- | --- |
+| Talk and scripted Search | Cancel finishes nested lines, window close and facing cleanup. Interacting or searching again requires a new action. A direct chest, full-pack or empty-search receipt retains its Confirm/Cancel dismissal. [ExplorationDispatcher] · [FieldSearch] |
+| Zone, map init and area description | Cancel finishes the admitted script, including layout, entity and flag updates. Ordinary control, a newly dispatched event, map admission or battle selection ends the request. [MapEventDispatcher] · [MapTransfer] · [bound initialization] |
+| Multi-line field scenes and voyage | Calls and inline scene loads keep the request. The selected voyage explicitly ends the boarding segment at the common landing order (2230). The earlier voyage ends it at independent Map73 admission. Both require fresh input for the new reading. [ProgramRunner] · [continuous voyage](continuous-voyage-design.md) |
+| Quest item use and recruitment | Item, slot, member and use confirmation stay explicit. Once an item event owns a scripted reading, Cancel advances its script through ordinary item and flag reducers. Recruitment skips to the Yes/No or name editor. After the player decides, later reading can start a new request. Join music keeps its actual delivery. [ProgramRunner] · [SessionAudioSkip] |
+| Before battle, load and start | The existing battle-entry Cancel policy handles all three continuations. Actual board mount stays mandatory. Choice, naming and service admission disarm it. A fresh request can start after the decision. [BattleEntrySkip] · [entry skip agreement] |
+| Victory and defeat | Cancel finishes the current field-presented outcome script. The request clears before the return policy publishes joining, flags or recovery and starts the return program. That policy runs once on either route. A retained battlefield underneath the field panel can still be visible. [BattleOutcome] · [SessionPresentationOwner] |
+| Return from victory, defeat or paid retreat | Cancel can start at reading in the return continuation, including destination initialization. A map admission or completion of the battle return clears it before any queued warp or new control. Retreat selection, expenditure and its combat receipt precede this owner. [MapTransfer] · [BattleOutcome] |
+| Defeated-actor script | The ordinary field interpreter stages the suspended battle. Cancel finishes the script up to combat resumption. Death delivery, reward accounting and the following victory program each keep their own lifetime. [BattleDefeatedProgram] |
+| In-battle region story | Cancel finishes the selected round program, including nested calls, camera delivery, conversion and AI/membership writes. The request clears before population, appearance delivery, queue generation and combat control. [BattleStoryView] · [BattleClock] · [battle region agreement] |
+| Action scenes, results and HUD | Damage, death, reward, Give, Discard, Search and paid-retreat receipts use ordinary battle acknowledgement. HUD paging and battle commands stay explicit. [BattleSessionView] · [BattleSceneView] |
+| Church, Shop, Caravan and party menu | Earlier scripted reading may run to service admission. Service greetings, payment, promotion, equipment, stock, custody and transaction results belong to the modal. The dedicated Caravan interaction opens its service. [ChurchServiceView] · [ShopServiceView] · [CaravanServiceView] · [FieldActionView] |
+| Decisions and host modals | At choice admission, including its automatic entry, skip disarms. Yes/No, names, settings, slot selection, overwrite, recovery and quit retain their existing actions. [PartyNameHost] · [SaveSlotView] · [GameRoot] |
+| Opening, title and Witch | The opening has its own displayed Equipment binding and Skip button to title. Equipment finishes the initial Witch greeting at the action menu. Title activation and Continue dialogue (slot selection or farewell callback attaching the prepared session) remain explicit. Start defaults to Menu. Older or remapped bindings follow the displayed hint. [OpeningSequenceHost] · [SessionEntryView] · [opening lifecycle] |
 
 The shared panel inventory covers field dialogue, entry, battle story, action scenes, Search,
 Give, Discard and Retreat results, and the auxiliary battle HUD. The field presentation's panel
@@ -38,8 +35,8 @@ submit no production acknowledgement.
 
 ## Segment and delivery contract
 
-Run a bounded delivery policy over existing field continuations. Start from a focused, projected
-`DialogueWait`, `W1TextWait` or admitted `FieldTextWait` under a live field program and without
+Run the bounded delivery policy over the current scripted continuation. Start from a focused, projected
+`DialogueWait`, `W1TextWait` or admitted `FieldTextWait` under a live field or battle-region program and without
 a higher-priority owner or fault. The **segment** is the remaining execution of the admitted
 root up to its next control handoff. Preserve the request across nested calls, branches, inline
 scene replacement, window close/reopen and successive wait tokens. Session plus admitted root
@@ -68,11 +65,10 @@ For ordinary Talk, a nested return or portrait close within the event does not e
 Return to field input through the event's normal close and facing restoration. For Kiwi, stop
 at the join decision and let explicit Yes reach naming. A later eligible reading can start a
 new request. Membership, capacity, follower and music updates belong to the real selected
-branch. For future field-owned Battle08 victory coverage, finish the outcome root including
-normal accounting and staging, then hand off before any independent destination init. Live
+branch. Battle08 victory finishes its Map72 root, then hands off to normal accounting, return and destination init. Live
 battle receipts remain under battle input.
 
-For the captain, any eligible lead-in can end at the prompt. Cancel at the open prompt retains
+For the original multi-map voyage selection, any eligible lead-in can end at the prompt. Cancel at the open prompt retains
 its ordinary No/Back meaning. After explicit Yes, compare from Map44 reading around text 1020
 through `cs_54578`: outgoing F74 clear, inline Map66 load and remaining scene work, F640 clear
 and queued Map73 admission. Compare normal and skip when Map73 init reaches its first ordinary
@@ -128,7 +124,7 @@ first reading, text 2213.
 
 ## Implementation and acceptance
 
-The shared Talk/Search, zone and init path uses `SkipDialogueSegment(wait)` and
+Scripted field, outcome and battle-region readings use `SkipDialogueSegment(wait)` and
 `AdvanceDialogueSegmentSkip` in the application session. The host supplies mapped Cancel and a
 neutral/release guard across the handoff. Presentation still owns resources, nods, fades, palette
 effects and audio while the request waits. Text delivery and eligible logical work (including
@@ -145,7 +141,7 @@ observation and leaves normal ownership in place.
 | Small authored root with varied IDs/flags, repeated text ID, nested calls and a window close/reopen | Same field control after caller cleanup. Exercise W1/W2 where admitted and track accepting service/RNG. Distinguish scripted Search from direct reward/full-pack receipt. |
 | Retained legal dock predecessor, same world/settings/start | Follow real Talk. Verify No/Back and fresh Talk with explicit Yes. Compare Map44 reading to first Map73 ordinary reading, then compare a fresh Map73 skip to normal through Map14 (40,8) Left. Map66 scene and Map73 admission once, F74/F640 cleared, F700 set only after voyage, matching party reset, population, flags and music. One legal Down step, then stop before the plank. [Boarding observation] |
 | Recruitment and service negative | Skip to decision without selecting. Fresh Back/No preserves membership; explicit Yes reaches naming. Exercise fresh skip at a later reading where available; compare name, membership, capacity and finite music restoration. A service opens with payment/action uncommitted. |
-| Other handoffs, faults and bounds | Zone/warp to battle disarms before entry; fresh entry skip still mounts real board. Verify displayed Equipment takes opening to title and the Witch greeting to its action menu, and that the opening Skip button still takes opening to title. Preserve missing resource, unsupported command and cycle outcomes, and reject stale callbacks. A later outcome slice compares one field-owned victory plus a battle receipt negative. |
+| Other handoffs, faults and bounds | Zone/warp to battle disarms before entry; fresh entry skip still mounts real board. Verify displayed Equipment takes opening to title and the Witch greeting to its action menu, and that the opening Skip button still takes opening to title. Preserve missing resource, unsupported command and cycle outcomes, and reject stale callbacks. Compare ordinary victory, leader defeat and controlled auto-victory, including the combat receipt before outcome ownership. |
 | Actual input/projection on the two short field routes | Exercise default Esc, remapped key and mapped pad Cancel, including shared Menu binding and swap. Hold through handoff, inject no synthetic acknowledgements, and exercise repeats, focus loss, release and a fresh edge. Verify no No, menu open or next reading until allowed. Read state, errors, projected window/hint and audio. |
 
 Use identical admitted start, seeds and optional input schedule. Compare location/setup/facing,
@@ -194,7 +190,7 @@ input settings. Select the scenario with `SF2_DIALOGUE_SKIP_CASE`:
 | --- | --- |
 | `normal`, `default`, `remap`, `swap`, `pad`, `zh` | `--authored-package` with `remake/content/authored/harbor-arrival.json`. For `remap`, set the Cancel row to keys Q, buttons East and empty axes. For `swap`, set `confirmCancel` to `swapped`. The `pad` case uses East. For `zh`, set `language` to `zh-CN` and `largeText` to true. |
 | `focus`, `disconnect` | Copy the same authored package into the disposable run and insert `{"op":"wait-ticks","ticks":600}` before the first program's Yes/No. Use that package and default bindings. A secondary native window supplies the focus change. The device-loss case sends the normal Godot notification into the host while East is held. |
-| `dock-normal`, `dock-hold`, `dock-skip` | `--load-save` with the registered #2357 `docks-ready.json` record. Resolve the accepted media selection with `debug_dev.launch_environment`. Enable an explicit debug port and use `pre_voyage_showcase_field.walk(client, (11, 14))` for the legal approach. The observer then drives the native keys. Use `accelerationMultiplier: 3` for `dock-hold`. It still acknowledges text normally and holds Shift only during eligible post-handoff automatic work. |
+| `dock-normal`, `dock-hold`, `dock-skip` | `--load-save` with the registered #2357 `docks-ready.json` record. Use the earlier multi-map gameplay role for these historical dock cases. For the selected voyage-v2 role use the cases in the [continuous voyage agreement](continuous-voyage-design.md). Resolve roles with `debug_dev.launch_environment`. Enable an explicit debug port and use `pre_voyage_showcase_field.walk(client, (11, 14))` for the legal approach. The observer then drives the native keys. Use `accelerationMultiplier: 3` for `dock-hold`. It still acknowledges text normally and holds Shift only during eligible post-handoff automatic work. |
 
 Use one native process per run. Keep the scripted observer's own 60-second boundary deadlines
 and the external startup deadline. The observer's reports contain compact state samples and
@@ -235,7 +231,57 @@ assumed the batch had already reached the timer. The request was cancelled at th
 reading. The corrected probe follows the preserved reading normally and checks fresh Back.
 
 **Unknown:** physical pad hot-unplug and hardware key state across OS focus changes, audible
-output on a real audio driver, and broader outcome and campaign-path parity.
+output on a real audio driver, and unsampled campaign paths.
+
+### Outcome and region comparison
+
+**Confirmed (remake).** On the selected voyage-v2 package, use the controlled roster and Map72
+(14,37) Up start in [Battle08 acceptance evidence](battle08-new-granseal.md#acceptance-evidence).
+Use restored map defaults (no explicit display), speed 32, message speed 2, mouth control and
+view speed 0, F408/F700/F703, and the joined and active flags for that roster. Both native runs
+used the same controlled campaign start, Dummy audio, DebugAutoVictory and actual mapped input.
+Use the same observer and launch setup as the field cases above, with
+`--private-campaign-start <start>`. Select `battle08-normal` (Confirm plus 3× Shift in eligible
+automatic spans) or `battle08-skip`. The opening and Witch are bypassed by this explicit start.
+
+- Map72 text 2470 at `cs-4aab6` displayed the mapped skip. Both runs reached Map73 text 2288
+  with F408 clear and F508 set. Holding and echoing Esc preserved that token. Fresh Cancel in
+  Map73 stopped at battle return before the queued Map7 warp. Both runs reached first control
+  at (11,7) Up with F705 set and took one legal Up step to (11,6).
+- At the sampled handoffs the runs agreed on flags, roster, resources, gold, item custody,
+  RNG seeds/copy, actors' game positions, logical view and music cue/history. Native clocks
+  sampled two ticks apart at 2288 and eight at castle control. Sprite receipt and music
+  generation IDs also differed. A separate same-service-schedule engine pair finished on the
+  same logical tick. Native wall-time or frame-by-frame equivalence remains **Unknown**.
+- From the same Map72 start, the engine pair won through 67 player actions each, using legal
+  movement, physical attacks or Stay and ordinary AI and combat receipts. To reproduce the
+  action schedule, enumerate legal unoccupied destinations in row-major order. Among reachable
+  attacks prefer the lowest current enemy HP, then lowest movement cost, retaining actor order
+  for ties. Without a target the leader stays. Other members minimize Manhattan distance to a
+  living enemy and then movement cost. Submit the ordinary preview path, action, target when
+  needed, and confirmation. Both runs recorded eleven
+  kill and gold awards, 1,070 final gold, a single join, F408 clear and F508 set before the Map73
+  transfer. They agreed through the Map7 step on the carried actors, custody, flags, tick and
+  RNG. The auto-victory pair kept zero gold and the original kill counts.
+- The public outcome comparison starts `progression-outcome-victory` or `progression-outcome-defeat`
+  through actual combat. It rejects story skip at the combat receipt and compares normal and
+  skipped victory accounting or defeat recovery. The staging test ends the defeated-actor
+  request before a second victory reading. At a before-battle shop, an earlier entry skip
+  reached `service-owns-control`. The regression requires clean disarm, explicit Back, then a
+  fresh request at the following reading.
+- For `region-remap`, copy the authored `jaro-conversion` package into a disposable run and
+  give the starting leader the existing controlled region position (0,5). Bind Cancel to Q
+  as in `remap`. The native Jaro pledge advertised Q, executed both lines and the join through
+  the round program, and yielded at the first movement selection. Held/echoed Q kept it there.
+  After release, fresh Confirm opened the action menu. The engine test also holds a required
+  camera completion and compares the ordinary and skipped appearance handoffs.
+
+The first native pilot sampled an unmounted map, then a probe revision subscribed twice when
+the retained board was reparented. Corrected passes reached all four samples without script or
+adapter errors. Both private runs reported two ObjectDB instances at process exit. Initial
+public outcome comparisons compared nested actor objects by reference. The corrected check
+compares their serialized values. Explicit device unplug, audible hardware output and exhaustive
+playthrough of all dialogue IDs remain **Unknown**.
 
 ### Map-init battle admission regression
 

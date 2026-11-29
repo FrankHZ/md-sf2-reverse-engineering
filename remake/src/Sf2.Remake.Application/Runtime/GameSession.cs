@@ -300,6 +300,10 @@ public sealed class GameSession
         if (envelope.Command is DialogueSegmentSkipCommand dialogueSkip)
         {
             var skipped = DialogueSegmentSkip.Submit(Definition, current, dialogueSkip, Rules);
+            // Finishing a round or defeated-actor program can dispatch another battle story.
+            // Give its first wait the same ordinary startup as a manual acknowledgement.
+            if (dialogueSkip is AdvanceDialogueSegmentSkip && skipped.Snapshot.Story.SegmentSkip is null)
+                skipped = ContinueStory(Definition, skipped, Rules);
             _current = skipped.Snapshot;
             return skipped;
         }

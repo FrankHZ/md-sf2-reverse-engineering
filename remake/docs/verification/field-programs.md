@@ -22,7 +22,8 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
   - Mapped Cancel at eligible field-program reading requests the remainder of that root through
     its next decision, independent root or input handoff. The
     [segment skip observation](../application/dialogue-skip-design.md#reproduce-the-field-slice)
-    covers the two independent voyage roots. Outcome programs, direct receipts and services retain their owners.
+    covers the voyage handoffs. The [outcome and region comparison](../application/dialogue-skip-design.md#outcome-and-region-comparison)
+    covers Battle08, defeat, staged defeated actors and round programs. Direct receipts and services keep explicit input.
   - `#1716` (`not_planned`) and `#1456` (`completed` with explicit gap dispositions) were closed by
     user decision—intermittent ObjectDB exit warnings/shutdown crashes and physical-device/human
     visual comfort remain **Unknown**, not confirmed fixes.

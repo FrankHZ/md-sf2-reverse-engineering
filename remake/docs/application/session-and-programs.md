@@ -168,19 +168,26 @@ On a bound black-palette field load (including preserve warps across areas), map
 
 ## Field Dialogue Segment Skip
 
-Shipped on accepted `main` (`#2419`, [DialogueSegmentSkip.cs](../../src/Sf2.Remake.Application/Runtime/Exploration/DialogueSegmentSkip.cs), [Dialogue Segment Skip](dialogue-skip-design.md#implementation-and-acceptance)):
+A fresh mapped Cancel starts `SkipDialogueSegment(token)` at scripted field or outcome reading,
+or at a battle round program’s `DialogueWait`. Ordinary field, item-triggered story, defeated-actor
+staging, victory, defeat and return each keep their actual caller. A retained battle route in an
+outcome is valid. The active receiver advances text and neutral ticks in bounded batches and yields
+for actual camera, scene, sprite, fade and music delivery. [DialogueSegmentSkip.cs](../../src/Sf2.Remake.Application/Runtime/Exploration/DialogueSegmentSkip.cs)
 
-- **Eligibility:** Active field story roots (`Continuation` in `FieldInput` or `MapLoaded`, excluding `ItemEventContext` and `CaravanEntryContext`, `EnteringBattle == null`, `EntrySkip == null`) paused at `DialogueWait`, `W1TextWait`, or `FieldTextWait`.
-- **Execution & delivery protection:** Mapped Cancel submits `SkipDialogueSegment(token)` and advances the active root in bounded batches (`AdvanceDialogueSegmentSkip`) through normal reducers (`Acknowledge`, `CompleteTextReveal`, `AdvanceSimulation`), while yielding to `RequiresDelivery` waits (presentation, music, full fades, nods, scene palettes, and sprite readiness) so protected presentation/resources/audio deliver under their normal owners.
-- **Explicit stops & clears:** `DialogueSegmentSkip.Stop` clears transient `SegmentSkip` at any decision (`ChoiceWait`, `NameWait`, `ChurchWait`, `ShopWait`, `CaravanWait`), `field-input` return, `warp-admission`, `map-admission`, **`battle-admission`** (including when a map-init program admits a battle in `BattleEntry`), `operation-budget` exhaustion, cancellation/timeout, or non-illegal failure. Post-battle outcome scripts and pre-title/Witch entry skip remain separate owners.
+The interpreter clears the request at a decision, service, authored boundary, independent map,
+warp or battle admission, field input, outcome return, staged actor’s return to combat, and
+round-program return before appearance or queue work. The host requires neutral input before
+held Cancel can reach the next owner. Faults, timeout and the operation limit retain the committed
+prefix. The [coverage matrix](dialogue-skip-design.md#current-coverage) identifies the owner for
+entry, services, receipts, host modals and combat commands.
 
 ## Battle-Entry Skip Agreement
 
-Separate bounded UX policy (`BattleEntrySkip`) for `EnteringBattle` continuations (`BeforeBattleFinished`, `BattleLoadFinished`, `BattleStartFinished`, excluding `ChoiceWait` and stopped failures):
+Separate bounded UX policy (`BattleEntrySkip`) for `EnteringBattle` continuations (`BeforeBattleFinished`, `BattleLoadFinished`, `BattleStartFinished`, excluding decisions, services and stopped failures):
 
 - One `SkipBattleEntry` request drives `ProgramRunner` and normal wait reducers in bounded batches—executing every mandatory entity, camera, text, fade, music, and RNG step without setting `IntroFlag` or fabricating outcomes.
 - Real sprite readiness and `BattleLoad` mounts remain required; suppressed visuals/audio carry an explicit entry-skip disposition.
-- Disarms automatically on any `ChoiceWait`, entry exit before `BattleAdvancer` (including enemy-first rounds), focus loss, or acceleration budget exhaustion, with input release barriers guarding choice and combat handoff. See [Battle-Entry Skip Presentation](../godot/battle-entry-skip.md).
+- Disarms automatically on choice, naming or service admission, entry exit before `BattleAdvancer` (including enemy-first rounds), focus loss, or acceleration budget exhaustion, with input release barriers guarding choice and combat handoff. See [Battle-Entry Skip Presentation](../godot/battle-entry-skip.md).
 
 ---
 
