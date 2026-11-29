@@ -151,6 +151,37 @@ merely because it changes accepted prose or a test expectation. Ask the user whe
 product tradeoff changes the intended outcome, accepted fidelity, compatibility commitment or
 explicit budget. Main-gate checks this classification before integration and before escalating.
 
+### Issue Labels
+
+Use labels for work classification and affected ownership. Apply them when opening or triaging an
+Issue, and revise them when its agreed deliverable changes. Do not use `enhancement` as a default
+for every task. For an executable Issue, select one primary work type:
+
+| Label | Use for |
+| --- | --- |
+| `bug` | Incorrect or missing accepted behavior, including a reported defect still awaiting reproduction. State the evidence boundary in the Issue. |
+| `enhancement` | A new player capability or an intentional extension of accepted behavior. |
+| `maintenance` | Engineering upkeep, refactoring, retirement, reproducibility or operational improvements. |
+| `documentation` | Writing, correcting or reorganizing documentation and navigation as the deliverable. |
+| `research` | A bounded investigation or original-behavior evidence needed to answer a question. |
+| `design` | A product/interaction decision or demo to approve before implementation. Change the type when the Issue advances to an agreed implementation deliverable. |
+
+`epic` marks a long-lived coordinating parent, separately from work type. A mixed parent may omit a
+primary type; its executable children carry their own types. It does not replace the Project's
+existing `Work Type = Epic` field or automatically add cards to the Project.
+
+Usually add one or two relevant area labels: `area:ui`, `area:gameplay`, `area:persistence`,
+`area:media`, `area:tooling`, or `area:localization`. Use the directly affected owner, not every
+transitive consumer. A cross-project parent may omit areas. The existing `duplicate`, `invalid`,
+`question`, `wontfix`, `help wanted` and `good first issue` labels remain dispositions or assistance
+markers; they are not substitutes for work type or an Issue's close reason.
+
+Keep priority in the existing Issue priority statement and scheduling state in the Project/Issue
+workflow. Do not create parallel priority, worker/model, dispatch-phase or review-status label sets.
+A documentation edit accompanying a bug fix does not make that Issue `documentation`; a bilingual
+page does not automatically need `area:localization` unless language maintenance is the task.
+Backfill active Issues during triage; do not mass-relabel closed history. Inspect and preserve
+unrelated existing labels when updating a classification.
 ### Issue Anatomy
 
 Every executable Issue carries, in its body:
