@@ -112,6 +112,83 @@ Peter's activation word remained 4 through Battle12 and arrival at the shrine. T
 
 On a separate continuation, rescuing the fairy set F711 before the Oddler event. The winning main route left the fairy alone. An independent Battle12 leader defeat after the Polca resurrections returned to New Granseal (11,22) with 2,876 gold. F512, F712 and F714 remained clear. Refusing the king showed his refusal reply with F799 clear. Speaking to him again and accepting set F799. F711 alone cannot distinguish fairy rescue from speaking to Volcanon. At the recorded Battle13 start, Sarah had the first player turn in round 1. Gerhalt was a player-controlled level 13 wolfman with 25 HP at (23,7), and Peter was player-controlled at (21,9). Chester and Slade remained dead. F715 and F413 were set, while F513, F716 and F718 were clear. A different movement or dialogue sequence can advance RNG and change the first actor. The field presentation and battle resources come from the local private package. Exact original presentation timing and hardware parity remain **Unknown**.
 
+## Bedoe king-floor exit
+
+[Issue #2489](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2489) is a Standard
+correction at the shared field-entity lifecycle. It covers the same-map exit after the first
+address and audience, before Volcanon changes the setup. Map transfer and content selection
+reuse their existing rules.
+
+**Confirmed, source.** In the pinned SF2DISASM source, the warp at Map10 (36,55) uses
+`MAP_CURRENT` and arrives at (12,6) Down. `ProcessMapEventType1_Warp` returns to the main loop.
+`ExplorationLoop` preserves population for map index FF and still calls
+`RunMapSetupInitFunction`. The F720 arm of `ms_map10_InitFunction` calls
+`MoveEntityOutOfMap` for guards 150–156, which writes the position and destination to
+`$7000,$7000`. The earlier address's `HideEntity` also removes the physical slot from the
+source identity and follower tables. The original hardware effect of passing an already
+removed identity to the position helper remains **Unknown**.
+[Source guards and mapping lifecycles](../../../docs/research/chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md#population-and-shared-actor-identities)
+
+**Confirmed, remake.** At the reported exit and in the controlled baseline, F719/F720/F721 were
+set and F722 clear. Transfer reached Map10 (12,6) Down and the initializer stopped with
+`UnsupportedCapability / program.entity / program-entity` at `byte-57040:1`. The seven
+guards still occupied physical records 25–31 with coordinates and destinations at `$7000`.
+The address had already removed the mappings the position-only hide would normally resolve.
+
+For a source population, the position-only hide now completes immediately if an exact retained
+record is already invisible and off-map, with its slot absent from both the current list and
+alias values. A live mapped actor still follows the normal position-only branch and retains its
+aliases. Missing identities and slots that have been reused still fail. The focused behavior cases
+exercise preserve and rebuild, the admitted selector alias, missing identity and slot reuse in
+[`MapEntityLifecycleTests`](../../tests/Sf2.Remake.Engine.Tests/MapEntityLifecycleTests.cs).
+
+### Reproduce the exit check
+
+Use the selected `fairy-woods-v1` gameplay and current display catalog with the
+[controlled campaign Debug entry](../verification/debug-port.md#preparing-a-progression-start).
+The supplied predecessor uses the ordinary initialized party after Mount Volcano. Peter is
+available through F67 and F719 records the completed initial Bedoe entry. F720, F721 and F722
+are clear. [Campaign flag sources](../content/campaign-flags-parmecia.md)
+
+```json
+{
+  "formatVersion": 1,
+  "controlledBoundary": "Bedoe before the king's address and audience",
+  "start": {
+    "map": "map-10",
+    "player": "entity-0",
+    "position": {"x": 12, "y": 6},
+    "facing": 1,
+    "speed": 32,
+    "textSettings": {"messageSpeed": 3, "mouthControl": 0, "viewSpeed": 0},
+    "flags": [0, 1, 2, 3, 4, 5, 6, 7, 8, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+      67, 80, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512,
+      700, 701, 702, 703, 705, 706, 707, 708, 709, 710, 712, 713, 714, 719]
+  }
+}
+```
+
+For the baseline failing tail, begin at the west stair arrival (26,47) Down with the same flags.
+Walk to (29,49) and acknowledge the address 1641–1650. Walk into the marked X33 strip and
+acknowledge the audience 1651–1679. After both callers return, approach (36,54) and step Down
+onto (36,55). Read the live stop status, program cursor, physical guard projection and story bits.
+
+**Confirmed, native, after the correction.** The same background silent Godot instance observed
+all four boundaries below. Source setup and the supplied predecessor select the physical
+population. Alias assertions use the engine behavior cases.
+
+| Ordinary input | Observed result |
+| --- | --- |
+| From the (12,6) predecessor, step Up then Down | The center door enters at (36,54) and exits at (12,6) with F719 alone. Guard records remain visible and field input returns. |
+| Walk `Left ×4, Up, Left, Up, Left, Up ×4, Left`, then enter the X33 strip | Reach (29,49) for the address, with F720 set after 1641–1650. The audience reads 1651–1679, sets F721 on return and ends at (36,53). F722 stays clear. |
+| From the audience return, step Down to (36,54), then Down again | The same center exit settles at (12,6) Down with F719/F720/F721. All seven retired guard records retain their slots and off-map position. Right reaches (13,6) in ordinary field control. |
+| Return by the ordinary stairways to (12,30), step Down then Up | The south exit reaches Mount Volcano (28,7), then rebuilds Bedoe at (12,30). The seven newly populated guard records are hidden by the F720 initializer and no address or audience repeats. Ten Up steps reach (36,15). Down returns to (12,21) and the next Down settles at (12,22). |
+
+The corrected instance exited through ordinary Quit with code 0 and the existing two-object
+ObjectDB cleanup warning. The blocked baseline refused the system menu and its owned process
+was terminated after the stop was recorded. This check covers the default setup through the
+first audience. Later F722 behavior and original hardware timing remain separate.
+
 ## Bedoe hatchling observation
 
 **Confirmed** in the remake. The registered #1797 `before-raft.json` slot begins at

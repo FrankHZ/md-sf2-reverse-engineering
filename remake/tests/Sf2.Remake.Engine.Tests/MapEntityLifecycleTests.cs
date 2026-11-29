@@ -234,6 +234,68 @@ public sealed class MapEntityLifecycleTests
         else Assert.Equal("program-entity", result.Failure!.Code);
     }
 
+    [Theory]
+    [InlineData("preserve", "entity-128", false)]
+    [InlineData("rebuild", "entity-32", true)]
+    public void PositionOnlyHideKeepsTheAliasStateAfterTransfer(string mode, string reference, bool mapped)
+    {
+        var document = Document("harbor-arrival");
+        string map = document["world"]!["maps"]![0]!["id"]!.GetValue<string>();
+        var session = StartPopulation(false, $$$"""
+            [{"op":"hide","entity":"entity-128","removeAliases":true},
+             {"op":"transfer","map":"{{{map}}}","position":{"x":2,"y":2},"facing":1,"loadMode":"{{{mode}}}"},
+             {"op":"wait-ticks","ticks":1},{"op":"hide","entity":"{{{reference}}}","removeAliases":false},
+             {"op":"end"}]
+            """);
+        var before = session.Current.Exploration!;
+        var guard = before.AllEntities.Single(row => row.Entity.Value == "entity-128");
+        Assert.Equal(mapped, guard.Visible);
+        Assert.Equal(mapped, before.TryResolveEntity(new("entity-128"), out _));
+
+        Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        var after = session.Current.Exploration!;
+        var hidden = after.AllEntities.Single(row => row.Slot == guard.Slot);
+        if (!mapped) Assert.Equal(guard, hidden);
+        Assert.Equal(guard.Entity, hidden.Entity);
+        Assert.False(hidden.Visible);
+        Assert.Equal((0x7000, 0x7000, 0x7000, 0x7000),
+            ((int)hidden.Motion.X, (int)hidden.Motion.Y, (int)hidden.Motion.XDestination, (int)hidden.Motion.YDestination));
+        Assert.Equal(before.Aliases.OrderBy(pair => pair.Key.Value), after.Aliases.OrderBy(pair => pair.Key.Value));
+        Assert.Equal(before.CurrentEntities, after.CurrentEntities);
+        Assert.Equal(SessionStopReason.PlayerInput, session.Current.StopReason);
+    }
+
+    [Theory]
+    [InlineData("entity-160", false)]
+    [InlineData("entity-128", true)]
+    public void PositionOnlyHideRejectsMissingIdentityAndReusedSlot(string reference, bool reuse)
+    {
+        string allocation = reuse ? """
+            {"op":"new-entity","entity":"entity-129","position":{"x":5,"y":2},"facing":1,"sprite":200,
+             "actions":[{"op":"idle"}]},
+            """ : "";
+        var session = StartPopulation(false, $$$"""
+            [{"op":"hide","entity":"entity-128","removeAliases":true},{{{allocation}}}
+             {"op":"wait-ticks","ticks":1},{"op":"hide","entity":"{{{reference}}}","removeAliases":false},
+             {"op":"end"}]
+            """);
+        var before = session.Current.Exploration!;
+        var occupant = before.AllEntities.Single(row => row.Slot == 3);
+        Assert.Equal(reuse ? "entity-129" : "entity-128", occupant.Entity.Value);
+        Assert.Equal(reuse, occupant.Visible);
+
+        var result = Send(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        Assert.Equal("program-entity", result.Failure!.Code);
+        var after = session.Current.Exploration!;
+        var retained = after.AllEntities.Single(row => row.Slot == occupant.Slot);
+        Assert.Equal(occupant.Entity, retained.Entity);
+        Assert.Equal(occupant.Visible, retained.Visible);
+        Assert.Equal((occupant.Motion.X, occupant.Motion.Y, occupant.Motion.XDestination, occupant.Motion.YDestination),
+            (retained.Motion.X, retained.Motion.Y, retained.Motion.XDestination, retained.Motion.YDestination));
+        Assert.Equal(before.Aliases.OrderBy(pair => pair.Key.Value), after.Aliases.OrderBy(pair => pair.Key.Value));
+        Assert.True(after.PlayerEntity.Visible);
+    }
+
     [Fact]
     public void HidingSlotZeroRemovesEveryUnassignedSourceReferenceInsteadOfRecreatingThePlayer()
     {
