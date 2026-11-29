@@ -30,6 +30,11 @@ The [resume route](./docs/operations/agent-resume.md#route-by-task-ownership) in
 For Phase 2 use the runbook and ADR 0004 acceptance checklist. H3 callback exceptions must reach
 the status/exit contract. Place new schemas according to [schema ownership](./schemas/README.md).
 
+Design-language maintenance follows the [authoring language policy](./docs/design/documentation-roadmap.md#authoring-language-policy):
+maintain high-quality English and Chinese L0–L2; link directly from L2 to English L3 and maintain
+L3 only in English. Do not dispatch Chinese L3 translations, summaries or glossary-drift review.
+Legacy Chinese L3 pages remain frozen until their navigation/inventory retirement. Game i18n is separate.
+
 ## Agent and Session Routing
 
 Use [ADR 0018](./docs/decisions/0018-astra-role-routing-trial.md#current-routing) for task models.
