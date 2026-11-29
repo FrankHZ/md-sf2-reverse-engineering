@@ -21,9 +21,12 @@ def destination(index):
     return {"program": PROGRAM, "instruction": index}
 
 
-def motion(speed, *legs):
+def motion(speed, *legs, wait_at_destination=False):
     actions = [{"op": "speed", "x": speed, "y": speed}]
     actions.extend({"op": "move", "x": x, "y": y} for x, y in legs)
+    if wait_at_destination:
+        # ScriptIdle can be true while the final relative move is still travelling.
+        actions.append({"op": "wait-destination"})
     actions.append({"op": "idle"})
     return {
         "op": "motion",
@@ -87,13 +90,27 @@ def voyage_program(programs):
         raise ValueError("unsupported landing conversation")
     ops += [motion(96, (13, 0)), *coast[:7], {"op": "segment-boundary"}, *coast[7:43]]
     # Slow down at the visible shoreline; the impact follows the joined action.
-    ops += [motion(64, (7, 0)), motion(24, (2, 0)), coast[46], *coast[52:82]]
+    ops += [
+        motion(64, (7, 0), wait_at_destination=True),
+        motion(24, (3, 0), wait_at_destination=True),
+        coast[46],
+        # Grounding is a visible impact, including when the approach is skipped.
+        {
+            "op": "present",
+            "kind": "Gesture",
+            "resource": "shiver",
+            "entity": SHIP,
+            "position": None,
+            "durationTicks": 15,
+        },
+        *coast[52:82],
+    ]
     # Rejoin ordinary hold setup at its fade. A settled save keeps its original
     # population and action-source addresses, including Jaha's later plank gag.
     if coast[166].get("map") != "map-14" or coast[168]["op"] != "scene-entities":
         raise ValueError("unsupported hold entry")
     ops += [
-        transition((54, 30), (23, 30)),
+        transition((55, 30), (23, 30)),
         *coast[82:165],
         transition((23, 30), (45, 6)),
         {"op": "call", "target": {"program": "cs-50426", "instruction": 165}},
@@ -103,7 +120,20 @@ def voyage_program(programs):
     return {"id": PROGRAM, "instructions": ops}
 
 
-def chart_layout(west, east):
+def chart_layout(west, east, preconstruction):
+    # The published overland grid includes the completed town. Its later reveal
+    # starts from this shore patch. Apply it only to the private chart donor.
+    if preconstruction.get("op") != "copy-layout":
+        raise ValueError("unsupported preconstruction coast")
+    patch = preconstruction["copy"]
+    source, target = patch["source"], patch["destination"]
+    unbuilt = [row.copy() for row in east]
+    for dy in range(patch["height"]):
+        row = east[source["y"] + dy]
+        unbuilt[target["y"] + dy][target["x"] : target["x"] + patch["width"]] = row[
+            source["x"] : source["x"] + patch["width"]
+        ]
+
     # World cells carry their donor until block indices and neighborhoods have
     # been rebound. Column 32 is deep water on both sides at the sailing latitude.
     grid = []
@@ -113,7 +143,7 @@ def chart_layout(west, east):
             if x < 31 and y < 49:
                 row.append((0, west[y][x + 33]))
             elif x >= 32 and y + 17 < 64:
-                row.append((1, east[y + 17][x - 23]))
+                row.append((1, unbuilt[y + 17][x - 23]))
             else:
                 row.append((0, WATER))
         grid.append(row)
@@ -142,7 +172,7 @@ def compose(source):
         raise ValueError("unexpected departure binding")
     chart = voyage_program(programs)
     west, east = maps["map-66"], maps["map-73"]
-    grid = chart_layout(west["layout"], east["layout"])
+    grid = chart_layout(west["layout"], east["layout"], programs["cs-50806"][8])
     donors = [visuals[m["id"]] for m in (west, east)]
     west_art, east_art = donors
     if (
