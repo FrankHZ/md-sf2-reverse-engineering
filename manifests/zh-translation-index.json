@@ -122,9 +122,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/party/level-up.md",
       "sourceSha256": "8a34886adc02008bec25ca0048b903fe82dae6cc79541782f6272f35975956b0",
-      "mirrorSha256": "7d02112cb5da512883e79d5933bb373e671d6ded704299b27c811ac4283e4e52",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "97c83bdff8d783e4e869ef8843de90271ffb23bd59b48e1817e3106c663adfe7",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/party/party-roster-state.md",
@@ -132,9 +132,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/party/party-roster-state.md",
       "sourceSha256": "2ef2bf269b1d145ea6ca32d152af235ae7edcd37204279e7384acfef90bb56bc",
-      "mirrorSha256": "3b9606c0946093b1df7e2ff080860775d1a8ed98281fff52c785369071ffd263",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "80450e4dd9acb1dd3551e2eb20948bb7ee54f9c793effb34717f8493335aebf0",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/party/service-interactions.md",
@@ -152,9 +152,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/party/spellbook-state.md",
       "sourceSha256": "4dc5210790674fc59ef63f07e45b3ece24c6da72c19935ed3d739cd9ef7d4b67",
-      "mirrorSha256": "a64bbf6c7c38c656f44b2f0d11189a461c4b739e509436dce49430beec058a29",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "fa0ace8a1f5dde4efba577d737865416e8a3662f3fe90992e81e4242275dfe18",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/system/save-system.md",
