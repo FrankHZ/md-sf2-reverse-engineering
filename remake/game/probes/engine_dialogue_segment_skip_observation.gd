@@ -140,7 +140,11 @@ func at_tile(current: Dictionary, map: String, x: int, y: int) -> bool:
     return false
 
 func docks() -> void:
-    var fast := variant == "dock-skip"
+    var replacement := variant in ["dock-voyage-skip", "dock-voyage-hold"]
+    var fast := variant in ["dock-skip", "dock-voyage-skip"]
+    var sea_reading := func(s): return reading(s) and (
+        (s.map == "voyage-sea" and s.textId == 2230) if replacement else s.map == "map-73")
+    var passage_stop := "segment-boundary" if replacement else "warp-admission"
     if not await wait_until(func(s): return at_tile(s, "map-44", 11, 14), "ordinary path to the docks counter"): return
     await _press(KEY_LEFT)
     if not await wait_until(func(s): return at_tile(s, "map-44", 11, 14), "face the captain", 8): return
@@ -158,10 +162,28 @@ func docks() -> void:
     if fast:
         cancel_event(true)
         if not await wait_until(func(s): return s.dialogueSkip != null, "boarding request", 2): return
+        if replacement:
+            if not await wait_until(sea_reading, "landing order with Cancel held"): return
+            var reading_token = facts().token
+            cancel_event(true, true)
+            await process_frame
+            _check(reading(facts()) and facts().textId == 2230 and facts().token == reading_token,
+                "held Cancel and echo leave the common landing order live")
         cancel_event(false)
-        if not await wait_until(func(s): return s.map == "map-73" and reading(s), "first voyage reading"): return
-        _check(stops == ["warp-admission"], "boarding skip stops at queued warp admission")
-    elif not await read_until(func(s): return s.map == "map-73" and reading(s), "first voyage reading"): return
+        if replacement and not await wait_until(func(s):
+            return not s.dialogueSkipRequiresRelease and not s.skipRequiresRelease,
+            "neutral input at the landing order", 2): return
+        if not await wait_until(sea_reading, "voyage reading"): return
+        _check(stops == [passage_stop], "boarding skip stops at the selected passage boundary")
+    elif not await read_until(sea_reading, "voyage reading"): return
+    if replacement and not fast:
+        var before_pause := facts()
+        paused = true
+        await create_timer(0.2, true).timeout
+        var after_pause := facts()
+        paused = false
+        _check(before_pause.simulationTick == after_pause.simulationTick and before_pause.token == after_pause.token,
+            "paused landing order preserves its tick and input")
     sample("voyage", facts())
     _check(facts().dialogueSkip == null and 74.0 not in facts().flags and 640.0 not in facts().flags and
         700.0 not in facts().flags, "voyage reading remains with departure flags committed")
@@ -170,8 +192,8 @@ func docks() -> void:
         if not await wait_until(func(s): return s.dialogueSkip != null, "fresh voyage request", 2): return
         cancel_event(false)
         if not await wait_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control"): return
-        _check(stops == ["warp-admission", "field-input"], "voyage ends at first control")
-    elif not await read_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control", variant == "dock-hold"): return
+        _check(stops == [passage_stop, "field-input"], "voyage ends at first control")
+    elif not await read_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control", variant in ["dock-hold", "dock-voyage-hold"]): return
     _check(700.0 in facts().flags, "voyage completion sets F700")
     sample("landed", facts())
     await _press(KEY_DOWN)

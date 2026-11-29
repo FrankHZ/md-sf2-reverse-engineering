@@ -65,7 +65,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
     }
     internal UI.StoryDialoguePanel? DialoguePanel { get; set; }
     private readonly ExplorationVisuals? _visuals;
-    private readonly MapBlockTextures _mapTextures = new();
+    private MapBlockTextures _mapTextures = new();
     private readonly Dictionary<(int Sprite, int Direction, int Half, bool Nod, int HeadShift, int Orientation, int Size, bool Hd, bool Shadowless, string? Graphics, int PaletteOffset), ImageTexture> _sprites = [];
     private readonly HashSet<(MapId Map, int Slot, long Request)> _blankSprites = [];
     private readonly HashSet<(MapId Map, int Slot, long Request)> _wipedSprites = [];
@@ -119,8 +119,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
 
     internal ExplorationPresentation(Control owner, ExplorationDefinition definition, Input.InputSettings settings, Action prepareBattle, SessionAudio audio, WorldViewportLayout viewport)
     {
+        _definition = definition;
         _viewport = viewport;
-        _voyage = new(definition);
         _owner = owner; _palette = new(owner); _visuals = definition.Visuals; _settings = settings; _prepareBattle = prepareBattle;
         _audio = audio; Error = audio.Error;
         _capture = ObservationCapture.Find(owner);
@@ -447,6 +447,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
     internal bool Draw(ExplorationState world, SessionSnapshot current,
         IReadOnlyList<MapPosition>? pickups = null, bool prepare = false)
     {
+        if (!prepare && ShowingOnlyOutgoing) return true;
         PickupGlintProjection = null;
         if (_layoutRegion is not null)
         {
@@ -463,13 +464,19 @@ internal sealed partial class ExplorationPresentation : IDisposable
             if (_terrainMap != world.Map)
             {
                 foreach (var texture in _mapTextures.Textures) _resourceSelectors.Remove(texture);
-                _mapTextures.Dispose();
+                if (_retainedTerrain == _mapTextures) _mapTextures = new();
+                else _mapTextures.Dispose();
                 _mapTextures.PrepareAnimation(visual.TileAnimation);
                 _terrainMap = world.Map;
             }
             if (_mapTextures.PaletteChanged(_scenePalette?.Resource, _sceneTerrain))
             {
                 foreach (var texture in _mapTextures.Textures) _resourceSelectors.Remove(texture);
+                if (_retainedTerrain == _mapTextures)
+                {
+                    _mapTextures = new();
+                    _mapTextures.PrepareAnimation(visual.TileAnimation);
+                }
                 _mapTextures.SetPalette(_scenePalette?.Resource, _sceneTerrain);
             }
             _terrainPhase = _scenePalette is not null ? -1 : visual.TileAnimation?.PhaseAt(story.SimulationTick - _terrainStart) ?? -1;
@@ -500,7 +507,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var actorOrigin = logicalCamera
                 ? view!.Area.Layer == 0 ? background : foreground
                 : _camera + new Vector2(0, quake);
-            if (!prepare) PrepareChart(current, foreground, actorOrigin, viewport);
+            if (!prepare) FrameTransition(current, actorOrigin, viewport);
             // Clip in the same coordinate space as the actual main plane and actors.
             // The clamped modern camera can differ from an explicit source view;
             // using its screen rectangle exposes packed rooms beyond this area.
@@ -508,7 +515,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var backdrop = SceneBackdrop ?? (world.Layout.BlankBlockZero ? Colors.Black : new Color(0.03f, 0.04f, 0.06f));
             // Scene palette changes belong inside the scene; its exterior stays black.
             var exterior = visual.ScenePalette is not null ? Colors.Black : backdrop;
-            if (!prepare) _owner.DrawRect(_screen, backdrop);
+            if (!prepare) FieldCanvas.DrawRect(_screen, backdrop);
             var overlay = new MapOverlayOffset(0, 0);
             if (view is null)
             {
@@ -605,7 +612,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                     for (int y = 0; y < 24; y += block)
                         for (int x = 0; x < 24; x += block)
                         {
-                            _owner.DrawTextureRectRegion(texture,
+                            FieldCanvas.DrawTextureRectRegion(texture,
                                 new(destination.Position + new Vector2(mirror ? 24 - x - block : x, y) * _scale,
                                     Vector2.One * block * _scale), ExplorationRasterImages.TextureRegion(new(x, y, 1, 1), texture));
                             if (inkRuns.Any(run => run.HasPoint(new(x, y)))) sampledInk.Add(new(x, y, block, block));
@@ -615,14 +622,14 @@ internal sealed partial class ExplorationPresentation : IDisposable
                     if (_mosaicOut) MosaicOutDraws++;
                 }
                 else if (_storyEffect is { } effect && world.TryResolveEntity(effect, out var effectActor) && effectActor.SpriteSlot == entity.SpriteSlot)
-                    inkRuns = ExplorationStoryEffects.Draw(_owner, texture, destination, inkRuns, mirror, _scale, _cueResource!, _cueAge, _reducedFlash);
+                    inkRuns = ExplorationStoryEffects.Draw(FieldCanvas, texture, destination, inkRuns, mirror, _scale, _cueResource!, _cueAge, _reducedFlash);
                 else if (_wipedSprites.Contains((world.Map, entity.Slot, entity.SpriteRequest)))
-                    inkRuns = ExplorationStoryEffects.Draw(_owner, texture, destination, inkRuns, mirror, _scale, "wipe-out", 46.0 / 60, _reducedFlash);
+                    inkRuns = ExplorationStoryEffects.Draw(FieldCanvas, texture, destination, inkRuns, mirror, _scale, "wipe-out", 46.0 / 60, _reducedFlash);
                 else
                 {
                     // Godot flips a negative-width texture rect around its unchanged position.
                     if (mirror) destination.Size = new(-destination.Size.X, destination.Size.Y);
-                    _owner.DrawTextureRect(texture, destination, false);
+                    FieldCanvas.DrawTextureRect(texture, destination, false);
                 }
                 if (highPriority == false)
                 {
@@ -653,7 +660,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             if (view is null && hasForeground) foregroundDraw = DrawLayer(frontLayout, visual, foregroundBounds, foreground, offset, true, null, pass++);
             if (_observeCamera)
             {
-            CameraProjection = new { drawSequence = ++_drawSequence, processFrame = Engine.GetProcessFrames(),
+            CameraProjection = new { drawSequence = ++_drawSequence, processFrame = Engine.GetProcessFrames(), terrainPhase = _terrainPhase,
                 sessionId = current.SessionId, revision = current.Revision, observationSequence = current.ObservationSequence,
                 simulationTick = story.SimulationTick, token = story.Wait?.Token.Value, cue = CueProjection,
                 map = world.Map.Value, targetSlot = view?.TargetSlot, bound = view is not null, logicalView = view, quake,
@@ -678,8 +685,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 new Rect2(0, _screen.End.Y, viewport.X, viewport.Y - _screen.End.Y),
                 new Rect2(0, _screen.Position.Y, _screen.Position.X, _screen.Size.Y),
                 new Rect2(_screen.End.X, _screen.Position.Y, viewport.X - _screen.End.X, _screen.Size.Y) })
-                if (border.Size.X > 0 && border.Size.Y > 0) _owner.DrawRect(border, exterior);
-            if (_chart is not null) _owner.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+                if (border.Size.X > 0 && border.Size.Y > 0) FieldCanvas.DrawRect(border, exterior);
+            if (!_drawingOutgoing && _outgoing is not null) _owner.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
             int? portraitId = (story.PortraitWindow as OpenPortraitWindow)?.Portrait;
             PortraitResourceProjection = null;
             object? portraitUse = null;
@@ -750,7 +757,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             return true;
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or KeyNotFoundException)
-        { Error = error.Message; return true; }
+        { Error = error.Message; ReleaseTransition(); return true; }
     }
 
     private void CaptureResources(ExplorationState world, SessionSnapshot current, LayerDraw? background,
@@ -850,7 +857,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                         var covered = clipped.Intersection(mask);
                         if (expected?.Add((block, tile, word)) == true)
                             required!.Add(new(visual.Map.Value, block, tile, word, sourceX, sourceY));
-                        _owner.DrawTextureRectRegion(texture, covered,
+                        FieldCanvas.DrawTextureRectRegion(texture, covered,
                             ExplorationRasterImages.TextureRegion(new(tileOffset + (covered.Position - region.Position) / _scale, covered.Size / _scale), texture));
                         if (_layoutRegion is { } requested && requested.HasPoint(new(sourceX, sourceY)))
                         {
@@ -969,7 +976,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
 
     public void Dispose()
     {
-        ReleaseChart();
+        ReleaseTransition();
         _palette.Dispose();
         foreach (var texture in _sprites.Values.Concat(_portraits.Values)) texture.Dispose();
         _mapTextures.Dispose();

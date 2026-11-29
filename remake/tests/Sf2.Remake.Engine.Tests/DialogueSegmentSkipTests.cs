@@ -10,6 +10,29 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class DialogueSegmentSkipTests
 {
+    [Fact]
+    public void AuthoredBoundaryLeavesTheNextReadingForFreshInput()
+    {
+        var session = Start("harbor-arrival", document =>
+        {
+            var body = document["world"]!["programs"]![0]!["instructions"]!.AsArray();
+            body.Insert(2, Parse("""{"op":"segment-boundary"}"""));
+            body.Insert(3, Parse("""{"op":"text-cursor","text":100}"""));
+            body.Insert(4, body[1]!.DeepClone());
+        });
+        Accept(session, new Interact(new("ferryman")));
+        var first = session.Current.Story.Wait!.Token;
+        Begin(session);
+        var passage = FinishSkip(session);
+        Assert.Contains(passage, row => row.Kind == "dialogue-skip-stopped" && row.Detail == "segment-boundary");
+        Assert.NotEqual(first, Assert.IsType<DialogueWait>(session.Current.Story.Wait).Token);
+        Assert.Null(session.Current.Story.SegmentSkip);
+        Begin(session);
+        FinishSkip(session);
+        Assert.IsType<ChoiceWait>(session.Current.Story.Wait);
+        Assert.DoesNotContain(10, session.Current.Story.Flags);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

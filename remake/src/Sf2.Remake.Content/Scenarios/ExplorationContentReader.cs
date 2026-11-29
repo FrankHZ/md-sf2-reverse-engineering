@@ -179,8 +179,11 @@ internal static class ExplorationContentReader
             programs.AddRange(RaftRuntime.Programs(new(Id(start, "player"))));
         Require(partyFlags is not null || !programs.Any(program => program.Instructions.Any(op => op is OpenCaravan)),
             "caravan-party-layout", "world.partyFlags");
-        var definition = new ExplorationDefinition(maps, programs, texts, provenance, partyFlags,
-            world.TryGetProperty("presentation", out var presentation) ? ExplorationAssetReader.Read(presentation, worldDirectory) : null,
+        var visuals = world.TryGetProperty("presentation", out var presentation)
+            ? ExplorationAssetReader.Read(presentation, worldDirectory) : null;
+        if (!authored && visuals is not null && mapIds.Contains(PrivateVoyageSceneContent.Chart))
+            visuals = PrivateVoyageSceneContent.Bind(visuals);
+        var definition = new ExplorationDefinition(maps, programs, texts, provenance, partyFlags, visuals,
             world.TryGetProperty("memberNames", out _) ? Array(world, "memberNames").Select(name =>
             {
                 Require(name.ValueKind == JsonValueKind.String && name.GetString()!.Length is > 0 and <= 32, "member-name", "world.memberNames");
@@ -783,6 +786,10 @@ internal static class ExplorationContentReader
                 }
                 return new FollowEntity(follower, new(Id(row, "leader")), Number(row, "x", -127, 127), Number(row, "y", -127, 127), guard);
             case "wait-entity": Object(row, opcode, "op", "entity"); return new WaitForEntity(new(Id(row, "entity")));
+            case "field-dissolve":
+                Object(row, opcode, "op", "from", "to");
+                return new FieldDissolve(Position(row.GetProperty("from")), Position(row.GetProperty("to")));
+            case "segment-boundary": Object(row, opcode, "op"); return new DialogueSegmentBoundary();
             case "wait-ticks": Object(row, opcode, "op", "ticks"); return new WaitProgramTicks(Number(row, "ticks", 0, 65535));
             case "present":
                 ObjectOptional(row, opcode, ["op", "kind", "resource", "entity", "position"], "fullBlack", "durationTicks", "soundCommand");

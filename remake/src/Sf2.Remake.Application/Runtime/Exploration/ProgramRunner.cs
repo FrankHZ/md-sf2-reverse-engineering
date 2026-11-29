@@ -332,6 +332,14 @@ internal static class ProgramRunner
                     case RestoreMessageSpeed when story.EntityEvent is { SavedMessageSpeed: { } savedSpeed } savedCaller && story.TextSettings is { } previous:
                         story = story.Copy(story.Cursor, entityEvent: savedCaller with { SavedMessageSpeed = null },
                             textSettings: previous with { MessageSpeed = savedSpeed }); break;
+                    case FieldDissolve:
+                        if (current.Exploration is null)
+                            throw new BattleRuleException("field-transition-context", "program.transition");
+                        break;
+                    case DialogueSegmentBoundary:
+                        current = DialogueSegmentSkip.Stop(current, observations, "segment-boundary");
+                        story = current.Story.Copy(Next(cursor));
+                        break;
                     case SetCameraSpeed speed:
                         if (story.TextSettings is null) throw new BattleRuleException("field-text-settings", "program.camera", true);
                         story = story.Copy(story.Cursor, textSettings: story.TextSettings with { ViewSpeed = speed.Speed }); break;

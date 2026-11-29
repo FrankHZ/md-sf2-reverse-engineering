@@ -35,7 +35,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | Changed exploration / program behavior | Authoritative mechanism owner | Smallest active check & prerequisites | Pass / fail boundary |
 | --- | --- | --- | --- |
 | **Walking, directional hold, Talk offer, zone pass-through & release barriers** | [Session & Programs](../application/session-and-programs.md#ordinary-exploration-clock-and-save-boundary) · [Control & Talk](#continuous-exploration-control-and-contextual-talk) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `ZoneArrivalCarriesTheMoveOnlyForADirectReturn`); visible 1920×1080 `res://probes/engine_exploration_control_observation.gd` on `harbor-arrival.json` + `J`-Down `input.json`; `debug_dev.py --scenario` / `--campaign-field` + `debug_client.py` (`field up/down/left/right`, `field interact`). For hold speed (`1.5×`–`3×`), use [Host hold-speed check](host.md#hold-speed-preference-2168). | Exit 0, `passed: true`, zero Godot/script errors, live `focus_ready` (exit 2 = environment unavailable, never product PASS); movement-hold release barriers disarm when a script, interaction, focus loss, hide, pause, warp, or battle takes ownership (Accelerate follows its own automatic-work eligibility below). |
-| **Dialogue reflow, overflow paging, Confirm, W1/D1 pauses & JOIN music Confirm** | [Presentation Dialogue](../godot/presentation.md#shared-story-dialogue-agreement) · [Field Story Waits](../application/session-and-programs.md#confirm-during-field-story-waits) · [Dialogue Skip Design](../application/dialogue-skip-design.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationMusicTests`, `ServiceGreetingTests`, `LocalizationDisplayTests`); headless 1920×1080/2560×1440 `res://probes/engine_dialogue_reflow_observation.gd` (authored `field*`/`w1`/`choice*`) and `res://probes/engine_dialogue_confirm_observation.gd` (authored `plain`/`field*`/`w1`/`long`); [corpus layout audit](../evidence/dialogue-corpus-layout.md). | Exit 0, `passed: true`, zero native/script errors; one fresh Confirm advances single-screen text or D1/JOIN pauses, overflow pages retain token until final page, held/echo Confirm never crosses next token, use the segment skip observation for mapped Cancel at eligible field reading. |
+| **Dialogue reflow, overflow paging, Confirm, W1/D1 pauses & JOIN music Confirm** | [Presentation Dialogue](../godot/presentation.md#shared-story-dialogue-agreement) · [Field Story Waits](../application/session-and-programs.md#confirm-during-field-story-waits) · [Dialogue Skip Design](../application/dialogue-skip-design.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationMusicTests`, `ServiceGreetingTests`, `LocalizationDisplayTests`); headless 1920×1080/2560×1440 `res://probes/engine_dialogue_reflow_observation.gd` (authored `field*`/`w1`/`choice*`) and `res://probes/engine_dialogue_confirm_observation.gd` (authored `field-join` only); [corpus layout audit](../evidence/dialogue-corpus-layout.md). | Exit 0, `passed: true`, zero native/script errors; one fresh Confirm advances single-screen text or D1/JOIN pauses, overflow pages retain token until final page, held/echo Confirm never crosses next token, use the segment skip observation for mapped Cancel at eligible field reading. |
 | **Choices, Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
 
@@ -184,19 +184,18 @@ Require exit 0, `passed: true`, and clean `godot.log` (pair with `LocalizationDi
 Owning contract: [Ordinary dialogue Confirm](../godot/presentation.md#ordinary-dialogue-confirm) and
 [Confirm during field story waits](../application/session-and-programs.md#confirm-during-field-story-waits).
 
-Active **authored** cases in
-[`engine_dialogue_confirm_observation.gd`](../../game/probes/engine_dialogue_confirm_observation.gd)
-(`plain`, `field`, `field-portrait`, `w1`, `long`, `field-pause`, `field-clear`, `field-interrupt`,
-`field-join`) derive a prelaunch authored package from `remake/content/authored/harbor-arrival.json`
-at `1920×1080` and exercise `KEY_ENTER`, pad South (`JOY_BUTTON_A`), and a legacy `KEY_ESCAPE` assertion. That assertion predates
-root-scoped skip and cannot gate eligible reading. For current Cancel behavior use the
-[segment skip reproduction](../application/dialogue-skip-design.md#reproduce-the-field-slice). From the **repository root** with fresh ignored `$run` and 120 cps
-adjustable `$inputSettings` (default Confirm active):
+The authored `field-join` branch of the [Confirm probe](../../game/probes/engine_dialogue_confirm_observation.gd)
+checks Confirm during recruitment music and returns before the old Escape assertion. Use the following command
+for that branch. The other authored Confirm cases run a superseded check that Escape leaves the same reading
+token live. Their invocations and results are historical. The private Galam branch also returns early and
+retains its historical fixture boundary below. For mapped Cancel at an eligible field reading, use the
+[segment skip reproduction](../application/dialogue-skip-design.md#reproduce-the-field-slice).
+Run from the repository root with fresh ignored `$run` and adjustable 120 cps `$inputSettings`.
 
 ```powershell
 $env:SF2_EXPLORATION_OBSERVATION_OUTPUT = Join-Path $run 'confirm.json'
 $env:SF2_READING_PACKAGE = Join-Path $run 'package.json'
-$env:SF2_READING_CASE = 'field-pause' # plain, field, field-portrait, w1, long, field-pause, field-clear, field-interrupt, field-join
+$env:SF2_READING_CASE = 'field-join'
 & $env:GODOT_BIN --headless --max-fps 60 --resolution 1920x1080 `
   --path remake/game --rendering-method gl_compatibility --audio-driver Dummy `
   --log-file (Join-Path $run 'godot.log') `
@@ -214,9 +213,8 @@ Require exit 0, `passed: true`, and zero native/script errors (45 s bound per se
     --configuration Release --no-restore `
     --filter 'FullyQualifiedName~ExplorationMusicTests|FullyQualifiedName~ExplorationTextWaitTests|FullyQualifiedName~ServiceGreetingTests'
   ```
-- **Authored native cases:** `field-pause` (4 D1 pauses interrupted by one fresh Enter) and
-  `field-join` (8 s silent PCM join cue shortened by one fresh Enter, restoring prior music once and
-  leaving text acknowledgement pending) via the command above.
+- The authored `field-join` run above verifies that fresh Confirm shortens the recruitment cue and leaves
+  the subsequent text acknowledgement pending. The D1 engine filter above covers interruption of the pause.
 - **Historical private case:** `private-galam-pause` (`#2073`, using derived `issue2091` candidate
   world and `issue2049` kitchen save seed) is archived in
   [Historical Records](../evidence/field-program-verification-records.md#source-line-reflow-and-confirm--historical-records).
