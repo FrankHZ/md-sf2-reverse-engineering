@@ -12,9 +12,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/battle/battle-action-construction.md",
       "sourceSha256": "7800d1f2945b10c9dcd448344fb104a05797f2f2cdf4f7720318e27ebcfa37c6",
-      "mirrorSha256": "7715c91c87caa1d133a2b93f33fe1fa3a79a85149df1831bfaa501240a013583",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "f622783b63095be2a9b3e667c4aba4e6cd59c91db4c324ed2a2b8b3c38e1d0a0",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/battle/battle-ai-decision.md",
@@ -32,9 +32,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/battle/battle-control-lifecycle.md",
       "sourceSha256": "f4a1e14329d3a156c97308924e6395f8e3a9bebd80898a5c9073b727c25d5f0f",
-      "mirrorSha256": "6a1830a4bf557452463e84a0942e53273d42c9114d2bb439a1c9010600c105dd",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "9200bbca455bf2d5977664361f214de8d1a490156b3e4f08773a8e7864841f07",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/battle/battle-scene-presentation.md",
@@ -52,9 +52,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/battle/battlefield-navigation.md",
       "sourceSha256": "a368733227cde089ffc6bba25a4168934cd7238e382e99da1d0be82a98800a46",
-      "mirrorSha256": "e4fd11e1537318a440ddca1796416bac245779f60bc2b1d52068fd9bfaf5d139",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-24"
+      "mirrorSha256": "8d8bd4d76778d565bf4b65eeee41477e2c9e6f8243b05d7ce1ba96a2db00fcf5",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/battle/combat-resolution.md",
