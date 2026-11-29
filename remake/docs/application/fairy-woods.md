@@ -112,13 +112,14 @@ preparation, without consuming inventory. No additional production paths are req
 
 Load `local/private-inputs.ps1` in the launching shell. Use the registered shared tools and
 inputs read-only. All output directories below must be fresh checkout-local ignored paths.
-`<current-gameplay>` is the selected Hassan successor; `<current-catalog>` is its selected
-Chinese catalog. Do not change canonical metadata or the four-role selection.
+`<base-gameplay>` is the retained `media/gameplay/hassan-talk-v1`; `<base-catalog>` is
+`media/display-catalog/campaign-zh-cn-base-v1/world.zh-CN.json`. Reproduction uses this fixed
+predecessor pair, not the already-mounted current selection. Do not change canonical metadata or the four-role selection.
 
 ```text
 uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_battle_scene_content --rom <registered-rom> --upstream <pinned-source> --battle 44 --campaign-selection remake/content/private/pre-voyage-opening.json --output local/issue2470/scene44
 uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_battle_scene_content --rom <registered-rom> --upstream <pinned-source> --field-death-base local/issue2470/scene44/battle-scenes.json --campaign-selection remake/content/private/pre-voyage-opening.json --output local/issue2470/scene44-field
-uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_fairy_woods_content --base <current-gameplay> --upstream <pinned-source> --canonical <registered-canonical> --rom <registered-rom> --assets <registered-product-assets> --graphics <registered-graphics> --scene local/issue2470/scene44-field/battle-scenes.json --catalog <current-catalog> --output local/issue2470/candidate
+uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_fairy_woods_content --base <base-gameplay> --upstream <pinned-source> --canonical <registered-canonical> --rom <registered-rom> --assets <registered-product-assets> --graphics <registered-graphics> --scene local/issue2470/scene44-field/battle-scenes.json --catalog <base-catalog> --output local/issue2470/candidate
 ```
 
 Among168 base files only `world.json` differs; five added members are
@@ -199,3 +200,30 @@ released. The325 import-generated UID files were transferred unchanged, preservi
 paths/lengths under ignored task scratch after all consumers stopped. Preserve all failed runs,
 the incremental and fresh candidates, isolated saves and generated import files until review.
 Original natural reach, hardware timing and audiovisual parity remain **Unknown**.
+
+## Selected publication
+
+The tracked four-role selection uses `media/gameplay/fairy-woods-v1` with
+`media/display-catalog/campaign-zh-cn-fairy-v1`. Opening and entry retain their existing
+revisions. The pair is assembled from the independently accepted fresh candidate; it does
+not depend on a writable worktree. All 173 gameplay members and the separately selected
+catalog match that candidate byte for byte. Within canonical storage, 167 unchanged regular
+files reuse the immutable Hassan predecessor through NTFS hard links; the changed world,
+five added members and separate catalog are independent copies. No file links to scratch.
+The publication adds 121,324,676 copied bytes, below its 160 MiB allocation allowance.
+
+The public projection contains 2,855 rows. Expanding grouped consumers before comparison
+preserves every preceding binding and adds 1,435 bindings, including Battle44 consumers of
+shared artwork; a changed grouped row is not a removed asset. The common resolver finds
+12 Debug inputs and 200 Windows delivery files totaling 429,769,509 bytes, all within the
+canonical media entity. Actual production content/catalog readers accept 27 encounters with
+zero diagnostics. This verifies selected inputs; it is not a new Windows export, new native
+playthrough, or a player-install upgrade. Native evidence above is retained by direct byte
+comparison with the independently published candidate.
+
+To recover, restore gameplay `media/gameplay/hassan-talk-v1` and display catalog
+`media/display-catalog/campaign-zh-cn-base-v1` together, regenerate `current-media.tsv` from
+that selection, and review the change. Both predecessors remain available. A later catalog
+publication must preserve authored text IDs 60000–60003 as well as all preceding translations.
+A save already inside the new optional encounter requires this content; rollback does not
+claim that an older package can load an unsupported Battle44 save.
