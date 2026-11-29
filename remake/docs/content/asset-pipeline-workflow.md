@@ -164,6 +164,115 @@ the shared entrance verify the exact junction and target, then remove only that 
 its own authorization. Deleting the canonical entity is a separate operation. Do not use a reader
 path resolved through the shared alias as a cleanup target.
 
+## Campaign recovery and reconstruction
+
+[#2484](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2484) uses **High** rigor:
+recoverability depends on the custody of unique inputs, the gameplay and catalog pairing, and
+the same readers that admit a release. At the audited recovery baseline (`47578fdb`), the
+[selection](metadata/selection.json) pairs
+`fairy-woods-v1` with `campaign-zh-cn-post-voyage-v1`, alongside `hd-v1` opening and `witch-v1`
+entry. All four resolve from the registered shared root. The Debug resolver finds 12 file
+bindings and the Windows resolver finds 200 inputs totaling 429,764,013 bytes. This is recovery
+from available immutable roles. Reconstruction means producing equivalent roles in a fresh
+directory from declared source and prepared inputs. The current selection is the comparison
+target for reconstruction. An old launcher or package is useful for rollback only if its whole
+matching selection remains available.
+
+### Input custody and the first missing assembly
+
+| Input class | Current registered dependency and owner | Reconstruction boundary |
+| --- | --- | --- |
+| Original source and evidence | The [private input owner](../../../docs/operations/local-private-inputs.md#selections) registers USA ROM, pinned SF2DISASM and tools. The ROM verifier passed and the registered source is at `c834c652b6862bc5679fd7f69a38a7093206efc6`. | `derived/canonical-map-import.json` is present and is a reproducible intermediate. The [map-content recipe](../../../docs/research/world/map-content.md#reproduction) owns its regeneration through `sf2 h2 map-import`. Production uses its checked import and the source compiler. Preserve original evidence under its research owner. |
+| Authored gameplay and locale | The [campaign selection](../../content/private/pre-voyage-opening.json), [voyage producer](../../../src/sf2tool/remake_voyage_content.py) and [trial producer](../../../src/sf2tool/remake_fairy_woods_content.py) carry original project decisions and authored additions. The [localization owner](../application/localization-design.md#current-full-text-chinese-corpus) registers the accepted corpus, names and the reviewed opening-world and Witch seed catalogs. | Preserve these inputs and roles independently of ROM/source. In particular, the sea passage and the four authored trial text rows cannot be recovered by extracting the ROM. |
+| Independent private source and prepared assets | The [production input owner](../../../docs/operations/local-private-inputs.md#single-volume-local-layout) registers product assets, graphics and audio at independent Git roots. The selected product checkout passed strict manifest preflight. `media/retail-preparation/v1` contains the prepared library, inventory and closed `issue1966-original` baseline. | Keep product manifests, approved masters, graphics revision/filter, and prepared command/timer recordings with their source/loop boundaries. The [retail preparation owner](presentation-assets.md#prepare-and-mount-retail-resources) distinguishes prepared Original resources and audio captured from the original driver from standalone MIDI tooling. The ROM and Git code alone do not reproduce these materials. |
+| Older composed gameplay | `media/gameplay/atlas-v1` is the retained complete gameplay/scene/entry checkpoint before Aqua and Kiwi. The older `issue1966-original` role is also available. | **Confirmed:** the historical closed-package example selects the now-absent #1966 and #1857 handoff paths, although the closed result survives. The [Atlas recipe](presentation-assets.md#atlas-successor-2314) still starts at the absent historical Neptun path. The named #2158, #2242, #2266, equipment, Wind, Desoul, Dao and Apollo historical successors checked at their documented locations were also absent. This establishes broken historical operands, with no current launch failure or loss of their contents established. |
+| Older composed display catalog | The retained `campaign-zh-cn-v1` has 2,221 world messages and 197 names. It seeds the Map46 catalog stage. | The current general derivation and historical [pre-voyage](../application/pre-voyage-chinese-admission.md) 806-row command do not identify the exact accepted baseline composition. Keep the retained catalog as an explicit checkpoint. The localization owner must select the exact earlier world, name overlays and derivation that match its full ordered keys and values, or record this catalog as an approved prepared input with its own recovery custody. |
+
+The unresolved gameplay seam is **closed retail baseline plus prepared families → Atlas
+checkpoint**. The [world compiler](../../../src/sf2tool/remake_exploration_content.py) requires
+explicit encounter rows when assembling the connected encounters. It can prepare presentation
+with a ROM and presentation root, and accepts reviewed audio candidates. The separate
+[scene producer](../../../src/sf2tool/remake_battle_scene_content.py) prepares source scene banks.
+The [private package assembler](../../../src/sf2tool/remake_private_package.py) closes an
+already prepared world, main scene, entry and opening encounter inputs. These interfaces do
+not specify the accepted join of world/encounter rows, prepared audio, HD map and actor banks,
+equipment and spell mounts that is inherited by Atlas. Individual family recipes exist. No
+tracked end-to-end recipe or earlier registered closed replacement for this join was identified
+in the named producer and role owners. The availability of every unique input to replay that
+earlier join remains **Unknown**. The asset production owner should trace the first missing
+world/scene/entry binding from the registered retail baseline to the retained Atlas target,
+using the exact family and private manifest records. Close the first unmatched edge before
+expanding the batch. If an approved source revision or prepared artifact is missing, report
+its semantic key and custodian and retain the corresponding checkpoint for recovery.
+
+### Selected route
+
+Use explicit, serial stages with the existing producers, existing role resolution and ordinary
+Content readers. Every stage names its predecessor, input pins, one fresh destination and an
+observable boundary. This allows the downstream route to be verified from retained checkpoints
+while the earlier joins are resolved. A new orchestrator would automate paths that still rely
+on those unresolved inputs and would duplicate portions of the existing publisher. Consider a
+small driver after the stage contracts are demonstrated, only if operator repetition warrants it.
+
+| Stage in dependency order | Existing command and accepted boundary |
+| --- | --- |
+| Atlas → Aqua → Kiwi | Run the [Aqua](presentation-assets.md#aqua-successor-2315) and [Kiwi](presentation-assets.md#kiwi-successor-2316) mounts with `--base` set first to retained Atlas and then to the new Aqua output. Use the registered prepared library and graphics revision with the documented Pillow versions. The Aqua owner records a fresh complete reproduction. Historical complete Kiwi carries the 13 entry members inherited from Atlas. The current gameplay-only Kiwi retains 168 files, omits those entry members and adds the prepared Aqua WAV relative to Atlas. For the partition, take the gameplay members of the existing resolver's input mapping before voyage. Retain the independent entry role. A reusable tracked command for that partition has not been established here. Compare the 168 relative names and bytes against registered Kiwi before adopting the new predecessor. |
+| Kiwi → Voyage → Tactical Base | Run `uv run --locked python -m sf2tool.remake_voyage_content $kiwi $voyage` for the current ordered voyage and its corrected landing. Use the result in the [Map46 mount and bounded catalog commands](../application/tactical-base-design.md#private-preparation-and-verification), with the retained baseline catalog or an independently proven equivalent. The general catalog is an intermediate. Use the bounded catalog command to preserve existing rows and add only the base keys. |
+| Tactical Base → Hassan → Fairy Woods | Run the [Hassan mount](../application/polca-optional-interactions.md#candidate-repair-and-reproduction). It expects the old callback frontier, recompiles that callback via the shared `OriginalPrograms` lowering and verifies the change. If a newly compiled upstream stage already emits the repaired form, compare its program and reachability with the accepted replacement and reconcile in the compiler/caller contract. Do not synthesize a frontier or reapply a scratch patch. Pass the resulting closed role and bounded base catalog to the [Battle44 scene, field-death, and trial mounts](../application/fairy-woods.md#prepare-a-private-candidate). The trial uses the registered ROM, product and graphics inputs and current Battle26 resource donor. Its fresh-directory evidence establishes the result from a closed Hassan base. |
+| Fairy Woods → Shipped catalog | Feed the freshly mounted world and its `fairy-woods-zh-CN.json` into the [post-voyage derivation](../application/post-voyage-chinese-coverage.md#reproduce-and-verify). The resolver expects the final role member `world.zh-CN.json`. The trial's companion catalog contains the four authored rows and is an intermediate for the selected post-voyage role. The companion file in the gameplay directory is outside the Windows delivery closure. The 94 later additions yield 2,379 messages and 204 names and have their own tracked scope and direct reader evidence. |
+| Independent opening and entry | For a lost output use the [HD opening command](hd-rollout.md#opening-terrain-and-palette-banks-2324) with the retained indexed opening, and the [Witch command](presentation-assets.md#witch-continue-entry-bank-2255) with Atlas's entry descriptor and registered localization inputs. The result of the indexed-opening producer has its own [recorded recipe](presentation-assets.md#four-scene-startup-package-2252). If an unchanged published role is used, record it as an explicit retained input. |
+
+These are the runnable entry points for a later authorized reconstruction. Load
+`local/private-inputs.ps1` and use `uv sync --locked` from the owning checkout. For the source
+boundary, substitute the registered pinned source and private ROM paths and a new absolute
+`$mapImport` under checkout-local scratch:
+
+```powershell
+uv run --locked sf2 rom verify --rom-path $rom
+uv run --locked sf2 h2 map-import --rom-path $rom --upstream-path $source --output-path $mapImport
+```
+
+For completed role candidates use a scratch copy of the four-role selection and a scratch
+shared root containing the actual role-relative trees. Use the [private projection command
+above](#tracked-metadata-and-private-records) with explicit `--selection`, `--shared-root` and
+`--table`; `--write` targets the scratch table only. Resolve Debug via
+`python -m sf2tool.remake_media_selection --selection $candidateSelection --shared-root $candidateRoot`
+under locked `uv`. Use `remake_windows_package.inputs(**package_arguments(roles, root))` for
+the Windows dependency check without an export. The trial and catalog owners describe admission
+through `OpeningNewGameReader` and `DisplayCatalogReader.Read` using the actual paired candidate
+files. Compare old and new relative dependency sets, unchanged files directly, and declared
+intentional changes by world/scene/program/catalog semantics. Include ordinary entry and opening
+payload admission if either role was rebuilt. Report the exact source and roles consumed and
+exclude retired scratch and published gameplay/catalog successors from the inputs to every fresh
+stage being claimed. Matching timestamps, JSON formatting and natural gameplay RNG are outside
+this gate. Existing native observations carry only where the reconstructed inputs support them.
+
+### Budget and next implementation acceptance
+
+Start with one serial **Atlas → Aqua → Kiwi** pilot. This differentiates the earliest retained
+checkpoint from the historical successor copies and exercises scene, prepared audio and entry
+partitioning in one path. First compare one affected scene, its paired Original/HD group and the
+selected cue. Then compare the gameplay-only closure and admit it with the actual reader before
+advancing. Allow 500 MiB per closed stage, 2 GiB total writable space for output, transient staging,
+diagnostics and a failed copy, and 2 GiB peak working set. The measured current gameplay role is
+391,590,746 logical bytes, Atlas 379,964,163, and one retained retail baseline 284,132,227. The
+Aqua owner measured a 1.52 s batch and a reader below 900 MB; reserve two minutes for an initial
+generation or reader stage and measure this checkout. I/O is proportional to each copied role and
+its rewritten banks, and memory includes one decoded world or scene bank per producer. Do not run
+multiple full-world processes together.
+
+After the pilot, budget up to 3 GiB writable scratch for the bounded downstream proof with the
+current checkpoints. This covers six complete roles at about 375 MiB each, one fresh staging or
+failed role, and a smaller allowance for catalogs, scene prep and tool outputs. Reserve another
+1 GiB of free space before any separately approved publication for independent staging and
+headroom. Retained prepared inputs and prior official roles stay in place; published role sizes
+are logical bytes, and their physical reuse is not scratch capacity. Measure actual free space
+and each stage, stop before crossing a bound, and replan the deeper retail-to-Atlas segment after
+identifying its missing joins rather than accumulating every historical successor. The design
+audit produced no media. A future passing checkpoint-based reconstruction still leaves raw-to-
+checkpoint recovery open until the older joins or approved input custody are independently
+verified. Publication and paired rollback continue to use the [incremental run](#incremental-run).
+
 ## Migration and acceptance
 
 ### 1. Run the incremental pilot
