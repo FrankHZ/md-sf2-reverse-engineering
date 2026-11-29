@@ -1,11 +1,11 @@
 # Design Localization Glossary (EN → 中文)
 
-- Status: **accepted repository governance** for L0–L3 design prose and Chinese design documents
+- Status: **accepted repository governance** for L0–L2 design prose and Chinese design documents
   under `docs/design/zh-CN/`; this document adds no original-game fact and selects no remake
   product direction.
-- Initial acceptance: 2026-08-04 · Governance revision: 2026-11-27
+- Initial acceptance: 2026-08-04 · Governance revision: 2026-11-29
 - Owner: design-synthesis lane
-- Scope: canonical English design prose under `docs/design/` and L0–L3 Chinese design documents and
+- Scope: canonical English design prose under `docs/design/` and L0–L2 Chinese design documents and
   excerpts under `docs/design/zh-CN/`
 - Authority: the [Authoring Language Policy](./documentation-roadmap.md#authoring-language-policy)
   in [`documentation-roadmap.md`](./documentation-roadmap.md).
@@ -17,7 +17,7 @@ preserving exact gameplay distinctions and Layer A technical traceability.
 
 It governs:
 
-- L0–L3 Chinese design prose, system themes, chapter overviews, and reviewed design excerpts under
+- L0–L2 Chinese design prose, system themes, chapter overviews, and reviewed design excerpts under
   `docs/design/zh-CN/` (and the subset mapped to the Design Wiki);
 - bilingual annotations inside English design documents where helpful.
 
@@ -31,7 +31,7 @@ It does **not** govern:
 
 ## Terminology Rules
 
-The rules below are normative. Term tables at the bottom distinguish **L0–L3 design prose** from
+The rules below are normative. Term tables at the bottom distinguish **L0–L2 design prose** from
 **technical/traceability contexts**. A conflict between a rule and a table resolves in favor of the
 rule; a conflict between two tables resolves in favor of the more specific category.
 
@@ -45,7 +45,7 @@ evidence model. Keep these fixed Chinese translations wherever an evidence label
 | Confirmed | 已确认 | Reproduced or directly source/runtime-backed claim |
 | Inferred | 推断 | Supported interpretation not independently reproduced at the stated boundary |
 | Unknown | 未知 | Explicit open question; never fill with an assumption |
-| Contract | 规则 / 规格（L0–L3 正文）；合同（Layer A 合同标题与溯源语境） | Avoid awkward prose like “结果合同”; keep “合同” when naming Layer A evidence-bound contracts |
+| Contract | 规则 / 规格（L0–L2 正文）；合同（Layer A 合同标题与溯源语境） | Avoid awkward prose like “结果合同”; keep “合同” when naming Layer A evidence-bound contracts |
 | Fixture | 测试夹具（或 fixture） | Fixture ID itself is never translated |
 | Evidence owner | 证据所有者 | Owning research or contract document |
 | Evidence date | 证据日期 | Actual observation date |
@@ -56,7 +56,7 @@ evidence model. Keep these fixed Chinese translations wherever an evidence label
 Verification layers `H0`–`H5`, `Phase 0`–`Phase 5`, `Layer A/B/C`, and `ADR` numbers are identifiers
 and are never translated or renumbered.
 
-**Placement in L0–L3 design prose:**
+**Placement in L0–L2 design prose:**
 
 - Gather repetitive general disclaimers (overall source baseline, static-vs-runtime scope notes,
   or chapter-wide caveats) into a compact top/bottom **依据与边界** block or a dedicated table
@@ -79,17 +79,19 @@ file paths, opcodes, registers, or contract-significant numeric literals:
 - numeric/byte literals and hardware names (`$00`, `0xFF`, `6-byte`, `d1`, `a6`, VDP, DMA, VInt,
   SRAM, Z80, 68000).
 
-L0–L3 prose should avoid dragging raw symbols into ordinary gameplay sentences unless a rule
+L0–L2 prose should avoid dragging raw symbols into ordinary gameplay sentences unless a rule
 depends on that identifier; put technical references in links or trace columns. When an identifier
 is cited in prose, a first-occurrence Chinese gloss is allowed (e.g. `UpdateCombatantStats（刷新战斗员派生属性）`),
 without altering the identifier itself.
 
-### R3 — Natural L0–L3 gameplay wording with exact semantic distinctions
+<a id="r3--natural-l0l3-gameplay-wording-with-exact-semantic-distinctions"></a>
 
-L0–L3 design prose should read as natural Chinese game design—describing the player's situation,
+### R3 — Natural L0–L2 gameplay wording with exact semantic distinctions
+
+L0–L2 design prose should read as natural Chinese game design—describing the player's situation,
 choices, costs, and consequences—rather than literal translations of disassembly or audit prose.
 
-- Prefer natural gameplay phrasing over stiff literals in L0–L3 prose (for example, use `进入条件`
+- Prefer natural gameplay phrasing over stiff literals in L0–L2 prose (for example, use `进入条件`
   / `触发条件` instead of `准入`, `规则` / `机制规格` instead of `合同`, `条件限制` / `触发条件`
   instead of `守卫`, `实测案例` instead of `证人`).
 - **Preserve gameplay-critical semantic distinctions.** Never blur distinct mechanics into one
@@ -102,17 +104,17 @@ choices, costs, and consequences—rather than literal translations of disassemb
 - When an English term has multiple repository senses (`cursor` as UI 光标 vs script 游标;
   `inventory` as 物品栏 vs source 清单), keep the senses distinct.
 - Do **not** perform blind repository-wide search/replace when adopting natural wording; apply
-  revisions deliberately when each L0–L3 page is reviewed.
+  revisions deliberately when each L0–L2 page is reviewed.
 
 ### R4 — Proper nouns follow accepted `#1468` game localization
 
-Chinese L0–L3 design prose is no longer required to leave all character, spell, item, and class
+Chinese L0–L2 design prose is no longer required to leave all character, spell, item, and class
 names in English.
 
 - **Use independently accepted Chinese names when available.** The accepted game name corpus under
   `#1468` (`#1504` / `#1506`, owned by
   [`remake/docs/application/localization-design.md`](../../remake/docs/application/localization-design.md#current-full-text-chinese-corpus))
-  is the authority for adopted Chinese proper nouns. In Chinese L0–L3 prose, you may use an
+  is the authority for adopted Chinese proper nouns. In Chinese L0–L2 prose, you may use an
   accepted Chinese name directly and optionally annotate the English name at first occurrence when
   helpful for cross-referencing English specs or in-game English mode (e.g., `鲍伊（Bowie）`、
   `治疗（HEAL）`).
@@ -126,31 +128,35 @@ names in English.
 ### R5 — Revising glossary entries without forced whole-corpus churn
 
 1. Propose new or revised entries in the owning design/governance slice with the English form,
-   L0–L3 Chinese wording, technical sense (if different), and affected context.
+   L0–L2 Chinese wording, technical sense (if different), and affected context.
 2. Update an existing row rather than creating near-duplicates; record the revision date.
 3. Updating `glossary.md` does **not** require a mechanical search/replace across every existing
    `docs/design/zh-CN/` file in the same PR. Existing mirrors intentionally keep their prior
-   `glossarySha256` anchor in `manifests/zh-translation-index.json` until each L0–L3 page is
+   `glossarySha256` anchor in `manifests/zh-translation-index.json` until each retained L0–L2 page is
    reviewed and updated in its own scoped slice (such as `#2259`, `#2366`, or `#2358`).
-4. Never re-anchor an unreviewed mirror just to silence `zh-meta` glossary drift.
+4. Never re-anchor an unreviewed mirror just to silence `zh-meta` glossary drift. Retire frozen
+   L3 records through the navigation/inventory cutover instead of reviewing them.
 
-### R6 — Chinese design document and excerpt conventions (L0–L3 scope)
+<a id="r6--chinese-design-document-and-excerpt-conventions-l0l3-scope"></a>
+
+### R6 — Chinese design document conventions (L0–L2 scope)
 
 - Chinese design files live under `docs/design/zh-CN/` preserving the canonical English relative
   path (e.g., `docs/design/synthesis/themes/tactical-battle-loop.md` →
   `docs/design/zh-CN/synthesis/themes/tactical-battle-loop.md`). Canonical English files remain
   the review baseline for original evidence and technical authority.
-- **L0–L3 focus only:** consistent with
+- **L0–L2 focus only:** consistent with
   [`documentation-roadmap.md#design-and-support-scope`](./documentation-roadmap.md#design-and-support-scope),
-  Chinese documents and Wiki pages cover L0–L3 player-facing design, rules, choices, and
+  Chinese documents and Wiki pages cover L0–L2 player-facing design, rules, choices, and
   consequences. Do **not** restore full Chinese translations of research ledgers, ROM/byte tables,
   script opcodes, fixture inventories, or verification logs—link directly to their canonical English
   owners and label them `（英文源）`.
-- Both full translations and reviewed `design-excerpt` pages are supported in
-  `manifests/zh-translation-index.json`. Excerpts may omit technical audit sections while retaining
-  the rule's conditions, formulas, exceptions, and evidence boundaries.
+- Maintain complete, readable bilingual L0–L2 pages. L3 rules remain English-only; do not create
+  or review Chinese L3 translations or summaries. Existing L3 excerpts and index records are frozen
+  pending the explicit link/inventory retirement in `#2468`, not a translation backlog.
 - Rewrite relative links for the extra `zh-CN/` directory depth and verify link/anchor integrity.
-  Prefer existing Chinese L0–L3 links for design navigation and English links for technical support.
+  Use Chinese counterparts for maintained L0–L2 navigation and direct English links for L3 rules
+  and technical support. Label those English destinations clearly.
 - Preserve R2 identifiers whenever cited by a rule, keep R1 evidence labels recognizable, and
   translate reader-visible Mermaid labels (keeping embedded source symbols verbatim).
 - Chinese pages are not registered in `src/sf2tool/design_contracts.py`; the canonical English file
@@ -162,9 +168,11 @@ names in English.
 the sibling file `docs/README.zh-CN.md`, which is outside the `zh-meta` mirror set. Each file links
 to the other at the top; the English index remains the repository-wide baseline.
 
-## Calibration Examples (L0–L3 Chinese Design Prose)
+<a id="calibration-examples-l0l3-chinese-design-prose"></a>
 
-Use these three short examples to calibrate tone and precision when revising L0–L3 Chinese pages:
+## Calibration Examples (L0–L2 Chinese Design Prose)
+
+Use these three short examples to calibrate tone and precision when revising L0–L2 Chinese pages:
 
 ### 1. 行动与回合（区分 `round` / `individual turn` / `action`）
 
@@ -190,12 +198,12 @@ Use these three short examples to calibrate tone and precision when revising L0�
 
 ## Term Tables
 
-Where a row lists both **L0–L3 prose** and **technical/traceability** usage, use the natural form
-in L0–L3 design text and reserve the technical form for Layer A references or exact-source notes.
+Where a row lists both **L0–L2 prose** and **technical/traceability** usage, use the natural form
+in L0–L2 design text and reserve the technical form for Layer A references or exact-source notes.
 
 ### A. Evidence, contract, and verification vocabulary
 
-| English | 中文（L0–L3 策划 / 技术溯源） | Note |
+| English | 中文（L0–L2 策划 / 技术溯源） | Note |
 | --- | --- | --- |
 | Confirmed / Inferred / Unknown | 已确认 / 推断 / 未知 | R1 fixed labels |
 | evidence | 证据 / 依据 | |
@@ -203,11 +211,11 @@ in L0–L3 design text and reserve the technical form for Layer A references or 
 | evidence label | 证据标签 | |
 | evidence-bound contract | 证据绑定合同（技术）/ 有据规则（策划） | Layer A/B boundary |
 | provenance | 溯源 | source/command/ROM reproduction trail |
-| contract | 规则 / 规格（L0–L3 正文）；合同（Layer A 标题与溯源） | avoid “结果合同” in prose |
-| admission | 进入条件 / 触发条件（L0–L3 正文）；准入（技术/验证） | avoid “Battle 02 准入” in story prose |
-| guard | 触发条件 / 限制条件（L0–L3 正文）；守卫（技术） | avoid “各自守卫” in prose |
-| witness | 实测案例 / 观察记录（L0–L3 正文）；证人（技术） | |
-| disposition | 处理结果 / 范围结论（L0–L3 正文）；处置（技术） | |
+| contract | 规则 / 规格（L0–L2 正文）；合同（Layer A 标题与溯源） | avoid “结果合同” in prose |
+| admission | 进入条件 / 触发条件（L0–L2 正文）；准入（技术/验证） | avoid “Battle 02 准入” in story prose |
+| guard | 触发条件 / 限制条件（L0–L2 正文）；守卫（技术） | avoid “各自守卫” in prose |
+| witness | 实测案例 / 观察记录（L0–L2 正文）；证人（技术） | |
+| disposition | 处理结果 / 范围结论（L0–L2 正文）；处置（技术） | |
 | fixture | 测试夹具 / fixture | ID untranslated |
 | golden fixture | 黄金夹具 | exact expected-output fixture |
 | schema | schema（模式） | keep "schema" |
@@ -518,7 +526,7 @@ in L0–L3 design text and reserve the technical form for Layer A references or 
 
 Under revised **R4**, the accepted 337-entry game name corpus under `#1468` (`#1504`/`#1506`,
 see [`remake/docs/application/localization-design.md`](../../remake/docs/application/localization-design.md#current-full-text-chinese-corpus))
-takes precedence for Chinese proper nouns in L0–L3 prose. The table below retains the 2026-08-04
+takes precedence for Chinese proper nouns in L0–L2 prose. The table below retains the 2026-08-04
 initial suggestions for reference only; verify each entry against the accepted `#1468` corpus
 before adopting it in prose, and keep unreviewed entries in English rather than inventing names.
 

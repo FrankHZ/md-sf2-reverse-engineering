@@ -42,6 +42,17 @@ worker's directory. Main-gate keeps its review/cleanup material under the operat
 Report released external run directories and any remaining consumer with the completion handoff;
 main-gate performs the [post-acceptance cleanup](github-project-governance.md#worktree-selection-and-retirement).
 
+## Documentation language scope
+
+Apply the [authoring language policy](../design/documentation-roadmap.md#authoring-language-policy):
+maintain high-quality English and Chinese L0–L2, with direct English L3 references. Chinese L3
+translation, summary and drift-review assignments are stopped. Retire legacy links/pages/index
+records only in an explicit cutover assignment; do not treat old drift counts as a review queue.
+
+When L0–L2 facts or design change, update both languages. A pure translation correction only needs
+the Chinese page and its reviewed metadata. Consult deeper evidence for a concrete discrepancy,
+not as a routine repeat audit. English L3 quality and game localization keep their own owners.
+
 ## Completion via Codex CLI
 
 After freezing the delivery, the Desktop executor uses the user's configured Codex CLI route to

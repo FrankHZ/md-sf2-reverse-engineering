@@ -2,7 +2,7 @@
 
 - Status: **Confirmed repository governance guidance**; this document is not evidence about the
   original game and does not select a remake engine, product, platform, or commercial direction.
-- Revised: 2026-11-27 (governance update under `#2382`)
+- Revised: 2026-11-29 (language scope under `#2468`)
 - Scope: organize sourced rules and remake design into readable L0–L3 explanations without blurring
   evidence labels, original-game provenance, accepted remake choices, or unresolved **Unknown**s.
 
@@ -13,39 +13,43 @@ L2 system design, or L3 mechanism specification. These levels organize reader qu
 [Three-Layer Boundary](#three-layer-boundary) still governs who may change a claim and what
 evidence backs it.
 
-Chinese documentation (`docs/design/zh-CN/`) and Design Wiki publication focus strictly on **L0–L3
-player- and designer-facing content**. Keep technical support in the canonical English repository:
+Maintain high-quality **English and Chinese L0–L2** design content. **L3 is English-only**:
+L2 pages in either language link directly to the English mechanism or evidence owner. Do not
+create, expand, translate, or review Chinese L3 summaries. Keep technical support in English:
 
 | Source content | Disposition |
 | --- | --- |
 | [Vision](game-vision.md), [Gameplay Overview](synthesis/gameplay-overview.md), and system themes | Publish L0–L2 vision, gameplay loop, player choices, costs, and handoffs in English and Chinese. Keep evidence audits and historical slice comparisons in English repository owners. |
 | Chapter and encounter design | Include story flow, player goals, optional/missable branches, encounter rules, and consequences. Worked analyses (such as [Battle01, Taros and Chessboard](synthesis/analyses/battle-design-analysis-pilot.md)) contribute **Inferred** design readings under explicit assumptions. Source matrices, capture comparisons, and reproduction commands stay in English. |
-| Mixed behavior contracts (e.g., [map exploration](contracts/world/map-exploration.md), [spell resolution](contracts/battle/spell-resolution.md), [church promotion](../../remake/docs/application/church-promotion-design.md), [support spells](../../remake/docs/domain/support-spell-status-design.md)) | Include engine-neutral player rules: legal choices, formulas, refusal/cancellation, state order, and accepted deviations. Keep ROM layout, source call chains, raw tables/operands, implementation internals, commands, and run logs in English. |
+| L3 mechanism specifications and mixed behavior contracts (e.g., [map exploration](contracts/world/map-exploration.md), [spell resolution](contracts/battle/spell-resolution.md)) | Maintain complete, accurate English rules and evidence boundaries. Link directly from both L2 languages; do not maintain Chinese L3 excerpts. Player-facing implications belong in the relevant bilingual L2 theme. |
 | Raw tables, ROM inventories, and developer lifecycle indexes ([items](contracts/party/item-definition-data.md), [spells](contracts/party/spell-definition-data.md), [campaign flags](../../remake/docs/content/campaign-flags.md)) | English technical support. Cite rule-significant values directly in L2/L3 design prose and link back to the single English owner. |
 | Original research, [Map3 readiness](synthesis/milestones/map3-battle01-readiness.md), capability/verification ledgers, tooling, and operations | English repository support. Keep readiness ledgers and acceptance reports out of Chinese design bodies and the Wiki; extract distinct player-facing decisions to their design owner when needed. |
-| Navigation | Use L0–L3 entries with Chinese links for design prose and clearly labeled `（英文源）` links back to English evidence, configuration, and implementation owners. |
+| Navigation | Offer English and Chinese L0–L2 routes. All L3 rule, evidence, configuration and implementation links go directly to the English owner, labeled `（英文源）` in Chinese prose. |
 
-For a mixed English page, scope the Chinese design excerpt by heading and preserve links to the
-exact English owner. Never duplicate raw tables or create a second evidence inventory inside
-Chinese design pages or the Wiki.
+L0–L2 bilingual pages must preserve substantive goals, choices, conditions, consequences and
+accepted/unknown boundaries. They are not replacements for, or abbreviated translations of, L3.
+
 
 ## Authoring Language Policy
 
 **Confirmed repository policy:** English remains the canonical authoring and review language for
 technical authority, original-game evidence, and new design specifications. Chinese design pages
-under `docs/design/zh-CN/` provide readable L0–L3 design prose and reviewed excerpts derived from
-accepted `main`.
+under `docs/design/zh-CN/` provide complete, readable L0–L2 counterparts derived from accepted
+`main`. A factual or design correction updates the affected English and Chinese L0–L2 pages
+together. A translation-only correction need not change accurate English. Consult deeper evidence
+only for a concrete conflict, ambiguity or new claim; do not turn translation review into a fresh
+research audit. English L3 quality is reviewed in its own owning change.
 
-**Confirmed governance revision (2026-11-27):** [`glossary.md`](./glossary.md) governs terminology
-and readability across L0–L3 Chinese design prose:
+**Confirmed current policy:** [`glossary.md`](./glossary.md) governs terminology
+and readability across L0–L2 Chinese design prose:
 
-- **Natural L0–L3 design prose, exact technical identifiers:** explain player situations, choices,
+- **Natural L0–L2 design prose, exact technical identifiers:** explain player situations, choices,
   costs, and consequences in natural Chinese rather than disassembly or audit jargon. Keep source
   symbols, macros, handlers, fixture IDs, paths, and numeric literals verbatim under R2.
 - **Preserve gameplay-critical distinctions:** do not collapse `round` (整轮回合), `individual
   turn` (轮到某单位行动), and `action` (具体行动), nor blur joined / active / temporary follower
   or carried / equipped states.
-- **Accepted `#1468` proper nouns:** Chinese L0–L3 prose may use independently accepted Chinese
+- **Accepted `#1468` proper nouns:** Chinese L0–L2 prose may use independently accepted Chinese
   proper nouns from the `#1468` localization corpus (`#1504`/`#1506`, owned by
   [`remake/docs/application/localization-design.md`](../../remake/docs/application/localization-design.md#current-full-text-chinese-corpus)),
   optionally annotating the English name at first occurrence. Do **not** invent ad-hoc Chinese
@@ -53,13 +57,16 @@ and readability across L0–L3 Chinese design prose:
 - **Clean evidence placement:** collect repetitive general source/scope caveats into a compact
   **依据与边界** note or table column, while keeping decision-changing conditions, **Inferred**
   interpretations, and **Unknown** questions directly adjacent to the claim they qualify.
-- See [`glossary.md#calibration-examples-l0l3-chinese-design-prose`](./glossary.md#calibration-examples-l0l3-chinese-design-prose)
+- See [`glossary.md#calibration-examples-l0l2-chinese-design-prose`](./glossary.md#calibration-examples-l0l2-chinese-design-prose)
   for the three short calibration examples (turn/action, proper nouns, evidence placement).
 
-`manifests/zh-translation-index.json` tracks the Chinese design pages present under
-`docs/design/zh-CN/`. An English addition creates no automatic translation queue. Ongoing Wiki
-synchronization and L0–L3 readability rewrites are coordinated under `#2259`, `#2366`, and `#2358`
-(first Wiki publication `#1978` is closed); game localization remains under `#1468`.
+The maintained translation inventory is L0–L2 only. Under `#2468`, existing Chinese L3 pages
+and their index records are frozen pending explicit link/inventory retirement; their drift is
+not an execution queue and must not be re-anchored as reviewed. Classify actual page scope before
+removing records, preserve substantive bilingual L0–L2 pages, and check incoming links before
+retiring old excerpts. Git retains the historical content. Update Wiki links only through the
+accepted-source publication workflow after repository integration. Game localization remains
+independent under `#1468`.
 
 ## Design Information Architecture
 
@@ -72,8 +79,8 @@ role:
   `analyses/`, `milestones/`, and `chapters/`) consuming accepted evidence from `main`.
 - Root governance files (`documentation-roadmap.md`, `glossary.md`, `game-vision.md`,
   `design-map.md`) govern or route across categories.
-- `zh-CN/` — L0–L3 Chinese design prose and reviewed excerpts preserving the canonical English
-  relative path.
+- `zh-CN/` — maintained L0–L2 Chinese counterparts preserving the canonical English relative
+  path; legacy L3 excerpts are frozen pending `#2468` retirement.
 
 Chapter folders follow the editorial sequence: `grans-opening`, `eastern-parmecia`,
 `southern-travel-creed`, `northern-travel-mitula`, `moun-nazca-grans`, and
@@ -108,9 +115,9 @@ for an accepted owner correction.
 
 ## Current Baseline and Near-Term Synthesis
 
-**Current scope agreement — Standard.** L0–L3 design documentation leads readers from player
+**Current scope agreement — Standard.** Bilingual L0–L2 design and English L3 rules lead readers from player
 experience (`design-map.md`, `game-vision.md`, `gameplay-overview.md`) through system themes and
-chapter overviews to exact behavior rules, then links out to English research, configuration, and
+chapter overviews to exact behavior rules, then link out to English research, configuration, and
 remake implementation owners.
 
 Previous round-freeze notes (such as historical claims that the five core themes needed no further
@@ -120,6 +127,7 @@ documentation status:
 
 | Design surface | Current status | Active coordination |
 | --- | --- | --- |
+| Language scope and L3 navigation | Bilingual L0–L2 quality is maintained; Chinese L3 work is stopped. Legacy page/link/index retirement and Wiki navigation publication remain pending. | #2468 |
 | `game-vision.md`, `gameplay-overview.md`, `map-design-principles.md` (EN + `zh-CN`) | Reader-perspective rewrites are synchronized to the live Wiki. | `#2259` complete |
 | `design-map.md`, `tactical-battle-loop.md`, `progression-and-economy.md` (EN + `zh-CN`) | Accepted bilingual rewrites are synchronized to the live Wiki, including both core L2 themes. | `#2259` complete |
 | Wiki entry templates (`Home.md`, `_Sidebar.md`, `wiki-mirrors.tsv`) & live publication | The live Wiki publishes 10 Chinese design bodies plus 3 entries. Independent remote readback and repeat-publication no-op passed. Follow the [publication workflow](../operations/wiki-preview.md) for accepted-source updates; chapter overviews and unmapped rules stay linked to the main repository. | `#2259` complete |
@@ -194,36 +202,30 @@ normal/full verification solely for documentation changes.
 
 ### Bounded translation repair agreement
 
-**Current scope agreement — Standard.** Chinese design work covers L0–L3 prose and reviewed
-excerpts listed in `manifests/zh-translation-index.json`. The index and on-disk `docs/design/zh-CN/`
-files must match. English-only technical pages and new English design files do not create an
-automatic translation queue.
+**Current scope agreement — Standard.** Maintain bilingual L0–L2 quality and direct English
+L3 references. The cross-page link/inventory cutover is owned by `#2468`; frozen legacy Chinese
+L3 records do not authorize further review batches. The inventory must match the final maintained
+page set without hiding unreviewed retained content.
 
-Use `uv run --locked sf2 zh-meta test` for inventory, link, anchor, and drift verification, and
-`uv run --locked sf2 zh-meta list` to inspect per-page drift. Whole-file anchors on retained mixed
-pages are conservative; keep an older anchor when a source edit has not been semantically reviewed.
+For each bounded update:
 
-For each bounded Chinese design update:
-
-1. **Start from accepted `main`:** confirm the canonical English owner, actual substantive changes,
-   and competing work before editing.
-2. **Translate and review for readability and accuracy:** apply [`glossary.md`](./glossary.md) (L0–L3
-   natural prose, preserved gameplay distinctions, accepted `#1468` names, R1 evidence labels, R2
-   identifiers where cited). Full translations preserve structure/fixture sequences; `design-excerpt`
-   pages omit technical sections while preserving selected rules and boundaries.
-3. **Keep link roles explicit:** route L0–L3 navigation to Chinese counterparts where available and
-   label canonical English technical/evidence/implementation links clearly.
-4. **Re-anchor only reviewed pages:** update only the reviewed records in
-   `manifests/zh-translation-index.json`. When `glossary.md` changes without reviewing all existing
-   mirrors, leave `glossaryDrift` visible until each affected L0–L3 mirror is reviewed in its own
-   slice.
-5. **Verify proportionally:** run direct scope, relative-link/anchor, private-boundary, and
-   `zh-meta` checks plus the clean-head verification planner and scoped CI. Independent bilingual
-   reader review remains required even when metadata passes.
+1. **Start from accepted `main`:** identify the level, English owner, substantive changes and
+   competing writes. No new L3 translation or summary task is in scope.
+2. **Review the right problem:** check both languages when facts or design change; for translation
+   corrections, compare the existing English and glossary. Follow deeper evidence only to resolve
+   a concrete discrepancy. Preserve complete L0–L2 meaning, not a shortened surrogate.
+3. **Use direct references:** bilingual L0–L2 navigation remains available; links to L3 go directly
+   to English, clearly labeled in Chinese. Do not route through legacy Chinese L3 excerpts.
+4. **Keep inventory honest:** remove retired L3 records with their navigation/page migration;
+   re-anchor only actually reviewed retained L0–L2 pages. A glossary revision may expose drift in
+   old records during migration; it is not a reason to resume the stopped L3 queue.
+5. **Verify proportionally:** direct scope, link/anchor, private-boundary and `zh-meta` checks plus
+   the committed planner/scoped CI. Keep remaining drift and cutover gaps explicit. No game,
+   engine or full research run is required solely by prose changes.
 
 ## Long-Term Directions
 
-Beyond bounded L0–L3 explanations, broader extensions—experiential map redesign, exhaustive roster
+Beyond the maintained bilingual L0–L2 explanations and English L3 rules, broader extensions—experiential map redesign, exhaustive roster
 optimization, balance curves, or battle simulators—remain **Unknown future directions**, not active
 commitments or remake balance targets.
 
