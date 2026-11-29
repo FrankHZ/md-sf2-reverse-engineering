@@ -29,7 +29,8 @@ internal sealed class Sf2ItemAction : IBattleActionRule
         if (action.Kind != Kind || action.Spell is not null || action.ItemSlot is not { } slot)
             throw new BattleRuleException("item-slot", "item.slot");
         var owner = battle.GetActor(actor);
-        if (owner.Control != BattleControl.Player || !owner.IsAlly || owner.Hp == 0 ||
+        bool enemyRain = !owner.IsAlly && EnemyRain(battle, owner, slot);
+        if (!(owner.IsAlly && owner.Control == BattleControl.Player || enemyRain) || owner.Hp == 0 ||
             owner.Position is null || (owner.Status & 0xC0) != 0)
             throw new BattleRuleException("not-player-control", "actor");
         var items = owner.SourceLoadout?.Items;
@@ -37,6 +38,7 @@ internal sealed class Sf2ItemAction : IBattleActionRule
             throw new BattleRuleException("item-slot", "item.slot");
         ushort word = items[slot];
         byte id = (byte)(word & 127);
+        if (enemyRain) return new(0, 0, Item: RequireItem(battle, actor, slot));
         if (battle.Definition.RetreatItems.TryGetValue(id, out var wing))
             return new(0, 0, RetreatItem: wing);
         if (battle.Definition.AttackItems.TryGetValue(id, out var attack))
@@ -130,7 +132,8 @@ internal sealed class Sf2ItemAction : IBattleActionRule
     internal static HealingItemDefinition RequireItem(EngineBattleState battle, ActorRef actorRef, int slot)
     {
         var actor = battle.GetActor(actorRef);
-        if (!actor.IsAlly || actor.Hp == 0) throw new BattleRuleException("item-actor", "actor", true);
+        if ((!actor.IsAlly && !EnemyRain(battle, actor, slot)) || actor.Hp == 0)
+            throw new BattleRuleException("item-actor", "actor", true);
         var items = actor.SourceLoadout?.Items;
         if (items is null || slot < 0 || slot >= items.Count)
             throw new BattleRuleException("item-slot", "item.slot");
@@ -141,6 +144,12 @@ internal sealed class Sf2ItemAction : IBattleActionRule
         if (definition.EquipmentEffect is not null) EquipmentItemUse.RequireOwner(battle, actor, id);
         return definition;
     }
+
+    private static bool EnemyRain(EngineBattleState battle, BattleActorState actor, int slot) =>
+        !actor.IsAlly && actor.Control == BattleControl.Automatic && actor.Definition.ClassRule == BattleClassRule.Ordinary &&
+        actor.Deployment.SourceEnemy is not null &&
+        actor.SourceLoadout?.Items.Count == 4 && slot is >= 0 and < 4 && actor.SourceLoadout.Items[slot] == 8 &&
+        battle.Definition.HealingItems.TryGetValue(8, out var rain) && rain.Effect == HealingItemEffect.FullPartyHp;
 
     private static BattleActionResolution Prepare(
         EngineBattleState battle, ActorRef actorRef, MapPosition destination, int slot, ActorRef targetRef, IBattleProgressionRule progression)
@@ -168,10 +177,11 @@ internal sealed class Sf2ItemAction : IBattleActionRule
             paidActor = BattleEquipment.RemoveItem(actor, slot).With(position: destination);
         }
         var paid = checkedBattle.With(actors: checkedBattle.Actors.Select(a => a.Actor == actorRef ? paidActor : a), mainSeed: seed);
-        var award = BattleProgressionRules.Award(progression, paid, paidActor, BattleActionKind.Item, reactions);
+        var award = actor.IsAlly ? BattleProgressionRules.Award(progression, paid, paidActor, BattleActionKind.Item, reactions)
+            : (Amount: 0, Seed: seed, Effects: (IReadOnlyList<BattleEffect>)Array.Empty<BattleEffect>());
         effects.AddRange(award.Effects);
         return new(paid.With(mainSeed: award.Seed), actorRef, destination, reactions,
-            new(actorRef, award.Amount), effects.AsReadOnly(), [], item, EquipmentUse: equipmentUse);
+            actor.IsAlly ? new(actorRef, award.Amount) : null, effects.AsReadOnly(), [], item, EquipmentUse: equipmentUse);
     }
 
     internal static BattleReaction Reaction(BattleActorState owner, HealingItemDefinition item, BattleActorState target)

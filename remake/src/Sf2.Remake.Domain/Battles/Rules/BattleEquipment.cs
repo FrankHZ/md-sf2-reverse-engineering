@@ -249,15 +249,15 @@ public static class BattleEquipment
         if (loadout is null) return false;
         if (!allowEarlySpells && (loadout.Spells.Any(spell => spell != 63) || definition.Spells.Count != 0)) return false;
         if (allowEarlySpells && definition.Spells.Any(spell => spell is not
-            ({ Value: "heal", Level: >= 1 and <= 4 } or { Value: "blaze" or "blast", Level: >= 1 and <= 3 } or
-             { Value: "aqua" or "freeze" or "boost", Level: 1 or 2 } or { Value: "aura" or "dispel" or "attack", Level: 1 }))) return false;
+            ({ Value: "heal" or "blast", Level: >= 1 and <= 4 } or { Value: "blaze" or "aura", Level: >= 1 and <= 3 } or
+             { Value: "aqua" or "freeze" or "boost" or "muddle", Level: 1 or 2 } or { Value: "dispel" or "attack", Level: 1 }))) return false;
         // Authored semantic books use an empty packed book. A nonempty source book
         // must agree with its decoded definitions; orphan packed spells cannot disappear.
         if (allowEarlySpells && loadout.Spells.Any(spell => spell != 63) &&
             !definition.Spells.GroupBy(spell => spell.Value).Select(book =>
                 ((book.Max(spell => spell.Level) - 1) << 6) | (book.Key switch
                 {
-                    "heal" => 0, "aura" => 1, "boost" => 3, "attack" => 5, "dispel" => 6,
+                    "heal" => 0, "aura" => 1, "boost" => 3, "attack" => 5, "dispel" => 6, "muddle" => 7,
                     "freeze" => 12, "blast" => 14, "aqua" => 40, _ => 11,
                 })).ToHashSet()
                 .SetEquals(loadout.Spells.Where(spell => spell != 63).Select(spell => (int)spell))) return false;
@@ -266,7 +266,7 @@ public static class BattleEquipment
     }
 
     internal static bool OrdinaryItem(BattleActorDefinition definition, ushort word, bool allowHerb) =>
-        word == 127 || allowHerb && word == 0 ||
+        word == 127 || allowHerb && word is 0 or 8 ||
         word < 127 && definition.Equipment?.InertItems.Contains((byte)word) == true ||
         word <= 511 && ((word & BattleInventory.Broken) == 0 || CanBeDamaged(definition, (byte)(word & 127))) &&
         definition.Equipment?.ClassMask((byte)(word & 127)) is not null;

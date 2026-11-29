@@ -9,7 +9,7 @@ internal sealed class SourceEnemyAi : IBattleDecisionRule
     internal static readonly BattleStrategyRef Strategy = new("source-orders");
     public string Identity => "sf2-source-orders";
     internal static bool SupportsCommandset(int commandset) =>
-        commandset is 0 or 2 or 3 or 6 or 7 or 8 or 9 or 14 or 15;
+        commandset is 0 or 2 or 3 or 4 or 6 or 7 or 8 or 9 or 14 or 15;
     public void RequireDeployment(BattleDeploymentDefinition deployment)
     {
         if (deployment.Initialization is null)
@@ -114,7 +114,7 @@ internal sealed class SourceEnemyAi : IBattleDecisionRule
                 primary = secondary; secondary = 255;
             }
         }
-        if (commandset is 2 or 3 or 9 or 14 or 15 || commandset == 7 && (primary != 255 || secondary != 255))
+        if (commandset is 2 or 3 or 4 or 9 or 14 or 15 || commandset == 7 && (primary != 255 || secondary != 255))
         {
             var ordered = new SourceMoveOrderAi(prepared, actorRef, physical, actions).Resolve(commandset);
             return ordered with { Effects = Array.AsReadOnly<BattleEffect>([.. effects, .. ordered.Effects]) };

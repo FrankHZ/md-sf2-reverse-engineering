@@ -61,7 +61,7 @@ internal static class BattleContinuationRestore
             Require(saved.Attack == (deployment.Definition.Equipment is null ? initializedAttack :
                 BattleEquipment.EffectiveAttack(initializedAttack, 0, deployment.Definition, saved.Loadout)), "attack");
         }
-        else Require(saved.Attack == ordinaryAttack, "attack");
+        else Require(saved.Attack == ordinaryAttack || DormantAttack(deployment, saved), "attack");
         if (deployment.Initialization is not null || deployment.SourceAllyControl)
             Require(saved.ActivationWord is not null, "activation-unknown");
         if (deployment.Faction == BattleFaction.Ally)
@@ -85,6 +85,38 @@ internal static class BattleContinuationRestore
             loadout, retainDeadPosition: true,
             primaryOrder: saved.PrimaryOrder, secondaryOrder: saved.SecondaryOrder, facing: saved.Facing, initialized: saved.Initialized,
             appliedStatBits: saved.LastRefreshCounters is { } bits ? (ushort)(bits | (saved.Status & 1)) : null);
+    }
+
+    private static bool DormantAttack(BattleDeploymentDefinition deployment, SavedBattleActor saved)
+    {
+        if (deployment.Faction != BattleFaction.Enemy || saved.Initialized ||
+            deployment.Initialization is not { SpawnMode: 2 or 3 } source || saved.Progress is not null ||
+            saved.Loadout is not { } loadout || deployment.Definition.SourceLoadout is not { } baseline)
+            return false;
+        var definition = deployment.Definition;
+        ushort mode = (ushort)(source.SpawnMode << 8);
+        // Fresh hidden slots retain constructor ATT while Initialize replaces their inventory.
+        // A failed first appearance changes only activation and the already-empty position/HP.
+        bool fresh = saved.ActivationWord is { } word && (word == mode || word == (mode | 1) || word == (mode | 3)) &&
+            saved.Status == 0 && saved.LastRefreshCounters is null && saved.Mp == definition.MaxMp &&
+            saved.AiMemory == 0 && saved.LastTarget is null && saved.Facing == 3 &&
+            saved.PrimaryOrder == source.PrimaryOrder && saved.SecondaryOrder == source.SecondaryOrder &&
+            loadout.Items.All(item => item == 127) && loadout.Spells.All(spell => spell == 63);
+        if (fresh && saved.Attack == BattleEquipment.Attack(definition, null, baseline)) return true;
+        // A literal3 enemy can die and fail its next occupied reset. Its live book and
+        // unconsumed placement items survive, together with the initialized ATT operand.
+        if (source.SpawnMode != 3 || saved.ActivationWord is not { } active || (active & 0xF01) != (mode | 1) ||
+            !loadout.Spells.SequenceEqual(baseline.Spells)) return false;
+        var remaining = baseline.Items.Where(item => item != 127).ToList();
+        foreach (ushort item in loadout.Items.Where(item => item != 127))
+        {
+            int index = remaining.IndexOf(item);
+            if (index < 0) return false;
+            remaining.RemoveRange(0, index + 1);
+        }
+        byte attack = BattleInitializationRules.EnemyAttack(definition.Attack, 0);
+        return saved.Attack == (definition.Equipment is null ? attack :
+            BattleEquipment.EffectiveAttack(attack, 0, definition, loadout));
     }
 
     internal static void ValidateValues(SavedBattleActor saved, BattleActorDefinition definition)

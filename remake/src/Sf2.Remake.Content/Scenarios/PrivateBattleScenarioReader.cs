@@ -158,6 +158,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         {
             "STARTING" => 0,
             "HIDDEN" => 2,
+            "3" => 3,
             _ => throw Unsupported("spawn-expression", "placements.spawn"),
         };
         Require(row.ItemExpression is "NOTHING" or "MEDICAL_HERB|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_RING|EQUIPPED|UNUSED_ITEM_DROP" ||
@@ -165,7 +166,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             "placement-item-refresh", "placements.item", true);
         byte commandset = row.AiCommandsetExpression switch
         {
-            "HEALER1" => 0, "HEALER3" => 2, "HEALER4" => 3, "ATTACKER1" => 6, "ATTACKER2" => 7,
+            "HEALER1" => 0, "HEALER3" => 2, "HEALER4" => 3, "HEALER5" => 4, "ATTACKER1" => 6, "ATTACKER2" => 7,
             "SENTRY" => 8, "ATTACKER3" => 9, "LEADER" => 14, "SWARM" => 15,
             _ => throw Unsupported("source-commandset", "placements.aiCommandset"),
         };
