@@ -61,6 +61,19 @@ Gameplay legality never depends on a comparison ID, receipt count, named round o
 character sequence. A genuine source guard or unsupported capability remains explicit. Private
 source identities are Content trust checks, not universal authored gameplay predicates.
 
+## Modernizing campaign content
+
+For original behavior, the research owner establishes the source contract and the remake compares its execution
+at the relevant boundary. For a modernized location or sequence, Content binds the authored replacement at the
+ordinary campaign entry. Its map, actors and program own the route, camera targets, dialogue timing and story
+effects. Verify the intended player experience, meaningful choices, durable outcomes and compatible
+save/continuation boundaries.
+
+Extend a shared mechanism when a concrete requirement exceeds the existing vocabulary. Application owns the
+instruction and its state or wait semantics. The adapter projects that state and delivers any presentation
+completion. Verify the new ability independently of the chapter's program names, then exercise it through the
+authored content. The [continuous voyage](application/continuous-voyage-design.md) illustrates this decision.
+
 ## Production Assemblies
 
 | Assembly | Responsibility | Dependencies |
