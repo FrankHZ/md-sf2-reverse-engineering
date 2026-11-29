@@ -123,10 +123,11 @@ the remake faithful and maintainable:
   ship hold, the remake replaces the original multi-map voyage break with one continuous authored
   sea crossing and story script rather than adding a one-off cutscene renderer. Only the middle sea
   passage is made continuous; the established dock-departure and hold-arrival transitions stay
-  intact. Two earlier sea-crossing visual issues—skipping cleanly to the shore without an awkward
-  pause and keeping the Parmecia coast clear of the future town before it is built—have been fixed
-  in the accepted sea-crossing update, while whether the overall sea-crossing composition feels
-  right to players remains **Unknown** (pending human review).
+  intact. Two earlier sea-crossing visual issues—ensuring the ship actually reaches the shore before
+  the voyage ends (including when dialogue is skipped) and keeping the Parmecia coast clear of the
+  future town before it is built—have been fixed in the accepted sea-crossing update, while whether
+  the overall sea-crossing composition feels right to players remains **Unknown** (pending human
+  review).
 - **General mechanism fix — Interior roofs during scripted scenes:** When a story scene loads
   directly into an interior—such as the year-later assembly in **New Granseal castle**—the shared
   map-load roof rule now hides overhead roofs before presenting the scene so interior characters
