@@ -4,7 +4,6 @@ import re
 
 from sf2tool.h2.battle_global_data import _tokens
 
-
 SOURCE = "disasm/code/common/scripting/map/headquartersfunctions.asm"
 
 
@@ -12,7 +11,11 @@ def program(compiler, symbol, rows):
     def location(index):
         return {"program": symbol.lower().replace("_", "-"), "instruction": index}
 
-    if rows and rows[0]["opcode"] == "jmp" and rows[0]["operandText"] == "InitializeTacticalBaseForceMembers":
+    if (
+        rows
+        and rows[0]["opcode"] == "jmp"
+        and rows[0]["operandText"] == "InitializeTacticalBaseForceMembers"
+    ):
         if len(rows) != 2 or rows[1]["opcode"] != "rts":
             raise ValueError("headquarters initializer shape changed")
         compiler.sources.add(SOURCE)
@@ -25,9 +28,19 @@ def program(compiler, symbol, rows):
             seats.append({"x": x, "y": y})
         if len(seats) != 11:
             raise ValueError("headquarters active seating capacity changed")
-        return [{"op": "initialize-tactical-base", "activePositions": seats,
-                 "deadSprite": compiler.equates["MAPSPRITE_BLUE_FLAME"]}, {"op": "end"}]
-    if len(rows) != 2 or rows[1]["opcode"] != "jmp" or rows[1]["operandText"] != "DisplayTacticalBaseQuote":
+        return [
+            {
+                "op": "initialize-tactical-base",
+                "activePositions": seats,
+                "deadSprite": compiler.equates["MAPSPRITE_BLUE_FLAME"],
+            },
+            {"op": "end"},
+        ]
+    if (
+        len(rows) != 2
+        or rows[1]["opcode"] != "jmp"
+        or rows[1]["operandText"] != "DisplayTacticalBaseQuote"
+    ):
         return None
     if rows[0]["opcode"] != "moveq":
         raise ValueError("unsupported headquarters member operand")
@@ -37,22 +50,38 @@ def program(compiler, symbol, rows):
     member = compiler.number(operand.removeprefix("#"))
     compiler.sources.add(SOURCE)
     source = (compiler.upstream / SOURCE).read_text(encoding="utf-8")
-    quote = source.split("DisplayTacticalBaseQuote:", 1)[1].split("End of function DisplayTacticalBaseQuote", 1)[0]
+    quote = source.split("DisplayTacticalBaseQuote:", 1)[1].split(
+        "End of function DisplayTacticalBaseQuote", 1
+    )[0]
     bases = re.findall(r"addi\.w\s+#\$([0-9A-F]+),d0", quote)
     if bases != ["DC3", "DE1"] or "move.w  #1,d0" not in quote:
         raise ValueError("headquarters quote selection changed")
 
     def text(number):
-        return {"op": "show-text", "mode": "single", "speaker": None, "useEventSpeaker": True,
-                "text": number, "explicitWindows": True, "displayMemberName": member}
+        return {
+            "op": "show-text",
+            "mode": "single",
+            "speaker": None,
+            "useEventSpeaker": True,
+            "text": number,
+            "explicitWindows": True,
+            "displayMemberName": member,
+        }
 
     return [
         {"op": "branch-alive", "actor": f"ally-{member}", "whenAlive": True, "target": location(3)},
-        text(1), {"op": "end"},
-        {"op": "branch-flag", "flag": compiler.equates["FORCEMEMBER_ACTIVE_FLAGS_START"] + member,
-         "whenSet": False, "target": location(6)},
-        text(int(bases[0], 16) + member), {"op": "end"},
-        text(int(bases[1], 16) + member), {"op": "end"},
+        text(1),
+        {"op": "end"},
+        {
+            "op": "branch-flag",
+            "flag": compiler.equates["FORCEMEMBER_ACTIVE_FLAGS_START"] + member,
+            "whenSet": False,
+            "target": location(6),
+        },
+        text(int(bases[0], 16) + member),
+        {"op": "end"},
+        text(int(bases[1], 16) + member),
+        {"op": "end"},
     ]
 
 
@@ -61,7 +90,6 @@ def mount(base, upstream, canonical_path, output):
     import copy
     import json
     import shutil
-    from pathlib import Path
 
     from sf2tool.paths import repo_path
     from sf2tool.remake_exploration_content import checked_canonical, map_compiler
@@ -74,7 +102,10 @@ def mount(base, upstream, canonical_path, output):
         raise ValueError("candidate requires a fresh directory under this checkout local/")
     package = json.loads(relative_file(base, "world.json").read_bytes())
     canonical = checked_canonical(canonical_path, upstream)
-    if package["provenance"]["commit"] != canonical["upstream"]["commit"] or package["provenance"]["romSha256"] != canonical["romSha256"]:
+    if (
+        package["provenance"]["commit"] != canonical["upstream"]["commit"]
+        or package["provenance"]["romSha256"] != canonical["romSha256"]
+    ):
         raise ValueError("candidate and canonical source identity differ")
     selection = json.loads(repo_path("remake/content/private/pre-voyage-opening.json").read_bytes())
     if any(46 not in selection[key] for key in ("maps", "eventMaps", "searchMaps")):
@@ -93,10 +124,19 @@ def mount(base, upstream, canonical_path, output):
         raise ValueError("headquarters block donor differs")
     mounted_castle = next(row for row in world["maps"] if row["id"] == "map-7")
     addition["basePalette"] = copy.deepcopy(mounted_castle["basePalette"])
-    visual = copy.deepcopy(next(row for row in world["presentation"]["maps"] if row["map"] == "map-7"))
+    visual = copy.deepcopy(
+        next(row for row in world["presentation"]["maps"] if row["map"] == "map-7")
+    )
     visual["map"] = "map-46"
-    area_table = next(row for row in canonical["resources"]["areaTables"] if row["id"] == headquarters["references"]["areaTable"])
-    visual["music"] = [{"field": row["defaultMusic"], "battle": row["defaultMusic"]} for row in area_table["records"]]
+    area_table = next(
+        row
+        for row in canonical["resources"]["areaTables"]
+        if row["id"] == headquarters["references"]["areaTable"]
+    )
+    visual["music"] = [
+        {"field": row["defaultMusic"], "battle": row["defaultMusic"]}
+        for row in area_table["records"]
+    ]
     world["presentation"]["maps"].append(visual)
     world["maps"].append(addition)
     old_programs = {row["id"]: row for row in world["programs"]}
@@ -133,15 +173,25 @@ def mount(base, upstream, canonical_path, output):
     # Change only the incoming source warp in each admitted castle setup.
     warp_selection = {**selection, "eventMaps": [], "searchMaps": []}
     incoming = compile_maps(compiler, canonical, warp_selection, {}, only_maps=[7])[0]
-    warp, = (row for row in incoming["events"] if row.get("map") == "map-46")
+    (warp,) = (row for row in incoming["events"] if row.get("map") == "map-46")
     for setup in (mounted_castle, *mounted_castle.get("setups", [])):
-        index, = (i for i, row in enumerate(setup["events"]) if row["kind"] == "warp-frontier" and (row["x"], row["y"]) == (warp["x"], warp["y"]))
+        (index,) = (
+            i
+            for i, row in enumerate(setup["events"])
+            if row["kind"] == "warp-frontier" and (row["x"], row["y"]) == (warp["x"], warp["y"])
+        )
         setup["events"][index] = copy.deepcopy(warp)
     gamescript = "disasm/data/scripting/text/gamescript.txt"
     compiler.sources.add(gamescript)
-    source_texts = {int(line[:4], 16): line[5:] for line in (upstream / gamescript).read_text(encoding="utf-8").splitlines() if re.match(r"^[0-9A-Fa-f]{4}=", line)}
+    source_texts = {
+        int(line[:4], 16): line[5:]
+        for line in (upstream / gamescript).read_text(encoding="utf-8").splitlines()
+        if re.match(r"^[0-9A-Fa-f]{4}=", line)
+    }
     existing_texts = {row["id"] for row in world["texts"]}
-    world["texts"].extend({"id": key, "text": source_texts[key]} for key in sorted(texts - existing_texts))
+    world["texts"].extend(
+        {"id": key, "text": source_texts[key]} for key in sorted(texts - existing_texts)
+    )
     include_sources(package, upstream, compiler.sources)
     files = [path for path in base.rglob("*") if path.is_file()]
     if sum(path.stat().st_size for path in files) > 400 * 1024 * 1024:
@@ -149,14 +199,22 @@ def mount(base, upstream, canonical_path, output):
     for path in files:
         relative_file(base, path.relative_to(base).as_posix())
     shutil.copytree(base, output)
-    (output / "world.json").write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {"map": addition["id"], "residents": len(addition["entities"]), "programs": len(visited), "addedTexts": len(texts - existing_texts)}
+    (output / "world.json").write_text(
+        json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return {
+        "map": addition["id"],
+        "residents": len(addition["entities"]),
+        "programs": len(visited),
+        "addedTexts": len(texts - existing_texts),
+    }
 
 
 def catalog(world_path, base_path, derived_path, output):
     """Keep the selected catalog unchanged except for reached headquarters identities."""
     import copy
     import json
+
     from sf2tool.paths import repo_path
     from sf2tool.remake_localization import _field_text_ids
 
@@ -167,10 +225,14 @@ def catalog(world_path, base_path, derived_path, output):
     if any(base[key] != derived[key] for key in ("package", "locale", "source")):
         raise ValueError("catalog source identity differs")
     world = json.loads(world_path.read_bytes())["world"]
-    headquarters, = (row for row in world["maps"] if row["id"] == "map-46")
+    (headquarters,) = (row for row in world["maps"] if row["id"] == "map-46")
     ids = _field_text_ids({"maps": [headquarters], "programs": world["programs"]})
-    members = {op["displayMemberName"] for program in world["programs"] for op in program["instructions"]
-               if op.get("text") in ids and "displayMemberName" in op}
+    members = {
+        op["displayMemberName"]
+        for program in world["programs"]
+        for op in program["instructions"]
+        if op.get("text") in ids and "displayMemberName" in op
+    }
     result = copy.deepcopy(base)
     added = {}
     for kind, key, required in (
