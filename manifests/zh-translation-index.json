@@ -62,9 +62,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/battle/combat-resolution.md",
       "sourceSha256": "640ba9bb817524185ee9d98b8b400c8701b5669f1958efd2e0036000e46b09d3",
-      "mirrorSha256": "883c5af5bd37a6d30213c0a516ae6b9c3acfb0950202c667309eba8666e58836",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "b702a39b78e83712694ff77233d287c90200fd5eb685b59b9e42951beaf8c584",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/battle/spell-resolution.md",
@@ -72,9 +72,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/battle/spell-resolution.md",
       "sourceSha256": "73d3694aa991c80cd3f8e342356bc676e35a0768425ecdf9f3ec661d24720870",
-      "mirrorSha256": "3935c12ca55d6b3ed1cd1866dae73c55cc59cdea86338fb0b35437c58f1ec5f9",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "cdbd5f9343a68d2842d9a2bfe51b5e0d93ad6a1f43f0dd375ee363229f301bb7",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/interface/dialogue-system.md",
