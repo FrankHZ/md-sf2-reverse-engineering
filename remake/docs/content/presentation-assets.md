@@ -1661,7 +1661,9 @@ uv run --locked --with pillow==13.0.0 python -m sf2tool.remake_retail_assets `
 
 Use a fresh worktree-local ignored destination and the registered graphics selection.
 The Aqua recipe below prepares the same complete input as the earlier publication.
-`derived/issue2316/review-v1` owns reader/Boot recipes and retained receipts.
+The [checkpoint recipe](asset-pipeline-workflow.md#atlas-to-kiwi-checkpoint-proof) uses an
+independent Atlas seed, fresh Aqua and Kiwi, and the gameplay-only partition; it needs no
+retired review scratch. Its actual Content-reader checks do not start Godot.
 [Source correction, results and limits](../godot/spell-presentation.md#kiwi-converted-attack-playback-2316).
 
 ### AQUA successor #2315
@@ -1685,6 +1687,7 @@ links unchanged immutable inputs. The producer package path is absent during acc
 . ./local/private-inputs.ps1
 $library = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/retail-preparation/v1/retail-v1'
 $base = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/gameplay/atlas-v1'
+# For an isolated checkpoint proof, use the independent Atlas copy in the linked recipe.
 $aquaPackage = Join-Path (Get-Location).Path ('local/aqua-' + [guid]::NewGuid().ToString('N'))
 uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_retail_assets `
   --root $library --base $base --mount $aquaPackage `
@@ -1694,8 +1697,9 @@ if ($LASTEXITCODE) { throw 'Aqua preparation failed' }
 
 A fresh checkout-local build reproduced all 181 published files byte for byte with the
 pinned graphics checkout. Select `$aquaPackage` when preparing Kiwi or reproducing the Aqua
-selection. The [asset inventory](asset-inventory.md#pre-voyage-package-locations) records both producer inputs. Published `derived/issue2315/review-v1` holds reader and ordinary-input
-recipes and retained receipts. Boot stages writable files beneath
+selection. The [asset inventory](asset-inventory.md#pre-voyage-package-locations) records both producer inputs.
+The [checkpoint recipe](asset-pipeline-workflow.md#atlas-to-kiwi-checkpoint-proof) records current
+partition and reader operands. Boot stages writable files beneath
 the selected worktree and requires an explicit disposable save root.
 [Source, caller distinction, checks and failures](../godot/spell-presentation.md#aqua-family-playback-2315).
 

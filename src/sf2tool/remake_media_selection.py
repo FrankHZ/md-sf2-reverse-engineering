@@ -91,16 +91,59 @@ def debug_environment(roles, root):
     return {key: str(value) for key, value in paths.items()}
 
 
+def copy_gameplay(roles, root, destination):
+    """Copy only gameplay dependencies from the existing four-role delivery mapping."""
+    import shutil
+
+    from sf2tool.remake_private_package import private_output, verify
+    from sf2tool.remake_windows_package import inputs
+
+    arguments = package_arguments(roles, root)
+    campaign = arguments["campaign"].absolute()
+    for role in ROLES[1:]:
+        other = (root / roles[role]).resolve()
+        if other.is_relative_to(campaign.resolve()) or campaign.resolve().is_relative_to(other):
+            raise ValueError("select independent gameplay and other role directories")
+    destination = private_output(destination)
+    if destination.exists() or any(
+        destination.is_relative_to((root / relative).resolve()) for relative in roles.values()
+    ):
+        raise ValueError("select a fresh gameplay destination outside input roles")
+    files = {
+        relative: source
+        for relative, source in inputs(**arguments).items()
+        if source.is_relative_to(campaign)
+    }
+    size = sum(source.stat().st_size for source in files.values())
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(destination.parent).free < size:
+        raise OSError("insufficient free space for gameplay dependencies")
+    destination.mkdir()
+    for relative, source in files.items():
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    verify(files, destination)
+    return {"files": len(files), "bytes": size}
+
+
 def main():
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selection", type=Path, default=DEFAULT_SELECTION)
     parser.add_argument("--shared-root", type=Path)
-    args = parser.parse_args()
-    print(
-        json.dumps(debug_environment(read_selection(args.selection), shared_root(args.shared_root)))
+    parser.add_argument(
+        "--copy-gameplay", type=Path, help="Copy the gameplay closure to fresh scratch"
     )
+    args = parser.parse_args()
+    roles, root = read_selection(args.selection), shared_root(args.shared_root)
+    result = (
+        copy_gameplay(roles, root, args.copy_gameplay)
+        if args.copy_gameplay is not None
+        else debug_environment(roles, root)
+    )
+    print(json.dumps(result))
 
 
 if __name__ == "__main__":
