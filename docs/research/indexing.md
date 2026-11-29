@@ -55,10 +55,15 @@ spellings at the same address are accepted, while the same symbol at conflicting
 gate. This keeps the 1,000+ record index fast without weakening source-file ownership or address
 parity checks.
 
-The default commit gate `uv run sf2 verify` runs this check before ROM/toolchain provenance; the
-milestone gate `uv run sf2 verify --full` continues into extraction and runtime rails. A fresh
-checkout can validate tracked relationships without private inputs; source and listing checks
-activate automatically when their local evidence exists.
+For ordinary research commits, `uv run sf2 verify` runs this check before ROM/toolchain provenance;
+`uv run sf2 verify --full` is reserved for research milestones, shared-harness changes, or explicit
+full-parity boundaries (engine-only and documentation-only slices follow the scoped rules in
+[`AGENTS.md`](../../AGENTS.md#verification-rules) and
+[Verification Scope](../../remake/docs/development-and-verification.md#scope)). A fresh checkout can
+validate tracked relationships without private inputs (`UpstreamSourcesChecked=False`,
+`H1ListingChecked=False`); source and listing checks activate automatically only when their local
+upstream checkout and H1 listing exist, so tracked-only runs do not re-verify pinned ASM files or
+H1 addresses.
 
 ## Adding a Finding
 
@@ -81,20 +86,36 @@ index verifier proves every copy still agrees.
 
 ## Current Boundary
 
-As of 2026-08-01, the index contains 1,615 confirmed findings and 2,428 checked address bindings. It
-connects all 78 H3 fixture files plus 74 H2 fixtures needed by the completed code and data
-inventories. This produces 381/387 code-file reach and 1,017/1,690 domain-aware data-file reach.
-The verifier reports the provenance split independently: 1,578 H1 records and 37 Z80 music-bank
-records.
+Do not rely on a static snapshot copied into this page. Run the two narrow commands directly for
+live tracked totals—records, `Confirmed`/`Inferred`/`Unknown` counts, referenced H2/H3 fixtures vs.
+on-disk fixture files, address bindings, `h1-68000` vs. `z80-music-bank` listing domains, indexed
+code/data files, linked research docs/contracts, and whether `UpstreamSourcesChecked` and
+`H1ListingChecked` were active:
 
-Every indexed record still requires a named symbol in the claimed source file and an executable
-fixture binding. Normal records additionally require the matching 68000 H1 address. The 37 song
-records instead prove their Z80 pointer-table entry, bank-relative range, ROM physical offset, and
-bank/ROM bytes; the two unlabeled bank entry files and two macro/enum files remain excluded. The
-counter still does not credit 662 map bodies reachable only through an include site, the unlabeled
-map-storage container, or unassembled alternates. Their H2 rails prove that all 1,690 data ASM files
-belong to a known graph, but indexed reach is not line, semantic, or remake completion coverage.
+```powershell
+uv run --locked sf2 research-index list --summary
+uv run --locked sf2 research-index test
+```
 
-Source coverage percentages must always name their denominator and evidence level. The current
-snapshot, explicit exceptions, and static-first batching policy are recorded in
-[`source-coverage.md`](./source-coverage.md).
+The single maintained coverage summary, prior pinned-checkout ASM file denominators, explicit
+code-file exceptions, and frontier boundaries live in [`source-coverage.md`](./source-coverage.md).
+
+The index's structural domain rules remain constant regardless of total counts:
+
+- Every indexed record requires a named symbol in the claimed source file and an executable fixture
+  binding. Standard `h1-68000` records additionally require the matching 68000 H1 listing address
+  when `H1ListingChecked=True`.
+- `z80-music-bank` song records prove their Z80 pointer-table entry, bank-relative range, ROM
+  physical offset, and bank/ROM bytes; the two unlabeled bank-entry files and two macro/enum files
+  remain excluded.
+- Strict symbol-reach totals intentionally exclude `662` map bodies reachable only through an
+  include site, unlabeled storage containers, and unassembled alternates. Deterministic H2 inventory
+  rails establish that those data files belong to a known build graph, while indexed file reach is
+  never line, branch, semantic, or remake completion coverage.
+- Seeing every record in `manifests/research-index.json` marked `confirmed` reflects bounded
+  symbol/table/fixture validation only; open behavioral, timing, natural-route, and persistence
+  **Unknown**s remain in the linked research documents, design contracts, and
+  [`story-content-coverage.md`](./story-content-coverage.md).
+
+Source coverage percentages must always name their denominator, provenance, and evidence level; see
+[`source-coverage.md`](./source-coverage.md) for the maintained summary and static-first cadence.
