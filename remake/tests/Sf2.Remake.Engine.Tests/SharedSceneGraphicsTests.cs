@@ -109,27 +109,4 @@ public sealed class SharedSceneGraphicsTests
         Assert.Equal(palette, next.Story.Display.Base);
     }
 
-    [Theory]
-    [InlineData("map-33", 785)] [InlineData("map-33", 787)]
-    [InlineData("map-34", 785)] [InlineData("map-34", 787)]
-    public void LaterCreedFlagsDoNotInventGlobalSaveOrRecruitmentGates(string mapId, int later)
-    {
-        var (basis, _) = OpeningRestoreTests.Fixture();
-        var map = new ExplorationMapDefinition(new(mapId), new(new ushort[4096]), new([new(0, 0, 63, 63)]), [], []);
-        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration: new([map], []));
-        var anchor = new FieldReturnAnchor(map.Map, new(7, 12), 3);
-        Assert.Equal(mapId == "map-33" ? "creed-mansion" : "evil-spirit-shrine",
-            basis.Persistence!.Select(definition, anchor, [784, 802, later], null).Recipe);
-    }
-
-    [Theory]
-    [InlineData(false, false)] [InlineData(true, false)] [InlineData(true, true)]
-    public void SettledShrineSaveUsesTheSameRecipeAcrossTheCallerFlags(bool completed, bool both)
-    {
-        var (basis, _) = OpeningRestoreTests.Fixture();
-        var map = new ExplorationMapDefinition(new("map-34"), new(new ushort[4096]), new([new(0, 0, 63, 63)]), [], []);
-        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration: new([map], []));
-        int[] flags = completed ? both ? [784, 802] : [784] : [802];
-        Assert.Equal("evil-spirit-shrine", basis.Persistence!.Select(definition, new(map.Map, new(7, 12), 3), flags, null).Recipe);
-    }
 }

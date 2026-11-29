@@ -26,7 +26,7 @@ public sealed class ScenarioDefinition
             .ToDictionary(scene => scene.Encounter, StringComparer.Ordinal));
     }
     internal (MapId Register, MapId Destination)? DefeatFallback { get; init; }
-    internal Runtime.Persistence.IOpeningRestorePolicy? Persistence { get; init; }
+    internal int? SaveRecipeRevision { get; init; }
     internal Runtime.Exploration.FieldPreparationDefinition? FieldPreparation { get; init; }
     public string Package { get; }
     public BattleStoryDefinition? BattleStory { get; }

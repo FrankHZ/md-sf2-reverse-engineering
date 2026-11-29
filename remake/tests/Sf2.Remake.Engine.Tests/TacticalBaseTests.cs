@@ -47,28 +47,14 @@ public sealed class TacticalBaseTests
         Assert.All(result.AllEntities, entity => Assert.Null(entity.Follower));
     }
 
-    [Fact]
-    public void LegacyCastleAnchorAndLaterReturnRecipeRemainDistinct()
-    {
-        var (basis, _) = OpeningRestoreTests.Fixture();
-        var map = new ExplorationMapDefinition(new("map-7"), new(new ushort[4096]), new([new(0, 0, 31, 31)]), [], []);
-        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration: new([map], []));
-        var policy = new Sf2OpeningRestore();
-        var anchor = new FieldReturnAnchor(map.Map, new(19, 3), 3);
-        Assert.Equal(new MapPosition(11, 7), policy.Select(definition, anchor, [707], null, "new-granseal-castle").Anchor.Position);
-        Assert.Equal(anchor, policy.Select(definition, anchor, [707, 802], null, "new-granseal-return").Anchor);
-        Assert.Throws<BattleRuleException>(() => policy.Select(definition, anchor, [701, 702], null));
-        Assert.Throws<BattleRuleException>(() => policy.Select(definition, anchor with { Position = new(40, 40) }, [802], null, "new-granseal-return"));
-    }
-
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void OptionalMemberNameTracksDefeatAndUnnamedReplacementClearsIt(bool dead)
     {
         var session = ExplorationTextWaitTests.StartFieldText("A{W1}", speed: 3);
-        var (basis, save) = OpeningRestoreTests.Fixture(joined: true);
-        var baseline = Assert.IsType<SessionStarted>(GameSession.Restore(basis, save, RuleCompositions.Sf2())).Session.Current;
+        var (basis, save) = OpeningFixture.Create(joined: true);
+        var baseline = Assert.IsType<SessionStarted>(GameSession.Start(basis, save, RuleCompositions.Sf2())).Session.Current;
         var party = baseline.Exploration!.Party;
         party = party.WithResources(party.Actors.Select(actor => actor.Actor.Value == "ally-1" ? actor with { Hp = dead ? (ushort)0 : (ushort)5 } : actor), party.Gold);
         var before = session.Current;

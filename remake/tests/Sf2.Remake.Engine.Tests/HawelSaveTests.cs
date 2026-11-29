@@ -20,55 +20,34 @@ public sealed class HawelSaveTests
     public void ContinueRebuildsTheLoadedVisitWithoutReplayingTheHouseProgram(bool revisit, string setup, string egress)
     {
         var session = Start(revisit);
-        if (!revisit) Assert.Equal("save-busy", session.QuerySave().Error);
+        if (!revisit) Assert.Equal("field-snapshot-busy", session.QueryFieldSnapshot().Error);
         FieldEgressTests.Settle(session);
 
         var before = session.Current;
-        Assert.Equal("save-location-unavailable", session.QueryChurchSave().Error);
-        var capture = session.CaptureSave(before.SessionId, before.Revision);
+        Assert.Equal("save-location-unavailable", session.QueryFieldSnapshot(church: true).Error);
+        var capture = session.CaptureFieldSnapshot(before.SessionId, before.Revision);
         Assert.Null(capture.Error);
-        var saved = Assert.IsType<OpeningSaveData>(capture.Data);
-        var scene = Assert.IsType<SavedFieldScene>(saved.FieldScene);
-        Assert.Equal("hawel-field", saved.Recipe);
-        Assert.Equal(setup, scene.Setup);
-        Assert.Equal(egress, saved.EgressMap);
-        Assert.Equal(revisit, saved.Flags.Contains(399));
-        Assert.Equal(!revisit, saved.Flags.Contains(404));
-        Assert.Contains(4, saved.Flags);
-        Assert.Contains(36, saved.Flags);
-        Assert.DoesNotContain(72, saved.Flags);
-        Assert.Single(saved.ActiveAllies, id => id == "ally-4");
-        Assert.Single(saved.Allies, ally => ally.Actor == "ally-4");
-        Assert.Equal(!revisit, scene.Actors.Any(actor => actor.Entity == "entity-4" && actor.LeaderSlot == 0));
-        Assert.Equal(!revisit, scene.Actors.Any(actor => actor.Entity == "entity-128" && !actor.Visible));
-        Assert.Equal(!revisit, scene.Layout.Count > 0);
-
-        var bytes = Encode(saved);
-        var restored = Assert.IsType<SessionStarted>(GameSession.Restore(session.Definition,
-            OpeningSaveJson.Read(bytes, 1).Data, session.Rules)).Session;
-        Assert.True(restored.Current.CanWaitAtInput);
-        Assert.Equal(before.Exploration!.PlayerEntity.Position, restored.Current.Exploration!.PlayerEntity.Position);
-        Assert.Equal(bytes, Encode(restored.CaptureSave(restored.Current.SessionId, restored.Current.Revision).Data!));
-
-        Assert.Equal("save-field-scene-required", Reject(saved with { FieldScene = null }));
-        Assert.Equal("save-field-scene-actor", Reject(saved with
-        {
-            FieldScene = scene with { Setup = revisit ? "ms-map43" : "ms-map43-flag612" },
-        }));
-        Assert.Equal("save-location-unavailable", Reject(saved with { Flags = [.. saved.Flags, 72] }));
-
-        string Reject(OpeningSaveData data) => Assert.IsType<SessionStartFailed>(
-            GameSession.Restore(session.Definition, data, session.Rules)).Failure.Code;
-
-        static byte[] Encode(OpeningSaveData data) =>
-            OpeningSaveJson.Write(new(1, 1, 1, DateTimeOffset.UnixEpoch, data));
+        var restored = Assert.IsType<SessionStarted>(GameSession.RestoreField(session.Definition,
+            capture.Data!, session.Rules)).Session;
+        var resumed = restored.Current;
+        Assert.True(resumed.CanWaitAtInput);
+        Assert.Equal(before.Exploration!.PlayerEntity.Position, resumed.Exploration!.PlayerEntity.Position);
+        Assert.Equal(setup, capture.Data!.Snapshot.Visit.Body.Setup!.Value);
+        Assert.Equal(egress, resumed.Story.EgressMap!.Value);
+        Assert.Equal(revisit, resumed.Story.Flags.Contains(399));
+        Assert.Equal(!revisit, resumed.Story.Flags.Contains(404));
+        Assert.Contains(4, resumed.Story.Flags);
+        Assert.DoesNotContain(72, resumed.Story.Flags);
+        Assert.Contains(new ActorRef("ally-4"), resumed.Exploration.Party.ActiveAllies!);
+        Assert.Equal(!revisit, resumed.Exploration.AllEntities.Any(actor => actor.Entity.Value == "entity-4" && actor.Follower?.LeaderSlot == 0));
+        Assert.Equal(!revisit, resumed.Exploration.AllEntities.Any(actor => actor.Entity.Value == "entity-128" && !actor.Visible));
+        Assert.Equal(before.Exploration.Layout.Words, resumed.Exploration.Layout.Words);
     }
 
     private static GameSession Start(bool revisit)
     {
-        var (basis, data) = OpeningRestoreTests.Fixture();
+        var (basis, data) = OpeningFixture.Create();
         var rules = RuleCompositions.Sf2();
-        var opening = Assert.IsType<SessionStarted>(GameSession.Restore(basis, data, rules)).Session.Current;
         var source = basis.Exploration!;
         var sample = source.Maps[new("map-3")];
         var battle = basis.Encounters.Values.Single();
@@ -99,8 +78,8 @@ public sealed class HawelSaveTests
         };
         var world = new ExplorationDefinition(source.Maps.Values.Append(house), [scene],
             provenance: source.Provenance, partyFlags: source.PartyFlags, visuals: visuals);
-        var definition = new ScenarioDefinition(basis.Package, [battle], exploration: world) { Persistence = basis.Persistence };
-        var initial = opening.Exploration!.Party;
+        var definition = new ScenarioDefinition(basis.Package, [battle], exploration: world) { SaveRecipeRevision = basis.SaveRecipeRevision, DefeatFallback = (House, new("map-3")) };
+        var initial = data.Party;
         var party = new BattleStartInput(initial.Encounter,
             [.. initial.Actors, new(guide.Actor, 7, 2, 0, 0, 0, 0, null,
                 new(1, 20, 5, 8, 4, 6, [], guide.SourceLoadout), guide.SourceLoadout, ActivationWord: 0, Initialized: true)],
@@ -108,7 +87,7 @@ public sealed class HawelSaveTests
             activeAllies: revisit ? [new("ally-0"), guide.Actor] : [new("ally-0")], itemCustody: initial.ItemCustody);
         int[] flags = revisit ? [0, 4, 32, 36, 80, 399, 612, 650] : [0, 32, 72, 80];
         var start = new ExplorationStartInput(House, new("entity-0"), new(6, 6), 2, 32,
-            flags, party, display: opening.Story.Display, textSettings: opening.Story.TextSettings,
+            flags, party, display: data.Display, textSettings: data.TextSettings,
             stepCounter: data.StepCounter, egressMap: new("map-3"));
         return Assert.IsType<SessionStarted>(GameSession.Start(definition, start, rules)).Session;
     }

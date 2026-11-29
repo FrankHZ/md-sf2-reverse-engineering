@@ -29,7 +29,7 @@ public sealed class BattleGivePersistenceTests
         var encounter = ConnectedBattleGiveTests.Bind(old.Definition.WithDeployments(old.Definition.Deployments.Append(receiver)));
         var definition = new ScenarioDefinition(basis.Package,
             basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter ? encounter : e),
-            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { Persistence = new Sf2OpeningRestore() };
+            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
         var donor = old.Actors[0];
         var giving = new BattleSourceLoadout([178, 50, 127, 127], donor.SourceLoadout!.Spells);
         var receiving = new BattleSourceLoadout(exchange ? [178, 0, 0, 50] : [0, 127, 127, 127], reserve.SourceLoadout!.Spells);
@@ -75,8 +75,8 @@ public sealed class BattleGivePersistenceTests
         }
         Assert.Equal(old.ItemCustody!.OnceFlags, returned.Exploration!.Party.ItemCustody!.OnceFlags);
         Assert.Equal(old.ItemCustody.Deals, returned.Exploration.Party.ItemCustody.Deals);
-        var field = OpeningSave.Capture(definition, returned, session.Rules, returned.SessionId, returned.Revision); Assert.Null(field.Error);
-        var reloaded = Assert.IsType<SessionStarted>(GameSession.Restore(definition, field.Data!, session.Rules)).Session;
+        var field = SettledFieldSnapshot.Capture(definition, returned, session.Rules, returned.SessionId, returned.Revision); Assert.Null(field.Error);
+        var reloaded = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, new(field.Data!), session.Rules)).Session;
         Assert.Equal(expectedDonor, reloaded.Current.Exploration!.Party.Actors.Single(a => a.Actor == donor.Actor).SourceLoadout!.Items);
         Assert.Equal(expectedReceiver, reloaded.Current.Exploration.Party.Actors.Single(a => a.Actor == receiver.Actor).SourceLoadout!.Items);
     }

@@ -209,12 +209,12 @@ public sealed class PermanentGrowthItemTests
     private static GameSession Start(ushort item, FieldRecoveryEffect effect, Func<SavedAlly, SavedAlly> change,
         bool caravan = false)
     {
-        var (basis, data) = OpeningRestoreTests.Fixture(joined: true);
+        var (basis, data) = OpeningFixture.Create(joined: true);
         var preparation = new FieldPreparationDefinition(
             [new((byte)item, "Growth item", false, false), new(0, "Herb", false, false),
              new(20, "Protect Ring", false, false), new(22, "Running Ring", false, false)],
             [new((byte)item, effect)]);
-        var encounter = basis.Encounters[data.Encounter];
+        var encounter = basis.Encounters[data.Party.Encounter];
         var growth = new BattleGrowthDefinition(0, 0,
             [new(1, 30, Enumerable.Repeat(new StatGrowthFraction(8, 8), 29).ToArray()), ..Enumerable.Repeat(new StatGrowth(0, 0, []), 4)],
             [new(4, 7)], new Dictionary<byte, SpellRef> { [7] = new("muddle", 1) });
@@ -224,11 +224,24 @@ public sealed class PermanentGrowthItemTests
         var battle = encounter.WithDeployments(encounter.Deployments.Select(d => d with
             { Definition = d.Definition.WithGrowth(growth).WithEquipment(equipment) }));
         var definition = new ScenarioDefinition(basis.Package, [battle], exploration: basis.Exploration)
-            { Persistence = basis.Persistence, FieldPreparation = preparation };
-        var holder = data.Allies[0] with { Items = [item, 0, item, 127] };
-        var target = change(data.Allies[1]);
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data with
-            { Allies = [holder, target], MainSeed = Seed }, RuleCompositions.Sf2())).Session;
+            { SaveRecipeRevision = basis.SaveRecipeRevision, FieldPreparation = preparation };
+        var holder = WithLoadout(data.Party.Actors[0], [item, 0, item, 127]);
+        var original = data.Party.Actors[1];
+        var stats = original.Progress!;
+        var startStats = change(new(original.Actor.Value, 0, original.Hp, original.Mp, original.Exp!.Value,
+            original.Kills!.Value, original.Defeats!.Value, original.Status, original.ActivationWord!.Value,
+            original.Initialized!.Value, original.Absent, stats.Level, stats.MaxHp, stats.MaxMp, stats.BaseAttack,
+            stats.Defense, stats.Agility, original.SourceLoadout!.Items, original.SourceLoadout.Spells));
+        var target = WithLoadout(original with
+        {
+            Hp = startStats.Hp, Mp = startStats.Mp, Status = startStats.Status, Exp = startStats.Exp,
+            Progress = stats with { Level = startStats.Level, MaxHp = startStats.MaxHp, MaxMp = startStats.MaxMp,
+                BaseAttack = startStats.BaseAttack, Defense = startStats.Defense, Agility = startStats.Agility,
+                BaseMove = startStats.BaseMove, CurrentStats = startStats.CurrentStats },
+        }, startStats.Items);
+        var inputParty = data.Party.WithResources([holder, target], data.Party.Gold).WithSeeds(Seed, data.Party.ThinkingSeed);
+        var input = OpeningFixture.At(data, data.Map, data.Position, data.Facing, party: inputParty);
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, input, RuleCompositions.Sf2())).Session;
         if (!caravan) return session;
 
         EntityRef keeper = new("keeper");
@@ -247,11 +260,17 @@ public sealed class PermanentGrowthItemTests
         return session;
     }
 
+    private static BattleActorStartInput WithLoadout(BattleActorStartInput actor, IReadOnlyList<ushort> items)
+    {
+        var loadout = new BattleSourceLoadout(items, actor.SourceLoadout!.Spells);
+        return actor with { SourceLoadout = loadout, Progress = actor.Progress! with { SourceLoadout = loadout } };
+    }
+
     private static GameSession Cold(GameSession session)
     {
-        var captured = session.CaptureSave(session.Current.SessionId, session.Current.Revision);
+        var captured = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
         Assert.Null(captured.Error);
-        var slot = new OpeningSaveRecord(1, 1, 1, DateTimeOffset.UnixEpoch, captured.Data!);
+        var slot = new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, captured.Data!);
         var wire = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(slot), 1);
         return Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition, wire, session.Rules)).Session;
     }

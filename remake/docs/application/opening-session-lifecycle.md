@@ -138,25 +138,34 @@ Ordinary field Save and Church Record use the **unified v6 settled field snapsho
 
 ### Eligibility and Restoration Recipes
 
-New ordinary field Save and Church Record writes always use **v6** ([Unified Settled Field Snapshots](#unified-settled-field-snapshots)); legacy per-map recipes are **no longer used to decide new field save eligibility** and must not be treated as rules for modern Continues.
-
-Legacy **field v1/v3** records remain supported strictly as **read/restore paths** via [OpeningRestore.cs](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningRestore.cs):
-
-- **`new-game` (v1 bootstrap):** Pre-on-load Map3 start; rebuilds initialized party growth/seeds/names and then runs Map3 on-load once.
-- **Anchored legacy returns (v1):** Pre-messenger Map3 `(56,3)`, joined Map3 `(32,13)`, Battle01 Map57 return anchor, and Battle07 Map58 return anchor.
-- **Legacy regional scene-bearing visits (v1/v3):** Historical Granseal F506, Galam, Yeel, Hawel, Granseal Castle, Tower, and later regional recipes. If an older shape lacks a unique action/allocation origin, Continue can still play the reconstructed visit while a subsequent Save requires a valid v6 binding.
-
-Full pre-cutover recipe definitions and regional observation logs are archived in [Historical Legacy Savepoint Boundary](../evidence/opening-session-lifecycle-records.md#implemented-legacy-savepoint-boundary).
+Field Save and Church Record use the [settled physical visit](#unified-settled-field-snapshots).
+New Game uses the fixed [Map3 bootstrap](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningRestore.cs)
+before on-load to preserve the initialized party, both RNG words, name and registers.
+Continuing that bootstrap runs ordinary Map3 on-load once for the new session.
 
 ### Reader and Writer Cutover
 
-- **Writers:** Field Save and Church Record write **field v6**; Battle Save writes **battle v2/v4/v5** ([Battle Save and Continue](battle-save-and-continue.md#shared-snapshot-boundary)).
-- **Readers:** Continue reads field `v6`, legacy field `v1`/`v3` (including `new-game`), and battle `v2`/`v4`/`v5` within the same checksummed integrity envelope, preserving the source file bytes untouched on read.
-- **Rollback protection:** Pre-cutover binaries classify a v6 primary as `save-version` even when an older compatible `.bak` exists, refusing silent promotion or overwrite ([future-shape protection](battle-save-and-continue.md#future-shape-protection-and-binary-rollback)).
+| Producer | Current Continue input |
+| --- | --- |
+| Witch New Game | v1 with recipe `new-game`, the pre-on-load bootstrap including names and depot |
+| Field Save and Church Record | v6 settled field visit, including the saved physical cast, layout and registers |
+| Battle Save | v2 for the current base-class shape, v4 with class terms, v5 with timed counters |
+
+The checksummed envelope and numbered store are shared. Regional v1 and all v3 records are
+unsupported. Retired v1 bootstrap operands are rejected before reconstruction. An otherwise
+matching older roster revision returns `save-version`. The loader requires the installed roster
+and never initializes missing members. Unsupported primary or backup records block ordinary
+replacement. Backup recovery cannot replace an unsupported primary.
+The prior recipes and logs remain in the [historical savepoint record](../evidence/opening-session-lifecycle-records.md#implemented-legacy-savepoint-boundary).
+
+For development, declare a pre-session predecessor using the [campaign flags and chapter tables](../content/campaign-flags.md)
+and enter the route through ordinary inputs. For Save/Continue verification, publish through
+the normal menu and cold Continue the fresh record. See the
+[controlled start procedure](../verification/debug-port.md#preparing-a-progression-start).
 
 ### Secondary-Layer Field Saves
 
-Current **v6** saves capture the physical player's layer (`0` primary, `2` secondary) and validate landing against the saved working layout. Legacy **v1** records support an optional `layer` byte (`0`/absent = primary, `2` = secondary; invalid values reject with `save-player-layer`; `new-game` requires `0`). Historical `#1862` secondary-layer observations live in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md#secondary-layer-field-save-observations-1862).
+Current **v6** saves capture the physical player's layer (`0` primary, `2` secondary) and validate landing against the saved working layout. Historical `#1862` secondary-layer observations live in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md#secondary-layer-field-save-observations-1862).
 
 ### In-Game Load (#2286)
 
@@ -169,7 +178,7 @@ System Menu -> **Load** (from settled field or settled battle Movement) uses the
 ### Format, Compatibility, and Local Storage
 
 - **Envelope and bounds ([OpeningSaveJson.cs](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs)):** Exact UTF-8 JSON payload wrapped with a SHA-256 integrity digest (detecting accidental data corruption, not authentication). Strict parsing: **1 MiB** max file size, **depth 32**, no duplicate or unknown keys, no invalid ranges or dangling IDs.
-- **Compatibility identity:** Requires matching format version, package/profile identity, gameplay revision, rule/recipe revision, and pinned provenance; pure art/UI/audio changes may preserve compatibility when logical cues remain valid. Historical opening roster upgrades (`revisions 1–10+`) are owned by [Continuing across historical opening rosters](battle-save-and-continue.md#continuing-across-historical-opening-rosters).
+- **Compatibility identity:** Requires matching format version, package/profile identity, gameplay revision, rule/recipe revision, and pinned provenance; pure art/UI/audio changes may preserve compatibility when logical cues remain valid. For a prior roster revision with otherwise matching identity, Continue reports an unsupported version. See the [historical upgrade evidence](battle-save-and-continue.md#continuing-across-historical-opening-rosters).
 - **Local storage and profiles ([LocalSaveStore.cs](../../game/src/Persistence/LocalSaveStore.cs)):** Uses an explicitly configured absolute `SF2_SAVE_ROOT` outside Git checkouts with an explicit `SF2_SAVE_NAMESPACE` profile (never inferred from cwd or inside worktrees; see [Local Private Inputs](../../../docs/operations/local-private-inputs.md#player-profiles-fixtures-and-runs) and [select_save_profile.ps1](../../tools/select_save_profile.ps1)) and canonical 4-role media selection ([selection.json](../content/metadata/selection.json)). Modern manual save history uses paginated numbered slots (`slotN.json` / `slotN.bak`, no retail 2-slot limit; see [Manual save history and developer files](battle-save-and-continue.md#manual-save-history-and-developer-files)).
 - **Atomic publication and backup recovery:** Single-writer lock (`slotN.lock`), sibling temporary write -> flush -> close -> readback validation -> same-volume atomic rename/replace rotating the last valid primary to `slotN.bak` (never truncate primary first; never fall back to cross-volume copy). On Continue, incomplete temp files are ignored; a corrupt or missing primary with a compatible valid backup offers **explicit** backup recovery (`recover-backup`) with timestamp—never silent rollback, and never promoting a backup over an incompatible-version primary. `save-publication-uncertain` forces inspection before retry or Quit.
 - **Save and Quit presentation:** Field Save, Church Record, overwrite/result/error, backup recovery, and Quit share `SaveSlotView` (protagonist name, typed level, local timestamp, Cancel-first choices, readable error text with secondary diagnostic code, no autosave; see [Host UI](../godot/host-ui.md) and [Gameplay Save/Quit agreement](../godot/presentation.md#gameplay-save-and-quit-windows-1450)).

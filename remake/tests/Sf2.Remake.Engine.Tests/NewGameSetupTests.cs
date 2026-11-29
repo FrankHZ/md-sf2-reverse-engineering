@@ -1,6 +1,3 @@
-using System.Security.Cryptography;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Gameplay;
 using Sf2.Remake.Application.Runtime;
@@ -51,47 +48,28 @@ public sealed class NewGameSetupTests
     [InlineData(true)] [InlineData(false)]
     public void NamesAreDetachedSharedStateAndSurviveOrdinarySaveWithoutRenamingContent(bool memberNames)
     {
-        var (definition, data) = Fixture(memberNames: memberNames);
+        var (definition, start) = OpeningFixture.Create();
+        definition = WithNames(definition, memberNames);
         var names = new Dictionary<string, string> { ["ally-0"] = "Nova 7" };
-        data = data with { Names = names };
-        var session = Restored(definition, data);
+        var input = new ExplorationStartInput(start.Map, start.Player, start.Position, start.Facing, start.Speed,
+            start.Flags, start.Party, display: start.Display, textSettings: start.TextSettings,
+            stepCounter: start.StepCounter, egressMap: start.EgressMap) { Names = names };
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, input)).Session;
         names["ally-0"] = "Changed";
         Assert.Equal("Nova 7", CharacterNames.Member(definition, session.Current.Story, 0));
         Assert.Equal(memberNames ? "Sarah" : "Ally 1", CharacterNames.Member(definition, session.Current.Story, 1));
         if (memberNames) Assert.Equal("Bowie", definition.Exploration!.MemberNames[0]);
         else Assert.Empty(definition.Exploration!.MemberNames);
         Assert.Equal("Nova 7", session.Current.Story.Copy(null).Names["ally-0"]);
-        var capture = session.CaptureSave(session.Current.SessionId, session.Current.Revision);
+        var capture = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
         Assert.Null(capture.Error);
-        Assert.NotSame(session.Current.Story.Names, capture.Data!.Names);
-        var record = OpeningSaveJson.Read(OpeningSaveJson.Write(new(1, 1, 1, DateTimeOffset.UtcNow, capture.Data)), 1);
-        var continued = Restored(definition, record.Data);
+        var continued = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, capture.Data!, session.Rules)).Session;
         Assert.Equal("Nova 7", CharacterNames.Member(definition, continued.Current.Story, 0));
-        Assert.Equal("Nova 7", CharacterNames.Member(definition, record.Data.Names, 0));
+        Assert.Equal("Nova 7", CharacterNames.Member(definition, capture.Data!.Names, 0));
+        Assert.NotSame(session.Current.Story.Names, continued.Current.Story.Names);
         Assert.Equal(session.Current.Exploration!.Party.MainSeed, continued.Current.Exploration!.Party.MainSeed);
         Assert.Equal(session.Current.Exploration.Party.Actors[0].Hp, continued.Current.Exploration.Party.Actors[0].Hp);
         Assert.Equal("ally-0", continued.QueryPartyDetails()!.Members[0].Carried.Actor.Value);
-    }
-
-    [Fact]
-    public void ExistingVersionOneWithoutNamesLoadsDefaultButPresentInvalidNamesReject()
-    {
-        var (definition, data) = Fixture();
-        byte[] bytes = OpeningSaveJson.Write(new(1, 2, 7, DateTimeOffset.UtcNow, data));
-        var old = ChangePayload(bytes, root => root["data"]!.AsObject().Remove("names"));
-        var record = OpeningSaveJson.Read(old, 2);
-        Assert.Empty(record.Data.Names);
-        Assert.Equal("Bowie", CharacterNames.Member(definition, Restored(definition, record.Data).Current.Story, 0));
-        foreach (var name in new[] { "", "12345678", "中", "B\t" })
-            Assert.Equal("save-name", Assert.IsType<SessionStartFailed>(GameSession.Restore(definition,
-                data with { Names = new Dictionary<string, string> { ["ally-0"] = name } }, RuleCompositions.Sf2())).Failure.Code);
-        Assert.Equal("save-name", Assert.IsType<SessionStartFailed>(GameSession.Restore(definition,
-            data with { Names = new Dictionary<string, string> { ["missing"] = "Nova" } }, RuleCompositions.Sf2())).Failure.Code);
-        foreach (var malformed in new JsonNode?[] { null, JsonValue.Create("Nova"), new JsonArray("Nova") })
-        {
-            byte[] changed = ChangePayload(bytes, root => root["data"]!["names"] = malformed);
-            Assert.Throws<SaveFormatException>(() => OpeningSaveJson.Read(changed, 2));
-        }
     }
 
     [Theory]
@@ -99,13 +77,13 @@ public sealed class NewGameSetupTests
     [InlineData("map-3")]
     public void InitialRecipeRunsRealOnloadWhileOrdinaryBusySaveStillRejects(string egress)
     {
-        var (definition, data) = Fixture(initial: true);
+        var (definition, data) = InitialFixture();
         data = data with { EgressMap = egress };
         var first = Restored(definition, data);
         var second = Restored(definition, data);
         Assert.IsType<TickWait>(first.Current.Story.Wait);
         Assert.Equal(egress, first.Current.Story.EgressMap!.Value);
-        Assert.Equal("save-busy", first.QuerySave().Error);
+        Assert.Equal("field-snapshot-busy", first.QueryFieldSnapshot().Error);
         Assert.DoesNotContain(999, first.Current.Story.Flags);
         Assert.Equal("Nova", CharacterNames.Member(definition, first.Current.Story, 0));
         Assert.Equal(data.MainSeed, first.Current.Exploration!.Party.MainSeed);
@@ -122,19 +100,21 @@ public sealed class NewGameSetupTests
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)]
     public void InitialRecipeRejectsProgressOrUnsupportedOptions(int kind)
     {
-        var (definition, data) = Fixture(initial: true);
+        var (definition, data) = InitialFixture();
         data = kind switch
         {
             0 => data with { Flags = [0, 32, 80, 603] },
             1 => data with { Gold = 1 },
             2 => data with { Difficulty = 1 },
             3 => data with { TextCursor = 1 },
-            _ => data with { X = 55 },
+            4 => data with { X = 55 },
+            _ => data with { Recipe = "map3-opening" },
         };
-        Assert.IsType<SessionStartFailed>(GameSession.Restore(definition, data, RuleCompositions.Sf2()));
+        var refused = Assert.IsType<SessionStartFailed>(GameSession.RestoreNewGame(definition, data, RuleCompositions.Sf2()));
+        Assert.Equal(kind == 5 ? "save-version" : "save-initial-boundary", refused.Failure.Code);
     }
 
     [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
@@ -172,34 +152,46 @@ public sealed class NewGameSetupTests
     }
 
     private static GameSession Restored(ScenarioDefinition definition, OpeningSaveData data) =>
-        Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
+        Assert.IsType<SessionStarted>(GameSession.RestoreNewGame(definition, data, RuleCompositions.Sf2())).Session;
 
-    private static (ScenarioDefinition, OpeningSaveData) Fixture(bool initial = false, bool memberNames = true)
+    private static ScenarioDefinition WithNames(ScenarioDefinition basis, bool memberNames)
     {
-        var (old, data) = OpeningRestoreTests.Fixture();
-        var world = old.Exploration!;
-        var definition = new ScenarioDefinition(old.Package, old.Encounters.Values, exploration:
-            new(world.Maps.Values, [new("dangerous-onload", [new WaitProgramTicks(4), new WriteFlag(999, true), new EndProgram()])],
-                provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals,
-                memberNames: memberNames ? ["Bowie", "Sarah"] : []))
-            { Persistence = old.Persistence };
-        if (initial) data = data with { Recipe = "new-game", Flags = [0, 32, 80], Gold = 0, OnceFlags = [], Deals = [],
-            StepCounter = 0, EgressMap = "map-0", TextCursor = 0,
-            Allies = data.Allies.Select(ally => ally with { Hp = ally.MaxHp, Mp = ally.MaxMp, Exp = 0, Kills = 0, Defeats = 0, Status = 0 }).ToArray(),
-            Names = new Dictionary<string, string> { ["ally-0"] = "Nova" } };
-        return (definition, data);
+        var world = basis.Exploration!;
+        return new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration:
+            new(world.Maps.Values, world.Programs.Values, provenance: world.Provenance, partyFlags: world.PartyFlags,
+                visuals: world.Visuals, memberNames: memberNames ? ["Bowie", "Sarah"] : []))
+            { SaveRecipeRevision = basis.SaveRecipeRevision };
     }
 
-    private static byte[] ChangePayload(byte[] bytes, Action<JsonObject> change)
+    private static (ScenarioDefinition, OpeningSaveData) InitialFixture()
     {
-        var envelope = JsonNode.Parse(bytes)!.AsObject();
-        var root = JsonNode.Parse(Convert.FromBase64String(envelope["payload"]!.GetValue<string>()))!.AsObject();
-        change(root);
-        byte[] payload = JsonSerializer.SerializeToUtf8Bytes(root);
-        envelope["payload"] = Convert.ToBase64String(payload);
-        envelope["sha256"] = Convert.ToHexString(SHA256.HashData(payload));
-        return JsonSerializer.SerializeToUtf8Bytes(envelope);
+        var (basis, start) = OpeningFixture.Create();
+        var world = basis.Exploration!;
+        var sample = world.Maps[start.Map];
+        var map = new ExplorationMapDefinition(sample.Map, sample.Layout, sample.Traversal, sample.Entities, sample.Events,
+            onLoad: new("opening-load", 0), population: sample.Population, basePalette: sample.BasePalette, viewAreas: sample.ViewAreas)
+            { ChurchSavepoint = sample.ChurchSavepoint };
+        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration:
+            new([map], [new("opening-load", [new WaitProgramTicks(4), new WriteFlag(999, true), new EndProgram()])],
+                provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals, memberNames: ["Bowie", "Sarah"]))
+            { SaveRecipeRevision = basis.SaveRecipeRevision };
+        var party = start.Party.WithResources(start.Party.Actors.Select(actor => actor with
+        {
+            Hp = actor.Progress!.MaxHp, Mp = actor.Progress.MaxMp, Exp = 0, Kills = 0, Defeats = 0, Status = 0,
+        }), 0);
+        party = new(party.Encounter, party.Actors, party.MainSeed, party.ThinkingSeed, 0, party.NewBattle, party.ActiveAllies,
+            new([], new Dictionary<byte, byte>()));
+        var input = new ExplorationStartInput(start.Map, start.Player, start.Position, start.Facing, start.Speed,
+            start.Flags, party, display: start.Display, textSettings: start.TextSettings, stepCounter: 0, egressMap: new("map-3"));
+        var prepared = GameSession.PrepareNewGame(new FixedOpeningSource(new(definition, input)), new("Nova"), RuleCompositions.Sf2());
+        Assert.Null(prepared.Failure);
+        Assert.IsType<TickWait>(prepared.Started!.Session.Current.Story.Wait);
+        return (definition, Assert.IsType<OpeningSaveData>(prepared.Save));
     }
+
+    private sealed class FixedOpeningSource(ExplorationReadAccepted admitted) : IScenarioSource
+    { public ScenarioReadResult Read() => admitted; }
+
     private sealed class UnreadableSource : IScenarioSource
     { public ScenarioReadResult Read() => throw new InvalidOperationException("Invalid name must reject before content read."); }
 }

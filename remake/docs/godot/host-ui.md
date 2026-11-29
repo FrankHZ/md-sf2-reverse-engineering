@@ -435,7 +435,7 @@ page changes, Witch Continue, gameplay Save and overwrite Cancel. No screenshot 
 is used. The two native runs each passed 89 checks. Ordinary `Bowie` and maximum-length `WWWWWWW`
 names remain complete; labels fit the reading width. All copied files remain byte-identical.
 
-Typed formatter controls deliberately differ from content defaults: field v6 level 41, legacy
+These historical formatter controls require the pre-retirement executable. Current probes use a fresh v6 or New Game record through the parameterized observer. Typed formatter controls deliberately differ from content defaults: field v6 level 41, legacy
 field v1 level 42, battle actor level 43 and retained ally level 44. They test display extraction,
 not gameplay admission or reach. An absent battle progress value gives the localized unknown-level
 label; an omitted legacy level fails the existing codec with `save-malformed`. Only the v6 Map3

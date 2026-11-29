@@ -7,66 +7,23 @@ namespace Sf2.Remake.Application.Runtime.Persistence;
 
 internal static class OpeningSave
 {
-    internal static SaveCompatibility Compatibility(ScenarioDefinition definition, SessionRules rules)
+    internal static SaveCompatibility FieldCompatibility(ScenarioDefinition definition, SessionRules rules)
     {
         var source = definition.Exploration?.Provenance;
-        if (definition.Persistence is null || source is null || rules.Identity != "sf2")
+        if (definition.SaveRecipeRevision is not { } revision || source is null || rules.Identity != "sf2")
             throw new BattleRuleException("save-profile-unavailable", "save.profile", true);
-        return new("sf2-opening", definition.Package, definition.Exploration!.GameplayRevision, rules.Identity, 1, 1,
+        return new("sf2-opening", definition.Package, definition.Exploration!.GameplayRevision, rules.Identity, 1, revision,
             source.Repository, source.Commit, source.RomSha256);
     }
 
-    internal static SaveCompatibility FieldCompatibility(ScenarioDefinition definition, SessionRules rules) =>
-        Compatibility(definition, rules) with { RecipeRevision = definition.Persistence!.FieldRecipeRevision };
-
-    internal static SaveAvailability Query(ScenarioDefinition definition, SessionSnapshot current, SessionRules rules)
+    internal static void RequireCompatibility(SaveCompatibility actual, SaveCompatibility expected, string mismatch,
+        string mismatchField = "save.compatibility")
     {
-        try
-        {
-            _ = Compatibility(definition, rules);
-            RequireStable(definition, current);
-            var world = current.Exploration!;
-            var player = world.PlayerEntity;
-            var location = definition.Persistence!.Select(definition, new(world.Map, player.Position, player.Motion.Facing),
-                current.Story.Flags, current.Story.SaveAnchor);
-            // Relocated finite anchors retain their primary landing contract.
-            if (player.Motion.Layer != 0 && location.Anchor != new FieldReturnAnchor(world.Map, player.Position, player.Motion.Facing))
-                throw new BattleRuleException("save-player-layer", "save.anchor");
-            var data = CaptureValues(definition, current, rules, location);
-            // Validate the detached progress and the recipe's landing before offering a slot.
-            _ = OpeningRestore.Build(definition, data, rules);
-            return new(current.SessionId, current.Revision, location, null);
-        }
-        catch (BattleRuleException error) { return new(current.SessionId, current.Revision, null, error.Code); }
-    }
-
-    internal static SaveCapture Capture(ScenarioDefinition definition, SessionSnapshot current, SessionRules rules, Guid session, long revision)
-    {
-        if (current.SessionId != session || current.Revision != revision) return new(null, "save-stale-revision");
-        var availability = Query(definition, current, rules);
-        return availability.Allowed ? new(CaptureValues(definition, current, rules, availability.Location!), null) : new(null, availability.Error);
-    }
-
-    private static void RequireStable(ScenarioDefinition definition, SessionSnapshot current)
-    {
-        var story = current.Story;
-        if (!current.CanWaitAtInput || story.FieldPlayer is not null || story.EntrySkip is not null ||
-            story.Warp is not null || story.ScriptWarp is not null || story.BattleRequest ||
-            story.PortraitWindow is not ClosedPortraitWindow || story.LogicalText is not { Open: false } ||
-            story.LogicalView is not { Scrolling: false } || story.Typewriting ||
-            story.Display is not { Visibility: FullFadeVisibility.BaseRestored } display || display.Base != display.Current)
-            throw new BattleRuleException("save-busy", "save.boundary");
-        var world = current.Exploration!;
-        RequireLanding(world);
-        foreach (var entity in world.AllEntities.Where(entity => entity.Visible))
-        {
-            if (entity.WaitingForSprite || entity.Follower is not null && (entity.Motion.IsMoving || entity.WaitingForMotion))
-                throw new BattleRuleException("save-entity-unsettled", "save.boundary");
-            // Completed story scripts and autonomous ambient wandering can be discarded.
-            if (entity.Actions is not null && !entity.IsScriptIdle &&
-                definition.Persistence?.CanDiscardEntityProgram(world, entity, story.Flags) != true)
-                throw new BattleRuleException("save-story-motion", "save.boundary");
-        }
+        if (actual == expected) return;
+        if (actual.RecipeRevision >= 1 && actual.RecipeRevision < expected.RecipeRevision &&
+            actual == (expected with { RecipeRevision = actual.RecipeRevision }))
+            throw new BattleRuleException("save-version", "save.compatibility", true);
+        throw new BattleRuleException(mismatch, mismatchField);
     }
 
     private static void RequireLanding(ExplorationState world)
@@ -114,24 +71,25 @@ internal static class OpeningSave
         { return new(current, [], current.StopReason, new(SessionFailureKind.IllegalCommand, error.Code, error.Field, error.Code)); }
     }
 
-    internal static OpeningSaveData CaptureValues(ScenarioDefinition definition, SessionSnapshot current, SessionRules rules, SaveLocation location)
+    internal static OpeningSaveData CaptureNewGame(ScenarioDefinition definition, SessionSnapshot current, SessionRules rules)
     {
         var world = current.Exploration!;
-        var party = world.Party;
         var story = current.Story;
-        var carry = FieldPartySnapshot.Capture(definition, party);
+        var player = world.PlayerEntity;
+        if (current.Revision != 0 || story.Continuation != ProgramContinuation.MapLoaded ||
+            story.Cursor != world.Definition.OnLoad || player.Motion.Layer != 0 || story.Raft is not null)
+            throw new BattleRuleException("new-game-initial-boundary", "newGame");
+        var carry = FieldPartySnapshot.Capture(definition, world.Party);
         if (story.StepCounter is null || story.EgressMap is null || story.TextSettings is null)
             throw new BattleRuleException("save-progress-unknown", "save.party");
         var music = Music(definition, current);
-        var anchor = location.Anchor;
-        return new(FieldCompatibility(definition, rules), location.Recipe, anchor.Map.Value, anchor.Position.X, anchor.Position.Y,
-            anchor.Facing, carry.Encounter, carry.Allies, carry.ActiveAllies,
+        return new(FieldCompatibility(definition, rules), OpeningSaveData.NewGameRecipe, world.Map.Value, player.Position.X, player.Position.Y,
+            player.Motion.Facing, carry.Encounter, carry.Allies, carry.ActiveAllies,
             carry.MainSeed, carry.ThinkingSeed, carry.Gold, carry.OnceFlags, carry.Deals,
             Array.AsReadOnly(story.Flags.ToArray()), story.StepCounter.Value, story.EgressMap.Value, story.TextCursor,
             story.TextSettings with { }, story.Display!.Period, music, carry.Difficulty,
             carry.AllyAutoBattle, carry.OpponentControl)
-            { Depot = carry.Depot, Layer = world.PlayerEntity.Motion.Layer, Raft = SavedRaft.Capture(story.Raft),
-                FieldScene = definition.Persistence!.CaptureScene(definition, world, story.Flags),
+            { Depot = carry.Depot,
                 Names = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(story.Names.ToDictionary(pair => pair.Key, pair => pair.Value)) };
     }
 

@@ -37,7 +37,7 @@ public sealed class CaravanDepotPersistenceTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void FieldAndBattleRoundTripOrderedDuplicatesAndAcceptKnownOldAbsence(bool battle)
+    public void FieldAndBattleRoundTripOrderedDuplicates(bool battle)
     {
         var (definition, record) = Record(battle);
         byte[] bytes = OpeningSaveJson.WriteRecord(record);
@@ -50,37 +50,30 @@ public sealed class CaravanDepotPersistenceTests
             Assert.Equal(new byte[] { 1, 0, 1 }, after.Battle.ItemCustody!.Depot);
             var captured = BattleSaveFixture.Capture(definition, after);
             Assert.Equal(new byte[] { 1, 0, 1 }, captured.Battle.Custody.Depot);
+            var withoutDepot = OpeningSaveJson.ReadRecord(Rewrite(bytes, true, node => node.Remove("depot")), 1);
+            var oldBattle = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, withoutDepot, RuleCompositions.Sf2()));
+            Assert.Empty(oldBattle.Session.Current.Battle.ItemCustody!.Depot);
         }
         else
         {
-            var captured = restored.CaptureSave(restored.Current.SessionId, restored.Current.Revision);
+            var captured = restored.CaptureFieldSnapshot(restored.Current.SessionId, restored.Current.Revision);
             Assert.Null(captured.Error);
-            Assert.Equal(new byte[] { 1, 0, 1 }, captured.Data!.Depot);
+            Assert.Equal(new byte[] { 1, 0, 1 }, captured.Data!.Snapshot.Party.Depot);
         }
-        var old = Rewrite(bytes, battle, node => node.Remove("depot"));
-        var oldSession = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition,
-            OpeningSaveJson.ReadRecord(old, 1), RuleCompositions.Sf2())).Session;
-        Assert.Empty(battle ? oldSession.Current.Battle.ItemCustody!.Depot : oldSession.Current.Exploration!.Party.ItemCustody!.Depot);
     }
 
     [Theory]
-    [InlineData(false, "null")]
-    [InlineData(false, "[127]")]
-    [InlineData(false, "[-1]")]
-    [InlineData(false, "[1.5]")]
-    [InlineData(false, "{}")]
-    [InlineData(true, "null")]
-    [InlineData(true, "[127]")]
-    [InlineData(true, "[-1]")]
-    [InlineData(true, "[1.5]")]
-    [InlineData(true, "{}")]
-    [InlineData(false, "full")]
-    [InlineData(true, "full")]
-    public void InvalidDepotNeverBecomesAnEmptyCompatibleSave(bool battle, string input)
+    [InlineData("null")]
+    [InlineData("[127]")]
+    [InlineData("[-1]")]
+    [InlineData("[1.5]")]
+    [InlineData("{}")]
+    [InlineData("full")]
+    public void InvalidBattleDepotNeverBecomesAnEmptyCompatibleSave(string input)
     {
-        var (definition, record) = Record(battle);
+        var (definition, record) = Record(battle: true);
         byte[] original = OpeningSaveJson.WriteRecord(record);
-        var bad = Rewrite(original, battle, node => node["depot"] = JsonNode.Parse(input == "full" ? "[" + string.Join(',', Enumerable.Repeat(0, 65)) + "]" : input));
+        var bad = Rewrite(original, true, node => node["depot"] = JsonNode.Parse(input == "full" ? "[" + string.Join(',', Enumerable.Repeat(0, 65)) + "]" : input));
         try
         {
             var read = OpeningSaveJson.ReadRecord(bad, 1);
@@ -99,15 +92,22 @@ public sealed class CaravanDepotPersistenceTests
             data = data with { Battle = data.Battle with { Custody = data.Battle.Custody.WithDepot([1, 0, 1]) } };
             return (definition, new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data));
         }
-        var (field, saved) = OpeningRestoreTests.Fixture();
-        return (field, new OpeningSaveRecord(1, 1, 1, DateTimeOffset.UnixEpoch, saved with { Depot = new byte[] { 1, 0, 1 } }));
+        var (field, start) = OpeningFixture.Create();
+        var seed = start.Party;
+        var party = new Domain.Battles.BattleStartInput(seed.Encounter, seed.Actors, seed.MainSeed, seed.ThinkingSeed,
+            seed.Gold, seed.NewBattle, seed.ActiveAllies, seed.ItemCustody!.WithDepot([1, 0, 1]));
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(field,
+            OpeningFixture.At(start, start.Map, start.Position, start.Facing, party: party))).Session;
+        var save = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
+        Assert.Null(save.Error);
+        return (field, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, save.Data!));
     }
 
     private static byte[] Rewrite(byte[] bytes, bool battle, Action<JsonObject> edit)
     {
         var envelope = JsonNode.Parse(bytes)!;
         var root = JsonNode.Parse(Convert.FromBase64String(envelope["payload"]!.GetValue<string>()))!;
-        var node = battle ? root["data"]!["battle"]!["custody"]! : root["data"]!;
+        var node = battle ? root["data"]!["battle"]!["custody"]! : root["data"]!["party"]!;
         edit(node.AsObject());
         byte[] payload = JsonSerializer.SerializeToUtf8Bytes(root);
         envelope["payload"] = Convert.ToBase64String(payload);

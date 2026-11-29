@@ -40,7 +40,7 @@ public sealed class BattleSaveReturnTests
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values,
             exploration: new(maps, world.Programs.Values, provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals),
             encounterStarts: basis.EncounterStarts.Values)
-        { Persistence = new Sf2OpeningRestore(), DefeatFallback = target == "fallback" ? (new("old-register"), new("map-3")) : null };
+        { SaveRecipeRevision = 1, DefeatFallback = target == "fallback" ? (new("old-register"), new("map-3")) : null };
         if (target == "fallback") data = data with { Story = data.Story with { EgressMap = "old-register" } };
         Assert.IsType<SessionStarted>(GameSession.RestoreBattle(definition, data, RuleCompositions.Sf2()));
         var bad = data with { Story = data.Story with { Player = data.Story.Player with { Entity = "authored-player" } } };
@@ -59,7 +59,7 @@ public sealed class BattleSaveReturnTests
         var (basis, original) = BattleSaveFixture.Create(main: cursed ? 0x1000ABCDu : 0x1234ABCDu);
         var encounter = original.Battle.Definition.WithOutcome(original.Battle.Definition.Outcome!, retreatItems: [new(115, "Angel Wing")]);
         var world = basis.Exploration!;
-        var sprites = new[] { 0, 1, RaftRuntime.Sprite }.ToDictionary(sprite => sprite,
+        var sprites = new[] { 0, 1, 2, RaftRuntime.Sprite }.ToDictionary(sprite => sprite,
             sprite => new ExplorationSpriteVisual(sprite, [], null, 0));
         world = new(world.Maps.Values, world.Programs.Values, provenance: world.Provenance,
             partyFlags: world.PartyFlags, visuals: world.Visuals! with { Sprites = sprites });
@@ -73,7 +73,7 @@ public sealed class BattleSaveReturnTests
             world = new(maps, world.Programs.Values, provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals);
         }
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter ? encounter : e),
-            exploration: world, encounterStarts: basis.EncounterStarts.Values) { Persistence = new Sf2OpeningRestore() };
+            exploration: world, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
         var loadout = new BattleSourceLoadout([115, 127, 127, 127], [63, 63, 63, 63]);
         var actors = original.Battle.Actors.Select(a => a.Actor.Value switch
         {
@@ -178,12 +178,12 @@ public sealed class BattleSaveReturnTests
             Assert.Equal(new EntityRef("authored-player"), resumed.Exploration.Player);
             Assert.Null(resumed.Exploration.Population);
             Assert.Null(ExplorationDispatcher.Submit(definition, resumed, new WaitAtInput(), RuleCompositions.Sf2()).Failure);
-            return; // Field v1 owns only its declared population-backed recipes.
+            return; // This branch checks the unrelated map cannot change the authored player.
         }
-        // The real v1 consumer runs on the supported returned field recipe.
-        var field = OpeningSave.Capture(definition, resumed, RuleCompositions.Sf2(), resumed.SessionId, resumed.Revision);
+        // The current field snapshot consumes the settled outcome landing.
+        var field = SettledFieldSnapshot.Capture(definition, resumed, RuleCompositions.Sf2(), resumed.SessionId, resumed.Revision);
         Assert.Null(field.Error);
-        var again = Assert.IsType<SessionStarted>(GameSession.Restore(definition, field.Data!, RuleCompositions.Sf2())).Session;
+        var again = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, new(field.Data!), RuleCompositions.Sf2())).Session;
         Assert.Equal(berth, again.Current.Story.Raft);
         Assert.Equal(new byte[] { 1, 0, 1 }, again.Current.Exploration!.Party.ItemCustody!.Depot);
         Assert.Equal(actual.Gold, again.Current.Exploration!.Party.Gold);

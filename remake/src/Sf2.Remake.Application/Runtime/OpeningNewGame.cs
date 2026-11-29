@@ -2,6 +2,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Runtime;
 
@@ -18,7 +19,7 @@ internal static class OpeningNewGame
                 throw new BattleRuleException(invalid, "newGame.name");
             var read = source.Read();
             if (read is ScenarioReadRejected rejected) return new(null, null, rejected.Failure);
-            if (read is not ExplorationReadAccepted { Definition.Persistence: not null } admitted)
+            if (read is not ExplorationReadAccepted { Definition.SaveRecipeRevision: not null } admitted)
                 throw new BattleRuleException("new-game-content-required", "newGame");
             var old = admitted.Start;
             var leader = admitted.Definition.Encounters.Values.SelectMany(encounter => encounter.Deployments)
@@ -30,16 +31,25 @@ internal static class OpeningNewGame
                 old.Flags, old.Party, old.EntryProgram, old.EntityPhases, old.Display, old.TextSettings, old.StepCounter, old.EgressMap)
                 { Names = names };
             var definition = admitted.Definition;
-            var location = definition.Persistence!.InitialLocation(definition, start);
+            RequireBootstrap(start);
             var initial = ExplorationDispatcher.Initialize(definition, start);
-            var data = OpeningSave.CaptureValues(definition, initial, rules, location);
+            var data = OpeningSave.CaptureNewGame(definition, initial, rules);
             // Restore is also the candidate start: one ordinary on-load execution, no reroll.
-            var outcome = GameSession.Restore(definition, data, rules);
+            var outcome = GameSession.RestoreNewGame(definition, data, rules);
             if (outcome is SessionStartFailed failed) return new(null, null, failed.Failure);
             var started = (SessionStarted)outcome;
             return started.Result.Failure is { } failure ? new(null, null, failure) : new(started, data, null);
         }
         catch (BattleRuleException error)
         { return new(null, null, new(SessionFailureKind.ContentError, error.Code, error.Field, error.Code)); }
+    }
+
+    private static void RequireBootstrap(ExplorationStartInput start)
+    {
+        if (start.Party.NewBattle is not { Origin: BattleStartOrigin.NewGame, Difficulty: 0, AllyAutoBattle: false, OpponentControl: false } ||
+            start.Map.Value != "map-3" || start.Player.Value != "entity-0" || start.Position != new MapPosition(56, 3) ||
+            start.Facing != 3 || start.Speed != 32 || start.EntryProgram is not null || start.EntityPhases.Count != 0 ||
+            !start.Flags.Order().SequenceEqual(new[] { 0, 32, 80 }))
+            throw new BattleRuleException("new-game-initial-boundary", "newGame");
     }
 }

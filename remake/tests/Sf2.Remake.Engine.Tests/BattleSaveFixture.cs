@@ -15,8 +15,8 @@ internal static class BattleSaveFixture
 {
     internal static (ScenarioDefinition Definition, SessionSnapshot Current) Create(uint main = 0x1234ABCD, uint thinking = 0x80ABCDEF, string encounterId = "battle01")
     {
-        var (basis, fieldData) = OpeningRestoreTests.Fixture(true);
-        var field = Assert.IsType<SessionStarted>(GameSession.Restore(basis, fieldData, RuleCompositions.Sf2())).Session.Current;
+        var (basis, fieldData) = OpeningFixture.Create(true);
+        var field = Assert.IsType<SessionStarted>(GameSession.Start(basis, fieldData, RuleCompositions.Sf2())).Session.Current;
         var ally = basis.Encounters["opening"].Deployments[0];
         var physical = new PhysicalActorDefinition(PhysicalCriticalRule.OneIn32WithHalfBonus, false, true, 0);
         var heroDefinition = new BattleActorDefinition(ally.Actor, ally.Definition.ClassRule, 1, 20, 5, 8, 4, 6, false, 6, [],
@@ -42,7 +42,7 @@ internal static class BattleSaveFixture
             new("after", [new WriteFlag(777, true), new EndProgram()]), new("return", [new ReturnBattleMap(), new EndProgram()])],
             provenance: basis.Exploration.Provenance, partyFlags: basis.Exploration.PartyFlags, visuals: basis.Exploration.Visuals);
         var definition = new ScenarioDefinition("battle-save-test", [encounter, basis.Encounters["opening"]], exploration: world,
-            encounterStarts: [new(encounterId, [], 0, 0, 0)]) { Persistence = new Sf2OpeningRestore() };
+            encounterStarts: [new(encounterId, [], 0, 0, 0)]) { SaveRecipeRevision = 1 };
         var carried = field.Exploration!.Party.Actors[0];
         var actors = new BattleActorState[] {
             new(ally, 7, 2, 38, new(4, 5), 4, 2, attack: 14, progress: carried.Progress, sourceLoadout: carried.SourceLoadout, activationWord: 0),

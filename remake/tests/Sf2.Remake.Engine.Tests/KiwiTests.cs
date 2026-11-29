@@ -73,9 +73,9 @@ public sealed class KiwiTests
         Assert.Equal(current.Exploration.Party.Gold, result.Snapshot.Exploration.Party.Gold);
         Assert.Equal(current.Exploration.Party.MainSeed, result.Snapshot.Exploration.Party.MainSeed);
         Assert.NotNull(ExplorationDispatcher.Submit(definition, result.Snapshot, new NameMember(wait.Token, "Again")).Failure);
-        var capture = OpeningSave.Capture(definition, result.Snapshot, RuleCompositions.Sf2(), result.Snapshot.SessionId, result.Snapshot.Revision);
+        var capture = SettledFieldSnapshot.Capture(definition, result.Snapshot, RuleCompositions.Sf2(), result.Snapshot.SessionId, result.Snapshot.Revision);
         Assert.Null(capture.Error);
-        var restored = Assert.IsType<SessionStarted>(GameSession.Restore(definition, capture.Data!, RuleCompositions.Sf2()));
+        var restored = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, new(capture.Data!), RuleCompositions.Sf2()));
         Assert.Equal(result.Snapshot.Story.Names, restored.Session.Current.Story.Names);
     }
 
@@ -114,12 +114,12 @@ public sealed class KiwiTests
 
     private static (ScenarioDefinition Definition, SessionSnapshot Current) NamingStart(params StoryInstruction[] instructions)
     {
-        var (original, data) = OpeningRestoreTests.Fixture();
+        var (original, data) = OpeningFixture.Create();
         var world = original.Exploration!;
         var definition = new ScenarioDefinition(original.Package, original.Encounters.Values,
             exploration: new(world.Maps.Values, [new("naming", instructions), new("declined", [new EndProgram()])],
-                provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals)) { Persistence = original.Persistence };
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
+                provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals)) { SaveRecipeRevision = original.SaveRecipeRevision };
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
         var current = session.Current.WithStory(session.Current.Story.Copy(new("naming", 0)));
         var result = ProgramRunner.Run(definition, current, []);
         Assert.Null(result.Failure);

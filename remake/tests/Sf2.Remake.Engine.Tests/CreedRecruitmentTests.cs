@@ -67,14 +67,9 @@ public sealed class CreedRecruitmentTests
         Talk(session, "entity-130");
         if (recruited) { Talk(session, "entity-14"); Answer(session, true); }
         var original = session.Current.Exploration!;
-        var data = session.CaptureSave(session.Current.SessionId, session.Current.Revision);
+        var data = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
         Assert.Null(data.Error);
-        var bytes = OpeningSaveJson.Write(new(1, 1, 1, DateTimeOffset.UnixEpoch, data.Data!));
-        var record = OpeningSaveJson.Read(bytes, 1);
-        Assert.Equal(3, record.FormatVersion);
-        var restored = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition, record, session.Rules)).Session;
-        // Scene-bearing v1 files already written by the accepted Creed build remain readable.
-        Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition, record with { FormatVersion = 1 }, session.Rules));
+        var restored = Assert.IsType<SessionStarted>(GameSession.RestoreField(session.Definition, data.Data!, session.Rules)).Session;
         var world = restored.Current.Exploration!;
         Assert.Equal(original.CurrentEntities, world.CurrentEntities);
         Assert.Equal(original.AllEntities.Select(actor => (actor.Entity, actor.Position, actor.Follower)),
@@ -82,18 +77,20 @@ public sealed class CreedRecruitmentTests
         Assert.Equal(219, world.Entities[new("entity-130")].Sprite);
         Assert.DoesNotContain(world.AllEntities, actor => actor.Entity.Value == "entity-158");
         Assert.Equal(original.Layout.Words, world.Layout.Words);
-        var recaptured = restored.CaptureSave(restored.Current.SessionId, restored.Current.Revision);
+        var recaptured = restored.CaptureFieldSnapshot(restored.Current.SessionId, restored.Current.Revision);
         Assert.Null(recaptured.Error);
-        Assert.Equal(data.Data!.FieldScene!.Actors, recaptured.Data!.FieldScene!.Actors);
+        Assert.Equal(data.Data!.Snapshot.Visit.Actors, recaptured.Data!.Snapshot.Visit.Actors);
         // The zone has no recruit prerequisite. Its caller writes follow the scene.
         Talk(restored, "entity-129");
         Assert.Contains(786, restored.Current.Story.Flags);
         Assert.Contains(69, restored.Current.Story.Flags);
         Assert.DoesNotContain(68, restored.Current.Story.Flags);
         Assert.Equal(recruited, restored.Current.Story.Flags.Contains(787));
-        var after = restored.CaptureSave(restored.Current.SessionId, restored.Current.Revision);
+        for (int i = 0; i < 96 && !restored.QueryFieldSnapshot().Allowed; i++)
+            Assert.Null(EngineTestContent.Send(restored, new WaitAtInput()).Failure);
+        var after = restored.CaptureFieldSnapshot(restored.Current.SessionId, restored.Current.Revision);
         Assert.Null(after.Error);
-        var stillHere = Assert.IsType<SessionStarted>(GameSession.Restore(restored.Definition, after.Data!, restored.Rules)).Session;
+        var stillHere = Assert.IsType<SessionStarted>(GameSession.RestoreField(restored.Definition, after.Data!, restored.Rules)).Session;
         Assert.Equal(219, stillHere.Current.Exploration!.Entities[new("entity-130")].Sprite);
         var fresh = MapTransfer.Build(session.Definition.Exploration!.Maps[new("map-33")], new("entity-0"),
             new(15, 30), 1, 32, world.Party, restored.Current.Story.Flags);
@@ -150,7 +147,7 @@ public sealed class CreedRecruitmentTests
     }
     private static GameSession Start(int active = 12)
     {
-        var (basis, saved) = OpeningRestoreTests.Fixture();
+        var (basis, saved) = OpeningFixture.Create();
         var source = basis.Exploration!; var oldMap = source.Maps[new("map-33")];
         var prototype = basis.Encounters["opening"].Deployments[0];
         var rows = Members.Select(id => prototype with
@@ -187,13 +184,15 @@ public sealed class CreedRecruitmentTests
             new WriteFlag(69, true), new WriteFlag(68, false), new EndProgram()]));
         var visuals = source.Visuals! with { Sprites = Enumerable.Range(0, 220).ToDictionary(i => i,
             i => new ExplorationSpriteVisual(i, [], null, 0)) };
-        var world = new ExplorationDefinition([map], programs, provenance: source.Provenance,
+        var world = new ExplorationDefinition([map, source.Maps[new("map-3")]], programs, provenance: source.Provenance,
             partyFlags: source.PartyFlags, visuals: visuals);
-        var definition = new ScenarioDefinition(basis.Package, [battle], exploration: world) { Persistence = new Sf2OpeningRestore() };
-        var data = saved with { Recipe = "creed-mansion", Map = "map-33", X = 9, Y = 5, EgressMap = "map-9",
-            Allies = Members.Select(id => saved.Allies[0] with { Actor = "ally-" + id }).ToArray(),
-            ActiveAllies = Members.Take(active).Select(id => "ally-" + id).ToArray(),
-            Flags = Members.Take(12).Concat(Members.Take(active).Select(id => id + 32)).Concat([67, 68, 774, 783, 784]).ToArray() };
-        return Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
+        var definition = new ScenarioDefinition(basis.Package, [battle], exploration: world) { SaveRecipeRevision = 1 };
+        var seed = saved.Party;
+        var party = new BattleStartInput(seed.Encounter, Members.Select(id => seed.Actors[0] with { Actor = new("ally-" + id) }),
+            seed.MainSeed, seed.ThinkingSeed, seed.Gold, seed.NewBattle,
+            Members.Take(active).Select(id => new ActorRef("ally-" + id)), seed.ItemCustody);
+        var flags = Members.Take(12).Concat(Members.Take(active).Select(id => id + 32)).Concat([67, 68, 774, 783, 784]);
+        var start = OpeningFixture.At(saved, map.Map, new(9, 5), 3, flags, party);
+        return Assert.IsType<SessionStarted>(GameSession.Start(definition, start, RuleCompositions.Sf2())).Session;
     }
 }

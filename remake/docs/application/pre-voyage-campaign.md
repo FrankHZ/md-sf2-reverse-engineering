@@ -56,6 +56,10 @@ when an active ally was defeated. Later dock playback with the six-member varian
 
 ### Showcase starts and continuity
 
+The saved-anchor rows below identify their original evidence. For current development, use the
+[campaign tables](../content/campaign-flags.md) and [pre-session procedure](../verification/debug-port.md#preparing-a-progression-start).
+Check persistence by publishing an actual current record and cold Continuing it.
+
 Choose production New Game, a named controlled scene, or a read-only record for a take.
 The controlled scene files below supply the initial flags, position, facing and text settings.
 The campaign reader uses the flags to select a map setup and rebuild joined and active membership
@@ -73,7 +77,7 @@ the take needs serialized progress or a Continue check. Use a new [fixture journ
 | `slade-join` / [Galam guard controlled start](../../tools/showcase_starts/slade-join.json) | Map16 (4,18), Left, F663 rally setup. Bowie through Kazin are joined and active. Temporary Slade follows through F73, with F5/F37 and the Battle05 guard and result receipts clear. | Step onto the guard trigger at (3,18). Production starts Battle05 and establishes its outcome caller. Existing Debug Auto Victory supplies the controlled victory at the first legal player Movement with no combat rewards. The defeated program, after-program, jewel and single join follow in that order. Stop after Map16 (16,18), Down, and one usable step. [Host observation](../evidence/opening-loop-acceptance.md#slade-join-and-castle-quake-2364). |
 | `castle-quake` / [royal castle controlled start](../../tools/showcase_starts/castle-quake.json) | Map19 (26,27), Down, F507 setup following the two castle warnings. Bowie through Kiwi are joined and active. F74 supplies Astral, the King and Minister. F640 selects Map4 at the exit. F624 and F700 are clear. | Walk south through the castle exit. Keep the first guard exchange and both soldiers' visible falls. The shot ends when both are offscreen, ahead of the F624 latch. Acknowledge the last Map4 line to close the run. [Cast and original sequence](#castle-to-quake-handoff-from-a-player-save-2167) · [Host observation](../evidence/opening-loop-acceptance.md#slade-join-and-castle-quake-2364). |
 | `map16` / independent post-Battle05 field record | Galam row above. The saved party carries 1,072 gold, Sarah's HEAL 1 (13 MP) and Kazin's BLAZE through rank 2 (17 MP). For a planned cast require sufficient MP, an enabled hostile target in range for BLAZE or a living wounded ally in range for HEAL. Use the casters' actual turns. | `galam-learned-magic/slot2.json`, #2167 review copy, v6 settled visit. The earlier short check ends at Battle06 control. [#2357](../evidence/opening-loop-acceptance.md#pre-voyage-showcase-e2e-2357) observes BLAZE 1 and HEAL 1 on this branch. A fresh Map16 field Save remains **Unknown**. |
-| Boarding / independent post-Battle07 field route | Tower return, first quake and docks rows above. Check the actual force and royal bindings, decline once then accept and regain Map14 (40,8) Left control. | `post-battle07-return/slot1.json` is the #1606 legacy v1 `battle07-return` record. BRGN Continue to Map58 was observed. [#2357](../evidence/opening-loop-acceptance.md#pre-voyage-showcase-e2e-2357) observes the same record with the current Debug adapter through captain No and Yes and the first ship step. The #2339 export-specific natural portrait question remains **Unknown**. The [carried castle predecessor](#castle-to-quake-handoff-from-a-player-save-2167) is the evidenced later entry for the quake/dock portion. Exclude the #2329 controlled dock slot with saved Bowie aliases from a natural cast claim. |
+| Boarding / independent post-Battle07 field route | Tower return, first quake and docks rows above. Check the actual force and royal bindings, decline once then accept and regain Map14 (40,8) Left control. | `post-battle07-return/slot1.json` is the #1606 legacy v1 `battle07-return` record. BRGN Continue to Map58 was observed. [#2357](../evidence/opening-loop-acceptance.md#pre-voyage-showcase-e2e-2357) observes the same record with the then-current Debug adapter through captain No and Yes and the first ship step. The #2339 export-specific natural portrait question remains **Unknown**. The [carried castle predecessor](#castle-to-quake-handoff-from-a-player-save-2167) is the evidenced later entry for the quake/dock portion. Exclude the #2329 controlled dock slot with saved Bowie aliases from a natural cast claim. |
 
 ### Worked dock entry
 
@@ -276,8 +280,8 @@ by the nearby return. Natural original reach and hardware-exact audiovisual timi
 The Stage D restart observation used the historical completed Battle07 Map58 recipe with the
 outcome's retained anchor, F507/F74/F640 set and F407/F999 clear. The retained Stage C binary
 could not offer that recipe. The updated process continued the legal Battle01 slot, then saved at
-the new boundary for fresh-process checks. The [legacy reader](opening-session-lifecycle.md#eligibility-and-restoration-recipes)
-still reconstructs the admitted anchor. Current ordinary Save at a settled Map58 aftermath uses
+the new boundary for fresh-process checks. The [former regional reader](opening-session-lifecycle.md#eligibility-and-restoration-recipes)
+reconstructed the admitted anchor in that observation. Current ordinary Save at a settled Map58 aftermath uses
 the [field snapshot](opening-session-lifecycle.md#unified-settled-field-snapshots) and restores the
 captured visit and live landing. Previous route results and failures retain their original scope.
 

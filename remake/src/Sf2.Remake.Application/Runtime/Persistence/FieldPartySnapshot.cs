@@ -1,11 +1,10 @@
 using Sf2.Remake.Application.Content.Scenarios;
-using Sf2.Remake.Application.Gameplay.Sf2;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Runtime.Persistence;
 
-// The same carried values serve recipe saves and exact settled visits.
+// Carried values shared by New Game and settled field visits.
 internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedAlly> Allies,
     IReadOnlyList<string> ActiveAllies, uint MainSeed, uint ThinkingSeed, uint Gold,
     IReadOnlyList<byte> OnceFlags, IReadOnlyList<SavedDeal> Deals, IReadOnlyList<byte> Depot,
@@ -37,9 +36,8 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord);
     }
 
-    internal (BattleStartInput Party, MapPartyLists Lists) Rebuild(ScenarioDefinition definition,
-        IReadOnlyList<int> flags, IReadOnlyDictionary<string, string> names,
-        OpeningSaveData? legacy = null, SaveCompatibility? expected = null, int? priorRecipe = null)
+    internal BattleStartInput Rebuild(ScenarioDefinition definition,
+        IReadOnlyList<int> flags, IReadOnlyDictionary<string, string> names)
     {
         Require(Depot is { Count: <= 64 } && Depot.All(item => item < 127), "save-depot");
         Require(Allies is { Count: > 0 and <= 30 } && flags is { Count: <= 65536 } &&
@@ -58,15 +56,8 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
         Require(names is { Count: <= 30 } && names.All(pair => deployments.ContainsKey(new(pair.Key)) &&
             pair.Value is { Length: > 0 } && NewGameName.Error(pair.Value) is null), "save-name");
         var savedActors = Allies.Select(actor => new ActorRef(actor.Actor)).ToHashSet();
-        Require(savedActors.IsSubsetOf(deployments.Keys), "save-roster");
-        var actors = Allies.Select(saved => Ally(saved, deployments[new(saved.Actor)].ResolveClass(saved.Class).Definition)).ToList();
-        if (priorRecipe is { } prior)
-            actors.AddRange(Sf2HistoricalRoster.Missing(definition, prior, expected!, deployments, savedActors,
-                flags, ActiveAllies.Concat(names.Keys), MainSeed, "save-roster"));
-        else if (legacy is null)
-            Require(savedActors.SetEquals(deployments.Keys), "save-roster");
-        else
-            actors.AddRange(definition.Persistence!.RestoreRoster(definition, legacy, expected!, deployments, savedActors));
+        Require(savedActors.SetEquals(deployments.Keys), "save-roster");
+        var actors = Allies.Select(saved => Ally(saved, deployments[new(saved.Actor)].ResolveClass(saved.Class).Definition)).ToArray();
         var layout = definition.Exploration!.PartyFlags ?? throw new BattleRuleException("save-membership-unavailable", "save.party");
         var lists = MapPartyMembership.Rebuild(flags, layout);
         var members = deployments.Values.Where(row => row.Initialization?.AllyPartyMember is not null)
@@ -76,11 +67,10 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
         Require(Allies.Where(actor => ActiveAllies.Contains(actor.Actor)).All(actor => !actor.Absent), "save-active-absence");
         Require(members.TryGetValue(0, out var leader) &&
             Allies.SingleOrDefault(actor => actor.Actor == leader) is { Hp: > 0, Absent: false, Initialized: true }, "save-leader");
-        var party = new BattleStartInput(Encounter, actors, MainSeed, ThinkingSeed, Gold,
+        return new BattleStartInput(Encounter, actors, MainSeed, ThinkingSeed, Gold,
             new("opening-new-game", "source-initialization", "", Difficulty, false, true, true,
                 AllyAutoBattle, OpponentControl, MissingCandidateAllyWord) { Origin = BattleStartOrigin.NewGame },
             ActiveAllies.Select(id => new ActorRef(id)), new(OnceFlags, Deals.ToDictionary(deal => deal.Item, deal => deal.Count), Depot));
-        return (party, lists);
     }
 
     internal bool SameValues(FieldPartySnapshot other) =>

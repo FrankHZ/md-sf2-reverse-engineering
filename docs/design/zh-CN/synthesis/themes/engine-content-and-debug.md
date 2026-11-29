@@ -28,10 +28,10 @@
 
 ### 1.4 核对旧存档或安全测试冷启动续玩（隔离副本 vs 完整旅程）
 
-- **快速验证只读存档副本：** 先把要查的旧存档复制一份到运行目录之外，再用 `debug_dev.py --save <副本路径>` 启动。游戏会直接恢复该存档局面、跳过标题与女巫界面，且不改动原始副本；若测试中需要验证“保存”输出，可加 `--save-output`，让游戏把新存档写到日志旁的独立 `staged-save.json`。
+- **快速验证只读存档副本：** 先把当前仍受支持的存档复制一份到运行目录之外，再用 `debug_dev.py --save <副本路径>` 启动。游戏会直接恢复该存档局面、跳过标题与女巫界面，且不改动原始副本；若测试中需要验证“保存”输出，可加 `--save-output`，让游戏把新存档写到日志旁的独立 `staged-save.json`。
 - **测试完整女巫读档与跨进程续玩：** 若要按真实玩家流程走完女巫选槽、游戏内保存、退出再冷启动读档，先用 `debug_dev.py --entry --journey --fixture-slot <slotN.json>` 把带编号的测试存档复制到全新运行的隔离目录，操作保存并正常退出后，再新建同级 `--run-dir` 并用 `debug_dev.py --entry --continue-journey <首次运行目录>` 续接。
 - **预期结果与限制：** `--save` 遇到损坏或不兼容的存档会直接报错拒绝，不会偷偷修补剧情标记，关闭错误面板后该调试实例直接退出。所有自动化调试运行（`local/runs/`）与真实玩家存档目录（`local/player-data/saves/<profile>/`）保持严格隔离。
-- **技术来源：** [玩家档案、测试夹具与运行目录（英文源）](../../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) · [历史开局名册兼容性（英文源）](../../../../../remake/docs/application/battle-save-and-continue.md#continuing-across-historical-opening-rosters)。
+- **技术来源：** [玩家档案、测试夹具与运行目录（英文源）](../../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) · [战斗存读档（英文源）](../../../../../remake/docs/application/battle-save-and-continue.md#shared-snapshot-boundary)。
 
 ### 1.5 录制“无背景音乐、保留音效”的演示视频
 
@@ -70,15 +70,17 @@
 
 ### 当前支持的常规存读档边界
 
-- **场地存档与教堂记录：** 稳定可步行探索状态支持统一 v6 场地快照保存（同时保留旧版 v1/v3 锚点存档的读取）。乘载具中、演出进行中、商店/服务界面内或移动尚未停稳时拒绝保存。
-- **战斗存档：** 未结束的连贯战役战斗中，在轮到己方成员且处于移动选择前停稳状态时可保存，读档后直接回到该成员本次行动的移动选择。与原版读一次即失效的中断存档不同，重制版战斗续玩可重复读取；动画中、敌方行动中或动作执行中途拒绝保存。
+- **场地存档与教堂记录：** 稳定可步行探索状态支持统一 v6 场地快照保存。乘载具中、演出进行中、商店/服务界面内或移动尚未停稳时拒绝保存。
+- **开始新游戏：** 先写入 v1 `new-game` 初始档，再执行一次 Map3 的入场程序。
+- **战斗存档：** v2/v4/v5 可保存未结束的连贯战役战斗中，在轮到己方成员且处于移动选择前停稳状态时可保存，读档后直接回到该成员本次行动的移动选择。与原版读一次即失效的中断存档不同，重制版战斗续玩可重复读取；动画中、敌方行动中或动作执行中途拒绝保存。
 - **明确不包含：** 目前没有自动存档、云同步、剧情脚本中途挂起，也不支持直接导入原版 Mega Drive SRAM。
 
 ### 修改内容后，旧存档会怎样？
 
-每次读档前都会核对格式版本、校验和、兼容内容包/规则标识以及历史名册版本：
+每次读档前都会核对格式版本、校验和、兼容内容包/规则标识以及已安装内容的名册版本：
 
-- **支持的历史名册前向升级：** 旧版场地或战斗存档（历史名册修订 1–10 及后续已接受扩展）在新包续玩时，会自动为新加入名册的角色做初始成长，同时完好保留旧成员的等级、属性、装备、剧情标记与双路随机数。
+- **已退役的格式：** 区域场地 v1/v3 和较低的名册修订版已停止支持。续玩要求存档名册与已安装内容一致。不受支持的存档会阻止备份恢复和普通覆盖。
+- **开发验证起点：** 按[战役标记及分章表（英文源）](../../../../../remake/docs/content/campaign-flags.md)声明会话开始前的状态。验证存读档时，通过游戏正常保存，再用新进程续玩该档。
 - **不兼容改动会明确拒绝：** 若内容调整破坏了兼容性校验或删掉了存档引用的定义，读档会直接给出错误提示而不会勉强载入损坏队伍；日常覆盖槽位时也会自动把上一版主档轮转为相邻 `.bak` 备份。
 - **真实存档与调试隔离：** 玩家日常存档放在 `local/player-data/saves/<profile>/`（迁移前独立备份放 `local/player-data/backups/`），只读回归存档夹具放 `local/player-data/fixtures/<scenario>/slotN.json`，所有自动化调试运行必须落在 Git 仓库外的全新 `local/runs/<owner>/<run>/`。
 
@@ -120,7 +122,7 @@
 | --- | --- | --- | --- |
 | 改配置还是改引擎代码？ | 内容校验、配置档与确定性规则 | [玩法规则（英文源）](../../../../../remake/docs/domain/gameplay-rules.md) · [配置与信任（英文源）](../../../../../remake/docs/content/profiles-and-trust.md) · [战役物品（英文源）](../../../../../remake/docs/content/campaign-items.md) | 仅可在对应配置档实际开放的字段内修改（如独立样例包非诅咒武器的 `attackBonus`/射程及同步初始 `attack`）；私密战役道具与售价须经所属生成管线重建，不可手改权威输入；不支持的能力在载入或运行触发时拒绝。 |
 | 谁管状态、确定性靠什么？ | 单一核心会话、模块化单体与可抛弃呈现层 | [实现架构（英文源）](../../../../../remake/docs/architecture.md) · [ADR 0019（英文源）](../../../../decisions/0019-state-and-content-driven-remake-engine.md) · [会话与程序（英文源）](../../../../../remake/docs/application/session-and-programs.md) | 仅在内容、规则版本、初始状态、随机种子及包含逻辑时钟与演出/音乐完成顺序在内的完整语义指令流全一致时保证确定性；物理按键时机、焦点、帧节奏、录屏画面、跨版本或手工改档均不保证一致。 |
-| 旧存档兼容与怎样防覆盖？ | 统一场地 v6 快照、战斗存读档与档案隔离 | [开局生命周期（英文源）](../../../../../remake/docs/application/opening-session-lifecycle.md) · [战斗存读档（英文源）](../../../../../remake/docs/application/battle-save-and-continue.md) · [本地私密输入（英文源）](../../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) | 支持停稳场地/战斗保存、`.bak` 自动备份与历史名册 1–10+ 前向升级；无自动存档、云同步、脚本中途保存或原版 SRAM 导入。 |
+| 旧存档兼容与怎样防覆盖？ | 统一场地 v6 快照、战斗存读档与档案隔离 | [开局生命周期（英文源）](../../../../../remake/docs/application/opening-session-lifecycle.md) · [战斗存读档（英文源）](../../../../../remake/docs/application/battle-save-and-continue.md) · [本地私密输入（英文源）](../../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) | 支持新游戏 v1、场地 v6、战斗 v2/v4/v5 和轮转 `.bak` 备份。历史名册升级和退役格式已停止支持。 |
 | 调试从哪起、怎么隔离与录屏？ | 本地 v2 端口、`debug_dev.py`、仅音效录屏与本地导出 | [调试端口（英文源）](../../../../../remake/docs/verification/debug-port.md) · [航前调试起点（英文源）](../../../../../remake/docs/application/pre-voyage-campaign.md#proposed-non-battle-debug-starts) · [音频录制（英文源）](../../../../../remake/docs/godot/audio.md#effects-only-recording) · [Windows 候选包（英文源）](../../../../../remake/docs/windows-local-candidate.md) | 玩家默认关闭；Windows 默认隐藏桌面 + 静音；起点互斥、无作弊改值指令；非 Windows 须 `--foreground`；录屏上限 54,000 帧 @ 60 fps 且须配 `--audio`。 |
 | 原版 ROM 里的调试菜单呢？ | 原版静态调试控制流合同 | [原版调试控制流（英文源）](../../../contracts/system/debug-control-flow.md) | 仅属**已确认静态**原版结构证据；自然触发、界面与运行效果仍为**未知**，与重制现代调试完全分立。 |
 

@@ -86,7 +86,7 @@ additional recording used to escape selector ambiguity. Treat those costs differ
 ### A2 — P2: the next mine needs live-room persistence, not a wider Creed whitelist
 
 **Confirmed boundary, not a defect in accepted Stage1.**
-[Sf2CreedRestore](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2CreedRestore.cs) captures only
+[Sf2CreedRestore](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/43ada325c14b860cb10aa219e4d6179986b36f44/remake/src/Sf2.Remake.Application/Gameplay/Sf2/Sf2CreedRestore.cs) captures only
 Map33 with F784/785/786/787 and admits the F784/F786 room definitions. It retains the actually loaded
 population, layout deltas, physical actors, aliases, current list and following. Its local graph
 requires unique current-list slots, no follow cycle and no leader on physical0. Those are finite
@@ -102,7 +102,7 @@ or normalize that source alias merely because the Creed snapshot disallows it. T
 source consumers; completed remake mine execution remains **Unknown**.
 
 **Owner / minimum extension.** The Stage2 Map30 slice under #1818 owns its recipe and acceptance;
-[Sf2OpeningRestore](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OpeningRestore.cs),
+[Sf2OpeningRestore](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/43ada325c14b860cb10aa219e4d6179986b36f44/remake/src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OpeningRestore.cs),
 `Sf2CreedRestore` and [SavedFieldScene](../../src/Sf2.Remake.Application/Runtime/Persistence/SavedFieldScene.cs)
 are persistence dependencies. Reuse the payload where it expresses settled progress, but keep
 context-specific admissibility in SF2 policy. Extract only the responsibility both real consumers
@@ -122,7 +122,7 @@ all-map persistence project or a blocker to unrelated design.**
 ### A3 — P2: older readers classify a new optional save field as corruption
 
 **Confirmed source classification and payload shape; Inferred user-facing loss path.**
-[OpeningSaveData.FieldScene](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSaveData.cs)
+[OpeningSaveData.FieldScene](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/43ada325c14b860cb10aa219e4d6179986b36f44/remake/src/Sf2.Remake.Application/Runtime/Persistence/OpeningSaveData.cs)
 uses `JsonIgnore(WhenWritingNull)`: normal field-v1 writes omit the property when no scene is captured.
 Independent decoding of the retained English Fairy and bilingual recruited Map33 slots found
 populated `fieldScene` objects; both languages' outside Map67 and mine-approach Map68 slots omit it.

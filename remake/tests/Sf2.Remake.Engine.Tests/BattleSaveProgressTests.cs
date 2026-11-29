@@ -307,5 +307,5 @@ public sealed class BattleSaveProgressTests
 
     internal static ScenarioDefinition Replace(ScenarioDefinition basis, BattleDefinition encounter) =>
         new(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter ? encounter : e),
-            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { Persistence = new Sf2OpeningRestore() };
+            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
 }

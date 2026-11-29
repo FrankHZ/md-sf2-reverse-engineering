@@ -175,22 +175,22 @@ public sealed class FollowerTransferTests
         var world = initial.Exploration!;
         world = world.WithEntity(world.AllEntities.Single(e => e.Follower is not null) with { Motion = Moving(new(8, 8)) });
         var current = Snapshot(initial, world);
-        Assert.Equal("save-entity-unsettled", OpeningSave.Query(definition, current, RuleCompositions.Sf2()).Error);
+        Assert.Equal("field-visit-action-pending", SettledFieldSnapshot.Query(definition, current, RuleCompositions.Sf2()).Error);
         current = MapTransfer.Apply(definition, current, world.Map, new(32, 13), 1,
             MapLoadMode.Preserve, current.Story, [], RuleCompositions.Sf2());
         // MapTransfer publishes MapLoaded; its on-load caller still owns control until it returns.
-        Assert.False(OpeningSave.Query(definition, current, RuleCompositions.Sf2()).Allowed);
+        Assert.False(SettledFieldSnapshot.Query(definition, current, RuleCompositions.Sf2()).Allowed);
         current = ProgramRunner.Run(definition, current, [], RuleCompositions.Sf2()).Snapshot;
-        Assert.True(OpeningSave.Query(definition, current, RuleCompositions.Sf2()).Allowed);
+        Assert.True(SettledFieldSnapshot.Query(definition, current, RuleCompositions.Sf2()).Allowed);
         var moved = ExplorationDispatcher.Submit(definition, current, new Move(ExplorationDirection.South), RuleCompositions.Sf2());
         Assert.Null(moved.Failure);
-        Assert.False(OpeningSave.Query(definition, moved.Snapshot, RuleCompositions.Sf2()).Allowed);
+        Assert.False(SettledFieldSnapshot.Query(definition, moved.Snapshot, RuleCompositions.Sf2()).Allowed);
     }
 
     private static (ScenarioDefinition Definition, SessionSnapshot Snapshot) Start(bool joined = true)
     {
-        var (definition, data) = OpeningRestoreTests.Fixture(joined);
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
+        var (definition, data) = OpeningFixture.Create(joined);
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
         return (definition, session.Current);
     }
 

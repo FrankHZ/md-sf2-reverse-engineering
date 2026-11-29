@@ -28,7 +28,7 @@ public sealed class BattleSaveEligibilityTests
         Assert.NotSame(current.Story.FieldPlayer!.RetainedAllies![0].SourceLoadout!.Items, first.Story.Player.RetainedAllies[0].SourceLoadout!.Items);
         Assert.Equal("save-stale-revision", BattleSave.Capture(definition, current, rules, Guid.NewGuid(), current.Revision).Error);
         Assert.Equal("save-stale-revision", BattleSave.Capture(definition, current, rules, current.SessionId, current.Revision - 1).Error);
-        Assert.False(OpeningSave.Query(definition, current, rules).Allowed);
+        Assert.Equal("field-snapshot-busy", SettledFieldSnapshot.Query(definition, current, rules).Error);
     }
 
     [Fact]

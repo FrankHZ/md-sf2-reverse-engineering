@@ -29,15 +29,8 @@ public sealed record OpeningSaveData(SaveCompatibility Compatibility, string Rec
     short StepCounter, string EgressMap, int TextCursor, ExplorationTextSettings TextSettings,
     byte FadePeriod, SavedMusic Music, byte Difficulty, bool AllyAutoBattle, bool OpponentControl)
 {
+    internal const string NewGameRecipe = "new-game";
     public IReadOnlyList<byte> Depot { get; init; } = [];
-    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public SavedFieldScene? FieldScene { get; init; }
-    // Missing in older v1 records means primary. Preserve their wire shape for primary saves.
-    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public byte Layer { get; init; }
-    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public SavedRaft? Raft { get; init; }
-    // Optional on disk for compatible pre-naming version1 saves; all new writes include it.
     public IReadOnlyDictionary<string, string> Names { get; init; } = new Dictionary<string, string>();
 }
 public sealed record SavedRaft(string Map, int X, int Y)
@@ -52,31 +45,4 @@ public sealed record SavedRaft(string Map, int X, int Y)
             throw new BattleRuleException("save-raft-berth", "save.raft");
         return new(new(Map), new(X, Y));
     }
-}
-public sealed record SaveLocation(string Recipe, FieldReturnAnchor Anchor, string Description);
-public sealed record SaveAvailability(Guid SessionId, long Revision, SaveLocation? Location, string? Error)
-{
-    public bool Allowed => Error is null && Location is not null;
-}
-public sealed record SaveCapture(OpeningSaveData? Data, string? Error);
-
-internal interface IOpeningRestorePolicy
-{
-    int FieldRecipeRevision { get; }
-    IReadOnlyList<BattleActorStartInput> RestoreRoster(ScenarioDefinition definition, OpeningSaveData data,
-        SaveCompatibility expected, IReadOnlyDictionary<ActorRef, BattleDeploymentDefinition> deployments,
-        IReadOnlySet<ActorRef> saved);
-    SavedBattleStory UpgradeBattleRoster(ScenarioDefinition definition, BattleSaveData data,
-        EngineBattleState battle, SaveCompatibility expected);
-    SaveLocation InitialLocation(ScenarioDefinition definition, ExplorationStartInput start);
-    ExplorationStartInput? InitialStart(ScenarioDefinition definition, OpeningSaveData data, BattleStartInput party);
-    StoryState? RecordAtChurch(ScenarioDefinition definition, ExplorationState field, StoryState story);
-    void ValidateRegisters(OpeningSaveData data, ExplorationDefinition? world = null);
-    bool CanDiscardEntityProgram(ExplorationState world, ExplorationEntity entity, IReadOnlyList<int> flags);
-    SavedFieldScene? CaptureScene(ScenarioDefinition definition, ExplorationState world, IReadOnlyList<int> flags);
-    SaveLocation Select(ScenarioDefinition definition, FieldReturnAnchor player, IReadOnlyList<int> flags,
-        FieldReturnAnchor? anchor, string? savedRecipe = null);
-    ExplorationState Rebuild(ScenarioDefinition definition, SaveLocation location, BattleStartInput party,
-        IReadOnlyList<int> flags, RaftBerth? raft, out IReadOnlyList<int> enteredFlags, byte layer = 0,
-        SavedFieldScene? scene = null);
 }

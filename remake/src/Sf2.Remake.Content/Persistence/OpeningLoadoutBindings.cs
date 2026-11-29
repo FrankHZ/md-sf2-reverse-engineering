@@ -1,5 +1,4 @@
 using Sf2.Remake.Application.Content.Scenarios;
-using Sf2.Remake.Application.Gameplay.Sf2;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.Application.Runtime.Exploration;
@@ -48,9 +47,9 @@ internal static class OpeningLoadoutBindings
         return new(admitted.Package, encounters, source, egress.World, admitted.BattleScenes, admitted.EncounterStarts.Values,
             admitted.EncounterScenes.Values, admitted.BattleStory, BattleStartOrigin.NewGame)
         {
-            Persistence = new Sf2OpeningRestore(encounters.SelectMany(encounter => encounter.Deployments)
+            SaveRecipeRevision = encounters.SelectMany(encounter => encounter.Deployments)
                 .Where(row => row.Faction == BattleFaction.Ally).Select(row => row.Initialization?.AllyPartyMember).Distinct().Count() switch
-                { 30 => 11, 20 => 10, 19 => 9, 18 => 8, 17 => 7, 16 => 6, 12 => 5, 11 => 4, 10 => 3, 9 => 2, _ => 1 }),
+                { 30 => 11, 20 => 10, 19 => 9, 18 => 8, 17 => 7, 16 => 6, 12 => 5, 11 => 4, 10 => 3, 9 => 2, _ => 1 },
             DefeatFallback = (new("map-0"), openingMap),
             FieldPreparation = preparation,
         };

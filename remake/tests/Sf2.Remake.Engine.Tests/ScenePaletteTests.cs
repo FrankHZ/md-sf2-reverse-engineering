@@ -50,7 +50,7 @@ public sealed class ScenePaletteTests
         Assert.NotEqual(scene.Terrain[scene.Resource.Slot(0, 0)], scene.Terrain[scene.Resource.Slot(1, 0)]);
         Assert.Equal(0, scene.ActorOffset);
         Assert.False(session.Current.CanWaitAtInput);
-        Assert.False(session.QuerySave().Allowed);
+        Assert.False(session.QueryFieldSnapshot().Allowed);
         Assert.NotNull(Send(session, new CompletePresentation(wait.Token, PresentationCueKind.ScenePalette)).Failure);
         Assert.Same(before, session.Current);
         Accept(session, new AdvanceSimulation(wait.Token, 9));
@@ -64,7 +64,7 @@ public sealed class ScenePaletteTests
         Assert.IsType<SceneEndWait>(session.Current.Story.Wait);
         Assert.Null(session.Current.Story.Display!.Scene);
         Assert.False(session.Current.CanWaitAtInput);
-        Assert.False(session.QuerySave().Allowed);
+        Assert.False(session.QueryFieldSnapshot().Allowed);
         Assert.Same(before.Exploration!.Party, session.Current.Exploration!.Party);
         Assert.Equal(before.Story.SimulationTick + 20, session.Current.Story.SimulationTick);
     }
@@ -98,7 +98,7 @@ public sealed class ScenePaletteTests
         var result = Send(session, new CompletePresentation(wait.Token, PresentationCueKind.ScenePalette));
         Assert.Equal("field-display-not-visible", result.Failure!.Code);
         Assert.False(session.Current.CanWaitAtInput);
-        Assert.False(session.QuerySave().Allowed);
+        Assert.False(session.QueryFieldSnapshot().Allowed);
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public sealed class ScenePaletteTests
             var scene = session.Current.Story.Display!.Scene!;
             Assert.Equal(expected, scene.ActorOffset);
             Assert.Equal(scene.Resource.Base.Select(word => ScenePaletteState.Offset(word, expected)), scene.Terrain);
-            Assert.False(session.QuerySave().Allowed);
+            Assert.False(session.QueryFieldSnapshot().Allowed);
             Accept(session, new CompletePresentation(fade.Token, fade.Kind));
         }
         Assert.IsType<SceneEndWait>(session.Current.Story.Wait);

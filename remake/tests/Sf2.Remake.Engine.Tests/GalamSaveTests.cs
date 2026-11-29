@@ -19,19 +19,18 @@ public sealed class GalamSaveTests
     public void ContinueKeepsTheChangedDefaultVisitAndRecordPublishesItsSeparateRefuge()
     {
         var session = Start(includeChurch: true);
-        Assert.Equal("ms-map16", Capture(session).FieldScene!.Setup);
 
         Accept(session, new Move(ExplorationDirection.East));
-        Assert.Equal("save-busy", session.QuerySave().Error);
+        Assert.Equal("field-snapshot-busy", session.QueryFieldSnapshot().Error);
         FieldEgressTests.Settle(session);
         Assert.Contains(663, session.Current.Story.Flags);
 
         var saved = Capture(session);
-        Assert.Equal("ms-map16", saved.FieldScene!.Setup);
-        Assert.DoesNotContain("entity-129", saved.FieldScene.Aliases.Keys);
-        Assert.Contains(saved.FieldScene.Actors, actor => actor.Entity == "entity-129" && !actor.Visible);
-        Assert.Equal("map-43", saved.EgressMap);
-        Assert.DoesNotContain(399, saved.Flags);
+        Assert.Equal("ms-map16", saved.Snapshot.Visit.Body.Setup!.Value);
+        Assert.DoesNotContain("entity-129", saved.Snapshot.Visit.Aliases.Keys.Select(id => id.Value));
+        Assert.Contains(saved.Snapshot.Visit.Actors, actor => actor.Entity.Value == "entity-129" && !actor.Visible);
+        Assert.Equal("map-43", saved.Snapshot.Registers.EgressMap.Value);
+        Assert.DoesNotContain(399, saved.Snapshot.Registers.Flags);
 
         var continued = Restore(session, saved);
         var before = continued.Current;
@@ -39,27 +38,18 @@ public sealed class GalamSaveTests
         Assert.True(before.Exploration.TryResolveEntity(new("entity-128"), out var resident));
         Assert.Equal(new MapPosition(25, 6), resident.Position);
         Assert.False(before.Exploration.TryResolveEntity(new("entity-129"), out _));
-        Assert.Equal("ms-map16", Capture(continued).FieldScene!.Setup);
-        Assert.Equal("save-field-scene-context", Reject(session, saved with
-        {
-            FieldScene = saved.FieldScene with { Setup = "unknown" },
-        }));
-        Assert.Equal("save-field-scene-actor", Reject(session, saved with
-        {
-            FieldScene = saved.FieldScene with { Setup = "ms-map16-flag663" },
-        }));
-
-        var offer = continued.QueryChurchSave();
+        Assert.Equal("ms-map16", Capture(continued).Snapshot.Visit.Body.Setup!.Value);
+        var offer = continued.QueryFieldSnapshot(church: true);
         Assert.True(offer.Allowed);
         Assert.Same(before, continued.Current);
-        Assert.Equal("save-stale-revision", continued.RecordChurchSave(offer.SessionId, offer.Revision - 1,
+        Assert.Equal("save-stale-revision", continued.RecordChurchSnapshot(offer.SessionId, offer.Revision - 1,
             _ => throw new InvalidOperationException("Stale Record reached publication")).Error);
-        var candidate = continued.RecordChurchSave(offer.SessionId, offer.Revision, _ => false);
-        Assert.Equal("map-16", candidate.Data!.EgressMap);
-        Assert.Contains(399, candidate.Data.Flags);
+        var candidate = continued.RecordChurchSnapshot(offer.SessionId, offer.Revision, _ => false);
+        Assert.Equal("map-16", candidate.Data!.Snapshot.Registers.EgressMap.Value);
+        Assert.Contains(399, candidate.Data.Snapshot.Registers.Flags);
         Assert.Same(before, continued.Current);
 
-        var committed = continued.RecordChurchSave(offer.SessionId, offer.Revision, _ => true);
+        var committed = continued.RecordChurchSnapshot(offer.SessionId, offer.Revision, _ => true);
         Assert.Equal(Refuge, Sf2OutcomeReturnPolicy.FindEgress(continued.Definition, continued.Current.Story.EgressMap!));
         Assert.Contains(399, continued.Current.Story.Flags);
         var recordReader = Restore(continued, committed.Data!);
@@ -70,22 +60,14 @@ public sealed class GalamSaveTests
     }
 
     [Fact]
-    public void FreshAlternateVisitRequiresItsSceneAndOnlyRecordRequiresTheRefuge()
+    public void FreshAlternateVisitCanContinueWithoutAChurchSavepoint()
     {
         var session = Start(includeChurch: false, freshAlternate: true);
         var saved = Capture(session);
-        Assert.Equal("ms-map16-flag663", saved.FieldScene!.Setup);
-        Assert.Equal("save-location-unavailable", session.QueryChurchSave().Error);
-        Assert.Equal("save-field-scene-required", Reject(session, saved with { FieldScene = null }));
-        Assert.Equal("save-field-scene-actor", Reject(session, saved with
-        {
-            FieldScene = saved.FieldScene with { Setup = "ms-map16" },
-        }));
-        Assert.Equal("save-location-unavailable", Reject(session, saved with { Flags = [.. saved.Flags, 530] }));
-        Assert.Equal("save-location-unavailable", Reject(session, saved with { Flags = [.. saved.Flags, 999] }));
-
+        Assert.Equal("ms-map16-flag663", saved.Snapshot.Visit.Body.Setup!.Value);
+        Assert.Equal("save-location-unavailable", session.QueryFieldSnapshot(church: true).Error);
         var continued = Restore(session, saved);
-        Assert.Equal("ms-map16-flag663", Capture(continued).FieldScene!.Setup);
+        Assert.Equal("ms-map16-flag663", Capture(continued).Snapshot.Visit.Body.Setup!.Value);
         Assert.True(continued.Current.Exploration!.TryResolveEntity(new("entity-128"), out var resident));
         Assert.Equal(new MapPosition(26, 4), resident.Position);
     }
@@ -128,23 +110,20 @@ public sealed class GalamSaveTests
         }
     }
 
-    private static OpeningSaveData Capture(GameSession session)
+    private static FieldSnapshotData Capture(GameSession session)
     {
         var snapshot = session.Current;
-        var capture = session.CaptureSave(snapshot.SessionId, snapshot.Revision);
+        var capture = session.CaptureFieldSnapshot(snapshot.SessionId, snapshot.Revision);
         Assert.Null(capture.Error);
-        return Assert.IsType<OpeningSaveData>(capture.Data);
+        return Assert.IsType<FieldSnapshotData>(capture.Data);
     }
 
-    private static GameSession Restore(GameSession session, OpeningSaveData data) =>
-        Assert.IsType<SessionStarted>(GameSession.Restore(session.Definition, data, session.Rules)).Session;
-
-    private static string Reject(GameSession session, OpeningSaveData data) =>
-        Assert.IsType<SessionStartFailed>(GameSession.Restore(session.Definition, data, session.Rules)).Failure.Code;
+    private static GameSession Restore(GameSession session, FieldSnapshotData data) =>
+        Assert.IsType<SessionStarted>(GameSession.RestoreField(session.Definition, data, session.Rules)).Session;
 
     private static GameSession Start(bool includeChurch, bool freshAlternate = false, MapPosition? position = null)
     {
-        var (original, data) = OpeningRestoreTests.Fixture();
+        var (original, data) = OpeningFixture.Create();
         var source = original.Exploration!;
         var sample = source.Maps[new("map-3")];
         var map = new ExplorationMapDefinition(Town, sample.Layout, sample.Traversal,
@@ -173,12 +152,11 @@ public sealed class GalamSaveTests
         var world = new ExplorationDefinition(source.Maps.Values.Append(map), programs, provenance: source.Provenance,
             partyFlags: source.PartyFlags, visuals: visuals);
         var definition = new ScenarioDefinition(original.Package, original.Encounters.Values, exploration: world)
-            { Persistence = new Sf2OpeningRestore() };
+            { SaveRecipeRevision = 1, DefeatFallback = (new("map-43"), new("map-3")) };
         var rules = RuleCompositions.Sf2();
-        var opening = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, rules)).Session.Current;
         var start = new ExplorationStartInput(Town, new("entity-0"), position ?? new(24, 7), (byte)(position is null ? 2 : 1), 32,
-            freshAlternate ? [.. opening.Story.Flags, 663] : opening.Story.Flags,
-            opening.Exploration!.Party, display: opening.Story.Display, textSettings: opening.Story.TextSettings,
+            freshAlternate ? [.. data.Flags, 663] : data.Flags,
+            data.Party, display: data.Display, textSettings: data.TextSettings,
             stepCounter: data.StepCounter, egressMap: new("map-43"));
         return Assert.IsType<SessionStarted>(GameSession.Start(definition, start, rules)).Session;
     }

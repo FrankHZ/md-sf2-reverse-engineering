@@ -145,7 +145,7 @@ public sealed class LocalizationDisplayTests
     {
         var session = ExplorationTextWaitTests.StartFieldText("{NAME;0}{W1}");
         var definition = new Sf2.Remake.Application.Content.Scenarios.ScenarioDefinition("named-text",
-            OpeningRestoreTests.Fixture().Definition.Encounters.Values, exploration: session.Definition.Exploration);
+            OpeningFixture.Create().Definition.Encounters.Values, exploration: session.Definition.Exploration);
         var current = session.Current;
         var named = current.WithStory(new StoryState(cursor: current.Story.Cursor, textSettings: current.Story.TextSettings,
             logicalText: current.Story.LogicalText, logicalView: current.Story.LogicalView, portraitWindow: current.Story.PortraitWindow,
