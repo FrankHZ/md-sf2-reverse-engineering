@@ -1,9 +1,19 @@
 # Private media production and publication
 
 The [tracked selection](metadata/selection.json) now reads four runtime roles through the canonical
-media junction. Debug, the metadata projection and the Windows exporter have consumed this selection.
-The relocated Release restored a disposable save through ordinary Continue. Keep the previous version available for
-rollback. The incremental publisher still operates in disposable checkout-local storage.
+media junction. Debug, the metadata projection ([current-media.tsv](metadata/current-media.tsv))
+and the Windows exporter have consumed this selection, and the relocated Release restored a
+disposable save through ordinary Continue. Keep the previous version available for rollback.
+Start with the [asset production guide](asset-production-guide.md) for task-oriented specifications,
+current coverage, and supported daily edit workflows.
+
+> **Executed vs. planned boundary:** Canonical `private-media/` relocation, the shared `media`
+> junction, four-role `selection.json`, `remake_media_metadata` projection, and the Windows/Debug
+> resolver are accepted on `main`. The incremental publisher (`sf2tool.remake_media_pilot`) remains
+> a **bounded checkout-local pilot** covering Witch `numeral.png` and Witch command `10` / timer
+> `C1` loop points—not a unified one-click publisher across all asset families; wider families still
+> use their specialist producers before custodian publication.
+
 [#2370](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2370) has High rigor because
 a producer, two kinds of launch, multiple checkouts and irreversible source retirement share these inputs.
 

@@ -5,9 +5,11 @@ prepared private worlds/scene documents; it does not reopen a ROM or reconstruct
 asset catalog. [Profiles and trust](profiles-and-trust.md) owns runtime admission and redistribution.
 [Godot](../godot/presentation.md) owns disposable rendering, not source provenance.
 
-The [asset inventory](asset-inventory.md) routes each resource family from its source and prepared
-version to the registered selection, actual consumer and bounded evidence. Use the
-[registered selections](asset-inventory.md#registered-selections) for current package identity.
+Start with the [asset production guide](asset-production-guide.md) for per-family specifications,
+current four-role coverage, and supported daily image/audio workflows. Use the tracked
+[four-role selection](metadata/selection.json) and [current-media.tsv](metadata/current-media.tsv)
+for active runtime bindings, and the [asset inventory](asset-inventory.md) to trace source,
+prepared library and historical `derived/issue2xxx` package provenance.
 
 ## Controlled opening scene package (#2250)
 
