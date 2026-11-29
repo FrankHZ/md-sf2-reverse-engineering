@@ -24,15 +24,19 @@ readability, input safety, and pacing
 
 ## 2. Core Screens Along the Player's Journey
 
-Every screen gives one clear active focus (gold highlight and marker alongside text/icon cues),
-keeps unavailable options visible with an explicit reason instead of silent refusal, and avoids
-letting one accidental press spend gold, overwrite a save, or end a turn.
+Every screen aims to give one clear active focus (gold highlight and marker alongside text/icon
+cues), keep unavailable options visible with an explicit reason instead of silent refusal, and
+guard irreversible commitments with context-appropriate confirmations (such as gold previews before
+purchases, Cancel-first overwrite/unsaved-progress prompts, and target previews before
+Attack/Magic/Item/Give/Drop, while battle **Stay** intentionally commits in one step).
 
 ### Opening, Title, and Witch Save Slots
 
-- **Opening → Title → Witch:** The storm opening leads into Title and the Witch save screen
-  (opening and Witch have their own dedicated entry controls and can be skipped cleanly into Title
-  or slot selection).
+- **Opening → Title → Witch:** The storm opening leads into Title and the Witch screen. Opening
+  and Witch keep their own dedicated entry controls (distinct from global Cancel dialogue skip):
+  skipping the opening hands off to Title, and skipping the Witch's greeting with the displayed
+  shortcut enters **her action menu** (New Game, Continue, Copy, Delete), after which choosing an
+  action opens save-slot selection.
 - **New Game, Continue, Copy, Delete:** Starting a New Game picks an empty (or explicitly confirmed
   overwrite) slot and lets you name the protagonist (up to 7 ASCII characters, or default if left
   blank). New Game does **not** yet offer difficulty or enemy-strategy settings.
@@ -43,11 +47,15 @@ letting one accidental press spend gold, overwrite a save, or end a turn.
   **Search** (or face a chest/sign/bookshelf) to inspect, press `X` (or gamepad East) on open
   ground to open the four-way **Adventure** menu (**Party**, **Magic**, **Item**, **Search**), or
   press `E` (Right Stick →) to open **Party** directly.
-- **Pre-voyage objective guidance and pickup glints:** When **Modern guidance** is on (default On),
-  a quiet two-line text box shows your current story-disclosed goal and next step during free
-  exploration—hiding automatically during dialogue, cutscenes, services, and battle—and unclaimed
-  field pickups show subtle glints. Current text guidance covers **New Game through boarding the
-  ship**; extending it to Parmecia and through Battle26 (`#2436`) is still pending.
+- **Objective text vs. field pickup glints:** Both aids share the **Modern guidance** toggle
+  (default On), but their coverage rules are separate. The quiet two-line **objective text** box
+  shows your current story-disclosed goal and next step during free exploration (hiding during
+  dialogue, cutscenes, services, and battle) and covers **New Game through boarding the ship**
+  (extending objective text to Parmecia and through Battle26 under `#2436` is still pending).
+  **Field pickup glints** are queried independently from each map's unclaimed item placements
+  subject to collection flags, current traversal area, and foreground/roof occlusion during open
+  field control (this shared mechanism is not limited to pre-boarding maps, though not every later
+  pickup across the campaign has been individually observed).
 
 ### Dialogue, Portraits, and Skipping
 
@@ -128,10 +136,14 @@ rule:
   and Settings each reflow using their own space—rather than blindly scaling every control by one
   fixed factor. Shop and Church service lists remain a planned follow-up for Large text sizing.
 - **Three separate pacing controls:**
-  1. **Hold speed (`Shift`, default `1.5×`, selectable up to `3×`):** Speeds eligible exploration
-     and battle motion/playback while held and returns to `1×` on release without altering audio
-     pitch, text reveal rate, or confirming choices (unbound on gamepad by default; optionally
-     bindable in Settings).
+  1. **Hold speed (`Shift`, default `1.5×`, selectable up to `3×`):** Speeds eligible exploration,
+     battle, and pre-title automatic opening playback while held and returns to `1×` on release
+     without altering audio pitch or confirming choices (unbound on gamepad by default; optionally
+     bindable in Settings). Ordinary dialogue, input-waiting or overflowing text pages, choices,
+     and services keep your chosen `1×` text reveal speed, and ordinary field map transfers disarm
+     the hold; the one deliberate exception is **eligible automatic opening playback** (non-input,
+     non-overflowing opening lines), which scales reveal with the held multiplier and retains the
+     hold across the opening's own internal scene-map loads.
   2. **Text / Battle Speed:** Controls dialogue reveal speed (Instant or Gradual chars/sec) and
      optional filtering of ordinary battle hit/coin lines.
   3. **Dialogue segment skip (`Esc` / Cancel):** Finishes the current scripted reading segment
@@ -144,7 +156,7 @@ rule:
 
 | Area | Implemented on accepted `main` | Proposed / open (not yet implemented or unresolved) |
 | --- | --- | --- |
-| **Guidance & pickups** | Pre-boarding objective text & field pickup glints (default On; clears at boarding). | Post-boarding text guidance from Parmecia through Battle26 (`#2436`, open). |
+| **Guidance & pickups** | Shared **Modern guidance** toggle (default On): **objective text** covers New Game through boarding (clears at boarding); **field pickup glints** are queried separately per map from unclaimed items, traversal area, and roof/foreground occlusion (shared mechanism, not all later pickups individually observed). | Post-boarding **objective text** from Parmecia through Battle26 (`#2436`, open). |
 | **Dialogue & pacing** | Global scripted dialogue skip (`Esc`/Cancel); Hold speed `1.5×`–`3×` (`Shift`); Text/Battle Speed presets; Reduced Flash. | Setting to disable battle close-up animations while keeping results (`#2439`, open). |
 | **Battle orientation** | Movement Cancel → Free Inspection, unit status cards, terrain readout, and on-demand **Map**. | System Menu → read-only **Battle overview** schematic (`#1543`, unimplemented proposal). |
 | **Town services & storage** | In-world Shops (Buy/Sell/Repair/Deals), Church (Raise/Cure/Promote/Record), and post-Taros Caravan (64-slot Depot). | Near-town remote services shortcut (`#1543`, awaiting product choice); starting-game item depot before Caravan (`#2403`, open). |

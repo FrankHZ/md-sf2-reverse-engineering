@@ -13,7 +13,7 @@ drought-state Pacalon; see [Capability Status](../capability-status.md#campaign-
 
 | Feature or proposal | Status on accepted `main` | Authoritative owner & explicit boundary |
 | --- | --- | --- |
-| **Optional pre-voyage text guidance & pickup glints (`#1578`)** | **Implemented (pre-boarding only)** | [Objective Guidance](objective-guidance.md) · [Section below](#optional-objective-and-destination-guidance-1578). Covers New Game through ship boarding; `#2436` post-boarding guidance is **open / not implemented**. |
+| **Optional objective text & pickup glints (`#1578`, `#2024`)** | **Implemented (text pre-boarding; glints separate)** | [Objective Guidance](objective-guidance.md) · [Section below](#optional-objective-and-destination-guidance-1578). Shared `Modern guidance` toggle (default On): **objective text** covers New Game through ship boarding (`#2436` post-boarding text is **open / not implemented**); **pickup glints** query `QueryUnclaimedFieldItems` independently per map under collection/area/occlusion rules (not gated by boarding; not every later pickup individually observed). |
 | **Held acceleration (`#1619`, `#2168`)** | **Implemented (exploration & battle)** | [Section below](#held-15-acceleration-1619) · [Presentation](presentation.md#held-exploration-acceleration-1619-a) · [Host UI](host-ui.md#implemented-composition-and-return). `Shift` hold at `1.5×`–`3×` (default `1.5×`); subjective comfort remains **Unknown**. |
 | **Large text mode (`#2391`)** | **Implemented (per-scene layouts)** | [Shared Visual Language](ui-design-language.md#large-text-mode). Default On (36px body / 29px caption; Off restores 30px/24px); adapts dialogue, battle HUD/cards, party/inventory, and Settings individually rather than uniform scaling. Service lists (Shop/Church) remain proposed follow-up. |
 | **Global dialogue segment skip (`#2405`, `#2438`)** | **Implemented (field, battle story, outcomes)** | [Dialogue Skip Design](../application/dialogue-skip-design.md). Mapped `Cancel` (`Esc`) finishes active scripted dialogue segments while preserving explicit choices, services, battle receipts, and independent opening/Witch entry. |
@@ -110,25 +110,30 @@ rather than shrinking the 96px world cells for a permanent corner minimap.
 
 ## Optional objective and destination guidance (#1578)
 
-**Implemented for pre-boarding main story (`#1578`, `#1710`, `#2072`); post-boarding expansion
-tracked separately under `#2436`.**
+**Implemented: objective text covers pre-boarding main story (`#1578`, `#1710`, `#2072`;
+post-boarding text tracked under `#2436`); field pickup glints (`#2024`, `#2062`) share the same
+toggle via a separate per-map query.**
 
 Modern guidance renders one passive, non-focusable text panel with two short paragraphs (current
 objective and next step) during ordinary field control and while the root gameplay menu owns input.
 It obeys the **Settings → Gameplay aids → Modern guidance** preference (default On, including older
 preference files without the key) and collapses whenever dialogue, automatic scenes, services,
-battle, or other host windows own input. The same preference controls subtle field
-[pickup glints](objective-guidance.md#field-pickup-glints).
+battle, or other host windows own input. The same preference independently enables field
+[pickup glints](objective-guidance.md#field-pickup-glints) (`ExplorationSessionView` queries
+`QueryUnclaimedFieldItems` separately from objective-text rules, applying map placement, receipt
+flag, traversal-area, and foreground/roof occlusion rules during open field control without a
+pre-boarding cutoff; shared mechanism eligibility does not claim every later pickup was individually
+observed).
 
 - **Historical evolution:** The early `#1705` pilot included world entrance markers; `#1710`
   established the independent text panel; `#2072` retired destination circles/markers and per-map
   coordinate bindings in favor of pure text precision.
-- **Disclosure rule:** `GameSession.QueryFieldGuidance` reads only reached story flags, admitted
-  map/setup, and optional area/companion predicates without mutating clocks, RNG, flags, or saves.
-  Text stays strictly within story-disclosed knowledge, honors custom protagonist names, and clears
-  immediately at ship boarding (`F74`/`F700`).
-- **Coverage & open work:** Accepted coverage covers New Game through boarding
-  ([Objective Guidance](objective-guidance.md)). Extending text guidance from boarding through
+- **Objective-text disclosure rule:** `GameSession.QueryFieldGuidance` reads only reached story
+  flags, admitted map/setup, and optional area/companion predicates without mutating clocks, RNG,
+  flags, or saves. Text stays strictly within story-disclosed knowledge, honors custom protagonist
+  names, and clears immediately at ship boarding (`F74`/`F700`).
+- **Coverage & open work:** Accepted objective-text coverage covers New Game through boarding
+  ([Objective Guidance](objective-guidance.md)). Extending objective text from boarding through
   Battle26 and Pacalon is an **open implementation request** (`#2436`); human review of default-on
   wording and usefulness remains with `#1578` / `#1456`.
 
@@ -149,9 +154,9 @@ immediately on release.
 | --- | --- |
 | **Exploration & autonomous scripts** | Feeds `wallDelta × rate` into the existing 60 Hz clock (capped at 4 steps/callback; excess host time dropped, never compensating bursts). Player, NPCs, followers, animations, and autonomous script waits/camera/fades scale together so the player never outruns the world clock. |
 | **Battle** | One scaled 60 Hz parent budget routes player/automatic board movement, appearances, attack/spell/HEAL/death/status scenes, round programs, and automatic continuation while keeping turn legality, AI, ranges, and costs in Application/Domain. |
-| **Reading, choices & menus** | Text reveal stays at the user's chosen characters/sec; dialogue/choice polls, Confirm/Cancel/shortcuts, and menu/target/inspection navigation stay `1×`. Holding `Shift` never confirms a choice, skips text, or submits a movement command on its own. |
+| **Reading, choices & menus** | Ordinary dialogue, input-waiting/overflowing reading (`FieldTextPhase.Input` or panel `MoreBelow`), choice polls, Confirm/Cancel/shortcuts, services, and menu/target/inspection navigation stay `1×`. **Accepted automatic-opening exception (`AutomaticOpeningPlayback`):** during eligible non-input, non-overflowing pre-title opening playback (`IsOpeningSequence`), text reveal scales with `gameplayDelta`. Holding `Shift` never confirms a choice, skips text, or submits a movement command on its own. |
 | **Audio** | Sample rate, pitch, and music playback speed stay unchanged; finite music/cue completions remain real (never synthetically finished). |
-| **Input & safety guards** | Uses a dedicated acceleration release latch; disarms synchronously on modals, menus, focus loss, hide, map transfer, field↔battle handoff, Save/Continue (always starts `1×`), and active entry/dialogue skip; requires fresh press after disarming. |
+| **Input & safety guards** | Uses a dedicated acceleration release latch; disarms synchronously on modals, menus, focus loss, hide, ordinary field map transfers (`fieldChanged && !IsOpeningSequence`), field↔battle handoff, Save/Continue (always starts `1×`), and active entry/dialogue skip; requires fresh press after disarming. Pre-title opening playback retains held acceleration across its own internal scene-map loads. |
 
 - **Distinct from Message Speed:** Original battle Speed presets (`0`–`3` in Options → Speed, mapped
   to modern reveal rates 15/30/60 cps and Instant, plus optional ordinary hit/coin message
