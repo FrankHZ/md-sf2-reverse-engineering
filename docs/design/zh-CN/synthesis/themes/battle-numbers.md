@@ -73,7 +73,7 @@
 | 4. 法术暴击 | 烈焰（BLAZE）已确认：`RNG(32) == 0` 时再加一次 `quarter`（`15 → 18`）。 | 其余伤害法术暴击分支仍为**未知**（[法术暴击（英文源）](../../../contracts/battle/spell-resolution.md#3-roll-spell-critical-before-shared-variance)）。 |
 | 5. 共用向下浮动 | 复用 `InflictDamage`：`range = floor(damage / 8) + 1`，`max(damage - RNG(range) - RNG(range), 1)`。 | 浮动后最低保留 `1` 点伤害（[共用浮动（英文源）](../../../contracts/battle/spell-resolution.md#4-reuse-the-common-downward-damage-spread)）。 |
 
-**治疗规则**（[治疗 1 与边界（英文源）](../../../contracts/battle/spell-resolution.md#confirmed-heal-1-subset)）：普通治疗（HEAL 1–3）与群体治疗（AURA 1–3）先算转职 `5/4`（例如 `VICR`/`MMNK` 施放治疗 1 为 `15 → 18`，治疗 3 为 `30 → 37`），再以 `缺失 HP = 最大 HP - 当前 HP` 封顶——不会溢出加血，也不能复活 `0 HP` 倒下队友。治疗 4 与群体治疗 4 的威力 `255` 是**满血哨兵值**，跳过转职缩放，直接恢复每个存活目标的全部缺失 HP。各类状态法术的独立门槛、重施机制与回合后倒计时详见[法术结算规则](../../contracts/battle/spell-resolution.md)，不在此重复建表。
+**治疗规则**（[治疗 1 与边界（英文源）](../../../contracts/battle/spell-resolution.md#confirmed-heal-1-subset)）：普通治疗（HEAL 1–3）与群体治疗（AURA 1–3）先算转职 `5/4`（例如 `VICR`/`MMNK` 施放治疗 1 为 `15 → 18`，治疗 3 为 `30 → 37`），再以 `缺失 HP = 最大 HP - 当前 HP` 封顶——不会溢出加血，也不能复活 `0 HP` 倒下队友。治疗 4 与群体治疗 4 的威力 `255` 是**满血哨兵值**，跳过转职缩放，直接恢复每个存活目标的全部缺失 HP。各类状态法术的独立门槛、重施机制与回合后倒计时详见[法术结算规则（英文源）](../../../contracts/battle/spell-resolution.md)，不在此重复建表。
 
 ### 手算示例 2：烈焰（BLAZE）2 抗性档位与治疗（HEAL）1 缺失 HP 封顶（原版受控实测，**已确认**）
 
@@ -155,5 +155,5 @@
 ## 依据与边界
 
 - **英文规范源**：[Core Battle Numbers and Growth Quick Reference（英文规范源）](../../../synthesis/themes/battle-numbers.md)。
-- **核心 L3 规则与研究来源**：[物理交战](../../contracts/battle/combat-resolution.md) · [法术结算](../../contracts/battle/spell-resolution.md) · [战场寻路](../../contracts/battle/battlefield-navigation.md) · [战斗生命周期](../../contracts/battle/battle-control-lifecycle.md) · [升级与属性刷新](../../contracts/party/level-up.md) · [运行时 RNG 与战斗数学（英文源）](../../../../research/battle/runtime-rng-and-battle-math.md)。
+- **核心 L3 规则与研究来源（英文源）**：[物理交战（英文源）](../../../contracts/battle/combat-resolution.md) · [法术结算（英文源）](../../../contracts/battle/spell-resolution.md) · [战场寻路（英文源）](../../../contracts/battle/battlefield-navigation.md) · [战斗生命周期（英文源）](../../../contracts/battle/battle-control-lifecycle.md) · [升级与属性刷新（英文源）](../../../contracts/party/level-up.md) · [运行时 RNG 与战斗数学（英文源）](../../../../research/battle/runtime-rng-and-battle-math.md)。
 - **关联 L2 专题与战例**：[战术战斗循环](tactical-battle-loop.md) · [成长与经济](progression-and-economy.md) · [Battle02 首次接敌](../analyses/battle02-first-contact.md) · [渡海前七战数值覆盖（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) · [重制设计地图](../../design-map.md)。

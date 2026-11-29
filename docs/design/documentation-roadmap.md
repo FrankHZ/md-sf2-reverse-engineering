@@ -60,12 +60,12 @@ and readability across L0–L2 Chinese design prose:
 - See [`glossary.md#calibration-examples-l0l2-chinese-design-prose`](./glossary.md#calibration-examples-l0l2-chinese-design-prose)
   for the three short calibration examples (turn/action, proper nouns, evidence placement).
 
-The maintained translation inventory is L0–L2 only. Under `#2468`, existing Chinese L3 pages
-and their index records are frozen pending explicit link/inventory retirement; their drift is
-not an execution queue and must not be re-anchored as reviewed. Classify actual page scope before
-removing records, preserve substantive bilingual L0–L2 pages, and check incoming links before
-retiring old excerpts. Git retains the historical content. Update Wiki links only through the
-accepted-source publication workflow after repository integration. Game localization remains
+The maintained translation inventory is L0–L2 only. Under `#2468`, the 105 legacy Chinese L3
+excerpts and detailed chapter files and their index records have been retired, leaving the 17
+bilingual L0–L2 pages linked directly to canonical English L3 owners (Git retains the historical
+content). Remaining glossary drift on unreviewed L0–L2 pages stays explicit until each page is
+reviewed in its own slice; do not re-anchor unreviewed mirrors. Update the live Wiki only through
+the accepted-source publication workflow after repository integration. Game localization remains
 independent under `#1468`.
 
 ## Design Information Architecture
@@ -80,7 +80,8 @@ role:
 - Root governance files (`documentation-roadmap.md`, `glossary.md`, `game-vision.md`,
   `design-map.md`) govern or route across categories.
 - `zh-CN/` — maintained L0–L2 Chinese counterparts preserving the canonical English relative
-  path; legacy L3 excerpts are frozen pending `#2468` retirement.
+  path (17 pages); L3 mechanism contracts and detailed chapter guides link directly to canonical
+  English owners.
 
 Chapter folders follow the editorial sequence: `grans-opening`, `eastern-parmecia`,
 `southern-travel-creed`, `northern-travel-mitula`, `moun-nazca-grans`, and
@@ -127,10 +128,10 @@ documentation status:
 
 | Design surface | Current status | Active coordination |
 | --- | --- | --- |
-| Language scope and L3 navigation | Bilingual L0–L2 quality is maintained; Chinese L3 work is stopped. Legacy page/link/index retirement and Wiki navigation publication remain pending. | #2468 |
+| Language scope and L3 navigation | Bilingual L0–L2 quality is maintained; Chinese L3 work is stopped. Repository link migration, retirement of 105 legacy Chinese L3 files/index entries (leaving 17 L0–L2 mirrors), and offline Wiki rehearsal are completed in `#2468`; post-merge live Wiki publication remains separate. | `#2468` |
 | `game-vision.md`, `gameplay-overview.md`, `map-design-principles.md` (EN + `zh-CN`) | Reader-perspective rewrites are synchronized to the live Wiki. | `#2259` complete |
 | `design-map.md`, `tactical-battle-loop.md`, `progression-and-economy.md` (EN + `zh-CN`) | Accepted bilingual rewrites are synchronized to the live Wiki, including both core L2 themes. | `#2259` complete |
-| Wiki entry templates (`Home.md`, `_Sidebar.md`, `wiki-mirrors.tsv`) & live publication | The live Wiki publishes 10 Chinese design bodies plus 3 entries. Independent remote readback and repeat-publication no-op passed. Follow the [publication workflow](../operations/wiki-preview.md) for accepted-source updates; chapter overviews and unmapped rules stay linked to the main repository. | `#2259` complete |
+| Wiki entry templates (`Home.md`, `_Sidebar.md`, `wiki-mirrors.tsv`) & live publication | The live Wiki currently publishes the prior 10 bodies plus 3 entries (`#2259`); `#2468` updates `wiki-mirrors.tsv` to **9** L0–L2 Chinese design bodies plus **3** fixed entries (**12** managed pages, retiring `Map-Exploration-Contract`) with direct English L3 links, pending post-merge accepted-source publication. Follow the [publication workflow](../operations/wiki-preview.md) for accepted-source updates; chapter overviews and English L3 rules stay linked to the main repository. | `#2259` complete; `#2468` Wiki sync pending post-merge publication |
 | `battle-numbers.md` (EN + `zh-CN`) — core combat numbers and growth quick reference | Accepted bilingual source; the Chinese theme is synchronized to Wiki title `Battle-Numbers`. | `#2259` complete |
 | UI, UX & modernization L2 overview and boundary calibration | Accepted bilingual `ui-and-modernization.md` and calibrated `modernization-design.md`; the Chinese theme is synchronized to Wiki title `UI-and-Modernization`. Historical baselines remain in their evidence owner, and open product/visual follow-ups retain separate ownership. | `#2386` complete; Wiki sync under completed `#2259` |
 | `story-progression.md` and campaign event/chapter overviews | Phases A (`grans-opening/chapter-overview.md`, `#2396`), B1 (`eastern-parmecia/chapter-overview.md`, `#2397`), and B2 (`southern-travel-creed/chapter-overview.md`, `#2398`) accepted and merged (repo-only); Phase B3 (`northern-travel-mitula/chapter-overview.md`, EN + `zh-CN`) authored for Northern Travel through first drought-state Pacalon and admitted `Map71` departure (repo-only; live Wiki untouched); Northern second half (`Battle27`–Mitula/rainy Pacalon), remaining chapters, and cross-chapter recruitment/vehicle indexes remain pending. | `#2366` follow-on & Phase C |
@@ -203,9 +204,9 @@ normal/full verification solely for documentation changes.
 ### Bounded translation repair agreement
 
 **Current scope agreement — Standard.** Maintain bilingual L0–L2 quality and direct English
-L3 references. The cross-page link/inventory cutover is owned by `#2468`; frozen legacy Chinese
-L3 records do not authorize further review batches. The inventory must match the final maintained
-page set without hiding unreviewed retained content.
+L3 references. Repository-side link/file/inventory retirement completed under `#2468` (17
+retained L0–L2 mirrors); post-merge Wiki navigation publication remains a separate reviewed step.
+The inventory matches the maintained L0–L2 page set without hiding unreviewed glossary drift.
 
 For each bounded update:
 

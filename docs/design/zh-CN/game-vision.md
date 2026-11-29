@@ -14,7 +14,7 @@
 - **行动前看清战场。** 轮到己方队员移动时，撤回试走的一步，就可以自由查看地形和已出现的单位。在空地上还能调出战场地图，看清全局。退出查看，仍轮到原来的队员行动。[战场检视与地图（英文源）](../../../remake/docs/godot/presentation.md#battle-inspection-and-on-demand-map-1633)
 - **下次回来接着玩。** 在支持的场景里，队伍已经站稳、可以自由步行时存档，会记住这次到访的位置和在场的人。在支持的战斗里，轮到己方队员、还站在起点等候移动时可以保存，下次继续这一回合。赶路时先下车或下筏，遇到过场或战斗行动则等它结束，再尝试存档。[场地存档与恢复（英文源）](../../../remake/docs/application/opening-session-lifecycle.md#unified-settled-field-snapshots) · [战斗存档与继续（英文源）](../../../remake/docs/application/battle-save-and-continue.md#shared-snapshot-boundary)
 
-文字一次展开时，跳过的字不补播语音，已经响起的尾音可以播完。在支持等待的地方，玩家可以主动等待。音乐播完得晚，游戏也不会因此多走几拍，这项时序选择可能使随机结果与原版不同。[音乐与等待](contracts/interface/music-wait-service.md)
+文字一次展开时，跳过的字不补播语音，已经响起的尾音可以播完。在支持等待的地方，玩家可以主动等待。音乐播完得晚，游戏也不会因此多走几拍，这项时序选择可能使随机结果与原版不同。[音乐与等待（英文源）](../contracts/interface/music-wait-service.md)
 
 ## 待定的产品选择
 

@@ -6,116 +6,116 @@
 
 ### Grans 开篇与离开
 
-**推荐入口：**[Grans 开篇与离岛章节总览](../chapters/grans-opening/chapter-overview.md)按剧情时序串起开局到码头登船（`G1`–`G20`），并附本章人物/随行、关键物品及技术/场景对照。以下 11 篇段级详解按时序排列，供深入查阅各段条件与交接：
+**推荐入口：**[Grans 开篇与离岛章节总览](../chapters/grans-opening/chapter-overview.md)按剧情时序串起开局到码头登船（`G1`–`G20`），并附本章人物/随行、关键物品及技术/场景对照。以下 11 篇段级详解直链英文规范源，按时序排列，供深入查阅各段条件与交接：
 
-- [开篇至 Battle 01：地点、人物与返回](../chapters/grans-opening/opening-through-battle01.md)
-- [Battle 01 返回至 Battle 02 准入](../chapters/grans-opening/battle01-return-through-battle02.md)
-- [Battle 02 结果至 Battle 03 准入](../chapters/grans-opening/battle02-outcome-through-battle03.md)
-- [Battle 03 结果至 Battle 04 准入](../chapters/grans-opening/battle03-outcome-through-battle04.md)
-- [Battle 04 结果至 Battle 05 准入](../chapters/grans-opening/battle04-outcomes-through-battle05.md)
-- [Battle 05 结果至 Battle 06 准入](../chapters/grans-opening/battle05-outcomes-through-battle06.md)
-- [Battle06 结果、Granseal 内容与 Battle07 准入](../chapters/grans-opening/battle06-outcomes-through-battle07.md)
-- [Battle07 结果与探索交接](../chapters/grans-opening/battle07-outcomes-and-aftermath.md)
-- [塔后返回至地震城镇入场](../chapters/grans-opening/post-tower-return-through-earthquake-entry.md)
-- [地震城镇出口至码头出航](../chapters/grans-opening/earthquake-town-through-docks-departure.md)
-- [航行登陆至损坏船只控制](../chapters/grans-opening/voyage-through-damaged-ship-control.md)（后续航行与登陆入口）
+- [开篇至 Battle 01：地点、人物与返回（英文源）](../../../synthesis/chapters/grans-opening/opening-through-battle01.md)
+- [Battle 01 返回至 Battle 02 准入（英文源）](../../../synthesis/chapters/grans-opening/battle01-return-through-battle02.md)
+- [Battle 02 结果至 Battle 03 准入（英文源）](../../../synthesis/chapters/grans-opening/battle02-outcome-through-battle03.md)
+- [Battle 03 结果至 Battle 04 准入（英文源）](../../../synthesis/chapters/grans-opening/battle03-outcome-through-battle04.md)
+- [Battle 04 结果至 Battle 05 准入（英文源）](../../../synthesis/chapters/grans-opening/battle04-outcomes-through-battle05.md)
+- [Battle 05 结果至 Battle 06 准入（英文源）](../../../synthesis/chapters/grans-opening/battle05-outcomes-through-battle06.md)
+- [Battle06 结果、Granseal 内容与 Battle07 准入（英文源）](../../../synthesis/chapters/grans-opening/battle06-outcomes-through-battle07.md)
+- [Battle07 结果与探索交接（英文源）](../../../synthesis/chapters/grans-opening/battle07-outcomes-and-aftermath.md)
+- [塔后返回至地震城镇入场（英文源）](../../../synthesis/chapters/grans-opening/post-tower-return-through-earthquake-entry.md)
+- [地震城镇出口至码头出航（英文源）](../../../synthesis/chapters/grans-opening/earthquake-town-through-docks-departure.md)
+- [航行登陆至损坏船只控制（英文源）](../../../synthesis/chapters/grans-opening/voyage-through-damaged-ship-control.md)（后续航行与登陆入口）
 
 ### New Granseal 与东部 Parmecia
 
-**推荐入口：**[新格兰希尔与东部 Parmecia 章节总览](../chapters/eastern-parmecia/chapter-overview.md)按情节依赖与时序串起渡海登陆、建城、Peter、Ribble、Dark Caves、Polca、Bedoe/Volcanon 直至登乘木筏并走出水上第一步（`E1`–`E20`），并附本章人物控制权、木筏流转链及技术对照。以下 21 篇段级详解按剧情时序排列，供深入查阅各段条件与交接（前接[航行登陆至损坏船只控制](../chapters/grans-opening/voyage-through-damaged-ship-control.md)，后接[Polca 木筏登乘与 South Parmecia 入场](../chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md)）：
+**推荐入口：**[新格兰希尔与东部 Parmecia 章节总览](../chapters/eastern-parmecia/chapter-overview.md)按情节依赖与时序串起渡海登陆、建城、Peter、Ribble、Dark Caves、Polca、Bedoe/Volcanon 直至登乘木筏并走出水上第一步（`E1`–`E20`），并附本章人物控制权、木筏流转链及技术对照。以下 21 篇段级详解直链英文规范源，按剧情时序排列，供深入查阅各段条件与交接（前接[航行登陆至损坏船只控制（英文源）](../../../synthesis/chapters/grans-opening/voyage-through-damaged-ship-control.md)，后接[Polca 木筏登乘与 South Parmecia 入场（英文源）](../../../synthesis/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md)）：
 
-- [损坏船只木板选择至 Battle08 准入](../chapters/eastern-parmecia/damaged-ship-plank-through-battle08.md)
-- [Battle08 结果至 New Granseal 城堡交接](../chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md)
-- [New Granseal 城堡：一年后讲话与首次控制交接](../chapters/eastern-parmecia/new-granseal-castle-year-later-control.md)
-- [New Granseal 城镇：Peter 首次登场](../chapters/eastern-parmecia/new-granseal-town-through-peter-introduction.md)
-- [Peter 城堡觐见与返回城镇](../chapters/eastern-parmecia/peter-castle-audience-through-town-return.md)
-- [New Granseal 出发至 Battle09 准入](../chapters/eastern-parmecia/new-granseal-departure-through-battle09.md)
-- [Battle09 结果至 Ribble 欢迎场景](../chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md)
-- [Ribble 可选 May 招募至 Battle10 准入](../chapters/eastern-parmecia/ribble-may-through-battle10-admission.md)
-- [Battle10 结果至可选 East Shrine 访问](../chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md)
-- [East Shrine 返回至 Battle11 洞窟准入](../chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md)
-- [Battle11 结果至 Polca 首次 Oddler 抵达](../chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md)
-- [Polca 仙女互动至 Battle12 准入](../chapters/eastern-parmecia/polca-fairy-through-battle12-admission.md)
-- [Battle12 结果至 Bedoe 初始卫兵遭遇](../chapters/eastern-parmecia/battle12-outcomes-through-bedoe-entry.md)
-- [Bedoe 国王讲话与首次觐见](../chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md)
-- [Bedoe 至 Volcanon 觐见](../chapters/eastern-parmecia/bedoe-to-volcanon-audience.md)
-- [Volcanon 返回至 Bedoe 国王选择](../chapters/eastern-parmecia/volcanon-return-through-bedoe-king-choice.md)
-- [Bedoe 雏鸟飞行与救援](../chapters/eastern-parmecia/bedoe-hatchling-flight-and-rescue.md)
-- [Bedoe 返回至 Battle13 准入](../chapters/eastern-parmecia/bedoe-return-through-battle13-admission.md)
-- [Battle13 结果至 Polca 木筏授予](../chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md)
-- [Polca 的 Oddler 选择与跟随](../chapters/eastern-parmecia/polca-oddler-choice-and-following.md)
-- [Polca 出发与 Luke 招募](../chapters/eastern-parmecia/polca-departure-through-luke-recruitment.md)
+- [损坏船只木板选择至 Battle08 准入（英文源）](../../../synthesis/chapters/eastern-parmecia/damaged-ship-plank-through-battle08.md)
+- [Battle08 结果至 New Granseal 城堡交接（英文源）](../../../synthesis/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md)
+- [New Granseal 城堡：一年后讲话与首次控制交接（英文源）](../../../synthesis/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md)
+- [New Granseal 城镇：Peter 首次登场（英文源）](../../../synthesis/chapters/eastern-parmecia/new-granseal-town-through-peter-introduction.md)
+- [Peter 城堡觐见与返回城镇（英文源）](../../../synthesis/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md)
+- [New Granseal 出发至 Battle09 准入（英文源）](../../../synthesis/chapters/eastern-parmecia/new-granseal-departure-through-battle09.md)
+- [Battle09 结果至 Ribble 欢迎场景（英文源）](../../../synthesis/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md)
+- [Ribble 可选 May 招募至 Battle10 准入（英文源）](../../../synthesis/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md)
+- [Battle10 结果至可选 East Shrine 访问（英文源）](../../../synthesis/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md)
+- [East Shrine 返回至 Battle11 洞窟准入（英文源）](../../../synthesis/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md)
+- [Battle11 结果至 Polca 首次 Oddler 抵达（英文源）](../../../synthesis/chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md)
+- [Polca 仙女互动至 Battle12 准入（英文源）](../../../synthesis/chapters/eastern-parmecia/polca-fairy-through-battle12-admission.md)
+- [Battle12 结果至 Bedoe 初始卫兵遭遇（英文源）](../../../synthesis/chapters/eastern-parmecia/battle12-outcomes-through-bedoe-entry.md)
+- [Bedoe 国王讲话与首次觐见（英文源）](../../../synthesis/chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md)
+- [Bedoe 至 Volcanon 觐见（英文源）](../../../synthesis/chapters/eastern-parmecia/bedoe-to-volcanon-audience.md)
+- [Volcanon 返回至 Bedoe 国王选择（英文源）](../../../synthesis/chapters/eastern-parmecia/volcanon-return-through-bedoe-king-choice.md)
+- [Bedoe 雏鸟飞行与救援（英文源）](../../../synthesis/chapters/eastern-parmecia/bedoe-hatchling-flight-and-rescue.md)
+- [Bedoe 返回至 Battle13 准入（英文源）](../../../synthesis/chapters/eastern-parmecia/bedoe-return-through-battle13-admission.md)
+- [Battle13 结果至 Polca 木筏授予（英文源）](../../../synthesis/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md)
+- [Polca 的 Oddler 选择与跟随（英文源）](../../../synthesis/chapters/eastern-parmecia/polca-oddler-choice-and-following.md)
+- [Polca 出发与 Luke 招募（英文源）](../../../synthesis/chapters/eastern-parmecia/polca-departure-through-luke-recruitment.md)
 
 ### 南方旅行、Caravan 与 Creed
 
-**推荐入口：**[南方旅行、车队（Caravan）与 Creed 章节总览](../chapters/southern-travel-creed/chapter-overview.md)按实际依赖与路线串起南下 Kraken、Hassan、Wooden Panel / 阿喀琉斯之剑、塔罗斯与车队、Elven Village、埃尔里克、Fairy Cave、Creed 桌面与地板世界、四选一招募、Oddler/妖精交接直至矮人矿洞取得 Cannon（`S1`–`S16`），另可参阅[Taros 的完整示例](#完整示例taros-与-caravan)。以下 37 篇段级详解按路线依赖整理，供深入查阅各段条件与交接（沙漠战 `Battle14` 与神殿 `Battle15` 的原版研究链接保留在总览与英文主题页）：
+**推荐入口：**[南方旅行、车队（Caravan）与 Creed 章节总览](../chapters/southern-travel-creed/chapter-overview.md)按实际依赖与路线串起南下 Kraken、Hassan、Wooden Panel / 阿喀琉斯之剑、塔罗斯与车队、Elven Village、埃尔里克、Fairy Cave、Creed 桌面与地板世界、四选一招募、Oddler/妖精交接直至矮人矿洞取得 Cannon（`S1`–`S16`），另可参阅[Taros 的完整示例](#完整示例taros-与-caravan)。以下 37 篇段级详解直链英文规范源，按路线依赖整理，供深入查阅各段条件与交接（沙漠战 `Battle14` 与神殿 `Battle15` 的原版研究链接保留在总览与英文主题页）：
 
-- [Polca 木筏登乘与 South Parmecia 入场](../chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md)
-- [South Parmecia、Kraken 现身与 Battle16 进入](../chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md)
-- [Battle16 结果、下筏与条件 Hassan 入场](../chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md)
-- [Hassan 祖先对话与 Rohde 的 Caravan 选择](../chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md)
-- [Ribble 树洞开启与 Achilles Sword](../chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)
-- [Hassan 出发、Battle17 进入与条件返回](../chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md)
-- [Southwest Parmecia、Taros 的警告与有条件的 Battle18 进入](../chapters/southern-travel-creed/southwest-parmecia-through-taros-battle18-entry.md)
-- [Battle18 结果与 Caravan 获取](../chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md)
-- [Hassan Rick 招募与跟随](../chapters/southern-travel-creed/hassan-rick-recruitment.md)
-- [Caravan 登乘与 Southwest Parmecia 旅行](../chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md)
-- [Battle19 结果与独立 Elven Village 入场](../chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md)
-- [Elven Village 对话与局部探索](../chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md)
-- [Elven Village 离开至 Harpy Pond 入场](../chapters/southern-travel-creed/elven-village-departure-through-harpy-pond-entry.md)
-- [Harpy Pond 接近至 Battle20 入场](../chapters/southern-travel-creed/harpy-pond-approach-through-battle20-entry.md)
-- [Battle20 结果与 Elric 招募](../chapters/southern-travel-creed/battle20-outcomes-and-elric-recruitment.md)
-- [Harpy Pond 离开至 Fairy Cave 入场](../chapters/southern-travel-creed/harpy-pond-departure-through-fairy-cave-entry.md)
-- [Fairy Cave 探索与 Devil's Tail 返回](../chapters/southern-travel-creed/fairy-cave-exploration-and-devils-tail-return.md)
-- [Battle21 开场与初始名册](../chapters/southern-travel-creed/battle21-opening-and-initial-roster.md)
-- [Battle21 结果与 Devil's Tail 返回](../chapters/southern-travel-creed/battle21-outcomes-and-devils-tail-return.md)
-- [Creed Mansion 入场与首次 Goliath 阻拦](../chapters/southern-travel-creed/creed-mansion-entry-and-first-goliath-scene.md)
-- [Creed 魔法门与 Desktop 转移](../chapters/southern-travel-creed/creed-magic-door-and-desktop-transfer.md)
-- [Desktop Kingdom：首次抵达与条件控制](../chapters/southern-travel-creed/desktop-kingdom-first-arrival.md)
-- [Desktop Kingdom：对话与棋盘挑战](../chapters/southern-travel-creed/desktop-kingdom-interactions-through-battle22-entry.md)
-- [棋盘：Battle22 初始化与初始名册](../chapters/southern-travel-creed/battle22-initialization-and-roster.md)
-- [棋盘结果与返回 Desktop Kingdom](../chapters/southern-travel-creed/battle22-outcomes-and-desktop-return.md)
-- [Cotton Balloon 获取与前往 Floor World](../chapters/southern-travel-creed/cotton-balloon-through-floor-world-entry.md)
-- [Floor World 首次抵达与条件探索](../chapters/southern-travel-creed/floor-world-first-arrival.md)
-- [Floor World 居民、巨环与对外退出](../chapters/southern-travel-creed/floor-world-interactions-and-exits.md)
-- [Willard Burrow 探索与 Battle23 准入](../chapters/southern-travel-creed/willard-burrow-through-battle23-entry.md)
-- [Battle23 初始编队与挂起入场](../chapters/southern-travel-creed/battle23-initialization-and-roster.md)
-- [Battle23 结果与返回 Willard Burrow](../chapters/southern-travel-creed/battle23-outcomes-and-burrow-return.md)
-- [Creed 恢复与主房间离开](../chapters/southern-travel-creed/creed-restoration-and-basement-departure.md)
-- [Evil Spirit Shrine 入口与咨询准入](../chapters/southern-travel-creed/evil-spirit-shrine-entry-and-scene-admission.md)
-- [Evil Spirit 咨询与条件区域（事件）返回](../chapters/southern-travel-creed/evil-spirit-consultation-and-zone-return.md)
-- [Creed 返回、Fairy 跟随与招募选择](../chapters/southern-travel-creed/creed-return-fairy-and-recruitment-choices.md)
-- [Oddler 留下与 Fairy 交接](../chapters/southern-travel-creed/oddler-stays-and-fairy-handoff.md)
-- [Creed 离开、矮人恢复与 Cannon 赠礼](../chapters/southern-travel-creed/creed-departure-dwarf-recovery-and-cannon-gift.md)
+- [Polca 木筏登乘与 South Parmecia 入场（英文源）](../../../synthesis/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md)
+- [South Parmecia、Kraken 现身与 Battle16 进入（英文源）](../../../synthesis/chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md)
+- [Battle16 结果、下筏与条件 Hassan 入场（英文源）](../../../synthesis/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md)
+- [Hassan 祖先对话与 Rohde 的 Caravan 选择（英文源）](../../../synthesis/chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md)
+- [Ribble 树洞开启与 Achilles Sword（英文源）](../../../synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)
+- [Hassan 出发、Battle17 进入与条件返回（英文源）](../../../synthesis/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md)
+- [Southwest Parmecia、Taros 的警告与有条件的 Battle18 进入（英文源）](../../../synthesis/chapters/southern-travel-creed/southwest-parmecia-through-taros-battle18-entry.md)
+- [Battle18 结果与 Caravan 获取（英文源）](../../../synthesis/chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md)
+- [Hassan Rick 招募与跟随（英文源）](../../../synthesis/chapters/southern-travel-creed/hassan-rick-recruitment.md)
+- [Caravan 登乘与 Southwest Parmecia 旅行（英文源）](../../../synthesis/chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md)
+- [Battle19 结果与独立 Elven Village 入场（英文源）](../../../synthesis/chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md)
+- [Elven Village 对话与局部探索（英文源）](../../../synthesis/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md)
+- [Elven Village 离开至 Harpy Pond 入场（英文源）](../../../synthesis/chapters/southern-travel-creed/elven-village-departure-through-harpy-pond-entry.md)
+- [Harpy Pond 接近至 Battle20 入场（英文源）](../../../synthesis/chapters/southern-travel-creed/harpy-pond-approach-through-battle20-entry.md)
+- [Battle20 结果与 Elric 招募（英文源）](../../../synthesis/chapters/southern-travel-creed/battle20-outcomes-and-elric-recruitment.md)
+- [Harpy Pond 离开至 Fairy Cave 入场（英文源）](../../../synthesis/chapters/southern-travel-creed/harpy-pond-departure-through-fairy-cave-entry.md)
+- [Fairy Cave 探索与 Devil's Tail 返回（英文源）](../../../synthesis/chapters/southern-travel-creed/fairy-cave-exploration-and-devils-tail-return.md)
+- [Battle21 开场与初始名册（英文源）](../../../synthesis/chapters/southern-travel-creed/battle21-opening-and-initial-roster.md)
+- [Battle21 结果与 Devil's Tail 返回（英文源）](../../../synthesis/chapters/southern-travel-creed/battle21-outcomes-and-devils-tail-return.md)
+- [Creed Mansion 入场与首次 Goliath 阻拦（英文源）](../../../synthesis/chapters/southern-travel-creed/creed-mansion-entry-and-first-goliath-scene.md)
+- [Creed 魔法门与 Desktop 转移（英文源）](../../../synthesis/chapters/southern-travel-creed/creed-magic-door-and-desktop-transfer.md)
+- [Desktop Kingdom：首次抵达与条件控制（英文源）](../../../synthesis/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md)
+- [Desktop Kingdom：对话与棋盘挑战（英文源）](../../../synthesis/chapters/southern-travel-creed/desktop-kingdom-interactions-through-battle22-entry.md)
+- [棋盘：Battle22 初始化与初始名册（英文源）](../../../synthesis/chapters/southern-travel-creed/battle22-initialization-and-roster.md)
+- [棋盘结果与返回 Desktop Kingdom（英文源）](../../../synthesis/chapters/southern-travel-creed/battle22-outcomes-and-desktop-return.md)
+- [Cotton Balloon 获取与前往 Floor World（英文源）](../../../synthesis/chapters/southern-travel-creed/cotton-balloon-through-floor-world-entry.md)
+- [Floor World 首次抵达与条件探索（英文源）](../../../synthesis/chapters/southern-travel-creed/floor-world-first-arrival.md)
+- [Floor World 居民、巨环与对外退出（英文源）](../../../synthesis/chapters/southern-travel-creed/floor-world-interactions-and-exits.md)
+- [Willard Burrow 探索与 Battle23 准入（英文源）](../../../synthesis/chapters/southern-travel-creed/willard-burrow-through-battle23-entry.md)
+- [Battle23 初始编队与挂起入场（英文源）](../../../synthesis/chapters/southern-travel-creed/battle23-initialization-and-roster.md)
+- [Battle23 结果与返回 Willard Burrow（英文源）](../../../synthesis/chapters/southern-travel-creed/battle23-outcomes-and-burrow-return.md)
+- [Creed 恢复与主房间离开（英文源）](../../../synthesis/chapters/southern-travel-creed/creed-restoration-and-basement-departure.md)
+- [Evil Spirit Shrine 入口与咨询准入（英文源）](../../../synthesis/chapters/southern-travel-creed/evil-spirit-shrine-entry-and-scene-admission.md)
+- [Evil Spirit 咨询与条件区域（事件）返回（英文源）](../../../synthesis/chapters/southern-travel-creed/evil-spirit-consultation-and-zone-return.md)
+- [Creed 返回、Fairy 跟随与招募选择（英文源）](../../../synthesis/chapters/southern-travel-creed/creed-return-fairy-and-recruitment-choices.md)
+- [Oddler 留下与 Fairy 交接（英文源）](../../../synthesis/chapters/southern-travel-creed/oddler-stays-and-fairy-handoff.md)
+- [Creed 离开、矮人恢复与 Cannon 赠礼（英文源）](../../../synthesis/chapters/southern-travel-creed/creed-departure-dwarf-recovery-and-cannon-gift.md)
 
 ### 北方旅行、Pacalon、Tristan 与 Mitula
 
 **推荐入口（前半段至首次旱灾状态 Pacalon）：**[北方旅行至首次 Pacalon 章节总览](../chapters/northern-travel-mitula/chapter-overview.md)按情节依赖串起重返新格兰希尔（阿斯特拉尔、Dynamite、Janet）、`Battle24`、North Cliff 爆破与罗德、North Cave（`Battle25`）、Ketto、Geshp / `Battle26` / Higins 以及旱灾状态 Pacalon 城镇与城堡至南出 `Map71`（`N1`–`N9`），并附本章人物、道具与技术对照。*`Battle27`、Tristan、Mitula、恢复降雨、`Battle31` 与后期 Frayja 超出该 B3 总览范围，见下方延伸段落。*
 
-New Granseal 再访让 Astral 随行。Cannon 与 Dynamite 同时在军团携带栏时，North Cliff 才能完成炮击并让 Rohde 加入。后经 Ketto、Battle26 营救 Higins、Pacalon 和 Battle27。Higins 加入并不同时把队伍送到 Pacalon。以下前 16 篇段级详解按剧情依赖排列，对应 B3 总览覆盖范围：
+New Granseal 再访让 Astral 随行。Cannon 与 Dynamite 同时在军团携带栏时，North Cliff 才能完成炮击并让 Rohde 加入。后经 Ketto、Battle26 营救 Higins、Pacalon 和 Battle27。Higins 加入并不同时把队伍送到 Pacalon。以下前 16 篇段级详解直链英文规范源，按剧情依赖排列，对应 B3 总览覆盖范围：
 
-- [返回 New Granseal 与 Astral 跟随](../chapters/northern-travel-mitula/new-granseal-return-and-astral-following.md)
-- [New Granseal 发明家与 Dynamite 赠礼](../chapters/northern-travel-mitula/new-granseal-inventor-and-dynamite-gift.md)
-- [New Granseal Janet 招募与离开](../chapters/northern-travel-mitula/new-granseal-janet-recruitment-and-departure.md)
-- [New Granseal 离开至 Battle24 准入](../chapters/northern-travel-mitula/new-granseal-departure-through-battle24-admission.md)
-- [Battle24 结果至 North Cliff 准备](../chapters/northern-travel-mitula/battle24-outcomes-through-north-cliff-preparation.md)
-- [North Cliff 打开与 Rohde 招募](../chapters/northern-travel-mitula/north-cliff-opening-and-rohde-recruitment.md)
-- [North Cliff 入场至 Battle25 准入](../chapters/northern-travel-mitula/north-cliff-entry-through-battle25-admission.md)
-- [Battle25 结果至 Ketto 入场](../chapters/northern-travel-mitula/battle25-outcomes-through-ketto-entry.md)
-- [Ketto：对话、商店与商人搬移](../chapters/northern-travel-mitula/ketto-interactions-and-merchant-relocation.md)
-- [Battle26 准入与 Geshp 对峙](../chapters/northern-travel-mitula/battle26-admission-and-geshp-confrontation.md)
-- [Battle26 初始编队与中立 Higins](../chapters/northern-travel-mitula/battle26-initialization-and-roster.md)
-- [Battle26：激活与首次单次行动交接](../chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md)
-- [Battle26 结果与 Higins 招募](../chapters/northern-travel-mitula/battle26-outcomes-and-higins-recruitment.md)
-- [Battle26 返回至有条件 Pacalon 入口](../chapters/northern-travel-mitula/battle26-return-through-pacalon-entry.md)
-- [Pacalon：对话、补给与城堡交接](../chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md)
-- [Pacalon 城堡：入口与首次旱灾状态访问](../chapters/northern-travel-mitula/pacalon-castle-entry-and-first-visit.md)
+- [返回 New Granseal 与 Astral 跟随（英文源）](../../../synthesis/chapters/northern-travel-mitula/new-granseal-return-and-astral-following.md)
+- [New Granseal 发明家与 Dynamite 赠礼（英文源）](../../../synthesis/chapters/northern-travel-mitula/new-granseal-inventor-and-dynamite-gift.md)
+- [New Granseal Janet 招募与离开（英文源）](../../../synthesis/chapters/northern-travel-mitula/new-granseal-janet-recruitment-and-departure.md)
+- [New Granseal 离开至 Battle24 准入（英文源）](../../../synthesis/chapters/northern-travel-mitula/new-granseal-departure-through-battle24-admission.md)
+- [Battle24 结果至 North Cliff 准备（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle24-outcomes-through-north-cliff-preparation.md)
+- [North Cliff 打开与 Rohde 招募（英文源）](../../../synthesis/chapters/northern-travel-mitula/north-cliff-opening-and-rohde-recruitment.md)
+- [North Cliff 入场至 Battle25 准入（英文源）](../../../synthesis/chapters/northern-travel-mitula/north-cliff-entry-through-battle25-admission.md)
+- [Battle25 结果至 Ketto 入场（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle25-outcomes-through-ketto-entry.md)
+- [Ketto：对话、商店与商人搬移（英文源）](../../../synthesis/chapters/northern-travel-mitula/ketto-interactions-and-merchant-relocation.md)
+- [Battle26 准入与 Geshp 对峙（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle26-admission-and-geshp-confrontation.md)
+- [Battle26 初始编队与中立 Higins（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle26-initialization-and-roster.md)
+- [Battle26：激活与首次单次行动交接（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md)
+- [Battle26 结果与 Higins 招募（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle26-outcomes-and-higins-recruitment.md)
+- [Battle26 返回至有条件 Pacalon 入口（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle26-return-through-pacalon-entry.md)
+- [Pacalon：对话、补给与城堡交接（英文源）](../../../synthesis/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md)
+- [Pacalon 城堡：入口与首次旱灾状态访问（英文源）](../../../synthesis/chapters/northern-travel-mitula/pacalon-castle-entry-and-first-visit.md)
 
-以下 3 篇属首次 Pacalon 之后的北行与 `Battle27` 研究边界（超出 B3 总览范围）：
+以下 3 篇直链英文规范源，属首次 Pacalon 之后的北行与 `Battle27` 研究边界（超出 B3 总览范围）：
 
-- [Pacalon 离开：北向滚动与有条件 Battle27 准入](../chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md)
-- [Battle27：初始编队与限制对峙](../chapters/northern-travel-mitula/battle27-initialization-and-opening.md)
-- [Battle27：激活与首次单次行动交接](../chapters/northern-travel-mitula/battle27-activation-and-first-turn-dispatch.md)
+- [Pacalon 离开：北向滚动与有条件 Battle27 准入（英文源）](../../../synthesis/chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md)
+- [Battle27：初始编队与限制对峙（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle27-initialization-and-opening.md)
+- [Battle27：激活与首次单次行动交接（英文源）](../../../synthesis/chapters/northern-travel-mitula/battle27-activation-and-first-turn-dispatch.md)
 
 以下后段以所引选定剧情、地方选择和结果为**已确认**的边界。自然旅行、可见时序和存档持久性仍按各处证据区分。
 
@@ -213,11 +213,11 @@ Battle43 的首次胜利清除几个剧情随从状态，改用为结局设定�
 
 ## 完整示例：Taros 与 Caravan
 
-1. 搜索 Wooden Panel，在 Ribble 树前使用，再从神殿取得 Achilles Sword。物品和开启后的路线都是后续条件。参阅[树与剑](../chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)。
-2. 持剑后与 Rohde 交谈。拒绝可再问，接受安排随行和后续剧情，剑仍由原持有者保管。参阅[Rohde 的选择](../chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md)。
-3. 实际进神殿仍需检查 Battle18 准入。普通武器伤害要由实际装备 Achilles Sword 的 Bowie 发起；选择合适的位置和支援，取得剑本身还不满足装备门槛。参阅[遭遇与警告](../chapters/southern-travel-creed/southwest-parmecia-through-taros-battle18-entry.md)及[战术分析](../analyses/battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色)。
-4. 首次获胜触发取得 Caravan 的场景。败北、撤退、重复完成各有返回。登乘、驾驶和登陆是之后的玩家行为。参阅[取得 Caravan](../chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md)及[驾驶与登陆](../chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md)。
+1. 搜索 Wooden Panel，在 Ribble 树前使用，再从神殿取得 Achilles Sword。物品和开启后的路线都是后续条件。参阅[树与剑（英文源）](../../../synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)。
+2. 持剑后与 Rohde 交谈。拒绝可再问，接受安排随行和后续剧情，剑仍由原持有者保管。参阅[Rohde 的选择（英文源）](../../../synthesis/chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md)。
+3. 实际进神殿仍需检查 Battle18 准入。普通武器伤害要由实际装备 Achilles Sword 的 Bowie 发起；选择合适的位置和支援，取得剑本身还不满足装备门槛。参阅[遭遇与警告（英文源）](../../../synthesis/chapters/southern-travel-creed/southwest-parmecia-through-taros-battle18-entry.md)及[战术分析](../analyses/battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色)。
+4. 首次获胜触发取得 Caravan 的场景。败北、撤退、重复完成各有返回。登乘、驾驶和登陆是之后的玩家行为。参阅[取得 Caravan（英文源）](../../../synthesis/chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md)及[驾驶与登陆（英文源）](../../../synthesis/chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md)。
 
 ## 进入、重入与持久性
 
-剧情事件完成后可以改写未来入场条件；当前参与者、正式成员和以后重新选择的居民分别延续。仅有交谈或达到一个地图不保证保存了后续条件。参阅[地图设计原则](map-design-principles.md#返回与持久性)与[存档](../../contracts/system/save-system.md)。
+剧情事件完成后可以改写未来入场条件；当前参与者、正式成员和以后重新选择的居民分别延续。仅有交谈或达到一个地图不保证保存了后续条件。参阅[地图设计原则](map-design-principles.md#返回与持久性)与[存档（英文源）](../../../contracts/system/save-system.md)。

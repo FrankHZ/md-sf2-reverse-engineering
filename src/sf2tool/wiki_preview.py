@@ -149,7 +149,7 @@ def render(source: Source) -> dict[str, str]:
         return repo_link(source, path, fallback_label)
 
     entries = "".join(f"- {wiki_link(title, label)}\n" for title, label in source.mirrors.values())
-    design_map = wiki_link(DESIGN_MAP_TITLE, "L0–L3 设计地图")
+    design_map = wiki_link(DESIGN_MAP_TITLE, "L0–L2 设计地图")
     vision = page_link(DESIGN_ROOT + "game-vision.md", "L0 · 重制愿景")
     overview = page_link(DESIGN_ROOT + "synthesis/gameplay-overview.md", "L1 · 玩法总览")
     index = repo_link(source, INDEX, "主仓中文设计索引")
@@ -167,29 +167,30 @@ def render(source: Source) -> dict[str, str]:
     home_body = (
         "# Shining Force II 重制设计 Wiki\n\n"
         "本 Wiki 收录美版 Mega Drive / Genesis《光明力量 II》（Shining Force II）逆向研究与"
-        "独立重制的 **L0–L3 中文设计文档**，按玩家处境、可选决策、代价与后果组织阅读。\n\n"
+        "独立重制的 **L0–L2 中文设计文档**，按玩家处境、可选决策、代价与后果组织阅读；"
+        "L3 机制规则与原版技术证据直链主仓英文规范源。\n\n"
         "## 按你的目标开始阅读\n\n"
         f"1. **了解这款重制与核心玩法（玩家 / 新读者）**：先读 {vision} 与 {overview}；"
         f"查看最新可玩进度与本地运行方式，请前往主仓唯一入口：{capability}、{remake_start}。\n"
         f"2. **查阅系统设计与机制规则（游戏策划）**：从 {design_map} 按系统进入下方已同步的 "
-        "L2 系统专题与 L3 规则页；未入 Wiki 的专题会明确标出缺口和主仓位置。\n"
+        "L2 中文系统专题，并直达主仓英文 L3 规则合同；未入 Wiki 的专题会明确标出缺口和主仓位置。\n"
         "3. **查原版反汇编证据、数据表或工程实现（研发 / 考据）**：完整技术资料、原版证据"
         f"与配置表均保留在主仓，请查阅 {index}、{english_index} 与 {architecture}。\n\n"
         "## 已同步的 Wiki 页面\n\n"
-        f"- {design_map}（全系统总览与规则链路）\n"
+        f"- {design_map}（全系统总览与英文 L3 规则链路）\n"
         f"{entries}\n"
-        "## 仍在主仓维护的专题与章节\n\n"
-        "剧情推进与各章节总览、其余 L3 机制规则页以及后续待补专题仍以主仓为阅读入口"
-        "（尚未批量纳入本 Wiki，也不声称未完成章节已定稿）。"
-        f"你可以先通过 {design_map} 或 {index} 跳转主仓查阅，待审阅定稿后再按需纳入本 Wiki，"
-        "不把纯工程文档直接冒充为中文策划正文。"
+        "## 仍在主仓维护的专题、章节与英文 L3 规则\n\n"
+        "剧情推进与各章节总览仍以主仓为阅读入口（尚未批量纳入本 Wiki，也不声称未完成章节已定稿）；"
+        "L3 机制合同、段级章节详解与技术支撑文档统一在主仓以英文规范源维护，不再维护中文 L3 摘录。"
+        f"你可以先通过 {design_map} 或 {index} 跳转主仓查阅，待 L2 专题审阅定稿后再按需纳入本"
+        " Wiki，不把纯工程文档直接冒充为中文策划正文。"
     )
 
     sidebar_body = (
         "## SF2 设计 Wiki\n\n"
         f"- {wiki_link('Home', '首页')}\n"
         f"- {design_map}\n\n"
-        "### L0–L3 已同步正文\n\n"
+        "### L0–L2 已同步正文\n\n"
         f"{entries}\n"
         "### 主仓入口\n\n"
         f"- {index}\n"
