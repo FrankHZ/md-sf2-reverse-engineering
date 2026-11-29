@@ -128,10 +128,10 @@ documentation status:
 
 | Design surface | Current status | Active coordination |
 | --- | --- | --- |
-| Language scope and L3 navigation | Bilingual L0–L2 quality is maintained; Chinese L3 work is stopped. Repository link migration, retirement of 105 legacy Chinese L3 files/index entries (leaving 17 L0–L2 mirrors), and offline Wiki rehearsal are completed in `#2468`; post-merge live Wiki publication remains separate. | `#2468` |
+| Language scope and L3 navigation | Bilingual L0–L2 quality is maintained; Chinese L3 work is stopped. Repository link migration and retirement of the legacy Chinese L3 pages/index entries are complete. The 17 maintained L0–L2 mirrors link directly to English L3 owners; the accepted-source Wiki migration is published and independently read back. | `#2468` complete |
 | `game-vision.md`, `gameplay-overview.md`, `map-design-principles.md` (EN + `zh-CN`) | Reader-perspective rewrites are synchronized to the live Wiki. | `#2259` complete |
 | `design-map.md`, `tactical-battle-loop.md`, `progression-and-economy.md` (EN + `zh-CN`) | Accepted bilingual rewrites are synchronized to the live Wiki, including both core L2 themes. | `#2259` complete |
-| Wiki entry templates (`Home.md`, `_Sidebar.md`, `wiki-mirrors.tsv`) & live publication | The live Wiki currently publishes the prior 10 bodies plus 3 entries (`#2259`); `#2468` updates `wiki-mirrors.tsv` to **9** L0–L2 Chinese design bodies plus **3** fixed entries (**12** managed pages, retiring `Map-Exploration-Contract`) with direct English L3 links, pending post-merge accepted-source publication. Follow the [publication workflow](../operations/wiki-preview.md) for accepted-source updates; chapter overviews and English L3 rules stay linked to the main repository. | `#2259` complete; `#2468` Wiki sync pending post-merge publication |
+| Wiki entry templates (`Home.md`, `_Sidebar.md`, `wiki-mirrors.tsv`) & live publication | The live Wiki publishes **9** L0–L2 Chinese design bodies plus **3** fixed entries (**12** managed pages) with direct English L3 links. The retired `Map-Exploration-Contract` page is removed; independent readback and repeat-publication no-op passed. Follow the [publication workflow](../operations/wiki-preview.md) for accepted-source updates; chapter overviews and English L3 rules stay linked to the main repository. | `#2259` and `#2468` complete |
 | `battle-numbers.md` (EN + `zh-CN`) — core combat numbers and growth quick reference | Accepted bilingual source; the Chinese theme is synchronized to Wiki title `Battle-Numbers`. | `#2259` complete |
 | UI, UX & modernization L2 overview and boundary calibration | Accepted bilingual `ui-and-modernization.md` and calibrated `modernization-design.md`; the Chinese theme is synchronized to Wiki title `UI-and-Modernization`. Historical baselines remain in their evidence owner, and open product/visual follow-ups retain separate ownership. | `#2386` complete; Wiki sync under completed `#2259` |
 | `story-progression.md` and campaign event/chapter overviews | Phases A (`grans-opening/chapter-overview.md`, `#2396`), B1 (`eastern-parmecia/chapter-overview.md`, `#2397`), and B2 (`southern-travel-creed/chapter-overview.md`, `#2398`) accepted and merged (repo-only); Phase B3 (`northern-travel-mitula/chapter-overview.md`, EN + `zh-CN`) authored for Northern Travel through first drought-state Pacalon and admitted `Map71` departure (repo-only; live Wiki untouched); Northern second half (`Battle27`–Mitula/rainy Pacalon), remaining chapters, and cross-chapter recruitment/vehicle indexes remain pending. | `#2366` follow-on & Phase C |
@@ -204,8 +204,8 @@ normal/full verification solely for documentation changes.
 ### Bounded translation repair agreement
 
 **Current scope agreement — Standard.** Maintain bilingual L0–L2 quality and direct English
-L3 references. Repository-side link/file/inventory retirement completed under `#2468` (17
-retained L0–L2 mirrors); post-merge Wiki navigation publication remains a separate reviewed step.
+L3 references. Repository-side link/file/inventory retirement and accepted-source Wiki navigation
+publication are complete under `#2468`; 17 L0–L2 mirrors remain maintained.
 The inventory matches the maintained L0–L2 page set without hiding unreviewed glossary drift.
 
 For each bounded update:
