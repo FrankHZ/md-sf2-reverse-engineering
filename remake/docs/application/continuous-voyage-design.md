@@ -1,6 +1,6 @@
 # Continuous world-map voyage
 
-The private replacement campaign takes the player from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The candidate is prepared independently. The selected gameplay role still contains the original multi-map route. Main-gate owns independent acceptance, media selection and rollback. Player judgment of the composition remains **Unknown**. [Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) · [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
+The private replacement campaign takes the player from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The selected gameplay role is `media/gameplay/voyage-v1`; the former `media/gameplay/kiwi-v1` is retained as the producer input and rollback selection. Opening, Witch entry and display catalog roles are unchanged. Selection applies to consumers of the tracked four-role configuration; already exported installations and running sessions keep their own content. Player judgment of the composition remains **Unknown**. [Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) · [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
 
 ## Map and story
 
@@ -28,8 +28,7 @@ Load the checkout's registered private configuration and locked build environmen
 
 ```powershell
 . ./local/private-inputs.ps1
-$roles = Get-Content -Raw remake/docs/content/metadata/selection.json | ConvertFrom-Json
-$source = Join-Path $env:SF2_SHARED_INPUT_ROOT $roles.gameplay
+$source = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/gameplay/kiwi-v1'
 $package = Join-Path $PWD 'local/issue2406/review-campaign'
 uv run --locked python -m sf2tool.remake_voyage_content $source $package
 $env:SF2_PRIVATE_EXPLORATION_CONTENT = Join-Path $package 'world.json'
@@ -41,6 +40,10 @@ Use the registered opening, entry and display-catalog roles with the two gamepla
 **Confirmed:** From the registered gameplay role `media/gameplay/kiwi-v1`, the candidate's 168 campaign members total 369,962,725 bytes. Only `world.json` changes (99,453,497 bytes, SHA-256 `85e1e1dab6b54635f42c99a3d4bc6b0395b36468650201f2073051674cf832aa`). The other 167 compare byte-for-byte. Reading the candidate and the three retained roles through media inventory yielded 2,821 rows. Publish only the fresh producer output. The working sample directory also contains failed pilot files and diagnostic variants. Before a selection change, retain the former package. Revert the gameplay selection and its matching inventory together if independent review rejects the route. [Media selection](../content/metadata/selection.json)
 
 ## Acceptance observations
+
+### Selected publication
+
+The `voyage-v1` publication was freshly prepared from the retained `kiwi-v1`, then compared directly with the 168 production members used in acceptance. All members matched; the working directory's six diagnostic extras were excluded. The canonical revision contains an independent rewritten `world.json` and 167 unchanged regular files hard-linked only to the preceding immutable canonical revision. The four-role resolver and regenerated public binding projection read the published shared entrance. The projection changes gameplay-relative locations, with no new raster payload: the chart borrows the admitted donor banks through Content. Keep `kiwi-v1` for reproduction and rollback; do not feed the already-composed voyage revision back into the producer. Reverting the gameplay selection and its generated table together restores the former route. The accepted code and byte-equivalent input preserve the existing runtime evidence; publication did not replay the voyage or update an installed executable.
 
 **Confirmed:** The observations below use a running muted Windows adapter, state/input/projection reads and actual physical client dimensions. Sample names identify retained private run directories. No game screenshots were taken.
 
