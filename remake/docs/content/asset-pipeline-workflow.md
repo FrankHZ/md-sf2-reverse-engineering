@@ -1,11 +1,16 @@
 # Private media production and publication
 
-The [tracked selection](metadata/selection.json) now reads four runtime roles through the canonical
-media junction. Debug, the metadata projection ([current-media.tsv](metadata/current-media.tsv))
-and the Windows exporter have consumed this selection, and the relocated Release restored a
-disposable save through ordinary Continue. Keep the previous version available for rollback.
-Start with the [asset production guide](asset-production-guide.md) for task-oriented specifications,
-current coverage, and supported daily edit workflows.
+The [tracked selection](metadata/selection.json) resolves four runtime roles through the canonical
+media junction and projects public bindings to [current-media.tsv](metadata/current-media.tsv).
+The `#2370` migration exercised Debug, metadata projection, Windows export, and relocated Release
+ordinary Continue on that migration's recorded selection (`media/gameplay/kiwi-v1`); the subsequent
+`#2427` cutover to `media/gameplay/voyage-v1` verified four-role resolution, regenerated metadata,
+and 168-member byte equivalence against the accepted candidate without rebuilding an installed
+Windows package ([Continuous Voyage](../application/continuous-voyage-design.md#selected-publication)).
+Already-exported installations and explicitly pinned older launchers retain their own content. Keep
+the previous version available for rollback. Start with the
+[asset production guide](asset-production-guide.md) for task-oriented specifications, current
+coverage, and supported daily edit workflows.
 
 > **Executed vs. planned boundary:** Canonical `private-media/` relocation, the shared `media`
 > junction, four-role `selection.json`, `remake_media_metadata` projection, and the Windows/Debug

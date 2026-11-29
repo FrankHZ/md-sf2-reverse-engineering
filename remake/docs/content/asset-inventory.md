@@ -10,10 +10,12 @@ immutable role publication, the tracked [four-role selection](metadata/selection
 per-resource lookup ([current-media.tsv](metadata/current-media.tsv)). The
 [music command inventory](music-command-inventory.md) tracks each BGM command.
 
-> **Current selection vs. historical rows:** Active Debug, metadata projection and Windows export
-> consume the accepted four-role [selection.json](metadata/selection.json) under `media/`. Earlier
-> `derived/issue2xxx` rows in [Registered selections](#registered-selections) remain as provenance
-> for their historical observations and are not current launch selections.
+> **Current selection vs. historical rows:** Current four-role consumers (current Debug launcher
+> setup, `remake_media_metadata` projection, and new Windows exports) resolve
+> [selection.json](metadata/selection.json) under `media/`; already-exported installations and
+> explicitly pinned older launchers retain their own content. Earlier `derived/issue2xxx` rows in
+> [Registered selections](#registered-selections) remain as provenance for their historical
+> observations and are not current launch selections.
 
 **Standard scope.** [#2163](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2163)
 covers every presentation resource family, the two named private campaign selections and their
