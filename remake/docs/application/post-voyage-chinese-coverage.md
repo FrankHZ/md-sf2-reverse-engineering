@@ -6,13 +6,14 @@ boundary. It includes shipboard chatter and the accepted Map46 tactical base. So
 party membership, inventory, gold, flags and canonical English stay with their existing owners.
 The [campaign agreement](remaining-campaign-risk-baseline.md) owns later-stage admission.
 
-## Selected inputs and candidate
+## Selected inputs and accepted delta
 
-The audit uses the four roles in [selection.json](../content/metadata/selection.json) at
+The audit predecessor uses the four roles in [selection.json](../content/metadata/selection.json) at
 `444585c379aacdfe8c939669d2f3027cd5219c9e`. It pairs gameplay `fairy-woods-v1` with display
-catalog `campaign-zh-cn-fairy-v1`, opening `hd-v1` and entry `witch-v1`. The selected catalog has
+catalog `campaign-zh-cn-fairy-v1`, opening `hd-v1` and entry `witch-v1`. That predecessor has
 2,285 world messages and 204 display names, including authored IDs 60000–60003. The independent
-candidate has **2,379 world messages and 204 names**. It appends 94 accepted full-corpus
+accepted catalog `campaign-zh-cn-post-voyage-v1` has **2,379 world messages and 204 names**.
+Only the display-catalog role changes. It appends 94 accepted full-corpus
 translations and preserves every prior text and name entry in order. Each added ID matches the
 exact world text, the registered USA provenance, and
 the pinned SF2DISASM message occurrence at `c834c652b6862bc5679fd7f69a38a7093206efc6`.
@@ -107,14 +108,17 @@ above and choose a fresh ignored output under this worktree's `local/`.
 $selection = Get-Content -Raw remake/docs/content/metadata/selection.json | ConvertFrom-Json -AsHashtable
 $shared = $env:SF2_SHARED_INPUT_ROOT
 $world = Join-Path $shared "$($selection.gameplay)/world.json"
-$baseCatalog = Join-Path $shared "$($selection['display-catalog'])/world.zh-CN.json"
+$baseCatalog = Join-Path $shared 'media/display-catalog/campaign-zh-cn-fairy-v1/world.zh-CN.json'
 $corpus = Join-Path $shared 'sources/localization/v1/full-text/source.jsonl'
 uv run --locked python -m sf2tool.remake_localization --scope post-voyage `
   --world $world --base-catalog $baseCatalog --corpus $corpus --upstream $pinnedSource `
   --output local/issue2407/review-catalog
 ```
 
-Compare the report's ID set and per-map counts with the matrix. Check that the candidate's
+This recipe reproduces the 94-row delta from the retained predecessor with gameplay
+`fairy-woods-v1`; do not substitute a later gameplay version without reviewing its closure.
+Using the current selected catalog as the base instead produces no added rows and the same
+catalog bytes. Compare the report's ID set and per-map counts with the matrix. Check that the candidate's
 `texts` prefix and entire `names` array equal the base and that both key sets are unique.
 The producer checks source/control identity and the 256 KiB reader limit. With selected world
 and opening encounter inputs, use `OpeningNewGameReader` and `DisplayCatalogReader.Read` on the
@@ -129,9 +133,10 @@ roles. These checks can read the published gameplay directly.
 diagnostics. All 94 candidate rows and 188 source-token spans resolved in zh-CN without fallback.
 The 19 name operands resolved, and 18 rows accepted a supplied custom name. The base gave
 `missing-translation` for each of the 94 full-row reads and returned canonical English.
-The two independently produced candidate files were byte-identical. The Windows resolver
-changed only the catalog binding among its 196 inputs, and the Debug binding resolve kept the
-selected world, opening and entry. These are offline observations.
+The two independently produced candidate files were byte-identical. The initial Windows resolver
+comparison changed only the catalog binding among its 196 inputs. The accepted Fairy Woods pair
+has 200 inputs; its comparison likewise changes only the catalog, while Debug bindings retain
+the selected world, opening and entry. These are offline observations.
 
 The candidate is 237,662 bytes, an increase of 9,451 bytes with 24,482 bytes of reader headroom.
 Derivation reads the world once. It is linear in input JSON size plus visited instruction,
@@ -169,3 +174,11 @@ come from the approved ROM corpus. For any later published gameplay or catalog r
 the latest accepted roles, compare both predecessor deltas, and rerun the paired readers.
 Recovery selects the preceding immutable pair and its metadata through the existing workflow.
 [Four-role publication and rollback](../content/asset-pipeline-workflow.md)
+
+The published catalog is one independent regular file, byte-identical to the accepted candidate;
+with the task scratch temporarily unavailable, the accepted Debug Content reader admitted all 27 encounters and the catalog (2,379 messages, 204 names, zero diagnostics). The initial isolation check used an obsolete Release reader and rejected the encounter count; it was not a catalog failure. The gameplay, opening and entry roles stay unchanged.
+The public media projection also stays byte-identical: this table inventories media bindings,
+not individual translated text rows. The old catalog remains available. Rollback selects
+`campaign-zh-cn-fairy-v1` with the same three other roles and verifies the metadata projection;
+it restores the previous coverage, including authored 60000–60003, but loses these 94 additions.
+Publication does not upgrade a running or explicitly pinned manual-play installation.
