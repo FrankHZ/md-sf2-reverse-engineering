@@ -25,8 +25,8 @@ The [pre-voyage admission owner](pre-voyage-chinese-admission.md) records exact 
 ordinary mounting, persistent switching and bounded actual consumer observations through the accepted
 first stable Map14 boundary. The [post-voyage coverage owner](post-voyage-chinese-coverage.md) audits
 the selected campaign through first Pacalon and Map71 departure, including Map46. It records the
-current catalog's missing Talk bindings and the separate 94-row candidate for shipboard and later
-NPC dialogue. The catalog selected by the tracked media roles remains the authority for shipped
+94 repaired Talk bindings in the selected `campaign-zh-cn-post-voyage-v1` catalog for shipboard and
+later NPC dialogue. The catalog selected by the tracked media roles remains the authority for shipped
 coverage. Captured class, inventory, committed transaction and encounter-scoped
 enemy IDs remain display metadata. Give/Discard authored names stay canonical; the
 [connected Give extension](../capability-status.md#connected-battle-give-and-exchange) observes actual
