@@ -31,8 +31,11 @@ Godot submits semantic inputs and projects current state.
     ordinary-victory regression boundary
     ([Battle08 acceptance evidence](../application/battle08-new-granseal.md#acceptance-evidence);
     full natural Battle08 campaign progression remains outside that controlled regression).
-    `#2405` remains **open** with no production dialogue-skip implementation (design-only
-    specification merged in [Dialogue Skip Design](../application/dialogue-skip-design.md)).
+    Admitted in-game scripted dialogue segment skip (`#2405`, implemented via `#2438`) is owned by
+    [Dialogue Skip Design](../application/dialogue-skip-design.md#current-coverage) and
+    [Session and Programs](../application/session-and-programs.md#field-dialogue-segment-skip),
+    stopping before choices, naming, services, direct receipts/battle HUD, and keeping
+    pre-title/Witch skip separate.
     Remote near-town services and a read-only overview in
     [modernization design](modernization-design.md) remain unimplemented proposals.
   - **Closed dispositions (do not treat as open queues or confirmed fixes):** `#1456` closed as
@@ -165,9 +168,11 @@ client of **1600×900**:
 `ExplorationDialogueView` and `BattleStoryView` share `StoryDialoguePanel`, `StoryChoiceRow`, and
 `ContextHint` (`StoryTheme`). Panels measure shaped text before reveal, place once per window
 lifetime (top only if bottom covers subject and top is clear), mount 48×64 source portraits at
-192×256 nearest, and use Confirm-driven reading pages on overflow. Cancel never skips ordinary
-dialogue ([Dialogue Skip Design](../application/dialogue-skip-design.md) for `#2405` is
-design-only, unimplemented).
+192×256 nearest, and use Confirm-driven reading pages on overflow. Mapped Cancel finishes the
+active admitted in-game scripted dialogue segment while stopping before choices, naming, services,
+transactions, and direct receipts/battle HUD, keeping pre-title/Witch input isolated
+([Dialogue Skip Design](../application/dialogue-skip-design.md#current-coverage) ·
+[Field Dialogue Segment Skip](../application/session-and-programs.md#field-dialogue-segment-skip)).
 
 ### Source line reflow (#1583)
 

@@ -166,7 +166,7 @@ the remake faithful and maintainable:
   [Presentation Assets](../../../../remake/docs/content/presentation-assets.md#product-design-and-distribution-limit)).
 - **Evidence and publication boundary:** Original-game facts stay separate from accepted remake
   choices, and unresolved aesthetic/hardware questions remain **Unknown**
-  ([Three-Layer Boundary](../../documentation-roadmap.md#three-layer-boundary)). This L2 entry is
-  maintained in the repository first (`#2384` Phase B; live Wiki untouched) and does not replace
-  the separate UI/UX modernization overview (`#2386`). Return to the
-  [Remake Design Map](../../design-map.md).
+  ([Three-Layer Boundary](../../documentation-roadmap.md#three-layer-boundary)). The canonical
+  source of this L2 entry lives in the main repository (`#2384` Phase B) and does not replace the
+  separate UI/UX modernization overview (`#2386`); Wiki copies are synchronized through the
+  reviewed publication workflow. Return to the [Remake Design Map](../../design-map.md).

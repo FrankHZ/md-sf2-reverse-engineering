@@ -240,10 +240,10 @@ table-miss seam remain unverified in natural play.
     altering the individual combat/growth formulas above.
   - **Retained recast state across Continue:** the remake preserves unrefreshed `BOOST`/`SLOW`
     recast state across battle Continue until the next stat refresh ([design map](../../design-map.md#status-spells)).
-- **Current playable support & Wiki note:** actual running engine coverage is owned by
-  [capability status](../../../../remake/docs/capability-status.md#campaign-feature-trace). This
-  reference is maintained in the canonical repository first; live Wiki synchronization happens in a
-  separate reviewed publication step after acceptance.
+- **Current playable support & publication boundary:** actual running engine coverage is owned by
+  [capability status](../../../../remake/docs/capability-status.md#campaign-feature-trace). The
+  canonical source of this reference lives in the main repository; Wiki copies are synchronized
+  through the reviewed publication workflow.
 
 ## Basis and evidence map
 

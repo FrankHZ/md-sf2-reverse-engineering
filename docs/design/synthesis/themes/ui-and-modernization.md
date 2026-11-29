@@ -161,7 +161,7 @@ rule:
 | **Battle orientation** | Movement Cancel → Free Inspection, unit status cards, terrain readout, and on-demand **Map**. | System Menu → read-only **Battle overview** schematic (`#1543`, unimplemented proposal). |
 | **Town services & storage** | In-world Shops (Buy/Sell/Repair/Deals), Church (Raise/Cure/Promote/Record), and post-Taros Caravan (64-slot Depot). | Near-town remote services shortcut (`#1543`, awaiting product choice); starting-game item depot before Caravan (`#2403`, open). |
 | **Difficulty & New Game** | Protagonist naming and slot management on Witch New Game. | Enemy strategy / difficulty settings in New Game and System Menu (`#2404`, open). |
-| **Readability & Controls** | Default-on per-scene **Large text mode**; 5-page Settings with root **Apply**; live key/pad remapping & Confirm/Cancel swap; Run in background Off by default. | Large text follow-up for Shop/Church service lists; open UI/rendering/event defects: near-4K maximized top-right Menu hit mismatch (`#2434`), paused exploration menu resize redraw (`#2440`), Map6 NPC roof-tile dynamic occlusion (`#2437`), Ribble post-mayor NPC event switching (`#2442`), and ongoing sea-crossing pacing/camera review (`#2406`). |
+| **Readability & Controls** | Default-on per-scene **Large text mode**; 5-page Settings with root **Apply**; live key/pad remapping & Confirm/Cancel swap; Run in background Off by default; bounded accepted fixes for Map6 NPC roof-tile occlusion (`#2437` via `#2447`), paused exploration menu resize redraw (`#2440` via `#2445`), and Ribble post-mayor NPC event switching (`#2442` via `#2444`). | Large text follow-up for Shop/Church service lists; open UI/rendering defect for near-4K maximized top-right Menu hit mismatch (`#2434`); ongoing sea-crossing pacing/camera visual review (`#2406`) and human usability acceptance. |
 
 ## 5. Basis, Boundaries, and Contributor Links
 
@@ -188,6 +188,6 @@ rule:
   modernizations ([Three-Layer Boundary](../../documentation-roadmap.md#three-layer-boundary)).
   Bounded observations of a shared mechanism never certify every untested chapter or edge case;
   human usability comfort, visual judgment (including sea-crossing pacing/camera), original
-  hardware timing, and physical controller drivers remain **Unknown**. This entry is maintained in
-  the repository first (`#2386`; live Wiki untouched). Return to the
-  [Remake Design Map](../../design-map.md).
+  hardware timing, and physical controller drivers remain **Unknown**. The canonical source of this
+  entry lives in the main repository (`#2386`); Wiki copies are synchronized through the reviewed
+  publication workflow. Return to the [Remake Design Map](../../design-map.md).

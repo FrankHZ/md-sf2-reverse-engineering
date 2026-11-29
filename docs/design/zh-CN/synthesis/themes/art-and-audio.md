@@ -75,4 +75,4 @@
   [新格兰希尔城堡一年后集会显示（英文源）](../../../../../remake/docs/application/new-granseal-east-shrine.md#year-later-assembly-display)（Map7 城堡集会 `#2429` 进图屋顶规则实测） ·
   [原版图形技术研究（英文源）](../../../../research/presentation/technical-graphics.md)。
 - **版权与分发边界：** 源自原版的原版与高清图音均属本地私密输入，不具备公开再分发权利；对外公开构建仅使用项目自制或具备合适许可的素材（[配置与信任边界（英文源）](../../../../../remake/docs/content/profiles-and-trust.md#redistribution) · [呈现素材分发限制（英文源）](../../../../../remake/docs/content/presentation-assets.md#product-design-and-distribution-limit)）。
-- **证据与发布边界：** 原版事实与已接受的重制选择保持分立，未证实的主观观感、听感与原机硬件差异保留为**未知**（[三层证据边界（英文源）](../../../documentation-roadmap.md#three-layer-boundary)）。本 L2 入口先在主仓完成（`#2384` Phase B，**尚未同步至线上 Wiki**），不替代独立的界面交互与现代化总览（`#2386`）。返回[重制设计地图](../../design-map.md)，或对照[英文规范源](../../../synthesis/themes/art-and-audio.md)。
+- **证据与发布边界：** 原版事实与已接受的重制选择保持分立，未证实的主观观感、听感与原机硬件差异保留为**未知**（[三层证据边界（英文源）](../../../documentation-roadmap.md#three-layer-boundary)）。本 L2 入口的权威源维护于主仓（`#2384` Phase B），不替代独立的界面交互与现代化总览（`#2386`）；Wiki 副本经独立评审后的发布流程同步。返回[重制设计地图](../../design-map.md)，或对照[英文规范源](../../../synthesis/themes/art-and-audio.md)。

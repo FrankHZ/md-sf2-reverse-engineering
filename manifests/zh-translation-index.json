@@ -181,8 +181,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "d1d1d694b56f4c72542fc50a248a863a2817fb243779b923c8f313d6c06794dd",
-      "mirrorSha256": "4f2511c97d417013cff9f2b645bc83932f2643c74bd59dc595bc45888fff9958",
+      "sourceSha256": "d1c694d36821cc2baa26b071a83594039362d03459c20baa299958d9318d2636",
+      "mirrorSha256": "ec10447b958c690ffcf61c2e6196c89a4007fea8e5aef6c6168cfe889dc0f52a",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-29"
     },
@@ -1150,30 +1150,30 @@
       "source": "docs/design/synthesis/themes/art-and-audio.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/art-and-audio.md",
-      "sourceSha256": "e05154fd8281faef1a10f5722a825c006a8ab4ee668a1144f7cfba8277bf1637",
-      "mirrorSha256": "66e2802a2dcb6c92e23e3c3a5e538477c45268bb6a873715e72cb053fa56805e",
+      "sourceSha256": "97c2b9b84e0b4607e2d9c922e8c71abd2be2ec0b41b99d448016b3df7b4ee893",
+      "mirrorSha256": "63631f8086f2c1ba3efbe69ab91faa5870ff80721864312e2bd4d6e540f80cd3",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/synthesis/themes/battle-numbers.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/battle-numbers.md",
-      "sourceSha256": "7671b17e66ea137281c87c954a5d0ea8e8927eafb2ac8f6a28a1e723565e9734",
-      "mirrorSha256": "a4fda265a46e74dc62b94ad354e28ce2dc50812e32b275e2c4552b473010bb16",
+      "sourceSha256": "1b32811ddf023e512b457e4dd214fb56858e6714029daa230f7f4f38a0bcb2e1",
+      "mirrorSha256": "fd1052c7484e8e32b1d911864d3724abf24e92f2d089a46ad1e72572e73df056",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/synthesis/themes/engine-content-and-debug.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/engine-content-and-debug.md",
-      "sourceSha256": "7224cdc02df67e9603e4fa301369b48fdeb63eb032f2a89f6be3b19edaeefcd9",
-      "mirrorSha256": "06214e6275cf3058a7278cc856a36676a912baa2a26438f4fdd4d9a1c9cb5817",
+      "sourceSha256": "16ddc0a88943eed41cdd9b00bb0ce35ef480a91676bb24e48810fdf1a04616f6",
+      "mirrorSha256": "61fdf37d2d31c0e5caa47e3257a4ac04fa2fdaa93be78e92d4e50017d9836f43",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/synthesis/themes/map-design-principles.md",
@@ -1219,8 +1219,8 @@
       "source": "docs/design/synthesis/themes/ui-and-modernization.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/ui-and-modernization.md",
-      "sourceSha256": "5d6d85dfe36b3e5e2fa1ed04b71c0424a798c41b9a5afdbd5dc0146c51729bf8",
-      "mirrorSha256": "29ac4885822dea5ce6c29dbb22d03a1cedf26f361b93c716859485adfb032c01",
+      "sourceSha256": "aadcd1b408987d6f45715cfd24a68f8dac597a37bff353e780eb7b20eb057a3d",
+      "mirrorSha256": "2ccfb45c73631096e0d9c4e56402b5e1e81b1938e2a0dd18786182b474cbce0b",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-29"
     }

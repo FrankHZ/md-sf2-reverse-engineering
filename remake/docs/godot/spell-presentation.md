@@ -17,7 +17,7 @@ launchers live in [Historical Spell Presentation Records](../evidence/spell-pres
 | **Action legality, MP/wear payment, silence & ordered targets** | Domain/Application rules + Content bindings (`PrivateAttackSpellBindings.cs`, `PrivateSupportSpellBindings.cs`, `PrivateBattleActionBindings.cs`, `PrivateBattleScenarioReader.cs`) | [Gameplay Rules](../domain/gameplay-rules.md) · [Hostile Spells](../domain/hostile-spells-design.md) · [Support Spells](../domain/support-spell-status-design.md) · [Equipment Use](../domain/equipment-use-repair-design.md) |
 | **Scene continuation, recipient switches & completion tokens** | `BattleSceneContinuation.cs` · `HealingSceneCursor.cs` (retains per-recipient metadata for allied and enemy recovery) | [Battle Presentation](battle-scenes.md) · [Enemy AURA Handoff](#enemy-aura-recipient-handoff-2317) |
 | **Godot effect presenters & fallback policy** | `BattleSceneView` (`.Summon`, `.Healing`, `.Rasters`), `AttackSpellView`, and the 15 per-family `*Effect*` views (`BlazeMeteorEffect`, `FreezeEffect`, `BoltEffect`, `BlastEffect`, `DetoxEffectView`, `DebuffEffectView`, `BuffEffectView`, `DesoulEffectView`, `AbsorbEffectView`, `DaoEffectView`, `ApolloEffectView`, `NeptunEffectView`, `AtlasEffectView`, `AquaEffect`, `KiwiBreathEffect`) | [Family Playback Mechanics](#family-playback-mechanics-current-rules) |
-| **Canonical four-role media selection & Original/HD variants** | [`selection.json`](../content/metadata/selection.json) (currently `media/gameplay/kiwi-v1`, `media/opening/hd-v1`, `media/entry/witch-v1`, `media/display-catalog/campaign-zh-cn-v1`) · `sf2tool.remake_media_metadata` | [Private Media Pipeline](../content/asset-pipeline-workflow.md) · [Graphics Variants](#graphics-variants) · [Asset Inventory](../content/asset-inventory.md#battle-raster-variant-binding-2177) |
+| **Canonical four-role media selection & Original/HD variants** | [`selection.json`](../content/metadata/selection.json) (canonical four-role `gameplay` / `opening` / `entry` / `display-catalog` selection) · `sf2tool.remake_media_metadata` | [Private Media Pipeline](../content/asset-pipeline-workflow.md) · [Graphics Variants](#graphics-variants) · [Asset Inventory](../content/asset-inventory.md#battle-raster-variant-binding-2177) |
 | **Real audio cues & whole-clip replacement slots** | `SessionAudio.cs` (cast `77`, recovery `113`, warp `89`, breath `92`/`104`, rumble `93`, PSH `97`, strike `106`, summon `108`/`110`/`115`/`116`/`118`/`83`/`84`, wind `114`, bolt `119`, freeze `120`) | [Audio](audio.md) |
 | **Input gating, held speed (`1.5×`–`3×`), Reduced Flash & coin skip** | `BattleClock`, `BattleSessionView`, `GameInput`; early Confirm never discharges active cast tokens; reading stays at 1× | [Host Hold Speed](../verification/host.md#hold-speed-preference-2168) · [Input Remapping](input-remapping.md) |
 
@@ -156,7 +156,7 @@ All **89 retail rank records across 44 families** (static table completeness ≠
 ## Pre-voyage coverage
 
 Initial `#2105` BLAZE2 and `#2106` BLAST1 consumers are accepted and extended by the full flame and
-wind family mounts. The canonical `media/gameplay/kiwi-v1` selection includes every admitted
+wind family mounts. The active `gameplay` role in canonical [`selection.json`](../content/metadata/selection.json) includes every admitted
 elemental, support, recovery, equipment, summon, and breath group above, and `#2317` closes the
 shared enemy AURA recovery-cursor seam.
 
