@@ -79,4 +79,26 @@ internal sealed class WorldViewportLayout
     internal static Vector2 Plane(Vector2 origin, ExplorationViewArea area, bool foreground) => foreground
         ? origin * new Vector2(area.ParallaxAX, area.ParallaxAY) / 256 + new Vector2(area.ForegroundX, area.ForegroundY) * SourceCell
         : origin * new Vector2(area.ParallaxBX, area.ParallaxBY) / 256 + new Vector2(area.BackgroundX, area.BackgroundY) * SourceCell;
+
+    internal static Vector2 LogicalPlane(LogicalView view, bool foreground) => foreground
+        ? new Vector2(view.AX.Position, view.AY.Position) / 16
+        : new Vector2(view.BX.Position, view.BY.Position) / 16;
+
+    // The target-following rear plane stores the aperture in a packed 19-cell square.
+    // Use the same opaque edge extension as the battle viewport for wider framing.
+    internal static Rect2I? ApertureBounds(LogicalView? view) =>
+        view?.Area is { Layer: not 0, AutoscrollBX: 128, AutoscrollBY: 128 } area
+            ? new Rect2I(area.BackgroundX, area.BackgroundY, 19, 19) : null;
+
+    internal static Vector2 ApertureOffset(Rect2I bounds, Vector2 target) =>
+        (Vector2)(bounds.Position + bounds.Size / 2) * SourceCell - target;
+
+    internal static (int X, int Y) SampleCell(int x, int y, MapOverlayOffset offset, Rect2I? repeatEdges)
+    {
+        x += offset.X;
+        y += offset.Y;
+        return repeatEdges is { } bounds
+            ? (Math.Clamp(x, bounds.Position.X, bounds.End.X - 1), Math.Clamp(y, bounds.Position.Y, bounds.End.Y - 1))
+            : (x, y);
+    }
 }
