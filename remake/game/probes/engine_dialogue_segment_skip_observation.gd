@@ -139,8 +139,57 @@ func at_tile(current: Dictionary, map: String, x: int, y: int) -> bool:
             return int(actor.x) == x * 384 and int(actor.y) == y * 384 and not actor.moving
     return false
 
+func verify_retained_field() -> void:
+    var before_bytes := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
+    if not await read_until(func(s): return not s.presentation.transition.is_empty(), "retained dock draw"): return
+    var outgoing := view.get_node("OutgoingField") as CanvasGroup
+    var tick = facts().simulationTick
+    paused = true
+    await RenderingServer.frame_post_draw
+    var visible_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+    outgoing.hide()
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    var hidden_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+    outgoing.show()
+    outgoing.queue_redraw()
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    var restored_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+    var stopped := facts()
+    paused = false
+    _check(stopped.simulationTick == tick and visible_calls > hidden_calls and restored_calls > hidden_calls,
+        "outgoing canvas draws again after invalidation while story time is paused")
+    samples.append({"label":"canvas invalidation", "visible":visible_calls, "hidden":hidden_calls, "restored":restored_calls})
+    var field := view as CanvasItem
+    var start_alpha := outgoing.self_modulate.a
+    _check(outgoing.top_level and outgoing.material == null and is_equal_approx(start_alpha, 1.0),
+        "the retained world starts on the opaque built-in canvas group")
+    var middle := {}
+    var deadline := Time.get_ticks_msec() + 8000
+    while is_instance_valid(outgoing) and outgoing.is_visible_in_tree() and Time.get_ticks_msec() < deadline:
+        await RenderingServer.frame_post_draw
+        if not is_instance_valid(outgoing) or not outgoing.is_visible_in_tree(): break
+        var alpha := outgoing.self_modulate.a
+        if middle.is_empty() and alpha >= 0.25 and alpha <= 0.75:
+            var tint := field.modulate * field.self_modulate
+            middle = {"outgoingAlpha": alpha, "fade": field.modulate.r, "incomingRgb": [tint.r, tint.g, tint.b],
+                "textureBytes": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)}
+            _check(tint.is_equal_approx(Color.WHITE) and is_equal_approx(1.0 - alpha, field.modulate.r),
+                "one group opacity and a neutral incoming world give complementary weights")
+    var released := not is_instance_valid(outgoing) or not outgoing.is_visible_in_tree()
+    _check(not middle.is_empty() and released and field.self_modulate.is_equal_approx(Color.WHITE)
+        and field.modulate.is_equal_approx(Color.WHITE), "incoming field reaches full strength after release")
+    samples.append({"label":"dock dissolve", "startAlpha":start_alpha, "mid":middle, "released":released,
+        "endFade":field.modulate.r, "endSelf":field.self_modulate.r, "beforeTextureBytes":before_bytes,
+        "arrivedTextureBytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)})
+
 func docks() -> void:
-    var fast := variant == "dock-skip"
+    var replacement := variant in ["dock-voyage-skip", "dock-voyage-hold"]
+    var fast := variant in ["dock-skip", "dock-voyage-skip"]
+    var sea_reading := func(s): return reading(s) and (
+        (s.map == "voyage-sea" and s.textId == 2230) if replacement else s.map == "map-73")
+    var passage_stop := "segment-boundary" if replacement else "warp-admission"
     if not await wait_until(func(s): return at_tile(s, "map-44", 11, 14), "ordinary path to the docks counter"): return
     await _press(KEY_LEFT)
     if not await wait_until(func(s): return at_tile(s, "map-44", 11, 14), "face the captain", 8): return
@@ -158,10 +207,30 @@ func docks() -> void:
     if fast:
         cancel_event(true)
         if not await wait_until(func(s): return s.dialogueSkip != null, "boarding request", 2): return
+        if replacement:
+            if not await wait_until(sea_reading, "landing order with Cancel held"): return
+            var reading_token = facts().token
+            cancel_event(true, true)
+            await process_frame
+            _check(reading(facts()) and facts().textId == 2230 and facts().token == reading_token,
+                "held Cancel and echo leave the common landing order live")
         cancel_event(false)
-        if not await wait_until(func(s): return s.map == "map-73" and reading(s), "first voyage reading"): return
-        _check(stops == ["warp-admission"], "boarding skip stops at queued warp admission")
-    elif not await read_until(func(s): return s.map == "map-73" and reading(s), "first voyage reading"): return
+        if replacement and not await wait_until(func(s):
+            return not s.dialogueSkipRequiresRelease and not s.skipRequiresRelease,
+            "neutral input at the landing order", 2): return
+        if not await wait_until(sea_reading, "voyage reading"): return
+        _check(stops == [passage_stop], "boarding skip stops at the selected passage boundary")
+    else:
+        if replacement: await verify_retained_field()
+        if not await read_until(sea_reading, "voyage reading"): return
+    if replacement and not fast:
+        var before_pause := facts()
+        paused = true
+        await create_timer(0.2, true).timeout
+        var after_pause := facts()
+        paused = false
+        _check(before_pause.simulationTick == after_pause.simulationTick and before_pause.token == after_pause.token,
+            "paused landing order preserves its tick and input")
     sample("voyage", facts())
     _check(facts().dialogueSkip == null and 74.0 not in facts().flags and 640.0 not in facts().flags and
         700.0 not in facts().flags, "voyage reading remains with departure flags committed")
@@ -170,8 +239,8 @@ func docks() -> void:
         if not await wait_until(func(s): return s.dialogueSkip != null, "fresh voyage request", 2): return
         cancel_event(false)
         if not await wait_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control"): return
-        _check(stops == ["warp-admission", "field-input"], "voyage ends at first control")
-    elif not await read_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control", variant == "dock-hold"): return
+        _check(stops == [passage_stop, "field-input"], "voyage ends at first control")
+    elif not await read_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control", variant in ["dock-hold", "dock-voyage-hold"]): return
     _check(700.0 in facts().flags, "voyage completion sets F700")
     sample("landed", facts())
     await _press(KEY_DOWN)

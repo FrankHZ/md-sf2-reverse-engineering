@@ -52,7 +52,7 @@ internal static class ExplorationStoryEffects
         image.BlitRect(band, new(0, 0, band.GetWidth(), band.GetHeight()), new((8 + shift) * density, 0));
     }
 
-    internal static IReadOnlyList<Rect2> Draw(Control owner, ImageTexture texture, Rect2 bounds,
+    internal static IReadOnlyList<Rect2> Draw(Rid canvas, ImageTexture texture, Rect2 bounds,
         IReadOnlyList<Rect2> ink, bool mirror, float scale, string effect, double age, bool reducedFlash)
     {
         if (effect == "flash-white")
@@ -60,12 +60,12 @@ internal static class ExplorationStoryEffects
             bool white = !reducedFlash && (int)(age * 60) % 4 < 2;
             if (white)
                 foreach (var run in ink)
-                    owner.DrawRect(new(bounds.Position + new Vector2(mirror ? 24 - run.End.X : run.Position.X, run.Position.Y) * scale,
+                    RenderingServer.CanvasItemAddRect(canvas, new(bounds.Position + new Vector2(mirror ? 24 - run.End.X : run.Position.X, run.Position.Y) * scale,
                         run.Size * scale), Colors.White);
             else
             {
                 if (mirror) bounds.Size = new(-bounds.Size.X, bounds.Size.Y);
-                owner.DrawTextureRect(texture, bounds, false);
+                texture.DrawRect(canvas, bounds, false);
             }
             return ink;
         }
@@ -85,7 +85,7 @@ internal static class ExplorationStoryEffects
                     .Select(run => new Rect2(run.Position + new Vector2(0, shift), run.Size)));
                 var target = new Rect2(bounds.Position + new Vector2(0, source.Position.Y + shift) * scale,
                     new Vector2(mirror ? -24 : 24, source.Size.Y) * scale);
-                owner.DrawTextureRectRegion(texture, target, ExplorationRasterImages.TextureRegion(source, texture));
+                texture.DrawRectRegion(canvas, target, ExplorationRasterImages.TextureRegion(source, texture));
             }
             return croppedInk;
         }
@@ -96,7 +96,7 @@ internal static class ExplorationStoryEffects
         var shown = ink.Select(run => run.Intersection(new(0, 0, 24, 24 - offset)))
             .Where(run => run.HasArea()).Select(run => new Rect2(run.Position + new Vector2(0, offset), run.Size)).ToArray();
         var destination = new Rect2(bounds.Position + new Vector2(0, offset) * scale, new Vector2(mirror ? -24 : 24, 24 - offset) * scale);
-        owner.DrawTextureRectRegion(texture, destination, ExplorationRasterImages.TextureRegion(new(0, 0, 24, 24 - offset), texture));
+        texture.DrawRectRegion(canvas, destination, ExplorationRasterImages.TextureRegion(new(0, 0, 24, 24 - offset), texture));
         return shown;
     }
 }

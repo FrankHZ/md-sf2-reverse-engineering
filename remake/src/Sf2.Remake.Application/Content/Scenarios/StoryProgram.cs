@@ -102,6 +102,8 @@ public abstract record OutcomePartyInstruction(int Member) : StoryInstruction;
 public sealed record ClearOutcomePartyAi(int Member) : OutcomePartyInstruction(Member);
 public sealed record LeaveOutcomeBattleParty(int Member) : OutcomePartyInstruction(Member);
 public sealed record FollowEntity(EntityRef Entity, EntityRef Leader, int OffsetX, int OffsetY, ActorRef? AliveGuard = null) : StoryInstruction;
+public sealed record DialogueSegmentBoundary : StoryInstruction;
+public sealed record FieldDissolve(MapPosition From, MapPosition To) : StoryInstruction;
 public sealed record WaitProgramTicks(int Ticks) : StoryInstruction;
 public sealed record PresentCue(PresentationCueKind Kind, string? Resource = null,
     EntityRef? Entity = null, MapPosition? Position = null, FullBlackFade? FullBlack = null, int? DurationTicks = null,

@@ -1,254 +1,100 @@
 # Continuous world-map voyage
 
-**Recommendation for [#2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406).** Keep the
-captain and the two story roots in charge of the trip. Give the player one view of the ship leaving Grans,
-crossing water and running aground on Parmecia. The same hull and coastline stay in view as the camera pulls out
-from the dock or moves in for the landing. The shipped Map66 and Map73 media already meet in matching animated
-water. Start with those two shores and no new artwork.
+The private replacement campaign takes the player from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The candidate is prepared independently. The selected gameplay role still contains the original multi-map route. Main-gate owns independent acceptance, media selection and rollback. Player judgment of the composition remains **Unknown**. [Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) · [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
 
-**Scope and decision.** High rigor applies because the camera, two scene loads, an independent map admission,
-private media and first player control have different owners. This is a proposed remake presentation change. The
-milestone is design review. Free sailing, a navigable continent map, new plot, later plank play and a general
-cutscene system have separate scope. The first implementation decision is whether the existing donors make a
-convincing coast-to-coast trip at the largest supported target size. Story equivalence and the handoff to
-ordinary play are release conditions.
+## Map and story
 
-## Where the current picture changes
+The offline producer binds the captain's Yes continuation to `grans-to-parmecia`. No and Back keep the dock refusal and restore control. The 384-instruction program reuses dock staging and dialogue, then follows ship entity 132 (sprite 211) on the 64×64 `voyage-sea` layout. Ordinary movement, follow, waits, layout copies, choices and scene loads own travel. The Godot adapter sees field draw data and landmark coordinates. [Package producer](../../../src/sf2tool/remake_voyage_content.py) · [Field instruction execution](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
 
-**Confirmed:** The following combines the pinned
-[dock script](../../../docs/research/chapters/grans-opening/earthquake-town-through-docks-departure.md),
-[arrival script](../../../docs/research/chapters/grans-opening/voyage-through-damaged-ship-control.md), mounted
-gameplay selection and
-[carried remake observation](pre-voyage-campaign.md#tower-return-through-first-damaged-ship-control).
-Coordinates are in the named map's cells. A load's view origin, a warp landing, a plane's source position and an
-actor's position serve different purposes.
-
-| Story boundary | Current picture, sound and effects |
+| Beat | Geography and handoff |
 | --- | --- |
-| Map44 F507, before commitment | Map4 east exit → (1,25) Right. From (11,14) Left, Talk to captain 138 at (10,14). The dock is the (0,0)–(39,31) area, with A at the dock and B offset down 32 cells. Ordinary camera follows Bowie. F507 init requests Boss Attack (6) and fade-in. Text 1008/1009 leads to the real choice. No or Back gives 1010 and usable field control. No departure receipt. |
-| Yes, still in the captain event | Nested `cs_54578` stages Bowie, two guards and the three royal followers. The eight 3×1 gangway copies and camera destinations (10,11), (13,12), (11,12), (11,13) follow their script. The party debates leaving Elis for Parmecia. F74 clears before the A/B planes scroll apart. Those existing actors survive the flag clear until population replacement. |
-| Inline Map66 shore | A black load changes to the 64×64 Grans overworld at view (28,26). A separate list places entity 0 at (34,33) Right and the script sets its sprite to ship 211. Its authored right/up course totals (+6,−5), with an unjoined movement list. Quake 3/5, lightning 118/C2, two white flashes around the 10×15 layout copy (0,49) → (28,23), then diminishing quake. Area field music is Main Theme (1/C2). The script queues Map73 (26,13) Right, clears F640 and returns. No ordinary Map66 init or player input. |
-| Map73 admission → first voyage reading | A new default init on F700 clear calls `cs_503A6`. Reset party battle stats, reload this map at view (0,0), detach camera and install a new list. Bowie and the speakers are staged offscreen at (63,63). Ship 132, sprite 211, is at (5,5) Right. This ship is a new entity. A uses the 11×10 room and B begins at (0,10). A 22×10 sea copy and explicit Town music (8/CB) precede the fade-in. The ordinary area field binding for Map73 is 1. Scripted selection, pending map music and area selection all remain with their existing consumers. |
-| Crossing and grounding on Map73 | Astral, Bowie, Sarah, Minister and Jaha speak. B accelerates under the ship. The F6 branch adds Kiwi's land sighting and the royal exchange. Both branches direct the captain to land. B's position is explicitly rewritten to (0x1200,0x3F60) in sixteenth-source-pixel units, then its X scroll slows and stops. Quake, the awaited end of 132's one-cell Right action, impact dialogue and narration precede the next load. These plane writes depict travel without establishing geographic ship coordinates. |
-| Map14 ashore → below deck, both inline in Map73 init | First load at view (18,25) selects (0,21)–(34,41), B offset +21 Y. Bowie is at (0,0), Minister 128 at (23,30) addresses townsfolk 129–140 about the ship's timber. Second load at (45,2) selects (35,0)–(55,12), A offset +13 Y, main plane B. Bowie is at (40,8) Left. 131–133 now denote objects. Jaha's plank gag uses working blocks, falling 88, door 92, quake and hide. Kiwi is hidden if F6 is clear. Final camera destination (34,4), priority changes and caller return precede the F700 write. Map14 area music is Town. Neither inline load runs ordinary Map14 init. |
-| First control | In the carried 1920×1080 run the bound camera drew the textured player at (480,600), scale 4, with 1,821 background tile draws. F700 set, F74/F640 clear, no active script/wait, Down reached (40,9). First input is below deck. The separate [plank and deck exchange](map14-plank-deck.md) requires a later player action. |
+| Boarding | The dock gangway at (13,15) matches the ship at (10,33). The party boards, the royal followers debate Elis and the gangway withdraws. |
+| Grans | The ship moves through (13,33) and (13,29) to (19,29). The quake copies a 5×15 patch from (5,49) to (0,23). The ten reserved source columns in rows 49–63 are outside the sailing view. |
+| Crossing | The ship heads via (19,30) and (32,30) to (45,30). Conversation and the party stat reset run in story order. Kiwi's exchange depends on F6. Both branches reach the captain's landing order. |
+| Landfall | The ship slows through (52,30) to (54,30). Grounding, the Minister's timber request and the move below deck follow. The bow matches shore (23,30), then the shore matches hold (45,6). |
+| Return to play | The program calls the existing hold setup at `cs-50426:165`, preserving populated actor and action addresses. Control returns at (40,8) Left with F700 set and F74/F640 clear. Down reaches (40,9). The later plank interaction stays player-initiated. |
 
-**Confirmed:** [MapTransfer](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs) binds scene
-loads to a settled black logical display and the explicit origin.
-[ExplorationViewRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationViewRunner.cs) selects
-the scene area. [WorldViewportLayout](../../game/src/Maps/WorldViewportLayout.cs) resets its clamped target when
-the map or disjoint bounds change.
-[ExplorationPresentation](../../game/src/Exploration/ExplorationPresentation.cs) draws explicit A/B positions,
-offsets the logical half-frame for the client, then intersects the area with the viewport at the **drawn
-main-plane origin**. Thus interpolating the ordinary follow camera alone would leave the explicit plane clip
-intact. A map change also disposes the active terrain textures.
-[SessionAudio](../../game/src/Audio/SessionAudio.cs) uses the logical view area, script deliveries and retained
-music context.
+The west crop takes donor Map66 at (x+33,y) for x<31 and y<49. The east crop takes Map73 at (x−23,y+17) for x≥32 and y<47. Common water fills the gap. The producer preserves block attributes and adds the west bank length to eastern block indices except common water block 3. The admitted banks have 500 and 150 entries. The chart uses 358 distinct indices within the ten-bit limit. Content checks atlas and water compatibility, shares already admitted immutable rasters, remaps HD neighborhoods and combines compatible water phases. If either donor lacks optional animation the chart uses its base blocks. Ship HD uses the ordinary optional direction fallback. The former first-visit Map73 script route is retired in the candidate. Post-arrival overland entry remains available. [Visual binding](../../src/Sf2.Remake.Content/Scenarios/PrivateVoyageSceneContent.cs)
 
-At the [display baseline](../godot/presentation.md#presentation-policy-and-current-layout), a 24-source-pixel
-cell covers 96 logical pixels in either graphics mode. The 11×10 voyage area can cover **at most 1056×960** of
-the client at scale 4, even with HD textures. It covers at most 49% of 1920×1080 and 12.3% of 3840×2160 by area.
-The shipped [terrain observation](../content/asset-inventory.md#static-terrain-native-replay) read actual 96px
-terrain on Map66, Map73 B at (0,10) and (12,42), and a nonempty A draw at (11,0) beside the blank A room. The
-observer reached HD Map14 control. The
-[boarding observation](../evidence/opening-loop-acceptance.md#pre-voyage-showcase-e2e-2357) separately
-establishes the ordinary cast, choice and successor step.
+## Visible handoff and player input
 
-**Inferred:** The authored reload into a small room, independent plane shift and field fades explain a visible
-break even with the HD bank selected. **Unknown:** Which draws the user saw on their build, mode and DPI, actual
-size of the first visible clip there, and whether a distinct fallback or blank first draw also occurred. A
-selected resource cannot establish the appearance of every draw. The existing route witnesses and direct lookup
-below distinguish the design alternatives. No new native sample was needed for this decision.
+The content instruction `field-dissolve` names the outgoing and incoming landmarks before a logical fade/load. The renderer retains one set of outgoing field draw commands on an owned child canvas RID. A top-level Godot CanvasGroup composites its overlapping terrain, actors and effects before fading the group. The built-in group shader uses the viewport's GPU backbuffer. The sprite cache and retained terrain references keep its textures alive. When the incoming field is populated, the palette service's black-fade brightness controls the group opacity. The field's self tint compensates its own RGB fade during the overlap, leaving the inherited fade on child UI. With an opaque incoming surface and group opacity a, source-over gives the incoming field weight 1−a. At zero brightness the outgoing group covers the incoming field. Release restores the original field tint. Landmark alignment and cover scaling keep both projections registered under dialogue. The renderer releases the retained canvas and ownership on completion, cancellation, failure, session change and disposal. Redraws do not execute instructions. The three endpoints use the same primitive. [Godot CanvasGroup compositing](https://docs.godotengine.org/en/stable/classes/class_canvasgroup.html) · [Transition drawing and release](../../game/src/Exploration/ExplorationPresentation.Transition.cs) · [Ordinary drawing](../../game/src/Exploration/ExplorationPresentation.cs)
 
-## Proposed route and camera
+The existing skip executor stops at the authored `segment-boundary` immediately before the common landing order (text 2230). Held or echoed Cancel leaves it readable. Fresh input may advance the landing passage to the first frame of player control. The choice to depart and the first player movement retain their own input. [Dialogue skip execution and reproduction](dialogue-skip-design.md#reproduce-the-field-slice) · [Native input observer](../../game/probes/engine_dialogue_segment_skip_observation.gd)
 
-Use one eastward chart measured in overworld cells, positive Y south. These are art-direction coordinates. The
-simulation keeps its existing map coordinates, walkability and encounter admission. For the Grans part use chart
-coordinates directly as Map66 cells. For the Parmecia part read Map73 at **(chart X − 56, chart Y + 19)**. At
-the splice, left through chart column 57 and right from 58, both sides have water on either side of the join
-across the required travel band. Keep a one-cell donor margin for neighborhood sampling. Use one phase clock and
-integer-aligned tile grid on both sides.
+## Reproduce the private candidate
 
-| Beat | What the player sees and what moves it |
-| --- | --- |
-| Embark and cast off | Keep the actual dock view, speakers, guards, plank and reading UI through explicit Yes and the royal debate. At the gangway's withdrawal retain the projected ship-side end of the gangway as the close-up landmark. During the existing cast-off scroll pull back from that landmark to the chart hull at (34,33), facing east. Match the same point on the near side of both hull representations during their overlap. A draw sample on each side fixes the local pivot during implementation. |
-| Clear Grans | Follow the same hull through (35,33), (35,31), (36,31), (36,30), (37,30), (37,28), (40,28), using the live Map66 motion wherever it owns the ship. Use its facing on each turn. Preserve the coastline astern so the player can see the **live** quake copy land on Grans. Apply Reduced Flash to quake/flash as today. Lightning and the quake supply the storm beat here. |
-| Open water and dialogue | Leave Grans toward (57,28), then (72,28), facing east. Keep position and velocity through the queued Map73 admission, its (0,0) reload and the replacement of slot 0 by reference 132. Deliver the ordinary dialogue and portraits over the same moving/holding world. Sarah's seasickness and the optional Kiwi exchange retain their place. The camera never visits the storage coordinates of offscreen speakers. |
-| Landfall | Reveal the Parmecia coast ahead, approach (86,28) and ease the final Right movement to (87,28). These sample Map73 (30,47) water and the first adjacent non-water block at (31,47). Decelerate with the existing B-scroll slowdown and join of ship 132. Hold the grounded hull for the impact exchange and narration. Keep the shoreline fixed relative to it. |
-| Shore, then hold | Move in from the grounded bow to the shore gathering around Minister (23,30). Use the moored hull as the exterior reference while directing attention from the crowd to the ship interior. Blend to the **live**, already populated Map14 hold with the plank group at (44–46,6). Use its current camera/facing/scale at the end of the move. The Jaha sequence and ordinary follow camera can then finish in the existing room. The exterior retires before the first playable draw. Small interiors resume their ordinary legal-area framing. |
-
-- **Framing.** At sea keep the normal 96 logical pixels/cell. Track a point two cells ahead of the hull, with
-  the existing vertical reading allowance. Ease from zero lead at the pier, reduce it to zero at impact. Only
-  the two perspective changes at the dock and landing vary magnification. Match the transformed landmark and its
-  screen velocity while exchanging local and chart layers. Round once in output pixels for nearest sampling.
-  Resizing recomputes the visible world about that same tracked point at the same travel progress. Wider clients
-  reveal additional coast/water.
-- **Timing.** Assign travel distance to the existing motion and bounded automatic spans (cast-off, accelerating
-  scroll, narration wait, long approach waits and final one-cell move). Interpolate within each span by its
-  serviced simulation ticks or motion fraction. Hold at a reading bound when time is exhausted. A reader who
-  lingers sees animated water without sailing past a story beat. An immediate Confirm or held Accelerate uses
-  the same endpoints. Time spent paused, waiting for focus or resizing adds no nautical distance.
-- **Handoffs.** Draw sufficient underlying coastline/water before exchanging views. Use the field fades during
-  those specific loads to blend the outgoing close-up or incoming shore/hold over the continuous world. Maintain
-  the reducer's black-load prerequisite, fade delivery/token checks and logical completion. A full opaque black
-  modulation inherited from the field root would also blacken a child chart. Give the voyage its own world
-  draw/modulation scope for these blends, below FieldUi and HostUi. Keep explicit lightning visible according to
-  settings. No screenshot textures or second gameplay instance are needed.
-- **Interface.** A field-view-owned voyage presenter consumes the admitted session, ordered program
-  operations/results, current wait/tick, live layout, population, selected visuals and viewport. Activate on the
-  committed departure call under the captain root. Continue across **only** its queued Map73 first init, release
-  to Map14 when the live hold is ready. Use program identity plus typed operations (gangway copy, sea motion,
-  quake copy, plane-position call, inline scene loads); split compiled labels such as `cs-50426` remain part of
-  that caller. Read operation provenance from
-  [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs) and
-  [SessionResult](../../src/Sf2.Remake.Application/Runtime/SessionContract.cs). A single submit may cross
-  several operations. Do not key the route to the visible text, a polled map number or every intermediate frame.
-  Keep only the current visual leg, anchor and needed donor resources per session. It emits draw data, with no
-  command, wait, save field, RNG call or audio request. Replacement, failure, exit or a different root drops the
-  presentation. A direct Map14 Continue, Map66 battle or F700-set Map73 visit starts normally.
-
-Simply replacing textures would keep the 11×10 clip. Enlarging the generic scene bounds would expose packed
-rooms, offscreen speakers and the B-plane jump. A single new playable map would duplicate warp, collision, setup
-and save responsibilities. A chart drawn by the field presenter confines the change to the voyage while allowing
-dock and hold close-ups to retain their actors and layout edits.
-
-## Media feasibility and cost
-
-**Confirmed:** The [tracked bindings](../content/metadata/current-media.tsv) and
-[selected gameplay role](../content/metadata/selection.json) agree on Original + HD terrain and tile animation
-for 44/66/73/14, ship 211 and royal portraits 31/32. The read-only world is 99,370,095 bytes at the inspected
-selection. Each of the ship's three directional sheets is 48×24 Original or 192×96 HD (two frames). The four HD
-terrain bank files are respectively 560,262 / 3,606,612 / 928,581 / 586,275 bytes. Reuse the mutable quake
-region and the existing lightning, palette, audio and motion services. The Map65 opening storm belongs to an
-independently selected opening sequence. No separate ocean-storm bitmap or opening package is required.
-
-The shared atlas identity, block-3 words and base HD block agree across 66/73. The first 20-tick animation phase
-has identical Original and HD block-3 replacements across donors. In the second 20-tick phase both omit the
-replacement and use the base. An initial lookup assumed a replacement in every phase and failed on phase two.
-The comparison below checks absence explicitly. The static check reads one 95 MiB world and the two selected
-banks, with linear time in their bytes and memory dominated by one parsed world. It writes no private payload.
-The 3×3 all-water HD context also matches across donors in the static bank and the replacement phase. At the
-splice retain those interior neighborhoods and validate the **drawn** context/phase at both edges; a phase
-restart can still expose the join.
-
-Reproduce the bounded checks from the checkout root. This reads the configured immutable gameplay selection and
-emits only coordinates and summary facts. Source provenance is the USA retail SHA-256
-`9ADF662D09881F58EC37D174AB01E87A7FCFB24700B5F84B26C0CD4F351509E9` and SF2DISASM
-`c834c652b6862bc5679fd7f69a38a7093206efc6`.
+Load the checkout's registered private configuration and locked build environment. Prepare a **fresh** ignored destination outside the registered source. Supply each role by its normal member paths. For example, from the repository root in PowerShell:
 
 ```powershell
 . ./local/private-inputs.ps1
-@'
-import json, os
-from pathlib import Path
-selection = json.loads(Path("remake/docs/content/metadata/selection.json").read_bytes())
-root = Path(os.environ["SF2_SHARED_INPUT_ROOT"]) / selection["gameplay"]
-world = json.loads((root / "world.json").read_bytes())["world"]
-maps = {m["id"]: m for m in world["maps"]}
-visuals = {v["map"]: v for v in world["presentation"]["maps"]}
-for key in ("map-44", "map-66", "map-73", "map-14"):
-    areas = maps[key]["areas"]
-    print(key, [tuple(a[k] for k in ("minX","minY","maxX","maxY")) for a in areas],
-          visuals[key]["music"], (root / visuals[key]["hdTerrainFile"]).stat().st_size)
-a, b = (visuals[k] for k in ("map-66","map-73"))
-assert a["atlas"]["sha256"] == b["atlas"]["sha256"] and a["blocks"][3] == b["blocks"][3]
-def bank(v):
-    return json.loads((root / v["hdTerrainFile"]).read_bytes())
-def all_water(rows):
-    return next((row["raster"] for row in rows if [3] * 9 in row["neighbors"]), None)
-left_bank, right_bank = bank(a), bank(b)
-assert left_bank["hdBlocks"][3] == right_bank["hdBlocks"][3]
-context = all_water(left_bank["hdBlockContexts"])
-assert context is not None and context == all_water(right_bank["hdBlockContexts"])
-for i, (left, right) in enumerate(zip(a["tileAnimation"]["phases"], b["tileAnimation"]["phases"], strict=True)):
-    def water(phase):
-        return next((r for r in phase["blocks"] if r["block"] == 3), None)
-    assert left["ticks"] == right["ticks"] == 20 and water(left) == water(right)
-    assert all_water(left["contexts"]) == all_water(right["contexts"])
-    assert (water(left) is not None) == (all_water(left["contexts"]) is not None) == (i == 0)
-    print("phase", i, "replacement", water(left) is not None)
-def block(key, x, y):
-    return maps[key]["layout"][y][x] & 1023
-assert all(block("map-66", x, y) == 3 for x in (56,57,58) for y in range(14,47))
-assert all(block("map-73", x, y) == 3 for x in (1,2,3) for y in range(32,63))
-assert [block("map-73", x, 47) for x in (30,31)] == [3,4]
-ship = next(s for s in world["presentation"]["sprites"] if s["sprite"] == 211)
-print("ship sheets", [(ship[k][0]["width"],ship[k][0]["height"]) for k in ("directions","hdDirections")])
-'@ | python -B -X utf8 -
-if ($LASTEXITCODE) { throw 'Voyage donor comparison failed' }
+$roles = Get-Content -Raw remake/docs/content/metadata/selection.json | ConvertFrom-Json
+$source = Join-Path $env:SF2_SHARED_INPUT_ROOT $roles.gameplay
+$package = Join-Path $PWD 'local/issue2406/review-campaign'
+uv run --locked python -m sf2tool.remake_voyage_content $source $package
+$env:SF2_PRIVATE_EXPLORATION_CONTENT = Join-Path $package 'world.json'
+$env:SF2_PRIVATE_BATTLE_SCENE_CONTENT = Join-Path $package 'main-scenes.json'
 ```
 
-**Proposed budget.** New private raster files and copies of the world: zero. Two donor windows plus a few
-coordinates suffice. Cull to the viewport plus one cell per edge and use existing block/actor selection,
-animation phase and context keys. At 3840×2160, 96px/cell, allow about 43×26 cells per visible plane (fractional
-origin and margin), linear in visible cells. Reuse sampled textures across equal cells. One 96×96 RGBA texture
-costs 36 KiB before overhead; 512 additional distinct HD cells would cost 18 MiB GPU plus up to 18 MiB for
-simultaneous CPU pixels. These are sizing assumptions, not a measured peak. Allow 32 MiB extra texture memory
-and 64 MiB additional process working set as pilot thresholds. Measure actual peak including decode, cache
-retirement and overlap with the local scene. Avoid decoding every bank anew on each draw or uploading a 6144²
-composite (144 MiB RGBA per plane).
+Use the registered opening, entry and display-catalog roles with the two gameplay overrides above. Supplying an explicit overriding media selection to the launcher would select that package instead. Use the current compiled adapter, a disposable copy of the registered #2357 `docks-ready.json`, an isolated run directory and muted background [debug launch](../development-and-verification.md). Walk legally to (11,14), face and talk to the captain. For the ordinary route, try No, Back and Yes and advance the readings. For mapped Cancel and held acceleration use the linked input observer with explicit `SF2_DIALOGUE_SKIP_CASE=dock-voyage-skip` or `dock-voyage-hold`, and the same legal approach. The legacy `dock-skip` variant checks the selected old campaign. The six-member branch starts from the controlled castle-quake fixture with F6/F38 clear and reaches the dock via the quake. That setup is an injected starting boundary.
 
-**Remaining art question.** Check the dock-hull pivot, shoreline contact and close-up reveal at native size. If
-the existing dock/shore fails a measured overlap, first adjust the crop/pivot. If art is still missing, limit a
-separate proposal to one transition trim of at most 2×2 cells in one source and one HD variant (48² + 192² RGBA
-≈153 KiB decoded, budget 256 KiB encoded and 0.5 MiB including a CPU/GPU pair). The media owner identifies
-private source/rights or supplies project-authored art, derives variants into fresh checkout scratch, stages
-only the changed gameplay dependencies and regenerates selection plus current-media rows through the
-[incremental publication workflow](../content/asset-pipeline-workflow.md#incremental-run). Budget any rewritten
-world container separately at its actual size. Revert both tracked selections and rows together to the retained
-previous role on failure. This design has no asset publication dependency.
+**Confirmed:** From the registered gameplay role `media/gameplay/kiwi-v1`, the candidate's 168 campaign members total 369,962,725 bytes. Only `world.json` changes (99,453,497 bytes, SHA-256 `85e1e1dab6b54635f42c99a3d4bc6b0395b36468650201f2073051674cf832aa`). The other 167 compare byte-for-byte. Reading the candidate and the three retained roles through media inventory yielded 2,821 rows. Publish only the fresh producer output. The working sample directory also contains failed pilot files and diagnostic variants. Before a selection change, retain the former package. Revert the gameplay selection and its matching inventory together if independent review rejects the route. [Media selection](../content/metadata/selection.json)
 
-## Serial implementation and release checks
+## Acceptance observations
 
-| Order and expected write ownership | Smallest reviewable outcome | Counterexample, acceptance and rollback |
-| --- | --- | --- |
-| 1. Chart and voyage projection after design acceptance. Under `remake/game/src/Exploration/`: new `VoyagePresentation.cs` and `ExplorationPresentation.Voyage.cs`, existing `ExplorationPresentation.cs` and `ExplorationSessionView.cs`. Use existing `Maps/MapBlockTextures.cs` as a consumer. | One vertical slice draws the two-shore chart, animated mode-correct water, quake change and hull from the real departure and through the Map73 root change. Pass live submit results to the presenter independent of debug subscriptions. Reuse field texture/geometry routines through the partial class, with scoped donor lifetime. Keep the ordinary landing presentation until slice 2. | Capture ordinary pre-change comparison, then HD at 1080p and cold 4K. Check splice in both animation phases and resize during the Map73 reading. F700-set reentry, declining and unrelated overworld scenes never activate it. Profile one high-density edge; stop for missing bindings, excess resource residency or exposed packed cells. Revert the adapter slice to restore the original voyage. |
-| 2. Dock and Map14 match moves, after 1. Same four adapter paths, plus `ExplorationPresentation.Palette.cs` only if required for scoped modulation. | Integrate the cast-off, landfall, crowd and hold transforms; retain first-control framing and release the route textures with the session. Use the existing camera/draw observation in those adapter paths for a bounded landmark, resource selector, clip, phase and draw sequence if absent. | Instant Confirm, leisurely reading, absent Kiwi, Reduced Flash, resize and focus recovery must land at the same scene with the right actor. Both draws of a blend must share the point of contact. Retire a covered/replaced session without a stale overlay. Revert 2 then 1 if either seam fails the release matrix. |
-| 3. Independent integration after 1/2 and the accepted #2405 delivery, if available. Verification and results in this design owner; reserve the same adapter paths only for a demonstrated voyage defect. | Compare normal Confirm, held Accelerate and each **separate** root skip with the legal baseline. A presentation-only implementation should need no change in Domain, reducers, content readers, skip semantics or saves. | A skip ending on Map73's first reading cannot suppress it or carry through to Map14. A fresh skip in Map73 may reach ordinary Map14 control. If the delivery contract changes, return that defect to its owning issue before claiming compatibility. Hold release or revert the voyage commits in reverse order; retain old saves/media and failed observations. |
+**Confirmed:** The observations below use a running muted Windows adapter, state/input/projection reads and actual physical client dimensions. Sample names identify retained private run directories. No game screenshots were taken.
 
-Expected paths are reservations for future slices, subject to live writer checks. Serialize the shared presenter
-after any concurrent field-input changes. #2383 spell inventory work supplies no voyage dependency. At the
-inspected base ordinary Confirm advances reading, held Accelerate speeds eligible automatic work and the open
-prompt owns Cancel/No. The [#2405 design](dialogue-skip-design.md) is accepted;
-[PR #2419](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2419) is a separate implementation under
-review. The chart bridges the physical voyage across roots; a skip request ends at the next decision, new root
-or input boundary. Preserve the existing release barrier and reconcile the visual leg to the actual new snapshot
-if many operations are omitted in one update. The first new-root reading and first controllable hold must
-immediately have their correct live composition.
-
-### Acceptance route
-
-Start with the [boarding progression table](pre-voyage-campaign.md#showcase-starts-and-continuity). Copy the
-registered `post-battle07-return/slot1.json` into a disposable namespace, verify its actual party and follow
-Map58 → castle → quake → Map44. A legal shorter comparison can use the documented carried castle predecessor.
-For a controlled F6 variation use ordinary setup loading with stated membership/flags and no injected cursor or
-alias map. The #2329 dock snapshot maps the royal actors to Bowie and is unsuitable for a natural-cast
-comparison.
-
-Use the checkout's built Debug adapter,
-[development launcher and semantic port](../verification/debug-port.md#development-default). For a direct
-read-only fixture start point `$seedCopy` to the copy and `$run` to a fresh external run directory. Load the
-same private-input configuration, then run:
-
-```powershell
-python remake/tools/debug_dev.py --port 42332 --run-dir "$run" --save "$seedCopy"
-# From a second shell in this checkout, for the actual running instance:
-python remake/tools/debug_client.py 42332 "observe host" "observe state" "observe audio"
-```
-
-Use the unshown desktop and Dummy audio. Store only bounded before/after fields at the named seams. No gameplay
-images or movie acquisition. For the initial design the new native run count, external runs and generated media
-are all zero. A future representative diagnostic under the dispatch budget uses one process, ≤180 s, ≤3 GiB
-peak, ≤10 MiB report and ≤1 GiB total scratch; stop and retain the observed boundary if exceeded. The full
-release matrix is later implementation work.
-
-| Check | Acceptance at the running instance |
+| Sample | Observation |
 | --- | --- |
-| Cold size, mode, resize | For **each** of Original and HD, cold-enter at 1920×1080, 3586×2115 at 200% DPI and 3840×2160. Also exercise the supported 1600×900 window. In each mode resize from 1080p to the high-DPI window during open sea and from 4K back to 1080p during approach. Record actual physical client, logical viewport, canvas scale and mode so DPI cannot silently reduce the test. |
-| First visible draw and approach | At cast-off, first Map66 draw, both sides of Map73 admission/reload and B shift, grounding, both Map14 loads and control, read actual draw sequence, terrain source/variant/phase, ship identity/rect/facing, camera origin, world clip and transformed shore/ship landmarks. At sea every viewport edge has legal chart content; a positive total draw count alone misses empty margins. No stale/empty first visible draw or fixed 11×10 island. Compare common landmarks after accounting for scripted motion, easing, viewport-center displacement and intentional quake. At the same progress the two projections must agree within one physical output pixel after rounding. In the hold, compare the ordinary room clip. |
-| Choices, cast and sound | No and cancel both return to usable dock control. On a fresh Talk choose Yes. Royal aliases B/A/D resolve to Astral/King/Minister (sprites 209/203/205) separately from joined/deployed Slade and optional Kiwi. Validate actual speaker, texture or absent portrait at docking and first sea reading. F6 clear omits its eight lines and hides Kiwi in the hold. Compare ordered music/SFX requests, current cue/timer and starts at cuts; a donor switch or resize adds no restart. Exercise pause/focus, acceleration, reduced flash and fresh input after release. |
-| One-time state and onward play | With identical predecessor, input opportunities and seeds compare flags, joined and active lists, HP/MP/status after the real party reset, names, equipment, inventory/custody, gold, egress, working copies, party and ambient RNG at semantic boundaries. No allows ordinary ambient draws. For differing reading times compare serviced RNG draws against the corresponding ordinary schedule. No new RNG draw belongs to the camera. F74 clears on boarding, F640 after queueing, F700 after scene return. Keep F703/F408/F508 clear on the first route. Jaha hides in the hold but remains a member. Final state is Map14 (40,8) Left with no active wait and no new init or plank transfer. A fresh Down reaches (40,9) once. Compare the first Map73 reading and first Map14 control separately under skip. Engine, audio and presentation errors must be clear. |
+| `rid-content-near4k-save`, HD 3586×2115 | The ordinary captain route delivered the same 58 text/speaker pairs as `accepted-4k-save`. Boss Attack, Main Theme and Town started once each in that order. Lightning, falling and door cues retained their order. The adapter recorded the requested mix and geometry at all three handoffs. This version failed to fade the retained child. Those samples establish draw progression only. The active sea field covered the viewport, drew the 96-pixel terrain and ship sources, and retained the common ship landmark into the approach. |
+| `opacity-dock-hd-hold`, HD 3586×2115 | On the corrected dock handoff, the actual top-level CanvasGroup used the default compositor. Its initial opacity was 1. At a post-draw intermediate sample the group opacity was 0.746309, the field fade was 0.253691 and incoming field RGB modulation was (1,1,1). Release removed the outgoing contribution and restored fade and self tint to 1. The paused visible/hidden/restored draw counts were 422/3/422. The normal reading route with eligible acceleration reached the hold and its first Down step. |
+| `rid-content-original-hold`, Original 1920×1080 | Ordinary reading and mapped held acceleration reached the landing order, populated hold and first legal Down step. Pausing at an endpoint, invalidating the outgoing Control and hiding/showing it gave 125, 3 and 125 canvas draw calls respectively. The retained world survived invalidation. The draw counts measure visibility only. |
+| `rid-content-real-skip`, HD 1920×1080 | Mapped Cancel at 1020 stopped at `segment-boundary` on 2230 on the chart. Echo/hold stayed there. A sampled release and fresh Cancel completed the landing at `field-input`. Down moved one tile in the hold. |
+| `ship-fallback-six-resize` | The F6-clear branch omitted Kiwi's optional exchange. Removing ship HD chose an actual 24-pixel source displayed at 96 pixels. HD terrain remained live through the resize from 1920-wide to 3586×2115. |
+| `coast-static-fresh-skip` | With the west donor animation absent the chart drew static terrain at phase −1 and retained the HD ship. Fresh inputs reached the two semantic stops. The two optional-art variants exercised the same binding before the final hold-helper routing change. |
+| `ordinary-effects-corrected` | An isolated field cue fixture exercised the ordinary draw target with a right-facing sprite, 24-pixel source and 96×96 destination. Flash-white, wipe-out, wipe-in and slide-in reached their sampled frames. This checks exercised direction, region and sampling paths, without a pixel comparison. |
 
-The retained evidence establishes the present story and selected HD draws. The continuous camera, enlarged sea
-coverage, landmark tolerances, peak memory, skip compatibility and the player's judgment of the transition
-remain **Unknown** until the implementation is exercised.
+At 3586×2115 the retained dock landmark projected to (1553,737.5). At the first sampled intermediate mix it was (1551.1,738.8). The two later outgoing landmarks were (2674,930) and (1841,1025.5). The incoming chart's initial partial terrain rectangle was covered by the outgoing field. On readings 2213, 2221, 2228 and 2239 the live chart reported the full 3586×2115 legal rectangle, with terrain phases 1, 0, 1 and 1. These are sampled projections.
+
+The final settled v6 save compared with the original-route save has identical `compatibility` and `visit` sections, including population, action sources, player, aliases and working layout. All party fields compare equal except `mainSeed` and `thinkingSeed`, including membership, stats, item/equipment custody and gold. All registers compare equal except `simulationTick`, including flags, names and egress. Field text and portrait service consume shared RNG. The authored timing changes their service count/order and therefore the persistent seeds, which can affect later battle results. The camera and dissolve do not directly consume RNG. Seed equality across routes, skip or reading pace is outside acceptance. [RNG in acceptance](../development-and-verification.md#rng-in-acceptance)
+
+**Confirmed:** `old-content-continue` and `new-content-continue` cold-opened disposable original-route and replacement-route arrived records under the candidate. Both preserved their respective saved seeds, resumed the populated hold without replay and stepped to (40,9). The predeparture record likewise restored the unspent ordinary captain event. The normal save surface captures settled visits. An in-flight legacy cursor has no defined translation to this program. These results cover the named v6 profile and staged endpoints. [Settled save admission](opening-session-lifecycle.md#unified-settled-field-snapshots)
+
+## Resource results and completed failures
+
+| Measured variant | Peak process working set and result |
+| --- | --- |
+| HD 1080p `new-hd-first` | Duplicating 427 block images reached 1,625,530,368 bytes against 1,449,254,912 at baseline. The +168 MiB result failed the +64 MiB pilot threshold. Binding donor rasters by reference reduced the difference to +47.3 MiB in `chart-reference-1080-save`. |
+| Near-4K `chart-reference-near4k` | A second renderer reached 1,574,367,232 bytes against 1,453,019,136 for `baseline-reference-near4k`. The +115.7 MiB result failed. A single texture cache reached +58.4 MiB in `final-map-near4k`; that intermediate result predates the retained canvas fix. |
+| Near-4K `rid-content-near4k-save` | The retained-RID version before the opacity repair measured 1,475,485,696 bytes in 80.57 seconds against the same original-route 3586×2115 baseline. The +21.4 MiB result passes the working-set threshold for that sample. Maximum retained terrain was 18,911,232 bytes and maximum combined active/retained terrain was 26,836,992 bytes, below the 32 MiB texture review threshold. The counters cover terrain and exclude the shared actor cache. |
+
+The corrected `opacity-dock-hd-hold` run measured 1,710,903,296 peak working-set bytes in 132 seconds. The held-input observer differs from the external normal-route baseline, so their difference does not isolate the cost of the correction. Godot reported 82,569,789 texture bytes before the transfer, 135,982,841 at the sampled blend (+50.94 MiB) and 121,583,649 after release. This whole-renderer counter includes the incoming scene and GPU backbuffer. It excludes any claim that the increase consists solely of newly uploaded artwork. The measured difference crosses the 32 MiB pilot review threshold. The earlier +21.4 MiB result applies only to the older retained-RID version. The corrected run also emitted the two-object shutdown warning.
+
+### Matched cost of the outgoing group
+
+Two serial processes isolated the compositor change. `cost-endpoint-base-hold` used the e5215e37 field adapter (retained commands under a Control, no group). `cost-endpoint-group-hold` used 3d87f350 (grouped commands and incoming self-tint compensation). Both used the same gameplay role, #2357 dock start, HD, physical 3586×2115, Godot 4.7.2 OpenGL Compatibility and quiet background launch. Use the same driver for both: approach (11,14), turn left, talk, choose Yes, advance the ordinary readings to 1020, then wait for the first dock-to-chart transfer. Read the actual canvas after frame delivery at the first group/Control draw, first outgoing alpha ≤0.50, and two delivered frames after release. Advance to chart reading 2213 and take three settled reads 0.35 seconds apart. The baseline Control's own alpha identifies the corresponding timing point. Its child ink was still opaque.
+
+| Observation | Renderer texture bytes, baseline → corrected | Process working set bytes, baseline → corrected |
+| --- | ---: | ---: |
+| Boarding (1020) | 82,307,649 → 82,307,649 | 1,394,483,200 → 1,412,210,688 |
+| Outgoing dock | 82,307,649 → 122,746,685 | 1,402,626,048 → 1,420,021,760 |
+| Intermediate blend | 95,625,673 → 136,015,565 | 1,426,022,400 → 1,446,457,344 |
+| Released in chart | 80,931,617 → 121,321,509 | 1,437,544,448 → 1,438,330,880 |
+| Stable 2213 (third read) | 88,450,649 → 128,840,541 | 1,586,479,104 → 1,584,951,296 |
+| Peak for approach through 2213 | — | 1,588,637,696 → 1,595,883,520 |
+
+**Confirmed:** Post-draw texture counts use `RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED`. Windows process counters were taken every 20 ms and matched to the nearest timestamp (within 15 ms in the reported rows). The three stable texture counts were identical within each run. The corrected midpoint had outgoing opacity 0.497436 and incoming weight 0.502564 with field RGB (1,1,1). After release the outgoing node was gone, the field tint was restored and the incoming weight was 1. Peak process difference was +6.91 MiB. The texture difference was +38.57 MiB at the first outgoing draw and +38.52 MiB at midpoint, release and settled reading. Both processes completed within 58 seconds. Neither aggregate peak nor total texture counts alone identify an individual allocation.
+
+**Inferred:** The first texture difference of 40,439,036 bytes matches the seven-level RGBA8 backbuffer at this viewport size. In this Godot build the GLES3 render target owns and reuses its backbuffer. Clearing the render target frees it, including on size change or render-target disposal. The adapter frees the held RID, releases the scene resources and queues the group for deletion at the endpoint. The group was gone at the settled reads. Persistent render-target capacity accounts for the GPU high-water mark without requiring a live voyage group. [GLES3 allocation and release in the observed Godot build](https://github.com/godotengine/godot/blob/ed1daf0bf/drivers/gles3/storage/texture_storage.cpp#L2582)
+
+The matched result passes the +64 MiB working-set review line. The +32 MiB texture line was exceeded. After independently checking both paired reports, main-gate accepted the measured extra viewport cost of about 38.6 MiB for uniform whole-field compositing at HD 3586×2115 on Godot 4.7.2 GL. The 32 MiB pilot line remains in force. Costs on other viewport sizes and rendering backends remain **Unknown**. The two comparisons ended at the first sea reading. The earlier full path supplies the hold/input observations. All three opacity-repair run directories together occupied 4,662,502 logical bytes. They share the existing package and build caches. At cost-decision closeout the two lane directories totaled 1,211,615,389 and 104,021,578 logical bytes. Their combined net increase since the prior recorded freeze was 4,681,882 bytes, within the additional 16 MiB diagnostic allowance.
+
+**Disk budget failed.** The checkout's `local/issue2406` and the operator run root's `issue2406` held 1,211,596,009 and 99,359,076 logical file bytes at closeout. Deducting the 218,006,256 bytes of previously retained lane material from the starting inventory gives 1,092,948,829 incremental bytes, about 18.3 MiB over the 1 GiB cap. This measure sums file lengths, including NuGet caches and retained diagnostic package variants. The worker stopped acquisitions. Keep failed packages, source/optional variants, run reports, staged saves and sample evidence through review. Main-gate owns post-review cleanup of these reproducible copies, checkout caches and run scratch. Registered inputs and the four-role selection stay under their existing ownership.
+
+The [opacity review of e5215e37](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2423#issuecomment-7249206575) identified that self modulation on an ordinary Control affected none of the drawing commands on its child RID. With incoming RGB already darkened, simply applying a second per-command alpha would also distort incoming weights and accumulate opacity where sprites overlap terrain. Earlier mix samples and hide/show draw counts do not establish a dissolve.
+
+The initial static-coast skip probe sent its second Cancel without a sampled neutral frame and failed. The corrected driver observed fresh input. The first ordinary-effect scratch fixture used an invalid facing member and failed before the corrected admitted fixture passed. The HD skip run emitted two ObjectDB instances at shutdown; prior verbose shutdown observations identify WAV playback/stream objects. The pre-repair HD normal and Original hold runs had empty stderr. Subjective appearance and other save profiles or in-flight formats remain **Unknown**.
+
+## Historical evidence
+
+The [dock predecessor](../../../docs/research/chapters/grans-opening/earthquake-town-through-docks-departure.md), [original voyage](../../../docs/research/chapters/grans-opening/voyage-through-damaged-ship-control.md) and [later plank interaction](map14-plank-deck.md) own original behavior. [Design PR #2420](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2420), the [original adapter candidate and 36 samples](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/c0cc0256dbfa917f0b07dd0f7d5913ba005f980d/remake/docs/application/continuous-voyage-design.md), its [review findings](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2423#issuecomment-7248464377) and the [accepted replacement design](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/2b055615dd94fda06ce339db43f62ee2c3bdad01/remake/docs/application/continuous-voyage-design.md) retain their own results. The replacement removed the adapter voyage clock. The optional-art observations above and the [current field probe recipe](../verification/field-programs.md) address the two findings on the superseded candidate.

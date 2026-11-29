@@ -3,6 +3,7 @@
 REMAKE_PRODUCER_PATHS = frozenset(
     {
         "src/sf2tool/remake_exploration_content.py",
+        "src/sf2tool/remake_voyage_content.py",
         "src/sf2tool/remake_opening_scene.py",
         "src/sf2tool/remake_opening_hd.py",
         "src/sf2tool/remake_entry_content.py",
