@@ -120,6 +120,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
     internal ExplorationPresentation(Control owner, ExplorationDefinition definition, Input.InputSettings settings, Action prepareBattle, SessionAudio audio, WorldViewportLayout viewport)
     {
         _viewport = viewport;
+        _voyage = new(definition);
         _owner = owner; _palette = new(owner); _visuals = definition.Visuals; _settings = settings; _prepareBattle = prepareBattle;
         _audio = audio; Error = audio.Error;
         _capture = ObservationCapture.Find(owner);
@@ -499,6 +500,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var actorOrigin = logicalCamera
                 ? view!.Area.Layer == 0 ? background : foreground
                 : _camera + new Vector2(0, quake);
+            if (!prepare) PrepareChart(current, foreground, actorOrigin, viewport);
             // Clip in the same coordinate space as the actual main plane and actors.
             // The clamped modern camera can differ from an explicit source view;
             // using its screen rectangle exposes packed rooms beyond this area.
@@ -677,6 +679,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 new Rect2(0, _screen.Position.Y, _screen.Position.X, _screen.Size.Y),
                 new Rect2(_screen.End.X, _screen.Position.Y, viewport.X - _screen.End.X, _screen.Size.Y) })
                 if (border.Size.X > 0 && border.Size.Y > 0) _owner.DrawRect(border, exterior);
+            if (_chart is not null) _owner.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
             int? portraitId = (story.PortraitWindow as OpenPortraitWindow)?.Portrait;
             PortraitResourceProjection = null;
             object? portraitUse = null;
@@ -966,6 +969,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
 
     public void Dispose()
     {
+        ReleaseChart();
         _palette.Dispose();
         foreach (var texture in _sprites.Values.Concat(_portraits.Values)) texture.Dispose();
         _mapTextures.Dispose();

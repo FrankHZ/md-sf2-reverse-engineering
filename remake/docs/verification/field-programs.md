@@ -19,9 +19,10 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
     controlled 1080p/4K `Map72 → Map73 → Map7` regression boundary
     ([Battle08 acceptance evidence](../application/battle08-new-granseal.md#acceptance-evidence)); do
     not extrapolate that controlled regression to full natural post-battle campaign play.
-  - `#2405` (`6855d3d9`) merged [Dialogue Skip Design](../application/dialogue-skip-design.md) as
-    design-only; ordinary Cancel does **not** skip field dialogue on current accepted `main` while
-    implementation proceeds separately.
+  - Mapped Cancel at eligible field-program reading requests the remainder of that root through
+    its next decision, independent root or input handoff. The
+    [segment skip observation](../application/dialogue-skip-design.md#reproduce-the-field-slice)
+    covers the two independent voyage roots. Outcome programs, direct receipts and services retain their owners.
   - `#1716` (`not_planned`) and `#1456` (`completed` with explicit gap dispositions) were closed by
     user decision—intermittent ObjectDB exit warnings/shutdown crashes and physical-device/human
     visual comfort remain **Unknown**, not confirmed fixes.
@@ -34,7 +35,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | Changed exploration / program behavior | Authoritative mechanism owner | Smallest active check & prerequisites | Pass / fail boundary |
 | --- | --- | --- | --- |
 | **Walking, directional hold, Talk offer, zone pass-through & release barriers** | [Session & Programs](../application/session-and-programs.md#ordinary-exploration-clock-and-save-boundary) · [Control & Talk](#continuous-exploration-control-and-contextual-talk) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `ZoneArrivalCarriesTheMoveOnlyForADirectReturn`); visible 1920×1080 `res://probes/engine_exploration_control_observation.gd` on `harbor-arrival.json` + `J`-Down `input.json`; `debug_dev.py --scenario` / `--campaign-field` + `debug_client.py` (`field up/down/left/right`, `field interact`). For hold speed (`1.5×`–`3×`), use [Host hold-speed check](host.md#hold-speed-preference-2168). | Exit 0, `passed: true`, zero Godot/script errors, live `focus_ready` (exit 2 = environment unavailable, never product PASS); movement-hold release barriers disarm when a script, interaction, focus loss, hide, pause, warp, or battle takes ownership (Accelerate follows its own automatic-work eligibility below). |
-| **Dialogue reflow, overflow paging, Confirm, W1/D1 pauses & JOIN music Confirm** | [Presentation Dialogue](../godot/presentation.md#shared-story-dialogue-agreement) · [Field Story Waits](../application/session-and-programs.md#confirm-during-field-story-waits) · [Dialogue Skip Design](../application/dialogue-skip-design.md) *(design-only)* | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationMusicTests`, `ServiceGreetingTests`, `LocalizationDisplayTests`); headless 1920×1080/2560×1440 `res://probes/engine_dialogue_reflow_observation.gd` (authored `field*`/`w1`/`choice*`) and `res://probes/engine_dialogue_confirm_observation.gd` (authored `plain`/`field*`/`w1`/`long`); [corpus layout audit](../evidence/dialogue-corpus-layout.md). | Exit 0, `passed: true`, zero native/script errors; one fresh Confirm advances single-screen text or D1/JOIN pauses, overflow pages retain token until final page, held/echo Confirm never crosses next token, Cancel does not dismiss ordinary text on accepted `main`. |
+| **Dialogue reflow, overflow paging, Confirm, W1/D1 pauses & JOIN music Confirm** | [Presentation Dialogue](../godot/presentation.md#shared-story-dialogue-agreement) · [Field Story Waits](../application/session-and-programs.md#confirm-during-field-story-waits) · [Dialogue Skip Design](../application/dialogue-skip-design.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationMusicTests`, `ServiceGreetingTests`, `LocalizationDisplayTests`); headless 1920×1080/2560×1440 `res://probes/engine_dialogue_reflow_observation.gd` (authored `field*`/`w1`/`choice*`) and `res://probes/engine_dialogue_confirm_observation.gd` (authored `plain`/`field*`/`w1`/`long`); [corpus layout audit](../evidence/dialogue-corpus-layout.md). | Exit 0, `passed: true`, zero native/script errors; one fresh Confirm advances single-screen text or D1/JOIN pauses, overflow pages retain token until final page, held/echo Confirm never crosses next token, use the segment skip observation for mapped Cancel at eligible field reading. |
 | **Choices, Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
 
@@ -71,9 +72,8 @@ Do not collapse these six distinct mechanisms when writing or selecting verifica
    `FieldTextWait` work before its input boundary, and opening scene-map changes) and drops to `1×`
    / requires release at reading, choice/service, focus/modal, and ordinary map/battle handoff
    boundaries ([Held exploration acceleration](../godot/presentation.md#held-exploration-acceleration-1619-a)
-   · [Host Hold Speed](host.md#hold-speed-preference-2168)). Mapped Cancel does **not** skip
-   ordinary dialogue on accepted `main` ([Dialogue Skip Design](../application/dialogue-skip-design.md)
-   for `#2405` is design-only, unimplemented).
+   · [Host Hold Speed](host.md#hold-speed-preference-2168)). A fresh mapped Cancel at an eligible reading requests a root-scoped
+   [dialogue skip](../application/dialogue-skip-design.md). Choices retain Cancel/Back.
 
 ---
 
@@ -188,9 +188,9 @@ Active **authored** cases in
 [`engine_dialogue_confirm_observation.gd`](../../game/probes/engine_dialogue_confirm_observation.gd)
 (`plain`, `field`, `field-portrait`, `w1`, `long`, `field-pause`, `field-clear`, `field-interrupt`,
 `field-join`) derive a prelaunch authored package from `remake/content/authored/harbor-arrival.json`
-at `1920×1080` and exercise `KEY_ENTER`, pad South (`JOY_BUTTON_A`), and `KEY_ESCAPE` (asserting
-Cancel does not dismiss ordinary text on current accepted `main`; `#2405` dialogue skip is still
-design-only and unimplemented). From the **repository root** with fresh ignored `$run` and 120 cps
+at `1920×1080` and exercise `KEY_ENTER`, pad South (`JOY_BUTTON_A`), and a legacy `KEY_ESCAPE` assertion. That assertion predates
+root-scoped skip and cannot gate eligible reading. For current Cancel behavior use the
+[segment skip reproduction](../application/dialogue-skip-design.md#reproduce-the-field-slice). From the **repository root** with fresh ignored `$run` and 120 cps
 adjustable `$inputSettings` (default Confirm active):
 
 ```powershell

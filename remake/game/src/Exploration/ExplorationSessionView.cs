@@ -497,6 +497,7 @@ public sealed partial class ExplorationSessionView : Control
         var submitted = _session.Submit(new(current.SessionId, revision ?? current.Revision, null, command));
         if (recoverable && submitted.Failure is not null && ReferenceEquals(current, submitted.Snapshot)) return submitted;
         _result = submitted;
+        _presentation?.ObserveVoyage(current, submitted);
         ObserveDialogueSkipEnd(current, submitted.Snapshot);
         bool loadedMap = submitted.Observations.Any(row => row.Kind == "map-transferred" || row.Kind == "program-instruction" && row.Detail == "LoadSceneMap");
         if (loadedMap || current.Exploration?.Map != submitted.Snapshot.Exploration?.Map)
@@ -836,6 +837,7 @@ public sealed partial class ExplorationSessionView : Control
             nod = current?.Story.Wait as NodWait, nodProjection = _presentation?.NodProjection,
             entityWait = current?.Story.Wait as EntityWait,
             presentationWait = current?.Story.Wait as PresentationWait, presentationCue = _presentation?.CueProjection,
+            voyage = _presentation?.VoyageDraw, voyageCuts = _presentation?.VoyageCuts,
             cameraProjection = resources ? _presentation?.CameraProjection : _presentation?.CameraCompactProjection,
             pickupGlints = _presentation?.PickupGlintProjection,
             portraitResourceProjection = _presentation?.PortraitResourceProjection,
