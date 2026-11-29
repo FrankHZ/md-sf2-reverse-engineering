@@ -55,10 +55,9 @@ The direction enum is Right=0, Up=1, Left=2, Down=3, with mask 3. From the teste
 southern tile, Up is the latched direction and the computed resident facing is Down.
 The existing [`FaceInteraction` instruction](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
 uses that transform. Its [`GetRhodeFacing` producer](../../../src/sf2tool/remake_exploration_items.py)
-is the related supported caller. This establishes the source relation and a bounded
-implementation option for the Hassan owner.
+is the related supported caller.
 
-**Confirmed in the running remake.** Using the selected gameplay and catalog in a
+**Confirmed on the `tactical-base-v1` baseline.** Using the selected gameplay and catalog in a
 silent background Debug instance at 1920×1080, start from the walking tile after the
 [Kraken landing](kraken-hassan.md#play), Map69 (27,55). Ordinary Left uses the town
 warp at (26,55) and lands at Map9 (14,1). Walk to (12,21) and face Up. The Talk hint
@@ -83,8 +82,65 @@ branch's unsupported state also blocked the ordinary system menu. The isolated
 instance was stopped after the failure was captured, and the F725-set control quit
 through the system menu.
 
-**Unknown.** The sample covers the remake's ordinary entrance and Talk with controlled
-prior flag states. Natural play from a retained save, original hardware timing, other
-approach directions, repeated interaction, and Cancel skip across a repaired
-sequence require their own observations. The recorded failure and working alternate
-branch support a Hassan follow-up under #2435.
+## Candidate repair and reproduction
+
+The [program compiler](../../../src/sf2tool/remake_exploration_programs.py) recognizes the
+immediate entity load into D0, the event-relative byte load into D1, the addition of 2,
+the mask of 3 and the call to `ChangeEntityFacing`. It emits one `face-interaction`
+instruction for that entity. This gives the later turn the same interaction-facing
+authority as the existing Rohde path. The first static Down turn and 40-tick wait
+are separate instructions before the relative turn. The branch test and both text
+paths use the existing program and text bindings.
+
+Resolve the retained `tactical-base-v1` gameplay role with the registered private-input
+configuration and point `$source` at the pinned source checkout used above. Prepare one
+fresh candidate under checkout scratch. Use this predecessor for reproduction after a
+formal role cutover.
+
+```powershell
+. ./local/private-inputs.ps1
+$base = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/gameplay/tactical-base-v1'
+$candidate = Join-Path (Get-Location) 'local/issue2435-hassan/gameplay'
+uv run --locked python -m sf2tool.remake_hassan_content --base $base --upstream $source --output $candidate
+```
+
+The [candidate producer](../../../src/sf2tool/remake_hassan_content.py) checks the
+installed frontier and recompiles the callback and its two referenced programs from
+the pinned source. It accepts the recompile when the callback differs only at the
+facing expression and both referenced programs equal the installed records. The
+observed candidate shrinks `world.json` by 655 bytes. All bytes outside the callback
+record and all 167 other package files matched the base. The selected Chinese catalog
+already provides 1365, 1366 and 1370. Main-gate owns independent acceptance and any
+formal role selection.
+
+Launch the candidate with the [controlled campaign-field route](../verification/debug-port.md#preparing-a-progression-start).
+Set `SF2_PRIVATE_EXPLORATION_CONTENT` and `SF2_PRIVATE_BATTLE_SCENE_CONTENT` to
+the candidate's `world.json` and `main-scenes.json` in the launch environment. Use
+the accepted opening, entry and display catalog roles. Use the F725-clear flags above
+for the default setup. For the later Hassan population, add 65, 468, 517, 518, 725 and
+727 to that start to represent the acquired Caravan after Taros.
+
+From Map69 (27,55), take the ordinary Left entrance. In the default setup from
+(14,1), walk Down twice, Left twice, and Down 16 times to (12,19). Under F518, take
+three Down steps before turning Left to bypass Rick at (12,3), then go Down 15 times.
+Interact facing Down from (12,19). Read normally with Confirm, or start a separate
+Talk and hold the mapped Cancel at 1365. Observe the skip stop, send an echo while
+holding Cancel, release, then send a fresh Talk. Use the game's ordinary mapped
+input path as in the [mapped-input observer](dialogue-skip-design.md#reproduce-the-field-slice).
+
+**Confirmed in the candidate.** Silent background Debug at 1920×1080 exercised the
+ordinary entrance and mapped movement, Confirm and Cancel. The resident's Up
+restoration from this approach differs from the temporary Down turn.
+
+| Progression and input | Observed result |
+| --- | --- |
+| Default, F725 clear, English and Chinese Confirm | 1365 with 134 facing Up, then Down during the timed wait, then 1366 with 134 facing Up. The callback cleared and field control returned. A fresh Talk after the skip repeated the complete sequence. |
+| Default, F725 clear, mapped Cancel in both locales | One skip stopped at `field-input` with 134 facing Up. Held Cancel and its echo left the field and system menus closed. Release cleared the input guard and a fresh Talk started 1365. |
+| F518 and F725 set, Chinese Confirm | Resident 134 selected the shared event row and displayed 1370. Confirm returned to field input. |
+
+The observed Talk routes preserved flags, party, roster, item custody and gold.
+An ordinary Up step after return reached (12,18).
+
+**Unknown.** Natural continuity from a retained save, other approach directions,
+original hardware timing and the complete Polca interaction matrix remain outside
+these controlled samples.

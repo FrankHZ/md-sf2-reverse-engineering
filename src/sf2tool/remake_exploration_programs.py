@@ -299,7 +299,28 @@ class OriginalPrograms:
                 and args[0].startswith("#")
                 and re.fullmatch("d[0-7]", args[1])
             ):
-                registers[args[1]] = self.number(args[0][1:])
+                register = args[1]
+                registers[register] = self.number(args[0][1:])
+                if (
+                    op == "move.w"
+                    and register == "d0"
+                    and [
+                        (following["opcode"], _tokens(following["operandText"]))
+                        for following in rows[index : index + 4]
+                    ]
+                    == [
+                        ("move.b", ["((EVENT_RELATIVE_POSITION-$1000000)).w", "d1"]),
+                        ("addq.w", ["#2", "d1"]),
+                        ("andi.w", ["#DIRECTION_MASK", "d1"]),
+                        ("jsr", ["ChangeEntityFacing"]),
+                    ]
+                    and self.equates["DIRECTION_MASK"] == 3
+                ):
+                    result.append(
+                        {"op": "face-interaction", "entity": self.entity(str(registers["d0"]))}
+                    )
+                    registers.pop("d1", None)
+                    index += 4
             elif op == "move.w" and args in (
                 ["((CURRENT_SPEECH_SFX-$1000000)).w", "((SPEECH_SFX_COPY-$1000000)).w"],
                 ["d1", "((CURRENT_PORTRAIT-$1000000)).w"],
