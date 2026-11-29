@@ -1,8 +1,11 @@
 using System.Text.Json.Nodes;
 using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Application.Gameplay;
 using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Gameplay.Sf2;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Maps;
+using Sf2.Remake.Content.Persistence;
 using Xunit;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
 
@@ -115,5 +118,109 @@ public sealed class ExplorationInteractionTests
         Assert.True(session.Current.CanWaitAtInput);
         Assert.Null(session.QueryExplorationInteraction());
         Assert.Equal("interaction-range-or-facing", Send(session, new Interact(target)).Failure?.Code);
+    }
+
+    [Theory]
+    [InlineData("unrelated", 103)]
+    [InlineData("changed", 101)]
+    [InlineData("default", 102)]
+    [InlineData("empty", null)]
+    [InlineData("alias", 103)]
+    [InlineData("unavailable", 103)]
+    public void LiveTalkTableFollowsTheCallerFlagAfterAnExplicitPopulationReload(string stage, int? callbackFlag)
+    {
+        var mapId = new MapId("map-3");
+        var player = new EntityRef("entity-0");
+        var resident = new EntityRef("entity-128");
+        var baseTable = new MapSetupId("base");
+        var nextTable = new MapSetupId("next");
+        ExplorationEvent Talk(EntityRef? target, string program) =>
+            new(ExplorationEventKind.Interact, null, null, target, new(program, 0));
+
+        var (basis, seed) = OpeningRestoreTests.Fixture();
+        var source = basis.Exploration!;
+        var template = source.Maps[mapId];
+        var palette = template.BasePalette!;
+        var party = Assert.IsType<SessionStarted>(GameSession.Restore(basis, seed, RuleCompositions.Sf2())).Session.Current.Exploration!.Party;
+        var words = new ushort[WorkingMapLayout.WordCount];
+        words[0] = 37;
+        var layout = new WorkingMapLayout(words);
+        var population = new ExplorationPopulation(30, 128, 199, []);
+        ExplorationEvent[] nextEvents = stage switch
+        {
+            "empty" => [],
+            "alias" => [Talk(resident, "welcome")],
+            "default" => [Talk(null, "default-talk")],
+            _ => [Talk(resident, "next-talk"), Talk(null, "default-talk")],
+        };
+        var map = new ExplorationMapDefinition(mapId, layout, template.Traversal,
+            [new(resident, new(2, 1), 2, 32, Sprite: 200)], [Talk(resident, "welcome")],
+            population: population, setup: new(baseTable, [new(new("70"), nextTable),
+                new(new("72"), baseTable), new(new("73"), new("unavailable"))]),
+            basePalette: palette, viewAreas: template.ViewAreas,
+            setups: [new(nextTable, [new(resident, new(stage == "alias" ? 2 : 3, 1), 2, 32, Sprite: 201)], nextEvents,
+                new("variant-entry", 0), null, population)])
+            { ChurchSavepoint = new(mapId, new(1, 1), 0) };
+        var visuals = source.Visuals! with
+        {
+            Sprites = new[] { 199, 200, 201 }.ToDictionary(id => id, id => new ExplorationSpriteVisual(id, [], null, 0)),
+        };
+        var definition = new ScenarioDefinition("live-interaction", basis.Encounters.Values,
+            exploration: new([map],
+            [
+                new("welcome", [new BranchFlag(100, true, new("base-talk", 0)),
+                    new ReloadDefaultEntities(mapId, nextTable),
+                    new SetEntityPosition(resident, new(2, 1), 2),
+                    new CopyMapLayout(new(0, 0, 4, 4, 1, 1)),
+                    new WriteFlag(stage switch { "unrelated" => 71, "alias" => 72, "unavailable" => 73, _ => 70 }, true),
+                    new WriteFlag(100, true), new ReturnProgram()]),
+                new("base-talk", [new WriteFlag(103, true), new ReturnProgram()]),
+                new("next-talk", [new WriteFlag(101, true), new ReturnProgram()]),
+                new("default-talk", [new WriteFlag(102, true), new ReturnProgram()]),
+                new("variant-entry", [new WriteFlag(104, true), new ReturnProgram()]),
+            ], provenance: source.Provenance, partyFlags: source.PartyFlags, visuals: visuals), encounterStarts: [party])
+            { Persistence = new Sf2OpeningRestore() };
+        int[] flags = stage == "alias" ? [0, 32, 70] : [0, 32];
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition,
+            new ExplorationStartInput(mapId, player, new(1, 1), 0, 32, flags, party,
+                display: new(3, palette, palette, FullFadeVisibility.BaseRestored), textSettings: new(3, 0, 0),
+                stepCounter: 0, egressMap: mapId))).Session;
+
+        Assert.Equal(resident, session.QueryExplorationInteraction());
+        Accept(session, new Interact(resident));
+        Assert.IsType<EntitySetSpriteWait>(session.Current.Story.Wait);
+        Assert.Equal(stage == "alias", session.Current.Story.Flags.Contains(70));
+        foreach (var entity in session.Current.Exploration!.AllEntities.Where(entity => entity.WaitingForSprite).ToArray())
+            Accept(session, new EntitySpriteReady(entity.Slot, entity.SpriteRequest));
+        Assert.True(session.Current.CanWaitAtInput);
+        var visit = session.Current.Exploration!;
+        Assert.Equal(stage == "alias" ? nextTable : baseTable, visit.Definition.Body.Setup);
+        Assert.Equal(201, visit.Entities[resident].Sprite);
+        Assert.Equal(new MapPosition(2, 1), visit.Entities[resident].Position);
+        Assert.Equal(37, visit.Layout[4, 4]);
+        Assert.Equal(stage == "alias", session.Current.Story.Flags.Contains(104));
+
+        var captured = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
+        Assert.Null(captured.Error);
+        var record = new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, captured.Data!);
+        var read = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(record), 1);
+        var restored = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, read, session.Rules)).Session;
+        Assert.Equal(visit.Definition.Body, restored.Current.Exploration!.Definition.Body);
+        Assert.Equal(visit.PopulationSource, restored.Current.Exploration.PopulationSource);
+        Assert.Equal(37, restored.Current.Exploration.Layout[4, 4]);
+
+        foreach (var visitSession in new[] { session, restored })
+        {
+            var before = visitSession.Current.Exploration!;
+            Assert.Equal(callbackFlag is null ? (EntityRef?)null : resident, visitSession.QueryExplorationInteraction());
+            Assert.Same(before, visitSession.Current.Exploration);
+            var result = Send(visitSession, new Interact(resident));
+            Assert.Equal(callbackFlag is null ? "no-interaction" : null, result.Failure?.Code);
+            Assert.Equal(callbackFlag is { } flag ? new[] { flag } : [],
+                visitSession.Current.Story.Flags.Where(flag => flag is >= 101 and <= 103).ToArray());
+            Assert.Equal(before.PopulationSource, visitSession.Current.Exploration!.PopulationSource);
+            Assert.Same(before.Layout, visitSession.Current.Exploration.Layout);
+            Assert.Equal(before.PlayerEntity.Position, visitSession.Current.Exploration.PlayerEntity.Position);
+        }
     }
 }

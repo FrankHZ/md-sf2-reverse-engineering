@@ -10,6 +10,10 @@ In the prepared checkout run `./local/issue1736/play.ps1 zh-CN Castle` or `./loc
 2. Leave town to Map73, cross east onto Map72 and travel south into Map69. Play Battle09 with the current living active party. After winning, walk to Ribble at (44,7). Enter town, advance the confrontation and enter the mayor's house from (14,10). The mayor's story allows departure. Talk to May in town to recruit her, or leave her there. The next battle does not require her.
 3. Leave Ribble south. Travel east to Map70 and play Battle10. The observed winning party returned to Map70 (17,19) facing Down. Position and facing come from the battle return. From this return, travel north onto Map71, west onto Map72 and walk to (58,50), one tile south of the cave mouth. This is the playable handoff to #1737. The cave approach uses neither the shrine visit nor its follower flags.
 
+The mayor's caller activates Ribble's later Talk table in the same visit. The resident,
+May, shop and church callbacks are available as soon as walking control returns.
+[Same-visit verification and cross-map audit](live-map-event-selection.md#ribble-acceptance).
+
 ## Observed boundaries
 
 **Confirmed** in the remake. Keyboard input on the normal Godot main scene carried the same campaign through year-later control, Peter's two scenes, Battle09, Ribble, optional recruitment and Battle10. Battle09 returned to Map69 (1,1) with 3,693 gold and Jaha still poisoned. Before and after May's recruitment, ordinary Ribble saves held eight and nine active allies respectively. An independent Continue from before recruitment reached Battle10 movement with Peter automatic and May absent. Peter stayed automatic in both battles. May was player-controlled in the Battle10 victory. The witch dropped the Power Ring and Jaha kept it. Deaths on the winning side, party resources and 5,033 gold survived the return. Separate leader defeats returned to the carried New Granseal egress with halved gold. Continuing the winning save and walking across the two overworld boundaries reached the cave approach with F510 set and F77 clear.

@@ -11,8 +11,9 @@ internal static class ExplorationInteractionQuery
             return null;
         if (definition?.Exploration?.Programs.ContainsKey(CaravanPrograms.Service) == true && CaravanRuntime.ServiceTarget(current) is { } caravan)
             return caravan;
+        var events = definition is null ? world.Definition.Events : LiveEvents(definition, current);
         foreach (var entity in world.AllEntities.OrderBy(entity => entity.Slot))
-            if (entity.Entity != world.Player && InReach(current, entity.Entity) && Event(current, entity.Entity)?.Program is not null)
+            if (entity.Entity != world.Player && InReach(current, entity.Entity) && FindEvent(events, current.Story.Flags, entity.Entity)?.Program is not null)
                 return entity.Entity;
         return null;
     }
@@ -36,8 +37,25 @@ internal static class ExplorationInteractionQuery
         return false;
     }
 
-    internal static ExplorationEvent? Event(SessionSnapshot current, EntityRef target) =>
-        current.Exploration!.Definition.Events.FirstOrDefault(entry => entry.Kind == ExplorationEventKind.Interact &&
+    internal static ExplorationEvent? Event(ScenarioDefinition definition, SessionSnapshot current, EntityRef target) =>
+        FindEvent(LiveEvents(definition, current), current.Story.Flags, target);
+
+    private static IReadOnlyList<ExplorationEvent> LiveEvents(ScenarioDefinition definition, SessionSnapshot current)
+    {
+        // The live setup picks the entity callback. Physical actors and the working
+        // map still belong to the loaded visit and to explicit scene commands.
+        var loaded = current.Exploration!.Definition;
+        var source = definition.Exploration!.Maps[loaded.Map];
+        var selected = source.SelectedSetup(current.Story.Flags);
+        if (selected is null || selected == loaded.Body.Setup) return loaded.Events;
+        if (selected == source.Body.Setup) return source.Events;
+        // Some admitted maps name future setups whose tables have yet to be admitted.
+        return source.Setups.TryGetValue(selected, out var setup) ? setup.Events : loaded.Events;
+    }
+
+    private static ExplorationEvent? FindEvent(IReadOnlyList<ExplorationEvent> events,
+        IReadOnlyList<int> flags, EntityRef target) =>
+        events.FirstOrDefault(entry => entry.Kind == ExplorationEventKind.Interact &&
             (entry.Entity is null || entry.Entity == target) && (entry.RequiredFlag is null ||
-                current.Story.Flags.Contains(entry.RequiredFlag.Value) == entry.RequiredFlagValue));
+                flags.Contains(entry.RequiredFlag.Value) == entry.RequiredFlagValue));
 }
