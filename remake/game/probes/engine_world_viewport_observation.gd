@@ -297,11 +297,93 @@ func integral_numbers(value: Variant) -> Variant:
     elif value is float and value == floor(value): return int(value)
     return value
 
+# Inspect one moving actor against the same stationary source tiles and draw order.
+func roof_occlusion() -> void:
+    for frame in range(900):
+        await process_frame
+        if host.find_child("ExplorationSessionView", true, false) != null and state().get("canWaitAtInput", false):
+            break
+    if not check(view != null and state().get("canWaitAtInput", false) and state().map == "map-6",
+            "Post-audience Map6 field input"): return
+    var near_4k := OS.get_environment("SF2_VIEWPORT_ROOF_NEAR_4K") == "1"
+    var size := Vector2i(3586, 2040) if near_4k else Vector2i(1920, 1080)
+    root.size = size
+    await frames(5)
+    var region := Vector4i(19, 48, 4, 5)
+    view.call("ObserveLayoutRegion", region.x, region.y, region.z, region.w)
+    var baseline: Dictionary = {}
+    var words: Array = []
+    var roof: Variant
+    var sequence := 0
+    var anchor := Vector2.ZERO
+    var clipped := 0
+    var facings: Dictionary = {}
+    var crossing: Dictionary = {}
+    var completed_crossing := false
+    for frame in range(285):
+        await RenderingServer.frame_post_draw
+        var layout: Dictionary = view.call("ReadLayoutRegion", region.x, region.y, region.z, region.w)
+        if layout.draw == null or layout.draw.drawSequence == sequence: continue
+        sequence = layout.draw.drawSequence
+        var current := state()
+        var camera: Dictionary = current.cameraProjection
+        var center := Vector2(camera.cameraX, camera.cameraY)
+        if words.is_empty():
+            if not check(root.size == size and Vector2i(camera.width, camera.height) == size,
+                    "Native roof sample uses the requested window and draw extent"): return
+            anchor = center
+            words = layout.words
+            roof = layout.roof
+            for use in layout.draw.uses:
+                if use.overlay and use.highPriority and use.subject == null:
+                    baseline[roof_tile(use)] = use
+            samples.append({"layout":words, "roof":roof, "viewport":current.viewport, "pid":OS.get_process_id(),
+                "window":[root.size.x,root.size.y], "baseline":baseline.values(), "camera":anchor})
+        if not check(current.failure == null and not layout.draw.overflow and center == anchor and
+                layout.words == words and layout.roof == roof, "Stable Map6 camera, roof and working layout"): return
+        var actor: Dictionary = {}
+        var uses: Array = []
+        var covered: Dictionary = {}
+        for candidate in camera.actors:
+            if candidate.entity == "entity-134": actor = candidate
+        for use in layout.draw.uses:
+            if not use.overlay or use.subject != "entity-134": continue
+            var tile := roof_tile(use)
+            covered[tile] = true
+            var base: Dictionary = baseline[tile]
+            var before := Vector2(base.textureX - base.x / camera.scale, base.textureY - base.y / camera.scale)
+            var repaint := Vector2(use.textureX - use.x / camera.scale, use.textureY - use.y / camera.scale)
+            if not check(before.is_equal_approx(repaint) and base.resourceIdentity == use.resourceIdentity and
+                    use.words == base.words and use.highPriority and not actor.highPriority and
+                    base.pass < actor.pass and actor.pass < use.pass and not use.clipUv and not base.clipUv,
+                    "Occlusion uses the baseline texel transform after actor ink"): return
+            if not is_equal_approx(use.textureX, roundf(use.textureX)) or not is_equal_approx(use.textureY, roundf(use.textureY)):
+                clipped += 1
+            uses.append(use)
+        for tile in baseline:
+            var phase: int = crossing.get(tile, 0)
+            if covered.has(tile) and phase == 1: crossing[tile] = 2
+            if not covered.has(tile):
+                if phase == 0: crossing[tile] = 1
+                if phase == 2: completed_crossing = true
+        if not uses.is_empty(): facings[actor.facing] = true
+        samples.append({"tick":camera.simulationTick, "actor":actor, "uses":uses})
+    if not check(completed_crossing and clipped > 0 and facings.size() >= 2,
+            "Moving NPC crosses fractional roof edges and leaves an unobstructed sample"): return
+    samples.append({"audio":JSON.parse_string(host.call("ReadAudioObservationJson")), "fractionalClips":clipped})
+    finish(true)
+
+func roof_tile(use: Dictionary) -> Vector4i:
+    return Vector4i(use.sourceX, use.sourceY, use.block, use.tile)
+
 func run() -> void:
-    root.size = Vector2i(1920,1080)
+    if case_name != "roof-occlusion": root.size = Vector2i(1920,1080)
     if case_name.begins_with("resize-") and case_name != "resize-paused-private": prepare_resize()
     host = load("res://Main.tscn").instantiate()
     root.add_child(host)
+    if case_name == "roof-occlusion":
+        await roof_occlusion()
+        return
     root.grab_focus()
     await frames(5)
     state() # Subscribe to the existing camera draw readback before sampling.
