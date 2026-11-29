@@ -224,6 +224,27 @@ configuration; the reference host job was retired at M5.
 Use [Bounded Inspection and Review](../../docs/operations/bounded-inspection-and-review.md) for
 exact identity, semantic review, and completed-result handoffs.
 
+### RNG in Acceptance
+
+Ordinary feature, presentation and modernized-content acceptance does not require identical final
+RNG seeds between old and new content, normal and skipped playback, or different reading tempos.
+Check the requested behavior, story effects, resources and usable handoff. Do not add runs solely
+to obtain or prove seed equality; changed logical service counts can naturally change shared seeds
+and later random outcomes without changing the random rules.
+
+When a comparison needs the same random conditions, inject the required seeds and other legal
+starting state at the controlled scenario boundary using an existing fixture, start input or Debug
+entry. Record the injected state and the scope of the result; it does not prove natural reachability.
+Seed injection alone does not guarantee an identical trace when the semantic command stream differs.
+The [determinism contract](../../docs/design/synthesis/themes/engine-content-and-debug.md#what-determinism-actually-requires)
+explains that distinction; it is not a requirement to compare every gameplay run deterministically.
+
+Production play keeps its natural RNG progression. Do not add artificial waits or rewrite live/save
+seeds to match an old trace. If the change actually affects a random rule, seed persistence or an
+observed unintended RNG consumption, verify that specific behavior with a focused controlled case.
+Retain existing differences and failures honestly; this policy does not turn a gameplay-rule defect
+into an acceptable presentation difference or authorize writes to real player saves.
+
 ## Process, Path, and Artifact Safety
 
 ### Worktree Environment and Run Evidence
