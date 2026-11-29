@@ -160,7 +160,10 @@ internal static class EnemySpellDecision
         IReadOnlyList<BattleActorState>? orderedTargets = null)
     {
         var actor = battle.GetActor(actorRef);
-        int? rainSlot = BattleControlRules.UsesTemporaryAllyAi(actor) ? AllyRainSlot(battle.Definition, actor) : null;
+        int? rainSlot = BattleControlRules.UsesTemporaryAllyAi(actor) ||
+            !actor.IsAlly && actor.Control == BattleControl.Automatic && actor.Definition.ClassRule == BattleClassRule.Ordinary &&
+            actor.Deployment.SourceEnemy is not null
+            ? AllyRainSlot(battle.Definition, actor) : null;
         if (rainSlot is not null && battle.Definition.Initialization?.SourceCombatants.TryGetValue(128, out var first) == true)
         {
             var enemy = battle.GetActor(first);
@@ -190,7 +193,7 @@ internal static class EnemySpellDecision
         foreach (var target in patients.Where(a => 3 * a.Hp <= 2 * a.MaxHp && a.MaxHp - a.Hp > 2)
             .OrderByDescending(TargetPriority))
         {
-            byte? level = HealLevel(entryLevel, actor.Mp, target.MaxHp - target.Hp, target.Actor == actorRef);
+            byte? level = HealLevel(entryLevel, actor.Mp, target.MaxHp - target.Hp, target.Actor == actorRef, key.Value == "aura");
             if (!level.HasValue) continue;
             // The source overwrites its local spell entry before the station check.
             entryLevel = level.Value;
@@ -217,11 +220,12 @@ internal static class EnemySpellDecision
 
     // DetermineHealingSpellLevel checks an unmasked packed entry with a five-bit shift.
     // The rank-2 trial reads HEAL4 (20 MP), then the missing ATLAS3 entry defaults to HEAL1 (3 MP).
-    internal static byte? HealLevel(byte entryLevel, byte mp, int missingHp, bool self)
+    internal static byte? HealLevel(byte entryLevel, byte mp, int missingHp, bool self, bool aura = false)
     {
-        if (missingHp <= 2 || mp < 3) return null;
+        if (aura && entryLevel > 3) throw new BattleRuleException("enemy-heal-level", "spell.level", true);
+        if (missingHp <= 2 || mp < (aura ? 7 : 3)) return null;
         if (entryLevel == 1) return 1;
-        if (entryLevel == 2) return mp >= 5 ? (byte)1 : null;
+        if (entryLevel == 2) return mp >= (aura ? 11 : 5) ? (byte)1 : null;
         if (entryLevel == 4)
         {
             // The bad shift probes byte keys $20 (ATLAS1), $00 (HEAL1),
@@ -232,7 +236,9 @@ internal static class EnemySpellDecision
         }
         if (entryLevel != 3) throw new BattleRuleException("enemy-heal-level", "spell.level", true);
         if (missingHp >= 15 && mp >= 20) return 3;
-        if (missingHp < 15 && mp < 10) return null;
+        // Packed $80/$81 first probes HEAL3/AURA3 for small wounds. Larger
+        // wounds probe $C0/$C1 (20 MP), then absent $A0/$A1 (fallback HEAL1).
+        if (missingHp < 15 && mp < (aura ? 15 : 10)) return null;
         return !self && mp >= 11 ? (byte)2 : (byte)1;
     }
 

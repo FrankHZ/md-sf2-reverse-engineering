@@ -33,10 +33,12 @@ internal sealed record BattleAutomaticAction(EngineBattleState Battle, IReadOnly
         if (Guarded)
             Require(Side == OffensiveTargetSide.OwnSide && !QueueOnly && Path.Count == 1 && Destination == actor.Position);
         bool itemAttack = false, healingItem = false;
-        if (temporary && !QueueOnly && Target is not null &&
+        bool enemyRain = !actor.IsAlly && actor.Control == BattleControl.Automatic &&
+            actor.Definition.ClassRule == BattleClassRule.Ordinary && actor.Deployment.SourceEnemy is not null;
+        if ((temporary || enemyRain) && !QueueOnly && Target is not null &&
             ChosenAction is { Kind: BattleActionKind.Item, Spell: null, ItemSlot: { } itemSlot })
         {
-            itemAttack = itemSlot == EnemySpellDecision.AllyAttackItemSlot(before.Definition, actor);
+            itemAttack = temporary && itemSlot == EnemySpellDecision.AllyAttackItemSlot(before.Definition, actor);
             healingItem = Target == actorRef && itemSlot == EnemySpellDecision.AllyRainSlot(before.Definition, actor);
         }
         Require(itemAttack || healingItem || ChosenAction is null || ChosenAction == new BattleActionRef(BattleActionKind.PrismLaser) ||

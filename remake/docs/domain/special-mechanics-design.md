@@ -270,8 +270,10 @@ seams is the recommended option; no general AoE platform is needed before the la
 The finite authored spawn/reset/round portion below is implemented under the
 [hidden-enemy agreement](../capability-status.md#hidden-enemy-lifecycle-agreement); the
 [rule owner](gameplay-rules.md#hidden-enemy-reset-and-source-regions) specifies actual integer geometry
-and reset semantics. Trial clock/results, private Battle44 content and original presentation remain
-proposed/unsupported. The lifetime table records the accepted design boundary, not a new work queue.
+and reset semantics. The [untimed Fairy Woods flow](../application/fairy-woods.md) binds private
+Map24/Battle44 through existing programs and continuations. The user deferred trial clocks and
+best records to #2471; original timed result presentation remains unsupported. The lifetime table
+records the design boundary, not a new work queue.
 
 **Confirmed static source:** [trial owner](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md),
 especially [spawn rules](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md#regions-checked-bits-hidden-appearance-and-reappearance),
@@ -280,12 +282,12 @@ and [result/retry](../../../docs/research/chapters/eastern-parmecia/battle44-fai
 This is Map24/Battle44, not Fairy Cave. Bubbling Ooze's leader cleanup can terminate before every
 hidden enemy appears; the invitation's wording is not an all-fifteen-kills predicate.
 
-| Lifetime | Proposed authority and transition |
+| Lifetime | Authority and transition |
 | --- | --- |
-| STARTING / HIDDEN / literal3 definition | Content admits only implemented modes, source starting position and region references. Preserve source triangle/quad form and integer region predicate; current four-vertex geometric admission alone is insufficient for the trial's type3 row. |
-| Dormant versus loaded definition | Add finite runtime spawn initialization state to `BattleActorState`; its effective maxHP resolves to zero while uninitialized, otherwise existing definition/progress. Do not mutate the shared actor definition or duplicate ordinary maxHP authority. Initialize this state explicitly for fresh/controlled entries. |
+| STARTING / HIDDEN / literal3 definition | Content admits only implemented modes, source starting position and region references. Preserve the implemented source triangle/quad form and integer region predicate, including the trial's type3 row. |
+| Dormant versus loaded definition | `BattleActorState` carries finite spawn initialization state; effective maxHP resolves to zero while uninitialized, otherwise existing definition/progress. The shared actor definition remains immutable. Fresh/controlled entry and saved continuation preserve this distinction. |
 | Reset attempt | Domain checks source bound and all coordinate occupancy, including dead/self occupants. Success restores source stats/loadout/placement/orders and retains the passed activation word. Refusal sets max/currentHP0 and absent placement while retaining activation/held regions; it is not an exception or successful appearance. |
-| Round prefix | Application runs activation → region program → ordered reset candidates → actual spawn presentation → generation. The complete reset list publishes before the first appearance; retain list/cursor/wait so resumption cannot reset twice or generate early. The finite spawn continuation and authored Jaro program stage are implemented; private/trial consumers remain unbound. |
+| Round prefix | Application runs activation → region program → ordered reset candidates → actual spawn presentation → generation. The complete reset list publishes before the first appearance; retain list/cursor/wait so resumption cannot reset twice or generate early. The finite spawn continuation and authored Jaro program stage are implemented; the untimed private trial now uses this same continuation. |
 | Fresh retry | Reinitialize encounter actors/regions separately from session best record. No immediate regeneration inside a death reaction and no persisted queue inferred from a new attempt. |
 
 HIDDEN requires dead plus held region and maxHP0. Successful appearance followed by ordinary death

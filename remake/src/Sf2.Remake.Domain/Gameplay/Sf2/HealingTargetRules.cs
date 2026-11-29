@@ -120,7 +120,7 @@ internal static class HealingTargetRules
             (d.Faction == BattleFaction.Ally ? d.Control != BattleControl.Player || d.SourceAllyControl ||
                 !Sf2ClassRules.PlayerHealer(d.Definition.ClassRule) : d.SourceEnemy is null ||
                 d.Control != BattleControl.Automatic || d.Definition.ClassRule != BattleClassRule.Ordinary ||
-                d.Definition.Spells.Any(s => s.Value == "aura" && s.Level != 1))))
+                d.Definition.Spells.Any(s => s.Value == "aura" && s.Level is < 1 or > 3))))
             throw new BattleRuleException("aura-caster", "placements", true);
     }
 }
