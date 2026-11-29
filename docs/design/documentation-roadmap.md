@@ -173,7 +173,11 @@ The accepted [battle-design analysis pilot](synthesis/analyses/battle-design-ana
 ([中文](zh-CN/synthesis/analyses/battle-design-analysis-pilot.md)) and
 [Battle02 first-contact analysis](synthesis/analyses/battle02-first-contact.md)
 ([中文](zh-CN/synthesis/analyses/battle02-first-contact.md)) demonstrate encounter-level design
-readings: problem → rule/placement → player response and tradeoffs. Such readings remain
+readings: problem → rule/placement → player response and tradeoffs. The
+[per-battle design analysis index](synthesis/analyses/battle-design-index.md)
+([中文](zh-CN/synthesis/analyses/battle-design-index.md)) tracks the 45 original battle slots and
+staged bilingual L2 encounter-analysis batches under
+[`#2467`](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467). Such readings remain
 **Inferred** under explicit preparation assumptions and never claim original author intent,
 optimal routes, or difficulty scores.
 

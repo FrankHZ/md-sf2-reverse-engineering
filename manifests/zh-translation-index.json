@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "443d84d18627fb092489d45027be0395529e3acde103bec61bf0ffeabeb6a9e9",
-      "mirrorSha256": "caa45fc88539335f0529d40d1e606e199001985ad03db597b5512ba421830616",
+      "sourceSha256": "3cb2ff3e4ed0770e67e3b7f1ae201be4610b5bb9c2b3a35ed728df597071b296",
+      "mirrorSha256": "c96b2509270f9f4564b15bd7b2268bdb9a803e2f7ebeb6eb09c4c322a88f82b9",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-29"
     },
@@ -37,6 +37,15 @@
       "translatedDate": "2026-11-20"
     },
     {
+      "source": "docs/design/synthesis/analyses/battle-design-index.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-index.md",
+      "sourceSha256": "882fbe0064b06eadb9300196f5b99891fec45e3c7d2c771320ca62615d30d75f",
+      "mirrorSha256": "3361aa6e100b39d3df1ce269e4b8e4602eb1bcad011b543a5385167ef8d48362",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-11-29"
+    },
+    {
       "source": "docs/design/synthesis/analyses/battle02-first-contact.md",
       "status": "translated",
       "scope": "design-excerpt",
@@ -45,6 +54,24 @@
       "mirrorSha256": "98cba396a7338a3142595f974ae02ab1701ce9586dbc2066dc99fb4641632d09",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-20"
+    },
+    {
+      "source": "docs/design/synthesis/analyses/battle03-first-flier.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/battle03-first-flier.md",
+      "sourceSha256": "e3fb23b36fbbfa063c30d5cd9d68d6a7e205b155d3b22684ec8127022ac1b255",
+      "mirrorSha256": "5cd423c8a747ed81286cec1a4ac114ef2953137d436faca77d30ec292fd5d411",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-11-29"
+    },
+    {
+      "source": "docs/design/synthesis/analyses/battle04-galam-ambush.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/battle04-galam-ambush.md",
+      "sourceSha256": "27c13cdadbbaac631983aac399487bd0800627387d4f54520c6e5a482fbae0c4",
+      "mirrorSha256": "7fa36277b9a615b817e466f5271c53563725848d8f048073c326f42d65ec05e5",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/synthesis/chapters/eastern-parmecia/chapter-overview.md",
