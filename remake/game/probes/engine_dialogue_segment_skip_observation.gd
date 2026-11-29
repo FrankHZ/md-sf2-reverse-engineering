@@ -140,8 +140,9 @@ func at_tile(current: Dictionary, map: String, x: int, y: int) -> bool:
     return false
 
 func verify_retained_field() -> void:
+    var before_bytes := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
     if not await read_until(func(s): return not s.presentation.transition.is_empty(), "retained dock draw"): return
-    var outgoing := view.get_node("OutgoingField") as Control
+    var outgoing := view.get_node("OutgoingField") as CanvasGroup
     var tick = facts().simulationTick
     paused = true
     await RenderingServer.frame_post_draw
@@ -160,6 +161,28 @@ func verify_retained_field() -> void:
     _check(stopped.simulationTick == tick and visible_calls > hidden_calls and restored_calls > hidden_calls,
         "outgoing canvas draws again after invalidation while story time is paused")
     samples.append({"label":"canvas invalidation", "visible":visible_calls, "hidden":hidden_calls, "restored":restored_calls})
+    var field := view as CanvasItem
+    var start_alpha := outgoing.self_modulate.a
+    _check(outgoing.top_level and outgoing.material == null and is_equal_approx(start_alpha, 1.0),
+        "the retained world starts on the opaque built-in canvas group")
+    var middle := {}
+    var deadline := Time.get_ticks_msec() + 8000
+    while is_instance_valid(outgoing) and outgoing.is_visible_in_tree() and Time.get_ticks_msec() < deadline:
+        await RenderingServer.frame_post_draw
+        if not is_instance_valid(outgoing) or not outgoing.is_visible_in_tree(): break
+        var alpha := outgoing.self_modulate.a
+        if middle.is_empty() and alpha >= 0.25 and alpha <= 0.75:
+            var tint := field.modulate * field.self_modulate
+            middle = {"outgoingAlpha": alpha, "fade": field.modulate.r, "incomingRgb": [tint.r, tint.g, tint.b],
+                "textureBytes": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)}
+            _check(tint.is_equal_approx(Color.WHITE) and is_equal_approx(1.0 - alpha, field.modulate.r),
+                "one group opacity and a neutral incoming world give complementary weights")
+    var released := not is_instance_valid(outgoing) or not outgoing.is_visible_in_tree()
+    _check(not middle.is_empty() and released and field.self_modulate.is_equal_approx(Color.WHITE)
+        and field.modulate.is_equal_approx(Color.WHITE), "incoming field reaches full strength after release")
+    samples.append({"label":"dock dissolve", "startAlpha":start_alpha, "mid":middle, "released":released,
+        "endFade":field.modulate.r, "endSelf":field.self_modulate.r, "beforeTextureBytes":before_bytes,
+        "arrivedTextureBytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)})
 
 func docks() -> void:
     var replacement := variant in ["dock-voyage-skip", "dock-voyage-hold"]

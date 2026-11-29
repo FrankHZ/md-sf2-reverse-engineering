@@ -8,7 +8,8 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class ExplorationPresentation
 {
     private readonly ExplorationDefinition _definition;
-    private Control? _outgoing;
+    private CanvasGroup? _outgoing;
+    private Color _incomingTint;
     private MapBlockTextures? _retainedTerrain;
     private bool _drawingOutgoing;
     private Rid _heldCanvas;
@@ -58,8 +59,11 @@ internal sealed partial class ExplorationPresentation
         _dissolve = dissolve;
         _captureField = before;
         _captureSize = _owner.GetViewportRect().Size;
-        _outgoing = new Control { Name = "OutgoingField", TopLevel = true, ZIndex = 1,
-            Size = _captureSize, MouseFilter = Control.MouseFilterEnum.Ignore,
+        _incomingTint = _owner.SelfModulate;
+        // Composite the retained terrain, actors and effects before applying one
+        // opacity. Per-command alpha would accumulate where their ink overlaps.
+        _outgoing = new CanvasGroup { Name = "OutgoingField", TopLevel = true, ZIndex = 1,
+            ClearMargin = 0, FitMargin = 0,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         _owner.AddChild(_outgoing);
         _heldCanvas = RenderingServer.CanvasItemCreate();
@@ -106,6 +110,11 @@ internal sealed partial class ExplorationPresentation
         _outgoing.Scale = Vector2.One * outgoingScale;
         _outgoing.Position = (contact - _fromPoint * outgoingScale).Round();
         _outgoing.SelfModulate = new Color(1, 1, 1, 1 - mix);
+        // The host's black-fade modulation still serves its children and the
+        // fade service. Neutralize just the incoming field's RGB multiplier:
+        // source-over already gives it a weight of mix. At zero it is covered.
+        float gain = mix > 0 ? 1 / mix : 1;
+        _owner.SelfModulate = _incomingTint * new Color(gain, gain, gain);
         if (!_sampledBlend && mix is > 0 and < 1)
         {
             SampleTransition("blend", snapshot.Exploration!.Map.Value, mix, contact);
@@ -158,6 +167,7 @@ internal sealed partial class ExplorationPresentation
         _incomingPopulated = _sampledBlend = false;
         _outgoingRedraws = 0;
         if (_outgoing is null) return;
+        _owner.SelfModulate = _incomingTint;
         _owner.VisibilityChanged -= SyncTransitionVisibility;
         _outgoing.Draw -= DrawOutgoing;
         _outgoing.Hide();
