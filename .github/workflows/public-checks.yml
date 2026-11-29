@@ -29,6 +29,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3652153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
       - name: Select affected product and research jobs
         id: paths
         shell: pwsh
@@ -37,71 +41,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($revision in @($env:BASE_SHA, $env:HEAD_SHA)) {
-            if ($revision -notmatch '^[0-9a-f]{40}$' -or $revision -match '^0+$') {
-              throw 'Cannot determine a valid event comparison range'
-            }
-          }
-          $changedPaths = @(& git -c core.quotepath=false diff --no-renames --name-only --diff-filter=ACDMRTUXB $env:BASE_SHA $env:HEAD_SHA)
-          $diffExit = $LASTEXITCODE
-          if ($diffExit -ne 0) { throw "Git path comparison failed: $diffExit" }
-          $engine = $false
-          $adapter = $false
-          $research = $false
-          $h4 = $false
-          $admission = $false
-          $inspection = $false
-          foreach ($changedPath in $changedPaths) {
-            if ($changedPath -like 'tools/h4-comparison/*' -or $changedPath -in @('src/sf2tool/h4_dotnet.py', 'src/sf2tool/remake_h4_comparison.py', 'src/sf2tool/dotnet_environment.py', 'src/sf2tool/verification_plan.py', 'src/sf2tool/verification_engine_paths.py', 'src/sf2tool/verification_partitions.py', '.github/workflows/public-checks.yml')) {
-              $h4 = $true
-            }
-            if ($changedPath -in @('.github/workflows/public-checks.yml', 'src/sf2tool/cli.py', 'src/sf2tool/harness.py', 'src/sf2tool/verification_plan.py', 'src/sf2tool/remake_exploration_content.py', 'src/sf2tool/remake_exploration_search.py', 'src/sf2tool/remake_exploration_services.py', 'src/sf2tool/verification_engine_paths.py', 'src/sf2tool/verification_partitions.py', 'src/sf2tool/remake_battle_scene_content.py', 'src/sf2tool/remake_command_menu.py', 'src/sf2tool/remake_identity_icons.py', 'src/sf2tool/remake_hd_identity_icons.py', 'remake/reference/inputs/map3-programs.json')) {
-              $engine = $true
-              $adapter = $true
-              $research = $true
-              $admission = $true
-              $inspection = $true
-            } elseif ($changedPath -in @('tests/fixtures/h2/map3-battle01-admission-static-v1.json', 'tests/fixtures/h2/map3-battle01-victory-return-static-v1.json', 'tests/fixtures/h2/map3-castle-battle-unlock-static-v1.json', 'tests/fixtures/h3/battle-exp-level-up-v1.json', 'tests/fixtures/h3/battlefield-movement-matrix-v1.json', 'tests/fixtures/h3/entity-movement-matrix-v1.json', 'tests/fixtures/h3/map3-admitted-start-v1.json', 'tests/fixtures/h3/map3-battle01-natural-route-v1.json', 'tests/fixtures/h3/map3-battle01-player-ready-v1.json', 'tests/fixtures/h3/map3-messenger-acceptance-v1.json')) {
-              $engine = $true
-              $research = $true
-            } elseif ($changedPath -like 'docs/research/*' -or $changedPath -like 'docs/design/contracts/*') {
-              $research = $true
-            } elseif ($changedPath -like 'remake/docs/content/metadata/*') {
-              $research = $true
-            } elseif ($changedPath -like '*.md') {
-              continue
-            } elseif ($changedPath -like 'remake/tools/Sf2.Remake.PrivateAdmission/*') {
-              $admission = $true
-            } elseif ($changedPath -like 'remake/tools/Sf2.Remake.LiveInspection/*') {
-              $inspection = $true
-            } elseif ($changedPath -like 'remake/diagnostics/input-quit/*') {
-              # Standalone incident reduction, verified directly under its own workflow.
-              continue
-            } elseif ($changedPath -like 'remake/tests/Sf2.Remake.Engine.Tests/*') {
-              $engine = $true
-            } elseif ($changedPath -like 'remake/tests/*') {
-              continue
-            } elseif ($changedPath -like 'remake/reference/inputs/*') {
-              $engine = $true
-            } elseif ($changedPath -like 'remake/game/*') {
-              $adapter = $true
-            } elseif ($changedPath -like 'remake/*') {
-              $engine = $true
-              $adapter = $true
-              $admission = $true
-              if ($changedPath -notlike 'remake/src/*' -and $changedPath -notlike 'remake/content/*') {
-                $inspection = $true
-              }
-            } else {
-              $research = $true
-            }
-          }
-          "engine=$($engine.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "adapter=$($adapter.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "research=$($research.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "h4=$($h4.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "admission=$($admission.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "inspection=$($inspection.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          $selection = & python -B src/sf2tool/verification_engine_paths.py -- $env:BASE_SHA $env:HEAD_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $selection | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
   live-inspection-build:
     needs: scope

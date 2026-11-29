@@ -14,12 +14,13 @@ from urllib.parse import urlparse
 from sf2tool.h3.bootstrap import COMMAND_LAUNCHES
 from sf2tool.paths import repo_path
 from sf2tool.verification_engine_paths import (
-    ENGINE_EVIDENCE_INPUTS,
     ENGINE_WIRING_PATHS,
+    H4_TOOL_PATHS,
     REMAKE_PRODUCER_PATHS,
     RETIRED_ENGINE_TEST_PATHS,
     _engine_or_document_path,
-    engine_partitions_for_path,
+    changed_paths,
+    public_partitions_for_path,
 )
 from sf2tool.verification_partitions import TOOL_BUILD_PARTITIONS, VerificationPartition
 
@@ -231,10 +232,11 @@ PARTITIONS = (
     VerificationPartition(
         "research-public",
         "public",
-        "Direct public source/document checks for shared gate wiring.",
+        "Direct public source, document, and media metadata checks.",
         (
             "uv run ruff check src tests/python",
             "uv run sf2 design-contracts test",
+            "uv run python -m sf2tool.remake_media_metadata --public-check",
             "uv run sf2 research-index test",
         ),
         external_gates=("Public checks / research-public",),
@@ -245,7 +247,6 @@ PARTITIONS = (
         "Normal research commit verification and private input identity boundary.",
         ("uv run sf2 verify",),
         parallel_safe=False,
-        external_gates=("Public checks / research-public",),
     ),
     VerificationPartition(
         "tooling-python",
@@ -375,20 +376,6 @@ def _git(root: Path, *arguments: str) -> str:
 
 def _resolve_commit(root: Path, revision: str) -> str:
     return _git(root, "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}")
-
-
-def _changed_paths(root: Path, merge_base: str, head: str) -> tuple[str, ...]:
-    output = _git(
-        root,
-        "diff",
-        "--no-renames",
-        "--name-only",
-        "--diff-filter=ACDMRTUXB",
-        "-z",
-        merge_base,
-        head,
-    )
-    return tuple(sorted(path.replace("\\", "/") for path in output.split("\0") if path))
 
 
 def _imports_for_path(root: Path, path: str) -> tuple[str, ...]:
@@ -647,7 +634,7 @@ def _plan_engine_paths(
     selected: dict[str, dict[str, set[str]]] = {}
     _select_all(selected, include_partitions, "explicit --include-partition")
     for path in paths:
-        _select_all(selected, engine_partitions_for_path(path), path)
+        _select_all(selected, public_partitions_for_path(path), path)
     return {**_selection_rows(selected, set()), "scope": "engine"}
 
 
@@ -709,25 +696,9 @@ def plan_paths(
     _selection_entry(selected, "public-core", "always-run commit gate")
     _select_all(selected, include_partitions, "explicit --include-partition")
 
-    for path in changed_paths:
-        normalized = path.replace("\\", "/")
-        if normalized in ENGINE_WIRING_PATHS or normalized == ".github/workflows/public-checks.yml":
-            _selection_entry(selected, "private-admission-build", normalized)
-            _selection_entry(selected, "live-inspection-build", normalized)
-        if normalized in {
-            "src/sf2tool/verification_plan.py",
-            "src/sf2tool/verification_engine_paths.py",
-            "src/sf2tool/verification_partitions.py",
-            ".github/workflows/public-checks.yml",
-        }:
-            _selection_entry(selected, "h4-comparison-build", normalized)
-        if normalized in ENGINE_EVIDENCE_INPUTS:
-            # Preserve the owning research selection and the actual engine consumer.
-            _selection_entry(selected, "engine-unit", normalized)
-        if normalized in REMAKE_PRODUCER_PATHS:
-            _select_all(selected, ("engine-unit", "adapter-build", "research-public"), normalized)
-            continue
-        if normalized in RETIRED_ENGINE_TEST_PATHS:
+    for normalized in normalized_paths:
+        _select_all(selected, public_partitions_for_path(normalized), normalized)
+        if normalized in REMAKE_PRODUCER_PATHS or normalized in RETIRED_ENGINE_TEST_PATHS:
             continue
         if normalized in {"src/sf2tool/bizhawk_debug_bridge.py", "tools/debug_bridge.lua"}:
             _selection_entry(
@@ -750,8 +721,6 @@ def plan_paths(
             continue
 
         if normalized.startswith("remake/"):
-            for row in _plan_engine_paths((normalized,), ())["partitions"]:
-                _selection_entry(selected, row["id"], normalized)
             continue
 
         if normalized == "src/sf2tool/remake_assets.py":
@@ -781,10 +750,6 @@ def plan_paths(
                 (f"uv run pytest {normalized}",),
             )
             _selection_entry(selected, "remake-dotnet", normalized)
-            continue
-
-        if normalized == ".github/workflows/public-checks.yml":
-            _select_all(selected, ("engine-unit", "adapter-build", "research-public"), normalized)
             continue
 
         if normalized.startswith("src/sf2tool/h2/") and normalized.endswith(".py"):
@@ -895,19 +860,13 @@ def plan_paths(
             "src/sf2tool/verification_plan.py",
             "src/sf2tool/verification_engine_paths.py",
         }:
-            _select_all(selected, ("engine-unit", "adapter-build", "research-public"), normalized)
             _select_dependents(selected, root, normalized)
             continue
 
-        if normalized.startswith("tools/h4-comparison/") or normalized in {
-            "src/sf2tool/h4_dotnet.py",
-            "src/sf2tool/remake_h4_comparison.py",
-            "src/sf2tool/dotnet_environment.py",
-        }:
-            _selection_entry(selected, "h4-comparison-build", normalized)
-            if normalized != "src/sf2tool/dotnet_environment.py":
-                _selection_entry(selected, "research-public", normalized)
-                continue
+        if (normalized.startswith("tools/h4-comparison/") or normalized in H4_TOOL_PATHS) and (
+            normalized != "src/sf2tool/dotnet_environment.py"
+        ):
+            continue
 
         if normalized.startswith("src/sf2tool/") and normalized.endswith(".py"):
             _selection_entry(selected, "tooling-python", normalized)
@@ -975,9 +934,9 @@ def build_verification_plan(
             f"git status --porcelain: {status_summary}"
         )
     merge_base = _git(root, "merge-base", resolved_base, resolved_head)
-    changed_paths = _changed_paths(root, merge_base, resolved_head)
+    paths = changed_paths(root, merge_base, resolved_head)
     classified = plan_paths(
-        changed_paths,
+        paths,
         root=root,
         include_partitions=include_partitions,
         scope=scope,
@@ -988,7 +947,7 @@ def build_verification_plan(
         "base": resolved_base,
         "head": resolved_head,
         "mergeBase": merge_base,
-        "changedPaths": list(changed_paths),
+        "changedPaths": list(paths),
         **classified,
         "executionSemanticsChanged": False,
     }
