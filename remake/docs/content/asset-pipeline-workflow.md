@@ -1,9 +1,24 @@
 # Private media production and publication
 
-The [tracked selection](metadata/selection.json) now reads four runtime roles through the canonical
-media junction. Debug, the metadata projection and the Windows exporter have consumed this selection.
-The relocated Release restored a disposable save through ordinary Continue. Keep the previous version available for
-rollback. The incremental publisher still operates in disposable checkout-local storage.
+The [tracked selection](metadata/selection.json) resolves four runtime roles through the canonical
+media junction and projects public bindings to [current-media.tsv](metadata/current-media.tsv).
+The `#2370` migration exercised Debug, metadata projection, Windows export, and relocated Release
+ordinary Continue on that migration's recorded selection (`media/gameplay/kiwi-v1`); the subsequent
+`#2427` cutover to `media/gameplay/voyage-v1` verified four-role resolution, regenerated metadata,
+and 168-member byte equivalence against the accepted candidate without rebuilding an installed
+Windows package ([Continuous Voyage](../application/continuous-voyage-design.md#selected-publication)).
+Already-exported installations and explicitly pinned older launchers retain their own content. Keep
+the previous version available for rollback. Start with the
+[asset production guide](asset-production-guide.md) for task-oriented specifications, current
+coverage, and supported daily edit workflows.
+
+> **Executed vs. planned boundary:** Canonical `private-media/` relocation, the shared `media`
+> junction, four-role `selection.json`, `remake_media_metadata` projection, and the Windows/Debug
+> resolver are accepted on `main`. The incremental publisher (`sf2tool.remake_media_pilot`) remains
+> a **bounded checkout-local pilot** covering Witch `numeral.png` and Witch command `10` / timer
+> `C1` loop points—not a unified one-click publisher across all asset families; wider families still
+> use their specialist producers before custodian publication.
+
 [#2370](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2370) has High rigor because
 a producer, two kinds of launch, multiple checkouts and irreversible source retirement share these inputs.
 
