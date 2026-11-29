@@ -9,18 +9,19 @@ The [campaign agreement](remaining-campaign-risk-baseline.md) owns later-stage a
 ## Selected inputs and candidate
 
 The audit uses the four roles in [selection.json](../content/metadata/selection.json) at
-`a088c215cebd5874292335fbf2f8b52a2cde346f`: gameplay `hassan-talk-v1`, opening `hd-v1`, entry
-`witch-v1` and display catalog `campaign-zh-cn-base-v1`. The selected catalog has 2,281 world
-messages and 204 display names. The independent candidate has **2,375 world messages and 204
-names**. It appends 94 accepted full-corpus translations and preserves every prior text and name
-entry in order. Each added ID matches the exact world text, the registered USA provenance, and
+`444585c379aacdfe8c939669d2f3027cd5219c9e`. It pairs gameplay `fairy-woods-v1` with display
+catalog `campaign-zh-cn-fairy-v1`, opening `hd-v1` and entry `witch-v1`. The selected catalog has
+2,285 world messages and 204 display names, including authored IDs 60000–60003. The independent
+candidate has **2,379 world messages and 204 names**. It appends 94 accepted full-corpus
+translations and preserves every prior text and name entry in order. Each added ID matches the
+exact world text, the registered USA provenance, and
 the pinned SF2DISASM message occurrence at `c834c652b6862bc5679fd7f69a38a7093206efc6`.
 The six Witch entry aliases belong to the separate entry role.
 
 ## Field reference audit
 
-**Confirmed, static.** The selected world contains 54 maps, 43 setup alternatives and 1,387
-programs. The interval in scope includes 35 map roots and 870 program-root occurrences.
+**Confirmed, static.** The selected world contains 55 maps, 43 setup alternatives and 1,392
+programs. The interval in scope includes 35 map roots and 869 program-root occurrences.
 The [producer](../../../src/sf2tool/remake_localization.py) reports unique text IDs per map
 after following the actual instruction locations from the installed default and alternate setup
 tables. Roots include Talk and default events, item-use and zone events, load and input
@@ -73,9 +74,10 @@ remain active.
 
 ## Remaining boundaries
 
-- **Confirmed, unimplemented.** Map23's Map24/Battle44 trial, the Map71-to-Map74 continuation,
-  the Map50-to-Map63 tunnel and the F530 replacements to Map78 from Maps 2, 70 and 72 end at the
-  six installed unsupported warp instructions. Map2's Battle31 route is marked unavailable.
+- **Confirmed, unimplemented.** The Map71-to-Map74 continuation, the Map50-to-Map63 tunnel and the
+  F530 replacements to Map78 from Maps 2, 70 and 72 end at five installed unsupported warp
+  instructions. Map2's Battle31 route is marked unavailable. The accepted Map24/Battle44 trial
+  and its four authored rows have their own scope. [Fairy Woods](fairy-woods.md)
   [Optional-area coverage](campaign-optional-area-coverage.md#transition-inventory)
 - **Unknown, natural reach.** An installed event and a validated translation establish a binding.
   Cast presence, facing, inventory, setup-flag order, source-zone activation and timing still
@@ -109,7 +111,7 @@ $baseCatalog = Join-Path $shared "$($selection['display-catalog'])/world.zh-CN.j
 $corpus = Join-Path $shared 'sources/localization/v1/full-text/source.jsonl'
 uv run --locked python -m sf2tool.remake_localization --scope post-voyage `
   --world $world --base-catalog $baseCatalog --corpus $corpus --upstream $pinnedSource `
-  --output local/issue2407/candidate
+  --output local/issue2407/review-catalog
 ```
 
 Compare the report's ID set and per-map counts with the matrix. Check that the candidate's
@@ -131,31 +133,39 @@ The two independently produced candidate files were byte-identical. The Windows 
 changed only the catalog binding among its 196 inputs, and the Debug binding resolve kept the
 selected world, opening and entry. These are offline observations.
 
-The candidate is 237,311 bytes, an increase of 9,451 bytes with 24,833 bytes of reader headroom.
-Derivation reads the 113,531,846-byte world once. It is linear in input JSON size plus visited
-instruction, call-stack and cursor states, with one decoded world in memory. A measured
-derivation took under one second and peaked at about 360 MiB working set.
+The candidate is 237,662 bytes, an increase of 9,451 bytes with 24,482 bytes of reader headroom.
+Derivation reads the world once. It is linear in input JSON size plus visited instruction,
+call-stack and cursor states, with one decoded world in memory. A measured derivation against
+the preceding package took under one second and peaked at about 360 MiB working set.
 
 ### Native acceptance
 
-Pending serial Godot handoff. Use an ordinary Talk action at the stable, pre-F458 Map14 start
-for each of the six ship rows. Use the nearest legal controlled predecessor for a multi-row
-continuation or callee with a name operand, a setup-switched Talk and a repeat or party-flag
-branch. Exercise an already bound Yes/No branch and the English switch in the same consumer
-path. Read the actual delivery, page advancement, choice results, locale diagnostics and
-settled state. Compare the canonical English and relevant state, including roster, gold and
-flags, across the locale change. Keep native receipts compact and local.
-[Controlled-start and observation route](../verification/debug-port.md#preparing-a-progression-start)
+**Confirmed, remake.** Three ordinary Debug Godot runs used the unshown desktop, Dummy audio,
+disposable preferences and semantic field, story and menu inputs. All sampled Chinese readings
+returned zh-CN with zero fallback. These are controlled starts with ordinary progression within
+each sample. [Controlled-start and observation route](../verification/debug-port.md#preparing-a-progression-start)
+
+| Start and ordinary input | Observed result |
+| --- | --- |
+| Map44 F507 dock at (11,14) Left, captain 138 | The localized choice on 1009 took No to 1010 and returned to Map44 with F700 clear. A fresh Talk and Yes reached stable Map14 (40,8) with F700 set and F458 clear. [Dock and arrival route](continuous-voyage-design.md) |
+| Ship after ordinary arrival, Talk to actors 2, 5, 6, 128, 129 and 130 | Confirmed all six readings 2255–2260 and return to field input. Each Talk preserved party, item custody, gold and flags. Ordinary Settings Apply switched to en while preserving those values, position and facing. Repeating actor 130's Talk read English 2260 with zero fallback. |
+| Map8 at (16,17) Up, F708 and F709 set | Walk through the ordinary shop door to actor 135 at (7,11), then Talk from (7,12). Confirm advances 1332–1336, including both continued readings 1333 and 1335. Talk to resident 132 gives 1327–1329, with the captured member 11 operand rendered as its selected Chinese name on 1327. |
+| Map62 at (7,6) Up, F77 and F729 set, F258 and F732 clear | Talk to actor 128 yields 3624–3626 and sets F258. A fresh Talk from the same tile yields 3639–3640. Party, gold and item custody match before and after. [Shrine progression](east-shrine-panel.md) |
+
+The dock and ship used the preceding accepted `hassan-talk-v1` pair. Direct comparison found the
+same sampled map, program, text and presentation rows in the accepted Fairy Woods pair, and the
+same 94 candidate translations. Ribble and the shrine used the Fairy Woods pair with the new
+catalog. All three acceptance processes exited through ordinary Quit with code 0. Their logs retain
+the two-instance ObjectDB shutdown warning. Continued source page advancement was observed. Human
+reading quality and viewport overflow behavior for other rows remain **Unknown**.
 
 ### Publication and recovery
 
-Main-gate owns the paired publication and tracked role selection. If the trial catalog lands
-first, run the producer on the latest accepted gameplay and catalog together. It preserves
-preexisting authored rows only when the selected world contains their canonical IDs and the
-base row matches the world control topology. It fails on a missing non-ROM row required by
-this closure and derives additions solely from the accepted ROM corpus. Confirm the four trial
-authored rows 60000–60003 and this slice's 94 IDs in the integrated catalog, compare both
-predecessor deltas and rerun the actual paired readers. If this slice lands first, the trial
-publisher uses this accepted catalog as its base. Recovery selects the preceding immutable
-pair and its metadata through the existing workflow.
+Main-gate owns the paired publication and tracked role selection. The candidate derives from
+the accepted Fairy Woods pair and retains authored IDs 60000–60003 alongside this slice's
+94 IDs. Derivation checks the accepted base rows against their canonical world IDs and
+control topology. A missing non-ROM row required by the closure fails derivation. Additions
+come from the approved ROM corpus. For any later published gameplay or catalog revision, pair
+the latest accepted roles, compare both predecessor deltas, and rerun the paired readers.
+Recovery selects the preceding immutable pair and its metadata through the existing workflow.
 [Four-role publication and rollback](../content/asset-pipeline-workflow.md)
