@@ -305,8 +305,16 @@ internal static class MapTransfer
             if (region.Origin.X != 0 || region.Origin.Y != 0)
                 map = map.WithBattleSceneCopy(new(field, layout, battle.Width, battle.Height));
         }
-        return new(map, layout, world.Player, world.AllEntities, world.Party, world.SpriteSize,
+        var next = new ExplorationState(map, layout, world.Player, world.AllEntities, world.Party, world.SpriteSize,
             world.Aliases, population: world.Population, quake: world.Quake, currentEntities: world.CurrentEntities, populationSource: world.PopulationSource);
+        if (current.Story.TextSettings is null || map.LayoutEvents is not { Roofs.Records.Count: > 0 })
+            return next;
+
+        // csc48 detaches the camera before LoadMap. The roof check uses the main
+        // entity and the foreground offset of the area selected by the scene origin.
+        var (areaIndex, _) = map.SelectSceneArea(load.Camera);
+        var area = map.ViewAreas[areaIndex];
+        return MapEventDispatcher.RoofOnLoad(next, next.PlayerEntity, new(area.ForegroundX, area.ForegroundY));
     }
 
     internal static (ExplorationState World, StoryState Story) ReloadScene(SessionSnapshot current, ReloadSceneMap reload)
