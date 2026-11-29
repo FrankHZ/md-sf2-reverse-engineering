@@ -66,15 +66,13 @@ is not an observed playable stop.
 
 | Candidate | What the bounded scan establishes | Queue boundary |
 | --- | --- | --- |
-| Polca Map9 `Map9_EntityEvent8`, F725 clear | Its caller reaches unsupported byte load/increment/mask before the second message; F725-set takes the alternate branch. **Unknown:** natural caller availability for the current stage. | Priority C: inspect the selected resident and ordinary pre/post-F725 Talk, then fix the actual state operation if reachable. Do not batch all NPCs or alter quotes. |
+| Hassan Map9 `Map9_EntityEvent8`, F725 clear | **Confirmed in the remake.** Ordinary Talk with resident 134 displays 1365, then stops at the first unsupported instruction. With F725 set, the same Talk displays 1370 and returns to field input. Polca's four Map13 setups select their own Talk tables. | First candidate for a separate resident-interaction slice. [Scope correction and reproduction](polca-optional-interactions.md). |
 | Map21 `Map21_DefaultZoneEvent` and Map44 raw default-zone expression | Serialized root references exist. The Map21 label is embedded in Map44's inline action data; a root name is not proof of a standalone player callback. | Resolve pointer/marker/caller provenance before implementation. [Docks source owner](../../../docs/research/chapters/grans-opening/earthquake-town-through-docks-departure.md). Existing successful docks verdicts remain scoped to their observed route. |
 | Map41 description/init; Map42 `cs_5FE9A` / `cs_5FF06` | Explicit source-service frontiers remain outside the admitted early shrine behavior. | Late Force Sword route, with marker/layout/recruitment conditions. [Late owner](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md). |
 | Fairy Woods and F762 Elven Village revisits | Trial and later village populations/services are already excluded from Stage1 acceptance. | Keep separate from first-entry village, Creed's first offer, and Map46. [Stage boundary](remaining-campaign-risk-baseline.md). |
 
-**Unknown:** natural reach for every callback candidate, every current map's complete
-interaction matrix, and original hardware behavior. This audit does not use unmerged engine
-behavior as evidence for the original. It records the remaining queue without silently
-broadening slice A or claiming the entire reachable campaign is complete.
+**Unknown:** natural reach for the other callback candidates, the complete interaction matrix
+for each current map, and original hardware behavior.
 
 ## Acceptance and delivery boundaries
 
