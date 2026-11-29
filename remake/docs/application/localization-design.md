@@ -23,7 +23,11 @@ program acknowledgements, gameplay/RNG and game-save format remain independent o
 
 The [pre-voyage admission owner](pre-voyage-chinese-admission.md) records exact selection, reader limits,
 ordinary mounting, persistent switching and bounded actual consumer observations through the accepted
-first stable Map14 boundary. Captured class, inventory, committed transaction and encounter-scoped
+first stable Map14 boundary. The [post-voyage coverage owner](post-voyage-chinese-coverage.md) audits
+the selected campaign through first Pacalon and Map71 departure, including Map46. It records the
+current catalog's missing Talk bindings and the separate 94-row candidate for shipboard and later
+NPC dialogue. The catalog selected by the tracked media roles remains the authority for shipped
+coverage. Captured class, inventory, committed transaction and encounter-scoped
 enemy IDs remain display metadata. Give/Discard authored names stay canonical; the
 [connected Give extension](../capability-status.md#connected-battle-give-and-exchange) observes actual
 Chinese templates and selected member/item names through ordinary mapped input. Connected battle
