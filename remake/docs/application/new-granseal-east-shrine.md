@@ -18,6 +18,51 @@ In the prepared checkout run `./local/issue1736/play.ps1 zh-CN Castle` or `./loc
 
 **Unknown** in the original: the earliest ordinary story and travel state that can reach the shrine bank, and original runtime timing on these routes. The supplied position establishes the behavior after reaching the entrance. The source owners cover the [year-later event](../../../docs/research/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md), [Peter's audience](../../../docs/research/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md), [Battle09 and Ribble](../../../docs/research/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md), [optional May and Battle10](../../../docs/research/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md), [the shrine](../../../docs/research/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md) and [the cave request](../../../docs/research/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md).
 
+### Year-later assembly display
+
+**Confirmed** from pinned source. At `c834c652b6862bc5679fd7f69a38a7093206efc6`,
+`cs_55832` loads the cast before `ResetCurrentMap` clears the layout and blanks block zero.
+The slow fade-in restores sprite colors, and the negative `LoadMap` used by the reload
+retains the blank layout for text 1290. The positive Map7 load before 1136 installs fresh
+map blocks and layout. Both branches end with `ToggleRoofOnMapLoad` before the plane
+updates. `csc48_loadMap` detaches the view target, so the roof check uses the main entity.
+At `(11,7)`, the Map7 foreground offset `(0,24)` places that entity inside the first
+`5-roof-events.asm` destination `(0,24)` of size `23×17`. The negative source coordinates
+clear that region and cache the previous words. The camera origin stays `(6,2)` for the
+reading scene. The original's frame-exact fade and display timing remains **Unknown**.
+
+**Confirmed** in the remake. On the accepted predecessor `afaba2d2`, Original at 1920×1080
+showed a black backdrop and 17 actors at 1290. At 1136 the foreground drew 2,040 high-priority
+tiles and redrew 1,158 tiles over actor ink. Fresh logical scene loads now run the existing
+roof-on-load reducer with the scene area's foreground offset and the retained player before
+publishing the map. Reset and negative reload continue to keep the cleared layout for 1290.
+
+| Native window and graphics setting | 1290 | Fresh load and 1136 |
+| --- | --- | --- |
+| 1920×1080 Original | Black backdrop, 17 actors, no terrain draws | The background drew 1,914 low and 126 high tiles. The foreground drew zero tiles and all 17 actors had zero occlusion draws. |
+| 3586×2040 HD preference | Black backdrop, 17 HD actor draws, no terrain draws | The background drew 3,681 low and 207 high tiles using the Original map raster. The foreground drew nine high tiles starting at source row 41, beyond the cleared roof rectangle. All 17 HD actors had zero occlusion draws. |
+
+At 1920×1080, the first settled Map7 control at `(11,7)` Up showed the interior. An ordinary
+Down step reached `(11,8)`. The text sequence was 1290 then 1136–1155. F707 and F411 were set
+after the scene returned, egress remained Map6, and the controlled party records, item custody
+and gold matched the approach snapshot. The ordinary exterior sample at `(11,21)` retained
+841 high foreground draws and 71 occlusion redraws. The near-4K observer captured both
+reading waits and the load before fade-in, then a later confirm returned `action-unavailable`.
+The completed control and continuity check is the 1920×1080 run.
+
+To reproduce, use the current `voyage-v1` gameplay role and the existing
+[controlled campaign-field start](../verification/debug-port.md#preparing-a-progression-start)
+at Map6 `(11,1)` Up with `entity-0`, speed 32, text settings `(2,0,0)`, and flags
+`0–7, 32–39, 501–508, 700`. Start a silent disposable instance with `debug_dev.py --campaign-field`.
+At settled input send `field up`. Sample `observe state` when the 1290 wait first has a
+matching draw token, after the fresh load of Map7, and at 1136. For the larger window,
+resize the isolated native client during 1290 and read it again before confirming the text.
+Match the draw token to the active wait and read both planes,
+actor draws, and occlusion draws. Advance with `story confirm` through 1155. At first walking
+control read the flags, egress, player position, party, custody and gold, then move Down once.
+For the ordinary exterior comparison, start Map7 at `(11,22)` Up with F411 and F707 set
+and inspect the foreground at settled input.
+
 ## Content and verification
 
 Extend the [ordinary publication](battle08-new-granseal.md#build-and-review) with ordered encounter rows 09 and 10. Run the same battle-input and scene producers with `--battle 9` and `--battle 10`, including their field-death scenes. The tracked opening selection includes the shrine's MUSIC_SHRINE external wave (command 35, timer 189). Publish its reviewed WAV alongside the world under the command/timer convention. Regenerate the selected menu and battle identity icons and both Chinese catalogs for the final world. The observed world selects 26 maps, 771 programs and 1,010 localized world messages, with 65 names and six separate title aliases.

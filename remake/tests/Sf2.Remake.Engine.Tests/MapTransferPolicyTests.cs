@@ -12,6 +12,40 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class MapTransferPolicyTests
 {
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(4, false)]
+    public void SceneLoadChecksTheNewAreasRoofAtTheRetainedPlayer(int playerX, bool inside)
+    {
+        const ushort roofWord = 0x4000;
+        var document = Document("scene-music-context");
+        document["start"]!["position"]!["x"] = playerX;
+        var destination = document["world"]!["maps"]![1]!;
+        destination["areas"]![1]!["view"]!["foregroundY"] = 24;
+        destination["layout"]![25]![1] = roofWord;
+        destination["layoutEvents"] = JsonNode.Parse("""
+            {"doors":[],"flags":[],"roofs":[{"trigger":{"x":2,"y":2},"clear":true,
+                "copy":{"source":{"x":0,"y":0},"destination":{"x":1,"y":25},"width":2,"height":2}}]}
+            """);
+        var started = GameSession.Start(Reader(document));
+        Assert.True(started is SessionStarted, (started as SessionStartFailed)?.Failure.ToString());
+        var session = ((SessionStarted)started).Session;
+
+        Step(session);
+
+        var scene = session.Current.Exploration!;
+        Assert.Equal(new MapId("yard-map"), scene.Map);
+        Assert.Equal(new MapPosition(playerX, 1), scene.PlayerEntity.Position);
+        Assert.Null(session.Current.Story.LogicalView!.TargetSlot);
+        Assert.Equal(24, session.Current.Story.LogicalView.Area.ForegroundY);
+        Assert.Equal(roofWord, scene.Definition.Layout[1, 25]);
+        Assert.Equal(inside ? 0 : roofWord, scene.Layout[1, 25]);
+        if (inside)
+            Assert.Equal(roofWord, Assert.IsType<MapBlockCopyLifecycleActiveState>(scene.RoofState).SavedWords[0]);
+        else
+            Assert.Same(MapBlockCopyLifecycleState.Inactive, scene.RoofState);
+    }
+
     [Fact]
     public void PublicJsonControlledStartRunsDestinationOnLoadBeforeLaterPolicySelection()
     {
