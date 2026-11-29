@@ -110,7 +110,7 @@ func shift_event(pressed: bool) -> void:
     Input.flush_buffered_events()
 
 func read_until(predicate: Callable, label: String, accelerate := false) -> bool:
-    var deadline := Time.get_ticks_msec() + 60000
+    var deadline := Time.get_ticks_msec() + (150000 if variant == "dock-arrival-normal" else 60000)
     var held := false
     while Time.get_ticks_msec() < deadline:
         var current := facts()
@@ -184,9 +184,63 @@ func verify_retained_field() -> void:
         "endFade":field.modulate.r, "endSelf":field.self_modulate.r, "beforeTextureBytes":before_bytes,
         "arrivedTextureBytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)})
 
+var last_ship_draw := {}
+var first_contact := {}
+var first_shore := {}
+
+func observe_landfall() -> void:
+    var state := facts()
+    var draw = state.get("cameraProjection")
+    if draw == null: return
+    if draw.map == "map-14":
+        first_shore = {"frame":draw.processFrame, "cuts":state.presentation.transition,
+            "camera":[draw.cameraX, draw.cameraY], "actors":draw.actors.size(),
+            "visibleVoyageShip":draw.actors.any(func(a): return a.sprite == 211 and a.visible)}
+        RenderingServer.frame_post_draw.disconnect(observe_landfall)
+        return
+    if draw.map != "voyage-sea": return
+    for actor in draw.actors:
+        if actor.entity != "entity-132" or actor.sprite != 211 or not actor.visible: continue
+        var cx: float = (actor.x / draw.scale + actor.originX) / 24.0
+        var cy: float = (actor.y / draw.scale + actor.originY + 8.0) / 24.0
+        last_ship_draw = {"frame":draw.processFrame, "cell":[cx,cy], "phase":draw.terrainPhase,
+            "camera":[actor.originX,actor.originY], "rect":[actor.x,actor.y,actor.width,actor.height],
+            "selector":actor.resourceSelector, "facing":actor.facing, "text":state.textId}
+        if not first_contact.is_empty() or absf(cx - 55.0) > 1.01 / 24.0 or not is_equal_approx(cy,30.0): return
+        var ship = state.entities.filter(func(e): return e.id == "entity-132").front()
+        if ship == null or ship.x != 55 * 384 or ship.y != 30 * 384: return
+        var region: Dictionary = view.call("ReadLayoutRegion",55,30,1,1)
+        if region.draw == null or region.draw.map != draw.map: return
+        # The right-facing bow's opaque nose lies on source column 22 (24px frame).
+        var nose := Vector2(actor.x + 22.5 * draw.scale, actor.y + 14.5 * draw.scale)
+        for tile in region.draw.uses:
+            var rect := Rect2(tile.x,tile.y,tile.width,tile.height)
+            if tile.sourceX == 55 and tile.sourceY == 30 and tile.block == 505 and rect.has_point(nose):
+                first_contact = last_ship_draw.duplicate()
+                first_contact.motion = [ship.x, ship.y]
+                first_contact.shore = tile
+                first_contact.nose = [nose.x,nose.y]
+                break
+        return
+
+func begin_landfall_observation() -> void:
+    var request = view.call("ObserveLayoutRegion",52,35,1,1)
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    var site: Dictionary = view.call("ReadLayoutRegion",52,35,1,1)
+    var delivered := false
+    if site.draw != null and site.draw.request == request:
+        for tile in site.draw.uses:
+            if tile.sourceX == 52 and tile.sourceY == 35 and tile.block == 513: delivered = true
+    samples.append({"label":"future town site", "word":site.words[0], "draw":site.draw})
+    _check(delivered and (int(site.words[0]) & 1023) == 513, "draw the unbuilt coast inside the wide viewport")
+    view.call("ObserveLayoutRegion",55,30,1,1)
+    RenderingServer.frame_post_draw.connect(observe_landfall)
+
 func docks() -> void:
-    var replacement := variant in ["dock-voyage-skip", "dock-voyage-hold"]
-    var fast := variant in ["dock-skip", "dock-voyage-skip"]
+    var arrival := variant in ["dock-arrival-normal", "dock-arrival-skip"]
+    var replacement := arrival or variant in ["dock-voyage-skip", "dock-voyage-hold"]
+    var fast := variant in ["dock-skip", "dock-voyage-skip", "dock-arrival-skip"]
     var sea_reading := func(s): return reading(s) and (
         (s.map == "voyage-sea" and s.textId == 2230) if replacement else s.map == "map-73")
     var passage_stop := "segment-boundary" if replacement else "warp-admission"
@@ -194,6 +248,12 @@ func docks() -> void:
     await _press(KEY_LEFT)
     if not await wait_until(func(s): return at_tile(s, "map-44", 11, 14), "face the captain", 8): return
     var original_flags: Array = facts().flags
+    if arrival:
+        await _press(KEY_ENTER)
+        if not await read_until(func(s): return s.canWaitForChoice, "captain's choice before Back"): return
+        await _press(KEY_ESCAPE)
+        if not await read_until(func(s): return at_tile(s, "map-44", 11, 14), "Back returns to the docks"): return
+        _check(facts().flags == original_flags, "Back leaves departure unspent")
     for accept in [false, true]:
         await _press(KEY_ENTER)
         if not await read_until(func(s): return s.canWaitForChoice, "captain's choice"): return
@@ -221,9 +281,9 @@ func docks() -> void:
         if not await wait_until(sea_reading, "voyage reading"): return
         _check(stops == [passage_stop], "boarding skip stops at the selected passage boundary")
     else:
-        if replacement: await verify_retained_field()
+        if variant == "dock-voyage-hold": await verify_retained_field()
         if not await read_until(sea_reading, "voyage reading"): return
-    if replacement and not fast:
+    if variant == "dock-voyage-hold":
         var before_pause := facts()
         paused = true
         await create_timer(0.2, true).timeout
@@ -231,6 +291,7 @@ func docks() -> void:
         paused = false
         _check(before_pause.simulationTick == after_pause.simulationTick and before_pause.token == after_pause.token,
             "paused landing order preserves its tick and input")
+    if arrival: await begin_landfall_observation()
     sample("voyage", facts())
     _check(facts().dialogueSkip == null and 74.0 not in facts().flags and 640.0 not in facts().flags and
         700.0 not in facts().flags, "voyage reading remains with departure flags committed")
@@ -241,6 +302,14 @@ func docks() -> void:
         if not await wait_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control"): return
         _check(stops == [passage_stop, "field-input"], "voyage ends at first control")
     elif not await read_until(func(s): return at_tile(s, "map-14", 40, 8), "landed control", variant in ["dock-hold", "dock-voyage-hold"]): return
+    if arrival:
+        if RenderingServer.frame_post_draw.is_connected(observe_landfall):
+            RenderingServer.frame_post_draw.disconnect(observe_landfall)
+        view.call("StopLayoutObservation")
+        samples.append({"label":"actual landing", "contact":first_contact, "lastShip":last_ship_draw, "shore":first_shore})
+        _check(not first_contact.is_empty() and not first_shore.is_empty()
+            and first_contact.frame < first_shore.frame and first_shore.actors > 0 and not first_shore.visibleVoyageShip,
+            "deliver the bow at the coast before the first populated shore")
     _check(700.0 in facts().flags, "voyage completion sets F700")
     sample("landed", facts())
     await _press(KEY_DOWN)
