@@ -91,17 +91,30 @@ Do not reconstruct any retired mechanism from an older ADR body:
   stop-losses, and H3-vs-H4 separation). `ADR 0005`'s driver/hardware freeze stays active without an
   `8C` reopening trigger.
 
-## 4. Open / Unsettled Governance Boundaries (Not Concluded Here)
+## 4. Accepted Milestone Status vs. Open / Unsettled Boundaries
 
-This index does not resolve open decisions or upgrade any **Unknown**:
+This index records current status without reopening accepted compositions or upgrading any
+**Unknown**:
 
-- **Continuous Map 3→Battle 01 `8D` H4 acceptance vs. modern campaign playability:** The broader
-  connected campaign is playable well past Battle 01 ([Capability Status](../../remake/docs/capability-status.md#campaign-feature-trace)),
-  while the formal ADR 0009/0010 continuous milestone H4 closure remains tracked separately in the
-  [Map 3–Battle 01 Readiness Ledger](../design/synthesis/milestones/map3-battle01-readiness.md#accepted-current-milestone).
+### Accepted Private Continuous Milestone (Not an Open Backlog)
+
+- **Map 3 → Battle 01 composed private milestone (`ADR 0009` / `ADR 0010`):** On 2026-10-05,
+  main-gate **independently accepted** the complete current private continuous Map 3 → Battle 01
+  victory → usable `5B` return milestone under the **default-keyboard-A, modern deterministic
+  clock, `7C` / `8D` / `10A`** boundary
+  ([Readiness Ledger](../design/synthesis/milestones/map3-battle01-readiness.md#accepted-current-milestone)).
+  Acceptance rests on the independently reviewed composition of executed continuous-route, parent,
+  and child evidence—**no fresh full executable modern report was generated**, and historical
+  `Unavailable` / `milestonePass=false` reports and retained Unknowns keep their original verdicts
+  without reopening the accepted composition. Broader campaign playability beyond Battle 01 lives in
+  [Capability Status](../../remake/docs/capability-status.md#campaign-feature-trace).
+
+### Open / Unsettled Decisions and Unimplemented Follow-Ups
+
 - **Public/distributable asset replacement & future hardware fidelity:** `7C` authorizes private
   local original inputs only; public redistribution and any future hardware-exact fidelity tier
-  require separate decisions and remain **Unknown** ([ADR 0010](0010-map3-battle01-product-acceptance.md#7-assets-text-licensing-and-private-inputs)).
+  (`8C`) require separate product/rights decisions and remain **Unknown**
+  ([ADR 0010](0010-map3-battle01-product-acceptance.md#7-assets-text-licensing-and-private-inputs)).
 - **Unimplemented tooling follow-ups:** Standalone `h1-original` CLI extraction and per-partition
   execution/caching remain unimplemented follow-ups in [ADR 0012](0012-dependency-aware-partitioned-verification.md#current-implementation-boundary);
   optional Godot MCP bakeoff remains unexecuted ([ADR 0008](0008-godot-csharp-cli-first-remake-tooling.md#required-plugin-bakeoff-before-mcp-adoption)).
