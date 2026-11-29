@@ -144,3 +144,27 @@ An ordinary Up step after return reached (12,18).
 **Unknown.** Natural continuity from a retained save, other approach directions,
 original hardware timing and the complete Polca interaction matrix remain outside
 these controlled samples.
+
+## Selected publication
+
+The accepted Hassan repair is selected as `media/gameplay/hassan-talk-v1` in the
+[tracked four-role selection](../content/metadata/selection.json). The opening, entry
+and `campaign-zh-cn-base-v1` display catalog roles are unchanged. The gameplay revision
+contains the candidate's 168 byte-equal files; only the world callback differs from
+`tactical-base-v1`. Its 167 unchanged files reuse immutable files inside canonical
+media through the existing hard-link assembly policy. The world descriptor is an
+independent file. No runtime overlay or new asset family is introduced.
+
+With the producing checkout scratch temporarily unavailable, the four-role resolver,
+12 Debug bindings, 196 Windows dependencies and the ordinary Content/catalog readers
+accepted the published inputs. The catalog retains 2,281 messages and 204 names with
+no diagnostics. The 2,837-row metadata projection changes only the gameplay version
+prefix; binding identities, order and coverage are unchanged. These are publication
+and admission checks, not a new Windows export or native playthrough. The candidate's
+native observations above apply by byte comparison, with their Unknowns unchanged.
+
+Keep `tactical-base-v1` for the reproduction command above and rollback. Restore its
+gameplay selection and the matching generated metadata together; the other three
+roles do not change. Existing exported installations and explicitly pinned maintenance
+launchers retain their own selection. This cutover does not upgrade a running player
+instance or alter player saves.
