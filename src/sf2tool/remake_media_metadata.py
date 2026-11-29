@@ -16,6 +16,7 @@ from sf2tool.remake_media_selection import (
     METADATA,
     package_arguments,
     read_selection,
+    resolve_role_path,
     shared_root,
 )
 from sf2tool.remake_private_package import read_json
@@ -165,16 +166,13 @@ def inventory(root: Path, roles: dict, *, staged_entry=None):
         files["entry"] = staged_entry / "entry.json"
     inputs(**files)
     campaign, entry_doc, opening_doc = files["campaign"], files["entry"], files["opening"]
-    relative = roles["gameplay"]
     opening = opening_doc.parent
-    opening_root = opening.relative_to(root).as_posix()
-    entry_root = roles["entry"]
 
     campaign_world = read_json(campaign / "world.json")
-    yield from world_rows(campaign_world["world"], f"{relative}/world.json", "gameplay")
+    yield from world_rows(campaign_world["world"], "gameplay/world.json", "gameplay")
     yield from audio_rows(
         campaign_world["world"]["presentation"],
-        f"{relative}/world.json",
+        "gameplay/world.json",
         "gameplay",
         "world.presentation",
     )
@@ -183,27 +181,30 @@ def inventory(root: Path, roles: dict, *, staged_entry=None):
         *(row["battleScenes"] for row in campaign_world["encounters"] if row["battleScenes"]),
     ]
     del campaign_world
-    yield from scene_rows(campaign, relative, scenes)
+    yield from scene_rows(campaign, "gameplay", scenes)
 
     relative_world = token(read_json(opening_doc)["world"])
     opening_world = read_json(opening / relative_world)["world"]
-    opening_relative = f"{opening_root}/{relative_world}"
+    opening_relative = (
+        "opening/" + (opening / relative_world).relative_to(root / roles["opening"]).as_posix()
+    )
     yield from world_rows(opening_world, opening_relative, "opening")
     yield from audio_rows(
         opening_world["presentation"], opening_relative, "opening", "world.presentation"
     )
 
     entry_value = read_json(entry_doc)
-    yield from entry_images(entry_value, entry_root)
+    yield from entry_images(entry_value, "entry")
     yield from audio_rows(
-        entry_value["presentation"], f"{entry_root}/entry.json", "title-witch", "presentation"
+        entry_value["presentation"], "entry/entry.json", "title-witch", "presentation"
     )
 
 
 # EntryPresentationReader.ReadCore requires these base names and admits optional HD siblings.
 ENTRY_NAMES = ("title", "numeral", "witch-arrival", "witch", "witch-blink", "witch-mouth")
 ENTRY_MUSIC = ("MUSIC_TITLE/28/c2", "MUSIC_WITCH/10/c1")
-COLUMNS = ("category", "semantic_id", "variant", "consumer", "shared_selection", "recipe")
+COLUMNS = ("category", "semantic_id", "variant", "consumer", "role_resource", "recipe")
+_PILOT_COLUMNS = (*COLUMNS[:4], "shared_selection", COLUMNS[-1])
 RECIPES = {
     "entry-image": "presentation-assets.md#switchable-entry-layers",
     "music": "music-command-inventory.md#non-silent-commands",
@@ -271,17 +272,29 @@ def prepared_music():
     return records
 
 
-def complete_rows(rows, roles):
+def complete_rows(rows):
     rows = list(rows)
     audio = {identity for kind, identity, _, _, _ in rows if kind == "music"}
     entry_audio = {row[1] for row in rows if row[0] == "music" and row[3] == "title-witch"}
     for identity in set(ENTRY_MUSIC) - entry_audio:
-        rows.append(("music", identity, "missing", "title-witch", roles["entry"] + "/entry.json"))
+        rows.append(("music", identity, "missing", "title-witch", "entry/entry.json"))
     # The source owner records the prepared material regardless of its past runtime selection.
     for identity in prepared_music():
         if identity not in audio:
             rows.append(("music", identity, "prepared-only", "unbound", "-"))
     return sorted((*row, recipe_for(*row[:2])) for row in rows)
+
+
+def resolve_resource(roles, location: str) -> str:
+    """Expand a bound table cell through the same selection as its readers."""
+    paths = []
+    for item in location.split(" + "):
+        path, separator, member = item.partition("#")
+        resolved = token(resolve_role_path(roles, token(path)))
+        if separator and not re.fullmatch(r"[A-Za-z0-9_.\[\]/-]+", member):
+            raise ValueError("invalid resource selector")
+        paths.append(resolved + separator + member)
+    return " + ".join(paths)
 
 
 def validate(rows, roles):
@@ -308,13 +321,7 @@ def validate(rows, roles):
             if (contexts, location) != ("unbound", "-"):
                 raise ValueError("unmounted material cannot select runtime content")
             continue
-        for item in location.split(" + "):
-            path, _, member = item.partition("#")
-            token(path)
-            if not any(path == root or path.startswith(root + "/") for root in roles.values()):
-                raise ValueError("binding outside selected roles")
-            if member and not re.fullmatch(r"[A-Za-z0-9_.\[\]/-]+", member):
-                raise ValueError("invalid resource selector")
+        resolve_resource(roles, location)
 
     required = {("entry-image", name, "title-witch") for name in ENTRY_NAMES}
     required.update(("music", identity, "title-witch") for identity in ENTRY_MUSIC)
@@ -322,12 +329,18 @@ def validate(rows, roles):
         raise ValueError("required entry bindings must be present or explicitly missing")
 
 
-def project(root, roles, *, staged_entry=None):
-    rows = complete_rows(inventory(root, roles, staged_entry=staged_entry), roles)
+def project(root, roles, *, staged_entry=None, role_relative=False):
+    """Keep the sealed pilot's byte contract by default; opt into public role locators."""
+    rows = complete_rows(inventory(root, roles, staged_entry=staged_entry))
     validate(rows, roles)
+    if not role_relative:
+        rows = sorted(
+            (*row[:4], resolve_resource(roles, row[4]) if row[4] != "-" else "-", row[5])
+            for row in rows
+        )
     stream = io.StringIO()
     writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
-    writer.writerow(COLUMNS)
+    writer.writerow(COLUMNS if role_relative else _PILOT_COLUMNS)
     writer.writerows(rows)
     return stream.getvalue().encode("utf-8")
 
@@ -352,7 +365,7 @@ def main():
                 raise ValueError("unknown metadata columns")
             validate([tuple(row) for row in reader], roles)
     else:
-        data = project(shared_root(args.shared_root), roles)
+        data = project(shared_root(args.shared_root), roles, role_relative=True)
         if args.write:
             with tempfile.NamedTemporaryFile(dir=args.table.parent, delete=False) as out:
                 out.write(data)

@@ -3,7 +3,7 @@
 import json
 import os
 import re
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from sf2tool.paths import REPO_ROOT
 
@@ -39,9 +39,25 @@ def read_selection(path=DEFAULT_SELECTION):
             r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)+", relative
         ):
             raise ValueError("each role requires a portable shared-relative directory")
-        if any(Path(part).is_reserved() for part in relative.split("/")):
+        if any(PureWindowsPath(part).is_reserved() for part in relative.split("/")):
             raise ValueError("reserved role path")
     return roles
+
+
+def resolve_role_path(roles, locator: str) -> str:
+    """Resolve one public role locator to a portable shared-relative path."""
+    role, separator, relative = locator.partition("/")
+    if role not in ROLES or role not in roles:
+        raise ValueError("unknown resource role")
+    if separator and (
+        not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", relative)
+        or any(
+            part.endswith(".") or PureWindowsPath(part).is_reserved()
+            for part in relative.split("/")
+        )
+    ):
+        raise ValueError("invalid role-relative resource path")
+    return roles[role] + separator + relative
 
 
 def shared_root(root=None):
