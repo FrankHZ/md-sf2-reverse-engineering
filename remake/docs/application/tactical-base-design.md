@@ -132,10 +132,35 @@ registered historical slots could not be located after bounded index checks; ret
 were not rebuilt. Existing historical verdicts are unchanged. Pure legacy-recipe and general
 v6 tests remain behavior coverage, not historical-slot replay.
 
+## Selected private delivery
+
+The four-role [selection](../content/metadata/selection.json) pairs gameplay
+`media/gameplay/tactical-base-v1` with display catalog
+`media/display-catalog/campaign-zh-cn-base-v1`. Opening and Witch roles retain their
+existing selections. These immutable reader roots contain the accepted Map46 candidate and
+its bounded Chinese catalog; they do not publish private content to the repository.
+
+Publication compared all 168 gameplay files and the catalog byte-for-byte with the reviewed
+candidate. The 167 unchanged gameplay members still match `voyage-v2`. With the producing
+checkout's scratch directory unavailable, the 12 Debug bindings, Windows input resolver,
+private/public metadata projection and actual world/catalog reader passed; catalog admission
+reported 2,281 messages, 204 names and no diagnostics. This is published-input admission,
+not a new Godot run or Windows export. Existing native observations remain applicable by byte
+comparison. The producer ordering correction changes only the order of 33 appended programs,
+leaving the 1,354 prior programs and all program bodies unchanged.
+
+Older installations may retain their matching selection revision. Recovery restores the
+preceding gameplay/catalog pair and its generated metadata together; retain `voyage-v2` and
+`campaign-zh-cn-v1` while they serve those readers. Player saves and the maintenance installation
+were not changed. The remaining optional-area inventory and documented Unknowns still apply.
+
 ## Private preparation and verification
 
-Use the current private-input configuration and locked `uv`. With registered selected gameplay,
-pinned upstream and canonical map inputs supplied explicitly:
+Use the current private-input configuration and locked `uv`. For reconstruction, `$gameplay`
+selects the retained `media/gameplay/voyage-v2` predecessor and `$selectedCatalog` selects
+`media/display-catalog/campaign-zh-cn-v1/world.zh-CN.json`; do not feed the already extended
+current role back into this one-time mount. Supply pinned upstream and canonical map inputs
+explicitly:
 
 ```powershell
 uv run --locked python -m sf2tool.remake_tactical_base_content mount --base $gameplay --upstream $source --canonical $canonical --output local/issue2435/candidate
