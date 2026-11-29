@@ -181,10 +181,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "0b99d04b8f6c2b9418173c0537d338ff333e880b09ead4ae9b0f46784d438a8d",
-      "mirrorSha256": "111420c44ae1c38a7daf5fe40adb5ee1b5e7ccc52e3caff0241e74b341d4aa72",
+      "sourceSha256": "d1d1d694b56f4c72542fc50a248a863a2817fb243779b923c8f313d6c06794dd",
+      "mirrorSha256": "4f2511c97d417013cff9f2b645bc83932f2643c74bd59dc595bc45888fff9958",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/game-vision.md",
@@ -1214,6 +1214,15 @@
       "mirrorSha256": "7a8767918e68e2e653162ed17a21797f8f09b4ef437166f232c2f11ec24c077d",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
+    },
+    {
+      "source": "docs/design/synthesis/themes/ui-and-modernization.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/themes/ui-and-modernization.md",
+      "sourceSha256": "5d6d85dfe36b3e5e2fa1ed04b71c0424a798c41b9a5afdbd5dc0146c51729bf8",
+      "mirrorSha256": "29ac4885822dea5ce6c29dbb22d03a1cedf26f361b93c716859485adfb032c01",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     }
   ]
 }
