@@ -216,13 +216,13 @@ small driver after the stage contracts are demonstrated, only if operator repeti
 
 | Stage in dependency order | Existing command and accepted boundary |
 | --- | --- |
-| Atlas → Aqua → Kiwi | Run the [Aqua](presentation-assets.md#aqua-successor-2315) and [Kiwi](presentation-assets.md#kiwi-successor-2316) mounts with `--base` set first to retained Atlas and then to the new Aqua output. Use the registered prepared library and graphics revision with the documented Pillow versions. The Aqua owner records a fresh complete reproduction. Historical complete Kiwi carries the 13 entry members inherited from Atlas. The current gameplay-only Kiwi retains 168 files, omits those entry members and adds the prepared Aqua WAV relative to Atlas. For the partition, take the gameplay members of the existing resolver's input mapping before voyage. Retain the independent entry role. A reusable tracked command for that partition has not been established here. Compare the 168 relative names and bytes against registered Kiwi before adopting the new predecessor. |
+| Atlas → Aqua → Kiwi | Run the [Aqua](presentation-assets.md#aqua-successor-2315) and [Kiwi](presentation-assets.md#kiwi-successor-2316) mounts with the registered prepared library, pinned graphics revision and documented Pillow versions. The [checkpoint pilot below](#atlas-to-kiwi-checkpoint-proof) reproduces both stages from an independent Atlas copy. Partition with `remake_media_selection --copy-gameplay`, using the existing four-role delivery mapping and separate retained entry/opening/catalog roots. Its 168 gameplay members equal registered Kiwi byte for byte; 13 inherited entry members are excluded. |
 | Kiwi → Voyage → Tactical Base | Run `uv run --locked python -m sf2tool.remake_voyage_content $kiwi $voyage` for the current ordered voyage and its corrected landing. Use the result in the [Map46 mount and bounded catalog commands](../application/tactical-base-design.md#private-preparation-and-verification), with the retained baseline catalog or an independently proven equivalent. The general catalog is an intermediate. Use the bounded catalog command to preserve existing rows and add only the base keys. |
 | Tactical Base → Hassan → Fairy Woods | Run the [Hassan mount](../application/polca-optional-interactions.md#candidate-repair-and-reproduction). It expects the old callback frontier, recompiles that callback via the shared `OriginalPrograms` lowering and verifies the change. If a newly compiled upstream stage already emits the repaired form, compare its program and reachability with the accepted replacement and reconcile in the compiler/caller contract. Do not synthesize a frontier or reapply a scratch patch. Pass the resulting closed role and bounded base catalog to the [Battle44 scene, field-death, and trial mounts](../application/fairy-woods.md#prepare-a-private-candidate). The trial uses the registered ROM, product and graphics inputs and current Battle26 resource donor. Its fresh-directory evidence establishes the result from a closed Hassan base. |
 | Fairy Woods → Shipped catalog | Feed the freshly mounted world and its `fairy-woods-zh-CN.json` into the [post-voyage derivation](../application/post-voyage-chinese-coverage.md#reproduce-and-verify). The resolver expects the final role member `world.zh-CN.json`. The trial's companion catalog contains the four authored rows and is an intermediate for the selected post-voyage role. The companion file in the gameplay directory is outside the Windows delivery closure. The 94 later additions yield 2,379 messages and 204 names and have their own tracked scope and direct reader evidence. |
 | Independent opening and entry | For a lost output use the [HD opening command](hd-rollout.md#opening-terrain-and-palette-banks-2324) with the retained indexed opening, and the [Witch command](presentation-assets.md#witch-continue-entry-bank-2255) with Atlas's entry descriptor and registered localization inputs. The result of the indexed-opening producer has its own [recorded recipe](presentation-assets.md#four-scene-startup-package-2252). If an unchanged published role is used, record it as an explicit retained input. |
 
-These are the runnable entry points for a later authorized reconstruction. Load
+The later stages remain entry points for an authorized reconstruction. Load
 `local/private-inputs.ps1` and use `uv sync --locked` from the owning checkout. For the source
 boundary, substitute the registered pinned source and private ROM paths and a new absolute
 `$mapImport` under checkout-local scratch:
@@ -247,19 +247,147 @@ exclude retired scratch and published gameplay/catalog successors from the input
 stage being claimed. Matching timestamps, JSON formatting and natural gameplay RNG are outside
 this gate. Existing native observations carry only where the reconstructed inputs support them.
 
+### Atlas to Kiwi checkpoint proof
+
+**Confirmed.** The bounded reconstruction starts with registered `media/gameplay/atlas-v1`,
+prepared `media/retail-preparation/v1/retail-v1`, and graphics revision
+`172662709b31cb296b55f51894754ce810c30f6c`. ROM identity verification passed. The family mounts
+check prepared effects identities and the prepared 104/CB WAV. Aqua uses Pillow 11.3.0;
+Kiwi uses 13.0.0. A one-scene sample for each family reproduced the retained Original/HD
+groups and the Aqua cue before complete generation. No new capture is involved.
+
+| Fresh stage | Files / logical bytes | Observed generation time / process peak |
+| --- | --- | --- |
+| Independent closed Atlas seed | 180 / 379,964,163 | 1.63 s / 260 MiB |
+| Aqua from that seed | 181 / 380,536,562 | 1.66 s / 371 MiB |
+| Kiwi from fresh Aqua | 181 / 380,806,286 | 1.24 s / 261 MiB |
+| Gameplay partition | 168 / 369,879,323 | 1.31 s / 260 MiB |
+
+Every gameplay member matches registered `media/gameplay/kiwi-v1` directly, including its
+relative name and bytes. That retained role is a comparison oracle, never a mount predecessor.
+The semantic comparison across all 26 scene documents preserves every inherited value and adds
+14 Aqua and six Kiwi resources to each Original/HD bank. The only world change is the prepared
+104/CB binding; the only added dependency is its WAV. Partitioning removes the 13 inherited
+entry files without rewriting gameplay files. It resolves actual dependencies rather than
+maintaining a file allowlist, requires independent gameplay/other-role roots and a fresh output,
+copies regular files, and checks the copied closure. A failed copy remains private scratch.
+
+The four-role proof retains opening `media/opening/hd-v1` (13 files), entry
+`media/entry/witch-v1` (14), and catalog `media/display-catalog/campaign-zh-cn-post-voyage-v1`
+(one). These are explicit retained inputs, not newly produced roles. Independent copies plus
+the new gameplay role resolve 12 Debug bindings and 196 Windows members / 408,295,748 bytes.
+All 196 files match the corresponding retained-role closure and have independent file identities.
+The role-relative projection has 2,836 data rows and equals the retained Kiwi projection. This
+is the Kiwi checkpoint's closure, not the later selected gameplay role's delivery count.
+
+The actual Content readers passed through the existing
+`GalamShopContentTests.ActualOpeningPrstGrowthRetainsSarahLevelFourDetoxOne` and
+`TowerFieldSearchTests.TowerExteriorSearchAtOrdinaryInputHandlesEmptyCellsAndTheSourcePickup`
+private cases, one process at a time. The latter supplies the main scene to `OpeningNewGameReader`
+as well as admitting all world encounter scenes. No new reader harness or engine assertion was
+added. An attempted `RequiredPrivateDetoxUsesOrdinaryCastContentWithoutHealingFairyAndKeepsHealGuard`
+case failed with `scene-ally-member`: its controlled Battle01 definition set is narrower than
+this complete scene's members. Preserve that failed case; do not weaken the scene or the reader
+to reuse it. The successful campaign reader's largest sampled process peak was 1,001 MiB.
+No Godot, export, save or publication was performed.
+
+#### Reproduce the checkpoint and partition
+
+From the owning checkout, load private configuration and use a fresh absolute scratch path.
+Copy Atlas first: family mounts can hard-link unchanged inputs, and all such links in this
+proof must remain within disposable scratch. The copy and final partition use regular files.
+
+```powershell
+. ./local/private-inputs.ps1
+uv sync --locked
+$pilot = Join-Path $PWD 'local/rebuild-pilot'
+$atlas = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/gameplay/atlas-v1'
+$library = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/retail-preparation/v1/retail-v1'
+uv run --locked python -m sf2tool.remake_private_package `
+  --world "$atlas/world.json" --scene "$atlas/main-scenes.json" `
+  --entry "$atlas/entry/entry.json" --opening-inputs "$atlas/opening-inputs" `
+  --destination "$pilot/atlas"
+if ($LASTEXITCODE) { throw 'Atlas copy failed' }
+uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_retail_assets `
+  --root $library --base "$pilot/atlas" --mount "$pilot/aqua" `
+  --family aqua-family --gfx-root $env:SF2_GRAPHICS_ROOT
+if ($LASTEXITCODE) { throw 'Aqua mount failed' }
+uv run --locked --with pillow==13.0.0 python -m sf2tool.remake_retail_assets `
+  --root $library --base "$pilot/aqua" --mount "$pilot/kiwi" `
+  --family kiwi-family --gfx-root $env:SF2_GRAPHICS_ROOT
+if ($LASTEXITCODE) { throw 'Kiwi mount failed' }
+```
+
+Select the three retained roles explicitly and copy only their real dependencies. This uses
+fresh Kiwi for the delivery mapping; no downstream gameplay successor is needed. The separate
+catalog remains a retained later catalog and is not evidence of early-catalog reconstruction.
+
+```powershell
+@'
+import json, shutil, sys
+from pathlib import Path
+from sf2tool.remake_media_selection import package_arguments
+from sf2tool.remake_windows_package import inputs
+pilot, shared = map(Path, sys.argv[1:])
+roles = {"gameplay": "media/gameplay/atlas-v1", "opening": "media/opening/hd-v1",
+         "entry": "media/entry/witch-v1",
+         "display-catalog": "media/display-catalog/campaign-zh-cn-post-voyage-v1"}
+arguments = package_arguments(roles, shared)
+arguments["campaign"] = pilot / "kiwi"
+files = inputs(**arguments)
+selection = {"gameplay": pilot.name + "/kiwi"}
+for role in ("opening", "entry", "display-catalog"):
+    source, target = shared / roles[role], pilot / ("retained-" + role)
+    target.mkdir()
+    for path in files.values():
+        if path.is_relative_to(source):
+            output = target / path.relative_to(source)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, output)
+    selection[role] = pilot.name + "/" + target.name
+(pilot / "selection-full.json").write_text(json.dumps(selection), encoding="utf-8")
+selection["gameplay"] = pilot.name + "/gameplay"
+(pilot / "selection.json").write_text(json.dumps(selection), encoding="utf-8")
+'@ | uv run --locked python -X utf8 - $pilot $env:SF2_SHARED_INPUT_ROOT
+if ($LASTEXITCODE) { throw 'Retained role assembly failed' }
+uv run --locked python -m sf2tool.remake_media_selection `
+  --selection "$pilot/selection-full.json" --shared-root "$PWD/local" `
+  --copy-gameplay "$pilot/gameplay"
+if ($LASTEXITCODE) { throw 'Gameplay partition failed' }
+uv run --locked python -m sf2tool.remake_media_metadata `
+  --selection "$pilot/selection.json" --shared-root "$PWD/local" `
+  --table "$pilot/current-media.tsv" --write
+if ($LASTEXITCODE) { throw 'Candidate projection failed' }
+```
+
+For consumer admission, resolve `debug_environment` from `selection.json` with `local/` as
+the shared root and set its 12 values in the child process. Also set
+`SF2_REQUIRE_PRIVATE_TESTS=1` and `SF2_PRIVATE_TOWER_SEARCH_WORLD` to that resolved world.
+Use `shared_dotnet_environment` to keep NuGet/TEMP in this checkout and the configured CLI
+home shared. From `remake/`, locked-restore and Debug-build the existing
+`tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj` only if its reader is unavailable
+or stale, with `-m:1 -p:UseSharedCompilation=false -p:BuildInParallel=false -nodeReuse:false`.
+Run `dotnet test <project> --no-build --no-restore --configuration Debug --filter
+FullyQualifiedName~<one named case above>` separately for the two successful cases, using the
+configured absolute `DOTNET_BIN`. Require zero skipped cases. Preserve failed attempts and
+resource measurements. The existing narrow ROM verifier, family identity checks, byte/semantic
+comparison and actual readers cover different boundaries; none replaces another.
+
 ### Budget and next implementation acceptance
 
-Start with one serial **Atlas → Aqua → Kiwi** pilot. This differentiates the earliest retained
-checkpoint from the historical successor copies and exercises scene, prepared audio and entry
-partitioning in one path. First compare one affected scene, its paired Original/HD group and the
-selected cue. Then compare the gameplay-only closure and admit it with the actual reader before
-advancing. Allow 500 MiB per closed stage, 2 GiB total writable space for output, transient staging,
+The serial **Atlas → Aqua → Kiwi** pilot above closes this checkpoint edge and exercises scene,
+prepared audio and entry partitioning. Its one-scene samples precede full generation. Allow
+500 MiB per closed stage, 2 GiB total writable space for output, transient staging,
 diagnostics and a failed copy, and 2 GiB peak working set. The measured current gameplay role is
 391,590,746 logical bytes, Atlas 379,964,163, and one retained retail baseline 284,132,227. The
 Aqua owner measured a 1.52 s batch and a reader below 900 MB; reserve two minutes for an initial
 generation or reader stage and measure this checkout. I/O is proportional to each copied role and
 its rewritten banks, and memory includes one decoded world or scene bank per producer. Do not run
-multiple full-world processes together.
+multiple full-world processes together. The completed proof, including the extra independent Atlas
+copy, retained-role copies, samples, logs, Python/NuGet caches and build outputs, fits the 2 GiB
+allowance: the conservative inventory was 1.81 GiB, including the entire pre-existing Python
+environment/relevant builds and counting scratch hard links again. Generation and reader peaks
+stayed below 2 GiB. This does not authorize the next batch.
 
 After the pilot, budget up to 3 GiB writable scratch for the bounded downstream proof with the
 current checkpoints. This covers six complete roles at about 375 MiB each, one fresh staging or
@@ -269,7 +397,7 @@ headroom. Retained prepared inputs and prior official roles stay in place; publi
 are logical bytes, and their physical reuse is not scratch capacity. Measure actual free space
 and each stage, stop before crossing a bound, and replan the deeper retail-to-Atlas segment after
 identifying its missing joins rather than accumulating every historical successor. The design
-audit produced no media. A future passing checkpoint-based reconstruction still leaves raw-to-
+audit produced no media. The passing checkpoint-based reconstruction still leaves raw-to-
 checkpoint recovery open until the older joins or approved input custody are independently
 verified. Publication and paired rollback continue to use the [incremental run](#incremental-run).
 
