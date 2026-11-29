@@ -9,6 +9,13 @@ var original_preferences: PackedByteArray
 
 func run() -> void:
     var space := OS.get_environment("SF2_SAVE_NAMESPACE")
+    if case_name in ["native-pointer-field", "native-pointer-battle"]:
+        if not require(not output.is_empty() and space.begins_with("issue2440-") and space.get_file() == space and
+                OS.get_environment("SF2_SAVE_ROOT").is_absolute_path(), "Disposable native pointer run"):
+            quit(2); return
+        await native_pointer()
+        finish()
+        return
     var save_root := OS.get_environment("SF2_SAVE_ROOT")
     if output.is_empty() or not space.begins_with("issue2287-") or space.get_file() != space or not save_root.is_absolute_path():
         push_error("Select a disposable issue2287-* namespace and output"); quit(2); return
@@ -232,3 +239,96 @@ func battle_inputs() -> void:
     check(menu_open(), "fresh Escape opens Menu after inspection release")
     sample("battle-input")
     unchanged_preferences()
+
+
+# Observe the native window event and the Button's GUI event for the same click.
+# The operator supplies physical pointer input when a POINTER_TARGET line is printed.
+func native_pointer() -> void:
+    root.size = Vector2i(1600,900)
+    host = load("res://Main.tscn").instantiate()
+    root.add_child(host)
+    var battle := case_name == "native-pointer-battle"
+    for _frame in range(600):
+        var current := state()
+        if (battle and current.get("stage") == "Movement") or (not battle and current.get("canWaitAtInput", false)): break
+        await process_frame
+    if not require(root.has_focus() and (state().get("stage") == "Movement" if battle else state().get("canWaitAtInput", false)),
+            "Focused disposable gameplay caller"): return
+    var entry := find("SystemMenuEntry") as Button
+    var raw_events: Array = []
+    var picked_events: Array = []
+    root.window_input.connect(func(event: InputEvent):
+        var mouse := event as InputEventMouseButton
+        if mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT:
+            var hovered := root.gui_get_hovered_control()
+            var local := root.get_final_transform().affine_inverse() * mouse.position
+            raw_events.append({"pressed":mouse.pressed,"client":point(mouse.position),
+                "viewport":point(local),"hovered":str(hovered.name) if hovered != null else ""}))
+    entry.gui_input.connect(func(event: InputEvent):
+        var mouse := event as InputEventMouseButton
+        if mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT:
+            picked_events.append({"pressed":mouse.pressed,"control":point(mouse.position)}))
+    for phase: String in ["windowed", "maximized", "restored"]:
+        if phase == "maximized": root.mode = Window.MODE_MAXIMIZED
+        if phase == "restored":
+            root.mode = Window.MODE_WINDOWED
+            root.size = Vector2i(1600,900)
+        await frames(12)
+        if not require(root.mode == (Window.MODE_MAXIMIZED if phase == "maximized" else Window.MODE_WINDOWED),
+                "Expected native window mode for " + phase): return
+        var transform := root.get_final_transform() * entry.get_global_transform_with_canvas()
+        var client := transform * Rect2(Vector2.ZERO, entry.size)
+        var center := client.get_center()
+        var left := Vector2(client.position.x, center.y)
+        var right := Vector2(client.end.x, center.y)
+        var top := Vector2(center.x, client.position.y)
+        var bottom := Vector2(center.x, client.end.y)
+        var probes := [["center",center,true], ["left-in",left+Vector2(2,0),true], ["left-out",left-Vector2(2,0),false],
+            ["right-in",right-Vector2(2,0),true], ["right-out",right+Vector2(2,0),false],
+            ["top-in",top+Vector2(0,2),true], ["top-out",top-Vector2(0,2),false],
+            ["bottom-in",bottom-Vector2(0,2),true], ["bottom-out",bottom+Vector2(0,2),false]]
+        for probe: Array in probes:
+            if not require(root.has_focus() and entry.is_visible_in_tree() and not entry.disabled, "Pointer caller ready"): return
+            var before := state()
+            raw_events.clear()
+            picked_events.clear()
+            var label := phase + "-" + str(probe[0])
+            var target: Vector2 = probe[1].round()
+            var row := {"label":label, "target":point(target), "client":point(Vector2(root.size)),
+                "position":point(Vector2(root.position)), "mode":root.mode,
+                "dpi":DisplayServer.screen_get_dpi(root.current_screen),
+                "viewport":rect(root.get_visible_rect()), "controlRect":rect(entry.get_global_rect()),
+                "clientRect":rect(client), "screenRect":rect(entry.get_screen_transform() * Rect2(Vector2.ZERO,entry.size)),
+                "controlToClient":[point(transform.x),point(transform.y),point(transform.origin)]}
+            print("POINTER_TARGET " + JSON.stringify({"label":label,"client":row.target,"size":row.client,"pid":OS.get_process_id()}))
+            var deadline := Time.get_ticks_msec() + 3000
+            while raw_events.size() < 2 and Time.get_ticks_msec() < deadline: await process_frame
+            await frames(2)
+            row.windowInput = raw_events.duplicate()
+            row.guiInput = picked_events.duplicate()
+            row.opened = menu_open()
+            row.expectedHit = probe[2]
+            samples.append(row)
+            if not require(raw_events.size() == 2 and raw_events[0].pressed and not raw_events[1].pressed,
+                    "Native press/release for " + label): return
+            var expected: bool = row.expectedHit
+            for event: Dictionary in raw_events:
+                var actual := Vector2(event.client[0],event.client[1])
+                if not require(actual.distance_to(target) <= 1, "Physical target reached for " + label): return
+            check((raw_events[0].hovered == "SystemMenuEntry") == expected, "Native hover agrees with drawn button for " + label)
+            check(picked_events.size() == (2 if expected else 0), "Native GUI press/release agrees with drawn button for " + label)
+            check(menu_open() == expected, "Menu entry agrees with drawn button for " + label)
+            if menu_open():
+                if probe[0] == "center":
+                    await key(KEY_ENTER)
+                    check(find("SettingsView") != null, "Center click reaches Settings through Menu for " + phase)
+                    await key(KEY_ESCAPE)
+                    check(find("SettingsView") == null and menu_open(), "Settings returns to Menu for " + phase)
+                await key(KEY_ESCAPE)
+            var after := state()
+            if not require(not menu_open() and before.sessionId == after.sessionId and after.failure == null and
+                    (after.get("stage") == "Movement" if battle else after.get("canWaitAtInput", false)),
+                    "Caller remains ready after " + label): return
+
+func point(value: Vector2) -> Array:
+    return [value.x, value.y]

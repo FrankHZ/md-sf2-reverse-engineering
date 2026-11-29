@@ -119,6 +119,43 @@ and enable `runInBackground` in a per-run settings copy (or force `backgroundClo
   in its own process so Python `PATH` stays intact. Physical controller hardware and other Windows
   display/audio devices remain **Unknown**.
 
+## Paused exploration resize
+
+Run the Debug adapter in a dedicated native window with a fresh disposable save namespace.
+Use a desktop where maximizing 1600×900 changes the logical viewport from 1920×1080.
+Select a separate external `$freshRun` directory per case, load the checkout configuration
+in the launching shell and use the project’s normal Debug build and import.
+
+```powershell
+$env:SF2_SAVE_ROOT = Join-Path $freshRun 'saves'
+$env:SF2_SAVE_NAMESPACE = 'issue2440-viewport'
+$env:SF2_VIEWPORT_CASE = 'resize-paused-field'
+$env:SF2_VIEWPORT_OUTPUT = Join-Path $freshRun 'viewport.json'
+$env:SF2_VIEWPORT_RESIZE_PACKAGE = Join-Path $freshRun 'resize-package.json'
+& $env:GODOT_BIN --audio-driver Dummy --max-fps 60 --path remake/game `
+  --script res://probes/engine_world_viewport_observation.gd `
+  --log-file (Join-Path $freshRun 'godot.log') -- --authored-package $env:SF2_VIEWPORT_RESIZE_PACKAGE
+```
+
+Use `resize-paused-member`, `resize-paused-system` and `resize-paused-settings` for the other
+menu owners. `resize-paused-small` checks legal exterior around a centered room. The probe
+compares the first resized authored draw and a later draw with the cached viewport and the
+legal area, checks that the caller and snapshot stay fixed and then exercises fresh movement
+after returning.
+
+For the private renderer, load the registered runtime media and use
+`SF2_VIEWPORT_CASE=resize-paused-private`. Replace the authored startup argument with
+`--private-campaign-start` and the resolved `remake/tools/showcase_starts/slade-join.json`
+path. The probe checks actual background and foreground projection, actor order, the
+paused snapshot, and player visibility when the window is restored at a map edge.
+
+On Windows with Godot 4.7.2 and 192 DPI, the physical client went from 1600×900 to
+3586×2115 and back. The baseline first maximized draw clipped to the old 1920×1080
+logical viewport. The corrected first draw and settled draw used 3586×2115 with the
+four menus above, then 1920×1080 after restore. The small room kept its centered
+1056×960 map area. On the private Map16 start, the restored first draw kept the player
+visible at logical x = 384 and the paused simulation tick stayed at 25.
+
 ## Settings, Focus, and GUI Picking
 
 ### Battle system Settings observation
@@ -178,6 +215,27 @@ $package = (Resolve-Path -LiteralPath 'remake/content/authored/stone-court.json'
 - **Visual review:** Open `DesignPreview` at 1600×900 -> `F10` -> Settings (`L` language, `U`
   Large text). Physical controller drivers, desktop focus transfers on other drivers, and title
   WAV ObjectDB exit warnings remain **Unknown**.
+
+### Native system Menu button hit area
+
+Use a fresh disposable save namespace beginning with `issue2440-`, set
+`SF2_HOST_UI_OUTPUT` to an external run file and launch a dedicated native instance with
+`res://probes/system_menu_input_observation.gd`. Set `SF2_HOST_UI_CASE` to
+`native-pointer-field` with `--authored-package` pointing to `harbor-arrival.json`, or
+`native-pointer-battle` with `stone-court.json`. Use the ordinary Debug adapter and `--audio-driver Dummy`.
+
+Each `POINTER_TARGET` log line names a client-space point in the probe process. Measure the
+actual client rectangle, screen origin and DPI in the same per-monitor-aware coordinate system.
+Check foreground ownership against the reported PID, then deliver a desktop mouse move and
+left press/release at that client point. The run samples the center and two pixels inside and
+outside each edge in windowed, maximized and restored modes. The probe compares the native
+window event, viewport hover, button GUI event and resulting Menu state, then checks
+Settings return and the gameplay caller. Record physical dimensions and DPI with the run.
+In the bounded #2434 observation, both authored callers passed 27 native points each
+at 192 DPI (200%). The 3586×2115 maximized client had screen origin (254, 45), and the
+button occupied client rectangle (3394, 32, 160, 56). Its center at screen (3728, 105)
+reached button-local (80, 28) on both edges of the click. The reported offset remains
+unreproduced in these callers. [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
 
 ## Hold speed preference (#2168)
 

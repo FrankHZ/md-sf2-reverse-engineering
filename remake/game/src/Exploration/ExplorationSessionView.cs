@@ -87,6 +87,7 @@ public sealed partial class ExplorationSessionView : Control
     private sealed record AuthoredEntityDraw(int Slot, int? Sprite, float X, float Y, float Radius,
         ushort Size, bool Visible, long Request, ulong Frame);
     private readonly Dictionary<int, AuthoredEntityDraw> _authoredDraws = [];
+    private Rect2 _authoredGround;
     private SessionAudio? _audio;
     private SessionFailure? PresentationFailure => _result?.Failure ??
         (_fieldMenu?.AssetError is { } fieldError ? new SessionFailure(SessionFailureKind.AdapterError,
@@ -129,7 +130,7 @@ public sealed partial class ExplorationSessionView : Control
         _failureLabel = new Label { Name = "TransitionFailure", AutowrapMode = TextServer.AutowrapMode.WordSmart };
         ui.AddChild(failurePanel); failurePanel.AddChild(_failureLabel);
         failurePanel.Hide();
-        GetViewport().SizeChanged += Present;
+        GetViewport().SizeChanged += RefreshViewport;
         GetWindow().FocusExited += SuspendPhysicalClock;
         VisibilityChanged += SuspendClock;
     }
@@ -139,7 +140,7 @@ public sealed partial class ExplorationSessionView : Control
         ObservationCapture.Find(this)?.ViewDetached("exploration");
         _movementHold.Clear(_input);
         CancelFieldWait();
-        GetViewport().SizeChanged -= Present;
+        GetViewport().SizeChanged -= RefreshViewport;
         GetWindow().FocusExited -= SuspendPhysicalClock;
         VisibilityChanged -= SuspendClock;
         _presentation?.Dispose();
@@ -550,15 +551,26 @@ public sealed partial class ExplorationSessionView : Control
         return submitted;
     }
 
-    private void Present()
+    private void RefreshViewport()
+    {
+        if (_session is null || !IsVisibleInTree()) return;
+        // Size signals still arrive while a menu owns the clock. Reframe before
+        // arranging overlays and drawing, without servicing the paused session.
+        if (!_handedOff && !_battleHandoffPending && !_battleMounted &&
+            WorldViewport.ViewportSize != GetViewportRect().Size)
+            _presentation?.UpdateCamera(0, _session.Current, reframe: true);
+        Present(layoutOnly: true);
+    }
+
+    private void Present(bool layoutOnly = false)
     {
         if (_session is null) return;
         RefreshChoicePointer();
-        if (_session.Current.CanWaitAtInput && _releaseBattle is not null)
+        if (!layoutOnly && _session.Current.CanWaitAtInput && _releaseBattle is not null)
         { _releaseBattle(); _releaseBattle = null; _battleMounted = false; }
         if (!_battleMounted) _lastWorld = _session.Current.Exploration ?? _lastWorld;
         _dialogueView.Visible = PresentationFailure is null && !PartyMenuOpen && _session.Current.Story.Wait is not (ChurchWait or ShopWait or CaravanWait);
-        PresentServices();
+        PresentServices(layoutOnly);
         _dialogueView.ReturnNotice = _returnFeedback.Notice(_session.Current);
         if (PresentationFailure is not null) _partyStatus.Hide();
         _partyStatus.Present(_session, _input);
@@ -570,7 +582,7 @@ public sealed partial class ExplorationSessionView : Control
         QueueRedraw();
     }
 
-    private void PresentServices()
+    private void PresentServices(bool layoutOnly = false)
     {
         if (PresentationFailure is not null)
         { _church.Hide(); _church.Suspend(); _shop.Hide(); _shop.Suspend(); _caravan.Hide(); _caravan.Suspend(); _churchSaveRequested = false; return; }
@@ -579,7 +591,7 @@ public sealed partial class ExplorationSessionView : Control
         { _church.Hide(); _church.Suspend(); _shop.Hide(); _shop.Suspend(); _caravan.Hide(); _caravan.Suspend(); _churchSaveRequested = false; return; }
         _shop.Present(_session!, _input, (command, revision) => Send(command, revision, recoverable: true));
         _caravan.Present(_session!, _input, (command, revision) => Send(command, revision, recoverable: true));
-        if (_churchSaveRequested && _session!.Current.CanWaitAtInput)
+        if (!layoutOnly && _churchSaveRequested && _session!.Current.CanWaitAtInput)
         { _churchSaveRequested = false; RequestServiceSave?.Invoke(); }
     }
 
@@ -602,6 +614,7 @@ public sealed partial class ExplorationSessionView : Control
         float cell = WorldViewportLayout.CellSize;
         Vector2 origin = (bounds.Position - WorldViewport.Origin) * WorldViewportLayout.PixelScale;
         var screen = WorldViewport.Screen;
+        _authoredGround = screen;
         for (int y = top; y <= bottom; y++)
             for (int x = left; x <= right; x++)
             {
@@ -865,6 +878,7 @@ public sealed partial class ExplorationSessionView : Control
             mapViewport = _presentation is { } presented ? Battles.BattleMapViewport.Rectangle(GetViewportRect()) : null,
             worldGeometry = new { cellSize = WorldViewportLayout.CellSize, pixelScale = WorldViewportLayout.PixelScale,
                 cameraX = WorldViewport.Origin.X, cameraY = WorldViewport.Origin.Y,
+                cachedViewport = Battles.BattleMapViewport.Rectangle(new Rect2(Vector2.Zero, WorldViewport.ViewportSize)),
                 bounds = Battles.BattleMapViewport.Rectangle(WorldViewport.Bounds),
                 legalScreen = Battles.BattleMapViewport.Rectangle(WorldViewport.Screen) },
             battleMounted = _battleMounted, fieldMenu = _fieldMenu.Observe(), guidance = _guidance.Observe(), partyStatus = _partyStatus.Observe(), church = _church.Observe(), shop = _shop.Observe(), caravan = _caravan.Observe(), returnNotice = _returnFeedback.Notice(_session!.Current),
@@ -899,6 +913,7 @@ public sealed partial class ExplorationSessionView : Control
             playerType = (int?)current?.Exploration?.TravelMode, raftBerth = current?.Story.Raft,
             travelMode = current?.Exploration?.TravelMode.ToString(), currentEntities = current?.Exploration?.CurrentEntities,
             authoredDraws = _authoredDraws.Values,
+            authoredGround = Battles.BattleMapViewport.Rectangle(_authoredGround),
             map = current?.Exploration?.Map.Value, stop = current?.StopReason.ToString(),
             flags = current?.Story.Flags, simulationTick = current?.Story.SimulationTick, cursor = current?.Story.Cursor, wait = current?.Story.Wait?.GetType().Name,
             continuation = current?.Story.Continuation.ToString(), enteringBattle = current?.Story.EnteringBattle, callers = current?.Story.Callers,
