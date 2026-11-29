@@ -46,7 +46,7 @@ Read the smallest owning surface that can answer or govern the task:
 | Private inputs and tool selection | [Local private inputs](./local-private-inputs.md) and the relevant tool owner |
 | Verification selection | [Remake scope/current-command distinction](../../remake/docs/development-and-verification.md#scope) for engine/docs; [ADR 0012](../decisions/0012-dependency-aware-partitioned-verification.md) for research; inspect `uv run sf2 verify plan --base origin/main --head HEAD` on a clean committed head |
 | Large artifact or diff inspection; PR handoff or review | [`bounded-inspection-and-review.md`](./bounded-inspection-and-review.md) |
-| Global documentation routing or decision inventory | [`../README.md`](../../README.md), [`docs/README.md`](../README.md), and the affected index owners |
+| Global documentation routing or decision inventory | [`../README.md`](../../README.md), [`docs/README.md`](../README.md), [ADR status index](../decisions/README.md), and the affected index owners |
 
 Use `uv run sf2 research-index list --summary` when current indexed totals matter. Do not copy totals
 from an old handoff or maintain them here.
