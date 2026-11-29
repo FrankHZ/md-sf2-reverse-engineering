@@ -103,7 +103,7 @@ source consumers; completed remake mine execution remains **Unknown**.
 
 **Owner / minimum extension.** The Stage2 Map30 slice under #1818 owns its recipe and acceptance;
 [Sf2OpeningRestore](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/43ada325c14b860cb10aa219e4d6179986b36f44/remake/src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OpeningRestore.cs),
-`Sf2CreedRestore` and [SavedFieldScene](../../src/Sf2.Remake.Application/Runtime/Persistence/SavedFieldScene.cs)
+`Sf2CreedRestore` and [SavedFieldScene](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/43ada325c14b860cb10aa219e4d6179986b36f44/remake/src/Sf2.Remake.Application/Runtime/Persistence/SavedFieldScene.cs)
 are persistence dependencies. Reuse the payload where it expresses settled progress, but keep
 context-specific admissibility in SF2 policy. Extract only the responsibility both real consumers
 need. Do not simply add `map-30` to Creed checks or store executable continuations. Determine the
