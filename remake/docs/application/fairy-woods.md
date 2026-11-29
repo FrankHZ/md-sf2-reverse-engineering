@@ -177,8 +177,22 @@ than requiring another battle solely to obtain those actions.
 | Victory return | **Confirmed:** native result returns Map23 (30,24), Left; next move and Talk1692 work. Gold2000→2330 remains2330 across interaction, Save/Continue, refusal and fresh retry. A second native completion clears F444/F544 again and retains4480 gold across next movement. | Different legal fights earn different ordinary kill rewards. No seed-equality or fixed-final-gold oracle; no debug victory. |
 | Defeat / retreat | **Confirmed:** production sessions return Map23 (61,4), Up; defeat2000→1000 gold, retreat retains2000 and pays MP8→0 before return healing. Existing return code retains F444 for these outcomes. | No repeated native defeat/retreat; existing shared host seam and actual session receipts establish the finite return boundary. |
 | Save / Continue | **Confirmed:** v6 battle round3 Query/Capture/Restore; native battle Save and new-process explicit-save load agree on actor/queue/regions/gold/actor state. Post-victory field Save then new-process ordinary Witch Continue restores Map23 (30,24),2330 gold and flags; next invitation works. | Battle cold uses the explicit-save launcher; field cold uses the ordinary menu. Controlled fixture lineage and absent historical-record boundary remain explicit. |
-| Presentation | **Confirmed:** original and representative HD mode at1920×1080; sprite86/149 appear with HD96×96 bindings; trial enemy scenes use valid Original fallback while ally bodies use HD. Complete donor ally rows remain unchanged. | No screenshots, all-species/4K matrix or audiovisual parity claim. Native08 reports two ObjectDB instances leaked at ordinary process exit; no runtime presentation failure was recorded. |
-| Delivery | **Confirmed:** final engine gate3462 passed/51 skipped, Release adapter0 warnings/errors, fresh consumer, touched Python lint and whitespace check. | Committed planner, remaining selected public/admission gates, CI and independent Draft PR review own final integration. |
+| Presentation | **Confirmed:** original and representative HD mode at1920×1080; sprite86/149 appear with HD96×96 bindings; trial enemy scenes use valid Original fallback while ally bodies use HD. Complete donor ally rows remain unchanged. | No screenshots, all-species/4K matrix or audiovisual parity claim. Native07/08 report two ObjectDB instances leaked at ordinary process exit; no runtime presentation failure was recorded. |
+| Delivery | **Confirmed:** final engine gate3462 passed/51 skipped, Release adapter and selected tool builds0 warnings/errors, fresh consumer, public lint/design-contract/research-index checks. The clean committed planner has no unclassified path. | Actual CI and independent Draft PR review own final integration; local private acceptance grants no publication rights. |
+
+The committed engine-scope plan is reproduced with
+`uv run sf2 verify plan --scope engine --base origin/main --head HEAD`. Producer changes and
+their exact planner registration have engine semantics; no research extraction behavior changed.
+It selects engine-unit, adapter-build, research-public, private-admission-build,
+live-inspection-build and h4-comparison-build. These local checks pass; compile-only tooling
+gates do not attach to a process or replay research. The accepted-main advance contains only
+documentation routing/publication changes and does not invalidate the product observations.
+
+The retained candidate pair, preparation intermediates, checkout-local caches/builds/environments,
+and external task runs total about1.265 GiB against the1.5 GiB budget. Compact semantic logs are
+about1.12 MiB against8 MiB. Shared immutable inputs/tools and tracked repository assets are
+outside that disposable-retention boundary. Preserve those outputs until independent review;
+the native slot has been released for the next owner.
 
 Native consumers and drivers have exited through ordinary Quit and the serial native slot is
 released. The325 import-generated UID files were transferred unchanged, preserving relative
