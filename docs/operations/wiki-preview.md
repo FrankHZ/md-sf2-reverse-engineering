@@ -26,8 +26,8 @@ git clone -- $target $wiki  # Skip for an existing dedicated clone
 
 `$source` is the full accepted `origin/main` SHA. `$base` is the last reviewed, published Wiki SHA.
 Always re-fetch the Wiki remote and inspect the actual latest managed publication commit (for
-example, `a46072b9ce37cdec037113f97ddd21ab341ad2c7` published source `91088c36...` prior to `#2259`
-Phase B2) instead of assuming an earlier base:
+example, `9da929751cd788616cbedf7bb08e03c955a1274e` published source `b52bfdad...` prior to `#2259`
+Phase C2) instead of assuming an earlier base:
 
 ```powershell
 git fetch origin main
@@ -89,30 +89,40 @@ Inspect `Home.md`, `_Sidebar.md`, and body pages from `$reader`, then repeat the
 ## Managed pages and candidate rehearsal boundary
 
 `Home`, `_Sidebar`, and `Design-Documentation` are fixed managed entries. The body
-[mapping](wiki-mirrors.tsv) lists each tracked Chinese L0–L3 design page, its stable Wiki title,
-and its Chinese navigation label in L0 → L1 → L2 → L3 order:
+[mapping](wiki-mirrors.tsv) lists the **10** tracked Chinese L0–L3 design pages (**13** managed
+pages total with the three fixed entries), each with its stable Wiki title and Chinese navigation
+label in L0 → L1 → L2 → L3 order:
 
 - `Remake-Vision` (`L0 · 重制愿景`)
 - `Gameplay-Overview` (`L1 · 玩法总览`)
 - `Tactical-Battle-Loop` (`L2 · 战术战斗循环`)
+- `Battle-Numbers` (`L2 · 核心战斗数值与成长速查`)
 - `Progression-and-Economy` (`L2 · 成长与经济`)
 - `Map-Design-Principles` (`L2 · 地图设计原则`)
+- `UI-and-Modernization` (`L2 · 界面、交互与现代化体验`)
+- `Art-and-Audio` (`L2 · 音画体验与双画质模式`)
+- `Engine-Content-and-Debug` (`L2 · 现代引擎、内容协作与调试支持`)
 - `Map-Exploration-Contract` (`L3 · 地图探索`)
 
-Unreviewed or pending topics (such as `story-progression.md` under `#2366`) stay linked from
-`Design-Documentation` to the main repository rather than being published prematurely.
+Chapter overviews (`story-progression.md` and `chapters/*/chapter-overview.md` under `#2366`, whose
+second half remains deferred), remaining L3 mechanism contracts, and unreviewed or pending topics
+stay linked from `Design-Documentation` and `Home` to the main repository rather than being
+published prematurely.
 
-**Candidate rehearsal boundary:** `Source` strictly requires `--source` to be on the fetched
-`origin/main` first-parent history and reads `wiki-mirrors.tsv` and all Markdown bodies from that
-same Git tree. Therefore:
+**Candidate rehearsal and publication responsibility boundary:** `Source` strictly requires
+`--source` to be on the fetched `origin/main` first-parent history and reads `wiki-mirrors.tsv` and
+all Markdown bodies from that same Git tree. Therefore:
 
-- Before a mapping PR merges, previewing against accepted `origin/main` exercises the new renderer
-  template against the currently accepted mapping.
+- Before a mapping PR merges, previewing against accepted `origin/main` exercises the updated
+  renderer template against the currently accepted mapping (accepted-source baseline rehearsal).
 - To rehearse an unmerged `wiki-mirrors.tsv` change end-to-end before merge, run only against an
-  isolated local candidate fixture / bare target under ignored `local/` (never mutate real
-  `origin/main`, weaken `Source` guards, or push candidate output to the live Wiki).
-- Live publication always regenerates its reviewed preview from the post-merge accepted
-  `origin/main` commit.
+  explicitly labeled **CANDIDATE** isolated local fixture / bare target under ignored `local/`
+  (never mutate real `origin/main`, weaken `Source` guards, or push candidate output to the live
+  Wiki). Candidate rehearsal proves patch mechanics only and does **not** constitute live
+  publication.
+- Independent main-gate acceptance and live publication always regenerate the reviewed preview from
+  the post-merge accepted `origin/main` commit, preserve any independent unmanaged pages, and verify
+  independent fresh-clone readback plus repeat-publication no-op.
 
 ## Recovery
 
