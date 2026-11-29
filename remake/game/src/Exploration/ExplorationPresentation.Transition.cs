@@ -11,7 +11,8 @@ internal sealed partial class ExplorationPresentation
     private Control? _outgoing;
     private MapBlockTextures? _retainedTerrain;
     private bool _drawingOutgoing;
-    private Control FieldCanvas => _drawingOutgoing ? _outgoing! : _owner;
+    private Rid _heldCanvas;
+    private Rid FieldCanvas => _drawingOutgoing ? _heldCanvas : _owner.GetCanvasItem();
     private SessionSnapshot? _captureField;
     private FieldDissolve? _dissolve;
     private Vector2 _projectionOrigin, _fromPoint, _captureSize;
@@ -40,7 +41,15 @@ internal sealed partial class ExplorationPresentation
         }
     }
 
-    private bool ShowingOnlyOutgoing => !_drawingOutgoing && _outgoing is not null && !_incomingPopulated;
+    private bool ProjectOutgoingOnly()
+    {
+        if (_drawingOutgoing || _outgoing is null || _incomingPopulated) return false;
+        var viewport = _owner.GetViewportRect().Size;
+        float scale = Mathf.Max(viewport.X / _captureSize.X, viewport.Y / _captureSize.Y);
+        _outgoing.Scale = Vector2.One * scale;
+        _outgoing.Position = ((viewport - _captureSize * scale) / 2).Round();
+        return true;
+    }
 
     private void BeginTransition(SessionSnapshot before, FieldDissolve dissolve)
     {
@@ -53,6 +62,8 @@ internal sealed partial class ExplorationPresentation
             Size = _captureSize, MouseFilter = Control.MouseFilterEnum.Ignore,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         _owner.AddChild(_outgoing);
+        _heldCanvas = RenderingServer.CanvasItemCreate();
+        RenderingServer.CanvasItemSetParent(_heldCanvas, _outgoing.GetCanvasItem());
         _outgoing.Draw += DrawOutgoing;
         _owner.VisibilityChanged += SyncTransitionVisibility;
         SyncTransitionVisibility();
@@ -91,7 +102,9 @@ internal sealed partial class ExplorationPresentation
         var to = Anchor(_dissolve.To, origin);
         var shift = (viewport - _captureSize) / 2;
         var contact = (_fromPoint + shift).Lerp(to, mix);
-        _outgoing.Position = (contact - _fromPoint).Round();
+        var outgoingScale = CoverScale(_captureSize, viewport, _fromPoint, contact);
+        _outgoing.Scale = Vector2.One * outgoingScale;
+        _outgoing.Position = (contact - _fromPoint * outgoingScale).Round();
         _outgoing.SelfModulate = new Color(1, 1, 1, 1 - mix);
         if (!_sampledBlend && mix is > 0 and < 1)
         {
@@ -103,7 +116,21 @@ internal sealed partial class ExplorationPresentation
             SampleTransition("arrived", snapshot.Exploration!.Map.Value, mix, to);
             ReleaseTransition();
         }
-        else _owner.DrawSetTransform((contact - to).Round(), 0, Vector2.One);
+        else
+        {
+            float scale = CoverScale(viewport, viewport, to, contact);
+            _owner.DrawSetTransform((contact - to * scale).Round(), 0, Vector2.One * scale);
+        }
+    }
+
+    // Scale about the matched landmark just enough to keep the viewport covered
+    // as the two origins exchange ownership. Both layers retain their aspect.
+    private static float CoverScale(Vector2 size, Vector2 viewport, Vector2 anchor, Vector2 contact)
+    {
+        static float Edge(float extent, float span) => span > 0 ? extent / span : 1;
+        return Mathf.Max(1, Mathf.Max(Mathf.Max(Edge(contact.X, anchor.X), Edge(contact.Y, anchor.Y)),
+            Mathf.Max(Edge(viewport.X - contact.X, size.X - anchor.X),
+                Edge(viewport.Y - contact.Y, size.Y - anchor.Y))));
     }
 
     private static long TerrainBytes(MapBlockTextures? cache) => cache?.Textures.Sum(texture =>
@@ -134,6 +161,10 @@ internal sealed partial class ExplorationPresentation
         _owner.VisibilityChanged -= SyncTransitionVisibility;
         _outgoing.Draw -= DrawOutgoing;
         _outgoing.Hide();
+        // The host canvas is borrowed. Only this server item is ours to free;
+        // release it before dropping the terrain cache and cached actor textures.
+        RenderingServer.FreeRid(_heldCanvas);
+        _heldCanvas = default;
         _outgoing.QueueFree();
         if (_retainedTerrain != _mapTextures) _retainedTerrain?.Dispose();
         _retainedTerrain = null;

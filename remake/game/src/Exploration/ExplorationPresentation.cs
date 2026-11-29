@@ -447,7 +447,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
     internal bool Draw(ExplorationState world, SessionSnapshot current,
         IReadOnlyList<MapPosition>? pickups = null, bool prepare = false)
     {
-        if (!prepare && ShowingOnlyOutgoing) return true;
+        if (!prepare && ProjectOutgoingOnly()) return true;
         PickupGlintProjection = null;
         if (_layoutRegion is not null)
         {
@@ -515,7 +515,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var backdrop = SceneBackdrop ?? (world.Layout.BlankBlockZero ? Colors.Black : new Color(0.03f, 0.04f, 0.06f));
             // Scene palette changes belong inside the scene; its exterior stays black.
             var exterior = visual.ScenePalette is not null ? Colors.Black : backdrop;
-            if (!prepare) FieldCanvas.DrawRect(_screen, backdrop);
+            if (!prepare) RenderingServer.CanvasItemAddRect(FieldCanvas, _screen, backdrop);
             var overlay = new MapOverlayOffset(0, 0);
             if (view is null)
             {
@@ -612,7 +612,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                     for (int y = 0; y < 24; y += block)
                         for (int x = 0; x < 24; x += block)
                         {
-                            FieldCanvas.DrawTextureRectRegion(texture,
+                            texture.DrawRectRegion(FieldCanvas,
                                 new(destination.Position + new Vector2(mirror ? 24 - x - block : x, y) * _scale,
                                     Vector2.One * block * _scale), ExplorationRasterImages.TextureRegion(new(x, y, 1, 1), texture));
                             if (inkRuns.Any(run => run.HasPoint(new(x, y)))) sampledInk.Add(new(x, y, block, block));
@@ -629,7 +629,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 {
                     // Godot flips a negative-width texture rect around its unchanged position.
                     if (mirror) destination.Size = new(-destination.Size.X, destination.Size.Y);
-                    FieldCanvas.DrawTextureRect(texture, destination, false);
+                    texture.DrawRect(FieldCanvas, destination, false);
                 }
                 if (highPriority == false)
                 {
@@ -685,7 +685,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 new Rect2(0, _screen.End.Y, viewport.X, viewport.Y - _screen.End.Y),
                 new Rect2(0, _screen.Position.Y, _screen.Position.X, _screen.Size.Y),
                 new Rect2(_screen.End.X, _screen.Position.Y, viewport.X - _screen.End.X, _screen.Size.Y) })
-                if (border.Size.X > 0 && border.Size.Y > 0) FieldCanvas.DrawRect(border, exterior);
+                if (border.Size.X > 0 && border.Size.Y > 0) RenderingServer.CanvasItemAddRect(FieldCanvas, border, exterior);
             if (!_drawingOutgoing && _outgoing is not null) _owner.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
             int? portraitId = (story.PortraitWindow as OpenPortraitWindow)?.Portrait;
             PortraitResourceProjection = null;
@@ -857,7 +857,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                         var covered = clipped.Intersection(mask);
                         if (expected?.Add((block, tile, word)) == true)
                             required!.Add(new(visual.Map.Value, block, tile, word, sourceX, sourceY));
-                        FieldCanvas.DrawTextureRectRegion(texture, covered,
+                        texture.DrawRectRegion(FieldCanvas, covered,
                             ExplorationRasterImages.TextureRegion(new(tileOffset + (covered.Position - region.Position) / _scale, covered.Size / _scale), texture));
                         if (_layoutRegion is { } requested && requested.HasPoint(new(sourceX, sourceY)))
                         {

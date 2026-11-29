@@ -25,8 +25,13 @@ def motion(speed, *legs):
     actions = [{"op": "speed", "x": speed, "y": speed}]
     actions.extend({"op": "move", "x": x, "y": y} for x, y in legs)
     actions.append({"op": "idle"})
-    return {"op": "motion", "entity": SHIP, "wait": True,
-            "installation": "SlotTimerClearCollision", "actions": actions}
+    return {
+        "op": "motion",
+        "entity": SHIP,
+        "wait": True,
+        "installation": "SlotTimerClearCollision",
+        "actions": actions,
+    }
 
 
 def transition(source, target):
@@ -47,15 +52,27 @@ def voyage_program(programs):
         raise ValueError("unsupported voyage population")
     ship = dict(cast["entities"][-1], position=position(10, 33))
     ops += [
-        transition((13, 15), (10, 33)), dock[96],
+        transition((13, 15), (10, 33)),
+        dock[96],
         {"op": "scene-map", "map": MAP, "camera": position(6, 27)},
         dict(cast, entities=[*cast["entities"][:-1], ship]),
-        {"op": "camera-entity", "entity": SHIP}, dock[102],
+        {"op": "camera-entity", "entity": SHIP},
+        dock[102],
         motion(96, (3, 0), (0, -4), (6, 0)),
         *dock[106:112],
-        {"op": "copy-layout", "copy": {"source": position(5, 49),
-         "destination": position(0, 23), "width": 5, "height": 15}},
-        *dock[113:121], dock[122], talk[1], talk[8],
+        {
+            "op": "copy-layout",
+            "copy": {
+                "source": position(5, 49),
+                "destination": position(0, 23),
+                "width": 5,
+                "height": 15,
+            },
+        },
+        *dock[113:121],
+        dock[122],
+        talk[1],
+        talk[8],
         motion(96, (0, 1), (13, 0)),
     ]
     # Shared shipboard reading, omitting the old plane autoscroll subroutine.
@@ -75,10 +92,14 @@ def voyage_program(programs):
     # population and action-source addresses, including Jaha's later plank gag.
     if coast[166].get("map") != "map-14" or coast[168]["op"] != "scene-entities":
         raise ValueError("unsupported hold entry")
-    ops += [transition((54, 30), (23, 30)), *coast[82:165],
-            transition((23, 30), (45, 6)),
-            {"op": "call", "target": {"program": "cs-50426", "instruction": 165}},
-            {"op": "set-flag", "flag": 700, "value": True}, {"op": "end-map-script"}]
+    ops += [
+        transition((54, 30), (23, 30)),
+        *coast[82:165],
+        transition((23, 30), (45, 6)),
+        {"op": "call", "target": {"program": "cs-50426", "instruction": 165}},
+        {"op": "set-flag", "flag": 700, "value": True},
+        {"op": "end-map-script"},
+    ]
     return {"id": PROGRAM, "instructions": ops}
 
 
@@ -113,24 +134,47 @@ def compose(source):
     programs = {p["id"]: p["instructions"] for p in world["programs"]}
     visuals = {v["map"]: v for v in world["presentation"]["maps"]}
     captain = programs["map44-1fb-entityevent7"]
-    if PROGRAM in programs or MAP in maps or captain[8].get("target") != {"program": "cs-54578", "instruction": 0}:
+    if (
+        PROGRAM in programs
+        or MAP in maps
+        or captain[8].get("target") != {"program": "cs-54578", "instruction": 0}
+    ):
         raise ValueError("unexpected departure binding")
     chart = voyage_program(programs)
     west, east = maps["map-66"], maps["map-73"]
     grid = chart_layout(west["layout"], east["layout"])
     donors = [visuals[m["id"]] for m in (west, east)]
     west_art, east_art = donors
-    if west_art["atlas"]["sha256"] != east_art["atlas"]["sha256"] or west_art["blocks"][WATER] != east_art["blocks"][WATER]:
+    if (
+        west_art["atlas"]["sha256"] != east_art["atlas"]["sha256"]
+        or west_art["blocks"][WATER] != east_art["blocks"][WATER]
+    ):
         raise ValueError("voyage coasts require compatible tile art")
     offset = len(west_art["blocks"])
     block_count = offset + len(east_art["blocks"])
     if block_count > 1024:
         raise ValueError("voyage block index exceeds ten bits")
-    layout = [[(word & ~1023) | ((word & 1023) + (offset if side and (word & 1023) != WATER else 0))
-               for side, word in row] for row in grid]
-    world["maps"].append({"id": MAP, "layout": layout, "areas": west["areas"], "entities": [], "events": [],
-                          "onLoad": None, "battle": None, "setup": None, "basePalette": west["basePalette"],
-                          "population": west["population"]})
+    layout = [
+        [
+            (word & ~1023) | ((word & 1023) + (offset if side and (word & 1023) != WATER else 0))
+            for side, word in row
+        ]
+        for row in grid
+    ]
+    world["maps"].append(
+        {
+            "id": MAP,
+            "layout": layout,
+            "areas": west["areas"],
+            "entities": [],
+            "events": [],
+            "onLoad": None,
+            "battle": None,
+            "setup": None,
+            "basePalette": west["basePalette"],
+            "population": west["population"],
+        }
+    )
 
     world["programs"].append(chart)
     captain[8] = dict(captain[8], target=destination(0))
@@ -149,6 +193,7 @@ def prepare(source, output):
     if output.exists() or source in output.parents or output in source.parents:
         raise ValueError("select a fresh output outside the source campaign")
     doc = compose(source)
+
     def members(folder, names):
         for name in names:
             member = Path(folder) / name

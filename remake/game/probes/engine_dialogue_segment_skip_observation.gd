@@ -139,6 +139,28 @@ func at_tile(current: Dictionary, map: String, x: int, y: int) -> bool:
             return int(actor.x) == x * 384 and int(actor.y) == y * 384 and not actor.moving
     return false
 
+func verify_retained_field() -> void:
+    if not await read_until(func(s): return not s.presentation.transition.is_empty(), "retained dock draw"): return
+    var outgoing := view.get_node("OutgoingField") as Control
+    var tick = facts().simulationTick
+    paused = true
+    await RenderingServer.frame_post_draw
+    var visible_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+    outgoing.hide()
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    var hidden_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+    outgoing.show()
+    outgoing.queue_redraw()
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    var restored_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+    var stopped := facts()
+    paused = false
+    _check(stopped.simulationTick == tick and visible_calls > hidden_calls and restored_calls > hidden_calls,
+        "outgoing canvas draws again after invalidation while story time is paused")
+    samples.append({"label":"canvas invalidation", "visible":visible_calls, "hidden":hidden_calls, "restored":restored_calls})
+
 func docks() -> void:
     var replacement := variant in ["dock-voyage-skip", "dock-voyage-hold"]
     var fast := variant in ["dock-skip", "dock-voyage-skip"]
@@ -175,7 +197,9 @@ func docks() -> void:
             "neutral input at the landing order", 2): return
         if not await wait_until(sea_reading, "voyage reading"): return
         _check(stops == [passage_stop], "boarding skip stops at the selected passage boundary")
-    elif not await read_until(sea_reading, "voyage reading"): return
+    else:
+        if replacement: await verify_retained_field()
+        if not await read_until(sea_reading, "voyage reading"): return
     if replacement and not fast:
         var before_pause := facts()
         paused = true
