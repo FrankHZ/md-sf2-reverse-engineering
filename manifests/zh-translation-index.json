@@ -181,8 +181,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "68dc54181ddd7885b15ac89919012931ed0b55dffa74795dcf4ded83df49f33a",
-      "mirrorSha256": "1b4a23369c0075072e7307a55416b01ea0ca75cb504ec8ea3fde91328bd643f4",
+      "sourceSha256": "0b99d04b8f6c2b9418173c0537d338ff333e880b09ead4ae9b0f46784d438a8d",
+      "mirrorSha256": "111420c44ae1c38a7daf5fe40adb5ee1b5e7ccc52e3caff0241e74b341d4aa72",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
     },
@@ -1145,6 +1145,15 @@
       "mirrorSha256": "64d24d3fe14ff51069fcaa0432f59a80bcb695a015c29ad206df21a01f1cd68b",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-24"
+    },
+    {
+      "source": "docs/design/synthesis/themes/art-and-audio.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/themes/art-and-audio.md",
+      "sourceSha256": "e05154fd8281faef1a10f5722a825c006a8ab4ee668a1144f7cfba8277bf1637",
+      "mirrorSha256": "66e2802a2dcb6c92e23e3c3a5e538477c45268bb6a873715e72cb053fa56805e",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-28"
     },
     {
       "source": "docs/design/synthesis/themes/battle-numbers.md",
