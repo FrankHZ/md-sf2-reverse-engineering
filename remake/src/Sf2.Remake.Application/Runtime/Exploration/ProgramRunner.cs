@@ -29,18 +29,26 @@ internal static class ProgramRunner
         {
             try
             {
-                if (current.Story.Wait is ChoiceWait or NameWait) current = BattleEntrySkip.Disarm(current, observations, "choice");
                 if (DialogueSegmentSkip.IsDecision(current.Story.Wait))
+                {
+                    current = BattleEntrySkip.Disarm(current, observations, current.Story.Wait is ChoiceWait or NameWait ? "choice" : "service");
                     current = DialogueSegmentSkip.Stop(current, observations, "decision");
+                }
                 if (current.Story.Wait is not null) return Finish(Result(current, observations));
                 if (current.Story.MapMusicPending)
                     current = ExplorationMusicRunner.FinishMapInitialization(definition.Exploration!, current, observations);
                 if (current.Story.Cursor is not { } cursor)
                 {
                     if (current.Story.Continuation == ProgramContinuation.DefeatedProgramFinished)
+                    {
+                        current = DialogueSegmentSkip.Stop(current, observations, "defeated-program-finished");
                         return Finish(BattleDefeatedProgram.Resume(definition, current, observations, rules));
+                    }
                     if (current.BattleRound is { Program: true })
+                    {
+                        current = DialogueSegmentSkip.Stop(current, observations, "round-program-finished");
                         return Finish(BattleRoundContinuation.ResumeProgram(current, observations, rules));
+                    }
                     if (current.Story.BattleRequest && current.Story.EventCaller is null)
                     {
                         current = SourceRandomBattleRunner.Consume(definition, current, observations, rules);
@@ -64,11 +72,13 @@ internal static class ProgramRunner
                     }
                     if (current.Story.Continuation is ProgramContinuation.VictoryProgramFinished or ProgramContinuation.DefeatProgramFinished)
                     {
+                        current = DialogueSegmentSkip.Stop(current, observations, "outcome-return");
                         current = BattleOutcome.Continue(definition, current, observations, rules);
                         continue;
                     }
                     if (current.Story.Continuation == ProgramContinuation.OutcomeMapLoaded)
                     {
+                        current = DialogueSegmentSkip.Stop(current, observations, "battle-returned");
                         current = Commit(current, current.Active, current.Story.Copy(null,
                             continuation: ProgramContinuation.FieldInput, clearEnteringBattle: true, clearDefeatedScene: true,
                             saveAnchor: new(current.Exploration!.Map, current.Exploration.PlayerEntity.Position,

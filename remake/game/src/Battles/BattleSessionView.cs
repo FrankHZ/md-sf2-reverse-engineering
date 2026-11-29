@@ -45,7 +45,7 @@ public sealed partial class BattleSessionView : Control
     private bool _started;
     private bool _inputSuspended;
     private bool _hostCovered;
-    private void SuspendInput() { _inputSuspended = true; _boardPointer.Suspend(); SuspendPacing(); ClearNavigation(); _menu?.SuspendPointer(); _inspection?.SuspendPointer(); }
+    private void SuspendInput() { _inputSuspended = true; SuspendDialogueSkip(); _boardPointer.Suspend(); SuspendPacing(); ClearNavigation(); _menu?.SuspendPointer(); _inspection?.SuspendPointer(); }
     private void ResumeInput() { _inputSuspended = false; SuspendPacing(); }
     private string _title = "";
     private string _status = "";
@@ -238,6 +238,7 @@ public sealed partial class BattleSessionView : Control
     {
         SuspendPacing();
         _startupFailure = failure;
+        SuspendDialogueSkip();
         RetireWindows(); Arrange();
         _title = GameText.Get("battle.start-unavailable");
         _status = $"{failure.Kind}: {failure.Code} ({failure.Field})\n{failure.Message}";
@@ -291,6 +292,7 @@ public sealed partial class BattleSessionView : Control
         _boardPointer.Cancel();
         _menu.SuspendPointer(keyboard: true);
         if (!(direct ? CanRouteBattleAction : CanRouteBattleInput)) return false;
+        if (BlocksDialogueSkipInput) return false;
         if (InspectionInput(action)) return true;
         if (_session?.Current.BattleSearch is not null)
         { if (_search.Acknowledge(action) is { } ack) Send(ack); return true; }
@@ -299,7 +301,16 @@ public sealed partial class BattleSessionView : Control
         if (_session?.Current.BattleGive is not null)
         { if (_give.Acknowledge(action) is { } ack) Send(ack); return true; }
         if (_session?.Current.BattleRound is { Program: true })
-        { if (_story.Acknowledge(action) is { } acknowledgement) Send(acknowledgement); return true; }
+        {
+            if (!direct && action == GameAction.Cancel && _story.CanRequestSkip)
+            {
+                _dialogueSkipRequiresRelease = true;
+                _input.DisarmAcceleration();
+                Send(new SkipDialogueSegment(_session.Current.Story.Wait!.Token));
+            }
+            else if (_story.Acknowledge(action) is { } acknowledgement) Send(acknowledgement);
+            return true;
+        }
         if (_session?.Current.BattleRound is not null) return false;
         if (_session?.Current.BattleRetreat is not null)
         { if (_retreat.Acknowledge(action) is { } ack) Send(ack); return true; }
@@ -349,6 +360,8 @@ public sealed partial class BattleSessionView : Control
         if (_inspection.Active) return;
         var before = _session!.Current;
         Submit(command);
+        if (before.Story.SegmentSkip is not null && _session.Current.Story.SegmentSkip is null && DialogueButtonsHeld)
+            _dialogueSkipRequiresRelease = true;
         FinishSubmission(before);
     }
 

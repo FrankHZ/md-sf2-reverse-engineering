@@ -13,7 +13,7 @@ public static class BattleEntrySkip
     public static bool Eligible(SessionSnapshot current) => current.Story.EnteringBattle is not null &&
         current.Story.Continuation is (ProgramContinuation.BeforeBattleFinished or
             ProgramContinuation.BattleLoadFinished or ProgramContinuation.BattleStartFinished) &&
-        current.Story.Wait is not ChoiceWait &&
+        !DialogueSegmentSkip.IsDecision(current.Story.Wait) &&
         current.StopReason is not (SessionStopReason.Unsupported or SessionStopReason.Faulted);
 
     internal static SessionSnapshot Disarm(SessionSnapshot current, List<SessionObservation> observations, string reason) =>

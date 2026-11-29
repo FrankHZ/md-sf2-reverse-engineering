@@ -1,4 +1,6 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
@@ -10,6 +12,140 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class DialogueSegmentSkipTests
 {
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void OutcomeReadingStopsBeforeReturnAndKeepsCombatAccounting(bool win, bool autoWin)
+    {
+        GameSession ReachOutcome()
+        {
+            var session = Start("progression-outcome-" + (win ? "victory" : "defeat"));
+            Accept(session, new Interact(new("ferryman")));
+            ToBoundary(session, s => s.HasBattleControl);
+            Assert.False(DialogueSegmentSkip.Eligible(session.Current));
+            if (autoWin) Accept(session, new DebugWinBattle());
+            else
+            {
+                SessionResult action;
+                if (win)
+                {
+                    Accept(session, new Confirm());
+                    Accept(session, new ChooseAction(SessionAction.PhysicalAttack));
+                    Accept(session, new SelectTarget(new("enemy")));
+                    action = Accept(session, new Confirm());
+                }
+                else action = Stay(session);
+                var scene = Assert.IsType<BattleSceneState>(session.Current.BattleScene);
+                Assert.NotNull(Send(session, new SkipDialogueSegment(scene.Token)).Failure);
+                FinishBattleScenes(session, action);
+            }
+            return session;
+        }
+
+        var normal = ReachOutcome();
+        var skipped = ReachOutcome();
+        Assert.NotNull(skipped.Current.Story.EnteringBattle);
+        Assert.Equal(win ? ProgramContinuation.VictoryProgramFinished : ProgramContinuation.DefeatProgramFinished,
+            skipped.Current.Story.Continuation);
+        Begin(skipped);
+        var passage = FinishSkip(skipped);
+        Assert.Single(passage, o => o.Kind == "dialogue-skip-stopped" && o.Detail == "outcome-return");
+        Assert.Single(passage, o => o.Kind == (win ? "battle-completed-set" : "defeat-recovered"));
+        Assert.Equal(ProgramContinuation.OutcomeMapLoaded, skipped.Current.Story.Continuation);
+        ToBoundary(normal, s => s.CanWaitAtInput);
+        ToBoundary(skipped, s => s.CanWaitAtInput);
+        Equivalent(normal.Current, skipped.Current);
+        Assert.Equal(JsonSerializer.Serialize(normal.Current.Exploration!.Party.Actors),
+            JsonSerializer.Serialize(skipped.Current.Exploration!.Party.Actors));
+        Assert.Equal(JsonSerializer.Serialize(normal.Current.Exploration.Party.ItemCustody),
+            JsonSerializer.Serialize(skipped.Current.Exploration.Party.ItemCustody));
+    }
+
+    [Fact]
+    public void BeforeBattleShopDisarmsEntryAndOnlyFreshInputSkipsTheNextReading()
+    {
+        var basis = Assert.IsType<ExplorationReadAccepted>(Reader(Document("harbor-arrival")).Read());
+        var content = basis.Definition.Exploration!;
+        var before = new StoryProgram("before-battle", [new ShowText(TextDisplayMode.Single, null, TextId: 100),
+            new OpenShop(ShopServiceTests.Terms), new ShowText(TextDisplayMode.Single, null, TextId: 101), new EndProgram()]);
+        var world = new ExplorationDefinition(content.Maps.Values,
+            content.Programs.Values.Where(p => p.Id != before.Id).Append(before), content.Texts);
+        var definition = new ScenarioDefinition("before-battle-shop", basis.Definition.Encounters.Values, exploration: world);
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, new ExplorationStartInput(
+            new("yard-map"), basis.Start.Player, basis.Start.Position, basis.Start.Facing, basis.Start.Speed,
+            [13], basis.Start.Party))).Session;
+        var gold = session.Current.Exploration!.Party.Gold;
+        Accept(session, new SkipBattleEntry());
+        var result = Accept(session, new AdvanceBattleEntrySkip());
+        var shop = Assert.IsType<ShopWait>(result.Snapshot.Story.Wait);
+        Assert.Null(result.Snapshot.Story.EntrySkip);
+        Assert.False(BattleEntrySkip.Eligible(session.Current));
+        Assert.NotNull(Send(session, new SkipBattleEntry()).Failure);
+        Accept(session, new BackShop(shop.Token));
+        Assert.Equal(gold, session.Current.Exploration!.Party.Gold);
+        Assert.Equal(101, Assert.IsType<DialogueWait>(session.Current.Story.Wait).Text);
+        Assert.Null(session.Current.Story.EntrySkip);
+        Accept(session, new SkipBattleEntry());
+    }
+
+    [Fact]
+    public void DefeatedActorStagingYieldsBeforeTheVictoryRootReads()
+    {
+        var (original, before) = BattleEndPositionTests.DefeatedContext();
+        var world = new ExplorationDefinition(original.Exploration!.Maps.Values,
+            [new("defeated", [new ShowText(TextDisplayMode.Single, null, TextId: 1), new WriteFlag(179, true), new EndProgram()]),
+             new("after", [new ShowText(TextDisplayMode.Single, null, TextId: 2), new EndProgram()])],
+            new Dictionary<int, string> { [1] = "Before the defeated actor leaves.", [2] = "After victory." });
+        var definition = new ScenarioDefinition("staging", original.Encounters.Values, exploration: world,
+            battleScenes: original.BattleScenes);
+        var rules = Sf2.Remake.Application.Gameplay.RuleCompositions.Sf2();
+        // The controlled victory path also plays required defeated-actor staging.
+        before = before.WithStory(before.Story.Copy(null, defeatedScene: before.Story.DefeatedScene! with { DebugVictory = true }));
+        var staged = BattleDefeatedProgram.Begin(definition, new(before, [], before.StopReason), rules);
+        Assert.Null(staged.Failure);
+        var text = Assert.IsType<DialogueWait>(staged.Snapshot.Story.Wait);
+        var request = DialogueSegmentSkip.Submit(definition, staged.Snapshot, new SkipDialogueSegment(text.Token), rules);
+        Assert.Null(request.Failure);
+        var result = DialogueSegmentSkip.Submit(definition, request.Snapshot, new AdvanceDialogueSegmentSkip(), rules);
+        Assert.Null(result.Failure);
+        Assert.Single(result.Observations, o => o.Kind == "enemy-defeated-program-finished");
+        Assert.Single(result.Observations, o => o.Kind == "outcome-program-started");
+        Assert.Single(result.Observations, o => o.Kind == "dialogue-skip-stopped" && o.Detail == "defeated-program-finished");
+        Assert.Equal(2, Assert.IsType<DialogueWait>(result.Snapshot.Story.Wait).Text);
+        Assert.Contains(179, result.Snapshot.Story.Flags);
+        Assert.Null(result.Snapshot.Story.SegmentSkip);
+        Assert.True(DialogueSegmentSkip.Eligible(result.Snapshot));
+    }
+
+    [Fact]
+    public void RegionStoryFinishesItsNestedProgramAndYieldsBeforeAppearanceDelivery()
+    {
+        GameSession Open() => BattleRegionProgramTests.Start([
+            new CallProgram(new("child", 0)), new WaitProgramTicks(3),
+            new PresentCue(PresentationCueKind.CameraWait), new WriteFlag(400, true),
+            new CallProgram(new("child", 0)), new EndProgram()]).Session;
+        var normal = Open();
+        var skipped = Open();
+        Begin(skipped);
+        Accept(skipped, new AdvanceDialogueSegmentSkip());
+        var camera = Assert.IsType<PresentationWait>(skipped.Current.Story.Wait);
+        var held = skipped.Current;
+        Accept(skipped, new AdvanceDialogueSegmentSkip());
+        Assert.Same(held, skipped.Current);
+        Assert.DoesNotContain(400, held.Story.Flags);
+        Accept(skipped, new CompletePresentation(camera.Token, camera.Cue.Kind));
+        var tail = FinishSkip(skipped);
+        Assert.Single(tail, o => o.Kind == "dialogue-skip-stopped" && o.Detail == "round-program-finished");
+        ToBoundary(normal, s => s.BattleRound?.Program == false);
+        Assert.Equal(normal.Current.Story.Flags, skipped.Current.Story.Flags);
+        Assert.Contains(400, skipped.Current.Story.Flags);
+        Assert.Equal(normal.Current.Battle.MainSeed, skipped.Current.Battle.MainSeed);
+        Assert.Equal(normal.Current.Story.SimulationTick, skipped.Current.Story.SimulationTick);
+        Assert.Equal(normal.Current.BattleRound!.Actor, skipped.Current.BattleRound!.Actor);
+        Assert.NotNull(Send(skipped, new SkipDialogueSegment(skipped.Current.BattleRound.Token)).Failure);
+    }
+
     [Fact]
     public void AuthoredBoundaryLeavesTheNextReadingForFreshInput()
     {
@@ -243,6 +379,39 @@ public sealed class DialogueSegmentSkipTests
         Assert.Same(intro, session.Current);
         Accept(session, new SkipBattleEntry());
         Assert.NotNull(session.Current.Story.EntrySkip);
+    }
+
+    [Fact]
+    public void ConfirmedQuestItemUseCanSkipItsStoryOnceAndStopsAtTheQuestion()
+    {
+        const byte item = 112;
+        var member = FieldInventoryTests.Giver;
+        var basis = FieldInventoryTests.Session(carried: actor => actor.Actor == member
+            ? actor with { SourceLoadout = new([item, 127, 127, 127], []) } : actor);
+        var visited = basis.Current.Exploration!;
+        var position = visited.PlayerEntity.Position;
+        var map = new ExplorationMapDefinition(visited.Map, visited.Layout, visited.Definition.Traversal, [],
+            [new(ExplorationEventKind.UseItem, position.X, position.Y, null, new("quest", 0), Item: item)]);
+        var quest = new StoryProgram("quest", [new ShowText(TextDisplayMode.Single, null, TextId: 100),
+            new RemovePartyItem(item), new ChooseYesNo(171), new EndProgram()]);
+        var world = new ExplorationDefinition([map], [quest], basis.Definition.Exploration!.Texts);
+        var definition = new ScenarioDefinition("quest-item", basis.Definition.Encounters.Values, exploration: world)
+        {
+            FieldPreparation = new([.. basis.Definition.FieldPreparation!.Items.Values, new(item, "Panel", false, true)],
+                new Dictionary<byte, FieldRecoveryEffect> { [item] = FieldRecoveryEffect.MapEvent }),
+        };
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition,
+            new ExplorationStartInput(map.Map, visited.Player, position, 1, 32, [], visited.Party))).Session;
+        Assert.False(DialogueSegmentSkip.Eligible(session.Current));
+        Accept(session, new FieldUseItem(member, 0, item));
+        Assert.IsType<ItemEventContext>(session.Current.Story.EventCaller);
+        Begin(session);
+        var passage = FinishSkip(session);
+        Assert.Single(passage, o => o.Detail == nameof(RemovePartyItem));
+        Assert.IsType<ChoiceWait>(session.Current.Story.Wait);
+        Assert.DoesNotContain(171, session.Current.Story.Flags);
+        Assert.DoesNotContain((ushort)item, session.Current.Exploration!.Party.Actors.Single(a => a.Actor == member).SourceLoadout!.Items);
+        Assert.Null(session.Current.Story.SegmentSkip);
     }
 
     [Fact]

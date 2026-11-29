@@ -11,7 +11,9 @@ public sealed partial class ExplorationSessionView
     private ulong _dialogueDeliveryDeadline;
 
     internal bool BlocksDialogueSkipInput =>
-        _dialogueSkipRequiresRelease || _session?.Current.Story.SegmentSkip is not null;
+        _dialogueSkipRequiresRelease || OwnsDialogueSkip;
+
+    private bool OwnsDialogueSkip => _session?.Current is { Exploration: not null, Story.SegmentSkip: not null };
 
     internal void ReleaseDialogueSkipInput()
     {
@@ -19,7 +21,7 @@ public sealed partial class ExplorationSessionView
             _dialogueSkipRequiresRelease = false;
     }
 
-    private bool CanRequestDialogueSkip => _session is not null && !IsOpeningSequence && !_battleMounted && !_handedOff &&
+    private bool CanRequestDialogueSkip => _session is not null && !IsOpeningSequence && !_handedOff &&
         !_battleHandoffPending && !PartyMenuOpen && !MenuEntryPending && PresentationFailure is null &&
         IsVisibleInTree() && CanProcess() && GetWindow().HasFocus() && !_dialogueSkipRequiresRelease &&
         DialogueSegmentSkip.Eligible(_session.Current);
@@ -41,7 +43,7 @@ public sealed partial class ExplorationSessionView
 
     internal void SuspendDialogueSkip()
     {
-        if (_session?.Current.Story.SegmentSkip is null) return;
+        if (!OwnsDialogueSkip) return;
         _dialogueSkipRequiresRelease = true;
         Send(new CancelDialogueSegmentSkip());
     }
@@ -79,7 +81,9 @@ public sealed partial class ExplorationSessionView
 
     private void ObserveDialogueSkipEnd(SessionSnapshot before, SessionSnapshot after)
     {
-        if (before.Story.SegmentSkip is null || after.Story.SegmentSkip is not null) return;
+        bool ended = before.Story.SegmentSkip is not null && after.Story.SegmentSkip is null ||
+            before.Story.EntrySkip is not null && after.Story.EntrySkip is null;
+        if (!ended) return;
         _dialogueDeliveryDeadline = 0;
         if (ChoiceButtonsHeld)
         {
