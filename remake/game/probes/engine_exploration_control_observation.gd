@@ -17,6 +17,9 @@ var held_axis := false
 var cadence: Array = []
 var measuring := false
 var was_moving := false
+var control_case := OS.get_environment("SF2_CONTROL_CASE")
+var random_zone := control_case.begins_with("random-zone")
+var random_checks: Array = []
 
 func stop_unavailable(message: String) -> bool:
     if not ended:
@@ -69,7 +72,7 @@ func text_ready() -> bool:
     return await wait_until(func(): return state().visibleCharacters < 0 or state().visibleCharacters >= state().totalCharacters, "actual text reveal")
 
 func observe(node: Node) -> void:
-    if node.has_signal("SessionResultObserved"):
+    if node.has_signal("SessionResultObserved") and not node.is_connected("SessionResultObserved", result_observed):
         node.connect("SessionResultObserved", result_observed)
 
 func result_observed(json: String) -> void:
@@ -80,6 +83,11 @@ func result_observed(json: String) -> void:
         if event.Kind == "movement-requested":
             requests += 1
             moved = true
+        if random_zone and event.Kind in ["random-battle-deferred", "random-battle-requested"]:
+            var current := state()
+            random_checks.append({"kind":event.Kind, "battle":event.Detail, "steps":current.stepCounter,
+                "seed":current.mainSeed, "direction":current.movementDirection, "targetY":player().targetY,
+                "requests":requests})
         last_sequence = int(event.Sequence)
     if measuring and is_instance_valid(view):
         var current := state()
@@ -136,7 +144,7 @@ func settle() -> bool:
 
 func player() -> Dictionary:
     for entity in state().entities:
-        if entity.id == "traveler": return entity
+        if entity.id == ("entity-0" if random_zone else "traveler"): return entity
     return {}
 
 func face_npc() -> bool:
@@ -214,6 +222,10 @@ func _run() -> void:
     root.focus_exited.connect(func():
         if not intentional_focus and (not held_keys.is_empty() or held_axis): interrupted_hold = true)
     identity = state().sessionId
+    if random_zone:
+        if not await settle(): return
+        await walk_random_zone()
+        return
     if not require(state().canWaitAtInput, "authored field input"): return
     # The field hint now shows Talk/Party, not movement controls. Read installed remaps
     # from their actual input authority, then exercise both removed and replacement keys.
@@ -223,7 +235,10 @@ func _run() -> void:
     if not require(state().help.contains(": Talk"), "available Talk prompt"): return
     if not await tap(KEY_S): return
     if not require(requests == 0, "old down binding removed"): return
-    if OS.get_environment("SF2_CONTROL_CASE").begins_with("cadence"):
+    if control_case == "takeover":
+        await map_battle_handoff()
+        return
+    if control_case.begins_with("cadence"):
         await walk_cadence()
         return
     if not await key(KEY_J, true): return
@@ -330,6 +345,79 @@ func map_battle_handoff() -> void:
         record("fresh-battle-control")
     _finish()
 
+# Same Map72 start and default bindings for the baseline, deferred checks and repeat battle.
+func walk_random_zone() -> void:
+    var start := record("map72-start")
+    if not require(start.map == "map-72" and player().x == 6 * 384 and player().y == 42 * 384
+        and start.flags.has(508.0) and not start.flags.has(523.0) and start.stepCounter == 0,
+        "controlled Battle08 repeat-zone approach"): return
+    if control_case == "random-zone-battle":
+        await random_zone_battle()
+        return
+    measuring = true
+    if not await key(KEY_DOWN, true): return
+    if not await wait_until(func(): return player().targetY == 48 * 384 and player().moving,
+        "one mapped Down press through two ordinary and four random-zone cells", 6.0): return
+    if not await key(KEY_RIGHT, true, false, true): return
+    if not require(state().movementDirection == "Right", "fresh Right takes precedence during zone arrival"): return
+    if not await key(KEY_DOWN, false): return
+    if not await wait_until(func(): return player().targetX == 7 * 384 and player().moving,
+        "turn chains from zone to adjacent ordinary cell"): return
+    if not await key(KEY_RIGHT, false): return
+    if not await settle(): return
+    measuring = false
+    if not require(requests == 7 and player().x == 7 * 384 and player().y == 48 * 384,
+        "release completes the admitted turn and stops movement"): return
+    if not await inert("release after zone turn"): return
+    if not require(cadence.size() == 14, "seven actual starts and completions"): return
+    for i in range(2, 14, 2):
+        var complete: Dictionary = cadence[i - 1]
+        var submit: Dictionary = cadence[i]
+        if not require(complete.kind == "complete" and complete.ready and submit.kind == "submit"
+            and complete.tick == submit.tick and complete.frame == submit.frame,
+            "ordinary and random-zone steps hand off at the same completion boundary"): return
+    if not require(random_checks.size() == 4 and random_checks[0].seed != start.mainSeed,
+        "first defer consumes RNG at zero steps"): return
+    for i in range(4):
+        var check: Dictionary = random_checks[i]
+        if not require(check.kind == "random-battle-deferred" and check.battle == "8"
+            and check.targetY == (45 + i) * 384 and check.seed == random_checks[0].seed and check.steps == 4 - i,
+            "later nonzero counters defer without further RNG under the same held Down"): return
+    if not await tap(KEY_UP): return
+    if not await settle(): return
+    if not await inert("fresh direction released"): return
+    if not require(requests == 8 and player().x == 7 * 384 and player().y == 47 * 384,
+        "fresh Up commits one ordinary step"): return
+    _finish()
+
+func random_zone_battle() -> void:
+    if not await key(KEY_DOWN, true): return
+    if not await wait_until(func(): return player().y == 55 * 384, "south end of the repeat zone", 8.0): return
+    if not await key(KEY_DOWN, false): return
+    if not await settle(): return
+    if not await key(KEY_UP, true): return
+    if not await wait_until(func(): return not random_checks.is_empty() and random_checks.back().kind == "random-battle-requested",
+        "genuine repeat Battle08 request from the held approach", 16.0): return
+    var encounter: Dictionary = random_checks.back()
+    if not require(encounter.kind == "random-battle-requested" and encounter.battle == "8"
+        and encounter.steps == 30000 and encounter.direction == null,
+        "repeat request disarms the old direction before battle ownership"): return
+    var battle_visible := func() -> bool:
+        var node := host.get_node_or_null("BattleSessionView")
+        return node != null and node.is_visible_in_tree()
+    if not await wait_until(battle_visible, "actual battle view takeover", 12.0): return
+    view = host.get_node("BattleSessionView")
+    if not await wait_until(func(): return state().stage == "Movement", "actual battle movement control", 12.0): return
+    if not require(requests == encounter.requests, "no field Move after a repeat request"): return
+    var battle := record("repeat-battle-control-with-old-key-held")
+    if not await key(KEY_UP, true, true): return
+    if not await rest(): return
+    var after := state()
+    if not require(after.stage == battle.stage and after.previewX == battle.previewX and after.previewY == battle.previewY,
+        "old Up and its echo leave battle movement alone"): return
+    if not await key(KEY_UP, false): return
+    _finish()
+
 func walk_cadence() -> void:
     measuring = true
     if not await key(KEY_J, true): return
@@ -418,6 +506,8 @@ func walk_cadence() -> void:
 func _finish() -> void:
     if ended: return
     ended = true
+    if random_zone:
+        samples.append({"label":"random-zone-boundaries", "checks":random_checks, "cadence":cadence})
     var output := OS.get_environment("SF2_EXPLORATION_OBSERVATION_OUTPUT")
     var file := FileAccess.open(output, FileAccess.WRITE)
     var terminal: Dictionary = state() if is_instance_valid(view) else {}
