@@ -573,7 +573,7 @@ internal static class ExplorationDispatcher
             return Reject(current, "missing-interaction-entity", "entity");
         if (!ExplorationInteractionQuery.InReach(current, command.Entity))
             return Reject(current, "interaction-range-or-facing", "entity");
-        var entry = ExplorationInteractionQuery.Event(current, command.Entity);
+        var entry = ExplorationInteractionQuery.Event(definition, current, command.Entity);
         if (entry?.Program is not { } program) return Reject(current, "no-interaction", "entity");
         if (entry.Unavailable is { } unavailable)
             return FieldSearch.Feedback(current, new(FieldSearchKind.Unavailable, [], Message: unavailable), prior: observations);

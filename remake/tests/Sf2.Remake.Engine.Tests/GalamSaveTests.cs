@@ -91,7 +91,7 @@ public sealed class GalamSaveTests
     }
 
     [Fact]
-    public void IdenticalRallyFlagsKeepEachVisitsActualTalkBinding()
+    public void LiveRallyFlagsSelectTheSameTalkTableForBothPhysicalVisits()
     {
         var changed = Start(includeChurch: true);
         var atRally = FieldVisitSnapshotTests.Perform(changed, changed.Current, new Move(ExplorationDirection.East));
@@ -99,10 +99,10 @@ public sealed class GalamSaveTests
         var fresh = Start(includeChurch: true, freshAlternate: true, position: new(26, 5));
         Assert.Equal(defaultVisit.Story.Flags, fresh.Current.Story.Flags);
 
-        foreach (var (session, live, setup, talkFlag) in new[]
+        foreach (var (session, live, setup, position, sprite) in new[]
         {
-            (changed, defaultVisit, "ms-map16", 900),
-            (fresh, fresh.Current, "ms-map16-flag663", 901),
+            (changed, defaultVisit, "ms-map16", new MapPosition(25, 6), 192),
+            (fresh, fresh.Current, "ms-map16-flag663", new MapPosition(26, 4), 193),
         })
         {
             var visit = FieldVisitSnapshot.Capture(live);
@@ -114,12 +114,16 @@ public sealed class GalamSaveTests
             Assert.Equal(setup, world.Definition.Body.Setup!.Value);
             Assert.Equal(Refuge, world.Definition.ChurchSavepoint);
             var target = new EntityRef("entity-128");
-            Assert.Equal(target, ExplorationInteractionQuery.Query(detached));
             foreach (var before in new[] { live, detached })
             {
+                var actor = before.Exploration!.Entities[target];
+                Assert.Equal(position, actor.Position);
+                Assert.Equal(sprite, actor.Sprite);
+                Assert.Equal(target, ExplorationInteractionQuery.Query(before, session.Definition));
                 var after = FieldVisitSnapshotTests.Perform(session, before, new Interact(target));
-                Assert.Contains(talkFlag, after.Story.Flags);
-                Assert.DoesNotContain(talkFlag == 900 ? 901 : 900, after.Story.Flags);
+                Assert.Contains(901, after.Story.Flags);
+                Assert.DoesNotContain(900, after.Story.Flags);
+                Assert.Equal(actor, after.Exploration!.Entities[target]);
             }
         }
     }
