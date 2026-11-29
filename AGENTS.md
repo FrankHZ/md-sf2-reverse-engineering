@@ -165,6 +165,12 @@ vendoring. A public repository is not itself permission to copy or relicense its
 
 ## Verification Rules
 
+Apply the [RNG acceptance policy](./remake/docs/development-and-verification.md#rng-in-acceptance):
+ordinary feature/content acceptance does not require matching final seeds or extra runs for seed
+equality. For a comparison that needs identical random conditions, inject seeds and necessary legal
+state through existing controlled scenario inputs; keep production RNG natural. Test random rules
+or seed persistence directly only when the change or an observed failure makes them relevant.
+
 Choose verification by the kind of change. The user's new-engine test policy controls over older
 blanket gate or test-preservation wording in this guide, ADRs, runbooks, and historical slice recipes:
 
