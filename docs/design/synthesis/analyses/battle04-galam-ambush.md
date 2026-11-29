@@ -5,125 +5,114 @@
 [Battle03: First Flier on the Same Terrain](battle03-first-flier.md) ·
 [Pre-Voyage Coverage](pre-voyage-battle-model-coverage.md)
 
-**Player problem (Inferred):** Immediately after Hawel's house, the party fights on the **exact same
-terrain payload as Battle03** (`BattleTerrain03`), but from the opposite corner: five ally
-templates start packed into the **northwest (`X4–6, Y6–7`)** with **Kazin now formally joined
-(`F4`)**, facing an eight-unit combined-arms Galam ambush of Soldiers, flying Bats, and **distance-2
-Archers** guarded by three overlapping regions—the closest starting just **one column east (`X = 7`)**.
-Although Lemon's intro dialogue orders capture alive and both first victory and defeat enter Galam
-prison (`Map17`), **Battle04 is not a "forced loss"**: winning preserves all gold and EXP, defeat
-halves gold before captivity, and `EGRESS` / `Angel Wing` lets the party retreat and retry without
-losing gold.
+**Player problem (Inferred):** Leaving Hawel's house, the party fights on the **exact same terrain
+as Battle03**, but from the opposite end: five allies start boxed into the **northwest corner
+(`X4–6, Y6–7`)** with **Kazin now formally in the party**, facing an eight-enemy combined-arms Galam
+ambush of armored Soldiers, flying Bats, and **strict distance-2 Archers**. Three overlapping
+trigger zones surround the pocket—the closest begins **just one column east (`X = 7`)**. Although
+Lemon's opening dialogue orders the party taken alive and both victory and defeat lead into Galam
+prison, **Battle04 is not a forced loss**: winning keeps all gold and EXP, losing halves gold before
+captivity, and retreating with `EGRESS` or an `Angel Wing` preserves gold and lets you retry.
 
-## 1. Same Terrain, Flipped Geometry, and Three Outcome Paths
+## 1. Flipped Battlefield, Roster, and Three Outcome Paths
 
-**Confirmed static** ([Battle04 opening/initialization/control](../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md),
+**Confirmed:** from the original encounter setup and outcome rules
+([Battle04 opening/initialization/control](../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md),
 [Battle03→04 admission](../chapters/grans-opening/battle03-outcome-through-battle04.md),
 [Battle04→05 outcomes](../chapters/grans-opening/battle04-outcomes-through-battle05.md)):
 
-- **Shared terrain, separate encounter:** Slot `04` (`BATTLE_AMBUSHED_BY_GALAM_SOLDIERS`), `Map66`,
-  battle-local **`22×30`** at origin **`(0,0)`**, aliasing **`BattleTerrain03`**. Coordinates below
-  are **battle-local** (`offset = y * 48 + x`; numerically aligned with Map66 within `X0–21, Y0–29`
-  because origin is `(0,0)`). Unlike Battle03, Battle04 is **not** in `list_RandomBattles`, so
-  enemies never substitute types even if `F504` is set.
-- **5 ally templates & Kazin's combat debut:** Templates `0–4` occupy **`(6,6)`, `(6,7)`, `(5,6)`,
-  `(5,7)`, `(4,7)`** (all satisfy `X <= 6`, `Y <= 7`, `X + Y <= 13`). Hawel's house (`Map43`) sets
-  Kazin's joined flag `F4`, clears `F72`, sets `F404`, and writes `EGRESS_MAP = 43`—bringing the
-  party's first offensive caster (`BLAZE 1`) into battle (subject to active capacity 12 and live
-  HP). Scene actors in `bbcs_04` (including Lemon) are staged sprites, not the combat roster.
-- **No leader shortcut & three distinct outcomes (`leaderPresence = 0`):** Even though Archer `128`
-  uses commandset `LEADER` (14), `leaderPresence` is `0`—all **8** living enemies must be defeated
-  to win; Bowie at `0 HP` forces defeat. Do **not** infer from Lemon's dialogue that losing is
-  required:
+- **Inverted start on shared terrain:** The fight reuses Battle03's `22×30` overworld road terrain,
+  placing up to **5 allies** in the northwest (`X4–6, Y6–7`)—all starting west of `X = 7`, north of
+  `Y = 13`, and outside the southeast diagonal `X + Y >= 20`, so **no trigger zone fires on Turn 1**.
+  Unlike Battle03, this ambush never upgrades enemy types on repeats.
+- **Kazin's combat debut:** After Hawel's house, Kazin formally joins the party and enters battle
+  bringing the group's first offensive spell (`BLAZE 1`). Lemon and the extra guards seen in the
+  opening cutscene are staged narrative sprites, not enemy combatants.
+- **All-enemies clear and three distinct outcomes:** Even though the deeper Archer occupies the
+  leader AI role, there is **no leader-kill shortcut**—all **8** enemies must be defeated to win,
+  and Bowie at `0 HP` ends the fight in defeat. Do not mistake the capture story beat for a forced
+  loss:
 
-| Outcome (`F504` clear) | Immediate state & gold effect | Destination & retry boundary |
+| Outcome | Immediate reward / penalty | Where the party goes next |
 | --- | --- | --- |
-| **First victory** | Runs Lemon's capture scene (`abcs_battle04`), clears `F404`, sets `F504`, **keeps 100% of gold and earned combat EXP**. | `Map17 (0,0)` Right (Galam prison wake-up resets all 30 allies' HP/MP). |
-| **Battle04 defeat** | Skips `abcs_battle04`, restores Bowie HP, **halves party gold** (floor division), increments defeat count, clears `F404`, sets `F504` (`j_UpgradeBattle` is a no-op). | `Map17` carrying live egress coords (e.g. `(7,5)` Down from `EGRESS_MAP=43`); prison wake-up resets HP/MP but **never restores lost gold**. |
-| **`EGRESS` / `Angel Wing`** | Pays `8 MP` or consumes Wing; keeps gold; does **not** set `F504` or enter captivity. | Live egress map (e.g. `Map43 (7,5)` Down) with `F404` still armed for a clean retry. |
+| **First victory** | Plays Lemon's capture scene and **keeps 100% of gold and earned combat EXP**. | Galam prison (wake-up restores full HP/MP for the whole roster). |
+| **Defeat** | Skips the victory capture scene, **halves party gold** (rounded down), and records a defeat. | Still enters Galam prison and restores HP/MP, but **never refunds the lost half of gold**. |
+| **`EGRESS` / `Angel Wing`** | Costs `8 MP` or consumes one Wing; keeps all gold and leaves the ambush uncleared. | Returns to Hawel's house (or the live retreat point) so you can heal, restock, and retry. |
 
-## 2. Combined-Arms Roster, ATT Derivation, and Overlapping Regions
+## 2. Combined-Arms Enemies and Overlapping Trigger Zones
 
-**Confirmed static** (`difficulty 0`, Normal). All three enemy types reach **Normal final ATT 15**,
-but through **different base-ATT and equipment derivations**—do not confuse source base ATT with
-final equipped ATT:
+**Confirmed** on Normal difficulty: all three enemy types hit at **final Normal `ATT 15`**, even
+though Soldiers and Archers rely on equipped weapons while Bats rely on higher innate attack:
 
-| Enemy type | Lv / HP | Source base ATT → difficulty → weapon | Final Normal ATT (SUPER) | DEF / AGI / MOV | Movement, range & key traits |
-| --- | --- | --- | --- | --- | --- |
-| `GALAM_SOLDIER` (×3) | `2 / 11` | `8` → `floor(8×5/4)=10` → `+5` Short Axe | **15** (`17`) | `10 / 8 / 6` | `REGULAR`; range **`1–1`**; crit 150 (1/32); no resistance |
-| `HUGE_BAT` (×3) | `0 / 11` | `12` → `floor(12×5/4)=15` → unarmed | **15** (`18`) | `8 / 8 / 6` | `FLYING`; range **`1–1`**; wind weakness; `CRITICAL_SLEEP`; masked `Herb 0` on `130`/`131` unusable by AI |
-| `GALAM_ARCHER` (×2) | `3 / 15` | `7` → `floor(7×5/4)=8` → `+7` Wooden Arrow | **15** (`17`) | `10 / 10 / 5` | `ARCHER`; **strict range `2–2` only** (cannot hit adjacent distance-1 target); crit 150 (1/32); no resistance |
+| Role | Count | HP | Normal ATT | DEF / AGI / MOV | Attack range & key traits |
+| --- | ---: | ---: | ---: | --- | --- |
+| **Galam Soldier** (melee frontline) | 3 | 11 | **15** | `10 / 8 / 6` | Ground melee (`1–1`, Short Axe); high early `DEF 10` |
+| **Huge Bat** (flying flanker) | 3 | 11 | **15** | `8 / 8 / 6` | Flying melee (`1–1`); wind weakness; critical can inflict Sleep; held Herbs cannot be used to heal |
+| **Galam Archer** (ranged threat) | 2 | **15** | **15** | `10 / 10 / 5` | **Strict range `2–2` only** (cannot hit an adjacent distance-1 target); fastest unit on the map (`AGI 10`) |
 
-**Complete activation & order matrix (`8` enemies, `3` regions, `1` AI point `(17,21)`):**
+The eight enemies divide cleanly across four activation groups:
 
-- **Region 0 (`F90`):** inclusive rectangle **`X7–19, Y0–29`** (triggered by stepping even **1 tile
-  east** from column `X = 6` to `X = 7`).
-- **Region 1 (`F91`):** inclusive rectangle **`X0–21, Y13–29`** (triggered by stepping south to
-  `Y = 13`).
-- **Region 2 (`F92`):** quadrilateral `(0,20)–(0,29)–(20,29)–(20,0)`—a **slanted upper edge
-  `X + Y >= 20`**, not a flat `Y >= 20` rectangle.
-- On fresh entry (`X <= 6, Y <= 7, X + Y <= 13`), **zero regions trigger**.
+| Activation group | Trigger boundary | Units & starting positions | Standby behavior before trigger |
+| --- | --- | --- | --- |
+| **Immediate vanguard** | Active from Round 1 | 1 Soldier `(8,12)` + 1 Bat `(7,14)` | Advance immediately toward the northwest pocket. |
+| **Eastern group** | Step east onto **`X >= 7`** (also wakes if **`X + Y >= 20`** or, for the Bat, **`Y >= 13`**) | 1 Soldier `(14,10)` + **Forward Archer `(13,12)`** + 1 Bat `(15,20)` (escorts the deeper Archer) | Soldier and Forward Archer may shift locally near start; Bat stays fixed until triggered. |
+| **Southern flanker** | Step south onto **`Y >= 13`** | 1 Bat `(8,23)` (targets Bowie) | Stays fixed until triggered (stepping south to `Y = 13` also wakes the eastern Bat at `(15,20)`). |
+| **Deeper southeast group** | Cross the **slanted line `X + Y >= 20`** | 1 Soldier `(11,18)` + **Deeper Archer `(17,21)`** | Soldier may shift locally; Deeper Archer stays fixed until triggered. |
 
-| Slot / ID | Enemy | Start `(x,y)` | Regions (pri/sec) | Commandset & primary order | Standby behavior before activation |
-| --- | --- | --- | --- | --- | --- |
-| 1 / `129` | `GALAM_SOLDIER` | `(8,12)` | `15/15` | `ATTACKER1` (6) / `NONE` | Active from Round 1 |
-| 2 / `130` | `HUGE_BAT` | `(7,14)` | `15/15` | `ATTACKER1` (6) / `NONE` | Active from Round 1 (`Herb 0` unusable) |
-| 4 / `132` | `GALAM_SOLDIER` | `(14,10)` | `0/2` | `ATTACKER1` (6) / `NONE` | `STAY`, may wander locally near start |
-| 5 / `133` | `GALAM_ARCHER` | `(13,12)` | `0/2` | `ATTACKER1` (6) / `NONE` | `STAY`, may wander locally near start |
-| 7 / `135` | `HUGE_BAT` | `(15,20)` | `0/1` | `ATTACKER3` (9) / `FOLLOW_ENEMY0` (`128`) | Static `STAY` (`moveString = -1`) until triggered |
-| 3 / `131` | `HUGE_BAT` | `(8,23)` | `1/15` | `ATTACKER3` (9) / `FOLLOW_TARGET0` (Bowie) | Static `STAY` (`moveString = -1`) until triggered (`Herb 0` unusable) |
-| 6 / `134` | `GALAM_SOLDIER` | `(11,18)` | `2/15` | `ATTACKER1` (6) / `NONE` | `STAY`, may wander locally near start |
-| 0 / `128` | `GALAM_ARCHER` | `(17,21)` | `2/15` | `LEADER` (14) / `MOVE_TO0 (17,21)` | Static `STAY` (`moveString = -1`) until triggered |
+## 3. Decision-Changing Comparisons: `X = 7`, `DEF 10`, and Strict Range 2
 
-## 3. Narrow Conditional Comparisons: Why `X = 7`, `DEF 10`, and `range 2–2` Drive the Fight
+**Bounded assumption:** Normal difficulty, Bowie/Sarah/Chester/Jaha/Kazin alive. Because natural
+party stats arriving from Battle03 are **Unknown**, the comparisons below use only confirmed enemy
+stats and committed combat/spell rules rather than inventing a natural roster:
 
-**Explicit bounded assumption:** Normal (`difficulty 0`), Bowie/Sarah/Chester/Jaha/Kazin alive and
-active. Because natural party levels at Battle04 are **Unknown**, use exact confirmed enemy stats
-and spell/equipment definitions rather than inventing a natural roster:
-
-1. **The `X = 7` tripwire immediately triples active enemies:** Stepping east onto `X = 7` on Turn 1
-   wakes Soldier `132`, **Archer `133` (`15 HP, DEF 10, AGI 10, range 2–2`)**, and Bat `135` while
-   vanguard Soldier `129` and Bat `130` are already closing from `(8,12)` and `(7,14)`. Holding west
-   at **`X <= 6, Y <= 12`** keeps all three regions dormant so the five allies engage only `129` and
-   `130` first.
-2. **Why `DEF 10` makes Kazin's `BLAZE 1` decisive:** Against `GALAM_SOLDIER` and `GALAM_ARCHER`
-   (`DEF 10`), any ally with `ATT <= 11` (such as a Level 1–3 Bowie or Sarah) deals only the floor
-   of **`1` physical damage** (`max(ATT − 10, 1)`), and even a `14–16 ATT` frontliner deals only
-   `4–6` on land-effect setting `0` (`3–5` on setting `1`) against a 15-HP Archer. By contrast,
-   Kazin's `BLAZE 1` (`2 MP`, `range 1–2`, `radius 0`, `power 6`; [Battle06 spell def](../../../research/chapters/grans-opening/battle06-opening-and-first-control.md),
-   [spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)) bypasses
-   `DEF 10` completely on fire-neutral targets (resistance setting `0`, downward spread `range =
-   floor(6/8)+1 = 1` → **`6` reliable damage**, or `7` on a 1/32 spell crit) from distance 2 without
-   risking a melee counterattack.
-3. **Overlapping Archer + Bat reach vs. fragile casters (qualitative + bounded margin):**
-   `GALAM_ARCHER` has **`AGI 10`** (score `9..11`) and `HUGE_BAT` has **`AGI 8`** (score `7..9`),
-   so both routinely act before early casters. Against a low-DEF caster (e.g. Sarah at `DEF 5–6`,
-   `11–12 HP`, or newly joined Kazin—exact natural Battle04 stats **Unknown**, though at `DEF 6` an
-   `ATT 15` hit deals `7–9` on setting `0` or `6–8` on setting `1`), **one Archer shot from distance
-   2 plus one flying Bat hit can defeat Sarah or Kazin inside a single round** before `HEAL 1` fires.
-   Conversely, because `Wooden Arrow` is strictly **`range 2–2`**, an Archer cannot shoot an adjacent
-   distance-1 ally without first stepping back to a legal distance-2 tile (bounded by occupancy and
+1. **Crossing `X = 7` more than doubles active enemies (from 2 to 5):** Stepping even one tile east
+   onto `X = 7` before clearing the vanguard wakes the eastern Soldier, the **Forward Archer (`15
+   HP, DEF 10, AGI 10, range 2–2`)**, and the eastern Bat while the initial Soldier `(8,12)` and Bat
+   `(7,14)` are still closing. Staying inside **`X <= 6, Y <= 12`** keeps all three trigger zones
+   closed so five allies fight only two enemies first.
+2. **Why `DEF 10` makes Kazin's `BLAZE 1` decisive:** Against Soldiers and Archers (`DEF 10`), any
+   ally with `ATT <= 11` deals only the floor of **`1` physical damage** (`max(ATT − 10, 1)`), and
+   even a `14–16 ATT` frontliner deals only **`4–6`** on `0%` land effect (`3–5` on `10%`) against a
+   15-HP Archer. Kazin's `BLAZE 1` (`2 MP`, range `1–2`, single target, power `6`;
+   [spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)) ignores
+   `DEF 10` completely—dealing a reliable **`6` damage** (`7` on a 1/32 spell crit) on fire-neutral
+   targets from distance 2 without taking a melee counterattack.
+3. **Overlapping Archer + Bat reach vs. low-DEF casters:** With `AGI 10` (score `9..11`) and `AGI 8`
+   (score `7..9`), both Archers and Bats regularly act before early casters. Against a `DEF 6`
+   backliner (natural Battle04 caster stats remain **Unknown**, though at `DEF 6` an `ATT 15` hit
+   deals **`7–9`** on `0%` land effect or **`6–8`** on `10%`), **one Archer shot plus one flying Bat
+   hit inside the same round can knock out Sarah or Kazin** before `HEAL 1` fires. Conversely,
+   because Archers can attack **only at exact distance 2**, placing a melee ally directly adjacent
+   forces an Archer to reposition to a legal distance-2 tile before firing (subject to blocking and
    terrain).
 
 ## 4. Two Conditional Responses and Tradeoffs
 
-1. **Inferred response — hold the northwest pocket (`X <= 6, Y <= 12`) to clear the `15/15` vanguard first, then trigger one region at a time.**
-   Keep all five allies inside `X <= 6, Y <= 12` until `GALAM_SOLDIER 129` and `HUGE_BAT 130` are
-   defeated—using frontliners to screen Kazin (`BLAZE 1` at distance 2) and Sarah (`HEAL 1`). Once
-   the vanguard falls, choose deliberately between stepping east (`X = 7`, waking `132`/`133`/`135`
-   while leaving southern Bat `131` and Region 2 dormant) or south (`Y = 13`, waking Bowie-tracking
-   Bat `131` and secondary-Region-1 Bat `135` while keeping Archer `133` dormant).
-   - *Tradeoff:* Compact northwest spacing leaves little room to spread out and still lets `FLYING`
-     Bat `130` bypass melee blockers to threaten Sarah or Kazin; if Region 0 is triggered before
-     healing up, high-AGI Archer `133` can immediately punish an exposed tile at distance 2.
-2. **Inferred response — cross `X = 7` early while staying north (`Y <= 12`, `X + Y < 20`) to collapse onto Archer `133` while Region 2 (`128`/`134`) and Bat `131` stay dormant.**
-   If the party has enough HP/DEF margin to absorb or quickly finish the vanguard, push east across
-   `X = 7` (strictly keeping `Y <= 12` and `X + Y < 20`) to engage Soldier `132` and pin/focus
-   Archer `133` with melee + Kazin's `BLAZE 1` before waking southern Bat `131` or deep Archer `128`.
-   - *Tradeoff:* Activates three enemies (`132`, `133`, `135`) while `129`/`130` may still be alive;
-     any caster left inside Archer `133`'s `MOV 5 + range 2` envelope and Bat reach risks a one-round
-     KO. (Bat `135` follows live Archer `128` at `(17,21)`, but exact AI target switching once active
-     remains **Unknown**.)
+1. **Inferred response — hold the northwest pocket (`X <= 6, Y <= 12`) to clear the initial pair first, then open one flank deliberately.**
+   Keep all five allies inside `X <= 6, Y <= 12` until the vanguard Soldier and Bat are down, with
+   frontliners screening Kazin (`BLAZE 1` at distance 2) and Sarah (`HEAL 1`). Once the vanguard is
+   gone, choose which wave to pull next: stepping east to `X = 7` (staying at `Y <= 12`, `X + Y < 20`)
+   wakes the eastern Soldier, Forward Archer, and eastern Bat while keeping the southern Bat and
+   deeper southeast group closed; stepping south to `Y = 13` (staying at `X <= 6`) wakes only the
+   two Bats while keeping both Archers dormant.
+   - *Tradeoff:* The northwest pocket is cramped, and the flying vanguard Bat can still bypass melee
+     blockers to hit Sarah or Kazin; pulling the eastern group before topping off HP exposes weak
+     allies to high-AGI Archer shots at distance 2.
+2. **Inferred response — cross `X = 7` early inside the northern strip (`Y <= 12`, `X + Y < 20`) to pull the eastern wave early, while respecting the `X + Y >= 20` geometry around Forward Archer `(13,12)`.**
+   If the party has enough HP/DEF margin to handle the vanguard quickly, stepping onto `X >= 7`
+   while staying strictly inside `Y <= 12` and `X + Y < 20` wakes the eastern Soldier, Forward
+   Archer, and eastern Bat without waking the southern Bat or the deeper southeast pair (`(11,18)`
+   and `(17,21)`). **Crucial geometric condition:** because Forward Archer starts at `(13,12)`
+   (`X + Y = 25`), every cell inside `X + Y < 20` is at least **6 Manhattan tiles away**—outside
+   both melee reach (`1`) and `BLAZE 1` reach (`1–2`). The party can therefore pin or focus that
+   Archer without opening the deeper southeast region **only if the Archer first advances westward or
+   northward into reachable range outside `X + Y >= 20`** (and whether or when its AI path moves it
+   there remains **Unknown**). Pushing directly to `(13,12)` itself crosses `X + Y >= 20` and
+   deliberately opens the deeper Soldier and second Archer as well.
+   - *Tradeoff:* Active enemies immediately jump from 2 to 5 while the vanguard may still be alive;
+     any caster left inside overlapping Archer (`MOV 5` + range 2) and Bat reach risks a one-round
+     knockout, and committing past `X + Y >= 20` to chase the Archer pulls the final two enemies
+     before the center is clear.
 
 ## 5. Remake Status, Evidence Boundaries, and Open Unknowns
 
@@ -131,18 +120,18 @@ and spell/equipment definitions rather than inventing a natural roster:
   campaign ([Battle04 and Galam prison handoff](../../../../remake/docs/application/pre-voyage-campaign.md#battle04-and-the-galam-prison-handoff),
   [capability status](../../../../remake/docs/capability-status.md#campaign-feature-trace)),
   Battle04 is playable with the five-member party including Kazin, exercising `EGRESS` back to
-  `Map43`, Kazin casting `BLAZE 1` at Archer slot 5 (`15 → 9 HP`, `2 MP`), distance-2 Archer
-  attacks, first victory capture to `Map17 (0,0)` keeping gold, and Bowie defeat halving gold into
-  `Map17 (7,5)` Down. *(Note: the older 2026-10-22 code-inspection table inside
-  `battle04-initialization-and-first-control.md` reflects an earlier pre-admission codebase state;
-  `capability-status.md` and `pre-voyage-campaign.md` are the current remake owners.)*
-- **Unresolved Unknowns (non-blocking for this L2 reading):** Natural party levels, HP, DEF, and MP
-  arriving from Battle03/Hawel's house; exact cell-by-cell AI paths on `BattleTerrain03` (including
-  how `FOLLOW_ENEMY0` Bat `135` behaves relative to dormant Archer `128` after Region 0 triggers);
-  exact `CRITICAL_SLEEP` and flying-target dodge probability branches; and original hardware
-  timing/save durability.
+  Hawel's house, Kazin casting `BLAZE 1` at distance 2 against an Archer (`15 → 9 HP`, `2 MP`),
+  distance-2 Archer fire, first victory entering Galam prison with gold preserved, and Bowie defeat
+  halving gold on the way into prison. *(The older 2026-10-22 code-status table inside
+  `battle04-initialization-and-first-control.md` reflects a pre-admission snapshot; use
+  `capability-status.md` and `pre-voyage-campaign.md` for current remake status.)*
+- **Evidence boundary & open Unknowns:** Natural party levels, HP, DEF, and MP arriving from
+  Battle03/Hawel's house; exact cell-by-cell AI movement paths on this terrain (including whether
+  Forward Archer moves inside `X + Y < 20` after activation and how the eastern Bat moves while its
+  deeper Archer escort target is still dormant); exact Bat Sleep-critical and flying-dodge odds;
+  and original hardware timing/save durability remain **Unknown**.
 
-**Primary English L3 owners:**
+**English L3 owners:**
 [Battle04 opening/initialization/control](../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md) ·
 [Battle03→04 admission](../chapters/grans-opening/battle03-outcome-through-battle04.md) ·
 [Battle04→05 outcomes](../chapters/grans-opening/battle04-outcomes-through-battle05.md) ·

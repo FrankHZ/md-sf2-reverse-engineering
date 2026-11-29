@@ -40,8 +40,8 @@
       "source": "docs/design/synthesis/analyses/battle-design-index.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-index.md",
-      "sourceSha256": "882fbe0064b06eadb9300196f5b99891fec45e3c7d2c771320ca62615d30d75f",
-      "mirrorSha256": "3361aa6e100b39d3df1ce269e4b8e4602eb1bcad011b543a5385167ef8d48362",
+      "sourceSha256": "5eb8c8c676a9446ee9102a18675abb08c53fc1f90c02a1a7ae3fc08d717fccc7",
+      "mirrorSha256": "52a965219642bfd4005b7b9213d5a63048603c6a273f5770aa06cd3d78a1fd40",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-11-29"
     },
@@ -59,8 +59,8 @@
       "source": "docs/design/synthesis/analyses/battle03-first-flier.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle03-first-flier.md",
-      "sourceSha256": "e3fb23b36fbbfa063c30d5cd9d68d6a7e205b155d3b22684ec8127022ac1b255",
-      "mirrorSha256": "5cd423c8a747ed81286cec1a4ac114ef2953137d436faca77d30ec292fd5d411",
+      "sourceSha256": "80a159956bbbd3b05849aa42e47a8c7d6c024fea0b3cd989fbdd4677c9663acb",
+      "mirrorSha256": "20b34cced730f156956d62b1322e74a0f6d5f015028e6882a745a63dd116a0b1",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-11-29"
     },
@@ -68,8 +68,8 @@
       "source": "docs/design/synthesis/analyses/battle04-galam-ambush.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle04-galam-ambush.md",
-      "sourceSha256": "27c13cdadbbaac631983aac399487bd0800627387d4f54520c6e5a482fbae0c4",
-      "mirrorSha256": "7fa36277b9a615b817e466f5271c53563725848d8f048073c326f42d65ec05e5",
+      "sourceSha256": "93f3839cee109260990f2e5a1637dd45cf5cf530222dc9aef4ad7ae1890c08de",
+      "mirrorSha256": "01831f657446b1fa5e788774bc02747b17823288054c9dacec0a3f0149d0ad0a",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-11-29"
     },
