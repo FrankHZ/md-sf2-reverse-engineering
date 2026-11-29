@@ -16,7 +16,7 @@ sequential delivery plan.
 | Responsibility | Current accepted boundary | Read next |
 | --- | --- | --- |
 | Original rebuild and research | The pinned disassembly rebuilds the private USA ROM byte-for-byte. Static-first research and bounded original runtime observations retain their own provenance and Unknowns. | [Reproducible original](./docs/research/reproducible-original.md), [research coverage](./docs/research/source-coverage.md) |
-| Design explanation in English and Chinese | English is canonical. Chinese covers L0–L3 vision, gameplay, system design and behavior, with links to English evidence, configuration and implementation. Selected static story connections reach ending/reset within their stated evidence bounds. | [English reading routes](./docs/README.md#design), [中文阅读入口](./docs/README.zh-CN.md) |
+| Design explanation in English and Chinese | English is canonical. Chinese covers L0–L2 vision, gameplay, system design and chapter overviews, with direct links to canonical English L3 rules, evidence, configuration and implementation. Selected static story connections reach ending/reset within their stated evidence bounds. | [English reading routes](./docs/README.md#design), [中文阅读入口](./docs/README.zh-CN.md) |
 | State/content-driven remake | Godot 4.7.2 .NET/C# hosts a common session with Domain rules, Application programs and validated Content. Authored packages and bounded private-local content are runnable. | [Play and develop](./remake/README.md), [capabilities and limits](./remake/docs/capability-status.md) |
 
 The private continuous Map 3 → Battle01 victory and usable-return milestone is accepted at the
@@ -61,15 +61,16 @@ Use the executable sources of truth instead:
 | Your goal | Start with |
 | --- | --- |
 | Understand gameplay and design | [Gameplay overview](./docs/design/synthesis/gameplay-overview.md) → [themes and chapter guides](./docs/README.md#design) |
-| 用中文阅读玩法、章节和合同 | [中文文档目录](./docs/README.zh-CN.md) → [玩法总览](./docs/design/zh-CN/synthesis/gameplay-overview.md) |
+| 用中文阅读 L0–L2 玩法、系统与章节（L3 规则直链英文） | [中文文档目录](./docs/README.zh-CN.md) → [玩法总览](./docs/design/zh-CN/synthesis/gameplay-overview.md) |
 | Run or develop the current remake | [Remake README](./remake/README.md#run-locally) → [capability status](./remake/docs/capability-status.md) |
 | Verify an original-game claim | [Research routes](./docs/README.md#research) → the named source/fixture and owning command |
 | Resume repository work | Apply [AGENTS](./AGENTS.md) once, inspect live Git/worktree state, then follow [agent resume](./docs/operations/agent-resume.md) to the closest owner |
 
-English is canonical for design review. Chinese design mirrors follow the same relative hierarchy
-under `docs/design/zh-CN/` and the [glossary](./docs/design/glossary.md); research, ADRs and engine
-usage retain their English owners. The [documentation roadmap](./docs/design/documentation-roadmap.md)
-owns design scope and synchronization. The
+English is canonical for design review. L0–L2 Chinese design mirrors follow the same relative
+hierarchy under `docs/design/zh-CN/` and the [glossary](./docs/design/glossary.md); L3 mechanism
+rules, detailed chapter guides, research, ADRs and engine usage retain their canonical English
+owners. The [documentation roadmap](./docs/design/documentation-roadmap.md) owns design scope and
+synchronization. The
 [battle-design analysis pilot](./docs/design/synthesis/analyses/battle-design-analysis-pilot.md) explains
 Battle01, Taros and Chessboard through preparation, enemy roles and conditional responses.
 The [Chinese design excerpt](./docs/design/zh-CN/synthesis/analyses/battle-design-analysis-pilot.md)
@@ -169,7 +170,8 @@ local/                  Ignored ROMs, saves, traces, upstream checkouts, and gen
 Research folders group subjects and the existing story chapters. Contracts group responsibilities;
 synthesis separates themes, analyses, milestones and detailed chapters around its gameplay overview.
 The [documentation index](./docs/README.md#folder-map-and-authority) provides the reading routes, and
-Chinese design mirrors preserve the same relative folder hierarchy.
+L0–L2 Chinese design mirrors preserve the same relative folder hierarchy (L3 contracts and detailed
+chapter guides stay English-only).
 
 The tracked `remake/` path now exists for the explicitly authorized bounded Phase 4 implementation.
 It currently contains concrete Domain, Application, Content, and thin Godot layers. Its architecture,

@@ -2,187 +2,17 @@
   "schemaVersion": 1,
   "glossary": {
     "path": "docs/design/glossary.md",
-    "sha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1"
+    "sha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d"
   },
   "mirrorRoot": "docs/design/zh-CN",
   "documents": [
-    {
-      "source": "docs/design/contracts/battle/battle-action-construction.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/battle/battle-action-construction.md",
-      "sourceSha256": "483eea8f2c304d403fe3622c3a24359fe81cf7f3b7f23972dd43e8de80067dae",
-      "mirrorSha256": "094a8dbbfa2782a314c918bccbbeea4f3aaa926f7a9c630ca45c4631477da471",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/battle/battle-ai-decision.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/battle/battle-ai-decision.md",
-      "sourceSha256": "3d318517cc7b9c57c1cf85896de492efb96ba322a38f368847865b38a21ba293",
-      "mirrorSha256": "d50069f60d994d7657782b793dae065bde51d1383cd3fac0c7bea0128a8e634b",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/battle/battle-control-lifecycle.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/battle/battle-control-lifecycle.md",
-      "sourceSha256": "64ee0ea004690859c701e06bdb6824893fc77f8ebbc5436b9b17dd542ae00b7d",
-      "mirrorSha256": "bddb43fd4f792ce2caf528858b1671a269c0a8358fd6acb11b09cd3e19add56e",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/battle/battle-scene-presentation.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/battle/battle-scene-presentation.md",
-      "sourceSha256": "69a7638931a0ca3d0cfd48f45465c57a8238a2cea2f43319417aa3f1c806fe2f",
-      "mirrorSha256": "30227043338b0a4405cda2c8c556bb7cbb3983d8b7cdb3f2eaa0944f55bd7a85",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/battle/battlefield-navigation.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/battle/battlefield-navigation.md",
-      "sourceSha256": "a368733227cde089ffc6bba25a4168934cd7238e382e99da1d0be82a98800a46",
-      "mirrorSha256": "a7f813a9d057363d0989b9dcb94f2d839ddd8f2cac57125a28dabef35ce0ca58",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/battle/combat-resolution.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/battle/combat-resolution.md",
-      "sourceSha256": "640ba9bb817524185ee9d98b8b400c8701b5669f1958efd2e0036000e46b09d3",
-      "mirrorSha256": "b702a39b78e83712694ff77233d287c90200fd5eb685b59b9e42951beaf8c584",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/battle/spell-resolution.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/battle/spell-resolution.md",
-      "sourceSha256": "73d3694aa991c80cd3f8e342356bc676e35a0768425ecdf9f3ec661d24720870",
-      "mirrorSha256": "cdbd5f9343a68d2842d9a2bfe51b5e0d93ad6a1f43f0dd375ee363229f301bb7",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/interface/dialogue-system.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/interface/dialogue-system.md",
-      "sourceSha256": "11a4707e060a0c97bba64eaf89790c1e47f466488349db38bc2244ae5ccc8606",
-      "mirrorSha256": "00fa2453387eb46aa88261c90d87117bd9ade87861a25725e6bd7a1de96eac06",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-24"
-    },
-    {
-      "source": "docs/design/contracts/interface/input-system.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/interface/input-system.md",
-      "sourceSha256": "d43d262c229bb8ef7d1ee119c0e79c0f45319f3f5b5a4fcec2157704d90c6956",
-      "mirrorSha256": "06711a2dd954123877a91c1e102763ffd2b97a6fa9e7e0dea65c8bb5b709bf5d",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/contracts/interface/music-wait-service.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/interface/music-wait-service.md",
-      "sourceSha256": "539cf83fc404254de7c995d7f3750e69c4c622ad114b2af028ecfaffd1985963",
-      "mirrorSha256": "28d08fc282c17ccb559309df91312f5d976108feb1cbdf00c9353bda684e0342",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-24"
-    },
-    {
-      "source": "docs/design/contracts/party/caravan-and-deals-state.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/party/caravan-and-deals-state.md",
-      "sourceSha256": "aefcf899a466c544057bb21c6e51d139ded8289d78d85cc84cfa1af1da4de2f9",
-      "mirrorSha256": "e56b24fb4da9f77fb12deb3ed477fe8c2cc3c74a2f235ebfbbfeaaa346c2573c",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/contracts/party/level-up.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/party/level-up.md",
-      "sourceSha256": "8a34886adc02008bec25ca0048b903fe82dae6cc79541782f6272f35975956b0",
-      "mirrorSha256": "97c83bdff8d783e4e869ef8843de90271ffb23bd59b48e1817e3106c663adfe7",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/party/party-roster-state.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/party/party-roster-state.md",
-      "sourceSha256": "2ef2bf269b1d145ea6ca32d152af235ae7edcd37204279e7384acfef90bb56bc",
-      "mirrorSha256": "80450e4dd9acb1dd3551e2eb20948bb7ee54f9c793effb34717f8493335aebf0",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/party/service-interactions.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/party/service-interactions.md",
-      "sourceSha256": "3497044a171d0dd53b64d26d2e5573f62095e38f396dc9ba6c5f6eda5b883dff",
-      "mirrorSha256": "5f2df43be5e9d2e84ffc588458e0e266a26efe67d655360ae81e028d41f7c0a2",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/contracts/party/spellbook-state.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/party/spellbook-state.md",
-      "sourceSha256": "4dc5210790674fc59ef63f07e45b3ece24c6da72c19935ed3d739cd9ef7d4b67",
-      "mirrorSha256": "fa0ace8a1f5dde4efba577d737865416e8a3662f3fe90992e81e4242275dfe18",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
-    },
-    {
-      "source": "docs/design/contracts/system/save-system.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/system/save-system.md",
-      "sourceSha256": "8405b7a22bfa116ab8425c0d15754dd60fb483a2859b6ce7e3da5f0b24324e6a",
-      "mirrorSha256": "9480f93bc6ac5e599a1ecfa34107bafa4354e4e8c96160939a36502990f58266",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/contracts/world/map-exploration.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/contracts/world/map-exploration.md",
-      "sourceSha256": "a4be315f0cbab36b05c25d1b5189b40f671a040fb6410f6cd8cb871102233c89",
-      "mirrorSha256": "c108cbe3fcb755e6d0887a2d8b5642bb30c0f5c91ded91c596f1672a6981b9c1",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
     {
       "source": "docs/design/design-map.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "d1c694d36821cc2baa26b071a83594039362d03459c20baa299958d9318d2636",
-      "mirrorSha256": "ec10447b958c690ffcf61c2e6196c89a4007fea8e5aef6c6168cfe889dc0f52a",
+      "sourceSha256": "443d84d18627fb092489d45027be0395529e3acde103bec61bf0ffeabeb6a9e9",
+      "mirrorSha256": "caa45fc88539335f0529d40d1e606e199001985ad03db597b5512ba421830616",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-29"
     },
@@ -192,7 +22,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/game-vision.md",
       "sourceSha256": "d4700dee4d1b2816d656128a39dd58e36beb9b80cc6a723ea45cc9a3e043cf7d",
-      "mirrorSha256": "a97f6e553489c94e26eddbdd1551ea89254dd6d132694990bda9c867a17ffd55",
+      "mirrorSha256": "6f861d6a37d01e6fa61907f0bb988e49fa02d2b86c3808898065a84e34dd2129",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-24"
     },
@@ -202,7 +32,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-analysis-pilot.md",
       "sourceSha256": "5360ccf0cd51032aeaaa04c4ba13c8b1c6b64eca1ba45a1263185af0422cbce3",
-      "mirrorSha256": "7e4bc8a412bbbf5111dfc2da617e566b05fe831b10cac6b2022c2925ba6b594b",
+      "mirrorSha256": "c145c7a713814f3762e9dfd6f0ee0dc82ba89c695878424dfc2f39b954ce302d",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-20"
     },
@@ -212,107 +42,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle02-first-contact.md",
       "sourceSha256": "aecbdd448822c26bd32745b626923b7ffb32597456851bb7252f22e28a6e2947",
-      "mirrorSha256": "8030282da7b2697c0fa9925a16dea6d8b40fd758b2ac961fec10aa3fc71f9a6f",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md",
-      "sourceSha256": "e1fa46bbc45367758a7f70773fed0835713a452cb09f4110dca2b06614691457",
-      "mirrorSha256": "9e2c456d0e6d41981fb19d96a0d6d871c3fae695217409c8a1fc0db758ae4a81",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md",
-      "sourceSha256": "2be713319b32468ebc87833862f251ee8d861da486fe90122380aaf672ebc3db",
-      "mirrorSha256": "866b82d90a3f6701b7eae2e8a88543300bcd099d6ebbbeecc465746a4c23fe87",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md",
-      "sourceSha256": "8ec55a956f31d180fc9941e9fcab7da8888c6bd6561bbd2f7c52ae5e75349f3e",
-      "mirrorSha256": "1da4eb2ae52a47aea5f15b0d23c6ae0a548ef2f69a05b983a94197d17c379952",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md",
-      "sourceSha256": "e15453659c51978cb5322165981de737bcd28951b84f0a36913137a291d04ffa",
-      "mirrorSha256": "331ba7d5ca47a982ad57dc7e48e393a82946367681d543088eb1275733e90725",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/battle12-outcomes-through-bedoe-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/battle12-outcomes-through-bedoe-entry.md",
-      "sourceSha256": "de0bef062aa469bedf6b6f2cbf155bc53436d7d52304b2be731df47e1f5c0f0d",
-      "mirrorSha256": "b4bf916d48f05390291b6b363510a03a537a043ef966ff8324ba5bbef8513670",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md",
-      "sourceSha256": "c1d984343c54b6ef4d45479a8ae9ca39746b10753dd286332493f34b94cb82d3",
-      "mirrorSha256": "2b2e4aefb0a09840bc126d2d6931ee2589abf2132bc7035e4869ffd264216e36",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/bedoe-hatchling-flight-and-rescue.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/bedoe-hatchling-flight-and-rescue.md",
-      "sourceSha256": "2ddb43ce19077fc0899642ac6f8deaa67a3a758e74a34a832b683cb10c658de3",
-      "mirrorSha256": "982249567603adc268259ffad12864816854ce017355b41290565bf79e4d5d42",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md",
-      "sourceSha256": "204e9f2ea5a33bffcc5a195b6d406ea453c147588c5ec572c0a7d71a254e97e8",
-      "mirrorSha256": "9bdf26976445e5c9de9bf97c1f687a0cb0ba67c0e0bfc116b9f8fc3513f6713c",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/bedoe-return-through-battle13-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/bedoe-return-through-battle13-admission.md",
-      "sourceSha256": "a12afee9b25f461cc3e9c30d55891cf6e8588e611c07d8a03947bb1c7c27ed32",
-      "mirrorSha256": "0ce73372829ddde11cd480ae350d3473be43a3a1c8305b75cd1f961e028e9cb5",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/bedoe-to-volcanon-audience.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/bedoe-to-volcanon-audience.md",
-      "sourceSha256": "882497cb8ec47aea27d29f9499be831665ae933ee9caae3164dd43800bb7fdfa",
-      "mirrorSha256": "d281afee33dcbfa5e0bf29fec02a2b8c2319448ad4f2478adfd97394ab5cba08",
+      "mirrorSha256": "98cba396a7338a3142595f974ae02ab1701ce9586dbc2066dc99fb4641632d09",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-20"
     },
@@ -322,189 +52,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/chapter-overview.md",
       "sourceSha256": "77a87b1321ae980afe4fe267e56aa2b0a51ed1de8b3eb84365404d7626efd223",
-      "mirrorSha256": "0fc5d2d2c33340bac20f029d336637635ef95b01e18304e6ce6d9898d8071fc3",
+      "mirrorSha256": "637e94a0e0d6b743219fb04b37bace960845b0238dfe2f13c3307dfdd56337f9",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/damaged-ship-plank-through-battle08.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/damaged-ship-plank-through-battle08.md",
-      "sourceSha256": "5bfa0520182535df476444b7c24ad25892ea671e1dec0d32e4ae4a46f0e5f8a5",
-      "mirrorSha256": "931b7bfe95963506f4efa7e217c6b4d4abef17cad130a27df352a26652c5db58",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md",
-      "sourceSha256": "964a0f44ba3e200c144c0ff348d6b3c65f84e251ea90a0079abe1efaea8236ec",
-      "mirrorSha256": "fac780915eeea8847c79a171773a9cf4bb18df7922b6c01f4d9275095eab168a",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md",
-      "sourceSha256": "f834b8bc0ab159a92e100a5f1a4b0b3a22f90617040bfe89c33130a2c8a18b1c",
-      "mirrorSha256": "2417047c07f35d9de63f1f7f478bab021dfc2f910e839b0393b5d258566da429",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/new-granseal-departure-through-battle09.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/new-granseal-departure-through-battle09.md",
-      "sourceSha256": "25262fe6731e0422589345cff06dca16083e15d24de69e36ab5e6fcddfd8a25e",
-      "mirrorSha256": "013740c0d455fcdbb2718c3b48fa4953021677ec6121442a82fd6395cefb12d9",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/new-granseal-town-through-peter-introduction.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/new-granseal-town-through-peter-introduction.md",
-      "sourceSha256": "677d567f60fbcdf942bb654ffac09d14e0584d1634549b32cc38b5b6e56fa1ee",
-      "mirrorSha256": "065a027ea4437cdf0a3b1f0716130b5cc34375eaa4c52e27dfe20b360cb03ac3",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md",
-      "sourceSha256": "761427d457e6d589d42b7f697ed3090f03970ff82fc954f830d24209c80a7c39",
-      "mirrorSha256": "4215c1c740c359ea6e2e835b25d8356bceb5ab9434b89978e6dd42e3e4e1c1be",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/polca-departure-through-luke-recruitment.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/polca-departure-through-luke-recruitment.md",
-      "sourceSha256": "4f663bb664476be075775eeaf8aec58947e9bf172faf4dd97f215cc22c7b2a67",
-      "mirrorSha256": "7675730d20269b3636d6820312b7a6ae266b84b5b82e6331f058ce7172d730ed",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/polca-fairy-through-battle12-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/polca-fairy-through-battle12-admission.md",
-      "sourceSha256": "01bcb2c1b2489b462c575ea72e2fab0dcfea2cfcea3d9d7ad2d8b67f0e10b0e5",
-      "mirrorSha256": "c44b81fdaa7f366796b24e10945470b9248a4bfc85c14bb81c6fda2904b57db0",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/polca-oddler-choice-and-following.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/polca-oddler-choice-and-following.md",
-      "sourceSha256": "56de0410e43aa690f535f822851f6030a1f9e0002b78254d5990251633aba498",
-      "mirrorSha256": "df74528c9f72efa683c6b58bf4c9bf8c2ca360dc164d6467f84ab1ef39107aaf",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md",
-      "sourceSha256": "ff107056ce5d2a98d4724d5a8bf284421df69ee42affe02ed681c4d2b8222561",
-      "mirrorSha256": "9a217f57cc8171152bf032d2660b742f9ad4ab06d4632aa52da4d67d7385ae7a",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/eastern-parmecia/volcanon-return-through-bedoe-king-choice.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/volcanon-return-through-bedoe-king-choice.md",
-      "sourceSha256": "9ebad52d1307b9a71a7876e44b752123859806835018234fe208e3d221b1f9ff",
-      "mirrorSha256": "426cafc8e86b8e1d310e8f92613d32cf5868a88feed030f5e14461cda71603e0",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/battle01-return-through-battle02.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/battle01-return-through-battle02.md",
-      "sourceSha256": "810afc6c6736cbcb5d1ddf8c9d7c7eeb741ac74f9f081ce6dd50f7bbc279d1cd",
-      "mirrorSha256": "67ea438efc3e10a7597aee6036e40080e8301d7f48327900b5f158773c64cf9c",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/battle02-outcome-through-battle03.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/battle02-outcome-through-battle03.md",
-      "sourceSha256": "f740f4dd44ee94e6c16258b9d1d430deaa033dfc1a2efeb6da6ee455389a6b0a",
-      "mirrorSha256": "213f1b2f7edaf86cd318325c32fa9b2bcc92ba310285ca9c66f8ee8825905445",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/battle03-outcome-through-battle04.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/battle03-outcome-through-battle04.md",
-      "sourceSha256": "0324950d44012d624aaf6b1793b5c6a280b1506a1ed2183a37a7c0c490940fc8",
-      "mirrorSha256": "06a0531268d90e33839683c77475169b7eafe07986a036f75ca291c8410fada0",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/battle04-outcomes-through-battle05.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/battle04-outcomes-through-battle05.md",
-      "sourceSha256": "e50dd0fc5d165fa68a6c7ec3565ecff32e327a523ac00c190d1b5c844e636240",
-      "mirrorSha256": "bb0bc2a6fddd08dc284614e9d296372c30dd3f15c65c7348974cc9aa341568ee",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/battle05-outcomes-through-battle06.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/battle05-outcomes-through-battle06.md",
-      "sourceSha256": "a6e95fb0d61928694efc9913f61fd34d60c7799fd7ab3baaf9a0236376d0f34e",
-      "mirrorSha256": "3844919f2dcfadaecab35bd52731687b9b6c5e921b389d1ff65a30fe17bb6875",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/battle06-outcomes-through-battle07.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/battle06-outcomes-through-battle07.md",
-      "sourceSha256": "d0464139d07271a69513a9777d10f4be1a6773a30ddca26787e82db22658126d",
-      "mirrorSha256": "947d0a3e30babf98a5b10960f6ab7587f5822e25e2d81261d3f596cbfb23376a",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/battle07-outcomes-and-aftermath.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/battle07-outcomes-and-aftermath.md",
-      "sourceSha256": "530737adfbb4e55003607d83c0bed15ea6d4fe1ec8e0bcabba0d8c1dffe3bd72",
-      "mirrorSha256": "c96d076571a4d2de5cf3e246cc9faad5a39141f1c033f2a754d9a72d6a82c5cd",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
     },
     {
       "source": "docs/design/synthesis/chapters/grans-opening/chapter-overview.md",
@@ -512,139 +62,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/chapter-overview.md",
       "sourceSha256": "a7f9e46438095bc82a40bf2ad84ff5857e41a6450e169ee39697a2cd3a8c62ad",
-      "mirrorSha256": "4506f1748ce2d5673a4d7048872c1ba9238dd5fc2d07afa314d6f59b1f8beea2",
+      "mirrorSha256": "9d221ef313ec2044dd4b79c2fa95454a0b385a072d6dee506c76f6b759ca701f",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/earthquake-town-through-docks-departure.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/earthquake-town-through-docks-departure.md",
-      "sourceSha256": "d7718978b0dad3ed37ee5ed8b161ab5c0ab1edde6bbe140f0e76a7c81627e23c",
-      "mirrorSha256": "a361c1ee1d523a15aae1785e76fbb14c6c6f9bc77d517783974e54dac518d719",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/opening-through-battle01.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/opening-through-battle01.md",
-      "sourceSha256": "27584336cbc676623fc94cba5a0b850b4038f005e6091fd9a4a3af044a6bf002",
-      "mirrorSha256": "aea15a712cd9888fe8b5e78b03017389f14432376ce41979461fb342724c3b0d",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/post-tower-return-through-earthquake-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/post-tower-return-through-earthquake-entry.md",
-      "sourceSha256": "46d5f5ceba6698bee6c6c106f68846d8d9aec55a66bceb242a46f42199d9dd3c",
-      "mirrorSha256": "11374807760d5c05254c26901a13196a36cce1f237640981d9388ccd0b34064c",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/grans-opening/voyage-through-damaged-ship-control.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/voyage-through-damaged-ship-control.md",
-      "sourceSha256": "9e04b2bd7b1818ee95c9d2d7a0b75814ee3f7cf83e1add4e41f10ddbeb86250e",
-      "mirrorSha256": "21868f15f8abb0684732a2cc72f61b8f461012a2d27847d4be1f17b1c5278056",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle24-outcomes-through-north-cliff-preparation.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle24-outcomes-through-north-cliff-preparation.md",
-      "sourceSha256": "644912bc185bf19331fbec6a8e95760c1ef57157011d58402f70fdea51756e51",
-      "mirrorSha256": "238821d83fbe8b39652be4c41495a7655eabd2d1609848ad3be6d8485dce472e",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle25-outcomes-through-ketto-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle25-outcomes-through-ketto-entry.md",
-      "sourceSha256": "4f4134cf62f3b1f949904d33d77fe3c2625bd8a654e011e92948359e4fc2f092",
-      "mirrorSha256": "1e139f1322b3baa34665760bb9872026824d7c62134f87546dc5a82f30fa05b8",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md",
-      "sourceSha256": "67cd5035319534ad8285c151c7f6d779bb901e93923046c0f0905d3c81eed644",
-      "mirrorSha256": "59abf91e7a685f70a2987091d1808a2e298d5556548aa0e7b1a02249ddb9c174",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle26-admission-and-geshp-confrontation.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle26-admission-and-geshp-confrontation.md",
-      "sourceSha256": "f4379de219c400150553759c534ba8584dbf8121c97a686b6c5055948a637da4",
-      "mirrorSha256": "23ce38c33604beb35f2ca1e16580d41d48a669ca3efc82a495df2cd0c936cd07",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle26-initialization-and-roster.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle26-initialization-and-roster.md",
-      "sourceSha256": "609615a74a0bea87b1cb3f28ad43f15d523c45fba7ba91028304c27d52133b74",
-      "mirrorSha256": "2f8118f75d9b300125ef9a12f8754d2454b0d610608cbfe6d5f317e6578352eb",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle26-outcomes-and-higins-recruitment.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle26-outcomes-and-higins-recruitment.md",
-      "sourceSha256": "a2d2c9c76ee61cf0a7c0fb152c48d7937783e7c3d42d8504acb66c17e333dd5a",
-      "mirrorSha256": "fae0a582a86eb61f0e19f083238d1adc4cde3e3b8622d1174c6988deeeb7c863",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle26-return-through-pacalon-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle26-return-through-pacalon-entry.md",
-      "sourceSha256": "baf8d2194c3e98d39a0f99b5615bf6a024b90a307f099b475192a5ce35f59e29",
-      "mirrorSha256": "105544d73eee34bdff5c5e7dcfd4ca24c2a945d009f0854862a7a3e1a575a1a4",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle27-activation-and-first-turn-dispatch.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle27-activation-and-first-turn-dispatch.md",
-      "sourceSha256": "c9a2aa183074a79efdcb2996e9c52c188ce9f31976ded2c3e9c8aca5736b75b2",
-      "mirrorSha256": "ff0f76b6911db0cedc5271cdb28e798569e9ece28b45f46993fe9154572a5fd6",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/battle27-initialization-and-opening.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/battle27-initialization-and-opening.md",
-      "sourceSha256": "d7077f0340dcc97cb95f3f48d8c6e6e879d8caf1f2d5360ced2e5a2c10a799b3",
-      "mirrorSha256": "46a1125cb99210a2dba21a6221e3d1198c29e916d7ee01b77501b13b4951cfe6",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
     },
     {
       "source": "docs/design/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
@@ -652,219 +72,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
       "sourceSha256": "731e702d4d51802823caeaaa3489e241186a798dd53ad4eaccd74ee8ddaef63a",
-      "mirrorSha256": "b4b7bdf540d2a3b7d172370e8d48d18f52dd59a1d553e3223694a51ba01a3842",
+      "mirrorSha256": "e5b8f734a0d5e19dba7fcd9dc6c761e11b6737dc327bafa1ca170d1be819ce98",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/ketto-interactions-and-merchant-relocation.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/ketto-interactions-and-merchant-relocation.md",
-      "sourceSha256": "c1a444c08296c0de2bb3c4f9b7ef84b916e44921e7377a28491192362b045afd",
-      "mirrorSha256": "21b072ec82e8d9c5eeebd5db2472911b000030a57e52a0597ea136e1e1bda657",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/new-granseal-departure-through-battle24-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/new-granseal-departure-through-battle24-admission.md",
-      "sourceSha256": "12315fc322870cc37f598f5a9d015d5b8d323c33334fed751e64205d600e01bb",
-      "mirrorSha256": "c28e8cc11c741a3ef2ae865805bcae56dedf08cd18b7eb7174e7ef9d28ee5b61",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/new-granseal-inventor-and-dynamite-gift.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/new-granseal-inventor-and-dynamite-gift.md",
-      "sourceSha256": "6bcb253873ef17fa0e4560f854c95903f1864a736aa10c270ca946d489dbdd73",
-      "mirrorSha256": "243fdb7763120a700ebc10fe3216c88f1ed5ff9cb7228796a79d149e75fc5c75",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/new-granseal-janet-recruitment-and-departure.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/new-granseal-janet-recruitment-and-departure.md",
-      "sourceSha256": "c95347c5bc2d33ebce8e01345922885b1c6263d5d34e60de1a0e5caf1b103f7f",
-      "mirrorSha256": "64547710500fe9aa908c6c3253487492b9fcb3500a38a605ba667075d80fc472",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/new-granseal-return-and-astral-following.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/new-granseal-return-and-astral-following.md",
-      "sourceSha256": "cbe93ffef4c92b45d8ce45d5d943cc4bbea0aa3e8bd1920ab34504213da41a8f",
-      "mirrorSha256": "03ebfae3bf521791678d181d0aa8e7c626409d9b4f4c0a4a82c52baf849ec359",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/north-cliff-entry-through-battle25-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/north-cliff-entry-through-battle25-admission.md",
-      "sourceSha256": "fea15fb649ba999def269e988f6af561a8b62aab7e185f955c9f3feedcf22406",
-      "mirrorSha256": "e120788a380439217b0eb57f8ac6b12b0fe44f9e16876ad197e6339cc5ac22af",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/north-cliff-opening-and-rohde-recruitment.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/north-cliff-opening-and-rohde-recruitment.md",
-      "sourceSha256": "32a7318517f2f591b327bb4058eb1a02cc598689271c16b2e14dc18a72f4e56e",
-      "mirrorSha256": "6d6c1a80bfaa88ffa9091cc697e73da4862859d3bc35d4f19cfc219b2b8ea1af",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/pacalon-castle-entry-and-first-visit.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/pacalon-castle-entry-and-first-visit.md",
-      "sourceSha256": "561c2e672d3b26151d227c04ab85b187bee785f5abfcf4e6f5683f83da403130",
-      "mirrorSha256": "118158b85c81ddebf3ecd2c574a76de08d227c860af392137cbd369c2c0c78b6",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md",
-      "sourceSha256": "a6ecd362ab5380a21efd5070ca94c85152e82fc73fdfa5dbcb5b3c6333d69f46",
-      "mirrorSha256": "604b92afb4fe91a0249f2a9b256d953497d44f4a9ea09879a492116e5d6a3ebc",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md",
-      "sourceSha256": "86ecf0e27f55d9af80a0791c51c6682d76cf60ab7e06ada581d01be8359db69f",
-      "mirrorSha256": "3df9fdcd461e07aee69bb0040d0ce94efb88df049d3c3aab9d920a62d7d86525",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md",
-      "sourceSha256": "514c06a77e2021324d7dbc485684bdd71a03c13b2e01858b2c48b54382296725",
-      "mirrorSha256": "7d16b030e1770ad5d146cbd1cb8eb7d02c5f0f78678a2da489545dd4d76a6f02",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md",
-      "sourceSha256": "745c841bc95514dd9d6e87ed91dcc6ba3100d648aaea320becf28272e77afb8a",
-      "mirrorSha256": "edde5b19eb9073a849b2031ad06b1614bd7d4af18ab7c5b1d53e7bdf2dc89173",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md",
-      "sourceSha256": "bb83e5c5d85aabdef512e5b44ce1a5b49e360fb3771a55a8193bf5d8b68f297a",
-      "mirrorSha256": "bbb981b9d56439439b55ab859733bc58e01f730654f35eadd60cebd89cacaaf0",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle20-outcomes-and-elric-recruitment.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle20-outcomes-and-elric-recruitment.md",
-      "sourceSha256": "003cffa01bafc8becd2041a607b3c5ee1c0af0644540fefc67dbe44122abfd77",
-      "mirrorSha256": "b4ad4b13fb4d72b8e2f8f751f1ef5191bc4814c6afbcf034cfe1ea53519e4a61",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle21-opening-and-initial-roster.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle21-opening-and-initial-roster.md",
-      "sourceSha256": "df9c3d8f9b5887b8baab3443563a635a56ee983093795d4c30ae519f394dba59",
-      "mirrorSha256": "67a78ad9f03805f2351b961ba10cbe1addf0afb6ac04ead491c69a5ef2c9faf0",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle21-outcomes-and-devils-tail-return.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle21-outcomes-and-devils-tail-return.md",
-      "sourceSha256": "5184b6777468b9312b6ee51ac84f3bca0116e246aa130b7f6310b95d5200e50c",
-      "mirrorSha256": "608f08c42a58b248e9bbd2766358fa104891ac250a534d29066966bc06c60428",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle22-initialization-and-roster.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle22-initialization-and-roster.md",
-      "sourceSha256": "656048c855b8f63e733cfb7c12078e9fb0ebf1f44ac4a49b5503f08807e19117",
-      "mirrorSha256": "1e11d8c98269299c37b592e666bacec6776cf1bcf7cb48dd3fdb83c829e013b2",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle22-outcomes-and-desktop-return.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle22-outcomes-and-desktop-return.md",
-      "sourceSha256": "8eb073f5696fd3fe3574c7e82672aed949b9a8a453bbbd84ab4147a78c84fa3d",
-      "mirrorSha256": "1c7fed52842940c8d2d23f443045c9770fb3e8f60ad3c71baa17449c16c9ca79",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle23-initialization-and-roster.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle23-initialization-and-roster.md",
-      "sourceSha256": "c854011506723b664c5acf33e6925fc51c0d909464cfcab5ec292694b82201c9",
-      "mirrorSha256": "2f4e743aa7fb80c470e4187c6cb533100cae292f58aff3fa4bea31cb506c2cd6",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/battle23-outcomes-and-burrow-return.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/battle23-outcomes-and-burrow-return.md",
-      "sourceSha256": "90b1fc2c7c0b6221b5d4406d4bb49f9845413083cd3d22571d3184e215c615c9",
-      "mirrorSha256": "650d3fe0c5560a592a8353b3deabc5fb019bba59e1d8b74b3f68787ae96e401e",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md",
-      "sourceSha256": "82cfb41171d1cfe3b37c04444309d4254295772d843530d4b0e5ed32ad5d4900",
-      "mirrorSha256": "b2f1110a0a170f91aeb58c087d350e603d019b5b870c1e3b3eb4607f8ebd15fd",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
     },
     {
       "source": "docs/design/synthesis/chapters/southern-travel-creed/chapter-overview.md",
@@ -872,269 +82,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/chapter-overview.md",
       "sourceSha256": "f87e97b6ed9d4a21914b907ae2b7e18f91f44d5031ef8b461795ef3b62a798fd",
-      "mirrorSha256": "b0939c5320bc29ff330bf1f1c33460e4addd1aad3226fd5831a78732eb77445b",
+      "mirrorSha256": "309622df1b750785137590db664f278b8886e28cfd07bdc32acf8d6f4a93d795",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/cotton-balloon-through-floor-world-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/cotton-balloon-through-floor-world-entry.md",
-      "sourceSha256": "282836f7ba6cd92645c9846a0c28642eaa794051c7f8d6045b146d76f7b511ae",
-      "mirrorSha256": "c8ca6704dc0c121fdb85c2e14029eaaf6e4bbdd29df4f1515175319d6fa73778",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/creed-departure-dwarf-recovery-and-cannon-gift.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/creed-departure-dwarf-recovery-and-cannon-gift.md",
-      "sourceSha256": "a0bf5bfbd79c5a700c68ce1c6cc921bee2fe0e3f0a5ba10f66e3608ea2cee19f",
-      "mirrorSha256": "2f94bf2d8320a74bc1e504711ed4e16c1ace754bbd1073a6c3d97b96d4987db9",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/creed-magic-door-and-desktop-transfer.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/creed-magic-door-and-desktop-transfer.md",
-      "sourceSha256": "da0645a0b33ae08f2f01014b7a7cdfa7725c64785ef0069220a46c1073cea810",
-      "mirrorSha256": "442156aeddfd52dab29821d295c26e03727599cc3f7f4dfcf68ff9d909d926ca",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/creed-mansion-entry-and-first-goliath-scene.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/creed-mansion-entry-and-first-goliath-scene.md",
-      "sourceSha256": "1d026435b9fc4d3c5c694d04b81fe6bc558a85bf105fe3ac648740913d11d35d",
-      "mirrorSha256": "1405344b2e9b13c785930eed1fb9fa8a318c7688b9c6f4d1dd363ffe02fb6224",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/creed-restoration-and-basement-departure.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/creed-restoration-and-basement-departure.md",
-      "sourceSha256": "d7164346f0846134040d1ebcb7dc5070008cec0ca440b60b0ba46ada032937eb",
-      "mirrorSha256": "e865c5526b10cfeaa3a962187d297bf7f76eabff95e78f70158f3b22b2d0c622",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/creed-return-fairy-and-recruitment-choices.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/creed-return-fairy-and-recruitment-choices.md",
-      "sourceSha256": "7c4295d225d6d4077e9f02ba9feee3ab49599d5a3b8abfb6160c259a7d960374",
-      "mirrorSha256": "b3b9e743ab2ae1d46f7eb46a77219db9874636ce3704316fbd73f4e947d2fb7c",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md",
-      "sourceSha256": "2a1157dfe714f8cb5e10384e911b16674ea1825da64a2ecb0510d05599d71e07",
-      "mirrorSha256": "dbec236038701bb6237362b550fc9047615895f60fe997d8dae9e862d33c54bd",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/desktop-kingdom-interactions-through-battle22-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/desktop-kingdom-interactions-through-battle22-entry.md",
-      "sourceSha256": "77e6ae22dd8b4af41a8689f7dd9836abc31d57b19ba3a0e180a2d5bcfd4f232b",
-      "mirrorSha256": "e664d45c6f132f44938e9c1aa97839180dc390e2b56e2a19bc66d73afdd96916",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md",
-      "sourceSha256": "f548c3145d4bdadc68753257cb3b47754c9646f8147b1f7493b4e4d15b16ab45",
-      "mirrorSha256": "235c992506ab2c7251ceea192df2b891c4c01c945691fa7bb325b11e5bb023b0",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/elven-village-departure-through-harpy-pond-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/elven-village-departure-through-harpy-pond-entry.md",
-      "sourceSha256": "dfcf9e6e6c141f2cd8b50c6e8984d3cfa1917f2a1de60105702c9d2d783b9e36",
-      "mirrorSha256": "b1d30407bfbcb66a5fd595ab5dd443a28e4f7bd01acc8dfa8d4091f550c0df9b",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/evil-spirit-consultation-and-zone-return.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/evil-spirit-consultation-and-zone-return.md",
-      "sourceSha256": "ff1780ac6c9086ccf6febac96a8b5259ac84a2bd6129861adeab6e23163e8e8f",
-      "mirrorSha256": "48584d523cf58df3a217217a624033572d6d9785163e7105b830539ca409ddf6",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/evil-spirit-shrine-entry-and-scene-admission.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/evil-spirit-shrine-entry-and-scene-admission.md",
-      "sourceSha256": "c627c77de69580a1c13d21fc1602a565c1cbbc0bc69758ed8b558618cd879e04",
-      "mirrorSha256": "fde0d6ea1ad6ef00f57ce97b8e10252c87a211515384ee653da31277c8505b9c",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/fairy-cave-exploration-and-devils-tail-return.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/fairy-cave-exploration-and-devils-tail-return.md",
-      "sourceSha256": "ad8eeecdc8cbebf1cbaf7b158169cdd126a4a9be1f5af8c2ae1d71c3c3e55415",
-      "mirrorSha256": "f14ae285f4ddc39609047a54cc637282c5bbc358862d6081734a1e0b6cc7f499",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/floor-world-first-arrival.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/floor-world-first-arrival.md",
-      "sourceSha256": "0f9ff0647578cc89b10c1f1533e11abc6e297e820397d48dd608e6b8a0ec2203",
-      "mirrorSha256": "71fd4e2672c3e5d49cb1160ece04e14d1b2944d79b80ec76c2aa9e5e97ed435c",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/floor-world-interactions-and-exits.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/floor-world-interactions-and-exits.md",
-      "sourceSha256": "b4d710b6406911be4b049160d63148f1d6c83bd209e3f87c53bb3bbba6c881d9",
-      "mirrorSha256": "e9de1a65f54bd429ba31811c22c413eb30df0fb7db7b3c894c90f60b4da00b26",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/harpy-pond-approach-through-battle20-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/harpy-pond-approach-through-battle20-entry.md",
-      "sourceSha256": "522f8f0c219716a7cb088a8cbd05b35ed469ef815100e8373a65e7369f11f94b",
-      "mirrorSha256": "96c2dbd3f143b70e7e3b5ef492fcb9cf990ce06fa155a344af26beec5f06745d",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/harpy-pond-departure-through-fairy-cave-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/harpy-pond-departure-through-fairy-cave-entry.md",
-      "sourceSha256": "c0603b6ff709eead4cc7caee048c3d1408fca111da57aa3b44a8786307c58104",
-      "mirrorSha256": "6316ee910ee0e2ac18a0b47af7a0cfd788d840d56832c5313b90b11e8c8a9fa8",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md",
-      "sourceSha256": "26353b43d070c15d9e245535f29e4e36908d2ffecb714ec42011b39319aae39d",
-      "mirrorSha256": "045ad6ae17d39e913482ed928fef78d079a9f81842dfb3177514aeee33a44828",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md",
-      "sourceSha256": "a67f952d975b8bf47b240ed00a3ea4aede9caa3873470aa972d2b9fa0a2e31be",
-      "mirrorSha256": "083bd7c94f64a0ad0cf28cbefe3a5d7aab5b4b79ffc2765b5234cb1fd435cb36",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/hassan-rick-recruitment.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/hassan-rick-recruitment.md",
-      "sourceSha256": "a820808e6bdf7f7014dc1a4dbf8c22571a8efb5bc442fc5c453903188b25bfe3",
-      "mirrorSha256": "531045b97d6baeb3c801616d1ec29bff517264c1607a0d1f4e6f88e7b0c9be45",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/oddler-stays-and-fairy-handoff.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/oddler-stays-and-fairy-handoff.md",
-      "sourceSha256": "935356e7ee3741031343e25ad4b9e2b80fc5432a866a819fc7def80a5d4f5f4a",
-      "mirrorSha256": "e52aee8cb0aec0cf75a8dcc4ed540f6854c85f6dcb7ec3520135377f490d5fc2",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md",
-      "sourceSha256": "34f826eec9df6b18b049fcae14f19f6b59427a95a23ecc0519333fe20a96c0f3",
-      "mirrorSha256": "2b965172044d9b57515864529a006071ca3d5baec66eb1ffe0f523b55494b6d8",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md",
-      "sourceSha256": "82c1b25141dc7be78640429b75a535ea9fe05bd7d7a12bcde1ea031aa02bc720",
-      "mirrorSha256": "66be4ccd80c9713d11eba34f651aee7ea7f1e4dca0121d2b0faaa4988369ca93",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md",
-      "sourceSha256": "24c2ec248013d02c5682ba8219f6f77e5870291b61c7ecb5971c8eca7ced615d",
-      "mirrorSha256": "5dfee3c03fb4607a0ce97280ed26d1e40127c204ff740b5005bdf6391e7d6f35",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/southwest-parmecia-through-taros-battle18-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/southwest-parmecia-through-taros-battle18-entry.md",
-      "sourceSha256": "4e8ba53e42d7fe1ce79f35fe1b7284fe70f9abbe6e79ecd5eb5a998870772633",
-      "mirrorSha256": "65480e10da6b58df6c0b639ecf057c5e03ef53f98da3dd09533754c2a25952c6",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
-    },
-    {
-      "source": "docs/design/synthesis/chapters/southern-travel-creed/willard-burrow-through-battle23-entry.md",
-      "status": "translated",
-      "scope": "design-excerpt",
-      "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/willard-burrow-through-battle23-entry.md",
-      "sourceSha256": "4d470a1abe598c60ccecc86a4454601ca0ea8ebbe2410c58dfaa408e42205d93",
-      "mirrorSha256": "3ef3f2195afe947cdeaa7e284a381c75b3b0c3b9c6c3063ce51933f060be568e",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
     },
     {
       "source": "docs/design/synthesis/gameplay-overview.md",
@@ -1142,7 +92,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/gameplay-overview.md",
       "sourceSha256": "455c05172690589793966a467dc43f4faa3942afea5891cebc3cec8686058e05",
-      "mirrorSha256": "64d24d3fe14ff51069fcaa0432f59a80bcb695a015c29ad206df21a01f1cd68b",
+      "mirrorSha256": "d36064022597e680ec13edb789aec966c15d2fed3ecd3059f9d91958d93a4831",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-24"
     },
@@ -1161,7 +111,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/battle-numbers.md",
       "sourceSha256": "1b32811ddf023e512b457e4dd214fb56858e6714029daa230f7f4f38a0bcb2e1",
-      "mirrorSha256": "fd1052c7484e8e32b1d911864d3724abf24e92f2d089a46ad1e72572e73df056",
+      "mirrorSha256": "4cf9fe6040c9d2daaf10cb139a494e44e8dbabf4a76907688a193316b78c7591",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-29"
     },
@@ -1181,7 +131,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/map-design-principles.md",
       "sourceSha256": "6800c2404f53543deaf110b1754c24fd3a0f34b38a83a2c5e8b630863cc26a16",
-      "mirrorSha256": "106691821ea73084c7fecb263d705de113004f552dab9e12a2f14103c84d0f25",
+      "mirrorSha256": "5733a0926353a40c9ff34f53e5b9a00202bef558b1119a439f2325339eeb1f0f",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-24"
     },
@@ -1191,7 +141,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/progression-and-economy.md",
       "sourceSha256": "39a3c32d4596a4d46186de0042f071c38a2b2158ba7501d7bd7ee24651c42b7c",
-      "mirrorSha256": "b458c5126f123306f553b85479401e9179a06513120324e7314227dc0b030034",
+      "mirrorSha256": "c766a38686d08d3efe427f1aa8330779aef55ff30467d7eedb1041c573d3d4d1",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
     },
@@ -1201,7 +151,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
       "sourceSha256": "ff519d10dda1057b3c54c345b4bf0cec8a267e1aca05b504ccf3d0715e4b196c",
-      "mirrorSha256": "4cdaf33f284b2b13c576103ad62f7882df31c2eb1e1e16b8ef1c23ee9fba519c",
+      "mirrorSha256": "a9acf9b99627c5b67d03ad42149331890a656d41508b315a9563b866391bafe7",
       "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
       "translatedDate": "2026-11-20"
     },
@@ -1211,7 +161,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/tactical-battle-loop.md",
       "sourceSha256": "729ba31164a7633b32d67d5fa58d9417951f7a3b07afa314dc664e0c2d25c4f2",
-      "mirrorSha256": "7a8767918e68e2e653162ed17a21797f8f09b4ef437166f232c2f11ec24c077d",
+      "mirrorSha256": "a16bc6fcbd6d89a4d7a18424d4ccc37d3d5f819908b1d95f3301b9bbada72232",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-28"
     },
@@ -1220,7 +170,7 @@
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/ui-and-modernization.md",
       "sourceSha256": "aadcd1b408987d6f45715cfd24a68f8dac597a37bff353e780eb7b20eb057a3d",
-      "mirrorSha256": "2ccfb45c73631096e0d9c4e56402b5e1e81b1938e2a0dd18786182b474cbce0b",
+      "mirrorSha256": "34fd9a2f0a8a8f162a9d22e1c0b65486417ac58e1515ea0ce0050ed90e6f9e26",
       "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
       "translatedDate": "2026-11-29"
     }

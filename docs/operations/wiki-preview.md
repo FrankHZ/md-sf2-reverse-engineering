@@ -1,9 +1,10 @@
 # Preview and Publish the Design Wiki
 
-Publish L0–L3 Chinese design from an accepted first-parent `origin/main` commit. The Wiki's
-[design map](../design/zh-CN/design-map.md) connects vision, overall gameplay, system design,
-and mechanism rules. `Home` introduces the remake and reader routes first; source links, full
-commit identity, and issue-feedback links live in a compact footer on each page.
+Publish L0–L2 Chinese design from an accepted first-parent `origin/main` commit. The Wiki's
+[design map](../design/zh-CN/design-map.md) connects vision, overall gameplay, and L2 system design
+directly to canonical English L3 mechanism contracts and evidence in the main repository. `Home`
+introduces the remake and reader routes first; source links, full commit identity, and
+issue-feedback links live in a compact footer on each page.
 
 The [scope agreement](../design/documentation-roadmap.md#design-and-support-scope) keeps research,
 ROM/source mechanics, configuration tables, implementation, and acceptance ledgers at their
@@ -53,9 +54,9 @@ $diff = Join-Path $candidate 'preview.diff'
 
 The preview writes candidate Markdown and `preview.diff` under ignored `local/wiki-preview-*/`.
 Read `Home.md`, `_Sidebar.md`, `Design-Documentation.md`, and each body page for readability,
-L0–L3 navigation, compact source footers, Chinese design links, English source links, anchors,
-full source SHA, and unintended deletions. An empty diff means the selected source is already
-published at the selected base.
+L0–L2 navigation, compact source footers, Chinese L0–L2 design links, direct English L3/source
+links, anchors, full source SHA, and unintended deletions. An empty diff means the selected source
+is already published at the selected base.
 
 ```powershell
 if ((Get-Item -LiteralPath $diff).Length) {
@@ -89,9 +90,9 @@ Inspect `Home.md`, `_Sidebar.md`, and body pages from `$reader`, then repeat the
 ## Managed pages and candidate rehearsal boundary
 
 `Home`, `_Sidebar`, and `Design-Documentation` are fixed managed entries. The body
-[mapping](wiki-mirrors.tsv) lists the **10** tracked Chinese L0–L3 design pages (**13** managed
+[mapping](wiki-mirrors.tsv) lists the **9** tracked Chinese L0–L2 design pages (**12** managed
 pages total with the three fixed entries), each with its stable Wiki title and Chinese navigation
-label in L0 → L1 → L2 → L3 order:
+label in L0 → L1 → L2 order:
 
 - `Remake-Vision` (`L0 · 重制愿景`)
 - `Gameplay-Overview` (`L1 · 玩法总览`)
@@ -102,12 +103,12 @@ label in L0 → L1 → L2 → L3 order:
 - `UI-and-Modernization` (`L2 · 界面、交互与现代化体验`)
 - `Art-and-Audio` (`L2 · 音画体验与双画质模式`)
 - `Engine-Content-and-Debug` (`L2 · 现代引擎、内容协作与调试支持`)
-- `Map-Exploration-Contract` (`L3 · 地图探索`)
 
 Chapter overviews (`story-progression.md` and `chapters/*/chapter-overview.md` under `#2366`, whose
-second half remains deferred), remaining L3 mechanism contracts, and unreviewed or pending topics
-stay linked from `Design-Documentation` and `Home` to the main repository rather than being
-published prematurely.
+second half remains deferred), canonical English L3 mechanism contracts (the former L3 excerpt
+`Map-Exploration-Contract` is retired under `#2468`), and unreviewed or pending topics stay linked
+from `Design-Documentation` and `Home` to the main repository rather than being published
+prematurely.
 
 **Candidate rehearsal and publication responsibility boundary:** `Source` strictly requires
 `--source` to be on the fetched `origin/main` first-parent history and reads `wiki-mirrors.tsv` and

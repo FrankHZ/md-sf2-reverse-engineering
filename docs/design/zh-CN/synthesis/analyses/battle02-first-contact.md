@@ -11,4 +11,4 @@
 | 平原 `(11,13)` | 5 | 每次 4 | 剩 1 HP，可获治疗 |
 | 道路 `(10,12)` | 5 | 每次 5 | 倒下 |
 
-两处格子在该假设下均有可行的近战接近；Sarah 的治疗也需选择可达格，并在适用的治疗窗口行动。Jaha 第一次普通命中留下 5 HP，其他行动可以结束交战或改变敌人威胁。若 Jaha 的一次出手未命中，Rat 可能赶在治疗前打第二次。Sarah 可在两击之间恢复第一击的损失；若她在第二击后才行动，平原的 Jaha 尚可吃到治疗，道路上的已倒下。HEAL 1 最多恢复缺失 HP，耗费 3 MP 和一个行动。Rat 也可从合法路径攻击 Sarah；自然移动与目标仍为**未知**。参阅[战场寻路](../../contracts/battle/battlefield-navigation.md)、[物理交战](../../contracts/battle/combat-resolution.md)与[接敌的假设和其余威胁（英文源）](../../../synthesis/analyses/battle02-first-contact.md#choice-cost-and-remaining-threats)。
+两处格子在该假设下均有可行的近战接近；Sarah 的治疗也需选择可达格，并在适用的治疗窗口行动。Jaha 第一次普通命中留下 5 HP，其他行动可以结束交战或改变敌人威胁。若 Jaha 的一次出手未命中，Rat 可能赶在治疗前打第二次。Sarah 可在两击之间恢复第一击的损失；若她在第二击后才行动，平原的 Jaha 尚可吃到治疗，道路上的已倒下。HEAL 1 最多恢复缺失 HP，耗费 3 MP 和一个行动。Rat 也可从合法路径攻击 Sarah；自然移动与目标仍为**未知**。参阅[战场寻路（英文源）](../../../contracts/battle/battlefield-navigation.md)、[物理交战（英文源）](../../../contracts/battle/combat-resolution.md)与[接敌的假设和其余威胁（英文源）](../../../synthesis/analyses/battle02-first-contact.md#choice-cost-and-remaining-threats)。

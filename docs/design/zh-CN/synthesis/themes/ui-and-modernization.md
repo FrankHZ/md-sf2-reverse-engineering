@@ -86,9 +86,9 @@
 - **相邻 L2 主题入口：**
   [音画体验与双画质模式](art-and-audio.md) ·
   [现代引擎、内容协作与调试支持](engine-content-and-debug.md)。
-- **原版机制契约（与重制现代化分立）：**
-  [输入系统](../../contracts/interface/input-system.md) ·
-  [对话系统](../../contracts/interface/dialogue-system.md) ·
-  [服务交互](../../contracts/party/service-interactions.md) ·
-  [存档规则](../../contracts/system/save-system.md)。
+- **原版机制契约（英文源，与重制现代化分立）：**
+  [输入系统（英文源）](../../../contracts/interface/input-system.md) ·
+  [对话系统（英文源）](../../../contracts/interface/dialogue-system.md) ·
+  [服务交互（英文源）](../../../contracts/party/service-interactions.md) ·
+  [存档规则（英文源）](../../../contracts/system/save-system.md)。
 - **证据与发布边界：** 原版事实与已接受的重制现代化选择保持分立（[三层证据边界（英文源）](../../../documentation-roadmap.md#three-layer-boundary)）。共享机制或有限样例的受控观察不代表全战役每个角落都已实测；人工易用性与视觉满意度（含渡海镜头与节奏）、原机精确硬件时序以及实体手柄驱动表现仍为**未知**。本入口的权威源维护于主仓（`#2386`），Wiki 副本经独立评审后的发布流程同步。返回[重制设计地图](../../design-map.md)，或对照[英文规范源](../../../synthesis/themes/ui-and-modernization.md)。

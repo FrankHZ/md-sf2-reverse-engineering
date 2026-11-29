@@ -8,7 +8,7 @@ evidence, and current implementation.
 | L0 · Vision | What experience are we preserving, and which modernizations are accepted? | [Remake Vision](game-vision.md) |
 | L1 · Overall gameplay | How do exploration, preparation, battle turns, rewards, and return connect? | [Gameplay Overview](synthesis/gameplay-overview.md) |
 | L2 · System design | What choices, costs, and consequences does each system own? | [System map below](#system-map) |
-| L3 · Mechanism rules | Given a valid state and player choice, what is legal, in what order, and where does control go? | Subsystem contracts in the [documentation index](../README.md#contracts-combat-turns-and-encounter-decisions) and explicit remake rule owners below |
+| L3 · Mechanism rules | Given a valid state and player choice, what is legal, in what order, and where does control go? | Canonical English-only subsystem contracts in the [documentation index](../README.md#contracts-combat-turns-and-encounter-decisions) and explicit remake rule owners below |
 
 ## System map
 
@@ -110,3 +110,6 @@ data, and implementation owner.
 - **Remake support:** Running code and recorded observations live in
   [capability status](../../remake/docs/capability-status.md#campaign-feature-trace); design
   coverage never implies full-game playability or public asset redistribution rights.
+- **Language routing:** L0–L2 design pages are maintained bilingually (see
+  [中文设计地图](zh-CN/design-map.md) and [中文文档入口](../README.zh-CN.md)); L3 mechanism
+  contracts, detailed chapter guides, and technical support remain English-only.
