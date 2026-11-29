@@ -65,9 +65,9 @@ Do not collapse these six distinct mechanisms when writing or selecting verifica
    Logical completion and real `SessionAudio` playback start/`Finished`/previous-cue restoration are
    checked separately from ordinary dialogue ticks.
 5. **Held movement (`ExplorationMovementHold`):** Owns only its ordinary field `Move` and
-   synchronous direct-return zone chain. Any script/story effect, interaction, focus loss, hide,
-   pause, warp, or battle handoff clears the pending movement hold and requires a fresh direction
-   edge after release ([Device repeat and gesture](../godot/ui-architecture.md#device-repeat-and-gesture)).
+   synchronous zone return, including a deferred source encounter check. Script effects beyond
+   that check, interaction, focus loss, hide, pause, warp, or battle handoff clear the hold and
+   require a fresh direction edge after release ([Device repeat and gesture](../godot/ui-architecture.md#device-repeat-and-gesture)).
 6. **Held Accelerate (`Shift`, `1.5×`–`3×`) & `#2405` boundary:** Separate from movement hold;
    Accelerate may continue through eligible automatic script work (such as a `TickWait`,
    `FieldTextWait` work before its input boundary, and opening scene-map changes) and drops to `1×`
@@ -123,12 +123,75 @@ transfer):
 
 Synchronous direct-return zone events (`#1776`, e.g. pinned `s3_zoneevents_609.asm`
 `Map3_261_ZoneEvent1`) carry the producing `Move` token across arrival without dropping a held
-direction, while blocked steps, story effects, and intervening waits clear the hold.
+direction, while blocked zone steps, story effects, and intervening waits clear the hold.
+[#2441](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2441) uses Standard
+rigor because this boundary joins the engine's event return with the adapter's mapped input
+and simulation cadence. A deferred source random check can carry the same token. The source
+helper owns the completed-battle counter and ordered RNG draws. A battle request or later
+script takeover drops the token before arrival returns control to the adapter.
 
-- **Current engine check:** `ZoneArrivalCarriesTheMoveOnlyForADirectReturn` in
-  `ExplorationSessionTests` (see [Focused Engine Filters](#ordinary-field-action-and-warp-service)).
+- **Current engine checks:** `ZoneArrivalCarriesTheMoveOnlyForADirectReturn` and
+  `RandomZoneArrivalKeepsTheMoveOnlyWhenAnEncounterIsDeferred` in `ExplorationSessionTests`
+  (see [Focused Engine Filters](#ordinary-field-action-and-warp-service)). The latter covers
+  a nonzero counter, a zero-counter deferred roll and a zero-counter repeat request.
 - **Historical private native check (`#1776`):** `local/issue1776/run.ps1` on Map3 F609 slot 2 is
   archived in [Historical Records](../evidence/field-program-verification-records.md#held-movement-through-a-source-zone).
+
+#### Map72 repeat-zone observation
+
+Use the tracked four-role media selection (`voyage-v2` for gameplay) and a fresh isolated run.
+Resolve the role environment as in the [development launcher](debug-port.md#preparing-a-progression-start).
+Give the native control observer the campaign start below using `--private-campaign-start`
+in place of `--authored-package`. Use default bindings, Dummy audio and a focused window on
+the isolated native desktop. Set `SF2_EXPLORATION_OBSERVATION_OUTPUT` to that run's JSON
+output path. Both Map72 cases use the campaign start's initialized seeds and step counter.
+
+```json
+{
+  "formatVersion": 1,
+  "controlledBoundary": "Map72 Battle08 repeat-zone input after Peter joins",
+  "start": {
+    "map": "map-72",
+    "player": "entity-0",
+    "position": {"x": 6, "y": 42},
+    "facing": 3,
+    "speed": 32,
+    "flags": [0, 1, 2, 3, 4, 5, 6, 7, 32, 33, 34, 35, 36, 37, 38, 39,
+              67, 458, 501, 502, 503, 504, 505, 506, 507, 508, 700, 701, 702, 703, 705, 706, 707],
+    "textSettings": {"messageSpeed": 2, "mouthControl": 0, "viewSpeed": 0}
+  }
+}
+```
+
+At (6,43) and (6,44) the layout allows ordinary movement. From (6,45) the
+`$1400` cells select `map72-defaultzoneevent`. F523 clear selects Battle08 and F508 set
+selects the completed branch. [Pinned source row](../../../docs/research/chapters/eastern-parmecia/new-granseal-departure-through-battle09.md#selected-overworld-connections-and-transition-consumers)
+· [Counter and RNG rules](../../../docs/research/world/map-event-random-battle-state.md).
+
+- `SF2_CONTROL_CASE=random-zone` holds one mapped Down press across the ordinary cells
+  and four encounter cells. Check the destinations, counters, seeds and matching
+  completion/next-submit ticks and frames. The first check consumes RNG and resets the
+  counter. The next three checks decrement it without a draw. Turn Right to (7,48),
+  release and re-press Up for one step to (7,47).
+- `SF2_CONTROL_CASE=random-zone-battle` holds Down to (6,55), then releases and holds Up
+  back through the same zone until the source rule requests Battle08. Check the disarmed
+  direction on the request and the unchanged first battle movement preview after echoing
+  the old Up press.
+- `SF2_CONTROL_CASE=takeover` uses the authored harbor package and J remap above to cross
+  a choice, map transfer and pre-battle reading with an old direction held.
+
+**Confirmed (remake).** In the native baseline at `729b3c9d`, one Down press completed
+the two ordinary steps and stopped at (6,45) with the counter reset to 4 and the held
+direction cleared. With the fix, the same press continued to (6,48). The four zone checks
+reported counters 4, 3, 2 and 1. Only the first consumed RNG. Each consecutive ordinary and
+zone step took 13 simulation ticks and chained on its completion tick and frame. Turning
+Right, releasing and pressing Up reached (7,47) as expected.
+
+The return leg of the repeat case requested Battle08 at (6,46) with counter 30000 and cleared
+Up before handoff. The old Up and its echo left the first battle movement preview unchanged.
+The authored choice and warp likewise admitted no field Move from the held direction.
+All three fixed cases passed on Godot 4.7.2 Mono with Dummy audio. The repeat case logged an
+ObjectDB cleanup warning at exit. The cause and physical device behavior remain **Unknown**.
 
 ### Successful-step continuity (#1585)
 

@@ -145,10 +145,10 @@ internal static class ProgramRunner
                     WaitProgramTicks or ConvertBattleActor or JoinBattleForceAi or SetEntityFacing { Facing: < 4 } or SetCameraEntity or SetCameraTarget or
                     PresentCue { Kind: PresentationCueKind.CameraWait, FullBlack: null, Entity: null, Position: null, Resource: null, DurationTicks: null }))
                     throw new BattleRuleException("battle-program-instruction", "program." + instruction.GetType().Name, true);
-                // Only synchronous, effect-free dispatch may return arrival to the producing Move.
+                // Only synchronous dispatch without input takeover may preserve the producing Move.
                 // A yielded wait resumes in a new Run, without the move token.
                 if (instruction is not (BranchFlag or BranchAlive or BranchEntityCoordinates or JumpProgram or
-                    CallProgram { ActivateEntities: false } or ReturnProgram or EndProgram { SourceMapScript: false }))
+                    CallProgram { ActivateEntities: false } or ReturnProgram or EndProgram { SourceMapScript: false } or SourceRandomBattle))
                     fieldMoveToken = null;
                 var callersBefore = current.Story.Callers;
                 if (instruction is UnsupportedInstruction unsupported)
@@ -204,6 +204,7 @@ internal static class ProgramRunner
                         active = new ActiveExploration(roofWorld.WithLayout(roof.Layout, roof.LifecycleState)); break;
                     case SourceRandomBattle random:
                         current = SourceRandomBattleRunner.Check(current, random, cursor, observations);
+                        if (current.Story.BattleRequest) fieldMoveToken = null;
                         continue;
                     case ResetPartyBattleStats reset:
                         var recovered = OutcomeReturnRules.Heal(rules.OutcomeReturn, definition, current.Exploration!.Party,
