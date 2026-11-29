@@ -619,10 +619,14 @@ internal static class ExplorationContentReader
                 Object(row, opcode, "op", "entity", "x", "y", "whenEqual", "target");
                 return new BranchEntityCoordinates(new(Id(row, "entity")), (short)Number(row, "x", short.MinValue, short.MaxValue),
                     (short)Number(row, "y", short.MinValue, short.MaxValue), Boolean(row, "whenEqual"), RequiredLocation(row.GetProperty("target")));
+            case "initialize-tactical-base":
+                Object(row, opcode, "op", "activePositions", "deadSprite");
+                return new InitializeTacticalBase(System.Array.AsReadOnly(Array(row, "activePositions").Select(Position).ToArray()),
+                    Number(row, "deadSprite", 0, 255));
             case "text-cursor": Object(row, opcode, "op", "text"); return new SetTextCursor(Number(row, "text", 0, 65534));
             case "show-text":
                 ObjectOptional(row, opcode, ["op", "mode", "speaker"],
-                    "speakerFlags", "nameMember", "text", "explicitWindows", "waitForAcknowledgement", "narration", "useEventSpeaker", "useItemReceipt");
+                    "speakerFlags", "nameMember", "text", "explicitWindows", "waitForAcknowledgement", "narration", "useEventSpeaker", "useItemReceipt", "displayMemberName");
                 string mode = Text(row, "mode"); Require(mode is "single" or "continued", "text-mode", "program.mode");
                 bool narration = row.TryGetProperty("narration", out _) && Boolean(row, "narration");
                 Require(!narration || row.GetProperty("speaker").ValueKind == JsonValueKind.Null &&
@@ -634,7 +638,8 @@ internal static class ExplorationContentReader
                     !row.TryGetProperty("waitForAcknowledgement", out _) || Boolean(row, "waitForAcknowledgement"),
                     row.TryGetProperty("explicitWindows", out _) && Boolean(row, "explicitWindows"),
                     row.TryGetProperty("nameMember", out _) ? Number(row, "nameMember", 0, 29) : null,
-                    row.TryGetProperty("text", out _) ? Number(row, "text", 0, 65535) : null, narration, row.TryGetProperty("useItemReceipt", out _) && Boolean(row, "useItemReceipt"));
+                    row.TryGetProperty("text", out _) ? Number(row, "text", 0, 65535) : null, narration, row.TryGetProperty("useItemReceipt", out _) && Boolean(row, "useItemReceipt"),
+                    row.TryGetProperty("displayMemberName", out _) ? Number(row, "displayMemberName", 0, 29) : null);
             case "open-portrait":
                 ObjectOptional(row, opcode, ["op", "entity", "flags"], "useEventSpeaker");
                 return new OpenPortrait(row.GetProperty("entity").ValueKind == JsonValueKind.Null ? null : new EntityRef(Id(row, "entity")),
@@ -941,6 +946,8 @@ internal static class ExplorationContentReader
                         Require(definition.Maps.ContainsKey(park.Berth.Map) && (definition.Visuals is null || definition.Visuals.Sprites.ContainsKey(61)),
                             "raft-berth-binding", "program.raft"); break;
                     case LoadSceneMap load: Require(definition.Maps.ContainsKey(load.Map), "missing-map", "program.map"); break;
+                    case InitializeTacticalBase headquarters when definition.Visuals is { } visuals:
+                        Require(visuals.Sprites.ContainsKey(headquarters.DeadSprite), "missing-sprite-visual", "program.deadSprite"); break;
                     case SetEntitySprite { Ally: false } sprite when definition.Visuals is { } visuals:
                         Require(visuals.Sprites.ContainsKey(sprite.Sprite), "missing-sprite-visual", "program.sprite"); break;
                     case AddMapEntity add when definition.Visuals is { } visuals:

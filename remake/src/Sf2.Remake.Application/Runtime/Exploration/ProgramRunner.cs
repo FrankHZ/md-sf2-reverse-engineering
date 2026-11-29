@@ -398,6 +398,11 @@ internal static class ProgramRunner
                             new(population, setupEntities.Position, setupEntities.Facing, sourceMap.Entities), story.Flags, token.Value,
                             new MapPopulationSource(sourceMap.Body)));
                         story = current.Story.Copy(cursor, new EntitySetSpriteWait(token)); break;
+                    case InitializeTacticalBase headquarters:
+                        active = new ActiveExploration(TacticalBase.Initialize(current.Exploration!, story.Flags,
+                            definition.Exploration!.PartyFlags ?? throw new BattleRuleException("tactical-base-membership", "world.partyFlags", true),
+                            headquarters, token.Value));
+                        story = current.Story.Copy(cursor, new EntitySetSpriteWait(token)); break;
                     case LoadSceneEntities load:
                         CaravanRuntime.RequireOrdinaryMapOperation(current.Exploration!);
                         active = new ActiveExploration(SceneEntities.Reload(current.Exploration!, load, story.Flags, token.Value, new ProgramPopulationSource(cursor)));
@@ -440,6 +445,7 @@ internal static class ProgramRunner
                         }
                         break;
                     case ShowText text:
+                        bool defeatedName = ExplorationTextRunner.MemberDefeated(definition, current, text.DisplayMemberName);
                         if (current.BattleRound is { Program: true } && text.Speaker is { } battleSpeaker)
                             _ = BattleStoryOperations.Visual(current, battleSpeaker);
                         int selectedText = text.TextId ?? current.Story.TextCursor;
@@ -465,7 +471,7 @@ internal static class ProgramRunner
                             story = current.Story.Copy(cursor, TextSpan(tokens, token, selectedText, 0),
                                 textCursor: nextTextCursor,
                                 textWindow: new OpenTextWindow(selectedText, text.Mode,
-                                    text.UseEventSpeaker ? context.Entity : text.Speaker, text.SpeakerFlags));
+                                    text.UseEventSpeaker ? context.Entity : text.Speaker, text.SpeakerFlags, text.DisplayMemberName, defeatedName));
                             break;
                         }
                         story = current.Story.Copy(text.WaitForAcknowledgement ? cursor : Next(cursor),
@@ -474,7 +480,8 @@ internal static class ProgramRunner
                             textCursor: nextTextCursor,
                             portraitWindow: text.ExplicitWindows ? current.Story.PortraitWindow : new UnknownPortraitWindow(
                                 text.UseEventSpeaker ? current.Story.EntityEvent?.Entity : text.Speaker, text.SpeakerFlags),
-                            textWindow: new OpenTextWindow(selectedText, text.Mode, text.UseEventSpeaker ? current.Story.EntityEvent?.Entity : text.Speaker, text.SpeakerFlags)); break;
+                            textWindow: new OpenTextWindow(selectedText, text.Mode, text.UseEventSpeaker ? current.Story.EntityEvent?.Entity : text.Speaker,
+                                text.SpeakerFlags, text.DisplayMemberName, defeatedName)); break;
                     case WaitForTextInput:
                         if (current.Story.TextWindow is not OpenTextWindow open)
                             throw new BattleRuleException("text-input-without-window", "program.text");

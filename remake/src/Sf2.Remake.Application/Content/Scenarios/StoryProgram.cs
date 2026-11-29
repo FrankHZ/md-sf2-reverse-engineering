@@ -40,9 +40,10 @@ public sealed record SetEgressMap(MapId Map) : StoryInstruction;
 public sealed record SourceRandomBattle(int Battle, ProgramLocation OnRequest) : StoryInstruction;
 public sealed record WriteFlag(int Flag, bool Value) : StoryInstruction;
 public sealed record SetTextCursor(int Text) : StoryInstruction;
+public sealed record InitializeTacticalBase(IReadOnlyList<MapPosition> ActivePositions, int DeadSprite) : StoryInstruction;
 public sealed record ShowText(TextDisplayMode Mode, EntityRef? Speaker, byte SpeakerFlags = 0, bool UseEventSpeaker = false,
     bool WaitForAcknowledgement = true, bool ExplicitWindows = false, int? NameMember = null, int? TextId = null,
-    bool Narration = false, bool UseItemReceipt = false) : StoryInstruction;
+    bool Narration = false, bool UseItemReceipt = false, int? DisplayMemberName = null) : StoryInstruction;
 public sealed record OpenPortrait(EntityRef? Entity, byte Flags = 0, bool UseEventSpeaker = false, bool UseCurrentSpeaker = false) : StoryInstruction;
 public sealed record ClosePortrait : StoryInstruction;
 public sealed record WaitForTextInput : StoryInstruction;

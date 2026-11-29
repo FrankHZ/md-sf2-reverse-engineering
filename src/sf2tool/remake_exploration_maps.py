@@ -261,6 +261,8 @@ def compile_maps(
                     else action_stream(compiler, args[4])
                 )
             population = compiler.population()
+            if selected == compiler.equates["MAP_TACTICAL_BASE"]:
+                population["followers"] = []
         if population is not None and selected in overworld:
             population["followers"] = caravan_rows + population["followers"]
         if full_setup and setup is not None:

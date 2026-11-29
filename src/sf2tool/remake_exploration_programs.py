@@ -23,6 +23,7 @@ from sf2tool.remake_exploration_scene import (
     sound_operation,
 )
 from sf2tool.remake_exploration_view import counted_view_loop, view_operation
+from sf2tool.remake_tactical_base_content import program as tactical_base_program
 
 
 def _location(program: str, instruction: int = 0) -> dict[str, Any]:
@@ -174,6 +175,10 @@ class OriginalPrograms:
             "instructions": result,
         }
         rows, index = self.source_operations(relative, symbol), 0
+        if headquarters := tactical_base_program(self, symbol, rows):
+            result.extend(headquarters)
+            self.programs[symbol]["entitiesRunning"] = False
+            return symbol
         if loop := counted_view_loop(self, relative, symbol, rows):
             lowered, rows = loop
             result.extend(lowered)

@@ -16,6 +16,13 @@ internal sealed partial class StoryDialoguePanel : Control
         MouseFilter = MouseFilterEnum.Ignore };
     internal Label Hint { get; } = new() { Name = "DialogueHint", AutowrapMode = TextServer.AutowrapMode.WordSmart,
         MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _speaker = new() { Name = "SpeakerName", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+    internal void SetSpeaker(string? name, bool defeated)
+    {
+        _speaker.Text = name ?? "";
+        _speaker.Visible = name is not null;
+        _speaker.Modulate = defeated ? new Color(1, 0.45f, 0.45f) : Colors.White;
+    }
     internal StoryChoiceRow Choices { get; } = new() { Name = "Choice" };
     internal TextureRect Portrait { get; } = new() { Name = "Portrait", ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.Scale, TextureFilter = TextureFilterEnum.Nearest,
@@ -32,7 +39,7 @@ internal sealed partial class StoryDialoguePanel : Control
     {
         Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_frame); AddChild(_scroll); _scroll.AddChild(Body);
-        AddChild(Portrait); AddChild(Choices); AddChild(Hint);
+        AddChild(Portrait); AddChild(Choices); AddChild(Hint); AddChild(_speaker);
         Choices.JourneyStyle = JourneyChoices;
         Hint.ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize);
         Hide();
@@ -51,7 +58,7 @@ internal sealed partial class StoryDialoguePanel : Control
     internal void Present(bool visible, bool portrait, bool right, Rect2 subject, string hint, bool lifetimeOpen = true)
     {
         Visible = visible; _portrait = portrait; _right = right; _hint = hint;
-        if (!lifetimeOpen) { _placed = false; ResetReading(); Portrait.Texture = null; }
+        if (!lifetimeOpen) { _placed = false; ResetReading(); Portrait.Texture = null; SetSpeaker(null, false); }
         if (!visible) return;
         if (!_placed) _subject = subject;
         Arrange();
@@ -72,8 +79,9 @@ internal sealed partial class StoryDialoguePanel : Control
         Hint.CustomMaximumSize = new(bodyWidth, -1); Hint.Size = new(bodyWidth, 0);
         float hintHeight = Mathf.Max(34, Hint.GetMinimumSize().Y);
         float choiceHeight = Mathf.Max(JourneyChoices ? 64 : 48, Choices.GetCombinedMinimumSize().Y);
+        float nameHeight = _speaker.Visible ? _speaker.GetMinimumSize().Y + 12 : 0;
         float footer = hintHeight + 16 + (Choices.Visible ? choiceHeight + 12 : 0);
-        float height = Mathf.Clamp(Mathf.Max(_portrait ? 304 : 280, bodyHeight + 48 + footer), 280, viewport.Y - inset * 2);
+        float height = Mathf.Clamp(Mathf.Max(_portrait ? 304 : 280, bodyHeight + 48 + footer + nameHeight), 280, viewport.Y - inset * 2);
         Size = new(width, height);
         if (!_placed)
         {
@@ -84,8 +92,10 @@ internal sealed partial class StoryDialoguePanel : Control
         }
         Position = region.Position + new Vector2((viewport.X - width) / 2, _top ? inset : viewport.Y - inset - height);
         _frame.Size = Size;
-        _scroll.Position = new(_portrait && !_right ? 240 : 24, 24);
-        _scroll.Size = new(bodyWidth, height - 48 - footer);
+        _scroll.Position = new(_portrait && !_right ? 240 : 24, 24 + nameHeight);
+        _speaker.Position = new(_scroll.Position.X, 24);
+        _speaker.Size = new(bodyWidth, nameHeight);
+        _scroll.Size = new(bodyWidth, height - 48 - footer - nameHeight);
         Hint.Position = new(_scroll.Position.X, height - 24 - hintHeight); Hint.Size = new(bodyWidth, hintHeight);
         Choices.Position = new(_scroll.Position.X, Hint.Position.Y - choiceHeight - 12); Choices.Size = new(bodyWidth, choiceHeight);
         if (IsVisibleInTree()) _readThrough = Mathf.Max(_readThrough, _scroll.ScrollVertical + _scroll.Size.Y);
@@ -117,6 +127,9 @@ internal sealed partial class StoryDialoguePanel : Control
         portrait = BattleMapViewport.Rectangle(Portrait.GetGlobalRect()), portraitVisible = Portrait.IsVisibleInTree(),
         portraitAboveFrame = Portrait.GetIndex() > _frame.GetIndex(), portraitTexture = Portrait.Texture?.GetInstanceId().ToString(),
         choice = BattleMapViewport.Rectangle(Choices.GetGlobalRect()), choicesVisible = Choices.IsVisibleInTree(),
-        hint = Hint.Text, hintRect = BattleMapViewport.Rectangle(Hint.GetGlobalRect()), speakerName = (string?)null,
+        hint = Hint.Text, hintRect = BattleMapViewport.Rectangle(Hint.GetGlobalRect()),
+        speakerName = _speaker.Visible ? _speaker.Text : null,
+        speakerDefeated = _speaker.Visible && _speaker.Modulate != Colors.White,
+        speakerRect = BattleMapViewport.Rectangle(_speaker.GetGlobalRect()),
     };
 }

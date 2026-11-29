@@ -6,6 +6,10 @@ namespace Sf2.Remake.Application.Runtime.Exploration;
 
 internal static class ExplorationTextRunner
 {
+    internal static bool MemberDefeated(ScenarioDefinition? definition, SessionSnapshot current, int? member) =>
+        definition is not null && member is { } id && current.Exploration?.Party.Actors
+            .Any(actor => actor.Actor == CharacterNames.Binding(definition, id) && actor.Hp == 0) == true;
+
     internal static StoryState Initialize(ExplorationState world, StoryState story)
     {
         if (story.TextSettings is not { } settings) return story;
@@ -156,7 +160,8 @@ internal static class ExplorationTextRunner
             { SourceTokenCount = tokens.Count, DisplayNames = names.AsReadOnly() };
         var story = current.Story.Copy(current.Story.Cursor, wait,
             textCursor: text.TextId is null ? checked(current.Story.TextCursor + 1) : current.Story.TextCursor, partyLists: partyLists,
-            textWindow: new OpenTextWindow(textId, text.Mode, speaker, text.SpeakerFlags),
+            textWindow: new OpenTextWindow(textId, text.Mode, speaker, text.SpeakerFlags, text.DisplayMemberName,
+                MemberDefeated(scenario, current, text.DisplayMemberName)),
             typewriting: current.Story.LogicalText.Open ? true : null);
         return Normalize(story);
     }
