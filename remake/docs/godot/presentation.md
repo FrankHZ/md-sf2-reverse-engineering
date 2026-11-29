@@ -92,6 +92,48 @@ logical pixels (nearest sampling; 480×270 source pixels at 1080p). Larger nativ
 more world; at **1600×900**, the shared canvas scales to 5/6 (80 physical px/cell). UI overlays
 never resize or zoom the world.
 
+### Exploration terrain and actor occlusion
+
+In a bound logical field view,
+[ExplorationPresentation](../../game/src/Exploration/ExplorationPresentation.cs) draws the low- and
+high-priority terrain passes before the ordered actors. After each low-priority actor,
+it restores high-priority tiles where the actor's ink intersects the legal screen. Transparent
+actor areas leave earlier actors visible, and high-priority actors can cover the terrain.
+The baseline and restoration select the same block, tile and texture for each plane. Their
+destination clips preserve the same nearest-sample texel coordinates. Map draws disable Godot's
+half-texel UV clamp so a fractional clip at a moving sprite edge cannot shift the roof sample.
+[Godot 4.7.2 Compatibility shader](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/shaders/canvas.glsl#L543-L548)
+
+For the [#2437](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2437) moving witness,
+build the Debug adapter and load the tracked four-role selection (`voyage-v2` gameplay).
+Use the [controlled campaign start](../verification/debug-port.md#preparing-a-progression-start)
+on Map6 with entity-0 at (11,22) Down, speed 32 and text settings (2,0,0). Supply joined and
+active IDs 0–7 via F0–7/F32–39 and carry F67, F80, F384, F385, F411, F501–508, F700–702,
+F706 and F707. The audience caller establishes F702 and the F67 follower before the town
+transfer. The F702 setup supplies the town cast and F706 selects `cs-54e78` on load.
+The scenario uses initialized party records for this field observation.
+[Audience caller and Map6 setup](../../../docs/research/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md#warp-caller-writes-and-the-destination-control-read)
+
+Launch the controlled start on the isolated desktop with Dummy audio, `runInBackground: true`
+and `--script res://probes/engine_world_viewport_observation.gd`. Set
+`SF2_VIEWPORT_CASE=roof-occlusion` and `SF2_VIEWPORT_OUTPUT` to the disposable receipt path.
+Use Original at 1920×1080 and HD with `SF2_VIEWPORT_ROOF_NEAR_4K=1` at 3586×2040.
+The probe reports the actual native window and draw extent, then follows entity-134 crossing
+the foreground roof with a fixed camera and unchanged layout words. It compares the base pass,
+actor pass and restoration, including fractional edge intersections and several facings.
+The HD run must select a 96px actor texture and a 24px Original terrain block.
+
+To check source color, use the captured logical texture coordinates and the same tile word
+for the baseline and repaint. At a pixel center, add the offset from the draw origin divided
+by four to the source origin on each axis. With `clipUv: false`, flooring these coordinates
+selects the same Original texel for both commands. Apply the word's flips when reading the
+selected Original atlas. On the affected path, Map6 foreground cell (21,49), block 248 tile 6,
+has a bounded pre-fix example at screen center (1895.5,0.5). Before and after the actor mask
+covers the sample, the baseline selects block texel (5,21). While the mask covers it, the old
+clamp shifts the repaint to (6,21), a different opaque color. The observation computes source
+samples from actual submitted geometry. For the separate Map7 load, use the
+[year-later assembly display check](../application/new-granseal-east-shrine.md#year-later-assembly-display).
+
 ### Window support and recovery (#1455)
 
 **Standard rigor.** [`WindowSupportHost`](../../game/src/Entry/WindowSupportHost.cs) and

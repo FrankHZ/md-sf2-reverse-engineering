@@ -857,15 +857,20 @@ internal sealed partial class ExplorationPresentation : IDisposable
                         var covered = clipped.Intersection(mask);
                         if (expected?.Add((block, tile, word)) == true)
                             required!.Add(new(visual.Map.Value, block, tile, word, sourceX, sourceY));
+                        // The map uses nearest filtering. A screen or actor clip crops the
+                        // destination but must preserve the tile's texel coordinates. Godot's
+                        // half-texel UV clamp would shift samples at fractional clip edges.
+                        const bool clipUv = false;
                         texture.DrawRectRegion(FieldCanvas, covered,
-                            ExplorationRasterImages.TextureRegion(new(tileOffset + (covered.Position - region.Position) / _scale, covered.Size / _scale), texture));
+                            ExplorationRasterImages.TextureRegion(new(tileOffset + (covered.Position - region.Position) / _scale, covered.Size / _scale), texture),
+                            clipUV: clipUv);
                         if (_layoutRegion is { } requested && requested.HasPoint(new(sourceX, sourceY)))
                         {
                             if (_layoutUses!.Count >= LayoutUseLimit) _layoutOverflow = true;
                             else _layoutUses.Add(new { sourceX, sourceY, block, tile = highPriority is null ? (int?)null : tile,
                                 words = highPriority is null ? visual.Blocks[block].Select(value => (int)value).ToArray() : [word],
                                 resourceIdentity = texture.GetInstanceId().ToString(), selector = _resourceSelectors[texture],
-                                pass, overlay, layer = actor is not null ? "occlusion" : overlay ? "foreground" : "background",
+                                pass, overlay, clipUv, layer = actor is not null ? "occlusion" : overlay ? "foreground" : "background",
                                 highPriority, subject = actor?.Entity.Value, offsetX = offset.X, offsetY = offset.Y,
                                 x = covered.Position.X, y = covered.Position.Y, width = covered.Size.X, height = covered.Size.Y,
                                 textureX = tileOffset.X + (covered.Position.X - region.Position.X) / _scale,
