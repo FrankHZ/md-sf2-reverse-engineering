@@ -22,9 +22,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/battle/battle-ai-decision.md",
       "sourceSha256": "3d318517cc7b9c57c1cf85896de492efb96ba322a38f368847865b38a21ba293",
-      "mirrorSha256": "289a980e32c1efc22d82ae01024403b8bb6dcca13207bf2e4db646e87292b8cd",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "d50069f60d994d7657782b793dae065bde51d1383cd3fac0c7bea0128a8e634b",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/battle/battle-control-lifecycle.md",
@@ -42,9 +42,9 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/contracts/battle/battle-scene-presentation.md",
       "sourceSha256": "69a7638931a0ca3d0cfd48f45465c57a8238a2cea2f43319417aa3f1c806fe2f",
-      "mirrorSha256": "d486fe974ef9aab1d62c8c97405a99096064b3b1dd09d06c844e8675dda3e79e",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "mirrorSha256": "30227043338b0a4405cda2c8c556bb7cbb3983d8b7cdb3f2eaa0944f55bd7a85",
+      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
+      "translatedDate": "2026-11-29"
     },
     {
       "source": "docs/design/contracts/battle/battlefield-navigation.md",
