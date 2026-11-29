@@ -26,6 +26,13 @@ the pointer entry. No older suite was silently rerun or relabelled for this inpu
 
 ## Implemented composition and return
 
+When a window resize changes the logical gameplay viewport, exploration reframes the
+current world before it lays out overlays and redraws. The size signal also reaches the
+view under internal field/member menus and external system/settings pages. Camera framing
+uses the current snapshot and normal map bounds at zero elapsed time. The resize applies
+the new camera framing on that draw, including when a previous clamp would leave the
+tracked player outside the restored window. The menu keeps its pause and return behavior. [Paused resize observation](../verification/host.md#paused-exploration-resize)
+
 The standalone gameplay Menu keeps compact symmetric padding. It shares the square normal, hover,
 pressed, disabled and focus style boxes with the entry family. Journey rows separately reserve
 space for their focus marker. Native binding tooltips use the square reading panel and 24px type,

@@ -402,7 +402,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
         return completions;
     }
 
-    internal void UpdateCamera(double delta, SessionSnapshot current)
+    internal void UpdateCamera(double delta, SessionSnapshot current, bool reframe = false)
     {
         if (Error is not null || current.Exploration is not { } world) return;
         try
@@ -426,7 +426,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 if (view is not null && view.DisplayArea != view.Area) view = view with { Area = view.DisplayArea };
                 _viewport.Focus(world.Map, WorldViewportLayout.FieldBounds(world, view), point,
                     _owner.GetViewportRect().Size, explicitCamera);
-                _viewport.Advance(delta, current.Story.EntrySkip is not null);
+                _viewport.Advance(delta, immediate: reframe || current.Story.EntrySkip is not null);
                 _camera = _viewport.Origin;
             }
         }

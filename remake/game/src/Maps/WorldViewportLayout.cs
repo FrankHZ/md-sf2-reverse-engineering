@@ -13,7 +13,7 @@ internal sealed class WorldViewportLayout
     private MapId? _map;
     private Vector2 _target;
     private Rect2 _bounds;
-    private Vector2 _viewport;
+    internal Vector2 ViewportSize { get; private set; }
     internal Vector2 Origin { get; private set; }
     internal bool Settled => Origin.DistanceTo(_target) < 0.26f;
     internal Rect2 Bounds => _bounds;
@@ -21,7 +21,7 @@ internal sealed class WorldViewportLayout
     // Explicit scene planes retain their source origin even when the modern
     // camera's framing is clamped. Project the display area with the drawn origin.
     internal Rect2 ScreenAt(Vector2 origin) => new Rect2((_bounds.Position - origin) * PixelScale,
-        _bounds.Size * PixelScale).Intersection(new(Vector2.Zero, _viewport));
+        _bounds.Size * PixelScale).Intersection(new(Vector2.Zero, ViewportSize));
 
     internal static Rect2 FieldBounds(ExplorationState world, LogicalView? view = null)
     {
@@ -45,8 +45,8 @@ internal sealed class WorldViewportLayout
         // Preserve the current center anchor before applying ordinary follow/dead-zone rules.
         // Explicit story framing and new display spaces remain authoritative.
         if (!changed && !story)
-            Origin += (_viewport - viewport) / (2 * PixelScale);
-        _map = map; _bounds = bounds; _viewport = viewport;
+            Origin += (ViewportSize - viewport) / (2 * PixelScale);
+        _map = map; _bounds = bounds; ViewportSize = viewport;
         Vector2 extent = viewport / PixelScale;
         // Keep the subject clear of bottom overlays without reserving world space for UI.
         Vector2 center = extent / 2 - new Vector2(0, 24);

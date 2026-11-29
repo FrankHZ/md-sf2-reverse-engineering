@@ -51,7 +51,11 @@ func sample(label: String) -> Dictionary:
     var row := {"label":label, "focused":root.has_focus(), "owner":str(view.name)}
     if case_name.begins_with("resize-"):
         row.window = {"size":[root.size.x,root.size.y], "position":[root.position.x,root.position.y], "mode":root.mode, "display":DisplayServer.get_name()}
-    for key in ["sessionId", "revision", "mode", "map", "stage", "actor", "failure", "wait", "stop", "stopReason", "viewport", "mapViewport", "worldGeometry", "cameraProjection", "logicalView", "entities", "authoredDraws", "actors", "previewRect", "zoom", "menu", "help", "dialogue", "choiceProjection", "entrySkip", "battleHandoffPending", "retreat", "scene", "battleChoices", "textId", "skipRequiresRelease", "battleMounted"]:
+    if case_name.begins_with("resize-paused-"):
+        row.window.dpi = DisplayServer.screen_get_dpi(root.current_screen)
+        current.pausedMenu = paused_menu()
+        row.pausedMenu = current.pausedMenu
+    for key in ["sessionId", "revision", "simulationTick", "mode", "map", "stage", "actor", "failure", "wait", "stop", "stopReason", "viewport", "mapViewport", "worldGeometry", "cameraProjection", "logicalView", "entities", "authoredDraws", "authoredGround", "party", "gold", "flags", "cursor", "token", "actors", "previewRect", "zoom", "menu", "help", "dialogue", "choiceProjection", "entrySkip", "battleHandoffPending", "retreat", "scene", "battleChoices", "textId", "skipRequiresRelease", "battleMounted"]:
         if current.has(key): row[key] = current[key]
     var board := host.find_child("MapViewport", true, false)
     if board != null and current.has("stage"):
@@ -106,6 +110,109 @@ func resize_world() -> void:
         await frames(15)
         var moved := sample("resize-fresh-input")
         if not check(moved.entities[0].x > initial.entities[0].x, "Fresh input remains usable after resize"): return
+    finish(true)
+
+func paused_menu() -> String:
+    for menu in ["SettingsView", "SystemMenuView", "PartyStatus"]:
+        var control := host.find_child(menu, true, false) as Control
+        if control != null and control.is_visible_in_tree(): return menu
+    return "FieldMenu" if state().fieldMenu.visible else ""
+
+func paused_draw_frame(current: Dictionary) -> int:
+    if case_name == "resize-paused-private":
+        var camera = current.get("cameraProjection")
+        return 0 if camera == null else camera.processFrame
+    return 0 if current.authoredDraws.is_empty() else current.authoredDraws[0].Frame
+
+func paused_resize_sample(label: String, old_state: Dictionary, menu: String, mode: int) -> bool:
+    var deadline := Time.get_ticks_msec() + 4000
+    while Time.get_ticks_msec() < deadline:
+        await process_frame
+        var current := state()
+        if root.mode != mode or current.viewport == old_state.viewport or \
+                paused_draw_frame(current) <= paused_draw_frame(old_state): continue
+        var first := sample(label + "-first-draw")
+        await frames(20)
+        var settled := sample(label + "-settled")
+        for rendered in [first, settled]:
+            if not check(rendered.failure == null and rendered.pausedMenu == menu, "Caller remains visible after " + label): return false
+            for key in ["sessionId", "revision", "simulationTick", "entities", "party", "gold", "flags", "cursor", "token"]:
+                if not check(rendered[key] == old_state[key], "Paused snapshot retains " + key): return false
+            var viewport := Vector2(rendered.viewport.width, rendered.viewport.height)
+            if not check(rendered.worldGeometry.cachedViewport == rendered.viewport, "Camera uses current logical viewport on " + label): return false
+            var bounds: Dictionary = rendered.worldGeometry.bounds
+            var camera := Vector2(rendered.worldGeometry.cameraX, rendered.worldGeometry.cameraY)
+            var ground := Rect2((Vector2(bounds.x, bounds.y) - camera) * 4, Vector2(bounds.width, bounds.height) * 4)
+            var legal := ground.intersection(Rect2(Vector2.ZERO, viewport))
+            if case_name == "resize-paused-private":
+                var projection: Dictionary = rendered.cameraProjection
+                if not check(Vector2(projection.width,projection.height) == viewport and projection.background.draws > 0,
+                        "Private background uses resized draw extent"): return false
+                if not check(projection.legalScreen == rendered.worldGeometry.legalScreen, "Private clip follows the legal world"): return false
+                var previous: Dictionary = old_state.cameraProjection
+                if not check(projection.exteriorColor == previous.exteriorColor and projection.logicalView == previous.logicalView,
+                        "Private exterior and plane identity are retained"): return false
+                if not check(not projection.actors.is_empty() and projection.foreground != null,
+                        "Private actor and foreground passes are present"): return false
+                if not check(projection.actors.any(func(actor): return actor.entity == "entity-0" and actor.visible),
+                        "The settled player remains visible near the map edge on " + label): return false
+                # More visible terrain can add high-priority restores between actor passes.
+                var old_order: Array = previous.actors.map(func(actor): return actor.entity)
+                var new_order: Array = projection.actors.map(func(actor): return actor.entity)
+                if not check(new_order == old_order and projection.background.pass < projection.foreground.pass and
+                        projection.foreground.pass < projection.actors[0].pass,
+                        "Private background, foreground and actor order is retained"): return false
+                if label == "maximize" and not check(projection.foreground.draws > 0,
+                        "Wider private field draws the foreground plane"): return false
+                continue
+            var drawn: Dictionary = rendered.authoredGround
+            if not check(Rect2(drawn.x, drawn.y, drawn.width, drawn.height).is_equal_approx(legal),
+                    "Draw clips to the current viewport and legal world bounds on " + label): return false
+            if case_name == "resize-paused-small":
+                if not check(legal.size.x < viewport.x and legal.size.y < viewport.y and legal.get_center().distance_to(viewport / 2) <= 1,
+                        "Small legal room retains centered exterior"): return false
+            elif not check(legal.size == viewport, "Large interior fills resized viewport on " + label): return false
+            var entity: Dictionary = rendered.entities[0]
+            var draw: Dictionary = rendered.authoredDraws[0]
+            var center := (Vector2(entity.x,entity.y) / 16 + Vector2(12,12) - camera) * 4
+            if not check(draw.Visible and Vector2(draw.X,draw.Y).distance_to(center) <= 0.01, "Rendered actor follows resized camera"): return false
+        return true
+    sample(label + "-unavailable")
+    return fail("No new rendered viewport after " + label)
+
+func resize_paused() -> void:
+    if not await wait_for(func(s): return s.get("canWaitAtInput", false), "pauseable exploration"): return
+    root.size = Vector2i(1600,900)
+    await frames(10)
+    var menu := "FieldMenu"
+    if case_name in ["resize-paused-system", "resize-paused-settings"]:
+        if not await tap(KEY_ESCAPE): return
+        menu = "SystemMenuView"
+        if case_name == "resize-paused-settings":
+            if not await tap(KEY_ENTER): return
+            menu = "SettingsView"
+    else:
+        if not await tap(KEY_X): return
+        if case_name == "resize-paused-member":
+            if not await tap(KEY_ENTER): return
+            menu = "PartyStatus"
+    if not check(paused_menu() == menu, "Mapped input reaches " + menu): return
+    var before := sample("windowed-paused")
+    root.mode = Window.MODE_MAXIMIZED
+    if not await paused_resize_sample("maximize", before, menu, Window.MODE_MAXIMIZED): return
+    var larger := state()
+    root.mode = Window.MODE_WINDOWED
+    root.size = Vector2i(1600,900)
+    if not await paused_resize_sample("restore", larger, menu, Window.MODE_WINDOWED): return
+    if not check(root.size == Vector2i(1600,900), "Restored original physical client size"): return
+    for _step in range(2):
+        if paused_menu().is_empty(): break
+        if not await tap(KEY_ESCAPE): return
+    if not check(paused_menu().is_empty(), "Fresh Back returns to field"): return
+    if case_name != "resize-paused-private":
+        if not await tap(KEY_RIGHT): return
+        if not await wait_for(func(s): return s.entities[0].x > before.entities[0].x and s.canWaitAtInput, "fresh movement after pause"): return
+    sample("resumed")
     finish(true)
 
 func wait_for(test: Callable, label: String, seconds := 8.0) -> bool:
@@ -171,7 +278,7 @@ func prepare_resize() -> void:
     doc.start.position = {"x":30,"y":30}
     if case_name == "resize-edge": doc.start.position = {"x":58,"y":58}
     if case_name == "resize-low": doc.start.position = {"x":5,"y":5}
-    if case_name == "resize-small":
+    if case_name in ["resize-small", "resize-paused-small"]:
         map.areas = [{"minX":51,"minY":10,"maxX":61,"maxY":19}]
         doc.start.position = {"x":55,"y":14}
     if case_name == "resize-story":
@@ -192,7 +299,7 @@ func integral_numbers(value: Variant) -> Variant:
 
 func run() -> void:
     root.size = Vector2i(1920,1080)
-    if case_name.begins_with("resize-"): prepare_resize()
+    if case_name.begins_with("resize-") and case_name != "resize-paused-private": prepare_resize()
     host = load("res://Main.tscn").instantiate()
     root.add_child(host)
     root.grab_focus()
@@ -200,6 +307,9 @@ func run() -> void:
     state() # Subscribe to the existing camera draw readback before sampling.
     await frames(5)
     if not await focus(): return
+    if case_name.begins_with("resize-paused-"):
+        await resize_paused()
+        return
     if case_name.begins_with("resize-"):
         await resize_world()
         return
