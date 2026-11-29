@@ -417,16 +417,20 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 var tracked = (view?.TargetSlot ?? current.Story.CameraEntitySlot) is { } slot
                     ? world.AllEntities.First(entity => entity.Slot == slot) : world.PlayerEntity;
                 Vector2 point = new(tracked.Motion.X / 16f + 12, tracked.Motion.Y / 16f + 12);
-                if (UsesLogicalCamera(world.Map, view))
-                    point = (view!.Area.Layer == 0 ? new Vector2(view.BX.Position, view.BY.Position)
-                        : new Vector2(view.AX.Position, view.AY.Position)) / 16 + WorldViewportLayout.LogicalHalfFrame;
+                if (view is not null && UsesLogicalCamera(world.Map, view))
+                    point = WorldViewportLayout.LogicalPlane(view, view.Area.Layer != 0) + WorldViewportLayout.LogicalHalfFrame;
                 else if (view is null && current.Story.CameraEntitySlot is null &&
                     current.Story.Cursor is not null && current.Story.CameraTarget is { } destination)
                 { point = new(destination.X * 24 + 12, destination.Y * 24 + 12); explicitCamera = true; }
                 if (view is not null && view.DisplayArea != view.Area) view = view with { Area = view.DisplayArea };
                 _viewport.Focus(world.Map, WorldViewportLayout.FieldBounds(world, view), point,
                     _owner.GetViewportRect().Size, explicitCamera);
-                _viewport.Advance(delta, immediate: reframe || current.Story.EntrySkip is not null);
+                // After same-map battle return, the shared camera can still frame the board's last target.
+                // At field input, keep the actor and their only source of light in the visible area.
+                bool lightOffscreen = current.CanWaitAtInput && view?.TargetSlot is not null &&
+                    WorldViewportLayout.ApertureBounds(view) is not null &&
+                    !_viewport.Screen.HasPoint((point - _viewport.Origin) * WorldViewportLayout.PixelScale);
+                _viewport.Advance(delta, immediate: reframe || current.Story.EntrySkip is not null || lightOffscreen);
                 _camera = _viewport.Origin;
             }
         }
@@ -485,6 +489,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             _scale = WorldViewportLayout.PixelScale;
             _camera = _viewport.Origin;
             var view = story.LogicalView;
+            var aperture = WorldViewportLayout.ApertureBounds(view);
             var background = view is null ? _camera : WorldViewportLayout.Plane(_camera, view.Area, false);
             var foreground = view is null ? _camera : WorldViewportLayout.Plane(_camera, view.Area, true);
             bool logicalCamera = UsesLogicalCamera(world.Map, view);
@@ -495,8 +500,15 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 // would otherwise jump between two origins on that same switch.
                 var framing = WorldViewportLayout.LogicalHalfFrame - viewport / (2 * _scale) + new Vector2(0, 24);
                 var projected = OpeningFadeView(world, story)!;
-                foreground = new Vector2(projected.AX.Position, projected.AY.Position) / 16 + framing;
-                background = new Vector2(projected.BX.Position, projected.BY.Position) / 16 + framing;
+                foreground = WorldViewportLayout.LogicalPlane(projected, true) + framing;
+                background = WorldViewportLayout.LogicalPlane(projected, false) + framing;
+            }
+            if (aperture is { } mask && view?.TargetSlot is { } slot)
+            {
+                // Anchor the packed mask to the rendered actor, including fractional motion.
+                // The logical B axis can still be catching up after a load or a change of target.
+                var target = world.AllEntities.First(entity => entity.Slot == slot).Motion;
+                background = foreground + WorldViewportLayout.ApertureOffset(mask, new Vector2(target.X, target.Y) / 16);
             }
             // A deterministic bounded displacement; no gameplay RNG or motion is consumed.
             float quake = world.Quake == 0 || _reducedFlash ? 0 : (story.SimulationTick % 2 == 0 ? world.Quake : -world.Quake);
@@ -523,20 +535,20 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 overlay = world.Definition.OverlayOffsets[area.OneBasedRecordOrdinal - 1];
             }
             bool hasForeground = view is null ? overlay.X != 0 || overlay.Y != 0 :
-                view.Area.ForegroundX != view.Area.BackgroundX || view.Area.ForegroundY != view.Area.BackgroundY ||
+                aperture is not null || view.Area.ForegroundX != view.Area.BackgroundX || view.Area.ForegroundY != view.Area.BackgroundY ||
                 view.Area.ParallaxAX != view.Area.ParallaxBX || view.Area.ParallaxAY != view.Area.ParallaxBY;
             var offset = view is null ? overlay : new MapOverlayOffset(0, 0);
             var areaCells = new Rect2I((Vector2I)(_viewport.Bounds.Position / 24), (Vector2I)(_viewport.Bounds.Size / 24));
-            var backgroundBounds = new Rect2I(areaCells.Position + new Vector2I(view?.Area.BackgroundX ?? 0, view?.Area.BackgroundY ?? 0), areaCells.Size);
+            var backgroundBounds = aperture ?? new Rect2I(areaCells.Position + new Vector2I(view?.Area.BackgroundX ?? 0, view?.Area.BackgroundY ?? 0), areaCells.Size);
             var foregroundBounds = new Rect2I(areaCells.Position + new Vector2I(view?.Area.ForegroundX ?? offset.X, view?.Area.ForegroundY ?? offset.Y), areaCells.Size);
             var copy = story.Continuation is ProgramContinuation.BeforeBattleFinished or ProgramContinuation.VictoryProgramFinished
                 ? world.Definition.BattleSceneCopy : null;
             var backLayout = PlaneLayout(world.Layout, copy, view?.SceneFieldB == true);
             var frontLayout = hasForeground ? PlaneLayout(world.Layout, copy, view?.SceneFieldA == true) : backLayout;
-            var backgroundDraw = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, view is null ? null : false, 0, prepare: prepare);
+            var backgroundDraw = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, view is null ? null : false, 0, prepare: prepare, repeatEdges: aperture);
             bool pickupsOnA = hasForeground && view is { Area.Layer: not 0 };
             bool PickupCovered(Rect2 star) =>
-                (view is not null && LayerCoversPickup(star, world, visual, backgroundBounds, background, new(0, 0), false, true)) ||
+                (view is not null && LayerCoversPickup(star, world, visual, backgroundBounds, background, new(0, 0), false, true, aperture)) ||
                 (hasForeground && LayerCoversPickup(star, world, visual, foregroundBounds, foreground, offset, true, pickupsOnA));
             if (!prepare && !pickupsOnA && pickups is { Count: > 0 }) DrawPickupGlints(pickups, background, _screen, PickupCovered);
             LayerDraw? foregroundDraw = view is not null && hasForeground
@@ -550,7 +562,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             List<object>? actors = _observeCamera ? [] : null;
             List<(ExplorationEntity Entity, ImageTexture Texture, bool Lowered)>? drawnActors = Streaming ? [] : null;
             List<object>? occlusionDraws = _observeCamera ? [] : null;
-            LayerDraw? backgroundHigh = view is null ? null : DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, 2);
+            LayerDraw? backgroundHigh = view is null ? null : DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, 2, repeatEdges: aperture);
             LayerDraw? foregroundHigh = view is not null && hasForeground
                 ? DrawLayer(frontLayout, visual, foregroundBounds, foreground, offset, true, true, 3) : null;
             int pass = 4;
@@ -640,7 +652,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                         new Vector2(mirror ? 24 - run.End.X : run.Position.X, run.Position.Y) * _scale,
                         run.Size * _scale)).ToArray();
                     var actor = (entity.Entity, bounds, (IReadOnlyList<Rect2>)ink);
-                    var restoredBackground = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, pass++, actor);
+                    var restoredBackground = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, pass++, actor, repeatEdges: aperture);
                     if (restoredBackground is not null) occlusionDraws?.Add(restoredBackground);
                     if (hasForeground)
                     {
@@ -820,7 +832,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
     }
 
     private LayerDraw? DrawLayer(WorkingMapLayout layout, ExplorationMapVisual visual, Rect2I bounds, Vector2 origin, MapOverlayOffset offset,
-        bool overlay, bool? highPriority, int pass, (EntityRef Entity, Rect2 Bounds, IReadOnlyList<Rect2> Ink)? actor = null, bool prepare = false)
+        bool overlay, bool? highPriority, int pass, (EntityRef Entity, Rect2 Bounds, IReadOnlyList<Rect2> Ink)? actor = null,
+        bool prepare = false, Rect2I? repeatEdges = null)
     {
         int left = (int)Math.Floor(origin.X / 24), top = (int)Math.Floor(origin.Y / 24);
         int draws = 0;
@@ -833,7 +846,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
         for (int y = top; y <= top + ViewHeight / 24; y++)
             for (int x = left; x <= left + ViewWidth / 24 + 1; x++)
             {
-                int sourceX = x + offset.X, sourceY = y + offset.Y;
+                var (sourceX, sourceY) = WorldViewportLayout.SampleCell(x, y, offset, repeatEdges);
                 if (LayerBlock(layout, sourceX, sourceY, overlay) is not { } block) continue;
                 var rectangle = new Rect2((new Vector2(x * 24, y * 24) - origin) * _scale, new Vector2(24, 24) * _scale);
                 if (!rectangle.Intersects(_screen) || actor is { } masked && !rectangle.Intersects(masked.Bounds)) continue;

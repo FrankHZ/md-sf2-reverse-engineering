@@ -15,6 +15,95 @@ Run `./local/issue1737/play.ps1 zh-CN Cave` or `./local/issue1737/play.ps1 en Ca
 
 Run `./local/issue1737/check-route.ps1 zh-CN` for an independent fresh-slot replay of the six westward steps, confrontation, recruitment and first battle turn. The proof uses the running Godot main scene, its input bindings, projected state, dialogue and audio. The prepared checkout's `local/issue1737/HANDOFF.md` identifies the immutable starting records and private receipts.
 
+## Dark cave aperture projection
+
+**Confirmed** in the pinned source. On the selected Map48 area, plane A positions the actors and
+terrain. Plane B starts at (28,33) with target-following mode `$80` on both axes. `LoadMap` uses
+`sub_38C0` to position the secondary plane relative to the selected actor, and `csub_458E` refreshes
+it after the pre-battle population and follow target change. The original composited pixels and
+frame timing remain **Unknown**. [Battle11 admission and plane helper](../../../docs/research/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md#plane-b-helper-and-darkness-evidence-boundary)
+
+**Confirmed** in the remake. The old field projection used the modern camera's origin plus the
+packed plane offset. At pre-battle text 2483 it sampled B(43,57), block 0, under the target cell.
+At the supplied post-victory visit (12,2) it sampled B(40,35), dark block 82. The packed mask centers
+on B(37,42), block 128. All 72 cells around the 19×19 mask use the same dark edge block.
+
+For the dual-axis target-following rear plane, the field renderer now places the mask's center cell
+at the current rendered target, including motion between tiles. It extends the mask's edge without
+changing the area clip, planes' priority passes or main camera. Terrain and pickup-glint occlusion
+use the same source cell. Detached scene cameras use their logical plane origins. Once field input
+returns, an offscreen target triggers the existing immediate camera reframe. The mounted battle uses
+its existing target-relative board projection, and ordinary half-speed parallax still uses the
+modern camera.
+
+### Reproduce the aperture check
+
+Use the registered `fairy-woods-v1` gameplay selection with its paired catalog and the unchanged
+opening and Witch roles. Build the Debug adapter and load the registered worktree inputs. Prepare a
+controlled campaign definition, for example with this start for the south cave entrance.
+[Private configuration](../../../docs/operations/local-private-inputs.md#fresh-worktree-setup) ·
+[Debug start and commands](../verification/debug-port.md#preparing-a-progression-start)
+
+```json
+{
+  "formatVersion": 1,
+  "controlledBoundary": "Battle11 entrance with supplied campaign flags and initialized party",
+  "start": {
+    "map": "map-72",
+    "player": "entity-0",
+    "position": {"x": 58, "y": 50},
+    "facing": 1,
+    "speed": 32,
+    "textSettings": {"messageSpeed": 2, "mouthControl": 0, "viewSpeed": 0},
+    "flags": [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 32, 33, 34, 35, 36,
+      37, 38, 39, 42, 43, 44, 45, 74, 80, 384, 385, 411, 501, 502, 503, 504, 505,
+      506, 507, 508, 509, 510, 700, 701, 702, 707, 708, 709]
+  }
+}
+```
+
+```powershell
+uv run --locked python -B remake/tools/debug_dev.py --port 42476 --run-dir $Run `
+  --campaign-field $Start --settings $Preferences
+```
+
+- Walk Up into the cave. Sample text 2483 before acknowledging it, then 2486 and 2489. Use the
+  ordinary reading and battle actions to reach the first movement decision. On the field, read
+  `ReadCaptureState(false, true)` and use `ObserveLayoutRegion`/`ReadLayoutRegion` for a small source
+  region around the projected target cell. Compare the target's cell center to the real B pass's
+  destination and source texel. At the first battle input, read `MapViewport.ReadTerrainJson` for
+  the board's target, source offset, layer priorities and geometry.
+- For the post-victory visit, change the start to Map48 (12,2), remove F411 and add F461/F511. Route
+  the 19 ordinary moves `Down ×5, Left ×5, Down, Left, Down, Left, Down, Left ×2, Down ×2`.
+  Sample at the start and during the walk. The last step enters the west exit and returns field
+  input at Map72 (56,46), Down. For the actual outcome boundary, use the south entrance again with
+  `debugAutoVictory` enabled only in the disposable preferences and sample the first restored field
+  input after F511 is set.
+- For ordinary parallax, use Map52 (23,8) with F411 clear and F461/F462/F511/F512 set. Compare the
+  same positioned field draw before and after the change. Repeat the cave checks with the actual
+  client and draw viewport at 1920×1080 and at maximized size. Use Original at 1080p and HD preference
+  at the larger size. These are supplied test states and regular input paths.
+
+**Confirmed** on Godot 4.7.2 Compatibility, in background silent instances. The actual client and
+world draw were 1920×1080 or 3586×2115. At texts 2483, 2486 and 2489, the target's center sampled
+block 128 at B(37,42) with source alpha 0. The aperture followed the change from target slot 0 to
+slot 5 while block 82 continued to draw at the dark edge. The first Battle11 movement decision kept
+the baseline 40 actor records, terrain layer offsets and priorities, and the four terrain draw
+counts. From the supplied post-victory visit both sizes drew the opening at (12,2) and during the
+19-step west exit route. The real Debug Auto Victory result restored field input at (15,23), with
+the target cell at y=492 and the same clear source texel. Map52's half-speed plane origin and the
+block under the target matched the baseline.
+
+The first entrance attempt omitted F411 and returned ordinary cave input without starting Battle11.
+The first wide launch supplied a startup size that the window host restored to 1600×900. The wide
+checks use native maximization and measure the client and draw viewport. An intermediate candidate
+used the logical B/A position difference. It passed the pre-battle readings, but the first settled
+(12,2) sample still drew block 82 while B caught up after loading. On an actual victory, the first
+field-input sample placed the target cell center at y=1436 in the 1080p viewport, while the shared
+camera was still framed for battle. The final runs exited normally with the same two-object
+ObjectDB cleanup warning seen in baseline samples. Original hardware composition, other renderer
+backends and the player's visual judgment remain **Unknown**.
+
 ## Campaign state
 
 **Confirmed** in the remake. The originating party held 5,033 gold with four dead allies, F510 set and F77 clear. Battle11 defeat returned to its carried New Granseal egress with 2,976 gold after battle earnings and halving. The winning continuation returned to (15,11) Down with 6,233 gold and five dead. The Polca priest charged 10, 140, 120, 100 and 110 gold for their individual resurrections. Battle12's winning return held 7,413 gold with Chester and Slade dead. Its after-script warped to (23,8) Left. The leader's dialogue set F714, and the field init delivered Peter's two lines and set F712.
