@@ -143,7 +143,7 @@ def _field_text_ids(world: dict) -> set[int]:
     texts, pending = set(), set()
     for row in world["maps"]:
         for setup in (row, *row.get("setups", [])):
-            if row["id"] == "map-23":
+            if row["id"] in ("map-23", "map-46"):
                 pending.update(
                     event["program"]["program"]
                     for event in setup["events"]

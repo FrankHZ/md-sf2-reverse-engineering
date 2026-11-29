@@ -53,7 +53,8 @@
     30,
     25,
     2,
-    36
+    36,
+    46
   ],
   "battles": [
     1,
@@ -443,7 +444,8 @@
     30,
     25,
     2,
-    36
+    36,
+    46
   ],
   "presentationManifestSha256": "C3951D26CE7E05996584A959AC9177A79DC6FF933F249B3766651B337A36326E",
   "runtimeWavCues": {
@@ -758,7 +760,8 @@
     30,
     25,
     2,
-    36
+    36,
+    46
   ],
   "basePalettes": true,
   "audioCues": [

@@ -1,11 +1,14 @@
 # New Granseal Tactical Base visit
 
-[Issue #1898](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1898) owns this design
-under the [campaign agreement](remaining-campaign-risk-baseline.md). Rigor is **Standard** for the
-design because map entry, the live roster, two shared item receipts and Continue meet at the same
-boundary. The proposed player outcome is an optional visit from the late New Granseal castle,
+[Issue #2435](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2435) owns implementation
+of the [#1898 design](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1898)
+under the [campaign agreement](remaining-campaign-risk-baseline.md). Rigor is **High** because
+early and later castle visits, the live roster, shared item receipts, media admission and Continue
+meet at the same boundary. The intended player outcome is an optional visit from each implemented
+legal New Granseal castle stage, beginning with first walking control after the year-later scene,
 conversations with the current force, ordinary field preparation and Search, and a return to a
-usable castle save. The current publication still stops at the entrance. The campaign remains
+usable castle save. The implementation and isolated candidate admit this visit; canonical media
+publication remains with independent integration. The campaign remains
 at the Pacalon/Battle26 boundary.
 
 ## Design owners and evidence
@@ -35,7 +38,7 @@ inspection and an accepted-remake code inspection.
 | Population and appearance | Map46 has 29 ally records in member index order and one fixed Astral resident (event 128), in addition to the player allocated by the loader. `ms_map46_InitFunction` tail-jumps to `InitializeTacticalBaseForceMembers` in `code/common/scripting/map/headquartersfunctions.asm`. Unjoined members are moved offscreen and idled. Joined reserves keep their authored placement and ambient behavior. Joined active allies other than the player take successive active positions in ascending ally order, face Down and idle. Death does not change the placement branch. The ordinary loader and active adjustment use `GetAllyMapsprite` with current class and HP; in field a dead ally uses sprite 190. |
 | Talk | Normal `ProcessPlayerAction` reaches `GetActivatedEntity` and `RunMapSetupEntityEvent` for the faced resident. The common wrapper selects portrait and speech from the actor, subject to their available binding. Map46 events 0–28 tail-call `DisplayTacticalBaseQuote` with the ally ID. It opens the ally name window, chooses ID 1 at HP zero, otherwise `0xDC3 + ally` when active or `0xDE1 + ally` in reserve, displays the line and closes the name window. The name-window helper styles dead names and looks up the actual combatant name. Astral event 29 displays ID 11 and returns. The dynamic name window is a separate operation from the common portrait wrapper. [Quote evidence](../../../docs/research/world/map-event-tactical-base-quote-state.md) |
 | Formation, Depot and Item | `map46/mapsetups/s2_entityevents.asm` and the default zone/item handlers contain no `j_CaravanMenu` caller. The shared C-button Caravan path in `code/gameflow/exploration/explorationvints.asm` requires the second entity to be a co-located Caravan. Map46 suppresses that follower along with the rest. An ordinary A-button uses `FieldMenu` and its normal Member/Magic/Item/Search behavior. Astral does not open Formation, Depot, Church, Shop, or an Item service. Existing Caravan callers outside the base still own Join/Purge, Depot and Caravan Item. [Caravan ownership](caravan-services-design.md#player-behavior-and-state-transitions) |
-| Search and custody | Map46's two loose item rows in `8-other-items.asm` share receipts with Map7. Cheerful Bread (13) uses F142 in both maps, and Warrior Pride (119) uses F143 despite different placements. Source aliases in the two tables use the same flags and item operands. F142 is a pickup receipt, irrespective of the source comment. A successful claim in either scene sets the receipt read by both. Map46 has no chest or scripted item reward and the default description returns. [Original Search](../../../docs/research/world/field-search-control.md) |
+| Search and custody | Map46's two loose item rows in `8-other-items.asm` share receipts with Map7. Cheerful Bread (13) uses F142 in both maps, and Warrior Pride (119) uses F143 despite different placements. Source aliases in the two tables use the same flags and item operands. F142 is a pickup receipt, irrespective of the source comment. A successful claim sets the receipt read by both. Table membership alone does not establish a searchable or reachable location; see the effective-layout qualification below. Map46 has no chest or scripted item reward and the default description returns. [Original Search](../../../docs/research/world/field-search-control.md) |
 | Music and saving | `map46/2-areas.asm` binds `MUSIC_HEADQUARTERS` (39), while Map7's area uses `MUSIC_CASTLE` (38). The exploration loop owns the palette-sensitive default music/fade path. `data/maps/global/savepointmapcoords.asm` has neither a Map46 savepoint nor a Map7 savepoint. The ordinary source church anchor for New Granseal is in town, Map6. The Map46 exit row does not write an EGRESS anchor. |
 | Shared entry behavior | The no-scroll warp returns to MainLoop. Normal exploration entry then calls `HealLivingAndImmortalAllies`, which refreshes current HP/MP for living members and for Peter/Lemon, retaining Stun/Poison/Curse. This is a shared original entry rule. The accepted remake's ordinary walking rebuild carries party resources through. A local visit would use that existing remake policy. A decision to change shared recovery belongs at the map-transfer owner. [Current MapTransfer](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs) |
 
@@ -44,122 +47,129 @@ quote presentation, both item claims in live play, original save/reload outcomes
 and human audiovisual quality. Existing controlled evidence establishes the documented helper
 boundaries. A play run of the remake would establish only its own behavior.
 
-## Current consumer gaps
+## Implemented visit
 
-- **Confirmed in accepted remake code.** The
-  [private selection](../../content/private/pre-voyage-opening.json) has Map7 and omits Map46.
-  [Warp lowering](../../../src/sf2tool/remake_exploration_maps.py) retains out-of-package targets as
-  a frontier, which explains the present doorway. Selecting Map46 alone would also enable the
-  source row in earlier Map7 setups. The proposal below keeps the first publication scoped to the
-  late return.
-- **Confirmed in accepted remake code.** `MapTransfer.Build` selects setup and flag layout before
-  [SceneEntities.Build](../../src/Sf2.Remake.Application/Runtime/Exploration/SceneEntities.cs)
-  allocates party and residents, then normal transfer runs the map's admitted init. Existing
-  population code resolves aliases and class sprites, but does not filter or place a headquarters
-  cast, and does not apply the dead-sprite rule to this ordinary allocation. The generic allocator
-  keeps source member ordering. Hiding an unjoined ally must also exclude collision, Talk and
-  ambient work. The type needs current party and membership, so a fixed cast baked from one save
-  would yield incorrect placements for other legal parties.
-- **Confirmed in accepted remake code.** The
-  [program compiler](../../../src/sf2tool/remake_exploration_programs.py) preserves unsupported
-  operations as stops. The dedicated native init and quote functions need bounded bindings.
-  Existing portrait, speaker, text, pause and localization behavior should consume a current ally
-  identity and a selected numeric line. Audit name display and focus through the ordinary adapter.
-  Check class sprites, flame, actor-specific speech and portrait bindings, and both catalogs for
-  every admitted current member's potentially reached quote IDs. Astral's own line is independent.
-- **Confirmed in accepted remake code.** The private selection already binds the shared
-  Headquarters loop at command 39, timer B 195. The destination still needs an area-to-cue mapping,
-  scene resources and the corresponding layout/foreground references. Use the existing
-  [audio runner](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationMusicRunner.cs)
-  and host cue selection. Check command 38 on return, including the case where the maps share
-  palette identifiers. Audit mounted media before budgeting additional rasters or sound.
-- **Confirmed in accepted remake code.** [Field Save](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSave.cs)
-  checks settled input, windows, movement and restorability.
-  [Sf2OpeningRestore](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OpeningRestore.cs)
-  already selects the F802 `new-granseal-return` recipe for Map7, including a finite scene record
-  for its live or fresh cast. It has no Map46 recipe, and ordinary restore does not execute an
-  entry program. Publishing in-base Save would therefore require a deliberate recipe and
-  reconstruction decision. The Map7 return can use the existing scene and compatibility owners.
+The Map7 door is unconditional in every admitted setup. F802-only was the earlier publication
+proposal, not the source entrance rule. First settled F707 control, the Peter visit and the
+F802/F805 return therefore share the same door. This adds no later campaign admission.
+The [year-later owner](new-granseal-east-shrine.md) owns those castle stages.
 
-## Implementation proposal
+The producer selects Map46, its ordinary events and Search. Its initializer lowers to
+`InitializeTacticalBase`, carrying the source's eleven active seats and defeated sprite190.
+The ordinary population allocator owns member slots and aliases. The initializer rebuilds
+joined/active/reserve lists from current flags, excludes leader0 from seats, preserves class
+appearance for living members, uses the flame for defeated members, hides unjoined members,
+and suppresses their actions. Active members keep collision and motion flags while taking
+ordered seats. Reserve members keep their source positions/actions. No follower is allocated.
+Cleared actions also clear their action-source binding, so v6 can reconstruct a valid visit.
 
-**Inferred** from the source and consumer checks. Use one optional visit slice after this design is
-accepted. Admit the Map7 doorway for the F802 return context, including both the live and fresh
-castle populations. F802 is a first-publication boundary in the remake. The source row itself is
-unconditional. Retain explicit frontier behavior for earlier Map7 visits, and keep unrelated
-destinations outside the publication. No F805, gift, recruitment or battle-completion requirement
-is needed for the doorway.
+Member callers select text1 when defeated, `0xDC3 + member` when active, and `0xDE1 + member`
+when reserve. Existing event/portrait/text services own their lifetime. The optional
+`displayMemberName` carries semantic identity separately from the body-substitution
+`NameMember`; the panel resolves localized/custom names and defeated styling. Closing or
+replacing the logical window clears the name, including an ordinary unnamed caller. Existing
+callers default to the unchanged unnamed layout. Astral uses text11 and opens no service.
 
-- Use the existing no-scroll rebuild and ordinary input routes both ways. Add the smallest typed
-  population setup and quote operations that express the actual inputs. Keep party state
-  authoritative, and apply seat order only to joined active members other than the player.
-  Preserve original slot/alias identity where used by the caller. Bind the supported current
-  ensemble and its legal class variations through the existing shared appearance owners.
-  Data from later members may remain dormant. A legal joined member requires a real binding and
-  explicit admission, including reserve and defeated variants.
-- Support ally Talk, Astral Talk and both shared-receipt Search rows. Reuse the ordinary field Item
-  operations and their current effects and failures. A player who wants to swap the deployed and
-  reserve members, deposit or withdraw, or use Caravan Item leaves the base and chooses an existing
-  Caravan caller. Re-entry derives the new placements and quotes from the changed active flags.
-  Persist shared item custody through existing services and saves. The promotion effect of
-  Warrior Pride stays with its own church/class owner.
-- Return to the castle through the south step, settle control and Save there. The first slice leaves
-  in-base Save unavailable. If local Save inside the headquarters is
-  desired, add it as a dependent design/implementation slice. Give it a finite settled recipe,
-  use the same placement rules to reconstruct the cast and reuse existing scene persistence if
-  positional state cannot be safely recomputed. Preserve the carried EGRESS anchor. Validate
-  recipe, map, walkable landing, appearance, active membership and music. No mid-dialogue save,
-  original SRAM import or separate save format is warranted by the first visit.
+Music39 uses the existing Headquarters asset and source timer195; returning to Map7 uses
+music38/timer210. Map46's source palette, tilesets and blockset equal Map7's; the isolated
+producer reuses that admitted visual data and applies Map46's own area music and layout copy.
+There are no new raster/audio files, adapter map checks or standalone base framework.
 
-A door-only slice would admit the wrong population and reached callbacks. Opening a Caravan menu
-at Astral would invent a service and add a live formation-refresh problem. A separate generic
-party-service system would duplicate existing formation and custody rules. The single visit slice
-covers the connected route, and can depend on separately accepted appearance bindings if the
-current legal cast exposes one. Coordinate any shared content/engine/campaign-index edits with
-main-gate before claiming them. [Engine boundary](../../../docs/decisions/0019-state-and-content-driven-remake-engine.md#typed-content-and-capability-admission)
+## Effective Search layout
 
-## Acceptance for the implementation slice
+**Confirmed, static source and decoded layout:** both source `8-other-items.asm` tables carry
+Bread13/F142 at (2,6). Warrior Pride119/F143 is at Map7 (43,4) and Map46 (19,4). Both maps have
+one active area `(0,0)..(23,23)`. The Map46 F0 copy is source `(24,0)`, size24×48, destination
+`(0,0)` in `map46/3-flag-events.asm`. F0 is held by the legal leader roster. After the ordered
+copy, Map46 (2,6) is `0x004F`, without a Search marker; (19,4) is `0xDC6B`, whose marker is
+`0x1C00`. Map7's Bread cell is `0xF04A` (barrel marker `0x3000`), but its Warrior table position
+lies outside the active area.
 
-1. For each language, prefer an untouched copy of the settled #1896 fresh F805 castle slot where
-   retained. Validate its map, F802 and recipe through ordinary Continue. If that language has only
-   the retained #1896 Map73 exit slot, walk back through Map6 to Map7 from that compatible seed. Use the audience/live variant in a separate copy. No Pacalon backtrack,
-   flag edit or synthetic roster is needed for ordinary acceptance. A pre-F802 castle seed from
-   the [year-later route](new-granseal-east-shrine.md) covers the scoped frontier and normal exit.
-2. From a walked approach, check the effective warp marker, traversal, landing, facing, active
-   area, settled control, ordered roster, sprite identity, absence of followers and area cue.
-   Validate layout/marker and collision for the doorway, the inward approach, the two loose items
-   and the walk back onto the exit. Observe a deployed and a reserve ally and Astral using normal
-   input, with their expected numeric lines, language, focus and close/return. Cover defeated
-   non-immortal and unjoined cases with actual engine behavior tests if the ordinary seed lacks
-   them. Check a second legal formation or party size so seats and quotes cannot be fixed to a
-   single roster. Verify no root Caravan wait opens here.
-3. Claim at least one still-available receipt at either location and check its empty counterpart
-   after transfer. Use a sibling copy for opposite claim order, the other receipt or full packs as
-   needed. Check receipt and custody publication together. Use an admitted Field Item action or
-   cancel back to walking. For a formation witness, change one member through the existing
-   external Caravan, revisit and check placement and the new quote branch. Depot regressions
-   check state continuity with an existing nonempty depot when available.
-4. Walk the actual exit to Map7 (19,3) Down. Compare the fresh castle setup, F70 follower relation,
-   cue, current party resources and custody, durable flag changes, egress town and berth. Account
-   for normal step counter, ambient motion and RNG changes across play. Save after control settles.
-   Cold Continue in a separate ordinary launch and compare decoded saved progress, scene identity,
-   restored audio cue and control. Exercise the old castle/exit seeds and one unchanged current
-   Pacalon seed through their own Continue entry. The original seed bytes remain intact.
-5. Use small engine behavior checks and the actual adapter build only for the implementation.
-   Observe ordinary Godot input, state, projection and errors, including successful save
-   publication before exit. Record any completed shutdown failure separately under
-   [#1716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716). No screenshots or
-   new capture platform are needed.
+[CheckArea](../../../docs/research/world/field-search-control.md#confirmed-static-spine) computes
+the faced tile from the actual view target and facing, then masks the layout word with
+`0x3C00` before looking up an item row. A bare row cannot grant an item through description
+fallback. Map46 has no description reward, roof/step copy, alternate setup or later OnLoad
+write that turns the observed Bread floor into a searchable object. The normal F0 copy applies
+across the selected early and later visits. These are bounded source/layout facts, not proof
+about every possible original runtime state.
 
-Use the stable [#1896 handoff](new-granseal-return.md#reproduction-gates-and-retained-limits)
-and the current [Pacalon inputs](pacalon-first-visit.md#reproduction) read-only.
-The design needs only fixed source reads, existing evidence and document checks. For implementation,
-plan one destination and its referenced resources, two language copies and bounded state/receipt
-observations. One 64×64 16-bit working layout is 8 KiB raw. A full RGBA layer at 24 px per block
-would be 9 MiB before compression. Budget up to 32 MiB incremental private content and 4 MiB for
-copied slots and compact receipts initially, assuming the existing cue and most actor assets
-are mounted. Measure the actual referenced additions and available disk headroom before a candidate
-package build. Reuse the registered base bundle, existing producers and the reviewed audio source.
-Keep candidate outputs in the owned ignored location. Local source-derived content and receipts
-follow the [private input policy](../../../docs/operations/local-private-inputs.md). Any public
-implementation requires separately authorized assets and presentation.
+**Confirmed in the remake:** ordinary base Search granted Warrior Pride and F143. Search on
+the Bread approach did not grant Bread. The castle approach granted Bread and F142. Returning
+to the base retained both receipts, and repeating the effective Warrior Search added no item.
+Both items remained exactly once after the subsequent castle cold Continue. Do not change the
+marker, move the item, or extend the active area to satisfy the two static tables. The earlier
+requirement to acquire both items naturally in both directions is superseded by this evidence.
+The engine tests separately exercise shared receipts across two marked authored locations,
+full-pack refusal, a freed defeated carrier, retry and no duplicate grant. That test is not an
+original natural-reach witness.
+
+## Save and Continue
+
+Follow [unified v6 snapshots](opening-session-lifecycle.md#unified-settled-field-snapshots).
+Ordinary system Save captures any eligible settled physical visit, including the base. It
+preserves population identities, aliases, class/death appearance, actions, layout, custody,
+flags and names without replaying init. No base service, map whitelist, special save recipe
+or new format is added. The previous no-base-Save proposal and the attempted early regional
+recipe expansion do not apply to modern writes. Legacy fixed-anchor/F802 readers are unchanged.
+
+A `--campaign-field` start has Controlled battle origin and is not a v6-save-eligible predecessor.
+For the observed round trip, a declared pre-session fixture used ordinary source-initialized
+party data and the existing NewGame policy, explicit F707/411 and completed earlier battle
+flags, joined0..6, reserve2, defeated1, custom name for member3, Map7(19,3) Up and EgressMap6.
+It was captured through the actual v6 API before native mounting. This is an isolated controlled
+state, not a natural New Game progression or an edited save envelope.
+
+**Confirmed in the actual adapter:** ordinary north entry/exit, active and reserve dialogue,
+flame/dead name, custom name, Astral, no followers, music39/38, effective item claims, base Save
+followed by a fresh-process ordinary Continue, and returned-castle Save followed by a second
+fresh-process ordinary Continue and one movement input. English and Chinese used the same
+world; localized base lines/names had no fallback. Normal1920×1080 and actual3837×2137 large-text
+panels kept name/body/hint separated. Native reads used state/input/projection, no screenshots.
+
+**Unknown:** natural early-to-late campaign lineage, every member/class's human audiovisual
+quality, original hardware timing, and authentic historical #1896/#1927 slot cold reads. The
+registered historical slots could not be located after bounded index checks; retired packages
+were not rebuilt. Existing historical verdicts are unchanged. Pure legacy-recipe and general
+v6 tests remain behavior coverage, not historical-slot replay.
+
+## Private preparation and verification
+
+Use the current private-input configuration and locked `uv`. With registered selected gameplay,
+pinned upstream and canonical map inputs supplied explicitly:
+
+```powershell
+uv run --locked python -m sf2tool.remake_tactical_base_content mount --base $gameplay --upstream $source --canonical $canonical --output local/issue2435/candidate
+uv run --locked python -m sf2tool.remake_localization --world local/issue2435/candidate/world.json --corpus $corpus --names $names --entry $entry --upstream $source --previous-world $historicalWorld --previous-entry $historicalEntry --output local/issue2435/catalog
+uv run --locked python -m sf2tool.remake_tactical_base_content catalog --world local/issue2435/candidate/world.json --base $selectedCatalog --derived local/issue2435/catalog/world.zh-CN.json --output local/issue2435/catalog/final-world.zh-CN.json
+uv run sf2 verify engine
+uv run sf2 verify adapter
+```
+
+The existing localization producer validates corpus identity, topology and control tokens.
+Use the accepted full-text corpus/names and the historical localization-v1 predecessor catalogs,
+not the old 215-row accepted seed. Its general current selection also yields unrelated changes;
+the final bounded catalog command keeps every selected old entry, then adds only reached base
+text/name identities. The delivery pair is `candidate/world.json` with
+`catalog/final-world.zh-CN.json`. Added `world.text` IDs are1,11,3524–3552,3554–3582. Added
+`name.ally` IDs are20,21,23,24,26,27,29. There are no changed/removed old entries. Final consumer
+admission reports2281 messages,204 names and no diagnostics. The base entries exactly match the
+catalog consumed in the native observation. Opening/Witch selection and entry catalog are unchanged.
+
+Preparation is one bounded selected-role copy, linear in role bytes, and one Map46/program-closure
+compilation. Only world.json differs from the input role; added world bytes are14,078,841,
+within32MiB. The physical candidate occupies384,041,729 bytes. Final catalog is227,860 bytes.
+The task's1.5GiB total increment and3GiB Godot peak limits remain; the observed native peak was
+1,875,574,784 bytes (including the corrected DPI resize pilot). Compact receipts are bounded by
+4MiB. The conservative retained task/environment/build total measured550,255,074 bytes
+(including existing scoped outputs), below1.5GiB. The independent integrator owns candidate publication, media selection and scratch cleanup.
+No private content or output is committed, uploaded or attached to the public PR.
+
+Completed discovery failures are retained in the local handoff: initial system Python lacked
+jsonschema; an early initializer discarded collision flags; the temporary legacy save test
+exposed fallback anchoring; initial catalog inputs were historical/corpus mismatches; controlled
+campaign starts correctly refused v6 Save; observation helpers needed a sprite-ready distinction,
+Astral's unnamed identity and ordinary source-zone pacing. The native processes exited normally;
+some reported the existing two-instance ObjectDB exit warning, while final castle Continue did not.
+
+The [optional-area inventory](campaign-optional-area-coverage.md) owns remaining #2435 slices.
+This visit does not complete the umbrella Issue or authorize other omitted maps.

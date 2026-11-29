@@ -108,7 +108,8 @@ public sealed record ZoneEventContext(bool Returning = false) : FieldEventContex
 public sealed record ZoneArrivalWait(WaitToken Token, WaitToken? FieldMoveToken = null) : ProgramWait(Token);
 public abstract record TextWindow;
 public sealed record ClosedTextWindow : TextWindow;
-public sealed record OpenTextWindow(int Text, TextDisplayMode Mode, EntityRef? Speaker, byte SpeakerFlags = 0) : TextWindow;
+public sealed record OpenTextWindow(int Text, TextDisplayMode Mode, EntityRef? Speaker, byte SpeakerFlags = 0,
+    int? DisplayMemberName = null, bool DefeatedName = false) : TextWindow;
 public abstract record PortraitWindow;
 // Old content supplies a display hint, never evidence of the source service gate.
 public sealed record UnknownPortraitWindow(EntityRef? LegacySpeaker = null, byte LegacyFlags = 0) : PortraitWindow;

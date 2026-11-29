@@ -39,6 +39,10 @@ internal sealed partial class ExplorationDialogueView : Control
     internal void Present(GameSession session, GameInput input, WorldViewportLayout viewport, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening, bool canSkipDialogue)
     {
         var current = session.Current;
+        var namedWindow = current.Story.TextWindow as OpenTextWindow;
+        Panel.SetSpeaker(namedWindow?.DisplayMemberName is { } namedMember
+            ? DisplayNames.Member(session.Definition, current.Story, namedMember) : null,
+            namedWindow?.DefeatedName == true);
         string previousText = _dialogue.Text;
         int previouslyVisible = _dialogue.VisibleCharacters < 0 ? _dialogue.GetTotalCharacterCount() : _dialogue.VisibleCharacters;
         _dialogue.Text = current.Story.Wait switch
