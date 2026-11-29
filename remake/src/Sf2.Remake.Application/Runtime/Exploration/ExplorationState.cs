@@ -343,14 +343,13 @@ public sealed class ExplorationState
     internal ExplorationState Hide(EntityRef reference, bool removeAliases)
     {
         if (TryResolveEntity(reference, out var entity)) return Hide(entity, removeAliases);
-        // Safe remake representation of a repeated source hide after FF removal.
-        // Only a retained, already hidden physical record proves this lifecycle state.
-        // Never resolve an arbitrary absent/removed identity to the player or a reused slot.
-        if (removeAliases && Population is not null && AllEntities.FirstOrDefault(row => row.Entity == reference &&
+        // A preserved population can run a position-only initializer after a source hide removed the aliases.
+        // An unclaimed, already hidden record proves the requested position is already established.
+        if (Population is not null && AllEntities.FirstOrDefault(row => row.Entity == reference &&
             !row.Visible && row.Motion.X == 0x7000 && row.Motion.Y == 0x7000 &&
             row.Motion.XDestination == 0x7000 && row.Motion.YDestination == 0x7000 &&
             !CurrentEntities.Contains(row.Slot) && !Aliases.Values.Contains(row.Slot)) is { } retired)
-            return Hide(retired, removeAliases: true);
+            return removeAliases ? Hide(retired, removeAliases: true) : this;
         throw new BattleRuleException("program-entity", "program.entity", true);
     }
     internal ExplorationState Hide(ExplorationEntity entity, bool removeAliases)
