@@ -29,8 +29,8 @@ Application tracks the destination setup through its return. While it owns music
 deliver explicit music, fade, cut and previous commands. When Application selects the area's
 default for the automatic reveal, the adapter can select it even if map and area are unchanged.
 When the setup has restored the palette, the adapter instead adopts the reported map/area for
-history observations and leaves playback where the setup left it. A duplicate cue retains its
-stream and position. The [session owner](../application/session-and-programs.md#map-initialization-music)
+history observations and leaves playback where the setup left it. A duplicate request for a
+playing cue retains its stream and position. The [session owner](../application/session-and-programs.md#map-initialization-music)
 owns selection timing and the scope of the carried logical history.
 
 **Confirmed, bounded Godot playback.** On the complete pre-voyage package, use a disposable copy
@@ -67,8 +67,10 @@ loads the public authored [`scene-music-context`](../../content/authored/scene-m
 fixture, then changes the retained-player coverage for a second case. Authored silent PCM keeps this
 independent of private content. It drives ordinary session commands and actual
 `ExplorationPresentation.Update` completions; it never manufactures a `CompleteMusic` receipt.
-Four semantic samples per case retain selected area, logical generation/history, native playback
-and Finished receipts. No rendering, screenshots, voyage replay or acoustic parity is claimed.
+Semantic samples retain selected area, logical generation and history, native playback, and
+Finished receipts. The probe repeats the finished finite cue and checks that it stays completed.
+It observes the playing loop through a duplicate request, the partial and completed fade, the
+next request, and the cut. Stream identity and position distinguish continuation from a restart.
 
 From the owning checkout root with the existing shared installations and local caches, a needed
 rerun uses the following bounded headless instance. The original isolation reason was the changed
@@ -107,6 +109,11 @@ stderr retained the existing two-instance ObjectDB exit warning, separately owne
 This is actual adapter delivery/completion evidence on authored silence, not audible-fidelity or
 clean-shutdown acceptance. The [F8 disposition](../evidence/structure-and-quality-review.md#f8-bounded-repair-disposition)
 retains the engine baseline reproduction and observation limits.
+
+**Confirmed in the #2495 replay.** The playing loop kept its native stream and position, including
+its active fade. After the player stopped at fade completion, the next request started a new stream
+with the existing cue history and generation binding. The cut stayed silent. Both completed finite
+repeats stayed silent and retained their original completion. [Polca return observation](../application/polca-first-raft.md#battle13-return-audio-check)
 
 ## Resource lifetime and shutdown
 
@@ -714,9 +721,13 @@ leaves tone3 gain unchanged until terminal stop, and preserves type-2 lifetime. 
 are66/67/70/72/73/74/79/102, noise89, and type-2 commands65/77/81/83/92/113/116. New noise inherits active
 fade gain. Repeated requests/progress cannot brighten playback; each actual begin records253 even
 without playing music (asset metadata is then null). Actual new music cancels the old fade and stops
-shared effects; suppressed same-music requests preserve it. Later canceled progress cannot stop the
-replacement. Terminal stops do not manufacture `Finished`; already-ended players retain queued actual
-callbacks. Existing whole-clip replacement and disposal rules remain in force.
+shared effects. A same-cue request preserves an active fade. Once the fade completes, a later
+request for the same looping cue starts playback at its ordinary gain and keeps the existing music
+history and generation binding. Finite requests that match the current cue stay suppressed even
+after completion. An explicit cut clears the fade state and stays silent on a duplicate request.
+Later canceled progress cannot stop the replacement. Terminal stops do not manufacture `Finished`.
+Already-ended players retain queued actual callbacks. Existing whole-clip replacement and disposal
+rules remain in force.
 
 The generic `SoundFade` presentation issues one begin per token and retains its existing completion
 and input ownership. Battle entry/end retain their own existing service boundaries. Neither wait is

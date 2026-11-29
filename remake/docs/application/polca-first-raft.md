@@ -2,9 +2,9 @@
 
 This chapter continues the [Dark Caves and Bedoe campaign](dark-caves-bedoe.md) from the same party’s eastern Polca save. High rigor applies to the state carried across battle return, story choices, map entry and Save/Continue. The playable boundary is the first ordinary water step after boarding.
 
-## Play
+## Historical play records
 
-In the prepared checkout, run one of these commands from the repository root, choose **Continue**, then **slot 1**. Use `en` for English or `zh-CN` for Chinese.
+The original prepared checkout used the commands below with **Continue**, slot 1, and separate English and Chinese slots. These are historical save recipes. Use the controlled campaign start below for current Battle13 verification.
 
 | Command | Starting position and controls |
 | --- | --- |
@@ -12,7 +12,61 @@ In the prepared checkout, run one of these commands from the repository root, ch
 | `./local/issue1738/play.ps1 en Return` | Map13 (16,12), after the victory. Enter the mayor’s house and speak to him four times. Leave south and answer Peter. Refusing the first request leads to Oddler’s own appeal farther south. |
 | `./local/issue1738/play.ps1 zh-CN Raft` | Map72 (43,47), after Luke joins. Press Down once and let the party finish boarding. Press Down again to reach (43,49). |
 
-Each language and entry uses a separate player namespace. Its first launch copies a real field save. Later launches resume the player’s slot. For a fresh independent check, run `./local/issue1738/check-route.ps1 en Raft` or `./local/issue1738/check-route.ps1 zh-CN Battle13`. The former reads the main scene before input, after boarding and after the first water step. Both observers use ordinary Continue and keyboard events.
+Each language and entry used a separate player namespace. The retained raft and Battle13 checks used ordinary Continue and keyboard events. The raft check sampled the main scene before input, after boarding and after the first water step.
+
+## Battle13 return audio check
+
+Use the current four-role selection and the ordinary Debug host's controlled campaign start. The
+supplied party is initialized by the campaign reader. F710 and F799 select the return from Bedoe,
+and F715, F413 and F513 are clear before the first confrontation. [Preparing a progression start](../verification/debug-port.md#preparing-a-progression-start)
+
+```json
+{
+  "formatVersion": 1,
+  "controlledBoundary": "Polca eastern road before the first Battle13 admission after Bedoe",
+  "start": {
+    "map": "map-13",
+    "player": "entity-0",
+    "position": {"x": 30, "y": 6},
+    "facing": 3,
+    "speed": 32,
+    "textSettings": {"messageSpeed": 3, "mouthControl": 0, "viewSpeed": 0},
+    "flags": [0,1,2,3,4,5,6,7,8,32,33,34,35,36,37,38,39,40,67,80,
+      501,502,503,504,505,506,507,508,509,510,511,512,
+      700,701,702,703,705,706,707,708,709,710,711,712,713,714,719,720,721,722,799]
+  }
+}
+```
+
+Set the isolated launch preferences to format 1, `debugAutoVictory: true`, `musicVolume: 30`, and
+`textMode: "instant"`. Load the worktree configuration and use a fresh external run directory.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked python -B remake/tools/debug_dev.py --port 42495 --run-dir $Run `
+  --campaign-field $Start --settings $Preferences --selection remake/docs/content/metadata/selection.json
+```
+
+Walk six steps Left and acknowledge the confrontation and Gerhalt's recruitment. The automatic
+victory runs at the first eligible battle input. Sample `observe audio` and `observe state` through
+the opening of `abcs-battle13`, text 2495 and its return to field input at (16,12). Compare two
+playback positions after return. Walk Right six, Up five, Left five, Up three, Left twice and Up
+to face mayor137. Talk four times, acknowledging each script. After the grant, leave at (17,7),
+walk right to x22 and south to y11, then accept Oddler's request. [Debug commands](../verification/debug-port.md#wire-contract-version-2)
+
+**Confirmed in the remake.** The `a512d984` baseline selected Town at the start of the outcome
+program, issued the fade, and stopped the player at −60 dB. The authored Town request retained
+the logical generation but issued no native start. Playback remained at 0 s during text 2495,
+on return and through the mayor and Oddler scenes. In the repaired run, the authored request
+started Town once after the fade. At field return the position advanced from 15.61 to 15.98 s
+with 0 dB player gain, an unmuted Music bus at −10.46 dB, and completed fade state cleared.
+The field theme kept the same logical generation from text 2495. [Audio fade and playback ownership](../godot/audio.md#sound-fade-request-and-effect-lifetime)
+
+Both runs returned to (16,12) with F513 and F75 set, F413 clear and the same gold. The mayor
+awarded the berth at Map72 (43,48). After accepting Oddler, F68 and F716–F718 were set and F75
+was clear. In the repaired run Town continued throughout those scenes, and Right advanced the
+party from (22,10) to (23,10) at field input. Both sessions exited through ordinary Quit.
+The repaired run retained a two-instance ObjectDB exit warning. Human listening remains **Unknown**.
 
 ## Observed in the remake
 
