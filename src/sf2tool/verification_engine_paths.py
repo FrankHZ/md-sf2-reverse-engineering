@@ -1,4 +1,24 @@
-"""Explicit engine/shared path policy for the existing verification planner."""
+"""Affected public checks shared by the local planner and the Actions scope job."""
+
+import argparse
+import re
+import subprocess
+from pathlib import Path
+
+WORKFLOW_PATH = ".github/workflows/public-checks.yml"
+RESEARCH_DOCUMENT_PREFIXES = ("docs/research/", "docs/design/contracts/")
+
+CI_OUTPUTS = {
+    "engine": "engine-unit",
+    "adapter": "adapter-build",
+    "research": "research-public",
+    "h4": "h4-comparison-build",
+    "admission": "private-admission-build",
+    "inspection": "live-inspection-build",
+}
+
+PRODUCT_READERS = ("engine-unit", "adapter-build")
+PRODUCT_BUILDS = (*PRODUCT_READERS, "private-admission-build")
 
 REMAKE_PRODUCER_PATHS = frozenset(
     {
@@ -63,18 +83,42 @@ REMAKE_PRODUCER_PATHS = frozenset(
     }
 )
 
-ENGINE_WIRING_PATHS = (
-    frozenset(
-        {
-            "src/sf2tool/cli.py",
-            "src/sf2tool/harness.py",
-            "src/sf2tool/verification_plan.py",
-            "src/sf2tool/verification_engine_paths.py",
-            "src/sf2tool/verification_partitions.py",
-            "remake/reference/inputs/map3-programs.json",
-        }
-    )
-    | REMAKE_PRODUCER_PATHS
+# These paths inspect, resolve or deliver existing payloads. Changes here need the
+# public tooling checks and owner-specific private checks, not a C# rebuild.
+PRODUCER_TOOLING_PATHS = frozenset(
+    {
+        "src/sf2tool/remake_windows_package.py",
+        "src/sf2tool/remake_media_selection.py",
+        "src/sf2tool/remake_media_metadata.py",
+        "src/sf2tool/remake_private_inventory.py",
+    }
+)
+GATE_WIRING_PATHS = frozenset(
+    {
+        "src/sf2tool/cli.py",
+        "src/sf2tool/harness.py",
+        "src/sf2tool/verification_plan.py",
+        "src/sf2tool/verification_engine_paths.py",
+        "src/sf2tool/verification_partitions.py",
+        "remake/reference/inputs/map3-programs.json",
+        WORKFLOW_PATH,
+    }
+)
+ENGINE_WIRING_PATHS = GATE_WIRING_PATHS | REMAKE_PRODUCER_PATHS
+H4_WIRING_PATHS = frozenset(
+    {
+        "src/sf2tool/verification_plan.py",
+        "src/sf2tool/verification_engine_paths.py",
+        "src/sf2tool/verification_partitions.py",
+        WORKFLOW_PATH,
+    }
+)
+H4_TOOL_PATHS = frozenset(
+    {
+        "src/sf2tool/h4_dotnet.py",
+        "src/sf2tool/remake_h4_comparison.py",
+        "src/sf2tool/dotnet_environment.py",
+    }
 )
 ENGINE_EVIDENCE_INPUTS = frozenset(
     {
@@ -103,57 +147,97 @@ RETIRED_ENGINE_TEST_PATHS = frozenset(
 
 def _engine_or_document_path(path: str) -> bool:
     if path.endswith(".md"):
-        return not path.startswith(("docs/research/", "docs/design/contracts/"))
-    return (
-        path.startswith("remake/")
-        or path in RETIRED_ENGINE_TEST_PATHS
-        or path == ".github/workflows/public-checks.yml"
-    )
+        return not path.startswith(RESEARCH_DOCUMENT_PREFIXES)
+    return path.startswith("remake/") or path in RETIRED_ENGINE_TEST_PATHS or path == WORKFLOW_PATH
 
 
-def engine_partitions_for_path(path: str) -> tuple[str, ...]:
-    """Product/tool consumers; private admission executes only by explicit local selection."""
-    wiring = path in ENGINE_WIRING_PATHS or path == ".github/workflows/public-checks.yml"
-    comparison = (
-        ("h4-comparison-build",)
-        if path
-        in {
-            "src/sf2tool/verification_plan.py",
-            "src/sf2tool/verification_engine_paths.py",
-            "src/sf2tool/verification_partitions.py",
-            ".github/workflows/public-checks.yml",
-        }
-        else ()
-    )
+def public_partitions_for_path(path: str) -> tuple[str, ...]:
+    """Select only checks runnable in public CI for one repository-relative path."""
     if path.startswith("remake/docs/content/metadata/"):
         return ("research-public",)
-    if path.endswith(".md") or path in RETIRED_ENGINE_TEST_PATHS:
+    if path in RETIRED_ENGINE_TEST_PATHS:
         return ()
-    if wiring:
-        return comparison + (
-            "engine-unit",
-            "adapter-build",
-            "research-public",
-            "private-admission-build",
-            "live-inspection-build",
-        )
+    if path.endswith(".md"):
+        return ("research-public",) if path.startswith(RESEARCH_DOCUMENT_PREFIXES) else ()
+    if path in GATE_WIRING_PATHS:
+        builds = (*PRODUCT_BUILDS, "research-public", "live-inspection-build")
+        return (*builds, "h4-comparison-build") if path in H4_WIRING_PATHS else builds
+    if path.startswith("tools/h4-comparison/") or path in H4_TOOL_PATHS:
+        return ("h4-comparison-build", "research-public")
+    if path in PRODUCER_TOOLING_PATHS:
+        return ("research-public",)
+    if path in REMAKE_PRODUCER_PATHS:
+        return (*PRODUCT_READERS, "research-public")
+    if path in ENGINE_EVIDENCE_INPUTS:
+        return ("engine-unit", "research-public")
     if path.startswith("remake/tools/Sf2.Remake.PrivateAdmission/"):
         return ("private-admission-build",)
     if path.startswith("remake/tools/Sf2.Remake.LiveInspection/"):
         return ("live-inspection-build",)
     if path.startswith("remake/diagnostics/input-quit/"):
-        # Standalone incident reduction: direct locked build/native pilot in its owner.
-        # Neither it nor the production projects reference each other.
+        # Standalone incident reduction, verified directly under its own workflow.
         return ()
-    if path.startswith("remake/tests/Sf2.Remake.Engine.Tests/"):
+    if path.startswith(("remake/tests/Sf2.Remake.Engine.Tests/", "remake/reference/inputs/")):
         return ("engine-unit",)
     if path.startswith("remake/tests/"):
         return ()  # Retired projects do not run the old solution.
-    if path.startswith("remake/reference/inputs/"):
-        return ("engine-unit",)
     if path.startswith("remake/game/"):
         return ("adapter-build",)
-    product_builds = ("engine-unit", "adapter-build", "private-admission-build")
     if path.startswith(("remake/src/", "remake/content/")):
-        return product_builds
-    return (*product_builds, "live-inspection-build")
+        return PRODUCT_BUILDS
+    if path.startswith("remake/"):
+        return (*PRODUCT_BUILDS, "live-inspection-build")
+    return ("research-public",)
+
+
+def changed_paths(root: Path, base: str, head: str) -> tuple[str, ...]:
+    output = subprocess.run(
+        [
+            "git",
+            "diff",
+            "--no-renames",
+            "--name-only",
+            "--diff-filter=ACDMRTUXB",
+            "-z",
+            base,
+            head,
+            "--",
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    ).stdout
+    return tuple(sorted(path.replace("\\", "/") for path in output.split("\0") if path))
+
+
+def main() -> None:
+    """Emit the existing Actions scope outputs for the two event commits."""
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("base")
+    parser.add_argument("head")
+    args = parser.parse_args()
+    try:
+        for revision in (args.base, args.head):
+            if not re.fullmatch(r"[0-9a-fA-F]{40}", revision) or int(revision, 16) == 0:
+                raise ValueError("Cannot determine a valid event comparison range")
+            commit = subprocess.run(
+                ["git", "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"],
+                check=True,
+                capture_output=True,
+                encoding="utf-8",
+            ).stdout.strip()
+            if commit.lower() != revision.lower():
+                raise ValueError("Event comparison endpoints must be commit IDs")
+        paths = changed_paths(Path.cwd(), args.base, args.head)
+    except ValueError as error:
+        parser.error(str(error))
+    except subprocess.CalledProcessError as error:
+        parser.error(f"Git path comparison failed: {error.stderr.strip()}")
+    selected = {partition for path in paths for partition in public_partitions_for_path(path)}
+    for output, partition in CI_OUTPUTS.items():
+        print(f"{output}={str(partition in selected).lower()}")
+
+
+if __name__ == "__main__":
+    main()
