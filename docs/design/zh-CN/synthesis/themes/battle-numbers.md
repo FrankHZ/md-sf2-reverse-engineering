@@ -150,7 +150,7 @@
   - **Ninja Katana 特殊攻击位（`0x94 → 0x24`）**：保留原版 `INCREASE_DOUBLE` 清除 NINJ 反击位的行为已在 `#2271` 装备切片中**明确接受并实现**（[装备特殊攻击与 Gisarme（英文源）](../../../../../remake/docs/domain/equipment-use-repair-design.md#equipment-prowess-and-gisarme-2271)）。
   - **有限音乐时钟**（[音乐等待策略（英文源）](../../../contracts/interface/music-wait-service.md#accepted-modern-finite-music-policy)）：替代原版硬件等待时序，可能使整局随机序列与原版分岔，但不改变单次交战或升级公式。
   - **战斗 Continue 保留未刷新重施状态**：重制版在战斗读档继续中保留 `BOOST`/`SLOW` 计数与旧有效属性的暂时差异，直到下次刷新（[设计地图](../../design-map.md#状态法术)）。
-- **当前可玩范围与 Wiki 说明**：重制引擎当前实际可玩范围以[重制能力状态（英文源）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)为准。本页先在主仓完成规范化与验收，线上 Wiki 同步属于合并后的独立发布步骤，**当前尚未发布到线上 Wiki**。
+- **当前可玩范围与发布边界**：重制引擎当前实际可玩范围以[重制能力状态（英文源）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)为准。本页的权威源维护于主仓，Wiki 副本经独立评审后的发布流程同步。
 
 ## 依据与边界
 

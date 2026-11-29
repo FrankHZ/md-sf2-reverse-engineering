@@ -273,6 +273,6 @@ as the remake's modern Debug port and do not require shipping a player-facing ch
   [Remake Capability Status](../../../../remake/docs/capability-status.md#campaign-feature-trace).
   This page is a designer-facing L2 map, not a full contributor quickstart (`#2385`), a bulk
   engineering-doc cleanup (`#2383`), or a UI/UX overview (`#2386`).
-- **Publication boundary:** Maintained in the canonical repository first (`#2358`); live Wiki
-  synchronization happens separately after review. Return to the
+- **Publication boundary:** The canonical source of this entry lives in the main repository
+  (`#2358`); Wiki copies are synchronized through the reviewed publication workflow. Return to the
   [Remake Design Map](../../design-map.md).
