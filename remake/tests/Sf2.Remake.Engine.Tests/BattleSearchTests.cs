@@ -210,7 +210,7 @@ public sealed class BattleSearchTests
         var (basis, initial) = BattleSaveFixture.Create(); var old = initial.Battle;
         var encounter = old.Definition.WithSearch(new([new(new(4, 6), 700, 0, "Herb", null)]));
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter ? encounter : e),
-            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { Persistence = new Sf2OpeningRestore() };
+            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
         var battle = new EngineBattleState(encounter, old.Actors.Select(a => a.Actor == initial.Selection!.Actor
             ? a.With(sourceLoadout: new([127, 127, 127, 127], a.SourceLoadout!.Spells)) : a), old.MainSeed, old.ThinkingSeed,
             old.Round, old.Queue, old.Cursor, old.Gold, old.StartPolicy, old.Regions, itemCustody: old.ItemCustody, deathCredit: old.DeathCredit);

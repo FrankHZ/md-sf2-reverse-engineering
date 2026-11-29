@@ -69,7 +69,7 @@ public sealed class CaravanWorldServiceTests
 
     private static GameSession Start()
     {
-        var (basis, data) = OpeningRestoreTests.Fixture(); var old = basis.Exploration!;
+        var (basis, data) = OpeningFixture.Create(); var old = basis.Exploration!;
         var original = old.Maps[new("map-67")];
         var map = new ExplorationMapDefinition(original.Map, new(new ushort[4096]), original.Traversal, [], [],
             population: new(30, 128, 0, [new(65, 30, 62), new(67, 7, 18), new(69, 158, 219)]),
@@ -79,9 +79,8 @@ public sealed class CaravanWorldServiceTests
         var world = new ExplorationDefinition([map], CaravanPrograms.Create(new("entity-30"), new("entity-0"), service: true),
             provenance: old.Provenance, partyFlags: old.PartyFlags, visuals: visuals);
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration: world)
-            { Persistence = new Sf2OpeningRestore() };
-        var saved = data with { Recipe = "devils-tail", Map = "map-67", X = 26, Y = 23, EgressMap = "map-9",
-            Flags = [0, 32, 65, 67, 69, 521] };
-        return Assert.IsType<SessionStarted>(GameSession.Restore(definition, saved, RuleCompositions.Sf2())).Session;
+            { SaveRecipeRevision = 1 };
+        var start = OpeningFixture.At(data, map.Map, new(26, 23), 3, flags: [0, 32, 65, 67, 69, 521], egress: new("map-9"));
+        return Assert.IsType<SessionStarted>(GameSession.Start(definition, start, RuleCompositions.Sf2())).Session;
     }
 }

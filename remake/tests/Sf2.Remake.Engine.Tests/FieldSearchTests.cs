@@ -471,15 +471,15 @@ public sealed class FieldSearchTests
     [Fact]
     public void UnavailableFeedbackKeepsThePrecedingFieldMusicBindingObservation()
     {
-        var (source, data) = OpeningRestoreTests.Fixture();
+        var (source, data) = OpeningFixture.Create();
         var maps = source.Exploration!.Maps.Values.Select(map => new ExplorationMapDefinition(map.Map,
             map.Layout, map.Traversal, map.Entities,
             [new(ExplorationEventKind.Warp, 56, 4, null, new("later", 0), Unavailable: "Unavailable")],
             population: map.Population, basePalette: map.BasePalette, viewAreas: map.ViewAreas)).ToArray();
         var definition = new ScenarioDefinition(source.Package, source.Encounters.Values, exploration:
             new(maps, [], provenance: source.Exploration.Provenance, partyFlags: source.Exploration.PartyFlags,
-                visuals: source.Exploration.Visuals)) { Persistence = source.Persistence };
-        var restored = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session.Current;
+                visuals: source.Exploration.Visuals)) { SaveRecipeRevision = source.SaveRecipeRevision };
+        var restored = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session.Current;
         var before = restored.WithStory(restored.Story.Copy(null,
             music: new(1, "previous", [], new("map-57"), 0, null, HistoryBound: false)));
         var result = ExplorationDispatcher.Submit(definition, before, new Move(ExplorationDirection.South));
@@ -494,23 +494,24 @@ public sealed class FieldSearchTests
     [Fact]
     public void SaveAndRestoreCarryFieldReceiptAndReconstructChestWithoutRegranting()
     {
-        var (source, data) = OpeningRestoreTests.Fixture();
+        var (source, data) = OpeningFixture.Create();
         var maps = source.Exploration!.Maps.Values.Select(map =>
         {
             var words = map.Layout.Words.ToArray(); words[4 * 64 + 56] = 0xD801;
             return new ExplorationMapDefinition(map.Map, new(words), map.Traversal, map.Entities, map.Events,
                 population: map.Population, basePalette: map.BasePalette, viewAreas: map.ViewAreas,
-                search: new([new(new(56, 4), 150, 0, null)], [], [], 0xD801, 0xD802));
+                search: new([new(new(56, 4), 150, 0, null)], [], [], 0xD801, 0xD802))
+                { ChurchSavepoint = map.ChurchSavepoint };
         }).ToArray();
         var definition = new ScenarioDefinition(source.Package, source.Encounters.Values, exploration:
             new(maps, [], new[] { 403, 408 }.Select(id => new KeyValuePair<int, string>(id, "authored")), source.Exploration.Provenance,
                 source.Exploration.PartyFlags, source.Exploration.Visuals))
-        { Persistence = source.Persistence, FieldPreparation = new([new(0, "Herb", false, false)]) };
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
+        { SaveRecipeRevision = source.SaveRecipeRevision, FieldPreparation = new([new(0, "Herb", false, false)]) };
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
         Assert.Equal(FieldSearchKind.Item, Search(session).Kind); Close(session);
-        var saved = session.CaptureSave(session.Current.SessionId, session.Current.Revision);
-        Assert.Null(saved.Error); Assert.Contains(150, saved.Data!.Flags);
-        var restored = Assert.IsType<SessionStarted>(GameSession.Restore(definition, saved.Data, RuleCompositions.Sf2())).Session;
+        var saved = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
+        Assert.Null(saved.Error); Assert.Contains(150, saved.Data!.Snapshot.Registers.Flags);
+        var restored = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, saved.Data, RuleCompositions.Sf2())).Session;
         Assert.Equal((ushort)0xD802, restored.Current.Exploration!.Layout[56, 4]);
         Assert.Equal(FieldSearchKind.Empty, Search(restored).Kind);
         Assert.Equal((ushort)0, restored.Current.Exploration.Party.Actors.First().SourceLoadout!.Items[0]);

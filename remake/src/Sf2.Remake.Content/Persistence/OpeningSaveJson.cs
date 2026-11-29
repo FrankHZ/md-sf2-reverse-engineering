@@ -15,7 +15,7 @@ public static class OpeningSaveJson
     public const int MaximumBytes = 1024 * 1024;
     private sealed record Envelope(string Payload, string Sha256);
     // Preserve the original v1 property order despite the shared in-memory record base.
-    private sealed record FieldRecord(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt, OpeningSaveData Data);
+    private sealed record NewGameRecord(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt, OpeningSaveData Data);
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -26,7 +26,7 @@ public static class OpeningSaveJson
                 foreach (var property in info.Properties)
                 {
                     if (sparseStats) property.ShouldSerialize = (_, value) => value is not null;
-                    property.IsRequired = !(sparseStats || info.Type == typeof(OpeningSaveData) && property.Name is "names" or "raft" or "layer" or "depot" or "fieldScene" ||
+                    property.IsRequired = !(sparseStats ||
                         info.Type == typeof(BattleSaveWire.Actor) && property.Name == "lastRefreshCounters" ||
                         info.Type == typeof(BattleSaveWire.Data) && property.Name == "hasClassTerms" ||
                         info.Type == typeof(SavedAlly) && property.Name is "baseMove" or "currentStats" ||
@@ -88,18 +88,14 @@ public static class OpeningSaveJson
     }
 
     // One encoding: UTF-8 JSON record, base64 payload, SHA-256 over those exact decoded bytes.
-    public static byte[] Write(OpeningSaveRecord record) => WriteRecord(record);
-
     public static byte[] WriteRecord(SaveRecord record)
     {
         byte[] payload = record switch
         {
-            // Populated scenes cannot be understood by pre-Creed v1 readers. Protect new writes at
-            // their early version dispatch; continue reading the already accepted scene-bearing v1.
-            OpeningSaveRecord field when field.FormatVersion is 1 or 3 => JsonSerializer.SerializeToUtf8Bytes(
-                new FieldRecord(field.Data.FieldScene is null ? field.FormatVersion : 3,
-                    field.Slot, field.Sequence, field.SavedAt, field.Data), Options),
-            FieldSnapshotRecord snapshot => JsonSerializer.SerializeToUtf8Bytes(FieldSnapshotWire.Encode(snapshot), SnapshotOptions),
+            OpeningSaveRecord opening when opening.IsCurrent => JsonSerializer.SerializeToUtf8Bytes(
+                new NewGameRecord(opening.FormatVersion, opening.Slot, opening.Sequence, opening.SavedAt, opening.Data), Options),
+            FieldSnapshotRecord snapshot when snapshot.FormatVersion == FieldSnapshotRecord.CurrentVersion =>
+                JsonSerializer.SerializeToUtf8Bytes(FieldSnapshotWire.Encode(snapshot), SnapshotOptions),
             BattleSaveRecord battle when battle.FormatVersion is 2 or 4 or 5 => JsonSerializer.SerializeToUtf8Bytes(BattleSaveWire.Encode(battle), BattleOptions),
             _ => throw new SaveFormatException("save-version"),
         };
@@ -109,9 +105,6 @@ public static class OpeningSaveJson
         _ = ReadRecord(bytes, record.Slot);
         return bytes;
     }
-
-    public static OpeningSaveRecord Read(byte[] bytes, int slot) => ReadRecord(bytes, slot) is OpeningSaveRecord field
-        ? field : throw new SaveFormatException("save-version");
 
     public static SaveRecord ReadRecord(byte[] bytes, int slot) => ReadRecord(bytes, (int?)slot);
 
@@ -129,22 +122,21 @@ public static class OpeningSaveJson
             using var document = JsonDocument.Parse(payload, new JsonDocumentOptions { MaxDepth = 32 });
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object) throw new SaveFormatException("save-malformed");
-            var versions = root.EnumerateObject().Where(p => p.Name == "formatVersion").ToArray();
-            if (versions.Length != 1) throw new SaveFormatException(versions.Length == 0 ? "save-malformed" : "save-duplicate-key");
-            if (versions[0].Value.ValueKind != JsonValueKind.Number || !versions[0].Value.TryGetInt32(out int version))
+            var format = SingleMember(root, "formatVersion");
+            if (format.ValueKind != JsonValueKind.Number || !format.TryGetInt32(out int version))
                 throw new SaveFormatException("save-version");
-            if (version is not (1 or 2 or 3 or 4 or 5 or FieldSnapshotRecord.CurrentVersion)) throw new SaveFormatException("save-version");
-            // An unsupported v2 kind is also an unavailable reader, never a corrupt older save.
+            if (version is not (1 or 2 or 4 or 5 or FieldSnapshotRecord.CurrentVersion)) throw new SaveFormatException("save-version");
+            if (version == 1) RequireNewGamePayload(root);
+            // An unsupported battle kind is also an unavailable reader, never a corrupt older save.
             if (version is 2 or 4 or 5)
             {
-                var kinds = root.EnumerateObject().Where(p => p.Name == "kind").ToArray();
-                if (kinds.Length != 1) throw new SaveFormatException(kinds.Length == 0 ? "save-malformed" : "save-duplicate-key");
-                if (kinds[0].Value.ValueKind != JsonValueKind.String || kinds[0].Value.GetString() != "battle-player-input")
+                var kind = SingleMember(root, "kind");
+                if (kind.ValueKind != JsonValueKind.String || kind.GetString() != "battle-player-input")
                     throw new SaveFormatException("save-kind");
             }
             SaveRecord record = version switch
             {
-                1 or 3 => Bind<OpeningSaveRecord>(payload, Options),
+                1 => Bind<OpeningSaveRecord>(payload, Options),
                 FieldSnapshotRecord.CurrentVersion => FieldSnapshotWire.Decode(Bind<FieldSnapshotWire.Record>(payload, SnapshotOptions)),
                 _ => BattleSaveWire.Decode(Bind<BattleSaveWire.Record>(payload, BattleOptions)),
             };
@@ -154,6 +146,26 @@ public static class OpeningSaveJson
         }
         catch (Exception error) when (error is JsonException or FormatException or ArgumentException)
         { throw new SaveFormatException("save-malformed"); }
+    }
+
+    private static void RequireNewGamePayload(JsonElement root)
+    {
+        var data = SingleMember(root, "data");
+        if (data.ValueKind != JsonValueKind.Object) throw new SaveFormatException("save-malformed");
+        var recipe = SingleMember(data, "recipe");
+        if (recipe.ValueKind != JsonValueKind.String || recipe.GetString() != OpeningSaveData.NewGameRecipe)
+            throw new SaveFormatException("save-version");
+        // Older v1 writers could omit these operands. Their absence must not make a slot recoverable as corrupt.
+        if (!data.TryGetProperty("names", out _) || !data.TryGetProperty("depot", out _))
+            throw new SaveFormatException("save-version");
+    }
+
+    private static JsonElement SingleMember(JsonElement element, string name)
+    {
+        var members = element.EnumerateObject().Where(property => property.NameEquals(name)).ToArray();
+        if (members.Length != 1)
+            throw new SaveFormatException(members.Length == 0 ? "save-malformed" : "save-duplicate-key");
+        return members[0].Value;
     }
 
     private static T Bind<T>(byte[] bytes, JsonSerializerOptions options) where T : class

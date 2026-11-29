@@ -88,7 +88,7 @@ then `unrecruited-departure:no-working-layout-path` and native exit 2. The earli
 
 [MapEventDispatcher.Move](../../src/Sf2.Remake.Application/Runtime/Exploration/MapEventDispatcher.cs)
 checks the candidate against [EntityMotion.FieldObstructed](../../src/Sf2.Remake.Domain/Maps/EntityMotion.cs)
-before dispatching a door or zone. [Cold field-scene restore](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2FieldSceneRestore.cs)
+before dispatching a door or zone. [Cold field-scene restore](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/43ada325c14b860cb10aa219e4d6179986b36f44/remake/src/Sf2.Remake.Application/Gameplay/Sf2/Sf2FieldSceneRestore.cs)
 restores the saved actors, following and changed words. A current-room flag change alone does
 not rebuild the actors. [CreedRecruitmentTests](../../tests/Sf2.Remake.Engine.Tests/CreedRecruitmentTests.cs)
 uses a zero-word layout and an interaction with entity129 to drive the Oddler surrogate. It
@@ -131,7 +131,9 @@ menu Quit passed with native exit 0. Comparing the resave added exactly the init
 ally12 record and changed recipe revision 9 to 10. The other nineteen records, room graph, layout,
 flags and all other decoded fields matched. This process also logged two ObjectDB instances at shutdown and exited without an access violation.
 
-### Replay
+### Historical replay
+
+These commands require the historical executable and its registered disposable seeds. Current checks use campaign-table predecessors and fresh v6 capture. See [debug starts](../verification/debug-port.md#preparing-a-progression-start).
 
 From the root of a [configured checkout](../../../docs/operations/local-private-inputs.md#fresh-worktree-setup),
 launch the #1938 stable player with a copy of one #1876 seed. At the title, choose Continue →

@@ -22,6 +22,25 @@ public sealed class SettledFieldSnapshotTests
     private static readonly EntityRef Merchant = new("merchant");
     private static readonly EntityRef Companion = new("companion");
 
+    [Fact]
+    public void ContinueRejectsAnOlderRosterInsteadOfFillingMissingAllies()
+    {
+        var session = Start([], [], saveRecipeRevision: 2);
+        var ready = session.Current;
+        var current = Assert.IsType<FieldSnapshotData>(session.CaptureFieldSnapshot(ready.SessionId, ready.Revision).Data);
+        var saved = current.Snapshot;
+        var legacy = saved with
+        {
+            Compatibility = saved.Compatibility with { RecipeRevision = 1 },
+            Party = saved.Party with { Allies = saved.Party.Allies.Take(1).ToArray() },
+        };
+        var before = session.Current;
+        var rejected = Assert.IsType<SessionStartFailed>(GameSession.RestoreField(session.Definition, new(legacy), Rules));
+        Assert.Equal("save-version", rejected.Failure.Code);
+        Assert.Same(before, session.Current);
+        Assert.IsType<SessionStarted>(GameSession.RestoreField(session.Definition, current, Rules));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -293,10 +312,10 @@ public sealed class SettledFieldSnapshotTests
         new(ExplorationEventKind.Step, x, y, null, new(program, 0));
 
     private static GameSession Start(ExplorationEntityDefinition[] entities, StoryProgram[] programs,
-        ExplorationEvent[]? events = null)
+        ExplorationEvent[]? events = null, int saveRecipeRevision = 1)
     {
-        var (basis, data) = OpeningRestoreTests.Fixture();
-        var party = Assert.IsType<SessionStarted>(GameSession.Restore(basis, data, Rules)).Session.Current.Exploration!.Party;
+        var (basis, data) = OpeningFixture.Create();
+        var party = data.Party;
         var source = basis.Exploration!;
         var template = source.Maps[new("map-3")];
         var palette = template.BasePalette!;
@@ -317,7 +336,7 @@ public sealed class SettledFieldSnapshotTests
             [map, refuge], programs, [new(71, "{ITEM}")], source.Provenance, source.PartyFlags, visuals,
             textTokens: [text], textFont: new(Enumerable.Repeat((byte)1, 256).ToArray(),
                 Enumerable.Repeat((byte)8, 128).ToArray())), encounterStarts: [party])
-        { Persistence = new Sf2OpeningRestore(), FieldPreparation = new([new(5, "Herb", false, false), new(6, "Seed", false, false)]) };
+        { SaveRecipeRevision = saveRecipeRevision, FieldPreparation = new([new(5, "Herb", false, false), new(6, "Seed", false, false)]) };
         var start = new ExplorationStartInput(Visit, Player, new(4, 4), 0, 32, [0, 32], party,
             display: new(3, palette, palette, FullFadeVisibility.BaseRestored), textSettings: new(3, 0, 0),
             stepCounter: 27, egressMap: Refuge);

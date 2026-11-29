@@ -104,7 +104,6 @@ public sealed class GalamShopContentTests
             Assert.Equal(gold-wait.Definition.Items[stock[0]].Price,session.Current.Exploration.Party.Gold);
             ShopServiceTests.Continue(session);Accept(session,new BackShop(ShopServiceTests.Wait(session).Token));
             if(!session.Current.CanWaitAtInput) PrivateExplorationTests.RunUntilStop(session);Assert.True(session.Current.CanWaitAtInput);
-            Assert.False(session.QuerySave().Allowed); // This slice grants no Map16 save recipe.
             var battle=content.Definition.Encounters.Values.First();
             Assert.Equal((ushort)20,battle.HealingItems[1].Power);Assert.True(battle.HealingItems[3].CuresPoison);
             Assert.True(battle.Spells[new("detox",1)].CuresPoison);

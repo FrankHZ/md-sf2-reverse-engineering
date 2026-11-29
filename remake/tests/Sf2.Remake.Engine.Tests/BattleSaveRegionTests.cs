@@ -25,7 +25,7 @@ public sealed class BattleSaveRegionTests
             provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals);
         var definition = new ScenarioDefinition(basis.Package,
             basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter ? encounter : e),
-            exploration: exploration, encounterStarts: basis.EncounterStarts.Values) { Persistence = new Sf2OpeningRestore() };
+            exploration: exploration, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
         var battle = new EngineBattleState(encounter, b.Actors, b.MainSeed, b.ThinkingSeed, b.Round,
             [new(new("ally-0"), 25), new(null, 255)], 0, b.Gold, b.StartPolicy, b.Regions,
             itemCustody: b.ItemCustody, deathCredit: b.DeathCredit);

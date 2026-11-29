@@ -137,11 +137,11 @@ public sealed class ExplorationInteractionTests
         ExplorationEvent Talk(EntityRef? target, string program) =>
             new(ExplorationEventKind.Interact, null, null, target, new(program, 0));
 
-        var (basis, seed) = OpeningRestoreTests.Fixture();
+        var (basis, seed) = OpeningFixture.Create();
         var source = basis.Exploration!;
         var template = source.Maps[mapId];
         var palette = template.BasePalette!;
-        var party = Assert.IsType<SessionStarted>(GameSession.Restore(basis, seed, RuleCompositions.Sf2())).Session.Current.Exploration!.Party;
+        var party = seed.Party;
         var words = new ushort[WorkingMapLayout.WordCount];
         words[0] = 37;
         var layout = new WorkingMapLayout(words);
@@ -179,7 +179,7 @@ public sealed class ExplorationInteractionTests
                 new("default-talk", [new WriteFlag(102, true), new ReturnProgram()]),
                 new("variant-entry", [new WriteFlag(104, true), new ReturnProgram()]),
             ], provenance: source.Provenance, partyFlags: source.PartyFlags, visuals: visuals), encounterStarts: [party])
-            { Persistence = new Sf2OpeningRestore() };
+            { SaveRecipeRevision = 1 };
         int[] flags = stage == "alias" ? [0, 32, 70] : [0, 32];
         var session = Assert.IsType<SessionStarted>(GameSession.Start(definition,
             new ExplorationStartInput(mapId, player, new(1, 1), 0, 32, flags, party,

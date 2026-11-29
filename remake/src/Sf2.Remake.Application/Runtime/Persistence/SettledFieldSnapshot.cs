@@ -11,6 +11,8 @@ internal sealed record SettledFieldAvailability(Guid SessionId, long Revision, s
     internal bool Allowed => Error is null;
 }
 
+public sealed record SavedLayoutCell(int Index, ushort Value);
+
 internal sealed record SettledFieldCapture(SettledFieldSnapshot? Data, string? Error);
 
 // A value candidate for the current visit. Legacy recipe selection and entry programs
@@ -44,13 +46,9 @@ internal sealed record SettledFieldSnapshot(SaveCompatibility Compatibility, Fie
 
     internal SessionResult Build(ScenarioDefinition definition, SessionRules rules)
     {
-        var expected = OpeningSave.FieldCompatibility(definition, rules);
-        int prior = Compatibility.RecipeRevision;
-        Require(prior >= 1 && prior <= expected.RecipeRevision &&
-            Compatibility == (expected with { RecipeRevision = prior }), "incompatible");
-        var (party, _) = Party.Rebuild(definition, Registers.Flags, Registers.Names,
-            expected: expected, priorRecipe: prior < expected.RecipeRevision ? prior : null);
-        var admittedParty = prior < expected.RecipeRevision ? FieldPartySnapshot.Capture(definition, party) : Party;
+        OpeningSave.RequireCompatibility(Compatibility, OpeningSave.FieldCompatibility(definition, rules),
+            "field-snapshot-incompatible", "fieldSnapshot.incompatible");
+        var party = Party.Rebuild(definition, Registers.Flags, Registers.Names);
         var world = Visit.Rebuild(definition.Exploration!, party);
         var story = Registers.Rebuild(definition, world, Visit.Berth);
         _ = rules.Bind(definition.Encounters.Values, party.Actors);
@@ -58,7 +56,7 @@ internal sealed record SettledFieldSnapshot(SaveCompatibility Compatibility, Fie
         var snapshot = new SessionSnapshot(Guid.NewGuid(), 0, story.Music?.Generation ?? 0,
             new ActiveExploration(world), story, SessionStopReason.PlayerInput);
         var rebuilt = Read(definition, snapshot, rules);
-        Require(Visit.SameValues(rebuilt.Visit) && admittedParty.SameValues(rebuilt.Party) &&
+        Require(Visit.SameValues(rebuilt.Visit) && Party.SameValues(rebuilt.Party) &&
             Registers.SameValues(rebuilt.Registers), "reconstruction-mismatch");
         return new(snapshot, [], SessionStopReason.PlayerInput);
     }

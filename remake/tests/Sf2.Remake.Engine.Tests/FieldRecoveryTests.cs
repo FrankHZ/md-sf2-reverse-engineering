@@ -301,8 +301,8 @@ public sealed class FieldRecoveryTests
         var beforeUse = session.Current;
         Assert.Contains(Accept(session, new FieldUseItem(leader, item.Slot, item.Word)).Observations, row => row.Kind == "field-no-effect");
         Assert.Same(beforeUse.Exploration!.Party, session.Current.Exploration!.Party);
-        var saved = session.CaptureSave(session.Current.SessionId, session.Current.Revision); Assert.Null(saved.Error);
-        var restored = Assert.IsType<SessionStarted>(GameSession.Restore(session.Definition, saved.Data!, session.Rules)).Session;
+        var saved = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision); Assert.Null(saved.Error);
+        var restored = Assert.IsType<SessionStarted>(GameSession.RestoreField(session.Definition, saved.Data!, session.Rules)).Session;
         var loaded = restored.QueryPartyDetails()!.Members.Single(row => row.Carried.Actor == leader);
         Assert.All(loaded.Inventory, slot => Assert.False(slot.Equipped));
         Assert.Equal(loaded.Carried.Progress!.BaseAttack, loaded.Attack!.Value);

@@ -38,24 +38,11 @@ public sealed class MineCannonTests
         world = world.Hide(world.Entities[new("entity-158")], true);
         world = world.WithLayout(world.Layout.ApplyBlockCopy(new(21, 6, 7, 5, 2, 2)));
         int[] complete = oddler ? [67, 68, 760, 761, 785] : [67, 760, 761, 785];
-        var scene = Sf2MineRestore.Capture(definition, world);
-        Assert.Equal("ms-map30-flag785", scene.Setup);
-        var location = new SaveLocation("dwarven-mine", new(world.Map, new(9, 11), 0), "mine");
-        var loaded = Sf2MineRestore.Rebuild(definition, location, world.Party, complete, scene, out _, 0);
-        Assert.Equal(5, loaded.AllEntities.Count(row => row.Entity.Value is "entity-128" or "entity-129" or "entity-130" or "entity-131" or "entity-132"));
-        Assert.Equal(world.Layout.Words, loaded.Layout.Words);
-        Assert.Equal(world.Aliases.OrderBy(row => row.Key.Value), loaded.Aliases.OrderBy(row => row.Key.Value));
-        Assert.Equal(world.CurrentEntities, loaded.CurrentEntities);
-        Assert.Equal(scene.Actors, Sf2MineRestore.Capture(definition, loaded).Actors);
-        Assert.Null(loaded.PlayerEntity.Follower);
+        Assert.Equal(5, world.AllEntities.Count(row => row.Entity.Value is "entity-128" or "entity-129" or "entity-130" or "entity-131" or "entity-132"));
         var fresh = MapTransfer.Build(source, new("entity-0"), new(9, 11), 0, 32, world.Party, complete);
         fresh = fresh.WithLayout(fresh.Layout.ApplyBlockCopy(new(21, 6, 7, 5, 2, 2)).ApplyBlockCopy(new(21, 0, 6, 0, 4, 4)));
-        var freshScene = Sf2MineRestore.Capture(definition, fresh);
-        Assert.Equal("ms-map30-flag761", freshScene.Setup);
-        var freshLoaded = Sf2MineRestore.Rebuild(definition, location, fresh.Party, complete, freshScene, out _, 0);
-        Assert.DoesNotContain(freshLoaded.AllEntities, row => row.Entity.Value.StartsWith("entity-12"));
-        Assert.Equal(fresh.Layout.Words, freshLoaded.Layout.Words);
-        Assert.NotEqual(loaded.Layout.Words[6], freshLoaded.Layout.Words[6]);
+        Assert.DoesNotContain(fresh.AllEntities, row => row.Entity.Value.StartsWith("entity-12"));
+        Assert.NotEqual(world.Layout.Words[6], fresh.Layout.Words[6]);
     }
 
     [Theory]
@@ -83,25 +70,10 @@ public sealed class MineCannonTests
         Assert.Same(field.Party.ItemCustody, repeated.World.Party.ItemCustody);
     }
 
-    [Fact]
-    public void MineRequiresSceneAndRejectsAnotherChaptersPopulation()
-    {
-        var (definition, basis) = Fixture();
-        var (_, saved) = OpeningRestoreTests.Fixture();
-        var policy = new Sf2OpeningRestore();
-        Assert.Equal("save-field-scene-required", Assert.Throws<BattleRuleException>(() =>
-            policy.ValidateRegisters(saved with { Map = "map-30", Recipe = "dwarven-mine" })).Code);
-        int[] flags = [785];
-        var world = MapTransfer.Build(definition.Exploration!.Maps[new("map-30")], new("entity-0"), new(9, 11), 0, 32, basis.Exploration!.Party, flags);
-        var scene = Sf2MineRestore.Capture(definition, world) with { Setup = "ms-map33-flag784" };
-        Assert.Equal("save-field-scene-population", Assert.Throws<BattleRuleException>(() =>
-            Sf2MineRestore.Rebuild(definition, new("dwarven-mine", new(world.Map, new(9, 11), 0), "mine"), world.Party, flags, scene, out _, 0)).Code);
-    }
-
     private static (ScenarioDefinition, SessionSnapshot) Fixture()
     {
-        var (basis, data) = OpeningRestoreTests.Fixture();
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(basis, data, RuleCompositions.Sf2())).Session;
+        var (basis, data) = OpeningFixture.Create();
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(basis, data, RuleCompositions.Sf2())).Session;
         var population = new ExplorationPopulation(30, 128, 0, [new(67, 7, 7), new(68, 31, 213), new(69, 158, 219)]);
         var actors = Enumerable.Range(128, 5).Select(i => new ExplorationEntityDefinition(new("entity-" + i), new(15, i - 124), 3, 32, Sprite: 226)).ToArray();
         var words = new ushort[4096];

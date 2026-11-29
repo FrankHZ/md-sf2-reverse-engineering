@@ -115,12 +115,19 @@ the next ordinary movement after detaching the returned visit, including berth-b
 and verify the current landing remains independent of the prior return anchor and the Egress
 register.
 
-The field cutover requires no battle wire change. Keep battle v2/v4/v5 and their existing
-compatibility, class/timed-counter and historical roster readers. `BattleRestore.Build` checks
-`OpeningSave.FieldCompatibility` today, so field v6 preserves the shared recipe revision. Keep the battle return route, retained allies, and legacy `SaveAnchor`
-readable even after new field capture stops selecting completed-return recipes.
+Battle v2/v4/v5 retain their existing wire fields, including current base-class binding for v2,
+explicit class terms for v4 and timed counters for v5. Continue checks the installed save identity
+and exact roster before publishing the saved actor partition and retained allies. Return routes and
+the battle's optional prior field `SaveAnchor` remain part of the current battle contract.
 
 ## Continuing across historical opening rosters
+
+**Historical through [the pre-retirement tree](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/43ada325c14b860cb10aa219e4d6179986b36f44).**
+The section records the prior behavior and its observations. Current Continue refuses a lower
+roster revision with otherwise matching save identity as `save-version` before restoring actors.
+An unrelated identity mismatch retains its existing incompatible-content diagnostic. An older
+record with the complete current identity and operands is indistinguishable and retains ordinary
+validation.
 
 Gameplay revision 4 of the private SF2 opening uses `Compatibility.RecipeRevision` for the
 roster in field and battle records. The record format version is separate.
@@ -168,7 +175,7 @@ the table gave the same final encoded record as a single 7→11 upgrade, includi
 members, 2,806 gold and RNG words 1507850002 and 1508940441. The current Battle13 return
 and pre-boarding field slots also round-tripped byte for byte.
 
-To reproduce, use the audit's sample and world selections with `OpeningRestoreReader.Read`,
+To reproduce with the pinned historical implementation, use the audit's sample and world selections with `OpeningRestoreReader.Read`,
 `OpeningSaveJson.ReadRecord` and `SaveRecordRestore.Restore`, the title Continue reader path.
 Keep slot, sequence and timestamp fixed when comparing recaptures. Use the engine test filter
 `FullyQualifiedName~HistoricalSaveRosterTests|FullyQualifiedName~BattleSave` for public behavior
@@ -284,12 +291,13 @@ to the prior successful observations. Reproduction outputs remain ignored.
 
 ## Implemented versioned codec and shared storage (B)
 
-**Confirmed in the remake; [#1637](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1637).**
-[SaveRecord](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) has finite field and battle
-variants. `OpeningSaveJson.ReadRecord`/`WriteRecord` dispatch these records; the original
-`Read`/`Write` API remains field-only. Scene-free version1 keeps its exact original property order,
-payload, checksum and missing-`names` compatibility. Scene-bearing field writes use version3 as
-described below; accepted scene-bearing v1 files remain readable. Reading never rewrites a file.
+The [original store acceptance](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1637)
+introduced the shared codec and transaction boundary. The current [SaveRecord](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs)
+variants are New Game bootstrap, field visit and battle. Use `OpeningSaveJson.ReadRecord` and
+`WriteRecord`. The bootstrap retains its property order and checksummed payload.
+The [reader and writer cutover](opening-session-lifecycle.md#reader-and-writer-cutover) lists
+currently supported formats. Reading never rewrites a file.
+
 Version2 has required
 `formatVersion`, `slot`, `sequence`, `savedAt`, `kind: "battle-player-input"` and `data` keys.
 [BattleSaveWire](../../src/Sf2.Remake.Content/Persistence/BattleSaveWire.cs) maps only A's finite
@@ -302,18 +310,18 @@ and sorted; duplicate deal identities reject before their constructor could norm
 The existing base64/SHA-256 envelope checks the exact decoded payload bytes. The 1 MiB encoded-file
 and depth32 limits, duplicate/unknown/missing-key rejection and UTC/slot/positive-sequence header
 checks also apply to [field v6](opening-session-lifecycle.md#reader-and-writer-cutover). After envelope/checksum validation, the untyped top-level version
-and v2 kind are classified before typed payload binding or null/key inspection of that payload.
+and the battle kind or v1 bootstrap recipe are classified before typed payload binding or null/key inspection of that payload.
 Unknown versions/kinds produce `save-version`/`save-kind`, even with unfamiliar/null payload data;
 they do not become a malformed old payload eligible for downgrade. Invalid JSON or excessive depth
 still rejects at the common bounded JSON reader.
 
-`SaveRecordRestore.Restore` dispatches to the existing field restore or A's `RestoreBattle`, using
+`SaveRecordRestore.Restore` dispatches to the New Game, field or battle restore, using
 only the caller's admitted definitions/rules. Reuse `OpeningRestoreReader` for configured private
 content: its `initializeParty:false` path calls the existing `PrivateBattleContentReader.Definitions`,
 not growth initialization. No battle entry, AI, round generation or route program runs. The payload
 selects no input file or rule implementation. Failed admission returns no mountable session.
 
-[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) accepts legacy field, settled field
+[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) accepts v1 New Game bootstrap, settled field
 and battle records with one validator. All use one slot lock, sequence calculation, same-directory temp,
 WriteThrough/flush, validated temp readback, atomic Move/Replace and validated final readback.
 Readbacks also compare exact bytes, in addition to sequence; this is an inexpensive transaction
@@ -340,7 +348,7 @@ six pairs. New Game and Save offer a fresh number, even when the existing slots 
 
 Ordinary rows show only slot number, protagonist name, saved protagonist level and local save
 time (`yyyy-MM-dd HH:mm`). The shared Witch/New Game/field/battle history resolves party member 0
-to its actor identity, then reads the record's `SavedAlly.Level` (legacy field), saved party
+to its actor identity, then reads the record's `SavedAlly.Level` (New Game bootstrap), saved party
 (field snapshot), or actor `Progress.Level` (battle). A protagonist outside the battle actor list
 uses the saved retained-allies list. Content definitions identify the protagonist; their default
 level is never a progress fallback. Missing battle progress displays “Level unknown” / “等级未知”.
@@ -418,6 +426,12 @@ then try the original selection twice in A. For the compatibility samples, recom
 checksum after changing the version or adding the unknown member. The bundle retains this driver.
 
 ### Future shape protection and binary rollback
+
+The Creed and regional-format comparisons below are historical. Current early dispatch accepts
+v1 `new-game`, v6 settled field and v2/v4/v5 battle. Retired regional v1 tags and v3 versions
+report `save-version`. The bootstrap requires names and depot. Removed regional keys report
+`save-shape` through strict binding. Both diagnostics protect the primary even with a valid
+backup. An unsupported backup also blocks ordinary slot writes.
 
 **High rigor; [#1889](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1889).**
 This bounded correction addresses [A3](../evidence/creed-stage1-engine-save-audit.md#a3--p2-older-readers-classify-a-new-optional-save-field-as-corruption):
@@ -703,7 +717,7 @@ entry. Battle saving is an original feature. This design consumes that accepted 
 claiming a new original observation, physical power-loss guarantee or arbitrary-action snapshot.
 The modern two-slot UI and the serialization/restoration boundaries here are separate decisions.
 
-The current source responsibilities are the implemented A/B/C boundaries above. Field v1 remains
+The original plan below is historical. At that milestone, field v1 remained
 owned by `OpeningSave`/`OpeningRestore`; battle v2 by `BattleSave`/`BattleRestore`. Both use the same
 strict envelope, typed record dispatch and atomic `LocalSaveStore`. The host consumes their
 admission results rather than weakening a field predicate or inventing a last-safe snapshot.
@@ -807,6 +821,8 @@ an equivalence check, not copying the field-save policy of resetting all clocks.
 cosmetic phase are not promised. Post-battle field cue selection remains its existing owner.
 
 ## Format and detached restoration
+
+Historical format design. See the [current reader and writer cutover](opening-session-lifecycle.md#reader-and-writer-cutover).
 
 Recommend a **version2 battle record**, with an explicit kind `battle-player-input`, under the
 existing checksum envelope and slot directory. Keep the v1 field record/parser/writer unchanged;

@@ -102,7 +102,7 @@ public sealed class NewGransealReturnTests
 
     [Theory]
     [InlineData(6)] [InlineData(7)]
-    public void LocalSceneRestoresItsActorsAndFollowingWhileFreshEntryRebuilds(int mapId)
+    public void LocalSceneKeepsItsActorsAndFollowingWhileFreshEntryRebuilds(int mapId)
     {
         var (basis, current) = Inventory();
         var population = new ExplorationPopulation(30, 128, 0, [new(67, 7, 18), new(70, 31, 209)],
@@ -130,24 +130,11 @@ public sealed class NewGransealReturnTests
         }
         else world = world.WithFollower(FollowerMotion.Install(world.Entities[new("entity-128")], world.Aliases[new("entity-7")], -24, 0));
         int[] after = [67, 70, 802, 805, 806];
-        var scene = Sf2NewGransealRestore.Capture(definition, world);
-        var location = new SaveLocation("new-granseal-return", new(map.Map, new(11, 7), 1), "town");
-        var restored = Sf2NewGransealRestore.Rebuild(definition, location, world.Party, after, scene, out _, 0);
-        Assert.Equal(scene, Sf2NewGransealRestore.Capture(definition, restored), SceneComparer.Instance);
+        var follower = world.Entities[new(mapId == 6 ? "entity-18" : "entity-128")];
+        Assert.Equal(world.Aliases[new(mapId == 6 ? "entity-31" : "entity-7")], follower.Follower!.LeaderSlot);
         var fresh = MapTransfer.Build(map, new("entity-0"), new(11, 7), 1, 32, world.Party, after);
         Assert.DoesNotContain(fresh.AllEntities, e => e.Entity.Value == (mapId == 6 ? "entity-18" : "entity-128"));
         Assert.Contains(fresh.AllEntities, e => e.Entity.Value == "entity-31");
-        if (mapId == 6)
-            Assert.Throws<BattleRuleException>(() => Sf2NewGransealRestore.Rebuild(definition, location, world.Party,
-                after.Where(f => f != 806).ToArray(), scene, out _, 0));
-    }
-
-    private sealed class SceneComparer : IEqualityComparer<SavedFieldScene>
-    {
-        internal static readonly SceneComparer Instance = new();
-        public bool Equals(SavedFieldScene? a, SavedFieldScene? b) => a!.Setup == b!.Setup && a.Actors.SequenceEqual(b.Actors) &&
-            a.Aliases.OrderBy(p => p.Key).SequenceEqual(b.Aliases.OrderBy(p => p.Key)) && a.CurrentEntities.SequenceEqual(b.CurrentEntities) && a.Layout.SequenceEqual(b.Layout);
-        public int GetHashCode(SavedFieldScene obj) => 0;
     }
 
     private static SessionSnapshot Pack(SessionSnapshot current, int id, ushort[] items, bool dead = false)
@@ -163,8 +150,8 @@ public sealed class NewGransealReturnTests
 
     private static (ScenarioDefinition, SessionSnapshot) Inventory()
     {
-        var (basis, data) = OpeningRestoreTests.Fixture(joined: true);
-        var current = Assert.IsType<SessionStarted>(GameSession.Restore(basis, data, RuleCompositions.Sf2())).Session.Current;
+        var (basis, data) = OpeningFixture.Create(joined: true);
+        var current = Assert.IsType<SessionStarted>(GameSession.Start(basis, data, RuleCompositions.Sf2())).Session.Current;
         var programs = new[] { new StoryProgram("gift", [new TryAddPartyItem(116, new("full", 0)), new WriteFlag(804, true), new WaitProgramTicks(1), new EndProgram()]),
             new StoryProgram("full", [new WaitProgramTicks(1), new EndProgram()]) };
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values,

@@ -9,10 +9,8 @@ internal static class BattleRestore
 {
     internal static SessionResult Build(ScenarioDefinition definition, BattleSaveData data, SessionRules rules)
     {
-        var expected = OpeningSave.FieldCompatibility(definition, rules);
-        int revision = data.Compatibility.RecipeRevision;
-        Require(revision >= 1 && revision <= expected.RecipeRevision &&
-            data.Compatibility == (expected with { RecipeRevision = revision }), "incompatible");
+        OpeningSave.RequireCompatibility(data.Compatibility, OpeningSave.FieldCompatibility(definition, rules),
+            "save-battle-incompatible", "save.battle");
         Require(data.BattleRecipeRevision == (data.EnemyDefinitions is null ? 1 : 2), "recipe-version");
         Require(definition.Encounters.TryGetValue(data.Battle.Encounter, out var encounter), "encounter");
         if (data.EnemyDefinitions is { } ids)
@@ -44,8 +42,6 @@ internal static class BattleRestore
             Story = data.Story with { Player = player with { RetainedAllies = player.RetainedAllies.Select(a =>
                 a with { Progress = RestoreClass(a.Actor, a.Progress) }).ToArray() } } };
         var battle = BattleContinuationRestore.Build(encounter!, data.Battle);
-        if (revision < expected.RecipeRevision)
-            data = data with { Story = definition.Persistence!.UpgradeBattleRoster(definition, data, battle, expected) };
         var story = BattleSaveStory.Build(definition, data, battle);
         BattleSaveStory.RequireMembership(definition, story, battle);
         _ = rules.Bind([battle.Definition]);

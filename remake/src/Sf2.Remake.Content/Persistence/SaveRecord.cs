@@ -6,10 +6,13 @@ using Sf2.Remake.Domain.Battles;
 
 namespace Sf2.Remake.Content.Persistence;
 
-// Closed disk variants. Field v3 protects scene-bearing writes from older v1 readers.
+// Closed disk variants for New Game, settled field visits, and battle player input.
 public abstract record SaveRecord(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt);
 public sealed record OpeningSaveRecord(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt, OpeningSaveData Data)
-    : SaveRecord(FormatVersion, Slot, Sequence, SavedAt);
+    : SaveRecord(FormatVersion, Slot, Sequence, SavedAt)
+{
+    internal bool IsCurrent => FormatVersion == 1 && Data is { Recipe: OpeningSaveData.NewGameRecipe };
+}
 public sealed record FieldSnapshotRecord(int Slot, long Sequence, DateTimeOffset SavedAt, FieldSnapshotData Data)
     : SaveRecord(CurrentVersion, Slot, Sequence, SavedAt)
 {
@@ -22,8 +25,8 @@ public static class SaveRecordRestore
 {
     public static SessionStartOutcome Restore(ScenarioDefinition definition, SaveRecord record, SessionRules rules) => record switch
     {
-        OpeningSaveRecord field when field.FormatVersion is 1 or 3 => GameSession.Restore(definition, field.Data, rules),
-        FieldSnapshotRecord field => GameSession.RestoreField(definition, field.Data, rules),
+        OpeningSaveRecord opening when opening.IsCurrent => GameSession.RestoreNewGame(definition, opening.Data, rules),
+        FieldSnapshotRecord field when field.FormatVersion == FieldSnapshotRecord.CurrentVersion => GameSession.RestoreField(definition, field.Data, rules),
         BattleSaveRecord battle when battle.FormatVersion is 2 or 4 or 5 => GameSession.RestoreBattle(definition, battle.Data, rules),
         _ => new SessionStartFailed(new(SessionFailureKind.ContentError, "save-version", "save", "Unsupported save version.")),
     };

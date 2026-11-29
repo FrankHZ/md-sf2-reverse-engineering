@@ -21,7 +21,7 @@ public sealed class BattleDiscardPersistenceTests
         var encounter = ConnectedBattleDiscardTests.Bind(old.Definition);
         var definition = new ScenarioDefinition(basis.Package,
             basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter ? encounter : e),
-            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { Persistence = new Sf2OpeningRestore() };
+            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
         var donor = old.Actors[0]; var loadout = new BattleSourceLoadout([178, 123, 50, 127], donor.SourceLoadout!.Spells);
         var actors = old.Actors.Select(a => a.Actor == donor.Actor
             ? new BattleActorState(encounter.Deployments.Single(d => d.Actor == a.Actor), a.Hp, a.Mp, a.Exp, a.Position, a.Kills, a.Defeats,
@@ -57,8 +57,8 @@ public sealed class BattleDiscardPersistenceTests
         var carried = party.Actors.Single(a => a.Actor == donor.Actor);
         Assert.Equal(expected, carried.SourceLoadout!.Items); Assert.Equal(expected, carried.Progress!.SourceLoadout!.Items);
         Assert.Equal(expectedDeals, party.ItemCustody!.Deals); Assert.Equal(old.ItemCustody.OnceFlags, party.ItemCustody.OnceFlags);
-        var field = OpeningSave.Capture(definition, returned, session.Rules, returned.SessionId, returned.Revision); Assert.Null(field.Error);
-        var reloaded = Assert.IsType<SessionStarted>(GameSession.Restore(definition, field.Data!, session.Rules)).Session;
+        var field = SettledFieldSnapshot.Capture(definition, returned, session.Rules, returned.SessionId, returned.Revision); Assert.Null(field.Error);
+        var reloaded = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, new(field.Data!), session.Rules)).Session;
         Assert.Equal(expected, reloaded.Current.Exploration!.Party.Actors.Single(a => a.Actor == donor.Actor).SourceLoadout!.Items);
         Assert.Equal(expectedDeals, reloaded.Current.Exploration.Party.ItemCustody!.Deals);
         Assert.Equal(old.ItemCustody.OnceFlags, reloaded.Current.Exploration.Party.ItemCustody.OnceFlags);

@@ -100,7 +100,7 @@ public sealed class FieldEgressTests
     public void RestoredFallenCasterKeepsTheWordThroughRaiseAndEgressChecksItBeforePayment(ushort status, bool supported)
     {
         var refuge = new FieldReturnAnchor(new("map-3"), new(32, 13), 1);
-        var (basis, data) = OpeningRestoreTests.Fixture(joined: true, church: refuge);
+        var (basis, data) = OpeningFixture.Create(joined: true, church: refuge);
         var source = basis.Exploration!;
         var ridge = source.Maps[new("map-67")];
         var priest = new EntityRef("entity-128");
@@ -126,24 +126,24 @@ public sealed class FieldEgressTests
                 new(PhysicalCriticalRule.OneIn32WithHalfBonus, false, false, 0)) } : row));
         var definition = new ScenarioDefinition(basis.Package, [encounter], exploration: bound)
         {
-            Persistence = basis.Persistence,
+            SaveRecipeRevision = basis.SaveRecipeRevision,
             FieldPreparation = new([], spells: [new(Egress, "Egress", 8, FieldRecoveryEffect.Egress)], egress: egress),
         };
         var rules = RuleCompositions.Sf2();
-        data = data with
+        var loadout = new BattleSourceLoadout([127, 127, 127, 127], [10, 63, 63, 63]);
+        var party = data.Party.WithResources(data.Party.Actors.Select(row => row.Actor != caster ? row : row with
         {
-            Recipe = "devils-tail", Map = map.Map.Value, X = 8, Y = 8, Facing = 1,
-            Flags = data.Flags.Concat([399, 521]).Order().ToArray(),
-            Allies = data.Allies.Select(row => row.Actor == caster.Value
-                ? row with { Hp = 0, Mp = 8, Status = status, Spells = [10, 63, 63, 63] } : row).ToArray(),
-        };
-        var opened = GameSession.Restore(definition, data, rules);
+            Hp = 0, Mp = 8, Status = status, SourceLoadout = loadout,
+            Progress = row.Progress! with { Spells = [Egress], SourceLoadout = loadout },
+        }), data.Party.Gold);
+        var start = OpeningFixture.At(data, map.Map, new(8, 8), 1, data.Flags.Concat([399, 521]), party);
+        var opened = GameSession.Start(definition, start, rules);
         Assert.True(opened is SessionStarted, (opened as SessionStartFailed)?.Failure.ToString());
         var original = ((SessionStarted)opened).Session;
-        var captured = original.CaptureSave(original.Current.SessionId, original.Current.Revision);
+        var captured = original.CaptureFieldSnapshot(original.Current.SessionId, original.Current.Revision);
         Assert.Null(captured.Error);
         var record = OpeningSaveJson.ReadRecord(
-            OpeningSaveJson.WriteRecord(new OpeningSaveRecord(1, 1, 1, DateTimeOffset.UnixEpoch, captured.Data!)), 1);
+            OpeningSaveJson.WriteRecord(new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, captured.Data!)), 1);
         var session = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, rules)).Session;
         BattleActorStartInput Raised() => session.Current.Exploration!.Party.Actors.Single(row => row.Actor == caster);
         Assert.Equal((ushort)0, Raised().Hp);

@@ -1,7 +1,6 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Battles;
-using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Runtime.Persistence;
 
@@ -9,43 +8,38 @@ internal static class OpeningRestore
 {
     internal static SessionResult Build(ScenarioDefinition definition, OpeningSaveData data, SessionRules rules)
     {
-        var expected = OpeningSave.FieldCompatibility(definition, rules);
-        Require(data.Depot is { Count: <= 64 } && data.Depot.All(item => item < 127), "save-depot");
-        Require(data.Layer is 0 or 2, "save-player-layer");
-        definition.Persistence!.ValidateRegisters(data, definition.Exploration);
-        Require(data.TextCursor is >= 0 and <= 65535 && data.FadePeriod > 0 &&
-            data.TextSettings is { MessageSpeed: <= 3, ViewSpeed: 0 } &&
-            data.X is >= 0 and < 64 && data.Y is >= 0 and < 64 && data.Facing <= 7, "save-range");
+        Require(data.Recipe == OpeningSaveData.NewGameRecipe, "save-version");
+        OpeningSave.RequireCompatibility(data.Compatibility, OpeningSave.FieldCompatibility(definition, rules), "save-incompatible");
         var carry = new FieldPartySnapshot(data.Encounter, data.Allies, data.ActiveAllies, data.MainSeed,
             data.ThinkingSeed, data.Gold, data.OnceFlags, data.Deals, data.Depot, data.Difficulty,
             data.AllyAutoBattle, data.OpponentControl);
-        var (party, lists) = carry.Rebuild(definition, data.Flags, data.Names, data, expected);
-        var anchor = new FieldReturnAnchor(new(data.Map), new(data.X, data.Y), data.Facing);
+        var party = carry.Rebuild(definition, data.Flags, data.Names);
         var visuals = definition.Exploration!.Visuals;
-        Require(data.Music is { Previous.Count: <= 9 } && visuals is not null &&
-            data.Music.Previous.Prepend(data.Music.Cue).All(cue => cue is not null && visuals.Audio.TryGetValue(cue, out var audio) && audio.Command < 65), "save-music-resource");
-        if (definition.Persistence.InitialStart(definition, data, party) is { } initial)
-        {
-            _ = rules.Bind(definition.Encounters.Values, party.Actors);
-            return ExplorationDispatcher.Start(definition, initial, rules);
-        }
-        var location = definition.Persistence!.Select(definition, anchor, data.Flags, anchor, data.Recipe);
-        Require(location.Recipe == data.Recipe && location.Anchor == anchor, "save-recipe");
-        var raft = data.Raft?.Restore(definition.Exploration);
-        var world = definition.Persistence.Rebuild(definition, location, party, data.Flags, raft, out var flags, data.Layer, data.FieldScene);
-        Require(world.Definition.BasePalette is { Valid: true }, "save-palette-resource");
-        int area = world.Definition.Traversal.SelectActiveArea(anchor.Position)!.OneBasedRecordOrdinal - 1;
-        var music = new MusicProgress(1, data.Music.Cue, Array.AsReadOnly(data.Music.Previous.ToArray()), anchor.Map, area,
-            visuals!.Audio[data.Music.Cue].ModernEndStep);
-        var palette = world.Definition.BasePalette!;
-        var story = new StoryState(flags, textCursor: data.TextCursor, partyLists: flags == data.Flags ? lists : MapPartyMembership.Rebuild(flags, definition.Exploration!.PartyFlags!),
-            display: new(data.FadePeriod, palette, palette, FullFadeVisibility.BaseRestored), textSettings: data.TextSettings,
-            stepCounter: data.StepCounter, egressMap: new(data.EgressMap), music: music, saveAnchor: anchor, names: data.Names, raft: raft);
-        story = ExplorationTextRunner.Initialize(world, story);
+        Require(data.Music is { Previous.Count: 0, Cue: not null } && visuals is not null &&
+            visuals.Audio.TryGetValue(data.Music.Cue, out var audio) && audio.Command < 65, "save-music-resource");
+        var start = InitialStart(definition, data, party);
         _ = rules.Bind(definition.Encounters.Values, party.Actors);
-        var snapshot = new SessionSnapshot(Guid.NewGuid(), 0, 0, new ActiveExploration(world), story, SessionStopReason.PlayerInput);
-        Require(snapshot.CanWaitAtInput, "save-restore-boundary");
-        return new(snapshot, Array.Empty<SessionObservation>(), SessionStopReason.PlayerInput);
+        return ExplorationDispatcher.Start(definition, start, rules);
+    }
+
+    private static ExplorationStartInput InitialStart(ScenarioDefinition definition, OpeningSaveData data, BattleStartInput party)
+    {
+        if (data.Map != "map-3" || data.X != 56 || data.Y != 3 || data.Facing != 3 ||
+            !data.Flags.Order().SequenceEqual(new[] { 0, 32, 80 }) || data.Gold != 0 || data.OnceFlags.Count != 0 || data.Deals.Count != 0 || data.Depot.Count != 0 ||
+            data.StepCounter != 0 || data.EgressMap is not ("map-0" or "map-3") || data.TextCursor != 0 || data.FadePeriod != 3 ||
+            data.TextSettings != new ExplorationTextSettings(2, 0, 0) || data.Difficulty != 0 || data.AllyAutoBattle || data.OpponentControl ||
+            !data.ActiveAllies.SequenceEqual(new[] { "ally-0" }) ||
+            data.Allies.Any(ally => ally.Hp != ally.MaxHp || ally.Mp != ally.MaxMp || ally.Exp != 0 || ally.Kills != 0 ||
+                ally.Defeats != 0 || ally.Status != 0 || ally.Absent) || data.Music.Previous.Count != 0)
+            throw new BattleRuleException("save-initial-boundary", "save");
+        var map = definition.Exploration!.Maps[new("map-3")];
+        int area = map.Traversal.SelectActiveArea(new(56, 3))!.OneBasedRecordOrdinal - 1;
+        if (definition.Exploration.Visuals!.Audio[data.Music.Cue].Command != definition.Exploration.Visuals.Maps[map.Map].Music[area].Field)
+            throw new BattleRuleException("save-initial-music", "save");
+        var palette = map.BasePalette!;
+        return new(new("map-3"), new("entity-0"), new(56, 3), 3, 32, data.Flags, party,
+            display: new(3, palette, palette, FullFadeVisibility.BaseRestored), textSettings: data.TextSettings,
+            stepCounter: 0, egressMap: new(data.EgressMap)) { Names = data.Names };
     }
 
     private static void Require(bool valid, string code)

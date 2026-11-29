@@ -138,7 +138,7 @@ public sealed class RingEquipmentTests
         var encounter = PrivateFieldPreparation.Equipment(old.Definition, Source(), allowBattleChanges: true);
         var definition = new ScenarioDefinition(basis.Package,
             basis.Encounters.Values.Select(row => row.Encounter == encounter.Encounter ? encounter : row),
-            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { Persistence = new Sf2OpeningRestore() };
+            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
         var hero = old.GetActor(Hero);
         var loadout = new BattleSourceLoadout(words, hero.SourceLoadout!.Spells);
         var deployment = encounter.Deployments.Single(row => row.Actor == Hero);

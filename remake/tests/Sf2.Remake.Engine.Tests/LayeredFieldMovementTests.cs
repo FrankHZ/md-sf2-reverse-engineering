@@ -51,19 +51,6 @@ public sealed class LayeredFieldMovementTests
         Assert.Equal((ushort)0, FieldLayout.Word(world, leader.Motion, 7, 4));
     }
 
-    [Fact]
-    public void FiniteSaveRefusesAnUnsupportedPlayerLayer()
-    {
-        var (definition, data) = OpeningRestoreTests.Fixture();
-        var current = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session.Current;
-        var world = current.Exploration!;
-        world = world.WithEntity(world.PlayerEntity with { Motion = world.PlayerEntity.Motion with { Layer = 1 } });
-        var changed = new SessionSnapshot(current.SessionId, current.Revision, current.ObservationSequence,
-            new ActiveExploration(world), current.Story, current.StopReason);
-        Assert.Equal("save-player-layer", OpeningSave.Query(definition, changed, RuleCompositions.Sf2()).Error);
-        Assert.True(OpeningSave.Query(definition, current, RuleCompositions.Sf2()).Allowed);
-    }
-
     private static ExplorationState Step(ExplorationState world, ExplorationDirection direction)
     {
         var moved = MapEventDispatcher.Move(world, direction, []);
@@ -76,8 +63,8 @@ public sealed class LayeredFieldMovementTests
 
     private static ExplorationState World(ushort[] words, int layer, int x, int y)
     {
-        var (definition, data) = OpeningRestoreTests.Fixture();
-        var party = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session.Current.Exploration!.Party;
+        var (definition, data) = OpeningFixture.Create();
+        var party = data.Party;
         var map = new ExplorationMapDefinition(new("layers"), new(words), new([new(0, 0, 20, 20)]),
             [new(new("follower"), new(1, 4), 0, 32)], [], viewAreas:
             [new(0, 0, 20, 20, layer == 0 ? x : 0, layer == 0 ? y : 0,

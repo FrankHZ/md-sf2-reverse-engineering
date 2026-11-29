@@ -204,40 +204,34 @@ dispatched token-bound reading intent survive disconnect and physical focus loss
 
 ## Preparing a progression start
 
-Use the [four campaign stops and dock example](../application/pre-voyage-campaign.md#proposed-non-battle-debug-starts)
-to select the predecessor and expected landing. Prefer a short ordinary transition from a
-registered, provenance-checked predecessor in a fresh disposable namespace. For the docks, the
-[observed post-tower castle visit](../application/pre-voyage-campaign.md#castle-to-quake-handoff-from-a-player-save-2167)
-already has royal followers. Check its setup, flags, party and live bindings before walking to
-Map4 and taking its east exit. Copy only the registered selection into disposable storage for
-ordinary Continue. A loadable slot by itself establishes neither its story lineage nor its cast.
+Use the [campaign flags and chapter tables](../content/campaign-flags.md) to choose a
+development predecessor. Declare the map, position, facing, text settings, relevant story flags,
+joined and active membership, loadouts, custody, gold, refuge and RNG as controlled inputs.
+The [scene examples](../application/pre-voyage-campaign.md#showcase-starts-and-continuity)
+record the scope of earlier observations. Regional saves from retired readers are historical.
 
-The [showcase starts](../application/pre-voyage-campaign.md#showcase-starts-and-continuity)
-name two campaign scene definitions and the independent records. For a scene definition, use
-`debug_dev.py --campaign-field <path>` with the same private package selections as New Game.
-The start uses the existing `formatVersion`, `controlledBoundary` and `start` shape with an
-explicit `textSettings` object to admit the campaign's field text services. Leave program,
-display and entity phase overrides absent so the selected map loads normally. Joined and active
-membership flags select the initial roster from the ordinary source-initialized party. The
-controlled battle origin preserves diagnostic persistence eligibility and routes battles through
-their normal field entry. [Scene commands](../evidence/opening-loop-acceptance.md#slade-join-and-castle-quake-2364).
+Use `debug_dev.py --campaign-field <path>` for controlled inspection. Omit program or entity-phase
+overrides when checking ordinary entry. This diagnostic origin is ineligible for v6 publication.
+For Save/Continue, finish the opening and reach Title before using the existing
+[empty-host pre-session helper](../../game/probes/PreVoyageLocalizationObservation.cs).
+Drive ordinary Save at a settled visit and cold Continue the fresh record from its disposable
+namespace. For battle persistence, enter from the restored visit, publish at an eligible Movement
+boundary, then cold Continue the actual battle slot.
 
-For the read-only records, run the [semantic pilot](../evidence/opening-loop-acceptance.md#pilot-and-recording-boundary)
-on one fresh instance per record. The Galam check consumes a restored v6 visit through ordinary
-Continue and uses the south exits on Map16 and Map18.
+For the cave route, the [Parmecia flags table](../content/campaign-flags-parmecia.md) identifies
+F411 from New Granseal and F510 after Battle10. Use Map72 (58,50) facing Up, F411/F510 held
+and F511 clear, and joined F0–F7 with active F32–F39. The helper uses source-initialized loadouts
+and custody, 60 gold, Map3 refuge, source text settings and initial RNG inputs 305441741/305397760.
+One ordinary Up at the cave mouth selects Map48 and Battle11. This is controlled history with
+ordinary transition, Save and Continue.
 
-For repeatable development checks without a suitable slot, the existing pre-session
-[controlled exploration start](../../game/probes/PreVoyageLocalizationObservation.cs) admits the
-selected world and constructs a fresh exploration input. Choose the predecessor map, player,
-tile, facing, speed, explicit story/membership flags and compatible party inputs. The field
-probe derives active IDs from flags 32–61. Its default party, gold, initial egress and seeds are
-controlled values. A carried-resource or natural-reach claim needs an ordinary predecessor.
-Omit the explicit program override so the [selected setup and its OnLoad](../application/session-and-programs.md#exploration-start-setup)
-own initial population, aliases, working layout, camera, continuation and scene effects through
-normal loading and playback. Observe first-entry latches after their writers run. On a settled
-[v6 Continue](../application/opening-session-lifecycle.md#unified-settled-field-snapshots),
-restore the captured visit without replaying init. Editing flags or aliases in a snapshot loses
-the connection between the chosen setup and that captured visit.
+**Confirmed in the remake (#2487):** Headless ordinary input published v6 at Map72 (58,50).
+Fresh Witch Continue matched the saved pose, map body, population source, working layout, full
+carried party and custody, both RNG words, and the named registers. One Up entered Battle11.
+The first usable Movement (round 1, ally 7, queue cursor 10) wrote a v2 battle record.
+A separate Witch Continue restored the same battle stage, actor, queue, inventories, statuses and
+RNG, leaving the input files intact. The initial v1 New Game slot was checked on a separate
+ordinary New Game and cold Witch Continue. This is an isolated persistence observation.
 
 **Proposed follow-up slices**
 

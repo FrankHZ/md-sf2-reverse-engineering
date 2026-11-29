@@ -17,8 +17,9 @@ public sealed class OrdinaryFieldTimeTests
     [InlineData(ExplorationDirection.West, uint.MaxValue)]
     public void PlayerReadinessDoesNotFreezeFollowersOrRelaxSave(ExplorationDirection direction, uint seed)
     {
-        var (definition, data) = OpeningRestoreTests.Fixture(joined: true);
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data with { MainSeed = seed }, RuleCompositions.Sf2())).Session;
+        var (definition, data) = OpeningFixture.Create(joined: true);
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, OpeningFixture.At(data, data.Map, data.Position, data.Facing,
+            party: data.Party.WithSeeds(seed, data.Party.ThinkingSeed)), RuleCompositions.Sf2())).Session;
         var world = session.Current.Exploration!;
         var follower = world.AllEntities.Single(e => e.Follower is not null);
         var player = world.PlayerEntity;
@@ -37,11 +38,11 @@ public sealed class OrdinaryFieldTimeTests
         Step();
         Assert.True(current.CanWaitAtInput);
         Assert.Contains(current.Exploration!.AllEntities, e => e.Follower is not null && e.Motion.IsMoving);
-        Assert.Equal("save-entity-unsettled", OpeningSave.Query(definition, current, session.Rules).Error);
-        for (int i = 0; !OpeningSave.Query(definition, current, session.Rules).Allowed && i < 120; i++) Step();
-        Assert.True(OpeningSave.Query(definition, current, session.Rules).Allowed);
+        Assert.Equal("field-visit-action-pending", SettledFieldSnapshot.Query(definition, current, session.Rules).Error);
+        for (int i = 0; !SettledFieldSnapshot.Query(definition, current, session.Rules).Allowed && i < 120; i++) Step();
+        Assert.True(SettledFieldSnapshot.Query(definition, current, session.Rules).Allowed);
         Assert.All(current.Exploration!.AllEntities.Where(e => e.Follower is not null), e => Assert.False(e.Motion.IsMoving));
-        Assert.Equal(data.Gold, current.Exploration.Party.Gold);
+        Assert.Equal(data.Party.Gold, current.Exploration.Party.Gold);
     }
 
     [Theory]
@@ -53,8 +54,8 @@ public sealed class OrdinaryFieldTimeTests
     [InlineData(14, 0, false, 14)]
     public void OrdinarySpritePhaseIsIndependentOfDisabledEntities(int counter, int flags, bool visible, int expected)
     {
-        var (definition, data) = OpeningRestoreTests.Fixture();
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
+        var (definition, data) = OpeningFixture.Create();
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
         var before = session.Current; var world = before.Exploration!;
         world = world.WithEntity(world.PlayerEntity with { Visible = visible,
             Motion = world.PlayerEntity.Motion with { AnimationCounter = (byte)counter, FlagsB = (byte)flags } });
@@ -70,8 +71,8 @@ public sealed class OrdinaryFieldTimeTests
     [Fact]
     public void MatchedActionsAndLogicalOpportunitiesKeepNpcCollisionAndSharedSeedAcrossPartitions()
     {
-        var (definition, data) = OpeningRestoreTests.Fixture();
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
+        var (definition, data) = OpeningFixture.Create();
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
         var world = session.Current.Exploration!;
         foreach (var npc in world.AllEntities.Where(e => e.Slot != world.PlayerEntity.Slot).ToArray())
             world = world.WithEntity(npc with { Actions = new([new RandomWalkEntity(npc.Position, 1),
@@ -99,22 +100,26 @@ public sealed class OrdinaryFieldTimeTests
         Assert.Equal(single.Story.SimulationTick, batched.Story.SimulationTick);
         Assert.Equal(single.Exploration!.AllEntities, batched.Exploration!.AllEntities);
         Assert.Equal(single.Exploration.Party.MainSeed, batched.Exploration.Party.MainSeed);
-        Assert.NotEqual(data.MainSeed, single.Exploration.Party.MainSeed);
+        Assert.NotEqual(data.Party.MainSeed, single.Exploration.Party.MainSeed);
         Assert.Equal(single.Exploration.Party.ThinkingSeed, batched.Exploration.Party.ThinkingSeed);
     }
 
     [Fact]
     public void AnimationOnlyOpportunityInvalidatesAnOfferWithoutChangingPersistentResources()
     {
-        var (definition, data) = OpeningRestoreTests.Fixture();
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, data, RuleCompositions.Sf2())).Session;
-        var offer = session.QuerySave(); var before = session.CaptureSave(offer.SessionId, offer.Revision).Data!;
+        var (definition, data) = OpeningFixture.Create();
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
+        var offer = session.QueryFieldSnapshot();
+        Assert.True(offer.Allowed, offer.Error);
+        var before = session.CaptureFieldSnapshot(offer.SessionId, offer.Revision).Data!;
         EngineTestContent.Accept(session, new WaitAtInput());
         Assert.True(session.Current.Revision > offer.Revision);
-        Assert.Equal("save-stale-revision", session.CaptureSave(offer.SessionId, offer.Revision).Error);
-        var after = session.CaptureSave(session.Current.SessionId, session.Current.Revision).Data!;
-        Assert.Equal(before.MainSeed, after.MainSeed); Assert.Equal(before.ThinkingSeed, after.ThinkingSeed);
-        Assert.Equal(before.Gold, after.Gold); Assert.Equivalent(before.Allies, after.Allies);
-        Assert.Equal(before.Flags, after.Flags);
+        Assert.Equal("save-stale-revision", session.CaptureFieldSnapshot(offer.SessionId, offer.Revision).Error);
+        var capture = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
+        Assert.Null(capture.Error);
+        var after = capture.Data!;
+        Assert.Equal(before.Snapshot.Party.MainSeed, after.Snapshot.Party.MainSeed); Assert.Equal(before.Snapshot.Party.ThinkingSeed, after.Snapshot.Party.ThinkingSeed);
+        Assert.Equal(before.Snapshot.Party.Gold, after.Snapshot.Party.Gold); Assert.Equivalent(before.Snapshot.Party.Allies, after.Snapshot.Party.Allies);
+        Assert.Equal(before.Snapshot.Registers.Flags, after.Snapshot.Registers.Flags);
     }
 }

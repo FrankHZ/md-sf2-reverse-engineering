@@ -16,7 +16,7 @@ public sealed class WillardBurrowSaveTests
     public void ColdRestorePreservesIndependentFlagsAndSelectsPopulation(bool complete, bool confronted,
         int x, int y, byte facing)
     {
-        var (basis, data) = OpeningRestoreTests.Fixture();
+        var (basis, data) = OpeningFixture.Create();
         var world = basis.Exploration!;
         var source = world.Maps[new("map-57")];
         var cave = new ExplorationMapDefinition(new("map-27"), source.Layout, source.Traversal,
@@ -29,13 +29,15 @@ public sealed class WillardBurrowSaveTests
             basePalette: source.BasePalette, viewAreas: source.ViewAreas);
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values,
             exploration: new(world.Maps.Values.Append(cave), world.Programs.Values,
-                provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals))
-            { Persistence = basis.Persistence };
+                provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals! with { Maps = world.Visuals.Maps.Append(new(cave.Map, world.Visuals.Maps[source.Map] with { Map = cave.Map })).ToDictionary() }))
+            { SaveRecipeRevision = basis.SaveRecipeRevision };
         var flags = data.Flags.Concat(complete ? new[] { 523 } : new[] { 423 })
             .Concat(confronted ? new[] { 781, 473, 519 } : []).ToArray();
-        var slot = data with { Recipe = "willard-burrow", Map = "map-27", X = x, Y = y, Facing = facing,
-            Flags = flags, EgressMap = "map-26" };
-        var session = Assert.IsType<SessionStarted>(GameSession.Restore(definition, slot, RuleCompositions.Sf2())).Session;
+        var start = OpeningFixture.At(data, cave.Map, new(x, y), facing, flags);
+        var initial = Assert.IsType<SessionStarted>(GameSession.Start(definition, start, RuleCompositions.Sf2())).Session;
+        var capture = initial.CaptureFieldSnapshot(initial.Current.SessionId, initial.Current.Revision);
+        Assert.Null(capture.Error);
+        var session = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, capture.Data!, initial.Rules)).Session;
         var field = session.Current.Exploration!;
         Assert.Equal(new MapPosition(x, y), field.PlayerEntity.Position);
         Assert.Equal(facing, field.PlayerEntity.Motion.Facing);
@@ -44,10 +46,6 @@ public sealed class WillardBurrowSaveTests
         Assert.Equal(complete ? field.PlayerEntity.Slot : 2, lookup.Slot);
         Assert.Equal(flags.Order(), session.Current.Story.Flags.Order());
         Assert.DoesNotContain(999, session.Current.Story.Flags);
-        var capture = session.CaptureSave(session.Current.SessionId, session.Current.Revision);
-        Assert.Null(capture.Error);
-        Assert.Equal(slot.Depot, capture.Data!.Depot);
-        Assert.Equal(slot, capture.Data! with { Allies = slot.Allies, ActiveAllies = slot.ActiveAllies,
-            OnceFlags = slot.OnceFlags, Deals = slot.Deals, Flags = slot.Flags, Music = slot.Music, Names = slot.Names, Depot = slot.Depot });
+        Assert.Equal(data.Party.ItemCustody!.Depot, field.Party.ItemCustody!.Depot);
     }
 }
