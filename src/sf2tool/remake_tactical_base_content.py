@@ -162,14 +162,17 @@ def mount(base, upstream, canonical_path, output):
             continue
         visited.add(identity)
         row = old_programs.get(identity) or new_programs[identity]
-        if identity not in old_programs:
-            if any(op["op"] == "native-call" for op in row["instructions"]):
-                raise ValueError("unimplemented headquarters callback: " + identity)
-            world["programs"].append(row)
+        if identity not in old_programs and any(
+            op["op"] == "native-call" for op in row["instructions"]
+        ):
+            raise ValueError("unimplemented headquarters callback: " + identity)
         for op in row["instructions"]:
             if op["op"] in ("show-text", "text-cursor") and "text" in op:
                 texts.add(op["text"])
         references(row["instructions"])
+    world["programs"].extend(
+        new_programs[identity] for identity in sorted(visited - old_programs.keys())
+    )
     # Change only the incoming source warp in each admitted castle setup.
     warp_selection = {**selection, "eventMaps": [], "searchMaps": []}
     incoming = compile_maps(compiler, canonical, warp_selection, {}, only_maps=[7])[0]
