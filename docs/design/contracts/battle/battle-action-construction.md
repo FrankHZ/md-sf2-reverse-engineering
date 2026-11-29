@@ -129,10 +129,16 @@ their separate contracts.
 
 ### Taros
 
-**Confirmed static:** the ineffective-attack gate is battle-specific. Only an ally physical attack
-against Taros with the Achilles Sword sets transient flag 112 and avoids the ineffective toggle.
-Other attacks against Taros in that battle are marked ineffective. The transient flag is cleared
-before reevaluation.
+**Confirmed static:** the initial Battle 18 ineffective-attack gate requires actor **Bowie** (`0`),
+physical `ATTACK`, target enemy type **Taros** (`88`), and Bowie's **actually equipped**
+`Achilles Sword` (`61`) to set transient flag `112` and avoid the ineffective toggle; possession
+alone or another ally is insufficient. The helper clears flag `112` before reevaluation and marks a
+Taros target ineffective when that flag remains clear; this is one initial-script check rather than
+a per-target immunity test, and Bowie's turn start separately clears flag `112`. Follow-up doubles
+retain the toggle, while counter validation separately excludes ordinary Taros-origin attacks
+without establishing a normal bypass (see
+[Items and Special Gates](../../../research/battle/battle-actions.md#items-and-special-gates) and
+[Battle 18 gate and pointer account](../../../research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md#bowies-equipped-achilles-gate-and-its-lifetime)).
 
 This does not establish normal-story reachability, player knowledge, rendered feedback, or a general
 "boss weakness" system. A remake MUST keep this exact conjunction separate from generic resistance

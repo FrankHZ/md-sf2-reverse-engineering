@@ -201,17 +201,19 @@ remain owned by the [spell-resolution contract](spell-resolution.md).
 
 ## Outcome Contract
 
-**Confirmed static:** the top-level result and persistent mutation boundaries are:
+**Confirmed static:** zero allies selects defeat before zero enemies selects victory. The top-level
+result and persistent mutation boundaries are:
 
 | Outcome | Return | Confirmed mutations |
 | --- | ---: | --- |
 | victory | `D4 = 1` | heal eligible party; run after-battle cutscene seam; clear unlocked flag; set completed flag at battle offset +100 |
 | ordinary defeat | `D4 = -1` | restore leader HP; halve gold by unsigned floor division; obtain the battle egress position |
-| Battle 4 defeat | `D4 = 0` | complete/upgrade the hardcoded battle path rather than ordinary defeat |
+| Battle 4 defeat | `D4 = 0` | first runs the shared defeat mutations (restore leader HP, halve gold by unsigned floor division, obtain egress position), then executes the Battle 4 defeat tail (clear F404, set F504, invoke `j_UpgradeBattle` with no Battle 4 match in `randombattles.asm`, and override the return map to Map 17 / Galam interiors with `D4 = 0` and no after-battle cutscene; see [Battle 04 outcome branches](../../../research/chapters/grans-opening/battle04-to-battle05-content-route.md#battle04-outcome-branches)) |
 
 These return codes do not define campaign meaning, save timing, rendered aftermath, or the full Jaro,
-upgrade, and egress special-case surface. An individual-turn EGRESS/Angel Wing also uses a zero exit
-result through another owner; it MUST NOT be conflated with the Battle 4 loss reason.
+upgrade, and egress special-case surface. An individual-turn EGRESS/Angel Wing also exits with zero
+through a separate owner without defeat gold halving or Battle 4's captivity tail; it MUST NOT be
+conflated with the Battle 4 defeat path.
 
 ## Adjacent Static Control Boundaries
 
