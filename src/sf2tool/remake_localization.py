@@ -1,8 +1,8 @@
 """Derive the selected private campaign display catalogs; never edit corpus inputs.
 
 Paths are relative to this checkout, independent of the caller's working directory.
-The ignored output directory must be fresh. Selection authority is the tracked
-remake/docs/application/pre-voyage-chinese-admission.md, not an ignored inventory.
+The ignored output directory must be fresh. See the tracked pre-voyage and
+post-voyage Chinese admission owners for selection and reproduction.
 """
 
 from __future__ import annotations
@@ -64,6 +64,30 @@ _RANGES = (
     (2483, 2502),
     (3147, 3196),
 )
+# Admitted voyage, Parmecia through first Pacalon, and the New Granseal base.
+# Keep later trial/region roots out even when paired with their published world.
+_POST_VOYAGE_MAPS = {
+    f"map-{number}"
+    for number in (
+        2,
+        *range(6, 15),
+        22,
+        23,
+        25,
+        26,
+        27,
+        30,
+        32,
+        33,
+        34,
+        36,
+        46,
+        *range(48, 53),
+        61,
+        62,
+        *range(67, 73),
+    )
+} | {"voyage-sea"}
 NAME_IDS = {
     "name.ally": (0, 1, 2, 3, 4, 5, 6, 25, 28),
     "name.class": (0, 1, 2, 3, 4, 10, 11),
@@ -174,6 +198,137 @@ def _entry(value: str) -> str:
     return result
 
 
+def _location(value: dict) -> tuple[str, int]:
+    return value["program"], value["instruction"]
+
+
+def _program_texts(
+    programs: dict, roots: list[dict | None], originals: dict
+) -> tuple[set[int], set[str]]:
+    """Walk instruction locations with a return stack and the last assigned text cursor."""
+    pending = [(_location(root), (), None) for root in roots if root is not None]
+    visited, texts, frontiers = set(), set(), set()
+    while pending:
+        location, callers, cursor = state = pending.pop()
+        if state in visited:
+            continue
+        visited.add(state)
+        program, index = location
+        instruction = programs[program][index]
+        opcode = instruction["op"]
+        following = (program, index + 1)
+        if opcode == "native-call":
+            frontiers.add(instruction["symbol"])
+            continue
+        if opcode in ("end", "end-map-script", "return"):
+            if callers:
+                pending.append((callers[-1], callers[:-1], cursor))
+            continue
+        if opcode in ("call", "jump"):
+            if opcode == "call":
+                _require(len(callers) < 32, f"unbounded text call stack at {program}/{index}")
+                callers = (*callers, following)
+            pending.append((_location(instruction["target"]), callers, cursor))
+            continue
+        for key in ("target", "noTarget", "fullTarget", "onRequest"):
+            if isinstance(target := instruction.get(key), dict):
+                pending.append((_location(target), callers, cursor))
+        if opcode == "text-cursor":
+            cursor = instruction["text"]
+        if opcode == "show-text":
+            text = instruction.get("text", cursor)
+            _require(text in originals, f"unresolved text cursor at {program}/{index}")
+            texts.add(text)
+            if "text" not in instruction:
+                cursor = text + 1
+        pending.append((following, callers, cursor))
+    return texts, frontiers
+
+
+def _post_voyage_texts(world: dict, originals: dict) -> dict:
+    programs = {row["id"]: row["instructions"] for row in world["programs"]}
+    result = {}
+    for row in world["maps"]:
+        if row["id"] not in _POST_VOYAGE_MAPS:
+            continue
+        direct, roots = set(), []
+        for setup in (row, *row.get("setups", [])):
+            roots.extend((setup.get("onLoad"), setup.get("input")))
+            roots.extend(event.get("program") for event in setup["events"])
+            for description in setup.get("search", {}).get("descriptions", []):
+                direct.update(description.get("texts", []))
+                roots.append(description.get("program"))
+        for route in (row["battle"], *row.get("battles", [])):
+            if route is None or route.get("unavailable"):
+                continue
+            roots.extend(route.get(key) for key in ("before", "start", "load"))
+            outcome = route.get("outcome", {})
+            roots.extend(outcome.get(key) for key in ("after", "defeated", "defeat", "return"))
+        texts, frontiers = _program_texts(programs, roots, originals)
+        result[row["id"]] = (texts | direct, sorted(frontiers))
+    return result
+
+
+def _world_row(rows: dict, text: int) -> dict:
+    row = rows[text]
+    source, target = row["source"], row["translation"]
+    _require(row["namespace"] == "world.text" and isinstance(target, str), f"invalid row {text}")
+    _require(_topology(source, target), f"control/parameter mismatch {text}")
+    _require(
+        all(_SUPPORTED.fullmatch(t) for t in _TOKEN.findall(source)), f"unsupported token {text}"
+    )
+    _require(len(target.encode("utf-16-le")) // 2 <= 8192, f"message too long {text}")
+    return {"namespace": "world.text", "id": text, "text": target}
+
+
+def _post_voyage_catalog(
+    base: dict, world: dict, pin: dict, rows: dict, originals: dict
+) -> tuple[bytes, dict]:
+    _require(
+        set(base) == {"package", "locale", "source", "texts", "names"}
+        and base["package"] == world["package"]
+        and base["locale"] == "zh-CN"
+        and base["source"] == pin,
+        "base catalog source identity mismatch",
+    )
+    old_ids = set()
+    for row in base["texts"]:
+        text = row["id"]
+        _require(
+            set(row) == {"namespace", "id", "text"}
+            and row["namespace"] == "world.text"
+            and text not in old_ids
+            and text in originals
+            and _topology(originals[text], row["text"]),
+            f"invalid base catalog row {text}",
+        )
+        old_ids.add(text)
+    closure = _post_voyage_texts(world["world"], originals)
+    missing = set().union(*(texts for texts, _ in closure.values())) - old_ids
+    _require(missing <= rows.keys(), "unbound non-ROM text requires its paired accepted catalog")
+    additions = [_world_row(rows, text) for text in sorted(missing)]
+    _require(all(row["text"].strip() for row in additions), "empty added translation")
+    candidate = {**base, "texts": [*base["texts"], *additions]}
+    encoded = (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode(
+        "utf-8"
+    )
+    _require(len(encoded) <= 256 * 1024, "candidate exceeds reader byte limit")
+    return encoded, {
+        "messages": len(candidate["texts"]),
+        "names": len(candidate["names"]),
+        "added": sorted(missing),
+        "bytes": len(encoded),
+        "maps": {
+            map_id: {
+                "bound": len(texts & old_ids),
+                "added": sorted(texts - old_ids),
+                "frontiers": frontiers,
+            }
+            for map_id, (texts, frontiers) in closure.items()
+        },
+    }
+
+
 def derive(args: argparse.Namespace) -> dict:
     output = args.output
     _require(
@@ -184,14 +339,11 @@ def derive(args: argparse.Namespace) -> dict:
         ["git", "-C", str(REPO_ROOT), "check-ignore", "--quiet", str(output)], check=False
     )
     _require(ignored.returncode == 0, "output must be ignored")
-    inputs = [
-        args.world,
-        args.corpus,
-        args.names,
-        args.entry,
-        args.previous_world,
-        args.previous_entry,
-    ]
+    inputs = [args.world, args.corpus]
+    if args.scope == "post-voyage":
+        inputs.append(args.base_catalog)
+    else:
+        inputs.extend((args.names, args.entry, args.previous_world, args.previous_entry))
     before = [(p.stat().st_size, p.stat().st_mtime_ns) for p in inputs]
     head = subprocess.run(
         ["git", "-C", str(args.upstream), "rev-parse", "HEAD"],
@@ -212,8 +364,7 @@ def derive(args: argparse.Namespace) -> dict:
         "world source mismatch",
     )
     rows = _jsonl(args.corpus, lambda r: r["id"])
-    names = _jsonl(args.names, lambda r: (r["namespace"], r["index"]))
-    _require(set(rows) == set(range(4267)) and len(names) == 337, "corpus identity set changed")
+    _require(set(rows) == set(range(4267)), "corpus identity set changed")
     originals = {r["id"]: r["text"] for r in world["world"]["texts"]}
     pinned = {
         int(m[1], 16): m[2]
@@ -225,6 +376,19 @@ def derive(args: argparse.Namespace) -> dict:
     _require(
         all(rows[i]["source"] == originals[i] == pinned[i] for i in rows), "source text mismatch"
     )
+    if args.scope == "post-voyage":
+        encoded, report = _post_voyage_catalog(
+            load_json(args.base_catalog), world, pin, rows, originals
+        )
+        _require(
+            before == [(p.stat().st_size, p.stat().st_mtime_ns) for p in inputs],
+            "input changed during selection",
+        )
+        output.mkdir(parents=True)
+        (output / "world.zh-CN.json").write_bytes(encoded)
+        return report
+    names = _jsonl(args.names, lambda r: (r["namespace"], r["index"]))
+    _require(len(names) == 337, "name corpus identity set changed")
     package = world["package"]
     growth_members = {
         int(row["actor"].removeprefix("ally-")) for row in world["world"].get("growth", [])
@@ -283,8 +447,12 @@ def derive(args: argparse.Namespace) -> dict:
     if args.scope == "current" and any(row["id"] == "map-32" for row in world["world"]["maps"]):
         field_texts.update(range(2590, 2596))
     if args.scope == "current" and any(row["id"] == "map-33" for row in world["world"]["maps"]):
-        if any(setup["id"] == "ms-map33-flag786" for row in world["world"]["maps"]
-               if row["id"] == "map-33" for setup in row.get("setups", [])):
+        if any(
+            setup["id"] == "ms-map33-flag786"
+            for row in world["world"]["maps"]
+            if row["id"] == "map-33"
+            for setup in row.get("setups", [])
+        ):
             field_texts.update(range(1898, 1956))
         field_texts.update(range(1804, 1840))
     if args.scope == "current" and any(
@@ -361,20 +529,10 @@ def derive(args: argparse.Namespace) -> dict:
         for spell in growth["spells"]
     )
     del world
-    selected = []
     ranges = _PRE_VOYAGE_RANGES if args.scope == "pre-voyage" else _RANGES
     base_texts = {i for start, end in ranges for i in range(start, end + 1)}
     world_ids = sorted(base_texts | field_texts)
-    for i in world_ids:
-        row = rows[i]
-        source, target = row["source"], row["translation"]
-        _require(row["namespace"] == "world.text" and isinstance(target, str), f"invalid row {i}")
-        _require(_topology(source, target), f"control/parameter mismatch {i}")
-        _require(
-            all(_SUPPORTED.fullmatch(t) for t in _TOKEN.findall(source)), f"unsupported token {i}"
-        )
-        _require(len(target.encode("utf-16-le")) // 2 <= 8192, f"message too long {i}")
-        selected.append({"namespace": "world.text", "id": i, "text": target})
+    selected = [_world_row(rows, text) for text in world_ids]
     selected_names = []
     name_ids = dict(NAME_IDS)
     if args.scope == "current":
@@ -596,19 +754,18 @@ def derive(args: argparse.Namespace) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in (
-        "world",
-        "corpus",
-        "names",
-        "entry",
-        "upstream",
-        "previous-world",
-        "previous-entry",
-        "output",
-    ):
+    for key in ("world", "corpus", "upstream", "output"):
         parser.add_argument("--" + key, required=True, type=_path)
-    parser.add_argument("--scope", choices=("current", "pre-voyage"), default="current")
+    seed_inputs = ("names", "entry", "previous-world", "previous-entry")
+    for key in (*seed_inputs, "base-catalog"):
+        parser.add_argument("--" + key, type=_path)
+    parser.add_argument(
+        "--scope", choices=("current", "pre-voyage", "post-voyage"), default="current"
+    )
     args = parser.parse_args()
+    required = ("base-catalog",) if args.scope == "post-voyage" else seed_inputs
+    if missing := [f"--{key}" for key in required if getattr(args, key.replace("-", "_")) is None]:
+        parser.error(f"--scope {args.scope} requires {', '.join(missing)}")
     try:
         result = derive(args)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
