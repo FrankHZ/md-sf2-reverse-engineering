@@ -1,6 +1,6 @@
 # Documentation Index
 
-The English index is canonical; [中文入口](./README.zh-CN.md) provides Chinese L0–L3 titles and reading routes.
+The English index is canonical; [中文入口](./README.zh-CN.md) provides Chinese L0–L2 reading routes with direct links to canonical English L3 rules.
 Keep authority boundaries distinct: **Research** owns original-game evidence and **Unknown**s,
 **Contracts** express evidence-bound behavior, **Synthesis** explains connected rules (**Inferred**
 readings stay labeled), **Remake docs** own implemented capability and playability, and **Decisions /
@@ -27,13 +27,14 @@ asset redistribution rights; live status and counters stay at their owning docum
 | `research/` | Source/ROM/fixture/runtime evidence; chapter evidence is routed by [story coverage](./research/story-content-coverage.md). |
 | `design/synthesis/` | Player-facing themes, chapter overviews/guides, analyses, and milestone ledgers consuming accepted evidence. |
 | `design/contracts/` | Implementation-neutral, evidence-bound subsystem contracts (validated by `uv run sf2 design-contracts test`). |
-| `design/zh-CN/` | Chinese L0–L3 design prose derived from canonical English. [Scope and migration](./design/documentation-roadmap.md#design-and-support-scope) |
+| `design/zh-CN/` | Chinese L0–L2 design prose derived from canonical English (L3 links directly to canonical English). [Scope and migration](./design/documentation-roadmap.md#design-and-support-scope) |
 | `decisions/`, `operations/` | [ADR status index](./decisions/README.md), architectural decisions, setup, ownership, and work/verification runbooks. |
 | `../remake/docs/` | Current engine implementation, play/quickstart guides, capability status, and scoped verification, separate from original evidence. |
 
 Within these ownership boundaries, physical folders group research by subject and story chapters,
 contracts by subsystem responsibility, and synthesis into themes, analyses, milestones, and chapter
-folders around `gameplay-overview.md`. Chinese mirrors preserve the same relative hierarchy. Tracked
+folders around `gameplay-overview.md`. L0–L2 Chinese mirrors preserve the same relative hierarchy
+(L3 contracts and detailed chapter guides stay English-only). Tracked
 documents and exact Git objects are durable state; old chats and launch scripts do not supersede
 current owners.
 
@@ -55,8 +56,9 @@ original assets.
 Start with the [L0–L3 design map](./design/design-map.md). It routes from product vision through the
 gameplay overview and L2 themes to exact behavior rules, English evidence/configuration, and the
 [remake capability trace](../remake/docs/capability-status.md#campaign-feature-trace). The
-[Chinese design entry](./README.zh-CN.md) covers L0–L3 Chinese prose; technical owners stay in
-canonical English (see [translation index](../manifests/zh-translation-index.json),
+[Chinese design entry](./README.zh-CN.md) covers L0–L2 Chinese prose with direct links to canonical
+English L3 rules; L3 contracts, detailed chapter guides, and technical owners stay in canonical
+English (see [translation index](../manifests/zh-translation-index.json),
 `uv run --locked sf2 zh-meta list`, and [roadmap scope](./design/documentation-roadmap.md#design-and-support-scope)).
 
 ### Themes, analyses, and design governance
