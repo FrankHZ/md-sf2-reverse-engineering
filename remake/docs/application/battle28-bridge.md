@@ -14,8 +14,9 @@ accepted predecessor and its runtime evidence.
 [selection](../content/metadata/selection.json) names gameplay `battle27-v1`, opening `hd-v1`,
 entry `witch-v1` and display catalog `campaign-zh-cn-battle27-v1`. All twelve entry files
 returned by `debug_environment` in the [role resolver](../../../src/sf2tool/remake_media_selection.py)
-exist under the configured shared root. Battle27 code and the verified successor candidate are
-accepted. The candidate's world, encounter scene and paired catalog are available for review.
+exist under the configured shared root. Battle27 code and the published canonical gameplay/catalog
+pair are accepted. Review inputs resolve through that canonical pair. The implementation scratch
+has been retired after acceptance.
 The pair is formally selected by #2537. Its producer predecessor remains the independently
 accepted `field-search-v1` and `campaign-zh-cn-item-purpose-v1` described in the Battle27 owner. The
 [registered ROM verifier](../../../docs/operations/local-private-inputs.md) passed at 2,097,152
@@ -73,7 +74,7 @@ in the [research owner](../../../docs/research/chapters/northern-travel-mitula/b
 | 132 Lizardman19 | SENTRY, no orders/book. Large Axe +25, Regular. | Existing stationary command sequence, ice weakness, 150% critical1/8, double1/32, counter1/16. Bind body12/0 and sprite83. |
 | 133 Dark Sniper62 | SENTRY, no orders/book. Hyper Cannon +40, Stealth Archer. | Existing range2–3, 150% critical1/32, double/counter1/16. Bind body32/1 and sprite126. |
 | 135,136,142 Wyvern46 | ATTACKER1, FLAME1, unarmed, Flying. 136 follows live ally0 in region0. 142 uses region1. | Battle27 already supplies FLAME damage, zero MP cost, silence immunity, poison critical and counter1/16. Bind body26/0 and sprite110. Preserve follow-target0 as an ally reference. |
-| 137–140 Worm20 | First three SENTRY, last ATTACKER1/region2. No book/gear, Stealth. | Existing poison/counter tuple, stealth movement and unarmed range1. New body13/1 and sprite84 bindings. |
+| 137–140 Worm20 | First three SENTRY, last ATTACKER1/region2. No book/gear, Stealth. | Existing poison/counter tuple, stealth movement and unarmed range1. New body13/1 and sprite84 bindings, plus the missing WORM→(13,1) species mapping in `BattleSceneContentReader.Body`. |
 
 Ordinary prowess above means 150% critical1/32, double1/32, counter1/16. All equipped items have
 Use NOTHING. Region flags90–92 begin clear, all formations lie outside them, and 15/15 rows can
@@ -118,7 +119,9 @@ This establishes static conversion. Adapter delivery, wait completion and visual
 
 **Confirmed** by metadata and JSON inspection of the formally selected Battle27 pair. Its gameplay
 closure is398,057,098 bytes. Seven of the eight enemy body/palette pairs already occur in selected
-scene banks. Worm13/1 is absent. Required map sprites84,176,175,156 are absent. Sprites136,146,82,
+scene banks. Worm13/1 is absent. `BattleSceneContentReader.Body` also lacks WORM and rejects its
+scene with `scene-enemy-species`, so the finite WORM→(13,1) reader mapping is required alongside
+the raster binding. Required map sprites84,176,175,156 are absent. Sprites136,146,82,
 109,83,126,110,197,178,62 and the ordinary follower sprites209/213 exist. Map47 requires its own
 palette0, tilesets0/24/25/26/57, blocks/layout and active area. Include both field and battle ground/
 background choices, weapon/idle/cast/exit frames and the full carried ally roster. Reuse Original
@@ -156,12 +159,12 @@ oversized owner requires it. Sharing or extending this list needs an ownership c
 
 | Ordered group | Proposed paths and reason |
 | --- | --- |
-| Encounter and content | `src/sf2tool/remake_exploration_battles.py`, `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`, `src/sf2tool/remake_battle_scene_content.py`, new `src/sf2tool/remake_battle28_content.py`. Admit the pinned encounter, one neutral binding and one bounded successor producer using existing maps, programs, scene and catalog helpers. Preserve prior encounter ordinals and all unrelated inputs. |
+| Encounter and content | `src/sf2tool/remake_exploration_battles.py`, `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`, `src/sf2tool/remake_battle_scene_content.py`, [remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs](../../src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs), new `src/sf2tool/remake_battle28_content.py`. Add the finite WORM→(13,1) species mapping in `Body`, admit the pinned encounter, one neutral binding and one bounded successor producer using existing maps, programs, scene and catalog helpers. Preserve prior encounter ordinals and all unrelated inputs. |
 | Retained result | `src/sf2tool/remake_exploration_programs.py`, `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`, `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`, `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs`, `remake/src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs`. Represent current-map return explicitly, reuse preserve mode and consume it once at outcome return. Keep ordinary explicit-map rebuild behavior. |
 | Save and behavior evidence | `remake/src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs`, `remake/src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs`, new `remake/tests/Sf2.Remake.Engine.Tests/BattleRetainedReturnTests.cs`. The two persistence files are conditional edits only if the retained scene cannot round-trip under existing origin/action bindings. Tests cover actual return behavior and stable save reconstruction across changed valid states. |
 | Owning documentation and gate routing | `remake/docs/application/battle28-bridge.md`, `remake/docs/content/campaign-flags.md`, `remake/docs/content/asset-inventory.md`, `src/sf2tool/verification_engine_paths.py`. Describe actual accepted capability and register the new payload producer for affected consumers. Main-gate serializes these shared paths. |
 
-This is 16 proposed tracked paths, including two conditional persistence owners. The existing enemy AI,
+This is 17 proposed tracked paths, including two conditional persistence owners. The existing enemy AI,
 combat spell, prowess, entry scene, neutral framework and validation tooling cover this static scope. An actual reader or native failure can justify a bounded amendment with its
 exact owning path. In particular, inspect `BattleMapViewport` for neutral presentation before
 assuming it requires a code change. Metadata selection/publication remains a later main-gate slice.
