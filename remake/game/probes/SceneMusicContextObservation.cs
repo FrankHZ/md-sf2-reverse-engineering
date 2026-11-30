@@ -85,6 +85,12 @@ public partial class SceneMusicContextObservation : Control
                     Check(audio.MusicFinished && audio.Completions == 1, "actual finite Finished callback");
                     nativeCompletion = true;
                     Sample("native-finite-completion");
+                    int starts = audio.Starts;
+                    var generation = audio.MusicGeneration;
+                    audio.Play("finite");
+                    Check(audio.MusicFinished && !audio.MusicPlaying && audio.Starts == starts &&
+                        audio.Completions == 1 && audio.MusicGeneration == generation, "completed finite repeat stays silent");
+                    Sample("completed-finite-repeated");
                 }
                 Submit(completion);
             }
@@ -98,11 +104,12 @@ public partial class SceneMusicContextObservation : Control
                 Sample("finite-started");
                 finiteObserved = true;
             }
-            if (current.Story.Music is { Cue: "area-b" } && current.Story.Wait is TickWait)
+            if (current.Story.Music is { Cue: "area-b" } previous && current.Story.Wait is TickWait)
             {
                 Check(sceneObserved && finiteObserved && nativeCompletion, "all native stages reached");
                 Check(audio.MusicCue == "area-b" && audio.MusicPlaying && audio.Completions == 1, "actual previous restart");
                 Sample("previous-restarted");
+                if (!offArea) await ObserveLoopRequests(previous.Generation);
                 return;
             }
             if (current.Story.Wait is TickWait || current.Story.Wait is MusicWait { LogicalDone: false })
@@ -110,6 +117,48 @@ public partial class SceneMusicContextObservation : Control
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         throw new InvalidOperationException("scene-music-observation-timeout");
+
+        async Task ObserveLoopRequests(long generation)
+        {
+            var player = GetNode<AudioStreamPlayer>("SessionMusic");
+            ulong playbackDeadline = Time.GetTicksMsec() + 2000;
+            double position = audio.MusicPosition;
+            while ((position is < 0.02 or > 0.07) && Time.GetTicksMsec() < playbackDeadline)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                position = audio.MusicPosition;
+            }
+            Check(position is >= 0.02 and <= 0.07, "actual looping playback advanced");
+            ulong stream = player.Stream!.GetInstanceId();
+            int starts = audio.Starts;
+            audio.BindMusic(generation, "area-b");
+            var history = audio.ObserveFieldHistory()!.Music;
+            audio.Play("area-b");
+            Check(audio.MusicPlaying && audio.Starts == starts && player.Stream.GetInstanceId() == stream &&
+                audio.MusicPosition >= position, "already playing repeat keeps the stream and position");
+            Sample("loop-repeated-playing");
+
+            audio.BeginSceneEnd();
+            audio.FadeOut(0.5);
+            audio.Play("area-b");
+            Check(audio.MusicPlaying && audio.Starts == starts && player.VolumeDb == -30, "repeat preserves active fade");
+            audio.FadeOut(1);
+            Check(!audio.MusicPlaying && !audio.MusicFinished, "completed fade stops without a finite completion");
+            Sample("loop-faded");
+            audio.Play("area-b");
+            var restarted = audio.ObserveFieldHistory()!.Music;
+            Check(audio.MusicPlaying && audio.Starts == starts + 1 && player.VolumeDb == 0 &&
+                player.Stream.GetInstanceId() != stream && audio.MusicGeneration == generation &&
+                restarted.Cue == history.Cue && restarted.Previous.SequenceEqual(history.Previous), "faded repeat restores playback and preserves the binding");
+            Sample("loop-repeated-after-fade");
+
+            audio.BeginSceneEnd();
+            audio.FadeOut(1);
+            audio.CutMusic();
+            audio.Play("area-b");
+            Check(!audio.MusicPlaying && audio.Starts == starts + 1 && audio.Completions == 1, "cut remains silent on a duplicate request");
+            Sample("loop-cut");
+        }
 
         void Submit(SessionCommand command)
         {

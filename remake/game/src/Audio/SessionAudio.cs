@@ -89,22 +89,27 @@ internal sealed partial class SessionAudio : IDisposable
         soundPlaying = _sounds.Any(voice => voice.Player.Playing),
     };
 
-    internal object ObservePlayback() => new
+    internal object ObservePlayback()
     {
-        error = Error, sequence = _sequence, revision = _revision, waitToken = _waitToken,
-        musicCue = MusicCue, musicPlaying = _music.Playing, musicPaused = _music.StreamPaused, musicFinished = MusicFinished, musicGeneration = MusicGeneration,
-        musicDeliverySkipped = _entryMusicConsumed, musicPosition = MusicPosition, timerB = TimerB,
-        musicBus = _music.Bus.ToString(), musicVolumeDb = _music.VolumeDb, fading = _fading, fadeProgress = _fadeProgress,
-        soundCue = _soundCue, soundPlaying = _sounds.Any(voice => voice.Player.Playing),
-        soundPosition = _sounds.LastOrDefault()?.Player.GetPlaybackPosition() ?? 0,
-        sounds = _sounds.Select(voice => new
+        int musicBus = AudioServer.GetBusIndex(_music.Bus);
+        return new
         {
-            cue = voice.Cue, command = _assets[voice.Cue].Command, slots = voice.Slots.ToString(), startSequence = voice.StartSequence,
-            bus = voice.Player.Bus.ToString(), playing = voice.Player.Playing,
-            position = voice.Player.GetPlaybackPosition(), volumeDb = voice.Player.VolumeDb,
-        }).ToArray(),
-        receipts = _receipts.ToArray(),
-    };
+            error = Error, sequence = _sequence, revision = _revision, waitToken = _waitToken,
+            musicCue = MusicCue, musicPlaying = _music.Playing, musicPaused = _music.StreamPaused, musicFinished = MusicFinished, musicGeneration = MusicGeneration,
+            musicDeliverySkipped = _entryMusicConsumed, musicPosition = MusicPosition, timerB = TimerB,
+            musicBus = _music.Bus.ToString(), musicBusVolumeDb = AudioServer.GetBusVolumeDb(musicBus),
+            musicBusMuted = AudioServer.IsBusMute(musicBus), musicVolumeDb = _music.VolumeDb, fading = _fading, fadeProgress = _fadeProgress,
+            soundCue = _soundCue, soundPlaying = _sounds.Any(voice => voice.Player.Playing),
+            soundPosition = _sounds.LastOrDefault()?.Player.GetPlaybackPosition() ?? 0,
+            sounds = _sounds.Select(voice => new
+            {
+                cue = voice.Cue, command = _assets[voice.Cue].Command, slots = voice.Slots.ToString(), startSequence = voice.StartSequence,
+                bus = voice.Player.Bus.ToString(), playing = voice.Player.Playing,
+                position = voice.Player.GetPlaybackPosition(), volumeDb = voice.Player.VolumeDb,
+            }).ToArray(),
+            receipts = _receipts.ToArray(),
+        };
+    }
 
     private void Record(string operation, AudioStreamPlayer player, string? cue, int? command = null)
     {
@@ -324,8 +329,10 @@ internal sealed partial class SessionAudio : IDisposable
         if (!music) resource = Select(command);
         var audio = _assets[resource];
         if (_entrySuppressed) { SuppressEntryCue(resource, remember); return; }
-        // The source suppresses identical music requests even when the finite track already ended.
-        if (music && remember && MusicCue == resource) return;
+        bool repeatedMusic = music && remember && MusicCue == resource;
+        // A finished finite cue stays finished. A looping cue can be delivered again
+        // when a completed adapter fade has left its player stopped.
+        if (repeatedMusic && (audio.LoopBegin is null || _fadeProgress < 1 || _music.Playing || _music.StreamPaused)) return;
         SoundVoice? voice = null;
         if (!music)
         {
@@ -369,9 +376,9 @@ internal sealed partial class SessionAudio : IDisposable
         };
         if (music)
         {
-            MusicGeneration = null;
+            if (!repeatedMusic) MusicGeneration = null;
             MusicCue = resource; MusicFinished = false; _entryMusicConsumed = false; TimerB = audio.TimerB;
-            if (remember)
+            if (remember && !repeatedMusic)
             {
                 _history.Insert(0, resource);
                 if (_history.Count > 10) _history.RemoveAt(10);
@@ -454,6 +461,7 @@ internal sealed partial class SessionAudio : IDisposable
         Stop(_music, MusicCue);
         StopSharedEffects();
         _fading = false;
+        _fadeProgress = 0;
     }
 
     internal void BeginSceneEnd()
