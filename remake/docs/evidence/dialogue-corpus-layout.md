@@ -142,12 +142,51 @@ projection binds name and damage once. It folds the interior width break in 284 
 Battle01 admits ally-1 at (8,14) with enemy-0 at (8,13), with Attack enabled against enemy-0
 after movement confirmation. [Controlled encounter input](../godot/battle-ui-composition.md)
 
-**Unknown** — Live damage-page geometry and return after Confirm on this raw-English route
-were not observed. In the tower approach, two bounded input attempts reached a movement
-rejection or round four without a strike. The adjacent-start run reached native Movement,
-but an overlapping opening and its replacement confirmation intercepted the drive before
-Attack. The isolated observer exited at its deadline, and stderr retained the observer
-timeout and ObjectDB shutdown warning.
+**Confirmed.** The ordinary Debug host on Godot 4.7.2 .NET restored the controlled Battle01
+save with the opening inactive, no Witch page, English instant text and battle animations On.
+Movement Confirm, Attack and target Confirm reached the animated close-up. The mounted
+physical damage body matched selected
+scene/world row 284 after binding the target name and damage. Its 23 characters had zero hard
+breaks and shaped into one line at 30 px. At 1,920×1,080 logical pixels, the panel was 1,440×280,
+the reading area 1,392×181 and the shaped content 1,392×44. Scroll stayed at zero and
+`moreBelow` was false, so the damage page needed zero ReadMore inputs.
+
+The fresh Confirm advanced `ResultMessage` token 46 to `Reward` token 49. Enemy-0 had one HP
+receipt, 5→1 for 4 damage, and kept 1 HP through the reward page. After its ordinary Confirm,
+round 2 reached ally-2's `Movement` / `PlayerInput` and accepted System Menu. The host quit through
+its ordinary confirmation and exited 0. The scene and audio reported no runtime errors. Godot
+reported four leaked ObjectDB instances at exit. The identities and cause remain **Unknown**.
+
+For the controlled preflight, use the selected four roles and the [Battle01 tower start](../verification/battle-save.md#method-and-reproduction)
+at Map57 (8,14) facing 3 with the joined/active trio and F66/F80/F401/F451. Use
+`OpeningNewGameReader` with the existing localization observer's seeds (305441741 and 305397760)
+and the initialized party, gold 60 and Map3 egress. Deliver the ordinary entry and settle at
+ally-1's first Movement. Bind the selected battlefield loop through `ObserveBattleMusic` for the
+detached capture. Use `CaptureBattleSave`, set ally-1 and enemy-0's **saved current positions** to
+(8,14) and (8,13), and write a disposable slot 1 with `OpeningSaveJson.WriteRecord`. The production
+`OpeningRestoreReader` and `SaveRecordRestore` must restore those two cells and admit Attack
+after Movement Confirm before the native launch.
+
+Select format 1, English, instant text, regular text size, battle animations On and hit/coin
+messages On. Load the checkout-local input configuration, then pass the disposable slot,
+settings file and fresh external run directory to the normal Debug launcher.
+
+```powershell
+python remake/tools/debug_dev.py --port 42496 --run-dir $freshRun --save $slot `
+  --settings $englishSettings --selection remake/docs/content/metadata/selection.json
+```
+
+Observe host, state and scene via the [semantic client](../verification/debug-port.md#wire-contract-version-2).
+Send `battle confirm`, `battle attack`, and `battle confirm` from the adjacent Movement, then
+Confirm the announcement and read the damage panel before acknowledging it. Page only when
+`moreBelow` is true and require the same wait token and HP on any such page turn. Finish the
+reward page, read the returned Movement and use System Menu → Quit. This native witness covers
+284. Rows 285, 287 and 288 retain the managed source projection above.
+
+Earlier native attempts reached a movement rejection or round four without a strike. An
+adjacent-start attempt reached Movement under an overlapping opening and its replacement
+confirmation and exited at the observer deadline. The timeout and ObjectDB warning remain
+recorded for that attempt.
 
 ### Current Search consumer layout (#1608)
 
