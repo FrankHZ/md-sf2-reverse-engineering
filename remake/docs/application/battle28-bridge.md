@@ -4,7 +4,8 @@ This owner tracks [#2532](https://github.com/FrankHZ/md-sf2-reverse-engineering/
 under [#1818](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818).
 **High rigor:** encounter admission, scripted field state, outcome delivery and persistence cross
 several owners. Phase B implements the bridge candidate; independent acceptance and publication
-remain pending. Command71 native playback is **Unknown**, not a passed gate.
+remain pending. Command71 playback is confirmed by the narrowly authorized ninth native run. Only
+documentation changes followed that observation; production and final candidate bytes are unchanged.
 The [research owner](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md)
 owns original-game claims; the [Battle27 owner](battle27-tristan-approach.md) owns the predecessor.
 
@@ -106,9 +107,11 @@ including F762, Search, Battle44, Battle27 and item-purpose wording.
 
 The first candidate incorrectly replaced117 accepted ally/weapon rasters with doubled-size prepared
 variants. Final review corrected the merge to the predecessor producer setdefault policy. The fresh
-candidate must retain those donor records exactly; the original candidate and native observations
-remain available. This difference invalidates blanket byte equivalence for battle scene art. Final
-corrected battle-scene presentation remains **Unknown** without another authorized native run.
+candidate retains those donor records exactly; the original candidate and native observations remain
+available. These117 legacy bank entries are unreferenced by all624 current actor representations
+and every other non-bank scene field;65 have unchanged HD bank entries. They change the resource
+file bytes, not any currently bound actor image. Main-gate independently accepted that equivalence;
+no native observation of these unused bank entries is claimed or required.
 
 The scene includes all16 enemies, neutral176 at(12,24), Worm body13/1 and sprite84, complete carried
 allies/equipment/effects, Map47 terrain/background and portrait44. World sprites176/175/156 and the
@@ -125,9 +128,17 @@ This establishes slot identity, not assembled-binary parity or hardware equivale
 
 **Confirmed:** native02 observed94 start sequences10/12 with Playing=true and finished11/13,
 Playing=false, prepared timerCB under requestedC0, through the existing unique finite fallback.
-The scene continued to battle control. **Unknown:**71 native start/finish or lawful replacement.
-Native05 used instant text, and the remaining voice-only launch failed settings validation before
-listener startup. Slot mapping and reader success do not establish actual71 playback.
+The scene continued to battle control. Native05 used instant text and native08 failed settings
+validation; neither proves71 playback. The separately authorized native09 consumes the final fresh
+candidate and actual story text with `textMode=adjustable`,40 characters/second, zh-CN and HD.
+The launcher checks the actual copied settings file and final process arguments/content environment
+before starting. Dialogue2682 naturally reveals0→2→4→6 characters under token2789:71 starts at
+sequence178 with Playing=true/PsgTone3, stops179 and starts180 as the next glyph bleep replaces it,
+and the last bleep finishes191. Cameela dialogue2689 binds entity-128/sprite156 and portrait44:
+sequence215 starts71/Playing=true and218 finishes/Playing=false. Prepared timerCB/requestedC0 uses
+the existing finite fallback. Receipts are consumed by audio sequence independently of text/cursor.
+The complete after then returns Map47 control; ordinary Quit and driver both exit0. This is actual
+world/text/voice consumption, not a direct playback call or a listening/hardware-equivalence claim.
 
 ## Actual consumer observations
 
@@ -160,8 +171,10 @@ checks layout, aliases, population and action origins through the snapshot's sem
 
 ## Native launch ledger and remaining boundary
 
-The eight-launch cap is exhausted. All game/driver processes and the42532 listener must be absent
-at freeze. The separate editor import is an import check, not an extra gameplay observation.
+The original eight launches remain preserved. Main-gate then authorized exactly one additional
+71-only observation on the final candidate, raising the hard cap to9. All nine are now consumed;
+all game/driver processes and the42532 listener are absent at freeze. The separate editor import
+was an import check, not an extra gameplay observation.
 
 | Run | Observed endpoint and termination |
 | --- | --- |
@@ -172,9 +185,13 @@ at freeze. The separate editor import is an import check, not an extra gameplay 
 | native05-leader | Correct `graphicsMode=hd`, `language=zh-CN`; actual leader victory, complete after and field Save & Quit, exit0. Existing ObjectDB exit-leak warning retained (#1716). Instant text does not prove71 speech. |
 | native06-cold-field | Title/Witch reached Continue selection; observer incorrectly sent Down before Confirm and selected Quit. Normal exit0; no field-restore claim. |
 | native07-cold-field | Actual selected Continue confirmed, dialogue/slot/farewell stages consumed, retained field restored and normal east exit/doorstep walked. Early menu-open rejected until settled; same instance then normal Quit, exit0. |
-| native08-voice | Invalid `textMode=typewriter`; allowed values are `instant`/`adjustable`. No listener; owned process terminated. Corrected reproduction configuration is retained but unexecuted. |
+| native08-voice | Invalid `textMode=typewriter`; allowed values are `instant`/`adjustable`. No listener; owned process terminated. The failed settings remain retained; the corrected configuration was used only in native09. |
 
-No ninth launch is authorized.71 playback remains **Unknown** for independent main-gate acceptance.
+| native09-voice-final | Actual final candidate and prevalidated final configuration;71 natural text start/Playing/finished plus lawful same-slot replacements, complete after → field control → ordinary Quit. Driver and game exit0; existing2 ObjectDB exit warnings retained. No Save/Continue/exit/AI matrix repeated. |
+
+No tenth launch is authorized. Native09 records14 starts,7 finishes and7 replacement stops for71;
+its logs/settings/compact observations/summary total763,463 bytes, below the1MiB target. The largest
+recorded audio timestamp is65.666 seconds after startup, and the run completed within240 seconds.
 Prior completed failures are preserved; no full matrix was repeated to replace them. H3, original
 hardware timing, human visual/audio acceptance and a natural complete campaign run are outside this
 slice's claims. This candidate does not close #2532 or authorize formal selection.
@@ -226,9 +243,11 @@ with exactly117 restored donor raster records. All616 donor ally representations
 animation/frame/weapon metadata), all1,427 donor rasters, healing/HD banks, names/texts and non-enemy
 field-death/effect metadata match the accepted donor. The8 enemy representations match prepared28;
 their frame keys have zero overlap with the117 restored keys and their weaponFrames are empty.
-PNG dimensions equal each declared raster size; all actor/weapon animation indices resolve. The
-adapter derives display size from the raster dimensions, so affected scene presentation is explicitly
-not reused as final-native evidence. No independent gameplay/state dependency changed.
+PNG dimensions equal each declared raster size; all actor/weapon animation indices resolve.
+The117 changed keys are also absent from every ally actor and all other non-bank references.
+Main-gate independently checked all1,439 rasters (1,131 PNG and308 rawRGBA8) and accepted preservation
+of the complete referenced representation. No currently bound actor geometry or gameplay/state
+dependency changed. Native09 observes only the71 seam and story return, not the unused bank entries.
 
 Direct comparison also preserves56 old maps except Map74 entrance events3/4,1,409 old programs,
 27 old additional encounter rows, all old presentation prefixes,2,387 old Chinese texts and206 names.
@@ -266,6 +285,14 @@ uv run python -m sf2tool.remake_battle28_content `
   --audio-root "$shared/media/retail-preparation/v1/retail-v1" --output "$run/candidate-fresh"
 ```
 
-Keep the8 native run directories, original/final candidates, managed failures and disposable saves
-through independent review. Native71 playback and corrected scene presentation are the remaining
-native observation boundaries, not implicitly waived by the passed builds or restored donor data.
+Keep all9 native run directories, original/final candidates, managed failures and disposable saves
+through independent review. Native09 evidence lives in the owned external `native09-voice-final`
+subdirectory: `prelaunch.json`, `observations.jsonl`, `voice71-summary.json`, settings/stdout/stderr.
+The ignored `launch-native09.py` explicitly selects `candidate-final-fresh`; `native09-drive.py`
+uses ordinary battle/story/menu input and sequence-based audio observation. All processes/listener
+are released; main-gate owns cleanup after independent acceptance. Publication remains a separate slice.
+
+The supplementary change is documentation only (this owner, asset inventory and the existing flag
+summary sentence). Direct link/scope checks and `git diff --check` apply; the original implementation
+head's seven CI jobs passed, and the new head's actual CI selection is recorded on the Draft PR.
+No build, import, media production or complete local suite was repeated for this supplement.
