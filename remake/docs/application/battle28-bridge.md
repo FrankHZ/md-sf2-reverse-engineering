@@ -195,7 +195,7 @@ uv run --locked sf2 rom verify
 uv run --locked sf2 verify engine
 uv run --locked sf2 verify adapter
 & $env:DOTNET_BIN build remake/tools/Sf2.Remake.PrivateAdmission/Sf2.Remake.PrivateAdmission.csproj --configuration Release -p:RestoreLockedMode=true
-uv run --locked sf2 verify plan --base origin/main --head HEAD
+uv run --locked sf2 verify plan --scope engine --base origin/main --head HEAD
 git diff --check origin/main..HEAD
 ```
 
@@ -209,9 +209,63 @@ two conditional persistence paths, one engine behavior test, three documentation
 producer gate registration and `SessionAudio.cs`. The two persistence files required no edits.
 No new platform, schema, save format or observer unit tests were added.
 
-One candidate is406,148,415 logical bytes; world114,262,629 and scene7,059,293 bytes. Caps remain450MiB
+The final candidate is406,007,601 logical bytes; world114,262,629 and scene6,918,479 bytes. Caps remain450MiB
 per candidate,150MiB changed world/scene/catalog,1.5GiB new lane output/dependencies and128MiB external
 runs. Preparation/direct comparisons are linear with one worker; unchanged input payloads use the
 existing read-only hardlink mechanism. Planning memory caps are3GiB producer/4GiB Godot; they are
 budgets, not measured peaks. Main-gate owns cleanup after acceptance; candidates, failures and all
 owned runs remain available for review.
+
+## Final producer and gate receipt
+
+**Confirmed** at producer commit `859baf9aa20fccbe86165223a91465f855368f64`: a previously nonexistent
+`local/issue2532-implementation/candidate-final-fresh` was produced directly, without output edits.
+Its184 members match the original native candidate;183 files are byte-identical. The sole changed
+file is `inputs/battle28/battle-scenes.json`; all non-raster fields and raster member keys match,
+with exactly117 restored donor raster records. All616 donor ally representations (including complete
+animation/frame/weapon metadata), all1,427 donor rasters, healing/HD banks, names/texts and non-enemy
+field-death/effect metadata match the accepted donor. The8 enemy representations match prepared28;
+their frame keys have zero overlap with the117 restored keys and their weaponFrames are empty.
+PNG dimensions equal each declared raster size; all actor/weapon animation indices resolve. The
+adapter derives display size from the raster dimensions, so affected scene presentation is explicitly
+not reused as final-native evidence. No independent gameplay/state dependency changed.
+
+Direct comparison also preserves56 old maps except Map74 entrance events3/4,1,409 old programs,
+27 old additional encounter rows, all old presentation prefixes,2,387 old Chinese texts and206 names.
+Final reader/GameSession accepts29 encounters/57 maps. The same final content yields the bounded Monk
+healing/support decisions recorded above. Both full reached script bodies have zero native calls.
+The original candidate remains as the native evidence sample, not a competing final deliverable.
+
+The committed engine-scope planner selects engine-unit, adapter-build, private-admission-build,
+live-inspection-build, h4-comparison-build and research-public, with zero unclassified paths.
+The registry edit adds only the exact producer name; it changes no research execution semantics.
+All selected local builds/public checks pass. H4 was compiled only; no H3/hardware run or full research
+suite was launched. The earlier complete engine result remains valid; no engine code changed after it.
+CI's actual job results belong to the Draft PR check records; local success is not a claim of CI success.
+
+The final comparison receipt is ignored `local/issue2532-implementation/final-comparison.json`;
+`compare-final.py` reproduces the direct comparison while these review inputs are retained.
+The exact registered-input invocation is in the ignored `produce.ps1`; the portable argument recipe is:
+
+```powershell
+# Resolve $upstream from the registered pinned checkout; keep all outputs in this checkout.
+$run = 'local/issue2532-implementation'
+$shared = $env:SF2_SHARED_INPUT_ROOT
+$rom = Join-Path $shared 'roms/sf2-us.bin'
+uv run python -m sf2tool.remake_exploration_battles --upstream $upstream --rom $rom --battle 28 --output "$run/encounter-fresh"
+uv run python -m sf2tool.remake_battle_scene_content --upstream $upstream --rom $rom --battle 28 --output "$run/scene-fresh"
+uv run python -m sf2tool.remake_battle_scene_content --upstream $upstream --rom $rom --field-death-base "$run/scene-fresh/battle-scenes.json" --output "$run/scene-field-fresh"
+uv run python -m sf2tool.remake_battle28_content `
+  --base "$shared/media/gameplay/battle27-v1" --upstream $upstream `
+  --canonical "$shared/derived/canonical-map-import.json" --rom $rom `
+  --encounter "$run/encounter-fresh" --scene "$run/scene-field-fresh/battle-scenes.json" `
+  --catalog "$shared/media/display-catalog/campaign-zh-cn-battle27-v1/world.zh-CN.json" `
+  --corpus "$shared/sources/localization/v1/full-text/source.jsonl" `
+  --names "$shared/sources/localization/v1/full-text/names.zh-CN.jsonl" `
+  --asset-root $env:SF2_PRODUCT_ASSET_ROOT --asset-manifest $env:SF2_PRODUCT_ASSET_MANIFEST_SHA256 `
+  --audio-root "$shared/media/retail-preparation/v1/retail-v1" --output "$run/candidate-fresh"
+```
+
+Keep the8 native run directories, original/final candidates, managed failures and disposable saves
+through independent review. Native71 playback and corrected scene presentation are the remaining
+native observation boundaries, not implicitly waived by the passed builds or restored donor data.
