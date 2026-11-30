@@ -173,8 +173,8 @@ internal sealed partial class ExplorationDialogueView : Control
                 (current.Story.Wait is DialogueWait or FieldTextWait or W1TextWait) && !Panel.MoreBelow
                     ? "field.reveal-continue" : "field.reveal", input.CompactHint(GameAction.Confirm)),
             _ when Panel.Visible && atInput => GameText.Get("story.continue", input.CompactHint(GameAction.Confirm)),
-            _ when current.CanWaitAtInput => session.QueryExplorationInteraction() is not null
-                ? GameText.Get("field.talk", input.CompactHint(GameAction.Confirm))
+            _ when current.CanWaitAtInput => session.QueryExplorationInteraction(out bool isCaravan) is not null
+                ? GameText.Get(isCaravan ? "field.caravan" : "field.talk", input.CompactHint(GameAction.Confirm))
                 : session.CanSearch ? GameText.Get("field.search", input.CompactHint(GameAction.Confirm)) : "",
             _ => GameText.Get("story.in-progress"),
         };

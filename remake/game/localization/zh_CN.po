@@ -340,6 +340,9 @@ msgstr "按住 {0} 加速"
 msgid "field.talk"
 msgstr "{0}：交谈    "
 
+msgid "field.caravan"
+msgstr "{0}：旅车    "
+
 msgid "field.search"
 msgstr "{0}：搜索    "
 

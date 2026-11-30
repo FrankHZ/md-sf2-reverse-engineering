@@ -23,7 +23,8 @@ public sealed class ExplorationInteractionTests
             map["entities"]![0]!["position"]!["x"] = counters == 0 ? 3 : 2 + counters;
             for (int x = 2; x < 2 + counters; x++) map["layout"]![1]![x] = 0xE800;
         });
-        Assert.Equal(offered ? new EntityRef("ferryman") : (EntityRef?)null, session.QueryExplorationInteraction());
+        Assert.Equal(offered ? new EntityRef("ferryman") : (EntityRef?)null, session.QueryExplorationInteraction(out bool isCaravan));
+        Assert.False(isCaravan);
         Assert.Equal(offered ? null : "interaction-range-or-facing", Send(session, new Interact(new("ferryman"))).Failure?.Code);
         if (offered) Assert.IsType<DialogueWait>(session.Current.Story.Wait);
     }

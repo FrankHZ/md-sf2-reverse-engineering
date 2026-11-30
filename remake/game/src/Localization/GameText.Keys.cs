@@ -672,6 +672,7 @@ internal static partial class GameText
         ["save.error.entry-transition"] = 0,
         ["field.accelerate"] = 1,
         ["field.talk"] = 1,
+        ["field.caravan"] = 1,
         ["field.search"] = 1,
         ["localization.fallback"] = 1,
         ["battle.scene.attack"] = 1,
