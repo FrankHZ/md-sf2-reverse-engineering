@@ -186,7 +186,6 @@ was an import check, not an extra gameplay observation.
 | native06-cold-field | Title/Witch reached Continue selection; observer incorrectly sent Down before Confirm and selected Quit. Normal exit0; no field-restore claim. |
 | native07-cold-field | Actual selected Continue confirmed, dialogue/slot/farewell stages consumed, retained field restored and normal east exit/doorstep walked. Early menu-open rejected until settled; same instance then normal Quit, exit0. |
 | native08-voice | Invalid `textMode=typewriter`; allowed values are `instant`/`adjustable`. No listener; owned process terminated. The failed settings remain retained; the corrected configuration was used only in native09. |
-
 | native09-voice-final | Actual final candidate and prevalidated final configuration;71 natural text start/Playing/finished plus lawful same-slot replacements, complete after → field control → ordinary Quit. Driver and game exit0; existing2 ObjectDB exit warnings retained. No Save/Continue/exit/AI matrix repeated. |
 
 No tenth launch is authorized. Native09 records14 starts,7 finishes and7 replacement stops for71;
