@@ -140,6 +140,51 @@ public sealed class ScenePaletteTests
     }
 
     [Theory]
+    [InlineData(0, 12, 0x000)]
+    [InlineData(16, 32, 0x666)]
+    public void FlashPublishesBaseAndKeepsTheCopyForLaterRestore(int firstTicks, int beforeFlash, int backedUp)
+    {
+        ushort[] lookup = Enumerable.Repeat((ushort)0xEEE, 512).ToArray();
+        var remap = JsonSerializer.Serialize(new { op = "remap-palette", lookup });
+        var session = StartPalette($$"""
+            {{remap}},
+            {"op":"wait-ticks","ticks":{{firstTicks}}},
+            {{remap}},
+            {"op":"wait-ticks","ticks":{{beforeFlash}}},
+            {"op":"present","kind":"FlashWhite","resource":"white-pulses","durationTicks":8,"entity":null,"position":null},
+            {"op":"wait-ticks","ticks":40},
+            {"op":"restore-palette-copy"},
+            {"op":"wait-ticks","ticks":32},
+            {"op":"restore-palette-copy"},
+            {"op":"wait-ticks","ticks":32}
+            """);
+
+        void Advance(int ticks)
+        {
+            var wait = Assert.IsType<TickWait>(session.Current.Story.Wait);
+            Accept(session, new AdvanceSimulation(wait.Token, ticks));
+        }
+
+        int Black() => session.Current.Story.Display!.Colors!.ColorsAt(session.Current.Story.SimulationTick)[0];
+
+        if (firstTicks > 0) Advance(firstTicks);
+        Advance(beforeFlash - 1);
+        if (beforeFlash < 32) Assert.NotEqual(0xEEE, Black());
+        Advance(1);
+
+        var flash = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        Assert.Equal(PresentationCueKind.FlashWhite, flash.Cue.Kind);
+        Assert.Equal(0xEEE, Black());
+        Accept(session, new CompletePresentation(flash.Token, flash.Cue.Kind));
+        Advance(40);
+        Assert.Equal(0xEEE, Black());
+        Advance(32);
+        Assert.Equal(backedUp, Black());
+        Advance(32);
+        Assert.Equal(0xEEE, Black());
+    }
+
+    [Theory]
     [InlineData("white", 7)]
     [InlineData("black", -7)]
     public void ScriptFullFadeContinuesSceneBanksAndRestoresTheirBase(string color, int offset)
