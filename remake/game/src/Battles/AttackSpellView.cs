@@ -51,8 +51,9 @@ internal sealed partial class AttackSpellView : Node2D
     internal void PrepareAttackSpell(BattleSceneState scene, Func<int, BattleSceneRaster> frames, bool targetIsAlly, bool reducedFlash)
     {
         _scene = scene;
-        if (scene.IsMonsterBreath && scene.AttackAnimationSelector == 76)
-            _kiwi = new(frames, scene.DisplayedAlly == scene.Actor, targetIsAlly, reducedFlash);
+        if (scene.IsFlameBreath && scene.AttackAnimationSelector is 12 or 76)
+            _kiwi = new(frames, scene.DisplayedAlly == scene.Actor, targetIsAlly, reducedFlash,
+                (scene.AttackAnimationSelector.Value >> 5) + 1);
         else if (scene.AttackAnimationSelector is 22 or 54)
             _aqua = new(frames, targetIsAlly, reducedFlash, scene.AttackSpell!.Spell.Level);
         else if (scene.AttackAnimationSelector is 7 or 39 or 71 or 103)
@@ -74,7 +75,7 @@ internal sealed partial class AttackSpellView : Node2D
         Show();
     }
 
-    internal double PreparedDuration => _kiwi is not null ? KiwiBreathEffect.Duration : _aqua is not null ? AquaEffect.Duration : _bolt is not null ? BoltEffect.Duration : _freeze is not null ? FreezeEffect.Duration : _blast is not null ? BlastEffect.Duration : _blazeMeteors is null ? BlazeDuration : _blazeMeteors.Duration;
+    internal double PreparedDuration => _kiwi is not null ? _kiwi.Duration : _aqua is not null ? AquaEffect.Duration : _bolt is not null ? BoltEffect.Duration : _freeze is not null ? FreezeEffect.Duration : _blast is not null ? BlastEffect.Duration : _blazeMeteors is null ? BlazeDuration : _blazeMeteors.Duration;
 
     internal void AdvancePrepared(double age)
     {

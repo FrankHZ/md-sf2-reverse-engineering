@@ -138,12 +138,12 @@ public sealed class StoryState
         MusicProgress? music = null, OrdinaryWarp? scriptWarp = null, short? stepCounter = null,
         bool battleRequest = false, MapId? egressMap = null, FieldPlayerBinding? fieldPlayer = null, BattleEntrySkipState? entrySkip = null, FieldReturnAnchor? saveAnchor = null,
         IReadOnlyDictionary<string, string>? names = null, Battles.DefeatedProgramState? defeatedScene = null, RaftBerth? raft = null, StoryItemReceipt? itemReceipt = null, byte? dialogueItem = null,
-        int? mapMusicReturnDepth = null, DialogueSegmentSkipState? segmentSkip = null)
+        int? mapMusicReturnDepth = null, DialogueSegmentSkipState? segmentSkip = null, Battles.BattleEntryProgramState? entryScene = null)
     {
         DialogueItem = dialogueItem;
         ItemReceipt = itemReceipt;
         Raft = raft;
-        DefeatedScene = defeatedScene;
+        DefeatedScene = defeatedScene; EntryScene = entryScene;
         SaveAnchor = saveAnchor;
         Names = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>((names ?? new Dictionary<string, string>()).ToDictionary(pair => pair.Key, pair => pair.Value));
         Flags = Array.AsReadOnly((flags ?? []).Distinct().Order().ToArray()); Cursor = cursor;
@@ -162,6 +162,8 @@ public sealed class StoryState
         FieldPlayer = fieldPlayer; EntrySkip = entrySkip; SegmentSkip = segmentSkip;
     }
     internal Battles.DefeatedProgramState? DefeatedScene { get; }
+    internal Battles.BattleEntryProgramState? EntryScene { get; }
+    public bool IsBattleEntryScene => EntryScene is not null;
     public BattleEntrySkipState? EntrySkip { get; }
     public DialogueSegmentSkipState? SegmentSkip { get; }
     public IReadOnlyDictionary<string, string> Names { get; }
@@ -230,20 +232,21 @@ public sealed class StoryState
         short? stepCounter = null, bool? battleRequest = null, MapId? egressMap = null, FieldPlayerBinding? fieldPlayer = null, BattleEntrySkipState? entrySkip = null, bool clearEntrySkip = false, FieldReturnAnchor? saveAnchor = null,
         Battles.DefeatedProgramState? defeatedScene = null, bool clearDefeatedScene = false, IReadOnlyDictionary<string, string>? names = null, RaftBerth? raft = null, StoryItemReceipt? itemReceipt = null, bool clearItemReceipt = false, byte? dialogueItem = null,
         int? mapMusicReturnDepth = null, bool clearMapMusicPending = false,
-        DialogueSegmentSkipState? segmentSkip = null, bool clearSegmentSkip = false) =>
+        DialogueSegmentSkipState? segmentSkip = null, bool clearSegmentSkip = false,
+        Battles.BattleEntryProgramState? entryScene = null, bool clearEntryScene = false, bool clearLogicalView = false) =>
         new(flags ?? Flags, cursor, callers ?? Callers, wait, textCursor ?? TextCursor,
             continuation ?? Continuation, clearEnteringBattle ? null : enteringBattle ?? EnteringBattle, returnAnchor ?? ReturnAnchor,
             textWindow ?? TextWindow, simulationTick ?? SimulationTick, partyLists ?? PartyLists, null,
             clearSpeaker ? null : speaker ?? Speaker, clearCameraTarget ? null : cameraTarget ?? CameraTarget,
             clearCameraEntity ? null : cameraEntitySlot ?? CameraEntitySlot, outcomeReturn ?? OutcomeReturn, portraitWindow ?? PortraitWindow,
-            display ?? Display, clearWarp ? null : warp ?? Warp, randomSeedCopy ?? RandomSeedCopy, textSettings ?? TextSettings, logicalText ?? LogicalText, logicalView ?? LogicalView,
+            display ?? Display, clearWarp ? null : warp ?? Warp, randomSeedCopy ?? RandomSeedCopy, textSettings ?? TextSettings, logicalText ?? LogicalText, clearLogicalView ? null : logicalView ?? LogicalView,
             clearEntityServices ? null : entityServices ?? EntityServices, typewriting ?? Typewriting,
             clearEntityEvent || clearEventCaller ? null : eventCaller ?? entityEvent ?? EventCaller, windowFixPending ?? WindowFixPending, music ?? Music,
             clearScriptWarp ? null : scriptWarp ?? ScriptWarp, stepCounter ?? StepCounter,
             battleRequest ?? BattleRequest, egressMap ?? EgressMap,
             clearEnteringBattle ? null : fieldPlayer ?? FieldPlayer, clearEntrySkip ? null : entrySkip ?? EntrySkip, saveAnchor ?? SaveAnchor, names ?? Names, clearDefeatedScene ? null : defeatedScene ?? DefeatedScene, raft ?? Raft, clearItemReceipt ? null : itemReceipt ?? ItemReceipt, dialogueItem ?? DialogueItem,
             clearMapMusicPending ? null : mapMusicReturnDepth ?? MapMusicReturnDepth,
-            clearSegmentSkip ? null : segmentSkip ?? SegmentSkip);
+            clearSegmentSkip ? null : segmentSkip ?? SegmentSkip, clearEntryScene ? null : entryScene ?? EntryScene);
 }
 
 public sealed record ExplorationEntity(EntityRef Entity, EntityMotionState Motion, bool Visible,

@@ -2,6 +2,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.Domain.Gameplay.Sf2;
+using Sf2.Remake.Application.Runtime.Battles;
 
 namespace Sf2.Remake.Application.Runtime.Exploration;
 
@@ -56,11 +57,12 @@ internal static class BattleEntry
                 view = view with { AX = new(view.AX.Position), AY = new(view.AY.Position),
                     BX = new(view.BX.Position), BY = new(view.BY.Position), HideWindows = false };
             bool skipStart = selected.IntroFlag is { } flag && story.Flags.Contains(flag);
-            return ProgramRunner.Commit(current, current.Active,
+            current = ProgramRunner.Commit(current, current.Active,
                 story.Copy(skipStart ? null : selected.StartProgram,
                     flags: selected.IntroFlag is { } intro ? ProgramRunner.Flags(story, intro, true) : story.Flags,
                     continuation: ProgramContinuation.BattleStartFinished, logicalView: view, clearCameraEntity: true, clearCameraTarget: true),
                 observations, "battle-loaded");
+            return BattleEntryProgram.Begin(definition, current, observations);
         }
 
         var world = current.Exploration ?? throw new BattleRuleException("entry-mode", "entry");

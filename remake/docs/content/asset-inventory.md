@@ -1578,3 +1578,20 @@ with sizes8/8/16/16/24/32. Source byte bit3 mirrors the sprite rather than selec
 All four converted Attack ranks share this group. Existing MNST body/sequence84 and92 audio
 are retained. Atomic HD/fallback is observed; enemy FLAME, natural reach and hardware fidelity
 are not established by this asset mount.
+
+### Battle27 and Map74 private candidate #2530
+
+The [chapter candidate and reproduction](../application/battle27-tristan-approach.md#current-implementation-and-candidate-verification)
+adds the Map74 atlas/blocks, field sprite110 and Wyvern battle body26/palette0, retaining the
+accepted Battle26 party/equipment/effect bank. It reuses music1 and the six Kiwi breath rasters
+for FLAME selector12, variation1; Kiwi conversion remains selector76, variation3. The paired
+catalog retains every predecessor row and adds source texts278/2658–2660 plus enemy46/spell17
+names from the registered localization authority. No source art or translation text is tracked.
+
+**Confirmed:** actual production readers admit all28 encounters, and hidden native zh-CN/HD
+playback consumes the three field texts and FLAME message. The Wyvern body falls back to Original
+when HD is absent; existing party HD and inherited effects remain available. The candidate is
+398,295,618 bytes, with world113,588,655 bytes and Battle27 scene6,867,252 bytes. Unchanged files
+are linked read-only; changed world/scene/catalog files are independent. This is a private
+candidate, not a selection or distribution grant. Human audiovisual and hardware fidelity remain
+**Unknown**; see the chapter owner for retained warnings, failures and resource budgets.

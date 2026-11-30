@@ -11,6 +11,10 @@ unavailable callers and later guards read at that boundary. Later chapters, debu
 full game-wide flag space are outside the inventory. Older chapter observations retain their
 individual start and end conditions.
 
+The unselected [Battle27/Map74 candidate](../application/battle27-tristan-approach.md#current-implementation-and-candidate-verification)
+extends controlled/native verification through victory, Mithril and the west bridge approach.
+It does not change the selected endpoint or authorize the Map47/Tristan continuation.
+
 ## Look up a chapter or number
 
 All IDs are decimal. F followed by a number means an original global flag. A range covers only
@@ -173,8 +177,19 @@ The working tile and reachable approach determine whether an admitted placement 
 
 ## Later guards at the boundary
 
+### Battle27 candidate lifetime
+
+**Confirmed in the candidate:** ordinary Map74 zone entry with F527 clear writes F427 and
+F428–430; Battle27 sets F477 before the three-line start. Normal and fast delivery resume the
+same initialized battle without replaying admission. Ordinary leader-kill victory clears F427,
+sets F527 and retains F477/F428–430. Mithril Search writes F169 only on receipt. Current field
+Save/Continue retains these flags at (49,31). The next eastward request remains an unavailable
+Map47 frontier; no F428 bypass is implemented. Managed EGRESS, Wing and defeat retain F427/F477
+without setting F527. F811/F532's later Battle32 caller remains unavailable. Source and actual
+consumer boundaries are recorded in the [chapter owner](../application/battle27-tristan-approach.md#story-presentation-outcomes-and-save).
+
 | ID | Scope |
 | --- | --- |
 | F438/F439, F537–539 | Map66’s Y9/10 callback uses F537 set and F538 clear to arm F438. Its Y28 callback uses F538 set and F539 clear to arm F439. These are original alternate branches, excluded from the connected package. [Map66 conditions and consequences](../../../docs/research/chapters/grans-opening/battle02-to-battle03-content-route.md). |
-| F530, F431/F531, F427–430/F527, F811 | F530 selects the rainy Pacalon variants and Map71→78. F431 arms the Battle31 boundary and F531 is its independent completion flag. The Map74 Battle27 request and F811’s later story branch are source references beyond first Pacalon. [Pacalon boundary details](campaign-flags-north.md#ketto-and-pacalon). |
+| F530, F431/F531, F427–430/F527, F811 | F530 selects the rainy Pacalon variants and Map71→78. F431 arms the Battle31 boundary and F531 is its independent completion flag. Battle27 has the unselected candidate coverage above; F811's later branch remains closed. [Pacalon boundary details](campaign-flags-north.md#ketto-and-pacalon). |
 | F543, F982, F999 | Later selector inputs on the early maps. F543 can override Grans setup rows and F982 can reset the castle route to baseline. F999 can substitute Map59 for Map58 and gates later layout copies. The campaign evidence assumes the applicable late inputs clear. It supplies no accepted early producer. [Castle selectors](../../../docs/research/chapters/grans-opening/battle01-to-battle02-content-route.md) · [Map58 return](../../../docs/research/chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md). |

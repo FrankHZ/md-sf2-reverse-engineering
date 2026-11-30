@@ -84,6 +84,7 @@ public sealed class BattleSceneState
     public IReadOnlyList<ActorRef> SupportTargets => SupportSpell is null ? [] :
         AbsorbsMp ? [Action.Reactions[0].Target] : Action.Reactions.Select(r => r.Target).ToArray();
     public bool IsMonsterBreath => AttackSpell?.IsMonsterBreath == true;
+    public bool IsFlameBreath => IsMonsterBreath || AttackSpell?.Spell is { Value: "flame", Level: 1 };
     public IReadOnlyList<ActorRef> AttackTargets => AttackSpell is null ? [] : Action.Reactions.Select(r => r.Target).ToArray();
     public HealingSceneCursor? Healing { get; }
     public bool IsAura => Spell?.IsAura == true || Item?.EquipmentEffect?.IsAura == true || Item?.Effect == HealingItemEffect.FullPartyHp;

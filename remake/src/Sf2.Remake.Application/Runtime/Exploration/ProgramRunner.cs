@@ -93,6 +93,7 @@ internal static class ProgramRunner
                     }
                     if (current.Story.Continuation == ProgramContinuation.BattleStartFinished)
                     {
+                        if (current.Story.EntryScene is not null) current = BattleEntryProgram.Resume(current, observations);
                         current = BattleEntrySkip.Disarm(current, observations, "entry-finished");
                         current = current.WithStory(current.Story.Copy(null, continuation: ProgramContinuation.FieldInput));
                         return Finish(BattleAdvancer.Advance(current, observations, rules));
@@ -137,6 +138,7 @@ internal static class ProgramRunner
                     cursor.Instruction < 0 || cursor.Instruction >= program.Instructions.Count)
                     throw new BattleRuleException("program-cursor", "program.cursor");
                 StoryInstruction instruction = program.Instructions[cursor.Instruction];
+                if (current.Story.EntryScene is not null) BattleEntryProgram.RequireInstruction(instruction);
                 if (current.Story.Continuation == ProgramContinuation.DefeatedProgramFinished)
                     BattleDefeatedProgram.RequireStagingInstruction(instruction);
                 if (current.BattleRound is { Program: true } && instruction is not

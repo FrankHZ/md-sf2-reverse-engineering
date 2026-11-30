@@ -2,6 +2,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
+using static Sf2.Remake.Application.Runtime.Battles.BattleFieldProjection;
 
 namespace Sf2.Remake.Application.Runtime.Battles;
 
@@ -60,30 +61,13 @@ internal static class BattleDefeatedProgram
                 foreach (var actor in battle.Actors.Where(a => a.Position is not null)) _ = visuals.Resolve(actor.Actor);
                 foreach (var death in pending.Deaths.Actors) _ = visuals.Resolve(death);
             }
-            var party = new BattleStartInput(battle.Definition.Encounter,
-                battle.Actors.Where(a => a.IsAlly).Select(a => new BattleActorStartInput(a.Actor, a.Hp, a.Mp,
-                    a.Exp, a.Kills, a.Defeats, a.Status, null, a.Progress, a.SourceLoadout, a.ActivationWord, a.Initialized))
-                    .Concat(binding.RetainedAllies ?? []), battle.MainSeed, battle.ThinkingSeed, battle.Gold,
-                battle.StartPolicy, itemCustody: battle.ItemCustody);
             var origin = route.BattleOrigin ?? new MapPosition(0, 0);
+            var projection = BattleFieldProjection.Build(definition, current, map, binding, origin, "defeated");
+            var entities = projection.Entities;
+            var shell = projection.Shell;
+            var party = shell.Party;
+            var leaderPosition = projection.LeaderPosition;
             MapPosition MapPoint(MapPosition p) => new(p.X + origin.X, p.Y + origin.Y);
-            var leaderPosition = MapPoint(leader.Position);
-            var shell = MapTransfer.Build(map, binding.Player, leaderPosition, 3, binding.Speed, party,
-                current.Story.Flags, sourcePlacement: true);
-            var field = definition.ScenesFor(battle.Definition)?.FieldDeath;
-            var entities = new List<ExplorationEntity>();
-            foreach (var actor in battle.Actors.Where(a => a.Position is not null))
-            {
-                int sourceSlot = actor.IsAlly ? actor.Deployment.Initialization?.AllyPartyMember ?? actor.ProcessingOrder : actor.ProcessingOrder;
-                if ((actor.IsAlly ? sourceSlot is < 0 or >= 30 : sourceSlot is < 128 or >= 160) ||
-                    entities.Any(e => e.Entity == Reference(sourceSlot)))
-                    throw new BattleRuleException("defeated-source-slot", "battle.actors", true);
-                int sprite;
-                if (actor.IsAlly) sprite = SceneEntities.ResolveAllySprite(shell.Population!, current.Story.Flags, sourceSlot, sourceSlot, party);
-                else if (field is null || !field.EnemySprites.TryGetValue(actor.Actor, out sprite))
-                    throw new BattleRuleException("defeated-field-sprite", "battleScenes.fieldDeath", true);
-                entities.Add(Entity(sourceSlot, MapPoint(actor.Position!), sprite, entities.Count));
-            }
             // An unjoined living ally can be staged by the source position table.
             // Resolve membership identities from content, never from party-list indices.
             foreach (var row in route.DeathPositions ?? new Dictionary<int, MapPosition>())
@@ -95,11 +79,8 @@ internal static class BattleDefeatedProgram
                 int sprite = SceneEntities.ResolveAllySprite(shell.Population!, current.Story.Flags, row.Key, row.Key, party);
                 entities.Add(Entity(row.Key, MapPoint(row.Value), sprite, entities.Count));
             }
-            var player = entities.Single(e => e.Entity == Reference(leader.Deployment.Initialization?.AllyPartyMember ?? leader.ProcessingOrder));
-            var aliases = Enumerable.Range(0, 64).ToDictionary(i => Reference(i < 32 ? i : i + 96), _ => player.Slot);
-            foreach (var entity in entities) aliases[entity.Entity] = entity.Slot;
-            aliases[binding.Player] = player.Slot;
-            var world = new ExplorationState(map, shell.Layout, binding.Player, entities, party, aliases: aliases, population: shell.Population);
+            var world = projection.Assemble(binding.Player,
+                Reference(leader.Deployment.Initialization?.AllyPartyMember ?? leader.ProcessingOrder));
             var story = current.Story.Copy(route.DefeatedProgram, callers: [], continuation: ProgramContinuation.DefeatedProgramFinished,
                 outcomeReturn: new(route.BattleMap, leaderPosition, 3), clearCameraEntity: true, clearCameraTarget: true,
                 textWindow: new ClosedTextWindow());
@@ -136,7 +117,4 @@ internal static class BattleDefeatedProgram
             ? e with { Visible = false } : e));
     }
 
-    private static EntityRef Reference(int slot) => new("entity-" + slot.ToString(System.Globalization.CultureInfo.InvariantCulture));
-    private static ExplorationEntity Entity(int sourceSlot, MapPosition point, int sprite, int physicalSlot) =>
-        new(Reference(sourceSlot), EntityMotionState.At(point, 3, 32) with { FlagsA = 0xE0 }, true, Slot: physicalSlot, Sprite: sprite);
 }

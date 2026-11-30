@@ -41,6 +41,7 @@ internal static class PrivateAttackSpellBindings
                     ("BLAST", 2) => (14, 5, 8, 2, 1, AttackSpellElement.Wind),
                     ("BLAST", 3) => (14, 8, 12, 2, 1, AttackSpellElement.Wind),
                     ("BLAST", 4) => (14, 8, 30, 2, 0, AttackSpellElement.Wind),
+                    ("FLAME", 1) => (17, 0, 16, 1, 0, AttackSpellElement.Fire),
                     ("AQUA", 1) => (40, 0, 13, 3, 0, AttackSpellElement.Ice),
                     ("AQUA", 2) => (40, 0, 15, 1, 0, AttackSpellElement.Ice),
                     ("KATON", 1) => (27, 6, 12, 2, 1, AttackSpellElement.Neutral),
@@ -58,7 +59,7 @@ internal static class PrivateAttackSpellBindings
             if (expected is not { } row) continue;
             Require(source.BaseId == row.Id && source.MpCost == row.Mp && source.Power == row.Power &&
                 source.MinimumRange == 1 && source.MaximumRange == row.Range && source.Radius == row.Radius &&
-                source.PropertiesExpression == (source.Code is "AQUA" or "KIWI" ? "TYPE_ATTACK" : "TYPE_ATTACK|AFFECTEDBYSILENCE"),
+                source.PropertiesExpression == (source.Code is "AQUA" or "KIWI" or "FLAME" ? "TYPE_ATTACK" : "TYPE_ATTACK|AFFECTEDBYSILENCE"),
                 "source-attack-spell", "spells", true);
             byte? animation = null;
             if (source.Code is "DESOUL" or "DAO" or "APOLLO" or "NEPTUN" or "ATLAS")
@@ -91,6 +92,11 @@ internal static class PrivateAttackSpellBindings
                 Require(source.AnimationExpression == (source.Level == 1 ? "BUBBLE_BREATH" : "BUBBLE_BREATH|VARIATION2"),
                     "source-attack-animation", "spells.animation", true);
                 animation = (byte)(22 | (source.Level - 1) << 5);
+            }
+            if (source.Code == "FLAME")
+            {
+                Require(source.AnimationExpression == "FLAME_BREATH", "source-attack-animation", "spells.animation", true);
+                animation = 12;
             }
             if (source.Code == "KIWI")
             {

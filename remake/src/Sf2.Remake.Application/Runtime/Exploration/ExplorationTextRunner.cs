@@ -66,8 +66,10 @@ internal static class ExplorationTextRunner
             TextSettings: not null, LogicalText: not null, LogicalView: not null };
 
     internal static bool BeforeBattle(StoryState story) => story is
-        { Continuation: ProgramContinuation.BeforeBattleFinished, EnteringBattle: not null, EventCaller: null, Cursor: not null,
-            TextSettings: not null, LogicalText: not null, LogicalView: not null };
+        { EnteringBattle: not null, EventCaller: null, Cursor: not null,
+            TextSettings: not null, LogicalText: not null, LogicalView: not null } &&
+        (story.Continuation == ProgramContinuation.BeforeBattleFinished ||
+            story is { Continuation: ProgramContinuation.BattleStartFinished, EntryScene: not null });
 
     internal static bool BattleReturn(StoryState story) => story is
         { Continuation: ProgramContinuation.VictoryProgramFinished or ProgramContinuation.DefeatProgramFinished or ProgramContinuation.OutcomeMapLoaded or ProgramContinuation.DefeatedProgramFinished,
