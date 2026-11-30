@@ -1,25 +1,26 @@
-# Campaign flags from New Game through Battle27
+# Campaign flags from New Game through Battle28
 
 **Standard rigor.** This is a developer lookup for the connected campaign and its alternative
 callers. It joins several state lifecycles across chapters, so the index records the scope,
 producer, consumer and evidence boundary together. The [private campaign selection](../../content/private/pre-voyage-opening.json)
 defines the base map defaults, admitted setup variants, event and Search selections and Battles01–26.
-The [bounded Battle27 producer](../../../src/sf2tool/remake_battle27_content.py) extends that base.
+The bounded [Battle27](../../../src/sf2tool/remake_battle27_content.py) and
+[Battle28](../../../src/sf2tool/remake_battle28_content.py) producers extend that base.
 The [feature trace](../capability-status.md#campaign-feature-trace) and [campaign agreement](../application/remaining-campaign-risk-baseline.md)
-define playable acceptance. The selected endpoint is Battle27 victory, Map74 Mithril and
-the west bridge approach (49,31). The index includes optional and refusal branches, retained
+define playable acceptance. The selected endpoint includes Battle27 victory, Map74 Mithril,
+Battle28 and the east return to Tristan's doorstep (52,21). The index includes optional and refusal branches, retained
 unavailable callers and later guards read at that boundary. Later chapters, debug routes and the
 full game-wide flag space are outside the inventory. Older chapter observations retain their
 individual start and end conditions.
 
-The selected [Battle27/Map74 pair](../application/battle27-tristan-approach.md#current-implementation-and-candidate-verification)
+The accepted [Battle27/Map74 predecessor](../application/battle27-tristan-approach.md#current-implementation-and-candidate-verification)
 extends controlled/native verification through victory, Mithril and the west bridge approach.
-The Map47/Tristan continuation remains outside this selected endpoint.
-The unselected [Battle28 candidate](../application/battle28-bridge.md#actual-consumer-observations)
+The selected [Battle28 pair](../application/battle28-bridge.md#formal-selected-pair)
 adds Map47. F428 admits28 and clears on victory; F478 suppresses repeated before; F528 gates the
 neutral and first-only after. First victory preserves the scripted visit, completed victory rebuilds,
 and incomplete loss/paid escape does not set528. Native09 confirms actual71 start/Playing/finished
-and scene return to field control; candidate verification does not extend the formally selected endpoint.
+and scene return to field control. Ordinary cold Continue and the east exit reach the doorstep;
+Tristan town admission and later flags remain outside this selected endpoint.
 
 
 ## Look up a chapter or number

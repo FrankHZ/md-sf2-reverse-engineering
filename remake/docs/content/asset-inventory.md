@@ -23,18 +23,22 @@ owners. Review at the resource or binding level with direct document, manifest a
 checks. Use the tracked binding lookup for selected IDs and private manifests for payload identity. Capture, new
 consumers, release and hardware-equivalence decisions belong to their feature owners.
 
-## Battle28 candidate boundary
+## Battle28 selected resource boundary
 
-The unselected [bridge candidate](../application/battle28-bridge.md#resource-closure-and-provenance)
+The selected [bridge pair](../application/battle28-bridge.md#formal-selected-pair)
 adds Map47, Worm body13/1/sprite84, scene sprites176/175/156, portrait44, full Battle28 scene bindings,
-57 Chinese dialogue rows and Worm's display name while retaining the selected Battle27 resources.
+57 Chinese dialogue rows and Worm's display name while retaining the accepted Battle27 resources.
 The bounded producer reuses existing preparation and Original fallback. Source/ROM slot decoding
 binds71 to PsgTone3 and94 to Ym5; native02 confirms94 start/Playing/finished. Separately authorized
 native09 consumes final-candidate dialogue2682/2689 with adjustable text, records71 start/Playing/
 finished and same-slot replacements, then completes the scene and returns field control before Quit.
 This proves actual text-driven playback, not hardware/listening equivalence. The117 restored legacy
 raster-bank entries have no current actor or other non-bank references; the complete accepted donor
-representation is retained. Formal gameplay/catalog selection is unchanged.
+representation is retained. Gameplay `battle28-v1` and catalog `campaign-zh-cn-battle28-v1`
+contain 183 gameplay files and 2,444 texts / 207 names. The 176 unchanged gameplay members reuse
+the canonical predecessor; seven changed/new gameplay files and the catalog are independent.
+All 210 Windows inputs and 12 Debug bindings resolve in canonical media. Published-input reader
+admission passed with producing scratch unavailable; it does not claim a new native or export run.
 
 ## Read a resource row
 
