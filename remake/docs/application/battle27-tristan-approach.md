@@ -8,8 +8,8 @@ One journey crosses retained overworld state, enemy action selection, scene deli
 save. The existing [campaign agreement](remaining-campaign-risk-baseline.md) and
 [capability trace](../capability-status.md#campaign-feature-trace) place ordinary play through
 [drought Pacalon and Map71](pacalon-first-visit.md). The assigned implementation extends a private
-candidate through Battle27, usable Map74, Mithril and the west bridge approach (49,31).
-Selection and publication remain with main-gate; this candidate does not replace selected media.
+successor through Battle27, usable Map74, Mithril and the west bridge approach (49,31).
+The current selection uses the accepted pair described in [Formal selected pair](#formal-selected-pair).
 
 **Accepted endpoint.** Finish Battle27 through ordinary victory, usable Map74 and the west
 bridge approach first. The requested Tristan doorstep needs a bridge handoff or independent evidence
@@ -300,10 +300,10 @@ to prepare its Original scene, then run:
 
 ```text
 uv run --locked python -m sf2tool.remake_battle27_content
-  --base <selected-gameplay-directory> --upstream <registered-pinned-source>
+  --base <shared-root>/media/gameplay/field-search-v1 --upstream <registered-pinned-source>
   --canonical <registered-canonical-import> --rom <registered-rom>
   --encounter <scratch-encounter> --scene <prepared-field-death-scene>
-  --catalog <selected-display-catalog> --corpus <registered-full-text-jsonl>
+  --catalog <shared-root>/media/display-catalog/campaign-zh-cn-item-purpose-v1/world.zh-CN.json --corpus <registered-full-text-jsonl>
   --names <registered-name-jsonl> --output <fresh-lane-local-candidate>
 ```
 
@@ -382,3 +382,30 @@ uses the corrected canonical program-ID merge; its earlier rejected world remain
 No full slow research aggregate was rerun. Full natural campaign play, hardware fidelity, human
 visual/listening review, publication and the Map47/Tristan continuation remain **Unknown** or
 outside this slice. Main-gate owns independent acceptance, selection and cleanup.
+
+## Formal selected pair
+
+The [selection](../content/metadata/selection.json) pairs gameplay `battle27-v1` with
+display catalog `campaign-zh-cn-battle27-v1`. Opening `hd-v1` and entry `witch-v1` retain
+their prior inputs. The producer recipe above deliberately names the retained predecessor;
+using the new selected gameplay as its own base is not supported.
+
+**Confirmed:** all 177 gameplay files match the accepted fresh candidate after excluding its
+paired `world.zh-CN.json`, which is published as the independent catalog role. The 172 unchanged
+files reuse immutable canonical predecessor files. The world and four Battle27 inputs, plus the
+catalog, are independent regular files: 120,705,243 new bytes. No dependency points into task
+scratch. The final roots have no directory links; the configured shared-media junction retains
+its existing role. All 12 Debug bindings and 204 Windows delivery inputs resolve in canonical
+media; the delivery closure totals 436,231,223 bytes. Only the existing world/catalog payloads
+change, with four new Battle27 inputs. The generated public projection contains 2,863 rows.
+
+The actual production readers consume this published pair: 56 maps, 28 encounters, 2,387 texts,
+206 names and zero catalog diagnostics. Native results above are reused by byte identity with
+the accepted fresh candidate; publication is not another native run, Windows export or player
+installation. The earlier source/runtime Unknowns and shutdown warnings remain unchanged.
+
+Rollback selects both retained `field-search-v1` gameplay and
+`campaign-zh-cn-item-purpose-v1` catalog and restores their metadata projection together.
+The predecessor does not contain Battle27 or Map74, so it is not a recovery target for saves
+made there. This publication does not alter an already running maintenance instance or player
+save. Bridge/Tristan admission remains the separate #2532 continuation.
