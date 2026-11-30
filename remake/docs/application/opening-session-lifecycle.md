@@ -183,6 +183,39 @@ System Menu -> **Load** (from settled field or settled battle Movement) uses the
 - **Atomic publication and backup recovery:** Single-writer lock (`slotN.lock`), sibling temporary write -> flush -> close -> readback validation -> same-volume atomic rename/replace rotating the last valid primary to `slotN.bak` (never truncate primary first; never fall back to cross-volume copy). On Continue, incomplete temp files are ignored; a corrupt or missing primary with a compatible valid backup offers **explicit** backup recovery (`recover-backup`) with timestamp—never silent rollback, and never promoting a backup over an incompatible-version primary. `save-publication-uncertain` forces inspection before retry or Quit.
 - **Save and Quit presentation:** Field Save, Church Record, overwrite/result/error, backup recovery, and Quit share `SaveSlotView` (protagonist name, typed level, local timestamp, Cancel-first choices, readable error text with secondary diagnostic code, no autosave; see [Host UI](../godot/host-ui.md) and [Gameplay Save/Quit agreement](../godot/presentation.md#gameplay-save-and-quit-windows-1450)).
 
+### Numbered slot location and activity
+
+Gameplay Save lists Create first on each page of numbered history. Existing rows stay in slot-number
+order. Confirmation Cancel and protected-write Back restore the selected slot by number. The
+dedicated New Game destination picker keeps its existing order. Continue exposes the numbered
+history and its paging controls.
+
+Each available record shows the protagonist's saved name and level, local time, and a separate
+activity and location line. The v1 New Game recipe uses its saved initial town pose and shows
+Exploring. A v6 field record uses its physical landing, including the actual map after a story
+substitution such as Granseal after the earthquake. A battle record uses the admitted encounter
+and shows In battle. Egress, camera position, script cursor, and the next objective do not supply
+the saved location. The history label reads the record already admitted by the store.
+
+The adapter's [SaveLocationNames](../../game/src/Localization/SaveLocationNames.cs) reuses campaign
+display names and the map's fixed entrance rows. It uses these conservative rules for shared maps.
+
+| Saved place | Display rule |
+| --- | --- |
+| Granseal and New Granseal town maps | Town name for the town visit. Granseal's earthquake map uses the ruins name. Castle visits retain their castle name. |
+| Grans countryside and the New Granseal overworld | A tile within four orthogonal steps of the respective town entrance reads Outside Granseal or Outside New Granseal. The same rule recognizes the Hawel approach and Galam drawbridge in Grans. The eastern part of the New Granseal overworld at X45 or higher reads East of New Granseal. These are display bounds for the routes in the accepted package. The remainder reads Grans countryside or Western Parmecia. |
+| Field approaches in southern Parmecia, eastern Parmecia and southwest Parmecia | The same entrance rule can name the immediate approaches to Ribble, Hassan, East Shrine and Elven Village. The rest uses the wider region. |
+| Shared caves and shrines | Position separates the Dark Caves and North Cave, the Ancient Hall and Ribble's tree chamber, and the southern shrine and Devil's Head. The recorded map and packed area's coordinates govern the name. |
+| Battlefields on shared maps | The encounter identifies the battlefield. For instance, the Yeel road, Hawel approach and Granseal road battles share one field map. |
+| Location without an admitted name | The row shows Location unknown in the selected language. Incompatible, unsupported and damaged records keep their own status rows. |
+
+The [Grans optional locations](pre-voyage-optional-locations.md#selected-locations-and-interactions),
+[New Granseal departure](../../../docs/research/chapters/eastern-parmecia/new-granseal-departure-through-battle09.md#town-departure-and-map73-entry),
+[cave areas](battle25-north-cave.md), [Ribble chamber](ribble-sword-rohde.md), and
+[battle location index](../../../docs/design/synthesis/analyses/battle-design-index.md)
+own the corresponding location evidence. The [host observation](../godot/host-ui.md#numbered-save-location-observation-2477)
+exercises the record display and ordinary inputs.
+
 ---
 
 ## Field Preparation, Search, Church, and Host Preferences

@@ -9,14 +9,11 @@ msgstr "Save and return"
 msgid "save.and-quit"
 msgstr "Save and Quit"
 
-msgid "save.field-location"
-msgstr "Map {0} · ({1}, {2})"
-
 msgid "save.error.music-phase"
 msgstr "A music cue is still in progress. Return to play and try saving again after it finishes."
 
 msgid "save.battle-location"
-msgstr "Battle {0} · Round {1} · {2}"
+msgstr "{0} · Round {1} · {2}"
 
 msgid "save.battle-offer"
 msgstr "{0}\nContinue resumes this actor's turn here."
@@ -585,10 +582,109 @@ msgid "save.details"
 msgstr "Details: {0}"
 
 msgid "save.offer"
-msgstr "Save current progress. Continue returns to this visit at {0}."
+msgstr "Save current progress. Continue returns here.\n{0}"
 
 msgid "slot.record"
 msgstr "Slot {0} · {1}\n{2} · {3}"
+
+msgid "slot.record-place"
+msgstr "{0} · {1}"
+
+msgid "slot.exploring"
+msgstr "Exploring"
+
+msgid "slot.in-battle"
+msgstr "In battle"
+
+msgid "slot.place.unknown"
+msgstr "Location unknown"
+
+msgid "slot.place.granseal-ruins"
+msgstr "Granseal ruins"
+
+msgid "slot.place.grans-countryside"
+msgstr "Grans countryside"
+
+msgid "slot.place.outside-granseal"
+msgstr "Outside Granseal"
+
+msgid "slot.place.outside-new-granseal"
+msgstr "Outside New Granseal"
+
+msgid "slot.place.east-of-new-granseal"
+msgstr "East of New Granseal"
+
+msgid "slot.place.western-parmecia"
+msgstr "Western Parmecia"
+
+msgid "slot.place.south-parmecia"
+msgstr "Southern Parmecia"
+
+msgid "slot.place.outside-ribble"
+msgstr "Outside Ribble"
+
+msgid "slot.place.outside-hassan"
+msgstr "Outside Hassan"
+
+msgid "slot.place.east-shrine-approach"
+msgstr "Near East Shrine"
+
+msgid "slot.place.ribble-tree-chamber"
+msgstr "Ribble’s hidden chamber"
+
+msgid "slot.place.ancient-hall-approach"
+msgstr "Ancient Hall approach"
+
+msgid "slot.place.south-shrine"
+msgstr "Southern Shrine"
+
+msgid "slot.place.devils-head"
+msgstr "Devil’s Head"
+
+msgid "slot.place.galam-drawbridge"
+msgstr "Galam drawbridge"
+
+msgid "slot.place.ship"
+msgstr "Aboard the ship"
+
+msgid "slot.place.at-sea"
+msgstr "At sea"
+
+msgid "slot.place.mount-volcano"
+msgstr "Mount Volcano"
+
+msgid "slot.place.elven-village"
+msgstr "Elven Village"
+
+msgid "slot.place.outside-elven-village"
+msgstr "Outside Elven Village"
+
+msgid "slot.place.fairy-woods"
+msgstr "Fairy Woods"
+
+msgid "slot.place.tactical-base"
+msgstr "Tactical base"
+
+msgid "slot.place.road-to-yeel"
+msgstr "Road to Yeel"
+
+msgid "slot.place.galam-castle"
+msgstr "Galam Castle"
+
+msgid "slot.place.road-to-granseal"
+msgstr "Road to Granseal"
+
+msgid "slot.place.road-to-ribble"
+msgstr "Road to Ribble"
+
+msgid "slot.place.east-of-ribble"
+msgstr "East of Ribble"
+
+msgid "slot.place.southeast-desert"
+msgstr "Southeastern desert"
+
+msgid "slot.place.road-from-hassan"
+msgstr "Road from Hassan"
 
 msgid "slot.level"
 msgstr "Lv. {0}"

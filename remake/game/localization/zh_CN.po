@@ -9,14 +9,11 @@ msgstr "保存并返回游戏"
 msgid "save.and-quit"
 msgstr "保存并退出"
 
-msgid "save.field-location"
-msgstr "地图 {0} ·（{1}，{2}）"
-
 msgid "save.error.music-phase"
 msgstr "音乐仍在播放。请返回游戏，等音乐播放完毕后再存档。"
 
 msgid "save.battle-location"
-msgstr "战斗 {0} · 第 {1} 回合 · {2}"
+msgstr "{0} · 第 {1} 回合 · {2}"
 
 msgid "save.battle-offer"
 msgstr "{0}\n继续游戏将回到此角色当前回合的位置。"
@@ -585,10 +582,109 @@ msgid "save.details"
 msgstr "详情：{0}"
 
 msgid "save.offer"
-msgstr "保存当前进度。继续游戏将返回当前场景的{0}。"
+msgstr "保存当前进度。继续游戏将返回此处。\n{0}"
 
 msgid "slot.record"
 msgstr "槽位 {0} · {1}\n{2} · {3}"
+
+msgid "slot.record-place"
+msgstr "{0} · {1}"
+
+msgid "slot.exploring"
+msgstr "探索中"
+
+msgid "slot.in-battle"
+msgstr "战斗中"
+
+msgid "slot.place.unknown"
+msgstr "地点未知"
+
+msgid "slot.place.granseal-ruins"
+msgstr "格兰希尔废墟"
+
+msgid "slot.place.grans-countryside"
+msgstr "格兰斯郊野"
+
+msgid "slot.place.outside-granseal"
+msgstr "格兰希尔城外"
+
+msgid "slot.place.outside-new-granseal"
+msgstr "新格兰希尔城外"
+
+msgid "slot.place.east-of-new-granseal"
+msgstr "新格兰希尔城东"
+
+msgid "slot.place.western-parmecia"
+msgstr "帕尔梅西亚西部"
+
+msgid "slot.place.south-parmecia"
+msgstr "帕尔梅西亚南部"
+
+msgid "slot.place.outside-ribble"
+msgstr "里布尔村外"
+
+msgid "slot.place.outside-hassan"
+msgstr "哈桑城外"
+
+msgid "slot.place.east-shrine-approach"
+msgstr "东部神殿附近"
+
+msgid "slot.place.ribble-tree-chamber"
+msgstr "里布尔树下密室"
+
+msgid "slot.place.ancient-hall-approach"
+msgstr "古代大厅入口附近"
+
+msgid "slot.place.south-shrine"
+msgstr "南部神殿"
+
+msgid "slot.place.devils-head"
+msgstr "恶魔之首"
+
+msgid "slot.place.galam-drawbridge"
+msgstr "加拉姆吊桥"
+
+msgid "slot.place.ship"
+msgstr "船上"
+
+msgid "slot.place.at-sea"
+msgstr "海上"
+
+msgid "slot.place.mount-volcano"
+msgstr "火山"
+
+msgid "slot.place.elven-village"
+msgstr "精灵村"
+
+msgid "slot.place.outside-elven-village"
+msgstr "精灵村外"
+
+msgid "slot.place.fairy-woods"
+msgstr "妖精森林"
+
+msgid "slot.place.tactical-base"
+msgstr "战术基地"
+
+msgid "slot.place.road-to-yeel"
+msgstr "通往耶尔的道路"
+
+msgid "slot.place.galam-castle"
+msgstr "加拉姆城堡"
+
+msgid "slot.place.road-to-granseal"
+msgstr "通往格兰希尔的道路"
+
+msgid "slot.place.road-to-ribble"
+msgstr "通往里布尔的道路"
+
+msgid "slot.place.east-of-ribble"
+msgstr "里布尔村东"
+
+msgid "slot.place.southeast-desert"
+msgstr "东南沙漠"
+
+msgid "slot.place.road-from-hassan"
+msgstr "哈桑城外的道路"
 
 msgid "slot.level"
 msgstr "等级 {0}"
