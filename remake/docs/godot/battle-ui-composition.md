@@ -132,12 +132,14 @@ the production `sf2` rules and exited 1. Its receipt is retained. The corrected
 
 Copy [`silence-watch.json`](../../content/authored/silence-watch.json) to ignored
 scratch. Move Smoke to (3,1), set its strategy to `stay` and initial MP to 0,
-and append DISPEL 1 to Mage's spell list. Both starts were checked using ordinary
+and append DISPEL 1 to Mage's spell list. The starts were checked using ordinary
 managed session commands before launching Godot.
 
 | Witness | Controlled inputs | Ordinary actions |
 | --- | --- | --- |
 | `compact-reactions` | Mage starts at 20 HP. Main seed `0x000e1234`. Keep the fixture's agility and extra-action settings. | Mage attacks Smoke. Read both hit results and continue to Priest's Movement. |
+| `compact-heal-return` | Mage starts at 18 HP and agility 60. Priest has agility 100. Set Smoke's `extraRoundAction` to false. Main seed `0x00001234`. | Priest casts HEAL 1 on Mage. Confirm the cast, recovery and EXP. From Mage's Movement, open Main, cancel and quit. |
+| `compact-dispel` | Use the same 18 HP start and seed with Mage at agility 100 and Priest at 60. Smoke has no extra action. | Mage casts DISPEL 1 on Smoke as the first action. Confirm the cast, silence and EXP. From Priest's Movement, open Main, cancel and quit. |
 | `compact-heal-status` | Mage starts at 18 HP and agility 60. Priest has agility 100. Set Smoke's `extraRoundAction` to false. Main seed `0x00001234`. | Priest casts HEAL 1 on Mage. At the action's timed input, press Wait, send a held-key echo, release, press Wait again, then Confirm. Read and Confirm recovery. At Mage's next decision cast DISPEL 1 on Smoke, read the status result and continue to Priest's next movement. |
 
 Use the same Godot command as the connected outcome witness with the selected
@@ -158,22 +160,27 @@ HP write from 18 to 30.
 The first added launch failed to parse a multiline lambda. The next launch's
 counter receipt was red because the observer compared nested JSON floats
 directly with integer expectations. Reading the raw receipt with numeric
-normalization confirmed the counter and return above. The final launch
+normalization confirmed the counter and return above. The combined healing and status launch
 timed out after collecting the HEAL results. Preserve all three results.
 
-**Inferred.** The final observer applied its pre-Confirm delivery guard to
-the healing action's EXP reader. Only the action and recovery messages
-receive pre-Confirm delivery. Confirm owns the separate EXP acknowledgement.
-The probe now restricts that guard to the two relevant phases. The last
-receipt lacks a final phase sample, so it cannot identify the exact stalled
-phase at runtime.
+The combined observer also required pre-Confirm delivery at the EXP reader.
+Only the healing action and recovery readers receive that delivery. A fresh
+Confirm acknowledges EXP once its text is revealed and its last page is visible.
+The combined receipt omitted its timeout phase, so the exact stall remains **Unknown**.
 
-**Unknown.** Native HEAL return to player control and DISPEL presentation
-remain open. The managed direct start accepts both spells, publishes each
-payment and effect once, and returns to Priest with Smoke still silenced.
+**Confirmed in the independent native starts.** With stored Off and instant English
+text, all three readers per spell showed complete text over the board with zero
+close-up textures. HEAL's action and recovery reached timed input. Priest spent
+3 MP, Mage recovered 12 HP, and Priest gained 10 EXP. DISPEL showed
+`Smoke is silenced.` after Mage paid 5 MP. Smoke's status changed from 0 to
+`0x300`, and Mage gained 5 EXP. Each receipt contains one payment, target effect,
+award and action commit. The next player opened Main with a fresh Confirm and
+returned to Movement with Cancel. Both hosts exited through Menu → Quit.
+
 Separate observations for a second hit, dodge, drop, defeat, private soundtrack
-and Title Continue remain outside this evidence. The observer stayed within
-eight launches, 3 GiB peak memory, 8 MiB of receipts and 1 GiB retained.
+and Title Continue remain outside this evidence. The two independent starts
+used the last two of ten allocated launches and added 4,953 receipt bytes within
+the 8 MiB total, 3 GiB process peak and 1 GiB retained limits.
 
 ### Main Back and movement reselection
 

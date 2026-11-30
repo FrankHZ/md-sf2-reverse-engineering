@@ -4,6 +4,7 @@ const Nav = preload("res://probes/settings_navigation.gd")
 
 var action_tokens: Array = []
 var held_confirm_checked := false
+var split_spell := false
 
 func settings() -> Dictionary:
     var controls := host.find_child("SettingsView", true, false)
@@ -43,8 +44,9 @@ func _run() -> void:
         quit(2)
         return
     var outcome := OS.get_environment("SF2_OBSERVATION_EXPECT_OUTCOME")
-    if outcome in ["compact-reactions", "compact-heal-status"]:
-        await _run_compact_reactions(outcome == "compact-reactions")
+    if outcome in ["compact-reactions", "compact-heal-status", "compact-heal-return", "compact-dispel"]:
+        split_spell = outcome in ["compact-heal-return", "compact-dispel"]
+        await _run_compact_reactions(outcome)
         return
     var prefs := save_root.path_join(space).path_join("sf2-preferences/input.json")
     var legacy := FileAccess.get_file_as_bytes(prefs)
@@ -162,7 +164,7 @@ func _projection() -> Dictionary:
 func _record_effects(json: String) -> void:
     var result: Dictionary = JSON.parse_string(json)
     for event in result.observations:
-        if event.Kind in ["physical-first", "physical-counter", "hp", "mp", "status", "action-committed"]:
+        if event.Kind in ["physical-first", "physical-counter", "hp", "mp", "status", "action-committed"] or (split_spell and event.Kind == "exp"):
             var before = null if event.Before == null else int(event.Before)
             var after = null if event.After == null else int(event.After)
             facts.append([event.Kind, event.Actor.Value, before, after])
@@ -223,12 +225,15 @@ func _exercise_heal_wait(scene: Dictionary) -> void:
 func _read_action(next_actor: String) -> Array:
     var seen := {}
     var messages: Array = []
-    var deadline := Time.get_ticks_msec() + 12000
-    var last: Dictionary = {}
-    while Time.get_ticks_msec() < deadline:
+    var action_deadline := Time.get_ticks_msec() + 75000
+    var phase_deadline := action_deadline
+    var phase := ""
+    while Time.get_ticks_msec() < mini(phase_deadline, action_deadline):
         var state := _projection()
         var scene: Dictionary = state.scene
-        last = scene
+        if phase != str(scene.phase):
+            phase = str(scene.phase)
+            phase_deadline = Time.get_ticks_msec() + 18000
         if state.failure != null or scene.error != null:
             _check(false, "consumer failure: " + str([state.failure, scene.error]))
             return messages
@@ -243,27 +248,58 @@ func _read_action(next_actor: String) -> Array:
             # The reader delivers only the action and recovery messages before input.
             # An EXP or growth acknowledgement can deliver its own healing cursor.
             var healing_message: bool = scene.healing != null and scene.phase in ["ActionMessage", "ResultMessage"]
-            if scene.requiresAcknowledgement and state.pacing.reading and (not healing_message or scene.healing.Delivered):
+            if scene.requiresAcknowledgement and state.pacing.reading and scene.messagePanel.visible:
+                # Confirm reveals unfinished glyphs or pages before it can acknowledge a message.
+                if scene.visibleCharacters >= 0 and scene.visibleCharacters < scene.message.length():
+                    await process_frame
+                    continue
+                if scene.messagePanel.moreBelow:
+                    await Nav.tap(self, "confirm")
+                    continue
+                if healing_message and not scene.healing.Delivered:
+                    await process_frame
+                    continue
                 seen[scene.waitToken] = true
                 _check(scene.messagePanel.visible and not scene.message.is_empty(), "visible reader for " + scene.phase)
                 var timed: bool = scene.healing != null and scene.healing.AtTimedInput
                 var message := {"phase": scene.phase, "kind": scene.actionKind, "target": scene.reactionTarget,
                     "reaction": scene.reactionKind, "amount": scene.reactionAmount, "text": scene.message,
-                    "token": scene.waitToken, "timed": timed}
+                    "token": scene.waitToken, "timed": timed, "visibleCharacters": scene.visibleCharacters,
+                    "moreBelow": scene.messagePanel.moreBelow, "boardVisible": state.boardVisible,
+                    "compact": scene.compact, "closeUpTextures": scene.textureCount}
                 messages.append(message)
                 samples.append(message)
-                if timed and scene.phase == "ActionMessage":
+                if timed and scene.phase == "ActionMessage" and not split_spell:
                     await _exercise_heal_wait(scene)
                 await Nav.tap(self, "confirm")
             elif not scene.requiresAcknowledgement:
                 seen[scene.waitToken] = true
         await process_frame
-    samples.append({"label": "delivery-timeout", "phase": last.get("phase"),
-        "token": last.get("waitToken"), "healing": last.get("healing")})
+    if not split_spell:
+        var last: Dictionary = _projection().scene
+        samples.append({"label": "delivery-timeout", "phase": last.phase,
+            "token": last.waitToken, "healing": last.healing})
     _check(false, "bounded delivery to " + next_actor)
     return messages
 
-func _run_compact_reactions(counter_only: bool) -> void:
+func _check(ok: bool, message: String) -> void:
+    super._check(ok, message)
+    if not ok and split_spell:
+        var board := _board() if is_instance_valid(view) else {}
+        var scene: Dictionary = board.get("scene", {})
+        samples.append({"label": "failure", "reason": message, "phase": scene.get("phase"),
+            "token": scene.get("waitToken"), "healing": scene.get("healing"),
+            "message": scene.get("message"), "reader": scene.get("messagePanel"),
+            "stage": board.get("stage"), "actor": board.get("actor"), "effects": facts.duplicate(true),
+            "sessionError": board.get("failure"), "sceneError": scene.get("error")})
+        _save_spell_receipt()
+
+func _save_spell_receipt() -> void:
+    var file := FileAccess.open(OS.get_environment("SF2_EXPLORATION_OBSERVATION_OUTPUT"), FileAccess.WRITE)
+    file.store_string(JSON.stringify({"passed": failures.is_empty(), "failures": failures, "samples": samples}, "  "))
+    file.close()
+
+func _run_compact_reactions(outcome: String) -> void:
     root.size = Vector2i(1920, 1080)
     host = (load("res://Main.tscn") as PackedScene).instantiate()
     root.add_child(host)
@@ -275,18 +311,86 @@ func _run_compact_reactions(counter_only: bool) -> void:
         super._finish()
         return
     var preferences: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
-    var first := "mage" if counter_only else "priest"
+    var first := "mage" if outcome in ["compact-reactions", "compact-dispel"] else "priest"
     if preferences.applied.BattleAnimations or not _at_movement(first, 1):
         _check(false, "cold host uses persisted Off at the declared first turn")
         super._finish()
         return
     view.connect("SessionResultObserved", _record_effects)
-    if counter_only:
+    if split_spell:
+        samples.append({"label": "cold-store", "actor": first, "battleAnimations": preferences.applied.BattleAnimations})
+        await _observe_single_spell(outcome == "compact-heal-return")
+    elif outcome == "compact-reactions":
         await _observe_counter()
     else:
         await _observe_heal_status()
     samples.append({"label": "effect-publications", "rows": facts})
+    if split_spell and failures.is_empty():
+        await _quit_from_movement()
+        if failures.is_empty():
+            return
     super._finish()
+
+func _observe_single_spell(heal: bool) -> void:
+    var caster := "priest" if heal else "mage"
+    var target := "mage" if heal else "smoke"
+    var spell := "heal" if heal else "dispel"
+    var next_actor := "mage" if heal else "priest"
+    if not await _commit_attack_or_spell(target, spell, 0 if heal else 1):
+        return
+    var messages := await _read_action(next_actor)
+    if not failures.is_empty():
+        return
+    if not _at_movement(next_actor, 1):
+        _check(false, "expected the next player's first-round Movement")
+        return
+    var award := 10 if heal else 5
+    var lines := []
+    for message in messages:
+        lines.append([message.phase, message.text])
+    var result_line := "Recovery for Mage: 12 HP." if heal else "Smoke is silenced."
+    var cast_line := "Priest casts HEAL, level 1." if heal else "Mage casts DISPEL level 1."
+    _check(lines == [
+        ["ActionMessage", cast_line],
+        ["ResultMessage", result_line],
+        ["RewardMessage", "%s gains %d EXP." % [caster.capitalize(), award]]
+    ], "read and confirmed the cast, target result and EXP in order")
+    if heal:
+        _check(messages.size() >= 2 and messages[0].timed and messages[1].timed,
+            "HEAL action and recovery each reached timed input")
+    else:
+        var smoke: Array = _board().statuses.filter(func(actor): return actor.actor == "smoke")
+        _check(smoke.size() == 1 and int(smoke[0].status) == 768, "Smoke is silenced at Priest's Movement")
+    var effect := ["hp", target, 18, 30] if heal else ["status", target, 0, 768]
+    _check(facts == [["mp", caster, 20, 17 if heal else 15], effect,
+        ["exp", caster, 0, award], ["action-committed", caster, null, null]],
+        "one spell payment, target effect, award and commit")
+    await Nav.tap(self, "confirm")
+    var board := _board()
+    samples.append({"label": "fresh-confirm", "actor": board.actor, "stage": board.stage, "page": board.menu.page})
+    _check(board.failure == null and board.actor == next_actor and board.stage == "ActionChoice" and
+        board.menu.page == "Main", "next actor opens the ordinary action menu")
+    await Nav.tap(self, "cancel")
+    _check(_at_movement(next_actor, 1), "Cancel returns to that actor's Movement")
+
+func _quit_from_movement() -> void:
+    if not await choose_system("Quit"):
+        return
+    var slots := host.find_child("SaveSlotView", true, false)
+    if slots == null or JSON.parse_string(slots.call("ReadSaveObservationJson")).state != "confirm-quit":
+        _check(false, "ordinary Quit confirmation is open")
+        return
+    await Nav.tap(self, "down")
+    var choice: Dictionary = JSON.parse_string(slots.call("ReadSaveObservationJson"))
+    if choice.selected != 1:
+        _check(false, "ordinary Quit choice selected")
+        return
+    samples.append({"label": "quit", "state": choice.state, "selected": choice.selected})
+    _save_spell_receipt()
+    await Nav.tap(self, "confirm")
+    for frame in 30:
+        await process_frame
+    _check(false, "ordinary Quit did not exit the host")
 
 func _observe_counter() -> void:
     if not await _commit_attack_or_spell("smoke"):

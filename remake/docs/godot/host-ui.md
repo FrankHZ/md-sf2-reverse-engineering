@@ -128,8 +128,9 @@ Open **Settings → Gameplay aids → Battle animations**. Apply saves the selec
 and makes it available to the next action scene. Back or Cancel without Apply
 discards the draft. Reset Gameplay aids or Reset all stages the default, On.
 Preferences saved before this option default to On when the field is absent.
-A separate Godot process loaded Off from the ordinary store after Apply and
-presented a compact action from the controlled battle start.
+Separate Godot processes loaded Off from the ordinary store after Apply.
+With HEAL and DISPEL each used as the first action, the host returned control
+to the next player, accepted a fresh action-menu selection and exited through Quit.
 
 Battle Settings opens at a settled movement decision. When action playback
 ends, the scene clears its sprite and effect bindings before control returns.
