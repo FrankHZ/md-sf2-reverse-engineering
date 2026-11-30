@@ -1,6 +1,7 @@
 # Campaign field Search
 
-This Standard content slice covers optional searches in the connected campaign. Its latest scope is the five maps from Hassan and the shrines through Harpy Pond. The ordinary input witness ends at collection, repeat, and the supported save and re-entry routes.
+This document covers optional search in the connected campaign. The ordinary input witnesses cover
+empty feedback, item collection, repeats and the named save and re-entry routes.
 
 At ordinary field control, open the field menu and choose **Search** while facing the tile. Confirm also searches when there is no one to talk to. Close the result to move again. A full party can leave the item, free a slot and search again. During departure dialogue, choices, warps and battle entry, the current scene owns the input.
 
@@ -147,6 +148,167 @@ Reproduce the five-map slice from the [registered runner below](#hassan-through-
 | Continue in Ribble after the mayor, F708 | The same shop and door give 424/434. The quiet well and hollow tree still give the earlier responses. Enter through (25,12), then face Up from (24,9) for all four diary lines. Face Up from (20,15) and Search to receive Mithril at (20,14), set F145 and obtain the empty response on repeat. |
 
 **Confirmed (static only).** The well's F802 Yes branch waits a second 50 ticks before the splash and dry-well line 4096. No/cancel jumps over both sounds and both possible results. The F702-set arm inside the older lunch callback is distinct from the ordinary F702-table result. The F731-set tree response, remaining book/sign/paper tiles and alternate coordinates of shared callbacks are source and compiled-content checks. The Bright Honey (F144), Healing Seed (F141) and chests (F210 Angel Wing, F211 Healing Drop) have selected placements. The Antidote barrel at (7,15), F209, also has the matching terrain marker. The F702 walking probe entered its house at (3,20) but did not reach the tile beside the barrel. **Unknown:** natural access to the later F802 and F731 outcomes within the current campaign, and original runtime timing.
+
+## Empty-table admission after Battle23
+
+[Issue #2511](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2511) is a **Standard**
+content slice. It restores explicit Search at ordinary control in the burrow and the walking
+Map68 setup. Acceptance covers the compiled tables, the Battle23 victory-to-field handoff, menu
+feedback and return to input, repeated empty searches, and the saved field visit. The slice
+uses the existing item, description, input ownership and v6 persistence rules.
+
+**Confirmed (static).** In the pinned USA source, `FieldMenu/@SearchAction` clears `d6`.
+`ProcessPlayerAction` sets `d6=1` when Confirm finds no entity. `CheckArea` first checks the
+working tile's object marker, then the area's description handler. With neither match, the
+menu call displays text IDs 423 and 412 and closes the window. The shortcut call returns zero
+and its caller opens the field menu. Item-marked tiles and handled descriptions take their
+own paths. The current Godot no-entity Confirm also dispatches `new Search()`, whose default
+is `FromMenu=true`. The managed `Search(false)` command follows the no-hit return branch.
+Source-faithful shortcut mapping in the adapter is outside this slice. [Original control and
+provenance](../../../docs/research/world/field-search-control.md) ·
+[Remake Confirm dispatch](../../game/src/Exploration/ExplorationSessionView.cs) ·
+[FieldSearch command](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldSearch.cs)
+
+### Selected setup audit
+
+**Confirmed (static).** The accepted `elven-village-v1` world has 54 retail map bodies and
+98 corresponding compiled setups, counting each default and every installed variant in
+`setups`. A setup pointer alone does not count as installed. Of the 98, 75 have at least one
+Search record, 18 have a Search object with all three tables empty and five lack a Search
+object. All 98 have a null input program. The additional `voyage-sea` body is a synthetic
+voyage transition and has no retail setup or Search table. Keep script, choice and battle
+ownership separate from the presence of a table. [Private selection](../../content/private/pre-voyage-opening.json) ·
+[Map setup selectors](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/mapsetups.asm)
+
+| Base category | Compiled setups | Evidence and admission |
+| --- | --- | --- |
+| Search object with no descriptions, chests or loose items (18) | Map21 default/F501/F609/F506, Maps57, 60, 58, 73, 72, 69 and 71 defaults, Map52 default/F512, Map61 default/F729, Map26 default, Map34 default/F784 | The empty tables admit menu Search when the field owns input. Map26 is the ordinary-control comparison. |
+| Missing (3) | Map27 default/F523, Map68 default | Both Map27 populations share the bare-return description handler. Map68 also has a bare-return handler. Both maps' chest and loose-item tables are terminator-only. Relevant existing walking routes include the burrow entrance and completed cave and the Map68 approaches to Elven Village and the mine. The candidate admits all three setups with empty source-compiled tables. |
+| Missing (1) | Map24 default | The installed visit starts the Fairy Woods invitation. No/Cancel returns to Map23 and Yes enters Battle44. The two retail chest records do not establish a free-field route in this challenge. The production GameSession's choice has no field input or Search. |
+| Missing (1) | Map49 default | The normal Kraken route selects Battle16. The original has no fixed setup, both reward tables are empty and first victory returns on the raft to Map69. The original repeat-return fallback consumes `ms_Void`. A settled ordinary Map49 Search route in this remake remains **Unknown**. |
+
+[Map27 source tables](https://github.com/ShiningForceCentral/SF2DISASM/tree/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map27) ·
+[Map68 source tables](https://github.com/ShiningForceCentral/SF2DISASM/tree/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map68) ·
+[Burrow return](willard-burrow-battle23.md#post-victory-menu-search) ·
+[Map68 walking return](battle19-village.md#return-after-creed) ·
+[Fairy Woods](fairy-woods.md#flow-and-deliberate-variation) ·
+[Kraken repeat return](../../../docs/research/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md)
+
+The [candidate producer](../../../src/sf2tool/remake_field_search_content.py) applies the
+existing Search compiler to just these three setups in the accepted world. A full rebuild of
+the earlier chapter selection would discard later mounted content. The candidate changes
+only the three Search objects and adds their pinned source provenance to `world.json`.
+It shares the other 172 immutable gameplay members through hard links. It uses the selected
+Chinese catalog with 2,383 messages and 204 names. The production reader admits all 27
+encounters, including Battle44. Media selection is a separate main-gate decision.
+
+### Observation and reproduction
+
+**Confirmed (live Godot).** The zh-CN observation started on a controlled, legal Battle23
+retry at Map26 (59,4). One step south reached (59,5), where the ordinary field menu gave
+423/412 with no reward. Two ordinary Up inputs reached Battle23 through the cave warp.
+The existing auto-victory setting supplied one result to the actual `GameSession` victory
+consumer. That consumer cleared F423, retained F473/F781, set F523 and returned to
+Map27 (27,19), Down. Two separate menu Searches displayed 423/412 without localization
+fallback, owned input until dismissed, and preserved position, party, item custody, gold
+and flags. The ordinary system menu wrote a v6 slot and returned to the field. This run
+supplied the prior retry state and victory result without replaying combat.
+
+**Confirmed (production managed reader and session).** With the same controlled retry,
+the accepted base reproduced disabled Search in the F523 setup. The candidate enabled
+Search in both Map27 setups and walking Map68. The Battle23 input and Map24 invitation
+excluded field Search. The production restore of the actual native v6 slot settled at
+Map27 (27,19), Down. Immediate recapture matched the entire decoded gameplay payload.
+Two managed menu Searches returned 423/412 and preserved all flags, party items and
+custody, gold and original slot bytes.
+
+**Confirmed (native cold landing), Unknown (native post-Continue Search).** A fresh process
+used the title/Witch Continue flow and reached settled Map27 from the native v6 slot. The
+observer stopped before the cold menu Search when its combined check compared live integer
+flags with JSON-decoded float flags. Godot compares array element types strictly. The
+corrected observer converts the saved IDs to integers and reports victory flags, all flags
+and gold independently. It awaits a fresh native run. The first two game attempts
+established a missing observer start file and an incorrect field-menu key, corrected before
+the passing fresh run. The process logs also record ObjectDB warnings. Original natural
+Search reach and hardware presentation remain **Unknown**. [Godot JSON numeric parsing](https://github.com/godotengine/godot/blob/ed1daf0bf/core/io/json.cpp#L372-L378) ·
+[Array equality](https://github.com/godotengine/godot/blob/ed1daf0bf/core/variant/array.cpp#L130-L153) ·
+[Variant equality](https://github.com/godotengine/godot/blob/ed1daf0bf/core/variant/variant.cpp#L3039-L3045)
+
+Use the registered inputs and the [locked Debug adapter](../development-and-verification.md#locked-net-workflow)
+in a review checkout. Choose fresh ignored `$trial` and owned external `$run` directories.
+The producer checks the canonical import and pinned upstream. Apply the standard media
+bindings first and replace only the gameplay world path. Keep the candidate's linked
+members read-only.
+
+```powershell
+. ./local/private-inputs.ps1
+$shared = $env:SF2_SHARED_INPUT_ROOT
+$upstream = Join-Path (Split-Path -Parent $shared) 'upstream/SF2DISASM'
+$base = Join-Path $shared 'media/gameplay/elven-village-v1'
+$canonical = Join-Path $shared 'derived/canonical-map-import.json'
+uv run --locked python -m sf2tool.remake_field_search_content --base $base `
+  --upstream $upstream --canonical $canonical --output "$trial/gameplay"
+
+$bindings = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json -AsHashtable
+foreach ($binding in $bindings.GetEnumerator()) {
+    [Environment]::SetEnvironmentVariable($binding.Key, $binding.Value)
+}
+$env:SF2_PRIVATE_EXPLORATION_CONTENT = "$trial/gameplay/world.json"
+$flags = @(0..14) + @(32..43) + @(458..472) + @(508..522) +
+    @(64,65,69,80,411,423,473,700,701,702,705,706,707,710,712,713,714,715,716,718,
+      725,728,729,730,732,751,774,776,777,778,779,780,781,799)
+@{start = @{
+    map = 'map-26'; position = @{x = 59; y = 4}; player = 'entity-0'
+    facing = 1; speed = 32; flags = @($flags | Sort-Object -Unique)
+}} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath "$trial/start.json" -Encoding utf8
+
+$env:SF2_SAVE_ROOT = "$run/saves"
+$env:SF2_SAVE_NAMESPACE = 'issue2511-review'
+$prefs = New-Item -ItemType Directory "$env:SF2_SAVE_ROOT/$env:SF2_SAVE_NAMESPACE/sf2-preferences"
+'{"formatVersion":1,"language":"zh-CN","runInBackground":true,"debugAutoVictory":true}' |
+    Set-Content -LiteralPath "$prefs/input.json" -Encoding utf8
+$env:SF2_HOST_UI_START = "$trial/start.json"
+$env:SF2_HOST_UI_CASE = 'fresh'
+$env:SF2_HOST_UI_OUTPUT = "$run/fresh.json"
+$probe = 'res://probes/engine_field_search_admission_observation.gd'
+& $env:GODOT_BIN --headless --audio-driver Dummy --path remake/game --check-only --script $probe
+& $env:GODOT_BIN --headless --audio-driver Dummy --path remake/game --script $probe
+```
+
+For `cold`, use the same disposable namespace in a new process with a new output and TEMP
+directory. Read the receipt and Godot errors as well as the exit code. To repeat the managed
+slot check, load slot 1 with `OpeningSaveJson.ReadRecord` and pass it and the configured
+`OpeningRestoreReader` to `SaveRecordRestore.Restore`. Recapture with
+`GameSession.CaptureFieldSnapshot`, compare decoded `data`, then submit `Search` and
+`Acknowledge` twice through `GameSession`.
+
+To reproduce the denominator, enumerate the prepared baseline's defaults and installed
+variants directly before applying the candidate. The synthetic transition is excluded.
+
+```powershell
+@'
+from collections import Counter
+from pathlib import Path
+import json
+import sys
+
+world = json.loads(Path(sys.argv[1]).read_bytes())["world"]
+counts = Counter()
+for row in world["maps"]:
+    if not row["id"].startswith("map-"):
+        continue
+    for setup in (row, *row.get("setups", [])):
+        search = setup.get("search")
+        kind = "missing" if search is None else (
+            "populated" if any(search[key] for key in ("chests", "otherItems", "descriptions"))
+            else "empty"
+        )
+        counts[kind] += 1
+        if kind == "missing":
+            print(row["id"], setup["id"], setup.get("input"))
+print(counts)
+'@ | uv run --locked python -X utf8 - "$base/world.json"
+```
 
 ## Reproduce
 

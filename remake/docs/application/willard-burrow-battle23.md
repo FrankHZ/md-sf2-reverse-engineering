@@ -161,6 +161,23 @@ timing/audio parity and original SRAM remain **Unknown**. This is automated ordi
 acceptance, not a claim of human play or visual review. Broader services, Map33 restoration and
 recruitment remain outside this chapter.
 
+## Post-victory menu Search
+
+The victory handoff's F523 setup supports explicit field-menu Search on ordinary input.
+The default cave and completed cave share a return-only description handler and empty item
+tables. On an unmarked tile the menu displays text IDs 423/412 and restores walking control.
+[Source, candidate and reproduction](campaign-field-search.md#empty-table-admission-after-battle23)
+
+**Confirmed (controlled retry, native).** From the Floor World retry state, ordinary Up input
+entered Battle23 through the cave door. The existing auto-victory setting supplied the result.
+The ordinary return reached Map27 (27,19), Down, with F473/F523/F781 set and F423 clear.
+Two menu Searches displayed the Chinese response without fallback and preserved gold, party
+items, custody and all flags. The ordinary Save wrote a v6 record. Title Continue in a new
+Godot process reached settled Map27. The observer's numeric flag comparison stopped that run
+before its cold menu Search. The production managed restore of the same v6 slot reproduced the
+full gameplay payload and successfully repeated Search. The corrected native cold Search
+observation remains **Unknown**.
+
 ## Prepared AQUA2 presentation
 
 [AQUA delivery #2315](../godot/spell-presentation.md#aqua-family-playback-2315) binds
