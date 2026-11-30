@@ -315,6 +315,23 @@ about 2.8 seconds and about 1.03 GB peak working set. Lane logical inventory was
 including failures, builds, environment and retry. Native FLAME observation sampled 1,520,427,008
 bytes peak working set; compact external receipts remained below 16 MiB. No export was made.
 
+**Confirmed reproducibility:** the committed producer at
+`95e9c300248bf8c4fc9bfa6a9b4db20395c27990` was invoked once through the module command above
+with the same fixed predecessor, registered inputs and prepared encounter/field-death scene,
+targeting a previously absent `candidate-final-fresh` directory in the assigned lane scratch.
+It exited 0 in 3.02 seconds, with all copy, source and budget checks enabled and no post-build
+patch. Its report contains 14 new programs, 28 encounters, 2,387 catalog texts and 206 names.
+The complete relative file set and streaming byte comparison against the native-tested v2
+matched all 178 files and 398,295,618 bytes: no missing, extra or different files. World remains
+113,588,655 bytes, scene 6,867,252 bytes and catalog 238,520 bytes. Those three changed outputs
+are independent files, not links to the previous candidate or their registered inputs.
+The fresh directory is the delivery candidate; v2 remains the runtime byte witness and the
+rejected pre-deduplication world remains retained. Exact equality permits reuse of the existing
+reader, GameSession and native evidence without another run. Full-checkout logical inventory
+was 1,562,350,348 bytes before and 1,960,647,629 bytes after this fresh preparation, below 2 GiB;
+free space before preparation was 42,751,115,264 bytes. The private reproduction receipt records
+the exact command, commit, exit, file comparison and independent-file checks.
+
 The controlled predecessor is current-format Pacalon Map2 (21,30) Down, joined/active members
 0–11, source-initialized carried roster/loadouts, 5,000 gold and town refuge Map2. F399, F65/67/68,
 F451–476 and F501–526 are held; F530/F427/F477/F527 are clear. Initial controlled RNG inputs are
