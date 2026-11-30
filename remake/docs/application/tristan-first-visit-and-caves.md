@@ -7,15 +7,14 @@
 ## Agreement and evidence
 
 High rigor follows the Issue's scope agreement because one visit couples field programs,
-commerce, carried battle capabilities, presentation and cold Continue. Phase B's candidate
-acceptance starts at the selected Battle28 journey's east doorstep, covers F530-clear Tristan
+commerce, carried battle capabilities, presentation and cold Continue. The accepted [formal pair](#formal-selected-pair)
+starts at the selected Battle28 journey's east doorstep, covers F530-clear Tristan
 services and ordinary walking through Map35, and ends on the cave side of the two shrine exits
 with an explicit, localized chapter boundary and a way back. Rain-state Tristan, Skreech,
-Map0 exploration, Battle29 and the shrine interior belong to later slices. The selected pair
-and player state stay under their current owners.
+Map0 exploration, Battle29 and the shrine interior belong to later slices. Formal selection is separate from installation into a running player session.
 
-**Confirmed:** at accepted commit `1bbef1cbcc94c95eecbc227b9193ff507f4d6199` the [selected pair](battle28-bridge.md#formal-selected-pair)
-is `battle28-v1` and `campaign-zh-cn-battle28-v1`. The format-2 world has gameplay revision 4,
+**Confirmed:** the retained [predecessor pair](battle28-bridge.md#formal-selected-pair),
+accepted at `1bbef1cbcc94c95eecbc227b9193ff507f4d6199`, is `battle28-v1` and `campaign-zh-cn-battle28-v1`. The format-2 world has gameplay revision 4,
 57 map definitions, 1,412 programs, 4,271 English texts and 28 additional encounters. Its paired
 catalog has 2,444 text rows and 207 names. Map74 row 2 is still a frontier. Maps 15, 35 and 0
 and encounter 29 are absent. Retain Map74's accepted bridge rows 3/4, zone programs, search,
@@ -35,6 +34,33 @@ own the original behavior.
 used static source and compiler inspection. The candidate observations below are remake
 consumer evidence, not original runtime evidence or permission to distribute private content.
 
+## Formal selected pair
+
+The [selection](../content/metadata/selection.json) pairs `media/gameplay/tristan-v1` with
+`media/display-catalog/campaign-zh-cn-tristan-v1`. Opening `hd-v1` and entry `witch-v1`
+retain their prior selection. The reproduction recipe below deliberately consumes the retained
+Battle28 predecessor, not this successor.
+
+**Confirmed:** all 183 gameplay files and the separate catalog match the accepted fresh
+candidate byte for byte. The 182 unchanged members reuse immutable canonical predecessor files;
+the world and catalog are independent regular files, allocating 115,415,781 new bytes. The roles
+have no directory links. All 12 Debug bindings and 210 Windows delivery inputs resolve within
+canonical media. Delivery totals 444,852,655 bytes, with only the world/catalog payloads changed;
+the public metadata projection has 2,884 rows. Repeating the read-only comparison requires no
+new publication bytes. All 2,444 predecessor text rows and 207 names retain values and order.
+
+With producing checkout scratch unavailable, the actual campaign and product readers accept
+the published pair: 59 maps, 29 encounters, 2,466 texts / 209 names, zero catalog diagnostics.
+Actual GameSession input enters Map15 from Map74(52,21); product-policy field capture is allowed.
+The prior native cave slot restores on the published inputs with exact visit, party and register
+recapture, returns Empty from Search and restores ordinary input; the slot bytes remain unchanged.
+This is a published-input consumer check, not a new native run, Windows export or player install.
+The earlier cold native displacement limitation below remains unchanged.
+
+Rollback selects both `battle28-v1` and `campaign-zh-cn-battle28-v1` with their matching metadata
+projection. Those retained roles lack Maps15/35 and cannot restore saves made there; use a compatible
+earlier slot. Map0/Battle29, rainy Tristan/Skreech and overworld Wing #2542 remain outside acceptance.
+
 ## Phase B candidate and acceptance
 
 The [Phase B dispatch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2531#issuecomment-7290976687)
@@ -44,8 +70,8 @@ replaces only Map74 event2, and appends one authored English boundary. Its paire
 21 source-matched translations, that boundary and names39/79. The candidate has 59 maps,
 1,429 programs, 29 encounters including the root, and 2,466 catalog texts / 209 names.
 Opening and entry roles remain the selected inputs. Battle29, F530-set/Skreech, overworld
-Wing [#2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542), publication and
-selection remain outside this slice.
+Wing [#2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542) remain outside this slice.
+Publication is accepted separately in the formal pair section above.
 
 **Confirmed:** `candidate-final-fresh` was made from a nonexistent directory by the producer
 committed in `8458d271`, with no JSON patching. Its world is 115,169,697 bytes; the paired
@@ -144,19 +170,17 @@ h4-comparison-build, engine-unit, adapter-build and research-public. CI runs tho
 scope selection; the three standalone tool builds are CI checks, not additional local runtime
 observations. Exact-head CI is recorded in the Draft PR, separately from local results.
 
-Until independent acceptance, `local/issue2531-implementation/` retains the producer pilot,
-fresh result/comparison, managed driver and logs, native observer and failure reports. Managed
-commands use `sdk.py run --project ../local/issue2531-implementation/managed/Probe.csproj
---configuration Release -- <managed-directory> <group>` under loaded configuration; groups
-`services`, `travel`, `persistence`, `equipment`, `firstuse`, `closure` name the matrix above.
-Final no-group admission reads the fresh pair. The driver performs real consumer commands,
-not tests of a validator or substituted production branch.
+The isolated acceptance driver exercised the `services`, `travel`, `persistence`, `equipment`,
+`firstuse` and `closure` groups described above through actual consumer commands. Future checks
+should use the published pair with `OpeningNewGameReader`, `DisplayCatalogReader` and
+`GameSession.Start` / `RestoreField`, and reconstruct the bounded legal states from the matrices
+below. The producer recipe is independent of retired implementation scratch.
 
-External task children `town`, `town-retry`, `caves`, `cold`, `stock` are stopped and released
-for main-gate review and later cleanup; cold reused only the caves journey's dedicated save
-root. No ongoing consumer or long-term retention is requested. All331 newly imported UID
-sidecars are preserved byte for byte under checkout scratch, with an exact manifest. Main-gate
-owns independent integration, formal selection and cleanup; this candidate changes none of them.
+All five native task children (`town`, `town-retry`, `caves`, `cold`, `stock`) and their consumers
+are released. Cold reused only the caves journey's disposable save namespace. Main-gate removes
+the accepted task scratch, import sidecars and released runs after publication review; no
+long-term retention or player-data cleanup is requested. Completed failures and evidence limits
+remain documented above and in the accepted implementation review.
 
 
 ## Tristan entry, setup and callbacks
