@@ -266,6 +266,16 @@ a fresh task; a test rerun, correction, PR update or compaction does not. Main-g
 but its planning and acceptance state must be recoverable from Issues, PRs and repository owners.
 Main-gate-authored changes still require another independent reviewer.
 
+For a newly dispatched Issue, prefer a new independent worker chat over an in-thread subagent
+or a continuing role chat. Reuse an available isolated checkout after its previous writer has stopped
+and post-merge cleanup has completed; a fresh chat does not require a fresh worktree or installation.
+Keep corrections for the same outcome with its executor. Use an in-thread subagent for a bounded
+supporting task when authorized, not as an unannounced substitute for the accountable worker chat.
+Existing assigned executors may finish their current slices without migration solely for this rule.
+Choose a supported completion-reporting route at dispatch. A child-to-ancestor chat-tool rejection
+must be reported through the supported agent channel; do not retry it or treat a queued agent message
+as proof that an idle main-gate was resumed. Apply the completion-intake limitation below.
+
 #### Dispatch and Execution
 
 Before dispatch, main-gate checks the Issue's [product constraint](#product-constraint-workflow),
