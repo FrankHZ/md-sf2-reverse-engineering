@@ -15,6 +15,8 @@ challenge is untimed. No and a fresh Cancel at the choice return to Map23 (30,24
 Yes sets F444 and requests the source battle entry. Battle44 retains all fifteen enemy
 placements, fourteen regions (including the triangle), STARTING/HIDDEN/literal3 modes,
 and Bubbling Ooze's leader completion. It does not require all enemies to appear or die.
+Both village setups in the [post-Creed pair](battle19-village.md#return-after-creed) use the
+same Map24 entry. Declining returns to the village population selected by F762.
 
 Victory sets F544 through the ordinary outcome. The authored result acknowledges completion,
 clears F544 for another attempt and returns to the village at (30,24), Left. Defeat and paid

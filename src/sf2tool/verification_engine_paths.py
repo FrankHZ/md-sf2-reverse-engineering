@@ -76,6 +76,7 @@ REMAKE_PRODUCER_PATHS = frozenset(
         "src/sf2tool/remake_exploration_programs.py",
         "src/sf2tool/remake_hassan_content.py",
         "src/sf2tool/remake_fairy_woods_content.py",
+        "src/sf2tool/remake_elven_village_content.py",
         "src/sf2tool/remake_tactical_base_content.py",
         "src/sf2tool/remake_exploration_scene.py",
         "src/sf2tool/remake_exploration_view.py",
