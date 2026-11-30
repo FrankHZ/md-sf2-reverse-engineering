@@ -3,7 +3,7 @@ using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Content.Scenarios;
 
-// Finite modern copy/disclosure for the admitted opening through departure. Not quest state.
+// Finite modern disclosure rules for the admitted opening through departure.
 internal static class PrivateFieldGuidance
 {
     private static readonly int[] TravelMaps = [3, 19, 20, 21, 40, 57, 66, 5, 43, 17, 16, 18, 60, 58];
@@ -23,13 +23,8 @@ internal static class PrivateFieldGuidance
             OriginalMapTraversalArea? area = null, int? companion = null)
         {
             if (!world.Maps.TryGetValue(new($"map-{map}"), out var content)) return;
-            var setups = content.Setup is null ? new MapSetupId?[] { null } :
-                new MapSetupId?[] { content.Setup.DefaultSetup }.Concat(content.Setups.Keys.Select(id => (MapSetupId?)id));
-            var needs = System.Array.AsReadOnly(required);
-            var excludes = System.Array.AsReadOnly(forbidden.Concat([700, 999]).Distinct().ToArray());
-            foreach (var setup in setups)
-                rules.Add(new(content.Map, setup, needs, excludes, null, "guidance." + goal, companion,
-                    "guidance." + destination, "guidance." + next, area));
+            AddRules(rules, content, required, forbidden.Concat([700, 999]).Distinct().ToArray(),
+                goal, destination, next, area, companion);
         }
         void Travel(int[] required, int[] forbidden, string goal, string destination, Func<int, string> next)
         { foreach (int map in TravelMaps) Add(map, required, forbidden, goal, destination, next(map)); }
@@ -105,7 +100,21 @@ internal static class PrivateFieldGuidance
         }
         Add(4, [507, 74, 640, 624], [], "reach-docks", "granseal-docks", "east-safe-exit");
         Add(44, [507, 74, 640, 624], [], "board-ship", "granseal-docks", "dock-man");
+        PrivatePostVoyageGuidance.Bind(world, rules);
         return rules.AsReadOnly();
+    }
+
+    internal static void AddRules(List<FieldGuidanceRule> rules, ExplorationMapDefinition map,
+        int[] required, int[] forbidden, string goal, string destination, string next,
+        OriginalMapTraversalArea? area, int? companion)
+    {
+        var setups = map.Setup is null ? new MapSetupId?[] { null } :
+            new MapSetupId?[] { map.Setup.DefaultSetup }.Concat(map.Setups.Keys.Select(id => (MapSetupId?)id));
+        var needs = Array.AsReadOnly(required);
+        var excludes = Array.AsReadOnly(forbidden);
+        foreach (var setup in setups)
+            rules.Add(new(map.Map, setup, needs, excludes, null, "guidance." + goal, companion,
+                "guidance." + destination, "guidance." + next, area));
     }
 
     private static string TowerLeg(int map) => map switch

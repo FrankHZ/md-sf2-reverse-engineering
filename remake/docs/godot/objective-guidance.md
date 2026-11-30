@@ -1,4 +1,4 @@
-# Optional pre-voyage text guidance
+# Optional campaign text guidance
 
 This is the current implementation and coverage owner for
 [#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578).
@@ -12,8 +12,8 @@ retain their original acceptance records in Git. Human acceptance stays in #1578
 Deliver a useful current objective and next step during every supported main-story
 free-control segment. Choose text precision from the disclosed story. Include ordinary detours,
 defeats, EGRESS, revisits, eligible Continue and the dock decision. Do not make optional recruitment mandatory.
-Current coverage ends when boarding clears the aid. Future chapters can extend authored text
-where needed. They require no destination marker coordinates or per-map marker coverage.
+The pre-voyage rules end at boarding. The successor rules cover the currently playable journey
+through first-visit Pacalon. Neither range uses destination markers.
 
 The [visual language](ui-design-language.md), F7 field controls and existing Modern guidance setting
 remain in force. The [design agreement](modernization-design.md#optional-objective-and-destination-guidance-1578)
@@ -29,7 +29,7 @@ no coverage; ambiguity never selects the first rule. It changes no clock, RNG, r
 party, flags or saves. Ordinary motion retains the aid; dialogue, automatic scenes, battle, services,
 stopped scenes and host/window owners hide it. Return/Continue recompute from current state.
 
-`PrivateFieldGuidance` owns the finite story rules and copy keys.
+`PrivateFieldGuidance` binds the pre-voyage rules. `PrivatePostVoyageGuidance` owns the post-voyage rules.
 The generic query contains no campaign map/flag constants. Variant setup identity is selected with
 the existing admitted `MapSetupSelector`; source maps without setup selectors are supported.
 Optional content areas distinguish packed home/school rooms and prison/tunnel/kitchen on the same
@@ -42,7 +42,8 @@ Later source completion dominates earlier tasks, including on detours and EGRESS
 and current follower presence do not gate the castle/tower goal. Astral’s F620, royal disclosure
 F621 and reached tower intro F457 independently establish tower knowledge; none becomes a new
 mandatory companion or conversation gate. F74 clearing at boarding removes
-the aftermath rules immediately; F700 prevents a later save/revisit reviving any earlier rule.
+the aftermath rules immediately; F700 prevents a later save/revisit reviving any earlier rule
+and establishes the earliest post-voyage phase.
 
 ## Actual coverage and precision
 
@@ -93,7 +94,7 @@ reached story supports. `Fnnn` identifies internal story flags.
 | Quake town after F624 | Reach Granseal docks through the safer east exit. | Source717–720 disclose the ship and east route. |
 | Docks F507/F74/F640/F624 | Depart by ship; speak with the man beside the ship. | Actual actor138/old-man handler. |
 | Docks No/cancel/revisit | Same disclosed goal; usable field requery. | No departure consumed, no new choice ledger or auto-acceptance. |
-| Boarding / F74 clear / successor Map14 | No guidance text. | Hide through the scene and remain clear after usable successor input. No Battle08 goal. |
+| Boarding / F74 clear | The dock objective ends. | Hide through the scene. At stable cabin control the post-voyage objective takes over. |
 
 On other admitted pre-voyage travel maps the already disclosed goal remains, with the appropriate
 return-to-castle/countryside/exit action. Partial/unrelated profiles, unadmitted setups, genuine
@@ -104,6 +105,40 @@ other absent content to manufacture revisit coverage.
 Next steps describe the disclosed route. Story progress can select “Route not available”, as it does
 on Map66 before F503. Moving actors or local approach collision no longer replace authored text.
 The ordinary map and interaction systems own travel legality, entrances and their labels.
+
+## Post-voyage coverage and disclosure
+
+[#2436](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2436) continues through the
+first playable drought-state Pacalon visit. The accepted
+[Eastern Parmecia](../../../docs/design/synthesis/chapters/eastern-parmecia/chapter-overview.md),
+[Southern Travel and Creed](../../../docs/design/synthesis/chapters/southern-travel-creed/chapter-overview.md),
+and [Northern Travel](../../../docs/design/synthesis/chapters/northern-travel-mitula/chapter-overview.md)
+tables own storyline order and link to the text, event and field evidence. The table below identifies
+the guidance decisions within those tables. Expected samples are settled field states in the
+selected campaign unless a scene owns the handoff.
+
+| Chapter boundary and evidence | What the aid may say | Trigger, end and sample |
+| --- | --- | --- |
+| E1–E3 · [damaged ship](../../../docs/design/synthesis/chapters/eastern-parmecia/damaged-ship-plank-through-battle08.md) | Take the plank upstairs or approach the workers if already on deck. Once the first rescue attempt has happened, return to the worker for another attempt. | F700 starts the cabin rule. F458 proves the rescue request was heard. F508 ends the rescue goal, including on ship revisits. Check the cabin after No, settled deck, and the ship's defeat/EGRESS return. |
+| E4–E7 · [founding](../../../docs/design/synthesis/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md), [year-later assembly](../../../docs/design/synthesis/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md), [Peter](../../../docs/design/synthesis/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md) | Explore the rebuilt town, then go to the castle audience after Peter is invited. The audience discloses the eastward journey with Peter and Volcanon. | Founding and the assembly run as scenes. F707 returns control, F701 establishes the invitation, and F702 establishes the eastbound mission. Check the castle landing, town, backtrack to the audience and Town Church retry. |
+| E8–E11 · [Ribble welcome](../../../docs/design/synthesis/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md), [east road](../../../docs/design/synthesis/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md), [cave](../../../docs/design/synthesis/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md) | Travel east with Peter. Ask for the mayor on an initial Ribble visit or leave south for the east road. Take the road north and look for a pass. Directions dialogue can name the cave, but it has no persistent flag. | F509 opens the post-road leg. F708 changes local advice, and F510 replaces it with the cave journey even on a village revisit. F8/May and F77/the optional East Shrine conversation do not gate it. F511 switches the west cave exit onward toward Polca. |
+| E12–E15 · [mountain](../../../docs/design/synthesis/chapters/eastern-parmecia/polca-fairy-through-battle12-admission.md), [Bedoe](../../../docs/design/synthesis/chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md), [king's choice](../../../docs/design/synthesis/chapters/eastern-parmecia/volcanon-return-through-bedoe-king-choice.md) | Leave Polca east and climb to Bedoe. Seek the king, follow the shrine invitation and return to the king after the shrine. Mention Creed only after the king's agreement. | F512, F720/F721 and F722 distinguish commitments already reached. F799 ends the repeatable king choice. F711 can come from an optional fairy rescue, so it cannot stand in for F722. The hatchling is separate. |
+| E16–E20 · [raft grant](../../../docs/design/synthesis/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md), [Oddler](../../../docs/design/synthesis/chapters/eastern-parmecia/polca-oddler-choice-and-following.md), [launch](../../../docs/design/synthesis/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md) | Return to Polca for the promised raft, speak with the mayor again as needed, then head south and board the parked raft. Travel downriver toward Creed. | F799 keeps the return goal after defeat/EGRESS to Bedoe. F513 opens the mayor's task; F716 owns the grant across reentry. F717/F718 affect the local southbound handoff. No need to track the finite mayor talks in new state. An existing raft berth, ride and Luke's automatic scene retain their normal owners. |
+| S1–S4 · [Hassan landing](../../../docs/design/synthesis/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md), [shrine and Panel](../application/east-shrine-panel.md), [Ribble tree](../../../docs/design/synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) | Land near Hassan. Cross the desert, seek the grandfather, then take him to the gate. Search the Hall without revealing the chest contents. Once obtained, bring the Panel to Ribble, use it at the hollow tree and search the chamber on that side. | F516 marks the open river, F514 the desert, F729 the escort, F515 the Hall return, F152 the Panel, F731 the tree and F147 the Sword. An early F729 skips the desert advice after the river opens and keeps the known gate as the goal. F515 ends the escort even though F77 clears. A full pack leaves the appropriate chest task pending. |
+| S5–S7 · [Rohde](../../../docs/design/synthesis/chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md), [Taros](../application/taros-caravan.md), [Caravan](../application/caravan-travel.md) | Show the sword in Hassan. Retry the offer if declined. Follow Rohde west and equip the sword on Bowie for Taros. Then use the Caravan to cross the dry riverbed west. | F147 starts the Hassan task, F725 finishes the offer, and F518 ends the shrine objective. F517 does not turn a road win into a shrine win. F727 can shorten a proposal after No. F12/Rick never gates Caravan travel. |
+| S8–S10 · [village fork](../application/battle19-village.md), [Harpy Pond](../application/harpy-pond-approach.md), [Elric and the cave](../application/fairy-cave.md) | Follow the west road, then investigate the cry at the pond and rescue the captive after the party sees him. Bring Elric alive to the rock; cross Fairy Cave west toward Creed after it opens. | F519 is independent of village entry and the pond. The pond map supplies local disclosure, F520 marks the rescue, F751 the passage, and F521 the Devil's Tail win. The doorway needs living, joined Elric in either formation. Text can state the rule without claiming his current HP. The Fairy Woods optional battle shares the regional goal. |
+| S11–S13 · [mansion](../application/creed-mansion-entry.md), [Chessboard](../application/desktop-battle22.md), [Balloon and Floor World](../application/cotton-balloon-floor-world.md) | Enter the mansion, continue past Goliath, seek the Desktop King, and approach the chessboard after permission. Claim the Balloon from its chest; use it on the ledge, then cross toward the burrow. | F774, F777, F522, F212 and F779 distinguish these steps. F522/F778 do not grant F212. A Desktop defeat returns to the king's domain; a Floor World retry retains the spent balloon and stays on the floor. |
+| S14–S16 · [restoration](../application/creed-restoration.md), [consultation](../application/evil-spirit-consultation.md), [hall](../application/creed-no-recruit-exit.md), [mine](../application/dwarven-mine-cannon.md) | Leave the burrow for the mansion. Follow Creed downstairs after restoration. Talk to the Fairy and choose one companion to clear the hall, in either available order. After the farewell go north with the Fairy. Ask the dwarf again if Bowie needed to make room. | F523, F783 and F784 govern return, restoration and consultation. F785/F787 can occur in either order and F786 completes departure. F760/F761 distinguish recovery and the actual gift. Clearing F69 at the mine never restores the Fairy objective. |
+| N1–N6 · [audience and Dynamite](../application/new-granseal-return.md), [cliff](../application/north-cliff-rohde.md), [North Cave](../application/battle25-north-cave.md) | Report Elis's fate, then ask the inventor about the Cannon. Bring Cannon and Dynamite in joined packs to North Cliff. After a refusal, correct custody and visit town before retrying. Use the opened entrance and exit the cave north. | F805 completes the independent audience; F761 completes the mine gift. If the audience occurred first, the gift remains pending. F804 starts the cliff task, F750 replaces it with the cave, and F525 establishes the route north. F524 marks a road victory, not an item test. Janet does not gate the cliff. The west and north sides of Map48 have distinct routes. |
+| N7–N9 · [Ketto](../application/ketto-town.md), [Higins](../application/battle26-higins.md), [Pacalon](../application/pacalon-first-visit.md) | Continue east toward Pacalon, optionally stop in Ketto, then follow Higins's request after victory. At the first Pacalon town and castle, show the exploration endpoint. | F526 establishes the completed confrontation, including on earlier-map revisits. Map2/36 provide town/castle advice. On the exterior, the same last destination covers arrival and departure because the town entry has no persistent completion flag. No advice points toward Battle27 or the later rain-state route. |
+
+Text may describe an action the current locale makes apparent, such as approaching the deck
+workers or following a road. Specific later disclosures use their actual flags. Regional advice
+remains available from other admitted field locations without prescribing an unverified route
+between arbitrary maps. Each phase expressly excludes later durable boundaries and local
+alternatives are disjoint. Optional flags and visit counters appear only where they distinguish
+useful local advice. The binding admits no new map, warp, save format, or encounter.
+
 
 ## UI, language and persistence
 
@@ -134,8 +169,8 @@ The [localization agreement](../application/localization-design.md#fixed-names-i
 owns the spelling source. When a rule supplies a companion, `DisplayNames.Member` resolves its
 display name and honors player-entered names. Copy without a companion has zero name operands.
 Applying the language preference refreshes the current field projection. Continue recomputes it
-from restored field state with the currently applied language. `GameText.Keys.cs` owns placeholder
-arity and `GameText.cs` loads and formats catalog text.
+from restored field state with the currently applied language. `GameText.Guidance.cs` registers the guidance rows and their
+placeholder arity. `GameText.cs` loads and formats catalog text.
 
 ## Field pickup glints
 
@@ -216,11 +251,16 @@ provide evidence about remake presentation.
 `FieldGuidanceTests` covers text selection, ambiguity, follower requirements and read-only behavior.
 `PreVoyageGuidanceTests` exercises the actual finite content rules at the above boundaries, selected
 variants, packed rooms, optional-member independence, detours, defeat/EGRESS flags, changed story,
-genuine withholding and boarding cleanup. These are engine query behavior, not observer tests.
+genuine withholding and boarding cleanup. `PostVoyageGuidanceTests` drives the successor rule
+selection through actual `GameSession` field queries, including separate cave regions, local
+branch alternatives and the unsupported late-game boundary. The registered selected world
+also exercises a settled Map7 v6 capture and restore followed by guidance recomputation.
+Use the actual media-role resolver to set `SF2_PRIVATE_EXPLORATION_CONTENT` and the paired battle
+inputs for the private case. The table cases use authored field visits and require no private input.
 Run `uv run sf2 verify engine`, affected `uv run sf2 verify adapter`, and the clean committed planner.
 Keep completed failures and rerun only affected owning tests plus newly invalidated checks.
 
-For a catalog-only change, compare every `guidance.*` key used by `PrivateFieldGuidance` and the
+For a catalog-only change, compare the keys used by both private guidance bindings and the
 adapter against both PO catalogs. Compare placeholder counts and indices. Include
 `save.destination.yeel-field` in the bilingual check.
 
@@ -239,6 +279,42 @@ guide caller. Applying Simplified Chinese refreshed the same session with a cust
 name. Fresh-process Continue showed 耶尔 on the slot and restored the localized goal, companion
 name and complete saved progress at attachment.
 
+### Post-voyage presentation samples
+
+Use the [registered Debug selection](../verification/debug-port.md#preparing-a-progression-start), a
+fresh disposable namespace and a 1920×1080 private Debug host on the unshown desktop. In the
+first-cabin sample start at Map14 (40,8), facing Left, with F700 and the six-member opening party. The controlled start sets F703 to skip the unrelated initial caller. Apply preferences
+through the ordinary Settings page. Move to the [plank choice](../application/map14-plank-deck.md#play-and-review)
+and observe the panel while the choice is active. For the late sample use the first drought-state
+Map2 (21,30), facing Up, F526 set, with a declared joined force, Ketto refuge and F530 clear. Observe
+the endpoint copy at the actual panel. An executable capture of the late sample uses
+`GameSession.CaptureFieldSnapshot`, `LocalSaveStore.Write`, and `SaveRecordRestore` before staging
+the resulting v6 file in the isolated namespace. These are controlled predecessors from the selected
+content. They establish the named consumers without a continuous journey through earlier battles.
+
+**Confirmed in the remake:** Godot displayed the cabin objective in English across four lines at the 480px panel
+width cap and in Simplified Chinese at 422px across two lines. Cancelling the Off draft
+kept the aid, applying Off hid it, and applying On and Simplified Chinese restored localized copy
+in the same visit. The ordinary plank prompt hid it during `ChoiceWait`. In a separate process
+the Pacalon Town endpoint in English wrapped to five lines at 480px. Managed publication and
+readback of the current Map2 v6 slot restored the declared position and recalculated the endpoint
+through the production reader. No guidance state was written to the slot.
+
+**Unknown:** the post-choice cabin return and the ordinary Godot menu publication/Continue of the
+late slot. The first cabin read reached field control before the panel became visible, then the
+observer issued Cancel without establishing the choice input boundary and did not witness return.
+The late field observer attempted Menu just after the first visible projection and reached
+neither Settings nor Save. The subsequent cold process identified Continue and waited for the slot page before acknowledging the Witch's
+pre-slot message 225. Its receipt contains no opened slot page or attached field view. A new
+probe must handle 225 before waiting for slots, then 226/224 after selecting the slot, using the
+[entry view's current stage](../../game/src/Entry/SessionEntryView.cs) for the input handoffs.
+All three gameplay samples ended through their observer after those failures. Cabin and cold
+processes each reported two ObjectDB instances on exit. Player-directed visual acceptance and
+ordinary native Quit remain open. Retain these samples alongside the successful managed readback
+when reviewing a follow-up.
+
+### Pre-voyage layout and handoff
+
 The representative native observer is
 `res://probes/engine_pre_voyage_guidance_observation.gd`. It uses the existing host, actual native
 input/state/projection/errors and ordinary selected world, not screenshots or active-state setters.
@@ -250,7 +326,8 @@ Its three cases are:
   shortcut, same-map tunnel/kitchen transition and menu reading. No battle replay or fake door copy.
 - `voyage`: exact copy of the retained real Map58 save into a fresh disposable namespace; ordinary
   Continue compares all saved progress at attach; actual reverse tower/castle/quake/dock route,
-  repeat visits, No/cancel/Yes, boarding and usable Map14 with the previous goal cleared. Source slot unchanged.
+  repeat visits, No/cancel/Yes and boarding. At Map14 read the cabin objective in the root menu
+  and after the first ordinary step. The copied Map58 slot stays byte-identical.
 
 Load the owning checkout’s ignored environment and select its accepted ordinary world/scene. Set
 `SF2_SAVE_ROOT` outside checkouts and a fresh `issue1578-*` `SF2_SAVE_NAMESPACE`, an explicit fresh
