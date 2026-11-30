@@ -14,7 +14,8 @@ public sealed class CaravanWorldServiceTests
     public void OverlapUsesTheActualCaravanAndReturnsWalkingWithoutChangingPartyOrTransport()
     {
         var s = Start(); var before = s.Current.Exploration!; var flags = s.Current.Story.Flags;
-        Assert.Equal(new EntityRef("entity-30"), s.QueryExplorationInteraction());
+        Assert.Equal(new EntityRef("entity-30"), s.QueryExplorationInteraction(out bool isCaravan));
+        Assert.True(isCaravan);
         Accept(s, new Interact(new("entity-30")));
         for (int i = 0; s.Current.Story.Wait is not CaravanWait && i < 2000; i++) Deliver(s);
         var menu = Assert.IsType<CaravanWait>(s.Current.Story.Wait);
@@ -53,7 +54,8 @@ public sealed class CaravanWorldServiceTests
         var changed = new SessionSnapshot(current.SessionId, current.Revision, current.ObservationSequence,
             new ActiveExploration(world.WithEntity(vehicle)), current.Story, current.StopReason);
         Assert.Null(CaravanRuntime.ServiceTarget(changed));
-        Assert.Null(ExplorationInteractionQuery.Query(changed, s.Definition));
+        Assert.Null(ExplorationInteractionQuery.Query(changed, s.Definition, out bool isCaravan));
+        Assert.False(isCaravan);
     }
 
     private static void Deliver(GameSession s)

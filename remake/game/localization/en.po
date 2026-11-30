@@ -340,6 +340,9 @@ msgstr "Hold {0} to speed up"
 msgid "field.talk"
 msgstr "{0}: Talk    "
 
+msgid "field.caravan"
+msgstr "{0}: Caravan    "
+
 msgid "field.search"
 msgstr "{0}: Search    "
 

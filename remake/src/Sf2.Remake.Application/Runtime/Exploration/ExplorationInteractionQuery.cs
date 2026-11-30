@@ -5,12 +5,15 @@ namespace Sf2.Remake.Application.Runtime.Exploration;
 // The same candidate and event predicate serves the hint and the committing command.
 internal static class ExplorationInteractionQuery
 {
-    internal static EntityRef? Query(SessionSnapshot current, ScenarioDefinition definition)
+    internal static EntityRef? Query(SessionSnapshot current, ScenarioDefinition definition) => Query(current, definition, out _);
+
+    internal static EntityRef? Query(SessionSnapshot current, ScenarioDefinition definition, out bool isCaravan)
     {
+        isCaravan = false;
         if (!current.CanWaitAtInput || current.Exploration is not { } world || world.Definition.InputProgram is not null)
             return null;
         if (definition.Exploration?.Programs.ContainsKey(CaravanPrograms.Service) == true && CaravanRuntime.ServiceTarget(current) is { } caravan)
-            return caravan;
+        { isCaravan = true; return caravan; }
         var events = LiveEvents(definition, current);
         foreach (var entity in world.AllEntities.OrderBy(entity => entity.Slot))
             if (entity.Entity != world.Player && InReach(current, entity.Entity) && FindEvent(events, current.Story.Flags, entity.Entity)?.Program is not null)
