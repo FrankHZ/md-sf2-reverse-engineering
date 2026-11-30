@@ -349,6 +349,14 @@ passed. The skipped tests are not private candidate acceptance: actual reader/Ga
 native observations above supply that boundary. Record the committed planner and remote required
 checks in the Draft review receipt; a missing classification is not a passing gate.
 
+The new producer is explicitly registered in `verification_engine_paths.REMAKE_PRODUCER_PATHS`
+under the same private content boundary as the existing chapter producers. This one-line
+registration changes no algorithm or workflow. Main-gate authorized engine scope plus affected
+public checks and actual private consumers. Preserve the earlier generic-tooling plan as a
+classification discovery. Compare both default and `--scope engine` plans and the CI selector at
+the identical committed base/head; the default profile's local `public-core` is distinct from
+remote `research-public`. Conservative builds selected by the registry file itself still apply.
+
 Preserved discoveries include the initial source-prowess rejection, an incorrect probe expectation
 for FLAME's zero-cost phase, raw-scene monk-sequence and duplicate-program admission failures,
 the actual `field-text-context` failure, initial authored-program regression (14 failures), and
