@@ -84,21 +84,21 @@ internal sealed partial class ExplorationDialogueView : Control
             _dialogue.Text = display.Text; EffectiveLocale = display.EffectiveLocale; FallbackReason = display.Reason;
         }
         else if (current.Story.Wait is W1TextWait span)
-            _dialogue.Text = string.Concat(session.Definition.Exploration.TextTokens[span.Text].Take(span.EndToken).Select((part, index) => part.Kind switch
-            {
-                ExplorationTextTokenKind.Literal => part.Value,
-                ExplorationTextTokenKind.Newline => SourceTextLayout.Break(session.Definition.Exploration.TextTokens[span.Text], index, "en"),
-                ExplorationTextTokenKind.MemberName => CharacterNames.Member(session.Definition, current.Story, part.Member!.Value),
-                _ => "",
-            }));
-        else
+        {
+            var display = GameText.LegacyDialogue(span, session);
+            _dialogue.Text = display.Text; EffectiveLocale = display.EffectiveLocale; FallbackReason = display.Reason;
+        }
+        else if (namedWindow is not null)
         {
             // Compatibility display for consumers outside the admitted W1 contract.
-            _dialogue.Text = Regex.Replace(_dialogue.Text.Replace("{N}", "\n").Replace("{CLEAR}", "\n"), @"\{W[0-9]+\}", "");
-            _dialogue.Text = Regex.Replace(_dialogue.Text, @"\{(?:LEADER|NAME|NAME;([0-9]+))\}", match =>
+            _dialogue.Text = SourceTextLayout.Raw(namedWindow.Text, _dialogue.Text, session.Definition.Exploration, token =>
             {
+                if (token == "{CLEAR}") return "\n";
+                if (Regex.IsMatch(token, @"^\{W[0-9]+\}$")) return "";
+                var match = Regex.Match(token, @"^\{(?:LEADER|NAME|NAME;([0-9]+))\}$");
+                if (!match.Success) return null;
                 int member = match.Groups[1].Success ? int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : 0;
-                return member < names.Count ? CharacterNames.Member(session.Definition, current.Story, member) : match.Value;
+                return member < names.Count ? CharacterNames.Member(session.Definition, current.Story, member) : null;
             });
         }
         // A sound wait can become an input wait on the same already-visible text window.

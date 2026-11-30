@@ -76,14 +76,83 @@ express chant or refrain cadence. All three are outside the frozen Chinese subse
 intent, caller and timing remain unresolved; a blanket prose-folding pass is not semantic acceptance.
 No story-ID blacklist or new rendering mechanism is introduced for these future admission questions.
 
-The current bounded Search policy below supersedes that historical whole-row preservation.
-Ordinary exploration opts into
-reflow; W1 still has its separate English boundary. `BattleStoryView` displays its authored body,
-while `BattleSceneView`'s raw source fallback explicitly maps `{N}` to LF and semantic battle messages
-have their own localization. The full-corpus hypothetical field projection does not change or prove
-those consumers' real caller bindings.
+### Current source consumers (#2496)
+
+The reviewed table applies to the admitted English US world source and its accepted translations.
+`SourceTextLayout` locates each marked occurrence in the canonical tokens. `DisplayCatalog`
+uses the existing source-token map for translated rows. The three ambiguous rows, unknown source
+identities and the four world additions at 60000–60003 keep explicit breaks. Literal paragraphs,
+consecutive breaks and boundaries next to controls also keep their layout. Authored ordinary
+dialogue retains its existing typed soft-wrap opt-in.
+
+| Runtime path | Source of display text and layout |
+| --- | --- |
+| Direct field Search, including result and reward | `GameText.Search` resolves each source ID separately with reviewed breaks. The typed item, full, gold and unavailable messages retain their existing localized templates and operands. A complete-row separator stays between the sources and reward. Search programs use their existing dialogue and wait. |
+| Typed `FieldTextWait`, ordinary `DialogueWait` and append | `DisplayCatalog` applies one policy within the current source span or row. Captured names, source indices, W1/W2, delays, CLEAR, continuation and reveal work stay with Application. The opening world uses this same projection for its 81 selected rows. |
+| Legacy `W1TextWait` and open-window compatibility display | The English W1 span uses the same break metadata up to its existing end token. The raw compatibility body uses the same source policy and its existing name/control substitutions. An attached choice can retain the previous resolved question. |
+| Choices and town services | Source dialogue around a choice or service shares the field cases above. Choice buttons, church, shop, Caravan/depot, result notices and menu labels use typed localization keys. Their intentional composition and native wrapping remain in place. |
+| Witch / title entry | `EntryPresentationAssets` resolves the separate entry catalog. The admitted format-1 producer turns source `{N}` into LF and the existing entry projection reflows interior single LFs. All nine selected entry rows match their greeting or Continue producer, including the captured name in 226. Title and slot labels use typed keys. |
+| Scripted battle dialogue | `BattleStoryView` displays the authored Jaro region program through `StoryDialoguePanel`. The two authored rows contain no source-width break. The selected private encounter reader supplies no battle-region dialogue program. Private before-battle and aftermath scripts use the field panel. |
+| Battle action, reaction, reward and raw fallback | `BattleSceneView` keeps semantic message keys separate. Its raw English operands are substituted once, and known source text uses the same break decisions when it matches the admitted world row. A raw row without that matching source identity keeps explicit breaks. Healing's internal source text drives glyph work, while its displayed body, battle search, inventory and retreat use typed messages. |
+| Source operations beyond the admitted caller | Unsupported operands/interpreter frontiers stay with their original owners. Static graph walks over map and setup alternatives establish references. They do not establish natural reach across every condition. |
+
+**Confirmed** — The selected Fairy Woods world contains 4,271 rows including four authored rows.
+The selected catalog has 2,379 rows and 204 names. All matched rows have the same ordered control
+topology as their source. Across 55 maps, direct Search refers to 134 IDs, of which 104 contain
+`{N}`. The old pre-voyage surface excluded 65 of these across 16 maps. Sixty of the 65 occur in the
+semantic table. Current private Content admission changes the projected text of eight of the 65,
+including 4113 and three rows with both retained and folded breaks. The 1,620 Chinese rows with
+`{N}` describe the input corpus, independent of this change count.
+
+The full review's 107 candidates match pinned source and accepted corpus order. Ninety-two are in
+the selected Chinese catalog. For 4128 and 4138, N1 maps to canonical and selected token index 1.
+For 4134, N1 and N3 map to indices 1 and 5. Those three selected projections keep one, two and one
+hard breaks respectively. The monument row 4113 has no semantic break, while row 4114 keeps N1.
+The 27 selected combat-scene descriptors supply 24 distinct IDs used by the raw message selector.
+All match their world rows, including 15 with `{N}`. The selected Witch and opening catalogs pass
+their existing admission and operand checks.
+
+#### Native field and reading checks
+
+Use the current four-role selection, an isolated Debug run and the normal campaign-field start.
+For the Hassan witness supply Map9 (14,14), facing 1, speed 32 and text settings
+`messageSpeed: 3`, `mouthControl: 0`, `viewSpeed: 0`. Join F0–F10, activate F32–F42 and
+hold F64/F67/F68/F80, F501–F513, F516, F700–F703, F705–F722 and F799. The start uses
+the ordinary initialized party. Set Chinese, instant text and regular text size. [Controlled field reproduction](../verification/debug-port.md#preparing-a-progression-start)
+
+| Ordinary action at a live panel | Confirmed observation |
+| --- | --- |
+| Search the monument one cell Up | Both runs show `zh-CN`, IDs 423 and 4113, and a 1,392 px body at 30 px. The baseline shows three lines and a hard break after 的. The repaired panel shows two lines and one hard break between the two source messages. Confirm returns to the same field pose. |
+| Search one cell Down from (17,20) | The three displayed lines keep the 425 / 4114 boundary and the reviewed heading break inside 4114. |
+| Search the chest from (2,11) Left, Confirm and search again | The first panel separates source 403 from the typed reward. The party gains one item with F201. The next panel shows 403 and 408, and the item count is unchanged. |
+| Talk from (12,19) Down | The normal field spans for 1365 and 1366 resolve in Chinese. The appended 1366 span retains the explicit break, and Confirm returns to player input. |
+
+The native W1 witness uses the existing reflow probe with `SF2_READING_CASE=w1`,
+`SF2_REFLOW_LOCALE=en` and `SF2_REFLOW_W1_RESIZE=1`, with adjustable English text at 120 cps
+and Large text on. The same `W1TextWait` survives a 2560×1440 to 1600×900 resize.
+Both sample the 1,392 px logical body, 36 px font and 31 shaped lines. Confirm pages to scroll
+944 while preserving the wait token. The next span appends to the existing text, and the final
+Confirm restores field input. The initial name resolves before the soft break is folded. [Probe launch](../verification/field-programs.md#source-line-reflow-observation)
+
+#### Combat source projection and observation boundary
+
+The selected Battle01 scene and world agree on IDs 284, 285, 287 and 288. The managed
+projection binds name and damage once. It folds the interior width break in 284 and 285;
+287 and 288 keep one break adjacent to D1. Under the existing controlled encounter bootstrap,
+Battle01 admits ally-1 at (8,14) with enemy-0 at (8,13), with Attack enabled against enemy-0
+after movement confirmation. [Controlled encounter input](../godot/battle-ui-composition.md)
+
+**Unknown** — Live damage-page geometry and return after Confirm on this raw-English route
+were not observed. In the tower approach, two bounded input attempts reached a movement
+rejection or round four without a strike. The adjacent-start run reached native Movement,
+but an overlapping opening and its replacement confirmation intercepted the drive before
+Attack. The isolated observer exited at its deadline, and stderr retained the observer
+timeout and ObjectDB shutdown warning.
 
 ### Current Search consumer layout (#1608)
+
+This section records the earlier pre-voyage acceptance. The runtime table above supersedes its
+limited list of Search rows.
 
 **Standard rigor:** a bounded display-only correction owns `GameText.Search`, the existing
 `DisplayCatalog` projection and `SourceTextLayout` metadata. Preserve the reviewed semantic

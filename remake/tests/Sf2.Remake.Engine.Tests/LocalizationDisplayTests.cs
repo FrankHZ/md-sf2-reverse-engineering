@@ -3,6 +3,8 @@ using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Xunit;
 using Sf2.Remake.Content.Localization;
+using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Content.Scenarios;
 using System.Text.Json;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
 
@@ -104,6 +106,37 @@ public sealed class LocalizationDisplayTests
             DisplayCatalog.Canonical(wait, session.Definition.Exploration!, reflow: true));
         Assert.Equal("First line.\n\nSecond paragraph.", SourceTextLayout.EntryLines("First\nline.\n\nSecond paragraph.", "en"));
         Assert.Equal("第一行。\n\n第二段。", SourceTextLayout.EntryLines("第一\n行。\n\n第二段。", "zh-CN"));
+    }
+
+    [Theory]
+    [InlineData(4113, "WWWWWWW First paragraph Signed.", "由WWWWWWW撰写第一段署名。")]
+    [InlineData(4128, "WWWWWWW\nFirst paragraph Signed.", "由WWWWWWW撰写\n第一段署名。")]
+    [InlineData(4134, "WWWWWWW\nFirst paragraph\nSigned.", "由WWWWWWW撰写\n第一段\n署名。")]
+    [InlineData(4138, "WWWWWWW\nFirst paragraph Signed.", "由WWWWWWW撰写\n第一段署名。")]
+    [InlineData(330, "WWWWWWW\nFirst\nparagraph\nSigned.", "由WWWWWWW撰写\n第一\n段\n署名。")]
+    [InlineData(60000, "WWWWWWW\nFirst\nparagraph\nSigned.", "由WWWWWWW撰写\n第一\n段\n署名。")]
+    public void WorldDisplayMapsReviewedNewlineOccurrencesThroughTranslatedTokenPositions(int id, string english, string chinese)
+    {
+        const string original = "{NAME;0}{N}First{N}paragraph{N}Signed.{W1}";
+        const string target = "由{NAME;0}撰写{N}第一{N}段{N}署名。{W1}";
+        var source = new ExplorationProvenance("https://github.com/ShiningForceCentral/SF2DISASM.git",
+            "c834c652b6862bc5679fd7f69a38a7093206efc6", "9ADF662D09881F58EC37D174AB01E87A7FCFB24700B5F84B26C0CD4F351509E9",
+            [], "Synthetic display case with reviewed newline occurrences.");
+        var tokens = ExplorationTextTokens.Read(original);
+        var world = new ExplorationDefinition([], [], new Dictionary<int, string> { [id] = original }, source,
+            textTokens: new Dictionary<int, IReadOnlyList<ExplorationTextToken>> { [id] = tokens });
+        var scenario = new ScenarioDefinition("reviewed-layout", [], exploration: world);
+        var admitted = DisplayCatalogReader.Read(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            package = scenario.Package, locale = "zh-CN",
+            source = new { repository = source.Repository, commit = source.Commit, romSha256 = source.RomSha256 },
+            texts = new[] { new { @namespace = "world.text", id, text = target } },
+        }), scenario);
+        Assert.Null(admitted.Error);
+        DisplayNameBinding[] names = [new(0, 0, "Leader", "WWWWWWW")];
+        Assert.Equal(english, DisplayCatalog.Canonical(id, world, names, reflow: true).Text);
+        Assert.Equal(chinese, admitted.Catalog!.Resolve(id, world, names, reflow: true).Text);
+        Assert.Equal(original, world.Texts[id]);
     }
 
     [Theory]
