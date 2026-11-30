@@ -174,7 +174,6 @@ public sealed partial class GameRoot
         if (_exploration is not { } field) return false;
         if (field.MenuBack)
             return context == "menu" && mapped is { } fieldAction &&
-                (field.PartyMenuOpen || current.Story.Wait is ChurchWait) &&
                 WithDebugPlayback(() => field.HandleAction(fieldAction, direct: true));
         if (context == "field" && current.CanWaitAtInput)
         {

@@ -127,6 +127,86 @@ public sealed class FieldVisitSnapshotTests
         }
     }
 
+    [Theory]
+    [InlineData(MapLoadMode.Preserve)]
+    [InlineData(MapLoadMode.Rebuild)]
+    [InlineData(MapLoadMode.ScrollHorizontal)]
+    public void OnlyWalkingNoScrollEntryRecoversLivingAlliesBeforeLoading(MapLoadMode mode)
+    {
+        var words = new ushort[4096];
+        words[4 * 64 + 5] = 0x1000;
+        var destination = new MapId(mode == MapLoadMode.Preserve ? "first" : "second");
+        var warp = Warp(5, 4, destination, 8, 4, mode);
+        var first = new ExplorationMapDefinition(new("first"), new(words), Traversal, [], [warp],
+            basePalette: Palette, viewAreas: [View]);
+        var second = new ExplorationMapDefinition(new("second"), new(new ushort[4096]), Traversal, [], [],
+            basePalette: Palette, viewAreas: [View]);
+        var session = Start(first, [first, second], []);
+        var world = session.Current.Exploration!;
+        var party = world.Party.WithResources(world.Party.Actors.Select(actor => actor.Actor.Value switch
+        {
+            "medic-a" => actor with { Hp = 5, Mp = 1, Status = 0x0133 }, // poison/stun, silence and muddle
+            "guard-a" => actor with { Hp = 0, Status = 2 },
+            _ => actor with { Hp = 1 },
+        }), 123);
+        words[10 * 64 + 10] = 7;
+        world = world.WithParty(party).WithLayout(new(words));
+        var before = new SessionSnapshot(session.Current.SessionId, 0, 0, new ActiveExploration(world),
+            session.Current.Story.Copy(null, flags: [177, 429], stepCounter: 25000), SessionStopReason.PlayerInput);
+
+        MapTransfer.Validate(session.Definition, before, world, warp, session.Rules);
+        Assert.Same(party, before.Exploration!.Party);
+        Assert.Equal((ushort)5, party.Actors.Single(row => row.Actor.Value == "medic-a").Hp);
+        var moving = Submit(session, before, new Move(ExplorationDirection.East));
+        var arrived = Settle(session, moving);
+        var after = arrived.Exploration!;
+        var medic = after.Party.Actors.Single(row => row.Actor.Value == "medic-a");
+        bool recovers = mode != MapLoadMode.ScrollHorizontal;
+        Assert.Equal(recovers ? 100 : 5, medic.Hp);
+        Assert.Equal(recovers ? 20 : 1, medic.Mp);
+        Assert.Equal(recovers ? 3 : 0x0133, medic.Status);
+        Assert.Equal(party.Actors.Single(row => row.Actor.Value == "guard-a"),
+            after.Party.Actors.Single(row => row.Actor.Value == "guard-a"));
+        Assert.Equal(party.Actors.Single(row => row.Actor.Value == "dummy-a"),
+            after.Party.Actors.Single(row => row.Actor.Value == "dummy-a"));
+        Assert.Equal(party.Gold, after.Party.Gold);
+        Assert.Same(party.ItemCustody, after.Party.ItemCustody);
+        Assert.Equal(party.MainSeed, after.Party.MainSeed);
+        Assert.Equal(party.ThinkingSeed, after.Party.ThinkingSeed);
+        Assert.Equal(new[] { 177, 429 }, arrived.Story.Flags);
+        Assert.Equal(mode == MapLoadMode.Preserve ? 7 : 0, after.Layout[10, 10]);
+        Assert.Equal((short)(recovers ? 4999 : 24999), arrived.Story.StepCounter);
+        Assert.Equal(new MapPosition(8, 4), after.PlayerEntity.Position);
+        var again = Perform(session, arrived, new Move(ExplorationDirection.East));
+        Assert.Equal(new MapPosition(9, 4), again.Exploration!.PlayerEntity.Position);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void QueuedScriptWarpPreservesTheDamagedParty(bool currentMap)
+    {
+        var first = new ExplorationMapDefinition(new("first"), new(new ushort[4096]), Traversal, [],
+            [new(ExplorationEventKind.Step, 5, 4, null, new("queued-warp", 0))],
+            basePalette: Palette, viewAreas: [View]);
+        var second = new ExplorationMapDefinition(new("second"), new(new ushort[4096]), Traversal, [], [],
+            basePalette: Palette, viewAreas: [View]);
+        StoryInstruction warp = currentMap ? new QueueCurrentMapWarp(new(8, 4), 0) : new QueueMapWarp(second.Map, new(8, 4), 0);
+        var session = Start(first, [first, second], [new("queued-warp", [warp, new EndProgram()])]);
+        var party = session.Current.Exploration!.Party;
+        party = party.WithResources(party.Actors.Select(actor => actor.Actor.Value == "medic-a"
+            ? actor with { Hp = 5, Mp = 1, Status = 0x0133 } : actor), party.Gold);
+        var before = new SessionSnapshot(session.Current.SessionId, 0, 0,
+            new ActiveExploration(session.Current.Exploration.WithParty(party)), session.Current.Story, SessionStopReason.PlayerInput);
+        var after = Perform(session, before, new Move(ExplorationDirection.East));
+        Assert.Equal(currentMap ? first.Map : second.Map, after.Exploration!.Map);
+        Assert.Equal(new MapPosition(8, 4), after.Exploration.PlayerEntity.Position);
+        Assert.Equal(party.Actors, after.Exploration.Party.Actors);
+        Assert.Equal(party.Gold, after.Exploration.Party.Gold);
+        Assert.Same(party.ItemCustody, after.Exploration.Party.ItemCustody);
+        Assert.Equal((ushort)5, after.Exploration.Party.Actors.Single(actor => actor.Actor.Value == "medic-a").Hp);
+    }
+
     private static ExplorationEvent Warp(int x, int y, MapId map, int dx, int dy, MapLoadMode mode) =>
         new(ExplorationEventKind.Warp, x, y, null, null, map, new(dx, dy), LoadMode: mode, RequiredMarker: 0x1000);
 
