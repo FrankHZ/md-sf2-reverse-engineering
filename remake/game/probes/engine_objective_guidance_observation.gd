@@ -293,6 +293,9 @@ func house_flow() -> void:
     capture("house-completed"); await menu_check(true)
 
 func run() -> void:
+    if case_name in ["post-cabin", "post-save", "post-continue"]:
+        await post_run()
+        return
     var save_namespace := OS.get_environment("SF2_SAVE_NAMESPACE")
     if output.is_empty() or not (save_namespace.begins_with("issue1705-") or save_namespace.begins_with("issue2151-")):
         push_error("Use disposable issue1705-* or issue2151-* preferences and explicit output"); quit(2); return
@@ -387,6 +390,11 @@ func run() -> void:
 
 func finish() -> void:
     if ended: return
+    if case_name.begins_with("post-"):
+        ended = true
+        write_post_report()
+        quit(1)
+        return
     if host != null and find("ExplorationSessionView") != null: capture("terminal")
     ended = true
     var file := FileAccess.open(output, FileAccess.WRITE)
@@ -396,3 +404,278 @@ func finish() -> void:
     if is_instance_valid(host): host.queue_free()
     await frames(12)
     quit(0 if failures.is_empty() and file != null else 1)
+
+# The post-voyage cases use a settled input boundary and report only finite checkpoints.
+func post_entry() -> Dictionary:
+    return observation(find("SessionEntryView"), "ReadEntryObservationJson")
+
+func post_opening() -> Dictionary:
+    return observation(host, "ReadOpeningObservationJson")
+
+func input_host() -> Dictionary:
+    return observation(host, "ReadSettingsHostObservationJson")
+
+func tap(action: String) -> void:
+    for event in InputMap.action_get_events("sf2_" + action):
+        if event is InputEventKey:
+            await key(event.keycode)
+            return
+    check(false, "Keyboard binding for " + action)
+
+func post_sample(label: String) -> void:
+    var s := state()
+    var p := player(s)
+    var e := post_entry()
+    var h := input_host()
+    var prep := observation(host, "ReadEntryPreparationObservationJson")
+    samples.append({"label":label, "map":s.get("map"), "position":[int(p.get("x", 0)) / 384, int(p.get("y", 0)) / 384],
+        "facing":p.get("facing"), "flags":s.get("flags"), "partyLists":s.get("partyLists"),
+        "egressMap":s.get("egressMap"), "sessionId":s.get("sessionId"), "settledFieldEntry":s.get("settledFieldEntry"),
+        "waitingAtInput":s.get("waitingAtInput"), "releaseBarrier":h.get("releaseBarrier"), "held":h.get("held"),
+        "wait":s.get("wait"), "textId":s.get("textId"), "canWaitForChoice":s.get("canWaitForChoice"),
+        "choiceRequiresRelease":s.get("choiceRequiresRelease"), "choice":s.get("choiceProjection"),
+        "guidance":s.get("guidance"), "entryStage":e.get("stage"), "continueText":e.get("continueText"),
+        "entryFailure":e.get("failure"), "entryAssetError":e.get("assetError"), "systemMenu":selected_menu(),
+        "openingActive":post_opening().get("active"), "openingError":post_opening().get("error"),
+        "slots":slots(), "fieldError":s.get("failure"), "presentationError":s.get("presentation", {}).get("error"),
+        "localizationFallback":s.get("displayFallback"), "peakWorkingSet":prep.get("peakWorkingSet")})
+
+func post_until(ready: Callable, label: String) -> bool:
+    var end := Time.get_ticks_msec() + 20000
+    while Time.get_ticks_msec() < end:
+        if ready.call(): return true
+        await process_frame
+    check(false, label)
+    post_sample("timeout: " + label)
+    return false
+
+func post_ok(ok: bool, message: String) -> bool:
+    check(ok, message)
+    if not ok: post_sample("failed: " + message)
+    return ok
+
+func tile() -> Vector2i:
+    var p := player(state())
+    return Vector2i(int(p.get("x", -384)) / 384, int(p.get("y", -384)) / 384)
+
+func numbers(values: Array) -> Array:
+    return values.map(func(value): return int(value))
+
+func ready_field() -> bool:
+    var s := state()
+    var h := input_host()
+    return s.get("settledFieldEntry", false) and root.has_focus() and not h.get("held", true) and not h.get("releaseBarrier", true) and post_entry().is_empty() and not post_opening().get("active", true)
+
+func expected_aid(goal: String, next: String) -> bool:
+    var aid := guidance()
+    var paragraphs: PackedStringArray = aid.get("text", "").split("\n", false)
+    return aid.get("visible", false) and aid.get("map") == state().get("map") and aid.get("sessionId") == state().get("sessionId") and aid.get("objectiveKey") == "guidance." + goal and aid.get("routeKey") == "guidance." + next and paragraphs.size() == 2 and not "Message unavailable" in aid.text
+
+func healthy_field() -> bool:
+    var s := state()
+    return s.get("failure") == null and s.get("presentation", {}).get("error") == null and s.get("displayFallback") == null
+
+func cabin_choice_ready() -> bool:
+    var s := state()
+    return s.get("wait") == "ChoiceWait" and s.get("canWaitForChoice", false) and not s.get("choiceRequiresRelease", true) and not s.get("gameplayHeld", true) and s.get("choiceProjection", {}).get("visible", false)
+
+func post_cabin() -> bool:
+    if not await post_until(func(): return ready_field() and expected_aid("help-ship-crew", "bring-plank"), "Cabin admits settled input and renders guidance"): return false
+    var s := state()
+    var flags := numbers(s.flags)
+    var members := [0, 1, 2, 3, 4, 5]
+    if not post_ok(s.map == "map-14" and tile() == Vector2i(40,8) and int(player(s).facing) == 2 and
+            700 in flags and 703 in flags and not 89 in flags and not 257 in flags and
+            numbers(s.partyLists.Joined) == members and numbers(s.partyLists.Active) == members and healthy_field(), "First cabin predecessor"): return false
+    post_sample("cabin-start")
+    for move in [["right",41,8],["up",41,7],["up",41,6],["up",41,5],
+            ["right",42,5],["right",43,5],["right",44,5]]:
+        await tap(move[0])
+        if not await post_until(func(): return ready_field() and tile() == Vector2i(move[1], move[2]), "Settled plank approach " + str(move)): return false
+    await tap("right")
+    for attempt in range(20):
+        if cabin_choice_ready(): break
+        if not await post_until(func(): return cabin_choice_ready() or state().get("canWaitForText", false), "Plank dialogue input or choice ready"): return false
+        if not cabin_choice_ready(): await tap("confirm")
+    if not post_ok(cabin_choice_ready() and tile() == Vector2i(45,5) and not guidance().get("visible", true) and healthy_field(), "Plank choice is visible and ready after release; field guidance hidden"): return false
+    post_sample("choice-ready")
+    if state().choice.Work.Yes: await tap("right")
+    if not await post_until(func(): return cabin_choice_ready() and not state().choice.Work.Yes and state().choiceProjection.no.begins_with("› "), "No selected and released before Confirm"): return false
+    post_sample("choice-no")
+    await tap("confirm")
+    if not await post_until(func(): return ready_field() and expected_aid("help-ship-crew", "bring-plank"), "No returns control and cabin guidance"): return false
+    flags = numbers(state().flags)
+    if not post_ok(state().map == "map-14" and tile() == Vector2i(45,5) and 257 in flags and not 89 in flags and healthy_field(), "Decline writes F257 without boarding"): return false
+    post_sample("cabin-return")
+    await tap("left")
+    if not await post_until(func(): return ready_field() and tile() == Vector2i(44,5) and expected_aid("help-ship-crew", "bring-plank"), "One ordinary Left after No"): return false
+    post_sample("cabin-step")
+    return post_ok(healthy_field(), "Cabin step has no field or presentation failure")
+
+func post_menu(action: String) -> bool:
+    await tap("menu")
+    if not await post_until(func(): return not selected_menu().is_empty(), "System Menu opens at real field input"): return false
+    var button := find("System" + action) as Button
+    if not post_ok(button != null and not button.disabled, action + " is enabled"): return false
+    for step in range(5):
+        if selected_menu() == action:
+            post_sample("system-" + action)
+            await tap("confirm")
+            return true
+        await tap("up")
+    return post_ok(false, action + " is reachable")
+
+func slot_stage(expected: String) -> bool:
+    return await post_until(func(): return slots().get("state") == expected, "Slot stage " + expected)
+
+func post_slot_files() -> PackedStringArray:
+    var directory := slot_path.get_base_dir()
+    var files := PackedStringArray()
+    for name_ in DirAccess.get_files_at(directory):
+        if name_.begins_with("slot") and name_.ends_with(".json") and name_.get_basename().trim_prefix("slot").is_valid_int():
+            files.append(directory.path_join(name_))
+    return files
+
+func post_payload() -> Dictionary:
+    var files := post_slot_files()
+    if files.size() != 1: return {}
+    slot_path = files[0]
+    var envelope: Variant = JSON.parse_string(FileAccess.get_file_as_string(slot_path))
+    if not envelope is Dictionary: return {}
+    var record: Variant = JSON.parse_string(Marshalls.base64_to_utf8(envelope.payload))
+    if not record is Dictionary or int(record.slot) != int(slot_path.get_file().get_basename().trim_prefix("slot")):
+        return {}
+    return record
+
+func pacalon_progress(s: Dictionary) -> bool:
+    var flags := numbers(s.get("flags", []))
+    return (s.get("map") == "map-2" and s.get("egressMap") == "map-25" and
+        526 in flags and not 530 in flags and 19 in numbers(s.partyLists.Joined) and 19 in numbers(s.partyLists.Reserve))
+
+func post_save() -> bool:
+    if not await post_until(func(): return ready_field() and expected_aid("explore-pacalon", "pacalon-town-end"), "Pacalon admits settled input and renders guidance"): return false
+    if not post_ok(pacalon_progress(state()) and tile() == Vector2i(21,30) and int(player(state()).facing) == 1 and healthy_field(), "First drought-state Pacalon predecessor with Ketto refuge"): return false
+    if not post_ok(post_slot_files().is_empty(), "The ordinary Save starts with no numbered slots"): return false
+    var last_error := ""
+    var deadline := Time.get_ticks_msec() + 15000
+    while Time.get_ticks_msec() < deadline:
+        if ready_field():
+            var offer: Dictionary = observation(host, "ReadPersistenceObservationJson").availability
+            if offer.Allowed: break
+            var error := str(offer.Error)
+            if error != last_error:
+                samples.append({"label":"capture-pending", "error":error})
+                last_error = error
+        await frames(3)
+    if not post_ok(ready_field() and observation(host, "ReadPersistenceObservationJson").availability.Allowed,
+            "Production capture reaches a legal boundary: " + last_error): return false
+    post_sample("pacalon-before-save")
+    if not await post_menu("Save") or not await slot_stage("save-slots"): return false
+    if not post_ok(int(slots().selected) == 0 and str(slots().choices[0]).begins_with("Create"), "Create is the first Save row"): return false
+    post_sample("save-slots")
+    await tap("confirm")
+    if not await slot_stage("confirm-save"): return false
+    await tap("down")
+    await tap("confirm")
+    if not await slot_stage("saved"): return false
+    var record := post_payload()
+    if not post_ok(int(record.get("formatVersion", -1)) == 6 and int(record.sequence) == 1, "Ordinary Save published a numbered v6 slot"): return false
+    post_sample("pacalon-saved")
+    samples[-1].record = {"version":int(record.formatVersion), "slot":int(record.slot),
+        "sequence":int(record.sequence), "bytes":FileAccess.get_file_as_bytes(slot_path).size()}
+    await tap("confirm")
+    return await post_until(func(): return ready_field() and slots().is_empty(), "Saved Return restores field input")
+
+func witch_text_ready(id: int) -> bool:
+    var e := post_entry()
+    return (e.get("stage") == "continue-dialogue" and e.get("continueText") != null and
+        int(e.continueText) == id and not e.get("latched", true))
+
+func witch_text(id: int) -> bool:
+    if not await post_until(func(): return witch_text_ready(id), "Witch text %d after input release" % id): return false
+    var e := post_entry()
+    post_sample("witch-%d" % id)
+    return post_ok(e.dialogue.visible and e.dialogue.lines > 0 and not e.dialogue.moreBelow and e.failure == null and e.assetError == null and state().get("sessionId") == null and not input_host().get("held", true), "Witch text %d precedes the mount and input is released" % id)
+
+func post_continue() -> bool:
+    var record := post_payload()
+    if not post_ok(int(record.get("formatVersion", -1)) == 6 and int(record.sequence) == 1,
+            "Fresh process uses the single published v6 slot"): return false
+    var original := FileAccess.get_file_as_string(slot_path)
+    var slot_label := "Slot %d · " % int(record.slot)
+    await tap("confirm")
+    if not await post_until(func(): return post_entry().get("stage") == "dialogue", "Witch greeting mounted"): return false
+    await tap("equipment")
+    if not await post_until(func(): return post_entry().get("selectedAction") == "Continue", "Ordinary Witch Continue selected"): return false
+    await tap("confirm")
+    if not await witch_text(225): return false
+    if not post_ok(slots().is_empty(), "No slot page before acknowledging 225"): return false
+    await tap("confirm")
+    if not await slot_stage("continue-slots"): return false
+    var choices: Array = slots().choices
+    var target := choices.find_custom(func(value): return str(value).begins_with(slot_label))
+    if not post_ok(target >= 0, "Published numbered slot appears in Continue"): return false
+    for step in range(maxi(0, target - int(slots().selected))): await tap("down")
+    for step in range(maxi(0, int(slots().selected) - target)): await tap("up")
+    if not post_ok(int(slots().selected) == target, "Published slot selected"): return false
+    post_sample("continue-slots")
+    await tap("confirm")
+    if not await witch_text(226): return false
+    await tap("confirm")
+    if not await witch_text(224): return false
+    await tap("confirm")
+    if not await post_until(func(): return ready_field() and expected_aid("explore-pacalon", "pacalon-town-end"), "Cold Continue restores field input and recomputes both guidance paragraphs"): return false
+    var s := state()
+    var saved_party: Dictionary = record.data.party
+    var saved_registers: Dictionary = record.data.registers
+    var expected_active: Array = saved_party.activeAllies.map(func(id): return int(str(id).trim_prefix("ally-")))
+    if not post_ok(pacalon_progress(s) and tile() == Vector2i(21,30) and int(player(s).facing) == 1 and
+            numbers(s.flags) == numbers(saved_registers.flags) and numbers(s.partyLists.Active) == expected_active and
+            s.egressMap == saved_registers.egressMap and healthy_field(), "Restored pose, flags, formation and refuge match the slot"): return false
+    post_sample("pacalon-continued")
+    await tap("up")
+    if not await post_until(func(): return ready_field() and tile() == Vector2i(21,29) and expected_aid("explore-pacalon", "pacalon-town-end"), "One ordinary Up after Continue"): return false
+    post_sample("pacalon-step")
+    return post_ok(healthy_field() and FileAccess.get_file_as_string(slot_path) == original, "Cold Continue and movement preserve the slot bytes")
+
+func post_run() -> void:
+    var save_root := OS.get_environment("SF2_SAVE_ROOT")
+    var space := OS.get_environment("SF2_SAVE_NAMESPACE")
+    if output.is_empty() or not save_root.is_absolute_path() or not space.begins_with("issue2436-") or space.get_file() != space or DisplayServer.get_name() == "headless":
+        push_error("Use an owned issue2436-* native namespace and explicit output")
+        quit(2)
+        return
+    slot_path = save_root.path_join(space).path_join("sf2-opening/slot1.json")
+    root.size = Vector2i(1920,1080)
+    host = load("res://Main.tscn").instantiate()
+    root.add_child(host)
+    root.grab_focus()
+    if not await post_until(func(): return not InputMap.action_get_events("sf2_equipment").is_empty() and (find("OpeningSkip") != null or post_entry().get("stage") == "title"), "Ordinary entry initializes"): finish(); return
+    if post_opening().get("active", false): await tap("equipment")
+    if not await post_until(func(): return post_entry().get("stage") == "title" and not post_opening().get("active", true) and not input_host().get("releaseBarrier", true), "Opening exited to Title"): finish(); return
+    if not post_ok(root.has_focus() and find("OpeningSkip") == null and post_opening().get("journey") == null and post_opening().get("error") == null, "Native input owner at Title with no session, opening or Witch overlay"): finish(); return
+    post_sample("title")
+    var flow_ok: bool
+    if case_name == "post-continue":
+        flow_ok = await post_continue()
+    else:
+        var result: String = host.call("StartPreVoyageLocalizationObservation", OS.get_environment("SF2_HOST_UI_START"))
+        if not post_ok(result == "started", "Production reader admits pre-session start: " + result): finish(); return
+        flow_ok = await post_cabin() if case_name == "post-cabin" else await post_save()
+    if not flow_ok or not await post_menu("Quit") or not await slot_stage("confirm-quit"):
+        finish()
+        return
+    await tap("down")
+    if not post_ok(int(slots().selected) == 1, "Ordinary Quit selected in confirmation"): finish(); return
+    post_sample("quit-confirmation")
+    write_post_report()
+    await tap("confirm")
+    await create_timer(4).timeout
+    check(false, "Ordinary Quit did not exit the process")
+    finish()
+
+func write_post_report() -> void:
+    var file := FileAccess.open(output, FileAccess.WRITE)
+    if file != null:
+        file.store_string(JSON.stringify({"passed":failures.is_empty(), "checks":checks, "failures":failures, "case":case_name, "samples":samples}))
+        file.close()

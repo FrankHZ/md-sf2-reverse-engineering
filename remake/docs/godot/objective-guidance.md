@@ -281,37 +281,125 @@ name and complete saved progress at attachment.
 
 ### Post-voyage presentation samples
 
-Use the [registered Debug selection](../verification/debug-port.md#preparing-a-progression-start), a
-fresh disposable namespace and a 1920×1080 private Debug host on the unshown desktop. In the
-first-cabin sample start at Map14 (40,8), facing Left, with F700 and the six-member opening party. The controlled start sets F703 to skip the unrelated initial caller. Apply preferences
-through the ordinary Settings page. Move to the [plank choice](../application/map14-plank-deck.md#play-and-review)
-and observe the panel while the choice is active. For the late sample use the first drought-state
-Map2 (21,30), facing Up, F526 set, with a declared joined force, Ketto refuge and F530 clear. Observe
-the endpoint copy at the actual panel. An executable capture of the late sample uses
-`GameSession.CaptureFieldSnapshot`, `LocalSaveStore.Write`, and `SaveRecordRestore` before staging
-the resulting v6 file in the isolated namespace. These are controlled predecessors from the selected
-content. They establish the named consumers without a continuous journey through earlier battles.
-
-**Confirmed in the remake:** Godot displayed the cabin objective in English across four lines at the 480px panel
-width cap and in Simplified Chinese at 422px across two lines. Cancelling the Off draft
+**Confirmed** in the remake. The first cabin showed the English guide across four lines at the
+480px cap and the Simplified Chinese guide across two lines at 422px. Cancelling the Off draft
 kept the aid, applying Off hid it, and applying On and Simplified Chinese restored localized copy
-in the same visit. The ordinary plank prompt hid it during `ChoiceWait`. In a separate process
-the Pacalon Town endpoint in English wrapped to five lines at 480px. Managed publication and
-readback of the current Map2 v6 slot restored the declared position and recalculated the endpoint
-through the production reader. No guidance state was written to the slot.
+in the same visit. The first drought-state Pacalon Town endpoint in English wrapped to five lines
+at 480px. The earlier managed Map2 v6 publication and readback restored the position and
+recalculated the endpoint with the production reader.
 
-**Unknown:** the post-choice cabin return and the ordinary Godot menu publication/Continue of the
-late slot. The first cabin read reached field control before the panel became visible, then the
-observer issued Cancel without establishing the choice input boundary and did not witness return.
-The late field observer attempted Menu just after the first visible projection and reached
-neither Settings nor Save. The subsequent cold process identified Continue and waited for the slot page before acknowledging the Witch's
-pre-slot message 225. Its receipt contains no opened slot page or attached field view. A new
-probe must handle 225 before waiting for slots, then 226/224 after selecting the slot, using the
-[entry view's current stage](../../game/src/Entry/SessionEntryView.cs) for the input handoffs.
-All three gameplay samples ended through their observer after those failures. Cabin and cold
-processes each reported two ObjectDB instances on exit. Player-directed visual acceptance and
-ordinary native Quit remain open. Retain these samples alongside the successful managed readback
-when reviewing a follow-up.
+**Confirmed** in the remake. At the plank caller on Map14 (45,5), text 2261 reached a visible
+`ChoiceWait` with choice input ready, no held input and the release barrier clear. The aid was
+hidden. Right selected No in both the logical choice and the drawn row. A fresh Confirm returned
+control at (45,5) with F257 set and F89 clear. The panel again showed `guidance.help-ship-crew` and
+`guidance.bring-plank`. Ordinary Left reached (44,5) with both paragraphs visible. Field,
+presentation and localization errors were absent. The system menu's Quit confirmation exited
+with code 0 and reported two ObjectDB instances at shutdown.
+
+**Confirmed** in the remake. At first drought-state Pacalon, the initially visible field still
+reported `field-visit-action-pending` for the snapshot. The offer admitted Map2 (21,30) Up after
+ordinary field service. System Menu → Save → Create published v6 Slot 3 at sequence 1
+(22,198 bytes). The saved panel named Pacalon and the on-disk envelope passed its payload checksum.
+
+A new process entered ordinary Witch Continue. It acknowledged 225 before the slot page, selected
+Slot 3, then acknowledged 226 and 224 before attaching the field. The restored pose was Map2
+(21,30) Up. All flags and the active formation matched the saved record, with F526 set, F530 clear,
+Higins in reserve and Ketto (`map-25`) as refuge. The panel recomputed `guidance.explore-pacalon`
+and `guidance.pacalon-town-end` for the new session, with the same text as before Save.
+Ordinary Up moved to (21,29), still showing
+both paragraphs. The slot bytes matched their pre-Continue values. No field, presentation or
+localization error was observed. System-menu Quit exited with code 0 and reported two ObjectDB
+instances at shutdown.
+
+Earlier observers tried cabin Cancel before verifying the choice input boundary, attempted
+Pacalon Menu just after the first visible projection, and waited for cold slots before
+acknowledging 225. The first two cabin follow-up processes exited on observer assertions.
+`waitingAtInput` describes the held Wait action and is false at ordinary free movement.
+`choiceProjection.noAlternate` describes label modulation, while the journey theme shows focus
+with its styled marker. The second run drew `› No` before the observer stopped. The first Pacalon
+follow-up stopped on a first-frame snapshot check. The managed preflight read action pending,
+then sprite pending, then eligibility at the same pose. It encoded the record in memory only.
+The successful native Save process reached the saved panel and wrote Slot 3 before its observer
+exited 1 trying to read Slot 1. The probe now discovers the single published numbered file.
+Player-directed visual acceptance remains **Unknown**.
+
+#### Native reproduction
+
+Use the [registered Debug selection](../verification/debug-port.md#preparing-a-progression-start)
+with `res://probes/engine_objective_guidance_observation.gd`, the Windows unshown desktop and
+Dummy audio at 1920×1080. Select English with modern guidance on and background playback enabled
+in an isolated format-1 settings file. Give each process a fresh `SF2_HOST_UI_OUTPUT` and a
+disposable `SF2_SAVE_ROOT` outside the checkout. Use separate `issue2436-*`
+`SF2_SAVE_NAMESPACE` values for the cabin and Pacalon. Pacalon Save and Continue use the same
+disposable namespace, with no numbered record before Save.
+
+Set `SF2_HOST_UI_CASE` to `post-cabin`, `post-save` or `post-continue`. For the two controlled
+starts, point `SF2_HOST_UI_START` at an absolute checkout-local JSON file under `local/`.
+Its `start` object has `map`, `player: "entity-0"`, `position: {x, y}`, `facing`, `speed: 32`
+and `flags`. Opening must exit to Title before the pre-session helper starts the field.
+The cases use source-initialized allies and custody, 60 gold, the source text settings and the
+helper's 305441741/305397760 initial RNG inputs.
+
+| Case | Controlled input and boundary |
+| --- | --- |
+| `post-cabin` | Map14 (40,8) Left (2). Flags 0–5, 32–37, 384, 501–507, 600–605, 607–612, 700, 703. F703 skips the unrelated explicit-init caller. Walk the [plank route](../application/map14-plank-deck.md#play-and-review), select No only after choice input is ready and released, and read the returned field panel. |
+| `post-save` | Map2 (21,30) Up (1), `egressMap: "map-25"`. Joined 0–5, 7, 9–11, 13, 14, 18, 19. Add 32 to the first twelve joined IDs for the active flags. Also set 65, 70, 384, 399, 507–513, 515–526, 700–703, 705–710, 715–716, 725, 727–729, 732, 781, 783–787, 799, 801–806. Wait for the field and production snapshot offer, then select Save, Create a new save and confirm. Verify v6 and Return. |
+| `post-continue` | No checkpoint. Start a new process at ordinary entry with the slot from `post-save`. After the Witch greeting and Continue selection, acknowledge 225 before waiting for the slot page. Select the published slot and acknowledge 226 then 224. Read the attached map, pose, flags, active formation, refuge and both guidance paragraphs. Send one Up and choose Quit. |
+
+The current pre-session helper defaults to the opening refuge. To reproduce the Pacalon
+predecessor, build a Debug observation adapter with an ignored copy of
+`probes/PreVoyageLocalizationObservation.cs`. In the copy, replace only `egressMap: old.Map`
+with `egressMap: start.TryGetProperty("egressMap", out var refuge) ? new MapId(refuge.GetString()!) : old.Map`.
+Add an ignored MSBuild targets file next to the copy and pass its absolute path via
+`-p:CustomAfterMicrosoftCommonTargets=<targets>` to the
+[locked Debug build](../development-and-verification.md#locked-net-workflow).
+
+```xml
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Sf2.Remake.Godot'">
+    <Compile Remove="probes/PreVoyageLocalizationObservation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PreVoyageLocalizationObservation.cs" />
+  </ItemGroup>
+</Project>
+```
+
+Load `local/private-inputs.ps1` in the launch shell. From the worktree root, parse the probe with
+`& $env:GODOT_BIN --headless --path remake/game --script res://probes/engine_objective_guidance_observation.gd --check-only`.
+For each process set the case and path variables above, with an owned app profile and TEMP
+directory. The launcher below uses the existing selection resolver and native desktop runner.
+Set `SF2_GUIDANCE_SAMPLE_SETTINGS` to the absolute settings file and
+`SF2_GUIDANCE_SAMPLE_RUN` to the process's fresh external log directory.
+
+```powershell
+@'
+import os
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+game = Path("remake/game").resolve()
+sys.path.insert(0, str(game.parent / "tools"))
+from debug_desktop import run_background
+from debug_dev import launch_environment
+
+env = launch_environment(SimpleNamespace(selection=None, shared_root=os.environ["SF2_SHARED_INPUT_ROOT"], scenario=None))
+run = Path(env["SF2_GUIDANCE_SAMPLE_RUN"])
+run.mkdir(parents=True)
+for key in ("APPDATA", "LOCALAPPDATA", "TEMP", "TMP"):
+    path = run / ("TEMP" if key == "TMP" else key)
+    path.mkdir(exist_ok=True)
+    env[key] = str(path)
+command = [env["GODOT_BIN"], "--path", str(game), "--resolution", "1920x1080",
+           "--audio-driver", "Dummy", "--script", "res://probes/engine_objective_guidance_observation.gd",
+           "--", "--input-settings", env["SF2_GUIDANCE_SAMPLE_SETTINGS"]]
+with (run / "stdout.log").open("w", encoding="utf-8") as stdout, (run / "stderr.log").open("w", encoding="utf-8") as stderr:
+    raise SystemExit(run_background(command, game, env, stdout, stderr))
+'@ | uv run --no-sync python -X utf8 -
+```
+
+Read the receipt together with the process exit code and stderr. The witness uses current
+InputMap keyboard bindings and stores finite state and projection checkpoints. These starts
+verify the two presentation and persistence seams with selected content and controlled history.
 
 ### Pre-voyage layout and handoff
 
