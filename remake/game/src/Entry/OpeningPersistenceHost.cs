@@ -19,7 +19,7 @@ public sealed partial class GameRoot
     private long _savedRevision = -1;
     private bool _saveNeedsInspection;
     private bool _battleSaveCaller;
-    private int _saveSelection;
+    private int? _historySlot;
     private int _historyPage;
     private string? _seedFile, _outputFile;
     private bool SeedOnly => _seedFile is not null && _outputFile is null;
@@ -34,7 +34,7 @@ public sealed partial class GameRoot
                 ? BattleDestination(_session.Definition, _session.Current.Story.Names, location.Encounter, location.Round, location.Actor) : "", offer.Error);
         }
         var field = FieldOffer(church);
-        return new(field.SessionId, field.Revision, field.Landing is { } landing ? FieldDestination(landing) : "", field.Error);
+        return new(field.SessionId, field.Revision, field.Landing is { } landing ? SaveLocationNames.Field(_session.Definition, landing) : "", field.Error);
     }
 
     private FieldSnapshotOffer FieldOffer(bool church)
@@ -144,30 +144,36 @@ public sealed partial class GameRoot
     {
         var page = await LoadEntry(() => store.ReadPage(_historyPage));
         _historyPage = page.Index;
-        var choices = new List<(string, Action)>();
-        (string Label, Action Choose)? create = !continuing && page.NewSlot is int fresh
-            ? (GameText.Get("slot.create", fresh), () => choose(fresh, new(new(null, null), new(null, null)))) : null;
+        var choices = new List<(string Label, Action Choose, int? Slot)>();
+        (string Label, Action Choose, int? Slot)? create = !continuing && page.NewSlot is int fresh
+            ? (GameText.Get("slot.create", fresh), () =>
+            {
+                _historySlot = fresh;
+                choose(fresh, new(new(null, null), new(null, null)));
+            }, fresh) : null;
+        bool savePage = state == "save-slots";
+        if (savePage && create is { } first) choices.Add(first);
         foreach (var (slot, read) in page.Rows)
             choices.Add((Label(slot, read, definition, continuing), () =>
             {
-                _saveSelection = _slots!.SelectedIndex;
+                _historySlot = slot;
                 if (!continuing && read.WriteError is { } blocked)
-                    ShowBlockedWrite(read, blocked, BackToHistory, create);
+                    ShowBlockedWrite(read, blocked, BackToHistory, create is { } choice ? (choice.Label, choice.Choose) : null);
                 else choose(slot, read);
-            }));
-        if (create is { } freshChoice)
-            choices.Add((freshChoice.Label, () => { _saveSelection = _slots!.SelectedIndex; freshChoice.Choose(); }));
-        if (page.Index > 0) choices.Add((GameText.Get("slot.previous"), () => ChangePage(-1)));
-        if (page.Index + 1 < page.Count) choices.Add((GameText.Get("slot.next"), () => ChangePage(1)));
+            }, slot));
+        if (!savePage && create is { } last) choices.Add(last);
+        if (page.Index > 0) choices.Add((GameText.Get("slot.previous"), () => ChangePage(-1), null));
+        if (page.Index + 1 < page.Count) choices.Add((GameText.Get("slot.next"), () => ChangePage(1), null));
         string heading = _outputFile is null ? message : message + "\n" + GameText.Get("slot.output", System.IO.Path.GetFileName(_outputFile));
         _slots!.Cancel = cancel;
-        _slots.ShowChoices(state, heading, choices.ToArray());
-        _slots.Select(Math.Clamp(_saveSelection, 0, Math.Max(0, choices.Count - 1)));
+        _slots.ShowChoices(state, heading, choices.Select(choice => (choice.Label, choice.Choose)).ToArray());
+        int selected = _historySlot is int target ? choices.FindIndex(choice => choice.Slot == target) : 0;
+        _slots.Select(Math.Max(0, selected));
 
         void ChangePage(int direction)
         {
             if (_entryLoading) return;
-            _historyPage += direction; _saveSelection = 0;
+            _historyPage += direction; _historySlot = null;
             BackToHistory();
         }
         async void BackToHistory()
@@ -195,7 +201,7 @@ public sealed partial class GameRoot
     private void OpenSavePanel(bool overEntry = false)
     {
         if (_slots is not null) return;
-        _saveSelection = 0; _historyPage = 0;
+        _historySlot = null; _historyPage = 0;
         if (_entry is not null && !overEntry) _entry.Hide();
         _slots = new SaveSlotView { Name = "SaveSlotView", Cancel = BackFromSavePanel, OverEntry = overEntry, Input = _input };
         if (overEntry) _entry?.Setup(true);
@@ -310,13 +316,12 @@ public sealed partial class GameRoot
     {
         string label = read.Primary switch
         {
-            OpeningSaveRecord record => GameText.Get("slot.record", slot,
-                DisplayNames.Member(definition, record.Data.Names, 0), SavedLevel(record, definition), SavedTime(record)),
-            FieldSnapshotRecord snapshot => GameText.Get("slot.record", slot,
-                DisplayNames.Member(definition, snapshot.Data.Names, 0), SavedLevel(snapshot, definition), SavedTime(snapshot)),
-            BattleSaveRecord battle => GameText.Get("slot.record", slot,
-                DisplayNames.Member(definition, battle.Data.Story.Names, 0),
-                SavedLevel(battle, definition), SavedTime(battle)),
+            OpeningSaveRecord record => RecordLabel(record, record.Data.Names,
+                SaveLocationNames.Field(definition, record.Data.Map, new(record.Data.X, record.Data.Y))),
+            FieldSnapshotRecord snapshot => RecordLabel(snapshot, snapshot.Data.Names,
+                SaveLocationNames.Field(definition, snapshot.Data.Landing)),
+            BattleSaveRecord battle => RecordLabel(battle, battle.Data.Story.Names,
+                SaveLocationNames.Battle(definition, battle.Data.Battle.Encounter)),
             _ => GameText.Get("slot.status", slot, SlotStatus(read.Error ?? (read.Backup is not null || read.BackupError is not null
                 ? "save-primary-missing" : null))),
         };
@@ -324,6 +329,10 @@ public sealed partial class GameRoot
         if (read.BackupError is { } backupError && (!forContinue || read.Primary is null))
             return label + " · " + GameText.Get("slot.backup-status", SlotStatus(backupError));
         return label;
+
+        string RecordLabel(SaveRecord record, IReadOnlyDictionary<string, string> names, string place) =>
+            GameText.Get("slot.record", slot, DisplayNames.Member(definition, names, 0), SavedLevel(record, definition), SavedTime(record))
+            + "\n" + GameText.Get("slot.record-place", GameText.Get(record is BattleSaveRecord ? "slot.in-battle" : "slot.exploring"), place);
     }
 
     private static string SlotStatus(string? error) => error switch
@@ -337,21 +346,13 @@ public sealed partial class GameRoot
         _ => GameText.Get("slot.unavailable"),
     };
 
-    private static string FieldDestination(FieldReturnAnchor landing)
-    {
-        string map = landing.Map.Value;
-        return GameText.Get("save.field-location", map.StartsWith("map-", StringComparison.Ordinal) ? map[4..] : map,
-            landing.Position.X, landing.Position.Y);
-    }
-
     private static string BattleDestination(ScenarioDefinition definition, IReadOnlyDictionary<string, string> names,
         string encounter, int round, string actor)
     {
         var deployment = definition.Encounters[encounter].Deployments.Single(row => row.Actor.Value == actor);
         string name = deployment.Initialization?.AllyPartyMember is { } member
-            ? DisplayNames.Member(definition, names, member) : names.GetValueOrDefault(actor) ?? deployment.Definition.Actor.Value;
-        return GameText.Get("save.battle-location", encounter.StartsWith("battle-", StringComparison.Ordinal) ? encounter[7..] : encounter,
-            round, name);
+            ? DisplayNames.Member(definition, names, member) : names.GetValueOrDefault(actor) ?? GameText.Get("party.name-unavailable");
+        return GameText.Get("save.battle-location", SaveLocationNames.Battle(definition, encounter), round, name);
     }
 
     private void ConfirmSave(int slot, SlotRead existing, LocalSaveStore store, HostSaveOffer offer, bool church)

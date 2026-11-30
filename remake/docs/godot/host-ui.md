@@ -83,9 +83,10 @@ installed multiplier and bindings. The same preference applies to eligible explo
 
 The shared slots use the same square theme for both Witch entry and gameplay callers. Gameplay
 Save/Quit has a 1040px capped panel and bounded reading, with its hint outside the scrolling region.
-Rows show slot number, full protagonist name, saved level and local date/time; backup and failure
-information remains independently readable. Ordinary numbered
-history supports paging and a new numbered destination on write entry.
+Rows show slot number, full protagonist name, saved level, local date/time, activity and a natural
+place name. Backup and failure information remains independently readable. On each gameplay Save
+page, Create is the first row, followed by existing slots in number order. Continue shows the
+existing slots and navigation controls.
 Left/Right and mouse scroll read long slot labels. Save confirmation starts on Cancel. Returning
 from confirmation restores the chosen slot; Back from slots restores the originating system Save
 row. The dedicated preview uses one explicitly selected disposable file.
@@ -194,7 +195,7 @@ battle through the ordinary Godot host.
 
 ## Slot recovery and overwrite at 1080p
 
-The current shared `Label` identifies slot number, protagonist name, saved level and local date/time
+The shared `Label` at #2285 identified slot number, protagonist name, saved level and local date/time
 in Continue, Save and in-game Load, including the backup prompt; see the
 [slot summary observation](#slot-summary-observation). Destination and UTC time were the historical
 #1769 label format used by the bounded recovery/overwrite observations below, not the current format.
@@ -446,7 +447,7 @@ fit on smaller work areas, DPI variations and display reading comfort remain **U
 ## Slot summary observation
 
 **Confirmed** by the `numbered_save_review.gd` `summary` case in English and Simplified Chinese,
-using the current package selections above and a disposable Map3 seed. It observes production
+using the #2285 package selections and a disposable Map3 seed. It observes production
 `Label`/`SavedTime`, native button text/width, ordinary keyboard selection, refusal/recovery panels,
 page changes, Witch Continue, gameplay Save and overwrite Cancel. No screenshot or real player save
 is used. The two native runs each passed 89 checks. Ordinary `Bowie` and maximum-length `WWWWWWW`
@@ -552,6 +553,57 @@ retained in the Issue/PR handoff, not reclassified as interrupted runs. Passing 
 report two `ObjectDB` instances leaked at shutdown; no adapter exception, game error or save mutation
 was observed. This slice does not claim to fix that shutdown warning or certify broader startup,
 performance, story progression or human aesthetic acceptance.
+
+## Numbered save location observation (#2477)
+
+The [native probe](../../game/probes/engine_save_slot_summary_observation.gd) opens the normal
+opening, title, Witch Continue and numbered Save views in the Windows background desktop.
+It uses two disposable `issue2477-*` namespaces with the same eight production-readable
+records and a large-text preference. The English session exercises publishing and the Chinese session
+continues the battle. Both measure the normal and near-4K clients without capturing images.
+
+For fixture preparation, use the selected `OpeningNewGameReader` and `OpeningRestoreReader` with
+game rules. Prepare v1 using `GameSession.PrepareNewGame`. Prepare v6 using settled field starts,
+ordinary presentation acknowledgements as needed, and `CaptureFieldSnapshot`. Capture the battle
+from the tower exterior at (14,13) by stepping north with Battle01 armed and its opening already
+seen. Advance to eligible player input and observe the looped battle music history. Serialize
+with `OpeningSaveJson.WriteRecord` and preflight each file through the production record reader
+and `SaveRecordRestore.Restore`.
+Use a named protagonist `WWWWWWW`, level 1 and `2026-01-01T02:30:00Z` for all eight files.
+
+| Slot | Production record and controlled landing |
+| --- | --- |
+| 1 | v1 New Game, ordinary start |
+| 2 | v6 Granseal (32,13), F0/F32/F501/F600/F603/F609 |
+| 3 | v6 outside Granseal (29,32), slot 2 flags plus F502 |
+| 4 | v6 near Hawel (6,6), slot 3 flags plus F503/F612 |
+| 5–6 | v6 New Granseal overworld (29,53) and (62,49), F0/F32/F508/F700/F701/F702/F705/F706/F707 |
+| 7 | Battle01 continuation from the Map40 approach, F0–2/F32–34/F401/F451/F600–605/F607/F608 |
+| 8 | v6 inside New Granseal (11,22), same flags as slots 5–6 |
+
+Prepare `issue2477-en` and `issue2477-zh` under the same disposable save root with their
+respective saved language preferences. Set `SF2_2477_LOCAL_TIME` to the OS local rendering of
+the fixture timestamp. `SF2_HOST_UI_OUTPUT` selects the bounded JSON receipt. Keep the save
+root, explicit preferences and outputs in disposable run storage and use the project's normal
+private-media selection. Pass the probe as the Godot main script and use the existing
+[background desktop runner](../../tools/debug_desktop.py). Keyboard, gamepad and pointer events
+target that task window. The observer compares the displayed rows, session identity and revision,
+as well as the actual primary and backup file bytes.
+
+**Confirmed** in a silent background desktop at 1920×1080 and 3800×2100. Both languages showed
+the eight admitted records with 36-pixel button text. English Save put Create first on both
+pages and kept the numbered rows in order. A keyboard and gamepad selection followed by a
+viewport pointer event opened slot 2's overwrite prompt. Cancel restored the slot and retained
+the session revision and every file byte. Back restored the system Save row. Creating slot 9
+preserved the eight prior slots. Overwriting slot 2 retained its previous primary as the backup.
+Ordinary English Continue attached the field landing, and Chinese Continue reached Battle01
+player input. Both kept the source history bytes. The combined process returned 0 with 89 checks
+and a peak working set of 1,627,123,712 bytes.
+
+An earlier English process passed the Continue display and field attachment, then stopped when
+the probe sent the historical F10 binding. The combined observation used the current default
+Escape mapping. The pointer witness uses a synthetic event sent to the hidden task window.
+Human reading comfort and physical mouse input remain **Unknown**.
 
 ## In-game Load observation (#2286)
 

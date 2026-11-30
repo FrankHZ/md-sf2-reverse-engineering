@@ -21,7 +21,6 @@ internal sealed partial class SaveSlotView : Control
     private readonly List<Action> _actions = [];
     private readonly MenuPointer _pointer = new();
     private int _selected;
-    internal int SelectedIndex => _selected;
     private bool _loading;
     private Action? _loadingBack;
     internal Action? Cancel;
@@ -66,6 +65,16 @@ internal sealed partial class SaveSlotView : Control
         _coverage = new Label { Name = "SlotCoverage", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _coverage.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize); _column.AddChild(_coverage);
+        ReadingSize.Follow(this, large =>
+        {
+            ReadingSize.Configure(Theme, large);
+            ReadingSize.Configure(_column.Theme, large);
+            _title.AddThemeFontSizeOverride("font_size", ReadingSize.Pixels(34, large));
+            int hintSize = ReadingSize.Pixels(StoryTheme.HintSize, large, secondary: true);
+            _hint.AddThemeFontSizeOverride("font_size", hintSize);
+            _detail.AddThemeFontSizeOverride("font_size", hintSize);
+            _coverage.AddThemeFontSizeOverride("font_size", hintSize);
+        });
         Resized += ArrangeWindow; ArrangeWindow();
     }
 
