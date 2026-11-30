@@ -296,7 +296,180 @@ func battle_flow(is_zh: bool) -> void:
     check(read().stage == "Movement" and read().failure == null and battle_resources(read()) == baseline,
         "battle return preserves packs, gold, flags and seeds")
 
+func mapped(action: String) -> void:
+    if action == "cancel":
+        var keys := InputMap.action_get_events("sf2_cancel").filter(func(event): return event is InputEventKey)
+        for key: InputEventKey in keys:
+            if not InputMap.event_is_action(key, "sf2_menu", true):
+                await press(key.keycode)
+                return
+        check(false, "Cancel has a gameplay key distinct from System Menu")
+        return
+    await SettingsNav.tap(self, action)
+    await frames()
+
+func choose_purpose_system_row(id: String) -> bool:
+    await mapped("menu")
+    var button := host.find_child("System" + id, true, false) as Button
+    if not check(button != null and button.is_visible_in_tree() and not button.disabled, "system " + id + " available"):
+        return false
+    for step in 5:
+        if button.theme_type_variation == "EntrySelectedButton":
+            await mapped("confirm")
+            return true
+        await mapped("down")
+    return check(false, "system " + id + " selected")
+
+func change_purpose_settings(language: bool, size: bool) -> bool:
+    if not await choose_purpose_system_row("Settings"):
+        return false
+    var settings := host.find_child("SettingsView", true, false)
+    if not check(settings != null, "Settings opens from exploration"):
+        return false
+    if language:
+        if not check(await SettingsNav.setting(settings, "language"), "focus language"):
+            return false
+        await mapped("confirm")
+    if size:
+        if not check(await SettingsNav.setting(settings, "large-text"), "focus text size"):
+            return false
+        await mapped("confirm")
+    await mapped("cancel")
+    if not check(await SettingsNav.row(settings, "apply"), "focus Apply"):
+        return false
+    await mapped("confirm")
+    if not check(host.find_child("SettingsView", true, false) == null, "preferences applied"):
+        return false
+    await mapped("cancel")
+    return true
+
+func purpose_matrix() -> void:
+    for pair in [["en", 30], ["en", 36], ["zh-CN", 36], ["zh-CN", 30]]:
+        var settings: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
+        var toggle_language: bool = settings.applied.Language != pair[0]
+        var toggle_size: bool = settings.applied.LargeText != (pair[1] == 36)
+        if (toggle_language or toggle_size) and not await change_purpose_settings(toggle_language, toggle_size):
+            return
+        settings = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
+        if not check(settings.applied.Language == pair[0] and SettingsNav.reading_size(host, 30, 36) == pair[1],
+                "applied language and reading size"):
+            return
+        if not await purpose_inventory(pair[0] == "zh-CN", pair[1]):
+            return
+
+func purpose_inventory(is_zh: bool, body_size: int) -> bool:
+    var prefix := "%s %d " % ["zh-CN" if is_zh else "en", body_size]
+    var initial := read()
+    var baseline := field_resources(initial)
+    var early := mode == "purpose-ribble"
+    var route := "guidance.use-panel-tree" if early else "guidance.use-balloon-ledge"
+    var next_step := ("木质面板" if is_zh else "Wooden Panel") if early else ("棉花气球" if is_zh else "Cotton Balloon")
+    samples[prefix + "guidance"] = {"route": initial.guidance.routeKey, "text": initial.guidance.text}
+    check(initial.guidance.routeKey == route and next_step in initial.guidance.text, prefix + "field guidance matches")
+    await mapped("cancel")
+    var field_menu: Dictionary = read().fieldMenu
+    if not check(field_menu.visible and int(field_menu.index) == 0,
+            prefix + "field menu at Member (focused: %s)" % root.has_focus()):
+        return false
+    await mapped("confirm")
+    if not check(read().partyStatus.visible, prefix + "Member opens"):
+        return false
+    await mapped("target")
+    await mapped("target")
+    var party: Dictionary = read().partyStatus
+    if not check(party.visible and int(party.focusPane) == 2 and int(party.layout.itemSlot) == 0,
+            prefix + "Member / Items (pane %s, slot %s)" % [party.focusPane, party.layout.itemSlot]):
+        return false
+
+    var rows := [
+        ["weapon", "装备后" if is_zh else "When equipped", ""],
+        ["consumable", "10 点 HP" if is_zh else "10 HP", ""],
+        ["panel", "里布尔村大树凹槽" if is_zh else "recess in Ribble", next_step],
+        ["empty", "", ""],
+    ] if early else [
+        ["wing", "骑士可转为飞马骑士" if is_zh else "Knight → Pegasus Knight", ""],
+        ["pride", "战士可转为男爵" if is_zh else "Warrior → Baron", ""],
+        ["tank", "弓箭手可转为炮手" if is_zh else "Archer → Brass Gunner", ""],
+        ["book", "法师可转为召唤师" if is_zh else "Mage → Sorcerer", ""],
+        ["ball", "牧师可转为武僧" if is_zh else "Priest → Master Monk", ""],
+        ["balloon", "有标记的桌沿" if is_zh else "marked table edge", next_step],
+    ]
+    for index in rows.size():
+        var slot := index % 4
+        if index == 4:
+            await mapped("right")
+            for step in 3:
+                await mapped("up")
+        elif slot > 0:
+            await mapped("down")
+        party = read().partyStatus
+        var layout: Dictionary = party.layout
+        var expected_owner := "ally-0" if index < 4 else "ally-1"
+        if not check(party.card.actor == expected_owner and int(layout.itemSlot) == slot,
+                prefix + "selected holder and slot for " + rows[index][0]):
+            return false
+        var row: Array = rows[index]
+        var label: String = prefix + row[0]
+        description(label, layout.description, layout.rect, [layout.items.rect, party.hintRect], row[1], body_size)
+        check(layout.description.maximum <= 0, label + " no hidden lines")
+        if row[2] != "":
+            var name: String = layout.items.entries[slot].text
+            samples[label]["itemName"] = name
+            check(row[2] in name, label + " selected inventory name")
+            check(("选择「使用」" if is_zh else "Use from Items") in layout.description.text,
+                label + " describes field Use")
+        elif not early:
+            check(("教堂" if is_zh else "Church") in layout.description.text and
+                ("20级起" if is_zh else "Lv. 20+") in layout.description.text,
+                label + " church promotion and shared minimum level")
+    await mapped("cancel")
+    await mapped("cancel")
+    var after := read()
+    return check(not after.partyStatus.visible and not after.fieldMenu.visible and after.canWaitAtInput and
+        after.failure == null and field_resources(after) == baseline, prefix + "back preserves field inventory, flags and gold")
+
+func purpose_run() -> void:
+    root.size = Vector2i(1920, 1080)
+    host = load("res://Main.tscn").instantiate()
+    root.add_child(host)
+    root.grab_focus()
+    for step in 600:
+        view = host.find_child("ExplorationSessionView", true, false)
+        if view != null and read().canWaitAtInput:
+            break
+        await frames(3)
+    if check(view != null and read().canWaitAtInput, "explicit field seed mounted at ordinary input"):
+        root.grab_focus()
+        await frames(15)
+        await purpose_matrix()
+        if failures.is_empty():
+            await purpose_quit()
+    host.queue_free()
+    await frames()
+    finish()
+
+func purpose_quit() -> void:
+    if not await choose_purpose_system_row("Quit"):
+        return
+    var slots := host.find_child("SaveSlotView", true, false)
+    if not check(slots != null, "Quit confirmation opened"):
+        return
+    var page: Dictionary = JSON.parse_string(slots.call("ReadSaveObservationJson"))
+    if not check(page.state == "confirm-quit", "ordinary Quit confirmation"):
+        return
+    await mapped("down")
+    page = JSON.parse_string(slots.call("ReadSaveObservationJson"))
+    if not check(int(page.selected) == 1, "Quit selected"):
+        return
+    samples["quit"] = {"state": page.state, "selected": page.selected}
+    write_report()
+    await mapped("confirm")
+    check(false, "confirmed Quit did not exit")
+
 func run() -> void:
+    if mode in ["purpose-ribble", "purpose-desktop"]:
+        await purpose_run()
+        return
     var start := OS.get_environment("SF2_ITEM_DESCRIPTION_START")
     if not check(mode == "battle" or (mode in ["party", "shop"] and not start.is_empty()), "select case and controlled start"):
         finish()
@@ -364,8 +537,11 @@ func run() -> void:
     await frames()
     finish()
 
-func finish() -> void:
+func write_report() -> void:
     var output := FileAccess.open(OS.get_environment("SF2_ITEM_DESCRIPTION_OUTPUT"), FileAccess.WRITE)
     output.store_string(JSON.stringify({"passed": failures.is_empty(), "failures": failures, "samples": samples}, "  "))
     output.close()
+
+func finish() -> void:
+    write_report()
     quit(0 if failures.is_empty() else 1)

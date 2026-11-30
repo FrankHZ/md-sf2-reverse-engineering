@@ -16,6 +16,9 @@ internal static class ItemDescriptions
         if (item is null or 127) return "";
         var facts = ItemDescriptionQuery.Read(definition, snapshot, item.Value, holder);
         List<string> lines = [];
+        if (facts.Promotion is { } promotion)
+            lines.Add(GameText.Get("item-description.promotion", PromotionClass(promotion.SourceClass),
+                PromotionClass(promotion.DestinationClass), promotion.MinimumLevel));
         if (facts.Weapon is { } weapon)
             lines.Add(GameText.Get("item-description.weapon", weapon.AttackBonus, weapon.MinimumRange, weapon.MaximumRange));
         if (facts.RingStat is { } stat)
@@ -26,12 +29,21 @@ internal static class ItemDescriptions
         string battle = BattleEffect(facts);
         if (battle.Length > 0)
             lines.Add(snapshot.Mode == SessionMode.Battle ? battle : GameText.Get("item-description.battle", battle));
-        string field = FieldEffect(facts.FieldUse);
-        if (field.Length > 0) lines.Add(GameText.Get("item-description.field", field));
+        string field = facts.StoryPurpose switch
+        {
+            ItemStoryPurpose.RibbleTree => GameText.Get("item-description.wooden-panel"),
+            ItemStoryPurpose.DesktopEdge => GameText.Get("item-description.cotton-balloon"),
+            _ => FieldEffect(facts.FieldUse),
+        };
+        if (field.Length > 0)
+            lines.Add(facts.StoryPurpose is null ? GameText.Get("item-description.field", field) : field);
         if (broken && facts.CanBreakOnUse && (facts.Support is not null || facts.Attack is { Breakable: true }))
             lines.Add(GameText.Get("item-description.damaged"));
         return string.Join("\n", lines);
     }
+
+    private static string PromotionClass(byte id) =>
+        GameText.Get("item-description.promotion.class." + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     private static string BattleEffect(ItemDescriptionFacts facts)
     {

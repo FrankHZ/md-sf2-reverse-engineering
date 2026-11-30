@@ -3482,6 +3482,45 @@ msgstr "Boosts nearby allies’ DEF/AGI."
 msgid "item-description.location"
 msgstr "Has an effect at specific locations."
 
+msgid "item-description.promotion"
+msgstr "Church promotion item\nLv. {2}+ {0} → {1}"
+
+msgid "item-description.promotion.class.1"
+msgstr "Knight"
+
+msgid "item-description.promotion.class.2"
+msgstr "Warrior"
+
+msgid "item-description.promotion.class.3"
+msgstr "Mage"
+
+msgid "item-description.promotion.class.4"
+msgstr "Priest"
+
+msgid "item-description.promotion.class.5"
+msgstr "Archer"
+
+msgid "item-description.promotion.class.14"
+msgstr "Pegasus Knight"
+
+msgid "item-description.promotion.class.16"
+msgstr "Baron"
+
+msgid "item-description.promotion.class.18"
+msgstr "Sorcerer"
+
+msgid "item-description.promotion.class.20"
+msgstr "Master Monk"
+
+msgid "item-description.promotion.class.22"
+msgstr "Brass Gunner"
+
+msgid "item-description.wooden-panel"
+msgstr "Stand just south of the recess in Ribble’s tree, face it, then Use from Items."
+
+msgid "item-description.cotton-balloon"
+msgstr "Use from Items at the marked table edge past the guard."
+
 msgid "item-description.growth.attack"
 msgstr "Permanently raises Attack."
 
