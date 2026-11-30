@@ -522,6 +522,7 @@ internal static class ExplorationDispatcher
             return ProgramRunner.Run(definition, current, observations, rules);
         }
         catch (MapTransfer.FadeServiceFailure error) { return ProgramRunner.Failure(error.Snapshot, observations, error.Failure); }
+        catch (BattlePolicyFault error) { return ProgramRunner.Failure(current, observations, error); }
         catch (BattleRuleException error) { return ProgramRunner.Failure(current, observations, error); }
     }
 

@@ -1,5 +1,7 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Gameplay;
+using Sf2.Remake.Application.Gameplay.Sf2;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Domain.Battles;
@@ -124,6 +126,158 @@ public sealed class FieldVisitSnapshotTests
             var replay = Perform(session, restoredScroll, east);
             Assert.Equal(new MapPosition(3, 5), replay.Exploration!.PlayerEntity.Position);
             Assert.Equal(control.Exploration!.PlayerEntity.Motion, replay.Exploration.PlayerEntity.Motion);
+        }
+    }
+
+    [Theory]
+    [InlineData(MapLoadMode.Preserve)]
+    [InlineData(MapLoadMode.Rebuild)]
+    [InlineData(MapLoadMode.ScrollHorizontal)]
+    public void OnlyWalkingNoScrollEntryRecoversLivingAlliesBeforeLoading(MapLoadMode mode)
+    {
+        var words = new ushort[4096];
+        words[4 * 64 + 5] = 0x1000;
+        var destination = new MapId(mode == MapLoadMode.Preserve ? "first" : "second");
+        var warp = Warp(5, 4, destination, 8, 4, mode);
+        var first = new ExplorationMapDefinition(new("first"), new(words), Traversal, [], [warp],
+            basePalette: Palette, viewAreas: [View]);
+        var second = new ExplorationMapDefinition(new("second"), new(new ushort[4096]), Traversal, [], [],
+            basePalette: Palette, viewAreas: [View]);
+        var session = Start(first, [first, second], []);
+        var world = session.Current.Exploration!;
+        var party = world.Party.WithResources(world.Party.Actors.Select(actor => actor.Actor.Value switch
+        {
+            "medic-a" => actor with { Hp = 5, Mp = 1, Status = 0x0133 }, // poison/stun, silence and muddle
+            "guard-a" => actor with { Hp = 0, Status = 2 },
+            _ => actor with { Hp = 1 },
+        }), 123);
+        words[10 * 64 + 10] = 7;
+        world = world.WithParty(party).WithLayout(new(words));
+        var before = new SessionSnapshot(session.Current.SessionId, 0, 0, new ActiveExploration(world),
+            session.Current.Story.Copy(null, flags: [177, 429], stepCounter: 25000), SessionStopReason.PlayerInput);
+
+        MapTransfer.Validate(session.Definition, before, world, warp, session.Rules);
+        Assert.Same(party, before.Exploration!.Party);
+        Assert.Equal((ushort)5, party.Actors.Single(row => row.Actor.Value == "medic-a").Hp);
+        var moving = Submit(session, before, new Move(ExplorationDirection.East));
+        var arrived = Settle(session, moving);
+        var after = arrived.Exploration!;
+        var medic = after.Party.Actors.Single(row => row.Actor.Value == "medic-a");
+        bool recovers = mode != MapLoadMode.ScrollHorizontal;
+        Assert.Equal(recovers ? 100 : 5, medic.Hp);
+        Assert.Equal(recovers ? 20 : 1, medic.Mp);
+        Assert.Equal(recovers ? 3 : 0x0133, medic.Status);
+        Assert.Equal(party.Actors.Single(row => row.Actor.Value == "guard-a"),
+            after.Party.Actors.Single(row => row.Actor.Value == "guard-a"));
+        Assert.Equal(party.Actors.Single(row => row.Actor.Value == "dummy-a"),
+            after.Party.Actors.Single(row => row.Actor.Value == "dummy-a"));
+        Assert.Equal(party.Gold, after.Party.Gold);
+        Assert.Same(party.ItemCustody, after.Party.ItemCustody);
+        Assert.Equal(party.MainSeed, after.Party.MainSeed);
+        Assert.Equal(party.ThinkingSeed, after.Party.ThinkingSeed);
+        Assert.Equal(new[] { 177, 429 }, arrived.Story.Flags);
+        Assert.Equal(mode == MapLoadMode.Preserve ? 7 : 0, after.Layout[10, 10]);
+        Assert.Equal((short)(recovers ? 4999 : 24999), arrived.Story.StepCounter);
+        Assert.Equal(new MapPosition(8, 4), after.PlayerEntity.Position);
+        var again = Perform(session, arrived, new Move(ExplorationDirection.East));
+        Assert.Equal(new MapPosition(9, 4), again.Exploration!.PlayerEntity.Position);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void QueuedScriptWarpPreservesTheDamagedParty(bool currentMap)
+    {
+        var first = new ExplorationMapDefinition(new("first"), new(new ushort[4096]), Traversal, [],
+            [new(ExplorationEventKind.Step, 5, 4, null, new("queued-warp", 0))],
+            basePalette: Palette, viewAreas: [View]);
+        var second = new ExplorationMapDefinition(new("second"), new(new ushort[4096]), Traversal, [], [],
+            basePalette: Palette, viewAreas: [View]);
+        StoryInstruction warp = currentMap ? new QueueCurrentMapWarp(new(8, 4), 0) : new QueueMapWarp(second.Map, new(8, 4), 0);
+        var session = Start(first, [first, second], [new("queued-warp", [warp, new EndProgram()])]);
+        var party = session.Current.Exploration!.Party;
+        party = party.WithResources(party.Actors.Select(actor => actor.Actor.Value == "medic-a"
+            ? actor with { Hp = 5, Mp = 1, Status = 0x0133 } : actor), party.Gold);
+        var before = new SessionSnapshot(session.Current.SessionId, 0, 0,
+            new ActiveExploration(session.Current.Exploration.WithParty(party)), session.Current.Story, SessionStopReason.PlayerInput);
+        var after = Perform(session, before, new Move(ExplorationDirection.East));
+        Assert.Equal(currentMap ? first.Map : second.Map, after.Exploration!.Map);
+        Assert.Equal(new MapPosition(8, 4), after.Exploration.PlayerEntity.Position);
+        Assert.Equal(party.Actors, after.Exploration.Party.Actors);
+        Assert.Equal(party.Gold, after.Exploration.Party.Gold);
+        Assert.Same(party.ItemCustody, after.Exploration.Party.ItemCustody);
+        Assert.Equal((ushort)5, after.Exploration.Party.Actors.Single(actor => actor.Actor.Value == "medic-a").Hp);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OrdinaryWarpRecoveryFaultRetainsCommittedMovementWithoutPublishingTransfer(bool invalidResult)
+    {
+        var words = new ushort[4096];
+        words[4 * 64 + 5] = 0x1000;
+        var first = new ExplorationMapDefinition(new("first"), new(words), Traversal, [],
+            [Warp(5, 4, new("second"), 8, 4, MapLoadMode.Rebuild)], basePalette: Palette, viewAreas: [View]);
+        var second = new ExplorationMapDefinition(new("second"), new(new ushort[4096]), Traversal, [], [],
+            basePalette: Palette, viewAreas: [View]);
+        var basis = Start(first, [first, second], []);
+        var party = basis.Current.Exploration!.Party;
+        party = party.WithResources(party.Actors.Select(actor => actor.Actor.Value == "medic-a"
+            ? actor with { Hp = 5, Mp = 1, Status = 0x0133 } : actor), 123);
+        var policy = new FaultyEntryRecovery(invalidResult);
+        var rules = new SessionRules("faulty-entry", basis.Rules.Healing, basis.Rules.Physical,
+            RuleCompositions.SourceItem(), RuleCompositions.SourceStay(), outcomeReturn: policy);
+        var started = Assert.IsType<SessionStarted>(GameSession.Start(basis.Definition,
+            new ExplorationStartInput(first.Map, Player, new(4, 4), 0, 32, [], party,
+                display: new(1, Palette, Palette, FullFadeVisibility.BaseRestored)), rules));
+        Assert.Null(started.Result.Failure);
+        var session = started.Session;
+        var initial = session.Current;
+        var moving = session.Submit(new(initial.SessionId, initial.Revision, null, new Move(ExplorationDirection.East)));
+        Assert.Null(moving.Failure);
+        Assert.Equal(0, policy.Calls); // Pure admission cannot invoke recovery.
+        var result = session.Submit(new(session.Current.SessionId, session.Current.Revision, null,
+            new AdvanceSimulation(session.Current.Story.Wait!.Token)));
+
+        Assert.Equal(SessionFailureKind.InvariantFailure, result.Failure!.Kind);
+        Assert.Equal("battle-policy-failure", result.Failure.Code);
+        Assert.Equal("rules", result.Failure.Field);
+        Assert.Equal("faulty-entry-recovery: party-recovery", result.Failure.Message);
+        Assert.Equal(SessionStopReason.Faulted, result.StopReason);
+        Assert.Equal(1, policy.Calls);
+        Assert.Same(result.Snapshot, session.Current);
+        Assert.Equal(first.Map, session.Current.Exploration!.Map);
+        Assert.Equal(5 * 384, session.Current.Exploration.PlayerEntity.Motion.XDestination);
+        Assert.NotEqual(initial.Exploration!.PlayerEntity.Motion, session.Current.Exploration.PlayerEntity.Motion);
+        Assert.Equal(party.Actors, session.Current.Exploration.Party.Actors);
+        Assert.Equal(party.Gold, session.Current.Exploration.Party.Gold);
+        Assert.Same(party.ItemCustody, session.Current.Exploration.Party.ItemCustody);
+        Assert.Null(session.Current.Story.Warp);
+        Assert.Equal(initial.Story.Display, session.Current.Story.Display);
+        Assert.True(session.Current.Revision > moving.Snapshot.Revision);
+        Assert.Equal(moving.Snapshot.ObservationSequence + result.Observations.Count, session.Current.ObservationSequence);
+        Assert.Contains(result.Observations, row => row.Kind == "simulation-tick");
+        Assert.Contains(result.Observations, row => row.Kind == "warp-started"); // Attempt, before Heal.
+        Assert.DoesNotContain(result.Observations, row => row.Kind is "full-fade-started" or "map-transferred" or "warp-visible");
+    }
+
+    private sealed class FaultyEntryRecovery(bool invalidResult) : IOutcomeReturnPolicy
+    {
+        private readonly Sf2OutcomeReturnPolicy _source = new();
+        public string Identity => "faulty-entry-recovery";
+        internal int Calls { get; private set; }
+        public bool CanRecover(BattleDeploymentDefinition deployment, BattleActorStartInput actor, bool all) =>
+            _source.CanRecover(deployment, actor, all);
+        public OutcomeStart Start(ScenarioDefinition definition, EngineBattleState battle, StoryState story,
+            BattleOutcomeKind kind, BattleStartInput party) => _source.Start(definition, battle, story, kind, party);
+        public OutcomeFinish Finish(ScenarioDefinition definition, StoryState story, BattleStartInput party) =>
+            _source.Finish(definition, story, party);
+        public BattleStartInput Heal(ScenarioDefinition definition, BattleStartInput party, bool all, bool sourceEntry)
+        {
+            Calls++;
+            if (!invalidResult) throw new InvalidOperationException("private policy detail");
+            var healed = _source.Heal(definition, party, all, sourceEntry);
+            return healed.WithResources(healed.Actors, 0); // Recovery cannot change gold.
         }
     }
 

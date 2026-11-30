@@ -114,6 +114,12 @@ internal static class MapTransfer
         if (BattleEntry.First(definition, current.Story, definition.Exploration!.Maps[warp.DestinationMap!], rules, position) is not null)
             return Apply(definition, current, warp.DestinationMap!, position, warp.Facing,
                 warp.LoadMode, current.Story, observations, rules, sourcePlacement);
+        // ExplorationLoop recovers the walking party before fading and loading the visit.
+        // ScriptWarp uses sourcePlacement; ordinary markers use the default false.
+        // Keep previews, queued script warps and the existing raft recovery in their owners.
+        if (!sourcePlacement && world.TravelMode == FieldTravelMode.Walking)
+            world = world.WithParty(OutcomeReturnRules.Heal(rules.OutcomeReturn, definition,
+                world.Party, all: false, sourceEntry: true));
         var story = current.Story.Copy(null, warp: new(warp.DestinationMap!, position, warp.Facing, warp.LoadMode, sourcePlacement));
         current = new(current.SessionId, current.Revision, current.ObservationSequence,
             new ActiveExploration(world.WithEntity(world.PlayerEntity with { Actions = null, ActionSource = null, ActionCursor = 0, WaitingForMotion = false })),

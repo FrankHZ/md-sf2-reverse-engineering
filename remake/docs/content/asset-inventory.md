@@ -40,6 +40,22 @@ the canonical predecessor; seven changed/new gameplay files and the catalog are 
 All 210 Windows inputs and 12 Debug bindings resolve in canonical media. Published-input reader
 admission passed with producing scratch unavailable; it does not claim a new native or export run.
 
+## Tristan private candidate boundary
+
+The unselected [Tristan/caves candidate](../application/tristan-first-visit-and-caves.md#phase-b-candidate-and-acceptance)
+adds Map15/35 terrain, Map15's two-phase animation and Original directional sprites218/223,
+with existing Original fallback in HD. Animation blocks use the existing24-pixel Original /
+96-pixel HD contract. It reuses all selected scene/audio banks, including the78 legal new-stock
+appearance keys across29 admitted encounters. No new recording or external media candidate is
+created. Command75 now uses PsgTone3; the actual beastman Chinese adjustable-text witness
+requests CB and plays the admitted D2 PCM with start/replacement/finish receipts.
+
+The paired catalog adds21 reviewed source-matched text rows, two item names and one authored
+bilingual cave-side stop, preserving2,444 previous texts and207 names in order. Fresh output
+matches the corrected native pilot and keeps182 unchanged predecessor gameplay members byte
+identical. The owner records actual consumer coverage, failed pilots and unobserved callers.
+The formal Battle28 four-role selection remains unchanged; publication is a main-gate action.
+
 ## Read a resource row
 
 | Stage | Evidence to look for |
