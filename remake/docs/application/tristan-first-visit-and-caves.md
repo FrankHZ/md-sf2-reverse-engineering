@@ -1,4 +1,4 @@
-# Tristan first visit and caves preflight
+# Tristan first visit and caves
 
 [Issue #2531](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2531) ·
 [Phase A assignment](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2531#issuecomment-7290204061) ·
@@ -7,7 +7,7 @@
 ## Agreement and evidence
 
 High rigor follows the Issue's scope agreement because one visit couples field programs,
-commerce, carried battle capabilities, presentation and cold Continue. Phase B's proposed
+commerce, carried battle capabilities, presentation and cold Continue. Phase B's candidate
 acceptance starts at the selected Battle28 journey's east doorstep, covers F530-clear Tristan
 services and ordinary walking through Map35, and ends on the cave side of the two shrine exits
 with an explicit, localized chapter boundary and a way back. Rain-state Tristan, Skreech,
@@ -31,10 +31,127 @@ and ordinals below use the pinned tree. The [town evidence](../../../docs/resear
 and [Map74 evidence](../../../docs/research/chapters/northern-travel-mitula/battle27-outcomes-through-tristan-admission.md)
 own the original behavior.
 
-**Unknown:** natural original transit, interrupted entry and service timing, actual candidate
-reader/session admission, native presentation and save/Continue results. Phase A read selected
-files and exercised the existing map compiler in memory. It produced no gameplay or media
-candidate and launched no .NET, Godot or H3 process.
+**Unknown:** natural original transit, interrupted entry and hardware/service timing. Phase A
+used static source and compiler inspection. The candidate observations below are remake
+consumer evidence, not original runtime evidence or permission to distribute private content.
+
+## Phase B candidate and acceptance
+
+The [Phase B dispatch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2531#issuecomment-7290976687)
+authorizes a private successor, not formal selection. The committed
+[producer](../../../src/sf2tool/remake_tristan_content.py) adds Maps15/35 and seventeen programs,
+replaces only Map74 event2, and appends one authored English boundary. Its paired catalog adds
+21 source-matched translations, that boundary and names39/79. The candidate has 59 maps,
+1,429 programs, 29 encounters including the root, and 2,466 catalog texts / 209 names.
+Opening and entry roles remain the selected inputs. Battle29, F530-set/Skreech, overworld
+Wing [#2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542), publication and
+selection remain outside this slice.
+
+**Confirmed:** `candidate-final-fresh` was made from a nonexistent directory by the producer
+committed in `8458d271`, with no JSON patching. Its world is 115,169,697 bytes; the paired
+catalog is 246,084 bytes; the directory is 406,917,050 logical bytes. Direct comparison
+matches the corrected native pilot byte for byte, all 182 unchanged predecessor gameplay
+members, all old program/text/visual prefixes and the old catalog's row order. The only old
+map difference is Map74 event2. Unchanged files are read-only same-volume hardlinks; the
+world and catalog are independently written.
+
+The nine raw `txt` NPC bodies explicitly use the existing event-speaker binding. Pinned
+`mapsetupsfunctions_1.asm:RunMapSetupEntityEvent` installs `CURRENT_SPEECH_SFX` from the
+interacted entity before those calls; generic raw DisplayText lowering alone loses that
+context. This bounded binding restores actual speech without changing shared compilation,
+descriptions or the authored speakerless stop. Shop/church greetings retain the existing
+`PrivateServicePrograms` wrapper.
+
+| Boundary | Direct result |
+| --- | --- |
+| Admission and ordinary entry | The actual campaign reader, product `OpeningNewGameReader`, display reader and `GameSession` accept the final pair. Ordinary North from Map74(52,21) reaches Map15(31,30). Controlled campaign-start policy correctly refuses product field save; the separate product-policy fixture accepts it. |
+| Town managed matrix | All nine two-text bodies, three descriptions, two stock lists, buy/sell/800-gold repair, Raise/Cure/ordinary Promote, church Record and next movement pass. F530 changes suppress stale church access; the default zone leaves F820 unchanged. |
+| Travel and persistence | All fifteen ordinary warp rows (five town, four returns and six CURRENT), both cave stops with F429 clear/set, all three chests, full inventory, repeat and empty search pass. Actual v6 encode/read/restore retains visit/party/register values. A controlled changed flag distinguishes retained CURRENT working block D802 from Rebuild's D801, preserving population origins and aliases. |
+| Item consumers | Both indoor Wings return NoEffect without consumption. Milk grows DEF within +2–4 and is consumed. All twelve stock weapons can be bought/equipped; 78 legal appearance keys resolve through all 29 merged scenes (2,262 lookups). Chrome79 allows distance1 and rejects2; Great Axe39/Guardian91 perform real attacks; Indra92 drains MP and damages its item word. Actual battle Seed heals. Field EGRESS and paid battle Wing return to the live Tristan refuge. |
+| Walking recovery | Actual no-scroll walking markers heal eligible living allies before fade/load; Preserve and Rebuild retain the expected visit/custody state. Scroll and pure Validate remain unchanged. Real queued `ScriptWarp` and CURRENT script transfers preserve damaged parties because their existing `sourcePlacement` discriminator excludes them. Raft, FieldEgress and outcome recovery keep their owners. |
+| Native town | Hidden Dummy-audio run enters from the doorstep; Chinese adjustable NPC1981/1982 emits75 with requested CB, selected D2, Start/Playing and lawful same-slot replacement/finish. Both shops buy successfully; Raise/Cure/Promote return control. The town-only read-only seed refuses disk save as designed. A subsequent writable journey actually publishes the church record, F399 and Map15 anchor. |
+| Native caves and cold Continue | Three chest awards and repeats, internal CURRENT legs, both cave-side Chinese notices, return to town and church save pass. Save & Quit publishes slot1. A fresh process uses title/Witch/slot selection and acknowledgement, preserves F177/F178/F203 and D802, reports the north chest Empty, moves and quits normally. The complete finite route matrix above is managed coverage, not a claim that every row was independently walked natively. |
+| Native first use | A labeled controlled promoted Battle26 continuation uses Indra at an actual target: selector10/SPOIT, five MP drained, Damaged word476, mounted VICR body and weapon92. Ordinary Wing payment returns to Map15; the shop quotes800 and restores word220. The next movement and ordinary Quit succeed. |
+| Map35 projection | The existing single-pass representation mounts Map35 terrain, actor and opened-chest state without adapter errors. Observed background/high/actor order is retained; no concrete priority failure justified the conditional renderer edit. No claim of original VDP equivalence follows from these observations. |
+
+Native inputs are controlled disposable fixtures, not a natural full-campaign progression.
+Five launches total were used: failed town, town retry, caves, cold Continue and stock. The
+longest receipt span was about326 seconds; the conservative movement debit is489, including
+200 reserved for early inputs before exact counting. Every run's compact outputs are below
+2 MiB; combined external children occupy547,208 bytes. The final lane was about1.41 GiB
+logical. Fresh producer peak working set was329,293,824 bytes (314.04 MiB); final actual
+reader process peak was1,525,735,424 bytes (1.42 GiB). The first Godot process peaked at
+1,513,299,968 bytes; later native peaks were not sampled, so no measured all-run memory
+maximum is claimed. No screenshot, H3, full research suite or player data was used.
+
+**Remaining limits:** the warrior's second caller of75, English native notice projection and
+Original-mode native fallback were not independently observed in these runs. Their shared
+bindings/texts and actual reader admission are covered; the native speech witness is the
+beastman, using Chinese/HD settings. Hardware timing, listening fidelity and natural original
+reach remain Unknown. Caves/cold/stock exit logs retain the existing two-ObjectDB warning
+tracked by [#1716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716).
+
+Completed failures are preserved in checkout scratch: the full engine discovery finished
+3,439 pass / 5 fail / 50 skip. Three failures were the new test's missed moving-step decrement;
+two compared pre-entry injuries against intentionally recovered post-entry party state. The
+[accepted correction](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2531#issuecomment-7291498874)
+extracts only the white-onLoad theory from the oversized partial class and moves its baseline
+to after walking recovery, before onLoad. Nine affected cases then pass; the full suite was
+not repeated locally. A later script counterexample assertion was corrected to compare party
+values rather than a seed-carrier object's identity. Production libraries and both adapter
+configurations build without warnings.
+
+The first native shop reached a healthy service window, but DebugPort's duplicate whitelist
+rejected menu input. Main-gate authorized the thirteenth path; it now reuses `field.MenuBack`
+and the existing `HandleAction`, preserving modal and playback guards. Ordinary shop behavior
+was already valid. That failed process was stopped by verified PID; four later runs exited
+normally. Early pilot48-pixel animation fallback failed the actual reader and was corrected
+to the existing96-pixel HD contract. The initial native launch also used the predecessor
+catalog; retry binds the new paired catalog. Observer-only failures (moving NPC/door route,
+wait-boundary checks, Empty enum0, menu selection and retreat acknowledgement) retain their
+logs; none is presented as an engine defect. No native restart beyond the five-launch budget.
+
+### Reproduction and handoff
+
+Load the lane's private configuration. Set `$upstream` to the registered read-only SF2DISASM
+checkout at c834c652, and `$fresh` to a nonexistent directory under this checkout's `local/`.
+The producer checks provenance and the bounded predecessor shape before writing:
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked --with pillow==13.0.0 python -m sf2tool.remake_tristan_content `
+  --base "$env:SF2_SHARED_INPUT_ROOT/media/gameplay/battle28-v1" `
+  --catalog "$env:SF2_SHARED_INPUT_ROOT/media/display-catalog/campaign-zh-cn-battle28-v1/world.zh-CN.json" `
+  --upstream $upstream --canonical "$env:SF2_SHARED_INPUT_ROOT/derived/canonical-map-import.json" `
+  --rom "$env:SF2_SHARED_INPUT_ROOT/roms/sf2-us.bin" `
+  --corpus "$env:SF2_SHARED_INPUT_ROOT/sources/localization/v1/full-text/source.jsonl" `
+  --names "$env:SF2_SHARED_INPUT_ROOT/sources/localization/v1/full-text/names.zh-CN.jsonl" `
+  --asset-root $env:SF2_PRODUCT_ASSET_ROOT --asset-manifest $env:SF2_PRODUCT_ASSET_MANIFEST_SHA256 `
+  --map-library "$env:SF2_SHARED_INPUT_ROOT/media/retail-preparation/v1/retail-v1/maps" --output $fresh
+uv run --locked sf2 verify plan --scope engine --base origin/main --head HEAD
+uv run --locked sf2 verify adapter
+```
+
+The engine scope is justified by the producer's exact registry-only planner edit and production
+consumer changes; it does not change research semantics. The default research plan's always-run
+normal verification is excluded by this dispatch. Direct public media/ruff/design-contract and
+research-index checks pass. The committed plan selects engine-unit, adapter-build and
+research-public; exact-head CI is recorded in the Draft PR, separately from local results.
+
+Until independent acceptance, `local/issue2531-implementation/` retains the producer pilot,
+fresh result/comparison, managed driver and logs, native observer and failure reports. Managed
+commands use `sdk.py run --project ../local/issue2531-implementation/managed/Probe.csproj
+--configuration Release -- <managed-directory> <group>` under loaded configuration; groups
+`services`, `travel`, `persistence`, `equipment`, `firstuse`, `closure` name the matrix above.
+Final no-group admission reads the fresh pair. The driver performs real consumer commands,
+not tests of a validator or substituted production branch.
+
+External task children `town`, `town-retry`, `caves`, `cold`, `stock` are stopped and released
+for main-gate review and later cleanup; cold reused only the caves journey's dedicated save
+root. No ongoing consumer or long-term retention is requested. All331 newly imported UID
+sidecars are preserved byte for byte under checkout scratch, with an exact manifest. Main-gate
+owns independent integration, formal selection and cleanup; this candidate changes none of them.
+
 
 ## Tristan entry, setup and callbacks
 
@@ -259,7 +376,9 @@ through action presentation before Battle29 exists. Existing [Indra behavior](..
 
 ## Phase B ownership, checks and budgets
 
-Suggested write set, subject to an independent Phase A acceptance and fresh ownership check.
+The original Phase A write proposal below was accepted for Phase B. Main-gate subsequently
+authorized the extracted white-onLoad test partial and the single DebugPort route correction
+described above; the two conditional terrain/renderer files were not changed.
 
 | Need | Exact proposed owner |
 | --- | --- |
@@ -325,33 +444,9 @@ One settings file and disposable save namespace per case, under a declared exter
 Check immediate/follow-up input, state, projection, audio and errors, then ordinary Quit.
 Use no screenshots or frames. Preserve failed observations and retry only the faulted scenario.
 
-## Phase A reproduction and freeze
+## Phase A provenance
 
-The bounded static reads were linear in the selected world JSON, canonical input, catalog,
-localization lines and selected scene banks. The JSON working-set check with the world and
-canonical import resident peaked at 258.34 MiB. No full package copy or external run.
-Ignored receipts and the two read-only scripts are under `local/issue2531-preflight/`, for
-independent main-gate review and post-acceptance cleanup.
-
-```powershell
-. ./local/private-inputs.ps1
-uv run --locked sf2 rom verify
-uv run --locked python -X utf8 local/issue2531-preflight/lowering.py
-uv run --locked python -X utf8 local/issue2531-preflight/routes.py
-git diff --check origin/main..HEAD
-uv run sf2 verify plan --base origin/main --head HEAD
-```
-
-The lowering script selects `eventMaps=[15]`, `searchMaps=[15,35]`, `itemEventMaps=[15]`,
-`churchSavepointMaps=[15]` and an existing `outcomeEgressMap` value. Run
-`map_compiler`, `compile_maps` and `selected_map_palette_bindings` in memory. Compare
-each reached program and destination against the tables above. For stock scenes, join
-the authenticated item IDs and legal member/class keys to donor actor records before
-the candidate reader exercises the existing shared bank. For localization, compare the
-named English IDs directly to corpus source, then subtract paired catalog IDs/names.
-For route counts, use the seeds, first-area bounds, door-copy test and traversal rule
-above with tie order E/N/W/S. Recomputing the small graph needs no original runtime
-or extracted layout committed to Git.
-
-Document checks cover UTF-8/LF, relative links and anchors, exact owned path and private
-boundary. CI belongs to the Draft PR's exact head. No Phase B execution follows this freeze.
+Phase A's bounded static inspection and matrices were accepted in #2541. Its private scratch
+has been retired. The original input identities, source owners, route witnesses and resource
+requirements above remain the durable basis; Phase B reuses them instead of rerunning the
+static audit. New findings and actual consumer results are owned by the candidate section.
