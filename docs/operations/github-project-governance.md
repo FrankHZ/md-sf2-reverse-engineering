@@ -319,6 +319,11 @@ stopped writer/process state. Send a concise notification linking that handoff t
 main-gate. Also report a concrete failure, blocker, ownership conflict or needed decision when it
 arises; do not send periodic progress or repeat an unchanged report.
 
+Include every owned external run directory, including failed attempts, and mark it released after
+acceptance or retained for a named consumer with a release condition. Report no external outputs
+when none were created. This compact handoff list also covers main-gate's own review/dispatch runs
+under the [external-run lifecycle](#external-run-ownership-and-cleanup).
+
 The user's project instruction authorizes assigned workers to make these reports. Its source is
 the human request in main-gate chat `01a0bb6b-fe8f-7541-aa9f-3340a18f5bb7` on 2026-11-26:
 “修改一下agents.md和对应指令，优先你不等待由worker汇报”. Dispatch carries that source and the
@@ -439,15 +444,10 @@ runs, caches and old handoffs together. Recollect historical observations if nee
 neither a file inventory nor an archive. That automatic scope is the assigned checkout's scratch,
 not the whole operator `local/` tree.
 
-External disposable runs have the same review lifetime. At acceptance, the run owner reports
-which exact run directories are released and any remaining named consumer. Main-gate includes
-released directories in an explicit cleanup batch after preserving durable results in their
-tracked owner or PR; being outside Git is not a retention reason. A small current cleanup or
-cutover receipt may remain under its operator owner while it serves that purpose. Retained runs
-need a concrete consumer or unresolved reproduction and a release condition in the existing
-handoff. Preserve player data, registered fixtures, shared inputs, current publications and
-designated media projects under their own policies. Never recursively clear the operator root
-or move an entire scratch tree there as a substitute for cleanup.
+External disposable runs follow [the ownership and cleanup procedure below](#external-run-ownership-and-cleanup).
+Being outside Git is not a retention reason. Preserve player data, registered fixtures, shared inputs,
+current publications and designated media projects under their own policies. Never recursively clear
+the operator root or move an entire scratch tree there as a substitute for cleanup.
 
 Main-gate creates the cleanup script for the authorized scope, or reuses a suitable existing one.
 It checks resolved targets and consumers, runs the script directly if execution is permitted,
@@ -484,6 +484,51 @@ retiring any moved selection.
 For an accepted idle checkout selected for retirement, resolve uncommitted work and nested Git
 ownership, then use Git's worktree removal command. The operator authorizes this removal after
 the same checks. Keep reusable checkouts that still have a consumer.
+
+### External Run Ownership and Cleanup
+
+The configured operator `local/runs/` is a shared parent with exclusive task namespaces, not a common
+scratch pool. Dispatch names the absolute task root, writer, allowed purpose/budget and main-gate as
+cleanup owner. The worker may create separate child run directories within that assignment without
+another approval. Reusing a journey's disposable saves is explicit; do not overwrite earlier evidence
+or another writer's outputs. Main-gate review, dispatch and cleanup material follows the same lifetime.
+
+1. Before a run, select explicit output/save/log/TEMP paths and identify its consumer. Stay within
+   the assigned namespace and budget. Keep private paths only in local handoffs, not public Issues.
+2. At handoff, list all owned run directories, including failed attempts. For each, report processes
+   stopped and released after acceptance, or the named remaining consumer/reproduction and release
+   condition. Do not self-clean evidence needed by independent review. A task or process finishing
+   alone does not mean its material has been accepted.
+3. On acceptance and merge, main-gate preserves durable findings, reproduction instructions, failures
+   and limitations in the tracked owner/PR. Verify any publication no longer consumes task scratch.
+   Then clean both checkout scratch and released external runs as part of the same closeout, without
+   asking the user again. Include main-gate review/dispatch intermediates; successful cleanup receipts
+   are not permanent evidence archives. A completed dispatch note can be discarded once its task/Issue
+   handoff contains the needed information and no active consumer still reads the note.
+4. Before deletion, use an explicit resolved target list beneath the configured runs root; reject the
+   root itself, path escapes, reparse points and nested repositories. Verify acceptance, ownership and
+   current consumers, including any live process commands and maintained configuration references.
+   Age, an Issue number, a clean Git tree or absence of a process alone is insufficient. Missing
+   ownership/release evidence means retain that directory and resolve its specific owner, not stop
+   cleanup of independently cleared targets.
+5. Main-gate runs the checked cleanup script, verifies targets are absent, and removes empty task
+   parents only after confirming they contain nothing else. Keep one small current batch receipt
+   outside the deletion targets, recording targets, result and retained exceptions. Retire an older
+   receipt/script when its result is recorded in the accepted handoff and it has no remaining consumer;
+   do not make an ever-growing chain of cleanup directories.
+
+For a retained directory, record the consumer and next release event in the existing handoff and
+revisit it when that event occurs. Explicit long-term diagnostic/reproduction retention belongs under
+the operator's `local/retained/<owner>/<case>/`, separate from disposable `runs/`. Move it only after
+checking consumers and updating maintained path references; do not change raw evidence. Pending
+acceptance and currently running tasks stay in their assigned run namespaces. Retention requires a
+named custodian, reason and release condition, not an automatic archive of every completed run.
+An open parent epic does not retain every accepted child's runs.
+Player/manual-play namespaces, registered fixtures, current publications and source material require
+their own owner's release; never infer it from a nearby implementation PR. Transferring a run to
+another task requires explicit consumer/write ownership transfer before the old owner releases it.
+
+### Worker Chat Placement
 
 Select the execution worktree before calling the task-creation tool. Chat project membership and
 execution ownership are separate: a worker chat may belong to the main repository's saved project

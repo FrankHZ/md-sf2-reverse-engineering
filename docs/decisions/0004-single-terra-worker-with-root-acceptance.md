@@ -62,9 +62,13 @@ ADR 0018 and retains the same evidence checklist and independent acceptance boun
 
 ## Safeguards and Limits
 
-- The worker must not stage, commit, push, branch, or alter ignored private/generated inputs, including
-  `local/`, `artifacts/`, `reports/generated/`, ROMs, patches, saves, traces, extracted assets, tools,
-  or the upstream checkout.
+- A bounded delegated subtask must not stage, commit, push or branch. This restriction does not apply
+  to the separately assigned Issue executor, whose Draft PR delivery follows project governance.
+- Keep registered private inputs, player data, tools and upstream sources read-only. Ignored does not
+  mean writable: a subtask may create temporary outputs only in the exact scratch or external-run
+  namespace assigned to it. Generated reports, disposable saves and copied working inputs there are
+  distinct from their immutable sources. Follow the shared directory and cleanup owners; do not alter
+  another task's outputs or use the integration checkout as scratch.
 - The worker must not choose a phase, remake engine, licensing/distribution posture, or other material
   project direction, and must not read or update external memory.
 - Neither role runs `uv run sf2 verify --full` by default. The full gate remains limited to milestones,

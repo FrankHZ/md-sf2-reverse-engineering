@@ -36,8 +36,8 @@ select a save or E2E target, default to silent background launch, and opt into `
 Choose a focused subsystem verification recipe only for an affected behavior:
 [host/input](verification/host.md), [battle/rules/scenes](verification/battles.md),
 [battle save/continue](verification/battle-save.md), or
-[field/programs](verification/field-programs.md) (including the
-[Battle01-through-Battle02 recipe](verification/field-programs.md#battle01-through-battle02)).
+[field/programs](verification/field-programs.md). Historical journey recipes in evidence records
+do not add prerequisites to an unrelated slice.
 
 ## Local Windows export
 
@@ -288,6 +288,13 @@ into an acceptable presentation difference or authorize writes to real player sa
 
 Reuse a dedicated isolated worktree after its previous topic is merged, tracked state is clean, and
 owned processes are settled; start the next topic at accepted `origin/main`.
+
+Reuse below applies while the state remains owned and available. After acceptance and merge, the
+[cleanup lifecycle](../../docs/operations/github-project-governance.md#worktree-selection-and-retirement)
+removes that checkout's disposable `local/`, including caches placed there. Restore its configuration
+for the next slice; do not retain those caches or move them outside the checkout to evade cleanup.
+Worktree-local environments, builds and imports outside that cleanup target can be reused when their
+dependencies permit. A new slice does not by itself invalidate them or authorize their deletion.
 
 | State | Lifetime |
 | --- | --- |

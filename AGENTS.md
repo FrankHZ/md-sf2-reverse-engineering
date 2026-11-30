@@ -92,6 +92,12 @@ stays isolated to its owning worktree. Registered immutable inputs remain read-o
 and [cleanup lifecycle](./docs/operations/github-project-governance.md#worktree-selection-and-retirement);
 record the output destination and cleanup owner before running a task.
 
+The operator's `local/runs/` is a shared parent, not shared writable scratch. Each external run has
+one assigned owner and a distinct directory. Workers report every owned run as released or retained
+with a named consumer and release condition at handoff; main-gate clears accepted released runs,
+its own review/dispatch intermediates and empty task parents under the
+[external-run lifecycle](./docs/operations/github-project-governance.md#external-run-ownership-and-cleanup).
+
 Managed JDK, H1 binaries, .NET and Godot installations are shared through ignored machine
 configuration; maintained research tool consumers require `SF2_TOOLCHAIN_ROOT`. BizHawk executes the verified registered installation with explicit worktree-local configuration,
 cwd, TEMP and writable paths under serial installation ownership. Follow the local input/tool
