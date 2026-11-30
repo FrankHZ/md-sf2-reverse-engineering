@@ -279,6 +279,42 @@ guide caller. Applying Simplified Chinese refreshed the same session with a cust
 name. Fresh-process Continue showed 耶尔 on the slot and restored the localized goal, companion
 name and complete saved progress at attachment.
 
+### Post-voyage presentation samples
+
+Use the [registered Debug selection](../verification/debug-port.md#preparing-a-progression-start), a
+fresh disposable namespace and a 1920×1080 private Debug host on the unshown desktop. In the
+first-cabin sample start at Map14 (40,8), facing Left, with F700 and the six-member opening party. The controlled start sets F703 to skip the unrelated initial caller. Apply preferences
+through the ordinary Settings page. Move to the [plank choice](../application/map14-plank-deck.md#play-and-review)
+and observe the panel while the choice is active. For the late sample use the first drought-state
+Map2 (21,30), facing Up, F526 set, with a declared joined force, Ketto refuge and F530 clear. Observe
+the endpoint copy at the actual panel. An executable capture of the late sample uses
+`GameSession.CaptureFieldSnapshot`, `LocalSaveStore.Write`, and `SaveRecordRestore` before staging
+the resulting v6 file in the isolated namespace. These are controlled predecessors from the selected
+content. They establish the named consumers without a continuous journey through earlier battles.
+
+**Confirmed in the remake:** Godot displayed the cabin objective in English across four lines at the 480px panel
+width cap and in Simplified Chinese at 422px across two lines. Cancelling the Off draft
+kept the aid, applying Off hid it, and applying On and Simplified Chinese restored localized copy
+in the same visit. The ordinary plank prompt hid it during `ChoiceWait`. In a separate process
+the Pacalon Town endpoint in English wrapped to five lines at 480px. Managed publication and
+readback of the current Map2 v6 slot restored the declared position and recalculated the endpoint
+through the production reader. No guidance state was written to the slot.
+
+**Unknown:** the post-choice cabin return and the ordinary Godot menu publication/Continue of the
+late slot. The first cabin read reached field control before the panel became visible, then the
+observer issued Cancel without establishing the choice input boundary and did not witness return.
+The late field observer attempted Menu just after the first visible projection and reached
+neither Settings nor Save. The subsequent cold process identified Continue and waited for the slot page before acknowledging the Witch's
+pre-slot message 225. Its receipt contains no opened slot page or attached field view. A new
+probe must handle 225 before waiting for slots, then 226/224 after selecting the slot, using the
+[entry view's current stage](../../game/src/Entry/SessionEntryView.cs) for the input handoffs.
+All three gameplay samples ended through their observer after those failures. Cabin and cold
+processes each reported two ObjectDB instances on exit. Player-directed visual acceptance and
+ordinary native Quit remain open. Retain these samples alongside the successful managed readback
+when reviewing a follow-up.
+
+### Pre-voyage layout and handoff
+
 The representative native observer is
 `res://probes/engine_pre_voyage_guidance_observation.gd`. It uses the existing host, actual native
 input/state/projection/errors and ordinary selected world, not screenshots or active-state setters.
