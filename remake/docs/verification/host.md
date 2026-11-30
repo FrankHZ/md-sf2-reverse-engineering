@@ -237,6 +237,43 @@ button occupied client rectangle (3394, 32, 160, 56). Its center at screen (3728
 reached button-local (80, 28) on both edges of the click. The reported offset remains
 unreproduced in these callers. [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
 
+#### Formal Map14 observation
+
+**Confirmed, remake.** At `470ae623`, the formal four-role selection admitted a disposable Map14
+visit through the production campaign reader and GameSession. Use the current
+[media selection](../content/metadata/selection.json) and the
+[campaign-field launcher](debug-port.md#preparing-a-progression-start) with a version 1 start.
+Select Map14 `entity-0` at (45,7), facing 3, speed 32, and text settings 2/0/0
+(message speed, mouth control, view speed). Carry joined F0–F6, active F32–F38 and
+F80/F384/F385/F408/F458/F501–F507/F622–F624/F660–F664/F700/F703. Leave
+F74/F508/F640 clear. The selected F458 visit is the
+[Battle08 retreat return](../application/battle08-new-granseal.md). The controlled session
+used source-initialized party members, Map14 egress, ordinary map init and no player save.
+It reached free input with no pending wait, cursor or presentation error. The foreground run
+selected Chinese and the default large text preference.
+
+At 1600×900, Godot 4.7.2 reported 216 DPI, window origin (1263,655) and logical viewport
+1920×1080. The probe projected the Menu normal, hover, pressed and hover-pressed styleboxes
+through the button's canvas layer and the viewport stretch. Each gave the same client
+footprint, approximately (1440,26.67,133.33,46.67), matching the mapped Control rectangle at
+that boundary. A point half a button height above the top edge was client (1507,3).
+Godot draws the stylebox from the button-local size. Its CanvasItem `get_screen_transform()`
+uses the popup-base transform, which yielded logical coordinates in this window. Treating it
+as the physical desktop transform gave an off-client target in the first attempt.
+[Godot Button draw](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/gui/button.cpp#L209-L216) · [Godot popup-base transform call](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/main/canvas_item.cpp#L182-L186)
+
+**Unknown.** The Win32 driver verified the second launch's native HWND belonged to the disposable
+Godot PID. The HWND never satisfied the driver's foreground check, so neither launch moved
+the cursor or sent a press. The coordinates above are Godot readback and stylebox geometry.
+OS cursor hotspot, physical client/DPI corroboration, hover and GUI pick, maximized and
+restored sizes, Settings return, the paused first draw and the new Stone Court comparison
+remain unobserved. The earlier authored native results above still apply at their sampled
+boundaries. A follow-up needs a foreground-owned window before input. Drive the center-X
+scan from half-height above the visible top through the top and bottom edges and lower half,
+then check the center and horizontal edges, ordinary Adventure/board input, Settings return
+and one paused resize. The reported intermittent upward offset and its triggering state
+remain open. [#2434 report](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434#issuecomment-7269450375)
+
 ## Hold speed preference (#2168)
 
 Use [`engine_hold_speed_observation.gd`](../../game/probes/engine_hold_speed_observation.gd) with
