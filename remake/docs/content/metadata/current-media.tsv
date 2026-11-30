@@ -2037,6 +2037,7 @@ map-terrain	map-11	original	gameplay	gameplay/world.json#world.presentation.maps
 map-terrain	map-12	original	gameplay	gameplay/world.json#world.presentation.maps[map-12]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-13	original	gameplay	gameplay/world.json#world.presentation.maps[map-13]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-14	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-14] + gameplay/hd/terrain/map-14.json	asset-inventory.md#pre-voyage-static-terrain-2175
+map-terrain	map-15	original	gameplay	gameplay/world.json#world.presentation.maps[map-15]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-16	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-16] + gameplay/hd/terrain/map-16.json	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-17	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-17] + gameplay/hd/terrain/map-17.json	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-18	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-18] + gameplay/hd/terrain/map-18.json	asset-inventory.md#pre-voyage-static-terrain-2175
@@ -2055,6 +2056,7 @@ map-terrain	map-30	original	gameplay	gameplay/world.json#world.presentation.maps
 map-terrain	map-32	original	gameplay	gameplay/world.json#world.presentation.maps[map-32]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-33	original	gameplay	gameplay/world.json#world.presentation.maps[map-33]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-34	original	gameplay	gameplay/world.json#world.presentation.maps[map-34]	asset-inventory.md#pre-voyage-static-terrain-2175
+map-terrain	map-35	original	gameplay	gameplay/world.json#world.presentation.maps[map-35]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-36	original	gameplay	gameplay/world.json#world.presentation.maps[map-36]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-4	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-4] + gameplay/hd/terrain/map-4.json	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-40	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-40] + gameplay/hd/terrain/map-40.json	asset-inventory.md#pre-voyage-static-terrain-2175
@@ -2748,6 +2750,7 @@ sprite	212	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[2
 sprite	213	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[213]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	213	original+hd	opening	opening/opening/world.json#world.presentation.sprites[213]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	214	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[214]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
+sprite	218	original	gameplay	gameplay/world.json#world.presentation.sprites[218]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	219	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[219]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	219	original+hd	opening	opening/opening/world.json#world.presentation.sprites[219]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	22	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[22]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
@@ -2755,6 +2758,7 @@ sprite	22	original+hd	opening	opening/opening/world.json#world.presentation.spri
 sprite	220	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[220]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	221	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[221]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	222	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[222]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
+sprite	223	original	gameplay	gameplay/world.json#world.presentation.sprites[223]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	224	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[224]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	225	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[225]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite	226	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[226]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
@@ -2869,6 +2873,7 @@ sprite-variant	252/evil-spirit	original+hd	gameplay	gameplay/world.json#world.pr
 sprite-variant	252/evil-spirit-alt	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[252].graphics[evil-spirit-alt]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 sprite-variant	252/zeon	original+hd	gameplay	gameplay/world.json#world.presentation.sprites[252].graphics[zeon]	asset-inventory.md#pre-voyage-actors-and-portraits-2176
 terrain-animation	map-14	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-14].tileAnimation	presentation-assets.md#animated-map-tiles
+terrain-animation	map-15	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-15].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-16	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-16].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-3	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-3].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-4	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-4].tileAnimation	presentation-assets.md#animated-map-tiles

@@ -23,9 +23,9 @@ owners. Review at the resource or binding level with direct document, manifest a
 checks. Use the tracked binding lookup for selected IDs and private manifests for payload identity. Capture, new
 consumers, release and hardware-equivalence decisions belong to their feature owners.
 
-## Battle28 selected resource boundary
+## Battle28 predecessor resource boundary
 
-The selected [bridge pair](../application/battle28-bridge.md#formal-selected-pair)
+The retained [bridge pair](../application/battle28-bridge.md#formal-selected-pair)
 adds Map47, Worm body13/1/sprite84, scene sprites176/175/156, portrait44, full Battle28 scene bindings,
 57 Chinese dialogue rows and Worm's display name while retaining the accepted Battle27 resources.
 The bounded producer reuses existing preparation and Original fallback. Source/ROM slot decoding
@@ -40,9 +40,9 @@ the canonical predecessor; seven changed/new gameplay files and the catalog are 
 All 210 Windows inputs and 12 Debug bindings resolve in canonical media. Published-input reader
 admission passed with producing scratch unavailable; it does not claim a new native or export run.
 
-## Tristan private candidate boundary
+## Tristan selected resource boundary
 
-The unselected [Tristan/caves candidate](../application/tristan-first-visit-and-caves.md#phase-b-candidate-and-acceptance)
+The selected [Tristan/caves pair](../application/tristan-first-visit-and-caves.md#formal-selected-pair)
 adds Map15/35 terrain, Map15's two-phase animation and Original directional sprites218/223,
 with existing Original fallback in HD. Animation blocks use the existing24-pixel Original /
 96-pixel HD contract. It reuses all selected scene/audio banks, including the78 legal new-stock
@@ -54,7 +54,12 @@ The paired catalog adds21 reviewed source-matched text rows, two item names and 
 bilingual cave-side stop, preserving2,444 previous texts and207 names in order. Fresh output
 matches the corrected native pilot and keeps182 unchanged predecessor gameplay members byte
 identical. The owner records actual consumer coverage, failed pilots and unobserved callers.
-The formal Battle28 four-role selection remains unchanged; publication is a main-gate action.
+Gameplay `tristan-v1` and catalog `campaign-zh-cn-tristan-v1` contain183 gameplay members and
+2,466 texts /209 names. The world and catalog are independent canonical files;182 unchanged
+members reuse the canonical Battle28 predecessor. All12 Debug bindings and210 Windows inputs
+resolve in canonical media; the public projection has2,884 rows. Actual published-input reader,
+ordinary town entry and v6 cave restore/Search pass with producing scratch unavailable. Opening
+and entry are unchanged. Publication does not update an existing player installation.
 
 ## Read a resource row
 
