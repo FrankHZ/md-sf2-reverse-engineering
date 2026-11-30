@@ -114,6 +114,7 @@ public sealed record PresentCue(PresentationCueKind Kind, string? Resource = nul
 public sealed record FullBlackFade(byte? Period = null);
 public sealed record TransferToMap(MapId Map, MapPosition Position, byte Facing, MapLoadMode Mode) : StoryInstruction;
 public sealed record QueueMapWarp(MapId Map, MapPosition Position, byte Facing) : StoryInstruction;
+public sealed record QueueCurrentMapWarp(MapPosition Position, byte Facing) : StoryInstruction;
 public sealed record UnsupportedInstruction(string Opcode, string Source) : StoryInstruction;
 
 public abstract record EntityAction;

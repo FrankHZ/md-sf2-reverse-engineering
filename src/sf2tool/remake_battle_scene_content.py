@@ -206,7 +206,7 @@ def build(
     rom_path: Path, upstream: Path, output: Path, battle: int = 1, selection: Path | None = None,
     scratch_root: Path | None = None,
 ) -> dict:
-    if battle not in (*range(1, 28), 44):
+    if battle not in (*range(1, 29), 44):
         raise ValueError("unsupported battle-scene selection")
     root = repo_path("")
     output = output.resolve()
@@ -752,6 +752,7 @@ def add_field_death(
             "battle-25",
             "battle-26",
             "battle-27",
+            "battle-28",
             "battle-44",
         )
         or "fieldDeath" in scene
@@ -805,6 +806,7 @@ def add_field_death(
         "battle-25",
         "battle-26",
             "battle-27",
+            "battle-28",
         "battle-44",
     ):
         battle = int(scene["encounter"].split("-")[1])
@@ -850,6 +852,7 @@ def add_field_death(
         )
     scene["fieldDeath"] = dict(allies=allies, enemies=enemy_sprites, exitFrames=frames)
     neutral_rows = {
+        "battle-28": ("PANGOAT_VALLEY_BRIDGE", 528, [(12, 24, "UP", "POSE3", "eas_Motionless")]),
         "battle-26": ("OUTSIDE_KETTO", 526, [(18, 14, "DOWN", "HIGINS_PROMO", "eas_LyingLeft")]),
         "battle-18": ("VERSUS_TAROS", 518, [(12, 5, "LEFT", "CARAVAN", "eas_Motionless")]),
         "battle-20": ("HARPIES_POND", 520, [(6, 6, "DOWN", "ELRIC_BASE", "eas_WhirlsInWater")]),
@@ -922,7 +925,7 @@ if __name__ == "__main__":
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--battle", type=int, choices=(*range(1, 28), 44), default=1)
+    parser.add_argument("--battle", type=int, choices=(*range(1, 29), 44), default=1)
     parser.add_argument(
         "--field-death-base",
         type=Path,

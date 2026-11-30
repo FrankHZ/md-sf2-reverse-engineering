@@ -705,6 +705,12 @@ class OriginalPrograms:
                 )
             elif op == "playSound":
                 result.append(sound_operation(args[0]))
+            elif op == "warp" and args[0] == "MAP_CURRENT":
+                result.append({
+                    "op": "queue-current-map",
+                    "position": {"x": self.number(args[1]), "y": self.number(args[2])},
+                    "facing": self.number(args[3]),
+                })
             elif op == "warp" and (
                 self.scene_maps is None or self.number(args[0]) in self.scene_maps
             ):

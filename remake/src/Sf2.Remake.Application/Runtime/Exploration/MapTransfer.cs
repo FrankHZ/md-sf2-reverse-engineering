@@ -402,6 +402,14 @@ internal static class MapTransfer
             if (map != world.Map) throw new BattleRuleException("preserve-other-map", "map.loadMode", true);
             if (!target.Traversal.IsWithinActiveArea(position) || OriginalMapTraversal.IsBlocked(world.Layout, position))
                 throw new BattleRuleException("map-entry-position", "map.position");
+            // An outcome scene with the same immutable body and full field bounds has
+            // no remaining scene projection. Retire only that definition marker; the
+            // working visit (including its population/action origins) stays authoritative.
+            if (world.Definition.HasBattleSceneArea && world.Definition.BattleSceneCopy is null &&
+                world.Definition.Body == target.Body && world.Definition.ViewAreas.SequenceEqual(target.ViewAreas))
+                world = new(target, world.Layout, world.Player, world.AllEntities, world.Party, world.SpriteSize,
+                    world.Aliases, world.RoofState, world.Population, world.Quake, world.TravelMode,
+                    world.CurrentEntities, world.GraphicBindings, world.PopulationSource);
             next = FollowerMotion.Arrive(world, position, facing);
             next = MapEventDispatcher.RoofOnLoad(next);
         }
