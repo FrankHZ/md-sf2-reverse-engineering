@@ -16,11 +16,11 @@ through [selection.json](../content/metadata/selection.json); historical package
 identify the deliveries that introduced each capability, not a request to select an older package.
 The later [empty Search admission](campaign-field-search.md) also preserves those capabilities.
 
-The next bounded investigation is the Map21/Map44 default-zone pointer and caller provenance.
-It must first establish a legal player-triggered path before proposing a repair. The broader
-interaction matrix remains incomplete; the original warp inventory is not proof that every
-current NPC and stage works. Later campaign gates and unusable source rows stay excluded.
-Fairy Woods timing and records remain deferred under #2471.
+The [Map21/Map44 default-zone audit](#map21-and-map44-default-zone-reachability) found no
+ordinary trigger for either retained callback in the selected gameplay. Neither needs a repair
+for the current stages. The remaining queue is the bounded review of other current-stage
+interactions. Later campaign gates and unusable source rows stay excluded. Fairy Woods timing
+and records remain deferred under #2471.
 
 ## Denominator and reproduction
 
@@ -81,12 +81,88 @@ is not an observed playable stop.
 | Candidate | What the bounded scan establishes | Queue boundary |
 | --- | --- | --- |
 | Hassan Map9 `Map9_EntityEvent8`, resident 134 | **Confirmed in the accepted successor.** F725-clear Talk completes 1365, the temporary turn and timed wait, the relative turn and 1366, then returns to field input. Repeat and mapped Cancel work at this boundary. The F725-set branch reads 1370 and returns. | The repair introduced in `hassan-talk-v1` remains in the selected successor; the retained `tactical-base-v1` predecessor reproduces the old stop. [Publication and rollback](polca-optional-interactions.md#selected-publication); [repair and reproduction](polca-optional-interactions.md#candidate-repair-and-reproduction). |
-| Map21 `Map21_DefaultZoneEvent` and Map44 raw default-zone expression | Serialized root references exist. The Map21 label is embedded in Map44's inline action data; a root name is not proof of a standalone player callback. | Resolve pointer/marker/caller provenance before implementation. [Docks source owner](../../../docs/research/chapters/grans-opening/earthquake-town-through-docks-departure.md). Existing successful docks verdicts remain scoped to their observed route. |
+| Map21 and Map44 default-zone rows | **Confirmed, static.** Both maps retain the rows and have no zone marker in any admitted setup's working layout on the audited routes. | Keep the current admission. [Pointer, marker and caller audit](#map21-and-map44-default-zone-reachability). |
 | Map41 description/init; Map42 `cs_5FE9A` / `cs_5FF06` | Explicit source-service frontiers remain outside the admitted early shrine behavior. | Late Force Sword route, with marker/layout/recruitment conditions. [Late owner](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md). |
 | F762 Elven Village revisit | **Confirmed in the remake.** The selected successor includes the repaired Map23 setup and church anchor. Ordinary entry, later population/Talk, stairs, church Save and fresh Witch Continue have native observations. | #2514 is closed after implementation and paired publication. Map24 refusal, south exit and the earlier six-resident control have production GameSession evidence; their native replay remains **Unknown**. Do not reopen the missing-setup defect or treat the outstanding native samples as completed. [Repair and observation boundaries](battle19-village.md#check-ordinary-entry-and-the-v6-record). |
 
-**Unknown:** natural reach for the other callback candidates, the complete interaction matrix
-for each current map, and original hardware behavior.
+**Unknown:** natural reach for the remaining unresolved callback candidates, the complete
+interaction matrix for each current map, and original hardware behavior.
+
+### Map21 and Map44 default-zone reachability
+
+**Confirmed, source and USA retail ROM.** Both records start with `$FD00`. This selects the
+default row after a zone request exists. Walking's `loc_5294` in `entityscriptengine_2.asm`
+requires `(layoutWord & $3C00) == $1400` to produce event type 6. In
+`explorationfunctions_2.asm`, `ProcessMapEventType6_ZoneEvent` passes its coordinates to
+`RunMapSetupZoneEvent`, which selects the current setup, adds the signed displacement to the
+table base and calls the target. The warp producer uses `$1000`. [Original zone consumer](../../../docs/research/chapters/grans-opening/earthquake-town-through-docks-departure.md#selected-zone-table-anomaly).
+
+| Record | Resolved target and setup scope |
+| --- | --- |
+| Map21 `ms_map21_ZoneEvents` at `$53E8C`, displacement `$072A` | `$545B6` is `Map21_DefaultZoneEvent`, inside the awaited Bowie action list at lines 22–29 of `map44/mapsetups/scripts.asm` in `cs_54578`. The label precedes `moveDown 1`. Default, F501, F609 and F506 all point there. The later F543 setup selects its own zone table and lies beyond the accepted campaign boundary. [Stream provenance](../../../docs/research/world/map-event-scripted-transition-state.md). |
+| Map44 `ms_map44_ZoneEvents` at `$54458`, displacement `$0414` | `$5486C` is `byte_54868+4`, the action pointer field in a Map6 fixed-entity record. The nearby `$5445C` return has no reference from the row. Map44 default, F609, F506 and F507 share the raw target. [Docks source owner](../../../docs/research/chapters/grans-opening/earthquake-town-through-docks-departure.md#selected-zone-table-anomaly). |
+
+**Confirmed, selected remake content and consumers.** In `field-search-v1`, each of those four
+admitted setups per map has one coordinate-wildcard `source-zone` with marker `$1400`. The only
+executable roots pointing to `map21-defaultzoneevent` and
+`raw-map44-zone-default-expression-boundary` are those rows. The first instructions are
+`native-call moveDown` and the raw displacement frontier respectively. The HD opening, Witch
+entry and Chinese display catalog accompany the same gameplay selection.
+
+The two 4,096-word layouts match the retail decode word for word. Neither has a `$1400` word
+under the marker mask, including secondary storage. Neither map has a door, flag or roof copy
+record or a chest write. Their admitted init paths change actors or presentation without writing
+layout words. The eight dock-scene copies before the scene leaves Map44 copy existing words
+within that layout. Same-map boarding warps preserve it. In ordinary field input,
+`MapEventDispatcher.Move` matches the candidate's working-layout word after obstruction and
+door handling. Only a matching `SourceZone` event reaches `ExplorationDispatcher`'s zone entry.
+[Movement dispatcher](../../src/Sf2.Remake.Application/Runtime/Exploration/MapEventDispatcher.cs) ·
+[Zone entry](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationDispatcher.cs).
+
+- **Map21.** The castle stairs from Map20 land at (3,16) and the tower return from Map40 lands at
+  (9,2). The real guard interaction is Talk from (4,16) in the F608 phase. Its approach tile has
+  marker zero, and the stairs (3,16) and tower exit (9,1) have `$1000`. These ordinary actions
+  cannot invoke the default-zone row. [Castle route](pre-voyage-optional-locations.md#granseal-and-outlying-interactions).
+- **Map44.** Map3 or earthquake Map4 enters at (1,25). The gangplank at (13,11) uses `$1000`
+  under the early dock setups. In F507 the queue blocks the step from (13,12) before the warp
+  check. The captain at (10,14) is entity 138, reached by Talk from (11,14) facing Left. The
+  F507 handler `map44-1fb-entityevent7` returns on No or Cancel. Yes calls
+  `grans-to-parmecia`, which carries the boarded scene through `voyage-sea` to Map14.
+  In the original, this same Talk choice calls the beginning of `cs_54578`, whose action
+  interpreter consumes the inline list containing the Map21 label. [Dock input evidence](pre-voyage-optional-locations.md#granseal-and-outlying-interactions) ·
+  [Selected voyage route](continuous-voyage-design.md#map-and-story).
+
+A control for the marker check is Map20 (27,52) with F501, where `$1400` and the explicit
+`map20-1f5-zoneevent0` row both exist. Forcing either investigated row to run would instead
+stop the remake at `program-opcode`. That failure requires a different caller or layout.
+The serialized Map14-to-Map44 rows at (44–46,36) have marker zero in Map14's base layout.
+**Unknown** covers any later working-layout route to those rows, natural original dispatch
+outside the audited paths, and original execution at the two raw targets. Any separate
+ordinary Map44 entry still starts with the same marker-free dock layout.
+
+The player-facing result is that these rows do not block the admitted guard, stairs, dock
+or departure interactions. Keep both rows as evidence of the source boundary. A future
+repair needs a legal caller and working-layout word that actually select one of the targets.
+Then scope the change to that caller or map admission and verify the first affected ordinary
+input and return to control. This investigation leaves #2435 open for the other interactions.
+
+#### Reproduce the static check
+
+Load `. ./local/private-inputs.ps1` and run `uv run sf2 rom verify`. At the pinned source
+revision named above, read the two `s3_zoneevents.asm` files, the associated setup pointer tables,
+Map44 `scripts.asm`, and the Map6 record. The tracked H2 `map-events/routing-setup.json` and
+`map-events/zone-programs.json` fixtures retain the target ownership and raw exclusion.
+
+Resolve the four roles via `sf2tool.remake_media_selection.read_selection` and
+`debug_environment(roles, shared_root())`. In the selected `world.json`, inspect Maps21/44
+and their `setups[].events`, init paths and `layoutEvents`. Search executable program locations
+in map, setup and battle roots and instructions for the two IDs above. Follow the F507 captain's
+`prompt-yes-no` and call in the selected package. To reproduce layout parity, read the two
+big-endian block/layout pointers from the ROM header at `u32($94B8A + 4 * mapId) + 6`.
+Use `decode_map_blocks` on the bytes before the layout and `decode_map_layout` from the layout
+pointer to the next map header, passing the decoded block word count divided by nine. Both
+functions are in `sf2tool.h2.map_layouts`. Compare the ordered words to the flattened
+`layout` in `world.json` and count the masked marker across all 4,096 positions per map.
 
 ## Acceptance and delivery boundaries
 
