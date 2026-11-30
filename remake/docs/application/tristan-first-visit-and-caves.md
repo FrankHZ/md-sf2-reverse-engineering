@@ -6,13 +6,13 @@
 
 ## Agreement and evidence
 
-Standard rigor applies because one visit joins field programs, commerce, carried battle
-capabilities, presentation and cold Continue. Phase B's proposed acceptance starts at the
-selected Battle28 journey's east doorstep, covers F530-clear Tristan services and ordinary
-walking through Map35, and ends on the cave side of the two shrine exits with an explicit,
-localized chapter boundary and a way back. Rain-state Tristan, Skreech, Map0 exploration,
-Battle29 and the shrine interior belong to later slices. The selected pair and player state
-stay under their current owners.
+High rigor follows the Issue's scope agreement because one visit couples field programs,
+commerce, carried battle capabilities, presentation and cold Continue. Phase B's proposed
+acceptance starts at the selected Battle28 journey's east doorstep, covers F530-clear Tristan
+services and ordinary walking through Map35, and ends on the cave side of the two shrine exits
+with an explicit, localized chapter boundary and a way back. Rain-state Tristan, Skreech,
+Map0 exploration, Battle29 and the shrine interior belong to later slices. The selected pair
+and player state stay under their current owners.
 
 **Confirmed:** at accepted commit `1bbef1cbcc94c95eecbc227b9193ff507f4d6199` the [selected pair](battle28-bridge.md#formal-selected-pair)
 is `battle28-v1` and `campaign-zh-cn-battle28-v1`. The format-2 world has gameplay revision 4,
@@ -170,8 +170,8 @@ in a separately scoped slice.
 
 | Seam | Source contract and Phase B action |
 | --- | --- |
-| Ordinary no-scroll exploration | Original `ExplorationLoop` resets pending event type, subtracts 20,000 from the signed step register with floor zero, recovers eligible HP/MP/status, and fades. Explicit maps replace setup/actor/alias/action/layout origins, clear temp flags and set F80. `MapTransfer` already drives the fade, selected setup, layout, flags, control and step register. Its ordinary walking path currently carries the old party without the source recovery. Bind `OutcomeReturnRules.Heal(..., sourceEntry: true)` once in the existing ordinary no-scroll admission before population uses the party. `LoadTick` also receives queued script warps; ordinary marker `BeginWarp` uses `sourcePlacement=false`, where queued script dispatch uses `true`. Review that existing distinction before changing the shared fade path. Cover 74→15, 15↔35 and 15→74. Keep scroll and separately owned outcome/script returns on their own paths. If a common change affects existing walking entries, check an accepted prior return with a changed party instead of replaying the campaign. |
-| CURRENT35 | All six source rows become same-map Preserve with the live visit as authority. No Map35 battle row or setup transition competes in the admitted state. `MapTransfer.Apply` validates target and landing, `FollowerMotion.Arrive` rebases main and linked current followers, and `RoofOnLoad` has no local work. Preserve keeps population/action identities, aliases and working layout, with fresh position/facing/view and ordinary input. It skips entry flags. Apply the same once-only source recovery during the ordinary fade continuation. Check health/status and step register over Preserve and Rebuild. Existing Preserve does not emulate arbitrary high coordinate bytes, independent current-map mutation in the pending slot or every raft branch. This agreement uses ordinary walking with a legal source visit. |
+| Ordinary no-scroll exploration | Original `ExplorationLoop` resets pending event type, subtracts 20,000 from the signed step register with floor zero, recovers eligible HP/MP/status, and fades. Explicit maps replace setup/actor/alias/action/layout origins, clear temp flags and set F80. `MapTransfer` already drives the fade, selected setup, layout, flags, control and step register. Its ordinary walking path currently carries the old party without the source recovery. Bind `OutcomeReturnRules.Heal(..., sourceEntry: true)` once in `MapTransfer`, only on the actual walking marker `BeginWarp` path through fade and field load, before fresh population uses the party. Keep `Validate` pure and leave its preview, scroll, existing raft recovery, `FieldEgress`, battle outcome returns and queued script warps unchanged. `LoadTick` also receives queued script warps, so an unconditional recovery there would exceed this boundary. Cover 74→15, 15↔35 and 15→74. If a common change affects existing walking entries, check an accepted prior return with a changed party instead of replaying the campaign. |
+| CURRENT35 | All six source rows become same-map Preserve with the live visit as authority. No Map35 battle row or setup transition competes in the admitted state. `MapTransfer.Apply` validates target and landing, `FollowerMotion.Arrive` rebases main and linked current followers, and `RoofOnLoad` has no local work. Preserve keeps population/action identities, aliases and working layout, with fresh position/facing/view and ordinary input. It skips entry flags. Apply the same once-only source recovery during the walking marker `BeginWarp` fade continuation. Check health/status and step register over Preserve and Rebuild. Existing Preserve does not emulate arbitrary high coordinate bytes, independent current-map mutation in the pending slot or every raft branch. This agreement uses ordinary walking with a legal source visit. |
 | Explicit15 return | Rebuild default town population using live flags and carried party. No cave actor or layout carries into town. Save-bound Egress map, party progress, gold, item/Depot custody and unrelated flags such as F429 stay live. |
 | Actual Map0 admission | Only Battle29's wildcard row matches Map0. F429 clear selects exploration. F429 set selects 29 and crop (0,0,32,38), including F529 set, when the original also clears F429 on that admission. F429 originates on the accepted Map74 y61 zone before Battle27 when F527 is clear. Battle27 retains 428–430, and Battle28 consumes its own F428, not F429. Battle29's body belongs to the [next encounter](../../../docs/research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md). |
 | Phase B cave-side stop | Replace the two generated frontier events with `step` programs on the two passable $1000 marker cells and one shared authored dialogue with text close/return. The reader assigns every `warp-frontier` a generic notice which `Move` returns before dispatching its program. A `step` row uses the existing movement-arrival program path and admits the authored bilingual notice without an engine or schema change. Explain that the route beyond the caves leads to Mitula Shrine and the next encounter is unavailable in this chapter. Use a reviewed project-authored text ID in the authored range, paired in both languages, with the [existing authored dialogue convention](../../../src/sf2tool/remake_fairy_woods_content.py). Honor both markers, retain Map35 and all flags/items/party values, and return walking control so the player can turn back. The managed and native witnesses must prove notice and acknowledgement after the one ordinary step, settled motion, exit off the marker and repeat behavior under F429 clear and set. Keep acceptance independent of Modern Guidance. |
@@ -223,14 +223,16 @@ purchased copy in an admitted encounter and prove custody and movement after ret
 original field item caller consumes Wing on overworld maps 66–78 and follows @Egress, while
 Map15's default item RTS and Map35's void guard produce no effect indoors. Current product
 `OpeningLoadoutBindings` supplies Wing NoEffect only to its five opening maps. `FieldRecovery`
-would reject it on Map15/35, and `FieldCommands` admits only spell payment for field Egress.
-Extend the existing scoped no-effect list to Map15/35 and verify no consumption. Overworld
-Wing payment remains a shared field capability gap, including Map74, even though EGRESS spell
-and battle Wing already work. Close this visit against paid battle Wing and, separately,
-existing legal field EGRESS. Any overworld Wing implementation needs an explicit shared-scope
-choice about the source route/payment versus the current field EGRESS restrictions. The chest Milk 10
-uses the existing field permanent-defense reducer, consumption and carried stat projection,
-with the random +2–4 rule and stat cap. Use a legal target for deterministically bounded results.
+would reject it on Map15/35. Its `Prepare` Egress branch requires a spell and charges MP.
+Bind Map15/35 to the existing NoEffect path and verify no consumption. Keep these maps separate
+from the five-map `openingMaps` Search requirement. Close this visit against paid battle Wing
+and existing legal field EGRESS. [FieldRecovery](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldRecovery.cs)
+
+The shared overworld Wing gap includes Map74 and requires checking the original caller's
+payment and route context. [Issue #2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542)
+
+The chest Milk 10 uses the existing field permanent-defense reducer, consumption and
+carried stat projection, with the random +2–4 rule and stat cap. Use a legal target for deterministically bounded results.
 The two Seeds use the same recovery item identity.
 
 A direct join of `equipment_variants` and `legal_weapons` finds 78 member/class/item keys
@@ -262,8 +264,8 @@ Suggested write set, subject to an independent Phase A acceptance and fresh owne
 | Need | Exact proposed owner |
 | --- | --- |
 | One repeatable successor, one package/catalog pair | New [`src/sf2tool/remake_tristan_content.py`](../../../src/sf2tool/) and the exact registration in [`verification_engine_paths.py`](../../../src/sf2tool/verification_engine_paths.py). Follow [Battle28's bounded producer](../../../src/sf2tool/remake_battle28_content.py). Compile Map15 in event/search/item/church selections, Map35 in search with void population, and replace only Map74 row 2. Use the existing `selected_map_palette_bindings`, `compile_maps`, `prepare_visuals`, `relative_file` and catalog row helpers. Reuse the animation phase logic in [`remake_pre_voyage_terrain.py`](../../../src/sf2tool/remake_pre_voyage_terrain.py) within the budget. Modify that helper only if required to share the existing phase construction. |
-| Ordinary source recovery | [`MapTransfer.cs`](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs), tied to the existing no-scroll field-warp fade continuation. Keep preview pure. Extend [`FieldVisitSnapshotTests.cs`](../../tests/Sf2.Remake.Engine.Tests/FieldVisitSnapshotTests.cs) only for the actual recovery/retained-visit behavior. Limit any second case to explicit rebuild, completed route or existing ordinary field regression affected by the change. |
-| Indoor Wing use | [OpeningLoadoutBindings.cs](../../src/Sf2.Remake.Content/Persistence/OpeningLoadoutBindings.cs) for the existing no-effect map selection, separate from the five opening Search requirements. Reuse `PrivateFieldPreparation` and the existing no-effect return. Leave overworld item payment with its shared owner. |
+| Ordinary source recovery | [`MapTransfer.cs`](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs), limited to the actual walking marker `BeginWarp` no-scroll fade continuation. Preserve pure `Validate` and the other transfer and recovery callers. Extend [`FieldVisitSnapshotTests.cs`](../../tests/Sf2.Remake.Engine.Tests/FieldVisitSnapshotTests.cs) only for the actual recovery/retained-visit behavior. Limit any second case to explicit rebuild, completed route or existing ordinary field regression affected by the change. |
+| Indoor Wing use | [OpeningLoadoutBindings.cs](../../src/Sf2.Remake.Content/Persistence/OpeningLoadoutBindings.cs) for the existing no-effect map selection. Keep the five-map `openingMaps` Search requirement unchanged. Reuse `PrivateFieldPreparation` and the existing no-effect return. |
 | Speech and conditional plane gap | [`SessionAudio.cs`](../../game/src/Audio/SessionAudio.cs) for 75. [`ExplorationPresentation.cs`](../../game/src/Exploration/ExplorationPresentation.cs) only for a demonstrated Map35 projection issue. The existing [asset reader](../../src/Sf2.Remake.Content/Scenarios/ExplorationAssetReader.cs) and [v6 visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs) are reused. |
 | Durable acceptance and inventory | This file owns the new candidate and observations. [`asset-inventory.md`](../content/asset-inventory.md) owns changed visual/audio provenance if needed. Candidate publication, metadata/selection and capability-frontier updates remain a separately authorized selection slice. |
 
