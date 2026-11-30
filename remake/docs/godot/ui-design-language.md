@@ -304,6 +304,23 @@ catalog. Script IDs 2248, 2254, 2260–2262, 2265 and 2266 refer to the shipboar
 木板. The candidate is a separate display-role publication for the release owner to review under
 the [role selection workflow](../content/asset-production-guide.md#7-validate-a-candidate-and-request-selection-cutover).
 
+### Selected item-purpose display revision
+
+The [selected display role](../content/metadata/selection.json) is
+`campaign-zh-cn-item-purpose-v1`. It contains a new independent catalog file reproduced with the
+command above and byte-equal to the accepted candidate. Only `name.item/112` changes from 木板
+to 木质面板; all messages, other names and their order remain unchanged. Gameplay, opening and
+entry keep their existing selections. All 12 Debug bindings and 200 Windows input keys resolve;
+only the catalog payload changes. The 2,855-row role-relative metadata projection is unchanged.
+
+The actual production reader admitted the published input against `field-search-v1`: 27 encounters,
+2,383 messages, 204 names and zero diagnostics. Publication adds 238,028 independent bytes and
+does not depend on task scratch. Native evidence above belongs to the byte-identical candidate;
+this cutover is not another native run, Windows export or player-install verification. For rollback,
+select the retained `campaign-zh-cn-elven-village-v1` display role; the other roles and metadata
+table stay unchanged. That rollback restores the old item name while the newer UI guidance still
+says 木质面板, so use the new role with this UI unless deliberately diagnosing the previous name.
+
 ### Observe the selected item pages
 
 Build Debug and load the registered local inputs as in the
