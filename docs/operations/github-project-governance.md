@@ -485,12 +485,20 @@ For an accepted idle checkout selected for retirement, resolve uncommitted work 
 ownership, then use Git's worktree removal command. The operator authorizes this removal after
 the same checks. Keep reusable checkouts that still have a consumer.
 
-Select the destination before calling the task-creation tool. For reuse through the app, use an
-existing isolated worktree registered as its own saved project and explicitly select local execution
-there; an app permanent worktree supports this arrangement. Do not select local execution in the
-canonical integration checkout. If the tool cannot target the reusable checkout, resolve that project
-selection first and report the missing capability; do not silently create another environment.
-New isolation still follows ADR 0006's concurrency or concrete reproduction requirement.
+Select the execution worktree before calling the task-creation tool. Chat project membership and
+execution ownership are separate: a worker chat may belong to the main repository's saved project
+while all task commands and writes use the assigned isolated worktree. Registering each worktree as
+a separate saved project is optional; an app permanent worktree also supports reuse.
+
+The dispatch must name the absolute worktree path, topic branch, accepted base and owned paths.
+The worker's first commands explicitly target that worktree and verify its Git root, branch, status
+and ownership before any mutation. Every later command must also specify that execution directory
+or use an equivalent explicit repository/path argument; never rely on the chat's initial directory.
+Resolve edits, builds, imports, caches and scratch from the assigned worktree, with only the existing
+configured shared-input/tool and external-run exceptions. Project membership grants no write
+ownership in the integration checkout or another lane. If a tool cannot target the assigned worktree,
+report that concrete limitation before using it; do not silently switch checkout or create another
+environment. New isolation still follows ADR 0006's concurrency or concrete reproduction requirement.
 
 After the Issue's own acceptance and merge, its execution task is eligible for archival. Main-gate
 may use the app's archive tool when the user has authorized that retirement or a policy covering it;
