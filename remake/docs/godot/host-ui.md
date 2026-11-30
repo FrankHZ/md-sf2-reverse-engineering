@@ -128,6 +128,13 @@ Open **Settings → Gameplay aids → Battle animations**. Apply saves the selec
 and makes it available to the next action scene. Back or Cancel without Apply
 discards the draft. Reset Gameplay aids or Reset all stages the default, On.
 Preferences saved before this option default to On when the field is absent.
+A separate Godot process loaded Off from the ordinary store after Apply and
+presented a compact action from the controlled battle start.
+
+Battle Settings opens at a settled movement decision. When action playback
+ends, the scene clears its sprite and effect bindings before control returns.
+Applying Off and changing graphics there prepares the battlefield, and the
+scene's graphics publication has no retired close-up bindings to reload.
 The [battle presenter](battle-ui-composition.md#battle-animations-setting-2439)
 owns the action boundary and board feedback.
 

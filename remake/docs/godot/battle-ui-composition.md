@@ -127,12 +127,54 @@ authored join, and one field return. A fresh direction moves after the return.
 The first invocation selected the legacy witness's `authored` expectations for
 the production `sf2` rules and exited 1. Its receipt is retained. The corrected
 `sf2` invocation exited 0 with no failed assertions or Godot errors.
-**Unknown in this slice.** Native coverage still needs a chained physical reaction
-or dodge, a status-infliction item or spell, a healing spell's timed-input renderer,
-and private battle music with loaded assets. The preference readback remounts the
-ordinary host and store in the same process. Title Continue and a separate-process
-preference-store cold read remain open. The review used four planned launches and one approved outcome retry, with
-budgets of 3 GiB peak per Godot process, 8 MiB of receipts and 1 GiB retained.
+
+#### Verify a counter, timed healing, and active status
+
+Copy [`silence-watch.json`](../../content/authored/silence-watch.json) to ignored
+scratch. Move Smoke to (3,1), set its strategy to `stay` and initial MP to 0,
+and append DISPEL 1 to Mage's spell list. Both starts were checked using ordinary
+managed session commands before launching Godot.
+
+| Witness | Controlled inputs | Ordinary actions |
+| --- | --- | --- |
+| `compact-reactions` | Mage starts at 20 HP. Main seed `0x000e1234`. Keep the fixture's agility and extra-action settings. | Mage attacks Smoke. Read both hit results and continue to Priest's Movement. |
+| `compact-heal-status` | Mage starts at 18 HP and agility 60. Priest has agility 100. Set Smoke's `extraRoundAction` to false. Main seed `0x00001234`. | Priest casts HEAL 1 on Mage. At the action's timed input, press Wait, send a held-key echo, release, press Wait again, then Confirm. Read and Confirm recovery. At Mage's next decision cast DISPEL 1 on Smoke, read the status result and continue to Priest's next movement. |
+
+Use the same Godot command as the connected outcome witness with the selected
+scratch package, a fresh output and save root, and
+`SF2_OBSERVATION_EXPECT_OUTCOME` from the table. Copy a preference file with
+`battleAnimations: false` saved by Apply into the new namespace. Launch with
+ordinary preference-store selection.
+
+**Confirmed.** A fresh Godot process used stored Off. Compact displayed
+`Smoke takes 5 damage.`, `Smoke counterattacks.` and `Mage takes 2 damage.`.
+The actual receipt ends at Priest's Movement with one HP write per hit and
+one action commit for Mage. A separate cold launch displayed the HEAL action
+and `Recovery for Mage: 12 HP.` at their timed-input boundaries. Wait,
+held echo, release and fresh Wait left the same action token with counts
+65, 64, 64 and 63. The receipt records one MP write from 20 to 17 and one
+HP write from 18 to 30.
+
+The first added launch failed to parse a multiline lambda. The next launch's
+counter receipt was red because the observer compared nested JSON floats
+directly with integer expectations. Reading the raw receipt with numeric
+normalization confirmed the counter and return above. The final launch
+timed out after collecting the HEAL results. Preserve all three results.
+
+**Inferred.** The final observer applied its pre-Confirm delivery guard to
+the healing action's EXP reader. Only the action and recovery messages
+receive pre-Confirm delivery. Confirm owns the separate EXP acknowledgement.
+The probe now restricts that guard to the two relevant phases. The last
+receipt lacks a final phase sample, so it cannot identify the exact stalled
+phase at runtime.
+
+**Unknown.** Native HEAL return to player control and DISPEL presentation
+remain open. The managed direct start accepts both spells, publishes each
+payment and effect once, and returns to Priest with Smoke still silenced.
+Separate observations for a second hit, dodge, drop, defeat, private soundtrack
+and Title Continue remain outside this evidence. The observer stayed within
+eight launches, 3 GiB peak memory, 8 MiB of receipts and 1 GiB retained.
+
 ### Main Back and movement reselection
 
 Main Back closes the action list and resumes Movement in the same submission when the preview
