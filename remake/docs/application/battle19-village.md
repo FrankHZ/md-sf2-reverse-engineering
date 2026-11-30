@@ -43,37 +43,154 @@ A [post-rescue repeat with Elric](battle20-elric.md#return-to-battle19-with-elri
 
 ## Return after Creed
 
-**Confirmed** in the remake from the English post-Creed mine-approach save on Map68. F762 comes from the mansion Fairy interaction. On fresh village entry four residents occupy the later setup. The travelling Fairy is a separate follower. In the default setup, a Chinese after-Battle19 party with F13 clear met six residents and read messages 1697–1698. F13 belongs to that default conversation. [Creed producer](creed-recruitment.md#persistence-and-continuation) · [Original dispatch](../../../docs/research/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md#supplied-f762-table)
+The Fairy interaction at Creed writes F762. Fresh entry to Map23 then selects
+`ms-map23-flag762`, with four residents and their later callbacks. F69 separately admits the
+travelling Fairy. The default visit still has six residents and its own F13-dependent dialogue.
+Both setups share the stairs, the Map68 exits and the church anchor at (61,4), Up.
+[Creed flag writers](../content/campaign-flags-creed.md#creed-choices-and-departure) ·
+[Original map and event tables](../../../docs/research/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md#supplied-f762-table)
 
-| Ordinary input | Observed result |
-| --- | --- |
-| Talk downstairs, then take the stairs | The later old man delivered 1703–1704 in English. The party arrived upstairs at (57,3) Left with four residents. |
-| At the priest choose Save, cancel, then choose Save and confirm | Cancel kept Map9 as the return town. Publication recorded Map23 and F399 with the player at (61,4) Up. |
-| Cold Continue the same slot in Simplified Chinese | The upstairs party resumed with the later residents. The worker delivered 1702 in Chinese. The return stair landed at (21,8) Right. The south exit led to Map68 (48,31) Down, where another step advanced to (48,32). |
-| Enter Battle19 from the marked zone and cast EGRESS | This party held F64, which excludes field EGRESS. Bowie's battle cast took his MP from 15 to 7 at payment. The party returned to the Map23 priest at (61,4) Up with four residents and 13,132 gold. Down reached (61,5). |
+**Confirmed.** [#2514](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2514)
+recorded a failed ordinary Left step from Map68 (49,30). The selected `fairy-woods-v1` world
+has the F762 dispatch row but lacks the referenced setup and the church anchor. Both rows
+are already absent in the retained `issue1966-original` retail baseline and the Atlas
+checkpoint. The first canonical `kiwi-v1` selection and the Voyage, Tactical Base, Hassan
+and Fairy Woods successors carry the omission forward. The selected world and catalog both pass
+initial reader admission. The live warp fails at `map-setup / ms-map23-flag762`. The tracked
+pre-voyage selection still requests both the alternate setup and the anchor. The exact earlier
+assembly that excluded those rows is **Unknown**.
+[Recovery boundary](../content/asset-pipeline-workflow.md#input-custody-and-the-first-missing-assembly)
 
-The private selection uses the existing setup, service and warp compilers. The USA source table `savepointmapcoords.asm` supplies the church anchor in both populations. Village saves keep the selected setup, actual actors and working layout through the existing settled-scene format. Engine coverage includes both populations and refusal of a scene whose setup disagrees with the saved flags. The later man's message 1701 has compiled coverage. His wandering prevented the optional native Talk attempt from reaching him. **Unknown** for the original includes natural reach, completed church outcomes and timing. Fairy Woods and Battle44 retain their separate admission boundary.
+The [paired preparation](#prepare-the-paired-candidate) installs the existing source-compiled
+variant and church anchor on the retained Map23 body. It keeps the selected warp to Map24 in
+both setups, with the existing invitation and Battle44 on the independent encounter route.
+It adds the three resident programs and four translated messages 1701–1704. The old Map23
+body, six-resident callbacks and Search selections remain in place. The current visit is
+captured by the ordinary v6 field record, including the actual population, actors and working
+layout. The original game's natural visit and church timing remain **Unknown**.
 
-### Reproduce the post-Creed visit
+The earlier #1973 run used an English post-Creed mine-approach save. It observed later residents,
+both stairs, church cancellation and publication, Chinese cold Continue and paid Battle19 EGRESS
+to the priest. That run used the older region-specific format and the private #1949 runner.
+A separate historical run reached the next overworld step before Godot finalized with
+`0xC0000005`. [#1716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716)
+The current check uses controlled inputs and fresh ordinary v6 saves.
 
-Use the registered private input configuration, the pinned disassembly checkout, the private localization corpus, the #1941 stable package, the #1966 spell-icon preparation and the #1876 mine-approach slot. The private #1949 runner stages the navigation helpers and compiles only the village variant. It shares existing media where hard links are available. The new world is about 102 MB. The #1966 preparation is reused on subsequent runs. Run on the owning Godot checkout with its Debug adapter and imported project. Use a new candidate and new sample names for a repeat. [Private setup](../../../docs/operations/local-private-inputs.md#fresh-worktree-setup) · [Locked adapter build](../development-and-verification.md#locked-net-workflow)
+### Prepare the paired candidate
+
+Use the registered pinned SF2DISASM source at `c834c652b6862bc5679fd7f69a38a7093206efc6`
+and the checked USA canonical map import. Prepare a fresh candidate path on the same volume
+as the retained gameplay role. The two commands read the named predecessors and write under
+the owning checkout's ignored `local/`. The active opening and entry roles supply their existing inputs.
+[Private configuration](../../../docs/operations/local-private-inputs.md#fresh-worktree-setup) ·
+[Locked SDK](../development-and-verification.md#locked-net-workflow)
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$PSNativeCommandUseErrorActionPreference = $true
 . ./local/private-inputs.ps1
-$handoffs = Join-Path $env:SF2_SHARED_INPUT_ROOT 'handoffs'
-$runner = Join-Path $handoffs 'issue1949/runner'
-$upstream = Read-Host 'Pinned SF2DISASM checkout'
-$corpus = Read-Host 'Private localization corpus'
-$creedSlots = Read-Host 'Registered issue1876/slots directory'
-$tag = 'village-' + [guid]::NewGuid().ToString('N').Substring(0,8)
-& pwsh -NoProfile -File "$runner/Rebuild.ps1" -Repo (Get-Location).Path -Upstream $upstream -Corpus $corpus -Candidate $tag
-$play = './local/issue1949/Play.ps1'
-& pwsh -NoProfile -File $play -CandidateName $tag -Task default -Language zh-CN -Sample "$tag-default" -Seed "$handoffs/issue1834/slots/after-battle19-zh-CN.json"
-& pwsh -NoProfile -File $play -CandidateName $tag -Task later -Language en -Sample "$tag-later" -Seed "$creedSlots/mine-approach-en.json"
-$slots = Join-Path (Split-Path -Parent $env:SF2_SHARED_INPUT_ROOT) 'save-validation/issue1949'
-& pwsh -NoProfile -File $play -CandidateName $tag -Task cold -Language zh-CN -Sample "$tag-cold" -Seed "$slots/$tag-later/search/sf2-opening/slot1.json"
+$shared = $env:SF2_SHARED_INPUT_ROOT
+$upstream = Join-Path (Split-Path -Parent $shared) 'upstream/SF2DISASM'
+$base = Join-Path $shared 'media/gameplay/fairy-woods-v1'
+$baseCatalog = Join-Path $shared 'media/display-catalog/campaign-zh-cn-post-voyage-v1/world.zh-CN.json'
+$canonical = Join-Path $shared 'derived/canonical-map-import.json'
+$corpus = Join-Path $shared 'sources/localization/v1/full-text/source.jsonl'
+$trial = Join-Path (Get-Location).Path 'local/village-return-review'
+uv run --locked python -m sf2tool.remake_elven_village_content --base $base `
+  --upstream $upstream --canonical $canonical --output "$trial/gameplay"
+uv run --locked python -m sf2tool.remake_localization --scope post-voyage `
+  --world "$trial/gameplay/world.json" --upstream $upstream --corpus $corpus `
+  --base-catalog $baseCatalog --output "$trial/catalog"
 ```
 
-Read `entry.json`, the text observations, `church-cancel.json`, `church-saved.json`, `paid-egress.json` and `egress-return.json` under the corresponding worktree-local sample. Check the displayed locale during each text wait, the anchor before and after publication, and the player projection after EGRESS. The completed cold return exited 0. A separate run recorded the following step and then exited with 0xC0000005 during Godot finalization. The native teardown issue remains open under [#1716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716).
+The candidate's only changed gameplay member is `world.json`. Inside it, Map23 gains
+`churchSavepoint` and `setups`, the program list gains `map23-2fa-entityevent0` through
+`map23-2fa-entityevent2`, and provenance adds the pinned `s1_entities_762.asm` source.
+The 172 other members have the same bytes and share the immutable predecessor's backing files
+through NTFS hard links. Keep these linked members read-only. For publication, use fresh role
+directories, the normal four-role projection and independent world and catalog files. A rollback
+selects the retained `fairy-woods-v1` and `campaign-zh-cn-post-voyage-v1` together and
+regenerates the corresponding table. A v6 slot saved in the later setup requires the paired fix.
+[Selection and rollback workflow](../content/asset-production-guide.md#7-validate-a-candidate-and-request-selection-cutover)
+
+The Chinese candidate has 2,383 messages and 204 names. Appending IDs 1701–1704 preserves
+all 2,379 preceding text rows, including 60000–60003 and the #2407 additions, and all name
+rows. The actual `OpeningNewGameReader` admitted 27 encounters. `DisplayCatalogReader`
+accepted both catalogs with zero reader diagnostics and resolved all four added IDs in zh-CN
+without fallback. The accepted English lines come from the existing canonical world text table.
+The Windows resolver finds the same 200 inputs, with changes limited to the world and catalog.
+The generated media binding projection matches the tracked table byte for byte.
+With the same controlled inputs, a production `GameSession` reproduced the missing-setup
+failure on the base and traversed the entrance with four or six residents on the candidate,
+according to F762.
+
+### Check ordinary entry and the v6 record
+
+Use the [controlled-start helper](../verification/debug-port.md#preparing-a-progression-start)
+and the campaign flag tables to begin at Map68 (49,30), Left. The later witness has allies
+0–14 joined, allies 0–11 active, the travelling Fairy (F69), F64/F65 and the completed
+Battle19–23 sequence. It includes F751, F762, F774, F776–781, F783–787 and F802. F68, F399,
+F419–423 and F444/F544 start clear. The default witness stops after Battle19 with allies 0–12
+joined, the same active formation, and F762 clear. These pre-session inputs use the campaign's
+source-initialized loadouts, 60 gold and the opening refuge. Use the full current roster and
+supply flags through `start.flags`. The helper takes `start.map`, `position`, `player`,
+`facing` and `speed`; this route sets `player` to `entity-0`, `facing` to 2 and `speed` to 32.
+
+Run the [observation](../../game/probes/engine_elven_village_return_observation.gd) with the
+locked Debug adapter, a fresh checkout-local start JSON, and a disposable save namespace.
+The probe modes are `later`, `cold` and `default`. Using the preceding command variables,
+set `$run` to an explicit, fresh external run directory.
+Place preferences with `{"formatVersion":1,"language":"zh-CN","runInBackground":true}` in
+the namespace's `sf2-preferences/input.json` before launch.
+
+```powershell
+$early = @(0..12) + @(32..43) + @(64,65,80,411) + @(458..469) + @(508..519) +
+    @(700,701,702,705,706,707,710,712,713,714,715,716,718,725,728,729,730,732,799)
+$later = $early + @(13,14,69,470,471,472,473,520,521,522,523,751,762,774,776,777,
+    778,779,780,781,783,784,785,786,787,802)
+foreach ($sample in @('default', 'later')) {
+    $flags = if ($sample -eq 'later') { $later } else { $early }
+    $start = @{
+        map = 'map-68'; position = @{x = 49; y = 30}
+        player = 'entity-0'; facing = 2; speed = 32
+        flags = @($flags | Sort-Object -Unique)
+    }
+    @{start = $start} | ConvertTo-Json -Depth 5 |
+        Set-Content -LiteralPath "$trial/$sample.json" -Encoding utf8
+}
+$selected = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json -AsHashtable
+foreach ($item in $selected.GetEnumerator()) {
+    [Environment]::SetEnvironmentVariable($item.Key, $item.Value)
+}
+$env:SF2_PRIVATE_EXPLORATION_CONTENT = "$trial/gameplay/world.json"
+$env:SF2_DISPLAY_CATALOG = "$trial/catalog/world.zh-CN.json"
+$env:SF2_SAVE_ROOT = "$run/saves"
+$env:SF2_SAVE_NAMESPACE = 'issue2514-review'
+$env:SF2_HOST_UI_START = "$trial/later.json"
+$env:SF2_HOST_UI_CASE = 'later'
+$env:SF2_HOST_UI_OUTPUT = "$run/later.json"
+$probe = 'res://probes/engine_elven_village_return_observation.gd'
+& $env:GODOT_BIN --headless --audio-driver Dummy --path remake/game --script $probe
+```
+
+For the cold process use mode `cold` and a new explicit output and TEMP directory. Keep
+the same disposable save namespace for that Continue. For `default`, use the early start and
+a separate empty namespace. Each run uses the ordinary input host and reads state, dialogue
+locale and save observations. Keep the process result with each receipt.
+
+| Boundary | Observed result |
+| --- | --- |
+| Later village entry and talk | **Confirmed**, native. Left enters Map23 (22,29). Four village residents and the travelling Fairy appear. Facing the old man from (18,12) delivers 1703 and 1704 in zh-CN without fallback. The stair at (21,8) leads to (57,3). |
+| Priest cancel and Save | **Confirmed**, native and direct record inspection. Cancel leaves the previous refuge, clear F399 and an empty slot. Confirm publishes v6 with Map23 as refuge, F399 set, the later population and the player at the priest (61,4), Up. The slot contains 60 gold. |
+| Cold Continue and return stair | **Confirmed**, native. A new process used the Witch's Continue and restored the priest landing. The attached record agrees on map body, population, actors, layout, allies, active formation, custody, gold, flags and refuge. The stair lands downstairs at (21,8) with the same later population. |
+| Fairy Woods and overworld | **Confirmed**, managed GameSession from the native v6 slot. Walk to (30,24), then Right to the invitation on Map24 (1,27). No reads 60002 and returns to Map23 (30,24), Left, with four residents and F444/F544 clear. The south exit reaches Map68 (48,31). Down reaches (48,32) with F762, F399, 60 gold and the refuge intact. The original slot bytes stay intact. |
+| Earlier visit | **Confirmed**, managed GameSession. The ordinary entrance with F762 clear selects the six-resident default. |
+
+The bounded native series used four process starts, all completed. The first route targeted a
+blocked tile near the old man. The second reached the priest and canceled, then missed Save on
+the second service visit because the menu retained focus. The third published its v6 slot
+and returned to the priest, then reported a failed probe assertion because parsed JSON numbers
+were compared against an integer in the flag array. The slot and live state confirm the write.
+The fourth continued and reached the stair return, then the pathfinder rejected the Fairy Woods
+approach. The entrance's two consecutive marked tiles require a waypoint at (30,24) before
+the (31,24) warp. The retained native receipts record those failures. The updated waypoint
+has managed movement coverage. Native Map24 refusal, the south exit and the early control run
+remain pending independent replay. Battle44 battle play stays with the optional challenge owner.
