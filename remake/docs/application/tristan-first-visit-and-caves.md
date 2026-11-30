@@ -135,8 +135,10 @@ uv run --locked sf2 verify adapter
 The engine scope is justified by the producer's exact registry-only planner edit and production
 consumer changes; it does not change research semantics. The default research plan's always-run
 normal verification is excluded by this dispatch. Direct public media/ruff/design-contract and
-research-index checks pass. The committed plan selects engine-unit, adapter-build and
-research-public; exact-head CI is recorded in the Draft PR, separately from local results.
+research-index checks pass. The committed plan selects private-admission-build, live-inspection-build,
+h4-comparison-build, engine-unit, adapter-build and research-public. CI runs those six partitions plus
+scope selection; the three standalone tool builds are CI checks, not additional local runtime
+observations. Exact-head CI is recorded in the Draft PR, separately from local results.
 
 Until independent acceptance, `local/issue2531-implementation/` retains the producer pilot,
 fresh result/comparison, managed driver and logs, native observer and failure reports. Managed
