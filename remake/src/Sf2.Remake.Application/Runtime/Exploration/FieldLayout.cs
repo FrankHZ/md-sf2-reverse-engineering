@@ -1,12 +1,27 @@
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
+using Sf2.Remake.Application.Content.Scenarios;
 
 namespace Sf2.Remake.Application.Runtime.Exploration;
 
 // ConvertMapPixelCoordinatesToOffset: field layer != 0 selects the secondary
 // plane's layout origin. Parallax affects drawing, not collision coordinates.
-internal static class FieldLayout
+public static class FieldLayout
 {
+    // Explicit field and battlefield loads both apply the persistent copies before opening chests.
+    public static WorkingMapLayout Load(ExplorationMapDefinition map, IReadOnlyList<int> flags)
+    {
+        var layout = map.Layout;
+        foreach (var copy in map.LayoutEvents?.Flags ?? [])
+            if (flags.Contains(copy.Flag)) layout = layout.ApplyBlockCopy(copy.Copy);
+        return FieldSearch.RestoreChests(layout, map.Search, flags);
+    }
+
+    public static bool HasPackedVerticalRear(ExplorationViewArea? area) =>
+        area is { Layer: 254 or 255, ForegroundX: 0, ForegroundY: 0, ParallaxBX: 16, ParallaxBY: 256,
+            AutoscrollAX: 0, AutoscrollAY: 0, AutoscrollBX: 0, AutoscrollBY: 1, BackgroundY: 0 } &&
+        area.BackgroundX > area.MaxX && area.BackgroundX < WorkingMapLayout.ColumnCount;
+
     internal static (int X, int Y) Offset(ExplorationState world, EntityMotionState motion, bool inBattle = false)
     {
         if (inBattle || motion.Layer == 0 || world.Definition.ViewAreas.Count == 0) return (0, 0);

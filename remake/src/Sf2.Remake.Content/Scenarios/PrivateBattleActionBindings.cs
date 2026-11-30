@@ -219,6 +219,7 @@ internal static class PrivateBattleActionBindings
             "CRITICAL150_1IN32|DOUBLE_1IN16|COUNTER_1IN32" => PhysicalCriticalRule.OneIn32WithFrequentDouble,
             "CRITICAL150_1IN4|DOUBLE_1IN16|COUNTER_1IN8" => PhysicalCriticalRule.Taros,
             "CRITICAL150_1IN4|DOUBLE_1IN16|COUNTER_1IN16" => PhysicalCriticalRule.Monk,
+            "CRITICAL150_1IN4|DOUBLE_1IN32|COUNTER_1IN16" => PhysicalCriticalRule.OneIn4WithHalfBonusAndFrequentCounter,
             "CRITICAL150_1IN8|DOUBLE_1IN32|COUNTER_1IN16" => PhysicalCriticalRule.Orc,
             "CRITICAL150_1IN8|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.OneIn8WithHalfBonus,
             "CRITICAL150_1IN4|DOUBLE_1IN8|COUNTER_1IN8" => PhysicalCriticalRule.OneIn4WithFrequentDoubleAndCounter,

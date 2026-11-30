@@ -30,6 +30,7 @@ public sealed class PhysicalCriticalRule
     public static PhysicalCriticalRule Orc { get; } = new(8, 1, counterChanceDenominator: 16);
     public static PhysicalCriticalRule Taros { get; } = new(4, 1, doubleChanceDenominator: 16, counterChanceDenominator: 8);
     public static PhysicalCriticalRule Monk { get; } = new(4, 1, doubleChanceDenominator: 16, counterChanceDenominator: 16);
+    public static PhysicalCriticalRule OneIn4WithHalfBonusAndFrequentCounter { get; } = new(4, 1, counterChanceDenominator: 16);
     public static PhysicalCriticalRule Hero { get; } = new(16, 2, doubleChanceDenominator: 16, counterChanceDenominator: 8);
     public static PhysicalCriticalRule WolfBaron { get; } = new(16, 2, counterChanceDenominator: 8);
     public static PhysicalCriticalRule RedBaron { get; } = new(8, 1, counterChanceDenominator: 8);

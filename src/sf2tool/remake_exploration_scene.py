@@ -161,10 +161,12 @@ def scene_operation(compiler, op, args):
     if op == "setDest":
         # csc29 preserves the action script, speeds and flags, writes signed 32
         # velocities directly, and waits unless the character word has bit 15.
+        operand = args[0]
+        before_flag = re.fullmatch(r"\(([^()+]+)\+\$8000\)", operand)
+        after_flag = re.fullmatch(r"\(\$8000\+([^()+]+)\)", operand)
+        flagged = before_flag or after_flag
         character = (
-            compiler.number(args[0][1:-1].split("+")[0]) | 0x8000
-            if args[0].endswith("+$8000)")
-            else compiler.number(args[0])
+            compiler.number(flagged[1].strip()) | 0x8000 if flagged else compiler.number(operand)
         )
         return [
             {

@@ -36,6 +36,27 @@ Their then-current remake surveys predate several consumers used below. **Unknow
 natural reach, interrupted hardware sequences, exact visuals/audio, and actual candidate admission
 or execution. The source and in-memory checks below leave those boundaries open.
 
+## Engine support
+
+The engine slice admits a packed, vertically scrolling rear plane alongside a fixed foreground.
+The field and board share the rear sampling bounds and vertical wrap. Field drawing and pickup
+occlusion sample the same rear cells. Actual collision and combat coordinates still come from
+the foreground geometry. The board uses the existing presentation clock for its scrolling
+strip. The shared map-layout loader applies flag copies before opened chest markers; the board
+uses those words for projection and keeps the encounter's own Search capability.
+
+The scene lowerer accepts either parenthesized placement of the destination word's bit-15
+operand and keeps the wait behavior of an unflagged destination. The physical rules define the
+confirmed 150% critical profile with 1/4 critical, 1/32 double and 1/16 counter rates using the
+existing reaction logic.
+
+**Confirmed:** an authored test exercises rear-axis step, wrap, finite camera wait and packed
+storage admission. Another authored test checks precedence when a flag copy and opened chest
+share a cell. The application and adapter compile using the existing package shapes.
+**Unknown:** original hardware equivalence, visual observations of the new rear projection, and
+the encounter, content package, route, story and persistence acceptance described below.
+The published Tristan pair remains the accepted campaign boundary.
+
 ## Admission, population and bounded routes
 
 **Confirmed:** Map35 rows 10 and 11 use no-scroll Rebuild at (15,22)/(16,22), arriving at
@@ -206,7 +227,7 @@ and field control after first Search, chapter notice, return to caves, and repea
 
 ## Presentation and catalog closure
 
-**Confirmed blocker:** the sole Map0 area has main plane A, inclusive (0,0)..(31,37),
+**Confirmed at the Phase A baseline:** the sole Map0 area has main plane A, inclusive (0,0)..(31,37),
 background start (32,0), x parallax B16/256, y parallax B256/256, y autoscroll B+1 and
 layer255. [ExplorationViewRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationViewRunner.cs)
 rejects the 16 parallax multiplier (`field-view-profile`), even though its existing per-axis
