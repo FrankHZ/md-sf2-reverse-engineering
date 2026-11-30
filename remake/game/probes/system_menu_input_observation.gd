@@ -9,6 +9,14 @@ var original_preferences: PackedByteArray
 
 func run() -> void:
     var space := OS.get_environment("SF2_SAVE_NAMESPACE")
+    if case_name in ["native-pointer-map14", "native-pointer-style-battle"]:
+        var saves := OS.get_environment("SF2_SAVE_ROOT")
+        if not require(not output.is_empty() and space == "debug-dev" and saves.is_absolute_path() and
+                saves.get_base_dir().get_base_dir().get_file() == "issue2434", "Disposable issue2434 native run"):
+            quit(2); return
+        await native_pointer(true)
+        finish()
+        return
     if case_name in ["native-pointer-field", "native-pointer-battle"]:
         if not require(not output.is_empty() and space.begins_with("issue2440-") and space.get_file() == space and
                 OS.get_environment("SF2_SAVE_ROOT").is_absolute_path(), "Disposable native pointer run"):
@@ -241,57 +249,76 @@ func battle_inputs() -> void:
     unchanged_preferences()
 
 
-# Observe the native window event and the Button's GUI event for the same click.
-# The operator supplies physical pointer input when a POINTER_TARGET line is printed.
-func native_pointer() -> void:
+# The operator supplies actual desktop mouse input for each POINTER_TARGET.
+func native_pointer(expanded: bool = false) -> void:
     root.size = Vector2i(1600,900)
     host = load("res://Main.tscn").instantiate()
     root.add_child(host)
-    var battle := case_name == "native-pointer-battle"
-    for _frame in range(600):
-        var current := state()
-        if (battle and current.get("stage") == "Movement") or (not battle and current.get("canWaitAtInput", false)): break
+    var battle := case_name in ["native-pointer-battle", "native-pointer-style-battle"]
+    var preflight := case_name == "native-pointer-map14-preflight"
+    var ready := func(current: Dictionary) -> bool:
+        return current.get("stage") == "Movement" if battle else current.get("canWaitAtInput", false)
+    var deadline := Time.get_ticks_msec() + 12000
+    while not ready.call(state()) and Time.get_ticks_msec() < deadline:
         await process_frame
-    if not require(root.has_focus() and (state().get("stage") == "Movement" if battle else state().get("canWaitAtInput", false)),
-            "Focused disposable gameplay caller"): return
+    if expanded and not battle and not observe_map14_admission(state()): return
+    if preflight: return
+    if expanded and not await await_native_activation(): return
+    if not require(root.has_focus() and ready.call(state()), "Focused disposable gameplay caller"): return
     var entry := find("SystemMenuEntry") as Button
+    if not require(entry != null, "Production Menu button mounted"): return
+    var tap := NativeEventTap.new()
+    root.add_child(tap)
     var raw_events: Array = []
     var picked_events: Array = []
     root.window_input.connect(func(event: InputEvent):
         var mouse := event as InputEventMouseButton
         if mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT:
             var hovered := root.gui_get_hovered_control()
-            var local := root.get_final_transform().affine_inverse() * mouse.position
             raw_events.append({"pressed":mouse.pressed,"client":point(mouse.position),
-                "viewport":point(local),"hovered":str(hovered.name) if hovered != null else ""}))
+                "hovered":str(hovered.name) if hovered != null else ""}))
     entry.gui_input.connect(func(event: InputEvent):
         var mouse := event as InputEventMouseButton
         if mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT:
             picked_events.append({"pressed":mouse.pressed,"control":point(mouse.position)}))
-    for phase: String in ["windowed", "maximized", "restored"]:
+    var phases := ["maximized"] if expanded and battle else ["windowed", "maximized", "restored"]
+    if expanded and not battle: phases.append("after-paused-maximize")
+    for phase: String in phases:
         if phase == "maximized": root.mode = Window.MODE_MAXIMIZED
         if phase == "restored":
             root.mode = Window.MODE_WINDOWED
             root.size = Vector2i(1600,900)
+        if phase == "after-paused-maximize":
+            if not await native_key("sf2_menu") or not require(menu_open(), "Map14 paused before resize"): return
+            if not await native_paused_resize(entry): return
+            if not await native_key("sf2_menu"): return
         await frames(12)
-        if not require(root.mode == (Window.MODE_MAXIMIZED if phase == "maximized" else Window.MODE_WINDOWED),
+        var maximized := phase == "maximized" or phase == "after-paused-maximize"
+        if not require(root.mode == (Window.MODE_MAXIMIZED if maximized else Window.MODE_WINDOWED),
                 "Expected native window mode for " + phase): return
-        var transform := root.get_final_transform() * entry.get_global_transform_with_canvas()
-        var client := transform * Rect2(Vector2.ZERO, entry.size)
-        var center := client.get_center()
-        var left := Vector2(client.position.x, center.y)
-        var right := Vector2(client.end.x, center.y)
-        var top := Vector2(center.x, client.position.y)
-        var bottom := Vector2(center.x, client.end.y)
-        var probes := [["center",center,true], ["left-in",left+Vector2(2,0),true], ["left-out",left-Vector2(2,0),false],
-            ["right-in",right-Vector2(2,0),true], ["right-out",right+Vector2(2,0),false],
-            ["top-in",top+Vector2(0,2),true], ["top-out",top-Vector2(0,2),false],
-            ["bottom-in",bottom-Vector2(0,2),true], ["bottom-out",bottom+Vector2(0,2),false]]
+        var control_to_client := root.get_final_transform() * entry.get_global_transform_with_canvas()
+        var client := control_to_client * Rect2(Vector2.ZERO, entry.size)
+        var draw_client := client
+        var style_rects: Dictionary = {}
+        if expanded:
+            await RenderingServer.frame_post_draw
+            draw_client = native_draw_client(entry, "normal")
+            if not require(draw_client.has_area(), "Visible flat Menu style for " + phase): return
+            for style in ["normal", "hover", "pressed", "hover_pressed"]:
+                var style_client := native_draw_client(entry, style)
+                style_rects[style] = rect(style_client)
+                check(style_client.is_equal_approx(draw_client), "Stable " + style + " footprint for " + phase)
+        var probes := native_points(draw_client, expanded)
+        if expanded and battle:
+            probes = probes.filter(func(probe): return probe[0] in ["above-half", "top-in", "center", "lower-half", "bottom-out"])
+        if phase == "after-paused-maximize":
+            probes = probes.filter(func(probe): return probe[0] in ["above-half", "center", "lower-half"])
         for probe: Array in probes:
             if not require(root.has_focus() and entry.is_visible_in_tree() and not entry.disabled, "Pointer caller ready"): return
             var before := state()
             raw_events.clear()
             picked_events.clear()
+            tap.clicks.clear()
             var label := phase + "-" + str(probe[0])
             var target: Vector2 = probe[1].round()
             var row := {"label":label, "target":point(target), "client":point(Vector2(root.size)),
@@ -299,12 +326,18 @@ func native_pointer() -> void:
                 "dpi":DisplayServer.screen_get_dpi(root.current_screen),
                 "viewport":rect(root.get_visible_rect()), "controlRect":rect(entry.get_global_rect()),
                 "clientRect":rect(client), "screenRect":rect(entry.get_screen_transform() * Rect2(Vector2.ZERO,entry.size)),
-                "controlToClient":[point(transform.x),point(transform.y),point(transform.origin)]}
-            print("POINTER_TARGET " + JSON.stringify({"label":label,"client":row.target,"size":row.client,"pid":OS.get_process_id()}))
-            var deadline := Time.get_ticks_msec() + 3000
+                "controlToClient":native_transform(control_to_client),
+                "viewportToClient":native_transform(root.get_final_transform()),
+                "controlWithCanvas":native_transform(entry.get_global_transform_with_canvas()),
+                "drawClientRect":rect(draw_client), "styleClientRects":style_rects, "minimum":point(entry.get_combined_minimum_size()),
+                "labelText":entry.text, "fontSize":entry.get_theme_font_size("font_size")}
+            native_target(label, target, expanded and label == "maximized-center")
+            deadline = Time.get_ticks_msec() + 3500
             while raw_events.size() < 2 and Time.get_ticks_msec() < deadline: await process_frame
             await frames(2)
             row.windowInput = raw_events.duplicate()
+            row.viewportInput = tap.clicks.map(func(mouse):
+                return {"pressed":mouse.pressed,"position":point(mouse.position),"global":point(mouse.global_position)})
             row.guiInput = picked_events.duplicate()
             row.opened = menu_open()
             row.expectedHit = probe[2]
@@ -315,20 +348,211 @@ func native_pointer() -> void:
             for event: Dictionary in raw_events:
                 var actual := Vector2(event.client[0],event.client[1])
                 if not require(actual.distance_to(target) <= 1, "Physical target reached for " + label): return
+                event.viewport = point(root.get_final_transform().affine_inverse() * actual)
             check((raw_events[0].hovered == "SystemMenuEntry") == expected, "Native hover agrees with drawn button for " + label)
             check(picked_events.size() == (2 if expected else 0), "Native GUI press/release agrees with drawn button for " + label)
             check(menu_open() == expected, "Menu entry agrees with drawn button for " + label)
+            if expanded:
+                check(tap.clicks.size() == 2, "Both viewport events reached _input for " + label)
+                for mouse: InputEventMouseButton in tap.clicks:
+                    check((root.get_final_transform() * mouse.position).distance_to(target) <= 1,
+                        "Viewport event maps to physical target for " + label)
+                    check(entry.get_global_rect().has_point(mouse.position) == expected,
+                        "Host routing region agrees with drawn style for " + label)
             if menu_open():
-                if probe[0] == "center":
-                    await key(KEY_ENTER)
-                    check(find("SettingsView") != null, "Center click reaches Settings through Menu for " + phase)
-                    await key(KEY_ESCAPE)
-                    check(find("SettingsView") == null and menu_open(), "Settings returns to Menu for " + phase)
-                await key(KEY_ESCAPE)
+                if probe[0] == "center" and (not expanded or (not battle and phase == "maximized")):
+                    if not await native_key("sf2_confirm"): return
+                    var settings_opened := find("SettingsView") != null
+                    check(settings_opened, "Center click reaches Settings through Menu for " + phase)
+                    if not await native_key("sf2_menu"): return
+                    var settings_returned := find("SettingsView") == null and menu_open()
+                    check(settings_returned, "Settings returns to Menu for " + phase)
+                    samples.append({"label":"settings-return", "opened":settings_opened,
+                        "returned":settings_returned, "selected":selected_menu()})
+                if not await native_key("sf2_menu"): return
             var after := state()
             if not require(not menu_open() and before.sessionId == after.sessionId and after.failure == null and
                     (after.get("stage") == "Movement" if battle else after.get("canWaitAtInput", false)),
                     "Caller remains ready after " + label): return
+            if expanded:
+                check(native_retained_state(before, battle) == native_retained_state(after, battle),
+                    "Menu edge did not act on gameplay for " + label)
+    if expanded and not await native_gameplay(battle): return
+    if expanded: await native_quit()
+
+func native_window_identity() -> Dictionary:
+    return {"size":point(Vector2(root.size)), "origin":point(Vector2(root.position)),
+        "pid":OS.get_process_id(), "dpi":DisplayServer.screen_get_dpi(root.current_screen),
+        "hwnd":str(DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE))}
+
+func await_native_activation() -> bool:
+    var reply := OS.get_environment("SF2_HOST_UI_FOREGROUND")
+    if not require(reply.is_absolute_path() and not FileAccess.file_exists(reply),
+            "Fresh external foreground receipt"): return false
+    print("NATIVE_WINDOW " + JSON.stringify(native_window_identity()))
+    var deadline := Time.get_ticks_msec() + 3000
+    while not FileAccess.file_exists(reply) and Time.get_ticks_msec() < deadline:
+        await process_frame
+    if not require(FileAccess.file_exists(reply), "Driver returned a foreground attestation"): return false
+    var decision: Variant = JSON.parse_string(FileAccess.get_file_as_string(reply))
+    if not require(decision is Dictionary and decision.get("accepted") == true,
+            "Win32 confirmed foreground on the test window"): return false
+    while not root.has_focus() and Time.get_ticks_msec() < deadline:
+        await process_frame
+    return require(root.has_focus(), "Godot observed active window focus")
+
+func native_target(label: String, target: Vector2, dwell: bool = false) -> void:
+    var request := native_window_identity()
+    request.merge({"label":label, "client":point(target), "dwell":dwell})
+    print("POINTER_TARGET " + JSON.stringify(request))
+
+func native_transform(transform: Transform2D) -> Array:
+    return [point(transform.x), point(transform.y), point(transform.origin)]
+
+func native_gameplay(battle: bool) -> bool:
+    if battle:
+        if not await native_key("sf2_confirm"): return false
+        if not require(state().get("stage") == "ActionChoice" and not menu_open(), "Fresh battle Confirm opens actions"): return false
+        if not await native_key("sf2_menu"): return false
+        return require(state().get("stage") == "Movement" and not menu_open(), "Battle actions return to Movement")
+    var adventure := find("FieldMenuEntry") as Control
+    if not require(adventure != null and adventure.is_visible_in_tree(), "Adventure input available after misses"): return false
+    var target := ((root.get_final_transform() * adventure.get_global_transform_with_canvas()) *
+        (adventure.size / 2)).round()
+    native_target("field-adventure", target)
+    var deadline := Time.get_ticks_msec() + 3500
+    while not field_open() and Time.get_ticks_msec() < deadline: await process_frame
+    if not require(field_open() and not menu_open(), "Native outside click opens the ordinary Adventure input"): return false
+    if not await native_key("sf2_menu"): return false
+    return require(not field_open() and not menu_open() and map14_caller(state()),
+        "Adventure Back restores Map14 free exploration")
 
 func point(value: Vector2) -> Array:
     return [value.x, value.y]
+
+# Read the renderer-facing style geometry separately from GameRoot's routing rect.
+# Godot Button draws the active style at Rect2(Vector2.ZERO, size) on its canvas item.
+func native_style_rect(entry: Button, style: String) -> Rect2:
+    var box := entry.get_theme_stylebox(style) as StyleBoxFlat
+    if box == null or entry.flat or not box.draw_center:
+        return Rect2()
+    return Rect2(Vector2.ZERO, entry.size).grow_individual(
+        box.expand_margin_left, box.expand_margin_top, box.expand_margin_right, box.expand_margin_bottom)
+
+func native_draw_client(entry: Button, style: String) -> Rect2:
+    var layer := entry.get_canvas_layer_node() as CanvasLayer
+    var canvas_to_client := root.get_stretch_transform() * root.get_global_canvas_transform() * layer.get_final_transform()
+    return canvas_to_client * entry.get_global_transform() * native_style_rect(entry, style)
+
+func native_key(action: StringName) -> bool:
+    var bindings := InputMap.action_get_events(action).filter(func(event): return event is InputEventKey)
+    if not require(root.has_focus() and not bindings.is_empty(),
+            "Focused mapped input: " + String(action)): return false
+    for pressed in [true, false]:
+        var event := bindings[0].duplicate() as InputEventKey
+        event.pressed = pressed
+        Input.parse_input_event(event)
+        await frames()
+    return true
+
+func map14_caller(current: Dictionary) -> bool:
+    var players: Array = current.get("entities", []).filter(func(e): return e.id == "entity-0")
+    return current.get("map") == "map-14" and current.get("canWaitAtInput", false) and \
+        current.get("failure") == null and current.get("wait") == null and current.get("cursor") == null and \
+        players.size() == 1 and players[0].Visible
+
+func observe_map14_admission(current: Dictionary) -> bool:
+    var flags: Array = current.get("flags", []).map(func(flag): return int(flag))
+    var players: Array = current.get("entities", []).filter(func(e): return e.id == "entity-0")
+    samples.append({"label":"map14-admission", "map":current.get("map"), "ready":current.get("canWaitAtInput"),
+        "player":players, "flags":flags, "wait":current.get("wait"), "cursor":current.get("cursor"),
+        "failure":current.get("failure"), "presentation":current.get("presentation"),
+        "locale":input_state().get("applied", {}).get("Language"), "egress":current.get("egressMap")})
+    return require(map14_caller(current) and players[0].x == 45 * 384 and players[0].y == 7 * 384 and
+        int(players[0].facing) == 3 and current.get("egressMap") == "map-14" and
+        current.get("presentation", {}).get("error") == null and
+        [458, 408, 507, 700, 703].all(func(flag): return flag in flags) and
+        [74, 508, 640].all(func(flag): return not flag in flags),
+        "Production campaign reader and session reach the declared Map14 retreat visit")
+
+func native_points(client: Rect2, expanded: bool) -> Array:
+    var center := client.get_center()
+    var left := Vector2(client.position.x, center.y)
+    var right := Vector2(client.end.x, center.y)
+    var top := Vector2(center.x, client.position.y)
+    var bottom := Vector2(center.x, client.end.y)
+    var probes := [["center",center,true], ["left-in",left+Vector2(2,0),true], ["left-out",left-Vector2(2,0),false],
+        ["right-in",right-Vector2(2,0),true], ["right-out",right+Vector2(2,0),false],
+        ["top-in",top+Vector2(0,2),true], ["top-out",top-Vector2(0,2),false],
+        ["bottom-in",bottom-Vector2(0,2),true], ["bottom-out",bottom+Vector2(0,2),false]]
+    if expanded:
+        probes = [["above-half",top-Vector2(0,client.size.y/2),false], probes[6], probes[5], probes[0],
+            ["lower-half",bottom-Vector2(0,client.size.y/4),true], probes[7], probes[8],
+            probes[2], probes[1], probes[3], probes[4]]
+    return probes
+
+# Capture the transformed event as delivered to Node._input as well as Window.window_input.
+class NativeEventTap extends Node:
+    var clicks: Array = []
+    func _input(event: InputEvent) -> void:
+        var mouse := event as InputEventMouseButton
+        if mouse != null and mouse.button_index == MOUSE_BUTTON_LEFT:
+            clicks.append(mouse)
+
+func native_retained_state(current: Dictionary, battle: bool) -> Dictionary:
+    var names := ["sessionId", "stage", "actor", "movement", "failure"] if battle else \
+        ["sessionId", "map", "flags", "cursor", "wait", "party", "gold"]
+    var retained := {}
+    for name_: String in names: retained[name_] = current.get(name_)
+    if not battle:
+        retained.player = current.get("entities", []).filter(func(e): return e.id == "entity-0").map(
+            func(e): return [e.x, e.y, e.facing])
+    return retained
+
+func native_paused_resize(entry: Button) -> bool:
+    var before := state()
+    var old_projection: Dictionary = before.get("cameraProjection") if before.get("cameraProjection") != null else {}
+    root.mode = Window.MODE_MAXIMIZED
+    var deadline := Time.get_ticks_msec() + 3000
+    while Time.get_ticks_msec() < deadline:
+        await RenderingServer.frame_post_draw
+        var current := state()
+        var projection: Dictionary = current.get("cameraProjection") if current.get("cameraProjection") != null else {}
+        if root.mode != Window.MODE_MAXIMIZED or current.viewport == before.viewport or \
+                projection.get("processFrame", 0) <= old_projection.get("processFrame", 0): continue
+        samples.append({"label":"paused-first-resized-draw", "viewport":current.viewport,
+            "cached":current.worldGeometry.cachedViewport, "processFrame":projection.processFrame,
+            "drawSize":[projection.width, projection.height],
+            "background":projection.background.draws if projection.background != null else 0,
+            "tickBefore":before.simulationTick, "tickAfter":current.simulationTick,
+            "entryVisible":entry.is_visible_in_tree(), "menuVisible":menu_open()})
+        return require(menu_open() and not entry.is_visible_in_tree() and
+            current.worldGeometry.cachedViewport == current.viewport and
+            projection.width == current.viewport.width and projection.height == current.viewport.height and
+            projection.background != null and projection.background.draws > 0 and projection.foreground != null and
+            projection.legalScreen == current.worldGeometry.legalScreen and
+            current.simulationTick == before.simulationTick and current.revision == before.revision and
+            native_retained_state(current, false) == native_retained_state(before, false),
+            "First resized Map14 draw uses current viewport and retains paused state")
+    return require(false, "First resized Map14 draw observed")
+
+func native_quit() -> void:
+    if not menu_open() and not await native_key("sf2_menu"): return
+    for _step in range(5):
+        if selected_menu() == "Quit": break
+        if not await native_key("sf2_down"): return
+    if not require(selected_menu() == "Quit", "Ordinary Quit selected"): return
+    if not await native_key("sf2_confirm"): return
+    if not require(slots().get("state") == "confirm-quit" and slots().get("selected") == 0,
+            "Ordinary Quit starts on Cancel"): return
+    if not await native_key("sf2_down"): return
+    if not require(slots().get("selected") == 1, "Explicit Quit confirmation selected"): return
+    # Confirmation invokes GetTree().Quit, so publish the receipt before the final mapped action.
+    samples.append({"label":"ordinary-quit", "confirmation":slots().get("state"), "selected":slots().get("selected")})
+    var file := FileAccess.open(output, FileAccess.WRITE)
+    if not require(file != null, "Writable native receipt"): return
+    file.store_string(JSON.stringify({"passed":failures.is_empty(), "checks":checks,
+        "failures":failures, "case":case_name, "samples":samples}, "\t"))
+    file.close()
+    await native_key("sf2_confirm")
+    check(false, "Normal Quit did not exit")

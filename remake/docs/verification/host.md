@@ -239,40 +239,86 @@ unreproduced in these callers. [#2434](https://github.com/FrankHZ/md-sf2-reverse
 
 #### Formal Map14 observation
 
-**Confirmed, remake.** At `470ae623`, the formal four-role selection admitted a disposable Map14
-visit through the production campaign reader and GameSession. Use the current
-[media selection](../content/metadata/selection.json) and the
-[campaign-field launcher](debug-port.md#preparing-a-progression-start) with a version 1 start.
-Select Map14 `entity-0` at (45,7), facing 3, speed 32, and text settings 2/0/0
-(message speed, mouth control, view speed). Carry joined F0–F6, active F32–F38 and
-F80/F384/F385/F408/F458/F501–F507/F622–F624/F660–F664/F700/F703. Leave
-F74/F508/F640 clear. The selected F458 visit is the
-[Battle08 retreat return](../application/battle08-new-granseal.md). The controlled session
-used source-initialized party members, Map14 egress, ordinary map init and no player save.
-It reached free input with no pending wait, cursor or presentation error. The foreground run
-selected Chinese and the default large text preference.
+**Confirmed, remake.** The production reader and GameSession admitted the controlled F458 Map14
+retreat return at (45,7), facing Down, with Map14 egress and seven source-initialized allies.
+It reached free exploration with no pending wait, cursor, or presentation error. Use the
+formal media selection and Chinese with default large text. [Media selection](../content/metadata/selection.json) · [Battle08 retreat return](../application/battle08-new-granseal.md)
 
-At 1600×900, Godot 4.7.2 reported 216 DPI, window origin (1263,655) and logical viewport
-1920×1080. The probe projected the Menu normal, hover, pressed and hover-pressed styleboxes
-through the button's canvas layer and the viewport stretch. Each gave the same client
-footprint, approximately (1440,26.67,133.33,46.67), matching the mapped Control rectangle at
-that boundary. A point half a button height above the top edge was client (1507,3).
-Godot draws the stylebox from the button-local size. Its CanvasItem `get_screen_transform()`
-uses the popup-base transform, which yielded logical coordinates in this window. Treating it
-as the physical desktop transform gave an off-client target in the first attempt.
-[Godot Button draw](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/gui/button.cpp#L209-L216) · [Godot popup-base transform call](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/main/canvas_item.cpp#L182-L186)
+The Debug adapter ran against accepted base `470ae623` with Godot
+`4.7.2.stable.mono.official.ed1daf0bf`. The same window completed 36 Menu hit/miss points and
+one Adventure click at 216 DPI. Win32 and Godot agreed on client size, origin and DPI at
+every point.
 
-**Unknown.** The Win32 driver verified the second launch's native HWND belonged to the disposable
-Godot PID. The HWND never satisfied the driver's foreground check, so neither launch moved
-the cursor or sent a press. The coordinates above are Godot readback and stylebox geometry.
-OS cursor hotspot, physical client/DPI corroboration, hover and GUI pick, maximized and
-restored sizes, Settings return, the paused first draw and the new Stone Court comparison
-remain unobserved. The earlier authored native results above still apply at their sampled
-boundaries. A follow-up needs a foreground-owned window before input. Drive the center-X
-scan from half-height above the visible top through the top and bottom edges and lower half,
-then check the center and horizontal edges, ordinary Adventure/board input, Settings return
-and one paused resize. The reported intermittent upward offset and its triggering state
-remain open. [#2434 report](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434#issuecomment-7269450375)
+| Window phase | Physical client | Screen client origin | Menu stylebox in client space |
+| --- | --- | --- | --- |
+| Windowed | 1600×900 | (1263,655) | (1440,26.67,133.33,46.67) |
+| Maximized | 3554×2109 | (286,51) | (3362,32,160,56) |
+| Restored | 1600×900 | (1263,655) | (1440,26.67,133.33,46.67) |
+| Maximized again after paused resize | 3554×2109 | (286,51) | (3362,32,160,56) |
+
+The normal, hover, pressed and hover-pressed styles projected to the same footprint.
+On the maximized center X, the hotspot reached client (3442,4), (3442,60), and (3442,74).
+The first point was half a button height above the top and missed. The middle and lower
+points opened only the host Menu and reached GUI-local (80,28) and (80,42) on both edges.
+For each of the four edges, the points 2 px inside and outside the style footprint agreed
+with native window events, viewport input, hover and GUI delivery. Settings returned to
+the same Menu selection. The first resized world draw under the paused Menu used the
+3554×2109 viewport and cached extent at the same simulation tick (451). After resuming,
+the Adventure button opened its ordinary field menu and Back restored free input.
+Ordinary Quit exited 0.
+
+**Unknown.** The player's intermittent upward shift and exact trigger sequence remain
+unresolved. Earlier launches stopped at the foreground guard before sending any mouse
+input. The corrected Map14 launch already owned foreground when attested. In the new
+Stone Court attempt, Windows returned zero from one normal `SetForegroundWindow` call
+and the original foreground window remained active. That left the earlier 27-point
+authored battle observation above as the available native battle comparison.
+[Player report](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434#issuecomment-7269450375)
+
+#### Reproduce the Map14 pointer scan
+
+Create a version 1 controlled start under the current worktree's ignored scratch. Select
+`map-14`, player `entity-0`, position (45,7), facing 3, speed 32 and text settings 2/0/0
+(`messageSpeed`, `mouthControl`, `viewSpeed`). Include an explicit `controlledBoundary`.
+The `flags` array contains every integer in F0–F6, F32–F38, F501–F507, F622–F624 and
+F660–F664, plus F80/F384/F385/F408/F458/F700/F703. Select a read-only input-settings
+file containing `{"formatVersion":1,"language":"zh-CN"}`. [Progression start format](debug-port.md#preparing-a-progression-start)
+
+Set `SF2_HOST_UI_CASE=native-pointer-map14` and mount the ordinary Debug adapter using
+the tracked `system_menu_input_observation.gd` as the Godot script. Use the four-role
+environment selected by the Debug launcher, Dummy audio, and a fresh external
+`issue2434/<run>` directory. Set `SF2_SAVE_ROOT` to its `saves` child,
+`SF2_SAVE_NAMESPACE` to `debug-dev`, and point `SF2_HOST_UI_OUTPUT` and
+`SF2_HOST_UI_FOREGROUND` to fresh files in the run directory. For the Stone Court
+subset, use `native-pointer-style-battle` and `--authored-package` with
+`remake/content/authored/stone-court.json` in place of the campaign start.
+[Debug launcher](debug-port.md#development-default) · [Tracked probe](../../game/probes/system_menu_input_observation.gd)
+
+With the selected environment and receipt paths in that process, the Godot child command
+uses the direct native executable from the registered installation. Here `$start` and
+`$settings` resolve to the two controlled inputs.
+
+```powershell
+$godot = $env:GODOT_BIN -replace '_console\.exe$', '.exe'
+& $godot --path remake/game --audio-driver Dummy --max-fps 60 --resolution 1920x1080 `
+    --script res://probes/system_menu_input_observation.gd --log-file (Join-Path $freshRun 'godot.log') `
+    -- --private-campaign-start $start --input-settings $settings
+```
+
+When `NATIVE_WINDOW` appears, compare the HWND and PID with Win32. Write
+`{"accepted":true}` atomically to `SF2_HOST_UI_FOREGROUND` after the verified window
+owns foreground. Before each move and click, confirm the same HWND owns foreground and
+the point resolves to its client. For each `POINTER_TARGET`, add the reported client
+point to the Win32 client origin, move the OS cursor and send the left press and release.
+Record Win32 size, DPI, screen hotspot and cursor hotspot offset alongside Godot's receipt.
+Keep a longer hover at a target marked `dwell` to include the tooltip delay. The probe
+uses current InputMap bindings for ancillary modal navigation and Quit. Mouse acceptance
+comes from the window, viewport and GUI event records.
+
+The style projection composes the local stylebox bounds with its canvas and the root
+stretch. Godot's CanvasItem `get_screen_transform()` exposes the popup-base transform
+and yielded logical coordinates in the windowed case. An early probe treated it as the
+physical desktop transform and emitted an off-client target. [Godot Button draw](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/gui/button.cpp#L209-L216) · [Godot CanvasItem transform](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/main/canvas_item.cpp#L182-L186)
 
 ## Hold speed preference (#2168)
 
