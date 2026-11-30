@@ -12,6 +12,63 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class FollowerTransferTests
 {
     [Theory]
+    [InlineData(MapLoadMode.ScrollHorizontal)]
+    [InlineData(MapLoadMode.ScrollVertical)]
+    [InlineData(MapLoadMode.Preserve)]
+    public void RetainedArrivalSettlesVehicleActionFollowersAndKeepsTheirPrograms(MapLoadMode mode)
+    {
+        var (definition, initial) = Start();
+        var world = initial.Exploration!;
+        var first = ScriptFollower(1, world.Entities[new("entity-1")], 4);
+        var second = ScriptFollower(2, world.Entities[new("entity-2")], 5);
+        var scriptedActor = new ExplorationEntity(new("scene-actor"), Moving(new(8, 8)), true,
+            CaravanPrograms.Follower(0, false), ActionCursor: 4, Slot: 10)
+            { ActionSource = new ProgramEntityActions(new("scene", 0)) };
+        // Even a scene actor executing the same opcodes is not a member of the vehicle formation.
+        world = world.WithFollower(first).WithFollower(second);
+        world = world.WithEntities(world.AllEntities.Append(scriptedActor)).WithFollower(scriptedActor);
+        var parked = world.Hide(second.Entity, removeAliases: false);
+        var current = Snapshot(initial, world);
+        var landing = mode switch
+        {
+            MapLoadMode.ScrollHorizontal => new MapPosition(1, world.PlayerEntity.Position.Y),
+            MapLoadMode.ScrollVertical => new MapPosition(world.PlayerEntity.Position.X, 1),
+            _ => new MapPosition(32, 13),
+        };
+        var after = Transfer(current).Exploration!;
+        AssertSettled(after.PlayerEntity, landing);
+        foreach (var before in new[] { first, second })
+        {
+            var actor = after.Entities[before.Entity];
+            AssertSettled(actor, landing);
+            Assert.Equal(before with { Motion = actor.Motion }, actor);
+        }
+        Assert.Equal(scriptedActor, after.AllEntities.Single(actor => actor.Slot == scriptedActor.Slot));
+        Assert.Equal(parked.Entities[second.Entity], Transfer(Snapshot(initial, parked)).Exploration!.Entities[second.Entity]);
+
+        // Subsequent ordinary follower updates still use the offsets encoded in the programs.
+        var moving = after.WithEntity(after.PlayerEntity with { Motion = EntityMotionState.At(
+            new(landing.X + 4, landing.Y), 0, 32) });
+        var resumed = EntityActionRunner.Tick(moving).World;
+        Assert.Equal((landing.X + 3) * 384, resumed.Entities[first.Entity].Motion.XDestination);
+        Assert.Equal((short)32, resumed.Entities[first.Entity].Motion.XVelocity);
+        for (int tick = 0; tick < 20; tick++) resumed = EntityActionRunner.Tick(resumed).World;
+        Assert.Equal((landing.X + 2) * 384, resumed.Entities[second.Entity].Motion.XDestination);
+
+        SessionSnapshot Transfer(SessionSnapshot snapshot) => mode == MapLoadMode.Preserve
+            ? MapTransfer.Apply(definition, snapshot, world.Map, landing, 0, mode, snapshot.Story, [], RuleCompositions.Sf2())
+            : MapTransfer.BeginWarp(definition, snapshot, new(ExplorationEventKind.Warp, null, null, null, null,
+                world.Map, landing, LoadMode: mode), [], RuleCompositions.Sf2());
+
+        static ExplorationEntity ScriptFollower(int slot, ExplorationEntity seed, int cursor) => seed with
+        {
+            Motion = Moving(new(60 - slot, 14)), Follower = null,
+            Actions = CaravanPrograms.Follower(slot - 1, false), ActionSource = new CaravanFollowerActions(slot - 1, false),
+            ActionCursor = cursor,
+        };
+    }
+
+    [Theory]
     [InlineData(0, false)]
     [InlineData(1, false)]
     [InlineData(3, false)]

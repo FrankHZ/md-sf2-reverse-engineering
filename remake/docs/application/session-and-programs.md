@@ -152,7 +152,7 @@ On a bound black-palette field load (including preserve warps across areas), map
 
 - **Alias-removing Hide (`HideEntity`):** Parks current and destination coordinates at `$7000`, removes every alias to the slot, removes the slot from `CurrentEntities`, and clears inbound/outbound `Follower` links while retaining the dormant physical record (repeat alias-removing Hide safely retires that same hidden, unlisted, unaliased record; slot reallocation clears prior inbound links).
 - **Hide with aliases retained:** Parks and unlists the record while keeping script identity available.
-- **Preserve transfers & `FollowerMotion.Arrive`:** Only current-list members with a script-free physical chain back to the player arrive on preserved transfers; parked records from legacy saves cannot arrive or act as live follower targets.
+- **Retained-population arrivals:** Scrolls and same-map `Preserve` use `FollowerMotion.Arrive` to place the player and current-list members of the player-rooted physical chain at the entrance. Both structured `Follower` links and vehicle-installed follower action loops qualify. Vehicle loops resume from their existing action cursor with local motion, while scene-owned actors and parked or detached records remain where their callers put them.
 
 ### Field-Player Binding Across Connected Battles
 

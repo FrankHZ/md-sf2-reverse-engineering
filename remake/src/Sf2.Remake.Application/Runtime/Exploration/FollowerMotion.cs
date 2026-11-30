@@ -4,33 +4,49 @@ namespace Sf2.Remake.Application.Runtime.Exploration;
 
 internal static class FollowerMotion
 {
-    // Current-map entry retains the scene but places the walking party at its new entrance.
-    // Follow physical links within the current exploration list. A parked slot can still hold
-    // a dormant link, and a listed slot can be script-owned or detached.
+    // Retained-population arrivals rebase the live physical chain at the new entrance.
+    // A parked slot can still hold a dormant link, and a listed slot can be scene-owned.
     internal static ExplorationState Arrive(ExplorationState world, MapPosition position, byte facing)
     {
-        var party = new HashSet<int> { world.PlayerEntity.Slot };
+        int playerSlot = world.PlayerEntity.Slot;
+        var party = new HashSet<int> { playerSlot };
         bool added;
         do
         {
             added = false;
             foreach (var entity in world.AllEntities)
-                if (entity is { Follower: { } follow, Actions: null } &&
-                    world.CurrentEntities.Contains(entity.Slot) && party.Contains(follow.LeaderSlot))
+                if (world.CurrentEntities.Contains(entity.Slot) &&
+                    ArrivalLeader(entity) is { } leader && party.Contains(leader))
                     added |= party.Add(entity.Slot);
         } while (added);
-        return world.WithEntities(world.AllEntities.Select(entity => !party.Contains(entity.Slot) ? entity : entity with
+        return world.WithEntities(world.AllEntities.Select(entity => party.Contains(entity.Slot) ? Rebase(entity) : entity));
+
+        ExplorationEntity Rebase(ExplorationEntity entity)
         {
-            Motion = entity.Motion with
+            bool isPlayer = entity.Slot == playerSlot;
+            var motion = entity.Motion with
             {
                 X = (short)(position.X * 384), Y = (short)(position.Y * 384),
                 XDestination = (short)(position.X * 384), YDestination = (short)(position.Y * 384),
                 XVelocity = 0, YVelocity = 0, XTravel = 0, YTravel = 0, WaitTimer = 0,
-                Facing = entity.Slot == world.PlayerEntity.Slot ? facing : entity.Motion.Facing,
-            },
-            Actions = null, ActionSource = null, ActionCursor = 0, WaitingForMotion = false,
-        }));
+                Facing = isPlayer ? facing : entity.Motion.Facing,
+            };
+            // Vehicle landing installs a continuing action program. Rebase its motion
+            // without restarting the program or discarding its current wait/jump phase.
+            if (!isPlayer && entity.Actions is not null) return entity with { Motion = motion };
+            return entity with { Motion = motion, Actions = null, ActionSource = null, ActionCursor = 0, WaitingForMotion = false };
+        }
     }
+
+    private static int? ArrivalLeader(ExplorationEntity entity) => entity switch
+    {
+        { Actions: null, Follower: { } follow } => follow.LeaderSlot,
+        // Only the vehicle formation producer owns these loops. A scene can run
+        // FollowPhysical temporarily without joining the party's arrival chain.
+        { Actions: not null, ActionSource: CaravanFollowerActions source } =>
+            CaravanPrograms.Formation(source.Order, source.Overworld).Leader,
+        _ => null,
+    };
 
     // AddFollower installs a copy of eas_Follower1 with a physical leader slot and pixel offsets.
     internal static ExplorationEntity Install(ExplorationEntity entity, int leaderSlot, int x, int y, bool waitForDestination = true) => entity with
