@@ -47,6 +47,7 @@ public sealed class PaletteColorTransition
     internal static PaletteColorTransition RestoreSettled(IReadOnlyList<ushort> current,
         IReadOnlyList<ushort> previous, long tick) => new(current.ToArray(), previous.ToArray(), tick - 32);
 
-    // LaunchFading cancels the interpolation; DuplicatePalettes publishes BASE.
-    public PaletteColorTransition SnapToBase(long tick) => new([.. _base], [.. _base], tick - 32);
+    // LaunchFading cancels interpolation and DuplicatePalettes publishes BASE to
+    // CURRENT. The last remap's COPY survives both operations.
+    public PaletteColorTransition SnapToBase(long tick) => new(_base, _copy, tick - 32);
 }

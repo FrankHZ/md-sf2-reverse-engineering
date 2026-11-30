@@ -60,6 +60,77 @@ it. This is deterministic modern presentation, not an observation of original CR
 `ac_transparency` uses the existing flags-B bit128 operation. Normal exploration rendering alternates
 its visibility on the two-tick modern cadence; Reduced Flash keeps the actor visible.
 
+### Palette restoration after the explosion
+
+[Issue 2513](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2513) uses Standard
+rigor for the shared remap/flash handoff, with actual-engine regression tests and two independent
+observations of the registered shrine scene. The scope is the running snapshot and projected
+colors from the last flash through free exploration. The separate shrine geometry work is tracked
+in Issue 2512.
+
+**Confirmed (fixed source):** The last P0 uses the COPY captured when the fourth P1 ran.
+The [pinned source chain](../../../docs/research/chapters/southern-travel-creed/evil-spirit-consultation-and-zone-return.md)
+traces that snapshot through the VInt flash service, then the final restoration before text 3271.
+The fourth P1 captures an intermediate palette because the preceding P0 has only a 20-tick
+script wait. Flash publishes the current BASE and cancels interpolation while preserving COPY.
+P0 subsequently writes COPY to BASE, backs up the flash's resulting CURRENT and interpolates
+to the earlier snapshot. That snapshot can retain part of the tint.
+
+**Confirmed (engine):** The old flash handoff replaced COPY with BASE. The two
+`FlashPublishesBaseAndKeepsTheCopyForLaterRestore` cases first failed with `$EEE` instead of
+`$000` and `$666` respectively. Both pass with COPY preserved. They exercise a flash during
+interpolation and one after settlement, then two restorations. The affected
+`ScenePaletteTests`, `SharedSceneGraphicsTests`, `SettledFieldSnapshotTests` and
+`ShrineFollowerTests` report 26 passing tests. The existing settled save schema still carries
+CURRENT and COPY, and the cold continuation test follows the saved COPY on the next P0. Saves
+already written by an earlier executable retain their serialized colors.
+
+**Confirmed (native remake):** Independent normal and Cancel-to-skip routes entered the Y13
+callback by ordinary movement from the same controlled predecessor. Skip was active from text
+3207 and still delivered the explosion flash. Godot 4.7.2 .NET on an unshown Windows desktop used
+the Compatibility renderer (OpenGL 3.3), with Reduced Flash off and the Dummy audio driver.
+Readbacks came from the running view's lookup texture projection.
+
+| Read point | Normal simulation tick | Skip simulation tick | RGB probe words |
+| --- | ---: | ---: | --- |
+| Last explosion flash, instruction 491 and white opacity 1 | 7373 | 7373 | `$266/$488/$244` |
+| Settled P0 before text 3271, white opacity 0 | 7799 | 7826 | `$02A/$2A2/$800` |
+| Free exploration with F784 and F802 set, white opacity 0 | 8784 | 8784 | `$02A/$2A2/$800` |
+
+P0 started at tick 7766 in both sessions. Each kept the same lookup texture and material through
+free exploration and returned brightness 1. The issue's settled gray report matches the last
+flash triplet, consistent with the old COPY overwrite. Reduced Flash controls white overlay
+opacity independently of the shared color state. Original natural timing and hardware display
+remain **Unknown**. Both native runs exited 0 through system Menu → Quit → confirm and reported
+two ObjectDB instances at exit.
+
+#### Reproduce the palette observation
+
+Use the [registered media selection](../content/metadata/selection.json) and the
+[Debug build and isolated launch workflow](../verification/debug-port.md#development-default).
+Prepare a format-1 campaign start with `controlledBoundary` identifying the pre-consultation
+visit. Set `start` to Map34, `entity-0`, (7,14), facing 1, speed 32, text settings
+`messageSpeed=2, mouthControl=0, viewSpeed=0`, and flags 0–7, 32–39, 65, 67, 68, 523, 774, 783.
+The fixture represents a controlled predecessor. The real start reader and ordinary north move
+must select `cs-5b6c0` via the Y13 callback. The witness consumes the currently selected
+`fairy-woods-v1` world in place.
+
+Use fresh disposable save roots and a format-1 input settings file with `runInBackground=true`
+and `reducedFlash=false`. On a free debug port, set `SF2_SHRINE_PALETTE_CASE` to `normal` or
+`skip` and `SF2_EXPLORATION_OBSERVATION_OUTPUT` to a new receipt file path. Use the existing
+[hidden native runner](../../tools/debug_desktop.py) with these Godot arguments.
+
+```text
+--path <game> --audio-driver Dummy --resolution 1920x1080
+--script res://probes/engine_shrine_palette_observation.gd --
+--private-campaign-start <start.json> --input-settings <settings.json>
+```
+
+The [probe](../../game/probes/engine_shrine_palette_observation.gd) drives mapped events in the
+isolated game and records compact state and projection. After the receipt, use the semantic
+client's `menu open`, navigate to Quit (row 4), confirm, then select Quit on `confirm-quit`
+(row 1) and confirm. Preserve the receipt, native stderr and exit status until review.
+
 ## Saves and return
 
 The `evil-spirit-shrine` recipe admits settled positions on either side of F784 without inventing
@@ -76,8 +147,9 @@ working without a scene field; older fabricated later-stage records without thei
 progress remain unavailable. The retired short stage-reason key and routing have no remaining
 consumer. Recruitment observations and later cold comparisons belong to that chapter.
 
-The existing [skip boundary](desktop-arrival.md) applies only to entering battles. This exploration
-scene requires its normal performance. No exploration skip or skip-as-flag-write path is added.
+The consultation can run through ordinary acknowledgements or the existing
+[dialogue segment skip](dialogue-skip-design.md), which continues delivering its presentation
+waits and runs the same caller. The [battle-entry skip](desktop-arrival.md) has its own boundary.
 
 ## Audio dependency and acquisition limits
 

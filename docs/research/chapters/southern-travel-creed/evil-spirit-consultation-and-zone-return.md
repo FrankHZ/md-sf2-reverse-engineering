@@ -441,17 +441,27 @@ FADING_TIMER_BYTE is nonzero; these helpers clear that byte. This establishes
 the requested32-update progression and the source/copy/target roles, not32
 observed frames or completed palette presentation. The scene calls P1/P0/P1/P0/
 P1/P0/P1 with the sleeps listed above, then P0 only after the explosion's quake
-ramp. Flash services can independently reset fading state; there is no global
-transaction or fixed original-palette snapshot guaranteed by this call sequence.
+ramp. Flash services cancel the interpolation timer and retain COPY. The last P0
+uses the CURRENT snapshot taken when the fourth P1 started, after the preceding P0 had only
+`csWait 20` before that P1. The remaining flashes can publish the fourth P1's BASE to CURRENT
+without replacing that earlier snapshot. The final P0 writes that COPY to BASE and then backs up
+the then-current fourth P1 result to COPY. The final BASE can thus differ from the original
+room palette.
 
 csc3F/csc40 map fades call LaunchFading with palette mask1, maximum1 and
 OUT_TO_WHITE/IN_FROM_WHITE. csc41 screen flashes shift their operand right3
 and use DBF: each4 requests one launch,40 requests six. They use mask$F,
 maximum1 and FLASH_QUICKLY_2, then DuplicatePalettes copies BASE to CURRENT.
-LaunchFading clears the fading timer/pointer, starts the selected service,
-waits for FADING_SETTING to clear plus another VInt, restores the previous
-maximum and leaves mask$F. These are conditional service returns; operands
-are not literal frame counts.
+LaunchFading clears both bytes of FADING_TIMER_WORD and FADING_POINTER, starts the
+selected service, waits for FADING_SETTING to clear plus another VInt, restores the
+previous maximum and leaves mask$F. At pinned commit `c834c652`, `VInt` calls
+`ApplyFadingEffect` before `ApplyZ80BusUpdates` calls `UpdateFadingPalette`, which returns
+early with the timer cleared. `ApplyFadingEffect` selects its signed step from
+`data/tech/fadingdata.asm:table_FadingData` and calls
+`fadingcommands.asm:ApplyCurrentColorFadingValue`. That consumer reads BASE and writes
+CURRENT for the selected banks, queues CRAM DMA and requests queue processing.
+Neither the service nor `vdpcontrol.asm:DuplicatePalettes` writes BASE or COPY. These are
+conditional service returns. Script operands do not count frames.
 
 csc18 entity flash shifts its operand right2 and uses DBF:100 gives26 cycles,
 40 gives11. Each cycle sets flags B bit2, requests sprite update, waits two
