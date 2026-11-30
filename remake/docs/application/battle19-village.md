@@ -52,9 +52,10 @@ Both setups share the stairs, the Map68 exits and the church anchor at (61,4), U
 
 **Confirmed.** [#2514](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2514)
 recorded a failed ordinary Left step from Map68 (49,30). The selected `fairy-woods-v1` world
-has the F762 dispatch row but lacks the referenced setup and the church anchor. The same
-omission is present in retained `kiwi-v1`, the first canonical selection, and survives the
-Voyage, Tactical Base, Hassan and Fairy Woods mounts. The selected world and catalog both pass
+has the F762 dispatch row but lacks the referenced setup and the church anchor. Both rows
+are already absent in the retained `issue1966-original` retail baseline and the Atlas
+checkpoint. The first canonical `kiwi-v1` selection and the Voyage, Tactical Base, Hassan
+and Fairy Woods successors carry the omission forward. The selected world and catalog both pass
 initial reader admission. The live warp fails at `map-setup / ms-map23-flag762`. The tracked
 pre-voyage selection still requests both the alternate setup and the anchor. The exact earlier
 assembly that excluded those rows is **Unknown**.
@@ -136,11 +137,25 @@ supply flags through `start.flags`. The helper takes `start.map`, `position`, `p
 Run the [observation](../../game/probes/engine_elven_village_return_observation.gd) with the
 locked Debug adapter, a fresh checkout-local start JSON, and a disposable save namespace.
 The probe modes are `later`, `cold` and `default`. Using the preceding command variables,
-set `$start` to the absolute start JSON and `$run` to an explicit, fresh external run directory.
+set `$run` to an explicit, fresh external run directory.
 Place preferences with `{"formatVersion":1,"language":"zh-CN","runInBackground":true}` in
 the namespace's `sf2-preferences/input.json` before launch.
 
 ```powershell
+$early = @(0..12) + @(32..43) + @(64,65,80,411) + @(458..469) + @(508..519) +
+    @(700,701,702,705,706,707,710,712,713,714,715,716,718,725,728,729,730,732,799)
+$later = $early + @(13,14,69,470,471,472,473,520,521,522,523,751,762,774,776,777,
+    778,779,780,781,783,784,785,786,787,802)
+foreach ($sample in @('default', 'later')) {
+    $flags = if ($sample -eq 'later') { $later } else { $early }
+    $start = @{
+        map = 'map-68'; position = @{x = 49; y = 30}
+        player = 'entity-0'; facing = 2; speed = 32
+        flags = @($flags | Sort-Object -Unique)
+    }
+    @{start = $start} | ConvertTo-Json -Depth 5 |
+        Set-Content -LiteralPath "$trial/$sample.json" -Encoding utf8
+}
 $selected = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json -AsHashtable
 foreach ($item in $selected.GetEnumerator()) {
     [Environment]::SetEnvironmentVariable($item.Key, $item.Value)
@@ -149,7 +164,7 @@ $env:SF2_PRIVATE_EXPLORATION_CONTENT = "$trial/gameplay/world.json"
 $env:SF2_DISPLAY_CATALOG = "$trial/catalog/world.zh-CN.json"
 $env:SF2_SAVE_ROOT = "$run/saves"
 $env:SF2_SAVE_NAMESPACE = 'issue2514-review'
-$env:SF2_HOST_UI_START = $start
+$env:SF2_HOST_UI_START = "$trial/later.json"
 $env:SF2_HOST_UI_CASE = 'later'
 $env:SF2_HOST_UI_OUTPUT = "$run/later.json"
 $probe = 'res://probes/engine_elven_village_return_observation.gd'
