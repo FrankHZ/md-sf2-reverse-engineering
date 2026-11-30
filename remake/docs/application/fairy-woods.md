@@ -205,7 +205,11 @@ Original natural reach, hardware timing and audiovisual parity remain **Unknown*
 
 ## Selected publication
 
-The tracked four-role selection uses `media/gameplay/fairy-woods-v1` with
+The current [Elven Village repair pair](battle19-village.md#selected-repaired-pair) preserves
+Map24, Battle44 and all four authored invitation lines. The following records the original
+Fairy Woods publication and its predecessor recovery boundary.
+
+The first Fairy Woods four-role selection used `media/gameplay/fairy-woods-v1` with
 `media/display-catalog/campaign-zh-cn-fairy-v1`. Opening and entry retain their existing
 revisions. The pair is assembled from the independently accepted fresh candidate; it does
 not depend on a writable worktree. All 173 gameplay members and the separately selected

@@ -51,7 +51,7 @@ Both setups share the stairs, the Map68 exits and the church anchor at (61,4), U
 [Original map and event tables](../../../docs/research/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md#supplied-f762-table)
 
 **Confirmed.** [#2514](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2514)
-recorded a failed ordinary Left step from Map68 (49,30). The selected `fairy-woods-v1` world
+recorded a failed ordinary Left step from Map68 (49,30). The pre-fix `fairy-woods-v1` world
 has the F762 dispatch row but lacks the referenced setup and the church anchor. Both rows
 are already absent in the retained `issue1966-original` retail baseline and the Atlas
 checkpoint. The first canonical `kiwi-v1` selection and the Voyage, Tactical Base, Hassan
@@ -121,6 +121,30 @@ The generated media binding projection matches the tracked table byte for byte.
 With the same controlled inputs, a production `GameSession` reproduced the missing-setup
 failure on the base and traversed the entrance with four or six residents on the candidate,
 according to F762.
+
+### Selected repaired pair
+
+The current selection pairs `media/gameplay/elven-village-v1` with
+`media/display-catalog/campaign-zh-cn-elven-village-v1`. Opening and entry are unchanged.
+All 173 gameplay files match the accepted repair candidate. The new world and separate
+catalog are independent ordinary files; the other 172 members reuse the immutable canonical
+predecessor through hard links. The publication copies 113,394,237 bytes. It does not select
+worker scratch or change any player installation.
+
+**Confirmed (published-input admission):** with the producing world and catalog directories
+made unavailable, the actual readers accepted 27 encounters and 2,383 texts / 204 names.
+The production GameSession restored the native church v6 record, walked through the stairs,
+accepted the Map24 invitation prompt and declined it, returned to the later village, then
+left south and moved once on Map68. The original slot bytes, party/custody, flags and refuge
+were preserved. This is a managed published-input check, not new native route evidence.
+The native limits in the table below still apply.
+
+The existing resolver finds 12 Debug bindings and 200 Windows delivery inputs totaling
+428,920,217 bytes. Only the world and display catalog payloads change. The role-relative
+2,855-row media projection remains byte-identical; no metadata row is added or removed.
+The preparation commands above deliberately keep the two fixed pre-fix inputs. Rollback
+selects that retained pair together and rechecks its projection; it cannot load a saved
+F762 visit that requires the repaired setup.
 
 ### Check ordinary entry and the v6 record
 
