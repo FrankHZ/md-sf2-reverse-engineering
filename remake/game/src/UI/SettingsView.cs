@@ -118,6 +118,7 @@ internal sealed partial class SettingsView : Control
             new("battle-effects-volume", S("battle-effects-volume", _draft.BattleEffectsVolume), ReadOnly)],
         Page.Assist => [new("flash", T("ui.settings.flash", Toggle(_draft.ReducedFlash)), ReadOnly),
             new("guidance", T("ui.settings.guidance", Toggle(_draft.ModernGuidance)), ReadOnly),
+            new("battle-animations", T("ui.settings.battle-animations", Toggle(_draft.BattleAnimations)), ReadOnly),
             new("acceleration", T("ui.settings.acceleration", _draft.AccelerationMultiplier), ReadOnly),
             new("background", T("ui.settings.background", Toggle(_draft.RunInBackground)), ReadOnly)],
         Page.Debug => [new("diagnostics", T("ui.settings.debug", Toggle(_draft.ShowDebugDiagnostics)), ReadOnly),
@@ -193,6 +194,7 @@ internal sealed partial class SettingsView : Control
             Page.Display when BattleContext && id == "language" => T("ui.settings.battle-language"),
             Page.Display when BattleContext && id == "text" => T("ui.settings.battle-text"),
             Page.Assist when id == "guidance" => T("host.setting-description-10"),
+            Page.Assist when id == "battle-animations" => T("ui.settings.battle-animations-detail"),
             Page.Assist when id == "background" => T("ui.settings.background-detail"),
             Page.Assist when id == "acceleration" => T("ui.settings.acceleration-detail", Input.CompactHint(GameAction.Accelerate)),
             Page.Audio => ReadOnly ? S("audio-muted") : S("audio-detail",
@@ -277,7 +279,7 @@ internal sealed partial class SettingsView : Control
     }
 
     private static bool IsValue(string id) => id is "large-text" or "language" or "graphics" or "text" or "speed" or "convention" or
-        "flash" or "guidance" or "background" or "acceleration" or "diagnostics" or "victory" or "battle-speed" or "messages" or
+        "flash" or "guidance" or "battle-animations" or "background" or "acceleration" or "diagnostics" or "victory" or "battle-speed" or "messages" or
         "music-volume" or "system-effects-volume" or "battle-effects-volume";
 
     internal bool RoutePointer(InputEvent input)
@@ -326,6 +328,7 @@ internal sealed partial class SettingsView : Control
             case "convention": _draft.ConfirmCancel = _draft.ConfirmCancel == "standard" ? "swapped" : "standard"; break;
             case "large-text": _draft.LargeText = !_draft.LargeText; break;
             case "flash": _draft.ReducedFlash = !_draft.ReducedFlash; break;
+            case "battle-animations": _draft.BattleAnimations = !_draft.BattleAnimations; break;
             case "language": _draft.Language = _draft.Language == "en" ? "zh-CN" : "en"; break;
             case "graphics": _draft.GraphicsMode = _draft.GraphicsMode == "original" ? "hd" : "original"; break;
             case "guidance": _draft.ModernGuidance = !_draft.ModernGuidance; break;

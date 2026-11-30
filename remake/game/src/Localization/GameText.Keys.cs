@@ -549,6 +549,8 @@ internal static partial class GameText
         ["ui.settings.standard"] = 0,
         ["ui.settings.swapped"] = 0,
         ["ui.settings.flash"] = 1,
+        ["ui.settings.battle-animations"] = 1,
+        ["ui.settings.battle-animations-detail"] = 0,
         ["ui.settings.on"] = 0,
         ["ui.settings.off"] = 0,
         ["ui.settings.defaults"] = 0,

@@ -145,12 +145,21 @@ internal sealed partial class BattleSceneView : Control
             return;
         }
         if (state.IsFieldDeath) Hide(); else Show();
-        PresentStatus(state);
-        if (_state?.Token != state.Token) _messagePanel.ResetReading();
-        if (_state?.Token == state.Token) { _state = state; PresentMessage(state); ProjectHealing(state); return; }
+        if (_state?.Token == state.Token)
+        {
+            _state = state; PresentMessage(state);
+            if (!Compact) ProjectHealing(state);
+            return;
+        }
+        if (_state is null || state.Phase == BattleScenePhase.Initialize)
+            _compactAction = !_settings.BattleAnimations;
+        _messagePanel.ResetReading();
         _state = state; _elapsed = _revealed = 0; _frameIndex = _logicalReaction = -1; _completed = _sceneMusicStarted = false; _frames = []; _animationIndex = null;
+        PresentStatus(state);
+        _canvas.Visible = !Compact;
         try
         {
+            if (Compact) { PresentCompact(state); return; }
             _laser.Hide(); _aura.Hide(); ResetRasterEffects(state);
             if (_detox.Active && state.Phase is BattleScenePhase.ActorExit or BattleScenePhase.Reward or BattleScenePhase.End)
                 _detox.Reset();
@@ -318,10 +327,7 @@ internal sealed partial class BattleSceneView : Control
             PresentMessage(state);
             _message.VisibleCharacters = _settings.TextMode == "instant" || !state.RequiresAcknowledgement ? -1 : 0;
             if (state.Phase == BattleScenePhase.Initialize) { _castSoundPlayed = false; _blastSoundPlayed = false; _audio?.BeginBattleScene(actor.IsAlly ? 2 : 5); }
-            if (state.Phase == BattleScenePhase.Reaction && (state.ReactionKind == "Damage" || state.IsCurseRecoil)) _audio?.PlayBattleEffect(target.IsAlly ? 81 : 83);
-            if (state.Phase == BattleScenePhase.Reaction &&
-                (state.ReactionKind == "Recovery" || _detox.Active && state.ReactionKind == "Status")) _audio?.PlayBattleEffect(113);
-            if (state.GrowthNotice is { Kind: BattleGrowthNoticeKind.Level }) _audio?.PlayBattleEffect(102);
+            PlayResultSound(state);
             if (state.Phase == BattleScenePhase.End) _audio?.BeginSceneEnd();
             ProjectHealing(state);
         }
@@ -356,11 +362,14 @@ internal sealed partial class BattleSceneView : Control
         if (_state is not { RequiresAcknowledgement: true } state || Error is not null || _completed ||
             !IsVisibleInTree() || !CanProcess() || Suppressed(state)) return null;
         RefreshMessageHint(state);
-        if (_detox.Active) _detox.Advance(delta);
-        if (_debuff.Active) _debuff.Advance(delta);
-        if (_desoul.Active) _desoul.Advance(delta, cue => _audio?.PlayBattleEffect(cue));
-        _attackSpell.AdvanceBlazeContinuation(delta);
-        AdvanceSummons(delta);
+        if (!Compact)
+        {
+            if (_detox.Active) _detox.Advance(delta);
+            if (_debuff.Active) _debuff.Advance(delta);
+            if (_desoul.Active) _desoul.Advance(delta, cue => _audio?.PlayBattleEffect(cue));
+            _attackSpell.AdvanceBlazeContinuation(delta);
+            AdvanceSummons(delta);
+        }
         _revealed += delta * _settings.CharactersPerSecond;
         if (_message.VisibleCharacters >= 0) _message.VisibleCharacters = (int)_revealed;
         if (state.IsHealingMessage && state.Healing is { Delivered: false } message &&
@@ -385,6 +394,7 @@ internal sealed partial class BattleSceneView : Control
         }
         RefreshMessageHint(state);
         _elapsed += delta;
+        if (Compact) return ConsumeCompact(state);
         _attackSpell.AdvanceBlazeContinuation(delta);
         if (_desoul.Active && !state.RequiresAcknowledgement) _desoul.Advance(delta, cue => _audio?.PlayBattleEffect(cue));
         bool desoulCast = _desoul.Active && state.Phase == BattleScenePhase.ActionAnimation;
@@ -424,8 +434,7 @@ internal sealed partial class BattleSceneView : Control
             _completed = true;
             return new Acknowledge(state.Token);
         }
-        if (state.IsAfterTurnNotice || state.Phase is BattleScenePhase.SleepMessage or BattleScenePhase.SilenceMessage
-            or BattleScenePhase.PoisonMessage or BattleScenePhase.StunMessage)
+        if (state.IsAfterTurnNotice || IsTimedActionNotice(state))
         {
             // Modern finite delivery of the source's no-input status notices. Actual
             // completion releases the status command; reveal/input speed adds no RNG.
@@ -594,39 +603,6 @@ internal sealed partial class BattleSceneView : Control
 
     private string ActorName(ActorRef actor) => BattleCharacterNames.Resolve(_session.Current.Battle.GetActor(actor), Content, _session.Current.Story);
 
-    private void PresentStatus(BattleSceneState state)
-    {
-        var battle = _session.Current.Battle;
-        var actor = battle.GetActor(state.Actor);
-        var target = !state.IsAfterTurnNotice && state.Target is { } id ? battle.GetActor(id) : null;
-        if (state.IsCurseRecoil) target = null;
-        // Single-side scenes switch the one status card to Application's displayed combatant.
-        if (state.Spell is not null || state.Item is not null || state.FriendlySupport ||
-            target?.Faction == actor.Faction)
-        {
-            actor = battle.GetActor(state.DisplayedAlly ?? state.DisplayedEnemy ?? state.Actor);
-            target = null;
-        }
-        _actorCard.Present(actor, ActorName(actor.Actor));
-        _targetCard.Present(target, target is null ? "" : ActorName(target.Actor));
-        ArrangeStatus(state);
-    }
-
-    private void ArrangeStatus(BattleSceneState state)
-    {
-        Vector2 Place(ActorRef unit, Vector2 size)
-        {
-            bool recoveryTarget = (state.Spell is not null || state.Item is not null || state.FriendlySupport) && unit != state.Actor;
-            bool ally = _session.Current.Battle.GetActor(unit).IsAlly;
-            float bottom = _messagePanel.IsVisibleInTree() ? _messagePanel.Position.Y : GetViewportRect().Size.Y - 32;
-            if (ally && !recoveryTarget)
-                return new(GetViewportRect().Size.X - StoryTheme.GameplayInset - size.X, StoryTheme.BelowMenu);
-            return new(StoryTheme.GameplayInset, ally ? StoryTheme.GameplayInset : MathF.Max(32, bottom - size.Y - 16));
-        }
-        if (_actorCard.Actor is { } actor) _actorCard.Position = Place(actor, _actorCard.RequestedSize);
-        if (_targetCard.Actor is { } target) _targetCard.Position = Place(target, _targetCard.RequestedSize);
-    }
-
     private string Message(BattleSceneState state)
     {
         _messageFallback = "";
@@ -709,7 +685,7 @@ internal sealed partial class BattleSceneView : Control
         }
         // Chinese uses authored functional templates from typed state. English keeps
         // the admitted source-ID route below; missing Chinese rows fall back whole.
-        if (GameText.Language != "en" && SemanticMessage(state) is { } translated) return translated;
+        if ((GameText.Language != "en" || Compact && Content is null) && SemanticMessage(state) is { } translated) return translated;
         bool ally = _session.Current.Battle.GetActor(state.Actor).IsAlly;
         int id = state.Phase switch
         {
@@ -863,7 +839,7 @@ internal sealed partial class BattleSceneView : Control
     { var node = new Sprite2D { Name = name, Position = position, Centered = false }; _canvas.AddChild(node); return node; }
     private void PresentMessage(BattleSceneState state)
     {
-        _message.Text = Message(state);
+        _message.Text = Compact && !state.RequiresAcknowledgement && !IsTimedActionNotice(state) ? "" : Message(state);
         _messagePanel.Present(!state.IsFieldDeath && _message.Text.Length > 0, false, false, default, "");
         RefreshMessageHint(state);
     }
@@ -900,7 +876,8 @@ internal sealed partial class BattleSceneView : Control
         debuff = _debuff.Observe(),
         buff = _buff.Observe(), buffBackdrop = _sceneBlack.Color.ToHtml(),
         absorb = _absorb.Observe(), absorbBackdrop = _sceneBlack.Color.ToHtml(),
-        visible = Visible, error = Error, phase = _state?.Phase.ToString(), waitToken = _state?.Token.Value,
+        visible = Visible, compact = Compact, closeUpCanvasVisible = _canvas.IsVisibleInTree(),
+        error = Error, phase = _state?.Phase.ToString(), waitToken = _state?.Token.Value,
         suppressed = _state is { } messageState && Suppressed(messageState), suppressible = _state?.CanSuppressHitCoinMessage,
         requiresAcknowledgement = _state?.RequiresAcknowledgement,
         fieldDeath = _state is { IsFieldDeath: true } field ? new { actors = field.DeadActors.Select(a => a.Value),

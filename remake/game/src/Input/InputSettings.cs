@@ -15,6 +15,7 @@ internal sealed class InputSettings
     public bool RunInBackground { get; set; }
     public bool LargeText { get; set; } = true;
     public bool ReducedFlash { get; set; }
+    public bool BattleAnimations { get; set; } = true;
     public string Language { get; set; } = "en";
     public int MusicVolume { get; set; } = 100;
     public int SystemEffectsVolume { get; set; } = 100;
@@ -75,6 +76,7 @@ internal sealed class InputSettings
             FormatVersion = FormatVersion, ConfirmCancel = ConfirmCancel, ReducedFlash = ReducedFlash, LargeText = LargeText,
             Language = Language, GraphicsMode = GraphicsMode, TextMode = TextMode, CharactersPerSecond = CharactersPerSecond,
             ModernGuidance = ModernGuidance, AccelerationMultiplier = AccelerationMultiplier,
+            BattleAnimations = BattleAnimations,
             RunInBackground = RunInBackground,
             MusicVolume = MusicVolume, SystemEffectsVolume = SystemEffectsVolume, BattleEffectsVolume = BattleEffectsVolume,
             ShowDebugDiagnostics = ShowDebugDiagnostics, DebugAutoVictory = DebugAutoVictory,
@@ -89,6 +91,7 @@ internal sealed class InputSettings
     {
         ConfirmCancel = candidate.ConfirmCancel; ReducedFlash = candidate.ReducedFlash;
         LargeText = candidate.LargeText;
+        BattleAnimations = candidate.BattleAnimations;
         Language = candidate.Language; TextMode = candidate.TextMode; CharactersPerSecond = candidate.CharactersPerSecond;
         RunInBackground = candidate.RunInBackground;
         MusicVolume = candidate.MusicVolume;

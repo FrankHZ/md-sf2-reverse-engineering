@@ -48,6 +48,140 @@ Visibility and hit testing change together.
 | Enemy action, close-up, field notice/death, result or battle exit | Actual delivered action or current message/return prompt | Playback cards for the actual participants, message reader, board only when owned by the continuation | Existing completion token and acknowledgement. All decision surfaces and board marks retire. Rebuild from live control after delivery. Field return uses field chrome. A failure shows once at its owning view. |
 | Host Menu, Save, Speed or recovery cover | Host/modal's current choice or reader | Only the permitted covered backdrop | Suspend battle gestures, holds and pacing using existing ownership. Restore the same eligible caller, with its current layout and fresh input after release. A resize while covered may recompute geometry. |
 
+### Battle animations setting (#2439)
+
+**Standard rigor.** The [host preference](host-ui.md#battle-animations) extends the
+existing action presenter and completion protocol. Animation selection is latched
+at the start of the action scene and retained through target changes, chained
+strikes, counters and the final return. A new action uses the applied value.
+
+With animations off, the board stays visible with the existing participant cards
+and reader. The presenter skips the close-up backdrop, sprites, effect textures,
+slides, and music transitions. Its BattleLoad, Gesture and SoundFade receipts
+still go through the ordinary continuation for their current tokens. Healing
+retains its logical simulation steps and message delivery or timed-input gates.
+Finite status notices retain their reading time. The existing hit/coin message
+preference still applies. Result, death, item, EXP, growth and gold messages use
+the current reader and its input rules.
+
+Board movement, field death, after-turn notices and battle story programs keep
+their existing delivery owners. The action leaves the current battlefield music
+playing and retains result sounds on the existing battle-effects bus. The
+Application reducer continues to own all rule effects and outcome handoffs.
+
+#### Verify the action and field return
+
+Use the [debug launcher](../verification/debug-port.md#development-default) and two
+fresh run directories with silent background playback. Copy
+[`attack-spells.json`](../../content/authored/attack-spells.json) to ignored
+scratch. Keep its seeds and placements except for these controlled inputs.
+
+- Place Mage at (3,2) and Guard at (2,2). Start Mage at 20 HP and 0 EXP, Center at
+  11 HP, and Wing at 6 HP. Give Guard item word 0 and add the Practice Leaf
+  definition from [`localization-pilot.json`](../../content/authored/localization-pilot.json).
+- Set Center, Wing and Reserve to the `stay` strategy. Retain Reserve so the
+  battle returns to a player decision and can exit through Menu → Quit.
+- Launch each copy with `debug_dev.py --scenario <copy> --settings <prefs>`.
+  Use format version 1 with `battleAnimations: false` in one preferences file and
+  omit the field in the other. Use the same package in both processes.
+- From round 1, attack Center with Mage, use Guard's Practice Leaf on Mage, then
+  cast BLAZE 2 at Center on Mage's next turn. At each action wait, read
+  `observe scene` and acknowledge only the current readable message. At the next
+  player decision, compare vitals, statuses, inventory, EXP, kills and gold
+  from `observe state` and `observe scene`.
+
+**Confirmed in both native modes.** Mage dealt 5 damage and earned 8 EXP.
+Practice Leaf restored 10 HP and consumed one item. BLAZE 2 spent 6 MP,
+defeated Wing then Center, and brought Mage to 57 EXP and the party to 114 gold.
+Field death kept the board visible and control returned to Guard. During the
+action messages, the disabled mode showed the board, participant cards and
+reader with zero close-up textures and a hidden art canvas. The legacy preference
+selected the enabled mode. The first pilot used 99 EXP for Mage and the authored
+fixture refused the resulting unbound level-up. The paired run used the legal
+0 EXP start.
+
+The [connected outcome witness](../../game/probes/engine_battle_animation_setting_observation.gd)
+uses the production preference store and the public
+[`progression-outcome-victory.json`](../../content/authored/progression-outcome-victory.json).
+Seed a fresh external `SF2_SAVE_ROOT` with `SF2_SAVE_NAMESPACE=issue2439-settings`
+and `sf2-preferences/input.json` containing
+`{"formatVersion":1,"runInBackground":true}` in that namespace. Set
+`SF2_OBSERVATION_EXPECT_OUTCOME=victory`, `SF2_OBSERVATION_EXPECT_POLICY=sf2`
+and `SF2_EXPLORATION_OBSERVATION_OUTPUT` to a fresh path. Use the locked Debug
+build and this Godot command from the checkout after loading `local/private-inputs.ps1`.
+
+```powershell
+$package = (Resolve-Path -LiteralPath remake/content/authored/progression-outcome-victory.json).Path
+& $env:GODOT_BIN --headless --path remake/game --audio-driver Dummy --max-fps 120 `
+    --quit-after 6600 --script res://probes/engine_battle_animation_setting_observation.gd `
+    -- --authored-package $package
+```
+
+**Confirmed in the connected outcome witness.** The ordinary Settings draft
+toggles Off, Cancel preserves the legacy file, Apply persists Off, and the
+Gameplay aids reset stages and persists On. A fresh host reads the reapplied
+Off value. Holding Confirm through the first acknowledgement leaves the result
+at its next reading boundary. The same session delivers the before-battle and
+victory dialogue, a 49 EXP award and one level-up, a kill and 11 gold, the
+authored join, and one field return. A fresh direction moves after the return.
+The first invocation selected the legacy witness's `authored` expectations for
+the production `sf2` rules and exited 1. Its receipt is retained. The corrected
+`sf2` invocation exited 0 with no failed assertions or Godot errors.
+
+#### Verify a counter, timed healing, and active status
+
+Copy [`silence-watch.json`](../../content/authored/silence-watch.json) to ignored
+scratch. Move Smoke to (3,1), set its strategy to `stay` and initial MP to 0,
+and append DISPEL 1 to Mage's spell list. The starts were checked using ordinary
+managed session commands before launching Godot.
+
+| Witness | Controlled inputs | Ordinary actions |
+| --- | --- | --- |
+| `compact-reactions` | Mage starts at 20 HP. Main seed `0x000e1234`. Keep the fixture's agility and extra-action settings. | Mage attacks Smoke. Read both hit results and continue to Priest's Movement. |
+| `compact-heal-return` | Mage starts at 18 HP and agility 60. Priest has agility 100. Set Smoke's `extraRoundAction` to false. Main seed `0x00001234`. | Priest casts HEAL 1 on Mage. Confirm the cast, recovery and EXP. From Mage's Movement, open Main, cancel and quit. |
+| `compact-dispel` | Use the same 18 HP start and seed with Mage at agility 100 and Priest at 60. Smoke has no extra action. | Mage casts DISPEL 1 on Smoke as the first action. Confirm the cast, silence and EXP. From Priest's Movement, open Main, cancel and quit. |
+| `compact-heal-status` | Mage starts at 18 HP and agility 60. Priest has agility 100. Set Smoke's `extraRoundAction` to false. Main seed `0x00001234`. | Priest casts HEAL 1 on Mage. At the action's timed input, press Wait, send a held-key echo, release, press Wait again, then Confirm. Read and Confirm recovery. At Mage's next decision cast DISPEL 1 on Smoke, read the status result and continue to Priest's next movement. |
+
+Use the same Godot command as the connected outcome witness with the selected
+scratch package, a fresh output and save root, and
+`SF2_OBSERVATION_EXPECT_OUTCOME` from the table. Copy a preference file with
+`battleAnimations: false` saved by Apply into the new namespace. Launch with
+ordinary preference-store selection.
+
+**Confirmed.** A fresh Godot process used stored Off. Compact displayed
+`Smoke takes 5 damage.`, `Smoke counterattacks.` and `Mage takes 2 damage.`.
+The actual receipt ends at Priest's Movement with one HP write per hit and
+one action commit for Mage. A separate cold launch displayed the HEAL action
+and `Recovery for Mage: 12 HP.` at their timed-input boundaries. Wait,
+held echo, release and fresh Wait left the same action token with counts
+65, 64, 64 and 63. The receipt records one MP write from 20 to 17 and one
+HP write from 18 to 30.
+
+The first added launch failed to parse a multiline lambda. The next launch's
+counter receipt was red because the observer compared nested JSON floats
+directly with integer expectations. Reading the raw receipt with numeric
+normalization confirmed the counter and return above. The combined healing and status launch
+timed out after collecting the HEAL results. Preserve all three results.
+
+The combined observer also required pre-Confirm delivery at the EXP reader.
+Only the healing action and recovery readers receive that delivery. A fresh
+Confirm acknowledges EXP once its text is revealed and its last page is visible.
+The combined receipt omitted its timeout phase, so the exact stall remains **Unknown**.
+
+**Confirmed in the independent native starts.** With stored Off and instant English
+text, all three readers per spell showed complete text over the board with zero
+close-up textures. HEAL's action and recovery reached timed input. Priest spent
+3 MP, Mage recovered 12 HP, and Priest gained 10 EXP. DISPEL showed
+`Smoke is silenced.` after Mage paid 5 MP. Smoke's status changed from 0 to
+`0x300`, and Mage gained 5 EXP. Each receipt contains one payment, target effect,
+award and action commit. The next player opened Main with a fresh Confirm and
+returned to Movement with Cancel. Both hosts exited through Menu → Quit.
+
+Separate observations for a second hit, dodge, drop, defeat, private soundtrack
+and Title Continue remain outside this evidence. The two independent starts
+used the last two of ten allocated launches and added 4,953 receipt bytes within
+the 8 MiB total, 3 GiB process peak and 1 GiB retained limits.
+
 ### Main Back and movement reselection
 
 Main Back closes the action list and resumes Movement in the same submission when the preview

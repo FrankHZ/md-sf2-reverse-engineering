@@ -122,6 +122,23 @@ pending motion, reading or entry preparation. Modal ownership continues across e
 [Debug commands and completion](../verification/debug-port.md#wire-contract-version-2) ·
 [Native focus, audio and input verification](../verification/host.md#native-background-playback)
 
+### Battle animations
+
+Open **Settings → Gameplay aids → Battle animations**. Apply saves the selection
+and makes it available to the next action scene. Back or Cancel without Apply
+discards the draft. Reset Gameplay aids or Reset all stages the default, On.
+Preferences saved before this option default to On when the field is absent.
+Separate Godot processes loaded Off from the ordinary store after Apply.
+With HEAL and DISPEL each used as the first action, the host returned control
+to the next player, accepted a fresh action-menu selection and exited through Quit.
+
+Battle Settings opens at a settled movement decision. When action playback
+ends, the scene clears its sprite and effect bindings before control returns.
+Applying Off and changing graphics there prepares the battlefield, and the
+scene's graphics publication has no retired close-up bindings to reload.
+The [battle presenter](battle-ui-composition.md#battle-animations-setting-2439)
+owns the action boundary and board feedback.
+
 ## Access through the finite demo
 
 System Menu now includes Load between Save and Settings. Settings remains the initial selection.
