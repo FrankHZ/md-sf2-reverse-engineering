@@ -58,7 +58,7 @@ internal static class ProgramRunner
                         (ProgramContinuation.VictoryProgramFinished or ProgramContinuation.OutcomeMapLoaded))
                     {
                         var warpEvent = new ExplorationEvent(ExplorationEventKind.Warp, null, null, null, null,
-                            pendingWarp.Map, pendingWarp.Position, pendingWarp.Facing);
+                            pendingWarp.Map, pendingWarp.Position, pendingWarp.Facing, LoadMode: pendingWarp.Mode);
                         MapTransfer.Validate(definition, current, current.Exploration!, warpEvent, rules, sourcePlacement: true);
                         current = DialogueSegmentSkip.Stop(current, observations, "warp-admission");
                         current = current.WithStory(current.Story.Copy(null, clearScriptWarp: true, clearEventCaller: true));
@@ -221,7 +221,7 @@ internal static class ProgramRunner
                             : new FieldReturnAnchor(eventWarp.Map, eventWarp.Position, eventWarp.Facing);
                         current = DialogueSegmentSkip.Stop(current, observations, "map-admission");
                         current = MapTransfer.Apply(definition, current, returning.Map, returning.Position, returning.Facing,
-                            MapLoadMode.Rebuild, story.Copy(story.Cursor, clearSegmentSkip: true), observations, rules,
+                            eventWarp?.Mode ?? MapLoadMode.Rebuild, story.Copy(story.Cursor, clearSegmentSkip: true), observations, rules,
                             sourcePlacement: eventWarp is not null || current.Story.EnteringBattle?.Outcome is { BattleOrigin: not null } board && returning.Map == board.BattleMap,
                             checkBattle: false);
                         if (!current.Story.MapMusicPending)
@@ -739,6 +739,10 @@ internal static class ProgramRunner
                         continue;
                     case QueueMapWarp queued:
                         story = story.Copy(story.Cursor, scriptWarp: new(queued.Map, queued.Position, queued.Facing, MapLoadMode.Rebuild));
+                        break;
+                    case QueueCurrentMapWarp queued:
+                        var currentMap = current.Exploration?.Map ?? throw new BattleRuleException("current-map-context", "program.map", true);
+                        story = story.Copy(story.Cursor, scriptWarp: new(currentMap, queued.Position, queued.Facing, MapLoadMode.Preserve));
                         break;
                     default: throw new BattleRuleException("program-instruction", "program", true);
                 }

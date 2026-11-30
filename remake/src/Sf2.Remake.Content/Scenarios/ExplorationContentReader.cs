@@ -818,6 +818,9 @@ internal static class ExplorationContentReader
             case "queue-warp":
                 Object(row, opcode, "op", "map", "position", "facing");
                 return new QueueMapWarp(new(Id(row, "map")), Position(row.GetProperty("position")), (byte)Number(row, "facing", 0, 3));
+            case "queue-current-map":
+                Object(row, opcode, "op", "position", "facing");
+                return new QueueCurrentMapWarp(Position(row.GetProperty("position")), (byte)Number(row, "facing", 0, 3));
             case "transfer":
                 Object(row, opcode, "op", "map", "position", "facing", "loadMode");
                 string loadMode = Text(row, "loadMode"); Require(loadMode is "rebuild" or "preserve", "map-load-mode", "program.loadMode", true);

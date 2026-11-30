@@ -23,6 +23,16 @@ owners. Review at the resource or binding level with direct document, manifest a
 checks. Use the tracked binding lookup for selected IDs and private manifests for payload identity. Capture, new
 consumers, release and hardware-equivalence decisions belong to their feature owners.
 
+## Battle28 candidate boundary
+
+The unselected [bridge candidate](../application/battle28-bridge.md#resource-closure-and-provenance)
+adds Map47, Worm body13/1/sprite84, scene sprites176/175/156, portrait44, full Battle28 scene bindings,
+57 Chinese dialogue rows and Worm's display name while retaining the selected Battle27 resources.
+The bounded producer reuses existing preparation and Original fallback. Source/ROM slot decoding
+binds71 to PsgTone3 and94 to Ym5; native02 confirms94 start/Playing/finished. Native71 playback remains
+**Unknown** after the eight-launch budget; content admission and slot identity are not playback
+acceptance. Formal gameplay/catalog selection is unchanged.
+
 ## Read a resource row
 
 | Stage | Evidence to look for |

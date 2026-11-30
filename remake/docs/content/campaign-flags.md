@@ -15,6 +15,12 @@ individual start and end conditions.
 The selected [Battle27/Map74 pair](../application/battle27-tristan-approach.md#current-implementation-and-candidate-verification)
 extends controlled/native verification through victory, Mithril and the west bridge approach.
 The Map47/Tristan continuation remains outside this selected endpoint.
+The unselected [Battle28 candidate](../application/battle28-bridge.md#actual-consumer-observations)
+adds Map47. F428 admits28 and clears on victory; F478 suppresses repeated before; F528 gates the
+neutral and first-only after. First victory preserves the scripted visit, completed victory rebuilds,
+and incomplete loss/paid escape does not set528. Its native71 playback remains Unknown; candidate
+verification does not extend the formally selected endpoint.
+
 
 ## Look up a chapter or number
 

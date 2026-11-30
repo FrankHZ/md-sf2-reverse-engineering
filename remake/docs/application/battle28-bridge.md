@@ -1,59 +1,40 @@
-# Battle28 bridge transition audit
+# Battle28 bridge journey candidate
 
-This is the Stage A preflight for [#2532](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2532)
-preflight under [#1818](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818).
-High rigor applies because the transition crosses encounter admission, scripted field state,
-outcome delivery and persistence. Each boundary needs its own evidence before the route can be
-accepted. The [original-game research owner](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md)
-holds the static source observations. The [Battle27 owner](battle27-tristan-approach.md) holds the
-accepted predecessor and its runtime evidence.
+This owner tracks [#2532](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2532)
+under [#1818](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818).
+**High rigor:** encounter admission, scripted field state, outcome delivery and persistence cross
+several owners. Phase B implements the bridge candidate; independent acceptance and publication
+remain pending. Command71 native playback is **Unknown**, not a passed gate.
+The [research owner](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md)
+owns original-game claims; the [Battle27 owner](battle27-tristan-approach.md) owns the predecessor.
 
-## Predecessor and route evidence
+## Selected predecessor and candidate boundary
 
-**Confirmed** at accepted commit `07fc8a688eda1d24f847fe351ddc645b79c254d9`. The
-[selection](../content/metadata/selection.json) names gameplay `battle27-v1`, opening `hd-v1`,
-entry `witch-v1` and display catalog `campaign-zh-cn-battle27-v1`. All twelve entry files
-returned by `debug_environment` in the [role resolver](../../../src/sf2tool/remake_media_selection.py)
-exist under the configured shared root. Battle27 code and the published canonical gameplay/catalog
-pair are accepted. Review inputs resolve through that canonical pair. The implementation scratch
-has been retired after acceptance.
-The pair is formally selected by #2537. Its producer predecessor remains the independently
-accepted `field-search-v1` and `campaign-zh-cn-item-purpose-v1` described in the Battle27 owner. The
-[registered ROM verifier](../../../docs/operations/local-private-inputs.md) passed at 2,097,152
-bytes with header and computed checksums both `8921`.
+The formally selected pair remains `media/gameplay/battle27-v1` and
+`media/display-catalog/campaign-zh-cn-battle27-v1`; opening `hd-v1` and entry `witch-v1` are unchanged.
+The candidate consumes those canonical accepted inputs, not retired implementation scratch.
+It adds Map47/Battle28, both Map74 bridge entrances, the first/repeat result and an ordinary east
+return to Map74(53,31), then walking to(52,21). Tristan town admission remains a later slice.
+No metadata selection, player save, UI, general combat policy or media publication changes here.
 
-**Confirmed** within the accepted layout model. The ordinary walking route from the Battle27
-return area to the Tristan approach crosses the bridge transfer markers. A west-side approach
-already has an accepted candidate witness. The research owner records two entrance requests and
-an unlock-dependent encounter scan. These facts leave an independent bypass **Unknown**. Source
-exit rows establish possible destinations. A post-outcome walk reaching and consuming the far
-exit is still **Unknown**. [Walking topology](battle27-tristan-approach.md#walking-topology-and-the-bridge-seam) ·
-[Return and exits](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md#actual-return-consumption-and-the-two-exits)
+## Engine and persistence contract
 
-## Engine and save boundaries
+`QueueCurrentMapWarp` resolves the live map at execution and carries the existing Preserve mode.
+`ReturnBattleMap` consumes the queued destination once, overriding the fallback outcome destination,
+and disables a second battle scan. Explicit map returns still rebuild. This is not a general rule
+that same-map transfers preserve state.
 
-| Boundary | Confirmed consumer behavior and its consequence |
-| --- | --- |
-| Admission | `MapTransfer.Apply` scans eligible routes against the destination setup before it rebuilds the field. The before program therefore owns any map and population changes before `BattleEntry` captures the field binding. The existing encounter producer excludes 28 from `SUPPORTED_ENCOUNTERS`. The code path establishes where selection happens and where static admission stops. [Transfer](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs) · [Entry](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs) · [Producer](../../../src/sf2tool/remake_exploration_battles.py) |
-| Start program | `BattleEntryProgram` stages a view of the initialized battle for text, camera, flags and finite control flow. On completion the stored combat state resumes with text RNG carried back. Movement and actor, resource or lifecycle mutations are outside its instruction allowlist. Program effects need to be evaluated at their actual hook, since a typed field operation can still fail here. [Entry projection](../../src/Sf2.Remake.Application/Runtime/Battles/BattleEntryProgram.cs) |
-| Actor follow guard | The research owner's consumer snapshot predates the current source-scoped reader. The producer still supplies actor operands and offsets. The reader derives the optional HP guard from the source operand, and `ProgramRunner` checks the live party actor before resolving scene aliases. HP zero skips the instruction. A missing guard actor faults. A valid guard binding and correct live population remain separate questions from whether the instruction type exists. [Reader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs) · [Execution](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs) |
-| Outcome return | `ReturnBattleMap` consumes a pending script destination once and disables a second battle scan. It always passes `MapLoadMode.Rebuild`. The existing `Preserve` branch of `MapTransfer.Apply` instead keeps the current layout and population and validates the new position. The accepted source record distinguishes a first victory retaining scene aliases and working layout from a completed victory rebuilding the visit. An explicit return to the same map via the current outcome caller would discard the retained visit. [Return instruction](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs) · [Transfer](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs) · [Source outcomes](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md#actual-return-consumption-and-the-two-exits) |
-| Repeat, loss and retreat | The default source outcome policy suppresses the after program on completed victory. Loss and paid retreat resolve a live egress destination through the current church anchor and route policy. Distinct incomplete and completed flags stay material to both admission and outcome. Separate observations are required for first and repeat return and for a legal loss or retreat anchor. [Outcome policy](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OutcomeReturnPolicy.cs) · [Outcome caller](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs) |
-| Save and Continue | The battle save requires settled player selection with no pending story or scene work. The settled field snapshot captures layout changes, entity origins, aliases and action bindings, and verifies reconstruction before issuing a save. Stable control by itself cannot prove a retained visit is saveable. A Continue observation must check preserved visit state and a subsequent ordinary action. [Battle save](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSave.cs) · [Settled field save](../../src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs) · [Visit bindings](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs) |
+On a settled preserve return, `MapTransfer` restores the ordinary field definition only when the
+scene has no pending layout copy, shares the identical immutable map body, and has exactly equal
+view areas. It retains working layout, entities, aliases, follower bindings, population/action
+origins and graphics state. Map47's scene crop matches its field area. A different crop keeps the
+scene marker and remains unsaveable. Both persistence owners and their admission guards are unchanged.
 
-## Stage B acceptance boundaries
-
-- Resolve the return contract before relying on a content binding. A minimal authored case can
-  distinguish a same-map retained return from a rebuild using a changed layout cell and a scene
-  alias. It can also observe whether the return consumes its destination once and leaves ordinary
-  field input available. The repeat case should prove the expected fresh population separately.
-- A settled combat save and a settled field save exercise different readers. Verify each from a
-  lawful predecessor. For the field case, exercise whichever entity, alias and layout state is
-  required after Continue, then walk through a normal exit. A debug landing beyond the bridge
-  cannot establish traversal.
-- **Unknown** for actual complete encounter admission, bilingual scene delivery, native control
-  and the complete runtime route. The static closure and proposed implementation budget below
-  support a separate Phase B dispatch. Phase A delivers this document only.
+**Confirmed:** four `BattleRetainedReturnTests` cases cover two map identities/positions, explicit
+rebuild, one-time destination consumption, no repeated encounter scan, preserved changed layout,
+actual save serialization/read/restore/recapture, ordinary movement, in-flight rejection and a
+non-equivalent crop counterexample. The real Map47 first result also passes capture → serialization
+→ cold restore → recapture with `Visit.SameValues`, retaining program-owned population.
 
 ## Complete encounter and script closure
 
@@ -65,7 +46,7 @@ survives. Preserve the actual carried roster, dead/reserve members, inventory an
 All eight enemy types use enhanced spell power. The source's full placement and stat tables remain
 in the [research owner](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md#formation-enemies-and-actual-battle-population).
 
-| Logical IDs and definition | AI, book and equipment | Current capability and remaining binding |
+| Logical IDs and definition | AI, book and equipment | Candidate capability and binding |
 | --- | --- | --- |
 | 128 Wizard72 | LEADER, point0. BLAZE3, Flail +19, Mage. | Existing ordered AI, rank fallback, fire resistance and 150% critical/double/counter at 1/32. Bind body38/0 and map sprite136. This row owns leader cleanup. |
 | 129 Master Monk82 | HEALER3, point0. HEAL4, DISPEL1, Brass Knuckles +39, Healer. | Existing HEAL4 level selection, silence, DISPEL target scoring and MasterMonk prowess, 125% critical 1/4, double1/8, counter1/16. Bind body41/2 and sprite146. Verify both a healing and a support opportunity through real AI. |
@@ -74,26 +55,24 @@ in the [research owner](../../../docs/research/chapters/northern-travel-mitula/b
 | 132 Lizardman19 | SENTRY, no orders/book. Large Axe +25, Regular. | Existing stationary command sequence, ice weakness, 150% critical1/8, double1/32, counter1/16. Bind body12/0 and sprite83. |
 | 133 Dark Sniper62 | SENTRY, no orders/book. Hyper Cannon +40, Stealth Archer. | Existing range2–3, 150% critical1/32, double/counter1/16. Bind body32/1 and sprite126. |
 | 135,136,142 Wyvern46 | ATTACKER1, FLAME1, unarmed, Flying. 136 follows live ally0 in region0. 142 uses region1. | Battle27 already supplies FLAME damage, zero MP cost, silence immunity, poison critical and counter1/16. Bind body26/0 and sprite110. Preserve follow-target0 as an ally reference. |
-| 137–140 Worm20 | First three SENTRY, last ATTACKER1/region2. No book/gear, Stealth. | Existing poison/counter tuple, stealth movement and unarmed range1. New body13/1 and sprite84 bindings, plus the missing WORM→(13,1) species mapping in `BattleSceneContentReader.Body`. |
+| 137–140 Worm20 | First three SENTRY, last ATTACKER1/region2. No book/gear, Stealth. | Existing poison/counter tuple, stealth movement and unarmed range1. Body13/1, sprite84 and finite WORM→(13,1) reader binding are mounted. |
 
 Ordinary prowess above means 150% critical1/32, double1/32, counter1/16. All equipped items have
 Use NOTHING. Region flags90–92 begin clear, all formations lie outside them, and 15/15 rows can
 act without a region flag. Initial initiative depends on carried party and RNG. The current reader
 accepts HEALER3/SENTRY, Mage/Stealth Archer and FOLLOW_TARGET0. Its region-program restriction
-excludes only 32/40. The remaining encounter gates are the explicit producer/reader identity pin and scene-builder admission for28.
+excludes only 32/40. The candidate admits28 through the explicit producer/reader identity pin and scene-builder allowlist.
 Shared rewards, status, difficulty refresh and leader cleanup already exist. First-source runtime
 choices remain **Unknown**. [Reader](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs) ·
 [Physical bindings](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs) ·
 [Healing and attack AI](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemySpellDecision.cs) ·
 [Support AI](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemySupportDecision.cs)
 
-**Confirmed** by an in-memory invocation of the existing `OriginalPrograms`, with scene map47
-admitted, on both complete source hook files. Before lowers to120 instructions and after to353.
-Recursive inspection of programs and all nine reached action streams finds one `native-call`,
-the final `warp MAP_CURRENT` in after. The compiler's map gate excludes255. Merely admitting255
-would produce an unresolved `map-255` destination. The producer and typed return consumer need
-an explicit current-map preservation contract. Prefer carrying the existing `OrdinaryWarp.Mode`
-through queued return, resolving current map at execution, and consuming its preserve mode once. No emitted package or candidate was produced.
+**Confirmed** by actual candidate reader and GameSession consumption. Before lowers to120
+instructions and after to353; both complete without a reached `native-call`. The nine action
+streams retain their existing interpreter. `warp MAP_CURRENT` lowers to `queue-current-map`,
+resolved against the live map when executed. The queued `OrdinaryWarp` carries Preserve through
+the outcome continuation and is consumed once with battle scanning disabled.
 
 | Lifecycle | Population, mutation and required consumer |
 | --- | --- |
@@ -101,135 +80,138 @@ through queued return, resolving current map at execution, and consuming its pre
 | Before scene | `bbcs_28` loads scene47, then `ce_4C03C`. Flag followers precede fixed rows and main physical0. Peter is deduplicated when already declared. Logical128 is Caravan,129 the posed woman,130–133 four Worm scene actors. FOLLOWER_B depends on live F74/F68/F70 ordering. All nine text calls and asynchronous/waited movements must finish at their actual service boundaries before battle initialization replaces the population. No layout copy, collapse timer, item transaction or rescue reward occurs. |
 | Combat | Fresh combatants replace the before actors. With F528 clear, one motionless woman at(12,24) uses sprite176. She has HP0 and does not enter initiative, collision occupancy through living combatants, targeting or victory counts. The source's alias31 points to her. Existing neutral presentation supports completed-flag gating, position and facing. The empty start/end hooks never consume this alias. Preserve the visible neutral through battle Continue using the existing completed-flag scene content. If a future script reads alias31 during combat, its authoritative projection requires separate admission. |
 | After scene | `abcs_battle28` explicitly rebuilds with `ce_4C3B4`, restoring flag follower B. Logical128 becomes the posed woman/Cameela,129 Caravan,130 the effect actor. Actor128 changes sprites176→197→175→156. Actor130 uses178 and is hidden after its visual movement. Existing operations cover priority, sprite changes, quake, white flashes, camera following, jumps, resizing, orientation and motion separately. All 48 text calls, final three guarded follows and the current-map return belong to this one outcome continuation. |
-| First victory | Bowie alive and Wizard128 dead admits leader cleanup, or enemy exhaustion wins. Simultaneous defeat has precedence. Heal eligible allies, run after once, shared JoinForce(0), clear428/set528 while retaining478. Preserve the final working visit and move main to(16,30)/Right. Resolve the remaining warp lowering and rebuild mismatch together. |
+| First victory | Bowie alive and Wizard128 dead admits leader cleanup, or enemy exhaustion wins. Simultaneous defeat has precedence. Heal eligible allies, run after once, shared JoinForce(0), clear428/set528 while retaining478. Preserve the final working visit and move main to(16,30)/Right. The typed current-map return preserves that visit. |
 | Repeat victory | A legally supplied428/528 admission clears428 on selection, skips the neutral and after, uses the member-derived explicit47 return and fresh population. There is no level-based enemy upgrade. Scene followers and temporary aliases disappear through the ordinary rebuild. |
 | Loss or escape | Use a lawful live Pacalon town/castle anchor, or Tristan only after its visit is admitted. Loss revives Bowie and halves gold. Egress costs8 MP and Wing consumes the selected item before recovery. Incomplete428 survives, completed428 clears,528 is never newly set,478 survives. Repeat combat may be supplied as a controlled case, with its origin stated. |
 
 The nine action streams are Init, Jump, 2xRightLeft, 2xUpDown, JumpRight, StopMoving,
 DeactivateAutoFacing, JumpLeft and TwirlShrinkDisappear. Current lowering handles their complete
 instructions, including the last stream's43 operations and source orientation/refresh distinction.
-This establishes static conversion. Adapter delivery, wait completion and visual timing are
-**Unknown** until observed. The existing field renderer reads render size and sprite refresh state.
+Native02/05 completed the reached movement, entity-sprite, Nod, text and presentation waits.
+Hardware-exact visual timing remains **Unknown**. The existing field renderer reads render size and sprite refresh state.
 [Program lowering](../../../src/sf2tool/remake_exploration_programs.py) ·
 [Action lowering](../../../src/sf2tool/remake_exploration_actions.py) ·
 [Neutral binding](../../../src/sf2tool/remake_battle_scene_content.py) ·
 [Neutral display](../../game/src/Battles/BattleMapViewport.cs)
 
-## Resources and ordinary exit
+## Resource closure and provenance
 
-**Confirmed** by metadata and JSON inspection of the formally selected Battle27 pair. Its gameplay
-closure is398,057,098 bytes. Seven of the eight enemy body/palette pairs already occur in selected
-scene banks. Worm13/1 is absent. `BattleSceneContentReader.Body` also lacks WORM and rejects its
-scene with `scene-enemy-species`, so the finite WORM→(13,1) reader mapping is required alongside
-the raster binding. Required map sprites84,176,175,156 are absent. Sprites136,146,82,
-109,83,126,110,197,178,62 and the ordinary follower sprites209/213 exist. Map47 requires its own
-palette0, tilesets0/24/25/26/57, blocks/layout and active area. Include both field and battle ground/
-background choices, weapon/idle/cast/exit frames and the full carried ally roster. Reuse Original
-fallback when HD coverage is absent. Cameela portrait44 is absent and needed for the C0 text controls.
+The fixed upstream is `c834c652b6862bc5679fd7f69a38a7093206efc6`; the registered USA ROM
+verifier accepts2,097,152 bytes, header/computed checksum8921. The encounter reader pins placement,
+scene and terrain identity; the producer checks the canonical import against the same upstream.
+The [bounded producer](../../../src/sf2tool/remake_battle28_content.py) reuses the existing encounter,
+scene, map, program, visual, audio and catalog helpers. It adds only three programs, Map47 and the
+two Map74 frontier replacements. It retains all prior maps/programs/encounter rows/catalog entries,
+including F762, Search, Battle44, Battle27 and item-purpose wording.
 
-English world text2661–2717 is present, all57 matching Chinese `world.text` rows are absent.
-Worm `name.enemy`20 is absent, the other seven enemy names exist. Add controls-preserving Chinese
-rows from the registered localization authority and bind portrait/speaker cues through the actual
-text reader. Retain all prior item-purpose wording. The battle's HEAL, DISPEL, BLAZE and FLAME
-effects already have consumers, but their per-encounter actors and effects still require scene
-binding. Music BATTLE_THEME_3 command33, hit84 and jump87 are in the selected audio command set.
-Monster scream94 and woman/Cameela speech71 are absent and require bindings. Posed woman,
-effect and Worm use source fallback speech74. Source dialogue properties give Cameela44/71
-and young woman no portrait/71. Preserve timer/variant identity through existing audio preparation.
-A command-number match alone does not prove the right recording.
+The first candidate incorrectly replaced117 accepted ally/weapon rasters with doubled-size prepared
+variants. Final review corrected the merge to the predecessor producer setdefault policy. The fresh
+candidate must retain those donor records exactly; the original candidate and native observations
+remain available. This difference invalidates blanket byte equivalence for battle scene art. Final
+corrected battle-scene presentation remains **Unknown** without another authorized native run.
 
-**Confirmed** for static layout traversal. Starting at the scripted return(16,30), nine east
-candidates reach the actual east warp cell(25,30). The source row uses X25 with wildcard Y and
-requests Map74(53,31)/Down. From that landing, a stay-on-map path is north to(53,22), west to(52,22),
-north to(52,21), eleven steps. It avoids both bridge markers. The next north candidate is the
-Tristan marker(52,20). Keep town admission as the #2531 frontier until its owning slice is accepted.
-The west bridge exit is also statically reachable in45 steps, terminating at(0,7) and returning
-Map74(49,31). These checks use the canonical4096-word layouts, matching horizontal stair pairs,
-Map47 area0..25/0..37, collision maskC000 and warp-before-collision dispatch. They omit moving
-actors, input ownership and timing. Actual traversal with retained Caravan/followers remains
-**Unknown** and is an explicit native acceptance checkpoint.
+The scene includes all16 enemies, neutral176 at(12,24), Worm body13/1 and sprite84, complete carried
+allies/equipment/effects, Map47 terrain/background and portrait44. World sprites176/175/156 and the
+existing197/178 cover the Cameela sequence. Native05 in HD mode observes Worm84 with hd=false, a present texture and visible node;
+Original fallback remains the existing policy.
+The paired Chinese catalog adds57 controlled rows2661–2717 and Worm name.enemy20 from the registered
+localization authority, preserving control tokens and all accepted predecessor translations.
 
-## Proposed implementation ownership and budget
+The existing H2 SFX inventory decoder compared fixed-source header/pointer bytes with the canonical
+ROM driver slice at0x1EC000. Command71 (`sfx_07`, header0x16F5, active pointer0x1789) uses PsgTone3;
+command94 (`sfx_1E`, header0x1998, active pointer0x19A2) uses Ym5. `SessionAudio.SoundSlots` adds exactly
+those two bindings and retains default rejection. No audio format, playback speed or driver changes.
+This establishes slot identity, not assembled-binary parity or hardware equivalence.
 
-Phase B should use one worker, current accepted main and the formally selected Battle27 pair.
-Its outcome is the complete bridge journey through ordinary east return and the Tristan doorstep,
-plus first/repeat result and save behavior. The following exact paths form the initial write budget.
-Inspect current line counts before changes and extract only affected responsibilities if an
-oversized owner requires it. Sharing or extending this list needs an ownership check.
+**Confirmed:** native02 observed94 start sequences10/12 with Playing=true and finished11/13,
+Playing=false, prepared timerCB under requestedC0, through the existing unique finite fallback.
+The scene continued to battle control. **Unknown:**71 native start/finish or lawful replacement.
+Native05 used instant text, and the remaining voice-only launch failed settings validation before
+listener startup. Slot mapping and reader success do not establish actual71 playback.
 
-| Ordered group | Proposed paths and reason |
+## Actual consumer observations
+
+Controlled state is explicit: the west seed uses Map74(49,31), accepted progression flags and source
+party definitions, with a NewGame lifetime and a lawful map2 egress anchor. It is not a natural
+full-campaign playthrough. The leader seed changes Wizard HP to1 and position to Rohde's legal range2,
+keeping15 other enemies alive; victory is an ordinary physical attack and actual leader outcome.
+
+| Boundary | Result and evidence limit |
 | --- | --- |
-| Encounter and content | `src/sf2tool/remake_exploration_battles.py`, `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`, `src/sf2tool/remake_battle_scene_content.py`, [remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs](../../src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs), new `src/sf2tool/remake_battle28_content.py`. Add the finite WORM→(13,1) species mapping in `Body`, admit the pinned encounter, one neutral binding and one bounded successor producer using existing maps, programs, scene and catalog helpers. Preserve prior encounter ordinals and all unrelated inputs. |
-| Retained result | `src/sf2tool/remake_exploration_programs.py`, `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`, `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`, `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs`, `remake/src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs`. Represent current-map return explicitly, reuse preserve mode and consume it once at outcome return. Keep ordinary explicit-map rebuild behavior. |
-| Save and behavior evidence | `remake/src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs`, `remake/src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs`, new `remake/tests/Sf2.Remake.Engine.Tests/BattleRetainedReturnTests.cs`. The two persistence files are conditional edits only if the retained scene cannot round-trip under existing origin/action bindings. Tests cover actual return behavior and stable save reconstruction across changed valid states. |
-| Owning documentation and gate routing | `remake/docs/application/battle28-bridge.md`, `remake/docs/content/campaign-flags.md`, `remake/docs/content/asset-inventory.md`, `src/sf2tool/verification_engine_paths.py`. Describe actual accepted capability and register the new payload producer for affected consumers. Main-gate serializes these shared paths. |
+| Full reader | Candidate accepted:29 encounters including root Battle01,57 maps,16 Battle28 enemies. |
+| West entry | Ordinary East enters Map47; all120 before instructions finish; battle control and neutral presentation reach the adapter. |
+| East/seen intro | Managed ordinary entry from Map74(53,31), F478 held and two active members; before does not replay. F528 variants exercise neutral gating. |
+| First victory | Actual leader death with15 living others; all353 after instructions finish, sprites176→197→175→156, retained field at(16,30), F428 clear/F528 set/F478 held. |
+| Repeat victory | Controlled completed battle reaches ordinary victory; no after, no neutral, explicit fresh Map47 population at(5,6). |
+| Loss | Controlled Bowie HP1 plus a nearby enemy; ordinary turns cause defeat. Return map2(41,10), gold10000→5000, F528 remains clear, F478 held. |
+| Paid escape | Real EGRESS consumes8 MP before recovery; Wing consumes its selected slot before recovery. Return map2(41,10), gold10000 unchanged, incomplete F428 held/F528 clear/F478 held. |
+| Battle save | Native02 Save & Quit; native03 cold load followed by ordinary Confirm/Stay reaches the next actor. |
+| Field save and exit | Native05 saves the retained first-result visit; native07 cold Continue restores it, then9 East cross Map47's east exit to Map74(53,31);9 North, West, North reach(52,21). No teleport bypass. |
+| Bilingual presentation | Native02 English before and native05 Chinese after deliver representative actual text, including2674. No screenshot or listening claim. |
+| Monk AI | Actual candidate definition has HEAL1–4/DISPEL1, commandset2 and39 MP. In a controlled wounded-neighbor state, SourceEnemyAi chooses HEAL4. With Sarah/Kazin clustered, the actual support scorer chooses DISPEL1 with score2. That state's complete command order chooses attack first; this is support-opportunity coverage, not a witnessed DISPEL cast. Existing action tests own execution. |
 
-This is 17 proposed tracked paths, including two conditional persistence owners. The existing enemy AI,
-combat spell, prowess, entry scene, neutral framework and validation tooling cover this static scope. An actual reader or native failure can justify a bounded amendment with its
-exact owning path. In particular, inspect `BattleMapViewport` for neutral presentation before
-assuming it requires a code change. Metadata selection/publication remains a later main-gate slice.
+Field Continue provenance is precise: native05 wrote `staged-save.json`; native06's journey fixture
+slot1 was a controlled byte-identical copy. Native07 read that existing native06 slot directly,
+without another copy or rewrite. Direct byte comparisons establish native05 output = slot1 before
+native07 and the same slot bytes after its normal Quit. Native state comparison checks map/flags,
+current entities, gold/custody and each numeric-normalized slot's identity, sprite, visibility,
+action cursor/program, follower and target coordinates. Managed serialized recapture additionally
+checks layout, aliases, population and action origins through the snapshot's semantic comparator.
 
-Use existing producer helpers to prepare encounter/scene once, bind the map, resources and hooks,
-then consume the whole candidate through the private reader before native admission. Require zero
-native/unsupported operations on both reached scripts. Compare all preserved maps, programs,
-encounters and catalog rows directly. A failed reader is a stop for diagnosis before launching
-Godot. The current-map return, surviving scene origins and settled save contract must be resolved
-before considering the journey accepted.
+## Native launch ledger and remaining boundary
 
-Planning estimates use the measured398.1MB predecessor and113.6MB world. Budget one successor at
-at most450MiB logical bytes, changed world/scene/catalog at most150MiB, and at most1.5GiB total
-new lane output including a second reproducibility candidate and dependencies. Unchanged canonical
-payloads may use the existing read-only linking mechanism. Reserve128MiB separately for task-owned
-external saves/logs, with main-gate cleanup after acceptance. Plan3GiB peak Python memory for JSON
-parse plus serialization and4GiB for the native process. Processing is linear in the selected world,
-resources and direct comparisons, with one worker and one owned native instance. Pilot the single
-Map47 raster and encounter scene, then re-estimate before exceeding either cap. Expected preparation
-is minutes and bounded native observations tens of minutes, with no external model/API budget.
-Those are planning estimates, not measurements from a completed Phase B run.
+The eight-launch cap is exhausted. All game/driver processes and the42532 listener must be absent
+at freeze. The separate editor import is an import check, not an extra gameplay observation.
 
-Minimum acceptance comprises six small scenarios. First, ordinary west entry from the accepted
-Battle27 return, complete before, neutral display and first player input, including battle Save/
-fresh Continue and one ordinary action. Second, east entry with seen intro and changed lawful party
-bindings, proving no repeated intro and correct neutral gating. Third, first victory with other foes
-alive, full after, retained aliases/layout, field Save/Continue, east exit and doorstep. Fourth,
-completed repeat victory with no after/neutral and fresh field population. Fifth, legal loss plus
-paid Egress/Wing alternatives using the current church anchor and checking flags/custody. Sixth,
-targeted AI actions for Monk HEAL4/DISPEL, SENTRY range, poison, FLAME and BLAZE. Shared already
-accepted behavior needs only the minimum changed-route witness. Controlled seeds/state must be
-identified and never substitute for the ordinary approach/exit witness. Preserve first completed
-failures and rerun only affected cases. Native observations use state, input, projection and errors.
+| Run | Observed endpoint and termination |
+| --- | --- |
+| native01-entry | Failed before at bbcs-28/32: `sfx-slots-unavailable` for94. Preserved; targeted owned-process termination after fault. |
+| native02-entry | Corrected slot binding; complete before → battle → Save & Quit, exit0.94 started/finished receipts retained. |
+| native03-cold-battle | Cold battle load and ordinary action; direct Stay initially rejected outside command selection, then Confirm/Stay succeeded. Normal Quit, exit0. |
+| native04-leader | Invalid settings key `graphics`; strict schema rejects it. Correct key is `graphicsMode` (`original`/`hd`). No listener; owned process terminated. |
+| native05-leader | Correct `graphicsMode=hd`, `language=zh-CN`; actual leader victory, complete after and field Save & Quit, exit0. Existing ObjectDB exit-leak warning retained (#1716). Instant text does not prove71 speech. |
+| native06-cold-field | Title/Witch reached Continue selection; observer incorrectly sent Down before Confirm and selected Quit. Normal exit0; no field-restore claim. |
+| native07-cold-field | Actual selected Continue confirmed, dialogue/slot/farewell stages consumed, retained field restored and normal east exit/doorstep walked. Early menu-open rejected until settled; same instance then normal Quit, exit0. |
+| native08-voice | Invalid `textMode=typewriter`; allowed values are `instant`/`adjustable`. No listener; owned process terminated. Corrected reproduction configuration is retained but unexecuted. |
 
-Use engine-unit for changed behavior, adapter-build and private-admission-build for affected product
-consumers, plus the planner-selected producer/research checks. Run the actual private reader,
-candidate comparison and native cases separately from public CI. Phase A itself is documentation
-scope and requires no executable suite.
+No ninth launch is authorized.71 playback remains **Unknown** for independent main-gate acceptance.
+Prior completed failures are preserved; no full matrix was repeated to replace them. H3, original
+hardware timing, human visual/audio acceptance and a natural complete campaign run are outside this
+slice's claims. This candidate does not close #2532 or authorize formal selection.
 
-## Reproduction boundary
+## Reproduction and scope
 
-From the assigned checkout, load the ignored config and verify the registered ROM. Use
-`git show HEAD:remake/docs/content/metadata/selection.json` for the tracked snapshot. Resolve it
-with `read_selection`, `shared_root` and `debug_environment` in the existing resolver and check
-only file presence when recording the selected inputs. Keep resolved absolute paths local.
+Use the registered private configuration in the same process. Producer inputs are the selected
+Battle27 pair, canonical map import, fixed upstream, registered ROM, product asset root/manifest,
+localization `source.jsonl`/`names.zh-CN.jsonl`, and prepared retail-v1 audio. Resolved private paths
+belong only in ignored configuration. First prepare28 with `remake_exploration_battles --battle 28`,
+then `remake_battle_scene_content --battle 28`, then the latter's `--field-death-base` pass. Run
+`python -m sf2tool.remake_battle28_content --help` for the explicit bounded successor arguments.
+The output must be a previously nonexistent directory under this checkout's `local/`.
 
 ```powershell
 . ./local/private-inputs.ps1
 uv run --locked sf2 rom verify
+uv run --locked sf2 verify engine
+uv run --locked sf2 verify adapter
+& $env:DOTNET_BIN build remake/tools/Sf2.Remake.PrivateAdmission/Sf2.Remake.PrivateAdmission.csproj --configuration Release -p:RestoreLockedMode=true
 uv run --locked sf2 verify plan --base origin/main --head HEAD
 git diff --check origin/main..HEAD
 ```
 
-This audit used static source and code inspection, file metadata and the narrow ROM verifier.
-Selected entry files total about126MB and the canonical JSON is12,000,595 bytes. Bounded JSON
-reads inspected the world and scene banks sequentially. No media copies were needed. Scratch
-contains only review text, far below16MiB. It used the assigned checkout and created no external run.
+Use the locked SDK/NuGet environment from the verification owner. Public unit coverage completed
+3441 passed/50 skipped/0 failed; adapter and private-admission Release builds pass. These builds do
+not replace the actual private reader/GameSession/native observations above. The final producer
+fresh/direct comparison and committed planner/CI receipts are recorded at freeze below.
 
-For the script audit, instantiate `OriginalPrograms(canonical, upstream, 32, [47])`, register
-`disasm/data/battles/entries/battle28/cs_beforebattle.asm` and `cs_afterbattle.asm`, then call
-`compile("bbcs_28")` and `compile("abcs_battle28")`. Walk `programs` and `actions` recursively for
-`op == "native-call"`. Expected output is the one final warp above. This uses existing read-only
-lowering and requires no invocation of a package producer. Validate the canonical identity with
-`checked_canonical(canonical_path, upstream)` first. Both input paths come from local configuration.
-For topology, breadth-first search each4096-word layout with the exact stair pairing in
-`OriginalMapTraversal.ResolveCandidateTarget`, active area bounds and the event-before-collision
-rule in `MapEventDispatcher`. Stop on X25/X0 candidates on47. Exclude bridge markers when searching
-74 from(53,31) to(52,21). The listed short east paths can also be checked cell by cell.
+The authorized budget is18 paths: five encounter/scene/producer paths, five typed-return paths,
+two conditional persistence paths, one engine behavior test, three documentation owners, the exact
+producer gate registration and `SessionAudio.cs`. The two persistence files required no edits.
+No new platform, schema, save format or observer unit tests were added.
+
+One candidate is406,148,415 logical bytes; world114,262,629 and scene7,059,293 bytes. Caps remain450MiB
+per candidate,150MiB changed world/scene/catalog,1.5GiB new lane output/dependencies and128MiB external
+runs. Preparation/direct comparisons are linear with one worker; unchanged input payloads use the
+existing read-only hardlink mechanism. Planning memory caps are3GiB producer/4GiB Godot; they are
+budgets, not measured peaks. Main-gate owns cleanup after acceptance; candidates, failures and all
+owned runs remain available for review.
