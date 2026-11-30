@@ -211,8 +211,8 @@ Original timing is **Unknown**.
 
 ## Same-map walking-party arrival
 
-**Standard rigor; bounded rule correction:** current-map stairs retain a live scene, so arrival must
-move its following party without reallocating NPCs or taking ownership from a story script.
+**Standard rigor.** Overworld scrolls and current-map stairs retain a live scene. Their arrivals
+move the following party while preserving the scene's population and scripts.
 `MapTransfer` owns entry admission and scene preservation; `FollowerMotion` owns placement of the
 player-rooted physical follow chain. Content continues to own deliberate separation and reattachment.
 No map/character/story-flag special case or new save recipe is introduced.
@@ -229,19 +229,32 @@ enumerates `EXPLORATION_ENTITIES`, assigning each listed slot's current X/Y and 
 the entrance, except for its raft/caravan paths. This is a source-list operation; the four writes
 alone do not establish every story separation, natural reach or hardware service schedule.
 
-The admitted remake walking rule places the player and listed, script-free followers connected to
-that player at the entrance, including members already moving. It clears previous velocity, travel,
-motion wait and timer and retains follow offsets, speeds, flags, sprite state and follower facing.
-The selected entrance sets player facing. Physical links and `CurrentEntities` jointly determine
-the arriving party. A listed slot can be script-owned or detached. A removed slot can retain
-dormant work, including an old saved follow link. These actors and chains rooted in another actor
-retain their physical state on arrival. [Field entity retirement](session-and-programs.md#field-entity-retirement)
+The remake places the player and listed followers connected to that player at the entrance,
+including members already moving. `Follower` and the action source installed by vehicle landing
+both supply physical leader links. The latter carries `FollowPhysical`, an optional destination
+wait and a loop. Arrival rebases position and destination and clears velocity, travel and the
+motion timer. Follow offsets, speeds, flags, sprite state and follower facing are retained. The
+vehicle-installed program retains its action source, cursor and wait state. Horizontal and vertical
+scrolls retain player facing, while `Preserve` sets it from the entrance.
+
+| Transfer | Population and follower handling |
+| --- | --- |
+| Horizontal or vertical scroll | Retain the population and rebase the walking chain. Walking raft projection uses the destination and recorded berth. A ridden raft retains its mode and hidden riders. |
+| Same-map `Preserve` | Rebase the same physical chain, then run the destination's existing on-load path. |
+| Explicit `Rebuild`, including raft entry | Build from the destination setup and flags. Riding entry restores raft control and keeps followers off-map. Landing runs its own movement and installs the walking formation. |
+| Scene map load or reload | Change the layout and view while keeping actors under their current scene scripts. Explicit scene entity load or reload owns population replacement. |
+| Battle admission and return | Admission retains the field until the before-battle script takes over. Outcome and scripted battle return rebuild the field through their existing setup and flag paths. A plain scripted map transfer uses its declared load mode. |
+
+A listed slot can be scene-owned or detached even if it executes a `FollowPhysical` opcode. A
+removed slot can retain dormant work, including an old saved follow link. These actors and chains
+rooted in another actor retain their physical state on arrival. [Field entity retirement](session-and-programs.md#field-entity-retirement)
 owns hiding and later reallocation.
 
-Acceptance uses `FollowerTransferTests` through `uv run sf2 verify engine`: varied zero/one/three
-followers and reversed physical links, moving player/followers, multiple landings and return,
-independent/script-owned actors, destination population rebuild, and existing settled-save/input
-rules. Arrival does not bypass on-load work, supported save locations or later movement restrictions.
+`FollowerTransferTests` exercises zero, one or three structured followers, reversed physical links,
+two vehicle-script followers on horizontal, vertical and same-map arrivals, retained scene and parked
+actors, follow offsets after movement resumes, destination population rebuild, and settled save and
+input rules. [Polca and southern overworld route](south-parmecia-raft.md#walking-scroll-after-raft-landing-2498)
+owns the native handoff evidence.
 The affected `MapTransferPolicyTests`, `OrdinaryFieldTimeTests`, `OpeningRestoreTests`,
 `DepartureProgramTests` and `CastleTowerProgramTests` remain direct behavior checks.
 
