@@ -2398,6 +2398,591 @@ msgstr "Depart by ship."
 msgid "guidance.dock-man"
 msgstr "Next: Speak with the man beside the ship."
 
+msgid "guidance.help-ship-crew"
+msgstr "Help the crew of the damaged ship."
+
+msgid "guidance.damaged-ship"
+msgstr "Damaged ship"
+
+msgid "guidance.bring-plank"
+msgstr "Next: Take the plank up to the deck."
+
+msgid "guidance.approach-deck"
+msgstr "Next: Speak with the workers on deck."
+
+msgid "guidance.rescue-worker"
+msgstr "Help find the missing worker."
+
+msgid "guidance.north-cliff"
+msgstr "North Cliff"
+
+msgid "guidance.return-ship"
+msgstr "Next: Return to the ship and speak with the worker on deck."
+
+msgid "guidance.take-ship-stairs"
+msgstr "Next: Take the stairs to the deck."
+
+msgid "guidance.retry-deck"
+msgstr "Next: Speak with the worker on deck to try the rescue again."
+
+msgid "guidance.visit-new-town"
+msgstr "Visit the rebuilt town."
+
+msgid "guidance.new-granseal"
+msgstr "New Granseal"
+
+msgid "guidance.return-new-town"
+msgstr "Next: Return to New Granseal town."
+
+msgid "guidance.leave-castle-south"
+msgstr "Next: Leave the castle through its south exit."
+
+msgid "guidance.find-town-crowd"
+msgstr "Next: Find the crowd in town and see what happened."
+
+msgid "guidance.leave-tactical-base"
+msgstr "Next: Go back upstairs to the castle."
+
+msgid "guidance.peter-audience"
+msgstr "Attend the castle audience with {0}."
+
+msgid "guidance.new-castle"
+msgstr "New Granseal Castle"
+
+msgid "guidance.return-new-castle"
+msgstr "Next: Return to New Granseal Castle."
+
+msgid "guidance.new-castle-north"
+msgstr "Next: Go through the north exit to the castle."
+
+msgid "guidance.approach-new-throne"
+msgstr "Next: Go to the throne room."
+
+msgid "guidance.travel-with-peter"
+msgstr "Travel east with {0}."
+
+msgid "guidance.eastern-parmecia"
+msgstr "Eastern Parmecia"
+
+msgid "guidance.travel-east"
+msgstr "Next: Follow the roads into eastern Parmecia."
+
+msgid "guidance.leave-new-town"
+msgstr "Next: Take the south or east exit out of New Granseal."
+
+msgid "guidance.follow-east-road"
+msgstr "Next: Follow the road east."
+
+msgid "guidance.follow-south-road"
+msgstr "Next: Follow the road south and look for a village."
+
+msgid "guidance.ask-ribble-mayor"
+msgstr "Next: Ask the mayor of Ribble about the road ahead."
+
+msgid "guidance.leave-ribble-eastbound"
+msgstr "Next: Leave Ribble south and head east."
+
+msgid "guidance.ribble-or-east"
+msgstr "Next: Stop in the nearby village or continue east."
+
+msgid "guidance.cross-dark-caves"
+msgstr "Find a route north."
+
+msgid "guidance.dark-caves"
+msgstr "Dark Caves"
+
+msgid "guidance.return-cave-road"
+msgstr "Next: Take the road north from eastern Parmecia."
+
+msgid "guidance.leave-ribble-northbound"
+msgstr "Next: Leave Ribble south, then take the eastern road north."
+
+msgid "guidance.follow-north-road"
+msgstr "Next: Follow the road north."
+
+msgid "guidance.follow-west-road"
+msgstr "Next: Follow the road west."
+
+msgid "guidance.enter-dark-caves"
+msgstr "Next: Look for the cave mouth on the northern road."
+
+msgid "guidance.follow-cave-passage"
+msgstr "Next: Follow the cave passage."
+
+msgid "guidance.continue-to-mountain"
+msgstr "Find a route up the mountain."
+
+msgid "guidance.mount-volcano"
+msgstr "Mount Volcano"
+
+msgid "guidance.head-for-polca"
+msgstr "Next: Head to Polca at the foot of the mountain."
+
+msgid "guidance.leave-dark-caves"
+msgstr "Next: Take the west opening out of the cave and head to Polca."
+
+msgid "guidance.leave-polca-east"
+msgstr "Next: Take Polca’s east exit to the mountain."
+
+msgid "guidance.climb-mountain"
+msgstr "Next: Follow the path up the mountain."
+
+msgid "guidance.seek-bedoe-king"
+msgstr "Seek an audience with the King of Bedoe."
+
+msgid "guidance.bedoe"
+msgstr "Bedoe"
+
+msgid "guidance.head-for-bedoe"
+msgstr "Next: Take the mountain route to Bedoe."
+
+msgid "guidance.climb-throne-tiers"
+msgstr "Next: Climb Bedoe’s stairs to the royal level."
+
+msgid "guidance.enter-bedoe"
+msgstr "Next: Enter Bedoe at the top of the mountain."
+
+msgid "guidance.seek-king-audience"
+msgstr "Next: Approach the king in the royal quarters."
+
+msgid "guidance.see-volcanon"
+msgstr "Visit Volcanon as the king asked."
+
+msgid "guidance.volcanon-shrine"
+msgstr "Volcanon’s Shrine"
+
+msgid "guidance.follow-shrine-invitation"
+msgstr "Next: Follow the shrine path from the royal level."
+
+msgid "guidance.approach-volcanon-altar"
+msgstr "Next: Approach the altar."
+
+msgid "guidance.return-bedoe-king"
+msgstr "Return to the King of Bedoe."
+
+msgid "guidance.speak-bedoe-king"
+msgstr "Next: Speak with the king about your decision."
+
+msgid "guidance.leave-volcanon"
+msgstr "Next: Leave the shrine for Bedoe."
+
+msgid "guidance.seek-raft"
+msgstr "Find a raft for the journey to Creed’s mansion."
+
+msgid "guidance.polca"
+msgstr "Polca"
+
+msgid "guidance.leave-bedoe-south"
+msgstr "Next: Leave Bedoe south, then go back down the mountain."
+
+msgid "guidance.return-polca-west"
+msgstr "Next: Follow the mountain path west to Polca."
+
+msgid "guidance.find-polca-people"
+msgstr "Next: Go into Polca and find out what happened."
+
+msgid "guidance.talk-raft-mayor"
+msgstr "Next: Speak with Polca’s mayor. If you still have no raft, talk to him again before leaving."
+
+msgid "guidance.travel-downriver"
+msgstr "Follow the river toward Creed’s mansion."
+
+msgid "guidance.parmecia-river"
+msgstr "Parmecia river"
+
+msgid "guidance.return-raft"
+msgstr "Next: Return to the raft and take the river south."
+
+msgid "guidance.polca-oddler-south"
+msgstr "Next: Walk through Polca toward the south exit and hear what the villagers have to say."
+
+msgid "guidance.leave-polca-south"
+msgstr "Next: Take Polca’s south exit to the raft berth."
+
+msgid "guidance.board-parked-raft"
+msgstr "Next: Take the raft south from the coast outside Polca."
+
+msgid "guidance.sail-south"
+msgstr "Next: Follow the river south on the raft."
+
+msgid "guidance.explore-southern-shore"
+msgstr "Explore the settlements along the southern shore."
+
+msgid "guidance.hassan"
+msgstr "Hassan"
+
+msgid "guidance.return-hassan"
+msgstr "Next: Return toward Hassan on the southern shore."
+
+msgid "guidance.land-near-hassan"
+msgstr "Next: Bring the raft to shore near Hassan."
+
+msgid "guidance.hassan-or-strait"
+msgstr "Next: Land near Hassan, or take the narrow waterway east."
+
+msgid "guidance.take-eastern-strait"
+msgstr "Next: Take the raft through the narrow waterway east of Hassan."
+
+msgid "guidance.cross-desert"
+msgstr "Next: Cross the desert on the far bank."
+
+msgid "guidance.visit-east-shrine"
+msgstr "Investigate the shrine on the eastern shore."
+
+msgid "guidance.east-shrine"
+msgstr "East Shrine"
+
+msgid "guidance.return-east-shrine"
+msgstr "Next: Return to the eastern shore and enter East Shrine."
+
+msgid "guidance.enter-east-shrine"
+msgstr "Next: Look for the shrine beyond the desert."
+
+msgid "guidance.speak-grandfather"
+msgstr "Next: Speak to the old man. Talk to him again after hearing his story."
+
+msgid "guidance.open-ancient-hall"
+msgstr "Go to the gate with the old man."
+
+msgid "guidance.ancient-hall"
+msgstr "Ancient Hall"
+
+msgid "guidance.return-hall-gate"
+msgstr "Next: Return to the shrine gate on the northern shore."
+
+msgid "guidance.leave-east-shrine"
+msgstr "Next: Go back to the raft and follow the shore north toward the gate."
+
+msgid "guidance.reach-hall-gate"
+msgstr "Next: Land at the shrine entrance and approach the gate."
+
+msgid "guidance.approach-hall-gate"
+msgstr "Next: Bring the old man to the stone gate."
+
+msgid "guidance.enter-ancient-hall"
+msgstr "Next: Go through the opened gate."
+
+msgid "guidance.search-ancient-hall"
+msgstr "Investigate the Ancient Hall."
+
+msgid "guidance.search-panel-chest"
+msgstr "Next: Search the chest at the north end of the hall."
+
+msgid "guidance.leave-ribble-chamber"
+msgstr "Next: Leave this chamber through the tree to Ribble."
+
+msgid "guidance.open-ribble-tree"
+msgstr "Find where the Wooden Panel fits."
+
+msgid "guidance.ribble"
+msgstr "Ribble"
+
+msgid "guidance.return-ribble"
+msgstr "Next: Return to Ribble and look for a matching opening."
+
+msgid "guidance.use-panel-tree"
+msgstr "Next: Stand just south of the opening, face it and Use the Wooden Panel."
+
+msgid "guidance.leave-panel-hall"
+msgstr "Next: Leave the hall through the shrine gate."
+
+msgid "guidance.search-tree-chamber"
+msgstr "Investigate the chamber beneath the hollow tree."
+
+msgid "guidance.enter-ribble-tree"
+msgstr "Next: Enter through the open tree in Ribble."
+
+msgid "guidance.search-sword-chest"
+msgstr "Next: Search the chamber’s chest. Free a pack slot if needed."
+
+msgid "guidance.seek-sword-advice"
+msgstr "Find out what the Achilles Sword can do."
+
+msgid "guidance.show-sword"
+msgstr "Next: Speak with the traveller in Hassan while carrying the Achilles Sword."
+
+msgid "guidance.revisit-rohde-offer"
+msgstr "Next: Speak with Rohde again when you are ready."
+
+msgid "guidance.seek-caravan"
+msgstr "Follow Rohde to the shrine to find the Caravan."
+
+msgid "guidance.taros-shrine"
+msgstr "Taros Shrine"
+
+msgid "guidance.head-taros"
+msgstr "Next: Take the road west of Hassan toward Taros Shrine."
+
+msgid "guidance.leave-hassan-west"
+msgstr "Next: Leave Hassan and continue west on the road."
+
+msgid "guidance.follow-western-road"
+msgstr "Next: Follow the western road to Taros Shrine."
+
+msgid "guidance.prepare-taros"
+msgstr "Next: Equip the Achilles Sword on your leader before entering the shrine."
+
+msgid "guidance.head-for-creed"
+msgstr "Make your way to Creed’s mansion."
+
+msgid "guidance.devils-tail"
+msgstr "Devil’s Tail"
+
+msgid "guidance.reach-western-road"
+msgstr "Next: Use the Caravan to cross a dry riverbed and continue west."
+
+msgid "guidance.leave-taros"
+msgstr "Next: Leave the shrine and look for a dry riverbed to the west."
+
+msgid "guidance.cross-dry-riverbed"
+msgstr "Next: Cross the dry riverbed in the Caravan, return to land and follow the west road."
+
+msgid "guidance.continue-devils-tail"
+msgstr "Next: Continue west on land toward Devil’s Tail."
+
+msgid "guidance.leave-elven-village"
+msgstr "Next: Leave the village and continue west along Devil’s Tail."
+
+msgid "guidance.leave-fairy-woods"
+msgstr "Next: Return through the village and take the west road."
+
+msgid "guidance.investigate-pond-road"
+msgstr "Next: Look for a passage west. If you hear a cry for help, follow it to the pond."
+
+msgid "guidance.approach-pond-captive"
+msgstr "Next: Follow the bank and approach the person trapped in the pond."
+
+msgid "guidance.open-fairy-cave"
+msgstr "Bring {0} to the blocked rock passage."
+
+msgid "guidance.fairy-cave"
+msgstr "Fairy Cave"
+
+msgid "guidance.return-pond-road"
+msgstr "Next: Return to the rock passage near the pond."
+
+msgid "guidance.leave-pond-south"
+msgstr "Next: Leave the pond by the south path."
+
+msgid "guidance.bring-elric-to-rock"
+msgstr "Next: Your companion must be alive to open the passage. The reserve is fine."
+
+msgid "guidance.creed-mansion"
+msgstr "Creed’s Mansion"
+
+msgid "guidance.return-fairy-cave"
+msgstr "Next: Return to Fairy Cave and cross it westward."
+
+msgid "guidance.cross-fairy-cave"
+msgstr "Next: Use the opened passage through Fairy Cave."
+
+msgid "guidance.leave-fairy-cave-west"
+msgstr "Next: Take the western exit toward Creed’s mansion."
+
+msgid "guidance.meet-creed"
+msgstr "Seek Creed at his mansion."
+
+msgid "guidance.reach-creed-mansion"
+msgstr "Next: Return to Creed’s mansion in Devil’s Tail."
+
+msgid "guidance.approach-mansion-hall"
+msgstr "Next: Walk into the main hall."
+
+msgid "guidance.enter-creed-mansion"
+msgstr "Next: Follow the path into the mansion."
+
+msgid "guidance.find-way-in-mansion"
+msgstr "Find your way through Creed’s mansion."
+
+msgid "guidance.continue-mansion-hall"
+msgstr "Next: Continue through the doors beyond the hall."
+
+msgid "guidance.seek-desktop-king"
+msgstr "Next: Go upstairs and speak with the king."
+
+msgid "guidance.cross-chessboard"
+msgstr "Cross the chessboard with the king’s permission."
+
+msgid "guidance.desktop-kingdom"
+msgstr "Desktop Kingdom"
+
+msgid "guidance.approach-chessboard"
+msgstr "Next: Head to the chessboard from the king’s court."
+
+msgid "guidance.claim-desktop-reward"
+msgstr "Collect the reward in Desktop Kingdom."
+
+msgid "guidance.return-desktop"
+msgstr "Next: Return to Desktop Kingdom."
+
+msgid "guidance.hear-desktop-king"
+msgstr "Next: Speak with the king about the reward."
+
+msgid "guidance.search-balloon-chest"
+msgstr "Next: Search the reward chest for the Cotton Balloon."
+
+msgid "guidance.reach-floor-world"
+msgstr "Use the Cotton Balloon to reach the floor."
+
+msgid "guidance.desktop-ledge"
+msgstr "Desktop ledge"
+
+msgid "guidance.use-balloon-ledge"
+msgstr "Next: Go past the guard and Use the Cotton Balloon at the marked ledge."
+
+msgid "guidance.cross-floor-world"
+msgstr "Find a way back from the floor."
+
+msgid "guidance.floor-world"
+msgstr "Floor World"
+
+msgid "guidance.return-burrow"
+msgstr "Next: Return to the passage off the floor."
+
+msgid "guidance.head-burrow-door"
+msgstr "Next: Cross the floor and enter the opening at the far end."
+
+msgid "guidance.enter-willard-burrow"
+msgstr "Next: Follow the burrow passage."
+
+msgid "guidance.return-full-size"
+msgstr "Return to Creed and ask for help."
+
+msgid "guidance.leave-burrow"
+msgstr "Next: Leave by the passage back to the mansion."
+
+msgid "guidance.meet-creed-upstairs"
+msgstr "Next: Go to Creed in the mansion."
+
+msgid "guidance.consult-evil-spirit"
+msgstr "Follow Creed to consult the Evil Spirit."
+
+msgid "guidance.evil-spirit-shrine"
+msgstr "Evil Spirit Shrine"
+
+msgid "guidance.return-creed-basement"
+msgstr "Next: Return to Creed’s basement stairs."
+
+msgid "guidance.take-creed-stairs"
+msgstr "Next: Take the stairs to the shrine below the mansion."
+
+msgid "guidance.follow-shrine-passage"
+msgstr "Next: Follow the passage deeper into the shrine."
+
+msgid "guidance.prepare-creed-departure"
+msgstr "Prepare to leave Creed’s mansion."
+
+msgid "guidance.speak-creed-fairy"
+msgstr "Next: Speak with the Fairy in the hall."
+
+msgid "guidance.leave-evil-shrine"
+msgstr "Next: Retrace the shrine passage to the mansion."
+
+msgid "guidance.choose-creed-companion"
+msgstr "Next: Choose one companion in the hall so you can pass through."
+
+msgid "guidance.leave-creed-south"
+msgstr "Next: Walk south through the hall."
+
+msgid "guidance.help-dwarves"
+msgstr "Go north with the Fairy to help the dwarves."
+
+msgid "guidance.dwarven-mine"
+msgstr "Dwarven Mine"
+
+msgid "guidance.head-for-dwarven-mine"
+msgstr "Next: Follow the road to the Dwarven Mine."
+
+msgid "guidance.approach-sick-dwarves"
+msgstr "Next: Go deeper into the mine and approach the sick dwarves."
+
+msgid "guidance.north-with-fairy"
+msgstr "Next: Head back east, then north to the mine."
+
+msgid "guidance.collect-cannon"
+msgstr "Collect the Cannon from the recovered dwarf."
+
+msgid "guidance.retry-dwarf-gift"
+msgstr "Next: Free a slot in your leader’s pack, then speak to the dwarf again."
+
+msgid "guidance.report-elis"
+msgstr "Tell the King of New Granseal that Elis is alive."
+
+msgid "guidance.leave-dwarven-mine"
+msgstr "Next: Leave the mine and head north to New Granseal."
+
+msgid "guidance.enter-new-town"
+msgstr "Next: Enter New Granseal from the road."
+
+msgid "guidance.prepare-north"
+msgstr "Prepare the Cannon for the journey north."
+
+msgid "guidance.show-cannon-inventor"
+msgstr "Next: Carry the Cannon to the inventor in town. Leave a free slot in a joined member’s pack."
+
+msgid "guidance.open-north-cliff"
+msgstr "Open a passage through North Cliff."
+
+msgid "guidance.head-north-cliff"
+msgstr "Next: Take the northern road toward the blocked cliff."
+
+msgid "guidance.leave-new-town-south"
+msgstr "Next: Leave New Granseal south and take the road east."
+
+msgid "guidance.bring-cliff-supplies"
+msgstr "Next: Carry Cannon and Dynamite in your party’s packs. If the blast was refused, visit town before trying again."
+
+msgid "guidance.cross-north-cave"
+msgstr "Travel through the opened North Cave."
+
+msgid "guidance.north-cave"
+msgstr "North Cave"
+
+msgid "guidance.return-north-cave"
+msgstr "Next: Return to the cave entrance you opened at North Cliff."
+
+msgid "guidance.enter-open-north-cave"
+msgstr "Next: Enter North Cave through the blasted opening."
+
+msgid "guidance.go-northeast"
+msgstr "Continue along the northern road."
+
+msgid "guidance.northern-parmecia"
+msgstr "Northern Parmecia"
+
+msgid "guidance.return-north-road"
+msgstr "Next: Return to the road beyond North Cave."
+
+msgid "guidance.take-north-mouth"
+msgstr "Next: Take the north exit out of the cave."
+
+msgid "guidance.ketto-or-east"
+msgstr "Next: You can stop in Ketto or continue east along the northern road."
+
+msgid "guidance.leave-ketto-eastbound"
+msgstr "Next: Leave Ketto and follow the road east."
+
+msgid "guidance.go-pacalon"
+msgstr "Answer {0}’s request for help in Pacalon."
+
+msgid "guidance.pacalon"
+msgstr "Pacalon"
+
+msgid "guidance.return-pacalon"
+msgstr "Next: Follow the northern road east toward Pacalon."
+
+msgid "guidance.enter-pacalon"
+msgstr "Next: Visit Pacalon town and castle. The playable journey currently ends there."
+
+msgid "guidance.explore-pacalon"
+msgstr "Explore drought-stricken Pacalon."
+
+msgid "guidance.pacalon-town-end"
+msgstr "Next: Visit the castle north of town. The playable journey currently ends at Pacalon."
+
+msgid "guidance.pacalon-castle-end"
+msgstr "You have reached the end of the currently playable journey. Explore the castle or return to town."
+
 msgid "ui.settings.auto-victory"
 msgstr "Debug: auto-win battles: {0}"
 

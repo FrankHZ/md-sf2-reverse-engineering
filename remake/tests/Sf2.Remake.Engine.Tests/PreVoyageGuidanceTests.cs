@@ -83,7 +83,7 @@ public sealed class PreVoyageGuidanceTests
     [InlineData(66, new[] { 507, 640 })]
     [InlineData(44, new[] { 507, 640 })]
     [InlineData(44, new[] { 507, 74, 640 })]
-    [InlineData(14, new[] { 507, 700 })]
+    [InlineData(44, new[] { 507, 74, 640, 624, 700 })]
     [InlineData(3, new[] { 603, 605, 608, 401, 700 })]
     [InlineData(5, new[] { 502 })]
     public void BoardingOrUndisclosedProgressCannotReviveAnEarlierTask(int map, int[] flags)

@@ -2398,6 +2398,591 @@ msgstr "乘船离开。"
 msgid "guidance.dock-man"
 msgstr "下一步：与船边的人交谈。"
 
+msgid "guidance.help-ship-crew"
+msgstr "帮船员处理受损的船。"
+
+msgid "guidance.damaged-ship"
+msgstr "受损的船"
+
+msgid "guidance.bring-plank"
+msgstr "下一步：把木板带到甲板上。"
+
+msgid "guidance.approach-deck"
+msgstr "下一步：和甲板上的工人谈谈。"
+
+msgid "guidance.rescue-worker"
+msgstr "找回失踪的工人。"
+
+msgid "guidance.north-cliff"
+msgstr "北崖"
+
+msgid "guidance.return-ship"
+msgstr "下一步：回船上找甲板上的工人。"
+
+msgid "guidance.take-ship-stairs"
+msgstr "下一步：从楼梯上甲板。"
+
+msgid "guidance.retry-deck"
+msgstr "下一步：和甲板上的工人谈谈，再去救人。"
+
+msgid "guidance.visit-new-town"
+msgstr "去重建后的镇上看看。"
+
+msgid "guidance.new-granseal"
+msgstr "新格兰希尔"
+
+msgid "guidance.return-new-town"
+msgstr "下一步：返回新格兰希尔镇。"
+
+msgid "guidance.leave-castle-south"
+msgstr "下一步：从城堡南门去镇上。"
+
+msgid "guidance.find-town-crowd"
+msgstr "下一步：到镇上人群聚集的地方看看。"
+
+msgid "guidance.leave-tactical-base"
+msgstr "下一步：上楼返回城堡。"
+
+msgid "guidance.peter-audience"
+msgstr "和{0}一起去城堡觐见国王。"
+
+msgid "guidance.new-castle"
+msgstr "新格兰希尔城堡"
+
+msgid "guidance.return-new-castle"
+msgstr "下一步：返回新格兰希尔城堡。"
+
+msgid "guidance.new-castle-north"
+msgstr "下一步：从镇子北门进入城堡。"
+
+msgid "guidance.approach-new-throne"
+msgstr "下一步：前往王座厅。"
+
+msgid "guidance.travel-with-peter"
+msgstr "和{0}一同向东旅行。"
+
+msgid "guidance.eastern-parmecia"
+msgstr "帕尔梅西亚东部"
+
+msgid "guidance.travel-east"
+msgstr "下一步：沿路前往帕尔梅西亚东部。"
+
+msgid "guidance.leave-new-town"
+msgstr "下一步：从新格兰希尔南门或东门出镇。"
+
+msgid "guidance.follow-east-road"
+msgstr "下一步：沿路向东。"
+
+msgid "guidance.follow-south-road"
+msgstr "下一步：沿路向南，找找附近的村子。"
+
+msgid "guidance.ask-ribble-mayor"
+msgstr "下一步：向里布尔村长询问前路。"
+
+msgid "guidance.leave-ribble-eastbound"
+msgstr "下一步：从里布尔村南边出去，再向东走。"
+
+msgid "guidance.ribble-or-east"
+msgstr "下一步：可以进附近的村子歇一歇，也可以继续向东。"
+
+msgid "guidance.cross-dark-caves"
+msgstr "找一条向北的路。"
+
+msgid "guidance.dark-caves"
+msgstr "暗黑洞窟"
+
+msgid "guidance.return-cave-road"
+msgstr "下一步：从帕尔梅西亚东部沿路向北。"
+
+msgid "guidance.leave-ribble-northbound"
+msgstr "下一步：从里布尔村南边出去，沿东边的大路向北。"
+
+msgid "guidance.follow-north-road"
+msgstr "下一步：沿路向北。"
+
+msgid "guidance.follow-west-road"
+msgstr "下一步：沿路向西。"
+
+msgid "guidance.enter-dark-caves"
+msgstr "下一步：在北边的道路上找找洞口。"
+
+msgid "guidance.follow-cave-passage"
+msgstr "下一步：沿洞内通道前进。"
+
+msgid "guidance.continue-to-mountain"
+msgstr "找一条上山的路。"
+
+msgid "guidance.mount-volcano"
+msgstr "火山"
+
+msgid "guidance.head-for-polca"
+msgstr "下一步：前往山脚下的波尔卡。"
+
+msgid "guidance.leave-dark-caves"
+msgstr "下一步：从洞窟西边出去，前往波尔卡。"
+
+msgid "guidance.leave-polca-east"
+msgstr "下一步：从波尔卡东门上山。"
+
+msgid "guidance.climb-mountain"
+msgstr "下一步：沿山路向上走。"
+
+msgid "guidance.seek-bedoe-king"
+msgstr "拜见贝多国王。"
+
+msgid "guidance.bedoe"
+msgstr "贝多"
+
+msgid "guidance.head-for-bedoe"
+msgstr "下一步：沿山路前往贝多。"
+
+msgid "guidance.climb-throne-tiers"
+msgstr "下一步：沿贝多的楼梯上到国王所在的一层。"
+
+msgid "guidance.enter-bedoe"
+msgstr "下一步：从山顶进入贝多。"
+
+msgid "guidance.seek-king-audience"
+msgstr "下一步：到王室内厅拜见国王。"
+
+msgid "guidance.see-volcanon"
+msgstr "按国王的邀请去见沃尔卡农。"
+
+msgid "guidance.volcanon-shrine"
+msgstr "沃尔卡农神殿"
+
+msgid "guidance.follow-shrine-invitation"
+msgstr "下一步：从国王所在的一层走向神殿。"
+
+msgid "guidance.approach-volcanon-altar"
+msgstr "下一步：走到祭坛前。"
+
+msgid "guidance.return-bedoe-king"
+msgstr "回去见贝多国王。"
+
+msgid "guidance.speak-bedoe-king"
+msgstr "下一步：与国王谈谈你的决定。"
+
+msgid "guidance.leave-volcanon"
+msgstr "下一步：离开神殿，返回贝多。"
+
+msgid "guidance.seek-raft"
+msgstr "找一艘木筏，准备前往克里德的宅邸。"
+
+msgid "guidance.polca"
+msgstr "波尔卡"
+
+msgid "guidance.leave-bedoe-south"
+msgstr "下一步：从贝多南边出去，下山返回。"
+
+msgid "guidance.return-polca-west"
+msgstr "下一步：沿山路向西回到波尔卡。"
+
+msgid "guidance.find-polca-people"
+msgstr "下一步：进波尔卡看看出了什么事。"
+
+msgid "guidance.talk-raft-mayor"
+msgstr "下一步：与波尔卡村长谈谈。木筏还没拿到的话，离村前再和他谈谈。"
+
+msgid "guidance.travel-downriver"
+msgstr "顺河前往克里德的宅邸。"
+
+msgid "guidance.parmecia-river"
+msgstr "帕尔梅西亚水路"
+
+msgid "guidance.return-raft"
+msgstr "下一步：回到木筏上，顺河向南。"
+
+msgid "guidance.polca-oddler-south"
+msgstr "下一步：穿过波尔卡走向南门，听听村民想说什么。"
+
+msgid "guidance.leave-polca-south"
+msgstr "下一步：从波尔卡南门去木筏的停靠处。"
+
+msgid "guidance.board-parked-raft"
+msgstr "下一步：从波尔卡村外的海岸乘木筏向南。"
+
+msgid "guidance.sail-south"
+msgstr "下一步：乘木筏沿河向南。"
+
+msgid "guidance.explore-southern-shore"
+msgstr "探访南岸的居民点。"
+
+msgid "guidance.hassan"
+msgstr "哈桑"
+
+msgid "guidance.return-hassan"
+msgstr "下一步：返回南岸的哈桑一带。"
+
+msgid "guidance.land-near-hassan"
+msgstr "下一步：乘木筏在哈桑附近靠岸。"
+
+msgid "guidance.hassan-or-strait"
+msgstr "下一步：可以在哈桑附近靠岸，也可以走东边的狭窄水道。"
+
+msgid "guidance.take-eastern-strait"
+msgstr "下一步：乘木筏穿过哈桑东边的狭窄水道。"
+
+msgid "guidance.cross-desert"
+msgstr "下一步：穿过对岸的沙漠。"
+
+msgid "guidance.visit-east-shrine"
+msgstr "去东岸的神殿看看。"
+
+msgid "guidance.east-shrine"
+msgstr "东神殿"
+
+msgid "guidance.return-east-shrine"
+msgstr "下一步：回到东岸，进入东神殿。"
+
+msgid "guidance.enter-east-shrine"
+msgstr "下一步：到沙漠另一侧寻找神殿。"
+
+msgid "guidance.speak-grandfather"
+msgstr "下一步：先听老人讲完往事，然后再和他谈一次。"
+
+msgid "guidance.open-ancient-hall"
+msgstr "和老人一起去找石门。"
+
+msgid "guidance.ancient-hall"
+msgstr "古代大厅"
+
+msgid "guidance.return-hall-gate"
+msgstr "下一步：回到北岸神殿的石门前。"
+
+msgid "guidance.leave-east-shrine"
+msgstr "下一步：回到木筏上，沿岸向北前往石门。"
+
+msgid "guidance.reach-hall-gate"
+msgstr "下一步：在神殿入口附近靠岸，走到石门前。"
+
+msgid "guidance.approach-hall-gate"
+msgstr "下一步：带老人走到石门前。"
+
+msgid "guidance.enter-ancient-hall"
+msgstr "下一步：从已经打开的石门进去。"
+
+msgid "guidance.search-ancient-hall"
+msgstr "调查古代大厅。"
+
+msgid "guidance.search-panel-chest"
+msgstr "下一步：调查大厅北端的宝箱。"
+
+msgid "guidance.leave-ribble-chamber"
+msgstr "下一步：从这间房的树洞出口回里布尔村。"
+
+msgid "guidance.open-ribble-tree"
+msgstr "找找哪里能嵌入木板。"
+
+msgid "guidance.ribble"
+msgstr "里布尔村"
+
+msgid "guidance.return-ribble"
+msgstr "下一步：返回里布尔村，找找能嵌入木板的开口。"
+
+msgid "guidance.use-panel-tree"
+msgstr "下一步：站在洞口正南面，朝向洞口，选择使用木板。"
+
+msgid "guidance.leave-panel-hall"
+msgstr "下一步：从神殿石门离开大厅。"
+
+msgid "guidance.search-tree-chamber"
+msgstr "调查空心树下面的房间。"
+
+msgid "guidance.enter-ribble-tree"
+msgstr "下一步：从里布尔村已经打开的树洞进去。"
+
+msgid "guidance.search-sword-chest"
+msgstr "下一步：调查房间里的宝箱。背包满了就先腾出一格。"
+
+msgid "guidance.seek-sword-advice"
+msgstr "打听阿喀琉斯之剑的用途。"
+
+msgid "guidance.show-sword"
+msgstr "下一步：带着阿喀琉斯之剑，与哈桑的旅人交谈。"
+
+msgid "guidance.revisit-rohde-offer"
+msgstr "下一步：准备好后再和罗德谈谈。"
+
+msgid "guidance.seek-caravan"
+msgstr "跟随罗德前往神殿，寻找旅车。"
+
+msgid "guidance.taros-shrine"
+msgstr "塔罗斯神殿"
+
+msgid "guidance.head-taros"
+msgstr "下一步：沿哈桑西边的路前往塔罗斯神殿。"
+
+msgid "guidance.leave-hassan-west"
+msgstr "下一步：出哈桑后沿路向西。"
+
+msgid "guidance.follow-western-road"
+msgstr "下一步：沿西边的大路前往塔罗斯神殿。"
+
+msgid "guidance.prepare-taros"
+msgstr "下一步：进入神殿前，让队长装备阿喀琉斯之剑。"
+
+msgid "guidance.head-for-creed"
+msgstr "前往克里德的宅邸。"
+
+msgid "guidance.devils-tail"
+msgstr "恶魔之尾"
+
+msgid "guidance.reach-western-road"
+msgstr "下一步：乘旅车穿过干涸的河床，继续向西。"
+
+msgid "guidance.leave-taros"
+msgstr "下一步：离开神殿，向西寻找干涸的河床。"
+
+msgid "guidance.cross-dry-riverbed"
+msgstr "下一步：乘旅车穿过干涸的河床，回到陆地后沿路向西。"
+
+msgid "guidance.continue-devils-tail"
+msgstr "下一步：沿陆路向西，前往恶魔之尾。"
+
+msgid "guidance.leave-elven-village"
+msgstr "下一步：离开村子，沿恶魔之尾继续向西。"
+
+msgid "guidance.leave-fairy-woods"
+msgstr "下一步：先回村里，再沿路向西。"
+
+msgid "guidance.investigate-pond-road"
+msgstr "下一步：寻找向西的通道。要是听到呼救，就循声去池塘。"
+
+msgid "guidance.approach-pond-captive"
+msgstr "下一步：沿岸走近困在池塘里的人。"
+
+msgid "guidance.open-fairy-cave"
+msgstr "带{0}去被岩石堵住的通道。"
+
+msgid "guidance.fairy-cave"
+msgstr "妖精洞"
+
+msgid "guidance.return-pond-road"
+msgstr "下一步：回到池塘附近的岩石通道。"
+
+msgid "guidance.leave-pond-south"
+msgstr "下一步：从池塘南边的小路出去。"
+
+msgid "guidance.bring-elric-to-rock"
+msgstr "下一步：这位同伴需要活着才能开路，在后备队也可以。"
+
+msgid "guidance.creed-mansion"
+msgstr "克里德的宅邸"
+
+msgid "guidance.return-fairy-cave"
+msgstr "下一步：回到妖精洞，从洞里向西穿过去。"
+
+msgid "guidance.cross-fairy-cave"
+msgstr "下一步：从已经打开的入口穿过妖精洞。"
+
+msgid "guidance.leave-fairy-cave-west"
+msgstr "下一步：从西边出口前往克里德的宅邸。"
+
+msgid "guidance.meet-creed"
+msgstr "去宅邸找克里德。"
+
+msgid "guidance.reach-creed-mansion"
+msgstr "下一步：返回恶魔之尾的克里德宅邸。"
+
+msgid "guidance.approach-mansion-hall"
+msgstr "下一步：走进宅邸大厅。"
+
+msgid "guidance.enter-creed-mansion"
+msgstr "下一步：沿路进入宅邸。"
+
+msgid "guidance.find-way-in-mansion"
+msgstr "在克里德的宅邸里找路。"
+
+msgid "guidance.continue-mansion-hall"
+msgstr "下一步：穿过大厅，继续往里面走。"
+
+msgid "guidance.seek-desktop-king"
+msgstr "下一步：上楼拜见国王。"
+
+msgid "guidance.cross-chessboard"
+msgstr "按国王的许可穿过棋盘。"
+
+msgid "guidance.desktop-kingdom"
+msgstr "桌面王国"
+
+msgid "guidance.approach-chessboard"
+msgstr "下一步：从国王的大厅前往棋盘。"
+
+msgid "guidance.claim-desktop-reward"
+msgstr "领取桌面王国的奖赏。"
+
+msgid "guidance.return-desktop"
+msgstr "下一步：返回桌面王国。"
+
+msgid "guidance.hear-desktop-king"
+msgstr "下一步：向国王询问奖赏。"
+
+msgid "guidance.search-balloon-chest"
+msgstr "下一步：调查奖赏宝箱，取出棉花气球。"
+
+msgid "guidance.reach-floor-world"
+msgstr "用棉花气球降到地板上。"
+
+msgid "guidance.desktop-ledge"
+msgstr "桌面边缘"
+
+msgid "guidance.use-balloon-ledge"
+msgstr "下一步：经过守卫，在有标记的桌沿使用棉花气球。"
+
+msgid "guidance.cross-floor-world"
+msgstr "在地板上找一条回去的路。"
+
+msgid "guidance.floor-world"
+msgstr "地板世界"
+
+msgid "guidance.return-burrow"
+msgstr "下一步：返回地板尽头的通道。"
+
+msgid "guidance.head-burrow-door"
+msgstr "下一步：穿过地板，从另一头的洞口进去。"
+
+msgid "guidance.enter-willard-burrow"
+msgstr "下一步：沿洞穴通道前进。"
+
+msgid "guidance.return-full-size"
+msgstr "回去找克里德帮忙。"
+
+msgid "guidance.leave-burrow"
+msgstr "下一步：从通往宅邸的通道出去。"
+
+msgid "guidance.meet-creed-upstairs"
+msgstr "下一步：到宅邸里找克里德。"
+
+msgid "guidance.consult-evil-spirit"
+msgstr "跟随克里德去询问恶灵。"
+
+msgid "guidance.evil-spirit-shrine"
+msgstr "恶灵神殿"
+
+msgid "guidance.return-creed-basement"
+msgstr "下一步：回到克里德宅邸的地下楼梯。"
+
+msgid "guidance.take-creed-stairs"
+msgstr "下一步：走楼梯前往宅邸下方的神殿。"
+
+msgid "guidance.follow-shrine-passage"
+msgstr "下一步：沿通道深入神殿。"
+
+msgid "guidance.prepare-creed-departure"
+msgstr "准备离开克里德的宅邸。"
+
+msgid "guidance.speak-creed-fairy"
+msgstr "下一步：和大厅里的妖精谈谈。"
+
+msgid "guidance.leave-evil-shrine"
+msgstr "下一步：沿神殿通道原路返回宅邸。"
+
+msgid "guidance.choose-creed-companion"
+msgstr "下一步：在大厅里选择一位同伴，腾出通路。"
+
+msgid "guidance.leave-creed-south"
+msgstr "下一步：穿过大厅，向南走。"
+
+msgid "guidance.help-dwarves"
+msgstr "和妖精一起北上，帮助矮人。"
+
+msgid "guidance.dwarven-mine"
+msgstr "矮人矿洞"
+
+msgid "guidance.head-for-dwarven-mine"
+msgstr "下一步：沿路前往矮人矿洞。"
+
+msgid "guidance.approach-sick-dwarves"
+msgstr "下一步：深入矿洞，去看望生病的矮人。"
+
+msgid "guidance.north-with-fairy"
+msgstr "下一步：先向东返回，再向北前往矿洞。"
+
+msgid "guidance.collect-cannon"
+msgstr "向康复的矮人领取大炮。"
+
+msgid "guidance.retry-dwarf-gift"
+msgstr "下一步：在队长背包里腾出一格，再找矮人谈谈。"
+
+msgid "guidance.report-elis"
+msgstr "告诉新格兰希尔的国王，艾莉丝还活着。"
+
+msgid "guidance.leave-dwarven-mine"
+msgstr "下一步：离开矿洞，向北返回新格兰希尔。"
+
+msgid "guidance.enter-new-town"
+msgstr "下一步：从大路进新格兰希尔。"
+
+msgid "guidance.prepare-north"
+msgstr "为北上的旅程做好准备，先去处理大炮。"
+
+msgid "guidance.show-cannon-inventor"
+msgstr "下一步：带大炮去找镇上的发明家，并在任一已加入同伴的背包里留出一格。"
+
+msgid "guidance.open-north-cliff"
+msgstr "炸开北崖的通道。"
+
+msgid "guidance.head-north-cliff"
+msgstr "下一步：沿北路前往堵住通道的山崖。"
+
+msgid "guidance.leave-new-town-south"
+msgstr "下一步：从新格兰希尔南门出镇，再沿路向东。"
+
+msgid "guidance.bring-cliff-supplies"
+msgstr "下一步：把大炮和炸药带在同伴的背包里。如果没能引爆，先回一趟镇子再来。"
+
+msgid "guidance.cross-north-cave"
+msgstr "穿过已经打开的北洞。"
+
+msgid "guidance.north-cave"
+msgstr "北洞"
+
+msgid "guidance.return-north-cave"
+msgstr "下一步：回到北崖已经炸开的洞口。"
+
+msgid "guidance.enter-open-north-cave"
+msgstr "下一步：从炸开的入口进入北洞。"
+
+msgid "guidance.go-northeast"
+msgstr "沿北方道路继续前进。"
+
+msgid "guidance.northern-parmecia"
+msgstr "帕尔梅西亚北部"
+
+msgid "guidance.return-north-road"
+msgstr "下一步：回到北洞另一侧的大路。"
+
+msgid "guidance.take-north-mouth"
+msgstr "下一步：从洞窟北口出去。"
+
+msgid "guidance.ketto-or-east"
+msgstr "下一步：可以进凯托歇一歇，也可以沿北方道路向东。"
+
+msgid "guidance.leave-ketto-eastbound"
+msgstr "下一步：离开凯托，沿路向东。"
+
+msgid "guidance.go-pacalon"
+msgstr "应{0}的请求，前往帕卡隆。"
+
+msgid "guidance.pacalon"
+msgstr "帕卡隆"
+
+msgid "guidance.return-pacalon"
+msgstr "下一步：沿北方道路向东，前往帕卡隆。"
+
+msgid "guidance.enter-pacalon"
+msgstr "下一步：前往帕卡隆城镇与城堡。当前可玩的旅程到那里为止。"
+
+msgid "guidance.explore-pacalon"
+msgstr "看看遭遇旱灾的帕卡隆。"
+
+msgid "guidance.pacalon-town-end"
+msgstr "下一步：去镇北的城堡看看。目前可玩的旅程到帕卡隆为止。"
+
+msgid "guidance.pacalon-castle-end"
+msgstr "你已到达当前可玩内容的终点，可以探索城堡，也可以回镇上。"
+
 msgid "ui.settings.auto-victory"
 msgstr "调试：战斗自动获胜 · {0}"
 
