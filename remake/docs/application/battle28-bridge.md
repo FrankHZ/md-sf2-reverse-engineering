@@ -1,22 +1,49 @@
-# Battle28 bridge journey candidate
+# Battle28 bridge journey
 
 This owner tracks [#2532](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2532)
 under [#1818](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818).
 **High rigor:** encounter admission, scripted field state, outcome delivery and persistence cross
-several owners. Phase B implements the bridge candidate; independent acceptance and publication
-remain pending. Command71 playback is confirmed by the narrowly authorized ninth native run. Only
+several owners. Phase B is accepted and the [formal pair](#formal-selected-pair) extends the selected
+campaign through the bridge and Tristan doorstep. Command71 playback is confirmed by the ninth native run. Only
 documentation changes followed that observation; production and final candidate bytes are unchanged.
 The [research owner](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md)
 owns original-game claims; the [Battle27 owner](battle27-tristan-approach.md) owns the predecessor.
 
 ## Selected predecessor and candidate boundary
 
-The formally selected pair remains `media/gameplay/battle27-v1` and
-`media/display-catalog/campaign-zh-cn-battle27-v1`; opening `hd-v1` and entry `witch-v1` are unchanged.
-The candidate consumes those canonical accepted inputs, not retired implementation scratch.
+The producer consumes the retained canonical predecessor `media/gameplay/battle27-v1` and
+`media/display-catalog/campaign-zh-cn-battle27-v1`, not retired implementation scratch.
+The current selection uses the [published successor](#formal-selected-pair);
+opening `hd-v1` and entry `witch-v1` are unchanged.
 It adds Map47/Battle28, both Map74 bridge entrances, the first/repeat result and an ordinary east
 return to Map74(53,31), then walking to(52,21). Tristan town admission remains a later slice.
-No metadata selection, player save, UI, general combat policy or media publication changes here.
+The implementation does not change player saves, UI or general combat policy.
+
+## Formal selected pair
+
+The [selection](../content/metadata/selection.json) pairs gameplay `battle28-v1` with
+display catalog `campaign-zh-cn-battle28-v1`. The reproducible producer recipe below remains
+pinned to the retained Battle27 predecessor; do not feed the successor back as its own base.
+
+**Confirmed:** the 183 gameplay members and separate catalog match the accepted fresh candidate
+byte for byte. The 176 unchanged gameplay files reuse immutable canonical predecessor files.
+The world, four Battle28 inputs and two audio files, plus the catalog, are independent regular
+files: 121,539,158 new bytes. There are no directory links in either published role. All 12 Debug
+bindings and 210 Windows delivery inputs resolve within canonical media; the delivery closure
+totals 443,943,206 bytes. Six delivery keys are new, no old key is removed, and only the existing
+world/catalog payloads change. The generated public projection contains 2,879 rows.
+
+With producing checkout scratch unavailable, the actual `OpeningNewGameReader` and
+`DisplayCatalogReader` accept the published pair: 57 maps, 29 encounters, 2,444 texts, 207 names
+and zero catalog diagnostics; ordinary `GameSession.Start` also accepts it. The previous 2,387
+text rows and 206 names retain their values and order. Publication reuses the accepted final
+candidate's behavior and native evidence below; it is not another native run, Windows export
+or installation into the player's running session.
+
+Rollback restores both `battle27-v1` gameplay and `campaign-zh-cn-battle27-v1` catalog with their
+metadata projection. That predecessor lacks Map47/Battle28 and cannot restore a save made there.
+Keep both roles together. Tristan town admission, natural whole-campaign travel, hardware and
+human audiovisual equivalence remain outside this acceptance.
 
 ## Engine and persistence contract
 
@@ -259,7 +286,7 @@ live-inspection-build, h4-comparison-build and research-public, with zero unclas
 The registry edit adds only the exact producer name; it changes no research execution semantics.
 All selected local builds/public checks pass. H4 was compiled only; no H3/hardware run or full research
 suite was launched. The earlier complete engine result remains valid; no engine code changed after it.
-CI's actual job results belong to the Draft PR check records; local success is not a claim of CI success.
+CI's actual job results belong to the accepted implementation PR check records; local success is not a claim of CI success.
 
 The final comparison receipt is ignored `local/issue2532-implementation/final-comparison.json`;
 `compare-final.py` reproduces the direct comparison while these review inputs are retained.
@@ -289,7 +316,8 @@ through independent review. Native09 evidence lives in the owned external `nativ
 subdirectory: `prelaunch.json`, `observations.jsonl`, `voice71-summary.json`, settings/stdout/stderr.
 The ignored `launch-native09.py` explicitly selects `candidate-final-fresh`; `native09-drive.py`
 uses ordinary battle/story/menu input and sequence-based audio observation. All processes/listener
-are released; main-gate owns cleanup after independent acceptance. Publication remains a separate slice.
+are released; main-gate owns cleanup after independent acceptance of the implementation and
+[published pair](#formal-selected-pair). The portable producer recipe remains after scratch retirement.
 
 The supplementary change is documentation only (this owner, asset inventory and the existing flag
 summary sentence). Direct link/scope checks and `git diff --check` apply; the original implementation

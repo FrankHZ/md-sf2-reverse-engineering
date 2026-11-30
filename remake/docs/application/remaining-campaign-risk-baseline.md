@@ -3,13 +3,14 @@
 The first fork now supports two usable returns. Players can visit Elven Village before clearing Battle19, or win Battle19 and save on the overworld. Both branches can walk west to the [Harpy Pond bank saves](harpy-pond-approach.md). Both continue through [Battle20 and Elric’s recruitment](battle20-elric.md) to a usable Map51 save and through the [Fairy Cave passage](fairy-cave.md) to the [Battle21 victory save on Devil’s Tail](battle21-devils-tail.md). [Campaign feature trace](../capability-status.md#campaign-feature-trace)
 
 The current milestone under [the remaining campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818)
-is [Battle27 and the Map74 west bridge approach](battle27-tristan-approach.md#formal-selected-pair).
+is [Battle28 and Tristan's doorstep](battle28-bridge.md#formal-selected-pair).
 The selected pair extends the [Pacalon visit](pacalon-first-visit.md) through ordinary north
-scroll, Battle27, victory, Mithril Search and usable Map74 at (49,31). Controlled native and
+scroll, Battle27, Mithril Search, Battle28, its retained bridge visit and the east exit to Map74
+at (53,31), then walking to (52,21). Controlled native and
 current-format cold Continue evidence do not establish natural full-campaign travel. Rigor
 remains **High** across encounter initialization, staged dialogue, resources and persistence.
-The next passage is [Battle28 / #2532](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2532);
-Tristan doorstep acceptance remains dependent on the bridge handoff.
+The next passage is [Tristan / #2531](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2531);
+town admission and the later cave passage have not been accepted.
 The [Stage1 audit](../evidence/creed-stage1-engine-save-audit.md)
 retains the earlier assessment; the chapter owners record the consumed repairs and bounded results.
 The chapter owners track optional branches and human acceptance separately from progression.
