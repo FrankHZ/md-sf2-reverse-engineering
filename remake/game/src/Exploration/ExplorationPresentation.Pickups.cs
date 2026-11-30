@@ -53,7 +53,7 @@ internal sealed partial class ExplorationPresentation
     }
 
     private bool LayerCoversPickup(Rect2 star, ExplorationState world, ExplorationMapVisual visual,
-        Rect2I area, Vector2 origin, MapOverlayOffset offset, bool overlay, bool highOnly, Rect2I? repeatEdges = null)
+        Rect2I area, Vector2 origin, MapOverlayOffset offset, bool overlay, bool highOnly, Rect2I? repeatEdges = null, Rect2I[]? excludedSource = null)
     {
         const int cell = WorldViewportLayout.SourceCell;
         const int pixel = WorldViewportLayout.PixelScale;
@@ -65,7 +65,7 @@ internal sealed partial class ExplorationPresentation
             for (int x = (int)start.X; x < end.X; x++)
             {
                 var (sourceX, sourceY) = WorldViewportLayout.SampleCell(x, y, offset, repeatEdges);
-                if (LayerBlock(world.Layout, sourceX, sourceY, overlay) is not { } block) continue;
+                if (LayerBlock(world.Layout, sourceX, sourceY, overlay, excludedSource) is not { } block) continue;
                 var blockTop = (new Vector2(x, y) * cell - origin) * pixel;
                 Bitmap? ink = null;
                 for (int tile = 0; tile < 9; tile++)

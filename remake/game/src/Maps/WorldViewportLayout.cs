@@ -80,6 +80,28 @@ internal sealed class WorldViewportLayout
         ? origin * new Vector2(area.ParallaxAX, area.ParallaxAY) / 256 + new Vector2(area.ForegroundX, area.ForegroundY) * SourceCell
         : origin * new Vector2(area.ParallaxBX, area.ParallaxBY) / 256 + new Vector2(area.BackgroundX, area.BackgroundY) * SourceCell;
 
+    // The packed layout can contain another area's main plane beside stationary
+    // rear-plane art. A sibling outside the source camera's reach belongs to its
+    // own room even when the wider presentation can address those layout cells.
+    internal static Rect2I[] PackedRearRooms(ExplorationState world, LogicalView? view)
+    {
+        if (view is not { Area: { Layer: not 0, AutoscrollBX: 0, AutoscrollBY: 0 } area } ||
+            view.DisplayArea != area || world.Definition.ViewAreas.Count < 2 ||
+            (area.ParallaxBX == 256 && area.ParallaxBY == 256))
+            return [];
+
+        Vector2 frame = LogicalHalfFrame * 2;
+        Vector2 first = new Vector2(area.MinX, area.MinY) * SourceCell;
+        Vector2 last = (new Vector2(area.MaxX, area.MaxY) * SourceCell - frame).Max(first);
+        Vector2 begin = (Plane(first, area, false) / SourceCell).Floor();
+        Vector2 end = ((Plane(last, area, false) + frame) / SourceCell).Ceil();
+        Rect2I sourceReach = new((Vector2I)begin, (Vector2I)(end - begin));
+        return world.Definition.ViewAreas.Where(other => other != area)
+            .Select(other => new Rect2I(other.MinX, other.MinY, other.MaxX - other.MinX + 1, other.MaxY - other.MinY + 1))
+            .Where(other => !other.Intersects(sourceReach))
+            .ToArray();
+    }
+
     internal static Vector2 LogicalPlane(LogicalView view, bool foreground) => foreground
         ? new Vector2(view.AX.Position, view.AY.Position) / 16
         : new Vector2(view.BX.Position, view.BY.Position) / 16;
