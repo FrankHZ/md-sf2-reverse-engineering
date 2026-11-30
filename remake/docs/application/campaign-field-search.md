@@ -200,7 +200,21 @@ the earlier chapter selection would discard later mounted content. The candidate
 only the three Search objects and adds their pinned source provenance to `world.json`.
 It shares the other 172 immutable gameplay members through hard links. It uses the selected
 Chinese catalog with 2,383 messages and 204 names. The production reader admits all 27
-encounters, including Battle44. Media selection is a separate main-gate decision.
+encounters, including Battle44.
+
+**Confirmed (published input admission).** The current gameplay selection is `field-search-v1`.
+Its 173 files match the accepted candidate byte for byte. The changed `world.json` is an independent
+file; 172 unchanged members link only to the retained canonical `elven-village-v1` predecessor.
+Opening, entry and the `campaign-zh-cn-elven-village-v1` catalog are unchanged. All 12 Debug inputs
+and 200 Windows delivery inputs resolve under canonical media; only the world payload changes.
+The 2,855 public media rows are byte-identical because no visual or audio binding changes.
+With the task candidate directory temporarily unavailable, the production reader accepted the
+published world and catalog, restored the actual native v6 slot, matched its full gameplay payload,
+and completed two empty menu Searches without changing the slot. This is published-input admission,
+not another native run or a Windows export. The cold native Search boundary below remains open.
+To roll back, restore the prior gameplay selection and its matching metadata; the retained
+`elven-village-v1` remains readable, but its Map27/Map68 Search omission returns. The other three
+roles need no rollback. Player installations and running sessions are not upgraded by selection.
 
 ### Observation and reproduction
 
