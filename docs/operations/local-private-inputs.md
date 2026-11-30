@@ -297,6 +297,7 @@ owns media subdirectories, publication write ownership and the pilot-to-cutover 
 | `local/shared/packages/<role>/<version>/` | Closed Windows delivery and other operator publications outside the canonical media root. |
 | `local/shared/toolchains/` and `local/shared/dotnet-cli-home/` | Selected installations, required distributions and SDK-owned CLI state. Keep the existing root contracts and update their configured selections together. |
 | `local/player-data/` | Operator-owned writable save roots and their backups. Keep real namespaces, settings and backups separate from installed builds and disposable saves. |
+| `local/retained/<owner>/<case>/` | Explicitly retained private diagnostics or unresolved reproduction material, separate from disposable runs. Name the custodian, purpose and release condition in the existing owner/handoff; not a general archive or a way to evade cleanup. |
 | `local/runs/<owner>/<run>/` | Main-gate review and cleanup scripts/receipts, plus explicit external namespaces for runs and disposable saves that must sit outside Git. Each run has one owner and its own directory; other worker scratch stays in that worker's checkout. Follow the [cleanup lifecycle](github-project-governance.md#worktree-selection-and-retirement). |
 
 The operator root and a Git checkout are different roots: `local/runs/` in this table is
@@ -305,6 +306,27 @@ configuration or an explicit absolute run root, never from the caller's current 
 the destination and cleanup owner in the dispatch or existing run note before creating outputs.
 An external path does not make a disposable run permanent; do not move all worker scratch there
 or archive it there merely to empty a worktree.
+
+Material explicitly selected for retention leaves `runs/` for `local/retained/` after its consumers
+have stopped or their references have been safely updated. Record the old-to-new location and update
+the maintained reproduction entry; historical acquisition paths inside raw records remain historical.
+Keep the exact files unchanged during relocation. A retained case requires its own release decision;
+routine run cleanup does not delete it. Real saves and registered immutable fixtures remain under
+`player-data/` and their existing owners, not this diagnostic retention area.
+
+The `runs/` parent is shared only for placement, never for concurrent writes to the same run. Use
+an assigned task namespace such as `local/runs/issue-N/<run>/`; main-gate uses its own task namespace
+for review and cleanup. A worker can create distinct child runs within its dispatched namespace
+without asking for each directory, within the existing purpose and resource budget. It cannot
+borrow another task's directory, overwrite an earlier run, or promote that directory into a durable
+input. Keep reusable immutable fixtures and real player data in their registered roots above.
+
+Pass absolute output, disposable save, log and TEMP paths to consumers. A cold continuation may
+reuse its explicitly assigned journey save namespace, but each process has separate logs and TEMP.
+Record run paths, purpose, consumer/process state and release conditions in the existing handoff;
+no new registry or per-file manifest is required. Follow the
+[external-run lifecycle](github-project-governance.md#external-run-ownership-and-cleanup) for ownership
+transfer, preservation through review, main-gate deletion and empty-parent cleanup.
 
 Use an existing role directory when possible. Keep independent repositories outside removable
 worktrees, preserve Git metadata and local-only files, and verify the expected commit and working

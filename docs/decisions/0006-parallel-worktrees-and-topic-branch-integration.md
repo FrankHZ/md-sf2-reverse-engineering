@@ -18,10 +18,14 @@ neither implies permission to recreate dependencies or delete retained local evi
 
 Run at most one active Phase 2 research write lane and one active design-synthesis write lane by default.
 The research lane follows [ADR 0018](./0018-astra-role-routing-trial.md): its assigned Issue executor
-may execute directly; only explicitly bounded reverse-engineering subtasks use Terra. Independent acceptance
-remains. The design lane may concurrently explain accepted evidence from `main`, but it cannot alter or
-promote research findings, schemas, fixtures, manifests, extractors, or evidence-bound subsystem design
-contracts without a separately assigned research slice and declared merge dependency.
+may execute directly; authorized bounded subtasks use the current task-based model routing. Independent
+acceptance remains. The design lane may concurrently explain accepted evidence from `main`. A new
+research finding or executable evidence change requires explicit ownership and its affected research
+checks; use a separate research slice and merge dependency when it is independently scoped work.
+A factual correction supported by existing evidence may stay in the authorized slice under the
+[evidence-conflict workflow](../operations/github-project-governance.md#resolve-evidence-conflicts-before-product-choices).
+Main-gate coordinates any added paths and competing owners before editing. Neither a document's
+research classification nor a corrected accepted sentence alone requires a new Issue or user approval.
 
 Parallel writers never share a worktree. Every slice declares owned files, shared-file needs, acceptance
 commands, and branch dependencies. Aggregate files and registries receive one branch owner per change.
@@ -67,10 +71,9 @@ hotspot.
 The research/design evidence rules below do not impose engine or documentation-only gates. Those
 follow [current scope](../../remake/docs/development-and-verification.md#scope), including the user
 policy for engine unit tests, direct verification, and legacy-test retirement.
-[Current M0](./0019-state-and-content-driven-remake-engine.md#current-m0-implementation) implements
-consumed mechanics and scoped CI/local selection. M1 adds common-session authored battles and
-isolates legacy reference consumers. Private battle/program migration and accepted 8C/H4 remain
-incomplete; main-gate owns remote required-check configuration and independent integration.
+[ADR 0019](./0019-state-and-content-driven-remake-engine.md#current-m5-implementation) owns the current
+engine and retired reference-runtime boundary; do not use old milestone prerequisites to gate a new
+slice. Main-gate owns remote required-check configuration and independent integration.
 
 Research evidence branches use `uv run sf2 verify` plus the owning narrow H2/H3 command. A design-
 synthesis-only change uses direct document/link checks and, when its changed traceability needs it,
@@ -121,8 +124,9 @@ where the dependency boundary is demonstrable; all ambiguous or executable delta
 ## Consequences
 
 - Ordinary agent work no longer commits directly to `main`.
-- A delegated research worker does not stage, commit, branch, or push; its root accepts on the research topic
-  branch.
+- A bounded delegated research subtask does not stage, commit, branch or push; its root accepts on the
+  research topic branch. An independently assigned Issue executor delivers its committed Draft PR under
+  project governance; it still cannot independently accept or merge its own work.
 - Design synthesis can progress beside research but consumes accepted evidence by default.
 - Branches may require a final rebase and correction when shared contracts changed while they were open.
 - A design-only `main` advance does not discard an otherwise applicable passing research full gate.

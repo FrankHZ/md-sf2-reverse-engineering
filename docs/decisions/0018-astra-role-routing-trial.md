@@ -47,9 +47,13 @@ the user-selected reassessment model is `gpt-6-astra` / `high`, in the same task
 applicable constraints and the current result. This exception does not change the ordinary worker
 default or the engineering-reasoning escalation above.
 
-At dispatch, main-gate requests the selected model and supported reasoning level through the
-task-creation tool instead of inheriting an application default. Record the request and any override
-reason in the current Issue handoff. Respect the callable tool's current choices and constraints.
+At dispatch, use the preferred model and reasoning level only when the callable tool and human
+authorization permit that selection. If the tool requires an explicit human model choice and none
+was supplied, omit the model override and use the user's configured application default. Repository
+defaults are routing preferences, not permission to bypass tool constraints. An unavailable override
+or unobservable host setting alone does not block an otherwise authorized dispatch. Record the
+requested setting, actual setting when observable, and any selection limit in the existing handoff;
+do not claim that a prompt asking for a model proves which model ran.
 Apply an escalation through a supported continuation of the same task. Preserve the checkout,
 commits, completed checks and failures. Repeat a check or acquisition only when its evidence needs
 renewing under the existing verification rules. Confirm the requested setting with tool or host

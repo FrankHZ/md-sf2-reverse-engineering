@@ -1,6 +1,6 @@
 # Map3 commission Save and Continue
 
-The [High-rigor persistence agreement](../application/opening-session-lifecycle.md#implemented-savepoint-boundary)
+The [current persistence agreement](../application/opening-session-lifecycle.md#unified-settled-field-snapshots)
 owns this field recovery boundary. This observation concerns remake savepoints, not original SRAM.
 Use the existing private content/tool selections, owning isolated worktree and a fresh `issue1711-*`
 save namespace under the configured external save root. Preserve player saves, preferences, instances
@@ -202,7 +202,7 @@ The root desktop's retained copy also matched, without establishing that Save wa
 An initial desktop-controller assertion wrongly
 required Y28 after Left; actual tile(25,29) matched both root failure receipts. That preparation failure
 ended with controller-forced124 before Quit, and is retained separately from game exits. The successful
-repeat changed only that assertion. The private operator evidence under `local/runs/diagnostics/native-quit-v1/ordinary-controls`
+repeat changed only that assertion. The private operator evidence under `local/retained/diagnostics/native-quit-v1/ordinary-controls`
 contains the exact scripts, exit-only diff, native receipts, read-only snapshots and reproduction report;
 the original failing driver, all three earlier root failures and both new root controls remain intact.
 The root desktop preparation failure supplies no independent ordinary-Quit acceptance; the earlier
@@ -252,7 +252,7 @@ The recorded native process handle, rather than the debugger exit code, owns the
 Debugger timing/heap effects remain part of this observation's boundary.
 
 The one private dump is 1,469,930,520 bytes; observed target private memory peaked near 1.12 GiB.
-Its registered location is the operator’s private `local/runs/diagnostics/native-quit-v1/finalizer` tree.
+Its registered location is the operator’s private `local/retained/diagnostics/native-quit-v1/finalizer` tree.
 Adjacent `matching-product` and `original-failures` hold the matching product modules, comparison seed
 and original observations. Paths embedded in acquisition records describe the original host layout.
 The two acquisitions plus small tools/receipts stayed below the 2 GiB new-output budget and left
@@ -436,7 +436,7 @@ dump was taken or copied, and neither this success nor the already-included upst
 #1716. The first pair is preserved, not replaced by a retry-until-green result.
 
 The original input observations and bounded controllers are retained under the private operator
-`local/runs/diagnostics/native-quit-v1/input-comparison` directory. The tracked diagnostic project
+`local/retained/diagnostics/native-quit-v1/input-comparison` directory. The tracked diagnostic project
 and pinned upstream revision identify the source. The initial estimate was under 200 MiB total new output,
 with one process at a time and O(three input events); observed package/build/source/log output was
 about 140 MiB. Runtime concurrency deviated as recorded above. The project README gives standalone
