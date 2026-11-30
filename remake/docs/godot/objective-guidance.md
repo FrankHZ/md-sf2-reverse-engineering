@@ -290,7 +290,8 @@ Its three cases are:
   shortcut, same-map tunnel/kitchen transition and menu reading. No battle replay or fake door copy.
 - `voyage`: exact copy of the retained real Map58 save into a fresh disposable namespace; ordinary
   Continue compares all saved progress at attach; actual reverse tower/castle/quake/dock route,
-  repeat visits, No/cancel/Yes, boarding and usable Map14 with the previous goal cleared. Source slot unchanged.
+  repeat visits, No/cancel/Yes and boarding. At Map14 read the cabin objective in the root menu
+  and after the first ordinary step. The copied Map58 slot stays byte-identical.
 
 Load the owning checkout’s ignored environment and select its accepted ordinary world/scene. Set
 `SF2_SAVE_ROOT` outside checkouts and a fresh `issue1578-*` `SF2_SAVE_NAMESPACE`, an explicit fresh

@@ -179,10 +179,12 @@ func voyage() -> void:
     var final := state()
     check(final.get("map") == "map-14" and 700 in final.flags and not 74 in final.flags and not 640 in final.flags,
         "actual boarding consumes departure and reaches damaged ship")
-    check(not guidance().get("visible", false) and guidance().get("objectiveKey") == null, "boarding removes all previous guidance")
-    await read_goal(false)
+    check(guidance().get("visible", false) and guidance().get("objectiveKey") == "guidance.help-ship-crew",
+        "the cabin objective replaces the dock objective after boarding")
+    await read_goal(true)
     await key(KEY_DOWN); await settle("ship-control")
-    check(not guidance().visible and state().get("failure") == null, "successor remains playable without old goal")
+    check(guidance().get("visible", false) and guidance().get("objectiveKey") == "guidance.help-ship-crew" and
+        state().get("failure") == null, "the cabin objective remains visible after the first step")
     check(FileAccess.get_file_as_string(slot_path) == save_bytes, "ordinary route never overwrites copied Map58 slot")
     snap("boarded-and-cleared")
 
