@@ -64,6 +64,57 @@ now connects admitted Use/Give/Equip/Drop with source caller rules, nested cance
 return. Wider item/equipment effects remain unsupported. The [Willard chapter](willard-burrow-battle23.md)
 owns the actual Map27 cave and Battle23 continuation.
 
+## Sprite delivery on the repeat walk
+
+**Confirmed in the remake (#2502):** The first leftward step onto (14,21) from (15,21)
+can run the worker's ring scene and set F780. On the next approach, F780 sends the zone
+callback straight to return, but the shared zone dispatcher has already installed the
+player's initialization actions. The zone-arrival service can start their sprite refresh
+on its final movement tick. The previous handoff discarded the action before it could
+consume the sprite receipt. When presentation then acknowledged the requested generation,
+the request and ready values matched but the pending flag still blocked field input.
+
+The ordinary zone-arrival wait now retains the player action until it receives and
+consumes the matching sprite receipt. A missing, stale or duplicate receipt cannot
+release the wait. The same field-control handoff then removes the completed action.
+The same arrival rule applies to other zones and leaves the first ring event's flag,
+dialogue and actor operations with their existing owners.
+
+To reproduce with the current selected campaign, declare a controlled Map22 start at
+(25,11), Up, with completed Desktop flags F522/F776/F777/F778, Peter and Oddler
+follower flags F67/F68 and F212/F779/F780 clear. Open the chest, take the stairs and
+secondary platform to the east guard, acknowledge 1803 and use the received Balloon
+from (35,24). Finish 1739 at landing, walk south to Y21 and west onto (14,21), then
+walk right and left back onto that tile. The first trip runs 1740/1741 and hides the worker
+once. Verify another ordinary Right step reaches (15,21), with the flag and consumed
+inventory unchanged. For the skip comparison use a fresh Cancel on 1740 and leave the
+movement commands the same. The small engine regression
+`DirectZoneReturnWaitsForItsPlayerInitSpriteToBeConsumed` holds the presentation
+receipt beyond arrival and checks stale, matching and duplicate replies separately.
+
+The selected-world engine route confirmed that ordinary acknowledgement and segment
+skip each restore control on the repeat step and keep F779/F780 and balloon custody.
+The receipt was deliberately held to reproduce the timing in the engine. The player
+incident reported request 8; the controlled test reproduced the same state with
+request 3. The original hardware timing remains **Unknown**.
+
+**Confirmed in Godot:** The full Debug route opened the chest twice, held one balloon,
+and used it once from the ordinary item menu. It continued through 1739, 1740 and 1741
+with Confirm. The skip comparison started a fresh admitted Map26 visit at (26,14) with
+F779/F780 clear, ran the same landing init, and used the mapped Escape press, repeat
+and release at 1740. The held input barrier cleared without opening the menu.
+In both routes, the second arrival at (14,21) mounted sprite request 3 and cleared
+the wait. Another Right reached (15,21) with the same flags, balloon count and gold.
+After the skip, the player sprite drew at the recovered input and the worker stayed
+hidden. Both instances exited through the ordinary Quit menu.
+
+Use `debug_dev.py --campaign-field` with the controlled predecessor and no program or
+entity-phase overrides. The full route crosses the primary and secondary layers on its
+way to the guard. A fixed walking route initially met a moving resident near (16,15);
+the accepted route passed south via Y16. The port's direct story Back did not request
+skip, so the comparison sent the bound Escape key to the already running isolated
+window. Ordinary Quit reported two remaining ObjectDB instances at exit.
+
 ## Persistence and onward play
 
 The `floor-world` recipe accepts settled Map26 input after779 at a supported ordinary position.

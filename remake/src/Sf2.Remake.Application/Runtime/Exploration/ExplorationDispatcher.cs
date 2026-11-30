@@ -325,8 +325,12 @@ internal static class ExplorationDispatcher
                         {
                             string caller = current.Story.EventCaller is ItemEventContext ? "item-event" : "zone";
                             current = Service(definition, current, observations, caller + "-return-service");
-                            var motion = current.Exploration!.PlayerEntity.Motion;
-                            if (motion.X == motion.XDestination && motion.Y == motion.YDestination)
+                            var player = current.Exploration!.PlayerEntity;
+                            var motion = player.Motion;
+                            // The arrival service can issue the zone init's sprite request on
+                            // its last movement tick. Keep the action alive to consume its receipt
+                            // before the field handoff replaces the player's script.
+                            if (!player.WaitingForSprite && motion.X == motion.XDestination && motion.Y == motion.YDestination)
                             {
                                 current = ProgramRunner.Commit(current, current.Active, current.Story.Copy(null,
                                     clearEventCaller: true, entityServices: current.Story.EventCaller is ItemEventContext ? true : null),
