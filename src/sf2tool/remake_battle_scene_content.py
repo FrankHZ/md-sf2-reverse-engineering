@@ -206,7 +206,7 @@ def build(
     rom_path: Path, upstream: Path, output: Path, battle: int = 1, selection: Path | None = None,
     scratch_root: Path | None = None,
 ) -> dict:
-    if battle not in (*range(1, 27), 44):
+    if battle not in (*range(1, 28), 44):
         raise ValueError("unsupported battle-scene selection")
     root = repo_path("")
     output = output.resolve()
@@ -621,6 +621,8 @@ def build(
     }
     if battle >= 3:
         text_ids.update((306, 338, 354))
+    if battle == 27:
+        text_ids.add(278)
     texts = {
         str(int(line[:4], 16)): line[5:]
         for line in script.splitlines()
@@ -749,6 +751,7 @@ def add_field_death(
             "battle-24",
             "battle-25",
             "battle-26",
+            "battle-27",
             "battle-44",
         )
         or "fieldDeath" in scene
@@ -801,6 +804,7 @@ def add_field_death(
         "battle-24",
         "battle-25",
         "battle-26",
+            "battle-27",
         "battle-44",
     ):
         battle = int(scene["encounter"].split("-")[1])
@@ -918,7 +922,7 @@ if __name__ == "__main__":
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--battle", type=int, choices=(*range(1, 27), 44), default=1)
+    parser.add_argument("--battle", type=int, choices=(*range(1, 28), 44), default=1)
     parser.add_argument(
         "--field-death-base",
         type=Path,

@@ -170,6 +170,7 @@ internal sealed partial class BattleSceneView : Control
             if (_debuff.Active && state.Phase is BattleScenePhase.Reward or BattleScenePhase.End) _debuff.Reset();
             var preparedResources = state.AttackAnimationSelector switch
             {
+                12 when state.IsFlameBreath => KiwiBreathEffect.Resources,
                 76 when state.IsMonsterBreath => KiwiBreathEffect.Resources,
                 22 or 54 => AquaEffect.ResourcesFor(state.AttackSpell!.Spell.Level),
                 1 => AttackSpellView.BlazeResources,
@@ -184,7 +185,7 @@ internal sealed partial class BattleSceneView : Control
             if (state.AttackAnimationSelector is 22 or 54 && Content is { } aquaContent &&
                 preparedResources!.Any(aquaContent.Rasters.ContainsKey) && !preparedResources!.All(aquaContent.Rasters.ContainsKey))
                 throw new InvalidOperationException("aqua-original-group-incomplete");
-            if (state.IsMonsterBreath && Content is { } kiwiContent &&
+            if (state.IsFlameBreath && Content is { } kiwiContent &&
                 KiwiBreathEffect.Resources.Any(kiwiContent.Rasters.ContainsKey) && !KiwiBreathEffect.Resources.All(kiwiContent.Rasters.ContainsKey))
                 throw new InvalidOperationException("kiwi-original-group-incomplete");
             _preparedAttackSpell = preparedResources is not null &&
@@ -556,7 +557,7 @@ internal sealed partial class BattleSceneView : Control
                 _blastSoundPlayed = true;
                 _audio?.PlayBattleEffect(114);
             }
-            if (!_castSoundPlayed && state.AttackAnimationSelector is not (22 or 54 or 76) && _elapsed >= _attackSpellStart)
+            if (!_castSoundPlayed && state.AttackAnimationSelector is not (12 or 22 or 54 or 76) && _elapsed >= _attackSpellStart)
             {
                 _castSoundPlayed = true;
                 _audio?.PlayBattleEffect(77);
@@ -640,7 +641,7 @@ internal sealed partial class BattleSceneView : Control
         }
         if (state.AttackSpell is { } attack)
         {
-            if (state.IsMonsterBreath && state.Phase == BattleScenePhase.ActionMessage)
+            if (state.IsFlameBreath && state.Phase is BattleScenePhase.ActionMessage or BattleScenePhase.SpellCost)
                 return LocalizedMessage("battle.scene.flame-breath", ActorName(state.Actor));
             if (state.UsesAttackItem && state.Phase == BattleScenePhase.ActionMessage)
             {

@@ -1,22 +1,22 @@
 # Battle27 and the Tristan approach
 
-## Phase A agreement
+## Implementation agreement
 
 High rigor for [#2530](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2530)
 under [#1818](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818).
 One journey crosses retained overworld state, enemy action selection, scene delivery, outcome and
 save. The existing [campaign agreement](remaining-campaign-risk-baseline.md) and
 [capability trace](../capability-status.md#campaign-feature-trace) place ordinary play through
-[drought Pacalon and Map71](pacalon-first-visit.md). Phase A authorizes this document and read-only
-checks. Phase B needs a new path and resource assignment. Selection and publication remain with main-gate.
+[drought Pacalon and Map71](pacalon-first-visit.md). The assigned implementation extends a private
+candidate through Battle27, usable Map74, Mithril and the west bridge approach (49,31).
+Selection and publication remain with main-gate; this candidate does not replace selected media.
 
-**Decision before Phase B.** Finish Battle27 through ordinary victory, usable Map74 and the west
+**Accepted endpoint.** Finish Battle27 through ordinary victory, usable Map74 and the west
 bridge approach first. The requested Tristan doorstep needs a bridge handoff or independent evidence
 of a legal bypass. Keep the doorstep acceptance open and sequence the existing
 [#2532 bridge slice](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2532) ahead of that
 claim if the bridge remains the chosen route. This leaves [#2531 Tristan town](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2531)
-and its cave-to-Battle29 route independently scoped. Main-gate must reconcile the #2530 endpoint
-and #2532 ownership before anyone opens the bridge route.
+and its cave-to-Battle29 route independently scoped. F428 and bridge geometry remain intact.
 
 ## Selected inputs and actual entry
 
@@ -26,7 +26,8 @@ This base includes the accepted #2529 [chapter implementation checks](../../../d
 at [SF2DISASM master c834c652](https://github.com/ShiningForceCentral/SF2DISASM/tree/c834c652b6862bc5679fd7f69a38a7093206efc6).
 The registered 2,097,152-byte USA ROM passed the manifest digest. The header and computed checksums both read 8921.
 The registered canonical import reports the same source and ROM identity. The pinned tree carries the terrain incbin request. Its payload comes from the ROM split. These checks establish
-input identity, table facts and consumer shape. Native control and presentation are **Unknown**.
+input identity, table facts and consumer shape. Candidate runtime results are recorded below;
+they do not establish original hardware behavior or natural full-campaign reach.
 
 | Role | Selected revision | Actual selected consumer inputs |
 | --- | --- | --- |
@@ -112,19 +113,19 @@ encounter acceptance and needs a separate explicit fidelity decision before any 
 · [Physical and equipment bindings](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs)
 · [Enemy healing and attack selection](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemySpellDecision.cs)
 
-**FLAME is a blocker beyond the row pin.** Pinned `getnextuseableaiaction.asm:GetNextUsableAttackSpell`
+**FLAME requires its own action consumer.** Pinned `getnextuseableaiaction.asm:GetNextUsableAttackSpell`
 admits the unconfused enemy's TYPE_ATTACK entry. The muddled list excludes it.
 `determinebattleaction.asm` takes the ordinary spell/physical draw path, with the no-draw selector
 reserved for AQUA1. `spelldefs.asm` gives FLAME17 rank 1, 0 MP, range 1–1, radius 0, power 16,
 FIRE element, selector 12 and no AFFECTEDBYSILENCE. `castspell.asm:spellEffect_FlameBreath` uses
 the damage consumer with a 1/16 critical draw. `createbattlescenemessage.asm` selects 278.
 Present FLAME as a learned enemy cast using that action's damage/MP/LastTarget rules. The Kiwi
-physical conversion has its own rate, target semantics and selector 76. Current first failures
-are `source-prowess`, then the packed-book guard and attack-family whitelist. The spell binder,
-effect limits and silence policy need coordinated changes. The Wyvern body and original raster,
-rank-1 breath scene, message and animation resources need actual consumption. The existing Kiwi
-v3 renderer is evidence for the shared tile family and adapter structure. Rank-1 timing, graphics
-placement and audio delivery are **Unknown** until prepared and observed.
+physical conversion has its own rate, target semantics and selector 76. The implementation admits
+the exact poison/counter tuple, rank-1 packed book and enemy attack family, retaining range,
+cost, silence and muddled-side boundaries. It reuses the breath raster family with variation 1
+(selector 12), instead of Kiwi's variation 3 (selector 76). Playback uses the source-derived
+mouth, mirrored enemy direction and `(323 + 2 * variation) / 60` duration. These are remake
+playback operands; hardware timing and real-device audio fidelity remain **Unknown**.
 [Attack binding](../../src/Sf2.Remake.Content/Scenarios/PrivateAttackSpellBindings.cs)
 · [Book guard](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs)
 · [Spell effect](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2AttackSpellAction.cs)
@@ -147,7 +148,7 @@ placement and audio delivery are **Unknown** until prepared and observed.
 · [Battle save route](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSaveStory.cs)
 · [Display catalog consumer](../../src/Sf2.Remake.Content/Localization/DisplayCatalogReader.cs)
 
-## Proposed write paths and delivery order
+## Implementation ownership and integration order
 
 1. **Authorize the encounter mechanics together.** Use `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs`
    and `remake/src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs` for the exact poison/counter
@@ -183,8 +184,8 @@ placement and audio delivery are **Unknown** until prepared and observed.
    `remake/docs/content/metadata/{selection.json,current-media.tsv}` and the accepted status
    update in `remake/docs/capability-status.md`. Coordinate flag lifetime evidence in
    `remake/docs/content/campaign-flags.md` and resource ownership in
-   `remake/docs/content/asset-inventory.md` with their owners. The Phase A document remains the sole tracked
-   change here. Keep Tristan population, Battle28/29/32 implementation, rainy Map78, extended
+   `remake/docs/content/asset-inventory.md` with their owners. Keep Tristan population,
+   Battle28/29/32 implementation, rainy Map78, extended
    equipment systems and HD asset production outside the Battle27 write assignment.
 
 ### Consumers and native checkpoints
@@ -207,7 +208,7 @@ placement and audio delivery are **Unknown** until prepared and observed.
   with direct payload comparison.
 - Reuse the owned Debug process and its normal input and observation port. First witness Pacalon
   departure → retained north scroll → ordinary zone → three acknowledged zh-CN boxes and usable
-  first turn. Use Original there and check fallback under the default presentation in the
+   first turn. Check Original fallback under the default presentation in the
   focused enemy scene sample. Before that run, parse the observer and verify numeric normalization, device input mapping and
   current input ownership. Observe scene, input and errors without screenshots.
 - Continue a legal battle to an ordinary row0 kill with other enemies still alive, then the
@@ -242,7 +243,7 @@ storage before writing. No export or extra publication copy is in this budget. T
 in the selected payload plus bounded scene raster decode/serialization. Measure a single scene
 and map before publishing or expanding. Phase A read-only audit took about 1.4 s with 242 MB
 traced Python allocations. The initialization, evidence and compiled planner checks use a small
-local receipt. Phase A stops at static admission analysis and document checks.
+local receipt. Stop after freezing the implementation Draft; selection is a separate assignment.
 
 ## Reproduction
 
@@ -259,5 +260,125 @@ one-off replay and reduced receipt are retained with the assigned worktree's Pha
 
 After the direct document and link checks, run
 `uv run --locked sf2 verify plan --base origin/main --head HEAD` against the clean committed head.
-Use the actual scoped CI result for independent review. Freeze Phase A pending main-gate's
-decision and the next dispatch.
+Use the actual scoped CI result for independent review. The implementation's narrow gates and
+candidate observations follow. No normal/full research aggregate is implied by this engine slice.
+
+## Current implementation and candidate verification
+
+**Confirmed in the remake.** `remake_battle27_content` adds Map74, replaces only Map71's north
+frontier, appends the Battle27 encounter, and extends the paired catalog from the registered full
+text/name authority. It consumes the existing encounter, map, source-program, raster and package
+helpers. Original source bodies and translations stay in ignored local output. Old encounter
+ordinals, package identity, F762 village, B44, Search placements and item-purpose rows are retained.
+Direct comparison preserved all 55 previous maps except the one declared warp, 1,395 programs,
+27 encounters including the primary, 172 other files, 2,383 catalog texts and 204 names.
+The successor admits 56 maps and 28 encounters; four texts and two names are added.
+
+The capability tables above distinguish reused mechanisms, finite bindings and new mechanisms.
+Their binding requirements are implemented in this candidate. One additional **new mechanism** was
+found by actual consumption: BattleLoad followed by the nonempty source start program failed
+`field-text-context`. The previously selected start hooks were end-only. `BattleEntryProgram`
+now borrows a field projection of the already initialized combatants, using the shared
+`BattleFieldProjection` also consumed by `BattleDefeatedProgram`. Entry permits only explicitly
+merged text, camera, flag and finite control-flow instructions. It rejects actor/resource/lifecycle
+mutation, field movement and Save; the suspended battle remains the sole combat authority.
+Completion restores that battle once, merging text-service RNG only. Empty/seen introductions
+keep their existing path. Defeated programs retain their distinct death-position population,
+completed-world and post-action/death/result contract.
+
+The adapter switches only on typed `IsBattleEntryScene`, once outside layout-only redraw.
+It hides and disables the already prepared battle subtree, then returns the same view, session
+and resources through `EnterBattle/Attach`. It does not reuse the postbattle `retainBoard` release.
+Existing text input, entry skip, music and save consumers retain their ownership boundaries.
+
+### Bounded reproduction and actual results
+
+Load the lane configuration in the launching process. Prepare encounter 27 with
+`uv run --locked python -m sf2tool.remake_exploration_battles --upstream <registered-pinned-source> --rom <registered-rom> --battle 27 --output <scratch-encounter>`.
+Use `remake_battle_scene_content.build(..., 27, <pre-voyage-selection>)` and `add_field_death`
+to prepare its Original scene, then run:
+
+```text
+uv run --locked python -m sf2tool.remake_battle27_content
+  --base <selected-gameplay-directory> --upstream <registered-pinned-source>
+  --canonical <registered-canonical-import> --rom <registered-rom>
+  --encounter <scratch-encounter> --scene <prepared-field-death-scene>
+  --catalog <selected-display-catalog> --corpus <registered-full-text-jsonl>
+  --names <registered-name-jsonl> --output <fresh-lane-local-candidate>
+```
+
+Arguments above are one invocation, with paths resolved from the explicit checkout/configuration.
+Unchanged assets are linked read-only; world, Battle27 scene and paired catalog are independent
+writes. The retained candidate is 398,295,618 bytes; world is 113,588,655 bytes and scene is
+6,867,252 bytes. World reader headroom is 20,629,073 bytes. Actual production reader admission took
+about 2.8 seconds and about 1.03 GB peak working set. Lane logical inventory was about 1.39 GB
+including failures, builds, environment and retry. Native FLAME observation sampled 1,520,427,008
+bytes peak working set; compact external receipts remained below 16 MiB. No export was made.
+
+**Confirmed reproducibility:** the committed producer at
+`95e9c300248bf8c4fc9bfa6a9b4db20395c27990` was invoked once through the module command above
+with the same fixed predecessor, registered inputs and prepared encounter/field-death scene,
+targeting a previously absent `candidate-final-fresh` directory in the assigned lane scratch.
+It exited 0 in 3.02 seconds, with all copy, source and budget checks enabled and no post-build
+patch. Its report contains 14 new programs, 28 encounters, 2,387 catalog texts and 206 names.
+The complete relative file set and streaming byte comparison against the native-tested v2
+matched all 178 files and 398,295,618 bytes: no missing, extra or different files. World remains
+113,588,655 bytes, scene 6,867,252 bytes and catalog 238,520 bytes. Those three changed outputs
+are independent files, not links to the previous candidate or their registered inputs.
+The fresh directory is the delivery candidate; v2 remains the runtime byte witness and the
+rejected pre-deduplication world remains retained. Exact equality permits reuse of the existing
+reader, GameSession and native evidence without another run. Full-checkout logical inventory
+was 1,562,350,348 bytes before and 1,960,647,629 bytes after this fresh preparation, below 2 GiB;
+free space before preparation was 42,751,115,264 bytes. The private reproduction receipt records
+the exact command, commit, exit, file comparison and independent-file checks.
+
+The controlled predecessor is current-format Pacalon Map2 (21,30) Down, joined/active members
+0–11, source-initialized carried roster/loadouts, 5,000 gold and town refuge Map2. F399, F65/67/68,
+F451–476 and F501–526 are held; F530/F427/F477/F527 are clear. Initial controlled RNG inputs are
+305441741/305397760; ordinary world/text time remains natural. This is a legal controlled visit,
+not a claim that level-1 allies naturally finished the preceding campaign. South exits to Map71
+(22,16). Left twice, Up fifteen times, Left three times and Up scroll to Map74 (17,62); one more
+Up enters the zone. No load-time battle setter or flag bypass is used.
+
+| Boundary | Actual result and limit |
+| --- | --- |
+| Reader and all sixteen slots | Production `OpeningNewGameReader` mounted all maps/encounters/scenes; every real enemy AI produced a legal decision. Controlled actual FLAME/BLAST3/BLAZE3/AURA1 actions used 0/8/10/7 MP and selectors 12/69/65/shared healing. Actual Wyvern physical sampling exercised poison and 1/16 counter. Poison used the existing own-side physical rule against a surviving source enemy; counter used an opposing carried ally. This is changed-state rule coverage, not a natural confused turn claim. |
+| Ordinary native entry | Hidden silent Debug at 1920×1080, zh-CN and HD preference: three field texts 2658–2660, entity/camera/W1 projection, then round-1 Movement. A battle Save cold-continued the same saved actor (ally-11), accepted movement and re-saved. No F477 replay. |
+| Native fast entry | Actual mapped Escape at first text, with an unshown-desktop focused window. The prepared battle subtree was invisible and ProcessMode Disabled. Three W1 input/acceptance events; battle initialization, stage/resume and player-control each occurred once, same session, round 1/cursor 16 (ally-10). Natural polling/RNG differs from the ordinary run; no seed or queue equality was forced. Authored paired behavior tests hold actors, resources and queue constant across normal/skip delivery. |
+| Native FLAME | Current battle input changes only legal positions, cursor 27 and controlled main seed `8 * 0x9E3779B9 + 0x1234` modulo 2^32. Ordinary Stay permits the enemy turn. Observed selector 12, Chinese breath message, Wyvern26/0 Original body fallback under HD, breath animation/reaction, death/result delivery and subsequent ally-9 Movement. The caster retains 0 MP. |
+| Ordinary native victory | Controlled current battle places ally-10 at (15,20), row0 HP1; all sixteen enemies initially live. Ordinary Attack kills the leader while fifteen others live. The shared result returns to Map74 (16,60), clears F427, sets F527, retains F477/F428–430 and permits movement. No debug victory. |
+| Search and bridge boundary | Up 33 and Right 8 reach (24,27); face Right and ordinary Search obtains Mithril/F169. Ordinary traversal reaches (49,31). Right requests the unavailable Map47 frontier and returns control at (49,31); F428 stays set. Field Save cold-continued that visit, accepted Left/Right and re-saved. Tristan is not reached. |
+| Managed retreat/defeat | Production GameSession: EGRESS pays 8 MP, Wing consumes its carried slot, both return Map2 (41,10) Up with 5,000 gold. Ordinary Bowie loss returns the same refuge with 2,500 gold. F427/F477 survive and F527 remains clear. Castle-anchor variants and native retreat audiovisual delivery are not newly claimed. |
+
+Seven native game launches (six planned plus one observer correction), each below 155 seconds,
+one resource import and two parse-only checks were used. All owned native processes exited; no
+listener remains. No screenshots, movies, foreground takeover or device audio were used.
+The fast-run observer initially connected twice after reparent; its corrected repeat completed
+with empty stderr. Three Save-exit runs reported two ObjectDB instances leaked at exit; origin
+and impact are **Unknown**, with no observed session/presenter failure or failed save.
+Battle slot summaries still show the existing unknown-location label for `map74`; field summaries
+and current-format restoration work. These limits are retained for review, not suppressed.
+
+Relevant engine behavior gate: 3,437 passed, 50 existing private-input skips; no failures.
+Focused entry/defeated/end/outcome/skip regression: 78 passed, seven existing skips.
+Debug adapter build passed with zero warnings/errors. Direct Python lint and preservation checks
+passed. The skipped tests are not private candidate acceptance: actual reader/GameSession and
+native observations above supply that boundary. Record the committed planner and remote required
+checks in the Draft review receipt; a missing classification is not a passing gate.
+
+The new producer is explicitly registered in `verification_engine_paths.REMAKE_PRODUCER_PATHS`
+under the same private content boundary as the existing chapter producers. This one-line
+registration changes no algorithm or workflow. Main-gate authorized engine scope plus affected
+public checks and actual private consumers. Preserve the earlier generic-tooling plan as a
+classification discovery. Compare both default and `--scope engine` plans and the CI selector at
+the identical committed base/head; the default profile's local `public-core` is distinct from
+remote `research-public`. Conservative builds selected by the registry file itself still apply.
+
+Preserved discoveries include the initial source-prowess rejection, an incorrect probe expectation
+for FLAME's zero-cost phase, raw-scene monk-sequence and duplicate-program admission failures,
+the actual `field-text-context` failure, initial authored-program regression (14 failures), and
+observer mistakes about nested scene projection, reading waits and menu timing. The final candidate
+uses the corrected canonical program-ID merge; its earlier rejected world remains retained.
+No full slow research aggregate was rerun. Full natural campaign play, hardware fidelity, human
+visual/listening review, publication and the Map47/Tristan continuation remain **Unknown** or
+outside this slice. Main-gate owns independent acceptance, selection and cleanup.

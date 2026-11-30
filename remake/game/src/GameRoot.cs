@@ -446,6 +446,7 @@ public sealed partial class GameRoot : Node
                 if (view.GetParent() == exploration) view.Reparent(this, false);
                 exploration.QueueFree();
             }
+            view.ProcessMode = ProcessModeEnum.Inherit;
             view.Attach(started.Session, result);
         }
         ExplorationSessionView CreateField(WorldViewportLayout viewport) => new()
@@ -464,7 +465,8 @@ public sealed partial class GameRoot : Node
             if (retainBoard) { view.Reparent(exploration, false); exploration.MoveChild(view, 0); }
             exploration.Begin(started.Session, initial, _input!, audio, EnterBattle,
                 result => { view.Reparent(exploration, false); view.Attach(started.Session, result); },
-                retainBoard ? () => { view.Reparent(this, false); view.Hide(); } : null, preparing);
+                retainBoard ? () => { view.Reparent(this, false); view.Hide(); } : null, preparing,
+                suspendEntryBattle: () => { view.Hide(); view.ProcessMode = ProcessModeEnum.Disabled; });
         }
         void DisposeCandidate()
         {

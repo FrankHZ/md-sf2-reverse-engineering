@@ -53,6 +53,7 @@ public sealed partial class ExplorationSessionView : Control
     private Action<SessionResult>? _enterBattle;
     private bool _handedOff;
     private bool _battleMounted;
+    private Action? _suspendEntryBattle;
     internal bool CanOpenHostMenu => _session?.Current.CanWaitAtInput == true && !PartyMenuOpen && !_battleMounted;
     internal bool PartyMenuOpen => _partyStatus?.Open == true || _fieldMenuActive;
     private Action? _releaseBattle;
@@ -196,7 +197,7 @@ public sealed partial class ExplorationSessionView : Control
         (session.Current.CanWaitAtInput || session.Current.CanWaitForText && TextRevealed || session.Current.CanWaitForChoice && !_choiceRequiresRelease);
 
     internal void Begin(GameSession session, SessionResult result, GameInput input, SessionAudio audio, Action<SessionResult> enterBattle,
-        Action<SessionResult> prepareBattle, Action? releaseBattle = null, bool preparing = false)
+        Action<SessionResult> prepareBattle, Action? releaseBattle = null, bool preparing = false, Action? suspendEntryBattle = null)
     {
         _session = session; _result = result; _input = input; _enterBattle = enterBattle; _churchSaveRequested = false;
         _returnFeedback.Begin(result);
@@ -207,6 +208,7 @@ public sealed partial class ExplorationSessionView : Control
         _audio = audio; audio.Observe(result);
         _releaseBattle = releaseBattle;
         _battleMounted = releaseBattle is not null;
+        _suspendEntryBattle = suspendEntryBattle;
         _presentation = new(this, session.Definition.Exploration!, input.Settings, () =>
         {
             prepareBattle(_result!);
@@ -566,6 +568,8 @@ public sealed partial class ExplorationSessionView : Control
     {
         if (_session is null) return;
         RefreshChoicePointer();
+        if (!layoutOnly && _battleMounted && _session.Current.Story.IsBattleEntryScene)
+        { _suspendEntryBattle?.Invoke(); _battleMounted = false; }
         if (!layoutOnly && _session.Current.CanWaitAtInput && _releaseBattle is not null)
         { _releaseBattle(); _releaseBattle = null; _battleMounted = false; }
         if (!_battleMounted) _lastWorld = _session.Current.Exploration ?? _lastWorld;

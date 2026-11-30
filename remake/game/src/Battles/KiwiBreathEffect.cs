@@ -2,11 +2,11 @@ using Godot;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
 
-// FLAME_BREATH v3 on the finite scene clock. No gameplay RNG or result authority.
-internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool casterOnRight, bool targetIsAlly, bool reducedFlash)
+// FLAME_BREATH v1/v3 share particles and the finite scene clock. No gameplay authority.
+internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool casterOnRight, bool targetIsAlly, bool reducedFlash, int variation = 3)
 {
     internal static readonly string[] Resources = Enumerable.Range(0, 6).Select(i => $"kiwi-flame/frame-{i}").ToArray();
-    internal const double Duration = 329.0 / 60;
+    internal double Duration => (323.0 + 2 * variation) / 60;
     private readonly record struct Particle(int Frame, Vector2 Position, bool FlipX);
 
     private IEnumerable<Particle> Sprites(double age)
@@ -18,7 +18,7 @@ internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool
         for (int spawn = 280; spawn >= 0; spawn -= 4)
         {
             int tick = clock - spawn;
-            if (tick < 0 || tick >= 48) continue;
+            if (tick < 0 || tick >= 42 + 2 * variation) continue;
             int state = tick + 2, wave = spawn / 4 % 32;
             int angle = 64 + 4 * (wave <= 16 ? wave : 32 - wave);
             double radians = angle * Math.PI / 128;
@@ -28,6 +28,14 @@ internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool
                 94 - (float)(3 * Math.Sin(radians) * tick));
             int frame = state < 5 ? 0 : Math.Min(5, state / 5);
             if (!casterOnRight) position.X = 256 - position.X - frames(frame).Size.X;
+            // Source Wyvern mouth is (208,216) minus the VDP origin (128,128).
+            // Rank 1 is the ordinary Wyvern cast; retain the existing ally v3 origin.
+            if (variation == 1 && !casterOnRight)
+            {
+                double mirrored = (angle + 128) * Math.PI / 128;
+                position = new(80 + (float)(3 * Math.Cos(mirrored) * tick),
+                    88 - (float)(3 * Math.Sin(mirrored) * tick));
+            }
             yield return new(frame, position, !reducedFlash && (state & 4) != 0);
         }
     }
@@ -49,7 +57,7 @@ internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool
 
     internal object Observe(double age) => new
     {
-        duration = Duration, variation = 3, reducedFlash, casterOnRight, targetIsAlly,
+        duration = Duration, variation, reducedFlash, casterOnRight, targetIsAlly,
         sprites = Sprites(age).Select(particle =>
         {
             var raster = frames(particle.Frame);

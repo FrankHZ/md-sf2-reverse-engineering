@@ -346,7 +346,7 @@ internal static class BattleSceneContentReader
             "BLUE_SHAMAN_0" => (43, 1), "MIST_DEMON" => (22, 3),
             "ORC_LORD" => (10, 2),
             "LIZARDMAN" => (12, 0), "LESSER_DEMON" => (24, 1), "DARK_SNIPER" => (32, 1), "DARK_SOLDIER" => (5, 1),
-            "DARK_BISHOP" => (42, 1), "MASTER_MONK" => (41, 2),
+            "WYVERN" => (26, 0), "DARK_BISHOP" => (42, 1), "MASTER_MONK" => (41, 2),
             "GIZMO" => (22, 2), "OOZE" => (0, 1), "HUGE_RAT" => (1, 0), "HUGE_BAT" => (23, 0),
             "GALAM_SOLDIER" => (2, 0), "GALAM_ARCHER" => (31, 0),
             "GALAM_KNIGHT" => (3, 0), "GALAM_MAGE" => (36, 0), "DARK_CLERIC" => (40, 0), "DARK_SMOKE" => (22, 0),

@@ -30,6 +30,7 @@ REMAKE_PRODUCER_PATHS = frozenset(
         "src/sf2tool/remake_witch_continue.py",
         "src/sf2tool/remake_localization.py",
         "src/sf2tool/remake_battle_scene_content.py",
+        "src/sf2tool/remake_battle27_content.py",
         "src/sf2tool/remake_authored_audio.py",
         "src/sf2tool/remake_retail_assets.py",
         "src/sf2tool/remake_retail_audio.py",
