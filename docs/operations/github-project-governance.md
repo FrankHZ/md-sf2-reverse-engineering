@@ -228,11 +228,16 @@ Check the changed behavior and include a representative variant when it helps di
 Reuse accepted evidence or static inspection where they answer the question. A focused runtime
 check is needed when the claim depends on an observation the existing evidence cannot supply.
 
-Before selecting a chapter slice, compare the affected system designs with the chapter's behavior and
-configuration inventory, including optional interactions. Use the campaign route to identify callers
-and exercise accepted behavior. If a newly discovered caller requires developing a whole mechanism,
-reassess the outcome, dependencies and stopping point before taking on that work. Main-gate updates
-the affected Issue or links a separately scoped dependency for a distinct outcome.
+Before setting a chapter slice's implementation boundary, compare the affected designs and source
+inventory with the [four roles the runtime will select](../../remake/docs/content/asset-pipeline-workflow.md#tracked-metadata-and-private-records).
+In the chapter owner, trace the in-scope ordinary and optional callers through their maps, setups,
+story conditions, programs and callbacks. For an encounter, check the actual roster's AI, effects,
+spells, items, equipment, spawn/reset and outcomes, including saves where affected. Follow the
+referenced resources and Chinese catalog to their consumers. Mark existing support, limited
+bindings, new mechanisms and Unknowns. Check binding with the actual reader and, where admission
+alone cannot resolve a branch, the relevant production session before committing native time.
+If a mechanism gap changes the slice materially, bring main-gate the remaining dependencies and
+proposed stopping point together so it can update the Issue or link a separately scoped dependency.
 
 For example, a church-promotion Issue starts with [the class and promotion design](../design/synthesis/themes/progression-and-economy.md#definitions-current-class-and-promotion).
 It checks the [English church evidence](../design/contracts/party/service-interactions.md#church-source-boundary)
@@ -243,15 +248,44 @@ ordinary selection, class change and Continue while placing further destinations
 
 For a player-facing remake change, put a link to the affected [campaign feature row](../../remake/docs/capability-status.md#campaign-feature-trace) or battle row and its detailed owner in the Issue. Name the player action, affected chapter/map/setup and expected result or return. A chapter extension includes newly reachable optional interactions even when their engine rule stays the same. During review, compare the published callers or placements with the owner's inventory and distinguish ordinary input from static or controlled evidence. Update the affected row or linked owner in the implementation PR where its claim changes. Link a remaining actionable gap to its existing Issue, or open one for a distinct outcome. Group equivalent variants in the owner; the linked Issues track work and dependencies.
 
-When a remake Issue changes a resource, its selection or its consumer, link the affected [asset family or command](../../remake/docs/content/asset-inventory.md#resource-families-and-owners). Update that row or its detailed owner with the prepared version, matching world/scene/entry selection, caller and bounded verification that changed. During feature review, check the complete package successor or retained package reference and record any remaining consumer gap with its owning Issue.
+When a remake Issue changes a resource, its selection or its consumer, link the affected
+[asset family or command](../../remake/docs/content/asset-inventory.md#resource-families-and-owners).
+Update that row or its detailed owner with the prepared version, matching role selection, caller
+and bounded verification. For a package change, use the existing producers and retained inputs
+to prepare the smallest reproducible successor from the current four-role selection. Compare the
+permitted changes and check that the rest of the world, catalogs and media carry forward,
+including previously accepted conditional setups, services and optional callers. Record static
+completeness, actual reader/session results, native observations and selection status as distinct
+acceptance boundaries. Main-gate owns formal selection.
 
 For a chapter change that affects a flag writer, reader, lifetime or acceptance, link the relevant [campaign flag row](../../remake/docs/content/campaign-flags.md) in the feature Issue and update that row or its linked evidence owner in the same PR. Review the changed branch and its entry, retry or save boundary through the existing feature review.
 
 When a newly reachable player state relies on a changed or separately admitted consumer, name its next ordinary use and the visible result or return required for acceptance. For example, after a new weapon can be bought and equipped, check its first use in a supported encounter. Compare the newly reachable class/weapon pairs with the encounter artwork; one live route can exercise a shared implementation. If a missing binding stops ordinary play, fix and verify it or link the blocker and keep that route marked blocked.
 
-For already covered prerequisites such as leveling or traversal, use an explicitly labeled, legal controlled state and exercise the changed behavior through its real consumer. Use a targeted natural route when reachability itself changes or is uncertain, for example a recruitment condition, story flag or route entrance. Record which evidence each result uses.
+After a story or battle handoff, exercise the first affected ordinary input after control returns.
+Where a changed flag or transition can select a different response, check the distinguishing action
+at the relevant boundary. This may be a Talk, Search or service in the same visit, a first move on
+return, or an exit and reentry. Check follower, actor alias and animation waits where they can
+change that result. Choose representative cases with a causal link to the change.
+
+For covered prerequisites such as leveling or traversal, use a compatible predecessor or a
+[legal controlled start](../../remake/docs/verification/debug-port.md#preparing-a-progression-start)
+and exercise the changed behavior through ordinary input. Use the campaign flag owner and verify
+party, resources and position as part of that start. Label controlled preparation and its actual
+observed boundary. Use a targeted natural route when reachability itself changes or is uncertain.
+Where persistence is affected, exercise the current applicable Save and cold Continue route with
+disposable slots and check the restored behavior.
 
 Where similar inputs can preserve or transfer player control, check the cases that distinguish those outcomes. For example, an event tile that returns immediately should preserve a held direction; a scene that takes control should consume it. For a timing claim, observe the named transition (such as step completion to the next step) with a short input sequence. Reuse existing evidence for unchanged behavior. Record a newly requested feel or timing target as a product decision and retain the scope of earlier observations.
+
+Select presentation observations for changed bindings or plausible player-visible failures.
+Choose a discriminating case for the affected music, palette, layer, viewport, or displayed text
+and control codes. Reuse applicable evidence for unchanged variants. Before a native route,
+check that the observer parses and can resolve its start inputs. Verify the actual input mapping,
+normalization of numbers decoded from JSON and control ownership for the selected entry, menu or
+field. Give distinct scenarios such as an initial visit and a cold continuation their own compact
+receipts. Preserve failures. At the run budget or after repeated observer failures, consolidate
+the known issues and the smallest remaining observation before spending another native slot.
 
 ### Task Lifecycle
 
