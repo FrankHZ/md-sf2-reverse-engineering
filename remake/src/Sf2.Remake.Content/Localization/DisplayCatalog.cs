@@ -58,22 +58,27 @@ public sealed class DisplayCatalog
         if (!source.TextTokens.TryGetValue(wait.Text, out var canonical) || wait.DisplayNames is null || wait.SourceTokenCount != canonical.Count ||
             wait.DisplayStart < 0 || wait.DisplayStart > wait.DisplayEnd || wait.DisplayEnd > canonical.Count)
             return new("Text unavailable (display-operands).", "en", "display-operands");
-        return ResolveRange(wait.Text, canonical, wait.DisplayNames, wait.DisplayStart, wait.DisplayEnd, reflow);
+        return ResolveRange(wait.Text, canonical, wait.DisplayNames, wait.DisplayStart, wait.DisplayEnd, Breaks(wait.Text, source, reflow));
     }
-    // Search reads complete admitted rows; it does not run a second text interpreter or wait.
+    // Search reads complete rows. The legacy W1 view supplies its existing source-token end.
     public static DisplayResult Canonical(int text, ExplorationDefinition source, IReadOnlyList<DisplayNameBinding> names,
-        bool reflow = false, IReadOnlySet<int>? preservedBreaks = null)
+        bool reflow = false, int end = int.MaxValue)
     {
-        var result = English.Resolve(text, source, names, reflow, preservedBreaks);
+        var result = English.Resolve(text, source, names, reflow, end);
         return result.Reason == "missing-translation" ? result with { Reason = null } : result;
     }
     public DisplayResult Resolve(int text, ExplorationDefinition source, IReadOnlyList<DisplayNameBinding> names,
-        bool reflow = false, IReadOnlySet<int>? preservedBreaks = null) =>
+        bool reflow = false, int end = int.MaxValue) =>
         source.TextTokens.TryGetValue(text, out var tokens)
-            ? ResolveRange(text, tokens, names, 0, tokens.Count, reflow, preservedBreaks)
+            ? ResolveRange(text, tokens, names, 0, Math.Clamp(end, 0, tokens.Count), Breaks(text, source, reflow))
             : new("Text unavailable (display-operands).", "en", "display-operands");
+
+    private static IReadOnlySet<int>? Breaks(int text, ExplorationDefinition source, bool reflow) =>
+        reflow ? SourceTextLayout.PreservedBreaks(text, source) ??
+            (source.Provenance is null ? SourceTextLayout.NoSemanticBreaks : null) : null;
+
     private DisplayResult ResolveRange(int text, IReadOnlyList<ExplorationTextToken> canonical,
-        IReadOnlyList<DisplayNameBinding> names, int start, int end, bool reflow = false,
+        IReadOnlyList<DisplayNameBinding> names, int start, int end,
         IReadOnlySet<int>? preservedBreaks = null)
     {
         bool translated = _rows.TryGetValue(text, out var row);
@@ -110,7 +115,7 @@ public sealed class DisplayCatalog
             if (original < start || original >= end) continue;
             var token = tokens[i];
             if (token.Kind == ExplorationTextTokenKind.Literal) output.Append(token.Value);
-            else if (token.Kind == ExplorationTextTokenKind.Newline) output.Append(reflow && preservedBreaks?.Contains(original) != true ?
+            else if (token.Kind == ExplorationTextTokenKind.Newline) output.Append(preservedBreaks is not null && !preservedBreaks.Contains(original) ?
                 SourceTextLayout.Break(tokens, i, translated ? Locale : "en", Boundary(i - 1), Boundary(i + 1)) : "\n");
             else if (token.Kind is ExplorationTextTokenKind.MemberName or ExplorationTextTokenKind.ClassName or ExplorationTextTokenKind.ItemName)
             {

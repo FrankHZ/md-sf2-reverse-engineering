@@ -5,13 +5,18 @@ const SettingsNav = preload("res://probes/settings_navigation.gd")
 # Actual shared panel and ordinary host; generated content is installed before startup.
 var locale := OS.get_environment("SF2_REFLOW_LOCALE")
 var baseline := OS.get_environment("SF2_REFLOW_BASELINE") == "1"
+var resize_w1 := OS.get_environment("SF2_REFLOW_W1_RESIZE") == "1"
 var entry: Node
+
+func long_case() -> bool:
+    return reading_case.contains("long") or (reading_case == "w1" and resize_w1)
 
 func compact(s: Dictionary) -> Dictionary:
     var result: Dictionary = {}
     for name in ["token","wait","simulationTick","displayLocale","displayFallback","visibleCharacters","totalCharacters","dialoguePanel","canWaitForText","canWaitAtInput","portraitWindow","failure"]:
         result[name] = s.get(name)
     result.hardBreaks = s.get("dialogue","").count("\n")
+    result.nativeSize = [root.size.x, root.size.y]
     return result
 
 func record(label: String) -> Dictionary:
@@ -31,9 +36,11 @@ func prepare_package() -> void:
     var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
     var english := "A short opening{N}continues across the available reading width, with enough words to wrap naturally.\n\nAn explicit paragraph stays separate.{N}{N}A source blank line stays separate.{W1} Appended words remain readable.{W1}"
     var chinese := "开场的简短文字{N}按当前阅读区域的宽度自然排列，让句子完整呈现。\n\n明确分段保持独立。{N}{N}原文空行保持独立。{W1}追加内容仍然完整可读。{W1}"
-    if reading_case.contains("long"):
+    if long_case():
         english = ("A source layout line{N}continues with enough words to fill the modern reading area. ").repeat(30) + "{W1} Appended ending.{W1}"
         chinese = ("原版布局的短行{N}在现代阅读区域中按宽度排列，较长文字通过分页完整阅读。").repeat(30) + "{W1}追加的结尾。{W1}"
+    if reading_case == "w1" and resize_w1:
+        english = "{NAME;0}{N}reads aloud. " + english
     if reading_case.contains("name"):
         english = "{NAME;0}{N}joins{N}{NAME;0}{W1} Appended words.{W1}"
         chinese = "{NAME;0}{N}joins{N}{NAME;0}{W1}追加内容。{W1}"
@@ -104,7 +111,7 @@ func _run_entry() -> void:
     _finish()
 
 func _run() -> void:
-    root.size = Vector2i(2560,1440) if reading_case.contains("wide") else Vector2i(1920,1080)
+    root.size = Vector2i(2560,1440) if reading_case.contains("wide") or resize_w1 else Vector2i(1920,1080)
     if reading_case.begins_with("entry"):
         await _run_entry()
         return
@@ -122,13 +129,22 @@ func _run() -> void:
     var first := record("source-layout")
     if not geometry(first.dialoguePanel,Vector2(root.size),SettingsNav.reading_size(host, 30, 36)): return
     if not require(first.dialoguePanel.portraitVisible == reading_case.contains("portrait"),"expected portrait reservation"): return
+    if resize_w1:
+        if not require(first.wait == "W1TextWait" and first.dialogue.begins_with("Leader reads aloud."),"actual W1 source span binds the leader before reflow"): return
+        root.size = Vector2i(1600,900)
+        if not await wait_until(func(): return root.size == Vector2i(1600,900),"supported narrow client"): return
+        await process_frame
+        await process_frame
+        var narrow := record("narrow-w1")
+        if not require(narrow.token == first.token and narrow.dialogue == first.dialogue,"resize retains W1 text and token"): return
+        if not geometry(narrow.dialoguePanel,Vector2(narrow.viewport.width,narrow.viewport.height),SettingsNav.reading_size(host, 30, 36)): return
     if not baseline:
         if not require(not first.dialogue.contains("opening\n") and not first.dialogue.contains("文字\n"),"soft source break reflowed"): return
-        if not reading_case.contains("long") and not reading_case.contains("name") and not reading_case.contains("choice") and not require(first.dialogue.count("\n\n") == 2,"literal and source blank paragraphs preserved"): return
+        if not long_case() and not reading_case.contains("name") and not reading_case.contains("choice") and not require(first.dialogue.count("\n\n") == 2,"literal and source blank paragraphs preserved"): return
     if reading_case.contains("name"):
         if not require(first.dialogue == "Leader joins Leader","resolved Latin names retain word spacing in Chinese display"): return
     if not require(first.displayLocale == locale,"requested display locale admitted without fallback"): return
-    if reading_case.contains("long"):
+    if long_case():
         if not await tap(KEY_ENTER): return
         var pages := 0
         while state().dialoguePanel.moreBelow and pages < 50:
@@ -148,7 +164,7 @@ func _run() -> void:
         if not await wait_until(func(): return state().canWaitAtInput,"fresh decline completes choice"): return
         _finish()
         return
-    if reading_case.contains("long"):
+    if long_case():
         while state().dialoguePanel.moreBelow:
             if not await tap(KEY_ENTER): return
     if not await tap(KEY_ENTER): return

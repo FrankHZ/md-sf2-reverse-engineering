@@ -176,10 +176,12 @@ transactions, and direct receipts/battle HUD, keeping pre-title/Witch input isol
 
 ### Source line reflow (#1583)
 
-Selected exploration `DialogueWait`, `FieldTextWait`, English `W1TextWait`, Search (`#1608`), and
-entry IDs 216–221 reflow single `{N}` wraps while preserving explicit blank lines/controls and
-mixed-Latin resolved name spaces ([corpus audit](../evidence/dialogue-corpus-layout.md) ·
-[observation](../verification/field-programs.md#source-line-reflow-observation)).
+The field, Search and known battle-source projections share the reviewed US break policy.
+Interior layout marks wrap at the shared panel's available width. Reviewed paragraph, title
+and signature breaks remain visible, and separate Search rows and rewards retain their own
+boundary. The Witch and Continue body uses the existing format-1 LF projection. Typed controls
+and their read or confirm ownership stay with each caller. [Current consumer audit](../evidence/dialogue-corpus-layout.md#current-source-consumers-2496) ·
+[Earlier observation](../verification/field-programs.md#source-line-reflow-observation)
 
 ### Ordinary dialogue Confirm
 

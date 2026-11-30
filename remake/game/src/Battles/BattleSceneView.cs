@@ -4,6 +4,7 @@ using Sf2.Remake.GodotAdapter.Localization;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
+using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
 using Sf2.Remake.GodotAdapter.Audio;
@@ -736,11 +737,12 @@ internal sealed partial class BattleSceneView : Control
         // source bsc10/bsc11 clear CURRENT_SPEECH_SFX.
         // Replace only source tokens once. Names/item labels are literal values,
         // including braces that happen to resemble another source token.
-        return Regex.Replace(text, @"\{(?:NAME|#|N|ITEM|SPELL|CLEAR|D[0-9]+)\}", match => match.Value switch
+        return SourceTextLayout.Raw(id, text, _session.Definition.Exploration, token => token switch
         {
-            "{NAME}" => name, "{#}" => amount.ToString(), "{N}" => "\n",
+            "{NAME}" => name, "{#}" => amount.ToString(),
             "{ITEM}" => state.ItemReceipt?.Item.Name ?? state.Item?.Name ?? "",
-            "{SPELL}" => state.GrowthNotice?.Spell?.Value.ToUpperInvariant() ?? "", _ => "",
+            "{SPELL}" => state.GrowthNotice?.Spell?.Value.ToUpperInvariant() ?? "",
+            _ when Regex.IsMatch(token, @"^\{(?:CLEAR|D[0-9]+)\}$") => "", _ => null,
         });
     }
 
