@@ -48,6 +48,91 @@ Visibility and hit testing change together.
 | Enemy action, close-up, field notice/death, result or battle exit | Actual delivered action or current message/return prompt | Playback cards for the actual participants, message reader, board only when owned by the continuation | Existing completion token and acknowledgement. All decision surfaces and board marks retire. Rebuild from live control after delivery. Field return uses field chrome. A failure shows once at its owning view. |
 | Host Menu, Save, Speed or recovery cover | Host/modal's current choice or reader | Only the permitted covered backdrop | Suspend battle gestures, holds and pacing using existing ownership. Restore the same eligible caller, with its current layout and fresh input after release. A resize while covered may recompute geometry. |
 
+### Battle animations setting (#2439)
+
+**Standard rigor.** The [host preference](host-ui.md#battle-animations) extends the
+existing action presenter and completion protocol. Animation selection is latched
+at the start of the action scene and retained through target changes, chained
+strikes, counters and the final return. A new action uses the applied value.
+
+With animations off, the board stays visible with the existing participant cards
+and reader. The presenter skips the close-up backdrop, sprites, effect textures,
+slides, and music transitions. Its BattleLoad, Gesture and SoundFade receipts
+still go through the ordinary continuation for their current tokens. Healing
+retains its logical simulation steps and message delivery or timed-input gates.
+Finite status notices retain their reading time. The existing hit/coin message
+preference still applies. Result, death, item, EXP, growth and gold messages use
+the current reader and its input rules.
+
+Board movement, field death, after-turn notices and battle story programs keep
+their existing delivery owners. The action leaves the current battlefield music
+playing and retains result sounds on the existing battle-effects bus. The
+Application reducer continues to own all rule effects and outcome handoffs.
+
+#### Verify the action and field return
+
+Use the [debug launcher](../verification/debug-port.md#development-default) and two
+fresh run directories with silent background playback. Copy
+[`attack-spells.json`](../../content/authored/attack-spells.json) to ignored
+scratch. Keep its seeds and placements except for these controlled inputs.
+
+- Place Mage at (3,2) and Guard at (2,2). Start Mage at 20 HP and 0 EXP, Center at
+  11 HP, and Wing at 6 HP. Give Guard item word 0 and add the Practice Leaf
+  definition from [`localization-pilot.json`](../../content/authored/localization-pilot.json).
+- Set Center, Wing and Reserve to the `stay` strategy. Retain Reserve so the
+  battle returns to a player decision and can exit through Menu → Quit.
+- Launch each copy with `debug_dev.py --scenario <copy> --settings <prefs>`.
+  Use format version 1 with `battleAnimations: false` in one preferences file and
+  omit the field in the other. Use the same package in both processes.
+- From round 1, attack Center with Mage, use Guard's Practice Leaf on Mage, then
+  cast BLAZE 2 at Center on Mage's next turn. At each action wait, read
+  `observe scene` and acknowledge only the current readable message. At the next
+  player decision, compare vitals, statuses, inventory, EXP, kills and gold
+  from `observe state` and `observe scene`.
+
+**Confirmed in both native modes.** Mage dealt 5 damage and earned 8 EXP.
+Practice Leaf restored 10 HP and consumed one item. BLAZE 2 spent 6 MP,
+defeated Wing then Center, and brought Mage to 57 EXP and the party to 114 gold.
+Field death kept the board visible and control returned to Guard. During the
+action messages, the disabled mode showed the board, participant cards and
+reader with zero close-up textures and a hidden art canvas. The legacy preference
+selected the enabled mode. The first pilot used 99 EXP for Mage and the authored
+fixture refused the resulting unbound level-up. The paired run used the legal
+0 EXP start.
+
+The [connected outcome witness](../../game/probes/engine_battle_animation_setting_observation.gd)
+uses the production preference store and the public
+[`progression-outcome-victory.json`](../../content/authored/progression-outcome-victory.json).
+Seed a fresh external `SF2_SAVE_ROOT` with `SF2_SAVE_NAMESPACE=issue2439-settings`
+and `sf2-preferences/input.json` containing
+`{"formatVersion":1,"runInBackground":true}` in that namespace. Set
+`SF2_OBSERVATION_EXPECT_OUTCOME=victory`, `SF2_OBSERVATION_EXPECT_POLICY=sf2`
+and `SF2_EXPLORATION_OBSERVATION_OUTPUT` to a fresh path. Use the locked Debug
+build and this Godot command from the checkout after loading `local/private-inputs.ps1`.
+
+```powershell
+$package = (Resolve-Path -LiteralPath remake/content/authored/progression-outcome-victory.json).Path
+& $env:GODOT_BIN --headless --path remake/game --audio-driver Dummy --max-fps 120 `
+    --quit-after 6600 --script res://probes/engine_battle_animation_setting_observation.gd `
+    -- --authored-package $package
+```
+
+**Confirmed in the connected outcome witness.** The ordinary Settings draft
+toggles Off, Cancel preserves the legacy file, Apply persists Off, and the
+Gameplay aids reset stages and persists On. A fresh host reads the reapplied
+Off value. Holding Confirm through the first acknowledgement leaves the result
+at its next reading boundary. The same session delivers the before-battle and
+victory dialogue, a 49 EXP award and one level-up, a kill and 11 gold, the
+authored join, and one field return. A fresh direction moves after the return.
+The first invocation selected the legacy witness's `authored` expectations for
+the production `sf2` rules and exited 1. Its receipt is retained. The corrected
+`sf2` invocation exited 0 with no failed assertions or Godot errors.
+**Unknown in this slice.** Native coverage still needs a chained physical reaction
+or dodge, a status-infliction item or spell, a healing spell's timed-input renderer,
+and private battle music with loaded assets. The preference readback remounts the
+ordinary host and store in the same process. Title Continue and a separate-process
+preference-store cold read remain open. The review used four planned launches and one approved outcome retry, with
+budgets of 3 GiB peak per Godot process, 8 MiB of receipts and 1 GiB retained.
 ### Main Back and movement reselection
 
 Main Back closes the action list and resumes Movement in the same submission when the preview

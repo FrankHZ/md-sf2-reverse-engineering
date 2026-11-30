@@ -132,10 +132,11 @@ public sealed partial class BattleSessionView : Control
         }
     }
 
-    internal void PrepareGraphics(string mode)
+    internal void PrepareGraphics(InputSettings candidate)
     {
-        _map.PrepareTerrain(mode);
-        _scene.PrepareGraphics(mode, _mapScenes);
+        _map.PrepareTerrain(candidate.GraphicsMode);
+        if (candidate.BattleAnimations || !_scene.KeepsBoardVisible)
+            _scene.PrepareGraphics(candidate.GraphicsMode, _mapScenes);
     }
 
     internal void RefreshSettingsProjection()
@@ -207,7 +208,8 @@ public sealed partial class BattleSessionView : Control
         {
             try
             {
-                _scene.PrepareGraphics(_input.Settings.GraphicsMode, session.Definition.ScenesFor(result.Snapshot.Battle.Definition));
+                if (_input.Settings.BattleAnimations)
+                    _scene.PrepareGraphics(_input.Settings.GraphicsMode, session.Definition.ScenesFor(result.Snapshot.Battle.Definition));
                 _map.Build(result.Snapshot.Battle, session.Definition, _input.Settings.GraphicsMode);
                 _menu.ConfigureAssets(session.ActiveBattleScenes, session.Definition, _input.Settings);
                 _inspection.ConfigureIcons(_menu.Icons, session.Definition);
@@ -513,8 +515,6 @@ public sealed partial class BattleSessionView : Control
             _map.PreviewAction(decision.Targeting && decision.SelectedAction is { Enabled: true }
                 ? _session.QueryBattleActionFootprint(candidate) : null, _input.Settings.ReducedFlash);
         }
-        // A close-up owns the art canvas. Field death and notices retain the board.
-        _map.Visible = current.BattleScene is not { IsFieldDeath: false, IsAfterTurnNotice: false };
         if (refreshPlayback)
         {
             _story.Present();
@@ -522,6 +522,7 @@ public sealed partial class BattleSessionView : Control
             _retreat.Present();
             _appearance.Present();
         }
+        _map.Visible = _scene.KeepsBoardVisible;
         if (_scene.Error is { } error) FailStartup(new(SessionFailureKind.AdapterError, error, "battleScene", "Battle scene playback is unavailable."));
     }
 
@@ -553,7 +554,7 @@ public sealed partial class BattleSessionView : Control
             mainSeed = current?.Battle.MainSeed, thinkingSeed = current?.Battle.ThinkingSeed,
             cursor = current?.Battle.Cursor, actor = current?.Selection?.Actor.Value, round = current?.Battle.Round,
             failure = (_result?.Failure ?? _startupFailure)?.Code, scene = _scene.Observe(), retreat = _retreat.Observe(), appearance = _appearance.Observe(), story = _session is null ? null : _story.Observe(),
-            hasBattleControl = current?.HasBattleControl, movement = _map.ObserveMovement(), fieldActors = current is null || _startupFailure is not null ? null : _map.ObserveActors(current.Battle.Actors),
+            hasBattleControl = current?.HasBattleControl, boardVisible = _map.IsVisibleInTree(), movement = _map.ObserveMovement(), fieldActors = current is null || _startupFailure is not null ? null : _map.ObserveActors(current.Battle.Actors),
             actors = current?.Battle.Actors.Select(actor => new { actor = actor.Actor.Value, hp = actor.Hp,
                 mp = actor.Mp, exp = actor.Exp, kills = actor.Kills, defeats = actor.Defeats }),
         });

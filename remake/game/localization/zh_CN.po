@@ -112,6 +112,12 @@ msgid "ui.settings.swapped"
 msgstr "互换"
 
 #. Settings display; actions use stable indexes.
+msgid "ui.settings.battle-animations"
+msgstr "战斗动画：{0}"
+
+msgid "ui.settings.battle-animations-detail"
+msgstr "播放行动特写。关闭后，行动结果会显示在棋盘上。从下次行动开始生效。"
+
 msgid "ui.settings.flash"
 msgstr "减少闪烁：{0}"
 

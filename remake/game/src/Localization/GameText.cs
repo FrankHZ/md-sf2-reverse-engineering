@@ -108,6 +108,8 @@ internal static partial class GameText
         ["ui.settings.standard"] = "Standard",
         ["ui.settings.swapped"] = "Swapped",
         ["ui.settings.flash"] = "Reduced flash: {0}",
+        ["ui.settings.battle-animations"] = "Battle animations: {0}",
+        ["ui.settings.battle-animations-detail"] = "Show action close-ups. When off, action results appear over the battlefield. Applies from the next action.",
         ["ui.settings.on"] = "On",
         ["ui.settings.off"] = "Off",
         ["ui.settings.defaults"] = "Restore defaults (draft)",

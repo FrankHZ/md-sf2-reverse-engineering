@@ -112,6 +112,12 @@ msgid "ui.settings.swapped"
 msgstr "Swapped"
 
 #. Settings display; actions use stable indexes.
+msgid "ui.settings.battle-animations"
+msgstr "Battle animations: {0}"
+
+msgid "ui.settings.battle-animations-detail"
+msgstr "Show action close-ups. When off, action results appear over the battlefield. Applies from the next action."
+
 msgid "ui.settings.flash"
 msgstr "Reduced flash: {0}"
 
