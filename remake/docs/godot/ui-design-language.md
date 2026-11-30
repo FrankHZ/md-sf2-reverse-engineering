@@ -257,8 +257,52 @@ Battle Magic and field Prepare Magic use the same fixed reader for
 [selected spell descriptions](battle-ui-composition.md#selected-spell-descriptions).
 The row identifies the level and nominal MP. The reader explains the effect, targeting and
 current restriction.
-Names keep the existing name catalog. Where gameplay has no bound effect, leave the item prose
-blank. Depot, other battle menus, game rules, item data and save formats are outside this slice.
+Names use the existing display catalog. Where gameplay has no bound effect or purpose, leave the
+item prose blank.
+
+[#2483](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2483) is a Standard slice
+across the shared query, bilingual reader and one private display-name revision. Special promotion
+materials show the two classes and minimum level from the
+[church promotion rules](../application/church-promotion-design.md). Their prose describes the
+material carried by the party, independent of the selected holder. The five rows share the
+same localized sentence. Wooden Panel and Cotton Balloon replace the generic map-effect hint
+with a field Use instruction. The Panel names the recess in Ribble's tree and the required
+position and facing. The Balloon names the marked table edge past the Desktop Kingdom guard.
+Both are steady descriptions of the admitted purpose. Positions, flags and consumption stay
+with the [Ribble](../application/ribble-sword-rohde.md) and
+[Desktop Kingdom](../application/cotton-balloon-floor-world.md) rules.
+
+### Reproduce the Simplified Chinese Wooden Panel candidate
+
+Load the registered input configuration from the task checkout. Use the retained
+`campaign-zh-cn-elven-village-v1` display role as the predecessor and the registered full-text
+name authority as the identity check. The producer accepts a fresh ignored directory.
+
+```powershell
+. ./local/private-inputs.ps1
+$base = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/display-catalog/campaign-zh-cn-elven-village-v1/world.zh-CN.json'
+$names = Join-Path $env:SF2_SHARED_INPUT_ROOT 'sources/localization/v1/full-text/names.zh-CN.jsonl'
+$out = Join-Path (Get-Location).Path 'local/item-purpose-review/catalog'
+uv run python -m sf2tool.remake_localization --scope wooden-panel-name `
+    --base-catalog $base --names $names --output $out
+if ($LASTEXITCODE -ne 0) { throw 'Catalog derivation failed' }
+$old = [IO.File]::ReadAllText($base)
+$new = [IO.File]::ReadAllText((Join-Path $out 'world.zh-CN.json'))
+$row = '{"namespace":"name.item","index":112,"text":"木板"}'
+$replacement = '{"namespace":"name.item","index":112,"text":"木质面板"}'
+if ([regex]::Matches($old, [regex]::Escape($row)).Count -ne 1 -or
+    -not [string]::Equals($old.Replace($row, $replacement), $new, [StringComparison]::Ordinal)) {
+    throw 'Expected one Wooden Panel name change'
+}
+```
+
+**Confirmed.** The private candidate differs by exactly that name, preserving the order and
+content of all 2,383 messages, including 60000–60003 and the #2407 and #2514 additions. The
+production `DisplayCatalogReader` admitted both catalogs against the selected 27-encounter world,
+each with 204 names and zero diagnostics. The three Ribble guidance rows use 木质面板 in the UI
+catalog. Script IDs 2248, 2254, 2260–2262, 2265 and 2266 refer to the shipboard plank and retain
+木板. The candidate is a separate display-role publication for the release owner to review under
+the [role selection workflow](../content/asset-production-guide.md#7-validate-a-candidate-and-request-selection-cutover).
 
 ### Observe the selected item pages
 
@@ -302,6 +346,57 @@ The [native observer](../../game/probes/engine_item_description_observation.gd) 
 host's current selection, contents, 30px font, wrapped minimum height, layout and scroll state.
 It compares live packs, gold and flags and checks the disposable battle file after Continue.
 Native window-manager behavior and human reading comfort remain **Unknown**.
+
+For the #2483 modes, use the current selected world, a disposable supported field snapshot and an
+explicit `--load-save` user argument. Use an external disposable preferences namespace with
+`formatVersion=1`, `language="en"`, `largeText=false` and `runInBackground=true`.
+Set `SF2_DISPLAY_CATALOG` to the candidate and select the mode with
+`SF2_ITEM_DESCRIPTION_CASE` and a fresh `SF2_ITEM_DESCRIPTION_OUTPUT`.
+
+| Mode | Controlled field input and packs in slot order |
+| --- | --- |
+| `purpose-ribble` | Map8 (15,19), Up, after acquisition (F152) with F731 clear. Bowie holds his equipped sword, Medical Herb, Wooden Panel and an empty slot. |
+| `purpose-desktop` | Map22 (25,11), Up, after the reward chest (F212/F522/F776–778) with F779 clear. For the reader, Bowie holds Pegasus Wing, Warrior Pride, Silver Tank and Secret Book. Sarah holds Vigor Ball, Cotton Balloon, Medical Herb and an empty slot. Promotion materials here are controlled inventory. |
+
+Use the existing [controlled progression start](../verification/debug-port.md#preparing-a-progression-start)
+and v6 reader against the selected world. Build the two disposable reader inputs from the
+`OpeningNewGameReader` party with seeds 305441741 and 305397760. Keep the source spell books,
+use the slot overrides above, and set gold to 60. Begin with `entity-0`, speed 32, the admitted
+map base palette, the New Game text settings, a zero step counter and Map3 refuge. Use the party's
+New Game policy for the settled field record. The samples use these controlled story flags.
+
+- Ribble uses F0–10, F32–42, F458–465, F508–515, F64, F67, F68, F80, F152, F411, F700–702,
+  F705–710, F712–716, F718, F728–730, F732 and F799.
+- Desktop adds F11–14, F43, F65, F147, F212, F466–472, F516–522, F725, F731, F751,
+  F774 and F776–778.
+
+At ordinary field control, settle ambient actions with `WaitAtInput` and acknowledge pending
+sprite requests by slot and request ID. Use `GameSession.CaptureFieldSnapshot` and
+`OpeningSaveJson.WriteRecord` for the v6 input. Set `$seed` to that file in the disposable run
+namespace and run the observer with the matching mode.
+
+```powershell
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --path remake/game `
+    --script res://probes/engine_item_description_observation.gd -- --load-save $seed
+```
+
+The probe checks the objective at field control, then opens Member → Items. The reading area
+must contain the complete prose at 30px and 36px in English and Simplified Chinese. The probe
+switches language and reading size through ordinary Settings and compares flags, packs and gold
+on return from each pass.
+
+**Confirmed in Godot 4.7.2 Mono.** Ribble showed the same instruction and selected item name in
+the inventory and objective for each locale. Weapon, recovery and empty rows provided the
+comparison. Desktop showed all five class pairs and the church level requirement, including
+the Silver Tank with a different-class holder. Both locales showed the Balloon's next action.
+The Desktop readings used at most 165px of the existing 196px area with zero scroll. Both
+samples returned to ordinary input with the same packs, flags and gold.
+
+The first two Ribble attempts stopped at the menu because Escape is shared with System Menu.
+Using the installed Cancel key distinct from System Menu passed in the third attempt. The first
+Desktop run found 221px wrapped descriptions in Large Text. Shorter promotion and English
+Balloon copy fit the original reader in the follow-up. System Menu → Quit in that follow-up
+exited 0 with an ObjectDB warning about two instances. The cause is **Unknown**.
 
 ## Layout that preserves the world
 

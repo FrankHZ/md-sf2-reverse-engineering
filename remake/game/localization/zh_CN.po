@@ -2777,16 +2777,16 @@ msgid "guidance.leave-ribble-chamber"
 msgstr "下一步：从这间房的树洞出口回里布尔村。"
 
 msgid "guidance.open-ribble-tree"
-msgstr "找找哪里能嵌入木板。"
+msgstr "找找哪里能嵌入木质面板。"
 
 msgid "guidance.ribble"
 msgstr "里布尔村"
 
 msgid "guidance.return-ribble"
-msgstr "下一步：返回里布尔村，找找能嵌入木板的开口。"
+msgstr "下一步：返回里布尔村，找找能嵌入木质面板的开口。"
 
 msgid "guidance.use-panel-tree"
-msgstr "下一步：站在洞口正南面，朝向洞口，选择使用木板。"
+msgstr "下一步：站在洞口正南面，朝向洞口，选择使用木质面板。"
 
 msgid "guidance.leave-panel-hall"
 msgstr "下一步：从神殿石门离开大厅。"
@@ -3481,6 +3481,45 @@ msgstr "暂时提升范围内队友的防御和敏捷。"
 
 msgid "item-description.location"
 msgstr "在特定地点使用才有效。"
+
+msgid "item-description.promotion"
+msgstr "教堂转职材料\n{2}级起，{0}可转为{1}。"
+
+msgid "item-description.promotion.class.1"
+msgstr "骑士"
+
+msgid "item-description.promotion.class.2"
+msgstr "战士"
+
+msgid "item-description.promotion.class.3"
+msgstr "法师"
+
+msgid "item-description.promotion.class.4"
+msgstr "牧师"
+
+msgid "item-description.promotion.class.5"
+msgstr "弓箭手"
+
+msgid "item-description.promotion.class.14"
+msgstr "飞马骑士"
+
+msgid "item-description.promotion.class.16"
+msgstr "男爵"
+
+msgid "item-description.promotion.class.18"
+msgstr "召唤师"
+
+msgid "item-description.promotion.class.20"
+msgstr "武僧"
+
+msgid "item-description.promotion.class.22"
+msgstr "炮手"
+
+msgid "item-description.wooden-panel"
+msgstr "站在里布尔村大树凹槽的正南面，朝向凹槽，从道具菜单选择「使用」。"
+
+msgid "item-description.cotton-balloon"
+msgstr "经过桌面王国的守卫，站到有标记的桌沿，从道具菜单选择「使用」。"
 
 msgid "item-description.growth.attack"
 msgstr "永久提升攻击。"

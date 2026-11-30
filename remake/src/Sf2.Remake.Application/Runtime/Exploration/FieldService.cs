@@ -62,14 +62,14 @@ internal static class FieldService
                 case ChooseChurch { Action: ChurchAction.Promote } when wait.Phase == ChurchPhase.Menu:
                     var candidates = Candidates(definition, current);
                     next = next with { Action = ChurchAction.Promote, Candidates = candidates,
-                        Result = candidates.Any(c => Sf2ClassRules.RegularBase(c.Source) && c.Level >= 20)
+                        Result = candidates.Any(c => Sf2ClassRules.RegularBase(c.Source) && c.Level >= Sf2ClassRules.MinimumPromotionLevel)
                             ? null : new(ChurchResultKind.NoApplicableMember) };
                     kind = "church-promotion-members"; break;
                 case SelectPromotion select when wait.Phase == ChurchPhase.Members && wait.Candidates!.Contains(select.Candidate):
                     var choice = select.Candidate;
                     next = next with { Candidate = choice, Consented = false, DeclinedSpecial = false, AcceptedSpecial = false,
                         Result = !Sf2ClassRules.RegularBase(choice.Source) ? new(ChurchResultKind.NoPromotion) :
-                            choice.Level < 20 ? new(ChurchResultKind.LowLevel) : null };
+                            choice.Level < Sf2ClassRules.MinimumPromotionLevel ? new(ChurchResultKind.LowLevel) : null };
                     kind = "church-promotion-selection"; break;
                 case AnswerPromotion answer when wait.Phase is ChurchPhase.Consent or ChurchPhase.Special or ChurchPhase.Regular or ChurchPhase.ReplaceBook &&
                         wait.Candidate == answer.Candidate:

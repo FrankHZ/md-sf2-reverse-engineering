@@ -4,6 +4,17 @@ namespace Sf2.Remake.Domain.Gameplay.Sf2;
 
 internal static class Sf2ClassRules
 {
+    internal const byte MinimumPromotionLevel = 20;
+
+    private static readonly (byte Source, byte Item, BattleClassRule Destination)[] SpecialPromotions =
+    [
+        (1, 118, BattleClassRule.PegasusKnight),
+        (2, 119, BattleClassRule.Baron),
+        (3, 121, BattleClassRule.Sorcerer),
+        (4, 122, BattleClassRule.MasterMonk),
+        (5, 120, BattleClassRule.BrassGunner),
+    ];
+
     // The regular base section in promotions.asm contains SDMN through TORT in class order.
     internal static bool RegularBase(byte? sourceClass) => sourceClass is <= 11;
     internal static BattleClassRule? OrdinaryDestination(byte? sourceClass) => sourceClass switch
@@ -23,15 +34,23 @@ internal static class Sf2ClassRules
         _ => null,
     };
 
-    internal static BattleClassRule? SpecialDestination(byte? sourceClass) => sourceClass switch
+    private static (byte Source, byte Item, BattleClassRule Destination)? SpecialPromotion(byte? sourceClass)
     {
-        1 => BattleClassRule.PegasusKnight,
-        2 => BattleClassRule.Baron,
-        3 => BattleClassRule.Sorcerer,
-        4 => BattleClassRule.MasterMonk,
-        5 => BattleClassRule.BrassGunner,
-        _ => null,
-    };
+        foreach (var promotion in SpecialPromotions)
+            if (promotion.Source == sourceClass) return promotion;
+        return null;
+    }
+
+    internal static BattleClassRule? SpecialDestination(byte? sourceClass) => SpecialPromotion(sourceClass)?.Destination;
+
+    internal static byte? PromotionItem(byte? sourceClass) => SpecialPromotion(sourceClass)?.Item;
+
+    internal static (byte Source, BattleClassRule Destination)? PromotionForItem(byte item)
+    {
+        foreach (var promotion in SpecialPromotions)
+            if (promotion.Item == item) return (promotion.Source, promotion.Destination);
+        return null;
+    }
 
     internal static BattleClassRule? PromotionDestination(byte? sourceClass, byte destination)
     {
@@ -43,11 +62,6 @@ internal static class Sf2ClassRules
 
     internal static bool PlayerHealer(BattleClassRule rule) =>
         rule is BattleClassRule.UnpromotedPriest or BattleClassRule.Vicar or BattleClassRule.MasterMonk;
-
-    internal static byte? PromotionItem(byte? sourceClass) => sourceClass switch
-    {
-        1 => 118, 2 => 119, 3 => 121, 4 => 122, 5 => 120, _ => null,
-    };
 
     internal static byte? SourceClass(BattleClassRule classRule) => classRule switch
     {

@@ -329,6 +329,39 @@ def _post_voyage_catalog(
     }
 
 
+def _wooden_panel_catalog(args: argparse.Namespace) -> dict:
+    inputs = (args.base_catalog, args.names)
+    before = [(p.stat().st_size, p.stat().st_mtime_ns) for p in inputs]
+    base = load_json(args.base_catalog)
+    names = _jsonl(args.names, lambda row: (row["namespace"], row["index"]))
+    authority = names["name.item", 112]
+    matches = [
+        row for row in base["names"] if (row["namespace"], row["index"]) == ("name.item", 112)
+    ]
+    _require(
+        base["locale"] == "zh-CN"
+        and len(matches) == 1
+        and authority["source"] == "Wooden\rPanel"
+        and authority["translation"] == matches[0]["text"] == "木板",
+        "Wooden Panel name identity mismatch",
+    )
+    matches[0]["text"] = "木质面板"
+    encoded = (json.dumps(base, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    _require(len(encoded) <= 256 * 1024, "candidate exceeds reader byte limit")
+    _require(
+        before == [(p.stat().st_size, p.stat().st_mtime_ns) for p in inputs],
+        "input changed during selection",
+    )
+    args.output.mkdir(parents=True)
+    (args.output / "world.zh-CN.json").write_bytes(encoded)
+    return {
+        "messages": len(base["texts"]),
+        "names": len(base["names"]),
+        "changed": ["name.item/112"],
+        "bytes": len(encoded),
+    }
+
+
 def derive(args: argparse.Namespace) -> dict:
     output = args.output
     _require(
@@ -339,6 +372,8 @@ def derive(args: argparse.Namespace) -> dict:
         ["git", "-C", str(REPO_ROOT), "check-ignore", "--quiet", str(output)], check=False
     )
     _require(ignored.returncode == 0, "output must be ignored")
+    if args.scope == "wooden-panel-name":
+        return _wooden_panel_catalog(args)
     inputs = [args.world, args.corpus]
     if args.scope == "post-voyage":
         inputs.append(args.base_catalog)
@@ -754,16 +789,21 @@ def derive(args: argparse.Namespace) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("world", "corpus", "upstream", "output"):
-        parser.add_argument("--" + key, required=True, type=_path)
+    parser.add_argument("--output", required=True, type=_path)
+    text_inputs = ("world", "corpus", "upstream")
     seed_inputs = ("names", "entry", "previous-world", "previous-entry")
-    for key in (*seed_inputs, "base-catalog"):
+    for key in (*text_inputs, *seed_inputs, "base-catalog"):
         parser.add_argument("--" + key, type=_path)
     parser.add_argument(
-        "--scope", choices=("current", "pre-voyage", "post-voyage"), default="current"
+        "--scope",
+        choices=("current", "pre-voyage", "post-voyage", "wooden-panel-name"),
+        default="current",
     )
     args = parser.parse_args()
-    required = ("base-catalog",) if args.scope == "post-voyage" else seed_inputs
+    required = {
+        "wooden-panel-name": ("base-catalog", "names"),
+        "post-voyage": (*text_inputs, "base-catalog"),
+    }.get(args.scope, (*text_inputs, *seed_inputs))
     if missing := [f"--{key}" for key in required if getattr(args, key.replace("-", "_")) is None]:
         parser.error(f"--scope {args.scope} requires {', '.join(missing)}")
     try:
