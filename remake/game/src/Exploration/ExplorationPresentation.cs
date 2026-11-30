@@ -431,6 +431,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             _camera = _viewport.Origin;
             var view = story.LogicalView;
             var aperture = WorldViewportLayout.ApertureBounds(view);
+            var packedRearRooms = WorldViewportLayout.PackedRearRooms(world, view);
             var background = view is null ? _camera : WorldViewportLayout.Plane(_camera, view.Area, false);
             var foreground = view is null ? _camera : WorldViewportLayout.Plane(_camera, view.Area, true);
             bool logicalCamera = UsesLogicalCamera(world.Map, view);
@@ -468,7 +469,17 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var backdrop = SceneBackdrop ?? (world.Layout.BlankBlockZero ? Colors.Black : new Color(0.03f, 0.04f, 0.06f));
             // Scene palette changes belong inside the scene; its exterior stays black.
             var exterior = visual.ScenePalette is not null ? Colors.Black : backdrop;
-            if (!prepare) RenderingServer.CanvasItemAddRect(FieldCanvas, _screen, backdrop);
+            if (!prepare)
+            {
+                RenderingServer.CanvasItemAddRect(FieldCanvas, _screen, backdrop);
+                // Uncovered rear-plane storage shows the VDP backdrop behind both planes.
+                foreach (var room in packedRearRooms)
+                {
+                    var tile = new Rect2(((Vector2)room.Position * WorldViewportLayout.SourceCell - background) * _scale,
+                        (Vector2)room.Size * WorldViewportLayout.CellSize).Intersection(_screen);
+                    if (tile.HasArea()) RenderingServer.CanvasItemAddRect(FieldCanvas, tile, SceneBackdrop ?? Colors.Black);
+                }
+            }
             var overlay = new MapOverlayOffset(0, 0);
             if (view is null)
             {
@@ -486,10 +497,10 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 ? world.Definition.BattleSceneCopy : null;
             var backLayout = PlaneLayout(world.Layout, copy, view?.SceneFieldB == true);
             var frontLayout = hasForeground ? PlaneLayout(world.Layout, copy, view?.SceneFieldA == true) : backLayout;
-            var backgroundDraw = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, view is null ? null : false, 0, prepare: prepare, repeatEdges: aperture);
+            var backgroundDraw = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, view is null ? null : false, 0, prepare: prepare, repeatEdges: aperture, excludedSource: packedRearRooms);
             bool pickupsOnA = hasForeground && view is { Area.Layer: not 0 };
             bool PickupCovered(Rect2 star) =>
-                (view is not null && LayerCoversPickup(star, world, visual, backgroundBounds, background, new(0, 0), false, true, aperture)) ||
+                (view is not null && LayerCoversPickup(star, world, visual, backgroundBounds, background, new(0, 0), false, true, aperture, packedRearRooms)) ||
                 (hasForeground && LayerCoversPickup(star, world, visual, foregroundBounds, foreground, offset, true, pickupsOnA));
             if (!prepare && !pickupsOnA && pickups is { Count: > 0 }) DrawPickupGlints(pickups, background, _screen, PickupCovered);
             LayerDraw? foregroundDraw = view is not null && hasForeground
@@ -503,7 +514,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             List<object>? actors = _observeCamera ? [] : null;
             List<(ExplorationEntity Entity, ImageTexture Texture, bool Lowered)>? drawnActors = Streaming ? [] : null;
             List<object>? occlusionDraws = _observeCamera ? [] : null;
-            LayerDraw? backgroundHigh = view is null ? null : DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, 2, repeatEdges: aperture);
+            LayerDraw? backgroundHigh = view is null ? null : DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, 2, repeatEdges: aperture, excludedSource: packedRearRooms);
             LayerDraw? foregroundHigh = view is not null && hasForeground
                 ? DrawLayer(frontLayout, visual, foregroundBounds, foreground, offset, true, true, 3) : null;
             int pass = 4;
@@ -593,7 +604,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                         new Vector2(mirror ? 24 - run.End.X : run.Position.X, run.Position.Y) * _scale,
                         run.Size * _scale)).ToArray();
                     var actor = (entity.Entity, bounds, (IReadOnlyList<Rect2>)ink);
-                    var restoredBackground = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, pass++, actor, repeatEdges: aperture);
+                    var restoredBackground = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, pass++, actor, repeatEdges: aperture, excludedSource: packedRearRooms);
                     if (restoredBackground is not null) occlusionDraws?.Add(restoredBackground);
                     if (hasForeground)
                     {
@@ -774,7 +785,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
 
     private LayerDraw? DrawLayer(WorkingMapLayout layout, ExplorationMapVisual visual, Rect2I bounds, Vector2 origin, MapOverlayOffset offset,
         bool overlay, bool? highPriority, int pass, (EntityRef Entity, Rect2 Bounds, IReadOnlyList<Rect2> Ink)? actor = null,
-        bool prepare = false, Rect2I? repeatEdges = null)
+        bool prepare = false, Rect2I? repeatEdges = null, Rect2I[]? excludedSource = null)
     {
         int left = (int)Math.Floor(origin.X / 24), top = (int)Math.Floor(origin.Y / 24);
         int draws = 0;
@@ -788,7 +799,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             for (int x = left; x <= left + ViewWidth / 24 + 1; x++)
             {
                 var (sourceX, sourceY) = WorldViewportLayout.SampleCell(x, y, offset, repeatEdges);
-                if (LayerBlock(layout, sourceX, sourceY, overlay) is not { } block) continue;
+                if (LayerBlock(layout, sourceX, sourceY, overlay, excludedSource) is not { } block) continue;
                 var rectangle = new Rect2((new Vector2(x * 24, y * 24) - origin) * _scale, new Vector2(24, 24) * _scale);
                 if (!rectangle.Intersects(_screen) || actor is { } masked && !rectangle.Intersects(masked.Bounds)) continue;
                 var texture = Block(visual, block, layout, sourceX, sourceY, bounds);
@@ -865,9 +876,12 @@ internal sealed partial class ExplorationPresentation : IDisposable
         return texture;
     }
 
-    private static int? LayerBlock(WorkingMapLayout layout, int x, int y, bool overlay)
+    private static int? LayerBlock(WorkingMapLayout layout, int x, int y, bool overlay, Rect2I[]? excludedSource)
     {
         if (x is < 0 or > 63 || y is < 0 or > 63) return null;
+        if (excludedSource is not null)
+            foreach (var room in excludedSource)
+                if (room.HasPoint(new(x, y))) return null;
         int block = layout[x, y] & 0x3FF;
         return block == 0 && (overlay || layout.BlankBlockZero) ? null : block;
     }

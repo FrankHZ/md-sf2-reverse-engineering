@@ -80,6 +80,91 @@ slots also load and save; their only recorded-data addition is the already adopt
 depot (`battle.custody.depot` or `depot`). No old slot is rewritten in place. English retains F519
 clear and Chinese retains F519 set; these are distinct journeys, not alternate translations of one save.
 
+## Packed shrine planes
+
+[Issue2512](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2512) covers the main
+room's drawn source at wide framing. The acceptance boundary is the same player cell at both
+sizes, ordinary passage input, the active consultation camera, and the adjacent mansion's independent planes.
+Color-transition behavior belongs to the consultation owner.
+
+**Confirmed (fixed source).** Map34 declares A as the main plane over (0,0)–(26,25). Its B origin
+is (0,26), with 128/256 parallax and no autoscroll on either axis. The second area occupies
+(19,25)–(29,34) with unit parallax. Its (26,28) exit and (22,29)↔(24,2) passage belong to the
+same layout as both planes. The original loader and VDP updater read that shared layout through
+independent plane offsets. [Pinned areas](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map34/2-areas.asm) · [Pinned plane updater](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/exploration/exploration.asm)
+
+**Confirmed (remake draws).** At settled ordinary input in Map34 (13,18) with F784 and F802
+clear, the 1920×1080 view omits corridor block128. At 3586×2115, the baseline B origin
+(-62.125,671.625) draws that block from the corridor exit (26,28), including its first 32×32
+output tile at (2744.5,1.5). The display clip begins at x497. The main-room staircase is a
+separate A-plane block4 at (24,2). The same wide camera after the fix omits (26,28) while B block154
+at (16,33) still draws at (1784.5,481.5). Both sizes retain the half-speed B origin and the same
+A origin as their baseline. The actual player report used a different vertical camera origin.
+**Inferred:** the demonstrated corridor pixels explain the reported fragment. **Unknown:**
+the exact pixels the player noticed and the original hardware's naturally visible range.
+
+The shared screen clip limits the destination. The packed-room rule also limits B source
+addresses for a fixed-parallax rear plane on a map with multiple rooms. A different room outside
+the rear-plane range derived from the logical source frame remains private to its own view.
+The renderer keeps legitimate source cells beside and below that room, with black behind the
+omitted cells for these regular palettes. Map34's adjacent backing block118 is opaque black in
+the selected atlas. Normal terrain, high-priority restoration and pickup occlusion share the same
+source test. The rule uses each source room's coordinates, including during a detached scene
+camera. The rendered camera positions, scroll rates and story state come from the existing paths.
+
+Ordinary Right/Left movement enters (22,29) from (24,2), returns to the legitimate A-plane staircase
+at (24,2), then exits through (26,28) to Map33 (9,5). Player, Peter and the trailing follower are
+visible in the appropriate views. Map33 resumes ordinary input with its unit-parallax A overlay
+at source row32 and the restored Goliath. The ordinary route leaves both consultation flags clear.
+The mansion is the native control for unit-parallax overlays on a multi-area map. By static
+comparison, Map11's half-speed B reach ends before its interior starts at x32, so its exterior
+can also use the same source rule. Map11's presentation was not run for this issue.
+[Pinned Map11 areas](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map11/2-areas.asm)
+
+The ordinary Y13 trigger at (7,13) reaches the detached camera in `cs-5b6c0` at instruction 5.
+F784/F802 are still clear. At 3586×2115 both planes draw with the scripted origins and the
+observed B region contains zero corridor uses. The first observer stopped at its 150-second limit
+after capturing that frame and exited 1. A second run supplied page confirmations. It took
+the observer's branch for F784/F802 both held and ordinary input restored, then used Menu → Quit
+with native exit 0. That run ended after about 84 seconds, before the 180-second timeout. It missed
+the camera marker and retained the observer failure. The marker requires the camera and
+`canWaitForText` in the same observation. The flag result is inferred from the early exit condition
+because the failed combined assertion prevented a separate final-state receipt. The two runs
+establish a representative scripted draw and ordinary completion through separate observations.
+
+### Shrine plane reproduction
+
+Build the Debug adapter from the configured checkout with shared compilation disabled. Select the
+registered four-role media with `debug_dev.launch_environment`. Use
+`remake/tools/debug_desktop.py`'s `run_background` on Windows, the same silent launcher used
+by `debug_dev.py`, with these native arguments:
+
+```text
+--path remake/game --resolution 1920x1080 --audio-driver Dummy
+--script res://probes/engine_shrine_plane_observation.gd --
+--private-campaign-start <start.json> --input-settings <settings.json>
+```
+
+Resolve the paths before launch. Use `{"formatVersion":1,"runInBackground":true}` for the
+launch settings. Isolate `SF2_SAVE_ROOT` and `SF2_SAVE_NAMESPACE`, set `SF2_DEBUG_PORT` to an
+unused loopback port, and set `SF2_SHRINE_OBSERVATION_OUTPUT` to a new JSON in the run directory.
+The [observer](../../game/probes/engine_shrine_plane_observation.gd) samples actual submitted tile
+coordinates and uses ordinary input and Menu → Quit. Choose the mode with
+`SF2_SHRINE_OBSERVATION_MODE`.
+
+| Mode | Controlled start and observation |
+| --- | --- |
+| `baseline` | On the pre-fix adapter, Map34 (13,18), Right, F0/F7/F13/F32/F39/F45/F65/F67/F68/F80/F518/F520–523/F774/F776–781/F783. Compares both client sizes. |
+| `fixed` | Same Map34 start. Compares both sizes, walks the passages in both directions and returns to Map33. |
+| `consultation` | Same Map34 start. Walks to the marked Y13 zone and attempts to capture the active scripted camera and the caller's return in a single run. |
+
+Use a version-1 controlled start, `player: "entity-0"`, `facing: 0`, `speed: 32`,
+`textSettings: {"messageSpeed":2,"mouthControl":0,"viewSpeed":0}`, and a nonempty
+`controlledBoundary`. The [campaign-start reader](../verification/debug-port.md#preparing-a-progression-start)
+defines the enclosing `formatVersion`, `controlledBoundary` and `start` fields. These are
+bounded controlled visits with normal map initialization and ordinary input afterwards. For the
+baseline, run the current observer against the accepted pre-fix adapter in an isolated checkout.
+
 ## Reachable interactions and remaining boundary
 
 | Consumer | Current support and observation |
@@ -88,7 +173,7 @@ clear and Chinese retains F519 set; these are distinct journeys, not alternate t
 | Upper-room books and locked door | Existing generic Search and source Map33 descriptions are admitted. Ordinary book Search at (14,3), Up selected source texts427/4120 and returned control in both languages; no full rendered-text equality claim is made. The locked-door branch was not exercised. |
 | Map33 lower rooms, magic-door zone and item placements | Existing source inventory remains admitted: F164 Healing Rain, F165 Antidote, F166 Medical Herb and F167 Running Ring. No new pickup is claimed. The restored Goliath/door layout prevented the attempted ordinary route to the magic-door zone; its F783 no-op guard has static evidence only here. |
 | Map33 north warp | Ordinary first Map34 entrance and Save observed in both languages. |
-| Map34 return and internal passage | Original (26,28) return and (22,29)↔(24,2) passage remain content-driven. Both languages return through (26,28), recover Map33 control with Goliath at (17,10), read1904 and reenter Map34. No1840–1897 replay, reward or consultation flag write occurs. Internal passage consumption remains unobserved. |
+| Map34 return and internal passage | Original (26,28) return and (22,29)↔(24,2) passage remain content-driven. Both languages return through (26,28), recover Map33 control with Goliath at (17,10), read1904 and reenter Map34. No1840–1897 replay, reward or consultation flag write occurs. The packed-plane observation above exercises the passage in both directions. |
 | Map34 local interactions | Entity and item callbacks are return-only; chest/hidden-item tables are empty. Generic Search/item behavior is not globally disabled. No consultation, recruit or healing-service result is claimed. |
 | Map34 Y13 consultation | The [consultation chapter](evil-spirit-consultation.md) consumes this next boundary; these entrance observations retain F784/F802 clear. |
 
