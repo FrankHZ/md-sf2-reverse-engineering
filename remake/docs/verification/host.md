@@ -23,7 +23,7 @@ This is not a blanket acceptance checklist.
   are permitted **only** in the [dedicated production UI preview](../../game/probes/previews/README.md)
   ([visual review policy](../development-and-verification.md#dedicated-ui-preview-visual-review)).
 - **Maintenance convention:** Keep only active reusable verification routes here; record per-slice
-  run logs and completed failures in the owning feature document or PR handoff.
+  completed host runs and failures in the [historical records](../evidence/host-verification-records.md).
 
 ## Choose Verification by Changed Host Behavior
 
@@ -34,7 +34,7 @@ This is not a blanket acceptance checklist.
 | **Settings (battle/field/title), Large text, native focus & GUI picking** | `res://probes/settings_remap_observation.gd` (`native-field`), `res://probes/settings_binding_edges_observation.gd`, `res://probes/settings_battle_system_observation.gd` (`Movement`-origin `large-text` / `large-text-restart` / `auto-win` / `layout-error`), `DesignPreview` F10 (`U` toggles Large text) | [Battle system Settings](#battle-system-settings-observation) · [Native Settings focus](#native-settings-focus-and-gui-picking) |
 | **Input remapping, Menu `Escape`/`Start` precedence & dynamic hints** | `res://probes/system_menu_input_observation.gd`, `res://probes/settings_remap_observation.gd`, `res://probes/engine_active_hints_observation.gd` | [Input Remapping](../godot/input-remapping.md#reproduce-the-installed-controls) |
 | **Hold speed & battle acceleration** | `res://probes/engine_hold_speed_observation.gd`, `res://probes/engine_battle_rate_observation.gd` | [Hold speed preference](#hold-speed-preference-2168) · [Battle rate record](../evidence/host-verification-records.md#held-battle-rate-1619-bc) |
-| **Entry, Witch, Save/Load, backups & window recovery** | `res://probes/entry_ui_observation.gd`, `res://probes/entry_confirmation_observation.gd`, [Host UI cases](../godot/host-ui.md#reproduction-and-finite-evidence), [Battle Save](battle-save.md) | [Host UI](../godot/host-ui.md) · [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md) |
+| **Entry, Witch, Save/Load, backups & window recovery** | `res://probes/entry_ui_observation.gd`, `res://probes/entry_confirmation_observation.gd`, [Numbered saves and recovery](#numbered-save-main-state-and-input-checks), [In-game Load](#in-game-load-cases), [Battle Save](battle-save.md) | [Host UI](../godot/host-ui.md) · [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md) |
 | **Localization & CJK font rendering** | `res://probes/localization_observation.gd` (`localization-pilot.json`) | [Localization Design](../application/localization-design.md) |
 | **Audio resource lifetime & shutdown attribution** | `res://probes/engine_audio_lifetime_observation.gd`, `res://probes/engine_audio_backend_observation.gd`, `res://probes/engine_scene_music_context_observation.gd` | [Audio resource lifetime](#audio-resource-lifetime-observation) · [Audio](../godot/audio.md#resource-lifetime-and-shutdown) |
 | **Production UI visual review (local stills permitted)** | `DesignPreview` (`F1`–`F10` at 1600×900 / 1920×1080 / 2560×1440; `U` Large text, `L` language) | [DesignPreview](../../game/probes/previews/README.md) · [UI Scene Review](../godot/ui-scene-review.md#scenes-in-the-playable-demo) |
@@ -105,19 +105,14 @@ namespaces. Launch `debug_dev.py` with **`--foreground`** when verifying saved
 `Run in background = Off` pause behavior and confirm `observe host.backgroundClockForced` is `false`
 with no active background clock grant—default background `debug_dev.py` sessions run off-desktop
 and enable `runInBackground` in a per-run settings copy (or force `backgroundClockForced` on
-`--continue-journey`), so they cannot prove the unfocused `Off` pause boundary:
+`--continue-journey`), so they cannot prove the unfocused `Off` pause boundary.
 
-- **Covered checks (confirmed on `db849450`):** Opening tick/music pause (Off) vs. advance (On)
-  while unfocused; Settings toggle/Cancel/Reset/Apply/restart (`失焦后继续运行：开启`) and missing-field
-  format-1 default Off; authored `harbor-arrival.json` field ticks and pending choice token;
-  `scene-music-context.json` audio loop position; `early-ranged.json` held `Right`+`Shift` disarm
-  on focus loss and unfocused enemy automatic turn pausing at ActionMessage until fresh Confirm;
-  orphaned pointer Skip release and below-minimum window recovery pausing playback even when On.
-- **Retained pilot discoveries & limits:** Initial helper failed foreground transfer (fixed with
-  checked click); DPI-aware client coordinates required under scaling; `practice-yard` lacked
-  physical attack AI definition (`early-ranged.json` supplies it); clean export launcher must run
-  in its own process so Python `PATH` stays intact. Physical controller hardware and other Windows
-  display/audio devices remain **Unknown**.
+Observe opening tick/music and pause/resume across focus transfers. Use authored
+`harbor-arrival.json` for field ticks and a pending choice, `scene-music-context.json`
+for audio loop position, and `early-ranged.json` for held movement/acceleration and the
+enemy turn stopping at ActionMessage. Verify Toggle, Cancel, Reset, Apply and restart,
+including the missing-field format 1 default. Cross the client floor while playback is
+On. See the [record and setup limits](../evidence/host-verification-records.md#background-playback-observation).
 
 ## Paused exploration resize
 
@@ -149,12 +144,7 @@ For the private renderer, load the registered runtime media and use
 path. The probe checks actual background and foreground projection, actor order, the
 paused snapshot, and player visibility when the window is restored at a map edge.
 
-On Windows with Godot 4.7.2 and 192 DPI, the physical client went from 1600×900 to
-3586×2115 and back. The baseline first maximized draw clipped to the old 1920×1080
-logical viewport. The corrected first draw and settled draw used 3586×2115 with the
-four menus above, then 1920×1080 after restore. The small room kept its centered
-1056×960 map area. On the private Map16 start, the restored first draw kept the player
-visible at logical x = 384 and the paused simulation tick stayed at 25.
+See the [first-frame result](../evidence/host-verification-records.md#paused-exploration-resize-observation).
 
 ## Settings, Focus, and GUI Picking
 
@@ -171,7 +161,7 @@ with [`stone-court.json`](../../content/authored/stone-court.json) and a fresh d
 `SF2_SAVE_ROOT` remains active only for its **`Movement`-origin** cases:
 
 ```powershell
-# Large text mode (use issue2391-* namespace; see host-ui.md#settings-and-save-slots):
+# Large text mode (use issue2391-* namespace):
 #   SF2_HOST_UI_CASE = 'large-text' then 'large-text-restart' in the same namespace
 # Movement-origin debug auto-win / storage refusal (use issue2017-* namespace):
 $env:SF2_HOST_UI_CASE = 'auto-win' # or: layout-error
@@ -213,8 +203,7 @@ $package = (Resolve-Path -LiteralPath 'remake/content/authored/stone-court.json'
   `transaction` / `restart` evidence is archived in
   [Historical Host Verification Records](../evidence/host-verification-records.md#battle-system-settings--historical-pre-2287-records)).
 - **Visual review:** Open `DesignPreview` at 1600×900 -> `F10` -> Settings (`L` language, `U`
-  Large text). Physical controller drivers, desktop focus transfers on other drivers, and title
-  WAV ObjectDB exit warnings remain **Unknown**.
+  Large text). See the [preview observations](../evidence/host-verification-records.md#standalone-buttons-and-grouped-rows).
 
 ### Native system Menu button hit area
 
@@ -231,49 +220,12 @@ left press/release at that client point. The run samples the center and two pixe
 outside each edge in windowed, maximized and restored modes. The probe compares the native
 window event, viewport hover, button GUI event and resulting Menu state, then checks
 Settings return and the gameplay caller. Record physical dimensions and DPI with the run.
-In the bounded #2434 observation, both authored callers passed 27 native points each
-at 192 DPI (200%). The 3586×2115 maximized client had screen origin (254, 45), and the
-button occupied client rectangle (3394, 32, 160, 56). Its center at screen (3728, 105)
-reached button-local (80, 28) on both edges of the click. The reported offset remains
-unreproduced in these callers. [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
 
-#### Formal Map14 observation
+<a id="formal-map14-observation"></a>
 
-**Confirmed, remake.** The production reader and GameSession admitted the controlled F458 Map14
-retreat return at (45,7), facing Down, with Map14 egress and seven source-initialized allies.
-It reached free exploration with no pending wait, cursor, or presentation error. Use the
-formal media selection and Chinese with default large text. [Media selection](../content/metadata/selection.json) · [Battle08 retreat return](../application/battle08-new-granseal.md)
-
-The Debug adapter ran against accepted base `470ae623` with Godot
-`4.7.2.stable.mono.official.ed1daf0bf`. The same window completed 36 Menu hit/miss points and
-one Adventure click at 216 DPI. Win32 and Godot agreed on client size, origin and DPI at
-every point.
-
-| Window phase | Physical client | Screen client origin | Menu stylebox in client space |
-| --- | --- | --- | --- |
-| Windowed | 1600×900 | (1263,655) | (1440,26.67,133.33,46.67) |
-| Maximized | 3554×2109 | (286,51) | (3362,32,160,56) |
-| Restored | 1600×900 | (1263,655) | (1440,26.67,133.33,46.67) |
-| Maximized again after paused resize | 3554×2109 | (286,51) | (3362,32,160,56) |
-
-The normal, hover, pressed and hover-pressed styles projected to the same footprint.
-On the maximized center X, the hotspot reached client (3442,4), (3442,60), and (3442,74).
-The first point was half a button height above the top and missed. The middle and lower
-points opened only the host Menu and reached GUI-local (80,28) and (80,42) on both edges.
-For each of the four edges, the points 2 px inside and outside the style footprint agreed
-with native window events, viewport input, hover and GUI delivery. Settings returned to
-the same Menu selection. The first resized world draw under the paused Menu used the
-3554×2109 viewport and cached extent at the same simulation tick (451). After resuming,
-the Adventure button opened its ordinary field menu and Back restored free input.
-Ordinary Quit exited 0.
-
-**Unknown.** The player's intermittent upward shift and exact trigger sequence remain
-unresolved. Earlier launches stopped at the foreground guard before sending any mouse
-input. The corrected Map14 launch already owned foreground when attested. In the new
-Stone Court attempt, Windows returned zero from one normal `SetForegroundWindow` call
-and the original foreground window remained active. That left the earlier 27-point
-authored battle observation above as the available native battle comparison.
-[Player report](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434#issuecomment-7269450375)
+See the [authored pointer result](../evidence/host-verification-records.md#native-system-menu-button-hit-area).
+The [Formal Map14 record](../evidence/host-verification-records.md#formal-map14-observation)
+includes the captured geometry and unresolved player report.
 
 #### Reproduce the Map14 pointer scan
 
@@ -314,11 +266,6 @@ Record Win32 size, DPI, screen hotspot and cursor hotspot offset alongside Godot
 Keep a longer hover at a target marked `dwell` to include the tooltip delay. The probe
 uses current InputMap bindings for ancillary modal navigation and Quit. Mouse acceptance
 comes from the window, viewport and GUI event records.
-
-The style projection composes the local stylebox bounds with its canvas and the root
-stretch. Godot's CanvasItem `get_screen_transform()` exposes the popup-base transform
-and yielded logical coordinates in the windowed case. An early probe treated it as the
-physical desktop transform and emitted an off-client target. [Godot Button draw](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/gui/button.cpp#L209-L216) · [Godot CanvasItem transform](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/main/canvas_item.cpp#L182-L186)
 
 ## Hold speed preference (#2168)
 
@@ -375,6 +322,324 @@ moved to [Historical Host Verification Records](../evidence/host-verification-re
 current remapping and Menu precedence checks live in [Input Remapping](../godot/input-remapping.md#reproduce-the-installed-controls).
 
 ---
+
+## Entry and host reading-size cases
+
+Use the Debug adapter, the current game's four-role private-media selection, and the
+existing unshown Windows desktop runner with Dummy audio. Select a distinct, external
+disposable save location and a fresh ignored output file for each observation. The production
+probe uses ordinary InputMap actions and reports size from the native display server and the
+current viewport. Pass it as the Godot script. [Debug environment](debug-port.md#development-default) · [Tracked probe](../../game/probes/host_ui_observation.gd)
+
+```powershell
+& $env:GODOT_BIN --path remake/game --audio-driver Dummy --max-fps 120 --script res://probes/host_ui_observation.gd --log-file $godotLog @startArgs
+```
+
+Set `SF2_HOST_UI_OUTPUT` to the ignored JSON receipt and `SF2_HOST_UI_CASE` to one of the
+cases below. `SF2_SAVE_ROOT` selects the external save directory. `SF2_SAVE_NAMESPACE` starts with
+`issue2457-`. Preferences are ordinary editable `input.json` files with `formatVersion` 1,
+language en or zh-CN, `largeText` true, `runInBackground` true, `reducedFlash` true, `textMode`
+instant and `charactersPerSecond` 77. Turn on `showDebugDiagnostics` for the System case.
+
+| Case | Fixture and exercised boundary |
+| --- | --- |
+| `reading-entry` | English and empty slots. Use ordinary startup with no custom arguments. Skip to title, read the Witch greeting and choose New Game. Back from the editor and confirm a new disposable slot. |
+| `reading-slot-history` | Simplified Chinese. Copy the English case's production-written slot 1 into a fresh namespace and write a malformed disposable `slot2.json` beside it. Use ordinary startup. Cancel the named slot 1 overwrite, open the protected slot 2 refusal, then open the corrupt slot from Witch Continue. Compare both files before and after. |
+| `reading-host` | Use the English diagnostics preference and pass the `--private-campaign-start` option with the tracked showcase fixture. Enter System through the persistent Menu button. Visit diagnostics, Help, keyboard binding capture and review, and root Reset. Cancel the staged reset draft, Apply Off and On, and open undersized-window recovery and its Quit panel before restoring Settings. Read the live Save offer and its reason if unavailable. |
+| `reading-cold` | Reuse the System namespace after Apply On. Point `SF2_PRIVATE_OPENING_CONTENT` at an ignored file containing an empty JSON object to trigger the production opening diagnostic. Enter the Witch's Settings normally and read the cold-loaded preference. |
+
+For the System case pass the user-argument delimiter before the startup option. The
+controlled start is [slade-join.json](../../tools/showcase_starts/slade-join.json).
+
+See the [four case results and failures](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457).
+For the default/missing-field Large text control use the [Movement-origin cases](#battle-system-settings-observation).
+
+## Numbered-save Main state and input checks
+
+Use [ordinary Main](../../game/Main.tscn) in a dedicated native root window to check paging,
+protected writes, backup repair and recovery under an actual client resize. The
+[page contract](../godot/host-ui.md#numbered-save-history) defines the actions. Keep the
+functional run free of screenshots.
+
+### Sample setup and reset
+
+Use the [ordinary startup environment](#ordinary-host-startup) with matching four-role
+media, a fresh external disposable save namespace and the worktree-local Debug build.
+Stage a known compatible, disposable slot 2 with settled field progress. Cold Continue it
+through the Witch, then use ordinary Menu → Save to create slots 3–7. Overwrite slot 7 once
+to produce its backup. The [location case fixture](#numbered-save-location-and-activity-2477)
+offers production-readable seed examples for the same package-aware store.
+
+Keep a read-only copy of slots 2–7 and the slot 7 backup. Create a separate baseline copy,
+replace only its slot 7 primary with the UTF-8 byte `{`, and freeze the baseline. Slot 1
+remains empty. Page 1 lists slots 1–6. Page 2 lists the damaged slot 7 and its backup status.
+Save offers Create for slot 8. For each case, copy the baseline into a new disposable namespace
+under the configured external validation root and write the ordinary format 1 language
+preference separately. English and Simplified Chinese each use their own copy.
+
+Launch Main without a direct-start argument. Keep the native client visible for window
+fit or physical picking. Use the repository-root working directory with checkout-local
+app data, TEMP, logs and receipts. Here `$godotLog` is a fresh ignored absolute path:
+
+```powershell
+& $env:GODOT_BIN --path remake/game --resolution 1600x900 --max-fps 120 `
+    --audio-driver Dummy --log-file $godotLog
+```
+
+Select 1920×1080 when a decorated client fits. Close the owned window before restarting
+from a fresh copy of the baseline. Use the [Debug port](debug-port.md#wire-contract-version-2)
+for readback if the run needs state checks. A preview's fixed internal viewport has its own
+review scope.
+
+### Routes and acceptance
+
+| Production route | State and input acceptance |
+| --- | --- |
+| Title → Witch → Continue → Next → slot 7 | Read the second page and Previous action. Verify the actual damaged-primary reason, backup identity and Cancel-first prompt. Cancel returns to the Witch caller with both files unchanged. Reopen the prompt and explicitly recover. Compare the installed primary and retained backup to the original backup bytes, then check the restored field progress and usable control. Use a fresh copy for the write review. |
+| Continue slot 2 → field → Menu → Save → Next → slot 7 | Read the protected-write reason and fresh-slot action. Back restores slot 7 on page 2, then the Save row in Menu, then field control. File bytes stay unchanged. On page 1, slot 6 shows the separate Cancel-first overwrite and its backup consequence. Cancel preserves bytes and selection. Confirm Save and Return on the reopened prompt and check that the previous slot 6 primary becomes its backup and the saved acknowledgement returns to the field. |
+| Continued field → Menu → Save, with page 2 selected | On a desktop that can fit a decorated 1600×900 client, shrink the actual window to an undersized client such as 1280×720. Read actual client/mode, pause and visibility from the running host. Only recovery owns input. Open Quit, verify Cancel starts selected, then cancel and choose Restore Window. Require actual supported readback, the same session, Save page and row, unchanged revision and files, and fresh input before activation. A pointer press started before resize must expire. |
+
+Use the existing host readback and check the running client, paused state, selection and
+save bytes at the relevant transition. For visual review, use the
+[dedicated preview](../../game/probes/previews/README.md) and
+[preview visual rules](../development-and-verification.md#dedicated-ui-preview-visual-review).
+The [completed Main observations](../evidence/host-verification-records.md#numbered-save-main-state-and-input-checks)
+retain the original driver and its old page-order assumptions.
+
+#### Earlier sample package selections
+
+Several pinned observers use the package selections from the older numbered-save sample.
+After loading local configuration at the repository root, select the exact matching inputs
+for the source revision. When a downstream recipe specifies a different world/scenes package,
+substitute that package for `$package` and retain the paired entry/opening selections it names.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+. ./local/private-inputs.ps1
+$package = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/issue2282/buff-v1'
+$env:SF2_PRIVATE_EXPLORATION_CONTENT = Join-Path $package 'world.json'
+$env:SF2_PRIVATE_BATTLE_SCENE_CONTENT = Join-Path $package 'main-scenes.json'
+$env:SF2_PRIVATE_ENTRY_CONTENT = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/issue2255/witch-entry-v1/entry.json'
+$env:SF2_PRIVATE_OPENING_CONTENT = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/issue2252/pre-voyage-opening-v1/opening/opening.json'
+$env:SF2_ENTRY_DISPLAY_CATALOG = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/issue2255/witch-entry-v1/entry.zh-CN.json'
+foreach ($file in Get-ChildItem -LiteralPath "$package/opening-inputs" -Filter 'SF2_PRIVATE_*.json' -File) {
+    [Environment]::SetEnvironmentVariable($file.BaseName, $file.FullName, 'Process')
+}
+$env:SF2_DISPLAY_CATALOG = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/issue2266/catalogs-v1/world.zh-CN.json'
+if (![IO.Path]::IsPathFullyQualified($disposableSaveRoot) -or
+    !(Test-Path -LiteralPath $disposableSaveRoot -PathType Container)) { throw 'Select an external disposable save root' }
+$env:SF2_SAVE_ROOT = $disposableSaveRoot
+```
+
+## Numbered save location and activity (#2477)
+
+The [native probe](../../game/probes/engine_save_slot_summary_observation.gd) opens the normal
+opening, title, Witch Continue and numbered Save views in the Windows background desktop.
+It uses two disposable `issue2477-*` namespaces with the same eight production-readable
+records and a large-text preference. The English session exercises publishing and the Chinese session
+continues the battle. Both measure the normal and near-4K clients without capturing images.
+
+For fixture preparation, use the selected `OpeningNewGameReader` and `OpeningRestoreReader` with
+game rules. Prepare v1 using `GameSession.PrepareNewGame`. Prepare v6 using settled field starts,
+ordinary presentation acknowledgements as needed, and `CaptureFieldSnapshot`. Capture the battle
+from the tower exterior at (14,13) by stepping north with Battle01 armed and its opening already
+seen. Advance to eligible player input and observe the looped battle music history. Serialize
+with `OpeningSaveJson.WriteRecord` and preflight each file through the production record reader
+and `SaveRecordRestore.Restore`.
+Use a named protagonist `WWWWWWW`, level 1 and `2026-01-01T02:30:00Z` for all eight files.
+
+| Slot | Production record and controlled landing |
+| --- | --- |
+| 1 | v1 New Game, ordinary start |
+| 2 | v6 Granseal (32,13), F0/F32/F501/F600/F603/F609 |
+| 3 | v6 outside Granseal (29,32), slot 2 flags plus F502 |
+| 4 | v6 near Hawel (6,6), slot 3 flags plus F503/F612 |
+| 5–6 | v6 New Granseal overworld (29,53) and (62,49), F0/F32/F508/F700/F701/F702/F705/F706/F707 |
+| 7 | Battle01 continuation from the Map40 approach, F0–2/F32–34/F401/F451/F600–605/F607/F608 |
+| 8 | v6 inside New Granseal (11,22), same flags as slots 5–6 |
+
+Prepare `issue2477-en` and `issue2477-zh` under the same disposable save root with their
+respective saved language preferences. Set `SF2_2477_LOCAL_TIME` to the OS local rendering of
+the fixture timestamp. `SF2_HOST_UI_OUTPUT` selects the bounded JSON receipt. Keep the save
+root, explicit preferences and outputs in disposable run storage and use the project's normal
+private-media selection. Pass the probe as the Godot main script and use the existing
+[background desktop runner](../../tools/debug_desktop.py). Keyboard, gamepad and pointer events
+target that task window. The observer compares the displayed rows, session identity and revision,
+as well as the actual primary and backup file bytes.
+
+See the [completed location witnesses](../evidence/host-verification-records.md#numbered-save-location-observation-2477).
+
+## Slot protection and recovery
+
+Use the [numbered-save sample](#numbered-save-main-state-and-input-checks) to check backup
+identity, return and byte preservation. A fresh production pair in disposable storage
+supports the missing-primary control. Copy it before removing the disposable primary.
+For a corrupt-primary control, replace only the copied primary with `{`. Record the original
+backup and secondary slot bytes, the actual diagnostic, reading and action bounds, then
+Cancel and compare. Reopen and recover explicitly. Compare the repaired primary and retained
+backup to the original backup and the attachment to a separate healthy Continue of the same
+record. Use the [historical #1769 recipe](../evidence/host-verification-records.md#slot-recovery-and-overwrite-at-1080p)
+for the earlier standard-size stress assertions.
+
+Use the registered Galam town world with its paired entry, scene and opening inputs, the Debug
+adapter and a fresh disposable save namespace. Use instant text in English or Simplified Chinese.
+Create one v1 `new-game` record through ordinary Witch New Game and keep it as the seed. To build
+the cases below, copy that record, set the header slot to the destination number, and recompute
+the envelope checksum after editing the decoded payload. For damage, write the single UTF-8
+byte `{` in the synthetic primary. Drive the following choices through ordinary Main.
+
+| Slot | Primary / backup | Expected selection |
+| --- | --- | --- |
+| 1 | Decodable record with differing rule identity / matching seed | Continue reports `save-incompatible` and has Back. Save shows the incompatible overwrite with Cancel first. New Game shows the consequence at final Start with Back first. |
+| 2 | Absent / absent | Continue shows Empty and Back. New Game and Save can select it. |
+| 3 | Format version 99 / matching seed | Continue reports `save-version` with Back. Write entry also offers a fresh numbered slot. |
+| 4 | Damaged / decodable record with differing rule identity | Continue and write entry report `save-malformed`. Write entry offers Back and a fresh numbered slot. |
+| 5 | Damaged / matching seed | Continue offers explicit Recover Backup, with Cancel first. Recovery restores playable progress and replaces only the primary with the exact backup bytes. |
+| 6 | Matching seed / format version 99 | Continue can load the primary. Write entry shows the backup's diagnostic and a fresh-slot action. |
+
+Use the registered controlled Galam `return-writer` start copied into worktree-local scratch
+to reach a settled field without replaying the route. Open Menu → Save. Compare primary and backup
+bytes before and after canceling slot 1. Confirm an overwrite and compare the displaced file to
+the original primary byte-for-byte. Save to slot 1 again and check that the displaced copy
+survives ordinary backup rotation. In a fresh copy, put a directory at `slot1.lock` to force an
+early storage failure. Confirm the overwrite and verify the storage diagnostic and unmodified
+primary and backup. For the New Game path, choose Create a New Save from the format error,
+check the name entry, cancel, then overwrite slot 1 through the final Start confirmation.
+
+## In-game Load cases
+
+Reproduce the current Load decision by settling the controlled start below with matching
+private content. Save a disposable destination, move and enter System → Load. Cancel the
+dirty warning, then revisit and cancel in history. Compare session and selection. On
+isolated copies exercise changed file, unsupported version, incompatibility, corruption,
+backup Cancel/recovery and a healthy replacement. Check fresh input after release.
+For battle, make the slot at actual player Movement, cover ActionChoice by clicking the
+top-right Menu for refusal, and compare the restored battle snapshot at the saved boundary.
+For story, face and Talk to the NPC and use the visible Menu to cover the reader. Confirm
+the Load reason and release before resuming text.
+
+### Historical Load driver and fixture
+
+The script below preserves the #2286 case inputs. The pinned driver expects the earlier
+Menu routing. A legacy F10 preference restores its base-level key, while the current
+ActionChoice and text cover checks use the pointer as above. For verbatim executable replay
+select the [accepted #2286 revision](../evidence/host-verification-records.md#in-game-load-observation-2286)
+and its packages.
+
+For historical replay, use the SDK/Godot and immutable `issue2282/buff-v1`, `opening2252`,
+`witch2255` and `catalog2266` inputs from [Earlier sample package selections](#earlier-sample-package-selections).
+The observer creates a production slot in its disposable namespace and modifies only that copy.
+Build the Debug adapter with `UseSharedCompilation=false` and `nodeReuse:false` after loading
+`local/private-inputs.ps1`; use the [locked SDK workflow](../development-and-verification.md#locked-net-workflow).
+Import the changed PO resources with the selected editor only when stale. Start from the repository
+root and use the historical package selection through `$env:SF2_SAVE_ROOT`.
+Set `$disposableSaveRoot` to an external validation directory, never player storage. Then run:
+
+```powershell
+function Invoke-InGameLoadObservation {
+    param([ValidateSet('field','battle','story')][string]$Case='field',
+          [ValidateSet('en','zh-CN')][string]$Language='en')
+    $space = "issue2286-$Case-$Language-$([guid]::NewGuid())"
+    $run = (New-Item -ItemType Directory -Path "local/issue2286/$space" -Force).FullName
+    $env:SF2_SAVE_NAMESPACE = $space
+    $save = Join-Path $env:SF2_SAVE_ROOT $space
+    New-Item -ItemType Directory -Path "$save/sf2-opening" -Force | Out-Null
+    $prefs = (New-Item -ItemType Directory -Path "$save/sf2-preferences").FullName
+    @{formatVersion=1; language=$Language} | ConvertTo-Json |
+        Set-Content -LiteralPath "$prefs/input.json" -Encoding utf8NoBOM
+    foreach ($name in @('APPDATA','LOCALAPPDATA','TEMP')) {
+        [Environment]::SetEnvironmentVariable($name,
+            (New-Item -ItemType Directory -Path "$run/$name").FullName, 'Process')
+    }
+    $env:TMP = $env:TEMP
+    $env:SF2_HOST_UI_CASE = $Case
+    $env:SF2_HOST_UI_OUTPUT = Join-Path $run 'native.json'
+    $env:SF2_HOST_UI_STILLS = ''
+    $env:SF2_HOST_UI_START = Join-Path $run 'start.json'
+    $start = @{map='map-3'; player='entity-0'; position=@{x=32;y=13}; facing=1; speed=32;
+        flags=@(0,1,2,32,33,34,66,67,80,600,602,603,609,610)}
+    if ($Case -eq 'story') { $start.position.x=28 }
+    if ($Case -eq 'battle') {
+        $start=@{map='map-57';player='entity-0';position=@{x=8;y=14};facing=3;speed=32;
+            flags=@(0,1,2,32,33,34,66,80,401,451)}
+    }
+    @{start=$start} | ConvertTo-Json -Depth 8 |
+        Set-Content -LiteralPath $env:SF2_HOST_UI_START -Encoding utf8NoBOM
+    & $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --path remake/game `
+        --script res://probes/ingame_load_observation.gd --log-file "$run/godot.log"
+    if ($LASTEXITCODE) { throw "Load observation failed: $Case / $Language" }
+}
+Invoke-InGameLoadObservation -Case field
+Invoke-InGameLoadObservation -Case field -Language zh-CN
+Invoke-InGameLoadObservation -Case battle
+Invoke-InGameLoadObservation -Case battle -Language zh-CN
+Invoke-InGameLoadObservation -Case story
+```
+
+Run serially in the owned project; each process has a 55-second deadline and exits itself. One
+existing content admission per process, a few small save copies and selected state samples suffice.
+There is no acquisition, image capture or frame-history export. Keep reports/logs below 64 MiB and
+reassess on unexpected growth; no large processing run is required.
+
+See [completed Load observations and failures](../evidence/host-verification-records.md#in-game-load-observation-2286).
+
+## Finite host Menu cases
+
+Choose [Menu precedence](../godot/input-remapping.md#bounded-ordinary-input-observation)
+for current default entry and child Back, [native Settings](#native-settings-focus-and-gui-picking)
+for the current draft and Help checks, and the [Main sample](#numbered-save-main-state-and-input-checks)
+or [location observation](#numbered-save-location-and-activity-2477) for current slots.
+The ordinary production state and byte checks are the acceptance boundary for these routes.
+
+### Historical host driver
+
+The following preserves the finite #1688 arguments and fixtures for the
+[recorded implementation](../evidence/host-verification-records.md#finite-host-menu-observation-1688).
+The older cases send F10 and expect their contemporary page and typography shapes.
+The targeted routes above use current input and presenters.
+
+Use the existing selected SDK/Godot installation and product content, worktree-local runtime/cache
+state and a fresh external disposable `issue1688-*` namespace. Never select player slots. Run
+`uv run sf2 verify adapter`; native observation also needs the existing Debug adapter build under
+the [protected SDK workflow](../development-and-verification.md#locked-net-workflow).
+Import the two changed PO resources with the existing editor only when their imports are stale.
+
+The tracked [`host_ui_observation.gd`](../../game/probes/host_ui_observation.gd) mounts ordinary
+`Main.tscn`, submits actual keyboard/pad/mouse events, changes the actual client dimensions and
+reads existing host/session projections and control geometry. It does not set a live session,
+manufacture receipts, collect frames or take screenshots. Private setup uses the existing
+`StartPreVoyageLocalizationObservation` admission before any session exists, then production hosts.
+
+After loading the checkout's ignored tool/input configuration and the current complete product-art
+world/entry selections, choose a new ignored report directory and these explicit values:
+
+```powershell
+$env:SF2_SAVE_NAMESPACE = 'issue1688-fresh-run'
+# SF2_SAVE_ROOT is the configured external disposable validation root.
+$env:SF2_HOST_UI_CASE = 'field'
+$env:SF2_HOST_UI_OUTPUT = Join-Path $runRoot 'native.json'
+$env:SF2_HOST_UI_START = Join-Path $runRoot 'start.json'
+# Explicit detached initial input; no active game state is edited.
+@{ start = @{ map='map-3'; player='entity-0'; position=@{x=32;y=13}; facing=1; speed=32;
+    flags=@(0,1,2,32,33,34,66,67,80,600,602,603) } } |
+    ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $env:SF2_HOST_UI_START -Encoding utf8
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --path remake/game `
+    --script res://probes/host_ui_observation.gd
+```
+
+`field` performs real slot2 writes, overwrite Cancel with direct byte equality, backup publication,
+Settings Cancel/Apply, Help, Quit Cancel, recovery and retained focus. `continue` uses the resulting
+namespace in a fresh ordinary title process and compares every saved progress field at attach.
+`backup` uses a fresh disposable copy with a deliberately corrupt primary and the actual generated
+backup. `failure` holds only that namespace's `slot2.lock` externally during publication. `title`
+checks the ordinary Settings/help route; add the existing `--input-settings` override for read-only
+coverage. `battle` uses a fresh local copy of the accepted Map57 Battle01 approach from the
+[battle save owner](../application/battle-save-and-continue.md); it reaches battle through the real
+field program and observes Movement/ActionChoice, not a fabricated direct battle profile.
+`SF2_HOST_UI_STRESS=1` changes only in-memory Translation resources before admission to exercise
+long reasons, descriptions, help, slot records and Quit warnings. It never changes PO files or saves.
+
+See the [finite host records](../evidence/host-verification-records.md#finite-host-menu-observation-1688).
 
 ## Historical Host Verification Records (Moved)
 
