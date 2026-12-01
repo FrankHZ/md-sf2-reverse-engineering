@@ -615,6 +615,96 @@ The earlier private Galam and plain `shop_flow` recipes carry old assertions tha
 Repair to refuse at the root. The current presenter opens owner selection.
 [Historical Shop coverage](../evidence/field-program-verification-records.md#shop-service-records)
 
+## Caravan service verification
+
+Choose the affected [Caravan page](../application/caravan-services-design.md) and its immediate
+parent. For runtime checks, use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow)
+and [isolated environment](#exploration-controls-and-adventure). Keep registered inputs read-only,
+with separate worktree-local reports and disposable save destinations. These routes use live
+state, mapped input, projection and runtime errors. Historical candidate commands and outcomes
+are in the [Caravan records](../evidence/field-program-verification-records.md#caravan-formation-and-caller-records).
+
+### Caravan service observation
+
+Use the [F7 Caravan launch recipe](../../game/probes/previews/README.md#caravan-sample) with the
+compatible #2177 world/start and the registered #1870 approach/catalog. **F7 Field → Show Caravan**
+or `-- --caravan` restores the approach through ordinary Continue. Confirm to Talk and advance the
+greeting. Choose a subpage below according to the change. Reload between independent checks with F7.
+Each Caravan load reads the approach again and assigns a fresh preview save output. This preview
+is included in Debug and excluded from compilation in `ExportRelease`.
+
+| Affected check | Input and observation |
+| --- | --- |
+| Formation | Inspect a reserve and its pack, deploy if appropriate, and acknowledge the result. Back to root, try Purge on Bowie and verify the refusal preserves deployment. Check return focus and that a held Confirm does not submit a second action. |
+| Depot | In a sample with room, deposit an occupied slot. Confirm that storage has the item and the actual donor pack has compacted. Use Retrieve with a full recipient to inspect the return-to-Depot prompt. Back from exchange and recipients, then verify the original stored item remains at the same index. |
+| Item | Choose Give and select an admitted held item to open the target picker. Select a different member with a full pack to inspect the exchange prompt. Back to targets, then to the owner picker, and verify both packs remain intact. For Use, choose an admitted usable item and cancel at the target before any consumption. Compare the action-specific captions in English and Simplified Chinese. |
+| Caller return | Back through the submenu and root. Read the exit line and use fresh field input after release. If checking Save, use only the disposable preview output. |
+
+The original Peter, Bowie, Wooden Sword, Sarah and Brave Apple selections belong to the
+[retained preview run](../evidence/field-program-verification-records.md#caravan-preview-and-reading-records).
+Choose equivalent legal items and members in the loaded seed. For a compatible Map26 controlled
+reading check, use the existing Debug
+[service UI driver](../../game/probes/engine_field_service_ui_observation.gd) and its
+`caravan-type-followup` case. Use the version-1 [controlled campaign envelope](#map72-repeat-zone-observation)
+with a descriptive `controlledBoundary`, substituting the Map26 fields below.
+
+| Field | Map26 Caravan fixture |
+| --- | --- |
+| Map and player | `map-26`, `entity-0` |
+| Position, facing and speed | `{"x":11,"y":36}`, `1`, `32` |
+| Flags | `[0,1,2,7,32,33,34,212,522,776,777,778,779,780]` |
+| Text settings | `{"messageSpeed":3,"mouthControl":0,"viewSpeed":0}` |
+
+Use the [registered campaign media](../content/asset-inventory.md#pre-voyage-package-locations)
+and an absolute `$map26Start`. Use current InputMap bindings and set the isolated preferences to
+Simplified Chinese and instant text. The mounted body and operation hints use the fixed
+[36 and 29 reading roles](../godot/ui-design-language.md#fixed-reading-sizes). Point
+`$freshIgnoredReport` and `$nativeLog` at fresh worktree-local outputs.
+
+```powershell
+Remove-Item Env:SF2_INSPECTION_START -ErrorAction SilentlyContinue
+$env:SF2_FIELD_UI_TYPE = '1'
+$env:SF2_FIELD_MENU_CASE = 'caravan-type-followup'
+$env:SF2_FIELD_MENU_OUTPUT = $freshIgnoredReport
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
+  --path remake/game --script res://probes/engine_field_service_ui_observation.gd `
+  --log-file $nativeLog -- `
+  --private-campaign-start $map26Start
+```
+
+The same driver accepts `map26-type` for the broader (4,36), Up visit. Use x = 4 in the
+fixture and inspect the Church stop before Caravan, then Join from reserve and Depot donor
+slots before the Give flow.
+
+Check the mounted wait and four-slot pack, fitted footer, Give recipient-to-owner-to-Item-to-root
+Back, unchanged pack/custody/flags/gold, usable field return and ordinary Quit. Read the report's
+`pass` and failures alongside the process exit and native log.
+[Retained reading results](../evidence/field-program-verification-records.md#caravan-preview-and-reading-records)
+
+### Connected Caravan observation
+
+Use a compatible ordinary Continue at the actual Map22 or Map26 NPC, or a settled
+[Creed overworld approach](../application/creed-recruitment.md#resources-and-verification).
+Visit the actual caller in a disposable save namespace and read the live service wait, flags,
+packs, custody and errors as applicable. Exercise a matching successful operation and refusal
+or cancellation when those branches can change. For full formation check the chosen joined
+reserve, current active Relief, leader protection and retained actor resources. For storage compare
+exact donor slot, stored index, return slot and post-operation order. For Use compare selected
+slot and target before and after, including consumption on admitted no-effect. Confirm the
+greeting and exit speaker, service-specific music return for the vehicle, and usable walking.
+
+When persistence is affected, Save after field return and cold Continue, using the complete
+decoded progress where the test concerns persistence. For a battle boundary use the actual next
+supported encounter and inspect active placement, carried resources and storage across battle
+Save/Continue and return. [Recorded formation, Depot and Item input ancestry](../evidence/field-program-verification-records.md#caravan-formation-and-caller-records)
+
+Use the [locked filtered workflow](#focused-engine-behavior-filters-and-source-checks) for the
+affected `CaravanServiceTests` / `CaravanWorldServiceTests` (caller and formation),
+`CaravanInventoryTests` / `CaravanDepotServiceTests` / `CaravanDepotPersistenceTests`
+(storage and saves), or `CaravanItemTests` (carried effects and item actions).
+The original pinned-source review and fixture routes stay with the
+[original-data boundary](../application/caravan-services-design.md#evidence-and-the-first-consumers).
+
 ## Focused Engine Behavior Filters and Source Checks
 
 ### Ordinary field action and warp service
