@@ -18,7 +18,8 @@ internal static class StoryTheme
     }
     internal const int GameplayInset = 32, MenuHeight = 56;
     internal const int BelowMenu = GameplayInset + MenuHeight + 24;
-    internal const int BodySize = 30, HintSize = 24, LargeBodySize = 36, LargeHintSize = 29;
+    internal const int BodySize = 36, HintSize = 29;
+    internal const string HintRole = "ReadingHint";
     internal const string ActionNormal = "102c50", ActionHover = "204c76", ActionPressed = "354c64",
         ActionDisabled = "142235";
     internal static readonly Color Selected = new("ffe19a");
@@ -61,12 +62,6 @@ internal static class StoryTheme
         theme.SetColor("font_placeholder_color", "LineEdit", new("a7b9cf"));
         return theme;
     }
-    internal static void ConfigureEntryReading(Theme theme, bool large, bool tooltipIsBody = false)
-    {
-        ReadingSize.Configure(theme, large, bodyLabels: true);
-        theme.SetFontSize("font_size", "TooltipLabel", !large ? HintSize : tooltipIsBody ? LargeBodySize : LargeHintSize);
-    }
-
     internal static void Select(Button button, bool selected)
     {
         button.ThemeTypeVariation = selected ? "EntrySelectedButton" : "";
@@ -97,8 +92,9 @@ internal static class StoryTheme
     };
     internal static Theme Create()
     {
-        var theme = new Theme { DefaultFont = _font };
-        ReadingSize.Configure(theme, large: false);
+        var theme = new Theme { DefaultFont = _font, DefaultFontSize = BodySize };
+        theme.SetTypeVariation(HintRole, "Label");
+        theme.SetFontSize("font_size", HintRole, HintSize);
         theme.SetColor("font_color", "Label", new Color("f4f5fc"));
         var frame = PanelFrame();
         foreach (string type in new[] { "PanelContainer", "Panel", "PopupMenu", "PopupPanel", "TooltipPanel" })

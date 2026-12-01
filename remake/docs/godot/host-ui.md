@@ -112,19 +112,16 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
 
 - **Callers / entry.** Select Display & text in Settings.
 - **Regions & fields.** Language (English or Simplified Chinese), graphics (Original or HD),
-  text mode (Gradual or Instant), characters per second and Large text mode (On or Off).
+  text mode (Gradual or Instant) and characters per second.
 - **Actions.** Edit the draft with the Settings controls. The rate changes in steps of 10,
-  bounded to 1–240. Reset this page stages defaults for these five values. Back retains
+  bounded to 1–240. Reset this page stages defaults for these four values. Back retains
   the draft and restores Display & text on the root. Apply on the root publishes the changes.
-- **States.** Large text defaults On, including format 1 files lacking `largeText`. The draft
-  previews the reading size in Settings. Apply updates the mounted pages and saves the choice.
-  Off selects each presenter's standard sizes. On uses the installed body and hint roles
-  from the [design system](ui-design-language.md#large-text-mode). Read-only values remain visible.
-- **Status & evidence.** Implemented. **Confirmed** for the sampled On/Off/On, resize and cold
-  restart paths. See [reading-size records](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457)
-  and [Large text verification](../verification/host.md#battle-system-settings-observation).
-  Human reading comfort remains **Unknown**. Retirement of Off is planned after role coverage
-  and user review under the [reading-size agreement](ui-design-language.md#large-text-mode).
+- **States.** The page uses the fixed body and hint roles. Read-only values remain visible.
+  A format-1 `largeText` boolean is accepted on read and omitted by ordinary Apply.
+  [Reading roles and compatibility](ui-design-language.md#large-text-mode)
+- **Status & evidence.** The native cases cover legacy preference load, open-page resize,
+  Cancel, Apply and cold restart. Human reading comfort remains **Unknown**.
+  [Fixed reading verification](../verification/host.md#fixed-reading-preference-2457)
 
 ### Gameplay aids
 
@@ -241,8 +238,8 @@ for their input-version limits.
 - **Callers / entry.** Controls → Help from general Settings, including the read-only override.
 - **Regions & fields.** Topic and page count, explanatory text, installed action alternatives,
   installed acceleration multiplier where relevant, Previous/Next and a mapped footer. The
-  Adventure row lists the Cancel alternatives that can actually open it. Large text puts
-  gestures on their own lines under the corresponding descriptions.
+  Adventure row lists the Cancel alternatives that can actually open it. Gestures use the
+  hint role on their own lines under the corresponding descriptions.
 - **Actions.** Left or Previous moves back one topic. Right, Confirm or Next advances.
   Pages wrap. Up/Down and wheel read overflow. Cancel or completed right-click returns to the
   Help row in Controls with the Settings draft retained.

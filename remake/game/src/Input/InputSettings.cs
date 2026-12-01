@@ -13,7 +13,6 @@ internal sealed class InputSettings
     public required int FormatVersion { get; set; }
     public string ConfirmCancel { get; set; } = "standard";
     public bool RunInBackground { get; set; }
-    public bool LargeText { get; set; } = true;
     public bool ReducedFlash { get; set; }
     public bool BattleAnimations { get; set; } = true;
     public string Language { get; set; } = "en";
@@ -29,6 +28,10 @@ internal sealed class InputSettings
     public double CharactersPerSecond { get; set; } = 40;
     public bool SuppressBattleHitCoinMessages { get; set; }
     public Dictionary<string, ActionBinding> Bindings { get; set; } = [];
+
+    // Format 1 can still contain this boolean. The setter validates its type on read.
+    [JsonInclude, JsonPropertyName("largeText")]
+    private bool RetiredLargeText { set { } }
 
     internal static InputSettings Load(string? path)
     {
@@ -73,7 +76,7 @@ internal sealed class InputSettings
     {
         var draft = defaults ? Load(null) : new InputSettings
         {
-            FormatVersion = FormatVersion, ConfirmCancel = ConfirmCancel, ReducedFlash = ReducedFlash, LargeText = LargeText,
+            FormatVersion = FormatVersion, ConfirmCancel = ConfirmCancel, ReducedFlash = ReducedFlash,
             Language = Language, GraphicsMode = GraphicsMode, TextMode = TextMode, CharactersPerSecond = CharactersPerSecond,
             ModernGuidance = ModernGuidance, AccelerationMultiplier = AccelerationMultiplier,
             BattleAnimations = BattleAnimations,
@@ -90,7 +93,6 @@ internal sealed class InputSettings
     internal void Publish(InputSettings candidate)
     {
         ConfirmCancel = candidate.ConfirmCancel; ReducedFlash = candidate.ReducedFlash;
-        LargeText = candidate.LargeText;
         BattleAnimations = candidate.BattleAnimations;
         Language = candidate.Language; TextMode = candidate.TextMode; CharactersPerSecond = candidate.CharactersPerSecond;
         RunInBackground = candidate.RunInBackground;

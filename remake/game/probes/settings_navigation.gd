@@ -1,8 +1,7 @@
 extends RefCounted
 
-static func reading_size(host: Node, standard: int, large: int) -> int:
-    var preferences: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
-    return large if preferences.applied.LargeText else standard
+const BODY_SIZE := 36
+const HINT_SIZE := 29
 
 # Navigate actual visible controls by their stable meaning using the installed keys.
 static func tap(tree: SceneTree, action: String) -> void:
@@ -25,7 +24,7 @@ static func setting(view: Node, id: String) -> bool:
     if view == null: return false
     var tree := view.get_tree()
     var obs: Dictionary = JSON.parse_string(view.call("ReadSettingsObservationJson"))
-    var sections := {"language":"display","graphics":"display","text":"display","speed":"display","large-text":"display",
+    var sections := {"language":"display","graphics":"display","text":"display","speed":"display",
         "guidance":"assist","flash":"assist","convention":"input","help":"input",
         "edit":"input","diagnostics":"debug","victory":"debug"}
     if not id in obs.rows:

@@ -668,23 +668,22 @@ func reading_settings(directory: String) -> void:
     await reading_input("cancel")
     check(settings().is_empty() and FileAccess.get_file_as_bytes(prefs) == original, "Cancel preserves installed preference bytes")
     await reading_input("confirm")
-    await select_setting("large-text"); await reading_input("confirm")
-    check(settings().get("draft", {}).get("LargeText") == false and settings().get("applied", {}).get("LargeText") == true,
-        "Large Text draft does not resize mounted controls before Apply")
+    await select_setting("flash"); await reading_input("confirm")
+    var next_flash: bool = not initial.applied.ReducedFlash
+    check(settings().draft.ReducedFlash == next_flash and settings().applied.ReducedFlash != next_flash,
+        "Reduced flash is staged until Apply")
     await reading_input("cancel")
     await select_setting("apply")
     var apply_key: InputEventKey = InputMap.action_get_events("sf2_confirm").filter(func(e): return e is InputEventKey)[0]
     await edge(apply_key.keycode, true)
-    check(settings().is_empty() and selected_menu() == "Settings" and (find("SystemSettings") as Button).get_theme_font_size("font_size") == 30,
-        "Held Apply returns once and updates covered System size")
+    check(settings().is_empty() and selected_menu() == "Settings"
+        and (find("SystemSettings") as Button).get_theme_font_size("font_size") == READING_NAV.BODY_SIZE,
+        "Held Apply returns once and leaves the System body role fixed")
     await edge(apply_key.keycode, false)
-    check(JSON.parse_string(FileAccess.get_file_as_string(prefs)).get("largeText") == false, "Ordinary preferences persist Off")
+    var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(prefs))
+    check(not saved.has("largeText") and saved.reducedFlash == next_flash, "Ordinary preferences omit the retired key")
     await reading_input("confirm")
-    check(settings().get("applied", {}).get("LargeText") == false, "Remounted Settings reads installed Off")
-    await select_setting("large-text"); await reading_input("confirm"); await reading_input("cancel")
-    await select_setting("apply"); await reading_input("confirm")
-    check(JSON.parse_string(FileAccess.get_file_as_string(prefs)).get("largeText") == true, "Ordinary preferences persist On again")
-    await reading_input("confirm")
+    check(settings().applied.ReducedFlash == next_flash, "Remounted Settings reads installed preference")
     root.size = Vector2i(1280, 720); await frames(8)
     if not await reading_wait(func(): return find("WindowRecoveryView") != null, "Native undersize enters Recovery"): return
     reading_sample("window-recovery", find("WindowRecoveryView") as Control)
@@ -693,7 +692,7 @@ func reading_settings(directory: String) -> void:
     reading_sample("window-quit", find("WindowQuitView") as Control)
     await reading_input("cancel")
     root.size = Vector2i(1920, 1080); await frames(8)
-    check(find("WindowRecoveryView") == null and settings().get("applied", {}).get("LargeText") == true
+    check(find("WindowRecoveryView") == null and settings().applied.ReducedFlash == next_flash
         and settings().get("focus") == initial.focus, "Supported client restores installed Settings focus")
     await reading_input("cancel")
     var save := find("SystemSave") as Button
@@ -716,7 +715,8 @@ func reading_run() -> void:
     elif await reading_witch(case_name == "reading-cold"):
         if case_name == "reading-cold":
             if await reading_choice("Settings"):
-                check(settings().get("applied", {}).get("LargeText") == true, "Cold launch reads saved Large Text")
+                check(settings().get("applied", {}).get("MusicVolume") == 57,
+                    "Cold launch reads the saved volume from the fixed-reading fixture")
                 reading_sample("cold-prefs", find("SettingsView") as Control)
                 await reading_input("cancel")
         else:

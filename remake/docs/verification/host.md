@@ -31,14 +31,14 @@ This is not a blanket acceptance checklist.
 | --- | --- | --- |
 | **CLI startup flags & entry rejection** | `debug_dev.py --scenario remake/content/authored/stone-court.json` (1920×1080) + `debug_client.py <port> "observe host" "observe state"`; direct `--path remake/game --resolution 1920x1080 -- <invalid-args>` checking `SessionEntryView` / `observe host` | [Ordinary Host Startup](#ordinary-host-startup) · [Debug Port](debug-port.md#launch-and-operate) |
 | **Focus transfer & `Run in background`** | `debug_dev.py --foreground` wire v2 (`observe state` / `observe host` / `observe audio`; verify `host.backgroundClockForced == false` for `Off`) across real Windows foreground transfer (Debug + Release candidate) | [Native background playback](#native-background-playback) · [Debug Port](debug-port.md#launch-and-operate) |
-| **Settings (battle/field/title), Large text, native focus & GUI picking** | `res://probes/settings_remap_observation.gd` (`native-field`), `res://probes/settings_binding_edges_observation.gd`, `res://probes/settings_battle_system_observation.gd` (`Movement`-origin `large-text` / `large-text-restart` / `auto-win` / `layout-error`), `DesignPreview` F10 (`U` toggles Large text) | [Battle system Settings](#battle-system-settings-observation) · [Native Settings focus](#native-settings-focus-and-gui-picking) |
+| **Settings (battle/field/title), fixed reading sizes, native focus & GUI picking** | `res://probes/settings_remap_observation.gd` (`native-field`), `res://probes/settings_binding_edges_observation.gd`, `res://probes/settings_battle_system_observation.gd` (`Movement`-origin `fixed-reading` / `fixed-reading-restart` / `auto-win` / `layout-error`), `DesignPreview` F10 | [Battle system Settings](#battle-system-settings-observation) · [Native Settings focus](#native-settings-focus-and-gui-picking) |
 | **Input remapping, Menu `Escape`/`Start` precedence & dynamic hints** | `res://probes/system_menu_input_observation.gd`, `res://probes/settings_remap_observation.gd`, `res://probes/engine_active_hints_observation.gd` | [Input Remapping](../godot/input-remapping.md#reproduce-the-installed-controls) |
 | **Hold speed & battle acceleration** | `res://probes/engine_hold_speed_observation.gd`, `res://probes/engine_battle_rate_observation.gd` | [Hold speed preference](#hold-speed-preference-2168) · [Battle rate record](../evidence/host-verification-records.md#held-battle-rate-1619-bc) |
 | **Opening, Title, Witch and naming** | [Ordinary entry](#ordinary-opening-title-and-witch) · [Name and final Start](#new-game-name-and-final-start) | [Entry pages](../godot/presentation.md#opening-title-and-witch) |
 | **Save/Load, backups & window recovery** | [Numbered saves and recovery](#numbered-save-main-state-and-input-checks) · [In-game Load](#in-game-load-cases) · [Battle Save](battle-save.md) | [Host UI](../godot/host-ui.md) |
 | **Localization & CJK font rendering** | `res://probes/localization_observation.gd` (`localization-pilot.json`) | [Localization Design](../application/localization-design.md) |
 | **Audio resource lifetime & shutdown attribution** | `res://probes/engine_audio_lifetime_observation.gd`, `res://probes/engine_audio_backend_observation.gd`, `res://probes/engine_scene_music_context_observation.gd` | [Audio resource lifetime](#audio-resource-lifetime-observation) · [Audio](../godot/audio.md#resource-lifetime-and-shutdown) |
-| **Production UI visual review (local stills permitted)** | `DesignPreview` (`F1`–`F10` at 1600×900 / 1920×1080 / 2560×1440; `U` Large text, `L` language) | [DesignPreview](../../game/probes/previews/README.md) · [UI Scene Review](../godot/ui-scene-review.md#scenes-in-the-playable-demo) |
+| **Production UI visual review (local stills permitted)** | `DesignPreview` (`F1`–`F10` at 1600×900 / 1920×1080 / 2560×1440, `L` language) | [DesignPreview](../../game/probes/previews/README.md) · [UI Scene Review](../godot/ui-scene-review.md#scenes-in-the-playable-demo) |
 
 ---
 
@@ -162,8 +162,6 @@ with [`stone-court.json`](../../content/authored/stone-court.json) and a fresh d
 `SF2_SAVE_ROOT` remains active only for its **`Movement`-origin** cases:
 
 ```powershell
-# Large text mode (use issue2391-* namespace):
-#   SF2_HOST_UI_CASE = 'large-text' then 'large-text-restart' in the same namespace
 # Movement-origin debug auto-win / storage refusal (use issue2017-* namespace):
 $env:SF2_HOST_UI_CASE = 'auto-win' # or: layout-error
 $env:SF2_HOST_UI_OUTPUT = Join-Path $freshRun 'auto-win.json'
@@ -173,8 +171,6 @@ $package = (Resolve-Path -LiteralPath 'remake/content/authored/stone-court.json'
   --log-file (Join-Path $freshRun 'auto-win.log') -- --authored-package $package
 ```
 
-- `large-text` / `large-text-restart` (`issue2391-*`): default-on Large text mode (36px -> 30px),
-  Cancel/Reset/Apply, cold restart persistence, and live battle actor-card reflow.
 - `auto-win` / `layout-error` (`issue2017-*`): paused Apply -> resumed debug auto-victory and
   concurrent external preference-edit Apply refusal keeping draft/focus/scroll intact.
 - **Superseded pre-`#2287` probe cases (do not use as active replay recipes):** `transaction`,
@@ -184,6 +180,44 @@ $package = (Resolve-Path -LiteralPath 'remake/content/authored/stone-court.json'
   [Historical Host Verification Records](../evidence/host-verification-records.md#battle-system-settings--historical-pre-2287-records).
   Use [`system_menu_input_observation.gd`](../godot/input-remapping.md#bounded-ordinary-input-observation)
   to verify current battle/field/story/shop hierarchical `Menu` / `Cancel` precedence.
+
+#### Fixed reading preference (#2457)
+
+Run the Movement-origin observer with the locked Debug adapter on the Windows renderer, using
+Dummy audio, the [unshown desktop runner](../../tools/debug_desktop.py) and a fresh external
+`SF2_SAVE_ROOT`/`SF2_SAVE_NAMESPACE` beginning with `issue2457-`. Set `SF2_HOST_UI_OUTPUT` and
+the Godot log to separate files for each process. Start `stone-court.json` with `--authored-package`.
+Put this format-1 file in the disposable namespace under `sf2-preferences/input.json`.
+
+```json
+{"formatVersion":1,"largeText":false,"runInBackground":true,"musicVolume":57,"bindings":{"accelerate":{"keys":["Q"],"buttons":[],"axes":[]}}}
+```
+
+Run `SF2_HOST_UI_CASE=fixed-reading`. The observer reads the installed preferences, opens System
+from battle Movement and opens Display & text. It checks 36 for the language row and 29 for the
+footer. It resizes the open page to 1600×900, the usable near-4K size and 1920×1080, and reads focus,
+Windows client size, DPI and panel containment. It stages Display and whole-settings reset,
+uses the Cancel-only X binding, then changes Reduced Flash and applies through the normal UI.
+The write must omit the retired key while preserving volume, background playback and bindings.
+Run `fixed-reading-restart` in a new process with the same save namespace. It must read the canonical
+file and preserve its bytes through Cancel. Both cases return through System and move Down to a
+legal preview cell in the same battle.
+
+**Confirmed.** The corrected first case passed 20 checks and the restart passed 11. The native
+clients were 1600×900, 3560×2089 and 1920×1080 at 192 DPI. Display kept the language row focused
+through the sampled first and settled frames. The down step changed preview y from 3 to 4
+without an adapter or scene error. Peak working sets were 323 MiB and 301 MiB. The first pilot
+passed the persistence assertions and exited 1 on the fresh-input and adapter assertions after
+attempting the cell to the right, which Stone Court reserves for an enemy.
+
+A direct .NET 8 check of the same `InputSettings` source accepted an absent key, both legacy
+booleans, UTF-8 BOM and fresh defaults. It rejected five malformed legacy value types, a wrong-case
+member, an unknown top-level and binding member, a malformed duplicate value and format 2.
+
+The [production preview record](../godot/ui-scene-review.md#fixed-reading-preview-2457)
+covers entry, field and battle labels and the outstanding System Menu clipping at the
+sampled client. Earlier dual-size results remain in the
+[historical host record](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457).
 
 ### Native Settings focus and GUI picking
 
@@ -199,12 +233,12 @@ $package = (Resolve-Path -LiteralPath 'remake/content/authored/stone-court.json'
   `settings_remap_observation.gd` and `settings_binding_edges_observation.gd` (`edges`, `reader`, and
   `override` for read-only settings file and scroll-offset restoration `0 -> 603` on return from
   device picker).
-- **Battle `Movement`-origin Settings (`settings_battle_system_observation.gd`):** `large-text`,
-  `large-text-restart`, `auto-win`, and `layout-error` above (historical pre-`#2287` `native-root` /
+- **Battle `Movement`-origin Settings (`settings_battle_system_observation.gd`):** `fixed-reading`,
+  `fixed-reading-restart`, `auto-win`, and `layout-error` above (historical pre-`#2287` `native-root` /
   `transaction` / `restart` evidence is archived in
   [Historical Host Verification Records](../evidence/host-verification-records.md#battle-system-settings--historical-pre-2287-records)).
-- **Visual review:** Open `DesignPreview` at 1600×900 -> `F10` -> Settings (`L` language, `U`
-  Large text). See the [preview observations](../evidence/host-verification-records.md#standalone-buttons-and-grouped-rows).
+- **Visual review.** Open `DesignPreview` at 1600×900, press `F10` and open Settings.
+  Use `L` to switch locale outside Settings. See the [preview observations](../evidence/host-verification-records.md#standalone-buttons-and-grouped-rows).
 
 ### Native system Menu button hit area
 
@@ -385,21 +419,21 @@ current viewport. Pass it as the Godot script. [Debug environment](debug-port.md
 Set `SF2_HOST_UI_OUTPUT` to the ignored JSON receipt and `SF2_HOST_UI_CASE` to one of the
 cases below. `SF2_SAVE_ROOT` selects the external save directory. `SF2_SAVE_NAMESPACE` starts with
 `issue2457-`. Preferences are ordinary editable `input.json` files with `formatVersion` 1,
-language en or zh-CN, `largeText` true, `runInBackground` true, `reducedFlash` true, `textMode`
+language en or zh-CN, `musicVolume` 57, `runInBackground` true, `reducedFlash` true, `textMode`
 instant and `charactersPerSecond` 77. Turn on `showDebugDiagnostics` for the System case.
 
 | Case | Fixture and exercised boundary |
 | --- | --- |
 | `reading-entry` | English and empty slots. Use ordinary startup with no custom arguments. Skip to title, read the Witch greeting and choose New Game. Back from the editor and confirm a new disposable slot. |
 | `reading-slot-history` | Simplified Chinese. Copy the English case's production-written slot 1 into a fresh namespace and write a malformed disposable `slot2.json` beside it. Use ordinary startup. Cancel the named slot 1 overwrite, open the protected slot 2 refusal, then open the corrupt slot from Witch Continue. Compare both files before and after. |
-| `reading-host` | Use the English diagnostics preference and pass the `--private-campaign-start` option with the tracked showcase fixture. Enter System through the persistent Menu button. Visit diagnostics, Help, keyboard binding capture and review, and root Reset. Cancel the staged reset draft, Apply Off and On, and open undersized-window recovery and its Quit panel before restoring Settings. Read the live Save offer and its reason if unavailable. |
-| `reading-cold` | Reuse the System namespace after Apply On. Point `SF2_PRIVATE_OPENING_CONTENT` at an ignored file containing an empty JSON object to trigger the production opening diagnostic. Enter the Witch's Settings normally and read the cold-loaded preference. |
+| `reading-host` | Use the English diagnostics preference and pass the `--private-campaign-start` option with the tracked showcase fixture. Enter System through the persistent Menu button. Visit diagnostics, Help, keyboard binding capture and review, and root Reset. Cancel the staged reset draft, Apply a Reduced Flash change, and open undersized-window recovery and its Quit panel before restoring Settings. Read the live Save offer and its reason if unavailable. |
+| `reading-cold` | Reuse the System namespace after Apply. Point `SF2_PRIVATE_OPENING_CONTENT` at an ignored file containing an empty JSON object to trigger the production opening diagnostic. Enter the Witch's Settings normally and read the cold-loaded preference. |
 
 For the System case pass the user-argument delimiter before the startup option. The
 controlled start is [slade-join.json](../../tools/showcase_starts/slade-join.json).
 
 See the [four case results and failures](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457).
-For the default/missing-field Large text control use the [Movement-origin cases](#battle-system-settings-observation).
+For format-1 compatibility use the [fixed reading preference cases](#fixed-reading-preference-2457).
 
 ## Numbered-save Main state and input checks
 
@@ -483,7 +517,7 @@ $env:SF2_SAVE_ROOT = $disposableSaveRoot
 The [native probe](../../game/probes/engine_save_slot_summary_observation.gd) opens the normal
 opening, title, Witch Continue and numbered Save views in the Windows background desktop.
 It uses two disposable `issue2477-*` namespaces with the same eight production-readable
-records and a large-text preference. The English session exercises publishing and the Chinese session
+records and the corresponding language preference. The English session exercises publishing and the Chinese session
 continues the battle. Both measure the normal and near-4K clients without capturing images.
 
 For fixture preparation, use the selected `OpeningNewGameReader` and `OpeningRestoreReader` with

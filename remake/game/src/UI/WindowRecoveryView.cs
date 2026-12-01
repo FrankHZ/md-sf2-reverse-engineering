@@ -39,8 +39,8 @@ internal sealed partial class WindowRecoveryView : Control
             StoryTheme.EntryChoice(button); _buttons.Add(button); _panel.AddChild(button);
         }
         _hint = new Label { Name = "RecoveryHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = ReadingSize.HintRole; _panel.AddChild(_hint);
-        ReadingSize.Follow(this, large => StoryTheme.ConfigureEntryReading(Theme, large, tooltipIsBody: true));
+        _hint.ThemeTypeVariation = StoryTheme.HintRole; _panel.AddChild(_hint);
+        Theme.SetFontSize("font_size", "TooltipLabel", StoryTheme.BodySize);
         RefreshInputHints(); Resized += Arrange; Arrange();
     }
 

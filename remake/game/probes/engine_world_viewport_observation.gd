@@ -444,7 +444,7 @@ func roof_tile(use: Dictionary) -> Vector4i:
 
 const FallbackSettings := preload("res://probes/settings_navigation.gd")
 
-func apply_fallback_reading(change_locale: bool) -> bool:
+func apply_fallback_settings(change_locale: bool) -> bool:
     var entry := host.get_node_or_null("HostUi/Content/SystemMenuEntry") as Button
     if not check(entry != null and entry.is_visible_in_tree() and not entry.disabled, "Visible host Menu entry"): return false
     for pressed in [true, false]:
@@ -468,18 +468,16 @@ func apply_fallback_reading(change_locale: bool) -> bool:
     if change_locale:
         if not await FallbackSettings.setting(settings, "language"): return fail("Language setting is reachable")
         await FallbackSettings.tap(self, "confirm")
-    if not await FallbackSettings.setting(settings, "large-text"): return fail("Large Text setting is reachable")
-    await FallbackSettings.tap(self, "confirm")
     if not await FallbackSettings.setting(settings, "apply"): return fail("Apply is reachable")
     await FallbackSettings.tap(self, "confirm")
     var applied: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).applied
-    if not check(applied.LargeText and applied.Language == ("zh-CN" if change_locale else "en"), "Apply installs the expected preference"): return false
+    if not check(applied.Language == ("zh-CN" if change_locale else "en"), "Apply installs the expected preference"): return false
     # Apply returns to System Menu. The registered X binding is also available for gameplay Back.
     if not await tap(KEY_X): return false
     await frames(4)
     return check(host.get_node_or_null("HostUi/Content/SystemMenuView") == null, "Apply returns through System Menu")
 
-func board_fallback(large: bool) -> bool:
+func board_fallback() -> bool:
     var board := view.get_node_or_null("MapViewport/Board") as Control
     if not check(board != null and board.is_visible_in_tree(), "Visible authored board"): return false
     var found := {"chest": 0, "actor": 0}
@@ -492,10 +490,9 @@ func board_fallback(large: bool) -> bool:
         var chest: bool = str(label.name).begins_with("Chest_")
         var kind: String = "chest" if chest else "actor"
         found[kind] += 1
-        var expected := 36 if large else 20 if chest else 24
         var top_left: Vector2 = label.get_global_rect().position
         var cell := Rect2(top_left if chest else top_left - Vector2(2, 4), Vector2(96, 96))
-        var receipt := reading_glyphs(label, expected, region.intersection(cell))
+        var receipt := reading_glyphs(label, FallbackSettings.BODY_SIZE, region.intersection(cell))
         receipt.label = str(label.name)
         if not chest:
             var id := str(label.name).trim_prefix("Actor_")
@@ -504,16 +501,15 @@ func board_fallback(large: bool) -> bool:
             receipt.facing = row[0].facing
             receipt.drawnFacing = row[0].markerDrawnFacing
             receipt.cell = cell
-            if large and not check(receipt.text == numbers[id] and receipt.drawnFacing == receipt.facing,
+            if not check(receipt.text == numbers[id] and receipt.drawnFacing == receipt.facing,
                     "Stable in-cell number and drawn direction: " + id): return false
         samples.append(receipt)
-        if not check(receipt.font == expected and receipt.scale == [1.0, 1.0] and (not large or receipt.fits),
+        if not check(receipt.font == FallbackSettings.BODY_SIZE and receipt.scale == [1.0, 1.0] and receipt.fits,
                 "Board text is readable in its cell: " + receipt.label): return false
-        if large:
-            if not check(ink.all(func(other): return not other.intersects(receipt.glyphs)),
-                    "No actor or chest glyph overlaps " + receipt.label): return false
-            ink.append(receipt.glyphs)
-        if chest and not check(label.text == ("宝箱" if large else "Chest"), "Chest updates locale on Apply"): return false
+        if not check(ink.all(func(other): return not other.intersects(receipt.glyphs)),
+                "No actor or chest glyph overlaps " + receipt.label): return false
+        ink.append(receipt.glyphs)
+        if chest and not check(label.text == "宝箱", "Chest updates locale on Apply"): return false
     return check(found.chest > 0 and found.actor > 0, "Actual chest and actor fallback labels were measured")
 
 func board_actor_details(id: String, name_: String, hp: int, max_hp: int, cell: Vector2i) -> bool:
@@ -538,7 +534,7 @@ func field_identity_state(current: Dictionary) -> Array:
     if player.size() != 1: return []
     return [current.sessionId, current.map, player[0].x, player[0].y, current.party, current.gold, current.itemCustody]
 
-func icon_fallback(large: bool) -> bool:
+func icon_fallback() -> bool:
     var member := view.find_child("MemberLayer", true, false)
     if not check(member != null and member.is_visible_in_tree(), "Field Member owns identity rows"): return false
     var pixels: Array = JSON.parse_string(host.call("ReadIdentityIconPixelsObservationJson"))
@@ -549,7 +545,7 @@ func icon_fallback(large: bool) -> bool:
     for candidate in member.find_children("MissingIdentityIcon", "Label", true, false):
         if candidate.is_visible_in_tree(): marker = candidate; break
     if not check(marker != null and marker.is_visible_in_tree(), "Real missing-art label is mounted"): return false
-    var reading := reading_glyphs(marker, 36 if large else 40, marker.get_parent().get_global_rect())
+    var reading := reading_glyphs(marker, FallbackSettings.BODY_SIZE, marker.get_parent().get_global_rect())
     samples.append({"label":"field-identity", "warning":reading, "missing":missing[0].art, "present":present[0].art})
     return check(reading.fits and reading.text == "!" and missing[0].art.error == "identity-icon-binding-required"
         and missing[0].art.texture == null and present[0].art.error == null
@@ -571,24 +567,22 @@ func fallback_reading() -> void:
     view = host.find_child("BattleSessionView" if board_case else "ExplorationSessionView", true, false)
     if not check(view != null, "Authored package mounts the expected presenter"): return
     var before := state()
-    if not check(before.failure == null and FallbackSettings.reading_size(host, 0, 1) == 0, "Start with Off and no failure"): return
+    if not check(before.failure == null, "Start without a presentation failure"): return
     if board_case:
         if not check(before.stage == "Movement", "Board has ordinary movement"): return
-        if not board_fallback(false): return
     else:
         if not check(before.canWaitAtInput, "Field has ordinary input"): return
         if not await tap(KEY_E): return
-        if not icon_fallback(false): return
         # The host Menu entry is intentionally disabled while the field Member owns input.
         if not await tap(KEY_X): return
         if not check(state().canWaitAtInput, "Field Back returns before applying preferences"): return
-    if not await apply_fallback_reading(board_case): return
+    if not await apply_fallback_settings(board_case): return
     var after := state()
     if board_case:
         if not check(after.revision == before.revision and after.sessionId == before.sessionId and after.failure == null
             and after.stage == "Movement" and after.previewX == before.previewX and after.previewY == before.previewY,
             "Apply retains the live battle revision and legal board location"): return
-        if not board_fallback(true): return
+        if not board_fallback(): return
         if not await tap(KEY_X): return
         if not await board_actor_details("champion", "Champion", 200, 200, Vector2i(1, 2)): return
         if not await tap(KEY_RIGHT): return
@@ -607,7 +601,7 @@ func fallback_reading() -> void:
         if not check(not prior.is_empty() and prior == returned and after.failure == null,
                 "Apply preserves the same field, player position, party, gold and item custody"): return
         if not await tap(KEY_E): return
-        if not icon_fallback(true): return
+        if not icon_fallback(): return
         if not await tap(KEY_X): return
         if not check(state().canWaitAtInput and state().failure == null, "Member Back restores field input"): return
     root.remove_child(host); host.queue_free(); await frames(2)

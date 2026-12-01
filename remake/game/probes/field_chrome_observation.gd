@@ -30,8 +30,8 @@ func field_chrome(label: String) -> void:
         label + " action contains active binding and glyphs")
     check(not help.is_visible_in_tree() or inner.encloses(help.get_global_rect()) and not
         help.get_global_rect().intersects(entry.get_global_rect()), label + " separate reading and action")
-    check(binding.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 29)
-        and title.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36),
+    check(binding.get_theme_font_size("font_size") == SettingsNav.HINT_SIZE
+        and title.get_theme_font_size("font_size") == SettingsNav.BODY_SIZE,
         label + " separate body and hint roles")
 
 func shaped_bounds(entry: Label) -> Rect2:
@@ -47,7 +47,7 @@ func corner_check() -> void:
     var button := find("SystemMenuEntry") as Button
     check(button.is_visible_in_tree() and not button.disabled, "available system entry")
     check(button.get_theme_font("font").resource_path == "res://fonts/localization/NotoSansCJKsc-Regular.otf"
-        and button.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36), "system entry inherits bundled body type")
+        and button.get_theme_font_size("font_size") == SettingsNav.BODY_SIZE, "system entry inherits bundled body type")
     for state in ["normal", "hover", "pressed", "disabled"]:
         var frame := button.get_theme_stylebox(state) as StyleBoxFlat
         check(frame != null and frame.border_width_left == 1, "single-outline system entry " + state)
@@ -70,7 +70,7 @@ func hover_system_entry() -> void:
             check(box != null and box.texture != null, "mounted binding tooltip uses shared frame")
             if box == null: return
             var inner := Rect2(box.get_offset(), Vector2(popup.size) - box.get_minimum_size())
-            check(label.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36 if "\n" in label.text else 29)
+            check(label.get_theme_font_size("font_size") == (SettingsNav.BODY_SIZE if "\n" in label.text else SettingsNav.HINT_SIZE)
                 and inner.encloses(shaped_bounds(label)), "mounted tooltip encloses the resolved glyphs")
             return
     check(false, "hover opens the actual binding tooltip")
@@ -165,7 +165,7 @@ func run() -> void:
     var cancel := InputMap.action_get_events("sf2_cancel").filter(func(e): return e is InputEventKey)[0] as InputEventKey
     await key(KEY_ENTER)
     var party_hint := find("PartyHint") as Label
-    check(party_hint.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 29) and
+    check(party_hint.get_theme_font_size("font_size") == SettingsNav.HINT_SIZE and
         root.get_visible_rect().encloses(party_hint.get_global_rect()), "member footer fits at fixed role size")
     check(not (find("ContextHint") as Control).is_visible_in_tree(), "member page retires field cues")
     check(party_hint.is_visible_in_tree() and (find("SystemMenuEntry") as Button).disabled,

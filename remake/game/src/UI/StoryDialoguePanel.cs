@@ -17,7 +17,7 @@ internal sealed partial class StoryDialoguePanel : Control
     internal Label Hint { get; } = new() { Name = "DialogueHint", AutowrapMode = TextServer.AutowrapMode.WordSmart,
         MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _status = new() { Name = "DialogueStatus", Visible = false,
-        ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize), AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
         MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _speaker = new() { Name = "SpeakerName", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     internal void SetSpeaker(string? name, bool defeated)
@@ -44,19 +44,10 @@ internal sealed partial class StoryDialoguePanel : Control
         AddChild(_frame); AddChild(_scroll); _scroll.AddChild(Body);
         AddChild(Portrait); AddChild(Choices); AddChild(Hint); AddChild(_status); AddChild(_speaker);
         Choices.JourneyStyle = JourneyChoices;
-        Hint.ThemeTypeVariation = ReadingSize.HintRole;
+        Hint.ThemeTypeVariation = StoryTheme.HintRole;
         Hide();
         if (LayoutRegion is null)
-        {
-            int spacing = Body.GetThemeConstant("line_spacing");
-            ReadingSize.Follow(this, large =>
-            {
-                ReadingSize.Configure(Theme, large, bodyLabels: true);
-                Body.AddThemeConstantOverride("line_spacing", large ? spacing + 4 : spacing);
-                _readThrough = _scroll.ScrollVertical;
-                Arrange();
-            });
-        }
+            Body.AddThemeConstantOverride("line_spacing", Body.GetThemeConstant("line_spacing") + 4);
     }
     internal void Present(bool visible, bool portrait, bool right, Rect2 subject, string hint, bool lifetimeOpen = true)
     {

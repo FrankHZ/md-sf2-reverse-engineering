@@ -156,30 +156,30 @@ func command_reading() -> bool:
     var layout := view.get_node_or_null("BattleUi/Content/CommandMenu/Layout")
     if not check(layout != null and layout.is_visible_in_tree(), "Active battle canvas owns CommandMenu/Layout"): return false
     var panel := layout.get_node("DescriptionPanel") as Control
-    if not reading_label(panel,"Help",24,29,panel.get_global_rect(),true): return false
-    if not projection.commandList.visible and not reading_label(panel,"Heading",32,36,panel.get_global_rect(),true): return false
-    if not projection.detail.strip_edges().is_empty() and not reading_label(panel,"Body",30,36,panel.get_global_rect(),true): return false
-    if projection.reader.hint != null and not reading_label(panel,"ReadHint",24,29,panel.get_global_rect()): return false
+    if not reading_label(panel,"Help",ReadingNav.HINT_SIZE,panel.get_global_rect(),true): return false
+    if not projection.commandList.visible and not reading_label(panel,"Heading",ReadingNav.BODY_SIZE,panel.get_global_rect(),true): return false
+    if not projection.detail.strip_edges().is_empty() and not reading_label(panel,"Body",ReadingNav.BODY_SIZE,panel.get_global_rect(),true): return false
+    if projection.reader.hint != null and not reading_label(panel,"ReadHint",ReadingNav.HINT_SIZE,panel.get_global_rect()): return false
     if projection.contextVisible:
         var context := layout.get_node("ContextPanel") as Control
-        if not reading_label(context,"Context",30,36,context.get_global_rect()): return false
+        if not reading_label(context,"Context",ReadingNav.BODY_SIZE,context.get_global_rect()): return false
     if projection.terrainPanel.visible:
         var terrain := layout.get_node("TerrainPanel") as Control
-        if not reading_label(terrain,"TerrainReading",30,36,terrain.get_global_rect()): return false
+        if not reading_label(terrain,"TerrainReading",ReadingNav.BODY_SIZE,terrain.get_global_rect()): return false
     if projection.actorCard.visible and not reading_card(layout.get_node("ActorCard")): return false
     if projection.targetCard.visible and not reading_card(layout.get_node("TargetCard")): return false
     if projection.commandList.visible:
         for i in range(4):
             var row := layout.get_node("CommandPanel/Commands/Command" + str(i)) as Control
-            if not reading_label(row,"Caption",24,36,row.get_global_rect()): return false
+            if not reading_label(row,"Caption",ReadingNav.BODY_SIZE,row.get_global_rect()): return false
     if projection.listVisible:
         var list := layout.get_node("ChoicePanel") as Control
         var choices := list.find_children("Choice","Label",true,false)
         if not check(choices.size() == projection.rows.size(), "The active list owns every choice label"): return false
         for choice in choices:
-            if not reading_label(choice.get_parent(),str(choice.name),30,36,list.get_global_rect(),true): return false
+            if not reading_label(choice.get_parent(),str(choice.name),ReadingNav.BODY_SIZE,list.get_global_rect(),true): return false
     for control in projection.navigation:
-        if control.visible and not reading_label(layout,str(control.id),26,36,panel.get_global_rect()): return false
+        if control.visible and not reading_label(layout,str(control.id),ReadingNav.BODY_SIZE,panel.get_global_rect()): return false
     return true
 
 func apply_reading() -> bool:
@@ -201,12 +201,10 @@ func apply_reading() -> bool:
     if not check(settings != null and settings.is_visible_in_tree(),"Shared Settings owns input"): return false
     if not await ReadingNav.setting(settings,"language"): return fail("Visible language setting")
     await ReadingNav.tap(self,"confirm")
-    if not await ReadingNav.setting(settings,"large-text"): return fail("Visible Large Text setting")
-    await ReadingNav.tap(self,"confirm")
     if not await ReadingNav.setting(settings,"apply"): return fail("Visible Apply setting")
     await ReadingNav.tap(self,"confirm")
     var applied: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).applied
-    if not check(applied.Language == "zh-CN" and applied.LargeText,"Apply installs Chinese and On"): return false
+    if not check(applied.Language == "zh-CN","Apply installs Chinese"): return false
     await act("cancel"); await frames(4)
     var resumed := state()
     if not check(resumed.menu.page == "Main" and resumed.menu.command == main.menu.command

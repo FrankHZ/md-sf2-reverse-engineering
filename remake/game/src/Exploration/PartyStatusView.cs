@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 // Disposable member selection/focus only; original member-screen summary + aligned details.
 internal sealed partial class PartyStatusView : Control
 {
-    private readonly MemberPageView _page = new() { Name = "MemberLayer", UseBodyLabels = true };
+    private readonly MemberPageView _page = new() { Name = "MemberLayer" };
     private readonly FieldActionView _actions = new() { Name = "FieldActions" };
     private readonly IdentityIcons _icons = new();
     private object? _iconSource;

@@ -114,7 +114,6 @@ func review_history() -> void:
         row(6, "新格兰希尔城东" if chinese else "East of New Granseal"),
         "下一页存档" if chinese else "More saves"]
     check(slots().get("choices") == page_one, "Continue lists ordered current records and next page")
-    check(observation(host, "ReadSettingsHostObservationJson").applied.LargeText, "Large text selected")
     check(window().client.width == 1920 and window().client.height == 1080, "Ordinary client geometry")
     inspect_rows("continue-normal")
     await key(KEY_UP)

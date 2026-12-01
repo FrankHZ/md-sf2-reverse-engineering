@@ -94,18 +94,18 @@ func member_reading(description := false) -> bool:
     if not check(members != null and members.is_visible_in_tree(), "Active battle canvas owns Inspection/Members"): return false
     var roster: Dictionary = state().inspection.roster
     var details := members.find_child("MemberDetails",true,false) as Control
-    for field in [["MemberName",32],["Class",24],["MagicTitle",30],["ItemsTitle",30],["DEFENSE",28],["DEFENSEValue",30]]:
-        if not reading_label(details,field[0],field[1],36,details.get_global_rect()): return false
-    if not reading_label(members,"MemberSelector",28,36) or not reading_label(members,"PartyHint",24,29): return false
+    for field in ["MemberName","Class","MagicTitle","ItemsTitle","DEFENSE","DEFENSEValue"]:
+        if not reading_label(details,field,ReadingNav.BODY_SIZE,details.get_global_rect()): return false
+    if not reading_label(members,"MemberSelector",ReadingNav.BODY_SIZE) or not reading_label(members,"PartyHint",ReadingNav.HINT_SIZE): return false
     var items := details.find_child("Items",true,false) as Control
     for slot in range(4):
         var row := items.find_child("Slot" + str(slot+1),true,false)
-        if not reading_label(row,"Entry" + str(slot),28,36,items.get_global_rect()): return false
+        if not reading_label(row,"Entry" + str(slot),ReadingNav.BODY_SIZE,items.get_global_rect()): return false
     var magic := details.find_child("Magic",true,false) as Control
-    if not reading_label(magic,"Entry0",28,36,magic.get_global_rect()): return false
+    if not reading_label(magic,"Entry0",ReadingNav.BODY_SIZE,magic.get_global_rect()): return false
     if description:
         var reader := details.find_child("ItemDescription",true,false) as Control
-        return reading_label(reader,"Body",30,36,reader.get_global_rect(),true)
+        return reading_label(reader,"Body",ReadingNav.BODY_SIZE,reader.get_global_rect(),true)
     return check(int(roster.index) == 0,"Long-name member opens with ordinary roster focus")
 
 func authored_roster() -> bool:

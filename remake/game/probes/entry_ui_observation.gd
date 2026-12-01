@@ -56,7 +56,7 @@ func form_geometry(name: String) -> void:
     check(panel != null and contained(panel.get_global_rect(),region),"entry form stays in right region: "+name)
     if panel == null: return
     check(not panel.get_global_rect().intersects(Rect2(160,92,1024,896)),"form does not cover Witch: "+name)
-    var body_size := SettingsNav.reading_size(host, 30, 36)
+    var body_size := SettingsNav.BODY_SIZE
     for button in panel.find_children("*","Button",true,false):
         if button.is_visible_in_tree():
             if name == "SlotWindow" and host.find_child("SlotReading",true,false).is_ancestor_of(button):
@@ -129,7 +129,7 @@ func _run() -> void:
     framed_action(start)
     check(start.find_child("FocusMarker",true,false).visible,"one selected marker")
     var hints := entry_view.find_child("EntryHint",true,false) as Label
-    check(contained(hints.get_global_rect(),Rect2(1216,64,640,952)) and hints.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36),"entry status fits its body size")
+    check(contained(hints.get_global_rect(),Rect2(1216,64,640,952)) and hints.get_theme_font_size("font_size") == SettingsNav.BODY_SIZE,"entry status fits its body size")
     await joy(JOY_BUTTON_DPAD_DOWN)
     check(entry_state().titleSelection == 1,"mapped pad moves entry focus")
     await joy(JOY_BUTTON_DPAD_UP)
@@ -248,7 +248,7 @@ func story_choice() -> void:
     check(p.choice.height >= 64 and p.choice.y+p.choice.height <= p.hintRect.y,"attached choice and hint are disjoint")
     check(p.body.y+p.body.height <= p.choice.y,"reading area leaves actual choice space")
     check(p.panel.x >= 0 and p.panel.y >= 0 and p.panel.x+p.panel.width <= root.size.x and p.panel.y+p.panel.height <= root.size.y,"source dialogue fits viewport")
-    check(p.fontSize == SettingsNav.reading_size(host, 30, 36),"source dialogue retains body size")
+    check(p.fontSize == SettingsNav.BODY_SIZE,"source dialogue retains body size")
     var row := view.find_child("Choice",true,false)
     var no := row.find_child("No",true,false) as Label
     var yes := row.find_child("Yes",true,false) as Label

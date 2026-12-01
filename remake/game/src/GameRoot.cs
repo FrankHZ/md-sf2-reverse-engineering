@@ -434,7 +434,6 @@ public sealed partial class GameRoot : Node
             OffsetTop = UI.StoryTheme.GameplayInset, OffsetBottom = UI.StoryTheme.GameplayInset + UI.StoryTheme.MenuHeight,
             Theme = UI.StoryTheme.CreateEntry(), FocusMode = Control.FocusModeEnum.None };
         _menuButton.Pressed += ShowSystemMenu; _hostUi.AddChild(_menuButton);
-        UI.ReadingSize.Follow(_menuButton, _ => RefreshPersistentMenuHint());
         RefreshSystemMenuLabels();
         ApplyHostPause(); DisarmInput();
 

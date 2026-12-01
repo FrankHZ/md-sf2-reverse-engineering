@@ -55,7 +55,7 @@ func run() -> void:
                     if scene.message != "":
                         await frames(2)
                         s = record("message-" + str(scene.phase))
-                        if not check(s.scene.messagePanel.visible and s.scene.messagePanel.fontSize == SettingsNav.reading_size(host, 30, 36), "Shared readable message panel"): return
+                        if not check(s.scene.messagePanel.visible and s.scene.messagePanel.fontSize == SettingsNav.BODY_SIZE, "Shared readable message panel"): return
                 if "Continue" in str(scene.messagePanel.hint) or "Reveal" in str(scene.messagePanel.hint): await tap(KEY_ENTER)
                 else: await process_frame
             elif s.stage == "Movement" and s.stopReason == "PlayerInput":

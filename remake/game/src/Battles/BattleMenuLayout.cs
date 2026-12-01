@@ -11,14 +11,14 @@ internal sealed partial class BattleMenuLayout : Control
     internal readonly UI.BattleStatusCard Actor = new() { Name = "ActorCard", DecisionHeader = true };
     internal readonly UI.BattleStatusCard Target = new() { Name = "TargetCard", Visible = false, DecisionHeader = true };
     internal readonly BattleTerrainPanel Terrain = new() { Name = "TerrainPanel" };
-    internal readonly Label Context = Text("Context", UI.StoryTheme.BodySize);
-    internal readonly Label Heading = Text("Heading", 32);
-    internal readonly Label Help = new() { Name = "Help", ThemeTypeVariation = UI.ReadingSize.HintRole,
+    internal readonly Label Context = Text("Context");
+    internal readonly Label Heading = Text("Heading");
+    internal readonly Label Help = new() { Name = "Help", ThemeTypeVariation = UI.StoryTheme.HintRole,
         AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill,
         MouseFilter = MouseFilterEnum.Ignore };
     private readonly HBoxContainer _navigation = new() { Name = "Navigation", MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _previous = Text("PreviousTarget", 26), _next = Text("NextTarget", 26);
-    private readonly Label _confirm = Text("Confirm", 26);
+    private readonly Label _previous = Text("PreviousTarget"), _next = Text("NextTarget");
+    private readonly Label _confirm = Text("Confirm");
     private UI.CompactCommandList _commandList = null!;
     internal readonly UI.DiamondCommandButton[] Commands = [
         new("Attack", "battle.command.attack", "command-menu") { CaptionBeside = true },
@@ -74,7 +74,7 @@ internal sealed partial class BattleMenuLayout : Control
         AddChild(Actor); AddChild(Target);
         Context.AutowrapMode = TextServer.AutowrapMode.Off;
         AddChild(Terrain); AddChild(_context); _context.AddChild(Context);
-        _commandList = new(Commands) { Name = "Commands", CaptionSize = 24, DrawActionSurfaces = true,
+        _commandList = new(Commands) { Name = "Commands", DrawActionSurfaces = true,
             InvalidatePointer = () => InvalidatePointer() };
         _commandList.ItemRectChanged += () => InvalidatePointer();
         _commandFrame.Hide();
@@ -99,13 +99,9 @@ internal sealed partial class BattleMenuLayout : Control
         Actor.MinimumSizeChanged += () => Arrange(Size);
         Target.MinimumSizeChanged += () => Arrange(Size);
         _list.Hide();
-        UI.ReadingSize.Follow(this, large =>
-        {
-            UI.ReadingSize.Configure(Theme, large, bodyLabels: true);
-            if (_commandFrame.Visible) _commandList.Arrange(_commandList.Size.X);
-            Arrange(Size);
-            InvalidatePointer();
-        });
+        if (_commandFrame.Visible) _commandList.Arrange(_commandList.Size.X);
+        Arrange(Size);
+        InvalidatePointer();
     }
 
     // Native wrapped-label minimum sizes settle after container sorting. Settle geometry before
@@ -247,11 +243,11 @@ internal sealed partial class BattleMenuLayout : Control
             _rowLabels.Clear(); _rowMarkers.Clear(); _rowControls.Clear(); _rowIcons.Clear(); _labels = labels;
             foreach (string value in labels)
             {
-                var label = Text("Choice", 30); label.Text = value;
+                var label = Text("Choice"); label.Text = value;
                 label.CustomMinimumSize = new(0, 80);
                 var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
                 row.AddThemeConstantOverride("separation", 8);
-                var marker = Text("Focus", 30); marker.CustomMinimumSize = new(20, 80);
+                var marker = Text("Focus"); marker.CustomMinimumSize = new(20, 80);
                 marker.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
                 var iconSlot = new Control { CustomMinimumSize = new(72, 80), MouseFilter = MouseFilterEnum.Ignore };
                 var icon = new UI.IdentityIcon(3) { Position = new(0, 4) }; iconSlot.AddChild(icon);
@@ -309,11 +305,10 @@ internal sealed partial class BattleMenuLayout : Control
     // content replacement (ConfigureAssets) or actual managed disposal, not temporary tree exit.
     protected override void Dispose(bool disposing) { if (disposing) Icons.Dispose(); base.Dispose(disposing); }
 
-    private static Label Text(string name, int size)
+    private static Label Text(string name)
     {
         var label = new Label { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart,
             SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        label.ThemeTypeVariation = UI.ReadingSize.Role(size);
         return label;
     }
 

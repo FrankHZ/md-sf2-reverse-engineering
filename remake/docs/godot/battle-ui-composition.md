@@ -50,18 +50,18 @@ Visibility and hit testing change together.
 
 ### Decision and inspection reading sizes (#2457)
 
-Large Text On uses 36 for round and land context, command captions, headings, choice rows,
+Battle uses 36 for round and land context, command captions, headings, choice rows,
 target actions, status cards, values, availability reasons and descriptions. It uses 29 for the
 mapped input, pointer and scroll instructions. The battle decision theme feeds the shared command
-list and description reader. Status cards follow the host preference from their own theme,
-including when the scene or inspection presenter mounts a card.
+list and description reader. The scene and inspection presenters mount status cards with the
+same body size.
 
 Inspection Options separates its title from the mapped instructions in English and Simplified
 Chinese. The detail sheet inherits the inspection theme, and the battle roster enables the same
 body-label roles used by the field member page. The Overview uses the body size for its symbols,
 terrain names and known-unit names and coordinates. Its larger terrain legend wraps in the reading
 column, and the right-side unit list scrolls to the selected row. The schematic, camera outline and
-map hit conversion retain the same bounds. Off retains the previous font values.
+map hit conversion retain the same bounds.
 
 Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) with
 the isolation used for [field guidance](field-and-shop.md#field-guidance-and-shared-footer-2457).
@@ -78,9 +78,9 @@ logical viewport, installed inputs, resolved font sizes and glyph bounds.
 
 | `SF2_BATTLE_READING_CASE` | Witness and scenario |
 | --- | --- |
-| `inspection` | [Inspection witness](../../game/probes/engine_battle_inspection_observation.gd), `SF2_VIEWPORT_CASE=inspected-movement-range`, Simplified Chinese, On. Use the [authored corridor](#reproduce-the-inspected-movement-field). |
-| `member` | [Battle Member witness](../../game/probes/engine_battle_member_observation.gd), `SF2_VIEWPORT_CASE=member-large`, English, On. Use the [large member and mapped pad recipe](#native-member-input) at 1600×900. In the ignored fixture copy, give the first and last allied members the priest class, 12 initial and maximum MP and Care 1 from `garden-watch.json`. |
-| `apply` | [Compact command witness](../../game/probes/engine_compact_commands_observation.gd), `SF2_COMPACT_CASE=authored-battle`, with the [authored compact command recipe](#reproduce-the-main-rows). Start in English with Off. Use the visible Menu button over Main and apply Chinese and On. Resize within the usable desktop after subtracting the native window decorations, then exercise the command and target routes in the same session. |
+| `inspection` | [Inspection witness](../../game/probes/engine_battle_inspection_observation.gd), `SF2_VIEWPORT_CASE=inspected-movement-range`, Simplified Chinese. Use the [authored corridor](#reproduce-the-inspected-movement-field). |
+| `member` | [Battle Member witness](../../game/probes/engine_battle_member_observation.gd), `SF2_VIEWPORT_CASE=member-large`, English. Use the [large member and mapped pad recipe](#native-member-input) at 1600×900. In the ignored fixture copy, give the first and last allied members the priest class, 12 initial and maximum MP and Care 1 from `garden-watch.json`. |
+| `apply` | [Compact command witness](../../game/probes/engine_compact_commands_observation.gd), `SF2_COMPACT_CASE=authored-battle`, with the [authored compact command recipe](#reproduce-the-main-rows). Start in English. Use the visible Menu button over Main and apply Simplified Chinese. Resize within the usable desktop after subtracting the native window decorations, then exercise the command and target routes in the same session. |
 
 **Confirmed, bounded native.** At a 1920×1080 client and viewport, the Chinese Cursor and Full
 checkpoints recorded 17 visible labels or controls. The hover identity and vitals, land and direct
@@ -117,8 +117,8 @@ controller feel remain **Unknown**.
 
 ### Shared feedback reading sizes (#2457)
 
-**High rigor.** The battle's shared `ContextHint` receives body copy at 36 with Large Text On
-and its previous 24 with Off. This applies to the authored appearance and the global
+**High rigor.** The battle's shared `ContextHint` receives body copy at 36.
+This applies to the authored appearance and the global
 feedback mounted outside command-owned failure, inspection, and auxiliary readers. The
 existing outcome, refusal, appearance phase and completion token still determine visibility.
 Its frame measures the actual mounted notice. The [field footer](field-and-shop.md#field-guidance-and-shared-footer-2457)
@@ -193,7 +193,7 @@ The [movement refusal above](#shared-feedback-reading-sizes-2457) remains menu-o
 ### Authored fallback reading sizes (#2457)
 
 This High-rigor slice covers four mounted text consumers on authored or missing-art paths.
-With Large Text On, the Aura level and recovery target count, Prism Laser name and beam status,
+The Aura level and recovery target count, Prism Laser name and beam status,
 battlefield chest and actor labels and the missing identity icon warning use the 36-unit body role.
 Playback retains the 29-unit operation hint on the existing story reader.
 
@@ -202,16 +202,14 @@ ordinary Labels in the game's logical UI space. The diagram still fits at the 25
 scale. Aura's raw phase enum and Prism's internal stage remain in the scene observation.
 The caption uses localized copy. The existing message shows the action and target-specific
 outcome, and the diagram still shows the recovery pulse or live laser stage. A caption retires
-with its diagram. Off retains the Aura 10/9 and Prism 9 source-canvas font sizes, including the
-original scene-canvas transform.
+with its diagram.
 
 Each authored actor marker uses a one-based number from the battle's complete deployment
 order, with an arrow for facing. A number follows its existing physical slot through movement,
 appearance and death. The Cursor inspection on that cell shows the actor's full name and
 current and maximum HP. Confirm opens the same actor's Full details. Chest state follows its
-existing flag, and each label fits its own cell. Off retains the actor name, HP and facing at
-24 and chest state at 20. The shared identity icon draws its warning in the existing icon cell
-at 36 On and 40 Off. The binding code and resource identity remain available in the icon
+existing flag, and each label uses its own cell. The shared identity icon draws its 36-unit
+warning in the existing icon cell. The binding code and resource identity remain available in the icon
 observation. The icon and its warning still ignore pointer input. A successful binding uses the
 existing texture slot and draw path in both battle and field callers.
 
@@ -227,10 +225,10 @@ from the same native window.
 | Case | Start and observer |
 | --- | --- |
 | Aura | English, On, 1600×900, [`aura-healing.json`](../../content/authored/aura-healing.json). Set `SF2_FALLBACK_READING=1` and `SF2_EXPLORATION_OBSERVATION_OUTPUT`. Run [the Aura observer](../../game/probes/engine_aura_observation.gd). Confirm Main, open Magic with H, choose the fourth row and Confirm. X backs out from the target. Confirm the same row and its target, then read each received result. |
-| Prism | Simplified Chinese, On, 1920×1080, [`prism-laser.json`](../../content/authored/prism-laser.json). Use the same environment with [the Prism observer](../../game/probes/engine_prism_laser_observation.gd). Stay off the ray for one round, move both allies onto the ray and Stay. At the action announcement the observer resizes to the near-4K client and samples the first frame at the held token before acknowledging it. |
-| Authored board | English, Off, 1920×1080. In an ignored copy of [`battle-search.json`](../../content/authored/battle-search.json), move Receiver from (5, 2) to (2, 2) to sample adjacent actors. Set `SF2_VIEWPORT_CASE=fallback-board` and `SF2_VIEWPORT_OUTPUT`. Run [the viewport observer](../../game/probes/engine_world_viewport_observation.gd). Apply Simplified Chinese and On, read the three numbers and four chests, then use X, Right and Confirm to inspect Champion and Receiver. Back out and move Up. |
-| Authored board in the design demo | Start the [production design demo](../../game/probes/previews/README.md#run-from-the-repository-root) at `res://probes/previews/DesignPreview.tscn -- --inspect --authored-package <absolute path to the adjacent fixture>`. Use the default Simplified Chinese and Large Text On at 1920×1080. The F8 entry opens Champion's Cursor. Press Enter and X, then Right to Receiver, Enter and X. Press X again to leave Cursor and Up to move. Read the mounted `ProductionViewport/GameRoot` and its battle observation at each step. |
-| Field icon binding | English, Off, 1920×1080, with the [viewport observer](../../game/probes/engine_world_viewport_observation.gd) and `SF2_VIEWPORT_CASE=fallback-icons`. Use an ignored copy of [`localization-pilot.json`](../../content/authored/localization-pilot.json). Remove the start program, start `medic-a` at HP 70 with no status and give the actor item words 0 and 113. Add only the item-0 normal/selected pair to `world.presentation.identityIcons` using valid synthetic 16×24 RGBA8 rasters. Open Member with E, Back with X, Apply On via the host Menu and reopen Member. The supplied pair draws through the ordinary texture path while the absent item-113 pair mounts the real warning. |
+| Prism | Simplified Chinese, 1920×1080, [`prism-laser.json`](../../content/authored/prism-laser.json). Use the same environment with [the Prism observer](../../game/probes/engine_prism_laser_observation.gd). Stay off the ray for one round, move both allies onto the ray and Stay. At the action announcement the observer resizes to the near-4K client and samples the first frame at the held token before acknowledging it. |
+| Authored board | English, 1920×1080. In an ignored copy of [`battle-search.json`](../../content/authored/battle-search.json), move Receiver from (5, 2) to (2, 2) to sample adjacent actors. Set `SF2_VIEWPORT_CASE=fallback-board` and `SF2_VIEWPORT_OUTPUT`. Run [the viewport observer](../../game/probes/engine_world_viewport_observation.gd). Apply Simplified Chinese, read the three numbers and four chests, then use X, Right and Confirm to inspect Champion and Receiver. Back out and move Up. |
+| Authored board in the design demo | Start the [production design demo](../../game/probes/previews/README.md#run-from-the-repository-root) at `res://probes/previews/DesignPreview.tscn -- --inspect --authored-package <absolute path to the adjacent fixture>`. Use the default Simplified Chinese at 1920×1080. The F8 entry opens Champion's Cursor. Press Enter and X, then Right to Receiver, Enter and X. Press X again to leave Cursor and Up to move. Read the mounted `ProductionViewport/GameRoot` and its battle observation at each step. |
+| Field icon binding | English, 1920×1080, with the [viewport observer](../../game/probes/engine_world_viewport_observation.gd) and `SF2_VIEWPORT_CASE=fallback-icons`. Use an ignored copy of [`localization-pilot.json`](../../content/authored/localization-pilot.json). Remove the start program, start `medic-a` at HP 70 with no status and give the actor item words 0 and 113. Add only the item-0 normal/selected pair to `world.presentation.identityIcons` using valid synthetic 16×24 RGBA8 rasters. Open Member with E, Back with X, Apply via the host Menu and reopen Member. The supplied pair draws through the ordinary texture path while the absent item-113 pair mounts the real warning. |
 
 **Confirmed, build and parse.** Locked Debug and Release builds passed. The Aura, Prism, world
 viewport and battle scene visibility scripts parsed with the pinned Godot Mono editor.
@@ -261,7 +259,7 @@ exited 1 because the observer compared a JSON float coordinate dictionary to an 
 dictionary. The observer now normalizes coordinates.
 
 The design demo ran the same adjacent fixture through F8's production `Main.tscn` at a
-1920×1080 Windows client and a 1920×1080 production viewport. With Large Text On, the four
+1920×1080 Windows client and a 1920×1080 production viewport. In that earlier On layout, the four
 chest labels and all three numbered actors fit their own cells at 36 with disjoint glyph
 bounds. All three actors drew their expected facing arrows. Cursor and Full both
 showed Champion at (1, 2) with 200/200 HP and Receiver at (2, 2) with 100/200 HP. X from

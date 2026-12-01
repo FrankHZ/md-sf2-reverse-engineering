@@ -5,7 +5,7 @@ namespace Sf2.Remake.GodotAdapter.UI;
 internal sealed partial class ContextHint : PanelContainer
 {
     internal Label Text { get; } = new() { Name = "Help", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize), MouseFilter = MouseFilterEnum.Ignore };
+        MouseFilter = MouseFilterEnum.Ignore };
     internal Label? OperationHint { get; init; }
     internal Control? Action { get; init; }
 
@@ -29,11 +29,7 @@ internal sealed partial class ContextHint : PanelContainer
                 Action.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             }
         }
-        ReadingSize.Follow(this, large =>
-        {
-            ReadingSize.Configure(Theme, large, bodyLabels: true);
-            if (Visible) Arrange(GetViewportRect().Size);
-        });
+        if (Visible) Arrange(GetViewportRect().Size);
     }
 
     internal void Arrange(Vector2 viewport)

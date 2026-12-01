@@ -13,12 +13,11 @@ internal sealed partial class MemberPageView : Control
 {
     private const int PageWidth = 1712, RosterWidth = 304, SummaryColumnWidth = 392;
     internal PartyDetailsPanel Details { get; }
-    internal bool UseBodyLabels { get; init; }
-    private readonly Label _selector = Text("MemberSelector", 28), _hint = Text("PartyHint", StoryTheme.HintSize), _close = Text("Close", 26);
-    private readonly Label _previous = Text("Previous", 32), _next = Text("Next", 32);
-    private readonly Label _portraitNote = Text("PortraitNote", 24);
-    private readonly Label _kills = Text("Kills", 30), _defeats = Text("Defeats", 30), _gold = Text("GoldLabel", 30);
-    private readonly Label _killsValue = Text("KillsValue", 30), _defeatsValue = Text("DefeatsValue", 30), _goldValue = Text("Gold", 30);
+    private readonly Label _selector = Text("MemberSelector"), _hint = Text("PartyHint"), _close = Text("Close");
+    private readonly Label _previous = Text("Previous"), _next = Text("Next");
+    private readonly Label _portraitNote = Text("PortraitNote");
+    private readonly Label _kills = Text("Kills"), _defeats = Text("Defeats"), _gold = Text("GoldLabel");
+    private readonly Label _killsValue = Text("KillsValue"), _defeatsValue = Text("DefeatsValue"), _goldValue = Text("Gold");
     private readonly PanelContainer _recordFrame = new() { Name = "RecordFrame", MouseFilter = MouseFilterEnum.Ignore };
     private readonly PanelContainer _goldFrame = new() { Name = "GoldFrame", MouseFilter = MouseFilterEnum.Ignore };
     private readonly PanelContainer _footer = new() { Name = "PartyFooter", MouseFilter = MouseFilterEnum.Ignore };
@@ -26,7 +25,7 @@ internal sealed partial class MemberPageView : Control
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest, MouseFilter = MouseFilterEnum.Ignore };
     private readonly MemberRosterView _roster;
     private readonly MenuPointer _pointer = new();
-    private readonly Label _prepare = Text("Prepare", 28);
+    private readonly Label _prepare = Text("Prepare");
     internal Action? Primary { get; set; }
     internal Action? Refresh { get; set; }
     internal Action? Back { get; set; }
@@ -91,15 +90,11 @@ internal sealed partial class MemberPageView : Control
         Bind(_next, () => SwitchActor(1));
         Bind(_prepare, () => RequestAction?.Invoke(GameAction.Confirm));
         Bind(_close, () => RequestAction?.Invoke(GameAction.Cancel));
-        ReadingSize.Follow(this, large =>
-        {
-            ReadingSize.Configure(Theme, large, bodyLabels: UseBodyLabels);
-            page.OffsetLeft = -(PageWidth / 2 + (large ? 48 : 0));
-            page.OffsetRight = -page.OffsetLeft;
-            _selector.CustomMinimumSize = new(RosterWidth + (large ? 112 : 0), 52);
-            Details.SetMemberSlotHeight(large ? 80 : 88);
-            _pointer.Suspend();
-        });
+        page.OffsetLeft = -(PageWidth / 2 + 48);
+        page.OffsetRight = -page.OffsetLeft;
+        _selector.CustomMinimumSize = new(RosterWidth + 112, 52);
+        Details.SetMemberSlotHeight(80);
+        _pointer.Suspend();
         Resized += _pointer.Suspend;
     }
 
@@ -150,7 +145,7 @@ internal sealed partial class MemberPageView : Control
     {
         var footerRow = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         _footer.AddChild(footerRow);
-        _hint.ThemeTypeVariation = ReadingSize.HintRole;
+        _hint.ThemeTypeVariation = StoryTheme.HintRole;
         _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         footerRow.AddChild(_hint);
@@ -344,6 +339,5 @@ internal sealed partial class MemberPageView : Control
         rosterRect = Rect(_roster), rosterScroll = _roster.ScrollVertical,
         projection, rows = _roster.ObserveRows() };
     private static object Rect(Control control) => BattleMapViewport.Rectangle(control.GetGlobalRect());
-    private static Label Text(string name, int size)
-    { var label = new Label { Name = name, MouseFilter = MouseFilterEnum.Ignore }; label.ThemeTypeVariation = ReadingSize.Role(size); return label; }
+    private static Label Text(string name) => new() { Name = name, MouseFilter = MouseFilterEnum.Ignore };
 }

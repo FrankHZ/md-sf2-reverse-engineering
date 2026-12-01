@@ -23,7 +23,6 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
     private readonly Label _hint = new() { Name = "ReadHint", MouseFilter = MouseFilterEnum.Ignore };
     private object? _subject;
 
-    internal const int BodySize = 30;
     internal int ReadingHeight { get; init; } = 196;
     private double Maximum => _scroll.GetVScrollBar().MaxValue - _scroll.GetVScrollBar().Page;
 
@@ -34,8 +33,7 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
         CustomMinimumSize = new(0, ReadingHeight);
         AddThemeConstantOverride("separation", 0);
         _body.AddThemeConstantOverride("separation", 8);
-        Body.ThemeTypeVariation = ReadingSize.Role(BodySize);
-        _hint.ThemeTypeVariation = ReadingSize.HintRole;
+        _hint.ThemeTypeVariation = StoryTheme.HintRole;
         AddChild(_scroll); _scroll.AddChild(_body); _body.AddChild(Body);
         AddChild(_hintSlot); _hintSlot.AddChild(_hint);
         _hint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

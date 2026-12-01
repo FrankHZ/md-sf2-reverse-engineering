@@ -134,10 +134,9 @@ public sealed partial class ExplorationSessionView : Control
         _failureLabel = new Label { Name = "TransitionFailure", AutowrapMode = TextServer.AutowrapMode.WordSmart };
         var failureCopy = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         ui.AddChild(_failurePanel); _failurePanel.AddChild(failureCopy); failureCopy.AddChild(_failureLabel);
-        _failureHint = new Label { Name = "FailureHint", ThemeTypeVariation = UI.ReadingSize.HintRole,
+        _failureHint = new Label { Name = "FailureHint", ThemeTypeVariation = UI.StoryTheme.HintRole,
             MouseFilter = MouseFilterEnum.Ignore };
         failureCopy.AddChild(_failureHint);
-        UI.ReadingSize.Follow(_failurePanel, large => UI.ReadingSize.Configure(_failurePanel.Theme, large));
         _failurePanel.Hide();
         GetViewport().SizeChanged += RefreshViewport;
         GetWindow().FocusExited += SuspendPhysicalClock;

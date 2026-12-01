@@ -22,7 +22,6 @@ internal sealed partial class BattleMapViewport : Control
     private readonly Control _board = new() { Name = "Board", MouseFilter = MouseFilterEnum.Ignore };
     private readonly Dictionary<ActorRef, ActorMarker> _markers = [];
     private readonly Dictionary<int, Label> _chests = [];
-    private bool _largeText;
     private Theme? _markerTheme;
     private readonly Dictionary<ActorRef, Sprite2D> _sprites = [];
     private readonly Dictionary<ActorRef, int> _spriteIds = [];
@@ -46,7 +45,6 @@ internal sealed partial class BattleMapViewport : Control
     private bool _movementDelivered;
     private ExplorationVisuals? _visuals;
     private BattleSceneDefinition? _sceneContent;
-    private bool UsesActorMarkers => _sceneContent?.FieldDeath is null || _visuals is null;
     private BattleMovementRangeView _range = null!;
     private BattleActionRangeView _actionRange = null!;
     private BattleInspectionCursor _cursor = null!;
@@ -128,13 +126,6 @@ internal sealed partial class BattleMapViewport : Control
         MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_board);
         Resized += Frame;
-        ReadingSize.Follow(this, large =>
-        {
-            _largeText = large;
-            RefreshMarkerTheme();
-            foreach (var chest in _chests.Values) SizeChestText(chest);
-            foreach (var actor in _markers.Values) actor.SetReadingSize(large && UsesActorMarkers);
-        });
     }
 
     internal void PrepareTerrain(string mode)
@@ -173,7 +164,7 @@ internal sealed partial class BattleMapViewport : Control
         _builds++;
         _visuals = content.Exploration?.Visuals;
         _sceneContent = content.ScenesFor(definition);
-        RefreshMarkerTheme();
+        _board.Theme = _markerTheme ??= StoryTheme.Create();
         _hd = graphicsMode == "hd";
         PrepareTerrain(graphicsMode);
         _map = definition.SourceMapRegion?.Map ?? definition.Map;
@@ -191,7 +182,6 @@ internal sealed partial class BattleMapViewport : Control
             var label = new Label { Name = "Chest_" + chest.Flag, Position = new Vector2(chest.Position.X, chest.Position.Y) * CellSize,
                 Size = Vector2.One * CellSize, HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore, ZIndex = 1 };
-            SizeChestText(label);
             _board.AddChild(label); _chests.Add(chest.Flag, label);
         }
         _range = new BattleMovementRangeView { Name = "MovementRange" };
@@ -218,7 +208,6 @@ internal sealed partial class BattleMapViewport : Control
         foreach (var actor in definition.Deployments)
         {
             var marker = new ActorMarker(_markers.Count + 1) { Name = "Actor_" + actor.Actor.Value };
-            marker.SetReadingSize(_largeText && UsesActorMarkers);
             _board.AddChild(marker);
             _markers.Add(actor.Actor, marker);
             if (_sceneContent?.FieldDeath is { } field && _visuals is not null)
@@ -240,12 +229,6 @@ internal sealed partial class BattleMapViewport : Control
             }
         }
     }
-
-    private void RefreshMarkerTheme() =>
-        _board.Theme = _largeText && UsesActorMarkers ? _markerTheme ??= StoryTheme.Create() : null;
-
-    private void SizeChestText(Label label) =>
-        label.AddThemeFontSizeOverride("font_size", _largeText ? StoryTheme.LargeBodySize : 20);
 
     private void BuildTerrain(EngineBattleState battle, ScenarioDefinition content, bool hd)
     {
@@ -406,7 +389,7 @@ internal sealed partial class BattleMapViewport : Control
             node.Position = new(actor.Position.X * CellSize + 2, actor.Position.Y * CellSize + 4);
             int? shownFacing = current.BattleFieldScene is null && _battleVisuals is not null && _battleVisuals.Aliases.TryGetValue(actor.Actor, out int slot) &&
                 _battleVisuals.Visuals.TryGetValue(slot, out var visual) ? visual.Facing : actor.Facing;
-            node.PresentText(actor.Text, shownFacing);
+            node.PresentFacing(shownFacing);
             node.Modulate = actor.Ally ? Colors.LightSkyBlue : Colors.LightCoral;
             if (movementFocus && actor.Actor == current.Selection?.Actor)
                 ShowCursor(CursorRole.Movement, actor.Position);
@@ -433,7 +416,7 @@ internal sealed partial class BattleMapViewport : Control
                 if (_markers.TryGetValue(visual.Appearance, out var retained) && !retained.Visible)
                 {
                     retained.Visible = true; retained.Position = new(visual.Position.X * CellSize + 2, visual.Position.Y * CellSize + 4);
-                    retained.PresentText(visual.Appearance.Value, visual.Facing); retained.Modulate = Colors.LightCoral;
+                    retained.PresentFacing(visual.Facing); retained.Modulate = Colors.LightCoral;
                     retained.SetMeta("physicalAppearance", visual.Appearance.Value);
                 }
         _storyCamera = false;
@@ -640,47 +623,28 @@ internal sealed partial class BattleMapViewport : Control
     // Keep the numbered identity and heading in the actor's cell. Inspection owns full names and vitals.
     private sealed partial class ActorMarker : Label
     {
-        private readonly string _number;
-        private string _detail = "";
         private int? _facing;
-        private bool _large;
         internal int? DrawnFacing { get; private set; }
 
         internal ActorMarker(int number)
         {
-            _number = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            HorizontalAlignment = HorizontalAlignment.Center;
             Size = new(CellSize - 8, CellSize - 16);
             MouseFilter = MouseFilterEnum.Ignore;
             ZIndex = 1;
         }
 
-        internal void SetReadingSize(bool large)
+        internal void PresentFacing(int? facing)
         {
-            _large = large;
-            AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 24);
-            HorizontalAlignment = large ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            ClipText = !large;
-            RefreshText();
-        }
-
-        internal void PresentText(string detail, int? facing)
-        {
-            _detail = detail;
             _facing = facing;
-            RefreshText();
-        }
-
-        private void RefreshText()
-        {
-            Text = _large ? _number : _detail + (_facing switch
-            { 0 => " >", 1 => " ^", 2 => " <", 3 => " v", _ => "" });
             QueueRedraw();
         }
 
         public override void _Draw()
         {
             DrawnFacing = null;
-            if (!_large || _facing is null) return;
+            if (_facing is null) return;
             Vector2 direction = _facing switch
             { 0 => Vector2.Right, 1 => Vector2.Up, 2 => Vector2.Left, _ => Vector2.Down };
             Vector2 center = new(Size.X / 2, CellSize - 28);

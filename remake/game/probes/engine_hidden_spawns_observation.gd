@@ -45,7 +45,7 @@ func check_notice(state: Dictionary) -> void:
     var body := label.get_global_rect()
     var font_size := label.get_theme_font_size("font_size")
     _check(root.get_visible_rect().encloses(frame) and frame.encloses(body) and body.has_area()
-        and body.size.y >= label.get_line_count() * label.get_line_height() and font_size == Reading.reading_size(host, 24, 36),
+        and body.size.y >= label.get_line_count() * label.get_line_height() and font_size == Reading.BODY_SIZE,
         "shared notice body fits the visible frame")
     samples.append({"label":"notice-layout", "text":label.text, "language":language,
         "frame":str(frame), "body":str(body), "fontSize":font_size})
