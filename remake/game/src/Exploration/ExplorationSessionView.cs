@@ -560,9 +560,13 @@ public sealed partial class ExplorationSessionView : Control
         return submitted;
     }
 
+    internal void InvalidateMenuPointers()
+    { _fieldMenu?.Suspend(); _church?.Suspend(); _shop?.Suspend(); }
+
     private void RefreshViewport()
     {
         if (_session is null || !IsVisibleInTree()) return;
+        InvalidateMenuPointers();
         // Size signals still arrive while a menu owns the clock. Reframe before
         // arranging overlays and drawing, without servicing the paused session.
         if (!_handedOff && !_battleHandoffPending && !_battleMounted &&

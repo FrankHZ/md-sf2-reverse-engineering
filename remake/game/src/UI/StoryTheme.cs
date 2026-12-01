@@ -16,15 +16,15 @@ internal static class StoryTheme
             throw new ArgumentException();
         _font = font;
     }
-    internal const int GameplayInset = 32, MenuHeight = 56;
-    internal const int BelowMenu = GameplayInset + MenuHeight + 24;
+    internal const int GameplayInset = 32, MenuWidth = 160, MenuHeight = 56, MenuClearance = 24;
+    internal const int BelowMenu = GameplayInset + MenuHeight + MenuClearance;
     internal const int BodySize = 36, HintSize = 29;
     internal const string HintRole = "ReadingHint";
     internal const string ActionNormal = "102c50", ActionHover = "204c76", ActionPressed = "354c64",
         ActionDisabled = "142235";
     internal static readonly Color Selected = new("ffe19a");
     internal static readonly Color Unavailable = new("8e9bab");
-    internal static Theme CreateEntry(bool journey = false, bool groupedRows = false)
+    internal static Theme CreateEntry(bool journey = false, bool groupedRows = false, int verticalPadding = 10)
     {
         var theme = Create();
         theme.SetFontSize("font_size", "TooltipLabel", HintSize);
@@ -34,7 +34,7 @@ internal static class StoryTheme
         string edge = groupedRows ? "273e56" : "756345";
         StyleBoxFlat Surface(string fill, string border, int width = 1)
         {
-            var box = Box(fill, border, journey ? 40 : 14, borderWidth: width);
+            var box = Box(fill, border, journey ? 40 : 14, verticalPadding, borderWidth: width);
             box.ContentMarginRight = journey ? 20 : 14;
             return box;
         }

@@ -19,6 +19,29 @@ internal sealed partial class PresentationCanvas : CanvasLayer
         return content;
     }
 
+    // The placement area supplies coordinates only. All three canvas roots still fill the viewport.
+    internal static Rect2 MenuArea(Rect2 viewport)
+    {
+        var size = new Vector2(Mathf.Min(1920, viewport.Size.X), Mathf.Min(1080, viewport.Size.Y));
+        return new(viewport.GetCenter() - size / 2, size);
+    }
+
+    internal static Rect2 MenuButtonRect(Rect2 viewport)
+    {
+        var area = MenuArea(viewport);
+        return new(area.End.X - StoryTheme.GameplayInset - StoryTheme.MenuWidth, area.Position.Y + StoryTheme.GameplayInset,
+            StoryTheme.MenuWidth, StoryTheme.MenuHeight);
+    }
+
+    internal static Rect2 MenuReservation(Rect2 viewport)
+    {
+        var button = MenuButtonRect(viewport);
+        return button.GrowSide(Side.Bottom, StoryTheme.MenuClearance);
+    }
+
+    internal static float ClearMenuTop(Rect2 bounds, Rect2 reservation) =>
+        bounds.Intersects(reservation) ? reservation.End.Y : bounds.Position.Y;
+
     public override void _EnterTree()
     {
         if (_owner is not null) _owner.VisibilityChanged += SyncVisibility;

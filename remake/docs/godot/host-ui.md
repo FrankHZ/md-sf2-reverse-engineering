@@ -24,10 +24,15 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   contextual Back before a fresh base-level Menu press can enter. The pointer can cover eligible
   children directly. Party/preparation must close before host entry. Field motion uses the
   existing bounded menu-entry settlement.
-- **Regions & fields.** The standalone button shows its caption and a tooltip with the installed
-  binding. Unavailable pad entry adds its reason and recovery directions. Cover retires field cues.
+- **Regions & fields.** The 160×56 button uses 32-unit top and right insets inside the
+  [centered gameplay placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
+  Its Control rect handles GUI input and excludes gameplay picking. The tooltip stays on the
+  button and shows the installed binding, with the reason and recovery directions when pad entry
+  is unavailable. The Menu uses 1-unit vertical content margins in each button state so the
+  36-unit caption fits the 56-unit hit height. Cover retires field cues.
 - **Actions.** A complete pointer activation or admitted mapped press opens [System](#system-menu).
-  Back during pending field settlement cancels that request. A child back-out consumes that input.
+  A viewport or client-transform change expires the old press. Back during pending field
+  settlement cancels that request. A child back-out consumes that input.
 - **States.** Custom and legacy bindings retain their assigned rows. A child, settlement failure
   or missing pad alternative can limit entry. The [input owner](input-remapping.md#system-menu-defaults-and-input-precedence-2287)
   defines precedence and keyboard fallback.

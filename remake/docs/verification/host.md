@@ -258,6 +258,32 @@ Read the explicit native client, DPI, geometry and shutdown log alongside the re
 - **Visual review.** Open `DesignPreview` at 1600×900, press `F10` and open Settings.
   Use `L` to switch locale outside Settings. See the [preview observations](../evidence/host-verification-records.md#standalone-buttons-and-grouped-rows).
 
+### Relative menu placement (#2457)
+
+Build the [locked Debug adapter](../development-and-verification.md#locked-net-workflow).
+Run each case on the registered native Windows Godot installation with Dummy audio and distinct
+disposable saves, app-data, log and receipt paths. To keep the player's desktop free, use
+[`run_background`](../../tools/debug_desktop.py) with the game directory, command, environment and
+separate stdout/stderr files. Give Godot `--path <game> --audio-driver Dummy --resolution 1920x1080
+--script res://probes/<script> -- <user arguments>`. Set the named output variable to an absolute
+receipt path. The authored packages are under [remake/content/authored](../../content/authored).
+
+| Case | Production entry and observer | Scene and checks |
+| --- | --- | --- |
+| Reference composition | `host_ui_observation.gd`, `SF2_HOST_UI_CASE=reading-relative-preview`, `SF2_HOST_UI_OUTPUT`, `--system` | F10 System and Settings in EN and zh-CN, F7 Adventure and F3 Church root, quote and return. The preview's internal canvas stays 1920×1080 as its outer window changes. |
+| Field and services | `engine_field_service_ui_observation.gd`, `SF2_FIELD_MENU_CASE=relative-anchors`, `SF2_FIELD_UI_LONG=1`, `SF2_FIELD_MENU_OUTPUT`, `--authored-package <shop-supplies.json>` | Adventure, field commands, Shop root, covered recovery and Back. Check the fit at 1600×900 and 2560×900, ultrawide field, near-4K Shop, stale and fresh Menu input, and retained focus, reader and inventory. |
+| Shop exit follow-up | Same field observer and `shop-supplies.json`, `SF2_FIELD_MENU_CASE=shop-exit-followup` | At 1920×1080 open Shop, cover it with System, enter Recovery and restore System. Back, use a fresh Buy click, then Back from Stock and from the root. Record the wait and token, input release, exact resources and flag 999. Send one ordinary Down step and use mapped Quit. |
+| Battle command stack | `gameplay_menu_clearance.gd`, `SF2_DEMO_BATTLE_CASE=relative-decision`, `SF2_BATTLE_READING_CASE=relative-anchors`, `SF2_VIEWPORT_OUTPUT`, `--authored-package <practice-yard.json>` | Main at 1600×900, 1920×1080 and 3560×2089, row gap and held press, Magic/Target, cover and Back. |
+| Inspection and close-up | Same script and output variable, `SF2_DEMO_BATTLE_CASE=relative-inspection`, `--authored-package <stone-court.json>` | Cursor, Options, Map, relocated marker click and close-up card, with 2560×1440 and 1920×1080. |
+
+Use a save namespace starting with `issue2457-` for the preview. For the field and battle cases,
+a launch-only format-1 preferences file can set `runInBackground: true`, locale, and Reduced Flash.
+Record HWND, PID, native client, production viewport, window transform and DPI separately. The
+observers send Godot input events to the native instance. Use the separate desktop-pointer route
+below to observe OS mouse delivery, and the scene review for reading comfort. The
+[relative placement receipts](../evidence/host-verification-records.md#relative-menu-placement-2457)
+record the measured sizes and incomplete cases.
+
 ### Native system Menu button hit area
 
 Use a fresh disposable save namespace beginning with `issue2440-`, set

@@ -553,9 +553,12 @@ case. This observation covers input and projection with the existing drawing sty
 
 Use the [shared visual language](ui-design-language.md) for all panels. At 1920×1080, anchor the
 quiet round panel at the existing upper-left gameplay inset below host chrome, with the terrain
-readout below the acting card. Use the existing roughly 560px right-side decision column,
-32px gameplay inset and below-Menu band. The acting, recipient or hover card takes its top role
-as the phase changes. Let wide values grow within the layout budget. Place the Main or child
+readout below the acting card. Use the roughly 560-unit right-side decision column, 32-unit inset and below-Menu band inside
+the [centered menu placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
+The acting or recipient card shares its dock with the command and reading frames. Let wide values
+grow within the layout budget. Test the other dock against the projected subject, and use the
+viewport-edge placements when neither centered dock clears it. Cursor and close-up cards retain
+their subject placement and move only when their measured stack intersects the Menu reservation. Place the Main or child
 list below the measured card and terrain frames. Use one independent reading/footer region below the controls
 and keep Back and Confirm fixed within their phase. [#2262](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2262)
 places Main's `CompactCommandList` inside one `PanelContainer` using `StoryTheme.PanelFrame`.

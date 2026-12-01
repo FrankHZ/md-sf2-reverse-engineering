@@ -457,7 +457,7 @@ Party and Settings use working panels. The [scene review](ui-scene-review.md) ap
 ### Relative menu placement at high resolution (#2457)
 
 **High rigor.** A shared anchor change affects drawn geometry, native hits and covered pages
-across the host, field and battle canvases. The proposed default preserves the 1080p composition
+across the host, field and battle canvases. The centered placement area preserves the 1080p composition
 and brings corner controls inward as the native viewport grows. This section owns the placement
 rule and implementation boundary. [#2457](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2457)
 owns reading sizes and relative placement. [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
@@ -466,9 +466,9 @@ owns central workspaces for item preparation, trade and Caravan content. The
 order. World framing and the intermittent [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
 pointer report have their own verification boundaries.
 
-#### Confirmed placement and input owners
+#### Placement and input owners
 
-| Mounted role | Current geometry and hit owner | Proposed reach |
+| Mounted role | Reference geometry and hit owner | Relative placement |
 | --- | --- | --- |
 | Host corner entry | `GameRoot` mounts the native 160×56 Menu button at top-right with a 32-unit inset. Its Control rect also excludes gameplay pointer routing. [Host entry](host-ui.md#persistent-menu-entry) | Apply the safe area to the button and keep its tooltip attached. Use the same reservation when laying out neighbors, including while covered. |
 | Field shortcut and light commands | `ExplorationDialogueView` mounts Adventure inside `ContextHint` (1440-unit width cap, centered, 32 above the bottom). `FieldMenuView` picks its live HBox rect and uses `FieldServiceMenu`, which caps width at 560, starts 112 from the top and can flip across the projected player. Shop root shares this control. Church draws its service panel separately at the same top/right offsets. | Move Adventure with its composite footer, the four field commands and the Shop root list. The Church service panel keeps one dock through its current root and inline service steps. |
@@ -558,11 +558,10 @@ Expire interrupted gestures on viewport or physical transform changes, including
 covered, and require fresh input. The [format-1 compatibility](#off-retirement-scope-2457)
 and [two text roles](#gameplay-typography) continue through the same paths.
 
-#### Implementation preflight and acceptance
+#### Implementation and acceptance
 
-This design slice owns only this document. Implementation follows independent acceptance and
-serializes the following candidate ownership. Other pages can link to this rule during their own
-updates. Geometry is disposable and derived at the existing arrange boundaries.
+Geometry is derived at the existing arrange boundaries. The same live controls supply drawing,
+native GUI input, and gameplay pointer exclusion.
 
 1. **Shared geometry and host.** Add the small pure rect calculation and Menu reservation in
    [PresentationCanvas](../../game/src/UI/PresentationCanvas.cs) alongside its existing viewport
@@ -620,9 +619,8 @@ input. Reuse the [window recovery route](host-ui.md#window-recovery) once around
 caller below the client floor and back. Review errors and the ordinary adapter output.
 Sample one zh-CN long reader and one EN long reader across the demo and native runs.
 
-First native geometry, mixed-DPI picking and physical reading comfort for the proposed
-anchors remain **Unknown**. This preflight reads source and accepted receipts. Runtime
-observations are for the implementation gate.
+Use the [relative placement runs](../verification/host.md#relative-menu-placement-2457) for the
+current observation boundary. Physical reading comfort and mixed-DPI picking remain **Unknown**.
 
 ## Motion, composition and modal ownership
 

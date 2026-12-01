@@ -38,7 +38,7 @@ internal sealed partial class ExplorationDialogueView : Control
         MenuEntry.AddThemeConstantOverride("separation", 12);
         MenuBinding.AutowrapMode = MenuTitle.AutowrapMode = TextServer.AutowrapMode.Off;
         MenuEntry.AddChild(MenuBinding); MenuEntry.AddChild(MenuTitle);
-        _context = new ContextHint { Name = "ContextHint", Action = MenuEntry, OperationHint = _operationHint };
+        _context = new ContextHint { Name = "ContextHint", Action = MenuEntry, OperationHint = _operationHint, UseMenuArea = true };
         _context.Text.Name = "ContextBody";
         AddChild(Panel); AddChild(_context);
         _dialogue.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
