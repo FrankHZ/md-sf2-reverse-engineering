@@ -7,6 +7,13 @@ var preference_path: String
 var slot_path: String
 var guide_seen := false
 
+func _initialize() -> void:
+    if case_name != "reading-search":
+        super._initialize()
+        return
+    create_timer(90).timeout.connect(func(): check(false, "School Search observation deadline"); finish())
+    call_deferred("run")
+
 func applied() -> Dictionary: return observation(host, "ReadSettingsHostObservationJson").applied
 func progress() -> Variant: return observation(host, "ReadPersistenceObservationJson").progress
 func guidance() -> Dictionary: return state().get("guidance", {})
@@ -363,11 +370,30 @@ func type_settings(on: bool, commit: bool, chinese: bool = false) -> void:
     await reading_input("cancel")
     check(applied().LargeText == (on if commit else not on), "Apply or Cancel publishes the correct size")
 
+func search_label(role: String, label: Label, expected: int, container: Rect2) -> bool:
+    var bounds := label.get_global_rect()
+    var glyphs := Rect2()
+    var complete := true
+    var font := label.get_theme_font("font")
+    for i in label.text.length():
+        if label.text[i].strip_edges().is_empty(): continue
+        var character := label.get_global_transform() * label.get_character_bounds(i)
+        complete = complete and character.has_area() and font.has_char(label.text.unicode_at(i))
+        if character.has_area(): glyphs = glyphs.merge(character) if glyphs.has_area() else character
+    samples.append({"label":role, "text":label.text, "size":label.get_theme_font_size("font_size"),
+        "rect":rect(bounds), "container":rect(container), "glyphs":rect(glyphs), "completeGlyphs":complete})
+    var fits := label.is_visible_in_tree() and label.get_theme_font_size("font_size") == expected
+    fits = fits and complete and glyphs.has_area() and bounds.grow(1).encloses(glyphs) and container.grow(1).encloses(glyphs)
+    check(fits, role + ": visible role and complete glyph bounds")
+    return fits
+
 func field_reading() -> void:
     root.size = Vector2i(1920,1080); root.position = Vector2i(-20000,-20000)
     host = load("res://Main.tscn").instantiate(); root.add_child(host); root.grab_focus()
     if not await reading_wait(func(): return state().get("canWaitAtInput",false), "Admitted school stair field"): return
-    check(root.has_focus() and state().map == "map-3", "Native focus and actual school map")
+    var native_school: bool = root.has_focus() and state().map == "map-3"
+    check(native_school, "Native focus and actual school map")
+    if not native_school: return
     if case_name == "reading-field":
         for client in [Vector2i(1920,1080), Vector2i(1600,900), Vector2i(3800,2100), Vector2i(2560,1080)]:
             root.size = client
@@ -384,53 +410,115 @@ func field_reading() -> void:
         field_type_sample("applied-off", false)
         await type_settings(true, true, true)
         field_type_sample("applied-chinese-on", true)
-    check(applied().Language == "zh-CN" and not state().flags.any(func(flag): return int(flag) == 128), "Installed Chinese and unchanged pot receipt")
+    var admitted: bool = applied().Language == "zh-CN" and applied().LargeText \
+        and not state().flags.any(func(flag): return int(flag) == 128)
+    check(admitted, "Installed Chinese Large Text and unchanged pot receipt")
+    if not admitted or not failures.is_empty(): return
     for direction in ["left","down","left","left","left","down","down","right","right","right","right","down"]:
         await reading_input(direction)
         if not await reading_wait(func(): return state().get("canWaitAtInput", false) and not player(state()).get("moving",true),
                 "Ordinary school approach"): return
-    var help := (find("ContextHint") as Control).find_child("Help",true,false) as Label
-    check(help.is_visible_in_tree() and help.get_theme_font_size("font_size") == 29
-        and "搜索" in help.text, "Live Search gesture is a separate operation hint")
-    samples.append({"label":"search-gesture", "text":help.text, "size":help.get_theme_font_size("font_size"),
-        "rect":rect(help.get_global_rect())})
+    var near := state()
+    var traveler := player(near)
+    var footer := find("ContextHint") as Control
+    var help := footer.find_child("Help",true,false) as Label
+    var near_pot: bool = near.get("failure") == null and int(traveler.x) == 59 * 384 and int(traveler.y) == 16 * 384 \
+        and int(traveler.facing) == 3 and near.fieldMenu.entryVisible
+    check(near_pot, "The ordinary approach faces the unclaimed pot from the legal school tile")
+    if not near_pot: return
+    if not search_label("search-gesture",help,29,footer.get_global_rect()): return
+    check("搜索" in help.text, "The live operation offers Search")
+    if not failures.is_empty(): return
     await click_field_shortcut()
-    check(state().fieldMenu.visible, "Ordinary field menu opens at the pot")
-    if not state().fieldMenu.visible: return
+    var menu: Dictionary = state().fieldMenu
+    var search_available: bool = menu.visible and not menu.requiresRelease and menu.menu.commands[3].enabled
+    check(search_available, "Ordinary shortcut opens the available Search row at the pot")
+    if not search_available: return
     for i in range(4):
         if int(state().fieldMenu.index) == 3: break
         await reading_input("up")
+    menu = state().fieldMenu
+    var selected: bool = menu.visible and int(menu.index) == 3 and menu.menu.commands[3].selected \
+        and menu.menu.commands[3].enabled and not menu.requiresRelease
+    check(selected, "Search is the enabled focused field command")
+    if not selected: return
     var confirm: InputEventKey = InputMap.action_get_events("sf2_confirm").filter(func(e): return e is InputEventKey)[0].duplicate()
     confirm.pressed = true
     Input.parse_input_event(confirm)
     Input.flush_buffered_events()
     var found := state()
     var herb_received: bool = found.flags.any(func(flag): return int(flag) == 128)
-    samples.append({"label":"search-activation","wait":found.get("wait"),"receipt":found.get("search"),
+    samples.append({"label":"search-activation","binding":OS.get_keycode_string(confirm.keycode),
+        "wait":found.get("wait"),"token":found.get("token"),"receipt":found.get("search"),
         "flag":herb_received,"reader":found.dialoguePanel.visible,"guidance":guidance().visible})
-    check(found.wait == "FieldSearchWait" and herb_received and not guidance().visible, "Search row grants actual F128")
-    await process_frame
+    var search_found: bool = found.get("failure") == null and found.wait == "FieldSearchWait" and herb_received \
+        and found.search is Dictionary and int(found.search.Kind) == 2 and int(found.search.Receipt.Flag) == 128 \
+        and not guidance().visible and not found.fieldMenu.visible
+    check(search_found, "Search row grants the real herb and opens its wait")
+    if not search_found: return
+    await frames(2)
+    var shown := state()
+    var token: int = int(found.token)
+    var presented: bool = shown.get("failure") == null and shown.wait == "FieldSearchWait" \
+        and int(shown.token) == token and shown.dialoguePanel.visible
+    check(presented, "Held activation leaves the same Search reader mounted")
+    if not presented: return
     var panel := find("DialoguePanel") as Control
     var body := panel.find_child("Dialogue",true,false) as Label
+    var reader := panel.find_child("ReadingArea",true,false) as Control
     var close_hint := panel.find_child("DialogueHint",true,false) as Label
-    samples.append({"label":"search-reader","bodySize":body.get_theme_font_size("font_size"),
-        "hintSize":close_hint.get_theme_font_size("font_size"),"text":body.text,"hint":close_hint.text})
-    check(panel.is_visible_in_tree() and body.get_theme_font_size("font_size") == 36
-        and close_hint.get_theme_font_size("font_size") == 29
-        and not close_hint.text.is_empty(), "Search receipt and gesture use separate reading roles")
+    var status := panel.find_child("DialogueStatus",true,false) as Label
+    var pane := panel.get_global_rect()
+    var reader_rect := reader.get_global_rect()
+    var close_rect := close_hint.get_global_rect()
+    var viewport := root.get_visible_rect()
+    var layout := {"label":"search-layout","client":str(DisplayServer.window_get_size(root.get_window_id())),
+        "viewport":rect(viewport),"pane":rect(pane),"reader":rect(reader_rect),"hint":rect(close_rect),
+        "paneInViewport":viewport.encloses(pane),"readerInPane":pane.encloses(reader_rect),
+        "hintInPane":pane.encloses(close_rect),"readerHintDisjoint":not reader_rect.intersects(close_rect),
+        "contextVisible":footer.is_visible_in_tree()}
+    samples.append(layout)
+    var contained: bool = layout.paneInViewport and layout.readerInPane and layout.hintInPane \
+        and layout.readerHintDisjoint and not layout.contextVisible
+    check(contained, "Search reader and hint fit in separate panel regions")
+    var body_fits := search_label("search-body",body,36,reader_rect)
+    var hint_fits := search_label("search-dismiss",close_hint,29,pane)
+    if not contained or not body_fits or not hint_fits: return
+    if status.is_visible_in_tree():
+        if not search_label("search-status",status,36,pane): return
+        var status_rect := status.get_global_rect()
+        check(not status_rect.intersects(reader_rect) and not status_rect.intersects(close_rect),
+            "Search status fits separately from body and dismiss hint")
+        if not failures.is_empty(): return
     confirm = confirm.duplicate(); confirm.pressed = false; Input.parse_input_event(confirm); await frames()
-    check(state().wait == "FieldSearchWait", "Activation release preserves the Search wait")
+    var released := state()
+    samples.append({"label":"search-release","wait":released.wait,"token":released.token,"reader":released.dialoguePanel.visible})
+    var retained: bool = released.get("failure") == null and released.wait == "FieldSearchWait" \
+        and int(released.token) == token and released.dialoguePanel.visible
+    check(retained, "Activation release preserves the Search reader and token")
+    if not retained: return
     await reading_input("confirm")
-    check(state().canWaitAtInput and not state().dialoguePanel.visible, "Search acknowledgement hands input back")
+    var returned := state()
+    var handed_back: bool = returned.get("failure") == null and returned.canWaitAtInput and returned.wait == null \
+        and not returned.dialoguePanel.visible and not returned.fieldMenu.visible \
+        and returned.flags.any(func(flag): return int(flag) == 128)
+    check(handed_back, "Fresh Confirm alone acknowledges Search and restores field input")
+    if not handed_back: return
+    samples.append({"label":"search-handoff","wait":returned.wait,"fieldInput":returned.canWaitAtInput,"flag":128})
     await reading_input("menu")
     var quit_button := find("SystemQuit") as Button
     check(quit_button != null and quit_button.is_visible_in_tree(), "Ordinary Quit is reachable")
     if quit_button == null or not quit_button.is_visible_in_tree(): return
     await reading_click(quit_button)
     if not await wait_slots("confirm-quit"): return
+    var quit_state := slots()
+    check(int(quit_state.selected) == 0, "Ordinary Quit starts at Cancel")
+    if int(quit_state.selected) != 0: return
     await reading_input("down")
+    quit_state = slots()
+    check(int(quit_state.selected) == 1, "Down focuses the actual Quit choice")
     if not failures.is_empty(): return
-    samples.append({"label":"ordinary-quit", "panel":slots().get("state")})
+    samples.append({"label":"ordinary-quit", "panel":quit_state.state,"selected":int(quit_state.selected)})
     var file := FileAccess.open(output, FileAccess.WRITE)
     if file == null: return
     file.store_string(JSON.stringify({"passed":true, "checks":checks, "failures":failures, "case":case_name, "samples":samples}))

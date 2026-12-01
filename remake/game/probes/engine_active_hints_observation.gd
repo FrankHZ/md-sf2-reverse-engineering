@@ -270,11 +270,20 @@ func type_label(mark: String, owner: Control, label: Label, expected: int) -> bo
     var frame := owner.get_global_rect()
     var body := label.get_global_rect()
     var size_ := label.get_theme_font_size("font_size")
-    samples.append({"label":mark,"text":label.text,"size":size_,
+    var font := label.get_theme_font("font")
+    var glyphs := Rect2()
+    var complete := true
+    for i in label.text.length():
+        if label.text[i].strip_edges().is_empty(): continue
+        var character := label.get_global_transform() * label.get_character_bounds(i)
+        complete = complete and character.has_area() and font.has_char(label.text.unicode_at(i))
+        if character.has_area(): glyphs = glyphs.merge(character) if glyphs.has_area() else character
+    samples.append({"label":mark,"text":label.text,"size":size_, "glyphs":str(glyphs),"completeGlyphs":complete,
         "lines":label.get_line_count(),"frame":str(frame),"textRect":str(body)})
     return expect(owner.is_visible_in_tree() and label.is_visible_in_tree() and not label.text.is_empty()
         and size_ == expected and root.get_visible_rect().encloses(frame) and frame.grow(1).encloses(body)
-        and body.size.y + 1 >= label.get_combined_minimum_size().y, mark + ": mounted type and bounds")
+        and body.size.y + 1 >= label.get_combined_minimum_size().y
+        and complete and glyphs.has_area() and body.grow(1).encloses(glyphs), mark + ": mounted type and glyph bounds")
 
 func appearance_type_case() -> bool:
     if not await settled(): return false
@@ -333,20 +342,53 @@ func return_type_case() -> bool:
     if not expect(caller.get("map") != quay.map or caller.get("wait") != null or caller.has("stage"),
             "Real Talk enters the authored arena continuation"): return false
     var attacked := false
-    var deadline := Time.get_ticks_msec()+30000
+    var received_victory := false
+    var sampled_status := false
+    var deadline := Time.get_ticks_msec()+35000
     while Time.get_ticks_msec() < deadline and not ended:
         var s := state()
-        if not expect(s.get("failure") == null,"Healthy authored return"): return false
+        if not expect(s.get("failure") == null and s.get("scene",{}).get("error") == null,
+                "Healthy authored return"): return false
+        if attacked and s.get("mode") == "Exploration" and s.get("wait") == "DialogueWait":
+            received_victory = true
+            if not sampled_status:
+                var panel := view.find_child("DialoguePanel",true,false) as Control
+                var status := panel.find_child("DialogueStatus",true,false) as Label
+                if status.is_visible_in_tree():
+                    if not type_label("return-dialogue-status",panel,status,36): return false
+                    sampled_status = true
         if attacked and s.get("canWaitAtInput",false) and not s.get("battleMounted",true):
-            var footer := view.find_child("ContextHint",true,false) as Control
+            await frames(2) # Let the mounted HBox and copy column sort at the restored caller.
+            s = state()
+            if not expect(received_victory and s.get("failure") == null and s.get("sessionId") == quay.sessionId
+                    and s.get("map") == "arena" and s.get("canWaitAtInput",false)
+                    and s.flags.any(func(flag): return int(flag) == 501) and int(s.gold) == 84,
+                    "Same-session victory program has returned the arena to field input"): return false
+            var footer := view.find_child("ContextHint",true,false) as PanelContainer
             var notice := footer.find_child("ContextBody",true,false) as Label
-            if not type_label("return-body",footer,notice,36): return false
-            if not expect(not str(s.returnNotice).is_empty() and str(s.returnNotice) in notice.text,
-                "Actual outcome owns the mounted notice"): return false
             var hint := footer.find_child("Help",true,false) as Label
-            if hint.is_visible_in_tree():
-                if not type_label("return-operation",footer,hint,29): return false
-                if not expect(not hint.get_global_rect().intersects(notice.get_global_rect()),"Return notice and operation fit separately"): return false
+            var shortcut := footer.find_child("FieldMenuShortcut",true,false) as Control
+            var binding := shortcut.find_child("FieldMenuEntry",true,false) as Label
+            var title := shortcut.find_child("FieldMenuTitle",true,false) as Label
+            samples.append({"label":"return-ready","map":s.map,"wait":s.wait,"gold":s.gold,
+                "notice":s.returnNotice,"client":str(DisplayServer.window_get_size(root.get_window_id())),
+                "viewport":str(root.get_visible_rect()),"dialogueStatusSeen":sampled_status})
+            if not expect(s.returnNotice is String and not s.returnNotice.is_empty() and s.returnNotice == notice.text
+                    and not s.dialoguePanel.visible and s.fieldMenu.entryVisible,
+                    "Victory text gives way to the mounted ready notice and shortcut"): return false
+            if not type_label("return-body",footer,notice,36): return false
+            if not type_label("return-operation",footer,hint,29): return false
+            if not type_label("return-shortcut-binding",shortcut,binding,29): return false
+            if not type_label("return-shortcut-title",shortcut,title,36): return false
+            var frame := footer.get_global_rect()
+            var style := footer.get_theme_stylebox("panel")
+            var inner := Rect2(frame.position + style.get_offset(), frame.size - style.get_minimum_size())
+            var rows := [notice.get_global_rect(),hint.get_global_rect(),shortcut.get_global_rect()]
+            if not expect(rows.all(func(row): return inner.grow(1).encloses(row))
+                    and rows[0].end.y <= rows[1].position.y + 1 and not rows[0].intersects(rows[1])
+                    and not rows[0].intersects(rows[2]) and not rows[1].intersects(rows[2])
+                    and not binding.get_global_rect().intersects(title.get_global_rect()),
+                    "Body and hint stack inside the frame without covering the shortcut"): return false
             var traveler: Dictionary = s.entities.filter(func(e): return e.id == "traveler")[0]
             await act("left")
             var moved := func(current: Dictionary) -> bool:
@@ -355,15 +397,23 @@ func return_type_case() -> bool:
                     if entity.id == "traveler":
                         return int(entity.x) == int(traveler.x) - 384 and int(entity.y) == int(traveler.y) and not entity.moving
                 return false
-            return await wait_for(moved, "Fresh input moves the returned field")
+            if not await wait_for(moved, "Fresh input moves the returned field"): return false
+            samples.append({"label":"fresh-left","sessionId":state().sessionId,"notice":state().returnNotice})
+            return expect(state().returnNotice.is_empty(), "Fresh Left releases the ephemeral notice")
         if s.get("stage") == "Movement" and s.get("movement") == null and not attacked:
             await act("confirm")
             if not expect(state().stage == "ActionChoice", "Real Confirm opens the gate attack"): return false
             await act("attack")
             for attempt in range(4):
-                if state().get("target") == "enemy": break
+                var target := state()
+                if not expect(target.get("failure") == null and target.get("stage") in ["TargetChoice","CommitReady"],
+                        "Legal Attack opens the gate target owner"): return false
+                if target.get("target") == "enemy": break
                 await act("target")
-            if not expect(state().get("target") == "enemy", "Ordinary target selection reaches the gate"): return false
+            var gate := state()
+            samples.append({"label":"gate-target","stage":gate.get("stage"),"target":gate.get("target"),"failure":gate.get("failure")})
+            if not expect(gate.get("failure") == null and gate.get("target") == "enemy",
+                    "Ordinary target selection reaches the gate"): return false
             await act("confirm")
             if not expect(state().get("scene",{}).get("phase") != null, "Gate attack enters ordinary playback"): return false
             attacked = true

@@ -75,12 +75,16 @@ Round two allowed fresh Confirm into the action list and Back to Movement. Ordin
 completed. In the first attempt, Cancel opened read-only inspection and the inherited wait
 check stopped on the previous refusal. The follow-up used legal Right movement to clear it.
 
-The initial return case used Stay and reached its deadline before a field return. The observer
-now follows the [fixture's gate attack](../evidence/development-verification-records.md#leader-cleanup-authored-observation).
-The corrected route passed script parsing. The original run retains its terminal failure.
+The initial return case used Stay and hit its deadline. The follow-up used the
+[fixture's gate attack](../evidence/development-verification-records.md#leader-cleanup-authored-observation)
+and completed the victory program in the same session. At 1920×1080 client and viewport the
+1440×120 footer contained the Simplified Chinese victory notice at 36, acceleration at 29,
+Adventure binding at 29 and title at 36. All shaped glyph rectangles fit. The two copy rows
+were disjoint and clear of the shortcut. Fresh Left moved the traveler one cell, dismissed
+the notice and left ordinary Quit available. The additional dialogue status row did not mount
+during this route.
 
-**Unknown.** A mounted return notice, its overlap with operations and fresh field input remain
-unverified in this slice. A visible global battle failure was outside the sampled path. The legacy appearance
+**Unknown.** A visible global battle failure was outside the sampled path. The legacy appearance
 observer now selects its expected size from the installed preference. Its full animation and focus
 route was outside this sample. Human readability remains open.
 

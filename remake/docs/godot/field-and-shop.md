@@ -290,17 +290,25 @@ preference bytes, Apply Off resolved 30/24/24, and Apply On with the language ch
 | 3800×2100 | 3800×2100 |
 | 2560×1080 | 2560×1080 |
 
-The first field run also measured the Chinese Search gesture at 29 and acquired the real F128
-herb. Its paired-key sample failed to capture the mounted result. The follow-up issued the
-shared Escape binding at field base and entered Host Menu before issuing Search. The current
-observer uses the field shortcut's hit row and samples the Search activation before release.
-The corrected Search sequence has passed script parsing. The original completed failures are
-retained.
+The first field run measured the Chinese Search gesture at 29 and acquired the real F128 herb.
+Its paired-key sample missed the mounted result. The second run entered Host Menu through
+shared Escape before reaching the Search command. The third used the field shortcut and the
+enabled Search row. The synchronous activation receipt records F128, item word 0, a new Search
+wait and a visible reader. That wait and reader stayed active while Confirm was held. The
+terminal sample measured a two-line body at 36 and disjoint reader and hint rectangles.
+The composite layout check failed before release. Its receipt does not identify which subcheck
+failed. The observer now records those subchecks and glyph bounds individually before deciding
+whether to continue. That diagnostic revision passed script parsing.
 
-**Unknown.** This slice has no passing native observation of the mounted Search result and its
-fresh acknowledgement, the native Yes/No choice, the mounted return notice or the stopped-scene panel. Human reading
-comfort and physical input remain open. The field-chrome and settings-counter observers follow
-the applied role sizes in their checks. Their original full scenarios were outside this sample.
+The [authored battle return](battle-ui-composition.md#shared-feedback-reading-sizes-2457)
+mounted the 36-unit field notice beside the shortcut and above the 29-unit acceleration hint.
+All four labels had complete shaped glyph bounds. Fresh Left restored movement and dismissed the
+notice.
+
+**Unknown.** Search release, fresh acknowledgement and full glyph/layout acceptance remain open,
+along with Yes/No, the stopped-scene panel, human reading comfort and physical input. The
+field-chrome and settings-counter observers follow the applied role sizes in their checks.
+Their original full scenarios were outside this sample.
 
 ### Two-role typography observation (#2457)
 
