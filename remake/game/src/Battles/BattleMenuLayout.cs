@@ -13,7 +13,9 @@ internal sealed partial class BattleMenuLayout : Control
     internal readonly BattleTerrainPanel Terrain = new() { Name = "TerrainPanel" };
     internal readonly Label Context = Text("Context", UI.StoryTheme.BodySize);
     internal readonly Label Heading = Text("Heading", 32);
-    internal readonly Label Help = Text("Help", UI.StoryTheme.HintSize);
+    internal readonly Label Help = new() { Name = "Help", ThemeTypeVariation = UI.ReadingSize.HintRole,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        MouseFilter = MouseFilterEnum.Ignore };
     private readonly HBoxContainer _navigation = new() { Name = "Navigation", MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _previous = Text("PreviousTarget", 26), _next = Text("NextTarget", 26);
     private readonly Label _confirm = Text("Confirm", 26);
@@ -72,7 +74,7 @@ internal sealed partial class BattleMenuLayout : Control
         AddChild(Actor); AddChild(Target);
         Context.AutowrapMode = TextServer.AutowrapMode.Off;
         AddChild(Terrain); AddChild(_context); _context.AddChild(Context);
-        _commandList = new(Commands) { Name = "Commands", CaptionSize = UI.StoryTheme.HintSize, DrawActionSurfaces = true,
+        _commandList = new(Commands) { Name = "Commands", CaptionSize = 24, DrawActionSurfaces = true,
             InvalidatePointer = () => InvalidatePointer() };
         _commandList.ItemRectChanged += () => InvalidatePointer();
         _commandFrame.Hide();
@@ -99,12 +101,8 @@ internal sealed partial class BattleMenuLayout : Control
         _list.Hide();
         UI.ReadingSize.Follow(this, large =>
         {
-            UI.ReadingSize.Configure(Theme, large);
-            Context.AddThemeFontSizeOverride("font_size", UI.ReadingSize.Pixels(UI.StoryTheme.BodySize, large, secondary: true));
-            Help.AddThemeFontSizeOverride("font_size", UI.ReadingSize.Pixels(UI.StoryTheme.HintSize, large, secondary: true));
-            Terrain.SetReadingSize(large);
-            Actor.SetReadingSize(large);
-            Target.SetReadingSize(large);
+            UI.ReadingSize.Configure(Theme, large, bodyLabels: true);
+            if (_commandFrame.Visible) _commandList.Arrange(_commandList.Size.X);
             Arrange(Size);
             InvalidatePointer();
         });

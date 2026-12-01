@@ -48,6 +48,73 @@ Visibility and hit testing change together.
 | Enemy action, close-up, field notice/death, result or battle exit | Actual delivered action or current message/return prompt | Playback cards for the actual participants, message reader, board only when owned by the continuation | Existing completion token and acknowledgement. All decision surfaces and board marks retire. Rebuild from live control after delivery. Field return uses field chrome. A failure shows once at its owning view. |
 | Host Menu, Save, Speed or recovery cover | Host/modal's current choice or reader | Only the permitted covered backdrop | Suspend battle gestures, holds and pacing using existing ownership. Restore the same eligible caller, with its current layout and fresh input after release. A resize while covered may recompute geometry. |
 
+### Decision and inspection reading sizes (#2457)
+
+Large Text On uses 36 for round and land context, command captions, headings, choice rows,
+target actions, status cards, values, availability reasons and descriptions. It uses 29 for the
+mapped input, pointer and scroll instructions. The battle decision theme feeds the shared command
+list and description reader. Status cards follow the host preference from their own theme,
+including when the scene or inspection presenter mounts a card.
+
+Inspection Options separates its title from the mapped instructions in English and Simplified
+Chinese. The detail sheet inherits the inspection theme, and the battle roster enables the same
+body-label roles used by the field member page. The Overview uses the body size for its symbols,
+terrain names and known-unit names and coordinates. Its larger terrain legend wraps in the reading
+column, and the right-side unit list scrolls to the selected row. The schematic, camera outline and
+map hit conversion retain the same bounds. Off retains the previous font values.
+
+Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) with
+the isolation used for [field guidance](field-and-shop.md#field-guidance-and-shared-footer-2457).
+Use the Windows/OpenGL renderer, an unshown desktop and Dummy audio. The existing
+[`run_background`](../../tools/debug_desktop.py) launcher takes the Godot command, game
+directory, process environment and separate stdout/stderr files. Pass the Godot arguments
+`--path <game> --audio-driver Dummy --max-fps 120 --resolution 1920x1080 --script res://probes/<witness>`
+and then `-- --authored-package <fixture>`. Use absolute output paths, a fresh save namespace
+and version-1 input preferences with `runInBackground=true` and `textMode=instant`. For Apply,
+seed ordinary `sf2-preferences/input.json` under the disposable namespace so Settings can write
+there. Set `SF2_VIEWPORT_OUTPUT` to the new receipt and select keyboard input except for the
+mapped pad case. The observers identify the active page's controls, native window and client,
+logical viewport, installed inputs, resolved font sizes and glyph bounds.
+
+| `SF2_BATTLE_READING_CASE` | Witness and scenario |
+| --- | --- |
+| `inspection` | [Inspection witness](../../game/probes/engine_battle_inspection_observation.gd), `SF2_VIEWPORT_CASE=inspected-movement-range`, Simplified Chinese, On. Use the [authored corridor](#reproduce-the-inspected-movement-field). |
+| `member` | [Battle Member witness](../../game/probes/engine_battle_member_observation.gd), `SF2_VIEWPORT_CASE=member-large`, English, On. Use the [large member and mapped pad recipe](#native-member-input) at 1600×900. In the ignored fixture copy, give the first and last allied members the priest class, 12 initial and maximum MP and Care 1 from `garden-watch.json`. |
+| `apply` | [Compact command witness](../../game/probes/engine_compact_commands_observation.gd), `SF2_COMPACT_CASE=authored-battle`, with the [authored compact command recipe](#reproduce-the-main-rows). Start in English with Off. Use the visible Menu button over Main and apply Chinese and On. Resize within the usable desktop after subtracting the native window decorations, then exercise the command and target routes in the same session. |
+
+**Confirmed, bounded native.** At a 1920×1080 client and viewport, the Chinese Cursor and Full
+checkpoints recorded 17 visible labels or controls. The hover identity and vitals, land and direct
+detail copy used 36. Inspection and Back instructions used 29. The Full return after a resize
+restored the same inspected enemy cell. At a 1600×900 client with the 1920×1080 fitted viewport,
+the English Member route measured the Options title and all four captions, Map legend and selected
+known unit, a wrapped name and class, spell, four slots and the fourth slot's effect. Browsing
+known units left the schematic bounds stable. Map Back restored its Options row, host cover
+resumed the same member and slot, and hierarchical Back restored Movement.
+The Member receipt contains 27 matching font and geometry samples.
+
+The combined Apply and decision run started at the standard sizes. Apply installed Chinese and On
+and returned to the same Magic row and battle revision. The first 3560×2089 client frame had a
+3560×2089 viewport and retained all four hit regions. A fresh click opened Magic, and the ordinary
+return accepted a new Down movement. Main also fit at 1600×900 and 1920×1080. An invalid physical
+target kept the reason on the Target page and spent no resources. Magic and Item returned to the
+same spell level and slot. Row gaps did not activate a command and the resize rejected an older
+pointer press. Main Back restored Movement and a fresh Stay advanced the turn. The receipt contains
+114 matching font and geometry samples. Both completed routes exited 0 with clean runtime logs.
+
+The first headless command attempt missed the `BattleUi/Content` owner. The first corridor
+attempt sent a shared Escape input at Movement, which opened Host Menu. Another headless command
+attempt measured 12 correct English Movement roles and reached Main but could only read a zero
+system client size. On the native corridor attempt the shared Escape requested Back from Cursor
+instead of opening Host Menu after the 17 successful text measurements and Full return. The
+observer now uses the installed non-Menu Cancel binding and the visible Menu button for cover.
+The Member and Apply observations exercised these corrections. The complete standalone corridor
+route with both corrections has no separate passing receipt.
+
+The [shared feedback observation](#shared-feedback-reading-sizes-2457) covers the accepted story
+and return paths. Hand-drawn Aura and Prism fallback captions, board fallback markers and the
+missing-art diagnostic have separate typography review. Human reading comfort and physical
+controller feel remain **Unknown**.
+
 ### Shared feedback reading sizes (#2457)
 
 **High rigor.** The battle's shared `ContextHint` receives body copy at 36 with Large Text On

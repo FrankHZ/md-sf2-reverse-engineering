@@ -1,6 +1,8 @@
 extends "res://probes/engine_world_viewport_observation.gd"
 
 # Finite actual input/state/projection witness. No gameplay setters or screenshots.
+const ReadingNav := preload("res://probes/settings_navigation.gd")
+var battle_reading := OS.get_environment("SF2_BATTLE_READING_CASE")
 var events: Dictionary = {}
 var route := OS.get_environment("SF2_INSPECTION_ROUTE")
 var private_case := OS.get_environment("SF2_INSPECTION_PRIVATE") == "1"
@@ -25,6 +27,102 @@ func sample(label: String) -> Dictionary:
 func board() -> Dictionary:
     return JSON.parse_string(view.get_node("MapViewport").call("ReadTerrainJson"))
 
+# Measure only labels mounted by the visible page being exercised.
+func reading_bounds(value: Dictionary) -> Rect2:
+    return Rect2(float(value.x),float(value.y),float(value.width),float(value.height))
+
+func reading_window(expected: Vector2i) -> bool:
+    if battle_reading.is_empty(): return true
+    var id := root.get_window_id()
+    var client := DisplayServer.window_get_size(id)
+    var screen := DisplayServer.window_get_current_screen(id)
+    var handle := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE, id)
+    samples.append({"label":"native-window","pid":OS.get_process_id(),"hwnd":str(handle),
+        "client":[client.x,client.y],"requested":[expected.x,expected.y],
+        "viewport":str(root.get_visible_rect()),"usable":str(DisplayServer.screen_get_usable_rect(screen)),
+        "dpi":DisplayServer.screen_get_dpi(screen),"scale":DisplayServer.screen_get_scale(screen)})
+    return check(handle != 0 and client == expected and root.get_visible_rect().has_area(),
+        "Actual native client %s, expected %s" % [client,expected])
+
+func reading_label(scope: Node, name_: String, standard: int, large: int,
+        region := Rect2(), clip := false) -> bool:
+    if not check(scope != null and is_instance_valid(scope), "Active owner for " + name_): return false
+    var label := scope.find_child(name_, true, false) as Control
+    if not check(label != null and label.is_visible_in_tree(), "Mounted label under %s: %s" % [scope.name,name_]): return false
+    var expected := ReadingNav.reading_size(host, standard, large)
+    var bounds := label.get_global_rect()
+    var glyphs := Rect2()
+    var complete := true
+    var font := label.get_theme_font("font")
+    var size := label.get_theme_font_size("font_size")
+    var copy := str(label.get("text"))
+    if label is Label:
+        var text_label := label as Label
+        for i in copy.length():
+            if copy[i].strip_edges().is_empty(): continue
+            var c: Rect2 = label.get_global_transform() * text_label.get_character_bounds(i)
+            complete = complete and c.has_area() and font.has_char(copy.unicode_at(i))
+            if c.has_area(): glyphs = glyphs.merge(c) if glyphs.has_area() else c
+    elif label is Button:
+        var text_size := font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
+        glyphs = Rect2(bounds.get_center() - text_size / 2, text_size)
+    var container := region if region.has_area() else root.get_visible_rect()
+    samples.append({"label":"battle-reading","path":str(label.get_path()),"font":size,"expected":expected,
+        "client":str(DisplayServer.window_get_size(root.get_window_id())),"viewport":str(root.get_visible_rect()),
+        "rect":str(bounds),"region":str(container),"glyphs":str(glyphs),"completeGlyphs":complete,"text":copy})
+    return check(size == expected and glyphs.has_area() and complete and bounds.grow(1).encloses(glyphs)
+        and (clip or container.grow(1).encloses(glyphs)),
+        "Readable %s under %s at %s, bounds %s glyphs %s" % [name_,scope.name,size,bounds,glyphs])
+
+func reading_card(card: Control) -> bool:
+    var box := card.get_global_rect()
+    if not reading_label(card,"CharacterName",30,36,box): return false
+    var role := card.find_child("ClassLevel",true,false) as Label
+    if role.is_visible_in_tree() and not reading_label(card,"ClassLevel",30,36,box): return false
+    for gauge_name in ["HP","MP"]:
+        var gauge := card.find_child(gauge_name,true,false)
+        for name_ in ["Label","Value"]:
+            if not reading_label(gauge,name_,30,36,box): return false
+    return true
+
+func inspection_reading(label: String) -> bool:
+    if battle_reading.is_empty(): return true
+    var current: Dictionary = state().inspection
+    var inspection := view.get_node_or_null("BattleUi/Content/Inspection")
+    if not check(inspection != null and inspection.is_visible_in_tree(), "Active battle canvas owns Inspection"): return false
+    var footer := inspection.get_node("InspectionFooter") as Control
+    if not reading_label(footer,"Instructions",24,29,footer.get_global_rect()): return false
+    if current.footer.backVisible and not reading_label(footer,"Back",24,29,footer.get_global_rect()): return false
+    match label:
+        "cursor":
+            var hover := inspection.get_node("HoverCard") as Control
+            var terrain := inspection.get_node("TerrainPanel") as Control
+            return reading_card(hover) and reading_label(terrain,"TerrainReading",30,36,terrain.get_global_rect())
+        "full":
+            var full := inspection.get_node("Details") as Control
+            for field in [["MemberName",32],["Class",24],["MagicTitle",30],["ItemsTitle",30],
+                    ["ATTACK",28],["ATTACKValue",30]]:
+                if not reading_label(full,field[0],field[1],36,full.get_global_rect()): return false
+        "options":
+            if ReadingNav.reading_size(host, 0, 1) == 1:
+                if not reading_label(footer,"OptionsTitle",30,36,footer.get_global_rect()): return false
+            var options := inspection.get_node("Options/Commands")
+            for i in range(4):
+                var row := options.get_node("Command" + str(i)) as Control
+                if not reading_label(row,"Caption",30,36,row.get_global_rect()): return false
+        "map":
+            var overview := inspection.get_node("Overview") as Control
+            var map_box := overview.get_global_rect()
+            for field in [["Legend",22],["TerrainTitle",20],["KnownUnits",25]]:
+                if not reading_label(overview,field[0],field[1],36,map_box): return false
+            var terrain := overview.find_child("TerrainLegend",true,false)
+            for entry in terrain.get_children():
+                if entry is HBoxContainer and entry.is_visible_in_tree():
+                    if not reading_label(entry,"Class",20,36,map_box): return false
+            var scroll := overview.find_child("KnownScroll",true,false) as Control
+            if not reading_label(scroll,"Unit" + str(int(current.overview.selected)),25,36,scroll.get_global_rect()): return false
+    return true
+
 func send_action(action: String, pressed: bool) -> void:
     var e: InputEvent = events[action].duplicate()
     if e is InputEventJoypadMotion or e is InputEventJoypadButton: e.device = 0
@@ -38,14 +136,22 @@ func act(action: String) -> void:
     await send_action(action, false)
 
 func bind_events() -> void:
+    var menu := InputMap.action_get_events("sf2_menu")
     for action in ["up", "right", "down", "left", "attack", "confirm", "cancel", "menu", "target"]:
         var mapped := InputMap.action_get_events("sf2_" + action)
+        if not battle_reading.is_empty() and action == "cancel":
+            # Gameplay Cancel has an installed alternative to the global Menu shortcut.
+            mapped = mapped.filter(func(binding): return not menu.any(func(shared): return binding.is_match(shared, true)))
         for e in mapped:
             if route == "pad" and e is InputEventJoypadButton or route == "axis" and e is InputEventJoypadMotion:
                 events[action] = e
                 break
         if not events.has(action):
             events[action] = mapped.filter(func(e): return e is InputEventKey)[0]
+    if not battle_reading.is_empty():
+        samples.append({"label":"installed-input","route":route,
+            "cancel":events["cancel"].as_text(),"menu":events["menu"].as_text(),
+            "confirm":events["confirm"].as_text()})
 
 func settled() -> bool:
     return await wait_for(func(s): return s.get("movement") == null and s.get("stage") == "Movement", "Movement delivery")
@@ -464,6 +570,19 @@ func footer_mouse(bounds: Dictionary, button: MouseButton, pressed: bool) -> voi
     Input.parse_input_event(event)
     await frames(3)
 
+func open_reading_system_menu() -> bool:
+    var entry := host.get_node_or_null("HostUi/Content/SystemMenuEntry") as Button
+    if not check(entry != null and entry.is_visible_in_tree() and not entry.disabled,
+            "Visible host Menu entry can cover the retained page"): return false
+    var box := entry.get_global_rect()
+    var hit := {"x":box.position.x,"y":box.position.y,"width":box.size.x,"height":box.size.y}
+    await footer_mouse(hit,MOUSE_BUTTON_LEFT,true)
+    await footer_mouse(hit,MOUSE_BUTTON_LEFT,false)
+    var system := host.get_node_or_null("HostUi/Content/SystemMenuView") as Control
+    var window: Dictionary = JSON.parse_string(host.call("ReadWindowSupportObservationJson"))
+    return check(system != null and system.is_visible_in_tree() and window.battlePaused == "Disabled",
+        "Native Menu button covers the retained battle page")
+
 func visible_return(page: String, parent: String, resize := false) -> bool:
     var inspection: Dictionary = state().inspection
     var footer: Dictionary = inspection.footer
@@ -502,17 +621,21 @@ func inspected_movement_range() -> bool:
     if not range_checkpoint("ordinary-movement", baseline, "Movement", "swordsman", 2, [1,2,3,4], [1,2,4]): return false
     await act("cancel")
     if not await inspect_page("Cursor"): return false
+    if not inspection_reading("cursor"): return false
     await act("right")
     if not range_checkpoint("ground-ally", baseline, "Inspection", "lookout", 3, [1,2,3,4], [1,3,4]): return false
     if not await cursor_to(7,3): return false
     if not range_checkpoint("hovering-enemy", baseline, "Inspection", "raider", 7, [4,5,6,7], [4,5,7]): return false
     await act("confirm")
     if not await inspect_page("Full") or not range_checkpoint("details", baseline, "None"): return false
+    if not inspection_reading("full"): return false
     if not await visible_return("Full","Cursor",true): return false
     if not range_checkpoint("details-back", baseline, "Inspection", "raider", 7, [4,5,6,7], [4,5,7]): return false
-    await act("menu")
-    var covered: Dictionary = JSON.parse_string(host.call("ReadWindowSupportObservationJson"))
-    if not check(covered.battlePaused == "Disabled", "Host Menu owns covered battle"): return false
+    if battle_reading.is_empty():
+        await act("menu")
+        var covered: Dictionary = JSON.parse_string(host.call("ReadWindowSupportObservationJson"))
+        if not check(covered.battlePaused == "Disabled", "Host Menu owns covered battle"): return false
+    elif not await open_reading_system_menu(): return false
     if not range_checkpoint("host-cover", baseline, "None"): return false
     await act("cancel")
     if not await inspect_page("Cursor"): return false
@@ -527,6 +650,7 @@ func inspected_movement_range() -> bool:
         Rect2(empty.terrainPanel.rect.x,empty.terrainPanel.rect.y,empty.terrainPanel.rect.width,empty.terrainPanel.rect.height)), "Empty ground identity appears once, separate from controls"): return false
     await act("confirm")
     if not await inspect_page("Options") or not range_checkpoint("options", baseline, "None"): return false
+    if not inspection_reading("options"): return false
     await act("confirm")
     if not await inspect_page("Members") or not range_checkpoint("members", baseline, "None"): return false
     var members: Dictionary = state().inspection.roster
@@ -536,6 +660,13 @@ func inspected_movement_range() -> bool:
     if not await inspect_page("Options"): return false
     await act("down"); await act("confirm")
     if not await inspect_page("Map") or not range_checkpoint("map", baseline, "None"): return false
+    if not inspection_reading("map"): return false
+    if not battle_reading.is_empty():
+        var map_before: Dictionary = state().inspection.overview
+        await act("down")
+        if not check(int(state().inspection.overview.selected) != int(map_before.selected)
+            and state().inspection.overview.map == map_before.map, "Known-unit focus preserves schematic bounds"): return false
+        if not inspection_reading("map"): return false
     if not await visible_return("Map","Options"): return false
     if not await visible_return("Options","Cursor"): return false
     if not await inspect_page("Cursor") or not range_checkpoint("options-back", baseline, "Inspection"): return false
@@ -556,6 +687,7 @@ func run() -> void:
         await frames(2)
     if not await enter_battle(): return
     if case_name == "inspected-movement-range":
+        if not reading_window(Vector2i(1920,1080)): return
         if not await inspected_movement_range(): return
         root.remove_child(host); host.queue_free(); await frames(2)
         finish(true)

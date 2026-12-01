@@ -16,17 +16,27 @@ internal sealed partial class BattleOverviewView : Panel
     private readonly Dictionary<TerrainSurface, int> _drawnClasses = [];
     private readonly Dictionary<TerrainSurface, Label> _terrainLabels = [];
     private readonly Dictionary<TerrainSurface, HBoxContainer> _terrainEntries = [];
-    private readonly HBoxContainer _terrainLegend = new() { Name = "TerrainLegend" };
+    private readonly HFlowContainer _terrainLegend = new() { Name = "TerrainLegend", MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _terrainTitle = new() { Name = "TerrainTitle" };
+    private readonly VBoxContainer _sidebar = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _known = new() { Name = "KnownUnits", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly ScrollContainer _knownScroll = new() { Name = "KnownScroll", MouseFilter = MouseFilterEnum.Ignore,
+        FocusMode = FocusModeEnum.None, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+        SizeFlagsVertical = SizeFlags.ExpandFill };
+    private readonly VBoxContainer _knownList = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly List<Label> _knownRows = [];
     private readonly Label _legend = new() { Name = "Legend", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private bool _largeText;
     public override void _Ready()
     {
-        Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
-        _known.AddThemeFontSizeOverride("font_size", 25); _legend.AddThemeFontSizeOverride("font_size", 22);
-        AddChild(_known); AddChild(_legend); AddChild(_terrainLegend);
-        _terrainLegend.AddThemeConstantOverride("separation", 16); _terrainLegend.AddChild(_terrainTitle);
-        _terrainTitle.AddThemeFontSizeOverride("font_size", 20);
+        MouseFilter = MouseFilterEnum.Ignore;
+        AddChild(_legend); AddChild(_terrainLegend); AddChild(_sidebar);
+        _sidebar.AddChild(_known); _sidebar.AddChild(_knownScroll); _knownScroll.AddChild(_knownList);
+        var scrollbar = _knownScroll.GetVScrollBar();
+        scrollbar.FocusMode = FocusModeEnum.None;
+        scrollbar.MouseFilter = MouseFilterEnum.Ignore;
+        _terrainLegend.AddThemeConstantOverride("h_separation", 16);
+        _terrainLegend.AddChild(_terrainTitle);
         foreach (var surface in Enum.GetValues<TerrainSurface>())
         {
             var entry = new HBoxContainer { Name = surface.ToString() };
@@ -34,33 +44,77 @@ internal sealed partial class BattleOverviewView : Panel
                 SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
             var label = new Label { Name = "Class" };
             entry.AddChild(swatch); entry.AddChild(label); _terrainEntries.Add(surface, entry);
-            label.AddThemeFontSizeOverride("font_size", 20);
             _terrainLabels.Add(surface, label); _terrainLegend.AddChild(entry);
         }
+        ReadingSize.Follow(this, large =>
+        {
+            _largeText = large;
+            SetStandardSize(_known, 25);
+            SetStandardSize(_legend, 22);
+            SetStandardSize(_terrainTitle, 20);
+            foreach (var label in _terrainLabels.Values) SetStandardSize(label, 20);
+            foreach (var row in _knownRows) SetStandardSize(row, 25);
+            var legendParent = large ? (Control)_sidebar : this;
+            if (_terrainLegend.GetParent() != legendParent)
+            {
+                _terrainLegend.Reparent(legendParent, false);
+                if (large) _sidebar.MoveChild(_terrainLegend, 0);
+            }
+        });
     }
+
+    private void SetStandardSize(Label label, int standard)
+    {
+        if (_largeText) label.RemoveThemeFontSizeOverride("font_size");
+        else label.AddThemeFontSizeOverride("font_size", standard);
+    }
+
     internal void Present(BattleInspectionSnapshot snapshot, Rect2 camera, int selected)
     {
         _snapshot = snapshot; _camera = camera; _selected = selected;
         float scale = Mathf.Min((Size.X * 0.62f - 48) / snapshot.Width, (Size.Y - 152) / snapshot.Height);
         _mapRect = new(new Vector2(24, 128), new Vector2(snapshot.Width, snapshot.Height) * scale);
         _legend.Text = GameText.Get("battle.inspect.legend");
-        _legend.Position = new(24, 12); _legend.Size = new(Size.X - 48, 60);
-        _terrainLegend.Position = new(24, 78); _terrainLegend.Size = new(Size.X - 48, 40);
+        _legend.Position = new(24, 12); _legend.Size = new(Size.X - 48, _largeText ? 112 : 60);
+        // Reflow the legend into the reading column while keeping the map's exact bounds and hit geometry.
+        if (!_largeText)
+        {
+            _terrainLegend.Position = new(24, 78);
+            _terrainLegend.Size = new(Size.X - 48, 40);
+        }
+        _sidebar.Position = new(Size.X * 0.64f, 128);
+        _sidebar.Size = new(Size.X * 0.36f - 24, Size.Y - 152);
         _terrainTitle.Text = GameText.Get("battle.inspect.terrain", "");
         foreach (var (surface, label) in _terrainLabels)
         {
             _terrainEntries[surface].Visible = snapshot.Terrain.Contains(surface);
             label.Text = GameText.Get("battle.inspect.terrain." + surface.ToString().ToLowerInvariant());
         }
-        _known.Position = new(Size.X * 0.64f, 128); _known.Size = new(Size.X * 0.36f - 24, Size.Y - 152);
-        // A bounded scrolling window keeps every known unit reachable on small hosts.
-        int count = Math.Max(1, (int)((Size.Y - 190) / 72));
-        int first = Math.Clamp(selected - count / 2, 0, Math.Max(0, snapshot.Units.Count - count));
-        _known.Text = GameText.Get("battle.inspect.known-count", snapshot.Units.Count) + "\n" +
-            string.Join("\n", snapshot.Units.Skip(first).Take(count).Select((u, i) =>
-            (first + i == selected ? "> " : "  ") + GameText.Get(u.Ally ? "battle.inspect.ally" : "battle.inspect.enemy") + " · " +
-            DisplayNames.InspectionName(u.Ally, u.NameIndex, u.Name, u.CustomName) + $" ({u.Position.X},{u.Position.Y})"));
+        _known.Text = GameText.Get("battle.inspect.known-count", snapshot.Units.Count);
+        while (_knownRows.Count < snapshot.Units.Count)
+        {
+            var label = new Label { Name = "Unit" + _knownRows.Count, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+            SetStandardSize(label, 25);
+            _knownRows.Add(label);
+            _knownList.AddChild(label);
+        }
+        for (int i = 0; i < _knownRows.Count; i++)
+        {
+            var label = _knownRows[i];
+            label.Visible = i < snapshot.Units.Count;
+            if (!label.Visible) continue;
+            var unit = snapshot.Units[i];
+            label.Text = (i == selected ? "> " : "  ") + GameText.Get(unit.Ally ? "battle.inspect.ally" : "battle.inspect.enemy") + " · " +
+                DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName) + $" ({unit.Position.X},{unit.Position.Y})";
+        }
+        Callable.From(ScrollToSelected).CallDeferred();
         QueueRedraw();
+    }
+
+    private void ScrollToSelected()
+    {
+        if (IsVisibleInTree() && _selected < _knownRows.Count)
+            _knownScroll.EnsureControlVisible(_knownRows[_selected]);
     }
     public override void _Draw()
     {
@@ -101,7 +155,8 @@ internal sealed partial class BattleOverviewView : Panel
             new Vector2(u.Position.X, u.Position.Y) * scale, scale).Grow(5).HasPoint(p));
     }
     internal object Observe() => new { units = _snapshot?.Units, camera = BattleMapViewport.Rectangle(_camera),
-        map = BattleMapViewport.Rectangle(_mapRect), selected = _selected, knownText = _known.Text,
+        map = BattleMapViewport.Rectangle(_mapRect), selected = _selected, knownText = _known.Text + "\n" +
+            string.Join("\n", _knownRows.Where(row => row.Visible).Select(row => row.Text)),
         legend = _legend.Text, terrainTitle = _terrainTitle.Text, terrainCellCount = _drawnCells,
         lastTerrainCell = new { x = _lastCell.X, y = _lastCell.Y },
         terrainClasses = _drawnClasses.Select(pair => new { surface = pair.Key.ToString(), value = (int)pair.Key,

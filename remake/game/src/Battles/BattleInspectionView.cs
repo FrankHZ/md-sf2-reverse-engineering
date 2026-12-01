@@ -22,12 +22,14 @@ internal sealed partial class BattleInspectionView : Control
     private readonly PanelContainer _footer = new() { Name = "InspectionFooter", MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _hint = new() { Name = "Instructions", AutowrapMode = TextServer.AutowrapMode.WordSmart,
         SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _optionsTitle = new() { Name = "OptionsTitle", MouseFilter = MouseFilterEnum.Ignore };
+    private bool _largeText;
     private readonly Button _back = new() { Name = "Back", FocusMode = FocusModeEnum.None,
         SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
     private readonly BattleOverviewView _overview = new() { Name = "Overview" };
-    private readonly MemberPageView _memberPage = new() { Name = "Members" };
+    private readonly MemberPageView _memberPage = new() { Name = "Members", UseBodyLabels = true };
     private BattleMemberSnapshot? _members;
-    private readonly BattleInspectionOptions _options = new();
+    private readonly BattleInspectionOptions _options = new() { Name = "Options" };
     private readonly BattleTerrainPanel _terrainPanel = new() { Name = "TerrainPanel" };
     private readonly BattleStatusCard _hover = new() { Name = "HoverCard" };
     private readonly MenuPointer _pointer = new();
@@ -65,10 +67,19 @@ internal sealed partial class BattleInspectionView : Control
         AddChild(_footer);
         var instructions = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         instructions.AddThemeConstantOverride("separation", 16);
-        _footer.AddChild(instructions); instructions.AddChild(_hint); instructions.AddChild(_back);
-        _hint.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize);
+        var copy = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        copy.AddThemeConstantOverride("separation", 0);
+        _footer.AddChild(instructions); instructions.AddChild(copy); instructions.AddChild(_back);
+        copy.AddChild(_optionsTitle); copy.AddChild(_hint);
+        _hint.ThemeTypeVariation = ReadingSize.HintRole;
         _back.Theme = StoryTheme.CreateEntry();
-        _back.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize);
+        ReadingSize.Follow(this, large =>
+        {
+            _largeText = large;
+            ReadingSize.Configure(Theme, large, bodyLabels: true);
+            _back.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeHintSize : StoryTheme.HintSize);
+            Project();
+        });
         _back.ItemRectChanged += _pointer.Cancel;
         _options.InvalidatePointer = _pointer.Cancel;
         _hover.MinimumSizeChanged += () => { if (Active) ArrangeHover(_map.CellRect(_cursor)); };
@@ -265,6 +276,7 @@ internal sealed partial class BattleInspectionView : Control
         string a = _input.CompactHint(GameAction.Attack), c = _input.CompactHint(GameAction.Confirm), b = _input.CompactHint(GameAction.Cancel);
         string up = _input.CompactHint(GameAction.Up), down = _input.CompactHint(GameAction.Down);
         string message;
+        _optionsTitle.Hide();
         if (_unit is { } unit)
         {
             string name = DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName);
@@ -274,8 +286,15 @@ internal sealed partial class BattleInspectionView : Control
         }
         else if (_page == "Options")
         {
-            message = (_optionsError is null ? "" : _optionsError + "\n") +
-                GameText.Get("battle.inspect.options", up, down, a, c);
+            message = GameText.Get("battle.inspect.options", up, down, a, c);
+            // Both installed locales put the title before the first action separator.
+            if (_largeText && message.Split(" · ", 2) is [string title, string controls])
+            {
+                _optionsTitle.Text = title;
+                _optionsTitle.Show();
+                message = controls;
+            }
+            if (_optionsError is not null) message = _optionsError + "\n" + message;
         }
         else if (_page == "Members")
         {
@@ -299,7 +318,7 @@ internal sealed partial class BattleInspectionView : Control
             + " · " + GameText.Get(_page == "Cursor" ? "battle.inspect.return-movement" : "battle.back");
         _back.Visible = _page is "Full" or "Cursor";
         if (!_back.Visible) _hint.Text += "\n" + _back.Text;
-        _footer.Size = new(Mathf.Min(1040, size.X - 2 * StoryTheme.GameplayInset), 100);
+        _footer.Size = new(Mathf.Min(1040, size.X - 2 * StoryTheme.GameplayInset), _largeText && _optionsTitle.Visible ? 150 : 100);
         _footer.Position = new((size.X - _footer.Size.X) / 2, size.Y - StoryTheme.GameplayInset - _footer.Size.Y);
     }
     private void PresentMembers()
