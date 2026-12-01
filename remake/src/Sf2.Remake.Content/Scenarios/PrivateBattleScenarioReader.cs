@@ -111,6 +111,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             19 => [new(19, 129, 16, 6)],
             21 => [new(21, 135, 62, 7), new(21, 129, 20, 8)],
             26 => [new(26, 130, 24, 10)],
+            30 => [new(30, 143, 123, 27)],
             25 => [new(25, 133, 0, 22), new(25, 142, 0, 23)],
             24 => [new(24, 135, 17, 9), new(24, 133, 0, 20), new(24, 140, 0, 21)],
             _ => [],
@@ -161,7 +162,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             "3" => 3,
             _ => throw Unsupported("spawn-expression", "placements.spawn"),
         };
-        Require(row.ItemExpression is "NOTHING" or "MEDICAL_HERB|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_RING|EQUIPPED|UNUSED_ITEM_DROP" ||
+        Require(row.ItemExpression is "NOTHING" or "MITHRIL|UNUSED_ITEM_DROP" or "MEDICAL_HERB|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_RING|EQUIPPED|UNUSED_ITEM_DROP" ||
             row.ItemExpression is ("MEDICAL_HERB|USABLE_BY_AI" or "PROTECT_RING|EQUIPPED|UNUSED_ITEM_DROP" or "BLACK_RING|EQUIPPED|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_WATER" or "SHINING_BALL|USABLE_BY_AI|UNUSED_ITEM_DROP" or "BLIZZARD|USABLE_BY_AI|UNUSED_ITEM_DROP"),
             "placement-item-refresh", "placements.item", true);
         byte commandset = row.AiCommandsetExpression switch

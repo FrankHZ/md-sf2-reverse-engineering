@@ -3944,3 +3944,36 @@ msgstr "探索雨后的帕卡隆。"
 
 msgid "guidance.rain-pacalon-services"
 msgstr "镇上和城堡可使用商店、教堂并保存。本章节尚未开放帕卡隆外的路线和弗雷亚的旅程。"
+
+msgid "guidance.enter-mitula-shrine"
+msgstr "进入密图拉神殿。"
+
+msgid "guidance.enter-shrine-north"
+msgstr "下一步：从外庭北面的任一开放入口进入神殿。"
+
+msgid "guidance.return-shrine-entrance"
+msgstr "下一步：穿过特里斯坦的洞窟，返回神殿入口。"
+
+msgid "guidance.explore-mitula-shrine"
+msgstr "探索密图拉神殿，聆听这里的故事。"
+
+msgid "guidance.shrine-side-rooms"
+msgstr "下一步：打开大厅两侧的门，探索房间；也可以向南返回特里斯坦。"
+
+msgid "guidance.shrine-lore-room"
+msgstr "下一步：与八位讲述者交谈。西侧通道通往大厅。"
+
+msgid "guidance.shrine-taya"
+msgstr "下一步：调查房间东北侧的人像，也可以搜索宝箱。"
+
+msgid "guidance.shrine-taya-return"
+msgstr "下一步：搜索房间内的宝箱，或从东侧通道返回大厅。"
+
+msgid "guidance.shrine-south-return"
+msgstr "下一步：向南穿过洞窟返回特里斯坦，或向北重访神殿内的房间。"
+
+msgid "guidance.shrine-rain-tristan-services"
+msgstr "你可以使用商店和教堂，或重访密图拉神殿。本章节尚未开放南方路线。"
+
+msgid "guidance.shrine-rain-tristan-square"
+msgstr "下一步：探索教堂东面的广场，也可以重访密图拉神殿。本章节尚未开放南方路线。"

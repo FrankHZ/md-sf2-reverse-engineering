@@ -3944,3 +3944,36 @@ msgstr "Explore Pacalon after the rain."
 
 msgid "guidance.rain-pacalon-services"
 msgstr "The town and castle offer shops, churches and saving. Travel beyond Pacalon and Frayja’s journey are not available in this chapter."
+
+msgid "guidance.enter-mitula-shrine"
+msgstr "Enter Mitula Shrine."
+
+msgid "guidance.enter-shrine-north"
+msgstr "Next: Walk through either open entrance on the north side of the grounds."
+
+msgid "guidance.return-shrine-entrance"
+msgstr "Next: Return through Tristan's caves to the shrine entrance."
+
+msgid "guidance.explore-mitula-shrine"
+msgstr "Explore Mitula Shrine and hear its stories."
+
+msgid "guidance.shrine-side-rooms"
+msgstr "Next: Open the doors on either side of the hall to explore the rooms, or leave south for Tristan."
+
+msgid "guidance.shrine-lore-room"
+msgstr "Next: Speak to the eight storytellers. The western passage returns to the hall."
+
+msgid "guidance.shrine-taya"
+msgstr "Next: Examine the figure in the northeast of this room. You can also Search the chests."
+
+msgid "guidance.shrine-taya-return"
+msgstr "Next: Search the room's chests or use the eastern passage to return to the hall."
+
+msgid "guidance.shrine-south-return"
+msgstr "Next: Head south through the caves to Tristan, or revisit the shrine rooms to the north."
+
+msgid "guidance.shrine-rain-tristan-services"
+msgstr "You can visit the shops and church or revisit Mitula Shrine. The southern route remains unavailable in this chapter."
+
+msgid "guidance.shrine-rain-tristan-square"
+msgstr "Next: Explore the square east of the church. You can also revisit Mitula Shrine; the southern route remains unavailable."

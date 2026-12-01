@@ -250,7 +250,7 @@ public static class BattleEquipment
         if (!allowEarlySpells && (loadout.Spells.Any(spell => spell != 63) || definition.Spells.Count != 0)) return false;
         if (allowEarlySpells && definition.Spells.Any(spell => spell is not
             ({ Value: "heal" or "blast", Level: >= 1 and <= 4 } or { Value: "blaze" or "aura", Level: >= 1 and <= 3 } or
-             { Value: "aqua" or "freeze" or "boost" or "muddle", Level: 1 or 2 } or { Value: "dispel" or "attack" or "flame", Level: 1 }))) return false;
+             { Value: "aqua" or "freeze" or "bolt" or "boost" or "muddle", Level: 1 or 2 } or { Value: "dispel" or "attack" or "flame", Level: 1 }))) return false;
         // Authored semantic books use an empty packed book. A nonempty source book
         // must agree with its decoded definitions; orphan packed spells cannot disappear.
         if (allowEarlySpells && loadout.Spells.Any(spell => spell != 63) &&
@@ -258,7 +258,7 @@ public static class BattleEquipment
                 ((book.Max(spell => spell.Level) - 1) << 6) | (book.Key switch
                 {
                     "heal" => 0, "aura" => 1, "boost" => 3, "attack" => 5, "dispel" => 6, "muddle" => 7,
-                    "freeze" => 12, "blast" => 14, "flame" => 17, "aqua" => 40, _ => 11,
+                    "freeze" => 12, "bolt" => 13, "blast" => 14, "flame" => 17, "aqua" => 40, _ => 11,
                 })).ToHashSet()
                 .SetEquals(loadout.Spells.Where(spell => spell != 63).Select(spell => (int)spell))) return false;
         if (definition.Equipment is not null) ValidateLoadout(definition, loadout);

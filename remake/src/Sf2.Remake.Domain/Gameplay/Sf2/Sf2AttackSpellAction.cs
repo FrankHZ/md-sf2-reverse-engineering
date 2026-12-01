@@ -22,8 +22,7 @@ internal sealed class Sf2AttackSpellAction : IBattleActionRule
             throw new BattleRuleException("spell-effect", "spell", true);
         spell.RequireSupported(enemy: !actor.IsAlly);
         if (actor.Hp == 0 || (actor.IsAlly ? actor.Control != BattleControl.Player :
-            actor.Control != BattleControl.Automatic || actor.Definition.ClassRule != BattleClassRule.Ordinary ||
-            key.Value == "bolt" && !sword))
+            actor.Control != BattleControl.Automatic || actor.Definition.ClassRule != BattleClassRule.Ordinary))
             throw new BattleRuleException("attack-spell-caster", "actor", true);
         RequireDamageActor(battle, actor);
         if (!sword && actor.Mp < spell.MpCost) throw new BattleRuleException("insufficient-mp", "actor.mp");

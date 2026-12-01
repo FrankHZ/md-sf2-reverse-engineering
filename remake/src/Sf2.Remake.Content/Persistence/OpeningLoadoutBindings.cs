@@ -43,7 +43,7 @@ internal static class OpeningLoadoutBindings
         var egress = PrivateFieldEgress.Bind(admitted.Exploration);
         // Indoor item handlers return without using Wing; these additional visits do not
         // extend the opening's mandatory Search admission list above.
-        var noEffectWingMaps = openingMaps.Concat(new[] { "map-15", "map-35" }).ToArray();
+        var noEffectWingMaps = openingMaps.Concat(new[] { "map-1", "map-15", "map-35" }).ToArray();
         var preparation = PrivateFieldPreparation.Read(source, admitted.Exploration, noEffectWingMaps, egress.Capability);
         var encounters = admitted.Encounters.Values.Select(encounter => PrivateFieldPreparation.Discard(PrivateFieldPreparation.Give(
             PrivateFieldPreparation.Equipment(encounter, source, allowBattleChanges: true), preparation), preparation)).ToArray();
