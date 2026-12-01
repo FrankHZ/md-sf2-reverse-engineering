@@ -34,7 +34,8 @@ This is not a blanket acceptance checklist.
 | **Settings (battle/field/title), Large text, native focus & GUI picking** | `res://probes/settings_remap_observation.gd` (`native-field`), `res://probes/settings_binding_edges_observation.gd`, `res://probes/settings_battle_system_observation.gd` (`Movement`-origin `large-text` / `large-text-restart` / `auto-win` / `layout-error`), `DesignPreview` F10 (`U` toggles Large text) | [Battle system Settings](#battle-system-settings-observation) · [Native Settings focus](#native-settings-focus-and-gui-picking) |
 | **Input remapping, Menu `Escape`/`Start` precedence & dynamic hints** | `res://probes/system_menu_input_observation.gd`, `res://probes/settings_remap_observation.gd`, `res://probes/engine_active_hints_observation.gd` | [Input Remapping](../godot/input-remapping.md#reproduce-the-installed-controls) |
 | **Hold speed & battle acceleration** | `res://probes/engine_hold_speed_observation.gd`, `res://probes/engine_battle_rate_observation.gd` | [Hold speed preference](#hold-speed-preference-2168) · [Battle rate record](../evidence/host-verification-records.md#held-battle-rate-1619-bc) |
-| **Entry, Witch, Save/Load, backups & window recovery** | `res://probes/entry_ui_observation.gd`, `res://probes/entry_confirmation_observation.gd`, [Numbered saves and recovery](#numbered-save-main-state-and-input-checks), [In-game Load](#in-game-load-cases), [Battle Save](battle-save.md) | [Host UI](../godot/host-ui.md) · [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md) |
+| **Opening, Title, Witch and naming** | [Ordinary entry](#ordinary-opening-title-and-witch) · [Name and final Start](#new-game-name-and-final-start) | [Entry pages](../godot/presentation.md#opening-title-and-witch) |
+| **Save/Load, backups & window recovery** | [Numbered saves and recovery](#numbered-save-main-state-and-input-checks) · [In-game Load](#in-game-load-cases) · [Battle Save](battle-save.md) | [Host UI](../godot/host-ui.md) |
 | **Localization & CJK font rendering** | `res://probes/localization_observation.gd` (`localization-pilot.json`) | [Localization Design](../application/localization-design.md) |
 | **Audio resource lifetime & shutdown attribution** | `res://probes/engine_audio_lifetime_observation.gd`, `res://probes/engine_audio_backend_observation.gd`, `res://probes/engine_scene_music_context_observation.gd` | [Audio resource lifetime](#audio-resource-lifetime-observation) · [Audio](../godot/audio.md#resource-lifetime-and-shutdown) |
 | **Production UI visual review (local stills permitted)** | `DesignPreview` (`F1`–`F10` at 1600×900 / 1920×1080 / 2560×1440; `U` Large text, `L` language) | [DesignPreview](../../game/probes/previews/README.md) · [UI Scene Review](../godot/ui-scene-review.md#scenes-in-the-playable-demo) |
@@ -322,6 +323,52 @@ moved to [Historical Host Verification Records](../evidence/host-verification-re
 current remapping and Menu precedence checks live in [Input Remapping](../godot/input-remapping.md#reproduce-the-installed-controls).
 
 ---
+
+## Ordinary Opening, Title and Witch
+
+Use the current [four-role media selection](../content/metadata/selection.json), the manual save
+profile and the [isolated Debug entry launcher](debug-port.md#launch-and-operate). From the
+repository root, use a fresh external `$runs` child and an unused port:
+
+```powershell
+python remake/tools/debug_dev.py --entry --journey --foreground --port 42332 --run-dir "$runs/entry-review"
+python remake/tools/debug_client.py 42332 "observe host" "observe slots" "observe name"
+```
+
+Use the installed bindings and a complete mouse gesture. Read the state after each transition,
+including the page, selection, held input and release barrier. Collect only the state, input,
+projection and errors needed for the case.
+
+| Case | Sequence and checks |
+| --- | --- |
+| Ordinary opening and return | With the registered Opening package, let it complete once or use the shown Skip binding/button, according to the changed path. Require Title to wait for a fresh activation. Start the Witch greeting and return with Back. Compare the opening outcome and confirm the same process stays at Title. |
+| Witch greeting and Settings | Read the greeting using Confirm. In a separate pass use the shown Equipment binding to reach the Witch actions. Observe that reading and action phases are distinct. Open Settings from its action, use Back, and check the same caller owns the next fresh input. |
+| Witch save-check default and Continue | Compare a fresh namespace and one with an admitted primary. Seed the latter with `--fixture-slot` and `--entry --journey` as described in the [launcher owner](debug-port.md#launch-and-operate), or reuse an exited disposable journey. Check default focus after the save check, prompt, selected row, hero recognition and farewell, then restored play. Back from the prompt or history must return to its documented parent. Use the [history and recovery method](#numbered-save-main-state-and-input-checks) for damaged or backup-only history. |
+| Entry diagnostics and locale | Use the cold [reading-size case](#entry-and-host-reading-size-cases) for a malformed Opening selection. Compare English and Simplified Chinese through ordinary Settings. For missing entry translation, use a disposable catalog selection or omit the overlay in the affected run. Check the readable English line and the diagnostic on the enabled route. The [entry media owner](../content/presentation-assets.md#witch-continue-entry-bank-2255) identifies the separate catalog. |
+
+F1 in [DesignPreview](../../game/probes/previews/README.md#scene-ownership) starts at Title and
+uses a single disposable preview file. Use it for the right-column review and use ordinary Main
+for pre-title playback or numbered history. Opening and Continue observations are retained in the
+[opening records](../evidence/opening-session-lifecycle-records.md) and the
+[composed route](../evidence/opening-loop-acceptance.md).
+
+## New Game name and final Start
+
+Use the [ordinary entry launch](#ordinary-opening-title-and-witch) with an empty disposable history.
+At the Witch, select New Game and a writable destination. Read `observe slots` and `observe name`
+at the transitions. For the bounded native typography and storage sample, use `reading-entry` or
+`reading-slot-history` under [Entry and host reading-size cases](#entry-and-host-reading-size-cases).
+
+| Check | Input and expected observation |
+| --- | --- |
+| Selection and name | Choose an empty row. Confirm the picker has published nothing. Observe the visible default for a blank draft. Type an unsupported character or an overlength draft. Enter must leave the inline refusal and the editable draft. Test the same boundary with Simplified Chinese installed. |
+| Back and fresh Start | Type a valid name, Escape to history, choose the same destination and read the draft. Enter opens Final Start with Back selected. Confirm Back first and verify the draft and slot bytes. Return to the prompt and use a fresh input to select Start and save. Verify the saved name and one mounted Map3 session with usable input. |
+| Overwrite or refusal | Use the registered disposable occupant from the history method. Check the named destination, planned consequence, and unchanged bytes after Back. Follow the [protection and recovery method](#slot-protection-and-recovery) for protected occupants. |
+| Entry work and cover | Observe the loading projection and ownership during a detached read. Exercise Back only while cancellable. On the write route, watch for continued ownership during publication and the typed refusal if the selected case fails. Compare the old session identity on an aborted replacement and check that a returning held gesture cannot advance the next page. |
+
+[Initial Save lifecycle](../application/opening-session-lifecycle.md#slot-name-and-initial-save-design-1443) ·
+[Earlier entry drivers and their limits](../evidence/host-verification-records.md#earlier-entry-observers) ·
+[Confirmation timing record](../evidence/presentation-agreement-records.md#entry-confirmation-observation)
 
 ## Entry and host reading-size cases
 

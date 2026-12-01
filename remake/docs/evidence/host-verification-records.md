@@ -223,6 +223,43 @@ Historical opening-loop verification records (consolidated under
 - **Opening Church services (`#1424`):** `local/issue1424/run-native.ps1` / `church-native.gd`
   (ordered Raise/Cure, exact/insufficient funds, battle defeat -> Raise -> Save -> cold Continue).
 
+### Earlier entry observers
+
+For current Main and F1 boundaries see [Ordinary Opening, Title and Witch](../verification/host.md#ordinary-opening-title-and-witch)
+and [New Game name and final Start](../verification/host.md#new-game-name-and-final-start).
+
+- [Entry UI driver at `83a5d47a`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/83a5d47adcabab295420ef15a54848529180cd2e/remake/game/probes/entry_ui_observation.gd)
+  expected Title immediately after mounting Main and used `issue1606-*`. Its
+  `SF2_ENTRY_UI_CHOICE` branch staged Map3 independently from `SF2_ENTRY_UI_START`. The EN/zh-CN
+  dimensions, invalid-name and storage witnesses, and ObjectDB warnings remain in the
+  [#1606 record](presentation-agreement-records.md#production-entry-and-field-dialogue-1606).
+- [Confirmation driver at `a18aee04`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/a18aee0402874864fd61feb24c639d907141600e/remake/game/probes/entry_confirmation_observation.gd)
+  used a pre-opening, pre-Menu-remapping Title/replacement route. Its active Quit case used
+  F10. The detached-read and synchronous mount timings, swallowed Quit failure and observation
+  limits remain in the [#1605 record](presentation-agreement-records.md#entry-confirmation-observation).
+- The legacy `host_ui_observation.gd` cases `entry-missing`, `entry-json`, `entry-shape`,
+  `entry-image`, `entry-playback` and `restore-fault` belong to the diagnostic record above.
+  The [current reading cases](../verification/host.md#entry-and-host-reading-size-cases) are the
+  ordinary startup probes for this family.
+
+### Entry copy observation (#1789)
+
+**Confirmed, bounded.** The earlier production copy run at 1920×1080 used English and
+Simplified Chinese, instant text, and the default keyboard bindings. It covered the focused
+New Game difficulty caption, English fallback and the diagnostics-enabled reason, the blank-name
+default, overlength refusal, long slot scrolling and final Start's named consequences and safe
+Back. Its observations used mounted controls and state. Human reading comfort, physical
+controller use, cross-resolution coverage and storage-fault injection were outside this run. The
+aggregate result, fixture failures and retained exit warnings are in [PR #1794](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1794).
+
+[Historical `player_copy_observation.gd`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/5adfd1b1f49fe172db524e4fee4efb595424d277/remake/game/probes/player_copy_observation.gd)
+used `SF2_COPY_OUTPUT`, an `issue1789-*` namespace, `SF2_COPY_LANG` matching the read-only
+settings and `SF2_COPY_CASE` set to `entry`, `entry-long`, `entry-fallback` or `entry-debug`.
+The long case varied the Chinese slot prompt before launch. Fallback and debug used a
+missing entry catalog with diagnostics Off and On respectively. The driver assumes a direct
+Title mount and earlier entry defaults. For the installed selection use the
+[current ordinary entry and naming methods](../verification/host.md#ordinary-opening-title-and-witch).
+
 ### Finite gameplay feedback observation (#1454)
 
 `local/issue1454/run-native.ps1` verified Church/Prepare/battle refusal wording and preserved the

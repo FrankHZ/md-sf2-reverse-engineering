@@ -29,9 +29,9 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 
 | Scene or main layer | Design | Current production review entry | Visual acceptance focus |
 | --- | --- | --- | --- |
-| Title → Witch greeting → choices | [Title and Witch](#1-title-and-the-witch) | Start the preview on F1 with the registered opening inputs. Start, read the greeting, then focus New Game or Continue. Open Settings from the Witch's own action. | Keep Witch art clear of the reading column; separate the paged greeting, focused action and hint. |
-| New Game → slot → name → final Start; Continue → slot | [Entry and naming](#2-new-game-name-and-slot-choice) | F1 → Start → New Game; select the one disposable slot, edit the name on a keyboard and back out or confirm Start. Return to F1 → Start → Continue after writing the preview slot. For history pages, protected writes and backup recovery, use the [dedicated Main sample](#numbered-saves-and-native-window-recovery). | Slot and destination remain explicit; name errors stay by the editor. Keep Cancel, overwrite consequences and failure details readable. |
-| Field speech → Yes/No → play | [Exploration and dialogue](#3-exploration-world-speech-choices-and-search) | F2 → Show Yes / No (`--dialogue-choice`). Confirm through the practice invitation, then choose Yes or use Back for No. Walk after the question closes. F2 Reading (`--dialogue`) ends after the reading waits. Use the [Map3 question](presentation.md#production-entry-and-field-dialogue-1606) for a portrait. | Reserve portrait, reading, choice and footer space. Restore walking after acknowledgement. |
+| Opening, Title and Witch | [Opening](presentation.md#pre-title-opening) · [Title](presentation.md#title) · [Witch actions](presentation.md#witch-greeting-and-actions) · [Continue](presentation.md#witch-continue) | Implemented for admitted media and save callers. [Ordinary entry](../verification/host.md#ordinary-opening-title-and-witch) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
+| New Game setup | [Destination and name](presentation.md#destination-and-name) · [Final Start](presentation.md#final-start) · [Shared history](host-ui.md#numbered-save-history) | Implemented from Witch and admitted replacement entry. [Naming and write checks](../verification/host.md#new-game-name-and-final-start) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
+| Shared story reader and choices | [Reading and pagination](presentation.md#reading-and-pagination) · [Yes/No](presentation.md#scripted-yesno-choice) · [Skip and handoff](presentation.md#scripted-skip-and-input-handoff) | Implemented for the named field, battle and entry callers. [Reading and choice checks](../verification/field-programs.md#dialogue-reflow-confirm-d1-pause-and-join-music) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Field HUD → Adventure → Search reader | [Exploration and Search](#3-exploration-world-speech-choices-and-search) | F7 (`--field`) opens Adventure facing the sign. Select Search, read, dismiss and return to walking. | Keep the context cue and Adventure target inside the footer. Long Search text must leave a usable reading/return cue. |
 | Field Member → stats, spells and numbered Items; Prepare or direct Magic/Item | [Party and inventory](#4-party-inventory-and-preparation) · [Field composition](field-and-shop.md#current-composition) | F5 → Show Preparation (`--prepare`). Confirm Prepare… on Medic A, then Give / exchange → Practice Leaf → recipient. Back out to the same member. F5 Supplies (`--members`) shares F6 purchases and shows the unavailable Prepare outcome. Use [connected Map 16](field-and-shop.md#prepare-command-icons) for command art, populated Magic and direct Adventure entries. | Compare selection, grouped stats, four slot identities, costs, the recipient/exchange and read-before-commit states. Check the fixed footer after Back. |
 | Church → service → quote/refusal/result; Record → Save | [Church](#5-church-services) | F3 (`--church`) opens the practice Church. Choose Raise for a quote, decline or pay and read the result; Promotion can show refusal. Use the [ordinary Church/Record route](#direct-reproduction) for Save and the [admitted promotion route](../application/church-promotion-design.md#playable-hero-and-reproduction) for an actual rite. | Keep priest and gold visible, then check member/condition/price and distinct choices. Record must hand off to one host page and return to the field. |
@@ -42,8 +42,7 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 | Playback → result or outcome → next input | [Presentation and outcome](#presentation-outcome-and-usable-return) | F4 MEND covers recovery playback. F9 outcome picker or `--results` / `--defeat` / `--retreat`: advance the before-battle message, confirm a stop, then Attack / Stay / Magic → EGRESS respectively. Read through actual results and resume field movement. [Connected playback and outcome evidence](battle-scenes.md#production-playback-and-result-layout) covers different content. | Keep action cards, artwork and current message distinct; read reward/defeat/retreat text before control changes. |
 | System Menu, Settings and save recovery | [System](host-ui.md#system-menu) · [Settings and categories](host-ui.md#settings) · [Help](host-ui.md#controls-help) · [Binding editor](host-ui.md#change-controls) · [History and write prompts](host-ui.md#numbered-save-history) · [Load warning](host-ui.md#in-game-load-warning) · [Backup](host-ui.md#recover-backup) · [Quit](host-ui.md#quit) · [Window recovery](host-ui.md#window-recovery) | Implemented on admitted callers. [Host methods](../verification/host.md#choose-verification-by-changed-host-behavior) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 
-**Confirmed, bounded preview navigation:** at 1600×900, F2 delivered two field text waits
-before walking resumed. Starting directly in F10 reached Menu with Save unavailable and Confirm
+**Confirmed, bounded preview navigation:** at 1600×900, starting directly in F10 reached Menu with Save unavailable and Confirm
 opened Settings. Switching to F5, F6 and F7 reached Member, Shop and Adventure in the same
 field session. F3 mounted the practice Church wait. The deeper choices in the table are mapped
 from production owners and the linked observations.
@@ -141,6 +140,10 @@ that needs it. Each proposal retains the real presenter, application admission a
 
 ### Player-facing copy
 
+See the [entry and naming methods](../verification/host.md#ordinary-opening-title-and-witch)
+and [earlier entry copy record](../evidence/host-verification-records.md#entry-copy-observation-1789)
+for Title, the Witch and New Game.
+
 Keep the prompt at the point where it changes a decision. A focusable row can say it is unavailable;
 an attempted action can explain why. Keep the price, item or recipient, turn cost, overwrite and
 recovery path before the player commits. A readable English story row needs the same reading
@@ -148,8 +151,6 @@ controls as a translated row; text diagnostics can be inspected separately.
 
 | Scene | What appears in play |
 | --- | --- |
-| Title / Witch | Start and greeting retain their mapped actions and story. “Choose your journey • Normal difficulty” no longer accompanies every line: only the focused New Game choice shows “Normal difficulty” / “普通难度”. A missing entry translation still displays the English line. |
-| Slots / naming | Choosing a slot does not write it. A blank name shows the actual default once; invalid input shows the limit beside the editor. Final Start names the slot, opening return, backup and loss of unsaved progress after success. Back retains the draft. An uncertain write directs both languages to Continue. |
 | Field / Search | Each Adventure row says what it does. “Field effects and MP costs follow the existing preparation rules” becomes “Choose who will cast the spell.” / “选择施法的队员。” The reading hint appears for overflowing notes. Talk, choice, item/full-pack results and navigation bindings remain. A missing story translation preserves the body and diagnostic reason; only Debug diagnostics adds that reason to the reading cue. |
 | Party / inventory | The selected field row leads to the existing member or preparation screen. Keep the four slot identities, full-pack exchange, equipment changes and resource costs at their own choices. The [member footer](field-and-shop.md#current-composition) owns its actions and layout. |
 | Shop / Church | Unavailable offers and invalid selections retain their service-specific reasons. Record explains that closing the slots returns to the field. Keep merchant/priest dialogue, quotes, payment and refusal results. |
@@ -163,9 +164,6 @@ Use the [existing adapter/Debug launch](#direct-reproduction), a fresh external 
 starting with `issue1789-`, and a fresh ignored path for `SF2_COPY_OUTPUT`. Set `SF2_COPY_LANG`
 to match the read-only input settings. Run the script with these `SF2_COPY_CASE` selections:
 
-- `entry` uses the registered Witch/world inputs. In Chinese, `entry-long` varies the prelaunch
-  slot prompt to exercise scrolling; `entry-fallback` and `entry-debug` use a missing entry catalog
-  with diagnostics Off/On.
 - `field` and `window` use an ignored copy of [the Map3 start](../../reference/inputs/map3-followers-start.json)
   in `SF2_COPY_START`; `field-fallback` and `field-debug` exercise Search with a missing world
   catalog and diagnostics Off/On. `church` and `shop` use the [Map3 priest](#direct-reproduction)
@@ -324,107 +322,27 @@ Use the ordinary demo with a fresh play slot and a gameplay client of at least 1
 
 ## 1. Title and the Witch
 
-**Components:** entry greeting → vertical text choices. Compare the selected row beside the greeting
-frame in English and Chinese. Both keep the same straight edge, and the active row alone has a focus
-marker.
-
-Keep the title's original admitted art and the Witch as the visual subject. At the existing 1920×1080
-entry canvas, preserve the complete Witch rectangle `(160,92,1024,896)` and the separate right region
-`(1216,64,640,952)`. The 32px horizontal gap is real empty space, not a panel extending behind her.
-No full-screen shade covers the Witch. Entry's smaller-window scaling remains distinct from gameplay.
-
-```text
-+-------------------------- 1920 × 1080 entry ---------------------------+
-|                                                      [Settings/help]  |
-|   +----------------------------+   +------------------------------+    |
-|   |                            |   | Witch's greeting             |    |
-|   |       WITCH ART             |   | full readable text           |    |
-|   |       reserved in full      |   +------------------------------+    |
-|   |                            |      › New Game                      |
-|   |                            |        Continue                      |
-|   |                            |        [existing entry choices]      |
-|   +----------------------------+   +------------------------------+    |
-|                                    | current mapped hints         |    |
-|                                    +------------------------------+    |
-+-----------------------------------------------------------------------+
-```
-
-The right side is one layout column, not necessarily one enclosing blue rectangle. The greeting carries stepped gold corners. Individual Witch buttons have a single dark-gold outline. The current choice adds a marker and gold text. A greeting
-that requires reading owns the column before choices become available. No new simultaneous menu
-is implied by the diagram. Keep existing title entrance, static idle/return and reduced-flash behavior.
-
-| State | What the player should see / do |
-| --- | --- |
-| Normal and selected | Art stays unobscured; the current eligible choice has a marker and gold text/surface. Preserve the current default choice and Continue eligibility rather than selecting New Game because it is first in this sketch. |
-| Unavailable / entry failure | An unavailable Continue or invalid entry resource has an explicit current reason. Safe existing retry/back actions stay reachable; no fake successful load or invisible button. |
-| Long greeting / English / zh-CN | Reading grows/pages within the right region. Choices and hints use separate measured space after the reading phase; do not overlay rows on the last text line or shrink the greeting. |
-| Covered / Back | Settings uses its existing allowed entry path and restores the same entry phase. A held Confirm or mouse release cannot select a new game on return. Cancel leaves the title on Start. |
-
-The [production entry owner](presentation.md#production-entry-and-field-dialogue-1606) records
-the observed layout, inputs, name validation and return from slots.
+[Opening, Title and Witch specification](presentation.md#opening-title-and-witch) ·
+[Ordinary entry and F1](../verification/host.md#ordinary-opening-title-and-witch)
 
 ## 2. New Game, name and slot choice
 
-Reuse the same right-column footprint while the Witch is present. Show a short heading, the current
-step, choices/editor, then a fixed action/help area. Never compress the Witch to make more room.
-Slot cards identify the actual slot, occupant and supported continuation information; unavailable
-or corrupt data does not masquerade as an empty slot. Ordinary history starts with slots 1 and 2,
-discovers stored numbered slots and pages the rows. New Game and Save can offer a new numbered
-destination. F1 uses a single disposable file. [Manual save history](../application/battle-save-and-continue.md#manual-save-history-and-developer-files)
-
-| State | Layout and return rule |
-| --- | --- |
-| Choose slot / focus | Clearly separated measured rows and a marker beside the current row. Page controls appear when history spans pages. Long occupant and location information wraps before the confirmation/footer. Opening a slot does not overwrite it. |
-| Name editing | The focused editor shows the draft and fixed editing keys. Invalid input brings up the length or character explanation beside it. Enter/Escape retain their physical-keyboard editing behavior. The admitted alphabet and seven-character limit also apply in zh-CN. |
-| Invalid name / failed storage | Error sits immediately below the editor or affected slot/action, before the fixed buttons. Keep the draft and safe Retry/Back where currently supported. Do not erase the name or consume the final Start confirmation. |
-| Occupied slot / final Start | Separate confirmation names the destination and consequence; Cancel is initially selected where the existing lifecycle requires it. No pointer-down or returning held key can confirm. |
-| Long labels / narrow entry window | Wrap and scroll/read within the existing scaled column. Keep full destination and overwrite wording; existing 1280×720 entry support does not imply native 720p gameplay. |
-| Back / overlay | Return through the existing slot/name/setup phases with retained draft. Native focus recovery restores editor focus without editing text. System/window recovery covers the editor and consumes its own inputs first. |
-
-This is presentation of the [slot/name lifecycle](../application/opening-session-lifecycle.md#slot-name-and-initial-save-design-1443),
-not a change to initial-save publication, backup recovery or format compatibility.
+[Destination, name and Final Start specification](presentation.md#new-game-setup) ·
+[Shared history and Back by caller](host-ui.md#access-by-caller) ·
+[Naming and final Start checks](../verification/host.md#new-game-name-and-final-start)
 
 ## 3. Exploration: world, speech, choices and Search
 
-**Components:** subject-aware dialogue frame → attached choice only when the script asks. The same reader handles a short portraitless line and a long question with a supplied portrait.
+[Shared story reader, Confirm, choices and skip](presentation.md#shared-story-dialogue-agreement) ·
+[Reading and choice checks](../verification/field-programs.md#dialogue-reflow-confirm-d1-pause-and-join-music)
 
 Ordinary field control has an unobstructed world, the existing right-top Menu and the currently
-legal context hint. No new quest bar, minimap or resource dashboard is added. The Adventure entry
-and Cancel retain their gameplay-menu route; Talk/Search still depend on the actual faced context.
-
-```text
-  WORLD / current speaker                                        [Menu]
-                    person remains visible
-
-  +---------------------------------------------------------------+
-  | [portrait, when supplied] | Dialogue, 30px                       |
-  | [reserved 192 × 256]      | wraps in its own text area           |
-  |                          |                                     |
-  |                          | › Yes          No   [choice phase]   |
-  |                          | existing mapped reading/choice hint  |
-  +---------------------------------------------------------------+
-```
-
-The normal reading frame begins at the existing 1440×280 size, 304px with a portrait, centered near
-the bottom safe edge. If that position covers the speaker and the top is clear, select the top
-placement once for the live window. Body, portrait, choices and hints are disjoint regions; the
-portrait is not an icon floating outside the text window. Do not invent a speaker name from a
-sprite or a party-name substitution. Long text uses existing measured expansion/reading pages.
-
-| State | Visible response and boundary |
-| --- | --- |
-| Ordinary speech / reading | Text and portrait belong to one visible reading composition. Preserve the current ordinary Confirm/reveal policy; Cancel cannot skip story. A new segment resets reading as its owner specifies, even if words repeat. |
-| Yes/No or other admitted choice | Show the actual options only in the choice phase, with marker/gold focus. Respect source defaults and source Cancel=No where applicable. Unread text is read before a fresh Confirm can answer. |
-| Search result / unavailable action | Show the actual search description and acquisition/full-pack/no-result feedback in the same family. Search is not Talk. Cancel/right click may dismiss the Search result under its existing contract; an acquired item stays acquired. |
-| Long source lines / translated text | Preserve meaningful Search line breaks, the current portrait column and complete fallback text. Grow/page the body, then keep the choices and footer reserved. A full-pack refusal is not clipped to make room for an item name. |
-| Closing / next speaker | Close portrait and frame as one visible result when the owning close is due. The [coordinated exit](presentation.md#coordinated-dialogue-exit-1613) keeps the portrait mounted through the existing wait and retires it with the window. |
-| Host cover / return | An allowed Menu covers the reading state without advancing it. Return restores that same phase and page; release barriers prevent an extra advance. A stopped scene displays its real failure over world fades, not an invented Continue. |
-
-Field commands use the compact right-hand list beside the visible world. Member, Magic, Item and
-Search retain their original art and admission. Show Search's actual reason when it is unavailable.
-Back from preparation restores the initiating choice, then Back returns to field control. The
-[production field menu](field-and-shop.md#reading-input-and-return) owns Up/Down selection,
-Left/Right reading, pause and the member-before-item-operation flow.
+legal context hint. Adventure and Cancel retain their gameplay-menu route. Talk and Search
+depend on the actual faced context. Field commands use the compact right-hand list beside the
+world. Member, Magic, Item and Search retain their original art and admission. Back from
+preparation restores the initiating choice, then Back returns to field control.
+[Field controls](field-and-shop.md#reading-input-and-return) ·
+[Search behavior and remaining coverage](field-and-shop.md#field-guidance-and-shared-footer-2457)
 
 ## 4. Party, inventory and preparation
 
