@@ -90,7 +90,7 @@ the other 14 enemies remain alive, and the formal victory returns to Map0. Contr
 natural-origin setup and the one-HP enemy precondition only make the established persistence and
 outcome gates finite; the capture/restore and action rules are not weakened.
 
-**Confirmed (nine bounded native starts, pending independent acceptance):** a partial first start
+**Confirmed (ten bounded native starts, pending independent acceptance):** a partial first start
 observed the real first scene before its launcher lifetime ended. A full start reached Battle29
 Movement with all 15 enemy slots. A controlled auto-victory followed the formal result path back
 to Map0(14,30), with F479/F529 and without F429. Another start executed the door, delivered the
@@ -122,19 +122,33 @@ Likewise the pre-save receipt has a camera projection while the initial cold rec
 neither population-source equality nor cold camera-projection equality is a native observation.
 
 The requested 3840×2160 start did not yield a near-4K client: the hidden host reported 1600×900 and
-the legal internal board viewport remained 1920×1080. Near-4K framing therefore remains **Unknown**;
-the failed request is retained rather than replaced by a tenth start. A natural unmodified full
-combat route to the leader kill, pixel-level fidelity and normal chest access also remain Unknown.
-All nine starts, including failures, remain evidence for independent review rather than main-gate
+the legal internal board viewport remained 1920×1080. That exact failed request remains retained;
+the supported representative large-viewport observation is recorded in start 10 below. A natural
+unmodified full combat route to the leader kill, pixel-level fidelity and normal chest access remain
+Unknown.
+All ten starts, including failures, remain evidence for independent review rather than main-gate
 acceptance.
 
-A later host preflight did not consume the uniquely authorized tenth start. The two attached screens
-reported usable work areas of 1793×1080 and 960×1667. With the previously measured 26×71 window
-decorations, the largest supported client on the wider screen is 1767×1009, below the 1920×1080
-design size at which gameplay disables canvas scaling; fullscreen on that screen only equals the
-existing 1920×1080 internal viewport. This desktop therefore cannot mount an actual larger internal
-viewport without bypassing the accepted window-support behavior. The large-viewport field/battle
-observation remains open for a host with a sufficiently large usable screen.
+The first tenth-start fit preflight used a DPI-unaware query and incorrectly reported logical usable
+work areas of 1793×1080 and 960×1667. A main-gate reproduction changed only one temporary Python
+thread to Per-Monitor-Aware-V2, then restored it; it reported the physical usable areas as
+3586×2160 and 2160×3750. The requested 3456×1944 client plus the measured 26×71 decorations fits
+the first physical area, explaining why 3840×2160 fell back while this request did not. No global
+DPI context, display setting or product window rule changed.
+
+Start 10 cold-loaded the same start-7 product battle publication and read back an actual 3456×1944
+client and 3456×1944 mounted battle viewport before continuing. At the same saved board position,
+the visible local region became (0,516,3072,1944); the BackgroundLow (B) and ForegroundLow (A)
+layers reported 11,232 and 9,603 draws, and animated block44/word370 selected distinct textures at
+phases 0 and 1. The already-proven ordinary attack killed enemy0 with the other 14 enemies alive and
+returned to Map0(14,30). The actual large field projection used legal screen
+(192,0,3072,1944), with 5,642 background, 4,875 foreground and 108 foreground-high draws. One
+ordinary South input moved to (14,31), advancing draw sequence1609→1647 while the terrain phase
+changed 1→0. The process exited through the ordinary Quit route and released port42545; no eleventh
+start occurred. Its wall lifetime was 215.509 seconds, exceeding the authorized 180-second bound
+because the first attack observer was started before the attack command and waited at Movement.
+Preserve that execution-budget failure for independent acceptance; it does not become a passed
+resource gate merely because the requested product observations completed.
 
 ## Admission, population and bounded routes
 
@@ -390,7 +404,11 @@ No selection or publication writes belong to the implementation writer.
    sampled actual mounted-board draw/source/frame state at both runtime phases and across packed
    rear-row wrap. The authorized resolution option preserved the 1920×1080 default and rejected
    invalid dimensions, but the 3840×2160 request produced only a 1600×900 client with the same
-   1920×1080 internal viewport, so it is a retained negative result rather than a near-4K pass.
+   1920×1080 internal viewport, so it remains a retained negative result. Conditional start 10 used
+   a DPI-aware physical-screen preflight and obtained the actual 3456×1944 battle and field
+   projections, both battle phases and a field movement. Its 215.509-second wall lifetime exceeded
+   the authorized 180 seconds, so the evidence and resource failure both remain for independent
+   acceptance.
 4. **Review and later selection.** Keep compact failed and successful receipts. On the frozen exact
    head run dependency-selected gates and hand off for independent review. Formal publication uses
    the final paired candidate and exact role resolution, verifies the real consumer after scratch
@@ -405,10 +423,10 @@ conservatively counted lane output including builds and two candidates and 64 Mi
 external saves/receipts, with 140 MiB independent allocation headroom for later publication.
 The predecessor readers peaked at about 1.42 GiB; producer/managed work keeps the 2 GiB process
 budget and native work keeps the 3 GiB process budget, with resource-heavy stages serialized.
-Nine native starts have been consumed. One conditional tenth start was later authorized solely for
-an actual larger shared field/battle viewport, but the preflight above proves that no supported
-larger internal viewport fits this desktop, so it remains unconsumed; no eleventh start is authorized.
-Evidence collection used actions/states and compact receipt points.
+Ten native starts have been consumed; no eleventh start is authorized. The tenth produced the actual
+larger shared field/battle viewport evidence above but exceeded its 180-second wall-time allocation,
+so independent review still owns whether that observation is acceptable. Evidence collection used
+actions/states and compact receipt points.
 
 ## Reproduction and remaining limits
 
@@ -443,6 +461,6 @@ No screenshot is part of acceptance. Exact-head planning and selected CI cover t
 
 **Unknown:** natural original timing and reach, a normal route to the chest, whether an unusual
 first-active victory placement makes a reachable chest approach, exact VDP/audio fidelity, a
-natural unmodified full-combat route to the leader kill, near-4K framing, pixel-level fidelity, and
+natural unmodified full-combat route to the leader kill, pixel-level fidelity, and
 every possible party/alias state. Historical comparison failures and prior slices' acceptance
 remain distinct.
