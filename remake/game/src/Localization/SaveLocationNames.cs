@@ -78,6 +78,7 @@ internal static class SaveLocationNames
         "map-36" => "save.destination.pacalon-castle",
         "map-46" => "slot.place.tactical-base",
         "map-0" => "slot.place.mitula-shrine-exterior",
+        "map-1" => "guidance.mitula-shrine",
         _ => "slot.place.unknown",
     };
 
@@ -115,6 +116,7 @@ internal static class SaveLocationNames
             "battle-25" => "guidance.north-cave",
             "battle-26" => "save.destination.north-parmecia",
             "battle-29" => "slot.place.mitula-shrine-exterior",
+            "battle-30" => "guidance.mitula-shrine",
             "battle-44" => "slot.place.fairy-woods",
             _ => "slot.place.unknown",
         });

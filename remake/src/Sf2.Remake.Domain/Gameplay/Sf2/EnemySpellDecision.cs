@@ -48,7 +48,7 @@ internal static class EnemySpellDecision
         var actor = battle.GetActor(actorRef);
         var side = BattleOffense.AutomaticSide(actor);
         var known = actor.Spells.FirstOrDefault(spell => actor.IsAlly || side == OffensiveTargetSide.OwnSide
-            ? AllyAttackFamily(spell) : spell.Value is "blaze" or "freeze" or "blast" or "aqua" or "flame");
+            ? AllyAttackFamily(spell) : spell.Value is "blaze" or "freeze" or "bolt" or "blast" or "aqua" or "flame");
         if (known != default && !battle.Definition.AttackSpells.ContainsKey(known))
             throw new BattleRuleException("spell-effect", "spell", true);
         var key = actor.Spells.Where(spell => spell.Value == known.Value)

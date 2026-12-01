@@ -20,7 +20,7 @@ from sf2tool.remake_asset_build import (
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
 
-SUPPORTED_ENCOUNTERS = (*range(2, 30), 44)
+SUPPORTED_ENCOUNTERS = (*range(2, 31), 44)
 
 
 def savepoints(compiler):
@@ -109,6 +109,7 @@ def prepare_encounter(upstream: Path, rom: bytes, battle: int, output: Path) -> 
             27: [12, 16, 4, 1],
             28: [12, 16, 3, 1],
             29: [12, 15, 4, 2],
+            30: [12, 16, 4, 1],
             44: [12, 15, 14, 1],
         }[battle]
     ):
@@ -204,6 +205,7 @@ def prepare_encounter(upstream: Path, rom: bytes, battle: int, output: Path) -> 
         27: "TO_TRISTAN",
         28: "PANGOAT_VALLEY_BRIDGE",
         29: "OUTSIDE_MITULA_SHRINE",
+        30: "VERSUS_ZALBARD",
         44: "FAIRY_WOODS",
     }[battle]
     identity = dict(id=battle, code=code)

@@ -190,6 +190,27 @@ public sealed class PostVoyageGuidanceTests
         Assert.Null(old.QueryFieldGuidance());
     }
 
+    [Theory]
+    [InlineData(0, 14, 12, new[] { 529, 840 }, "enter-shrine-north")]
+    [InlineData(1, 10, 20, new[] { 530 }, "shrine-side-rooms")]
+    [InlineData(1, 41, 9, new[] { 530 }, "shrine-lore-room")]
+    [InlineData(1, 44, 27, new[] { 530 }, "shrine-taya")]
+    [InlineData(1, 44, 27, new[] { 530, 21 }, "shrine-taya-return")]
+    [InlineData(1, 44, 27, new[] { 530, 841 }, "shrine-taya-return")]
+    [InlineData(0, 14, 12, new[] { 530, 529, 840 }, "shrine-south-return")]
+    [InlineData(15, 12, 16, new[] { 530 }, "shrine-rain-tristan-services")]
+    public void ShrineGuidanceUsesActualRoomsAndDoesNotOfferAnAbsentRecruit(int map, int x, int y, int[] flags, string next)
+    {
+        var definition = CreateCampaign(6);
+        var session = StartAt(definition, Basis.Start, map, flags, new(x,y));
+        Assert.Equal("guidance." + next, session.QueryFieldGuidance()!.RouteKey);
+        foreach (int future in new[] { 431, 531, 532, 999 })
+            Assert.Null(StartAt(definition, Basis.Start, map, [..flags, future], new(x,y)).QueryFieldGuidance());
+        if (map == 0 && !flags.Contains(530))
+            Assert.Equal("guidance.shrine-exterior-boundary",
+                StartAt(CreateCampaign(5), Basis.Start, map, flags, new(x,y)).QueryFieldGuidance()!.RouteKey);
+    }
+
     internal static GameSession StartAt(ScenarioDefinition definition, BattleStartInput party,
         int map, int[] flags, MapPosition position)
     {
@@ -209,8 +230,9 @@ public sealed class PostVoyageGuidanceTests
     {
         int[] maps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 22, 23, 24, 25, 26, 27,
             30, 32, 33, 34, 36, 44, 46, 48, 49, 50, 51, 52, 61, 62, 66, 67, 68, 69, 70, 71, 72, 73];
-        (int From, int To)[] routes = [(71, 74), (74, 47), (74, 15), (35, 0)];
-        int[] northernMaps = routes.Take(northernChapters).Select(route => route.To)
+        (int From, int To)[] routes = [(71, 74), (74, 47), (74, 15), (35, 0), (0, 1)];
+        int routeCount = northernChapters >= 6 ? 5 : Math.Min(northernChapters, 4);
+        int[] northernMaps = routes.Take(routeCount).Select(route => route.To)
             .Concat(northernChapters >= 3 ? [35] : Array.Empty<int>()).ToArray();
         ExplorationMapDefinition Map(int id)
         {
@@ -220,7 +242,7 @@ public sealed class PostVoyageGuidanceTests
             var variantsByFlag = variants.Select(flag => new MapSetupFlagVariant(new(flag.ToString()), new($"ms-map{id}-flag{flag}")));
             var setup = id is 35 or 47 or 48 or 50 or 71 ? null : new MapSetupRoute(new($"ms-map{id}"), variantsByFlag);
             var population = new ExplorationPopulation(1, 128, 0, []);
-            var events = routes.Take(northernChapters).Append((From: 15, To: 35))
+            var events = routes.Take(routeCount).Append((From: 15, To: 35))
                 .Where(route => route.From == id)
                 .Select(route => new ExplorationEvent(ExplorationEventKind.Warp, 0, 0, null, null,
                     new($"map-{route.To}"), new(1, 1)));
@@ -228,7 +250,9 @@ public sealed class PostVoyageGuidanceTests
                 setups: variants.Select(flag => new ExplorationSetupDefinition(new($"ms-map{id}-flag{flag}"), [], [], null, null, population)));
         }
 
-        var world = new ExplorationDefinition(maps.Concat(northernMaps).Select(Map), [],
+        StoryProgram[] programs = northernChapters >= 6
+            ? [new("abcs-battle30", [new EndProgram()]), new("cs-5e772", [new EndProgram()])] : [];
+        var world = new ExplorationDefinition(maps.Concat(northernMaps).Select(Map), programs,
             provenance: new("authored", "guidance-rules", "no-private-input", [], "Settled field selection."));
         world.Guidance = PrivateFieldGuidance.Bind(world);
         return new("post-voyage-guidance", Basis.Definition.Encounters.Values, exploration: world);

@@ -1,4 +1,4 @@
-# Battle30 preflight and the rain-return prerequisite
+# Battle30, Mitula Shrine and Taya
 
 [Issue #2566](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2566) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md) ·
@@ -11,11 +11,12 @@
 temporary followers, return population and saved progression share flags and production consumers.
 A locally successful boss scene would not establish a usable campaign continuation.
 
-The accepted Phase A matrix below remains the shrine implementation preflight.
-[Issue #2573](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2573) implements only
-the real rain-return prerequisite (step 1). Map1, Battle30, Mitula and Taya (step 2) remain
-unimplemented. Selected media and registered inputs remain read-only; the new candidate is
-separate from the formal Battle29 pair and does not advance ordinary play past Map0.
+The Phase A matrix below retains the source contract and implementation preflight. The
+[rain-return prerequisite](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579)
+is accepted on main. The separate Battle30 candidate now adds Map1, Battle30, Mitula and
+Taya; its bounded verification is recorded below. Neither candidate is formally selected.
+The selected Battle29 pair still ends at the Map0 northern vestibule. Registered inputs,
+formal selection, Windows delivery and player instances remain main-gate responsibilities.
 
 The accepted implementation scope is both real Map0 northern entrances → Battle30 → the entire
 Mitula scene → ordinary Map1 exploration, including lore, Search, chests, optional Taya and ordinary
@@ -32,6 +33,143 @@ return capabilities before enabling the shrine entrance, with explicit recoverab
 only at the next unimplemented southern route and Frayja's active interaction. The additional
 Map2/36 review is limited to saved-anchor arrival, population, existing services, local travel,
 first ordinary operation and persistence; it is not a future-chapter survey.
+
+## Shrine implementation and verification boundary (#2566)
+
+The bounded [`remake_battle30_content.py`](../../../src/sf2tool/remake_battle30_content.py)
+consumes the accepted rain-return candidate read-only. It replaces only Map0's two northern
+boundary rows, appends Map1 and Battle30, and retains the three rain setups. All 187 old
+resource members compare byte-for-byte; old program, text, catalog and name order is retained.
+New content is 20 reached programs, one map/encounter, three sprites, two portraits, 84 Chinese
+dialogue rows, two enemy names and the correctly sourced lightning cue. The scene donor keeps
+existing ally/weapon rasters when names collide. No Ground Orb inventory reward or hidden
+Harpy activation is invented.
+
+Production admission adds the source `VERSUS_ZALBARD` encounter30 and ROM-confirmed header
+`[12,16,4,1]`, Zalbard47/0 and Harpy Queen25/1 bodies, the retained hidden Mithril definition,
+and Zalbard's quarter critical bonus with 1/4 critical,1/8 double and1/4 counter. The existing
+extra-turn mechanism supplies both boss actions. Ordinary enemy spell books now admit packed
+BOLT id13, levels1/2, through equipment, AI selection and the shared attack action. All other
+caster, known-spell, MP, range/target and Taros sword checks remain. No boss scheduler, schema,
+renderer, GameRoot or audio-player mechanism was added.
+
+**Confirmed (rule unit):** `Battle30RulesTests.ZalbardCriticalAddsOneQuarterBeforeDownwardVariance`
+uses the real strike rule without private inputs. The other seven Battle30 methods are
+**bounded content integration checks**, not lightweight unit tests: they load the actual
+private reader and exercise GameSession, production save codecs and real rules. They cover
+both northern entrances and first/repeat programs; ordinary leader death while other enemies
+live; complete before/after and first field operation; six warps/three areas; eight repeatable
+lore callbacks; both Taya wrappers, capacity and already-joined/completed combinations; four
+chests including full packs, actual slot release and repeats; and Battle30 EGRESS, Wing and
+poison defeat to each real Map2/15/36 rain anchor. Payment is observed before church recovery.
+Actual SourceEnemyAi `ChosenAction` drives BOLT2/FREEZE2 preparation, MP payment and damage;
+low MP selects rank1 and zero MP does not cast. The existing zero-MP enemy sword check passes.
+
+Material discoveries remain explicit: the first enemy-AI checks failed at equipment spell
+admission, then the old BOLT caster gate. The earlier hand-constructed spell did not prove AI
+selection. Corrections were verified only at the affected nodes. Full-pack retry compacts
+inventory slots; return recovery restores MP after its earlier debit. Those are consumer
+semantics, not reasons to weaken payment or duplicate-reward assertions.
+
+The maintained public `uv run --offline sf2 verify engine` gate passes: 3504 passed,
+66 private-input cases skipped, no failures. Those skips do not replace the bounded private
+integration results above. `uv run --offline sf2 verify adapter` restores locked dependencies
+and builds the Release adapter with no warnings or errors. Neither command starts Godot.
+The committed automatic plan still classifies the shared Python paths as research. Semantic
+review finds only finite remake encounter/scene admission and exact producer registration,
+with no parser, schema, research or classification-algorithm change; the authorized
+`verify plan --scope engine --base origin/main --head HEAD` retains engine, adapter and public
+source/metadata checks. Metadata, design-contract and research-index checks pass. The first
+Ruff run found only import wrapping and long lines in the new producer; the corrected file
+passes its narrow rerun with an identical AST (including import order) to the fresh-build
+commit. The original lint failures are retained; formatting does not invalidate the candidates.
+
+**Reproducibility:** producer commit `2c644b8f` generated the final candidate in a previously
+absent task-local directory in 3.12s, with 333,406,208B process peak working set. All 194 relative
+members match the exercised pilot by file set, sizes and streaming bytes. Each complete
+candidate is 419,600,538B: world 102,418,244B, catalog 263,441B and Battle30 scene 7,045,828B.
+There is no hand-edited output. The two retained candidates total 839,201,076 logical bytes;
+190 shared hardlinked files account for 309,306,353B, leaving 529,894,723B unique file data.
+The agreed pair allowance is 930 MiB, with 465 MiB per closure and 2 GiB for all lane outputs.
+Hardlinks do not reduce the stated logical package size. No third candidate is required.
+
+**Storage interpretation:** the chapter adds 8,100,442 B; the additional reproduction copy
+writes 110,294,185 B because it rewrites existing world/scene/catalog data and copies the new
+WAV. The accepted [campaign package storage audit](../content/presentation-assets.md#campaign-package-storage)
+owns the inline-audio/raster decomposition, direct comparison method and future runtime-WAV
+reuse/shared-bank evaluation. This slice does not change that format or regenerate either candidate.
+
+Reproduction uses the existing ROM/source-pinned encounter and scene builders, followed by
+`python -m sf2tool.remake_battle30_content` with explicit `--base`, paired `--catalog`,
+`--canonical`, `--upstream`, `--rom`, `--encounter`, `--scene`, registered `--asset-root` /
+`--asset-manifest`, `--map-library`, `--corpus`, `--names`, the admitted `--lightning` preparation
+and a new `--output`. Load the lane's private configuration, retain the lock, and use the
+already available Pillow 11.3.0 environment offline. The registered original inputs and
+accepted predecessor are read-only; the private candidate is not distributable.
+
+**Resource exceptions:** an initial scene command omitted offline mode and downloaded 6.7 MiB
+of Pillow 11.3.0. The original log/cache remain retained; subsequent offline reuse was explicitly
+allowed and does not retroactively satisfy the no-download constraint. One initial pilot log
+accidentally included private PCM and remains ignored, never an attachment or tracked evidence.
+The separately authorized single 118/BD/context34 capture exited 0 in 10.32s with the expected
+dispatch/inactive/tail boundaries and installation check. Its monitoring helper failed before
+sampling: family-memory and sampled storage peaks remain **Unknown**. The two retained audio
+directories total 13,662,282B, which is finite storage evidence, not a sampled peak. Main-gate
+authorized consumption of that correct-source artifact and released BizHawk ownership; there
+was no recapture. These exceptions prevent a claim that every resource gate passed.
+
+**Bounded native chain completed, with the observer exception below.** The minimum chain is:
+ordinary north entry/before/AI and product battle Save & Quit (180s); unchanged cold battle,
+ordinary leader victory/full after/Taya and product field Save & Quit (300s); unchanged cold
+field, first operation and actual southern return to Tristan (180s). Existing UI, rain-return,
+language and viewport evidence is reused; no enemy×language×viewport or outcome×anchor native
+matrix is required. The first observer attempt passed one argument to the field capture API
+that requires two; repeated errors were explicitly stopped after 38.54s, exit 1. It is a known
+observer failure and deliberate termination, not evidence for an unexplained #2577 exit.
+The corrected entry process passed in 106.84s/exit 0 with native BOLT2, FREEZE2,118/BD and
+product battle slot publication; its two ObjectDB exit warnings remain retained. The
+victory process exited 0 in 98.16s and reached the complete after/Taya scenes, first operation
+and product field slot. Its scratch observer emitted two null-to-Dictionary errors while
+reading save progress on generic attach callbacks: the first is the unpublished PreparedBattle,
+the second is the later field scene. The gameplay receipt reported success,
+but does not override those errors or establish a clean cold-battle comparison. Further
+native launches stopped for concentrated diagnosis. Source inspection identifies a successful
+comparison on the intervening published BattleSessionView attach, but the receipt lacks
+per-callback identity: this remains limited cold-battle evidence, not an error-free observation.
+Only the originally reserved cold-field/southern-return process was then authorized; no repeat
+boss battle or fifth process is required. The final process passes in 22.02s, exit0, empty stderr:
+the published field attachment has matching host/session identity and full saved-data equality,
+the original slot bytes remain unchanged, first movement works, and ordinary travel reaches
+Map1 → Map0 → Map35 → rain-state Map15 with F530/Taya retained and another ordinary move.
+The original errors,
+slots and exit warnings are retained without rewriting the receipt. The private
+initial party is a labeled controlled progression, not a natural campaign or original-runtime
+witness. Source/DLL identities, native PID/window/input ownership and process status remain
+separate from each gameplay receipt.
+
+The four game processes consumed 265.56s in total. Their observed family peaks are
+1,424,396,288 / 1,750,966,272 / 1,620,447,232 / 1,578,844,160 B, respectively. All owned
+game processes have exited and port42566 is released. One necessary import and three syntax
+checks were used; none was added to replay the final chain. The external run directories and
+disposable battle/field slots are retained for main-gate review and formal pairing, with no
+active runtime consumer. Main-gate owns their release after acceptance and subsequent cleanup.
+
+The exact write agreement has 27 paths: the new producer and Battle30 test; the existing scene
+producer, encounter registration and exact engine-path registration; Content
+`OpeningLoadoutBindings`, `PrivateBattleEncounterReader`, `PrivateBattleScenarioReader`,
+`PrivateBattleActionBindings`, `BattleSceneContentReader`, `PrivatePostVoyageGuidance`; Domain
+`EngineBattleState`, `BattleEquipment`, `Sf2AttackSpellAction`, `EnemySpellDecision`; game
+`GameText.Guidance`, `SaveLocationNames`, `GameText.Keys`, `en.po`, `zh_CN.po`; existing
+`PostVoyageGuidanceTests`; and this owner, objective guidance, remaining-campaign risk,
+capability status, Pacalon and Tristan owners. `GameText.Keys` needs no change because the
+existing shrine label is reused. The additional equipment/action/AI paths address observed
+real consumer gaps and do not change AI ranking, RNG order or sword priority.
+
+**Unknown / release boundary:** natural full-route travel, original hidden-Harpy activation,
+hardware/audio equivalence and #2577's original nonzero exit remain open. The three accepted
+future boundaries stay in place; Battle31/32 and Frayja's journey are not part of this slice.
+Implementation review, formal pairing/selection, Windows publication, rollback and retained
+output cleanup belong to main-gate. A merge alone does not select this package.
 
 ## Rain-return implementation and acceptance (#2573)
 
@@ -1050,7 +1188,14 @@ Use the existing query and localization mechanisms; no new UI mode is required.
    listening. Observe full Mitula conclusion and its first ordinary action, not only scene enqueue.
    Verify normal and near 4K actual client projection where area/palette/priority/camera changes matter.
 
-Suggested native reservation: **ten bounded scenarios**, scheduled after the other lane releases its
+**Historical Phase A suggestion, superseded for #2566:** the following ten-scenario/91-minute
+reservation is not a current execution requirement. The minimum three-process chain and
+180/300/180-second bounds above replace it; existing rain/UI evidence is reused. The current
+lane allowance is2GiB, each complete candidate465MiB, the two-candidate reproduction pair930MiB
+logical bytes, external task outputs32MiB, each receipt1MiB and native process family3GiB.
+No third candidate or automatic corrective launch is authorized.
+
+The earlier suggested reservation was **ten bounded scenarios**, scheduled after the other lane released its
 owned instance/port. (1) ordinary Map0 entry/opening/first turn ≤8 min; (2) controlled representative
 boss BOLT2/two actions and Harpy silence/FREEZE2 ≤6 min; (3) lawful boss finish with survivors,
 complete after scene/first move+interaction ≤15 min; (4) room loops/Taya/Search/cave return ≤12 min;

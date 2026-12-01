@@ -32,6 +32,7 @@ internal static class PrivatePostVoyageGuidance
 
     internal static void Bind(ExplorationDefinition world, List<FieldGuidanceRule> rules)
     {
+        BindShrine(world, rules);
         BindRainReturns(world, rules);
         bool Admits(int map) => world.Maps.ContainsKey(new($"map-{map}"));
 
@@ -42,7 +43,7 @@ internal static class PrivatePostVoyageGuidance
             if (!Admits(target)) return;
             var later = Boundaries.Skip(Array.IndexOf(Boundaries, reached) + 1);
             int[] needs = [.. new[] { 700, reached }.Distinct(), .. required ?? []];
-            int[] excludes = [.. later, 431, 530, 999, .. forbidden ?? []];
+            int[] excludes = [.. later, 431, 530, 531, 532, 999, .. forbidden ?? []];
             foreach (int map in maps ?? TravelMaps)
             {
                 if (!world.Maps.TryGetValue(new($"map-{map}"), out var definition)) continue;
@@ -207,6 +208,7 @@ internal static class PrivatePostVoyageGuidance
         bool bridge = Connects(74, 47);
         bool tristan = Connects(74, 15) && Connects(15, 35);
         bool shrine = tristan && Connects(35, 0);
+        bool interior = Connects(0, 1);
         LocalStep[] leavePacalon = [new(2, "leave-pacalon-south"), new(36, "leave-castle-south")];
 
         if (bridge)
@@ -260,7 +262,8 @@ internal static class PrivatePostVoyageGuidance
                 forbidden: [801, 840], maps: [0]);
             Guide(reached, 0, "reach-shrine-gate", "mitula-shrine", "closed-shrine-south-return",
                 required: [801], forbidden: [840], maps: [0]);
-            Guide(reached, 0, "reached-shrine-gate", "mitula-shrine", "shrine-exterior-boundary",
+            Guide(reached, 0, interior ? "enter-mitula-shrine" : "reached-shrine-gate", "mitula-shrine",
+                interior ? "enter-shrine-north" : "shrine-exterior-boundary",
                 required: [840], maps: [0]);
         }
 
@@ -268,12 +271,14 @@ internal static class PrivatePostVoyageGuidance
             [.. throughBridge, .. caveBranches, new(15, "enter-main-caves"),
              new(35, "cave-main-north", Area: mainPassage)],
             forbidden: [840], maps: [.. northernTravel, 15, 35]);
-        Guide(529, 0, "reached-shrine-gate", "mitula-shrine", "shrine-boundary-revisit",
+        Guide(529, 0, interior ? "enter-mitula-shrine" : "reached-shrine-gate", "mitula-shrine",
+            interior ? "return-shrine-entrance" : "shrine-boundary-revisit",
             [.. caveBranches, new(35, "cave-main-return", Area: mainPassage)],
             required: [840], maps: [.. northernTravel, 15, 35]);
     }
     private static void BindRainReturns(ExplorationDefinition world, List<FieldGuidanceRule> rules)
     {
+        bool interior = world.Maps.ContainsKey(new("map-1"));
         // A flag alone does not admit a return capability in an older content package.
         bool AdmitsReturn(int id) => world.Maps.TryGetValue(new($"map-{id}"), out var map) &&
             map.Setups.ContainsKey(new($"ms-map{id}-flag530"));
@@ -286,9 +291,11 @@ internal static class PrivatePostVoyageGuidance
         }
         if (AdmitsReturn(15))
         {
-            Add(15, "explore-rain-tristan", "tristan", "rain-tristan-services", forbidden: [724]);
-            Add(15, "explore-rain-tristan", "tristan", "rain-tristan-services", required: [724, 820]);
-            Add(15, "explore-rain-tristan", "tristan", "rain-tristan-square", required: [724], forbidden: [820]);
+            string services = interior ? "shrine-rain-tristan-services" : "rain-tristan-services";
+            string square = interior ? "shrine-rain-tristan-square" : "rain-tristan-square";
+            Add(15, "explore-rain-tristan", "tristan", services, forbidden: [724]);
+            Add(15, "explore-rain-tristan", "tristan", services, required: [724, 820]);
+            Add(15, "explore-rain-tristan", "tristan", square, required: [724], forbidden: [820]);
             foreach (var (area, next) in new (OriginalMapTraversalArea, string)[]
             {
                 (new(0, 0, 13, 15), "cave-west-stairs"),
@@ -297,10 +304,25 @@ internal static class PrivatePostVoyageGuidance
                 (new(38, 25, 44, 35), "cave-east-exit"),
                 (new(0, 22, 28, 35), "cave-main-return"),
             }) Add(35, "return-rain-tristan", "tristan", next, area: area);
-            Add(0, "return-rain-tristan", "tristan", "shrine-exterior-boundary");
+            Add(0, "return-rain-tristan", "tristan", interior ? "shrine-south-return" : "shrine-exterior-boundary");
         }
         if (AdmitsReturn(2) && AdmitsReturn(36))
             foreach (int id in new[] { 2, 36 })
                 Add(id, "explore-rain-pacalon", "pacalon", "rain-pacalon-services");
+    }
+
+    private static void BindShrine(ExplorationDefinition world, List<FieldGuidanceRule> rules)
+    {
+        if (!world.Maps.TryGetValue(new("map-1"), out var map) ||
+            !world.Programs.ContainsKey("abcs-battle30") || !world.Programs.ContainsKey("cs-5e772")) return;
+        void Add(string next, OriginalMapTraversalArea area, int[]? required = null, int[]? forbidden = null) =>
+            PrivateFieldGuidance.AddRules(rules, map, [700, .. required ?? []],
+                [430, 431, 531, 532, 999, .. forbidden ?? []], "explore-mitula-shrine", "mitula-shrine",
+                next, area, null);
+        Add("shrine-side-rooms", new(0, 0, 23, 33));
+        Add("shrine-lore-room", new(25, 0, 50, 20));
+        Add("shrine-taya", new(25, 22, 50, 42), forbidden: [21, 841]);
+        Add("shrine-taya-return", new(25, 22, 50, 42), required: [21]);
+        Add("shrine-taya-return", new(25, 22, 50, 42), required: [841], forbidden: [21]);
     }
 }

@@ -232,19 +232,24 @@ between arbitrary maps. Each phase expressly excludes later durable boundaries a
 alternatives are disjoint. Optional flags and visit counters appear only where they distinguish
 useful local advice. Map, warp, save and encounter admission stay with the campaign and persistence owners.
 
-### Rain-return prerequisite candidate
+### Rain-return and shrine candidates
 
 The unselected [return candidate](../application/battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573)
 binds guidance only when the real F530 setup is present. With F700/F530 and without
 F431/531/532/debug999, Tristan offers its square while724 is held and820 clear, then local
-services. The caves use their five existing compartment routes; the exterior retains its
-north-gate stop. Pacalon offers town/castle services and explicitly excludes the outside
+services. The caves use their five existing compartment routes. Pacalon offers town/castle services and explicitly excludes the outside
 route and Frayja journey. Existing town destination labels are reused. These controlled
 return inputs do not constitute a new naturally reached chapter. Older Battle29 packages
-retain the previous endpoint. Managed rule checks and the native Tristan before/after-scene
+retain the previous endpoint, including the Map0 north-gate stop. The separate Battle30 candidate
+uses Map1 capability and F530 to guide the northern entry, shrine exploration, lore and optional
+Taya, then the southern return. F841 replaces the recruitment target; F431/531/532/debug999
+exclude unsupported future progress. English and Chinese guidance change together without
+changing map or encounter admission. Managed rule checks and the native Tristan before/after-scene
 panel pass. All three native Save/cold Continue gameplay pairs pass; castle cold Quit
 fails under [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577).
-Independent acceptance remains pending.
+The rain prerequisite is accepted through #2579 but unselected; the original exit failure's
+cause remains **Unknown**. The [shrine owner](../application/battle30-mitula-shrine.md#shrine-implementation-and-verification-boundary-2566)
+records its separate bounded integration and minimum native chain. Neither implementation selects a new package.
 Shared panel callers, five-part specifications, preference behavior and historical coverage
 remain authoritative.
 
