@@ -1,6 +1,8 @@
 extends "res://probes/engine_exploration_observation.gd"
 
 # Ordinary host keys after authored startup; read actual nodes/state/errors only.
+const Reading = preload("res://probes/settings_navigation.gd")
+
 var events: Array = []
 var last_sequence := -1
 var started := Time.get_ticks_msec()
@@ -43,8 +45,8 @@ func check_notice(state: Dictionary) -> void:
     var body := label.get_global_rect()
     var font_size := label.get_theme_font_size("font_size")
     _check(root.get_visible_rect().encloses(frame) and frame.encloses(body) and body.has_area()
-        and body.size.y >= label.get_line_count() * label.get_line_height() and font_size == 24,
-        "shared hint text fits the visible frame")
+        and body.size.y >= label.get_line_count() * label.get_line_height() and font_size == Reading.reading_size(host, 24, 36),
+        "shared notice body fits the visible frame")
     samples.append({"label":"notice-layout", "text":label.text, "language":language,
         "frame":str(frame), "body":str(body), "fontSize":font_size})
     if focus_checked: return

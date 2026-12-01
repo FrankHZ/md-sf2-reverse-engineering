@@ -13,7 +13,9 @@ internal sealed partial class FieldMenuView : Control
     private readonly FieldServiceMenu _menu = new("field-menu", ("Member", "field-menu.member"),
         ("Magic", "field-menu.magic"), ("Item", "field-menu.item"), ("Search", "field-menu.search"));
     private readonly ColorRect _shade = new() { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
-    internal required Label Entry { get; init; }
+    internal required Control Entry { get; init; }
+    internal required Label EntryBinding { get; init; }
+    internal required Label EntryTitle { get; init; }
     private readonly MenuPointer _pointer = new();
     private GameInput _input = null!;
     private Action<int> _choose = null!;
@@ -47,7 +49,8 @@ internal sealed partial class FieldMenuView : Control
             catch (Exception error) when (error is InvalidOperationException or ArgumentException) { AssetError = error.Message; }
         }
         Entry.Visible = entry && !Open && AssetError is null;
-        Entry.Text = input.GameplayCancelHint() + " · " + GameText.Get("field-menu.title");
+        EntryBinding.Text = input.GameplayCancelHint() + " ·";
+        EntryTitle.Text = GameText.Get("field-menu.title");
         _pointer.ReleaseIfNeutral(); if (!input.GameplayHeld) _requiresRelease = false;
         for (int i = 0; i < 4; i++) _available[i] = i == 3 ? search : i == 0 ? party : preparation;
         if (!Open) return;

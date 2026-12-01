@@ -61,11 +61,11 @@ queries and rules.
 
 ## Reading, input and return
 
-The field footer owns one horizontal row with a flexible reading label, a 24px gap and a 320px
-right-aligned Adventure target inside the panel insets. With ordinary field input available,
-the reading label combines the current Talk/Search action with the installed hold-to-accelerate
-binding. A pad without an assigned acceleration input names the keyboard fallback. The field menu
-uses the actual child's rectangle for the full click gesture. Resize cancels an incomplete press.
+The field footer keeps a flexible copy column beside the right-aligned Adventure shortcut.
+The copy column places return and scene status above the Talk/Search and acceleration gestures.
+The shortcut gives its binding and title separate labels within one row. The entire row remains
+the pointer target, including the space between labels. Resize cancels an incomplete press.
+A pad without an assigned acceleration input names the keyboard fallback.
 
 With Large text On, commands, offers, prices, member names, pack slots, descriptions and
 refusal copy use 36 logical units. Input and reading hints use 29. Off uses the existing
@@ -243,6 +243,78 @@ finite shop stock; reports contain only named semantic boundaries. Budget 55 sec
 native case, serial ownership, and 16 MiB for small authored inputs and reports (existing build/import
 state excluded). Completed cases take roughly 7–11 seconds; replan if a case exceeds those bounds.
 Build outputs, private inputs and retained prior reports remain ignored.
+
+### Field guidance and shared footer (#2457)
+
+**High rigor.** The installed reading preference sets 36 for destinations, routes, return notices,
+scene status and stopped-scene details. The Adventure title uses 36 and its binding uses 29.
+The same 29 applies to field operation instructions and the dialogue footer. Status in the
+dialogue footer reserves measured body space. Off retains 30 for destinations and stopped scenes
+and 24 for the former context copy and shortcut. Guidance measures wrapping with the resolved
+label font and size. Its existing corner order and exclusions use the resulting panel rectangle.
+The command row continues to own one pointer gesture.
+
+Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) and the
+[current four-role selection](../content/metadata/selection.json) with an unshown native Windows
+desktop and Dummy audio. Set `SF2_SAVE_ROOT` to a fresh external directory and
+`SF2_SAVE_NAMESPACE` to an `issue2457-*` namespace. Use the
+[host preference format](host-ui.md#reproduce-the-native-observations) with Modern Guidance and
+Large Text On. In the observer, `reading-field` starts in English and publishes Simplified Chinese
+through Apply. `reading-search` starts in Simplified Chinese and exercises only the school Search.
+Set `SF2_HOST_UI_CASE` to the case and `SF2_HOST_UI_OUTPUT` to a fresh ignored receipt path.
+
+```powershell
+& $env:GODOT_BIN --path remake/game --audio-driver Dummy --max-fps 120 `
+  --script res://probes/engine_objective_guidance_observation.gd --log-file $godotLog `
+  -- --private-campaign-start $schoolStart
+```
+
+The school start uses the [ordinary school witness](objective-guidance.md#pickup-observation).
+Prepare a version 1 controlled field start at Map3, `entity-0`, (59,12), facing 2 and speed 32,
+with flags 0, 32, 601, 602, 603 and text settings `messageSpeed: 3`, `mouthControl: 0`,
+`viewSpeed: 0`. The observer opens the actual shortcut from the gap between its two labels.
+The report captures text, measured rectangles, actual client size and logical viewport.
+
+**Confirmed, bounded native.** On showed 36/36/29 for objective, Adventure title and binding.
+The first-frame objective and shortcut remained inside their respective frames. The English and
+Simplified Chinese castle objective and route each used three lines at 36. The shortcut accepted
+a gap click in the resized non-16:9 client. The objective cleared the open command rectangle.
+Member covered the footer and objective and Back restored ordinary field input. Cancel kept the
+preference bytes, Apply Off resolved 30/24/24, and Apply On with the language change restored
+36/36/29.
+
+| Actual client | First-frame logical viewport |
+| --- | --- |
+| 1920×1080 | 1920×1080 |
+| 1600×900 | 1920×1080 |
+| 3800×2100 | 3800×2100 |
+| 2560×1080 | 2560×1080 |
+
+The first field run measured the Chinese Search gesture at 29 and acquired the real F128 herb.
+Its paired-key sample missed the mounted result. The second run entered Host Menu through
+shared Escape. The third used the enabled Search row and recorded F128, item word 0 and a
+visible two-line Search result at 36. Its composite layout assertion stopped the probe before
+release.
+
+A diagnostic run recorded node paths and identities at activation and two consecutive layout
+frames. The failing assertion measured the hidden `BattleStory/DialoguePanel` returned by
+the host-wide lookup. The actual field observation showed a visible 36-unit Search body and
+a hidden context footer on all three samples. At a 1920×1080 viewport the panel was
+(240, 768), 1440×280. The reader at (264, 792), 1392×173 and the hint at (264, 981), 1392×43
+were contained and disjoint throughout. The same Search token survived release and a fresh
+Confirm returned input to the existing field with F128 still set. Ordinary Quit completed.
+The diagnostic retained the failed assertions. The corrected probe starts its dialogue lookup
+from the active exploration view and passed script parsing.
+
+The [authored battle return](battle-ui-composition.md#shared-feedback-reading-sizes-2457)
+mounted the 36-unit field notice beside the shortcut and above the 29-unit acceleration hint.
+All four labels had complete shaped glyph bounds. Fresh Left restored movement and dismissed the
+notice.
+
+**Unknown.** The corrected Search lookup still needs a native glyph fit and resolved hint-size
+measurement on the active panel. Yes/No, the stopped-scene panel, human reading comfort and
+physical input remain open. The field-chrome and settings-counter observers follow the applied
+role sizes in their checks. Their original full scenarios were outside this sample.
 
 ### Two-role typography observation (#2457)
 

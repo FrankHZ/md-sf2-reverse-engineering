@@ -16,6 +16,9 @@ internal sealed partial class StoryDialoguePanel : Control
         MouseFilter = MouseFilterEnum.Ignore };
     internal Label Hint { get; } = new() { Name = "DialogueHint", AutowrapMode = TextServer.AutowrapMode.WordSmart,
         MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _status = new() { Name = "DialogueStatus", Visible = false,
+        ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize), AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _speaker = new() { Name = "SpeakerName", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     internal void SetSpeaker(string? name, bool defeated)
     {
@@ -39,16 +42,16 @@ internal sealed partial class StoryDialoguePanel : Control
     {
         Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_frame); AddChild(_scroll); _scroll.AddChild(Body);
-        AddChild(Portrait); AddChild(Choices); AddChild(Hint); AddChild(_speaker);
+        AddChild(Portrait); AddChild(Choices); AddChild(Hint); AddChild(_status); AddChild(_speaker);
         Choices.JourneyStyle = JourneyChoices;
-        Hint.ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize);
+        Hint.ThemeTypeVariation = ReadingSize.HintRole;
         Hide();
         if (LayoutRegion is null)
         {
             int spacing = Body.GetThemeConstant("line_spacing");
             ReadingSize.Follow(this, large =>
             {
-                ReadingSize.Configure(Theme, large);
+                ReadingSize.Configure(Theme, large, bodyLabels: true);
                 Body.AddThemeConstantOverride("line_spacing", large ? spacing + 4 : spacing);
                 _readThrough = _scroll.ScrollVertical;
                 Arrange();
@@ -78,9 +81,12 @@ internal sealed partial class StoryDialoguePanel : Control
         Hint.Text = _hint;
         Hint.CustomMaximumSize = new(bodyWidth, -1); Hint.Size = new(bodyWidth, 0);
         float hintHeight = Mathf.Max(34, Hint.GetMinimumSize().Y);
+        _status.CustomMaximumSize = new(bodyWidth, -1); _status.Size = new(bodyWidth, 0);
+        float statusHeight = _status.Visible ? _status.GetMinimumSize().Y : 0;
+        if (_status.Visible && _hint.Length == 0) hintHeight = 0;
         float choiceHeight = Mathf.Max(JourneyChoices ? 64 : 48, Choices.GetCombinedMinimumSize().Y);
         float nameHeight = _speaker.Visible ? _speaker.GetMinimumSize().Y + 12 : 0;
-        float footer = hintHeight + 16 + (Choices.Visible ? choiceHeight + 12 : 0);
+        float footer = hintHeight + statusHeight + 16 + (Choices.Visible ? choiceHeight + 12 : 0);
         float height = Mathf.Clamp(Mathf.Max(_portrait ? 304 : 280, bodyHeight + 48 + footer + nameHeight), 280, viewport.Y - inset * 2);
         Size = new(width, height);
         if (!_placed)
@@ -97,7 +103,8 @@ internal sealed partial class StoryDialoguePanel : Control
         _speaker.Size = new(bodyWidth, nameHeight);
         _scroll.Size = new(bodyWidth, height - 48 - footer - nameHeight);
         Hint.Position = new(_scroll.Position.X, height - 24 - hintHeight); Hint.Size = new(bodyWidth, hintHeight);
-        Choices.Position = new(_scroll.Position.X, Hint.Position.Y - choiceHeight - 12); Choices.Size = new(bodyWidth, choiceHeight);
+        _status.Position = new(_scroll.Position.X, Hint.Position.Y - statusHeight); _status.Size = new(bodyWidth, statusHeight);
+        Choices.Position = new(_scroll.Position.X, _status.Position.Y - choiceHeight - 12); Choices.Size = new(bodyWidth, choiceHeight);
         if (IsVisibleInTree()) _readThrough = Mathf.Max(_readThrough, _scroll.ScrollVertical + _scroll.Size.Y);
         Hint.Text = _hint;
         Portrait.Visible = _portrait && Portrait.Texture is not null;
@@ -110,7 +117,13 @@ internal sealed partial class StoryDialoguePanel : Control
         Portrait.Texture = texture; _portraitY = sourceY; if (IsVisibleInTree()) Arrange();
         return Portrait.GetGlobalRect();
     }
-    internal void SetHint(string hint) { _hint = hint; if (IsVisibleInTree()) Arrange(); }
+    internal void SetHint(string hint) => SetFooter(hint, "");
+    internal void SetFooter(string hint, string status)
+    {
+        _hint = hint;
+        _status.Text = status; _status.Visible = status.Length > 0;
+        if (IsVisibleInTree()) Arrange();
+    }
     internal void ResetReading() { _scroll.ScrollVertical = 0; _readThrough = 0; }
     internal bool ReadMore()
     {

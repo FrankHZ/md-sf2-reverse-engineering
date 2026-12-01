@@ -8,27 +8,31 @@ func hints() -> Dictionary:
 
 func field_chrome(label: String) -> void:
     var panel := find("ContextHint") as PanelContainer
-    var entry := find("FieldMenuEntry") as Label
+    var entry := find("FieldMenuShortcut") as Control
+    var binding := find("FieldMenuEntry") as Label
+    var title := find("FieldMenuTitle") as Label
     var help := panel.find_child("Help", true, false) as Label
     var outer := panel.get_global_rect()
     var style := panel.get_theme_stylebox("panel")
     var inner := Rect2(outer.position + style.get_offset(), outer.size - style.get_minimum_size())
-    var glyphs := shaped_bounds(entry)
+    var glyphs := shaped_bounds(binding).merge(shaped_bounds(title))
     var help_glyphs := shaped_bounds(help)
     check(help.is_visible_in_tree() and hints().compact.Accelerate in help.text and
         inner.encloses(help_glyphs) and help.get_global_rect().encloses(help_glyphs),
         label + " mapped acceleration text fits beside the action")
-    samples.append({"label":label, "entry":entry.text, "frame":rect(outer), "inner":rect(inner),
+    samples.append({"label":label, "entry":[binding.text,title.text], "frame":rect(outer), "inner":rect(inner),
         "entryRect":rect(entry.get_global_rect()), "glyphs":rect(glyphs), "help":help.text,
         "helpRect":rect(help.get_global_rect()), "helpGlyphs":rect(help_glyphs), "accelerate":hints().compact.Accelerate})
     check(panel.is_visible_in_tree() and entry.is_visible_in_tree(), label + " visible frame and action")
     check(panel.is_ancestor_of(entry) and inner.encloses(entry.get_global_rect()) and glyphs.has_area() and inner.encloses(glyphs),
         label + " full action and shaped characters inside frame insets")
-    check(entry.get_global_rect().encloses(glyphs) and hints().compact.Cancel in entry.text,
+    check(entry.get_global_rect().encloses(glyphs) and hints().compact.Cancel in binding.text,
         label + " action contains active binding and glyphs")
     check(not help.is_visible_in_tree() or inner.encloses(help.get_global_rect()) and not
         help.get_global_rect().intersects(entry.get_global_rect()), label + " separate reading and action")
-    check(entry.get_theme_font_size("font_size") == 24, label + " native hint size")
+    check(binding.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 29)
+        and title.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36),
+        label + " separate body and hint roles")
 
 func shaped_bounds(entry: Label) -> Rect2:
     var glyphs := Rect2()
@@ -43,7 +47,7 @@ func corner_check() -> void:
     var button := find("SystemMenuEntry") as Button
     check(button.is_visible_in_tree() and not button.disabled, "available system entry")
     check(button.get_theme_font("font").resource_path == "res://fonts/localization/NotoSansCJKsc-Regular.otf"
-        and button.get_theme_font_size("font_size") == 24, "system entry inherits bundled type at hint size")
+        and button.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36), "system entry inherits bundled body type")
     for state in ["normal", "hover", "pressed", "disabled"]:
         var frame := button.get_theme_stylebox(state) as StyleBoxFlat
         check(frame != null and frame.border_width_left == 1, "single-outline system entry " + state)
@@ -66,8 +70,8 @@ func hover_system_entry() -> void:
             check(box != null and box.texture != null, "mounted binding tooltip uses shared frame")
             if box == null: return
             var inner := Rect2(box.get_offset(), Vector2(popup.size) - box.get_minimum_size())
-            check(label.get_theme_font_size("font_size") == 24 and inner.encloses(shaped_bounds(label)),
-                "mounted tooltip encloses its 24px glyphs")
+            check(label.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36 if "\n" in label.text else 29)
+                and inner.encloses(shaped_bounds(label)), "mounted tooltip encloses the resolved glyphs")
             return
     check(false, "hover opens the actual binding tooltip")
 
@@ -97,7 +101,7 @@ func switch_language(cancel_key: int) -> void:
     var changed: String = observation(host, "ReadSettingsHostObservationJson").applied.Language
     check(changed != previous, "Settings applied the other locale")
     field_chrome("after Apply " + changed)
-    var caption := find("FieldMenuEntry") as Label
+    var caption := find("FieldMenuTitle") as Label
     check(("探索菜单" in caption.text) == (changed == "zh-CN"), "mounted caption uses applied language")
 
 func run() -> void:
@@ -148,7 +152,7 @@ func run() -> void:
     field_chrome("pad after resize")
     root.size = Vector2i(1920,1080); await frames(8)
     await key(KEY_F12); field_chrome("keyboard restored")
-    var entry := find("FieldMenuEntry") as Label
+    var entry := find("FieldMenuShortcut") as Control
     await mouse(entry, true)
     root.size = Vector2i(2560,1440); await frames(4)
     root.size = Vector2i(1920,1080); await frames(4)

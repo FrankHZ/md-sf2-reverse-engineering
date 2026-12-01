@@ -7,6 +7,13 @@ var preference_path: String
 var slot_path: String
 var guide_seen := false
 
+func _initialize() -> void:
+    if case_name != "reading-search":
+        super._initialize()
+        return
+    create_timer(90).timeout.connect(func(): check(false, "School Search observation deadline"); finish())
+    call_deferred("run")
+
 func applied() -> Dictionary: return observation(host, "ReadSettingsHostObservationJson").applied
 func progress() -> Variant: return observation(host, "ReadPersistenceObservationJson").progress
 func guidance() -> Dictionary: return state().get("guidance", {})
@@ -292,7 +299,289 @@ func house_flow() -> void:
     check_text_only("guidance.leave-house")
     capture("house-completed"); await menu_check(true)
 
+func field_type_sample(mark: String, large: bool) -> void:
+    var footer := find("ContextHint") as Control
+    var shortcut := find("FieldMenuShortcut") as Control
+    var destination := find("Destination") as Label
+    var objective := find("ObjectivePanel") as Control
+    var binding := find("FieldMenuEntry") as Label
+    var title := find("FieldMenuTitle") as Label
+    var client := DisplayServer.window_get_size(root.get_window_id())
+    var viewport := root.get_visible_rect()
+    samples.append({"label":mark, "client":[client.x,client.y], "viewport":rect(viewport),
+        "guidance":guidance(), "footer":rect(footer.get_global_rect()),
+        "shortcut":rect(shortcut.get_global_rect()), "binding":binding.text, "title":title.text,
+        "sizes":[destination.get_theme_font_size("font_size"), title.get_theme_font_size("font_size"),
+            binding.get_theme_font_size("font_size")]})
+    check(guidance().visible and destination.get_theme_font_size("font_size") == (36 if large else 30),
+        mark + ": mounted destination and route body size")
+    check(objective.get_global_rect().encloses(destination.get_global_rect()) and destination.get_line_count() >= 2
+        and destination.get_combined_minimum_size().y <= destination.size.y + 1,
+        mark + ": measured route lines fit the objective frame")
+    check(footer.is_visible_in_tree() and shortcut.is_visible_in_tree() and viewport.encloses(footer.get_global_rect())
+        and footer.get_global_rect().encloses(shortcut.get_global_rect())
+        and not objective.get_global_rect().intersects(footer.get_global_rect()), mark + ": guidance and footer stay disjoint")
+    check(title.get_theme_font_size("font_size") == (36 if large else 24)
+        and binding.get_theme_font_size("font_size") == (29 if large else 24)
+        and not binding.get_global_rect().intersects(title.get_global_rect()), mark + ": separate Menu title and binding")
+
+func click_field_shortcut() -> void:
+    var binding := find("FieldMenuEntry") as Label
+    var title := find("FieldMenuTitle") as Label
+    var gap := Vector2((binding.get_global_rect().end.x + title.get_global_rect().position.x) / 2,
+        title.get_global_rect().get_center().y)
+    for pressed in [true, false]:
+        var click := InputEventMouseButton.new()
+        click.button_index = MOUSE_BUTTON_LEFT; click.pressed = pressed
+        click.position = root.get_stretch_transform() * gap
+        click.global_position = click.position
+        Input.parse_input_event(click); await frames()
+
+func type_shortcut() -> void:
+    await click_field_shortcut()
+    var menu: Dictionary = state().fieldMenu
+    var menu_rect: Dictionary = menu.menu.rect
+    var bounds := Rect2(menu_rect.x, menu_rect.y, menu_rect.width, menu_rect.height)
+    var objective := find("ObjectivePanel") as Control
+    check(menu.visible and guidance().visible and not bounds.intersects(objective.get_global_rect()),
+        "Gap click opens field commands and the objective avoids the arranged command rectangle")
+    await reading_input("confirm")
+    check(state().partyStatus.visible and not guidance().visible and not (find("ContextHint") as Control).is_visible_in_tree(),
+        "Member cover suppresses both field surfaces")
+    await reading_input("cancel")
+    await reading_input("cancel")
+    check(state().canWaitAtInput and not state().partyStatus.visible and not state().fieldMenu.visible,
+        "Member and command Back return to usable field")
+
+func type_settings(on: bool, commit: bool, chinese: bool = false) -> void:
+    await reading_input("menu")
+    await choose_system_action("Settings")
+    check(not settings().is_empty(), "Ordinary field Settings opens")
+    if settings().is_empty(): return
+    if chinese:
+        await select_setting("language"); await reading_input("confirm")
+        check(settings().draft.Language == "zh-CN", "Display draft selects Simplified Chinese")
+    await select_setting("large-text"); await reading_input("confirm")
+    check(settings().draft.LargeText == on and applied().LargeText != on, "Draft keeps the applied reading size")
+    if commit:
+        await select_setting("apply"); await reading_input("confirm")
+    else: await cancel_settings()
+    check(settings().is_empty() and selected_menu() == "Settings", "Settings returns to its launching row")
+    await reading_input("cancel")
+    check(applied().LargeText == (on if commit else not on), "Apply or Cancel publishes the correct size")
+
+func search_node(node: Control) -> Dictionary:
+    return {"path":str(node.get_path()),"id":str(node.get_instance_id()),
+        "visible":node.is_visible_in_tree(),"rect":rect(node.get_global_rect())}
+
+func search_label(label: Label, expected: int, container: Rect2) -> Dictionary:
+    var bounds := label.get_global_rect()
+    var glyphs := Rect2()
+    var complete := true
+    var font := label.get_theme_font("font")
+    for i in label.text.length():
+        if label.text[i].strip_edges().is_empty(): continue
+        var character := label.get_global_transform() * label.get_character_bounds(i)
+        complete = complete and character.has_area() and font.has_char(label.text.unicode_at(i))
+        if character.has_area(): glyphs = glyphs.merge(character) if glyphs.has_area() else character
+    var metric := search_node(label)
+    metric.merge({"text":label.text,"size":label.get_theme_font_size("font_size"),"expectedSize":expected,
+        "container":rect(container),"glyphs":rect(glyphs),"completeGlyphs":complete,
+        "glyphsInLabel":glyphs.has_area() and bounds.grow(1).encloses(glyphs),
+        "glyphsInContainer":glyphs.has_area() and container.grow(1).encloses(glyphs)})
+    metric.fits = metric.visible and metric.size == expected and metric.completeGlyphs \
+        and metric.glyphsInLabel and metric.glyphsInContainer
+    return metric
+
+func search_layout(phase: String, current: Dictionary, field: Control, footer: Control) -> Dictionary:
+    var panel := field.find_child("DialoguePanel",true,false) as Control
+    var sample := {"label":"search-layout","phase":phase,"processFrame":Engine.get_process_frames(),
+        "session":current.sessionId,"token":current.token,"wait":current.wait,
+        "client":str(DisplayServer.window_get_size(root.get_window_id())),"viewport":rect(root.get_visible_rect()),
+        "fieldViewport":rect(field.get_viewport_rect()),"field":search_node(field),
+        "statePanel":current.dialoguePanel,"context":search_node(footer),"contextVisible":footer.is_visible_in_tree()}
+    if panel == null:
+        sample.nodesPresent = false
+        samples.append(sample)
+        return sample
+    sample.pane = search_node(panel)
+    var reader := panel.find_child("ReadingArea",true,false) as Control
+    var body := panel.find_child("Dialogue",true,false) as Label
+    var hint := panel.find_child("DialogueHint",true,false) as Label
+    var status := panel.find_child("DialogueStatus",true,false) as Label
+    sample.nodesPresent = reader != null and body != null and hint != null and status != null
+    if sample.nodesPresent:
+        var pane := panel.get_global_rect()
+        var reader_rect := reader.get_global_rect()
+        var hint_rect := hint.get_global_rect()
+        sample.reader = search_node(reader)
+        sample.body = search_label(body,36,reader_rect)
+        sample.hint = search_label(hint,29,pane)
+        sample.status = search_node(status)
+        if status.is_visible_in_tree():
+            sample.status = search_label(status,36,pane)
+            var status_rect := status.get_global_rect()
+            sample.statusDisjoint = not status_rect.intersects(reader_rect) and not status_rect.intersects(hint_rect)
+        sample.fieldOwnsPane = field.is_ancestor_of(panel)
+        sample.fieldOwnsContext = field.is_ancestor_of(footer)
+        sample.paneInViewport = root.get_visible_rect().encloses(pane)
+        sample.readerInPane = pane.encloses(reader_rect)
+        sample.hintInPane = pane.encloses(hint_rect)
+        sample.readerHintDisjoint = not reader_rect.intersects(hint_rect)
+    samples.append(sample)
+    return sample
+
+func check_search_layout(layout: Dictionary) -> void:
+    var phase: String = layout.phase
+    check(layout.nodesPresent, phase + ": Search presenter nodes are mounted")
+    if not layout.nodesPresent: return
+    check(layout.fieldOwnsPane and layout.fieldOwnsContext, phase + ": Search and context belong to the active field")
+    check(layout.paneInViewport and layout.readerInPane and layout.hintInPane
+        and layout.readerHintDisjoint and not layout.contextVisible, phase + ": Search layout and context visibility")
+    check(layout.body.fits, phase + ": 36-unit Search body and glyph fit")
+    check(layout.hint.fits, phase + ": 29-unit dismissal hint and glyph fit")
+    if layout.status.visible:
+        check(layout.status.fits and layout.statusDisjoint, phase + ": visible status is contained and disjoint")
+
+func search_owns_input(current: Dictionary, session: String, token: int) -> bool:
+    var system := find("SystemMenuView") as Control
+    var save := find("SaveSlotView") as Control
+    return root.has_focus() and current.get("sessionId") == session and current.get("map") == "map-3" \
+        and current.get("failure") == null and current.get("wait") == "FieldSearchWait" \
+        and int(current.get("token",-1)) == token and current.dialoguePanel.visible \
+        and not current.fieldMenu.visible and not current.partyStatus.visible \
+        and (system == null or not system.is_visible_in_tree()) and (save == null or not save.is_visible_in_tree())
+
+func field_reading() -> void:
+    root.size = Vector2i(1920,1080); root.position = Vector2i(-20000,-20000)
+    host = load("res://Main.tscn").instantiate(); root.add_child(host); root.grab_focus()
+    if not await reading_wait(func(): return state().get("canWaitAtInput",false), "Admitted school stair field"): return
+    var native_school: bool = root.has_focus() and state().map == "map-3"
+    check(native_school, "Native focus and actual school map")
+    if not native_school: return
+    if case_name == "reading-field":
+        for client in [Vector2i(1920,1080), Vector2i(1600,900), Vector2i(3800,2100), Vector2i(2560,1080)]:
+            root.size = client
+            await process_frame
+            check(DisplayServer.window_get_size(root.get_window_id()) == client, "Actual resized client " + str(client))
+            field_type_sample("first-frame-" + str(client), true)
+            await frames(4)
+        await type_shortcut()
+        var initial := FileAccess.get_file_as_bytes(preference_path)
+        await type_settings(false, false)
+        check(FileAccess.get_file_as_bytes(preference_path) == initial, "Cancelled draft preserves preference bytes")
+        field_type_sample("cancelled-on", true)
+        await type_settings(false, true)
+        field_type_sample("applied-off", false)
+        await type_settings(true, true, true)
+        field_type_sample("applied-chinese-on", true)
+    var admitted: bool = applied().Language == "zh-CN" and applied().LargeText \
+        and not state().flags.any(func(flag): return int(flag) == 128)
+    check(admitted, "Installed Chinese Large Text and unchanged pot receipt")
+    if not admitted or not failures.is_empty(): return
+    for direction in ["left","down","left","left","left","down","down","right","right","right","right","down"]:
+        await reading_input(direction)
+        if not await reading_wait(func(): return state().get("canWaitAtInput", false) and not player(state()).get("moving",true),
+                "Ordinary school approach"): return
+    var near := state()
+    var traveler := player(near)
+    var field := find("ExplorationSessionView") as Control
+    var footer := field.find_child("ContextHint",true,false) as Control
+    var help := footer.find_child("Help",true,false) as Label
+    var near_pot: bool = near.get("failure") == null and int(traveler.x) == 59 * 384 and int(traveler.y) == 16 * 384 \
+        and int(traveler.facing) == 3 and near.fieldMenu.entryVisible
+    check(near_pot, "The ordinary approach faces the unclaimed pot from the legal school tile")
+    if not near_pot: return
+    var gesture := search_label(help,29,footer.get_global_rect())
+    gesture.label = "search-gesture"
+    samples.append(gesture)
+    check(gesture.fits and "搜索" in help.text, "The live operation offers Search and its glyphs fit")
+    if not failures.is_empty(): return
+    await click_field_shortcut()
+    var menu: Dictionary = state().fieldMenu
+    var search_available: bool = menu.visible and not menu.requiresRelease and menu.menu.commands[3].enabled
+    check(search_available, "Ordinary shortcut opens the available Search row at the pot")
+    if not search_available: return
+    for i in range(4):
+        if int(state().fieldMenu.index) == 3: break
+        await reading_input("up")
+    menu = state().fieldMenu
+    var selected: bool = menu.visible and int(menu.index) == 3 and menu.menu.commands[3].selected \
+        and menu.menu.commands[3].enabled and not menu.requiresRelease
+    check(selected, "Search is the enabled focused field command")
+    if not selected: return
+    var confirm: InputEventKey = InputMap.action_get_events("sf2_confirm").filter(func(e): return e is InputEventKey)[0].duplicate()
+    confirm.pressed = true
+    Input.parse_input_event(confirm)
+    Input.flush_buffered_events()
+    var found := state()
+    var herb_received: bool = found.flags.any(func(flag): return int(flag) == 128)
+    samples.append({"label":"search-activation","binding":OS.get_keycode_string(confirm.keycode),
+        "wait":found.get("wait"),"token":found.get("token"),"receipt":found.get("search"),
+        "flag":herb_received,"reader":found.dialoguePanel.visible,"guidance":guidance().visible})
+    var search_found: bool = found.get("failure") == null and found.wait == "FieldSearchWait" and herb_received \
+        and found.search is Dictionary and int(found.search.Kind) == 2 and int(found.search.Receipt.Flag) == 128 \
+        and not guidance().visible and not found.fieldMenu.visible
+    check(search_found, "Search row grants the real herb and opens its wait")
+    if not search_found: return
+    var token: int = int(found.token)
+    var session: String = found.sessionId
+    search_layout("activation",found,field,footer)
+    # Fixed samples around the engine's ordinary layout. Record both results even if the first fails.
+    for phase in ["first-layout-frame","second-layout-frame"]:
+        await process_frame
+        var shown := state()
+        var owns := search_owns_input(shown,session,token)
+        check(owns, phase + ": held activation leaves the same Search reader owning input")
+        if not owns: return
+        check_search_layout(search_layout(phase,shown,field,footer))
+    confirm = confirm.duplicate(); confirm.pressed = false; Input.parse_input_event(confirm); await frames()
+    var released := state()
+    var retained := search_owns_input(released,session,token)
+    samples.append({"label":"search-release","wait":released.wait,"token":released.token,
+        "reader":released.dialoguePanel.visible,"inputOwned":retained})
+    check(retained, "Activation release preserves the Search reader and token")
+    if not retained: return
+    await reading_input("confirm")
+    var returned := state()
+    var handed_back: bool = returned.get("failure") == null and returned.get("sessionId") == session \
+        and returned.canWaitAtInput and returned.wait == null \
+        and not returned.dialoguePanel.visible and not returned.fieldMenu.visible \
+        and returned.flags.any(func(flag): return int(flag) == 128)
+    check(handed_back, "Fresh Confirm alone acknowledges Search and restores field input")
+    if not handed_back: return
+    samples.append({"label":"search-handoff","wait":returned.wait,"fieldInput":returned.canWaitAtInput,"flag":128})
+    await reading_input("menu")
+    var quit_button := find("SystemQuit") as Button
+    check(quit_button != null and quit_button.is_visible_in_tree(), "Ordinary Quit is reachable")
+    if quit_button == null or not quit_button.is_visible_in_tree(): return
+    await reading_click(quit_button)
+    if not await wait_slots("confirm-quit"): return
+    var quit_state := slots()
+    check(int(quit_state.selected) == 0, "Ordinary Quit starts at Cancel")
+    if int(quit_state.selected) != 0: return
+    await reading_input("down")
+    quit_state = slots()
+    check(int(quit_state.selected) == 1, "Down focuses the actual Quit choice")
+    if int(quit_state.selected) != 1: return
+    samples.append({"label":"ordinary-quit", "panel":quit_state.state,"selected":int(quit_state.selected)})
+    var file := FileAccess.open(output, FileAccess.WRITE)
+    if file == null: return
+    file.store_string(JSON.stringify({"passed":failures.is_empty(), "checks":checks, "failures":failures,
+        "case":case_name, "samples":samples}))
+    file.close()
+    await reading_input("confirm")
+    check(false, "Ordinary Quit did not exit")
+
+
 func run() -> void:
+    if case_name in ["reading-field","reading-search"]:
+        if output.is_empty() or not OS.get_environment("SF2_SAVE_NAMESPACE").begins_with("issue2457-"):
+            push_error("Select disposable issue2457-* preferences and an explicit output"); quit(2); return
+        preference_path = OS.get_environment("SF2_SAVE_ROOT").path_join(OS.get_environment("SF2_SAVE_NAMESPACE")).path_join("sf2-preferences/input.json")
+        await field_reading()
+        finish()
+        return
     if case_name in ["post-cabin", "post-save", "post-continue"]:
         await post_run()
         return
