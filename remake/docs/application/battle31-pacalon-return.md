@@ -8,11 +8,11 @@
 ## Agreement and implementation boundary
 
 **High:** encounter flags, temporary following, changed populations, battle outcomes and product
-saves cross content and session boundaries. This is Phase A, a static implementation preflight;
-Phase B is a proposal for independent dispatch and acceptance. No Battle31 candidate, running
-session or new original-runtime evidence is delivered here.
+saves cross content and session boundaries. Phase B implements the accepted bounded preflight
+on the Battle30 predecessor. The candidate is local and unselected; independent acceptance and
+formal pairing remain main-gate responsibilities. This work adds no original-runtime evidence.
 
-The proposed player result starts in an actual, controllable rain-state Pacalon town/castle visit:
+The player result starts in an actual, controllable rain-state Pacalon town/castle visit:
 actively speak to Frayja, complete the offer, leave the castle normally, play Battle31, and return
 to a real controllable and saveable visit. Preserve the complete opening, legal victories,
 defeat and paid retreat, repeated admission and inherited state. Following Frayja is not her
@@ -26,13 +26,83 @@ Battle31 retreat: its original special destination is the already admitted castl
 of the saved church. Do not clear F530/F811/F82, rewrite that saved church, force a save, remove
 residents or trigger battle directly to evade the route. Keep Tristan's existing southern boundary.
 
-Phase A owns only this file. There are no shared writes or stacked dependencies. Its accepted
-base is `3b642756584d1724ae49c8726ff22ce49d1b6376`, tree
-`6d5d5d5b312e48f4637105a1562d96e475049e7f` (#2585). Git worktrees and open PRs were checked;
-no competing Battle31 writer or open PR was found. Scope/document checks and the clean-head
-repository planner are the acceptance commands; no product suites are required for this change.
+Phase B starts from accepted `92de66f08310d77d66b42232b757723971a197dd` (#2586), tree
+`3d83d74cb3e5f3f78b380df03545763bb616a93e`, with the exact paths in the ownership table below.
+The isolated lane has sole ownership of those paths; there is no unmerged code dependency.
+The accepted, unselected Battle30 package is a read-only predecessor. No selection, schema,
+general AI, player-slot or maintenance changes belong to this slice.
 
-## Evidence and actual consumer inventory
+## B implementation and verification
+
+The engine reuses existing source programs, map population selection, battle admission/outcomes,
+AI scoring, spell actions, field following, services and persistence. The new mechanism admission
+is ordinary-enemy FREEZE3: the packed-book gate, range3 and radius1 gates now agree. Higher enemy
+FREEZE ranks and mismatched packed books remain rejected. There is no BOOST2 AI addition.
+
+| Content/consumer | Current engineering state | Evidence boundary |
+| --- | --- | --- |
+| Rain castle offer and following | Implemented: actual callback and four new reached programs;811/82/431/433/434 retain their distinct roles | Private GameSession interaction and field codec; native active interaction. Held811 with82 clear is inert; neither22 nor54 is granted. |
+| Normal exit and encounter | Implemented: Map36 south warp, Map2 scan, exact31 pin/header/terrain, all15 starting enemies and seven species | Actual reader and GameSession; native full before and all15 enemies. Held481 skips before; held531 still admits while consuming431. No hidden slot or battle31 drop row is invented. |
+| Enemy abilities and presentation | Implemented: source books/commands/regions, two body mappings and two field sprites; existing effects and portraits reused | Authored FREEZE3 AI/action units cover MP, range, radius targets and rejection; private closure admits all actors; native Necromancer casts rank3 and pays42→30 MP. Other established abilities reuse prior evidence. |
+| Legal results | Implemented through existing outcomes, empty hooks and join0 wrapper | Finite leader cleanup, ordinary exhaustion, last-enemy poison suffix and simultaneous-loss rule. A terminal attack victory precedes the later poison suffix, as in the source. Native ordinary leader victory returns full control. |
+| Fixed retreat and church | Implemented: defeat/Egress/Wing return to Map36(40,5), Up; saved Map15 church remains independent | Finite real action payment, consumed Wing, defeat gold, field codec and next movement. Existing service/three-city evidence is reused. |
+| Layout, population and later travel | Retained real rain town/castle layouts, people, shops and church; southern Map2 boundary remains reversible | Native first returned move, field save/cold visit and southern boundary. Map78/Battle32 remain unsupported; no population deletion or forced save. |
+| English/Chinese content and guidance | Implemented:45 catalog texts,2 enemy names,6 modern keys and existing Pacalon save label | Source/token join, actual private reader and content-aware guidance tests. Native sample is Chinese1080p; prior language/viewport coverage is reused. Formal selection remains Battle29. |
+
+**Confirmed, bounded preparation:** producer commit `365d6f75` made one pilot and one fresh
+candidate. Both have198 identical relative members, lengths and bytes. All192 unchanged predecessor
+members, every donor ally binding and1,466 donor rasters compare equal. The pair is853,566,716 B;
+each candidate is426,783,358 B, with7,182,820 B net growth. World/program/catalog metadata grows
+37,640 B; the encounter JSON adds9,893 B, and counting all seven new-scene enemy bindings gives a
+conservative6,764 B bound (including reused species), for54,297 B total metadata. Terrain adds406 B;
+new image data is89,223 B. These are distinct from rewriting the102,490,375 B world and serializing a
+7,096,494 B scene containing retained banks. Pilot/fresh took2.50/2.44s at308,432,896/308,412,416 B
+peak working set. No third package, atlas export, audio acquisition or new dependency download ran.
+
+**Confirmed, managed verification:** `Battle31RulesTests` uses only a tiny authored public encounter.
+The separately labeled `Battle31ContentTests` uses actual `OpeningNewGameReader`, GameSession and
+save codecs; it is finite integration, not a lightweight unit. The final Battle31/guidance filter
+passed114 cases; the subsequently added last-enemy poison-suffix case passed separately. The single
+full `verify engine` gate passed3,514 and skipped71 private cases, with no failures. Locked offline
+Debug and Release adapter builds passed. The private filter uses the fresh candidate and requires
+private tests, whereas the full engine gate deliberately does not substitute private integration.
+
+**Confirmed, bounded native chain:** a controlled compatible field seed starts at castle(27,9),
+with Bowie/Peter level40, HP200, base attack150, defense120, agility99 and move9. This is an explicit
+legal-state operand, not evidence of natural progression or ordinary chapter difficulty. The first
+process uses the existing direct debug seed entry and separate Save output. Its product battle save
+is copied unchanged into the disposable numbered slot for formal cold Continue; no payload is edited.
+
+| Process | Observed result | Exit, elapsed and peak process-family working set |
+| --- | --- | --- |
+|01 entry|Actual offer, following, ordinary castle exit, all34 before texts/15 enemies, real FREEZE3, product battle Save & Quit|0;83.70s;1,733,435,392 B. stderr reports2 ObjectDB leaks at exit; this is not an error-free shutdown claim.|
+|02 victory|Original battle bytes; published BattleSessionView/host identity and state comparison; ordinary victory, complete return, first field move, product field Save & Quit|0;74.13s;1,878,532,096 B; stderr empty.|
+|03 return, retained failure|Original field data and published identity match; first move and southern limit reached; observer wrongly compared returned tile against the approach tile with `!=`|1;7.51s;1,532,375,040 B. Diagnostic Quit, assertion error and2 ObjectDB warnings retained. This run did not establish product Quit.|
+|04 authorized correction|Same unmodified slot3/candidate/production DLLs; cold field, first move, Map2(22,30)→(22,31)→(22,30), ordinary Quit|0;7.69s;1,538,293,760 B; stderr empty; original slot bytes unchanged. Same published session, null wait and released ordinary input at all three boundary samples.|
+
+Total native time is173.03s across the four authorized processes. The first observer failure stopped
+new launches; main-gate reviewed the faulty comparison and authorized only the reserved correction.
+The generator and actual script now preserve separate approach/boundary coordinates. One required
+import and two script parses ran. Import exited0 with a scan-thread-aborted warning; no parse errors.
+There are no screenshots, H3 runs or new sound captures. The2 ObjectDB exit warnings remain unassigned;
+they neither prove nor repair #2577. Its original cause/fix, and the older Battle30 cold identity and
+observer exceptions, remain **Unknown** at their existing boundaries.
+
+Reproduction uses the current ignored input configuration in the same process, this checkout's
+`PYTHONPATH`, `PYTHONDONTWRITEBYTECODE=1`, task TEMP and the read-only borrowed locked interpreter.
+Offline SDK restores use the task source-empty NuGet configuration and existing locked packages,
+absolute `DOTNET_BIN`, shared `DOTNET_CLI_HOME` and `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`.
+The owning commands are `python -m sf2tool verify engine`, `python -m sf2tool verify adapter`,
+the `Battle31`/`PostVoyageGuidanceTests` filtered SDK invocation, and the clean committed planner.
+The task's `prepare.py`, `sdk.py`, native generator/driver and immutable per-attempt receipts retain
+the exact local operands; the PR records final Git identity and actual CI scope.
+
+Preparation failures before any candidate write (non-numeric voyage map selection and missing
+`ms_Empty` registration), the corrected field-death allowlists, compile-time test/guidance mistakes,
+and the wrong terminal-before-poison expectation remain in distinct task logs. They are not silently
+reclassified as successful attempts. Only affected checks were rerun after correction.
+
+## Source evidence and preflight inventory
 
 The four original owners retain the detailed source operations, changed-state analysis and provenance:
 
@@ -44,17 +114,19 @@ The four original owners retain the detailed source operations, changed-state an
 **Confirmed:** this audit reuses those original claims, checks the clean pinned SF2DISASM
 `c834c652b6862bc5679fd7f69a38a7093206efc6` and the existing `checked_canonical` identity guard,
 and inspects current producers, Content, Domain, Application and adapter source at the base above.
-Original ROM identity remains the owners' USA SHA-256
-`9ADF662D09881F58EC37D174AB01E87A7FCFB24700B5F84B26C0CD4F351509E9`; this audit does not reread
-or extract the ROM. No old consumer-gap paragraph is treated as a current implementation fact.
+Original ROM identity is the owners' USA SHA-256
+`9ADF662D09881F58EC37D174AB01E87A7FCFB24700B5F84B26C0CD4F351509E9`; B verifies that identity
+before bounded encounter/scene extraction. No old consumer-gap paragraph is treated as a current fact.
 
 The [formal selection](../content/metadata/selection.json) remains `battle29-v1` with its paired
 Chinese catalog. The separately retained **unselected** #2585 Battle30 `candidate-final` is read
-only, not copied: 419,600,538 B, 61 maps, 1,483 programs, 4,276 English texts and 30 additional
+only: 419,600,538 B, 61 maps, 1,483 programs, 4,276 English texts and 30 additional
 encounters besides the root. It supplies the actual rain bodies and shrine continuation for this
-preflight. Its package is not the selected player delivery. Formal pairing remains main-gate work.
+preflight. B copies unchanged members into two independent candidates, never writable links.
+Its package is not the selected player delivery. Formal pairing remains main-gate work.
 
-In the following tables, **Supported** means an existing inspected mechanism or admitted predecessor
+The following inventory records the accepted A baseline; the B implementation and verification
+section below supersedes its missing-binding states. **Supported** means an existing inspected mechanism or admitted predecessor
 binding, **Missing binding** means new finite content/registration, and **Missing mechanism** means
 the required current execution path rejects the behavior. These are engineering states, not evidence
 labels. **Confirmed** applies to the inspected structure; **Inferred** to bounded consequences;
@@ -286,11 +358,11 @@ the predecessor's333 MB/3.12s, with measurement and a stop/replan on material ex
 not proof of memory or runtime. No network/model/media-generation expense is planned. Main-gate owns
 retained candidates, selection, rollback and cleanup after review.
 
-## Proposed B ownership and order
+## B ownership and execution order
 
-Recheck accepted main and active ownership before dispatch. The following is a candidate write set,
-not permission to edit it during A; no blanket ownership of Application, schemas or rendering is
-needed. Each addition resolves a concrete missing binding or rejection named above.
+The authorized B write set is below; no blanket ownership of Application, schemas or rendering is
+needed. Each addition resolves a concrete missing binding or rejection named in the preflight.
+`GameText.Keys.cs` was unnecessary; the existing guidance registration owns the new keys.
 
 | Order | Exact candidate paths | Purpose |
 | --- | --- | --- |
@@ -400,14 +472,18 @@ for key, program in compiler.programs.items():
     print(key, len(program["instructions"]), list(native_calls(program)))
 ```
 
-Direct Phase A checks cover this sole tracked path, valid UTF-8/LF, local links/anchors, table shape,
-balanced code fences, private-path/content exclusion and `git diff --check`. The clean committed
-planner and exact-head scope CI are reported with the PR. No product test result is claimed.
-One initial scratch script named `inspect.py` shadowed Python's standard module and failed during
-import; renaming it fixed that audit-only error. It did not execute gameplay or change inputs.
+Direct checks cover the exact authorized paths, UTF-8, affected local links/anchors, tables,
+balanced fences, private-path/content exclusion, Ruff and `git diff --check`. The clean committed
+planner and exact-head CI are reported with the PR; the executable results are separated above.
+The Phase A scratch import-name failure remains in its accepted owner history and was not replayed.
 
-Static source/candidate/borrowed-environment reads are released at handoff. The task-local text
-receipts remain for independent main-gate review, then main-gate may clean them under the existing
-post-merge rules. No runtime, port, external run, new dependency environment or media consumer remains.
-Phase B authorization, source-pinned preparation, actual consumer observations and selection are
-still outstanding; **Unknown** natural travel/presentation and existing native failures remain explicit.
+At handoff, immutable source, predecessor and borrowed-environment reads are released. No native
+process or42583 listener remains. Task-local pilot/fresh candidates, input preparations, logs,
+offline dependency copy and build outputs remain for main-gate review; the fresh candidate is also
+held for independent admission and possible formal pairing. The external task run contains all four
+process receipts and disposable saves, including the failed03 attempt. Main-gate is their sole
+acceptance/cleanup consumer; cleanup follows review/merge and release of any pairing dependency.
+The worker does not remove candidates, receipts, external runs or predecessor material. Exactly334
+new untracked non-reparse UID files were moved intact to task `import-generated` and byte-compared;
+five import-only tracked sidecars were archived and restored to their clean Git checkout bytes.
+No generated sidecar enters the PR. Formal selection and natural whole-route play remain outstanding.

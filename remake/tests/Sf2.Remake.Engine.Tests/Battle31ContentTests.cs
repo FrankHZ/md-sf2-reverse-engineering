@@ -71,21 +71,34 @@ public sealed class Battle31ContentTests
     public void LegalLeaderAndExhaustionResultsReturnControlAndKeepCompanionFlags()
     {
         var admitted = ReadSelected();
-        foreach (bool exhaustion in new[] { false, true })
+        foreach (string ending in new[] { "leader", "exhaustion", "victory-before-poison" })
         {
             var session = Enter(admitted);
+            if (ending == "victory-before-poison")
+                for (int turn = 0; session.Current.Selection!.Actor != new ActorRef("ally-0"); turn++)
+                {
+                    Assert.True(turn < 12);
+                    Accept(session, new Confirm()); Accept(session, new ChooseAction(SessionAction.Stay)); Accept(session, new Confirm());
+                    Complete(session, until: s => s.HasBattleControl);
+                }
             var battle = session.Current.Battle;
             var player = battle.GetActor(session.Current.Selection!.Actor);
+            bool exhaustion = ending != "leader";
+            bool poison = ending == "victory-before-poison";
             var victim = new ActorRef(exhaustion ? "enemy-14" : "enemy-0");
             var changed = battle.With(mainSeed: 123, actors: battle.Actors.Select(a =>
-                a.Actor == player.Actor ? a.With(position: new(23, 28)) :
+                a.Actor == player.Actor ? a.With(position: new(23, 28), hp: poison ? (ushort)1 : a.Hp,
+                    status: poison ? PoisonTurnRules.Status : a.Status) :
                 a.Actor == victim ? a.With(position: new(23, 27), hp: 1) :
                 exhaustion && !a.IsAlly ? a.With(hp: 0) : a));
+            Assert.Equal(BattleOutcomeKind.Defeat, BattleOutcomeRules.Check(changed.With(actors:
+                changed.Actors.Select(a => !a.IsAlly || a.Actor == new ActorRef("ally-0") ? a.With(hp: 0) : a))));
             session = ColdBattle(session, changed);
             Accept(session, new Confirm()); Accept(session, new ChooseAction(SessionAction.PhysicalAttack));
             Accept(session, new SelectTarget(victim)); Accept(session, new Confirm()); Complete(session);
             Assert.Equal(new MapId("map-2"), session.Current.Exploration!.Map);
-            Assert.Contains(531, session.Current.Story.Flags); Assert.DoesNotContain(431, session.Current.Story.Flags);
+            Assert.Contains(531, session.Current.Story.Flags);
+            Assert.DoesNotContain(431, session.Current.Story.Flags);
             Assert.Contains(811, session.Current.Story.Flags); Assert.Contains(82, session.Current.Story.Flags);
             Assert.DoesNotContain(22, session.Current.Story.Flags); Assert.DoesNotContain(54, session.Current.Story.Flags);
             Assert.Equal(new MapId("map-15"), session.Current.Story.EgressMap);
@@ -139,6 +152,30 @@ public sealed class Battle31ContentTests
             Assert.Equal(new MapId("map-15"), cold.Current.Story.EgressMap);
             Accept(cold, new Move(ExplorationDirection.South)); Complete(cold);
         }
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
+        "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void LastEnemyPoisonSuffixReturnsWithoutRequiringAnotherDefeatedHook()
+    {
+        var session = Enter(ReadSelected());
+        var battle = session.Current.Battle;
+        var last = new ActorRef("enemy-0");
+        session = ColdBattle(session, battle.With(actors: battle.Actors.Select(a => a.IsAlly ? a :
+            a.With(hp: a.Actor == last ? (ushort)1 : (ushort)0,
+                status: a.Actor == last ? PoisonTurnRules.Status : a.Status))));
+        for (int turn = 0; session.Current.BattleScene?.IsPoisonTurn != true; turn++)
+        {
+            Assert.True(turn < 12);
+            Accept(session, new Confirm()); Accept(session, new ChooseAction(SessionAction.Stay)); Accept(session, new Confirm());
+            Complete(session, until: s => s.HasBattleControl || s.BattleScene?.IsPoisonTurn == true);
+        }
+        Assert.Equal(last, session.Current.BattleScene!.Actor);
+        Complete(session);
+        Assert.Equal(new MapId("map-2"), session.Current.Exploration!.Map);
+        Assert.Contains(531, session.Current.Story.Flags);
+        Assert.DoesNotContain(431, session.Current.Story.Flags);
+        ColdRestore(session);
     }
 
     internal static GameSession Enter(ExplorationReadAccepted admitted, bool repeat = false)

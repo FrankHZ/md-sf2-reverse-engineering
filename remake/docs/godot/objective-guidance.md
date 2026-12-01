@@ -253,6 +253,15 @@ records its separate bounded integration and minimum native chain. Neither imple
 Shared panel callers, five-part specifications, preference behavior and historical coverage
 remain authoritative.
 
+The separate [Battle31 candidate](../application/battle31-pacalon-return.md) requires an executable
+Map2 battle route plus the actual Frayja callback and before program before replacing the old
+Pacalon endpoint. At F530, before431/531/811/join22, it directs the player to Frayja in the castle.
+F431 directs departure through the castle's southern exit even when531 is held; admission consumes
+that repeat unlock. F531, held811 with82 clear, or already joined22 uses town/castle services and
+discloses the southern limit. It never calls following recruitment, manufactures82, or advertises
+Battle32. Battle31 saves reuse the Pacalon location label. The six new modern guidance keys have
+English and Simplified Chinese entries; the source catalog adds45 dialogue and2 enemy-name rows.
+
 ## Pickup observation
 
 [Current fixture and pickup observer](../verification/field-programs.md#pickup-observation)
