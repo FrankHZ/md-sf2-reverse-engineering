@@ -85,7 +85,7 @@ func rect(d: Dictionary) -> Rect2:
 
 func card(c: Dictionary, s: Dictionary, drawn := false) -> bool:
     if not c.visible: return true
-    var body_size := SettingsNav.reading_size(host, 30, 36) if c.decisionHeader else 30
+    var body_size := SettingsNav.BODY_SIZE
     var rows: Array = s.actors.filter(func(a): return a.id == c.actor)
     if not check(rows.size() == 1, "Card retains stable diagnostic identity"): return false
     var a: Dictionary = rows[0]
@@ -298,7 +298,7 @@ func name_boundary() -> void:
         if not check(c.name == "Northern Watch Keeper Three" and c.nameLines <= 2, "Display-only whitespace normalization preserves the complete readable name"): return
         if not card(c,s,true): return
     else:
-        if not check(c.name.length() == 1202 and c.nameFontSize == SettingsNav.reading_size(host, 30, 36) and c.rect.width == 800 and c.nameVisibleLines == 2, "Exceptional metadata keeps a two-line ellipsis at body size"): return
+        if not check(c.name.length() == 1202 and c.nameFontSize == SettingsNav.BODY_SIZE and c.rect.width == 800 and c.nameVisibleLines == 2, "Exceptional metadata keeps a two-line ellipsis at body size"): return
     finish(true)
 
 func laser_cards() -> void:

@@ -11,7 +11,7 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class FieldGuidanceView : Control
 {
     private readonly Panel _panel = new() { Name = "ObjectivePanel", MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _label = FieldServiceMenu.ReadingLabel("Destination", StoryTheme.BodySize);
+    private readonly Label _label = FieldServiceMenu.ReadingLabel("Destination");
     private FieldGuidance? _guidance;
     private Rect2 _playerRect;
     private Rect2? _commands;
@@ -25,11 +25,6 @@ internal sealed partial class FieldGuidanceView : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore; Theme = StoryTheme.Create();
         AddChild(_panel); _panel.AddChild(_label); Hide();
-        ReadingSize.Follow(this, large =>
-        {
-            ReadingSize.Configure(Theme, large, bodyLabels: true);
-            if (Visible) Arrange(GetViewportRect().Size);
-        });
     }
 
     internal void Present(GameSession session, FieldGuidance? guidance, WorldViewportLayout viewport,

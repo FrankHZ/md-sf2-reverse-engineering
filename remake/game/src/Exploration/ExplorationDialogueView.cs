@@ -18,7 +18,7 @@ internal sealed partial class ExplorationDialogueView : Control
     internal HBoxContainer MenuEntry { get; } = new() { Name = "FieldMenuShortcut", Alignment = BoxContainer.AlignmentMode.End,
         CustomMinimumSize = new(320, 0), MouseFilter = MouseFilterEnum.Ignore };
     internal Label MenuBinding { get; } = FieldServiceMenu.HintLabel("FieldMenuEntry");
-    internal Label MenuTitle { get; } = FieldServiceMenu.ReadingLabel("FieldMenuTitle", StoryTheme.HintSize);
+    internal Label MenuTitle { get; } = FieldServiceMenu.ReadingLabel("FieldMenuTitle");
     private readonly Label _operationHint = FieldServiceMenu.HintLabel("Help");
     private ContextHint _context = null!;
     internal void HideContextHint() => _context.Hide();

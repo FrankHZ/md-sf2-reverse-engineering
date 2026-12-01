@@ -13,8 +13,8 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class ChurchServiceView : Control
 {
     private readonly Panel _panel = new();
-    private readonly Label _title = FieldServiceMenu.ReadingLabel("Title", 32);
-    private readonly Label _note = FieldServiceMenu.ReadingLabel("ServiceNote", StoryTheme.HintSize);
+    private readonly Label _title = FieldServiceMenu.ReadingLabel("Title");
+    private readonly Label _note = FieldServiceMenu.ReadingLabel("ServiceNote");
     private readonly Label _hint = FieldServiceMenu.HintLabel("Hint");
     private readonly DiamondCommandButton[] _commands = [new("Raise", "church.raise", "church-menu"),
         new("Cure", "church.cure", "church-menu"), new("Promote", "church.icon-promote", "church-menu"), new("Save", "church.icon-save", "church-menu")];
@@ -43,7 +43,6 @@ internal sealed partial class ChurchServiceView : Control
         _panel.AddChild(_title); _panel.AddChild(_commandsList);
         _panel.ItemRectChanged += _pointer.Cancel;
         _panel.AddChild(_note); _panel.AddChild(_hint);
-        ReadingSize.Follow(this, large => ReadingSize.Configure(Theme, large, bodyLabels: true));
         Hide();
     }
 
@@ -145,7 +144,7 @@ internal sealed partial class ChurchServiceView : Control
                             ? new ChooseChurch(wait.Token, ChurchAction.Promote) : null),
                     (GameText.Get("church.save"), new LeaveChurch(wait.Token, true))]);
             }
-            while (_rows.Count < Math.Max(1, _options.Count)) { var row = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count, 28); _rows.Add(row); _panel.AddChild(row); }
+            while (_rows.Count < Math.Max(1, _options.Count)) { var row = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count); _rows.Add(row); _panel.AddChild(row); }
             for (int i = 0; i < _rows.Count; i++)
             { _rows[i].Visible = !IsMenu && i < _options.Count; }
         }

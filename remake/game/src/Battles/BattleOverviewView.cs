@@ -26,12 +26,11 @@ internal sealed partial class BattleOverviewView : Panel
     private readonly VBoxContainer _knownList = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly List<Label> _knownRows = [];
     private readonly Label _legend = new() { Name = "Legend", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private bool _largeText;
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddChild(_legend); AddChild(_terrainLegend); AddChild(_sidebar);
-        _sidebar.AddChild(_known); _sidebar.AddChild(_knownScroll); _knownScroll.AddChild(_knownList);
+        AddChild(_legend); AddChild(_sidebar);
+        _sidebar.AddChild(_terrainLegend); _sidebar.AddChild(_known); _sidebar.AddChild(_knownScroll); _knownScroll.AddChild(_knownList);
         var scrollbar = _knownScroll.GetVScrollBar();
         scrollbar.FocusMode = FocusModeEnum.None;
         scrollbar.MouseFilter = MouseFilterEnum.Ignore;
@@ -46,27 +45,6 @@ internal sealed partial class BattleOverviewView : Panel
             entry.AddChild(swatch); entry.AddChild(label); _terrainEntries.Add(surface, entry);
             _terrainLabels.Add(surface, label); _terrainLegend.AddChild(entry);
         }
-        ReadingSize.Follow(this, large =>
-        {
-            _largeText = large;
-            SetStandardSize(_known, 25);
-            SetStandardSize(_legend, 22);
-            SetStandardSize(_terrainTitle, 20);
-            foreach (var label in _terrainLabels.Values) SetStandardSize(label, 20);
-            foreach (var row in _knownRows) SetStandardSize(row, 25);
-            var legendParent = large ? (Control)_sidebar : this;
-            if (_terrainLegend.GetParent() != legendParent)
-            {
-                _terrainLegend.Reparent(legendParent, false);
-                if (large) _sidebar.MoveChild(_terrainLegend, 0);
-            }
-        });
-    }
-
-    private void SetStandardSize(Label label, int standard)
-    {
-        if (_largeText) label.RemoveThemeFontSizeOverride("font_size");
-        else label.AddThemeFontSizeOverride("font_size", standard);
     }
 
     internal void Present(BattleInspectionSnapshot snapshot, Rect2 camera, int selected)
@@ -75,13 +53,8 @@ internal sealed partial class BattleOverviewView : Panel
         float scale = Mathf.Min((Size.X * 0.62f - 48) / snapshot.Width, (Size.Y - 152) / snapshot.Height);
         _mapRect = new(new Vector2(24, 128), new Vector2(snapshot.Width, snapshot.Height) * scale);
         _legend.Text = GameText.Get("battle.inspect.legend");
-        _legend.Position = new(24, 12); _legend.Size = new(Size.X - 48, _largeText ? 112 : 60);
+        _legend.Position = new(24, 12); _legend.Size = new(Size.X - 48, 112);
         // Reflow the legend into the reading column while keeping the map's exact bounds and hit geometry.
-        if (!_largeText)
-        {
-            _terrainLegend.Position = new(24, 78);
-            _terrainLegend.Size = new(Size.X - 48, 40);
-        }
         _sidebar.Position = new(Size.X * 0.64f, 128);
         _sidebar.Size = new(Size.X * 0.36f - 24, Size.Y - 152);
         _terrainTitle.Text = GameText.Get("battle.inspect.terrain", "");
@@ -94,7 +67,6 @@ internal sealed partial class BattleOverviewView : Panel
         while (_knownRows.Count < snapshot.Units.Count)
         {
             var label = new Label { Name = "Unit" + _knownRows.Count, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-            SetStandardSize(label, 25);
             _knownRows.Add(label);
             _knownList.AddChild(label);
         }

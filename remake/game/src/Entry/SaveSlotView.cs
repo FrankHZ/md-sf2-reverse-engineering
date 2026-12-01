@@ -56,7 +56,7 @@ internal sealed partial class SaveSlotView : Control
         _column.AddChild(_message);
         _hint = new Label { Name = "SlotHint", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = ReadingSize.HintRole;
+        _hint.ThemeTypeVariation = StoryTheme.HintRole;
         layout.AddChild(_hint);
         _detail = new Label { Name = "SlotDetail", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false };
@@ -64,15 +64,7 @@ internal sealed partial class SaveSlotView : Control
         _coverage = new Label { Name = "SlotCoverage", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _column.AddChild(_coverage);
-        ReadingSize.Follow(this, large =>
-        {
-            StoryTheme.ConfigureEntryReading(Theme, large);
-            StoryTheme.ConfigureEntryReading(_column.Theme, large);
-            _title.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 34);
-            _detail.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
-            _coverage.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
-            _pointer.Suspend();
-        });
+        _pointer.Suspend();
         Resized += ArrangeWindow; ArrangeWindow();
     }
 

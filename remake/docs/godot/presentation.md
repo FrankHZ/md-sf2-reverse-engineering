@@ -17,7 +17,7 @@ Godot submits semantic inputs and projects current state.
 | Surface / concern | What runs today (current accepted `main`) | Authoritative owner |
 | --- | --- | --- |
 | **Viewport, Canvas Layers (0–3) & Window Recovery** | `PresentationCanvas` isolates `World (0)`, `BattleUi (1)`, `FieldUi (2)`, and `HostUi (3)`. 1920×1080 / 96px baseline, 1600×900 minimum (5/6 scale), native expansion on larger clients, `WindowSupportHost` / `WindowRecoveryView` below minimum. | [Display Composition Contract](display-composition-contract.md) · [Display Layers](#display-layer-boundaries-1517) · [Window Recovery](#window-support-and-recovery-1455) |
-| **Visual Language, Theme, Large Text & UI Preview** | `StoryTheme` and the shared visual language set the typography and component rules. Dedicated `DesignPreview` is the sole surface permitting local ignored review stills. | [Shared Visual Language](ui-design-language.md) · [UI Along the Player's Journey](ui-scene-review.md) · [DesignPreview](../../game/probes/previews/README.md) |
+| **Visual Language, Theme, Reading Sizes & UI Preview** | `StoryTheme` and the shared visual language set the typography and component rules. Dedicated `DesignPreview` is the sole surface permitting local ignored review stills. | [Shared Visual Language](ui-design-language.md) · [UI Along the Player's Journey](ui-scene-review.md) · [DesignPreview](../../game/probes/previews/README.md) |
 | **Entry, Opening & shared dialogue** | `SessionEntryView`, `NameEntryView` and `StoryDialoguePanel` project the entry and reading phases. | [Opening, Title and Witch](#opening-title-and-witch) · [New Game setup](#new-game-setup) · [Shared reader and choices](#shared-story-dialogue-agreement) |
 | **System Menu, Save/Load & Settings** | Host modals share admission and pause ownership. | [Host UI & Settings](host-ui.md) · [UI Architecture](ui-architecture.md) · [Battle Save/Continue](../application/battle-save-and-continue.md) |
 | **Input Routing, Remapping, Hints & Acceleration** | `GameInput` (17 actions, `Escape`/`Start` Menu, Cancel-only `X`/East, dynamic KB/pad hints, `MenuPointer` press/release), battle fresh-edge Target vs. repeating menus/inspection, held Accelerate (`Shift`, `1.5×`–`3×` Hold speed), focus-loss pause & `Run in background`. | [Input Remapping](input-remapping.md) · [UI Architecture](ui-architecture.md#device-repeat-and-gesture) · [Player Guide](../player-guide.md) |
@@ -324,9 +324,8 @@ client of **1600×900**:
   question can keep its resolved text. Modal cover and a stopped presentation retain the
   live phase or its failure. The stopped field panel shows the typed diagnostic and the
   available Menu → Quit route. Confirm and Cancel leave the scene stopped.
-- **Reading sizes.** Large Text On uses 36 logical units for the body, speaker, options and
-  progress or diagnostic text. Operation hints use 29. The shared field reader and stopped
-  panel use 30 for body and 24 for hints with Large Text Off.
+- **Reading sizes.** Body, speaker, options and visible status use 36 logical units. Input
+  bindings and continuation or paging hints use 29.
 - **Status & evidence.** **Confirmed** for the named field reading, portrait and acknowledgement
   witnesses, for the active school Search body and dismissal hint, and for the sampled stopped
   field diagnostic and Quit route.
@@ -366,7 +365,7 @@ portrait window. The observed examples are Galam prison Slade (919–945) and da
   their own controls.
 - **Regions & fields.** The shared window retains the question and its resolved locale. Yes and
   No appear when projected by the wait. The ready authored and source-bound choices show their
-  installed Choose and No binding hint. With Large Text On the question and answer rows use
+  installed Choose and No binding hint. The question and answer rows use
   36 and the hint uses 29. The existing authored default is Yes. A source-bound default comes
   from the live choice state.
 - **Actions.** On a ready choice, directions move selection. Fresh Confirm or a completed click

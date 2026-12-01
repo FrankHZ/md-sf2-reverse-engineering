@@ -4,7 +4,7 @@ extends "res://probes/engine_field_menu_observation.gd"
 var typography := OS.get_environment("SF2_FIELD_UI_TYPE") == "1"
 const SETTINGS := preload("res://probes/settings_navigation.gd")
 
-func type_sample(owner: String, page: String, expect_large: bool = true) -> void:
+func type_sample(owner: String, page: String) -> void:
     if not typography: return
     var surface := view.find_child(owner, true, false)
     check(surface != null, page + " mounted " + owner)
@@ -17,10 +17,8 @@ func type_sample(owner: String, page: String, expect_large: bool = true) -> void
         if label.text == "!" and not label.tooltip_text.is_empty(): continue # Missing-art marker.
         var font_size := label.get_theme_font_size("font_size")
         var hint := String(label.name) in ["Hint", "PartyHint", "ReadHint"]
-        if expect_large:
-            check(font_size == (29 if hint else 36), page + " role " + String(label.name) + " " + str(font_size))
-        elif hint:
-            check(font_size == 24, page + " standard hint")
+        check(font_size == (SETTINGS.HINT_SIZE if hint else SETTINGS.BODY_SIZE),
+            page + " role " + String(label.name) + " " + str(font_size))
         if not sizes.has(font_size): sizes.append(font_size)
         var visible_glyphs := 0
         var bounds := Rect2()
@@ -35,54 +33,8 @@ func type_sample(owner: String, page: String, expect_large: bool = true) -> void
         reading.append({"control":str(label.name),"size":font_size,"lines":label.get_line_count(),
             "glyphs":visible_glyphs,"glyphBounds":str(bounds),"layout":str(label.get_global_rect())})
     check(reading.size() >= 2, page + " sampled real labels")
-    if not expect_large: check(sizes.has(30) and not sizes.has(36), page + " standard body variants")
     samples.append({"label":page,"sizes":sizes,"client":str(root.size),
         "canvas":str(view.get_viewport().get_visible_rect().size),"reading":reading})
-
-func installed_large() -> bool:
-    return JSON.parse_string(host.call("ReadSettingsHostObservationJson")).applied.LargeText
-
-func display_settings() -> Node:
-    await SETTINGS.tap(self, "menu")
-    var button := host.find_child("SystemSettings", true, false) as Control
-    check(button != null, "installed Menu binding opens Settings entry")
-    if button == null: return null
-    var bounds := button.get_global_rect()
-    await click({"x":bounds.position.x,"y":bounds.position.y,"width":bounds.size.x,"height":bounds.size.y})
-    var settings := host.find_child("SettingsView", true, false)
-    check(await SETTINGS.setting(settings, "large-text"), "settings Display offers Large text")
-    return settings
-
-func reading_preference() -> void:
-    var settings := await display_settings()
-    if settings == null: return
-    await SETTINGS.tap(self, "confirm")
-    check(installed_large(), "draft toggle leaves the installed setting On")
-    await SETTINGS.tap(self, "cancel") # Display -> settings root.
-    check(await SETTINGS.row(settings, "apply"), "Apply is reachable")
-    await SETTINGS.tap(self, "confirm")
-    await SETTINGS.tap(self, "menu")
-    check(not installed_large(), "Apply installs Off")
-    var preferences := OS.get_environment("SF2_SAVE_ROOT").path_join(OS.get_environment("SF2_SAVE_NAMESPACE")).path_join("sf2-preferences/input.json")
-    check(FileAccess.file_exists(preferences) and not JSON.parse_string(FileAccess.get_file_as_string(preferences)).largeText,
-        "Off is persisted through ordinary Apply")
-    await press(back_key); await root_focus(0); await press(confirm_key)
-    type_sample("PartyStatus", "Applied Off member", false)
-    await press(back_key); await press(back_key)
-    settings = await display_settings()
-    if settings == null: return
-    await SETTINGS.tap(self, "spell")
-    check(JSON.parse_string(settings.call("ReadSettingsObservationJson")).draft.LargeText
-        and not installed_large(), "Display reset stages On")
-    await SETTINGS.tap(self, "cancel"); await SETTINGS.tap(self, "cancel"); await SETTINGS.tap(self, "menu")
-    check(not installed_large() and not JSON.parse_string(FileAccess.get_file_as_string(preferences)).largeText,
-        "Cancel retains applied and persisted Off")
-    settings = await display_settings()
-    if settings == null: return
-    await SETTINGS.tap(self, "spell"); await SETTINGS.tap(self, "cancel")
-    check(await SETTINGS.row(settings, "apply"), "Apply after Display reset")
-    await SETTINGS.tap(self, "confirm"); await SETTINGS.tap(self, "menu")
-    check(installed_large() and JSON.parse_string(FileAccess.get_file_as_string(preferences)).largeText, "reset Apply persists On")
 
 func state(label: String = "") -> Dictionary:
     var s: Dictionary = JSON.parse_string(view.call("ReadObservationJson"))
@@ -140,17 +92,16 @@ func action_focus(index: int) -> void:
         await press(KEY_DOWN)
 
 func field_flow() -> void:
-    if typography: await reading_preference()
     var initial := state()
     await press(back_key)
     commands(state().fieldMenu.menu, "field root")
-    type_sample("FieldMenu", "Field root On")
+    type_sample("FieldMenu", "Field root")
     var tick = state().simulationTick
     await frames(15)
     check(state().simulationTick == tick, "field command list pauses ordinary time")
     await root_focus(1); await press(confirm_key)
     var party: Dictionary = state("magic-member").partyStatus
-    type_sample("PartyStatus", "Field member On")
+    type_sample("PartyStatus", "Field member")
     check(party.visible and party.selectorOpen and party.focusPane == 1, "persistent member column and magic pane")
     inside(party.card.rect, "member detail")
     inside(party.hintRect, "member footer")
@@ -263,7 +214,7 @@ func shop_hint(label: String) -> void:
     check(visible.size() == 1, label + " has one visible input hint")
     if visible.size() != 1: return
     var hint := visible[0] as Label
-    check(hint.get_theme_font_size("font_size") == (29 if installed_large() else 24) and hint.text == state().shop.hint,
+    check(hint.get_theme_font_size("font_size") == SETTINGS.HINT_SIZE and hint.text == state().shop.hint,
         label + " active mapped keys use the operation hint size")
     check((not "未翻译" in hint.text) and (not "untranslated" in hint.text.to_lower()),
         label + " controls contain no translation notice")

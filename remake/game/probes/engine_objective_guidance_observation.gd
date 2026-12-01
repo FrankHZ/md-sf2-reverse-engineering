@@ -299,7 +299,7 @@ func house_flow() -> void:
     check_text_only("guidance.leave-house")
     capture("house-completed"); await menu_check(true)
 
-func field_type_sample(mark: String, large: bool) -> void:
+func field_type_sample(mark: String) -> void:
     var footer := find("ContextHint") as Control
     var shortcut := find("FieldMenuShortcut") as Control
     var destination := find("Destination") as Label
@@ -313,7 +313,7 @@ func field_type_sample(mark: String, large: bool) -> void:
         "shortcut":rect(shortcut.get_global_rect()), "binding":binding.text, "title":title.text,
         "sizes":[destination.get_theme_font_size("font_size"), title.get_theme_font_size("font_size"),
             binding.get_theme_font_size("font_size")]})
-    check(guidance().visible and destination.get_theme_font_size("font_size") == (36 if large else 30),
+    check(guidance().visible and destination.get_theme_font_size("font_size") == 36,
         mark + ": mounted destination and route body size")
     check(objective.get_global_rect().encloses(destination.get_global_rect()) and destination.get_line_count() >= 2
         and destination.get_combined_minimum_size().y <= destination.size.y + 1,
@@ -321,8 +321,8 @@ func field_type_sample(mark: String, large: bool) -> void:
     check(footer.is_visible_in_tree() and shortcut.is_visible_in_tree() and viewport.encloses(footer.get_global_rect())
         and footer.get_global_rect().encloses(shortcut.get_global_rect())
         and not objective.get_global_rect().intersects(footer.get_global_rect()), mark + ": guidance and footer stay disjoint")
-    check(title.get_theme_font_size("font_size") == (36 if large else 24)
-        and binding.get_theme_font_size("font_size") == (29 if large else 24)
+    check(title.get_theme_font_size("font_size") == 36
+        and binding.get_theme_font_size("font_size") == 29
         and not binding.get_global_rect().intersects(title.get_global_rect()), mark + ": separate Menu title and binding")
 
 func click_field_shortcut() -> void:
@@ -353,22 +353,20 @@ func type_shortcut() -> void:
     check(state().canWaitAtInput and not state().partyStatus.visible and not state().fieldMenu.visible,
         "Member and command Back return to usable field")
 
-func type_settings(on: bool, commit: bool, chinese: bool = false) -> void:
+func type_language(commit: bool) -> void:
     await reading_input("menu")
     await choose_system_action("Settings")
     check(not settings().is_empty(), "Ordinary field Settings opens")
     if settings().is_empty(): return
-    if chinese:
-        await select_setting("language"); await reading_input("confirm")
-        check(settings().draft.Language == "zh-CN", "Display draft selects Simplified Chinese")
-    await select_setting("large-text"); await reading_input("confirm")
-    check(settings().draft.LargeText == on and applied().LargeText != on, "Draft keeps the applied reading size")
+    await select_setting("language"); await reading_input("confirm")
+    check(settings().draft.Language == "zh-CN" and applied().Language == "en",
+        "Draft locale leaves the installed language intact")
     if commit:
         await select_setting("apply"); await reading_input("confirm")
     else: await cancel_settings()
     check(settings().is_empty() and selected_menu() == "Settings", "Settings returns to its launching row")
     await reading_input("cancel")
-    check(applied().LargeText == (on if commit else not on), "Apply or Cancel publishes the correct size")
+    check(applied().Language == ("zh-CN" if commit else "en"), "Apply or Cancel preserves the expected locale")
 
 func search_node(node: Control) -> Dictionary:
     return {"path":str(node.get_path()),"id":str(node.get_instance_id()),
@@ -469,29 +467,18 @@ func field_reading() -> void:
             root.size = client
             await process_frame
             check(DisplayServer.window_get_size(root.get_window_id()) == client, "Actual resized client " + str(client))
-            field_type_sample("first-frame-" + str(client), true)
+            field_type_sample("first-frame-" + str(client))
             await frames(4)
         await type_shortcut()
         var initial := FileAccess.get_file_as_bytes(preference_path)
-        await type_settings(false, false)
+        await type_language(false)
         check(FileAccess.get_file_as_bytes(preference_path) == initial, "Cancelled draft preserves preference bytes")
-        field_type_sample("cancelled-on", true)
-        await type_settings(false, true)
-        field_type_sample("applied-off", false)
-        await type_settings(true, true, true)
-        field_type_sample("applied-chinese-on", true)
-    elif applied().Language == "en":
+        field_type_sample("cancelled-language")
+    if applied().Language == "en":
         var before := state()
-        var initial := FileAccess.get_file_as_bytes(preference_path)
-        await type_settings(false, false)
-        check(FileAccess.get_file_as_bytes(preference_path) == initial, "Cancel preserves installed bytes")
+        await type_language(true)
         if not failures.is_empty(): return
-        await type_settings(false, true)
-        if not failures.is_empty(): return
-        field_type_sample("search-off", false)
-        if not failures.is_empty(): return
-        await type_settings(true, true, true)
-        if not failures.is_empty(): return
+        field_type_sample("applied-chinese")
         var after := state()
         check(after.sessionId == before.sessionId and after.flags == before.flags and after.wait == before.wait
             and after.token == before.token, "Display Apply preserves the controlling session, flags and wait")
@@ -499,9 +486,9 @@ func field_reading() -> void:
         await frames()
         check(DisplayServer.window_get_size(root.get_window_id()) == Vector2i(1600,900),
             "Search uses the native 1600x900 client")
-    var admitted: bool = applied().Language == "zh-CN" and applied().LargeText \
+    var admitted: bool = applied().Language == "zh-CN" \
         and not state().flags.any(func(flag): return int(flag) == 128)
-    check(admitted, "Installed Chinese Large Text and unchanged pot receipt")
+    check(admitted, "Installed Chinese and unchanged pot receipt")
     if not admitted or not failures.is_empty(): return
     for direction in ["left","down","left","left","left","down","down","right","right","right","right","down"]:
         await reading_input(direction)

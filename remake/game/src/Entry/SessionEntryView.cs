@@ -74,15 +74,7 @@ public sealed partial class SessionEntryView : Control
                 input is InputEventMouseMotion { Device: >= 0 } motion && motion.Relative.Length() >= 4) Select(selected); };
             actions.AddChild(button); StoryTheme.EntryChoice(button); _buttons.Add(button);
         }
-        _dialogue.Hint.ThemeTypeVariation = ReadingSize.HintRole;
-        ReadingSize.Follow(this, large =>
-        {
-            StoryTheme.ConfigureEntryReading(Theme, large);
-            // A fixed entry region uses its own theme instead of the field/battle subscription.
-            ReadingSize.Configure(_dialogue.Theme, large, bodyLabels: true);
-            _hint.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
-            RefreshHint();
-        });
+        RefreshHint();
         string operation = "load title/Witch presentation (SF2_PRIVATE_ENTRY_CONTENT)";
         try
         {

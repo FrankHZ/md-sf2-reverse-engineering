@@ -92,7 +92,7 @@ func party_flow(is_zh: bool) -> void:
     if not check(party.visible and party.focusPane == 2 and party.layout.itemSlot == 0, "Member / Items opens slot 1"):
         return
     var layout: Dictionary = party.layout
-    var body_size := SettingsNav.reading_size(host, 30, 36)
+    var body_size := SettingsNav.BODY_SIZE
     description("party weapon", layout.description, layout.rect, [layout.items.rect, party.hintRect],
         "装备后" if is_zh else "When equipped", body_size)
     var item_area: Dictionary = layout.items.rect
@@ -252,7 +252,7 @@ func battle_flow(is_zh: bool) -> void:
     if not check(menu.page == "Items" and menu.layout.rows.size() == 4, "four battle item slots"):
         return
     var layout: Dictionary = menu.layout
-    var body_size := SettingsNav.reading_size(host, 30, 36)
+    var body_size := SettingsNav.BODY_SIZE
     description("battle weapon", layout.reader, layout.description,
         [layout.list, layout.actor], "装备后" if is_zh else "When equipped", body_size)
     await press(KEY_DOWN)
@@ -320,20 +320,15 @@ func choose_purpose_system_row(id: String) -> bool:
         await mapped("down")
     return check(false, "system " + id + " selected")
 
-func change_purpose_settings(language: bool, size: bool) -> bool:
+func change_purpose_language() -> bool:
     if not await choose_purpose_system_row("Settings"):
         return false
     var settings := host.find_child("SettingsView", true, false)
     if not check(settings != null, "Settings opens from exploration"):
         return false
-    if language:
-        if not check(await SettingsNav.setting(settings, "language"), "focus language"):
-            return false
-        await mapped("confirm")
-    if size:
-        if not check(await SettingsNav.setting(settings, "large-text"), "focus text size"):
-            return false
-        await mapped("confirm")
+    if not check(await SettingsNav.setting(settings, "language"), "focus language"):
+        return false
+    await mapped("confirm")
     await mapped("cancel")
     if not check(await SettingsNav.row(settings, "apply"), "focus Apply"):
         return false
@@ -344,17 +339,14 @@ func change_purpose_settings(language: bool, size: bool) -> bool:
     return true
 
 func purpose_matrix() -> void:
-    for pair in [["en", 30], ["en", 36], ["zh-CN", 36], ["zh-CN", 30]]:
+    for language in ["en", "zh-CN"]:
         var settings: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
-        var toggle_language: bool = settings.applied.Language != pair[0]
-        var toggle_size: bool = settings.applied.LargeText != (pair[1] == 36)
-        if (toggle_language or toggle_size) and not await change_purpose_settings(toggle_language, toggle_size):
+        if settings.applied.Language != language and not await change_purpose_language():
             return
         settings = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
-        if not check(settings.applied.Language == pair[0] and SettingsNav.reading_size(host, 30, 36) == pair[1],
-                "applied language and reading size"):
+        if not check(settings.applied.Language == language, "Installed language"):
             return
-        if not await purpose_inventory(pair[0] == "zh-CN", pair[1]):
+        if not await purpose_inventory(language == "zh-CN", SettingsNav.BODY_SIZE):
             return
 
 func purpose_inventory(is_zh: bool, body_size: int) -> bool:

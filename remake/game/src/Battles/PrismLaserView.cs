@@ -13,18 +13,11 @@ internal sealed partial class PrismLaserView : Node2D
     private BattleSceneState? _scene;
     private EngineBattleState? _battle;
     private double _elapsed;
-    private bool _largeText;
     internal Label Caption { get; } = new() { Name = "PrismCaption", Visible = false,
         MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center };
-    internal void SetReadingSize(bool large)
-    {
-        _largeText = large;
-        RefreshCaption();
-        QueueRedraw();
-    }
     internal void RefreshCaption()
     {
-        Caption.Visible = _largeText && IsVisibleInTree();
+        Caption.Visible = IsVisibleInTree();
         if (Caption.Visible)
             Caption.Text = GameText.Get(Stage switch
             {
@@ -71,7 +64,6 @@ internal sealed partial class PrismLaserView : Node2D
             if (_scene.ReactionTarget == id && _scene.Phase is BattleScenePhase.Reaction or BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage)
                 DrawArc(point, 7, 0, Mathf.Tau, 24, Colors.White, 1);
         }
-        if (!_largeText) DrawString(ThemeDB.FallbackFont, new(8, 55), $"PRISM LASER  {Stage.ToUpperInvariant()}", fontSize: 9, modulate: new Color("cf8fff"));
     }
     internal object Observe() => new
     {

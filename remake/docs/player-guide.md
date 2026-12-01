@@ -145,7 +145,7 @@ category) and root **Reset all settings**.
 
 | Settings Category | Currently implemented options |
 | --- | --- |
-| **Display & text** | **Language** (`English` / `简体中文`) · **Graphics** (`Original` / `HD`, where HD art is installed) · **Text mode** (`Instant` / `Gradual`) · **Text speed** (`1`–`240` chars/sec) · **Large text mode** (**On by default**; Off restores standard sizing) |
+| **Display & text** | **Language** (`English` / `简体中文`) · **Graphics** (`Original` / `HD`, where HD art is installed) · **Text mode** (`Instant` / `Gradual`) · **Text speed** (`1`–`240` chars/sec) |
 | **Gameplay aids** | **Reduced flash** (`On`/`Off`) · **Modern guidance** (**On by default** — displays non-spoiler current objective text in supported pre-voyage free-control areas and highlights unclaimed field pickups with subtle glints) · **Hold speed** (`1.5×` / `2×` / `2.5×` / `3×`, default `1.5×`, activated by holding `Shift`) · **Run in background** (`Off` by default — when Off, losing focus pauses time and audio) |
 | **Controls** | **Confirm / Cancel** (`Standard` / `Swapped`) · **Change controls** (live key & gamepad capture for all 17 actions; Cancel must keep one key and one gamepad input separate from Menu) · **Controls Help** (displays currently installed bindings and Hold speed) |
 | **Audio** | Independent volume sliders (`0%`–`100%` in 10% steps; pressing Confirm at `100%` jumps straight to `0%`): **Music**, **System & exploration effects**, and **Battle effects** |

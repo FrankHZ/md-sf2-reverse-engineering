@@ -48,11 +48,7 @@ public sealed partial class GameRoot
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             FocusMode = Control.FocusModeEnum.None, MouseFilter = Control.MouseFilterEnum.Ignore };
         owner.Surface.AddChild(owner.LoadingLabel); owner.Surface.AddChild(owner.Skip); _hostUi.AddChild(owner.Surface);
-        UI.ReadingSize.Follow(owner.Surface, large =>
-        {
-            UI.StoryTheme.ConfigureEntryReading(owner.Surface.Theme, large);
-            ArrangeOpeningSkip(owner, large);
-        });
+        ArrangeOpeningSkip(owner);
         owner.Pointer.Suspend(); DisarmInput();
         owner.Loading = Task.Run(() => OpeningSequenceReader.Read(selected, _openingAct));
         // Cancelled owners have no Godot continuation. Observe faults even after disposal.
@@ -64,13 +60,13 @@ public sealed partial class GameRoot
     {
         if (_opening is not { } owner) return;
         owner.Skip.Text = GameText.Get("opening.skip", _input!.CompactHint(GameAction.Equipment));
-        ArrangeOpeningSkip(owner, LargeTextEnabled);
+        ArrangeOpeningSkip(owner);
     }
 
-    private static void ArrangeOpeningSkip(OpeningOwner owner, bool large)
+    private static void ArrangeOpeningSkip(OpeningOwner owner)
     {
         // Preserve the right inset and give editing/remapping room to wrap the active caption.
-        int width = large ? 600 : 370;
+        const int width = 600;
         owner.Skip.CustomMaximumSize = new(width, -1);
         owner.Skip.Position = new(1880 - width, 32);
         owner.Skip.Size = new(width, 64);

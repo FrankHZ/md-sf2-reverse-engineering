@@ -12,7 +12,7 @@ func inside(r: Dictionary) -> bool:
     return within(r,state().viewport)
 
 func card_geometry(card: Dictionary, label: String) -> bool:
-    var body_size := SettingsNav.reading_size(host, 30, 36) if card.decisionHeader else 30
+    var body_size := SettingsNav.BODY_SIZE
     if not expect(card.visible and card.frame and inside(card.rect),label+": framed live card fits"): return false
     if not expect(not card.name.is_empty() and card.nameFontSize == body_size and within(card.nameRect,card.rect)
             and card.nameVisibleLines == card.nameLines,label+": complete name fits at body size"): return false
@@ -85,7 +85,7 @@ func header_geometry(label: String) -> bool:
         if row.visible and not expect(within(row.rect,layout.description),label+": target controls contained"): return false
     if not expect(inside(layout.description),label+": actual footer fits viewport"): return false
     var hint := view.find_child("DescriptionPanel",true,false).find_child("Help",true,false) as Label
-    if not expect(hint.is_visible_in_tree() and hint.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 29),
+    if not expect(hint.is_visible_in_tree() and hint.get_theme_font_size("font_size") == SettingsNav.HINT_SIZE,
             label+": operating help uses the hint size"): return false
     var entry := host.find_child("SystemMenuEntry",true,false) as Control
     return expect(disjoint(card.rect,control_rect(entry)) and disjoint(layout.description,control_rect(entry)),label+": host entry remains separate")

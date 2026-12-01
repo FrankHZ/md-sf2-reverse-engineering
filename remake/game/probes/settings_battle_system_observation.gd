@@ -37,16 +37,13 @@ func settings_layout(ids: Array) -> Array:
     for id in ids: measured.append((find("Setting_" + id) as Button).get_global_rect())
     return measured
 
-func settings_body_size() -> int:
-    return 36 if mounted().applied.LargeText else 30
-
 func check_display_layout(locale: String) -> void:
     await go_setting("display")
     var ids := ["language", "graphics", "text", "speed"]
     var shown := settings_layout(ids)
     var message := find("SettingsMessage") as Label
     check(settings().locale == locale and settings().focus == "language" and message.visible
-        and message.get_theme_font_size("font_size") == settings_body_size(), locale + " description uses fixed reading text")
+        and message.get_theme_font_size("font_size") == Nav.BODY_SIZE, locale + " description uses fixed reading text")
     for i in range(3): await Nav.tap(self, "down")
     check(settings().focus == "speed" and not message.visible and settings_layout(ids) == shown,
         locale + " switching to a row without a description preserves positions and row scroll")
@@ -263,50 +260,93 @@ func layout_error() -> void:
     await Nav.tap(self, "confirm")
     var message := find("SettingsMessage") as Label
     check("changed outside" in message.text and message.is_visible_in_tree()
-        and message.get_theme_font_size("font_size") == settings_body_size(), "real storage refusal appears in details at normal font size")
+        and message.get_theme_font_size("font_size") == Nav.BODY_SIZE, "real storage refusal appears in details at normal font size")
     check(settings().focus == "apply" and settings_layout(ids) == shown and mounted().applied.Language == "en"
         and bytes(prefs) == before and battle_state() == paused, "refusal keeps actions, focus, row scroll, preferences and battle")
     await back(); await back()
     check(find("SettingsView") == null and find("SystemMenuView") == null, "Cancel and Resume remain usable after refusal")
 
-# Run large-text then large-text-restart in two processes sharing one disposable namespace.
-func reading_size(restart_off: bool) -> void:
+# Apply through the ordinary UI, then rerun in a new process using the same namespace.
+func fixed_reading(restart: bool) -> void:
     var before := bytes(prefs)
-    var initial := not restart_off
-    check(mounted().applied.LargeText == initial, "cold host loads expected reading size")
+    var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(prefs))
+    var applied: Dictionary = mounted().applied
+    check(stored.get("formatVersion") == 1 and stored.has("largeText") != restart
+        and (restart or stored.get("largeText") == false), "Expected format-1 starting bytes")
+    check(applied.MusicVolume == 57 and applied.Bindings.accelerate.Keys == ["Q"]
+        and applied.RunInBackground and applied.ReducedFlash == restart, "Cold load preserves the selected controls and preferences")
+    check(not applied.has("LargeText") and bytes(prefs) == before, "Cold load leaves the file and has no reading switch")
     if not await open_general(): return
     await activate("display")
-    var row := find("Setting_large-text") as Button
-    var expected_font := 36 if initial else 30
-    check(row != null and row.get_theme_font_size("font_size") == expected_font, "installed size shapes the real settings row")
-    if row == null: return
-    var caption := row.text
-    await activate("large-text")
-    check(settings().draft.LargeText != initial and row.text != caption and settings().applied.LargeText == initial, "toggle stages and relabels only the draft")
-    await back(); await back()
-    check(bytes(prefs) == before and mounted().applied.LargeText == initial, "Cancel retains bytes and installed size")
-    await back()
-    if not await open_general(): return
-    await activate("display")
-    if restart_off:
+    var language := find("Setting_language") as Button
+    var hint := find("SettingsHint") as Label
+    check(not "large-text" in settings().rows and language.get_theme_font_size("font_size") == Nav.BODY_SIZE
+        and hint.get_theme_font_size("font_size") == Nav.HINT_SIZE, "Display uses fixed body and hint roles")
+    if not restart:
+        var focus: Variant = settings().focus
+        var screen := root.current_screen
+        var usable := DisplayServer.screen_get_usable_rect(screen).size - (root.get_size_with_decorations() - root.size)
+        var near_4k := Vector2i(mini(3800, usable.x), mini(2100, usable.y))
+        check(near_4k.x >= 3200 and near_4k.y >= 1800, "Usable Windows client supports near 4K")
+        for client in [Vector2i(1600, 900), near_4k, Vector2i(1920, 1080)]:
+            root.size = client
+            await frames(1)
+            var first_frame_focus: Variant = settings().get("focus")
+            await frames(6)
+            var actual := DisplayServer.window_get_size(root.get_window_id())
+            var dpi := DisplayServer.screen_get_dpi(root.current_screen)
+            var panel := find("SettingsWindow") as Control
+            samples.append({"client": [actual.x, actual.y], "dpi": dpi,
+                "logical": rect(root.get_visible_rect()), "panel": rect(panel.get_global_rect()),
+                "firstFrameFocus": first_frame_focus, "body": language.get_theme_font_size("font_size"),
+                "hint": hint.get_theme_font_size("font_size")})
+            check(actual == client and dpi > 0 and first_frame_focus == focus and settings().focus == focus
+                and root.get_visible_rect().grow(1).encloses(panel.get_global_rect()),
+                "Open Display preserves client geometry and focus at " + str(client))
         await activate("reset-page")
-        check(settings().draft.LargeText and not settings().applied.LargeText, "display reset stages on")
-        await activate("large-text")
-        await back(); await activate("reset-page")
-        check(settings().draft.LargeText and settings().reset, "whole reset stages on")
-    else:
-        await activate("large-text"); await back()
-    await activate("apply")
-    check(settings().is_empty() and mounted().applied.LargeText == restart_off, "Apply publishes the setting")
-    var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(prefs))
-    check(saved.get("largeText") == restart_off, "ordinary preferences persist the explicit boolean")
-    await back(); await frames(5)
+    await key(KEY_X)
+    if not restart:
+        await activate("reset-page")
+        check(settings().reset, "Whole reset stages defaults")
+    await key(KEY_X)
+    check(settings().is_empty() and bytes(prefs) == before and mounted().applied == applied,
+        "Cancel keeps the original bytes and installed settings")
+    if not restart:
+        await key(KEY_X)
+        if not await open_general(): return
+        await go_setting("flash")
+        await key(KEY_X)
+        await activate("apply")
+        check(settings().is_empty() and selected_menu() == "Settings" and mounted().applied.ReducedFlash,
+            "Ordinary Apply publishes the draft and returns to System")
+        var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(prefs))
+        check(not saved.has("largeText") and saved.formatVersion == 1 and saved.reducedFlash,
+            "Ordinary Apply writes canonical format 1")
+        check(saved.musicVolume == stored.musicVolume and saved.bindings == stored.bindings
+            and saved.runInBackground == stored.runInBackground, "Apply retains unrelated preferences and bindings")
+    await key(KEY_X)
     var card := find("ActorCard").find_child("CharacterName", true, false) as Label
-    check(card.is_visible_in_tree() and card.get_theme_font_size("font_size") == (36 if restart_off else 30), "retained battle card reflows on Apply")
+    check(card.is_visible_in_tree() and card.get_theme_font_size("font_size") == Nav.BODY_SIZE,
+        "Returning from Settings exposes the fixed-size battle card")
+    # Stone Court places an enemy immediately to the right of the acting Swordsman.
+    var cell: Variant = state().get("previewY")
+    await Nav.tap(self, "down")
+    for frame in range(120):
+        if state().get("previewY") != cell or state().get("failure") != null: break
+        await frames(1)
+    samples.append({"previewYBefore": cell, "previewYAfter": state().get("previewY"),
+        "stage": state().get("stage"), "failure": state().get("failure"), "sceneError": state().get("scene", {}).get("error")})
+    check(state().get("previewY") != null and state().get("previewY") == cell + 1,
+        "Fresh input reaches the resumed battle")
+    var peak := int(observation(host, "ReadEntryPreparationObservationJson").get("peakWorkingSet", 0))
+    samples.append({"peakWorkingSet": peak})
+    check(peak > 0 and peak < 3 * 1024 * 1024 * 1024, "Native working set below 3 GiB")
 
 func run() -> void:
     var save_namespace := OS.get_environment("SF2_SAVE_NAMESPACE")
-    var prefix := "issue2391-" if case_name.begins_with("large-text") else "issue2017-"
+    var fixed := case_name.begins_with("fixed-reading")
+    var prefix := "issue2457-" if fixed else "issue2017-"
+    if fixed and DisplayServer.get_name() == "headless": quit(2); return
     if output.is_empty() or not save_namespace.begins_with(prefix): quit(2); return
     prefs = OS.get_environment("SF2_SAVE_ROOT").path_join(save_namespace).path_join("sf2-preferences/input.json")
     root.size = Vector2i(1920,1080)
@@ -317,13 +357,14 @@ func run() -> void:
     check(state().get("stage") == "Movement" and state().get("failure") == null, "authored Stone Court reaches a real player turn")
     if failures.is_empty():
         match case_name:
-            "large-text", "large-text-restart": await reading_size(case_name == "large-text-restart")
+            "fixed-reading", "fixed-reading-restart": await fixed_reading(case_name == "fixed-reading-restart")
             "native-root": await native_root()
             "transaction": await transaction()
             "restart": await restart()
             "auto-win": await auto_win()
             "layout-error": await layout_error()
             _: check(false, "select a supported observation case")
-    check(state().get("failure") == null and state().get("scene", {}).get("error") == null, "no battle adapter error")
+    check(state().get("failure") == null and state().get("scene", {}).get("error") == null,
+        "no battle adapter error: " + str(state().get("failure")) + " / " + str(state().get("scene", {}).get("error")))
     root.remove_child(host); host.queue_free(); await frames(2)
     finish()

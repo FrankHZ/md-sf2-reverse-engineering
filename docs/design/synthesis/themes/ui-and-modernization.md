@@ -131,10 +131,9 @@ rule:
   keyboard key and one gamepad input separate from System Menu so the field Adventure menu and
   battle inspection stay reachable). Mouse supports hover highlight, click-on-release activation,
   right-click Back/Cancel, and wheel scrolling (mouse buttons are not rebindable).
-- **Large text mode (`Settings → Display & text`, On by default):** Increases readability by
-  adapting layouts **per scene**—world dialogue, battle HUD/status cards, party/inventory sheets,
-  and Settings each reflow using their own space—rather than blindly scaling every control by one
-  fixed factor. Shop and Church service lists remain a planned follow-up for Large text sizing.
+- **Fixed reading sizes:** Production UI uses a 36-unit body and 29-unit operation hint across
+  dialogue, battle, member and inventory pages, host menus, Shop and Church. Each presenter
+  wraps and scrolls within its own space. [Shared visual language](../../../../remake/docs/godot/ui-design-language.md#fixed-reading-sizes)
 - **Three separate pacing controls:**
   1. **Hold speed (`Shift`, default `1.5×`, selectable up to `3×`):** Speeds eligible exploration,
      battle, and pre-title automatic opening playback while held and returns to `1×` on release
@@ -161,7 +160,7 @@ rule:
 | **Battle orientation** | Movement Cancel → Free Inspection, unit status cards, terrain readout, and on-demand **Map**. | System Menu → read-only **Battle overview** schematic (`#1543`, unimplemented proposal). |
 | **Town services & storage** | In-world Shops (Buy/Sell/Repair/Deals), Church (Raise/Cure/Promote/Record), and post-Taros Caravan (64-slot Depot). | Near-town remote services shortcut (`#1543`, awaiting product choice); starting-game item depot before Caravan (`#2403`, open). |
 | **Difficulty & New Game** | Protagonist naming and slot management on Witch New Game. | Enemy strategy / difficulty settings in New Game and System Menu (`#2404`, open). |
-| **Readability & Controls** | Default-on per-scene **Large text mode**; 5-page Settings with root **Apply**; live key/pad remapping & Confirm/Cancel swap; Run in background Off by default; bounded accepted fixes for Map6 NPC roof-tile occlusion (`#2437` via `#2447`), paused exploration menu resize redraw (`#2440` via `#2445`), and Ribble post-mayor NPC event switching (`#2442` via `#2444`). | Large text follow-up for Shop/Church service lists; open UI/rendering defect for near-4K maximized top-right Menu hit mismatch (`#2434`); ongoing sea-crossing pacing/camera visual review (`#2406`) and human usability acceptance. |
+| **Readability & Controls** | **36-unit body and 29-unit operation hints**; 5-page Settings with root **Apply**; live key/pad remapping & Confirm/Cancel swap; Run in background Off by default; bounded accepted fixes for Map6 NPC roof-tile occlusion (`#2437` via `#2447`), paused exploration menu resize redraw (`#2440` via `#2445`), and Ribble post-mayor NPC event switching (`#2442` via `#2444`). | Open UI/rendering defect for near-4K maximized top-right Menu hit mismatch (`#2434`); ongoing sea-crossing pacing/camera visual review (`#2406`) and human usability acceptance. |
 
 ## 5. Basis, Boundaries, and Contributor Links
 

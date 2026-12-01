@@ -271,7 +271,7 @@ geometry and errors, followed by independent main-gate review.
 - **States.** Up/Down and pointer motion focus the rows. Confirm or a complete row click
   activates the focused choice. Root return restores its service focus. Refusal and Record
   copy use the body reading role. Bindings use the hint role.
-  [Large text mode](ui-design-language.md#large-text-mode) · [Focus and return](ui-design-language.md#focus-action-and-return)
+  [Reading roles](ui-design-language.md#large-text-mode) · [Focus and return](ui-design-language.md#focus-action-and-return)
 - **Status & evidence.** Implemented. **Confirmed** at the sampled practice and connected
   callers for focus, unsupported promotion, Cancel and separate Record handoff.
   [Church checks](../verification/field-programs.md#church-service-observation) ·
@@ -414,7 +414,7 @@ geometry and errors, followed by independent main-gate review.
 - **States.** Up/Down and pointer motion focus rows. Confirm or a complete click activates one
   choice after release. Left/Right scrolls the active Shop reading region and the visible pack.
   The wheel can scroll the pack under the pointer independently. The footer keeps the mapped
-  instructions separate. [Large text mode](ui-design-language.md#large-text-mode) ·
+  instructions separate. [Reading roles](ui-design-language.md#large-text-mode) ·
   [Focus and return](ui-design-language.md#focus-action-and-return)
 - **Status & evidence.** Implemented. **Confirmed** at the sampled merchant and authored
   boundaries. The central workspace is pending design in
@@ -563,11 +563,10 @@ geometry and errors, followed by independent main-gate review.
 
 ### Field guidance and shared footer (#2457)
 
-**High rigor.** The installed reading preference sets 36 for destinations, routes, return notices,
-scene status and stopped-scene details. The Adventure title uses 36 and its binding uses 29.
-The same 29 applies to field operation instructions and the dialogue footer. Status in the
-dialogue footer reserves measured body space. Off retains 30 for destinations and stopped scenes
-and 24 for the former context copy and shortcut. Guidance measures wrapping with the resolved
+**High rigor.** Destinations, routes, return notices, scene status and stopped-scene details
+use 36. The Adventure title uses 36 and its binding uses 29. The same 29 applies to field
+operation instructions and the dialogue footer. Status in the dialogue footer reserves
+measured body space. Guidance measures wrapping with the resolved
 label font and size. Its existing corner order and exclusions use the resulting panel rectangle.
 The command row continues to own one pointer gesture.
 
@@ -575,9 +574,9 @@ Use the [locked Debug adapter](../development-and-verification.md#locked-net-wor
 [current four-role selection](../content/metadata/selection.json) with an unshown native Windows
 desktop and Dummy audio. Set `SF2_SAVE_ROOT` to a fresh external directory and
 `SF2_SAVE_NAMESPACE` to an `issue2457-*` namespace. Use the
-[host preference format](host-ui.md#reproduce-the-native-observations) with Modern Guidance and
-Large Text On. In the observer, `reading-field` starts in English and publishes Simplified Chinese
-through Apply. `reading-search` starts in Simplified Chinese and exercises only the school Search.
+[host preference format](host-ui.md#reproduce-the-native-observations) with Modern Guidance. The `reading-field` case starts in English, cancels a draft locale
+change and publishes Simplified Chinese through Apply. The `reading-search` case accepts an
+installed Simplified Chinese preference or applies it before taking the school Search route.
 Set `SF2_HOST_UI_CASE` to the case and `SF2_HOST_UI_OUTPUT` to a fresh ignored receipt path.
 
 ```powershell
@@ -592,7 +591,7 @@ with flags 0, 32, 601, 602, 603 and text settings `messageSpeed: 3`, `mouthContr
 `viewSpeed: 0`. The observer opens the actual shortcut from the gap between its two labels.
 The report captures text, measured rectangles, actual client size and logical viewport.
 
-**Confirmed, bounded native.** On showed 36/36/29 for objective, Adventure title and binding.
+**Confirmed in the earlier dual-size native run.** On showed 36/36/29 for objective, Adventure title and binding.
 The first-frame objective and shortcut remained inside their respective frames. The English and
 Simplified Chinese castle objective and route each used three lines at 36. The shortcut accepted
 a gap click in the resized non-16:9 client. The objective cleared the open command rectangle.
@@ -642,9 +641,8 @@ record gives the separate authored choice and stopped-field results and their re
 Build the locked Debug adapter and use an imported Godot project. Load the worktree input
 configuration, create a disposable external save directory per run, and set
 `SF2_SAVE_ROOT` and `SF2_SAVE_NAMESPACE` before launch. Use worker-local app data, TEMP and
-`SF2_FIELD_MENU_OUTPUT`. The field case writes preferences through real Apply, so it needs
-writable isolated storage. Start with defaults for that case. For the Chinese cases, place
-`{"formatVersion":1,"language":"zh-CN","largeText":true,"textMode":"instant","runInBackground":true}`
+`SF2_FIELD_MENU_OUTPUT`. Start with defaults for the field case. For the Chinese cases, place
+`{"formatVersion":1,"language":"zh-CN","textMode":"instant","runInBackground":true}`
 in `<save-root>/<namespace>/sf2-preferences/input.json`. Select the current InputMap bindings.
 
 ```powershell
@@ -657,7 +655,7 @@ $env:SF2_FIELD_MENU_CASE = $caseName
 
 | Case | Launch input | Observed boundary |
 | --- | --- | --- |
-| `field` | `--authored-package` with the [authored preparation variation](../verification/field-programs.md#field-preparation-input-and-transactions). Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Settings draft, Apply Off, persisted Off, reset staged and cancelled, reset applied On. Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
+| `field` | `--authored-package` with the [authored preparation variation](../verification/field-programs.md#field-preparation-input-and-transactions). Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
 | `map26-type` | `--private-campaign-start` with the current [registered Tristan media selection](../content/asset-inventory.md#pre-voyage-package-locations) and a version 1 controlled field start at (4,36), Up. | Route past Church to the Caravan, reserve Join, Depot donor and Item family with real four-slot packs. |
 | `caravan-type-followup` | Same private start at (11,36), Up. | First-open footer height equals the two shaped lines. Give slot, recipient and layered Back keep the pack, custody, flags and gold. Exit dialogue returns to walking and ordinary Quit. |
 
@@ -668,7 +666,7 @@ For the controlled field starts, use the existing campaign admission envelope. S
 `textSettings: {messageSpeed: 3, mouthControl: 0, viewSpeed: 0}`. These are controlled visits
 rather than evidence of how a player arrived.
 
-**Confirmed.** The samples measure mounted 36/29 labels, including shaped character bounds and
+**Confirmed in the earlier service and field observations.** The samples measured mounted 36/29 labels, including shaped character bounds and
 visible lines, separate choice scroll and footer regions, and input routed to actual row rectangles.
 The initial Caravan root allocated a 1,377-unit hint
 rectangle for 89 units of shaped text. The same observation also sent Back once beyond the root.
@@ -678,6 +676,8 @@ ordinary exit.
 **Unknown.** These headless Godot observations use actual control geometry and window dimensions.
 Human readability, physical desktop DPI and device feel remain open. For the Church and Shop parts of this typography observation, see the
 [service reading-size record](../evidence/field-program-verification-records.md#church-and-shop-reading-size-record-2457).
+The [native Settings witness](../verification/host.md#fixed-reading-preference-2457) now owns
+the retired preference, Cancel and ordinary Apply checks.
 
 ### Reproduce four-slot capacity and accounting
 

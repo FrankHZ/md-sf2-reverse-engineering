@@ -14,7 +14,6 @@ internal sealed partial class CompactCommandList : Control
     private int _hovered = -1;
     private bool _pressed;
     internal float RequestedHeight { get; private set; }
-    internal int CaptionSize { get; init; } = 30;
     internal bool DrawActionSurfaces { get; init; }
     internal Action InvalidatePointer { get; set; } = () => { };
 
@@ -33,8 +32,6 @@ internal sealed partial class CompactCommandList : Control
                 VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
             var marker = new Label { Text = "›", VerticalAlignment = VerticalAlignment.Center,
                 MouseFilter = MouseFilterEnum.Ignore };
-            label.ThemeTypeVariation = ReadingSize.Role(CaptionSize);
-            marker.ThemeTypeVariation = ReadingSize.Role(30);
             // Buttons with a separate caption already hide their internal label and
             // retain their existing short focus emphasis in the row.
             _icons[i].IconOnly = !_icons[i].CaptionBeside;

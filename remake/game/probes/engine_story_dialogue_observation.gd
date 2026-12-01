@@ -39,7 +39,7 @@ func rect(d: Dictionary) -> Rect2:
 
 func layout(s: Dictionary) -> bool:
     var p: Dictionary = s.dialoguePanel if s.has("dialoguePanel") else s.story.panel
-    if not check(p.fontSize == SettingsNav.reading_size(host, 30, 36) and p.visible, "Visible dialogue at the installed reading size"): return false
+    if not check(p.fontSize == SettingsNav.BODY_SIZE and p.visible, "Visible dialogue at the installed reading size"): return false
     if not check(Rect2(32,32,1856,1016).encloses(rect(p.panel)), "Panel inside safe area"): return false
     if not check(rect(p.panel).encloses(rect(p.body)) and rect(p.panel).encloses(rect(p.hintRect)), "Body and hint inside panel"): return false
     if not check(not rect(p.body).intersects(rect(p.hintRect)), "Body clear of hint"): return false
@@ -169,7 +169,6 @@ func field_reader() -> void:
     var client := native_reading_sample(self, "reader-native")
     samples.append(client)
     if not check(client.valid and client.focused and client.client == [1920,1080], "Focused native 1920x1080 client"): return
-    if not check(SettingsNav.reading_size(host, 30, 36) == 36, "Large Text On is installed"): return
     var keys := {"confirm":KEY_ENTER,"cancel":KEY_ESCAPE,"right":KEY_RIGHT,"left":KEY_LEFT,"up":KEY_UP,"down":KEY_DOWN}
     for action in keys:
         var event := InputEventKey.new()
@@ -273,7 +272,6 @@ func remaining_reader() -> void:
     var client := native_reading_sample(self, "reader-native")
     samples.append(client)
     if not check(client.valid and client.focused and client.client == [1920,1080], "Focused native 1920x1080 client"): return
-    if not check(SettingsNav.reading_size(host, 30, 36) == 36, "Large Text On is installed"): return
     var input := native_input_sample(self, host, {"confirm":KEY_ENTER,"cancel":KEY_X,
         "right":KEY_RIGHT,"left":KEY_LEFT,"up":KEY_UP,"down":KEY_DOWN})
     samples.append(input)

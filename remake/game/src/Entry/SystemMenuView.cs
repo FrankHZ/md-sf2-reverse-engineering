@@ -16,7 +16,6 @@ internal sealed partial class SystemMenuView : Control
     private readonly MenuPointer _pointer = new();
     private Action[] _actions = [];
     private Label _title = null!, _hint = null!, _padNotice = null!;
-    private bool _largeText;
     private PanelContainer _panel = null!;
     private ScrollContainer _scroll = null!;
     private int _selected = 2;
@@ -26,7 +25,9 @@ internal sealed partial class SystemMenuView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true);
         var shade = new ColorRect { Color = new("051225b8"), MouseFilter = MouseFilterEnum.Ignore };
         shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade);
-        _panel = new PanelContainer { Name = "SystemMenuWindow", MouseFilter = MouseFilterEnum.Ignore }; AddChild(_panel);
+        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(center); center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _panel = new PanelContainer { Name = "SystemMenuWindow", MouseFilter = MouseFilterEnum.Ignore }; center.AddChild(_panel);
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 8); _panel.AddChild(column);
         _title = new Label { Name = "SystemMenuTitle", HorizontalAlignment = HorizontalAlignment.Center };
@@ -55,20 +56,11 @@ internal sealed partial class SystemMenuView : Control
             rows.AddChild(reason); _reasons.Add(reason);
         }
         _hint = new Label { Name = "SystemMenuHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = ReadingSize.HintRole; column.AddChild(_hint);
+        _hint.ThemeTypeVariation = StoryTheme.HintRole; column.AddChild(_hint);
         _padNotice = new Label { Name = "SystemMenuPadNotice", AutowrapMode = TextServer.AutowrapMode.WordSmart,
             MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         rows.AddChild(_padNotice);
-        ReadingSize.Follow(this, large =>
-        {
-            _largeText = large;
-            StoryTheme.ConfigureEntryReading(Theme, large);
-            StoryTheme.ConfigureEntryReading(rows.Theme, large);
-            _title.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 34);
-            foreach (var text in _groups.Concat(_reasons))
-                text.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
-            RefreshInputHints();
-        });
+        RefreshInputHints();
         Resized += Arrange; Arrange();
         GetWindow().SizeChanged += SuspendPointer;
     }
@@ -76,8 +68,8 @@ internal sealed partial class SystemMenuView : Control
     private void Arrange()
     {
         _pointer.Suspend();
-        _panel.Size = new(Math.Min(800, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
-        _panel.Position = (Size - _panel.Size) / 2;
+        // Let the container shrink again after the footer wraps at the assigned width.
+        _panel.CustomMinimumSize = new(Math.Min(800, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
     }
 
     internal void Present(bool save, string saveReason, bool settings, bool newGame,
@@ -103,10 +95,9 @@ internal sealed partial class SystemMenuView : Control
         _hint.Text = GameText.Get("system.hint", Input.CompactHint(GameAction.Menu),
             Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
         if (_scroll.GetVScrollBar().Visible) _hint.Text += "\n" + GameText.Get("host.menu-reading", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right));
-        _padNotice.Visible = _largeText && !Input.MenuPadAvailable;
+        _padNotice.Visible = !Input.MenuPadAvailable;
         if (Input.MenuPadAvailable) return;
-        if (_largeText) _padNotice.Text = GameText.Get("system.no-pad");
-        else _hint.Text += "\n" + GameText.Get("system.no-pad");
+        _padNotice.Text = GameText.Get("system.no-pad");
     }
     private void Select(int index)
     {

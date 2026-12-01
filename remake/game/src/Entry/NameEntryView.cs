@@ -39,12 +39,7 @@ internal sealed partial class NameEntryView : Control
         _use = AddAction("UseName", "name.use", Finish);
         var hint = new Label { Name = "NameHint", Text = GameText.Get(Back is null ? "name.confirm-hint" : "name.hint"),
             AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
-        hint.ThemeTypeVariation = ReadingSize.HintRole; layout.AddChild(hint);
-        ReadingSize.Follow(this, large =>
-        {
-            StoryTheme.ConfigureEntryReading(Theme, large);
-            title.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 32);
-        });
+        hint.ThemeTypeVariation = StoryTheme.HintRole; layout.AddChild(hint);
         Validate(); FocusEditor(); _edit.SelectAll();
         GetWindow().FocusEntered += FocusEditor;
 

@@ -23,11 +23,10 @@ internal sealed partial class BattleInspectionView : Control
     private readonly Label _hint = new() { Name = "Instructions", AutowrapMode = TextServer.AutowrapMode.WordSmart,
         SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _optionsTitle = new() { Name = "OptionsTitle", MouseFilter = MouseFilterEnum.Ignore };
-    private bool _largeText;
     private readonly Button _back = new() { Name = "Back", FocusMode = FocusModeEnum.None,
         SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
     private readonly BattleOverviewView _overview = new() { Name = "Overview" };
-    private readonly MemberPageView _memberPage = new() { Name = "Members", UseBodyLabels = true };
+    private readonly MemberPageView _memberPage = new() { Name = "Members" };
     private BattleMemberSnapshot? _members;
     private readonly BattleInspectionOptions _options = new() { Name = "Options" };
     private readonly BattleTerrainPanel _terrainPanel = new() { Name = "TerrainPanel" };
@@ -71,15 +70,10 @@ internal sealed partial class BattleInspectionView : Control
         copy.AddThemeConstantOverride("separation", 0);
         _footer.AddChild(instructions); instructions.AddChild(copy); instructions.AddChild(_back);
         copy.AddChild(_optionsTitle); copy.AddChild(_hint);
-        _hint.ThemeTypeVariation = ReadingSize.HintRole;
+        _hint.ThemeTypeVariation = StoryTheme.HintRole;
         _back.Theme = StoryTheme.CreateEntry();
-        ReadingSize.Follow(this, large =>
-        {
-            _largeText = large;
-            ReadingSize.Configure(Theme, large, bodyLabels: true);
-            _back.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeHintSize : StoryTheme.HintSize);
-            Project();
-        });
+        _back.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize);
+        Project();
         _back.ItemRectChanged += _pointer.Cancel;
         _options.InvalidatePointer = _pointer.Cancel;
         _hover.MinimumSizeChanged += () => { if (Active) ArrangeHover(_map.CellRect(_cursor)); };
@@ -288,7 +282,7 @@ internal sealed partial class BattleInspectionView : Control
         {
             message = GameText.Get("battle.inspect.options", up, down, a, c);
             // Both installed locales put the title before the first action separator.
-            if (_largeText && message.Split(" · ", 2) is [string title, string controls])
+            if (message.Split(" · ", 2) is [string title, string controls])
             {
                 _optionsTitle.Text = title;
                 _optionsTitle.Show();
@@ -318,7 +312,7 @@ internal sealed partial class BattleInspectionView : Control
             + " · " + GameText.Get(_page == "Cursor" ? "battle.inspect.return-movement" : "battle.back");
         _back.Visible = _page is "Full" or "Cursor";
         if (!_back.Visible) _hint.Text += "\n" + _back.Text;
-        _footer.Size = new(Mathf.Min(1040, size.X - 2 * StoryTheme.GameplayInset), _largeText && _optionsTitle.Visible ? 150 : 100);
+        _footer.Size = new(Mathf.Min(1040, size.X - 2 * StoryTheme.GameplayInset), _optionsTitle.Visible ? 150 : 100);
         _footer.Position = new((size.X - _footer.Size.X) / 2, size.Y - StoryTheme.GameplayInset - _footer.Size.Y);
     }
     private void PresentMembers()

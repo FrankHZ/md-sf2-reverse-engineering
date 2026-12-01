@@ -44,12 +44,11 @@ func reading_window(expected: Vector2i) -> bool:
     return check(handle != 0 and client == expected and root.get_visible_rect().has_area(),
         "Actual native client %s, expected %s" % [client,expected])
 
-func reading_label(scope: Node, name_: String, standard: int, large: int,
+func reading_label(scope: Node, name_: String, expected: int,
         region := Rect2(), clip := false) -> bool:
     if not check(scope != null and is_instance_valid(scope), "Active owner for " + name_): return false
     var label := scope.find_child(name_, true, false) as Control
     if not check(label != null and label.is_visible_in_tree(), "Mounted label under %s: %s" % [scope.name,name_]): return false
-    var expected := ReadingNav.reading_size(host, standard, large)
     var bounds := label.get_global_rect()
     var glyphs := Rect2()
     var complete := true
@@ -76,13 +75,13 @@ func reading_label(scope: Node, name_: String, standard: int, large: int,
 
 func reading_card(card: Control) -> bool:
     var box := card.get_global_rect()
-    if not reading_label(card,"CharacterName",30,36,box): return false
+    if not reading_label(card,"CharacterName",ReadingNav.BODY_SIZE,box): return false
     var role := card.find_child("ClassLevel",true,false) as Label
-    if role.is_visible_in_tree() and not reading_label(card,"ClassLevel",30,36,box): return false
+    if role.is_visible_in_tree() and not reading_label(card,"ClassLevel",ReadingNav.BODY_SIZE,box): return false
     for gauge_name in ["HP","MP"]:
         var gauge := card.find_child(gauge_name,true,false)
         for name_ in ["Label","Value"]:
-            if not reading_label(gauge,name_,30,36,box): return false
+            if not reading_label(gauge,name_,ReadingNav.BODY_SIZE,box): return false
     return true
 
 func inspection_reading(label: String) -> bool:
@@ -91,36 +90,34 @@ func inspection_reading(label: String) -> bool:
     var inspection := view.get_node_or_null("BattleUi/Content/Inspection")
     if not check(inspection != null and inspection.is_visible_in_tree(), "Active battle canvas owns Inspection"): return false
     var footer := inspection.get_node("InspectionFooter") as Control
-    if not reading_label(footer,"Instructions",24,29,footer.get_global_rect()): return false
-    if current.footer.backVisible and not reading_label(footer,"Back",24,29,footer.get_global_rect()): return false
+    if not reading_label(footer,"Instructions",ReadingNav.HINT_SIZE,footer.get_global_rect()): return false
+    if current.footer.backVisible and not reading_label(footer,"Back",ReadingNav.HINT_SIZE,footer.get_global_rect()): return false
     match label:
         "cursor":
             var hover := inspection.get_node("HoverCard") as Control
             var terrain := inspection.get_node("TerrainPanel") as Control
-            return reading_card(hover) and reading_label(terrain,"TerrainReading",30,36,terrain.get_global_rect())
+            return reading_card(hover) and reading_label(terrain,"TerrainReading",ReadingNav.BODY_SIZE,terrain.get_global_rect())
         "full":
             var full := inspection.get_node("Details") as Control
-            for field in [["MemberName",32],["Class",24],["MagicTitle",30],["ItemsTitle",30],
-                    ["ATTACK",28],["ATTACKValue",30]]:
-                if not reading_label(full,field[0],field[1],36,full.get_global_rect()): return false
+            for field in ["MemberName", "Class", "MagicTitle", "ItemsTitle", "ATTACK", "ATTACKValue"]:
+                if not reading_label(full,field,ReadingNav.BODY_SIZE,full.get_global_rect()): return false
         "options":
-            if ReadingNav.reading_size(host, 0, 1) == 1:
-                if not reading_label(footer,"OptionsTitle",30,36,footer.get_global_rect()): return false
+            if not reading_label(footer,"OptionsTitle",ReadingNav.BODY_SIZE,footer.get_global_rect()): return false
             var options := inspection.get_node("Options/Commands")
             for i in range(4):
                 var row := options.get_node("Command" + str(i)) as Control
-                if not reading_label(row,"Caption",30,36,row.get_global_rect()): return false
+                if not reading_label(row,"Caption",ReadingNav.BODY_SIZE,row.get_global_rect()): return false
         "map":
             var overview := inspection.get_node("Overview") as Control
             var map_box := overview.get_global_rect()
-            for field in [["Legend",22],["TerrainTitle",20],["KnownUnits",25]]:
-                if not reading_label(overview,field[0],field[1],36,map_box): return false
+            for field in ["Legend", "TerrainTitle", "KnownUnits"]:
+                if not reading_label(overview,field,ReadingNav.BODY_SIZE,map_box): return false
             var terrain := overview.find_child("TerrainLegend",true,false)
             for entry in terrain.get_children():
                 if entry is HBoxContainer and entry.is_visible_in_tree():
-                    if not reading_label(entry,"Class",20,36,map_box): return false
+                    if not reading_label(entry,"Class",ReadingNav.BODY_SIZE,map_box): return false
             var scroll := overview.find_child("KnownScroll",true,false) as Control
-            if not reading_label(scroll,"Unit" + str(int(current.overview.selected)),25,36,scroll.get_global_rect()): return false
+            if not reading_label(scroll,"Unit" + str(int(current.overview.selected)),ReadingNav.BODY_SIZE,scroll.get_global_rect()): return false
     return true
 
 func send_action(action: String, pressed: bool) -> void:
