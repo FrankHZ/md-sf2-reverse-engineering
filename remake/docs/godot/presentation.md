@@ -322,11 +322,17 @@ client of **1600×900**:
 - **States.** More text uses measured expansion or pages with a separate reading cue. A new
   window or span resets reading as its presenter requires. A continuing span or attached
   question can keep its resolved text. Modal cover and a stopped presentation retain the
-  live phase or its failure.
-- **Status & evidence.** Implemented. **Confirmed** for the named field reading, portrait and
-  acknowledgement witnesses. Actual resolved hint size and full glyph fit on shared Search
-  remain **Unknown**. [Current field method](../verification/field-programs.md#ordinary-dialogue-confirm-observation) ·
-  [Field/Search evidence and limits](field-and-shop.md#field-guidance-and-shared-footer-2457)
+  live phase or its failure. The stopped field panel shows the typed diagnostic and the
+  available Menu → Quit route. Confirm and Cancel leave the scene stopped.
+- **Reading sizes.** Large Text On uses 36 logical units for the body, speaker, options and
+  progress or diagnostic text. Operation hints use 29. The shared field reader and stopped
+  panel use 30 for body and 24 for hints with Large Text Off.
+- **Status & evidence.** **Confirmed** for the named field reading, portrait and acknowledgement
+  witnesses, for the active school Search body and dismissal hint, and for the sampled stopped
+  field diagnostic and Quit route.
+  [Field Confirm method](../verification/field-programs.md#ordinary-dialogue-confirm-observation) ·
+  [Native reading size method](../verification/field-programs.md#field-reader-reading-sizes-2457) ·
+  [Native reading size records](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457)
 
 ### Source line reflow (#1583)
 
@@ -359,9 +365,10 @@ portrait window. The observed examples are Galam prison Slade (919–945) and da
   from battle. The Witch actions and battle command, service and transaction confirmations use
   their own controls.
 - **Regions & fields.** The shared window retains the question and its resolved locale. Yes and
-  No appear when projected by the wait. The selected option, focus marker and input hint reflect
-  the current choice. The existing authored default is Yes. A source-bound default comes from
-  the live choice state.
+  No appear when projected by the wait. The ready authored and source-bound choices show their
+  installed Choose and No binding hint. With Large Text On the question and answer rows use
+  36 and the hint uses 29. The existing authored default is Yes. A source-bound default comes
+  from the live choice state.
 - **Actions.** On a ready choice, directions move selection. Fresh Confirm or a completed click
   chooses the focused or clicked answer. Mapped Cancel or a completed right click chooses No
   under the choice's reading and input rules. Yes and No resume their own script branch.
@@ -369,9 +376,11 @@ portrait window. The observed examples are Galam prison Slade (919–945) and da
   visible, ready row and a live matching gesture. Automatic choice entry and input release
   can delay activation. The acknowledgement or branch must finish before walking or battle
   commands become available.
-- **Status & evidence.** Implemented. **Confirmed** for bounded localized question retention,
-  fresh decline, and named source-bound Yes/No observations.
+- **Status & evidence.** **Confirmed** for bounded localized question retention, fresh decline
+  and named source-bound Yes/No observations. The native authored sample measures the question,
+  both rows and hint across resize and verifies both answer branches through return to field input.
   [Current choice method](../verification/field-programs.md#scripted-yesno-choice) ·
+  [Authored typography and handoff observation](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457) ·
   [Source-bound records](../evidence/field-program-verification-records.md#consumer-boundary-choice-raw-text--modern-finite-music-records)
 
 ### Scripted skip and input handoff

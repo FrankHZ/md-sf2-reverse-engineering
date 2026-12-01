@@ -10,6 +10,44 @@ localization verification records, single-run logs, and superseded probe recipes
 **Do not append future unrelated tickets here**—record new slice observations in their owning
 feature doc or PR handoff.
 
+## Field reader reading size observations (#2457)
+
+[Current reproduction](../verification/field-programs.md#field-reader-reading-sizes-2457) ·
+[Shared reader specification](../godot/presentation.md#shared-story-dialogue-agreement)
+
+The static review followed all shared mounts. In the field, `ExplorationDialogueView` owns the
+dialogue, Search and Yes/No presenter. `StoryDialoguePanel` supplies the body, speaker and
+status roles and the independent hint. `StoryChoiceRow` inherits the body's theme.
+`ContextHint` separates field notice text from the gesture and the two Adventure labels.
+`ExplorationSessionView` owns the stopped field panel and its separate exit hint.
+The Witch's fixed-layout instance receives its entry theme from `SessionEntryView`.
+Battle story, playback, the auxiliary HUD, Search, Give, Discard and Retreat mount the shared
+reader. Battle appearance mounts the shared context hint. Their accepted observations are
+tracked by the [battle feedback owner](../godot/battle-ui-composition.md#shared-feedback-reading-sizes-2457).
+
+**Confirmed** with Godot 4.7.2 .NET on the unshown native Windows desktop and Dummy audio.
+The receipts record mounted label geometry and shaped glyph bounds in logical units.
+
+| Run | Result and boundary |
+| --- | --- |
+| `search-02` | Exit 0, 63 checks. Cancel kept the preference bytes. Apply Off showed 30/24/24 for destination, title and binding. Apply On installed Simplified Chinese with the same session, flags, wait and token. The actual 1600×900 client used a 1920×1080 viewport. Ordinary school Search granted item word 0 and F128. The active field reader's two-line 36-unit body and 29-unit dismissal hint fit at both measured layout frames. The wait kept token 284 through activation release. Fresh Confirm closed it in the same field with F128 retained, followed by ordinary Quit. |
+| `choice-02` | Exit 0. The English question, Yes and No resolved to 36, with the hint at 29. All four glyph regions fit at 1920×1080 and on the first frame of the 3800×2100 resize while the same question, token and flags remained. Cancel closed the reader with no F10. Fresh Down moved. On the second interaction, focused Yes set F10 and ran the ordinary transfer to the controlled yard destination. Fresh Down moved in the same session and ordinary Quit completed. |
+| `failure-01` | Exit 0 at 1920×1080. The authored wait without an open text window mounted the real `FailurePanel`. Its two-line diagnostic at 36 and Menu → Quit… at 29 fit in disjoint regions of the 1440×180 panel. Confirm and Cancel preserved the diagnostic, session, revision, map, flags and wait/token. The scene had no gameplay continuation. Clicking the existing Menu reached ordinary Quit. |
+
+Retained failures include the [earlier Search diagnostic](../godot/field-and-shop.md#field-guidance-and-shared-footer-2457),
+which accidentally measured a hidden battle-story panel while the active field reader handed input
+back successfully. In this slice, `search-01` exited 1 before field admission because the
+disposable start omitted the required `controlledBoundary`. `choice-01` exited 1 waiting for
+free field input. It had already measured the four text regions at both client sizes, declined
+with Cancel and moved, and used Yes to set F10 and transfer to the same-session yard. The original
+package then opened its required before-battle `DialogueWait` (text 101). The passing choice
+variation changes only the yard's battle route, leaving the invitation, answer branches and
+transfer intact.
+
+**Unknown.** These samples leave current native glyph coverage of source-bound choice variants,
+full-route reading comfort and physical keyboard, pointer and controller behavior open. A mounted
+global battle failure is a separate consumer.
+
 ## Historical Provenance vs. Present-Day Compatibility Boundary
 
 - **Do not treat legacy probes as active current-host recipes:** Most probes below remain tracked
