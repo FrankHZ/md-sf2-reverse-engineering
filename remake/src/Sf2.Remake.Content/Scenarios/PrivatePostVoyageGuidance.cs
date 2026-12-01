@@ -5,7 +5,7 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class PrivatePostVoyageGuidance
 {
-    // Admitted travel and return maps through the first Pacalon visit. The voyage map is a scene.
+    // Admitted travel and return maps shared with the journey through Pacalon.
     private static readonly int[] TravelMaps =
     [
         2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
@@ -19,7 +19,7 @@ internal static class PrivatePostVoyageGuidance
     private static readonly int[] Boundaries =
     [
         700, 458, 508, 707, 701, 702, 509, 510, 511, 512, 720, 721, 722, 799, 513, 716, 516,
-        515, 152, 731, 147, 725, 518, 520, 751, 521, 774, 777, 522, 212, 779, 523, 783, 784, 750, 525, 526,
+        515, 152, 731, 147, 725, 518, 520, 751, 521, 774, 777, 522, 212, 779, 523, 783, 784, 750, 525, 526, 527, 528, 529,
     ];
 
     private static readonly OriginalMapTraversalArea UpperDeck = new(0, 0, 34, 41);
@@ -41,7 +41,7 @@ internal static class PrivatePostVoyageGuidance
             if (!Admits(target)) return;
             var later = Boundaries.Skip(Array.IndexOf(Boundaries, reached) + 1);
             int[] needs = [.. new[] { 700, reached }.Distinct(), .. required ?? []];
-            int[] excludes = [.. later, 431, 527, 530, 999, .. forbidden ?? []];
+            int[] excludes = [.. later, 431, 530, 999, .. forbidden ?? []];
             foreach (int map in maps ?? TravelMaps)
             {
                 if (!world.Maps.TryGetValue(new($"map-{map}"), out var definition)) continue;
@@ -182,10 +182,93 @@ internal static class PrivatePostVoyageGuidance
         Guide(525, 72, "go-northeast", "northern-parmecia", "return-north-road",
             [new(48, "take-north-mouth", Area: NorthernCave), new(48, "return-north-road", Area: WesternCave),
              new(72, "ketto-or-east"), new(25, "leave-ketto-eastbound")]);
+        // Route edges distinguish the formal northern journey from retained earlier selections.
+        bool Connects(int from, int to) => world.Maps.TryGetValue(new($"map-{from}"), out var map) &&
+            Admits(to) && map.Events.Any(e => e.Kind == ExplorationEventKind.Warp &&
+                e.DestinationMap == new MapId($"map-{to}") && e.Unavailable is null);
+        bool northRoad = Connects(71, 74);
+        int[] travelToPacalon = TravelMaps.Where(map => map is not (2 or 36 or 71)).ToArray();
         Guide(526, 2, "go-pacalon", "pacalon", "return-pacalon",
-            [new(72, "follow-east-road"), new(71, "enter-pacalon")],
-            companion: 19, maps: TravelMaps.Where(map => map is not (2 or 36)).ToArray());
-        Guide(526, 36, "explore-pacalon", "pacalon", "pacalon-town-end",
-            [new(36, "pacalon-castle-end")], maps: [2, 36]);
+            [new(72, "follow-east-road")], companion: 19, maps: travelToPacalon);
+        Guide(526, 2, "go-pacalon", "pacalon", northRoad ? "pacalon-or-north" : "enter-pacalon",
+            companion: 19, maps: [71]);
+        if (!northRoad)
+        {
+            Guide(526, 36, "explore-pacalon", "pacalon", "pacalon-town-end",
+                [new(36, "pacalon-castle-end")], maps: [2, 36]);
+            return;
+        }
+
+        Guide(526, 74, "find-north-road", "northern-parmecia", "continue-northern-road",
+            [new(2, "pacalon-castle-or-south"), new(36, "ask-pacalon-castle")], maps: [2, 36, 74]);
+
+        int[] northernTravel = [.. TravelMaps, 74, 47];
+        bool bridge = Connects(74, 47);
+        bool tristan = Connects(74, 15) && Connects(15, 35);
+        bool shrine = tristan && Connects(35, 0);
+        LocalStep[] leavePacalon = [new(2, "leave-pacalon-south"), new(36, "leave-castle-south")];
+
+        if (bridge)
+            Guide(527, 47, "cross-northern-bridge", "northern-bridge", "return-northern-road",
+                [.. leavePacalon, new(71, "continue-northern-road"), new(74, "approach-northern-bridge"),
+                 new(47, "cross-bridge-east")], maps: northernTravel);
+        else
+            Guide(527, 74, "explore-northern-road", "northern-parmecia", "north-road-boundary", maps: northernTravel);
+
+        LocalStep[] throughBridge =
+        [
+            .. leavePacalon, new(71, "continue-northern-road"), new(47, "cross-bridge-east"),
+            new(74, "approach-northern-bridge", Area: new(0, 0, 50, 63)),
+            new(74, "tristan-north-of-bridge", Area: new(51, 0, 63, 63)),
+        ];
+        if (!tristan)
+        {
+            if (bridge)
+                Guide(528, 47, "go-tristan", "tristan", "tristan-route-boundary",
+                    [new(47, "cross-bridge-east")], maps: northernTravel);
+            return;
+        }
+
+        Guide(528, 15, "go-tristan", "tristan", "return-tristan-road", throughBridge, maps: northernTravel);
+
+        // All five walking compartments of the packed cave layout have disjoint bounds.
+        var mainPassage = new OriginalMapTraversalArea(0, 22, 28, 35);
+        LocalStep[] caveBranches =
+        [
+            new(35, "cave-west-stairs", Area: new(0, 0, 13, 15)),
+            new(35, "cave-return-town-mouth", Area: new(21, 0, 28, 16)),
+            new(35, "cave-east-return-stairs", Area: new(33, 0, 63, 15)),
+            new(35, "cave-east-exit", Area: new(38, 25, 44, 35)),
+        ];
+
+        // Reaching Tristan or the caves supplies local knowledge independently of the bridge result.
+        foreach (int reached in new[] { 527, 528 })
+        {
+            Guide(reached, 35, "explore-tristan", "tristan", "ask-or-enter-caves", maps: [15]);
+            Guide(reached, 35, "cross-tristan-caves", "tristan-caves", "cave-main-north",
+                [.. caveBranches, new(35, shrine ? "cave-main-north" : "cave-route-boundary", Area: mainPassage)],
+                maps: [35]);
+        }
+
+        if (!shrine) return;
+
+        // F801 records the scene return. F840 independently determines whether the entrance opened.
+        foreach (int reached in new[] { 527, 528, 529 })
+        {
+            Guide(reached, 0, "reach-shrine-gate", "mitula-shrine", "approach-shrine-gate",
+                forbidden: [801, 840], maps: [0]);
+            Guide(reached, 0, "reach-shrine-gate", "mitula-shrine", "closed-shrine-south-return",
+                required: [801], forbidden: [840], maps: [0]);
+            Guide(reached, 0, "reached-shrine-gate", "mitula-shrine", "shrine-exterior-boundary",
+                required: [840], maps: [0]);
+        }
+
+        Guide(529, 0, "reach-shrine-gate", "mitula-shrine", "return-tristan-road",
+            [.. throughBridge, .. caveBranches, new(15, "enter-main-caves"),
+             new(35, "cave-main-north", Area: mainPassage)],
+            forbidden: [840], maps: [.. northernTravel, 15, 35]);
+        Guide(529, 0, "reached-shrine-gate", "mitula-shrine", "shrine-boundary-revisit",
+            [.. caveBranches, new(35, "cave-main-return", Area: mainPassage)],
+            required: [840], maps: [.. northernTravel, 15, 35]);
     }
 }

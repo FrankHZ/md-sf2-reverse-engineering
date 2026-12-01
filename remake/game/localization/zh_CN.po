@@ -3091,6 +3091,117 @@ msgstr "下一步：去镇北的城堡看看。目前可玩的旅程到帕卡隆
 msgid "guidance.pacalon-castle-end"
 msgstr "你已到达当前可玩内容的终点，可以探索城堡，也可以回镇上。"
 
+msgid "guidance.pacalon-or-north"
+msgstr "下一步：可以进帕卡隆镇，也可以沿镇外的路向北走。"
+
+msgid "guidance.find-north-road"
+msgstr "从帕卡隆找路继续北上。"
+
+msgid "guidance.pacalon-castle-or-south"
+msgstr "下一步：可以去镇北的城堡打听，也可以从南门离开。"
+
+msgid "guidance.ask-pacalon-castle"
+msgstr "下一步：可以在城堡里打听消息。要继续赶路，就从镇南离开。"
+
+msgid "guidance.continue-northern-road"
+msgstr "下一步：沿帕卡隆镇外的道路向北走。"
+
+msgid "guidance.leave-pacalon-south"
+msgstr "下一步：从帕卡隆南门出镇，再沿镇外的路向北走。"
+
+msgid "guidance.cross-northern-bridge"
+msgstr "穿过帕尔梅西亚北部的桥。"
+
+msgid "guidance.northern-bridge"
+msgstr "北方桥梁"
+
+msgid "guidance.return-northern-road"
+msgstr "下一步：回到帕卡隆以北的道路。"
+
+msgid "guidance.approach-northern-bridge"
+msgstr "下一步：沿路前往桥边。"
+
+msgid "guidance.cross-bridge-east"
+msgstr "下一步：过桥后从东边离开。"
+
+msgid "guidance.explore-northern-road"
+msgstr "探索帕卡隆北方的道路。"
+
+msgid "guidance.north-road-boundary"
+msgstr "当前可玩的路线到北方道路为止。"
+
+msgid "guidance.go-tristan"
+msgstr "前往特里斯坦。"
+
+msgid "guidance.tristan"
+msgstr "特里斯坦"
+
+msgid "guidance.tristan-north-of-bridge"
+msgstr "下一步：出桥东端后，沿路向北去特里斯坦。"
+
+msgid "guidance.tristan-route-boundary"
+msgstr "本章暂时无法继续前往特里斯坦。"
+
+msgid "guidance.return-tristan-road"
+msgstr "下一步：回到北方道路，过桥去特里斯坦。"
+
+msgid "guidance.explore-tristan"
+msgstr "在特里斯坦寻找前路。"
+
+msgid "guidance.ask-or-enter-caves"
+msgstr "下一步：可以向村民打听洞窟，也可以走村北中间的洞口。"
+
+msgid "guidance.cross-tristan-caves"
+msgstr "找路穿过洞窟。"
+
+msgid "guidance.tristan-caves"
+msgstr "特里斯坦洞窟"
+
+msgid "guidance.enter-main-caves"
+msgstr "下一步：从特里斯坦北边中间的洞口进入。"
+
+msgid "guidance.cave-main-north"
+msgstr "下一步：沿洞窟的主通道向北走。"
+
+msgid "guidance.cave-west-stairs"
+msgstr "下一步：走西边的阶梯，回到主通道。"
+
+msgid "guidance.cave-return-town-mouth"
+msgstr "下一步：从南边洞口回特里斯坦，再走中间的洞口。"
+
+msgid "guidance.cave-east-return-stairs"
+msgstr "下一步：从最东边的阶梯返回主通道。"
+
+msgid "guidance.cave-east-exit"
+msgstr "下一步：沿下层通道向东，找回特里斯坦的路。"
+
+msgid "guidance.cave-route-boundary"
+msgstr "当前可玩的路线到主通道北端为止。你可以返回特里斯坦。"
+
+msgid "guidance.mitula-shrine"
+msgstr "密图拉神殿"
+
+msgid "guidance.reach-shrine-gate"
+msgstr "前往密图拉神殿的大门。"
+
+msgid "guidance.approach-shrine-gate"
+msgstr "下一步：走到神殿外围北侧的大门前。"
+
+msgid "guidance.closed-shrine-south-return"
+msgstr "通往神殿内部的路关闭了。你可以向南返回洞窟。"
+
+msgid "guidance.reached-shrine-gate"
+msgstr "你已到达密图拉神殿外的大门。"
+
+msgid "guidance.shrine-exterior-boundary"
+msgstr "当前可玩的路线到此为止。你可以向南返回洞窟。"
+
+msgid "guidance.shrine-boundary-revisit"
+msgstr "神殿大门是当前旅程的终点。你仍可继续探索或返回特里斯坦。"
+
+msgid "guidance.cave-main-return"
+msgstr "下一步：向南回特里斯坦，或向北再去神殿外围。"
+
 msgid "ui.settings.auto-victory"
 msgstr "调试：战斗自动获胜 · {0}"
 

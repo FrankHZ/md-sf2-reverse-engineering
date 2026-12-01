@@ -3091,6 +3091,117 @@ msgstr "Next: Visit the castle north of town. The playable journey currently end
 msgid "guidance.pacalon-castle-end"
 msgstr "You have reached the end of the currently playable journey. Explore the castle or return to town."
 
+msgid "guidance.pacalon-or-north"
+msgstr "Next: Visit Pacalon or take the road north past town."
+
+msgid "guidance.find-north-road"
+msgstr "Find the road onward from Pacalon."
+
+msgid "guidance.pacalon-castle-or-south"
+msgstr "Next: Ask at the castle to the north, or leave town through the south gate."
+
+msgid "guidance.ask-pacalon-castle"
+msgstr "Next: Ask around the castle, then head south through town to leave."
+
+msgid "guidance.continue-northern-road"
+msgstr "Next: Follow the road north of Pacalon."
+
+msgid "guidance.leave-pacalon-south"
+msgstr "Next: Leave Pacalon through the south gate and take the road north."
+
+msgid "guidance.cross-northern-bridge"
+msgstr "Cross the bridge in northern Parmecia."
+
+msgid "guidance.northern-bridge"
+msgstr "Northern bridge"
+
+msgid "guidance.return-northern-road"
+msgstr "Next: Return to the road north of Pacalon."
+
+msgid "guidance.approach-northern-bridge"
+msgstr "Next: Follow the road to the bridge crossing."
+
+msgid "guidance.cross-bridge-east"
+msgstr "Next: Cross the bridge and leave through the east exit."
+
+msgid "guidance.explore-northern-road"
+msgstr "Explore the road north of Pacalon."
+
+msgid "guidance.north-road-boundary"
+msgstr "The playable route currently ends on the northern road."
+
+msgid "guidance.go-tristan"
+msgstr "Head for Tristan."
+
+msgid "guidance.tristan"
+msgstr "Tristan"
+
+msgid "guidance.tristan-north-of-bridge"
+msgstr "Next: Follow the road north from the east end of the bridge to Tristan."
+
+msgid "guidance.tristan-route-boundary"
+msgstr "The route onward to Tristan is unavailable in this chapter."
+
+msgid "guidance.return-tristan-road"
+msgstr "Next: Return to the northern road and cross toward Tristan."
+
+msgid "guidance.explore-tristan"
+msgstr "Find a way onward from Tristan."
+
+msgid "guidance.ask-or-enter-caves"
+msgstr "Next: Ask the villagers about the caves or use the central cave entrances in the north."
+
+msgid "guidance.cross-tristan-caves"
+msgstr "Find the way through the caves."
+
+msgid "guidance.tristan-caves"
+msgstr "Tristan caves"
+
+msgid "guidance.enter-main-caves"
+msgstr "Next: Use the central cave entrances on the north side of Tristan."
+
+msgid "guidance.cave-main-north"
+msgstr "Next: Follow the main cave passage north."
+
+msgid "guidance.cave-west-stairs"
+msgstr "Next: Take the western stairs to reach the main passage."
+
+msgid "guidance.cave-return-town-mouth"
+msgstr "Next: Exit south to Tristan and use the central cave entrances."
+
+msgid "guidance.cave-east-return-stairs"
+msgstr "Next: Take the far eastern stairs back to the main passage."
+
+msgid "guidance.cave-east-exit"
+msgstr "Next: Follow the lower passage east toward the way back to Tristan."
+
+msgid "guidance.cave-route-boundary"
+msgstr "The playable route ends at the north end of the main passage. You can return to Tristan."
+
+msgid "guidance.mitula-shrine"
+msgstr "Mitula Shrine"
+
+msgid "guidance.reach-shrine-gate"
+msgstr "Approach the gate of Mitula Shrine."
+
+msgid "guidance.approach-shrine-gate"
+msgstr "Next: Walk to the gate on the north side of the shrine grounds."
+
+msgid "guidance.closed-shrine-south-return"
+msgstr "The way inside is closed. You can go south through the caves."
+
+msgid "guidance.reached-shrine-gate"
+msgstr "You have reached the outer gate of Mitula Shrine."
+
+msgid "guidance.shrine-exterior-boundary"
+msgstr "The playable route ends here. You can return south through the caves."
+
+msgid "guidance.shrine-boundary-revisit"
+msgstr "The gate is the current end of the journey. You can still explore or revisit Tristan."
+
+msgid "guidance.cave-main-return"
+msgstr "Next: Head south to Tristan, or north to revisit the shrine grounds."
+
 msgid "ui.settings.auto-victory"
 msgstr "Debug: auto-win battles: {0}"
 
