@@ -26,8 +26,9 @@ currently reads each document's own `rasters` and optional `hdRasters` banks.
 
 **Confirmed, candidate only:** the 2026-12-01 read-only comparison used the accepted rain-return
 predecessor from [#2579](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579) and the
-unselected Battle30 candidate generated at
-[`2c644b8f`](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/2c644b8fd8f92095560c9f671e87527bca72490e).
+unselected Battle30 candidate generated from local producer Git object
+`2c644b8fd8f92095560c9f671e87527bca72490e` in
+[#2566](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2566) (not yet published at review).
 These measurements do not change the [formal selection](metadata/selection.json), claim acceptance
 of that implementation, or establish a universal per-chapter budget. Bytes below are decimal;
 JSON subtree measurements use compact UTF-8 serialization and are not additive file offsets.
