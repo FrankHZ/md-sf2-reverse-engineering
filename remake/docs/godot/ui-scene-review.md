@@ -422,8 +422,9 @@ requirements in the host specification.
 - **Central content area.** The central layout for Member, Prepare, Shop and Caravan is pending
   design and implementation. [Shared placement rules](ui-design-language.md#relative-menu-placement-at-high-resolution-2457) ·
   [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
-- **Quit.** The cause and resolution of the native crash reproduced after cold Continue on Map36
-  remain **Unknown**. [Quit specification](host-ui.md#quit) ·
+- **Quit.** A controlled cold Continue on Map36 with the unselected #2573 post-rain candidate
+  reproduced a native crash on Quit. Its cause and resolution remain **Unknown**.
+  [Quit specification](host-ui.md#quit) ·
   [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 - **Targeting help.** See the [Target page](battle-ui-composition.md#target-selection-and-commitment)

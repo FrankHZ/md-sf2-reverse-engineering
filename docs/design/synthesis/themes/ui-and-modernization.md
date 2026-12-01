@@ -105,8 +105,9 @@ for implementation status and evidence by page. The central content area for Mem
 Shop, and Caravan is pending design and implementation ([#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)).
 Physical pointer delivery and mixed-DPI picking remain **Unknown** at the affected desktop
 boundary ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)).
-The native Quit failure reproduced after a cold Continue on Map36 has an open investigation.
-Its cause and resolution remain **Unknown** ([#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)).
+A controlled cold Continue on Map36 with the unselected #2573 post-rain candidate
+reproduced a native crash on Quit. Its cause and resolution remain **Unknown**.
+[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 ## 5. Basis, Boundaries, and Contributor Links
 

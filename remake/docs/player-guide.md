@@ -153,7 +153,8 @@ install changes, including resets. Cancel from the root discards the draft.
   before leaving, or use **Save and Quit**. Quit prompts before discarding unsaved progress.
   [Overwrite](godot/host-ui.md#save-confirmation-and-overwrite) ·
   [Backup recovery](godot/host-ui.md#recover-backup) · [Quit](godot/host-ui.md#quit)
-- A native crash on Quit after a cold Continue on Map36 is under investigation.
+- With the unselected #2573 post-rain candidate, a controlled cold Continue on Map36
+  reproduced a native crash on Quit. Its cause and resolution remain **Unknown**.
   [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 ---

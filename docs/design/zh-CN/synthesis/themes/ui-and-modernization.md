@@ -87,7 +87,8 @@
 各页面的实施状态和依据见[界面功能索引（英文）](../../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)。
 成员、整备、商店和车队的中央内容区仍待设计与实现（[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)）。
 相关桌面场景中的实体鼠标输入与混合 DPI 下的点击命中仍属**未知**（[#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)）。
-从冷启动继续 Map36 存档后，退出时已复现原生崩溃，原因和修复结果仍属**未知**（[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)）。
+在一次受控观察中，使用 #2573 尚未正式选用的雨后候选包冷启动并读取 Map36 存档，退出时复现了原生崩溃。
+原因和修复结果仍属**未知**。[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 ## 5. 依据与边界（给维护者与协作者）
 

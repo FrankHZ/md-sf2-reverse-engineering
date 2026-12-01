@@ -120,7 +120,8 @@
   离开前请等保存成功提示，或选择**保存并退出**。若退出会丢弃未保存进度，游戏会先提示。
   [覆盖](godot/host-ui.md#save-confirmation-and-overwrite) ·
   [恢复备份](godot/host-ui.md#recover-backup) · [退出](godot/host-ui.md#quit)
-- 从冷启动继续 Map36 存档后，退出时出现的原生崩溃仍在调查中。
+- 在一次受控观察中，使用 #2573 尚未正式选用的雨后候选包冷启动并读取 Map36 存档，退出时复现了原生崩溃。
+  原因和修复结果仍属**未知**。
   [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 ---
