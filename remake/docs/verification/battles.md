@@ -12,6 +12,7 @@ Unknown boundaries before reproducing a claim. Full historical receipts remain i
 
 | Affected behavior | Recipe |
 | --- | --- |
+| Battle decision and inspection UI | [Movement and commands](battle-ui.md#movement-and-action-return), [auxiliary commands](battle-ui.md#auxiliary-commands), [inspection](battle-ui.md#free-inspection), [Member](battle-ui.md#member) |
 | Authored starts and deployment | [Start state](#authored-start-state-observation), [extra turn](#authored-extra-round-action-observation), [faction/order](#authored-faction-and-order-observation) |
 | Selected algorithms | [HEAL](#replaceable-heal-observation), [semantic actions](#semantic-action-selection-observation), [automatic decisions](#replaceable-automatic-decision-observation), [progression/outcomes](#replaceable-progression-and-outcome-observation) |
 | Ordinary authored battle | [Input/session](#authored-battle-observation), [enemy actions](#enemy-action-observation), [targets](#multi-target-selection-observation), [commandset06](#commandset06-continuation-observation) |

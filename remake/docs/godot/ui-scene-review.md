@@ -38,8 +38,8 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 | Church services and Record | [Services](field-and-shop.md#church-services) · [Treatment](field-and-shop.md#church-treatment-quote) · [Promotion members](field-and-shop.md#church-promotion-members) · [Promotion decisions](field-and-shop.md#church-promotion-decisions) · [Results](field-and-shop.md#church-result-and-another-service) · [Record / Save](field-and-shop.md#church-record-and-field-return) | Implemented for admitted Church callers. [Church checks](../verification/field-programs.md#church-service-observation) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Shop Buy, Sell, Repair and Deals | [Services](field-and-shop.md#shop-services) · [Buy and Deals stock](field-and-shop.md#shop-buy-and-deals-stock) · [Member choice](field-and-shop.md#shop-recipient-or-owner) · [Sell and Repair slots](field-and-shop.md#shop-sell-and-repair-slots) · [Quote](field-and-shop.md#shop-quote-and-confirmation) · [Result and return](field-and-shop.md#shop-result-and-return) | Implemented for admitted shop stock and services. [Shop checks](../verification/field-programs.md#shop-service-observation) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Caravan services | [Entry and exit](../application/caravan-services-design.md#caravan-entry-and-exit) · [Service root](../application/caravan-services-design.md#caravan-service-root) · [Join/Purge and Relief](../application/caravan-services-design.md#current-formation-implementation) · [Depot](../application/caravan-services-design.md#current-depot-implementation) · [Item](../application/caravan-services-design.md#current-item-implementation) | Implemented for admitted NPC and vehicle callers. [Caravan checks](../verification/field-programs.md#caravan-service-observation) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See page-specific evidence and remaining coverage. |
-| Battle move → Main → Magic/Item → Target or confirmation | [Battle decision and target](#from-entry-to-committed-action) · [Target layout](#showing-range-and-choosing-a-target) | F4 (`--battle`): move Down, wait for delivery, Confirm Main, then H → MEND → GUARD A. Back from Target returns to the spell; execute for a production recovery scene. Main also exposes Attack, Item and Stay; connected action families have their own [decision evidence](battle-interaction-baseline.md#production-f4f8f9-contract). | Check cyan move vs warm target marks, acting vs recipient card, unavailable reasons, selected row and fixed footer. On Back, preserve the preview stop and the relevant row. |
-| Inspection cursor → unit details or empty ground → Options → Member, Map, Speed or Quit | [Viewing the battlefield](#viewing-the-battlefield) | F8 (`--inspect`) starts on the acting unit; Confirm an occupied cell for details or an empty cell for Options. For Member, switch panes and inspect a slot, then Back twice to the cursor. The [large package](battle-ui-composition.md#reproduce-the-native-member-layout) adds long names and roster pressure. Options Save eligibility remains [host-owned](host-ui.md#access-through-the-finite-demo). | Compare world and detail cards, movement field, Map legend, member conditions, all four slot rows and retained cursor after cover or Back. |
+| Battle Movement → Main → Target or confirmation | [Movement and Undo](battle-ui-composition.md#movement-preview-and-undo) · [Main](battle-ui-composition.md#vertical-battle-main-2090) · [Magic](battle-ui-composition.md#magic-levels) · [Item Use](battle-ui-composition.md#item-slots-and-use) · [Target](battle-ui-composition.md#target-selection-and-commitment) · [Stay/Search](battle-ui-composition.md#stay-and-search) · [Give/Drop/Equip](battle-ui-composition.md#give-drop-and-equip) | Implemented for admitted actors and offers. [Decision methods](../verification/battle-ui.md) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and coverage. |
+| Battlefield inspection | [Cursor](battle-ui-composition.md#cursor-and-terrain) · [Full](battle-ui-composition.md#full-unit-details) · [Options](battle-ui-composition.md#battlefield-options) · [Map](battle-ui-composition.md#battlefield-map) · [Shared Member](battle-ui-composition.md#shared-member-page-2154) | Implemented at the settled origin. [Inspection and Map methods](../verification/battle-ui.md#free-inspection) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and coverage. |
 | Playback → result or outcome → next input | [Presentation and outcome](#presentation-outcome-and-usable-return) | F4 MEND covers recovery playback. F9 outcome picker or `--results` / `--defeat` / `--retreat`: advance the before-battle message, confirm a stop, then Attack / Stay / Magic → EGRESS respectively. Read through actual results and resume field movement. [Connected playback and outcome evidence](battle-scenes.md#production-playback-and-result-layout) covers different content. | Keep action cards, artwork and current message distinct; read reward/defeat/retreat text before control changes. |
 | System Menu, Settings and save recovery | [System](host-ui.md#system-menu) · [Settings and categories](host-ui.md#settings) · [Help](host-ui.md#controls-help) · [Binding editor](host-ui.md#change-controls) · [History and write prompts](host-ui.md#numbered-save-history) · [Load warning](host-ui.md#in-game-load-warning) · [Backup](host-ui.md#recover-backup) · [Quit](host-ui.md#quit) · [Window recovery](host-ui.md#window-recovery) | Implemented on admitted callers. [Host methods](../verification/host.md#choose-verification-by-changed-host-behavior) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 
@@ -65,7 +65,7 @@ observations from the mounted production presenters.
 | World waits, Yes/No, item pickups and Search in `ExplorationDialogueView` and `ExplorationSessionView` | The field uses 36 for the destination/route, status, return, stopped-scene body and choices. Controls use 29. The bottom shortcut gives the binding and Adventure title their own labels inside one hit region. Native receipts cover guide geometry, the shortcut roles, the Member round trip and all four labels in the mixed return footer. At 1600×900, active Simplified Chinese Search body and hint fit and fresh Confirm returned field input. The English authored question, both answer rows and hint fit at 1920×1080 and after resizing to 3800×2100 while open. Cancel and Yes returned input along the sampled authored branches. The source-bound messenger has the same 36/29 roles with its portrait, held release and next-reading branch intact through native input. The stopped field specimen used the real Menu → Quit route. See the [messenger observation](../evidence/field-program-verification-records.md#source-bound-choice-reading-size-observations-2457), [field guidance observation](field-and-shop.md#field-guidance-and-shared-footer-2457) and [native reader observations](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457). |
 | Field command list, Shop, Church, Caravan, and Prepare/Item/Magic in `FieldMenuView`, the three service views (including Caravan's depot/item partials), and `FieldActionView` | `FieldServiceMenu`, `FieldChoicePanel` and `FieldPackPanel` use body for command/list captions, titles, reasons, transactions and four-slot previews. Operation instructions use hint. Church uses the same policy on its own rows. Visible command captions in these lists belong to `CompactCommandList`. See the [Church and Shop reading-size record](../evidence/field-program-verification-records.md#church-and-shop-reading-size-record-2457) · [Field observation](field-and-shop.md#two-role-typography-observation-2457) · [Caravan reading record](../evidence/field-program-verification-records.md#caravan-preview-and-reading-records). |
 | Field member/party accounting in `PartyStatusView`, `MemberPageView`, `MemberRosterView`, `PartyDetailsPanel` and its member partial | Names, class, stats, spells, items, portraits' unavailable text, accounting and action captions use body. The footer instructions and description overflow instruction use hint. Field `PartyStatusView` and battle `BattleInspectionView` both mount `MemberPageView` with body-size labels. The battle inspection witness reads the roster and four slots through the battle caller. |
-| Battle command, target, and detail families in `BattleMenuLayout`, `BattleCommandMenu`, `BattleStatusCard`, `BattleTerrainPanel`, `BattleInspectionView`, `BattleInspectionOptions`, `BattleOverviewView` | Battle uses 36 for decisions, context, cards, inspection details, member data, map legends and known units. Actual input and gesture instructions use 29. The terrain legend wraps beside the schematic without changing its hit geometry. The native samples cover Cursor and Full, Options and Map, four-slot Member, live Apply and the Main, Magic, Item and Target return routes. Authored chest labels and actor numbers use 36. Each number and its facing arrow stay in the actor's cell. Cursor and Full own the full actor name and HP. The adjacent design demo verified both actors' names and HP in Cursor and Full, Back to each cell and fresh movement after closing Cursor. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457). See the [battle decision and inspection witness](battle-ui-composition.md#decision-and-inspection-reading-sizes-2457). |
+| Battle command, target, and detail families in `BattleMenuLayout`, `BattleCommandMenu`, `BattleStatusCard`, `BattleTerrainPanel`, `BattleInspectionView`, `BattleInspectionOptions`, `BattleOverviewView` | See the [decision and inspection roles](battle-ui-composition.md#decision-and-inspection-reading-sizes-2457) and [versioned record](../evidence/development-verification-records.md#battle-decision-reading-size-observations-2457). Authored chest labels and actor numbers use 36. Each number and its facing arrow stay in the actor's cell. Cursor and Full own the full actor name and HP. The adjacent design demo verified both actors' names and HP in Cursor and Full, Back to each cell and fresh movement after closing Cursor. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457). |
 | Battle speech, playback, auxiliary item/equipment commands, notices, results and return in `BattleStoryView`, `BattleSceneView`, `BattleSessionView`, `BattleSearchView`, `BattleGiveView`, `BattleDiscardView`, `BattleRetreatView`, and `BattleAppearanceView` | Shared story panels follow 36/29 for dialogue, auxiliary choices and results. `ContextHint` uses 36 for the battle feedback body and appearance notices. Native observation covers the appearance label, the movement menu owning its refusal and the return to round-two control. The global region-program stop displayed a complete diagnostic at 36, rejected further battle input and reached ordinary Menu → Quit. See the [mounted global battle failure](battle-ui-composition.md#mounted-global-battle-failure-2457) and [shared feedback observation](battle-ui-composition.md#shared-feedback-reading-sizes-2457). `AuraRecoveryView` and `PrismLaserView` use body captions in logical UI space. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457) for replay and resize evidence. |
 | Shared artwork, fallback and diagnostics | `ItemDescriptionView` takes body and operation hint roles from `FieldChoicePanel`, either caller of `PartyDetailsPanel`, or `BattleMenuLayout`. `CompactCommandList` supplies body captions in field and service menus, Church, battle action and inspection options. It hides the icon's internal 28 caption. The standalone `DiamondMenuView` has no production mount and keeps 28/24. Texture-only command, class, item and title art has no runtime font size. `IdentityIcon` uses a 36-unit missing-art warning inside the existing icon cell. The error code and asset identity remain in the observation. The earlier dual-size field Member sample measured 40 and 36 and drew the registered comparison icon before and after Apply. |
 
@@ -406,129 +406,25 @@ See the [shared components](ui-design-language.md#components) and the
 
 ## 8. Battle: one complete decision, then its consequences
 
-The [#2079 battle composition](battle-ui-composition.md#phase-focus-and-return) is mounted in
-production. The [battle feature trace](battle-interaction-baseline.md#one-player-decision-from-entry-through-return)
-owns gameplay and source evidence. [#2090](battle-ui-composition.md#vertical-battle-main-2090)
-restores four vertical Main rows above the bounded reader. The [terrain frame](battle-ui-composition.md#terrain-panel-beside-the-focused-unit)
-sits 12px below the acting card in the preferred right column. If the stack would cover the
-board subject, the card, terrain, controls and reader move together to the clear left column.
+| Review | Owner |
+| --- | --- |
+| Battle decision, command fields and Back | [Battle UI composition](battle-ui-composition.md#movement-preview-and-undo) |
+| Rule and source trace | [Battle interaction baseline](battle-interaction-baseline.md#one-player-decision-from-entry-through-return) |
+| Current-round display | [Status](battle-ui-composition.md#current-round-order-2065) |
 
-```text
-   Round                                              Acting unit              Class · Level
-                                                      HP
-                                                      MP
-                                                      Land effect · Coordinates
+<a id="from-entry-to-committed-action"></a>
+<a id="showing-range-and-choosing-a-target"></a>
+<a id="viewing-the-battlefield"></a>
+<a id="battle-card-and-terrain-visual-review"></a>
 
-   Battle board                                       [icon] Attack
-                                                      [icon] Magic
-                                                      [icon] Item
-                                                      [icon] Stay / Search
+For page and layout checks see the
+[battle UI methods](../verification/battle-ui.md) and [retained versioned observations](../evidence/development-verification-records.md#battle-decision-and-inspection-records).
 
-                                                      Consequence or refusal
-                                                      Mapped hints        Back
-```
+### Battle entry preview
 
-Up/Down moves through the rows and wraps at either end. Confirm or a complete row click chooses
-the command. Magic and Item replace Main with a scrollable list below the terrain frame. The footer keeps
-its bounds as offers change. Left/Right reads overflowing descriptions in Main and child lists,
-and the wheel reads the body under the pointer. Read feedback uses the active bindings and appears
-only when there is overflow. In Target, the shared board cursor marks the eligible recipient and
-the recipient's card takes the card position. Allied compact cards show current level in Movement,
-friendly Target and playback. Back restores the chosen level, slot or command.
-
-[#2080](battle-ui-composition.md#fresh-target-input-and-direct-stay) delivers fresh target input
-and direct Stay. [#2081](battle-ui-composition.md#read-only-inspection-and-the-member-view)
-delivers the inspection movement field. [#2154](battle-ui-composition.md#shared-member-page-2154)
-uses the shared field and battle Member page and its own Back target. The inspection footer contains the instructions. Cursor and details also place a Back button in that footer. Cursor keeps identity and vitals on the unit card and coordinates on the terrain panel.
-Cancel or a complete right-click returns to the caller. Cursor and detail pages also accept a complete left-click on their Back button. Board-unit details restore the same cursor. The member page returns to the Member option.
-[Reader, return and card observation](battle-ui-composition.md#shared-description-reading-and-inspection-return)
-
-The selected spell reader describes the chosen level on Battle Magic and field Prepare Magic.
-The shared battle view leaves the action strip unmounted and gives its space back to the
-battlefield. [Spell reader](battle-ui-composition.md#selected-spell-descriptions) ·
-[Current-round display status](battle-ui-composition.md#current-round-order-2065)
-
-### From entry to committed action
-
-| Decision phase | Visible composition and focus | Invalid/long state and return |
+| Phase | Visible composition | Input and review |
 | --- | --- | --- |
 | Battle entry / before player control | Present the existing scene/intro dialogue and real entry status. No commands while the script owns play. | Long intro uses the story reader; existing Skip appears only when eligible. No new deployment or pre-battle equipment screen is inferred. Host cover preserves delivery. |
-| Movement | The acting card and terrain frame support the shared cursor and movement field. The round stays in the opposite column. The cursor follows the displayed actor through preview and undo. | Preserve actual range/refusal feedback; no invented path legality. Confirm opens actions. Current Cancel and movement-preview behavior remain session-owned. [Held directions](presentation.md#battle-directional-hold-and-mode-isolation-1615) repeat within Movement. |
-| Main action | Four deep-blue rows beneath the terrain frame each contain the command icon and label. The footer shows the consequence or refusal. At a registered faced chest, the last row offers Search under the [existing admission](../content/profiles-and-trust.md#battle-search-admission). | Disabled focus is inspectable and cannot commit. Left/Right reads long reasons in the fixed reader without moving focus. Main Back resumes Movement at the legal preview. Range is still calculated from the turn origin. If equipment puts the preview beyond current MOV, Back delivers the existing return path. Choosing ordinary Stay commits once at the legal stop. [Battle input behavior](battle-ui-composition.md#fresh-target-input-and-direct-stay) |
-| Spell / item list | A scrollable list replaces Main below the terrain frame. Rows identify the actual spell level, MP cost or inventory slot, and the selected offer's reason or detail uses the footer. | Confirm enters an enabled offer. Back restores the same command without changing resources or RNG. |
-| Target / affected area | One cursor marks the eligible recipient. One field shows reach and affected cells. The recipient card replaces the acting card. Cycle, Confirm and Back use the footer. | An empty, defeated, wrong-side or out-of-range cell clears the cursor, recipient card and effect inset. Confirm cannot commit the old target. Back returns to the prior row or Main. |
-| Equipment / Give / Drop | Reuse the auxiliary presenter and advertised mapped shortcuts from action choice; show the actual candidate, owner/recipient or consequence in one reading panel. | No simultaneous unrelated equipment/item/spell stacks. Preserve read-before-confirm and cancellation. Product connected Equip/Give have separate [Content admission](../content/profiles-and-trust.md#connected-battle-give-admission); [Drop](../content/profiles-and-trust.md#connected-battle-discard-admission) binds its own finite free transaction. Controlled field-only equipment bindings remain immutable. This layout grants no new mouse coverage or transaction capability. |
-| Commit | The explicit current command owns payment/action commitment; UI retires the provisional pages and switches to the real presentation phase. | A refusal/stale offer remains with its current responsible view and reason; do not invent success or silently submit a previous choice. Returning held directions/Confirm cannot act on the next phase. |
-
-### Showing range and choosing a target
-
-During Movement, cyan edges mark traversable cells and a translucent fill distinguishes legal stops.
-An occupied ally cell can be crossed without becoming a stop. The board draws the warm reach field
-on the Target page, and a lighter inset marks the affected cells around the legal candidate.
-A radius-zero effect and the cursor share one cell. The remake uses a restrained 1.2-second pulse.
-Reduced Flash holds the fill steady. The original varies the tile palette during its pulse.
-
-Up/Left selects the previous eligible combatant and Down/Right the next, wrapping within the
-action's living, in-range target list. Each fresh direction or Target shortcut cycles once. Release
-the key or D-pad button, or return the stick to neutral, before reusing that input. Hover previews
-a candidate from the list. A complete left-click on the same legal unit commits the action.
-A single candidate stays selected. With none, show the reason and Back. Returning to the command
-menu allows the player to reconsider the move.
-[Original grid construction](../../../docs/research/battle/battlefield-pathfinding.md#range-and-target-construction)
-and [target input](../../../docs/research/battle/battle-functions.md#confirmed-player-control-state-machine).
-
-### Viewing the battlefield
-
-During free inspection, pointer hover and directional focus reveal the same short status.
-The unit card uses the shared left name and right class and level header above stacked HP and MP.
-If the header lacks width, the class and level move below the name. The separate Land effect
-panel sits beneath the card and keeps its label and coordinates on both occupied and empty cells. It shows
-the inspected unit’s setting or the regular ground mover’s reading on an empty cell.
-Impassable cells show a localized status and an unavailable value reads as a dash.
-Confirm on empty ground opens battlefield options. Confirm on a unit opens
-its read-only detail sheet. Back restores the inspected cell.
-
-For mouse camera control, use the exposed board edge during free inspection. On the 1080p
-review canvas the band is 32px wide, with a 180ms dwell and a speed of two to six cells
-per second according to pointer depth. The clear outer window rim also supports a pointer
-pushed against the top or bottom edge. Diagonals share the same maximum speed. Center axes
-that fit and stop scrolling at the encounter bounds. Keep hover and click aligned with the
-moving map. Interior movement, a button press, keyboard or pad navigation, window exit,
-focus loss and modal entry end the gesture. Re-entry requires fresh pointer movement.
-
-The [battle interaction baseline](battle-interaction-baseline.md) records the original inspection
-path and current cursor, details, Map, Member, Speed and Quit consumers. Empty-ground options
-use the same labeled command items with each option's original art. Identify the inspected unit and terrain beside the freely moved board cursor.
-The whole-board Map has room for its unit list and legend. Only disclosed unit/terrain facts
-appear. Movement Cancel finishes the real undo before inspection opens at the origin. Main Cancel resumes Movement at its legal preview. On another unit, closing details restores the cursor. Map returns
-to Options, then cursor. Subordinate pages hide the board cursor and retain its cell.
-Member shares the field roster and sheet and returns directly to Options. Battle Quit uses its existing save eligibility and return
-flow. Cyan ally and red enemy fields show traversal and legal stops from the inspected unit's actual
-cell. It clears on empty ground, subordinate pages, host cover and exit.
-[Inspected movement and shared members](battle-ui-composition.md#read-only-inspection-and-the-member-view)
-
-### Battle card and terrain visual review
-
-In the [production DesignPreview](../../game/probes/previews/README.md), use F4 Practice Yard.
-Move down one cell and Confirm for Main. Open Magic, select MEND, cycle to Guard A and
-commit. F8 opens inspection on Medic A. Move right from (3, 3) to (4, 3) to see the terrain
-frame stay in the same column while the card clears and the reading changes from 15% to 30%.
-Use L to switch language and repeat at 1920×1080 and 1600×900.
-
-The English and Chinese previews showed the level on the name row and the terrain frame below
-the acting and inspected cards. Main and Magic kept the row and reader legible. The friendly
-target and MEND playback showed the card alone. Guard A's recovery displayed 12/12 HP and the
-zero-MP dash beside the recovery message without overlap.
-
-For the long-name case, open F8 with a scratch Practice Yard package. Set Medic A's maximum
-HP to 30,000 and starting HP to 29,999. Use
-`very-long-controlled-medic-name-for-wrap-and-five-digit-vitals` in the definition, start and
-placement. At 1600×900 the two-line name left the level on its own row and both HP/MP values
-readable. A controlled Chinese sample in the mounted hover card used
-“北境守望祭司远行队医伊莉莎白西风谷巡旅护卫队首席治疗师” and “祭司 · 等级 1”.
-It showed the same reflow at 30px with the terrain and instructions clear. That check exercises
-the card's layout with supplied text. Campaign-wide visual acceptance and physical-device
-reading comfort remain **Unknown**. [Native input and geometry](battle-ui-composition.md#readable-battle-status-cards)
 
 ### Presentation, outcome and usable return
 
@@ -572,35 +468,16 @@ Movement at the actor’s origin. For the final stretch, save on the Map58 tower
 [Campaign route](../application/pre-voyage-campaign.md#tower-return-through-first-damaged-ship-control) ·
 [Save access by phase](host-ui.md#access-through-the-finite-demo)
 
-- **Aligned — target preview versus execution (#1686).** The actual English and Chinese F10
-  targeting help now distinguishes hover preview from a complete legal-target click, which executes
-  immediately without another Confirm. An invalid click cannot submit an earlier target; Back remains
-  free. The
-  [narrow observer](../../game/probes/engine_battle_vitals_observation.gd) checks actual
-  help and real mouse/pad/Cancel input. Cases `help`, `battle` and `wide` select the ordinary field,
-  controlled private Battle01 or a prelaunch authored variant; use the
-  [existing production launch/environment recipe](battle-interaction-baseline.md#direct-production-reproduction)
-  with that script, `SF2_VITALS_CASE`, a fresh `SF2_VIEWPORT_OUTPUT`, matching input settings and
-  `SF2_COMPACT_START` for private/field starts. [English](../../game/localization/en.po) ·
-  [Chinese](../../game/localization/zh_CN.po) · [Current decision projection](battle-ui-composition.md#battle-decision-projection-2107)
+- **Targeting help.** See the [Target page](battle-ui-composition.md#target-selection-and-commitment)
+  and [active host Help](host-ui.md#controls-help).
 - **Active input hints (#1544).** Movement, command/target and auxiliary cues now use the most
   recently effective keyboard/mouse or pad binding. Pure cue refresh preserves the live command,
   target and reader; full Help retains alternatives. Unknown layouts use localized positions;
   physical controller recognition and human discovery remain with #1456.
   [Battle footer](../../game/src/Battles/BattleCommandMenu.cs) ·
   [Mappings and acceptance](presentation.md#mappings-first-use-and-reading-limits)
-- **Movement input.** F4 and the game use mapped directions, then Confirm. Mouse input is
-  supported on full Main rows, child rows, eligible targets and the free-inspection board.
-  [Preview controls](../../game/probes/previews/README.md#scene-ownership) ·
-  [Movement agreement](presentation.md#battle-movement-range-agreement) · [Production input](battle-interaction-baseline.md#production-f4f8f9-contract)
-- **F4 decision vitals and layout.** The acting and recipient cards use stacked HP and MP rows
-  with aligned bars and readings, a measured name and admitted ally class/level, and a double-gold
-  frame. Inspection and close-ups use the same unit card. Movement and inspection use a separate panel for coordinates and land effect.
-  The Main or child list sits below the card, clear of the fixed footer. Long reasons scroll
-  inside the reader. The card and footer move together when the preferred column covers the subject.
-  The [native observations](battle-ui-composition.md#reproduce-slice-1) cover wide values, long text
-  and disjoint geometry. [Decision cards](../../game/src/Battles/BattleMenuLayout.cs) ·
-  [Mini-status card](../../game/src/UI/BattleStatusCard.cs)
+- **Movement and command layout.** See the
+  [decision and inspection pages](battle-ui-composition.md#movement-preview-and-undo).
 - **Artwork — shared battlefield cursor (#2079).** Movement, Target and free inspection share
   one cursor. The admitted 32×32 source art is centered at nearest 4× on a 96px cell. Public and
   older private packages draw the authored pixel corners. Native input and geometry checks cover
@@ -617,45 +494,13 @@ Movement at the actor’s origin. For the final stretch, save on the Map58 tower
 
 ## 10. Production Church and battle command lists
 
-Inspection Options use the [compact list](../../game/src/UI/CompactCommandList.cs).
-It reserves the marker, 72×72 command icon and 30px label within each 528px row. Rows start at
-80px with 8px gaps and grow for wrapped labels. Admitted frames alternate every 250ms on selected
-available rows. Reduced Flash holds the selected frame. Public commands without mounted art
-display their localized names. The [Church](field-and-shop.md#church-services) and [Shop](field-and-shop.md#shop-services)
-lists also use this component.
-
-Battle Main uses one blue-and-gold frame around Attack, Magic, Item and Stay/Search. In F4
-Practice Yard, confirm the stop to see all four rows between the separate terrain frame and the
-reader. Compare the outer edges with the acting card and reader. The idle rows share the panel's
-blue interior, with the focus marker, unavailable tint and transient pointer feedback still visible.
-Check English and Chinese at 1920×1080 and 1600×900. Magic and Item replace the Main frame
-with scrollable child rows and 48×72 identity icons where mounted. Target leaves only its own
-controls. The [current battle observation](battle-ui-composition.md#vertical-battle-main-2090)
-covers frame geometry, row clicks, child pages and Back.
-
-In the native F4 preview, both languages at both client sizes showed all four captions inside
-the shared frame. The frame aligned with the card and reader and left the terrain frame clear.
-The public sample showed the unavailable Attack tint and the gold marker on Stay. The separate
-[long-text observation](battle-ui-composition.md#reproduce-slice-1) checks row growth and a
-right-edge target that moves the target card and reader to the left.
-
-The [Church pages](field-and-shop.md#church-services) specify the service list and supported
-transactions, including Record and field return.
+[Church services](field-and-shop.md#church-services) ·
+[Battle Main](battle-ui-composition.md#vertical-battle-main-2090) ·
+[Battlefield Options](battle-ui-composition.md#battlefield-options)
 
 ### Direct reproduction
 
 [Church service checks](../verification/field-programs.md#church-service-observation) ·
-[Versioned compact-list evidence](../evidence/field-program-verification-records.md#church-service-records)
-
-The `authored-search` case of the
-[compact command observer](../../game/probes/engine_compact_commands_observation.gd) uses
-[battle-search.json](../../content/authored/battle-search.json) through ordinary authored startup.
-Set `SF2_COMPACT_CASE=authored-search` and pass the package with `-- --authored-package`.
-Ordinary movement and facing reach the Search offer, explicit confirmation and Item result.
-
-**Confirmed, compact-list observations.** The authored Search case observed the contextual
-Search offer and result. The earlier Battle01 compact-list run recorded HEAL targeting,
-Item and Stay cancellation, and resource and RNG equality during browsing. The
-[current production contract](battle-interaction-baseline.md#production-f4f8f9-contract)
-links the restored Main rows and the phase layout observations. Some compact-list runs reported
-ObjectDB exit warnings (4 or 6 instances). Their cause remains **Unknown**.
+[Versioned compact-list Church evidence](../evidence/field-program-verification-records.md#church-service-records) ·
+[Battle command methods](../verification/battle-ui.md#command-rows-and-reading) ·
+[Battle command records](../evidence/development-verification-records.md#battle-menu-preview-and-target-observation-records)
