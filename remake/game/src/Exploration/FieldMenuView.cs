@@ -11,7 +11,7 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class FieldMenuView : Control
 {
     private readonly FieldServiceMenu _menu = new("field-menu", ("Member", "field-menu.member"),
-        ("Magic", "field-menu.magic"), ("Item", "field-menu.item"), ("Search", "field-menu.search"));
+        ("Magic", "field-menu.magic"), ("Item", "field-menu.item"), ("Search", "field-menu.search")) { UseMenuArea = true };
     private readonly ColorRect _shade = new() { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
     internal required Control Entry { get; init; }
     internal required Label EntryBinding { get; init; }
@@ -34,6 +34,7 @@ internal sealed partial class FieldMenuView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
         _shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_shade); AddChild(_menu);
         Resized += _pointer.Cancel;
+        Entry.ItemRectChanged += _pointer.Cancel;
         _menu.InvalidatePointer = _pointer.Cancel; HideMenu(); Entry.Hide();
     }
     internal void Begin() { _generation++; _menu.Show(); _shade.Show(); Entry.Hide(); Suspend(); }

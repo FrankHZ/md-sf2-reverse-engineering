@@ -162,6 +162,13 @@ public sealed partial class BattleSessionView : Control
         GetViewport().SizeChanged -= Arrange;
     }
 
+    internal void InvalidateViewportPointers()
+    {
+        _boardPointer.Cancel();
+        _menu?.SuspendPointer();
+        _inspection?.SuspendPointer();
+    }
+
     private void Arrange()
     {
         if (_map is null || _hud is null) return;
@@ -169,7 +176,7 @@ public sealed partial class BattleSessionView : Control
         // Map framing is independent of overlays; the UI canvas owns their draw boundary.
         _map.Position = Vector2.Zero;
         _map.Size = size;
-        _boardPointer.Cancel();
+        InvalidateViewportPointers();
         _menu?.Arrange(size);
         _inspection?.RefreshInputHints();
         _scene?.RefreshGeometry();

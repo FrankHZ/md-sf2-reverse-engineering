@@ -178,7 +178,9 @@ internal sealed partial class ChurchServiceView : Control
     private void Arrange()
     {
         const float inset = 16;
-        float width = Math.Min(560, Size.X - 64), inner = width - inset * 2;
+        var area = PresentationCanvas.MenuArea(GetViewportRect());
+        float margin = StoryTheme.GameplayInset;
+        float width = Math.Min(560, area.Size.X - margin * 2), inner = width - inset * 2;
         _title.Position = new(inset, inset); _title.Size = new(inner, 0);
         float top = _title.Position.Y + _title.GetMinimumSize().Y + 24;
         if (IsMenu)
@@ -199,7 +201,7 @@ internal sealed partial class ChurchServiceView : Control
         _hint.Position = new(inset, top + 12); _hint.Size = new(inner, 0);
         _panel.Size = new(width, _hint.Position.Y + _hint.GetMinimumSize().Y + inset);
         // Focus/refusal can grow downward; the root service hit regions stay at their origin.
-        _panel.Position = new(Size.X - 32 - width, 112);
+        _panel.Position = new(area.End.X - margin - _panel.Size.X, area.Position.Y + StoryTheme.BelowMenu);
     }
 
     public override void _Process(double delta)

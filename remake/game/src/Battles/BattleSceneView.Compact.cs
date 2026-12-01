@@ -85,17 +85,22 @@ internal sealed partial class BattleSceneView
 
     private void ArrangeStatus(BattleSceneState state)
     {
+        var viewport = GetViewportRect();
+        var reservation = PresentationCanvas.MenuReservation(viewport);
+        Vector2 ClearMenu(Vector2 position, Vector2 size) =>
+            new(position.X, PresentationCanvas.ClearMenuTop(new(position, size), reservation));
+
         Vector2 Place(ActorRef unit, Vector2 size)
         {
             bool recoveryTarget = (state.Spell is not null || state.Item is not null || state.FriendlySupport) && unit != state.Actor;
             bool ally = _session.Current.Battle.GetActor(unit).IsAlly;
             float bottom = _messagePanel.IsVisibleInTree() ? _messagePanel.Position.Y : GetViewportRect().Size.Y - 32;
             if (ally && !recoveryTarget)
-                return new(GetViewportRect().Size.X - StoryTheme.GameplayInset - size.X, StoryTheme.BelowMenu);
+                return ClearMenu(new(viewport.End.X - StoryTheme.GameplayInset - size.X, StoryTheme.BelowMenu), size);
             return new(StoryTheme.GameplayInset, ally ? StoryTheme.GameplayInset : MathF.Max(32, bottom - size.Y - 16));
         }
         if (_actorCard.Actor is { } actor) _actorCard.Position = Compact
-            ? new(GetViewportRect().Size.X - StoryTheme.GameplayInset - _actorCard.RequestedSize.X, StoryTheme.BelowMenu)
+            ? ClearMenu(new(viewport.End.X - StoryTheme.GameplayInset - _actorCard.RequestedSize.X, StoryTheme.BelowMenu), _actorCard.RequestedSize)
             : Place(actor, _actorCard.RequestedSize);
         if (_targetCard.Actor is { } target) _targetCard.Position = Compact
             ? new(StoryTheme.GameplayInset, StoryTheme.GameplayInset)

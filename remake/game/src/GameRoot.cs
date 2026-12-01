@@ -24,6 +24,7 @@ public sealed partial class GameRoot : Node
     private SessionAudio? _audio;
     private SessionEntryView? _entry;
     private Button? _menuButton;
+    private (Vector2I Client, Transform2D Viewport)? _menuPressSpace;
     private SystemMenuView? _systemMenu;
     private bool _releaseBarrier;
     public override void _ExitTree()
@@ -31,6 +32,10 @@ public sealed partial class GameRoot : Node
         _debugPort?.Dispose();
         _entryPreparation.Dispose();
         ReleaseOpening();
+        GetViewport().SizeChanged -= ArrangeMenuEntry;
+        if (GetViewport() != GetWindow()) GetWindow().SizeChanged -= ArrangeMenuEntry;
+        GetWindow().DpiChanged -= InvalidateMenuGestures;
+        GetWindow().FocusExited -= CancelMenuPress;
         ReleaseWindowSupport(); GetWindow().FocusExited -= HostFocusLost;
         GetWindow().FocusEntered -= PacingFocusReturned; Godot.Input.JoyConnectionChanged -= PacingDeviceChanged;
         _audio?.Dispose(); ClearPreparedNewGame();
@@ -39,6 +44,7 @@ public sealed partial class GameRoot : Node
 
     public override void _Input(InputEvent input)
     {
+        CheckMenuPressSpace(input);
         bool focused = GetWindow().HasFocus();
         _input?.ObserveHintInput(input, focused);
         _input?.AllowAcceleration(!_releaseBarrier &&
@@ -161,6 +167,11 @@ public sealed partial class GameRoot : Node
         PackagedStartup.Configure();
         _hostUi = UI.PresentationCanvas.Mount(this, "HostUi", UI.PresentationCanvas.Host);
         GetWindow().FocusExited += HostFocusLost;
+        GetWindow().DpiChanged += InvalidateMenuGestures;
+        GetWindow().FocusExited += CancelMenuPress;
+        GetViewport().SizeChanged += ArrangeMenuEntry;
+        // The production demo has its own viewport inside the resizing native window.
+        if (GetViewport() != GetWindow()) GetWindow().SizeChanged += ArrangeMenuEntry;
         GetWindow().FocusEntered += PacingFocusReturned;
         Godot.Input.JoyConnectionChanged += PacingDeviceChanged;
         if (_preview is { } preview)
@@ -296,6 +307,7 @@ public sealed partial class GameRoot : Node
         _audio?.Dispose(); _audio = null;
         CloseSystemMenu();
         if (_menuButton is not null) { _hostUi.RemoveChild(_menuButton); _menuButton.QueueFree(); _menuButton = null; }
+        _menuPressSpace = null;
         _worldViewport = new();
         DisarmInput();
     }
@@ -429,11 +441,10 @@ public sealed partial class GameRoot : Node
                 preparedField.PublishAttachment();
             }
         }
-        _menuButton = new Button { Name = "SystemMenuEntry", Text = GameText.Get("system.entry"), AnchorLeft = 1, AnchorRight = 1,
-            OffsetLeft = -UI.StoryTheme.GameplayInset - 160, OffsetRight = -UI.StoryTheme.GameplayInset,
-            OffsetTop = UI.StoryTheme.GameplayInset, OffsetBottom = UI.StoryTheme.GameplayInset + UI.StoryTheme.MenuHeight,
-            Theme = UI.StoryTheme.CreateEntry(), FocusMode = Control.FocusModeEnum.None };
+        _menuButton = new Button { Name = "SystemMenuEntry", Text = GameText.Get("system.entry"),
+            Theme = UI.StoryTheme.CreateEntry(verticalPadding: 1), FocusMode = Control.FocusModeEnum.None };
         _menuButton.Pressed += ShowSystemMenu; _hostUi.AddChild(_menuButton);
+        ArrangeMenuEntry();
         RefreshSystemMenuLabels();
         ApplyHostPause(); DisarmInput();
 
@@ -474,6 +485,42 @@ public sealed partial class GameRoot : Node
             if (GodotObject.IsInstanceValid(view)) view.Free();
             candidateAudio?.Dispose();
         }
+    }
+
+    private void ArrangeMenuEntry()
+    {
+        if (_menuButton is not { } button) return;
+        CancelMenuPress();
+        var bounds = UI.PresentationCanvas.MenuButtonRect(GetViewport().GetVisibleRect());
+        button.Position = bounds.Position;
+        button.Size = bounds.Size;
+    }
+
+    private void CheckMenuPressSpace(InputEvent input)
+    {
+        if (_menuButton is null || input is not InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } button) return;
+        var space = (GetWindow().Size, GetWindow().GetFinalTransform());
+        // A letterbox offset can change while the fitted viewport retains the same size and scale.
+        if (_menuPressSpace is { } previous && previous != space) InvalidateMenuGestures();
+        var other = button.ButtonIndex == MouseButton.Left ? MouseButton.Right : MouseButton.Left;
+        _menuPressSpace = button.Pressed || Godot.Input.IsMouseButtonPressed(other) ? space : null;
+    }
+
+    private void InvalidateMenuGestures()
+    {
+        CancelMenuPress();
+        _exploration?.InvalidateMenuPointers();
+        _battle?.InvalidateViewportPointers();
+        _systemMenu?.SuspendPointer();
+        _settings?.SuspendPointer();
+    }
+
+    private void CancelMenuPress()
+    {
+        // For a native, non-toggle button, disabling clears the active press attempt.
+        if (_menuButton is not { ButtonPressed: true, Disabled: false } button) return;
+        button.Disabled = true;
+        button.Disabled = false;
     }
 
     private void ShowSystemMenu()

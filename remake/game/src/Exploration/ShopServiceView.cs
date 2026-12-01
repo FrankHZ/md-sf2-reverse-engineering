@@ -16,7 +16,7 @@ internal sealed partial class ShopServiceView : Control
     private readonly FieldPackPanel _pack = new();
     private readonly ColorRect _shade = new() { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
     private readonly FieldServiceMenu _services = new("shop-menu", ("Buy", "shop.buy"), ("Sell", "shop.sell"),
-        ("Repair", "shop.repair"), ("Deals", "shop.deals"));
+        ("Repair", "shop.repair"), ("Deals", "shop.deals")) { UseMenuArea = true };
     private readonly IdentityIcons _icons = new();
     private object? _assetSource;
     private string? _assetError;

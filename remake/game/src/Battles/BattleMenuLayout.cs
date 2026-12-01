@@ -4,7 +4,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
 
-// Product UI geometry uses physical window units, independent of map tiles and source pixels.
+// Decision geometry uses production viewport units, independent of the board and its projection.
 internal sealed partial class BattleMenuLayout : Control
 {
     private const int PanelInset = 16, Gap = 12;
@@ -120,8 +120,10 @@ internal sealed partial class BattleMenuLayout : Control
     internal void Arrange(Vector2 size)
     {
         Size = size;
-        float margin = UI.StoryTheme.GameplayInset, top = UI.StoryTheme.BelowMenu;
-        float availableWidth = size.X - margin * 2;
+        var viewport = GetViewportRect();
+        var area = UI.PresentationCanvas.MenuArea(viewport);
+        float margin = UI.StoryTheme.GameplayInset, topInset = UI.StoryTheme.BelowMenu;
+        float availableWidth = area.Size.X - margin * 2;
         if (availableWidth <= 0) return;
         var card = _targeting ? Target : Actor;
         if (card.Visible) card.Fit(availableWidth);
@@ -129,27 +131,47 @@ internal sealed partial class BattleMenuLayout : Control
         var terrainSize = Terrain.Visible ? Terrain.GetCombinedMinimumSize() : Vector2.Zero;
         float width = card.Visible ? cardSize.X : Mathf.Min(UI.BattleStatusCard.BaseWidth, availableWidth);
         float stackWidth = Mathf.Max(width, terrainSize.X);
-        float right = size.X - margin - stackWidth, bottom = size.Y - margin;
-        float terrainTop = top + (card.Visible ? cardSize.Y + BattleTerrainPanel.CardGap : 0);
-        float stackBottom = Terrain.Visible ? terrainTop + terrainSize.Y : top + cardSize.Y;
-        float controlsTop = stackBottom + (stackBottom > top ? Gap : 0);
+        float terrainOffset = card.Visible ? cardSize.Y + BattleTerrainPanel.CardGap : 0;
+        float stackHeight = Terrain.Visible ? terrainOffset + terrainSize.Y : cardSize.Y;
+        float controlsOffset = stackHeight + (stackHeight > 0 ? Gap : 0);
         // Give the reader a stable bottom anchor and leave room for every Main row.
         float footerHeight = _targeting ? 320 : _list.Visible ? 304 : _commandFrame.Visible ? 260 : 228;
-        float detailTop = bottom - footerHeight;
+        float columnHeight = area.Size.Y - margin - topInset;
+        float detailOffset = columnHeight - footerHeight;
         if (_commandFrame.Visible)
         {
             var padding = _commandFrame.GetThemeStylebox("panel").GetMinimumSize();
             float innerWidth = Mathf.Max(1, width - padding.X);
             if (_commandList.Size.X != innerWidth) _commandList.Arrange(innerWidth);
             _commandFrame.Size = new(width, _commandList.RequestedHeight + padding.Y);
-            detailTop = Mathf.Max(detailTop, controlsTop + _commandFrame.Size.Y + Gap);
+            detailOffset = Mathf.Max(detailOffset, controlsOffset + _commandFrame.Size.Y + Gap);
         }
         var protection = _subject.HasArea() ? _subject.Grow(16) : default;
-        float protectedBottom = _targeting || _list.Visible || _commandFrame.Visible ? detailTop : stackBottom;
-        bool alternate = protection.HasArea() && (
-            new Rect2(right, top, stackWidth, protectedBottom - top).Intersects(protection) ||
-            new Rect2(right, detailTop, width, bottom - detailTop).Intersects(protection));
-        float x = alternate ? margin : right;
+        var reservation = UI.PresentationCanvas.MenuReservation(viewport);
+        float protectedHeight = _targeting || _list.Visible || _commandFrame.Visible ? detailOffset : stackHeight;
+        bool Clear(Rect2 rect) => !rect.Intersects(reservation) && (!protection.HasArea() || !rect.Intersects(protection));
+
+        Vector2 Dock(Rect2 bounds, bool left) => new(left ? bounds.Position.X + margin : bounds.End.X - margin - stackWidth,
+            bounds.Position.Y + topInset);
+        bool Fits(Vector2 origin) =>
+            Clear(new(origin, new(stackWidth, protectedHeight))) &&
+            Clear(new(origin + new Vector2(0, detailOffset), new(width, columnHeight - detailOffset)));
+
+        var dock = Dock(area, false);
+        bool alternate = !Fits(dock);
+        if (alternate)
+        {
+            dock = Dock(area, true);
+            if (area != viewport && !Fits(dock))
+            {
+                var rightEdge = Dock(viewport, false);
+                var leftEdge = Dock(viewport, true);
+                if (Fits(rightEdge)) { area = viewport; dock = rightEdge; alternate = false; }
+                else { area = viewport; dock = leftEdge; }
+            }
+        }
+        float x = dock.X, top = dock.Y;
+        float controlsTop = top + controlsOffset, detailTop = top + detailOffset;
         if (card.Visible)
         {
             card.Position = new(x, top);
@@ -157,17 +179,20 @@ internal sealed partial class BattleMenuLayout : Control
         }
         if (Terrain.Visible)
         {
-            Terrain.Position = new(x, terrainTop);
+            Terrain.Position = new(x, top + terrainOffset);
             Terrain.Size = terrainSize;
         }
         _context.Size = _context.GetCombinedMinimumSize();
-        _context.Position = new(alternate ? size.X - margin - _context.Size.X : margin, top);
-        _context.Visible = _decisionContext && (!protection.HasArea() || !_context.GetRect().Intersects(protection));
+        var context = new Rect2(alternate ? area.End.X - margin - _context.Size.X : area.Position.X + margin,
+            top, _context.Size.X, _context.Size.Y);
+        context.Position = new(context.Position.X, UI.PresentationCanvas.ClearMenuTop(context, reservation));
+        _context.Position = context.Position;
+        _context.Visible = _decisionContext && Clear(context);
         _commandFrame.Position = new(x, controlsTop);
         _list.Position = new(x, controlsTop);
         _list.Size = new(width, Mathf.Max(0, detailTop - controlsTop - Gap));
         _detail.Position = new(x, detailTop);
-        _detail.Size = new(width, Mathf.Max(0, bottom - detailTop));
+        _detail.Size = new(width, Mathf.Max(0, columnHeight - detailOffset));
         foreach (var label in _rowLabels) label.CustomMaximumSize = new(Mathf.Max(1, width - 164), -1);
     }
 

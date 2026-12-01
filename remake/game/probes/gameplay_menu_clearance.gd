@@ -7,14 +7,32 @@ var geometry_errors: Array[String] = []
 func measure(page: String, controls: Array, labels: Array = []) -> void:
     var button := menu_button.get_global_rect()
     var viewport := root.get_visible_rect()
-    if not menu_button.is_visible_in_tree() or menu_button.disabled or button.end.x != viewport.end.x - 32 or button.position.y != 32 or button.size != Vector2(160,56):
-        geometry_errors.append(page + ": Menu unavailable or outside 32px anchor")
-    var row := {"page":page, "window":str(viewport.size), "menu":str(button), "controls":{}, "labels":[]}
+    var inset := (viewport.size - viewport.size.min(Vector2(1920,1080))) / 2
+    var expected := Rect2(viewport.end.x - inset.x - 192, viewport.position.y + inset.y + 32, 160, 56)
+    if not menu_button.is_visible_in_tree() or menu_button.disabled or not button.is_equal_approx(expected):
+        geometry_errors.append(page + ": Menu unavailable or outside centered anchor")
+    var reservation := button.grow_side(SIDE_BOTTOM, 24)
+    var row := native_reading_sample(self, page)
+    var runtime: Dictionary = JSON.parse_string(host.call("ReadEntryPreparationObservationJson"))
+    row.merge({"page":page, "window":str(viewport.size), "menu":str(button), "controls":{}, "labels":[],
+        "transform":str(root.get_final_transform()), "input":"Godot InputEvent", "peakWorkingSet":runtime.peakWorkingSet})
     for control: Control in controls:
         var bounds := control.get_global_rect()
         row.controls[str(control.name)] = str(bounds)
-        if not control.is_visible_in_tree() or not viewport.encloses(bounds) or bounds.intersects(button):
+        if not control.is_visible_in_tree() or not viewport.encloses(bounds) or bounds.intersects(reservation):
             geometry_errors.append(page + ": " + str(control.name) + " hidden, clipped or covered by Menu")
+    if demo_case == "relative-decision" and "CommandPanel" in row.controls:
+        var layout := view.find_child("CommandMenu",true,false).get_node("Layout")
+        var commands := layout.get_node("CommandPanel") as Control
+        var detail := layout.get_node("DescriptionPanel") as Control
+        var live: Dictionary = state().menu.layout
+        row.rows = live.commands.map(func(command): return command.rect)
+        row.reading = live.reader.rect
+        for command in row.rows:
+            if not commands.get_global_rect().encloses(reading_bounds(command)):
+                geometry_errors.append(page + ": command row escapes its frame")
+        if not detail.get_global_rect().encloses(reading_bounds(row.reading)):
+            geometry_errors.append(page + ": clipped reader escapes its frame")
     for label: Label in labels:
         var glyphs := Rect2()
         for i in label.text.length():
@@ -23,7 +41,7 @@ func measure(page: String, controls: Array, labels: Array = []) -> void:
                 character = label.get_global_transform() * character
                 glyphs = glyphs.merge(character) if glyphs.has_area() else character
         row.labels.append({"text":label.text, "glyphs":str(glyphs)})
-        if not label.is_visible_in_tree() or not glyphs.has_area() or not label.get_global_rect().grow(1).encloses(glyphs) or button.intersects(glyphs):
+        if not label.is_visible_in_tree() or not glyphs.has_area() or not label.get_global_rect().grow(1).encloses(glyphs) or reservation.intersects(glyphs):
             geometry_errors.append(page + ": clipped or covered label " + label.text)
     samples.append(row)
 
@@ -32,7 +50,7 @@ func cover(by_click: bool) -> bool:
     var before := state()
     var stable := resources(before) if before.has("stage") else field_position(before)
     if by_click:
-        var point := menu_button.get_global_rect().end - Vector2(3,3)
+        var point := root.get_final_transform() * (menu_button.get_global_rect().end - Vector2(3,3))
         await move_mouse(point); await mouse(point,true)
         if not expect(host.find_child("SystemMenuView",true,false) == null,"Press alone leaves caller active"): return false
         await mouse(point,false)
@@ -83,6 +101,11 @@ func inspect_map() -> bool:
     var cell: Dictionary = state().inspection.cursor
     var subject := Rect2(cell_point(cell.X,cell.Y)-Vector2(48,48),Vector2(96,96))
     if not expect(not hover.get_global_rect().intersects(subject),"Card clears inspected unit"): return false
+    if demo_case == "relative-inspection":
+        if not await resize_geometry(Vector2i(2560,1440),"wide-cursor",[hover,terrain,footer,back]): return false
+        subject = Rect2(cell_point(cell.X,cell.Y)-Vector2(48,48),Vector2(96,96))
+        if not expect(not hover.get_global_rect().intersects(subject.grow(16)) and state().inspection.cursor == cell,
+            "Cursor stack still clears its projected unit after Menu clearance"): return false
     if not await cover(true): return false
     await act("down")
     if not expect(state().inspection.hover.actor == null,"Reach adjacent empty ground"): return false
@@ -90,13 +113,26 @@ func inspect_map() -> bool:
     await act("confirm")
     if not await inspect_page("Options"): return false
     var options: Dictionary = state().inspection.options
+    if demo_case == "relative-inspection":
+        var options_panel := inspection.get_node("Options") as Control
+        if not await resize_geometry(Vector2i(2560,1440),"wide-options",[options_panel]): return false
+        options = state().inspection.options
+        if not expect(reading_bounds(options.rect).position.is_equal_approx(Vector2(1652,340)),
+            "Options moves with its center-relative right dock"): return false
     await click(options.commandList.rows[1].rect)
     if not await inspect_page("Map"): return false
     var panel := inspection.get_node("Overview") as Control
-    for window in [Vector2i(2560,1440),Vector2i(1920,1080)]:
-        root.size = window; await frames(6)
+    var clients := [Vector2i(1920,1080),Vector2i(2560,1440)] if demo_case == "relative-inspection" \
+        else [Vector2i(2560,1440),Vector2i(1920,1080)]
+    for window in clients:
+        if demo_case == "relative-inspection":
+            if not await resize_geometry(window,"overview-"+str(window),[panel,footer]): return false
+            if not expect(is_equal_approx(panel.position.y,menu_button.get_global_rect().end.y+24),
+                "Map starts immediately below the Menu reservation"): return false
+        else:
+            root.size = window; await frames(6)
         measure("overview",[panel,footer],[panel.get_node("Legend"),hint])
-        if not await cover(false): return false
+        if not await cover(demo_case == "relative-inspection"): return false
     var s := state()
     var overview: Dictionary = s.inspection.overview
     var unit: Dictionary = overview.units[0]
@@ -107,6 +143,8 @@ func inspect_map() -> bool:
     if not expect(state().inspection.page == "Cursor" and state().inspection.cursor == unit.Position,
             "Click on relocated map returns to the chosen unit"): return false
     await act("cancel")
+    if demo_case == "relative-inspection":
+        root.size = Vector2i(1920,1080); await frames(6)
     return await settled()
 
 func battle() -> bool:
@@ -153,13 +191,136 @@ func battle() -> bool:
     measure("close-up",[scene.get_node("ActorCard"),scene.get_node("TargetCard")])
     return true
 
+func resize_geometry(client: Vector2i, label: String, controls: Array) -> bool:
+    var first := {"seen":false}
+    var draw := func() -> void:
+        if first.seen or DisplayServer.window_get_size(root.get_window_id()) != client: return
+        first.seen = true
+        measure(label + "-first-draw", controls)
+    RenderingServer.frame_pre_draw.connect(draw)
+    root.size = client
+    for attempt in 90:
+        if first.seen: break
+        await process_frame
+    RenderingServer.frame_pre_draw.disconnect(draw)
+    if not expect(first.seen and DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE) != 0,
+            "First draw at actual HWND client " + str(client)): return false
+    await frames(5)
+    measure(label + "-settled", controls)
+    return expect(geometry_errors.is_empty(), str(geometry_errors))
+
+func decision_placement(layout: Control) -> bool:
+    var viewport := root.get_visible_rect()
+    var inset := (viewport.size - viewport.size.min(Vector2(1920,1080))) / 2
+    var card := layout.get_node("ActorCard") as Control
+    var detail := layout.get_node("DescriptionPanel") as Control
+    var region := Rect2(viewport.position + inset, viewport.size - 2 * inset).grow(-32)
+    var actor_cell := Rect2(cell_point(state().previewX,state().previewY) - Vector2(48,48),Vector2(96,96))
+    samples.append({"label":"decision-anchors","area":str(region),"actor":str(actor_cell),
+        "card":str(card.get_global_rect()),"reader":state().menu.layout.reader,"boardExtent":str(view.get_node("MapViewport").size)})
+    return expect(region.encloses(card.get_global_rect()) and region.encloses(detail.get_global_rect())
+        and is_equal_approx(card.position.y, inset.y + 112) and is_equal_approx(detail.get_global_rect().end.y,region.end.y)
+        and not detail.get_global_rect().intersects(actor_cell.grow(16))
+        and view.get_node("MapViewport").size == viewport.size and board().cellSize == 96,
+        "Decision stack fits the area and clears the actor; the board still fills the viewport")
+
+func relative_decision() -> bool:
+    if not await enter_battle() or not await settled(): return false
+    await act("down")
+    if not await settled(): return false
+    await act("confirm")
+    if not expect(state().menu.page == "Main", "Actual movement stop opens Main"): return false
+    var layout := view.find_child("CommandMenu",true,false).get_node("Layout") as Control
+    var controls := [layout.get_node("ActorCard"),layout.get_node("CommandPanel"),layout.get_node("DescriptionPanel")]
+    if not await resize_geometry(Vector2i(1600,900),"fitted-main",controls) or not decision_placement(layout): return false
+    if not await resize_geometry(Vector2i(1920,1080),"baseline-main",controls) or not decision_placement(layout): return false
+    var original := state()
+    var magic: Dictionary = original.menu.layout.commands[1].rect
+    var point := Vector2(magic.x + magic.width/2, magic.y + magic.height/2)
+    await move_mouse(point); await mouse(point,true)
+    if not await resize_geometry(Vector2i(3560,2089),"near-4k-main",controls) or not decision_placement(layout): return false
+    magic = state().menu.layout.commands[1].rect
+    point = Vector2(magic.x + magic.width/2, magic.y + magic.height/2)
+    await move_mouse(point); await mouse(point,false)
+    if not expect(state().menu.page == "Main" and resources(state()) == resources(original),
+        "Old Main press cannot pick its relocated row"): return false
+    var row: Dictionary = state().menu.layout.commands[0].rect
+    await click({"x":row.x + row.width / 2,"y":row.y + row.height + 2,"width":0,"height":0})
+    if not expect(state().menu.page == "Main", "Gap between command rows is inert"): return false
+    await click(magic)
+    if not expect(state().menu.page == "Magic", "Fresh click at relocated Magic row works"): return false
+    var child := state()
+    if not await cover(true): return false
+    if not expect(state().menu.layout.reader.scroll == child.menu.layout.reader.scroll,
+        "System Back preserves Magic reading offset"): return false
+    await act("confirm")
+    if not expect(state().menu.page == "Target" and state().candidate != null,"Magic opens an actual target offer"): return false
+    if not await resize_geometry(Vector2i(1920,1080),"target-resize-back",
+            [layout.get_node("TargetCard"),layout.get_node("DescriptionPanel")]): return false
+    if not await cover(true): return false
+    await act("cancel"); await act("cancel")
+    return expect(state().menu.page == "Main" and resources(state()) == resources(original),
+        "Target and Magic Back restore Main without a transaction")
+
+func relative_inspection() -> bool:
+    if not await enter_battle() or not await settled() or not await inspect_map(): return false
+    await act("confirm"); await act("attack")
+    if not expect(state().menu.page == "Target" and state().candidate != null, "Adjacent authored enemy is targetable"): return false
+    await act("confirm")
+    var scene := view.find_child("SceneUi",true,false)
+    if not await wait_for(func(s):return s.scene.get("requiresAcknowledgement",false) and scene.is_visible_in_tree(),
+        "Ordinary attack reaches an acknowledged close-up"): return false
+    var card := scene.get_node("ActorCard") as Control
+    var target := scene.get_node("TargetCard") as Control
+    measure("baseline-close-up",[card,target])
+    var token = state().scene.waitToken
+    var baseline := card.get_global_rect()
+    if not await resize_geometry(Vector2i(2560,1440),"wide-close-up",[card,target]): return false
+    var wide := card.get_global_rect()
+    if not expect(wide.position.x == baseline.position.x + 640 and wide.position.y == menu_button.get_global_rect().end.y + 24,
+        "Intersecting right close-up card clears Menu with its original right edge"): return false
+    if not await resize_geometry(Vector2i(1920,1080),"restored-close-up",[card,target]): return false
+    return expect(card.get_global_rect() == baseline and state().scene.waitToken == token,
+        "Close-up returns to its earlier rect and retains delivery token")
+
+func ordinary_battle_quit() -> bool:
+    await click(control_rect(menu_button))
+    var quit_button := host.find_child("SystemQuit",true,false) as Control
+    if not expect(quit_button != null,"System exposes ordinary Quit"): return false
+    for step in 5:
+        if quit_button.theme_type_variation == "EntrySelectedButton": break
+        await act("down")
+    if not expect(quit_button.theme_type_variation == "EntrySelectedButton", "Mapped navigation reveals Quit"): return false
+    await act("confirm")
+    var slots := host.find_child("SaveSlotView",true,false)
+    if not expect(slots != null,"Ordinary Quit asks for confirmation"): return false
+    await act("down")
+    var choice: Dictionary = JSON.parse_string(slots.call("ReadSaveObservationJson"))
+    if not expect(choice.get("state") == "confirm-quit" and choice.get("selected") == 1,
+        "Actual Quit consequence selected"): return false
+    samples.append({"label":"ordinary-quit","phase":choice.get("state")})
+    var file := FileAccess.open(OS.get_environment("SF2_VIEWPORT_OUTPUT"),FileAccess.WRITE)
+    file.store_string(JSON.stringify({"passed":true,"failures":[],"elapsedMs":Time.get_ticks_msec()-began,"samples":samples}, "  "))
+    file.close()
+    await act("confirm")
+    return expect(false,"Ordinary Quit command should end the tree")
+
 func run() -> void:
     root.size = Vector2i(1920,1080)
     host = load("res://Main.tscn").instantiate(); root.add_child(host); await frames(6)
-    var result = host.call("StartPreVoyageLocalizationObservation",OS.get_environment("SF2_COMPACT_START"))
-    if not expect(result == "started","Registered world and controlled start admitted: "+str(result)): return
+    var relative := demo_case in ["relative-decision","relative-inspection"]
+    if not relative:
+        var result = host.call("StartPreVoyageLocalizationObservation",OS.get_environment("SF2_COMPACT_START"))
+        if not expect(result == "started","Registered world and controlled start admitted: "+str(result)): return
+    else:
+        root.grab_focus()
+        if not expect(host.find_child("BattleSessionView",true,false) != null,"Authored battle admitted"): return
     bind_events(); await frames(6)
     menu_button = host.find_child("SystemMenuEntry",true,false) as Button
-    var ok := await field() if not state().has("stage") else await battle()
+    var ok: bool
+    if demo_case == "relative-decision": ok = await relative_decision()
+    elif demo_case == "relative-inspection": ok = await relative_inspection()
+    else: ok = await field() if not state().has("stage") else await battle()
     if ok: ok = expect(geometry_errors.is_empty(),str(geometry_errors))
+    if ok and relative: ok = await ordinary_battle_quit()
     finish(ok)

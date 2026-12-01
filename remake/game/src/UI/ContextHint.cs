@@ -8,6 +8,7 @@ internal sealed partial class ContextHint : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore };
     internal Label? OperationHint { get; init; }
     internal Control? Action { get; init; }
+    internal bool UseMenuArea { get; init; }
 
     public override void _Ready()
     {
@@ -32,9 +33,11 @@ internal sealed partial class ContextHint : PanelContainer
         if (Visible) Arrange(GetViewportRect().Size);
     }
 
-    internal void Arrange(Vector2 viewport)
+    internal void Arrange(Vector2 size)
     {
-        float width = Mathf.Min(1440, viewport.X - 64);
+        var viewport = new Rect2(GetViewportRect().Position, size);
+        var area = UseMenuArea && Action?.Visible == true ? PresentationCanvas.MenuArea(viewport) : viewport;
+        float width = Mathf.Min(1440, area.Size.X - 2 * StoryTheme.GameplayInset);
         var frame = GetThemeStylebox("panel");
         float copyWidth = width - frame.GetMinimumSize().X;
         if (Action?.Visible == true) copyWidth -= Action.GetCombinedMinimumSize().X + 24;
@@ -48,7 +51,7 @@ internal sealed partial class ContextHint : PanelContainer
         float height = Mathf.Max(copyHeight,
             Action?.Visible == true ? Action.GetCombinedMinimumSize().Y : 0) + frame.GetMinimumSize().Y;
         Size = new(width, Mathf.Max(64, height));
-        Position = new((viewport.X - Size.X) / 2, viewport.Y - 32 - Size.Y);
+        Position = new(area.GetCenter().X - Size.X / 2, area.End.Y - StoryTheme.GameplayInset - Size.Y);
         Visible = Text.Visible || OperationHint?.Visible == true || Action?.Visible == true;
     }
 

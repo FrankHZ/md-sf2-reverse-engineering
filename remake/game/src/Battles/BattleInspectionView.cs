@@ -261,7 +261,8 @@ internal sealed partial class BattleInspectionView : Control
             _input.Settings.ReducedFlash, enemy: at is { Ally: false });
         _pointer.ReleaseIfNeutral();
         _options.Visible = _page == "Options";
-        var size = GetViewportRect().Size;
+        var viewport = GetViewportRect();
+        var size = viewport.Size;
         _footer.Visible = _page != "Members";
         _details.Visible = _page == "Full"; _memberPage.Visible = _page == "Members"; _overview.Visible = _page == "Map";
         _terrainPanel.Visible = _page == "Cursor";
@@ -297,8 +298,12 @@ internal sealed partial class BattleInspectionView : Control
         }
         else if (_page == "Map")
         {
-            _overview.Position = new(StoryTheme.GameplayInset, StoryTheme.BelowMenu);
-            _overview.Size = new(size.X - 2 * StoryTheme.GameplayInset, size.Y - 144 - _overview.Position.Y);
+            float inset = StoryTheme.GameplayInset;
+            var overview = new Rect2(viewport.Position + new Vector2(inset, StoryTheme.BelowMenu),
+                new Vector2(size.X - inset * 2, size.Y - 144 - StoryTheme.BelowMenu));
+            float top = PresentationCanvas.ClearMenuTop(overview, PresentationCanvas.MenuReservation(viewport));
+            _overview.Position = new(overview.Position.X, top);
+            _overview.Size = new(overview.Size.X, overview.End.Y - top);
             _overview.Present(_snapshot, _map.CameraCells, _knownIndex);
             message = GameText.Get("battle.inspect.map-help", up, down);
         }

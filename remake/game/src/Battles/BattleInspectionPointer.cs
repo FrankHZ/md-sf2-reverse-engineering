@@ -36,7 +36,8 @@ internal sealed partial class BattleInspectionView
     {
         if (!Active || _page != "Cursor" || !_terrainPanel.IsVisibleInTree()) return;
         float margin = StoryTheme.GameplayInset, top = StoryTheme.BelowMenu;
-        float viewportWidth = GetViewportRect().Size.X;
+        var viewport = GetViewportRect();
+        float viewportWidth = viewport.Size.X;
         if (_hover.Visible)
         {
             _hover.Fit(viewportWidth - 2 * margin);
@@ -51,11 +52,25 @@ internal sealed partial class BattleInspectionView
         // For an empty cell, try the last column first so the reading stays with the inspected area.
         bool preferLeft = !_hover.Visible && _hoverOnLeft;
         float x = preferLeft ? margin : right;
+        float other = preferLeft ? right : margin;
         if (cell.HasArea() && new Rect2(new Vector2(x, top), occupied).Intersects(protection))
-            x = preferLeft ? right : margin;
-        _hoverOnLeft = x == margin;
-        _hover.Position = new(x, top);
-        _terrainPanel.Position = new(x, top + terrainOffset);
+            (x, other) = (other, x);
+        var reservation = PresentationCanvas.MenuReservation(viewport);
+        var stack = new Rect2(new Vector2(x, top), occupied);
+        if (stack.Intersects(reservation))
+        {
+            stack.Position = new(x, reservation.End.Y);
+            if ((cell.HasArea() && stack.Intersects(protection)) || stack.End.Y > _footer.Position.Y)
+            {
+                var alternate = new Rect2(new Vector2(other, top), occupied);
+                alternate.Position = new(other, PresentationCanvas.ClearMenuTop(alternate, reservation));
+                if ((!cell.HasArea() || !alternate.Intersects(protection)) && alternate.End.Y <= _footer.Position.Y)
+                    stack = alternate;
+            }
+        }
+        _hoverOnLeft = stack.Position.X == margin;
+        _hover.Position = stack.Position;
+        _terrainPanel.Position = stack.Position + new Vector2(0, terrainOffset);
     }
     private static string LandValue(int? percent) => percent is { } value ? GameText.Get("battle.inspect.land-percent", value) : "—";
     private bool CursorUiCovers(Vector2 position) => _footer.GetGlobalRect().HasPoint(position) ||

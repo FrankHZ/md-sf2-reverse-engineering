@@ -705,7 +705,7 @@ func reading_run() -> void:
     var save_root := OS.get_environment("SF2_SAVE_ROOT")
     if output.is_empty() or not space.begins_with("issue2457-") or not save_root.is_absolute_path() or DisplayServer.get_name() == "headless":
         push_error("Reading observation needs a native client and a disposable #2457 namespace"); quit(2); return
-    if case_name == "reading-system-overflow":
+    if case_name in ["reading-system-overflow","reading-relative-preview"]:
         await reading_system_preview()
         return
     var directory := save_root.path_join(space)
@@ -819,6 +819,48 @@ func system_preview_controls(picture: Control, locale: String) -> void:
     check(find("SettingsView") == null and selected_menu() == "Settings", locale + " Settings Back restores System")
     check(system_preview_geometry(locale+"-after-settings"), locale + " title and hint stay in bounds after Settings")
 
+func preview_dock(panel: Dictionary, label: String) -> void:
+    var viewport := host.get_viewport().get_visible_rect()
+    var entry := find("SystemMenuEntry") as Control
+    var box := Rect2(panel.x,panel.y,panel.width,panel.height)
+    check(viewport.size == Vector2(1920,1080) and entry.get_global_rect() == Rect2(1728,32,160,56)
+        and box.position == Vector2(1328,112) and viewport.grow(-32).encloses(box),
+        label+" retains the 1080p Menu and service anchors")
+    samples.append({"label":label,"viewport":rect(viewport),"menu":rect(entry.get_global_rect()),"panel":rect(box)})
+
+func relative_preview(demo: Node, picture: Control) -> void:
+    await key(KEY_X)
+    await key(KEY_F7)
+    host = demo.get_node("ProductionViewport/GameRoot")
+    if not await reading_wait(func(): return state().get("fieldMenu",{}).get("visible",false), "F7 field root"): return
+    preview_dock(state().fieldMenu.menu.rect,"F7 field root")
+    await key(KEY_X)
+    var entry := find("FieldMenuShortcut") as Control
+    var footer := find("ContextHint") as Control
+    check(entry.is_visible_in_tree() and footer.get_global_rect().encloses(entry.get_global_rect())
+        and footer.get_global_rect().end.y == 1048, "F7 Adventure stays in the composite reference footer")
+    await system_preview_pointer(picture, entry.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+    check(state().fieldMenu.visible, "F7 mapped pointer reaches Adventure")
+    await key(KEY_X)
+    await key(KEY_F3)
+    host = demo.get_node("ProductionViewport/GameRoot")
+    if not await reading_wait(func(): return state().get("church",{}).get("page") == "services", "F3 Church root"): return
+    var church := state()
+    preview_dock(church.church.panelRect,"F3 Church root")
+    await key(KEY_ENTER)
+    if not await reading_wait(func(): return state().get("church",{}).get("page") == "offer", "F3 real Raise quote"): return
+    preview_dock(state().church.panelRect,"F3 Raise quote")
+    await key(KEY_X)
+    for i in 8:
+        if state().church.page == "services": break
+        await key(KEY_ENTER if state().church.page == "result" else KEY_X)
+    check(state().church.page == "services" and state().church.index == 0 and state().gold == church.gold
+        and state().party == church.party, "Declining the quote restores Church focus and resources")
+    await key(KEY_X)
+    if not await reading_wait(func(): return state().get("canWaitAtInput",false), "Church returns to field"): return
+    await key(KEY_F10)
+    check(find("SystemMenuView") != null, "F10 covers the returned field")
+
 func reading_system_preview() -> void:
     # Extend the real authored field refusal with the locale's own copy.
     for path in ["res://localization/en.po", "res://localization/zh_CN.po"]:
@@ -859,6 +901,7 @@ func reading_system_preview() -> void:
     check(system_preview_geometry("open-en-settled"), "English settled System geometry")
     await system_preview_controls(picture, "en")
     RenderingServer.frame_pre_draw.disconnect(draw)
+    if case_name == "reading-relative-preview": await relative_preview(demo, picture)
     var peak := int(observation(host, "ReadEntryPreparationObservationJson").get("peakWorkingSet",0))
     samples.append({"label":"working-set","bytes":peak})
     check(peak > 0 and peak < 3 * 1024 * 1024 * 1024, "Native working set below 3 GiB")

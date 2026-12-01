@@ -291,6 +291,13 @@ does not establish intermediate ordering, input ownership or resource lifetime.
 
 #### Reproduce gameplay Menu clearance
 
+Use the [relative placement runs](../verification/host.md#relative-menu-placement-2457) for the
+centered anchors and the relocated Map and close-up card. Run the F7, F3 and F10 preview
+routes inside the fixed 1920×1080 production viewport. Sample the near-4K menu and resized
+board on ordinary Main with an actual native client. The
+[relative placement receipts](../evidence/host-verification-records.md#relative-menu-placement-2457)
+record the sampled hit geometry, incomplete exit cases and remaining physical-input checks.
+
 **Confirmed in the earlier clearance observation.** At 1920×1080 the square 160×56 Menu hit area spans x=1728–1888 and y=32–88.
 The acting and target headers, the F8 overview and the right-side ally close-up start at y=112,
 leaving 24px below Menu. The left-side close-up keeps its own position. The overview ends at y=948,

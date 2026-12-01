@@ -21,6 +21,7 @@ internal sealed partial class FieldServiceMenu : Panel
     private CompactCommandList _list = null!;
     internal Action InvalidatePointer { get; set; } = () => { };
     internal Rect2? ProtectedSubject { get; set; }
+    internal bool UseMenuArea { get; init; }
     internal FieldServiceMenu(string owner, params (string Id, string Key)[] commands)
         : this(commands.Select(command => (owner, command.Id, command.Key)).ToArray()) { }
     internal FieldServiceMenu(params (string Owner, string Id, string Key)[] commands)
@@ -59,15 +60,40 @@ internal sealed partial class FieldServiceMenu : Panel
     }
     private void Arrange()
     {
-        float width = Math.Min(560, GetViewportRect().Size.X - 64), inner = width - 32;
+        var viewport = GetViewportRect();
+        var area = UseMenuArea ? PresentationCanvas.MenuArea(viewport) : viewport;
+        float margin = StoryTheme.GameplayInset;
+        float width = Math.Min(560, area.Size.X - 2 * margin), inner = width - 32;
         _title.Position = new(16, 16); _title.Size = new(inner, 0);
         _list.Position = new(16, 40 + _title.GetMinimumSize().Y); _list.Arrange(inner);
         float top = _list.Position.Y + _list.RequestedHeight + 12;
         _notes.CustomMinimumSize = new(inner - 16, 0); _notes.CustomMaximumSize = new(inner - 16, -1);
-        float height = Math.Min(_notes.GetCombinedMinimumSize().Y, Math.Max(64, GetViewportRect().Size.Y - 144 - top - 16));
+        if (UseMenuArea)
+        {
+            // Measure at the reader's width before the container's deferred sort.
+            _reason.Size = _hint.Size = new(inner - 16, 0);
+        }
+        float height = Math.Min(_notes.GetCombinedMinimumSize().Y,
+            Math.Max(64, area.Size.Y - StoryTheme.BelowMenu - margin - top - 16));
         _reading.Position = new(16, top); _reading.Size = new(inner, height);
-        Size = new(width, top + height + 16); Position = new(GetViewportRect().Size.X - 32 - width, 112);
-        if (ProtectedSubject is { } subject && GetRect().Intersects(subject)) Position = new(32, 112);
+        Size = new(width, top + height + 16);
+
+        Vector2 Dock(Rect2 bounds, bool left) => new(left ? bounds.Position.X + margin : bounds.End.X - margin - Size.X,
+            bounds.Position.Y + StoryTheme.BelowMenu);
+        var right = Dock(area, false);
+        var left = Dock(area, true);
+        var subject = ProtectedSubject.GetValueOrDefault();
+        var reservation = UseMenuArea ? PresentationCanvas.MenuReservation(viewport) : default;
+        bool Clears(Vector2 position)
+        {
+            var bounds = new Rect2(position, Size);
+            return (!subject.HasArea() || !bounds.Intersects(subject)) &&
+                (!reservation.HasArea() || !bounds.Intersects(reservation));
+        }
+        var edgeRight = Dock(viewport, false);
+        var edgeLeft = Dock(viewport, true);
+        Position = Clears(right) ? right : Clears(left) ? left :
+            Clears(edgeRight) ? edgeRight : edgeLeft;
     }
     internal int Hit(Vector2 p) => _list.Hit(p).Index;
     internal Rect2 RowRect(int index) => ((Control)_list.GetChild(index)).GetGlobalRect();
