@@ -720,15 +720,30 @@ desktop mouse delivery, mixed-DPI behavior and reading comfort remain **Unknown*
 | Case | Observed result and limit |
 | --- | --- |
 | Reference composition, F7/F3/F10 | **Confirmed.** The first run measured the Menu at 160×73 in all three F7 field, F3 root and F3 quote samples. The caption and the generic button padding exceeded the reserved height. With 1-unit vertical Menu content margins, the rerun passed 50 checks. Menu was 160×56 at (1728, 32), and both docks and the quote began at (1328, 112). The production viewport stayed 1920×1080 at actual outer clients 1600×900 and 2560×1440. The English and Chinese System panel measured 800×920 before the first draw and supported the clipped reader, Settings and Back. Ordinary preview Quit returned to the title, where the authored-only run logged the missing private entry-content warning. |
-| Main, Adventure and Shop | **Confirmed through covered return and fresh Buy.** The 1600×900 and 2560×900 clients both used a 1920×1080 viewport. The latter moved the fitted picture 480 client units right and discarded the earlier press. At 3440×1440 the field column began at (2088, 292). At 3560×2089 Shop began at (2148, 616.5), and Menu at (2548, 536.5). The first and settled samples agreed at each resize. The second run clipped 2888 units of English field notes inside a 471-unit reader, retaining offset 192 on wide resize. Both runs rejected the outside Menu click and the stale release, restored the Shop token, focus, reader and resources after recovery and Back, and accepted a fresh Buy click. Both ended with a failed composite assertion on exiting Shop to the field. The exit components were absent from those receipts. The revised observer records the parent page, field admission, retained resources and authored exit flag independently. Its revised exit sequence remains **Unknown**. |
+| Main, Adventure and Shop | **Confirmed through covered return and fresh Buy.** The 1600×900 and 2560×900 clients both used a 1920×1080 viewport. The latter moved the fitted picture 480 client units right and discarded the earlier press. At 3440×1440 the field column began at (2088, 292). At 3560×2089 Shop began at (2148, 616.5), and Menu at (2548, 536.5). The first and settled samples agreed at each resize. The second run clipped 2888 units of English field notes inside a 471-unit reader, retaining offset 192 on wide resize. Both runs rejected the outside Menu click and the stale release, restored the Shop token, focus, reader and resources after recovery and Back, and accepted a fresh Buy click. Both ended with a failed composite assertion on exiting Shop to the field. The exit components were absent from those receipts and the cause remains **Unknown**. The [narrow follow-up](#shop-exit-follow-up) observed the complete exit on the same authored scenario. |
 | Main, battle decisions | **Confirmed through decision Back.** At 3560×2089 first draw, the actor card began at (2148, 616.5), four live 528×80 rows fit the command frame, and the reader clip was 528×184. The board filled the native viewport at 96 units per cell. A row gap and a press carried across resize were inert. Fresh Magic and Target input worked, and cover and Back kept the command and resources. The run ended red when the System Quit row center click did not open its confirmation. Inspection used the corrected mapped Quit route. The decision case's ordinary Quit receipt remains **Unknown**. |
 | Main, F8 inspection and close-up | **Confirmed.** At 2560×1440 first draw, Cursor kept its projected unit clear, Options began at (1652, 340) and Map began at (32, 292). A click at the relocated marker returned to its unit. The right close-up card cleared Menu at (1968, 292) and returned to its 1080p rect with the same wait token. Mapped Quit confirmed and the process exited normally. |
 
-Three affected probe entry points passed the Godot parser before the native runs. Six game
-processes used about 32 seconds total. The largest sampled Godot working-set peak was 391 MiB.
-All six process trees exited. The first preview used the original padding. The remaining five
-ran with the corrected production layout. The final Shop diagnostic change was made after the
-native window was released.
+Three affected probe entry points passed the Godot parser before the original six game runs.
+The first preview ran with the original padding. The remaining five used the corrected
+production layout. The seven game runs, including the follow-up, took about 36 seconds total.
+The largest sampled Godot working-set peak was 391 MiB. All seven process trees exited.
+
+#### Shop exit follow-up
+
+**Confirmed.** The affected field observer passed a separate Godot parser check and one
+`shop-exit-followup` run on the unchanged `shop-supplies.json` fixture and corrected Debug
+adapter. At 192 DPI the actual client went from 1920×1080 to 1400×800 for Recovery and back to
+1920×1080. System cover and Recovery retained Shop token 11, focus, reading offset, resources
+and both seeds. Back restored Shop with input released. A fresh Buy click reached Stock with
+token 12. Stock Back reached Shop root with token 13 and the same resources. Root Back cleared
+the Shop wait and token and restored ordinary field input in the same session at (1, 1).
+Party, gold and item custody matched the root sample, and the only flag added was 999.
+A new Down press reached (1, 2), and the mapped Quit confirmation exited normally.
+
+The observer records ticks and seeds separately once ordinary field time resumes. The two
+earlier Shop exit receipts and the battle decision Quit click remain as recorded above.
+The follow-up took 3.34 seconds, with an empty stderr and a 340 MiB sampled Godot working-set peak.
 
 ### Native system Menu button hit area
 

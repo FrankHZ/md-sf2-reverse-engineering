@@ -448,41 +448,110 @@ func relative_anchors() -> void:
     await click_client_row({"x":outside_point.x,"y":outside_point.y,"width":0,"height":0})
     check(host.find_child("SystemMenuView",true,false) == null,"Outside shifted Menu cannot cover the Shop")
     await held_menu_resize(Vector2i(2560,1440),"shop")
-    inside_point = button.get_global_rect().get_center()
+    if failures.is_empty(): await relative_shop_return(original)
+
+func shop_resources(current: Dictionary) -> Array:
+    return [current.party,current.gold,current.itemCustody]
+
+func shop_checkpoint(label: String) -> Dictionary:
+    var current := state()
+    var shop: Dictionary = current.shop
+    var player: Dictionary = current.entities[0]
+    var window: Dictionary = JSON.parse_string(host.call("ReadWindowSupportObservationJson"))
+    var runtime: Dictionary = JSON.parse_string(host.call("ReadEntryPreparationObservationJson"))
+    var id := root.get_window_id()
+    samples.append({"label":label,"session":current.sessionId,"revision":current.revision,
+        "map":current.map,"player":player.id,"position":[player.x,player.y],"moving":player.moving,
+        "shopVisible":shop.visible,"phase":shop.wait.Phase if shop.wait != null else null,
+        "token":shop.wait.Token if shop.wait != null else null,"requiresRelease":shop.requiresRelease,
+        "gameplayHeld":current.gameplayHeld,"pointerHeld":Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+            or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT),
+        "wait":current.wait,"canWaitAtInput":current.canWaitAtInput,"failure":current.failure,
+        "party":current.party,"gold":current.gold,"custody":current.itemCustody,"flags":current.flags,
+        "tick":current.simulationTick,"mainSeed":current.mainSeed,"thinkingSeed":current.thinkingSeed,
+        "pid":OS.get_process_id(),"hwnd":str(DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE,id)),
+        "client":str(DisplayServer.window_get_size(id)),"viewport":str(root.get_visible_rect()),
+        "transform":str(root.get_final_transform()),"dpi":DisplayServer.screen_get_dpi(root.current_screen),
+        "focused":root.has_focus(),"recovery":window.recovery != null,"peakWorkingSet":runtime.peakWorkingSet})
+    return current
+
+func shop_expect(ok: bool, message: String) -> bool:
+    check(ok,message)
+    return ok
+
+func shop_input_ready(current: Dictionary) -> bool:
+    return current.failure == null and not current.gameplayHeld and not current.shop.requiresRelease \
+        and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+
+func relative_shop_return(original: Dictionary) -> void:
+    var initial := shop_checkpoint("shop-root-before-cover")
+    var id := root.get_window_id()
+    if not shop_expect(initial.shop.wait != null and initial.shop.wait.Phase == 0 and shop_input_ready(initial)
+        and root.has_focus() and DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE,id) != 0
+        and DisplayServer.window_get_size(id).x >= 1600 and DisplayServer.window_get_size(id).y >= 900,
+        "Native Shop root is mounted and input is released"): return
+
+    var button := host.get_node("HostUi/Content/SystemMenuEntry") as Button
+    var inside_point := button.get_global_rect().get_center()
     await click_client_row({"x":inside_point.x,"y":inside_point.y,"width":0,"height":0})
-    if host.find_child("SystemMenuView",true,false) == null:
-        check(false,"Fresh GUI hit covers the Shop"); return
-    root.size = Vector2i(1400,800); await frames(8)
-    check(host.find_child("WindowRecoveryView",true,false) != null,"Below-floor client covers System and Shop")
-    root.size = Vector2i(1920,1080); await frames(8)
+    var covered := shop_checkpoint("system-covers-shop")
     var system := host.find_child("SystemMenuView",true,false) as Control
-    check(host.find_child("WindowRecoveryView",true,false) == null and system != null and system.is_visible_in_tree(),
-        "Recovery returns to the covered System page")
+    if not shop_expect(system != null and system.is_visible_in_tree() and not view.can_process()
+        and covered.shop.wait == original.shop.wait and signature(covered) == signature(original)
+        and shop_resources(covered) == shop_resources(original),"System covers the same Shop without a transaction"): return
+
+    root.size = Vector2i(1400,800); await frames(8)
+    var recovery := shop_checkpoint("recovery-covers-system")
+    if not shop_expect(host.find_child("WindowRecoveryView",true,false) != null and not system.is_visible_in_tree()
+        and recovery.shop.wait == original.shop.wait and signature(recovery) == signature(original)
+        and shop_resources(recovery) == shop_resources(original),"Below-floor client covers System and Shop"): return
+    root.size = Vector2i(1920,1080); await frames(8)
+    var restored := shop_checkpoint("recovered-system")
+    if not shop_expect(host.find_child("WindowRecoveryView",true,false) == null and system.is_visible_in_tree()
+        and restored.shop.wait == original.shop.wait and signature(restored) == signature(original)
+        and shop_resources(restored) == shop_resources(original),"Supported client restores the paused System caller"): return
+
     await press(back_key)
-    var returned := state()
-    check(returned.shop.wait.Token == original.shop.wait.Token and returned.shop.index == original.shop.index
-        and returned.shop.services.scroll == original.shop.services.scroll and signature(returned) == signature(original),
-        "Cover, recovery and Back retain Shop token, focus, reader and resources")
+    var returned := shop_checkpoint("shop-root-after-system-back")
+    if not shop_expect(returned.shop.wait == original.shop.wait and returned.shop.index == original.shop.index
+        and returned.shop.services.scroll == original.shop.services.scroll and signature(returned) == signature(original)
+        and shop_resources(returned) == shop_resources(original) and shop_input_ready(returned),
+        "Cover, recovery and Back retain Shop token, focus, reader, resources and seeds"): return
     await click_client_row(returned.shop.services.commands[0].rect)
-    phase(1,"Fresh Shop Buy click uses the restored geometry")
+    var stock := shop_checkpoint("fresh-buy-stock")
+    if not shop_expect(stock.shop.wait != null and stock.shop.wait.Phase == 1 and shop_input_ready(stock)
+        and signature(stock) == signature(original) and shop_resources(stock) == shop_resources(original),
+        "Fresh Buy opens Stock without a transaction and releases input"): return
+
     await press(back_key)
-    var parent := state()
-    check(parent.shop.visible and parent.shop.wait.Phase == 0 and signature(parent) == signature(original),
-        "Buy Back restores the Shop root without a transaction")
+    var parent := shop_checkpoint("stock-back-to-root")
+    if not shop_expect(parent.shop.visible and parent.shop.wait != null and parent.shop.wait.Phase == 0
+        and shop_input_ready(parent) and signature(parent) == signature(original)
+        and shop_resources(parent) == shop_resources(original),
+        "Stock Back restores the Shop root without a transaction"): return
     await press(back_key)
-    var exited := state()
     for attempt in 90:
-        if exited.canWaitAtInput or exited.failure != null: break
+        var current := state()
+        if current.canWaitAtInput or current.failure != null: break
         await process_frame
-        exited = state()
-    var resources_retained := signature(exited).slice(0,4) == signature(original).slice(0,4)
-    var exit_flag: bool = exited.flags.any(func(flag): return int(flag) == 999)
-    samples.append({"label":"shop-exit","visible":exited.shop.visible,"wait":exited.wait,
-        "canWaitAtInput":exited.canWaitAtInput,"resourcesRetained":resources_retained,
-        "authoredFlag":exit_flag,"failure":exited.failure})
-    check(not exited.shop.visible and exited.canWaitAtInput,"Shop exits to ordinary field input")
-    check(resources_retained and exit_flag,"Shop retains party and gold and delivers the authored exit flag")
-    if failures.is_empty(): await ordinary_quit()
+    var exited := shop_checkpoint("root-back-to-field")
+    var flags: Array = original.flags.duplicate()
+    if not flags.has(999.0): flags.append(999.0)
+    flags.sort()
+    if not shop_expect(not exited.shop.visible and exited.shop.wait == null and exited.wait == null
+        and exited.canWaitAtInput and exited.failure == null and not exited.gameplayHeld
+        and exited.sessionId == original.sessionId and exited.map == original.map
+        and exited.entities[0].x == original.entities[0].x and exited.entities[0].y == original.entities[0].y,
+        "Root Back resumes ordinary field with the same session and position"): return
+    if not shop_expect(shop_resources(exited) == shop_resources(original) and exited.flags == flags,
+        "Shop retains party, gold and custody and adds exactly the authored exit flag"): return
+
+    var moved := await walk_step(KEY_DOWN,Vector2i(1,2))
+    var after_move := shop_checkpoint("fresh-field-step")
+    if not moved or not shop_expect(after_move.sessionId == exited.sessionId and after_move.map == exited.map
+        and not after_move.gameplayHeld and after_move.failure == null and shop_resources(after_move) == shop_resources(exited)
+        and after_move.flags == flags,"Fresh field step preserves resources and flags"): return
+    await ordinary_quit()
 
 func shop_typography() -> void:
     if not await open_service("ShopWait"): return
@@ -552,11 +621,11 @@ func ordinary_quit() -> void:
     var quit_button := host.find_child("SystemQuit", true, false) as Button
     check(quit_button != null, "Quit action exposed by the ordinary host")
     if quit_button == null: return
-    if mode == "relative-anchors":
+    if mode in ["relative-anchors","shop-exit-followup"]:
         for step in 5:
             if quit_button.theme_type_variation == "EntrySelectedButton": break
             await SETTINGS.tap(self, "down")
-        check(quit_button.theme_type_variation == "EntrySelectedButton","Mapped navigation reveals Quit")
+        if not shop_expect(quit_button.theme_type_variation == "EntrySelectedButton","Mapped navigation reveals Quit"): return
         await SETTINGS.tap(self, "confirm")
     else:
         var rect := quit_button.get_global_rect()
@@ -565,7 +634,10 @@ func ordinary_quit() -> void:
     check(confirmation != null, "Quit opens ordinary confirmation")
     if confirmation == null: return
     await SETTINGS.tap(self, "down")
-    samples.append({"label":"ordinary Quit confirmation mounted"})
+    var choice: Dictionary = JSON.parse_string(confirmation.call("ReadSaveObservationJson"))
+    samples.append({"label":"ordinary Quit confirmation mounted","state":choice.state,"selected":choice.selected})
+    if mode in ["relative-anchors","shop-exit-followup"] and not shop_expect(choice.state == "confirm-quit" and choice.selected == 1,
+        "Ordinary mapped Quit consequence selected"): return
     # The real Quit command ends the SceneTree before the usual report writer.
     var file := FileAccess.open(OS.get_environment("SF2_FIELD_MENU_OUTPUT"), FileAccess.WRITE)
     file.store_string(JSON.stringify({"pass":failures.is_empty(),"case":mode,"elapsedMs":Time.get_ticks_msec()-began,
@@ -735,6 +807,9 @@ func run() -> void:
             back_key = event.keycode
             break
     if mode == "relative-anchors": await relative_anchors()
+    elif mode == "shop-exit-followup":
+        if failures.is_empty() and await open_service("ShopWait"): await relative_shop_return(state())
+        elif not failures.is_empty(): shop_checkpoint("shop-admission-failed")
     elif mode == "shop-type-followup":
         if await open_service("ShopWait"):
             await shop_repair_and_deals(state())
