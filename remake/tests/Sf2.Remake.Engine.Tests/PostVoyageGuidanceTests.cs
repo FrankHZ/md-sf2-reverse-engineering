@@ -211,6 +211,22 @@ public sealed class PostVoyageGuidanceTests
                 StartAt(CreateCampaign(5), Basis.Start, map, flags, new(x,y)).QueryFieldGuidance()!.RouteKey);
     }
 
+    [Theory]
+    [InlineData(new[] { 530 }, "hear-frayja-request", "frayja-talk")]
+    [InlineData(new[] { 530, 431, 811 }, "pacalon-encounter", "leave-castle-south")]
+    [InlineData(new[] { 530, 431, 531, 811 }, "pacalon-encounter", "leave-castle-south")]
+    [InlineData(new[] { 530, 531, 811, 82 }, "explore-rain-pacalon", "pacalon-return-services")]
+    [InlineData(new[] { 530, 811 }, "explore-rain-pacalon", "pacalon-return-services")]
+    [InlineData(new[] { 530, 22 }, "explore-rain-pacalon", "pacalon-return-services")]
+    public void FrayjaGuidanceRequiresActualBattleBindingAndRespectsHeldFlags(int[] flags, string goal, string next)
+    {
+        var session = StartAt(CreateCampaign(7), Basis.Start, 36, flags, new(27, 9));
+        Assert.Equal("guidance." + goal, session.QueryFieldGuidance()!.ObjectiveKey);
+        Assert.Equal("guidance." + next, session.QueryFieldGuidance()!.RouteKey);
+        var predecessor = StartAt(CreateCampaign(6), Basis.Start, 36, [530], new(27, 9));
+        Assert.Equal("guidance.rain-pacalon-services", predecessor.QueryFieldGuidance()!.RouteKey);
+    }
+
     internal static GameSession StartAt(ScenarioDefinition definition, BattleStartInput party,
         int map, int[] flags, MapPosition position)
     {
@@ -247,11 +263,14 @@ public sealed class PostVoyageGuidanceTests
                 .Select(route => new ExplorationEvent(ExplorationEventKind.Warp, 0, 0, null, null,
                     new($"map-{route.To}"), new(1, 1)));
             return new(new($"map-{id}"), layout, new([new(0, 0, 63, 63)]), [], events, setup: setup,
+                battle: id == 2 && northernChapters >= 7 ? new("battle-31", 431, 531, 481, null, null) : null,
                 setups: variants.Select(flag => new ExplorationSetupDefinition(new($"ms-map{id}-flag{flag}"), [], [], null, null, population)));
         }
 
         StoryProgram[] programs = northernChapters >= 6
             ? [new("abcs-battle30", [new EndProgram()]), new("cs-5e772", [new EndProgram()])] : [];
+        if (northernChapters >= 7) programs = [..programs,
+            new("map36-212-entityevent0", [new EndProgram()]), new("bbcs-31", [new EndProgram()])];
         var world = new ExplorationDefinition(maps.Concat(northernMaps).Select(Map), programs,
             provenance: new("authored", "guidance-rules", "no-private-input", [], "Settled field selection."));
         world.Guidance = PrivateFieldGuidance.Bind(world);

@@ -20,7 +20,7 @@ from sf2tool.remake_asset_build import (
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
 
-SUPPORTED_ENCOUNTERS = (*range(2, 31), 44)
+SUPPORTED_ENCOUNTERS = (*range(2, 32), 44)
 
 
 def savepoints(compiler):
@@ -110,6 +110,7 @@ def prepare_encounter(upstream: Path, rom: bytes, battle: int, output: Path) -> 
             28: [12, 16, 3, 1],
             29: [12, 15, 4, 2],
             30: [12, 16, 4, 1],
+            31: [12, 15, 4, 1],
             44: [12, 15, 14, 1],
         }[battle]
     ):
@@ -206,6 +207,7 @@ def prepare_encounter(upstream: Path, rom: bytes, battle: int, output: Path) -> 
         28: "PANGOAT_VALLEY_BRIDGE",
         29: "OUTSIDE_MITULA_SHRINE",
         30: "VERSUS_ZALBARD",
+        31: "PACALON",
         44: "FAIRY_WOODS",
     }[battle]
     identity = dict(id=battle, code=code)
@@ -447,6 +449,7 @@ def compile_routes(compiler, selection, upstream):
             compiler.equates["BATTLE_POLCA_VILLAGE"],
             compiler.equates["BATTLE_VERSUS_KRAKEN"],
             compiler.equates["BATTLE_TO_TAROS_SHRINE"],
+            compiler.equates["BATTLE_PACALON"],
         ):
             route["outcome"]["fixedEgress"] = True
         if battle_id in selection.get("positionAfterLeaderDeath", []):

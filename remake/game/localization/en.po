@@ -3977,3 +3977,21 @@ msgstr "You can visit the shops and church or revisit Mitula Shrine. The souther
 
 msgid "guidance.shrine-rain-tristan-square"
 msgstr "Next: Explore the square east of the church. You can also revisit Mitula Shrine; the southern route remains unavailable."
+
+msgid "guidance.hear-frayja-request"
+msgstr "Hear Frayja's request."
+
+msgid "guidance.frayja-castle"
+msgstr "Next: Visit Pacalon Castle north of town and speak to Frayja."
+
+msgid "guidance.frayja-talk"
+msgstr "Next: Speak to Frayja in the castle's main hall."
+
+msgid "guidance.pacalon-encounter"
+msgstr "Face the soldiers in Pacalon."
+
+msgid "guidance.pacalon-castle-return"
+msgstr "Next: Return to town through the castle's southern exit."
+
+msgid "guidance.pacalon-return-services"
+msgstr "Explore Pacalon's town and castle. You can save at church; the southern route remains unavailable in this chapter."

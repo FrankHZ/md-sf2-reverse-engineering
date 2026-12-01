@@ -306,9 +306,29 @@ internal static class PrivatePostVoyageGuidance
             }) Add(35, "return-rain-tristan", "tristan", next, area: area);
             Add(0, "return-rain-tristan", "tristan", interior ? "shrine-south-return" : "shrine-exterior-boundary");
         }
-        if (AdmitsReturn(2) && AdmitsReturn(36))
+        if (AdmitsReturn(2) && AdmitsReturn(36) && !BindPacalonReturn(world, rules))
             foreach (int id in new[] { 2, 36 })
                 Add(id, "explore-rain-pacalon", "pacalon", "rain-pacalon-services");
+    }
+
+    private static bool BindPacalonReturn(ExplorationDefinition world, List<FieldGuidanceRule> rules)
+    {
+        if (world.Maps[new("map-2")].Battle is not { Encounter: "battle-31", Unavailable: false } ||
+            !world.Programs.ContainsKey("map36-212-entityevent0") || !world.Programs.ContainsKey("bbcs-31")) return false;
+        foreach (int id in new[] { 2, 36 })
+        {
+            var map = world.Maps[new($"map-{id}")];
+            void Add(int[] required, int[] forbidden, string goal, string next) =>
+                PrivateFieldGuidance.AddRules(rules, map, [700, 530, .. required],
+                    [532, 999, .. forbidden], goal, "pacalon", next, null, null);
+            Add([], [431, 531, 811, 22], "hear-frayja-request", id == 2 ? "frayja-castle" : "frayja-talk");
+            Add([431], [], "pacalon-encounter", id == 36 ? "leave-castle-south" : "pacalon-castle-return");
+            Add([531], [431], "explore-rain-pacalon", "pacalon-return-services");
+            Add([811], [431, 531], "explore-rain-pacalon", "pacalon-return-services");
+            // A supplied joined flag hides the original offer actor; do not advertise that interaction.
+            Add([22], [431, 531, 811], "explore-rain-pacalon", "pacalon-return-services");
+        }
+        return true;
     }
 
     private static void BindShrine(ExplorationDefinition world, List<FieldGuidanceRule> rules)

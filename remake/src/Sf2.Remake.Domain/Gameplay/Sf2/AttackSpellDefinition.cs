@@ -46,7 +46,7 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             ("blaze", >= 1 and <= 3, AttackSpellElement.Fire) => (2, 1),
             ("blaze", 4, AttackSpellElement.Fire) when !enemy => (2, 0),
             ("freeze", 1 or 2, AttackSpellElement.Ice) => (2, 1),
-            ("freeze", 3, AttackSpellElement.Ice) when !enemy => (3, 1),
+            ("freeze", 3, AttackSpellElement.Ice) => (3, 1),
             ("freeze", 4, AttackSpellElement.Ice) when !enemy => (3, 0),
             ("bolt", 1, AttackSpellElement.Lightning) => (2, 1),
             ("bolt", 2, AttackSpellElement.Lightning) => (3, 2),
@@ -62,7 +62,7 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             MaximumRange > limits.Range || Radius > limits.Radius)
             throw new BattleRuleException("attack-spell-definition", "spells", true);
         if (enemy && Spell.Value != "bolt" && Radius != 0 &&
-            Spell is not ({ Value: "blaze" or "blast", Level: 2 or 3 } or { Value: "freeze", Level: 2 }))
+            Spell is not ({ Value: "blaze" or "blast" or "freeze", Level: 2 or 3 }))
             throw new BattleRuleException("enemy-spell-radius", "spells.radius", true);
     }
 }

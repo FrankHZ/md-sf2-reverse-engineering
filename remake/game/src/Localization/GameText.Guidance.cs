@@ -346,6 +346,12 @@ internal static partial class GameText
             ["guidance.rain-tristan-square"] = "Next: Explore the square east of the church. The southern route and inner shrine remain closed in this chapter.",
             ["guidance.explore-rain-pacalon"] = "Explore Pacalon after the rain.",
             ["guidance.rain-pacalon-services"] = "The town and castle offer shops, churches and saving. Travel beyond Pacalon and Frayja’s journey are not available in this chapter.",
+            ["guidance.hear-frayja-request"] = "Hear Frayja's request.",
+            ["guidance.frayja-castle"] = "Next: Visit Pacalon Castle north of town and speak to Frayja.",
+            ["guidance.frayja-talk"] = "Next: Speak to Frayja in the castle's main hall.",
+            ["guidance.pacalon-encounter"] = "Face the soldiers in Pacalon.",
+            ["guidance.pacalon-castle-return"] = "Next: Return to town through the castle's southern exit.",
+            ["guidance.pacalon-return-services"] = "Explore Pacalon's town and castle. You can save at church; the southern route remains unavailable in this chapter.",
         })
         {
             Recovery.Add(key, fallback);
