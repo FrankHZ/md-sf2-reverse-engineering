@@ -642,7 +642,7 @@ corpus. All original English IDs already exist. Do not include untranslated orig
 | Selected + return +84 shrine rows +2 enemy names | 262973 |
 | Above + the three proposed frontier rows below:2641 texts/213 names | 263384 |
 | Existing256 KiB limit / overflow | 262144 /1240 |
-| Proposed gameplay-only260 KiB limit / remaining headroom | 266240 /2856 |
+| This slice's producer output budget260 KiB / remaining headroom | 266240 /2856 |
 
 These include complete proposed text, not an assumed reserve or shortened translations. IDs60006–60008
 are free in the inspected selection; reserve them only after checking the implementation base.
@@ -659,21 +659,67 @@ then these three authored `world.text` rows. Use `sf2tool.remake_localization._w
 source/translated row and `len(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).encode('utf8'))`.
 Keep existing values and order. Frayja's unopened scene dialogue is not part of this stopped closure.
 
-The smallest proposed capacity step is **260 KiB for gameplay/world.text only**, a4 KiB increase;
-keep the entry catalog's256 KiB bound. The current reader checks bytes before strict UTF-8 decode
-and JSON parsing, then validates namespace/source/duplicates/text tokens and per-row constraints.
-Those checks remain. No observed payload requires a broad512 KiB/megabyte increase, compression,
-truncated prose, omitted description or new catalog format. During B, read the actual cumulative
-catalog through both the production reader and Godot's `GameText.Bind`: its file-size precheck
-independently rejects above256 KiB before the reader runs. Raise that gameplay precheck in tandem;
-retain `GameText.EntryCatalog` at256 KiB. Verify Debug and Windows selected-path resolution, Chinese
-dialogue/names and language switching without `overlay-unavailable`, plus wrong-source/oversize
-refusal as direct consumer checks, not a new test suite for a validator. New finite producers must
-use the260 KiB output budget too. Existing earlier fixed-scope producers and the old
-`remake_localization.py` catalog-building commands retain their own256 KiB admission; this plan
-reuses `_world_row`, not those historical whole-catalog commands. No reason to rewrite all older
-producer limits is established. Any content growth beyond the2856-byte margin triggers
-another measured plan; the old limit cannot admit this complete closure unchanged.
+### Fixed admission capacity versus this slice's output budget
+
+**Confirmed:** a bounded streaming pass over the registered complete `source.jsonl` (2858848 bytes)
+and `names.zh-CN.jsonl` (105738 bytes) finds4267 unique `world.text` rows and337 unique names:
+30 allies,32 classes,128 items,44 spells and103 enemies. Only identifiers and serialized-row byte
+counts are retained; no complete catalog, asset or new candidate is emitted. Work is linear in the
+approximately2.83 MiB input; memory is O(4604 identity/size entries plus the existing250092-byte
+selected catalog), with a few bounded merge dictionaries. The scalar report is6641 bytes, below1 MiB.
+
+Using the current reader's row shapes and the selected291-byte empty-array envelope gives the
+following compact UTF-8 projections. This deliberately bounds **all registered rows**, including
+unused/earlier content, rather than claiming an exact remaining-mainline dialogue selection.
+
+| Full registered-content capacity projection | Bytes / count |
+| --- | --- |
+| All4267 registered translations +337 registered names | 412108 bytes |
+| Union with selected values, six existing authored rows60000–60005 and three proposed rows60006–60008 | 413163 bytes;4276 texts/337 names |
+| Conservative same-ID variant bound, taking the larger registered/selected serialized row | 413163 bytes |
+| Additional bytes beyond this slice's263384-byte projection | 149779 bytes |
+| 260 KiB admission compared with full bound | 146923 bytes short |
+| 384 KiB admission compared with full bound | 19947 bytes short |
+| 512 KiB admission compared with full bound | 111125 bytes free (21.2% of cap) |
+
+Reproduce without writing the expanded catalog: stream each JSONL row into
+`{"namespace": "world.text", "id": id, "text": translation}` or
+`{"namespace": namespace, "index": index, "text": translation}`; count its compact UTF-8 size
+using the serialization above. Reject duplicate identities. For overlap with selected values,
+take the larger size for the conservative bound; include the nine distinct authored IDs. Sum
+`291 + sum(textRowBytes) + (textCount - 1) + sum(nameRowBytes) + (nameCount - 1)`.
+The selected envelope already includes empty-array brackets; commas are the only extra separators.
+This counts all names, not only currently known classes/enemies, without making them admissible.
+
+The existing `_world_row` conversion also reports81 `unsupported token` refusals in the full
+registered set. They are retained diagnostic limits, not removed from the byte estimate or fixed
+by this task. The bound includes their raw translated row sizes. Maximum registered text is147
+UTF-16 units (largest serialized row372 bytes); maximum name is6 units. These measurements do
+not prove whole-corpus source/token validity or actual reader admission, nor bound unregistered
+future rewrites. New corpus or authored growth must be measured under its owning slice.
+
+**Decision:** use a fixed **512 KiB gameplay/world.text admission cap** in both
+`DisplayCatalogReader` and Godot `GameText.Bind`, retaining the entry catalog's256 KiB cap.
+260 KiB fixes only this chapter;384 KiB cannot hold even this conservative registered-content
+projection.512 KiB is the next power-of-two bound above it and leaves measured room for future
+authored content, avoiding repeated reader/adapter edits at each chapter. A1 MiB admission is not
+justified. The raw input bound doubles from256 to512 KiB; parsing remains bounded by bytes before
+strict UTF-8 decoding/JSON parsing. Preserve source identity, namespace, duplicate, token topology,
+row count tied to loaded originals,8192-unit text,337-name,128-unit name and known-name guards.
+The larger byte cap does not admit unknown source rows or future gameplay by itself.
+
+Keep this producer's output budget at **260 KiB**, independent of the512 KiB admission ceiling:
+the263384-byte slice has2856 bytes of production margin. Growth beyond that budget requires a
+measured content/resource review, not automatically consuming the full admission allowance.
+Earlier fixed-scope producers and old `remake_localization.py` catalog-building commands keep their
+own256 KiB budgets; this composition reuses `_world_row`, not those historical whole-catalog commands.
+No blanket producer-limit rewrite or new configuration/format is needed.
+
+During B, read the actual slice catalog through both production reader and `GameText.Bind`; the
+latter has its own pre-read size check. Verify Debug/Windows selected-path resolution, Chinese
+dialogue/names and language switching without `overlay-unavailable`. Directly check the512 KiB
+gameplay and unchanged256 KiB entry refusal edges, malformed UTF-8/source/row failures and recovery;
+do not add a test suite for the validator. No SDK/reader execution occurred in this capacity audit.
 
 ## Resource delta and predecessor preservation
 
@@ -693,8 +739,8 @@ another measured plan; the old limit cannot admit this complete closure unchange
 | Effects audio | Lightning 81/82 and battlefield death 116 at BD present | Intro lightning 118 is selected only at C2; before switches music 34 to BD, so 118/BD is missing. Do not substitute the wrong timer recording |
 | Fonts/names/save label | Existing bilingual renderer and all 30 force definitions | Add authored shrine/guidance/save-location labels; currently map 1/battle 30 falls through to unknown location |
 
-The cumulative catalog above is263384 bytes and requires the explicitly proposed gameplay-only
-260 KiB admission. Keep product guidance/save labels in their existing localization owners; those
+The cumulative catalog above is263384 bytes, within the260 KiB producer budget and the proposed
+512 KiB fixed gameplay admission. Keep product guidance/save labels in their existing localization owners; those
 PO/C# strings do not enlarge the world catalog. Correct-timer118 availability outside the selected
 package is **Unknown**: inspect registered audio provenance before a separate bounded preparation/
 capture decision. Phase A did not capture audio or judge listening quality.
@@ -726,8 +772,8 @@ publication/selection remains a later, separately authorized action.
 | `src/sf2tool/remake_battle30_content.py` (new) | Consume accepted return composition; add Map1 scenes/setup/search/warps and full battle/media/catalog closure, with all four cave returns and legal repeated Battle30 |
 | `src/sf2tool/remake_exploration_programs.py`; `src/sf2tool/remake_exploration_scene.py` | Dispatch/lower the two source fly calls to a finite layer write; keep semantics out of the997-line dispatch owner |
 | `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs` | Declare, admit and execute the entity-layer operation through existing entity resolution; reader is980 lines, so keep addition bounded below1000 or extract its affected responsibility |
-| `remake/src/Sf2.Remake.Content/Localization/DisplayCatalogReader.cs` | Raise only world.text byte cap to260 KiB; preserve entry cap and existing per-row/source validation |
-| `remake/game/src/Localization/GameText.cs` | Match gameplay Bind's pre-read file-size cap to260 KiB; preserve EntryCatalog's256 KiB cap and overlay recovery behavior |
+| `remake/src/Sf2.Remake.Content/Localization/DisplayCatalogReader.cs` | Set fixed world.text admission cap512 KiB; preserve entry cap and existing per-row/source validation |
+| `remake/game/src/Localization/GameText.cs` | Match gameplay Bind's pre-read cap512 KiB; preserve EntryCatalog's256 KiB cap and overlay recovery behavior |
 | `remake/src/Sf2.Remake.Content/Persistence/OpeningLoadoutBindings.cs` | Include new indoor Map1 in the existing no-effect Wing binding; no overworld Wing feature |
 | `src/sf2tool/remake_battle_scene_content.py` | Admit30 and compose actual enemy/ground resources through existing machinery |
 | `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs` | Register pinned Battle30 inputs and geometry |
@@ -743,8 +789,9 @@ publication/selection remains a later, separately authorized action.
 | This owner; `remake/docs/godot/objective-guidance.md`; `remake/docs/application/remaining-campaign-risk-baseline.md`; `remake/docs/capability-status.md`; `remake/docs/application/pacalon-first-visit.md`; `remake/docs/application/tristan-first-visit-and-caves.md` | Update affected current capability/boundary statements only after implementation acceptance; serialize shared owners |
 
 The inspected base is `5ff9ba4f`; the preflight was subsequently updated onto accepted
-`3a42f0a41d930f72330503afe4d05222baf4ab66`. The intervening UI specifications/observations do not
-change the selected pair or the source, producer and gameplay consumers inspected here.
+`1f2df8ba23f5844ad33b9bd927491ae023f8ef0d`. The accepted UI changes do not change the selected pair,
+source or gameplay rules inspected here. The shared `GameText.cs` change removes a small-text
+settings label, leaving both catalog admission guards unchanged; B must use the current UI owners.
 
 Implement in causal order, with separate reviewable commits or two dependent Issues:
 
@@ -834,7 +881,8 @@ These are **Inferred planning bounds**, not a generated candidate or measured pe
 closure is 441.9 MiB. Map1's 241 blocks versus Map0's 505, two new enemy palettes/bodies, two portraits,
 three field sprites, scene programs and correct-timer audio suggest roughly 5–15 MiB additional
 delivery payload. Target a new closure ≤465 MiB, world ≤124 MiB (reader 128 MiB), each scene <8 MiB,
-and gameplay catalog ≤260 KiB with exact projection263384 bytes and2856 bytes headroom. Return
+and producer catalog ≤260 KiB with exact projection263384 bytes and2856 bytes output headroom.
+The separately planned fixed gameplay admission is512 KiB; it is not this slice's output allowance. Return
 content adds no raster/audio assets: the compact scalar compiled-instruction inventories are15130
 bytes for Map15 and10270 bytes for Map2/36, including reused/unreachable programs, not a candidate
 closure. Three alternate bodies/programs/frontiers are budgeted ≤128 KiB of metadata (Inferred,
