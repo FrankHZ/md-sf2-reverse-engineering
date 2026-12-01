@@ -431,17 +431,22 @@ func search_layout(phase: String, current: Dictionary, field: Control, footer: C
     samples.append(sample)
     return sample
 
-func check_search_layout(layout: Dictionary) -> void:
+func check_search_layout(layout: Dictionary) -> bool:
     var phase: String = layout.phase
     check(layout.nodesPresent, phase + ": Search presenter nodes are mounted")
-    if not layout.nodesPresent: return
+    if not layout.nodesPresent: return false
     check(layout.fieldOwnsPane and layout.fieldOwnsContext, phase + ": Search and context belong to the active field")
+    if not failures.is_empty(): return false
     check(layout.paneInViewport and layout.readerInPane and layout.hintInPane
         and layout.readerHintDisjoint and not layout.contextVisible, phase + ": Search layout and context visibility")
+    if not failures.is_empty(): return false
     check(layout.body.fits, phase + ": 36-unit Search body and glyph fit")
+    if not failures.is_empty(): return false
     check(layout.hint.fits, phase + ": 29-unit dismissal hint and glyph fit")
+    if not failures.is_empty(): return false
     if layout.status.visible:
         check(layout.status.fits and layout.statusDisjoint, phase + ": visible status is contained and disjoint")
+    return failures.is_empty()
 
 func search_owns_input(current: Dictionary, session: String, token: int) -> bool:
     var system := find("SystemMenuView") as Control
@@ -475,6 +480,25 @@ func field_reading() -> void:
         field_type_sample("applied-off", false)
         await type_settings(true, true, true)
         field_type_sample("applied-chinese-on", true)
+    elif applied().Language == "en":
+        var before := state()
+        var initial := FileAccess.get_file_as_bytes(preference_path)
+        await type_settings(false, false)
+        check(FileAccess.get_file_as_bytes(preference_path) == initial, "Cancel preserves installed bytes")
+        if not failures.is_empty(): return
+        await type_settings(false, true)
+        if not failures.is_empty(): return
+        field_type_sample("search-off", false)
+        if not failures.is_empty(): return
+        await type_settings(true, true, true)
+        if not failures.is_empty(): return
+        var after := state()
+        check(after.sessionId == before.sessionId and after.flags == before.flags and after.wait == before.wait
+            and after.token == before.token, "Display Apply preserves the controlling session, flags and wait")
+        root.size = Vector2i(1600,900)
+        await frames()
+        check(DisplayServer.window_get_size(root.get_window_id()) == Vector2i(1600,900),
+            "Search uses the native 1600x900 client")
     var admitted: bool = applied().Language == "zh-CN" and applied().LargeText \
         and not state().flags.any(func(flag): return int(flag) == 128)
     check(admitted, "Installed Chinese Large Text and unchanged pot receipt")
@@ -527,14 +551,14 @@ func field_reading() -> void:
     var token: int = int(found.token)
     var session: String = found.sessionId
     search_layout("activation",found,field,footer)
-    # Fixed samples around the engine's ordinary layout. Record both results even if the first fails.
+    # Sample the active reader after normal layout while the same input remains held.
     for phase in ["first-layout-frame","second-layout-frame"]:
         await process_frame
         var shown := state()
         var owns := search_owns_input(shown,session,token)
         check(owns, phase + ": held activation leaves the same Search reader owning input")
         if not owns: return
-        check_search_layout(search_layout(phase,shown,field,footer))
+        if not check_search_layout(search_layout(phase,shown,field,footer)): return
     confirm = confirm.duplicate(); confirm.pressed = false; Input.parse_input_event(confirm); await frames()
     var released := state()
     var retained := search_owns_input(released,session,token)

@@ -175,7 +175,7 @@ internal sealed partial class ExplorationDialogueView : Control
         {
             _ when automaticOpening && Panel.Visible => GameText.Get("field.accelerate", input.CompactHint(GameAction.Accelerate)),
             FieldSearchWait when revealed => GameText.Get("search.continue", input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel)),
-            ChoiceWait when revealed && current.CanWaitForChoice => GameText.Get("story.choice-help", input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel)),
+            ChoiceWait choice when revealed && (choice.Work is null || current.CanWaitForChoice) => GameText.Get("story.choice-help", input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel)),
             DialogueWait or FieldTextWait or W1TextWait when revealed && !Panel.MoreBelow => GameText.Get("story.continue", input.CompactHint(GameAction.Confirm)),
             _ when Panel.Visible && !revealed => GameText.Get(
                 (current.Story.Wait is DialogueWait or FieldTextWait or W1TextWait) && !Panel.MoreBelow

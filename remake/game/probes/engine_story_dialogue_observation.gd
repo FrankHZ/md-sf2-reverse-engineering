@@ -77,7 +77,9 @@ func run() -> void:
     state()
     await frames(4)
     if not await focus(): return
-    if case_name == "private-portraits":
+    if case_name in ["reader-choice", "reader-failure"]:
+        await field_reader()
+    elif case_name == "private-portraits":
         await portrait_pixels()
     elif case_name.begins_with("private"):
         await private_scene()
@@ -159,6 +161,175 @@ func portrait_pixels() -> void:
         else: await process_frame
     sample("portrait-deadline")
     fail("Portrait pixel observation deadline")
+
+# Direct mounted reader observations. The authored package still owns all waits and outcomes.
+func field_reader() -> void:
+    var client := native_reading_sample(self, "reader-native")
+    samples.append(client)
+    if not check(client.valid and client.focused and client.client == [1920,1080], "Focused native 1920x1080 client"): return
+    if not check(SettingsNav.reading_size(host, 30, 36) == 36, "Large Text On is installed"): return
+    var keys := {"confirm":KEY_ENTER,"cancel":KEY_ESCAPE,"right":KEY_RIGHT,"left":KEY_LEFT,"up":KEY_UP,"down":KEY_DOWN}
+    for action in keys:
+        var event := InputEventKey.new()
+        event.keycode = keys[action]
+        if not check(InputMap.event_is_action(event, "sf2_" + action), "Installed " + action + " binding"): return
+    samples.append({"label":"reader-bindings","keys":keys})
+    if not await wait_for(func(s): return s.get("canWaitAtInput",false), "authored quay ready"): return
+    var initial := sample("reader-field")
+    if not await open_invitation(): return
+    if case_name == "reader-failure":
+        await stopped_reader()
+    else:
+        await choice_reader(initial)
+
+func open_invitation() -> bool:
+    if not await tap(KEY_ENTER): return false
+    if not await wait_for(func(s): return s.wait == "DialogueWait" and s.dialoguePanel.visible, "ferryman question"): return false
+    if not await ready_text(): return false
+    return await tap(KEY_ENTER)
+
+func choice_reader(initial: Dictionary) -> void:
+    if not await wait_for(func(s): return s.wait == "ChoiceWait" and s.dialoguePanel.choicesVisible, "authored Yes/No"): return
+    var choice := sample("reader-choice-1080")
+    if not check(choice.choice.Work == null and choice.dialogue == "The ferry is ready. Shall I lead you to the watch post?",
+            "Authored question stays mounted with its own choice token"): return
+    if not choice_layout("choice-1080"): return
+    root.size = Vector2i(3800,2100)
+    await process_frame
+    var resized := native_reading_sample(self, "choice-resize-first-frame")
+    samples.append(resized)
+    if not check(resized.valid and resized.focused and resized.client == [3800,2100], "Real near-4K resize while choice is open"): return
+    var after := state()
+    if not check(after.sessionId == choice.sessionId and after.wait == choice.wait and int(after.token) == int(choice.token)
+            and after.flags == choice.flags and after.dialogue == choice.dialogue, "Resize preserves question and pending answer"): return
+    if not choice_layout("choice-resize-first-frame"): return
+    if not await tap(KEY_RIGHT): return
+    var no := (view.find_child("Choice", true, false) as Control).get_node("No") as Label
+    if not check(no.text.begins_with("› ") and state().token == choice.token, "Right focuses No without answering"): return
+    if not await tap(KEY_ESCAPE): return
+    if not await wait_for(func(s): return s.canWaitAtInput, "Cancel returns field input"): return
+    var declined := sample("reader-declined")
+    if not check(not declined.dialoguePanel.visible and declined.flags == initial.flags
+            and declined.sessionId == initial.sessionId, "Cancel=No closes choice without setting F10"): return
+    var positions: Array = declined.entities.map(func(e): return [e.id,e.x,e.y])
+    if not await tap(KEY_DOWN): return
+    if not await wait_for(func(s): return s.canWaitAtInput and s.entities.map(func(e): return [e.id,e.x,e.y]) != positions,
+            "fresh direction after Cancel"): return
+    if not await tap(KEY_UP): return
+    if not await wait_for(func(s): return s.canWaitAtInput and s.entities.map(func(e): return [e.id,e.x,e.y]) == positions,
+            "return to ferry tile"): return
+    if not await tap(KEY_RIGHT): return
+    if not await wait_for(func(s): return s.canWaitAtInput, "face ferry interaction"): return
+    if not await open_invitation(): return
+    if not await wait_for(func(s): return s.wait == "ChoiceWait" and s.dialoguePanel.choicesVisible, "second Yes/No"): return
+    if not await tap(KEY_LEFT): return
+    var yes := (view.find_child("Choice", true, false) as Control).get_node("Yes") as Label
+    if not check(yes.text.begins_with("› "), "Left focuses Yes"): return
+    if not await tap(KEY_ENTER): return
+    if not await wait_for(func(s): return s.canWaitAtInput and s.map == "yard-map", "Yes completes authored transfer"): return
+    var returned := sample("reader-returned")
+    if not check(returned.flags.any(func(flag): return int(flag) == 10) and not returned.dialoguePanel.visible
+            and returned.sessionId == initial.sessionId, "Yes sets F10 and returns control in the same session"): return
+    var before_move: Array = returned.entities.map(func(e): return [e.id,e.x,e.y])
+    if not await tap(KEY_DOWN): return
+    if not await wait_for(func(s): return s.canWaitAtInput and s.entities.map(func(e): return [e.id,e.x,e.y]) != before_move,
+            "fresh field direction after Yes"): return
+    var moved := sample("reader-moved-after-yes")
+    if not check(moved.map == returned.map and moved.sessionId == returned.sessionId, "Fresh direction stays in the returned field"): return
+    await reader_quit()
+
+func choice_layout(phase: String) -> bool:
+    var panel := view.find_child("DialoguePanel", true, false) as Control
+    if not check(panel != null and panel.is_visible_in_tree(), phase + ": active field dialogue panel"): return false
+    var reader := panel.get_node_or_null("ReadingArea") as Control
+    var question := panel.get_node_or_null("ReadingArea/Dialogue") as Label
+    var row := panel.get_node_or_null("Choice") as Control
+    var yes := panel.get_node_or_null("Choice/Yes") as Label
+    var no := panel.get_node_or_null("Choice/No") as Label
+    var hint := panel.get_node_or_null("DialogueHint") as Label
+    if not check(reader != null and question != null and row != null and yes != null and no != null and hint != null,
+            phase + ": reader, Yes/No and hint nodes"): return false
+    var pane := panel.get_global_rect()
+    var reading := reader.get_global_rect()
+    var choices := row.get_global_rect()
+    var help := hint.get_global_rect()
+    var metrics := {"label":phase,"pane":pane,"reader":reading,"choices":choices,
+        "question":reading_glyphs(question,36,reading),"yes":reading_glyphs(yes,36,choices),
+        "no":reading_glyphs(no,36,choices),"hint":reading_glyphs(hint,29,pane)}
+    samples.append(metrics)
+    if not check(root.get_visible_rect().encloses(pane) and pane.encloses(reading) and pane.encloses(choices)
+            and pane.encloses(help) and not reading.intersects(choices) and not reading.intersects(help)
+            and not choices.intersects(help), phase + ": pane, reader, choices and hint are contained and disjoint"): return false
+    var status := panel.get_node("DialogueStatus") as Label
+    if not check(not status.is_visible_in_tree(), phase + ": choice shows no progress status"): return false
+    for name_ in ["question","yes","no","hint"]:
+        if not check(metrics[name_].fits, phase + ": " + name_ + " resolved size and full glyph fit"): return false
+    return check(not yes.get_global_rect().intersects(no.get_global_rect()) and "Choose" in hint.text and "No" in hint.text,
+        phase + ": separate Yes/No rows and active binding directions")
+
+func stopped_reader() -> void:
+    await frames(8)
+    var stopped := sample("reader-stopped")
+    if not check(stopped.failure == "text-input-without-window" and stopped.failureVisible,
+            "Existing text-wait diagnostic is visible"): return
+    var panel := view.find_child("FailurePanel", true, false) as Control
+    var body := panel.find_child("TransitionFailure", true, false) as Label if panel != null else null
+    var hint := panel.find_child("FailureHint", true, false) as Label if panel != null else null
+    if not check(panel != null and panel.is_visible_in_tree() and body != null and hint != null, "Active field failure labels"): return
+    var pane := panel.get_global_rect()
+    var message := reading_glyphs(body,36,pane)
+    var operations := reading_glyphs(hint,29,pane)
+    samples.append({"label":"failure-glyphs","pane":pane,"body":message,"hint":operations})
+    if not check(root.get_visible_rect().encloses(pane) and not body.get_global_rect().intersects(hint.get_global_rect()),
+            "Failure panel and disjoint labels fit"): return
+    if not check(message.fits and stopped.failure in body.text, "36-unit typed diagnostic and complete glyphs"): return
+    if not check(operations.fits and "→" in hint.text and not "Continue" in hint.text,
+            "29-unit real exit route and complete glyphs"): return
+    if not await tap(KEY_ENTER): return
+    if not await tap(KEY_ESCAPE): return
+    await frames(8)
+    var after := sample("reader-stopped-after-input")
+    for key in ["sessionId","revision","wait","token","map","flags","failure"]:
+        if not check(after[key] == stopped[key], "Stopped Confirm/Cancel preserves " + key): return
+    if not check(after.failureVisible and not after.dialoguePanel.visible and not after.canWaitAtInput,
+            "Fault remains visible with gameplay still stopped"): return
+    await reader_quit()
+
+func reader_click(button: Button) -> void:
+    var point := root.get_stretch_transform() * button.get_global_transform_with_canvas() * (button.size / 2)
+    for pressed in [true,false]:
+        var event := InputEventMouseButton.new()
+        event.position = point
+        event.global_position = point
+        event.button_index = MOUSE_BUTTON_LEFT
+        event.pressed = pressed
+        Input.parse_input_event(event)
+        await frames(3)
+
+func reader_quit() -> void:
+    var menu := host.find_child("SystemMenuEntry", true, false) as Button
+    if not check(menu != null and menu.is_visible_in_tree() and not menu.disabled, "Persistent Menu available"): return
+    await reader_click(menu)
+    var exit_row := host.find_child("SystemQuit", true, false) as Button
+    if not check(exit_row != null and exit_row.is_visible_in_tree() and not exit_row.disabled, "Ordinary Quit available"): return
+    await reader_click(exit_row)
+    var slots := host.find_child("SaveSlotView", true, false)
+    if not check(slots != null, "Quit confirmation mounted"): return
+    var confirm: Dictionary = JSON.parse_string(slots.call("ReadSaveObservationJson"))
+    if not check(confirm.state == "confirm-quit" and int(confirm.selected) == 0, "Quit prompt starts on Cancel"): return
+    if not await tap(KEY_DOWN): return
+    confirm = JSON.parse_string(slots.call("ReadSaveObservationJson"))
+    if not check(int(confirm.selected) == 1, "Down selects Quit"): return
+    samples.append({"label":"ordinary-quit","panel":confirm.state,"selected":int(confirm.selected)})
+    var output := OS.get_environment("SF2_VIEWPORT_OUTPUT")
+    var file := FileAccess.open(output, FileAccess.WRITE)
+    if not check(file != null, "Write the finite reader receipt"): return
+    file.store_string(JSON.stringify({"passed":true,"failures":failures,"unavailable":unavailable,
+        "elapsedMs":Time.get_ticks_msec()-began,"samples":samples}))
+    file.close()
+    await tap(KEY_ENTER)
+    fail("Ordinary Quit did not exit")
+
 
 func authored() -> void:
     if not await wait_for(func(s): return s.get("canWaitAtInput", false), "authored control"): return

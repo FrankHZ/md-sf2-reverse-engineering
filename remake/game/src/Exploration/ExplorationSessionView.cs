@@ -8,6 +8,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.GodotAdapter.Input;
+using Sf2.Remake.GodotAdapter.Localization;
 
 namespace Sf2.Remake.GodotAdapter.Exploration;
 
@@ -71,7 +72,8 @@ public sealed partial class ExplorationSessionView : Control
     private Label _choiceYes => _choice.Yes;
     private Label _choiceNo => _choice.No;
     private bool _choiceRequiresRelease;
-    private Label _failureLabel = null!;
+    private PanelContainer _failurePanel = null!;
+    private Label _failureLabel = null!, _failureHint = null!;
     private GameInput _input = null!;
     private readonly ExplorationMovementHold _movementHold = new();
     private double _revealed { get => _dialogueView.Revealed; set => _dialogueView.Revealed = value; }
@@ -127,12 +129,16 @@ public sealed partial class ExplorationSessionView : Control
         _shop = new ShopServiceView { Name = "ShopService" }; ui.AddChild(_shop);
         _caravan = new CaravanServiceView { Name = "CaravanService" }; ui.AddChild(_caravan);
         // Keep a stopped presentation readable even when the world is held black.
-        var failurePanel = new PanelContainer { Name = "FailurePanel", Position = new(240, 32),
+        _failurePanel = new PanelContainer { Name = "FailurePanel", Position = new(240, 32),
             Size = new(1440, 140), Theme = UI.StoryTheme.Create(), MouseFilter = MouseFilterEnum.Ignore };
         _failureLabel = new Label { Name = "TransitionFailure", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        ui.AddChild(failurePanel); failurePanel.AddChild(_failureLabel);
-        UI.ReadingSize.Follow(failurePanel, large => UI.ReadingSize.Configure(failurePanel.Theme, large));
-        failurePanel.Hide();
+        var failureCopy = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        ui.AddChild(_failurePanel); _failurePanel.AddChild(failureCopy); failureCopy.AddChild(_failureLabel);
+        _failureHint = new Label { Name = "FailureHint", ThemeTypeVariation = UI.ReadingSize.HintRole,
+            MouseFilter = MouseFilterEnum.Ignore };
+        failureCopy.AddChild(_failureHint);
+        UI.ReadingSize.Follow(_failurePanel, large => UI.ReadingSize.Configure(_failurePanel.Theme, large));
+        _failurePanel.Hide();
         GetViewport().SizeChanged += RefreshViewport;
         GetWindow().FocusExited += SuspendPhysicalClock;
         VisibilityChanged += SuspendClock;
@@ -582,9 +588,10 @@ public sealed partial class ExplorationSessionView : Control
         _partyStatus.Present(_session, _input);
         PresentFieldMenu();
         _dialogueView.Present(_session, _input, WorldViewport, _battleMounted, TextRevealed, CanAccelerate, AutomaticOpeningPlayback, CanRequestDialogueSkip);
-        _failureLabel.GetParent<Control>().Visible = PresentationFailure is not null;
+        _failurePanel.Visible = PresentationFailure is not null;
         _failureLabel.Text = PresentationFailure is { } failure
             ? $"The scene has stopped.\n{failure.Message} ({failure.Code})" : "";
+        if (_failurePanel.Visible) _failureHint.Text = $"{GameText.Get("system.entry")} → {GameText.Get("entry.quit-menu")}";
         QueueRedraw();
     }
 
