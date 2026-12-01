@@ -112,10 +112,14 @@ returned to settled Map0(14,30). Before the attack, the mounted board reported i
 draw/source/frame projection at phases 0 and 1, including animated block44/word370 selecting two
 textures, and BackgroundLow crossed source row63→0 under the normal runtime clock. The product host
 then published a 15,198-byte field save (`03FECB...E9AE`) and exited. Start 9 cold-loaded that exact
-field publication; flags, population source, 30 party records, gold, item custody, party lists,
-logical area and all sixteen normalized layout chunks matched the pre-save field state. An ordinary
-South input moved (14,30)→(14,31), empty Search exposed `FieldSearchWait` with texts423/412, and the
-field returned to ordinary input before a normal Save and Quit.
+field publication; flags, 30 party records, gold, item custody, party lists, logical area and all
+sixteen normalized layout chunks matched the pre-save field state. An ordinary South input moved
+(14,30)→(14,31), empty Search exposed `FieldSearchWait` with texts423/412, and the field returned to
+ordinary input before a normal Save and Quit. The product publication wire contains its map
+population source, and the existing decoder plus managed restore boundary own that field, but the
+native debug state does not expose it: both retained receipts have a null `populationSource`.
+Likewise the pre-save receipt has a camera projection while the initial cold receipt has null, so
+neither population-source equality nor cold camera-projection equality is a native observation.
 
 The requested 3840×2160 start did not yield a near-4K client: the hidden host reported 1600×900 and
 the legal internal board viewport remained 1920×1080. Near-4K framing therefore remains **Unknown**;
@@ -123,6 +127,14 @@ the failed request is retained rather than replaced by a tenth start. A natural 
 combat route to the leader kill, pixel-level fidelity and normal chest access also remain Unknown.
 All nine starts, including failures, remain evidence for independent review rather than main-gate
 acceptance.
+
+A later host preflight did not consume the uniquely authorized tenth start. The two attached screens
+reported usable work areas of 1793×1080 and 960×1667. With the previously measured 26×71 window
+decorations, the largest supported client on the wider screen is 1767×1009, below the 1920×1080
+design size at which gameplay disables canvas scaling; fullscreen on that screen only equals the
+existing 1920×1080 internal viewport. This desktop therefore cannot mount an actual larger internal
+viewport without bypassing the accepted window-support behavior. The large-viewport field/battle
+observation remains open for a host with a sufficiently large usable screen.
 
 ## Admission, population and bounded routes
 
@@ -393,9 +405,10 @@ conservatively counted lane output including builds and two candidates and 64 Mi
 external saves/receipts, with 140 MiB independent allocation headroom for later publication.
 The predecessor readers peaked at about 1.42 GiB; producer/managed work keeps the 2 GiB process
 budget and native work keeps the 3 GiB process budget, with resource-heavy stages serialized.
-Nine native starts have been consumed, reaching the authorized hard ceiling. Evidence collection
-used actions/states and compact receipt points; no tenth start is authorized or needed to replace
-the retained near-4K failure.
+Nine native starts have been consumed. One conditional tenth start was later authorized solely for
+an actual larger shared field/battle viewport, but the preflight above proves that no supported
+larger internal viewport fits this desktop, so it remains unconsumed; no eleventh start is authorized.
+Evidence collection used actions/states and compact receipt points.
 
 ## Reproduction and remaining limits
 
