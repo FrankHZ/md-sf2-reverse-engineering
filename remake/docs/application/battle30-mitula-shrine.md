@@ -105,8 +105,26 @@ The stderr stack is `godotsharp_internal_object_get_associated_gchandle` →
 `GodotObject.Dispose(Boolean)` → `GodotObject.Finalize()` → `GC.RunFinalizers()`.
 Attribution remains **Unknown**; it is not an ObjectDB warning or an accepted clean exit.
 [Issue #2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) owns this
-reproduced shutdown failure. Main-gate has not accepted it as non-blocking. No host repair,
-debugger, dump or extra native launch belongs to this content slice.
+reproduced shutdown failure and remains open. Following the
+[initial independent HOLD review](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579#pullrequestreview-6138080911),
+main-gate reviewed the bounded [#2581 shutdown investigation](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2581)
+and explicitly accepted this slice's finite content capability. The retained intermittent host
+failure no longer blocks this content merge; formal package selection remains a separate
+main-gate action. This decision does not identify the cause, prove a repair or turn the original
+failed run into a pass. No host repair, debugger, dump or extra native launch belongs to this
+content slice.
+
+**Confirmed (independent current-adapter observation):** #2581 used an isolated Debug build
+source-equal to `aaabfe5a16139567b3fac090466627744fd8b136`. Its ordinary Main semantic-control
+case and original synthetic-input/attach-reader case both completed cold Map36 Continue,
+first displacement and ordinary Quit with actual process exit0; the synthetic receipt retained
+all11 gameplay checks. Main-gate checked647 source files, DLL/hello identity, both processes,
+key stages and unchanged original/disposable slot bytes. These binaries share this slice's
+production content dependencies and include the accepted adapter changes absent from the old
+`6bbd877e` run below. They supply the missing current-adapter exit observation, not a successful
+rerun of the original old binaries. Root cause and a fix remain **Unknown**. #2581 also retained
+an unmet resource gate: its semantic receipt was3,027,772B, exceeding its1MiB per-file limit;
+the separate6,971B review summary does not erase that violation. Its owner retains that failure.
 
 The native binaries are retained before integration/rebuild. All four actual
 `Sf2.Remake.*.dll` files carry informational version
