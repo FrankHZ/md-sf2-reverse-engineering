@@ -160,7 +160,12 @@ case remained a static finding. [Native results and limits](https://github.com/F
   or invalid gestures, keyboard and injected pad, Member/Magic/Item and the direct Party return.
   Equipment Back preserved the party. An earlier passing English run retained a two-instance
   ObjectDB warning. The final two observations exited 0 with no warnings or errors, with warning
-  ownership **Unknown**. [#1791 receipts and bounds](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1791).
+  ownership **Unknown**. The historical recipe uses the Galam controlled start with the wide
+  test name, `SF2_FIELD_MENU_CASE=party-footer` and `SF2_INSPECTION_START`. That mode inherits
+  the call to `StartPreVoyageLocalizationObservation`, whose definition is excluded from
+  the current adapter build. Use the pinned host and input version for that recipe.
+  [Exact #1791 recipe at `f0a2011e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/f0a2011e6a905e233379c068a303f1a1243760d2/remake/docs/godot/field-and-shop.md#reproduce-the-bounded-observations) ·
+  [#1791 receipts and bounds](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1791).
 - **#2208 field input.** The 14-member `member-field` case used mapped pad and keyboard, rejected
   a row drag out and back in, and opened Prepare at nonzero roster scroll. Back restored the
   same actor and scroll. All four slots remained readable in the capacity case and Prepare
@@ -190,7 +195,10 @@ ownership, desktop focus, human readability and physical controller input remain
 
 [Exact #2123 recipe at candidate `9a8932cf`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/9a8932cfd8af5160d2a9f215a13a2d509cd76eb0/remake/docs/godot/field-and-shop.md#prepare-command-icons) ·
 [#2123 results and failed launch](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2123).
-The recipe uses the registered #2035 Map16 return writer and published world of that candidate.
+The historical `prepare` case uses `SF2_PREPARE_START` with the registered #2035 Map16 return
+writer and published world of that candidate. It calls `StartPreVoyageLocalizationObservation`,
+whose definition is excluded from the current adapter build. The current `prepare-authored`
+case enters through ordinary authored startup.
 [Current Prepare check](../verification/field-programs.md#prepare-command-observation).
 
 **Confirmed, authored preview (#2217).** English F5 Prepare mounted all five commands, the

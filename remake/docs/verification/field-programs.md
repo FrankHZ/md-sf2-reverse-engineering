@@ -429,16 +429,11 @@ shop session and can show the unavailable Prepare result. See the
 [combined capacity and trade observation](../godot/field-and-shop.md#reproduce-four-slot-capacity-and-accounting)
 for the stress fixture that spans Member and Shop.
 
-For the dedicated member footer, use a compatible registered Galam field start from the
-[Galam observer](../godot/field-and-shop.md#field-and-shop) with
-`"names":{"ally-0":"WWWWWWW"}` inside `start`. Use `SF2_FIELD_MENU_CASE=party-footer`,
-`SF2_INSPECTION_START` for that controlled start, a fresh `SF2_FIELD_MENU_OUTPUT`,
-and the existing English or zh-CN input settings. Substitute
-[`res://probes/party_footer_observation.gd`](../../game/probes/party_footer_observation.gd) as the
-script at 1920×1080. Check the full member sheet, independently hittable footer actions and
-readable hint, live gold and records, and Adventure Member/Magic/Item and direct Party returns.
-Open Equipment and Back without changing the party. See the
-[member results and prior warning](../evidence/field-program-verification-records.md#field-member-records).
+From settled input in an ordinary field session, open Member, Magic and Item through Adventure,
+then open Member with the mapped Party shortcut. Check the applicable footer actions, current
+records and gold, and Back to the originating Adventure row or ordinary field input. For the
+older wide-name Galam measurement, see the
+[versioned member footer recipe and results](../evidence/field-program-verification-records.md#field-member-records).
 
 ### Prepare command observation
 
@@ -447,32 +442,32 @@ For the authored sample select **F5 Members → Show Preparation** or `-- --prep
 Inspect the command captions, choose **Give / exchange → Practice Leaf → recipient**, then Back
 to the selected slot and member. Check the empty Magic list and its Back.
 
-Use [`engine_prepare_commands_observation.gd`](../../game/probes/engine_prepare_commands_observation.gd)
-when the mounted Prepare commands, direct Adventure routes, or art are affected. It reads
-`SF2_VIEWPORT_CASE=prepare` and an absolute `SF2_PREPARE_START` for a compatible registered Map16
-controlled field start. Use the [versioned #2123 case and settings](../evidence/field-program-verification-records.md#prepare-command-records)
-for the exact earlier recipe. The English and zh-CN checks set `SF2_PREPARE_LANGUAGE`
-and `SF2_PREPARE_REDUCED` (0 or 1), with output in `SF2_VIEWPORT_OUTPUT`. The driver uses Escape for gameplay Cancel, E for Party, Enter for Confirm and arrow directions.
-Assign the host Menu a separate binding for this case. With the selected inputs, report
-environment and absolute path to the isolated settings configured, launch the driver:
+The [Prepare observer](../../game/probes/engine_prepare_commands_observation.gd) has a
+text-only `prepare-authored` case. Copy the tracked `remake/content/authored/localization-pilot.json`
+to ignored scratch with `start.program` removed. Set `$ignoredAuthoredInput` to its absolute
+path and use isolated English input settings at `$prepareSettings`. The observer uses E for Party,
+Enter for Confirm and Escape for gameplay Cancel. Give the host Menu a separate binding.
 
 ```powershell
+$env:SF2_VIEWPORT_CASE = 'prepare-authored'
+$env:SF2_PREPARE_LANGUAGE = 'en'
+$env:SF2_VIEWPORT_OUTPUT = $freshIgnoredReport
 & $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --quit-after 5200 --path remake/game `
   --log-file $godotLog --script res://probes/engine_prepare_commands_observation.gd -- `
-  --input-settings $prepareSettings
+  --input-settings $prepareSettings --authored-package $ignoredAuthoredInput
 ```
 
-Set `SF2_VIEWPORT_CASE=prepare-authored` and append an absolute `--authored-package` pointing to an ignored
-copy of `remake/content/authored/localization-pilot.json` with `start.program` removed for the
-text-only case. Inspect mounted art and caption identities, motion preference, admitted choices,
-refusal without mutation, retained member input and distinct direct Magic/Item routes.
-Require exit 0, `passed:true`, empty failure and unavailable lists and no native errors.
+Check five visible text-only rows and Back to the member sheet. Require exit 0, `passed:true`,
+empty failure and unavailable lists and no native errors. The private Map16 art, Reduced Flash,
+populated choices and direct caller results are historical observations tied to the
+[versioned #2123 recipe](../evidence/field-program-verification-records.md#prepare-command-records).
 
 ### Field preparation input and transactions
 
 Use [`engine_field_service_ui_observation.gd`](../../game/probes/engine_field_service_ui_observation.gd)
-with the Debug adapter and isolated launch environment above. This project-authored
-`localization-pilot` variation covers the field consumer with no additional assets:
+with the Debug adapter and isolated launch environment above. Leave `SF2_INSPECTION_START`
+unset so the driver follows ordinary authored admission. This `localization-pilot` variation
+covers the field consumer with no additional assets:
 
 ```powershell
 $case = Get-Content remake/content/authored/localization-pilot.json -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
