@@ -8,20 +8,20 @@ Godot (`remake/game/`) is the outer composition, semantic input, and presentatio
 Application (`GameSession`) owns gameplay state, program/scene continuation, and completion tokens;
 Godot submits semantic inputs and projects current state.
 
-> **Maintenance convention:** Keep this page limited to current presenter ownership, canvas/window
-> boundaries, CLI startup, and owner routing. Update the specific UI or mechanism owner when a
-> surface changes, and record single-run receipts in that owner or PR—do not append per-slice
-> acceptance logs here.
+> **Maintenance convention:** Keep current presenter ownership, canvas/window boundaries, CLI
+> startup, and the player-facing entry and shared dialogue pages here. Use the linked method
+> and evidence owners for reproductions and completed observations.
 
 ## Current Presentation Ownership and Routes
 
 | Surface / concern | What runs today (current accepted `main`) | Authoritative owner |
 | --- | --- | --- |
 | **Viewport, Canvas Layers (0–3) & Window Recovery** | `PresentationCanvas` isolates `World (0)`, `BattleUi (1)`, `FieldUi (2)`, and `HostUi (3)`. 1920×1080 / 96px baseline, 1600×900 minimum (5/6 scale), native expansion on larger clients, `WindowSupportHost` / `WindowRecoveryView` below minimum. | [Display Composition Contract](display-composition-contract.md) · [Display Layers](#display-layer-boundaries-1517) · [Window Recovery](#window-support-and-recovery-1455) |
-| **Visual Language, Theme, Large Text & UI Preview** | `StoryTheme` double-gold frames with corner accents (`ffe19a` selected, `8e9bab` unavailable), square journey theme for Entry/Host/slots, default-on **Large text mode** (36px body / 29px captions; Off restores 30px/24px; service lists proposed follow-up). Dedicated `DesignPreview` is the sole surface permitting local ignored review stills. | [Shared Visual Language](ui-design-language.md) · [UI Along the Player's Journey](ui-scene-review.md) · [DesignPreview](../../game/probes/previews/README.md) |
-| **Entry, Opening, System Menu, Save/Load & Settings** | 4-scene disposable pre-title opening (`#2252`/`#2324`), Title -> Witch -> New Game/Continue, numbered save history (slot #, full name, level, local date/time, `.bak` recovery), System Menu (`Save`, `Load`, `Settings` [initial focus], `New Game`, `Quit`), native-focus/GUI Settings (`Display & text`, `Gameplay aids`, `Controls`, `Audio`, `Debug & diagnostics`) & Controls Help. | [Host UI & Settings](host-ui.md) · [UI Architecture](ui-architecture.md) · [Opening Lifecycle](../application/opening-session-lifecycle.md) · [Battle Save/Continue](../application/battle-save-and-continue.md) |
+| **Visual Language, Theme, Large Text & UI Preview** | `StoryTheme` and the shared visual language set the typography and component rules. Dedicated `DesignPreview` is the sole surface permitting local ignored review stills. | [Shared Visual Language](ui-design-language.md) · [UI Along the Player's Journey](ui-scene-review.md) · [DesignPreview](../../game/probes/previews/README.md) |
+| **Entry, Opening & shared dialogue** | `SessionEntryView`, `NameEntryView` and `StoryDialoguePanel` project the entry and reading phases. | [Opening, Title and Witch](#opening-title-and-witch) · [New Game setup](#new-game-setup) · [Shared reader and choices](#shared-story-dialogue-agreement) |
+| **System Menu, Save/Load & Settings** | Host modals share admission and pause ownership. | [Host UI & Settings](host-ui.md) · [UI Architecture](ui-architecture.md) · [Battle Save/Continue](../application/battle-save-and-continue.md) |
 | **Input Routing, Remapping, Hints & Acceleration** | `GameInput` (17 actions, `Escape`/`Start` Menu, Cancel-only `X`/East, dynamic KB/pad hints, `MenuPointer` press/release), battle fresh-edge Target vs. repeating menus/inspection, held Accelerate (`Shift`, `1.5×`–`3×` Hold speed), focus-loss pause & `Run in background`. | [Input Remapping](input-remapping.md) · [UI Architecture](ui-architecture.md#device-repeat-and-gesture) · [Player Guide](../player-guide.md) |
-| **Exploration, Dialogue, Shared Members & Town Services** | Continuous walking/Talk, `StoryDialoguePanel` (source reflow `#1583`, Confirm `#1461`, coordinated exit `#1613`, `POSE1` portraits `#2070`), compact Field Action list (`F5`–`F7`), shared native-focus `MemberPageView`/`MemberRosterView` (Field Party + Battle Member), Prepare, Shops, Church lists, Caravan, default-on Modern guidance & pickup glints. | [Field, Party & Shop UI](field-and-shop.md) · [Shared Member Page](battle-ui-composition.md#shared-member-page-2154) · [Objective Guidance](objective-guidance.md) · [Dialogue](#shared-story-dialogue-agreement) |
+| **Exploration, Shared Members & Town Services** | Continuous walking/Talk, compact Field Action list (`F5`–`F7`), shared native-focus `MemberPageView`/`MemberRosterView` (Field Party + Battle Member), Prepare, Shops, Church lists, Caravan, default-on Modern guidance & pickup glints. | [Field, Party & Shop UI](field-and-shop.md) · [Shared Member Page](battle-ui-composition.md#shared-member-page-2154) · [Objective Guidance](objective-guidance.md) |
 | **Battle UI, Inspection, Scenes & Spells** | Vertical Battle Main (`#2090`, superseding early cardinal diamonds), compact HP/MP cards (`#1686`/`#2079`), rule-backed Target preview, withdrawn current-round strip (`#2065`), Inspection / Map / Options / Battle Speed (`#1633`/`#1650`), fixed backdrops, physical/weapon-layer (`#1620`)/HEAL/Herb/death scenes, prepared spell playback (incl. `#2409` multi-recipient flame lifetime). | [Battle UI Composition](battle-ui-composition.md) · [Battle Interaction Baseline](battle-interaction-baseline.md) · [Battle Scenes](battle-scenes.md) · [Spell Presentation](spell-presentation.md) |
 | **Audio & Bilingual Localization** | `SessionAudio` (3-bus Settings → Audio `#2361`, finite/loop PCM, modern fade/JOIN policy), bundled Noto Sans CJK SC font (system fallback disabled), EN/`zh-CN` UI & display catalogs. | [Audio](audio.md) · [Localization Design](../application/localization-design.md) |
 
@@ -31,11 +31,6 @@ Godot submits semantic inputs and projects current state.
     ordinary-victory regression boundary
     ([Battle08 acceptance evidence](../application/battle08-new-granseal.md#acceptance-evidence);
     full natural Battle08 campaign progression remains outside that controlled regression).
-    Admitted in-game scripted dialogue segment skip (`#2405`, implemented via `#2438`) is owned by
-    [Dialogue Skip Design](../application/dialogue-skip-design.md#current-coverage) and
-    [Session and Programs](../application/session-and-programs.md#field-dialogue-segment-skip),
-    stopping before choices, naming, services, direct receipts/battle HUD, and keeping
-    pre-title/Witch skip separate.
     Remote near-town services and a read-only overview in
     [modernization design](modernization-design.md) remain unimplemented proposals.
   - **Closed dispositions (do not treat as open queues or confirmed fixes):** `#1456` closed as
@@ -163,45 +158,240 @@ client of **1600×900**:
 | `2` (`FieldUi`) | `ExplorationSessionView`: dialogue/context, field action list, Party/Prepare, Church, Shop, failure feedback | Phase/visibility rules select active panel; later sibling order is not modality. |
 | `3` (`HostUi`) | `GameRoot`: entry/name/slots, System Menu, Settings, Save/Load/Quit, window recovery | Explicit cover and `ApplyHostPause` own modality, not canvas number. |
 
+## Opening, Title and Witch
+
+### Pre-title Opening
+
+- **Callers / entry.** A fresh ordinary launch with an installed [Opening selection](../content/presentation-assets.md#four-scene-startup-package-2252)
+  plays four scripted scenes. A direct save seed or diagnostic start has its own
+  [startup route](#ordinary-godot-host). Returning from the Witch to Title stays in the entry flow.
+- **Regions & fields.** The scene and its timed story reader occupy the gameplay canvas.
+  The entry layer shows loading and a Skip button with the installed Equipment binding.
+- **Actions.**
+
+  | Input | Available when | Result and return |
+  | --- | --- | --- |
+  | Mapped Equipment or a completed click on Skip | Opening owns focused input, including while it loads | Releases the whole opening, including its audio and waits. Title needs fresh input. |
+  | Confirm | A reading owner accepts it | Routes to the reader. Timed opening lines retain their own delay. |
+  | Hold mapped Accelerate | Eligible automatic opening work | Uses the applied Hold speed. Release or focus loss restores ordinary pacing. |
+
+- **States.** Without the selection, launch reaches Title directly. A failed selection shows an
+  opening diagnostic and still offers Title with an admitted entry package. Natural completion
+  also goes to Title. Playback and Skip leave the journey and save files alone. Focus and Reduced
+  Flash follow the [opening lifecycle](../application/opening-session-lifecycle.md#ordinary-opening-sequence-2247-2252).
+- **Status & evidence.** Implemented. **Confirmed** for the selected route and its bounded skip,
+  completion and focus checks. Original timing and human audiovisual approval remain **Unknown**.
+  [Current entry method](../verification/host.md#ordinary-opening-title-and-witch) ·
+  [Opening records](../evidence/opening-session-lifecycle-records.md#bounded-scene-implementation-2250)
+
+### Title
+
+- **Callers / entry.** Opening completion or Skip, a direct Title startup, or Back from the Witch.
+- **Regions & fields.** The selected title logo and numeral are artwork. The localized Start
+  action is a native control. The [selected entry role](../content/metadata/selection.json) and its [package contract](../content/presentation-assets.md#witch-continue-entry-bank-2255)
+  supplies title/Witch images and audio. Graphics selects admitted Original or HD layers. Native labels
+  and hints use the [entry typography and layout rules](ui-design-language.md#large-text-mode).
+- **Actions.** With entry assets loaded and Title active, fresh mapped Confirm, mapped Equipment
+  or a completed Start click opens the Witch greeting. The physical controller Start button
+  defaults to Menu. Follow the installed controls. Back from the Witch returns here.
+- **States.** The brief numeral entrance settles on the idle title with a finite music cue.
+  Reduced Flash settles the numeral immediately. An unavailable title/Witch package gives the
+  entry diagnostic and relaunch instructions in place of Start. The original idle attract
+  sequence remains deferred.
+- **Status & evidence.** Implemented within the abbreviated title lifecycle. **Confirmed**
+  for the bounded activation and return path. Source choreography and hardware timing remain
+  **Unknown**. [Current method](../verification/host.md#ordinary-opening-title-and-witch) ·
+  [Title investigation](../evidence/opening-session-lifecycle-records.md#title-lifecycle-investigation-1447)
+
+### Witch greeting and actions
+
+- **Callers / entry.** Start on Title enters the initial greeting. Back from setup or Continue
+  history returns to the action page. In-game New Game has a separate
+  [replacement entry](host-ui.md#session-replacement).
+- **Regions & fields.** The Witch artwork stays clear of the right-column reader, actions and
+  mapped hints. The selected entry story bank and locale overlay supply the greeting and Continue
+  text. Labels, controls and text stay native. Missing translation uses the English story row.
+  With diagnostics enabled, the entry footer can show the fallback reason. The reading phase
+  owns the right column before the actions are available.
+- **Actions.**
+
+  | Input | Available when | Result and return |
+  | --- | --- | --- |
+  | Confirm or the reading button | Greeting or Continue text is active | Reveals, pages or advances that reading. |
+  | Mapped Equipment | Initial greeting | Finishes the greeting at the Witch menu. |
+  | Up/Down, Confirm or a completed action click | Action page has finished its save check and required reading | New Game opens its write picker. Continue opens its prompt or history. Settings and Quit open their [Settings](host-ui.md#settings) and [Quit](host-ui.md#quit) pages. |
+  | Cancel or a completed right click | Initial greeting, normal action page, or Continue prompt | Greeting and normal actions return to Title. The Continue prompt returns to the Witch actions. Continue history and recovery have their own [Back rules](host-ui.md#access-by-caller). |
+
+- **States.** The save check initially focuses Continue if there is a compatible primary, and
+  New Game otherwise. Continue still permits inspecting diagnostic and recovery rows. Normal
+  difficulty appears with the focused, available New Game action. Settings returns to its
+  Witch caller. A held input or an unfinished pointer gesture cannot activate the next page.
+- **Status & evidence.** Implemented. **Confirmed** for bounded English/Chinese presentation,
+  default focus and the named Continue sequence. Human reading comfort remains **Unknown**.
+  [Current method](../verification/host.md#ordinary-opening-title-and-witch) ·
+  [Continue record](../content/presentation-assets.md#witch-continue-entry-bank-2255) ·
+  [Entry copy record](../evidence/host-verification-records.md#entry-copy-observation-1789)
+
+### Witch Continue
+
+- **Callers / entry.** Continue from the Witch. Explicit seed starts and in-game Load have their
+  own [caller rules](host-ui.md#access-by-caller).
+- **Regions & fields.** The installed entry bank shows prompt 225 before the
+  [shared history](host-ui.md#numbered-save-history), then recognition 226 with the admitted hero
+  name and farewell 224 after a successful selection or recovery. An older bank without the
+  Continue prompt goes directly to history.
+- **Actions.** Use the reader to reach history, then select an admitted primary or explicitly
+  [recover a backup](host-ui.md#recover-backup). Confirm through the remaining reading before the
+  saved journey mounts. History Back or recovery Cancel returns to the Witch.
+- **States.** A cancelled, empty, incompatible, damaged-unrecovered or externally changed record
+  stays on its cancel or refusal route. The recognition and farewell require a prepared journey.
+- **Status & evidence.** Implemented. **Confirmed** for bounded ordinary Continue and direct
+  seed comparison. [Lifecycle and validation](../application/opening-session-lifecycle.md#witch-continue-dialogue-and-default-selection) ·
+  [Current method](../verification/host.md#ordinary-opening-title-and-witch)
+
+## New Game setup
+
+### Destination and name
+
+- **Callers / entry.** New Game at the Witch or from the
+  [System replacement entry](host-ui.md#session-replacement) opens the shared history as a write
+  picker. Choose a writable destination or Create to reach naming.
+- **Regions & fields.** Slot fields, protection and pagination follow
+  [numbered save history](host-ui.md#numbered-save-history). The right-column name page has the
+  focused draft, default or validation message, Back, Use name and the editing keys.
+- **Actions.**
+
+  | Input | Available when | Result and return |
+  | --- | --- | --- |
+  | Choose a destination | An empty or writable row, or Create, is offered | Opens naming without writing. A protected row follows the host [refusal path](host-ui.md#protected-slot-and-storage-error). Picker Back returns to the Witch or replacement page. |
+  | Physical keyboard editing | Name page is active | Edits the draft. Controller events cannot edit or submit it. |
+  | Enter or Use name click | Draft passes validation | Opens final confirmation with the same destination and chosen name. |
+  | Escape or Back click | Name page is active | Returns to history with the draft and destination selection retained where available. |
+
+- **States.** Empty uses the displayed default. Up to seven characters from the supported ASCII
+  alphabet, including spaces, are accepted in both languages. Unsupported or overlength drafts
+  stay editable with the reason beside the editor. Returning focus restores editing. Window
+  recovery follows the [host cover rules](host-ui.md#window-recovery).
+- **Status & evidence.** Implemented. **Confirmed** for bounded editing, inline refusal and Back.
+  [Current naming method](../verification/host.md#new-game-name-and-final-start) ·
+  [Earlier layout and input record](../evidence/presentation-agreement-records.md#production-entry-and-field-dialogue-1606)
+
+### Final Start
+
+- **Callers / entry.** Use name from a valid name draft.
+- **Regions & fields.** The final prompt names the hero and destination, says Normal difficulty,
+  and describes the opening return or incompatible-copy consequence and when unsaved progress
+  is lost. The write protections are shared with [Save confirmation](host-ui.md#save-confirmation-and-overwrite).
+- **Actions.** Confirm on initially selected Back, mapped Cancel or the Back button returns to
+  the editor with the draft. Selecting Start and save checks the window and detached content,
+  then writes the initial save. Only confirmed publication mounts ordinary Map3 play. The
+  previous session stays paused during replacement.
+- **States.** Loading accepts one operation. A detached read can return after it drains, while
+  publication must finish before the host can leave it. A safe failure offers history Back, Retry or
+  Cancel as applicable. Uncertain publication offers Inspect via Continue or Cancel. The host
+  retains the actual diagnostic and applies the [entry loading and close rules](../application/opening-session-lifecycle.md#entry-confirmation-responsiveness).
+- **Status & evidence.** Implemented. **Confirmed** for bounded final Start, initial publication,
+  refusal and retry. Human timing and physical input comfort remain **Unknown**.
+  [Current method](../verification/host.md#new-game-name-and-final-start) ·
+  [Initial-save and response records](../evidence/host-verification-records.md#title-witch-new-game-savecontinue-preparation-feedback--church-observations) ·
+  [Entry loading observation](../evidence/presentation-agreement-records.md#entry-confirmation-observation)
+
 ## Shared story dialogue agreement
 
-`ExplorationDialogueView` and `BattleStoryView` share `StoryDialoguePanel`, `StoryChoiceRow`, and
-`ContextHint` (`StoryTheme`). Panels measure shaped text before reveal, place once per window
-lifetime (top only if bottom covers subject and top is clear), mount 48×64 source portraits at
-192×256 nearest, and use Confirm-driven reading pages on overflow. Mapped Cancel finishes the
-active admitted in-game scripted dialogue segment while stopping before choices, naming, services,
-transactions, and direct receipts/battle HUD, keeping pre-title/Witch input isolated
-([Dialogue Skip Design](../application/dialogue-skip-design.md#current-coverage) ·
-[Field Dialogue Segment Skip](../application/session-and-programs.md#field-dialogue-segment-skip)).
+### Reading and pagination
+
+- **Callers / entry.** Field speech, scripted Search, before-battle and field-presented outcome
+  programs use the field reader. The in-battle region program uses the battle story reader.
+  Entry uses the same reading component in its fixed column. Direct field Search and battle
+  notices use their respective receipt controls. [Field callers](field-and-shop.md) ·
+  [Battle handoff](battle-ui-composition.md#phase-focus-and-return)
+- **Regions & fields.** The reader measures the shaped text, optional portrait or explicitly
+  supplied name, choices and hint before placing the window. The usual field/battle position
+  moves to the top if the bottom covers the subject and the top is clear, then stays fixed for
+  that window. Portrait and body have disjoint space. Details follow the
+  [shared reading rules](ui-design-language.md#reading-without-shrinking).
+- **Actions.**
+
+  | Input and caller | Available when | Result and return |
+  | --- | --- | --- |
+  | Confirm on ordinary field speech | The current DialogueWait, FieldTextWait or W1 wait is ready | Advances one single-screen span even while revealing. An overflowing span displays its pages before the final acknowledgement. Eligible D1 and finite JOIN waits can also advance. |
+  | Confirm on battle region story or entry | The appropriate story or entry reading owns input | Reveals first, then pages, then acknowledges the active wait or entry step. |
+  | Confirm or click on a field Search reader | The receipt is visible and owns input | Reveals or pages before dismissal. Cancel or right click dismisses directly. Dismissal leaves any granted reward applied. |
+  | Mapped Cancel on admitted scripted reading | The active segment offers Skip | See [scripted skip and handoff](#scripted-skip-and-input-handoff). Choices and receipts use their own actions. |
+
+- **States.** More text uses measured expansion or pages with a separate reading cue. A new
+  window or span resets reading as its presenter requires. A continuing span or attached
+  question can keep its resolved text. Modal cover and a stopped presentation retain the
+  live phase or its failure.
+- **Status & evidence.** Implemented. **Confirmed** for the named field reading, portrait and
+  acknowledgement witnesses. Actual resolved hint size and full glyph fit on shared Search
+  remain **Unknown**. [Current field method](../verification/field-programs.md#ordinary-dialogue-confirm-observation) ·
+  [Field/Search evidence and limits](field-and-shop.md#field-guidance-and-shared-footer-2457)
 
 ### Source line reflow (#1583)
 
-The field, Search and known battle-source projections share the reviewed US break policy.
-Interior layout marks wrap at the shared panel's available width. Reviewed paragraph, title
-and signature breaks remain visible, and separate Search rows and rewards retain their own
-boundary. The Witch and Continue body uses the existing format-1 LF projection. Typed controls
-and their read or confirm ownership stay with each caller. [Current consumer audit](../evidence/dialogue-corpus-layout.md#current-source-consumers-2496) ·
-[Earlier observation](../verification/field-programs.md#source-line-reflow-observation)
+Reviewed interior source layout breaks wrap to the available width. Paragraph, title and
+signature breaks, independent Search rows and reward boundaries remain. The format-1 entry
+bank reflows interior single LFs. Known battle-source messages follow the source break policy
+where the source identity resolves. Authored battle region dialogue has its own text.
+[Consumer audit](../evidence/dialogue-corpus-layout.md#current-source-consumers-2496) ·
+[Current layout method](../verification/field-programs.md#source-line-reflow-observation)
 
 ### Ordinary dialogue Confirm
 
-One mapped Confirm on ordinary exploration `DialogueWait`/`W1TextWait`/`FieldTextWait` advances a
-single-screen segment directly (even while revealing), steps through overflow pages without
-double-dismissing the final page, can finish D1 pauses or eligible finite JOIN music waits
-([field story waits](../application/session-and-programs.md#confirm-during-field-story-waits)),
-and keeps choice/entry/battle/Search reveal-first rules intact
-([observation](../verification/field-programs.md#ordinary-dialogue-confirm-observation)).
+See the [reader actions](#reading-and-pagination), [field wait rules](../application/session-and-programs.md#confirm-during-field-story-waits)
+and [Confirm method](../verification/field-programs.md#ordinary-dialogue-confirm-observation).
 
 ### Coordinated dialogue exit (#1613)
 
-`ExplorationDialogueView` keeps a closed logical portrait mounted until its open text window ends,
-then clears the texture so subsequent portraitless windows never inherit it.
+A closed logical portrait remains with its open field text window until the combined window
+closes. The next portraitless window starts without it.
 
 ### Special-pose dialogue portraits (#2070)
 
-Intentional remake presentation rule displaying an explicit ally's ordinary static portrait when
-using `POSE1` (sprite 59) with a closed source portrait window (e.g., Galam prison Slade 919–945,
-damaged ship Jaha 2250–2251; observed via `res://probes/engine_pose_dialogue_observation.gd`).
+An explicit ally in POSE1 (sprite 59) can use the ordinary ally portrait with a closed source
+portrait window. The observed examples are Galam prison Slade (919–945) and damaged ship Jaha
+(2250–2251). [Portrait observation](../evidence/field-program-verification-records.md#special-pose-dialogue-portrait-observation-2070)
+
+### Scripted Yes/No choice
+
+- **Callers / entry.** A field-presented script admits a ChoiceWait, including on a route to or
+  from battle. The Witch actions and battle command, service and transaction confirmations use
+  their own controls.
+- **Regions & fields.** The shared window retains the question and its resolved locale. Yes and
+  No appear when projected by the wait. The selected option, focus marker and input hint reflect
+  the current choice. The existing authored default is Yes. A source-bound default comes from
+  the live choice state.
+- **Actions.** On a ready choice, directions move selection. Fresh Confirm or a completed click
+  chooses the focused or clicked answer. Mapped Cancel or a completed right click chooses No
+  under the choice's reading and input rules. Yes and No resume their own script branch.
+- **States.** Confirm first reveals or pages any unread question. A pointer answer needs a
+  visible, ready row and a live matching gesture. Automatic choice entry and input release
+  can delay activation. The acknowledgement or branch must finish before walking or battle
+  commands become available.
+- **Status & evidence.** Implemented. **Confirmed** for bounded localized question retention,
+  fresh decline, and named source-bound Yes/No observations.
+  [Current choice method](../verification/field-programs.md#scripted-yesno-choice) ·
+  [Source-bound records](../evidence/field-program-verification-records.md#consumer-boundary-choice-raw-text--modern-finite-music-records)
+
+### Scripted skip and input handoff
+
+- **Callers / entry.** Admitted scripted field reading or in-battle region story. Before-battle,
+  load and start programs have the existing battle-entry skip route.
+- **Regions & fields.** The active reading offers the installed Cancel hint while eligible.
+  Processing projects skip status until the owner hands input back.
+- **Actions.** Fresh mapped Cancel requests the rest of the admitted segment. The script still
+  runs its work and reaches its next required input or handoff. Choice, naming, service admission,
+  new control and a newly dispatched event retain their own input boundaries. Opening and
+  the Witch greeting use their separate Equipment actions.
+- **States.** The old reading, held-input and pointer state must clear before the next owner
+  accepts a fresh action. Allowed host covers preserve the reading's wait. Failure stays
+  visible. Direct receipts, battle HUD and paid decisions keep their own acknowledgement.
+- **Status & evidence.** Implemented. **Confirmed** within the admitted field, before-battle,
+  outcome and region witnesses. See [coverage and stops](../application/dialogue-skip-design.md#current-coverage)
+  and [current field observation route](../verification/field-programs.md#skip-and-input-handoff).
+
+## Battle presentation routes
 
 ### Battle inspection and on-demand Map (#1633)
 
@@ -242,9 +432,9 @@ All existing inbound anchors remain preserved below:
 
 | Preserved anchor | Moved record / current owner |
 | --- | --- |
-| <a id="production-entry-and-field-dialogue-1606"></a>`#production-entry-and-field-dialogue-1606` | [Production entry and field dialogue (#1606)](../evidence/presentation-agreement-records.md#production-entry-and-field-dialogue-1606) · [UI Scene Review](ui-scene-review.md#1-title-and-the-witch) |
-| <a id="pre-title-story-presentation-2247"></a>`#pre-title-story-presentation-2247` | [Pre-title story presentation (#2247)](../evidence/presentation-agreement-records.md#pre-title-story-presentation-2247) |
-| <a id="entry-confirmation-observation"></a>`#entry-confirmation-observation` | [Entry confirmation observation](../evidence/presentation-agreement-records.md#entry-confirmation-observation) |
+| <a id="production-entry-and-field-dialogue-1606"></a>`#production-entry-and-field-dialogue-1606` | [Production entry and field dialogue (#1606)](../evidence/presentation-agreement-records.md#production-entry-and-field-dialogue-1606) · [Current entry](#opening-title-and-witch) · [Shared reader](#reading-and-pagination) |
+| <a id="pre-title-story-presentation-2247"></a>`#pre-title-story-presentation-2247` | [Current Opening](#pre-title-opening) · [Pre-title story presentation (#2247)](../evidence/presentation-agreement-records.md#pre-title-story-presentation-2247) |
+| <a id="entry-confirmation-observation"></a>`#entry-confirmation-observation` | [Final Start](#final-start) · [Entry confirmation observation](../evidence/presentation-agreement-records.md#entry-confirmation-observation) |
 | <a id="system-menu-agreement-1518"></a>`#system-menu-agreement-1518` | [System menu agreement (#1518)](../evidence/presentation-agreement-records.md#system-menu-agreement-1518) · [Host UI](host-ui.md) |
 | <a id="ordinary-menu-resource-acceptance-1666"></a>`#ordinary-menu-resource-acceptance-1666` | [Ordinary menu resource acceptance (#1666)](../evidence/presentation-agreement-records.md#ordinary-menu-resource-acceptance-1666) · [Field & Shop UI](field-and-shop.md) |
 | <a id="exploration-gameplay-diamond-agreement-1588"></a>`#exploration-gameplay-diamond-agreement-1588` | [Exploration gameplay diamond agreement (#1588)](../evidence/presentation-agreement-records.md#exploration-gameplay-diamond-agreement-1588) · [Field & Shop UI](field-and-shop.md) |

@@ -37,7 +37,8 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | --- | --- | --- | --- |
 | **Walking, directional hold, Talk offer, zone pass-through & release barriers** | [Session & Programs](../application/session-and-programs.md#ordinary-exploration-clock-and-save-boundary) · [Control & Talk](#continuous-exploration-control-and-contextual-talk) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `ZoneArrivalCarriesTheMoveOnlyForADirectReturn`); visible 1920×1080 `res://probes/engine_exploration_control_observation.gd` on `harbor-arrival.json` + `J`-Down `input.json`; `debug_dev.py --scenario` / `--campaign-field` + `debug_client.py` (`field up/down/left/right`, `field interact`). For hold speed (`1.5×`–`3×`), use [Host hold-speed check](host.md#hold-speed-preference-2168). | Exit 0, `passed: true`, zero Godot/script errors, live `focus_ready` (exit 2 = environment unavailable, never product PASS); movement-hold release barriers disarm when a script, interaction, focus loss, hide, pause, warp, or battle takes ownership (Accelerate follows its own automatic-work eligibility below). |
 | **Dialogue reflow, overflow paging, Confirm, W1/D1 pauses & JOIN music Confirm** | [Presentation Dialogue](../godot/presentation.md#shared-story-dialogue-agreement) · [Field Story Waits](../application/session-and-programs.md#confirm-during-field-story-waits) · [Dialogue Skip Design](../application/dialogue-skip-design.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationMusicTests`, `ServiceGreetingTests`, `LocalizationDisplayTests`); headless 1920×1080/2560×1440 `res://probes/engine_dialogue_reflow_observation.gd` (authored `field*`/`w1`/`choice*`) and `res://probes/engine_dialogue_confirm_observation.gd` (authored `field-join` only); [corpus layout audit](../evidence/dialogue-corpus-layout.md). | Exit 0, `passed: true`, zero native/script errors; one fresh Confirm advances single-screen text or D1/JOIN pauses, overflow pages retain token until final page, held/echo Confirm never crosses next token, use the segment skip observation for mapped Cancel at eligible field reading. |
-| **Choices, Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
+| **Scripted choice, Cancel skip and input handoff** | [Shared choice](../godot/presentation.md#scripted-yesno-choice) · [Skip contract](../application/dialogue-skip-design.md#current-coverage) | [Scripted choice](#scripted-yesno-choice) and [skip comparison](#skip-and-input-handoff) | Choice keeps its question and owns the next answer. Skip services the admitted segment and drains held input at the next owner's boundary. |
+| **Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
 
 ---
@@ -237,7 +238,9 @@ $env:SF2_READING_CASE = 'field-portrait-zh' # use --resolution 2560x1440 for fie
   --authored-package $env:SF2_READING_PACKAGE --input-settings $inputSettings
 ```
 
-Require exit 0, `passed: true`, and clean `godot.log` (pair with `LocalizationDisplayTests`).
+Use default keyboard bindings for the observer. Require exit 0, `passed: true`, and clean `godot.log`.
+For a resolver change, use `LocalizationDisplayTests` in the dedicated engine project.
+
 **Historical / superseded sub-cases (do not use as active entry checks):** `entry`, `entry-zh`, and
 `entry-switch` expect `SessionEntryView` on frame 2 without pre-title opening (`#2252`) and hardcode
 30px body text (`#2391` Large text defaults to 36px); their `#1583` evidence is archived in
@@ -282,6 +285,36 @@ Require exit 0, `passed: true`, and zero native/script errors (45 s bound per se
 - **Historical private case:** `private-galam-pause` (`#2073`, using derived `issue2091` candidate
   world and `issue2049` kitchen save seed) is archived in
   [Historical Records](../evidence/field-program-verification-records.md#source-line-reflow-and-confirm--historical-records).
+
+### Scripted Yes/No choice
+
+Use `SF2_READING_CASE=choice` with English settings or `choice-zh` with Simplified Chinese in
+the [authored reflow recipe](#source-line-reflow-observation). The observer uses Enter to reach
+the question, compares its resolved locale across the reading-to-choice handoff and uses X to
+decline. Require return to ordinary input. This authored check covers question retention and
+decline. The source choice's automatic entry and release phases have a separate
+[historical record](../evidence/field-program-verification-records.md#consumer-boundary-choice-raw-text--modern-finite-music-records).
+
+For a focused projection and gesture check, open F2 → Show Yes / No, or start the tracked
+[preview launcher](../../game/probes/previews/README.md#run-from-the-repository-root) with
+`--dialogue-choice`. Confirm through the practice invitation and use a fresh gesture on Yes
+or No. On a separate attempt use the installed Back or complete a right click at a ready
+choice. Check that the prior reading gesture cannot answer, the projected answer matches
+the activation, and movement resumes only after the branch returns. F2 uses a portraitless
+authored question. Use the [#1606 record](../evidence/presentation-agreement-records.md#production-entry-and-field-dialogue-1606)
+for the earlier Map3 portrait observation. [Choice specification](../godot/presentation.md#scripted-yesno-choice)
+
+### Skip and input handoff
+
+Use the [field segment-skip reproduction](../application/dialogue-skip-design.md#reproduce-the-field-slice)
+and its named cases for the installed selection. Compare ordinary acknowledgement and a new
+mapped Cancel at the same eligible reading. Read the projected hint, wait and next input
+owner. Hold through the handoff, release, then send a fresh action. Confirm the held gesture
+neither answers a new choice nor activates walking, a command or a newly presented reading.
+The [accepted outcome and region cases](../application/dialogue-skip-design.md#outcome-and-region-comparison)
+cover the battle-specific owners and keep their case prerequisites. Opening/Witch skip uses
+the [ordinary entry method](host.md#ordinary-opening-title-and-witch).
+[Skip specification](../godot/presentation.md#scripted-skip-and-input-handoff)
 
 ---
 

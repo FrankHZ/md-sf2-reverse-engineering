@@ -73,6 +73,25 @@ and [`#ordinary-dialogue-confirm-observation`](../verification/field-programs.md
     frame, returning to Map 17 with `F256` set). Preceding visit and original hardware timing remain
     **Unknown**.
 
+### F2 dialogue navigation (#2147)
+
+**Confirmed, bounded preview observation.** F2 at 1600×900 delivered two reading waits, then
+resumed walking. The deeper branch routes were mapped from the presenters and linked
+observations. This sample records preview navigation. The current
+[choice method](../verification/field-programs.md#scripted-yesno-choice) gives the route for
+checking the attached Yes/No. [Snapshot at `638d96f7`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/638d96f76684d3316c8fe84873a43583186fb7e8/remake/docs/godot/ui-scene-review.md#scenes-in-the-playable-demo)
+
+### Special-pose dialogue portrait observation (#2070)
+
+The [`7d2e1109` observation driver](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/7d2e110941d3d5a3a121ad222627e5da4e9f1d1f/remake/game/probes/engine_pose_dialogue_observation.gd)
+used the controlled `prison` and `ship` cases at 1920×1080. The observed Slade and Jaha pages
+showed their ordinary portrait with the logical source portrait closed. The control pages
+distinguished an explicit source portrait, a portraitless line and the next speaker.
+Earlier attempts exposed fixture positioning, observer invocation and final-control issues.
+The final prison observer exited successfully with four ObjectDB warnings. The Battle08 worker
+case remained a static finding. [Native results and limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2101)
+[Current presentation rule](../godot/presentation.md#special-pose-dialogue-portraits-2070)
+
 ## Held movement through a source zone
 
 Historical `#1776` keyboard observation on pinned SF2DISASM
