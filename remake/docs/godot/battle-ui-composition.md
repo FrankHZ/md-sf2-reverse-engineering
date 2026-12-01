@@ -52,299 +52,191 @@ cards, map and unit data, descriptions and mapped instructions. The [reading-siz
 and [retained #2560 observations](../evidence/development-verification-records.md#battle-decision-reading-size-observations-2457)
 cover the decision and inspection callers.
 
-### Shared feedback reading sizes (#2457)
+### Battle entry and round programs
 
-**High rigor.** The battle's shared `ContextHint` receives body copy at 36.
-This applies to the authored appearance and the global
-feedback mounted outside command-owned failure, inspection, and auxiliary readers. The
-existing outcome, refusal, appearance phase and completion token still determine visibility.
-Its frame measures the actual mounted notice. The [field footer](field-and-shop.md#field-guidance-and-shared-footer-2457)
-handles return copy when the field takes over.
+**Callers / entry.** Field interaction or transition can start a connected encounter.
+A directly admitted battle or restored turn enters at its published phase. A field-owned
+before/load/start program keeps the field reader until the battle mount and takeover.
+Once mounted, a round or region program uses the battle story reader. A committed
+appearance uses its own delivery before the queue releases a turn.
 
-Use the locked Debug adapter, Dummy audio and the
-[same native run isolation](field-and-shop.md#field-guidance-and-shared-footer-2457). Set
-`SF2_VIEWPORT_OUTPUT` to a fresh ignored receipt and `SF2_HINT_CASE` to the case below. Launch
-`res://probes/engine_active_hints_observation.gd` with the `--authored-package` user option and
-the corresponding tracked package.
+**Regions & fields.** The current stage supplies the board or staged field scene, dialogue
+and eligible choices, or the appearance name/notice and its motion. Command cards and
+selection marks stay hidden while the continuation owns the board.
 
-| Case | Fixture and input boundary |
-| --- | --- |
-| `reading-appearance` | [hidden-spawns.json](../../content/authored/hidden-spawns.json), English. Cross the left movement boundary, use Right to restore the original column, then Up, Confirm and Stay. Read the two authored appearances. Open and close the next turn's action list. |
-| `reading-return` | [leader-cleanup.json](../../content/authored/leader-cleanup.json), Simplified Chinese. Talk to the ferry operator, read the arrival and use the fixture's gate attack from the first leader turn. Select `enemy` and acknowledge playback and the victory program. Read the return notice before a fresh Left step. |
+**Actions**
 
-**Confirmed, bounded native.** The appearance route continued after the
-[decision-owned refusal](../evidence/development-verification-records.md#battle-menu-preview-and-target-observation-records).
-Returner and Hidden each had their own 36-unit, one-line notice in a 1440×77 frame.
-Round two allowed fresh Confirm into the action list and Back to Movement. Ordinary Quit
-completed.
+| Input or transition | Condition and result | Return |
+| --- | --- | --- |
+| Read and Confirm | The current program presents a text wait. Follow [shared reveal and pagination](presentation.md#reading-and-pagination) and acknowledge the completed page sequence. | The current program advances to its next wait, mount, or turn. |
+| Choose an answer | A field-owned program exposes a [shared Yes/No choice](presentation.md#scripted-yesno-choice). The mounted round reader offers text acknowledgement. | The selected branch retains program ownership. |
+| Skip | The current dialogue offers [scripted Skip](presentation.md#scripted-skip-and-input-handoff). | Continue the eligible segment and release the input before the next owner accepts an action. |
+| Wait | Camera travel, a timed program step or an appearance owns delivery. | Its completion advances the continuation. The first legal turn restores Movement or runs the automatic actor. |
 
-The initial return case used Stay and hit its deadline. The follow-up used the
-[fixture's gate attack](../evidence/development-verification-records.md#leader-cleanup-authored-observation)
-and completed the victory program in the same session. At 1920×1080 client and viewport the
-1440×120 footer contained the Simplified Chinese victory notice at 36, acceleration at 29,
-Adventure binding at 29 and title at 36. All shaped glyph rectangles fit. The two copy rows
-were disjoint and clear of the shortcut. Fresh Left moved the traveler one cell, dismissed
-the notice and left ordinary Quit available. The additional dialogue status row did not mount
-during this route.
+**States.** Before-battle is a program phase with no independent deployment or equipment
+page. A mounted round text wait offers reading input; appearance motion and notices advance
+automatically. Host cover follows the [battle caller rules](host-ui.md#settings-applied-during-battle).
 
-A visible global battle failure was outside the appearance and return runs. The
-[stopped battle run below](#mounted-global-battle-failure-2457) covers it separately.
-The legacy appearance observer selects its expected size from the installed preference.
-Its full animation and focus route and sustained human reading remain **Unknown**.
+**Status & evidence.** Implemented on admitted routes. **Confirmed**, bounded authored
+mount, dialogue, appearance and usable control. [Entry and round method](../verification/battle-ui.md#entry-round-and-appearance)
+· [Lifecycle records](../evidence/development-verification-records.md#ordinary-host-lifecycle-observation).
 
-#### Mounted global battle failure (#2457)
+### Action playback
 
-Use an ignored copy of [hidden-spawns.json](../../content/authored/hidden-spawns.json) and the
-[field reader native launcher](../verification/field-programs.md#field-reader-reading-sizes-2457).
-Set the leader's `start.actors` position override to (2,3). Set the encounter's
-`initialization.regionProgram` to `authored`, and its `regionPrograms` to
-`[{"region":0,"playedFlag":386,"program":"region"}]`. Add `battleStory` with a `texts` row
-for id 1 and text “The patrol has reached the practice court.” Add a `programs` row with id
-`region` and these instructions:
+**Callers / entry.** A committed Attack, Item Use, spell, or automatic action enters the
+scene for its actual participants. [Command and target selection](#target-selection-and-commitment)
+owns the input and cancellation before commitment.
 
-```json
-[
-  {"op":"show-text","mode":"single","speaker":null,"text":1},
-  {"op":"reset-party-battle-stats"},
-  {"op":"end"}
-]
-```
+**Regions & fields.** Full close-up owns the art canvas, current reader and live participant
+cards. Ally/enemy opens ally upper right and enemy lower left, with space for the reader.
+Friendly healing switches from caster upper right to the other ally upper left at the
+actual switch and back to the caster when delivery does. Self-healing keeps one card.
+Multi-target actions switch to the real reaction target; card HP and MP follow published
+state. The board and command chrome retire for the full close-up.
 
-Use `engine_story_dialogue_observation.gd`, `SF2_VIEWPORT_CASE=reader-battle-failure`,
-`--rendering-method gl_compatibility --max-fps 120` and the authored package option.
-The initial region text wait admits through the ordinary startup
-reader and mounts the battle. Confirm the real text to reach the region runner's unsupported
-instruction. The fault occurs after mount, where `BattleFeedback` owns it.
+**Actions**
 
-**Confirmed, bounded native.** `battle-01` used Godot 4.7.2 .NET at 192 DPI, with a
-1920×1080 Windows client and matching viewport. The battle stayed in the same session and
-stopped at round zero with `UnsupportedCapability: battle-program-instruction`. The mounted
-`BattleFeedback/Help` label showed the recovery notice and diagnostic at 36. Three shaped
-lines fit inside the 1440×189 frame. The command menu, auxiliary reader and their hints
-were hidden. Confirm, X and Right preserved the failure, revision, observation sequence,
-round, queue cursor, selection and flags. The visible persistent Menu reached ordinary
-Quit and the process exited 0 with clean logs. This covers the global stopped feedback.
-The [movement refusal above](#shared-feedback-reading-sizes-2457) remains menu-owned.
+| Input or transition | Condition and result | Return |
+| --- | --- | --- |
+| Confirm | A visible action or result requests acknowledgement. Finish reveal and overflow pages before acknowledging the current wait. | Continue the committed action to its next effect, recipient, message or handoff. |
+| Wait or Confirm at timed healing | The reader advertises the timed-input operation. Each fresh Wait consumes a step; Confirm takes the eligible read/advance path. | The same healing continuation consumes the input. |
+| Automatic delivery | Motion, sound fade, timed notice or a suppressed message owns the current token. | Advance on the current completion. Player Back does not undo a committed action. |
 
-### Authored fallback reading sizes (#2457)
+**States.** A support action may show a quiet backdrop and the actual reason or recipient.
+An admitted ineffective physical reaction reads as ineffective and omits damaging recoil.
+Host cover suspends the active wait. Resizing under cover lays out the existing art, cards and
+reader again. Returning requires fresh input at the same wait.
+When Speed suppresses optional messages, only ordinary noncritical physical damage text
+and gold text auto-acknowledge their exact waits. The other messages and effects keep
+their input and delivery. [Battle Speed](host-ui.md#battle-speed) ·
+[Message eligibility](battle-scenes.md#selective-hitcoin-message-delivery-1650).
 
-This High-rigor slice covers four mounted text consumers on authored or missing-art paths.
-The Aura level and recovery target count, Prism Laser name and beam status,
-battlefield chest and actor labels and the missing identity icon warning use the 36-unit body role.
-Playback retains the 29-unit operation hint on the existing story reader.
-
-Aura and Prism put their captions under `SceneUi` at the top of the diagram. The captions use
-ordinary Labels in the game's logical UI space. The diagram still fits at the 256×224 scene
-scale. Aura's raw phase enum and Prism's internal stage remain in the scene observation.
-The caption uses localized copy. The existing message shows the action and target-specific
-outcome, and the diagram still shows the recovery pulse or live laser stage. A caption retires
-with its diagram.
-
-Each authored actor marker uses a one-based number from the battle's complete deployment
-order, with an arrow for facing. A number follows its existing physical slot through movement,
-appearance and death. The Cursor inspection on that cell shows the actor's full name and
-current and maximum HP. Confirm opens the same actor's Full details. Chest state follows its
-existing flag, and each label uses its own cell. The shared identity icon draws its 36-unit
-warning in the existing icon cell. The binding code and resource identity remain available in the icon
-observation. The icon and its warning still ignore pointer input. A successful binding uses the
-existing texture slot and draw path in both battle and field callers.
-
-#### Reproduce the fallback text and return
-
-Use the [native Windows isolation](#decision-and-inspection-reading-sizes-2457) with the locked
-Debug adapter and one disposable namespace per case. Write version-1 preferences to
-`<save root>/<namespace>/sf2-preferences/input.json` with `runInBackground=true`,
-`textMode=instant` and `battleAnimations=true`. Use regular preferences storage for the Apply
-cases. Pair Godot's window PID, HWND and viewport with a per-monitor-DPI-aware client rectangle
-from the same native window.
-
-| Case | Start and observer |
-| --- | --- |
-| Aura | English, On, 1600×900, [`aura-healing.json`](../../content/authored/aura-healing.json). Set `SF2_FALLBACK_READING=1` and `SF2_EXPLORATION_OBSERVATION_OUTPUT`. Run [the Aura observer](../../game/probes/engine_aura_observation.gd). Confirm Main, open Magic with H, choose the fourth row and Confirm. X backs out from the target. Confirm the same row and its target, then read each received result. |
-| Prism | Simplified Chinese, 1920×1080, [`prism-laser.json`](../../content/authored/prism-laser.json). Use the same environment with [the Prism observer](../../game/probes/engine_prism_laser_observation.gd). Stay off the ray for one round, move both allies onto the ray and Stay. At the action announcement the observer resizes to the near-4K client and samples the first frame at the held token before acknowledging it. |
-| Authored board | English, 1920×1080. In an ignored copy of [`battle-search.json`](../../content/authored/battle-search.json), move Receiver from (5, 2) to (2, 2) to sample adjacent actors. Set `SF2_VIEWPORT_CASE=fallback-board` and `SF2_VIEWPORT_OUTPUT`. Run [the viewport observer](../../game/probes/engine_world_viewport_observation.gd). Apply Simplified Chinese, read the three numbers and four chests, then use X, Right and Confirm to inspect Champion and Receiver. Back out and move Up. |
-| Authored board in the design demo | Start the [production design demo](../../game/probes/previews/README.md#run-from-the-repository-root) at `res://probes/previews/DesignPreview.tscn -- --inspect --authored-package <absolute path to the adjacent fixture>`. Use the default Simplified Chinese at 1920×1080. The F8 entry opens Champion's Cursor. Press Enter and X, then Right to Receiver, Enter and X. Press X again to leave Cursor and Up to move. Read the mounted `ProductionViewport/GameRoot` and its battle observation at each step. |
-| Field icon binding | English, 1920×1080, with the [viewport observer](../../game/probes/engine_world_viewport_observation.gd) and `SF2_VIEWPORT_CASE=fallback-icons`. Use an ignored copy of [`localization-pilot.json`](../../content/authored/localization-pilot.json). Remove the start program, start `medic-a` at HP 70 with no status and give the actor item words 0 and 113. Add only the item-0 normal/selected pair to `world.presentation.identityIcons` using valid synthetic 16×24 RGBA8 rasters. Open Member with E, Back with X, Apply via the host Menu and reopen Member. The supplied pair draws through the ordinary texture path while the absent item-113 pair mounts the real warning. |
-
-**Confirmed, build and parse.** Locked Debug and Release builds passed. The Aura, Prism, world
-viewport and battle scene visibility scripts parsed with the pinned Godot Mono editor.
-
-**Confirmed, bounded Windows clients at 192 DPI.** English Aura at 1600×900 used a
-1920×1080 viewport. The mounted caption read “Aura 4 · Recipients: 6” at 36 and
-the separate Confirm hint measured 29. The caster paid 20 MP once. All six recipients
-received the ordered target-specific result, and the next actor accepted a fresh move.
-Chinese Prism held the action announcement's token and revision from 1920×1080 to
-3560×2089. The first resized frame used a 3560×2089 viewport, 36-unit caption and
-29-unit Confirm hint. The charge, fire and settle captions fit, field death delivered,
-and the returned leader accepted movement. The Prism run exited 0 with an empty error log.
-
-Two earlier Aura attempts stopped before spell submission. The first used the obsolete
-repeated-H route. The second stopped at the Magic offer checkpoint with a changed preview,
-still in Movement. The third passed the action and typography checks and exited 1 on the
-legacy simulated focus-suspension assertion under `runInBackground=true`. The typography
-route retains the hidden-view hold check. The separate non-typography route retains the
-legacy simulated focus check.
-
-The first board run exposed a clipping failure at the map's bottom and crowded the chest below
-Champion. The adjacent-actor run used the compact numbers. At a 1920×1080 client and viewport,
-Apply changed all four closed chest labels from English 20 to Simplified Chinese 36. All three
-number glyphs stayed in their own cells, had distinct identities and drew the expected facing.
-Champion and Chest 700 had disjoint glyph bounds and the Reserve marker fit at the bottom of
-the board. The Cursor receipt shows Champion and 200/200 HP at the correct cell. The run
-exited 1 because the observer compared a JSON float coordinate dictionary to an integer
-dictionary. The observer now normalizes coordinates.
-
-The design demo ran the same adjacent fixture through F8's production `Main.tscn` at a
-1920×1080 Windows client and a 1920×1080 production viewport. In that earlier On layout, the four
-chest labels and all three numbered actors fit their own cells at 36 with disjoint glyph
-bounds. All three actors drew their expected facing arrows. Cursor and Full both
-showed Champion at (1, 2) with 200/200 HP and Receiver at (2, 2) with 100/200 HP. X from
-each Full view restored its original cell. X from Cursor retained Champion's turn and
-preview at (1, 2). A fresh Up reached (1, 1) in the same turn without a session failure.
-The demo exited 0 with an empty error log. Human reading comfort and physical-device
-review remain **Unknown**.
-
-At 1920×1080, the field Member receipt measured the real missing item-113 warning at 40
-Off and 36 On inside its 48×72 cell. Item 0 drew its registered Original texture in both
-visits, with the same field session, map, player position, party, gold and item custody
-after Apply. Back restored field input. The earlier field run reached the 40-unit warning
-and normal texture, then exited 1 after Apply because it required the ordinary field
-revision to stay fixed. The completed run recorded revisions 8 and 13. Both Prism and
-the completed field run exited with empty runtime error logs.
+**Status & evidence.** Implemented on admitted content. **Confirmed**, bounded physical,
+recovery and multi-target presentation. Specific natural enemy actions and physical-device
+and human review remain **Unknown**. [Playback methods](../verification/battle-ui.md#action-playback-observations)
+· [Playback records](../evidence/development-verification-records.md#production-playback-and-result-observations).
 
 ### Battle animations setting (#2439)
 
-**Standard rigor.** The [host preference](host-ui.md#battle-animations) extends the
-existing action presenter and completion protocol. Animation selection is latched
-at the start of the action scene and retained through target changes, chained
-strikes, counters and the final return. A new action uses the applied value.
+**Callers / entry.** The [host preference](host-ui.md#battle-animations) is selected when a
+new action starts. The same selection lasts through target switches, chained strikes,
+counters and the scene's return.
 
-With animations off, the board stays visible with the existing participant cards
-and reader. The presenter skips the close-up backdrop, sprites, effect textures,
-slides, and music transitions. Its BattleLoad, Gesture and SoundFade receipts
-still go through the ordinary continuation for their current tokens. Healing
-retains its logical simulation steps and message delivery or timed-input gates.
-Finite status notices retain their reading time. The existing hit/coin message
-preference still applies. Result, death, item, EXP, growth and gold messages use
-the current reader and its input rules.
+**Regions & fields.** With Battle animations Off, the battlefield, live participant cards
+and result reader stay visible. The action skips close-up art, slides and music transitions.
+Battlefield music continues and result sounds use the battle-effects bus.
 
-Board movement, field death, after-turn notices and battle story programs keep
-their existing delivery owners. The action leaves the current battlefield music
-playing and retains result sounds on the existing battle-effects bus. The
-Application reducer continues to own all rule effects and outcome handoffs.
+**Actions.** Apply or cancel the setting through the [host](host-ui.md#settings-applied-during-battle).
+During playback use the same eligible Confirm and timed healing inputs. Finite notices keep
+their reading time. The same completion protocol hands off to the next continuation.
 
-#### Verify the action and field return
+**States.** The separate hit/coin preference still applies. Results, item, death, EXP, growth
+and gold retain their normal readers as eligible. Board movement, death, after-turn delivery
+and story keep their own owners.
 
-Use the [debug launcher](../verification/debug-port.md#development-default) and two
-fresh run directories with silent background playback. Copy
-[`attack-spells.json`](../../content/authored/attack-spells.json) to ignored
-scratch. Keep its seeds and placements except for these controlled inputs.
+**Status & evidence.** Implemented. **Confirmed**, bounded paired actions, cold preference,
+connected outcome, counter, timed healing and status. [Animation setting method](../verification/battle-ui.md#battle-animation-settings)
+· [Results and failures](../evidence/development-verification-records.md#battle-animation-setting-observations-2439).
 
-- Place Mage at (3,2) and Guard at (2,2). Start Mage at 20 HP and 0 EXP, Center at
-  11 HP, and Wing at 6 HP. Give Guard item word 0 and add the Practice Leaf
-  definition from [`localization-pilot.json`](../../content/authored/localization-pilot.json).
-- Set Center, Wing and Reserve to the `stay` strategy. Retain Reserve so the
-  battle returns to a player decision and can exit through Menu → Quit.
-- Launch each copy with `debug_dev.py --scenario <copy> --settings <prefs>`.
-  Use format version 1 with `battleAnimations: false` in one preferences file and
-  omit the field in the other. Use the same package in both processes.
-- From round 1, attack Center with Mage, use Guard's Practice Leaf on Mage, then
-  cast BLAZE 2 at Center on Mage's next turn. At each action wait, read
-  `observe scene` and acknowledge only the current readable message. At the next
-  player decision, compare vitals, statuses, inventory, EXP, kills and gold
-  from `observe state` and `observe scene`.
+### Authored fallback reading sizes (#2457)
 
-**Confirmed in both native modes.** Mage dealt 5 damage and earned 8 EXP.
-Practice Leaf restored 10 HP and consumed one item. BLAZE 2 spent 6 MP,
-defeated Wing then Center, and brought Mage to 57 EXP and the party to 114 gold.
-Field death kept the board visible and control returned to Guard. During the
-action messages, the disabled mode showed the board, participant cards and
-reader with zero close-up textures and a hidden art canvas. The legacy preference
-selected the enabled mode. The first pilot used 99 EXP for Mage and the authored
-fixture refused the resulting unbound level-up. The paired run used the legal
-0 EXP start.
+**Callers / entry.** Authored Aura and Prism use their own diagrams when shown in full
+playback. A board without admitted actor art uses existing fallback markers. The shared
+identity icon can also be missing in a Battle or Field Member list.
 
-The [connected outcome witness](../../game/probes/engine_battle_animation_setting_observation.gd)
-uses the production preference store and the public
-[`progression-outcome-victory.json`](../../content/authored/progression-outcome-victory.json).
-Seed a fresh external `SF2_SAVE_ROOT` with `SF2_SAVE_NAMESPACE=issue2439-settings`
-and `sf2-preferences/input.json` containing
-`{"formatVersion":1,"runInBackground":true}` in that namespace. Set
-`SF2_OBSERVATION_EXPECT_OUTCOME=victory`, `SF2_OBSERVATION_EXPECT_POLICY=sf2`
-and `SF2_EXPLORATION_OBSERVATION_OUTPUT` to a fresh path. Use the locked Debug
-build and this Godot command from the checkout after loading `local/private-inputs.ps1`.
+**Regions & fields.** Aura shows the level and recipient count above its recovery pulse,
+with target-specific outcomes in the reader. Prism shows its name and beam status while
+the diagram charges, fires and settles. Each closes with its diagram. On the board each
+actor has a stable one-based deployment number and facing arrow in its cell. Chests use
+their own cell and follow their existing flag. A missing icon shows the body-role warning
+in the icon cell. A bound icon uses the existing texture slot.
 
-```powershell
-$package = (Resolve-Path -LiteralPath remake/content/authored/progression-outcome-victory.json).Path
-& $env:GODOT_BIN --headless --path remake/game --audio-driver Dummy --max-fps 120 `
-    --quit-after 6600 --script res://probes/engine_battle_animation_setting_observation.gd `
-    -- --authored-package $package
-```
+**Actions.** Read and Confirm using [action playback](#action-playback). Empty Prism shots
+finish through the same diagram without a target card. [Cursor](#cursor-and-terrain)
+reveals name and current/max HP when disclosure permits. Confirm opens [Full details](#full-unit-details),
+Back restores the cell, and Cursor Back returns to the live caller. The icon cell has no
+pointer action.
 
-**Confirmed in the connected outcome witness.** The ordinary Settings draft
-toggles Off, Cancel preserves the legacy file, Apply persists Off, and the
-Gameplay aids reset stages and persists On. A fresh host reads the reapplied
-Off value. Holding Confirm through the first acknowledgement leaves the result
-at its next reading boundary. The same session delivers the before-battle and
-victory dialogue, a 49 EXP award and one level-up, a kill and 11 gold, the
-authored join, and one field return. A fresh direction moves after the return.
-The first invocation selected the legacy witness's `authored` expectations for
-the production `sf2` rules and exited 1. Its receipt is retained. The corrected
-`sf2` invocation exited 0 with no failed assertions or Godot errors.
+**States.** Apply can change locale while preserving the caller. Actor numbers follow their
+deployment slot through movement, appearance and removal. Caption labels and the mapped
+Confirm hint use the [fixed reading roles](ui-design-language.md#fixed-reading-sizes) in logical UI space.
+Missing icon binding code and asset identity remain available in diagnostics.
+The diagrams' modern effects and lengths belong to [Aura](battle-scenes.md#authored-aura-recovery)
+and [Prism](battle-scenes.md#authored-prism-laser).
 
-#### Verify a counter, timed healing, and active status
+**Status & evidence.** Implemented on the named authored and missing-art paths.
+**Confirmed**, bounded close-up resize, inspection and field Member return.
+[Fallback method](../verification/battle-ui.md#authored-fallback-projections)
+· [Versioned and completed runs](../evidence/development-verification-records.md#authored-fallback-reading-observations-2457).
+Original effect timing and hardware presentation remain **Unknown**.
 
-Copy [`silence-watch.json`](../../content/authored/silence-watch.json) to ignored
-scratch. Move Smoke to (3,1), set its strategy to `stay` and initial MP to 0,
-and append DISPEL 1 to Mage's spell list. The starts were checked using ordinary
-managed session commands before launching Godot.
+### Field delivery, rewards and battle return
 
-| Witness | Controlled inputs | Ordinary actions |
+**Callers / entry.** Action resolution can publish death, after-turn status, rewards or growth
+before the next turn or an outcome. Victory and defeat can run distinct connected programs.
+An admitted EGRESS or Angel Wing commits the selected retreat and payment.
+
+**Regions & fields.** Field-owned removal and after-turn notices show the board. An after-turn
+notice shows its actual actor. The close-up cards retire for field death, including leader
+survivor removal. Delivered result text names the affected actor, amount or stat as applicable.
+Victory and defeat use the current program reader or the standalone terminal result. Retreat
+shows the actor and spell/item text, then its effect and closure.
+
+**Actions**
+
+| Input or transition | Condition and result | Return |
 | --- | --- | --- |
-| `compact-reactions` | Mage starts at 20 HP. Main seed `0x000e1234`. Keep the fixture's agility and extra-action settings. | Mage attacks Smoke. Read both hit results and continue to Priest's Movement. |
-| `compact-heal-return` | Mage starts at 18 HP and agility 60. Priest has agility 100. Set Smoke's `extraRoundAction` to false. Main seed `0x00001234`. | Priest casts HEAL 1 on Mage. Confirm the cast, recovery and EXP. From Mage's Movement, open Main, cancel and quit. |
-| `compact-dispel` | Use the same 18 HP start and seed with Mage at agility 100 and Priest at 60. Smoke has no extra action. | Mage casts DISPEL 1 on Smoke as the first action. Confirm the cast, silence and EXP. From Priest's Movement, open Main, cancel and quit. |
-| `compact-heal-status` | Mage starts at 18 HP and agility 60. Priest has agility 100. Set Smoke's `extraRoundAction` to false. Main seed `0x00001234`. | Priest casts HEAL 1 on Mage. At the action's timed input, press Wait, send a held-key echo, release, press Wait again, then Confirm. Read and Confirm recovery. At Mage's next decision cast DISPEL 1 on Smoke, read the status result and continue to Priest's next movement. |
+| Read and Confirm | An active reward, growth, death message, outcome line or retreat reader requests it. Shared reading applies to each token. | Continue the ordered results/program. There is no separate reward summary or return button. |
+| Wait | Field motion/removal, a finite notice, effect or transition is active. | Complete the current delivery before advancing. |
+| Retreat Back | Before commitment, use the [calling target page](#target-selection-and-commitment). Once paid, acknowledge the retreat text at its own wait. | Fade completion releases the connected field and keeps the paid MP or consumed slot. |
+| Fresh direction | The return sequence has finished and the field admits input. | Move in the retained field session and dismiss the return notice as applicable. |
 
-Use the same Godot command as the connected outcome witness with the selected
-scratch package, a fresh output and save root, and
-`SF2_OBSERVATION_EXPECT_OUTCOME` from the table. Copy a preference file with
-`battleAnimations: false` saved by Apply into the new namespace. Launch with
-ordinary preference-store selection.
+**States.** Automatic turns and after-turn waits still own input until delivery releases a
+legal player turn. Connected outcomes can switch to the staged field draw for program
+dialogue before movement becomes legal. Defeat and retry follow the encounter's own route.
+A standalone terminal battle stays at its result. Use shared pagination for long amounts or
+growth lines. Completing or leaving a reader does not award its results again.
+Field return retires battle chrome and uses the [field footer](field-and-shop.md#field-guidance-and-shared-footer-2457);
+[Save eligibility and host cover](host-ui.md#access-by-caller) follow the live owner.
+A stopped continuation uses [global battle failure](#mounted-global-battle-failure-2457).
 
-**Confirmed.** A fresh Godot process used stored Off. Compact displayed
-`Smoke takes 5 damage.`, `Smoke counterattacks.` and `Mage takes 2 damage.`.
-The actual receipt ends at Priest's Movement with one HP write per hit and
-one action commit for Mage. A separate cold launch displayed the HEAL action
-and `Recovery for Mage: 12 HP.` at their timed-input boundaries. Wait,
-held echo, release and fresh Wait left the same action token with counts
-65, 64, 64 and 63. The receipt records one MP write from 20 to 17 and one
-HP write from 18 to 30.
+**Status & evidence.** Implemented on admitted outcomes and retreat callers.
+**Confirmed**, bounded connected victory, defeat, paid retreat and usable return.
+[Outcome methods](../verification/battle-ui.md#outcomes-and-usable-return)
+· [Lifecycle and return records](../evidence/development-verification-records.md#ordinary-host-lifecycle-observation).
+Encounter-specific outcomes retain their [campaign admission](../application/pre-voyage-campaign.md).
 
-The first added launch failed to parse a multiline lambda. The next launch's
-counter receipt was red because the observer compared nested JSON floats
-directly with integer expectations. Reading the raw receipt with numeric
-normalization confirmed the counter and return above. The combined healing and status launch
-timed out after collecting the HEAL results. Preserve all three results.
+### Shared feedback reading sizes (#2457)
 
-The combined observer also required pre-Confirm delivery at the EXP reader.
-Only the healing action and recovery readers receive that delivery. A fresh
-Confirm acknowledges EXP once its text is revealed and its last page is visible.
-The combined receipt omitted its timeout phase, so the exact stall remains **Unknown**.
+Appearance and global feedback use the [body reading role](ui-design-language.md#fixed-reading-sizes).
+Appearance uses its own measured notice. A menu-owned refusal stays in the owning
+[decision page](#movement-preview-and-undo). The field footer owns copy after a usable field
+return. [Appearance and return observations](../evidence/development-verification-records.md#battle-feedback-reading-observations-2457).
 
-**Confirmed in the independent native starts.** With stored Off and instant English
-text, all three readers per spell showed complete text over the board with zero
-close-up textures. HEAL's action and recovery reached timed input. Priest spent
-3 MP, Mage recovered 12 HP, and Priest gained 10 EXP. DISPEL showed
-`Smoke is silenced.` after Mage paid 5 MP. Smoke's status changed from 0 to
-`0x300`, and Mage gained 5 EXP. Each receipt contains one payment, target effect,
-award and action commit. The next player opened Main with a fresh Confirm and
-returned to Movement with Cancel. Both hosts exited through Menu → Quit.
+#### Mounted global battle failure (#2457)
 
-Separate observations for a second hit, dodge, drop, defeat, private soundtrack
-and Title Continue remain outside this evidence. The two independent starts
-used the last two of ten allocated launches and added 4,953 receipt bytes within
-the 8 MiB total, 3 GiB process peak and 1 GiB retained limits.
+**Callers / entry.** A mounted battle continuation can stop on an unsupported capability.
+The confirmed specimen reaches a region text wait, then stops on the next instruction.
+
+**Regions & fields.** Global BattleFeedback shows the recovery notice and diagnostic. Decision
+controls, auxiliary reader and their hints retire.
+
+**Actions.** Confirm, Cancel and direction do not advance the stopped battle. The
+[host Menu](host-ui.md#persistent-menu-entry) supplies eligible recovery or Quit choices.
+There is no battle Back to the interrupted turn.
+
+**States.** The stopped session retains its phase and failure. A legal command refusal stays at
+its active decision owner and can clear on valid input.
+
+**Status & evidence.** Implemented. **Confirmed**, bounded native unsupported region instruction,
+retained state and ordinary Quit. [Stopped-battle method](../verification/battle-ui.md#mounted-stop-observation)
+· [Mounted stop record](../evidence/development-verification-records.md#mounted-stop-reading-observation-2457).
+
+<a id="reproduce-the-fallback-text-and-return"></a>
+<a id="verify-the-action-and-field-return"></a>
+<a id="verify-a-counter-timed-healing-and-active-status"></a>
+
+[Reading, playback and return methods](../verification/battle-ui.md#entry-round-and-appearance).
 
 ## Movement, preview and Undo
 
@@ -811,41 +703,28 @@ methods, and the [versioned records](../evidence/development-verification-record
 
 ## Current-round order (#2065)
 
-[#2144](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2144) withdraws the action
-preview strip from the shared battle view and defers its redesign. The battlefield uses the space
-below the round and terrain stack. The acting unit still has its status card and movement focus.
-DesignPreview's Battle and Inspect tabs mount the same production battle view.
-[Layout owner](../../game/src/Battles/BattleMenuLayout.cs)
+**Callers / entry.** Ordinary battle control and DesignPreview's Battle and Inspect tabs
+mount the same production battle view.
 
-`GameSession.QueryBattleRoundOrder` reads the queue from the cursor through the first null-actor
-sentinel or the end. It shares dead, unplaced, sleeping and stunned classification with
-`BattleAdvancer` and board disclosure with inspection. Dispatch owns skip effects, AI and RNG.
-The battle save stores the queue and cursor. Engine cases compare eligibility with dispatch and
-exercise duplicate entries, a fresh round and cold restore of a partly consumed queue.
+**Regions & fields.** The board uses the space below the round and terrain stack. The acting
+unit has its live status card and movement focus. The actor-order strip has no mounted slot.
+
+**Actions.** Use the live [Movement](#movement-preview-and-undo) and [inspection](#read-only-inspection-and-the-member-view)
+controls. The round label has no future-actor selection or return action.
+
+**States.** The queue and cursor still drive turn dispatch and restoration.
 [Order query](../../src/Sf2.Remake.Application/Runtime/Battles/BattleRoundOrderQuery.cs) ·
 [Turn advancement](../../src/Sf2.Remake.Application/Runtime/Battles/BattleAdvancer.cs) ·
-[Engine cases](../../tests/Sf2.Remake.Engine.Tests/BattleRoundOrderTests.cs)
+[Engine behavior cases](../../tests/Sf2.Remake.Engine.Tests/BattleRoundOrderTests.cs).
 
-The prior display and its native reproduction are recorded at
-[accepted #2125](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/8240a449bc334987bf05efa3ca7a28074c371a5c/remake/docs/godot/battle-ui-composition.md#current-round-order-2065).
+**Status & evidence.** **Confirmed**, the live HUD is strip-free in the bounded native and
+preview cases. [#2144](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2144) withdrew
+the display and deferred redesign. [HUD method](../verification/battle-ui.md#current-round-hud)
+· [Historical strip and withdrawal](../evidence/development-verification-records.md#current-round-display-observations).
 
-### Observe the battle HUD without the strip
+<a id="observe-the-battle-hud-without-the-strip"></a>
 
-Use the Debug build, isolated settings and native launch under [Reproduce slice 1](#reproduce-slice-1).
-Select the unmodified `remake/content/authored/attack-spells.json` as the authored package.
-Substitute `res://probes/engine_battle_round_order_observation.gd` as the script. Use
-`SF2_INSPECTION_ROUTE=keyboard` for English or `pad` for Simplified Chinese with Reduced Flash.
-For the DesignPreview Battle tab, pass `--battle` after the Godot argument separator in place
-of the package and settings arguments.
-[Native observer](../../game/probes/engine_battle_round_order_observation.gd)
-
-**Confirmed, bounded remake.** Ordinary Main starts Movement and free inspection at 1920×1080.
-The board receives mouse hover in free inspection, and returning restores the same live battle
-state. Mapped movement reaches a legal adjacent square. At 1600×900 the Attack row click opens
-Target and a board click starts delivery. The strip has no mounted control or layout slot in
-any of these phases. The surviving decision panels fit and the acting or recipient card appears
-as applicable. The DesignPreview Battle tab shows the same strip-free Movement layout.
-Physical device and human review remain **Unknown** under #1456.
+[Current-round HUD observation](../verification/battle-ui.md#current-round-hud).
 
 ## Implementation handoff
 
