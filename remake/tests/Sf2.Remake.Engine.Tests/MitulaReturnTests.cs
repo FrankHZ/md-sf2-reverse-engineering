@@ -1,9 +1,11 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Content.Persistence;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Maps;
+using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.TestSupport;
 using Xunit;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
@@ -46,12 +48,14 @@ public sealed class MitulaReturnTests
     {
         var admitted = ReadSelected();
         Assert.True(admitted.Definition.Exploration!.Maps[new("map-15")].Setups.ContainsKey(new("ms-map15-flag530")));
-        foreach (var (rescued, completed, joined, capacity) in new[]
-        { (false, false, false, 11), (false, false, true, 11), (true, true, false, 11),
-          (true, false, false, 11), (true, false, false, 12), (true, false, true, 12) })
+        foreach (var (rescued, completed, joined, capacity, active) in new[]
+        { (false, false, false, 11, false), (false, false, true, 11, false), (true, true, false, 11, false),
+          (true, false, false, 11, false), (true, false, false, 12, false), (true, false, true, 12, false),
+          (true, false, true, 11, true), (true, true, true, 11, true) })
         {
             int[] flags = [.. Enumerable.Range(0, capacity), .. Enumerable.Range(32, capacity), 80, 83, 399, 530, 700,
-                .. rescued ? new[] { 724 } : [], .. completed ? new[] { 820 } : [], .. joined ? new[] { 20 } : []];
+                .. rescued ? new[] { 724 } : [], .. completed ? new[] { 820 } : [], .. joined ? new[] { 20 } : [],
+                .. active ? new[] { 52 } : []];
             var session = StartAt(admitted, 15, new(23, 18), flags);
             var party = session.Current.Exploration!.Party;
             var texts = new List<(int Id, int? Speaker)>();
@@ -61,7 +65,7 @@ public sealed class MitulaReturnTests
             bool ran = rescued && !completed;
             Assert.Equal(completed || ran, session.Current.Story.Flags.Contains(820));
             Assert.Equal(joined || ran, session.Current.Story.Flags.Contains(20));
-            Assert.Equal(ran && capacity < 12, session.Current.Story.Flags.Contains(52));
+            Assert.Equal(active || ran && capacity < 12, session.Current.Story.Flags.Contains(52));
             Assert.Equal((byte)0, session.Current.Exploration!.Entities[new("entity-20")].Motion.Layer);
             Assert.Equal(party.Gold, session.Current.Exploration.Party.Gold);
             Assert.Equal(party.Actors, session.Current.Exploration.Party.Actors);
@@ -111,6 +115,37 @@ public sealed class MitulaReturnTests
         }
     }
 
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
+        "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void ActualFieldEgressPaysBeforeReturningToEachRetainedRainChurchAnchor()
+    {
+        var admitted = ReadSelected();
+        foreach (int destination in new[] { 2, 15, 36 })
+        {
+            int[] flags = [0, 1, 2, 7, 32, 33, 34, 39, 80, 83, 399, 530, 700,
+                .. Enumerable.Range(500, 30)];
+            var session = StartAt(admitted, 74, new(52, 21), flags, egress: destination);
+            var caster = new ActorRef("ally-0");
+            var before = session.Current.Exploration!.Party;
+            var mp = before.Actors.Single(a => a.Actor == caster).Mp;
+            var paid = Accept(session, new FieldCast(caster, new("egress", 1)));
+            Assert.Single(paid.Observations, row => row.Kind == "field-egress-paid");
+            Assert.Equal(Math.Max(0, mp - 8), session.Current.Exploration!.Party.Actors.Single(a => a.Actor == caster).Mp);
+            Complete(session);
+            var field = session.Current.Exploration!;
+            Assert.Equal(new MapId($"map-{destination}"), field.Map);
+            Assert.Equal(admitted.Definition.Exploration!.Maps[field.Map].ChurchSavepoint!.Position, field.PlayerEntity.Position);
+            Assert.Equal($"ms-map{destination}-flag530", field.Definition.Body.Setup!.Value);
+            Assert.Equal(before.Gold, field.Party.Gold);
+            Assert.Equal(before.ItemCustody, field.Party.ItemCustody);
+            Assert.Equal(flags.Order(), session.Current.Story.Flags.Order());
+            var cold = ColdRestore(session);
+            var position = cold.Current.Exploration!.PlayerEntity.Position;
+            Accept(cold, new Move(ExplorationDirection.South)); Complete(cold);
+            Assert.NotEqual(position, cold.Current.Exploration!.PlayerEntity.Position);
+        }
+    }
+
     internal static GameSession ColdRestore(GameSession session)
     {
         for (int tick = 0; tick < 180; tick++)
@@ -133,6 +168,35 @@ public sealed class MitulaReturnTests
         return cold;
     }
 
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
+        "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void AdmittedBattleRetreatConsumesEachRainAnchorWithoutClaimingBattle30Progress()
+    {
+        var admitted = ReadSelected();
+        foreach (int destination in new[] { 2, 15, 36 })
+        {
+            var map = admitted.Definition.Exploration!.Maps[new("map-0")];
+            var palette = map.BasePalette!;
+            var start = new ExplorationStartInput(map.Map, new("entity-0"), new(14, 34), 0, 32,
+                [0, 32, 80, 83, 399, 429, 530, 700], admitted.Start.Party,
+                display: new(3, palette, palette, FullFadeVisibility.BaseRestored), textSettings: new(2, 0, 0),
+                stepCounter: 0, egressMap: new($"map-{destination}"));
+            var session = Assert.IsType<SessionStarted>(GameSession.Start(admitted.Definition, start)).Session;
+            Complete(session, until: current => current.HasBattleControl);
+            var actor = session.Current.Selection!.Actor;
+            Assert.Equal(new ActorRef("ally-0"), actor);
+            Accept(session, new Confirm());
+            Accept(session, new SelectSpell(new("egress", 1)));
+            Accept(session, new SelectTarget(actor));
+            Accept(session, new Confirm());
+            Complete(session);
+            Assert.Equal(new MapId($"map-{destination}"), session.Current.Exploration!.Map);
+            Assert.Contains(530, session.Current.Story.Flags);
+            Assert.DoesNotContain(529, session.Current.Story.Flags);
+            ColdRestore(session);
+        }
+    }
+
     internal static ExplorationReadAccepted ReadSelected()
     {
         string Input(string key) => PrivateInputFactAttribute.RequireInput("SF2_PRIVATE_" + key);
@@ -143,14 +207,16 @@ public sealed class MitulaReturnTests
         return (ExplorationReadAccepted)read;
     }
 
-    internal static GameSession StartAt(ExplorationReadAccepted admitted, int id, MapPosition position, int[] flags, byte facing = 0)
+    internal static GameSession StartAt(ExplorationReadAccepted admitted, int id, MapPosition position, int[] flags, byte facing = 0, int? egress = null)
     {
         var map = admitted.Definition.Exploration!.Maps[new($"map-{id}")];
         var palette = map.BasePalette!;
-        var party = admitted.Start.Party.WithResources(admitted.Start.Party.Actors, 60);
+        // Controlled carried resources make an accidental reinitialization observable.
+        var party = admitted.Start.Party.WithResources(admitted.Start.Party.Actors.Select(actor =>
+            actor.Actor.Value == "ally-20" ? actor with { Hp = 0, Mp = 0, Exp = 37 } : actor).ToArray(), 60);
         var start = new ExplorationStartInput(map.Map, new("entity-0"), position, facing, 32, flags, party,
             display: new(3, palette, palette, FullFadeVisibility.BaseRestored), textSettings: new(2, 0, 0),
-            stepCounter: 0, egressMap: map.Map);
+            stepCounter: 0, egressMap: new MapId($"map-{egress ?? id}"));
         var outcome = GameSession.Start(admitted.Definition, start);
         Assert.True(outcome is SessionStarted, (outcome as SessionStartFailed)?.Failure.ToString());
         var started = (SessionStarted)outcome;
@@ -166,6 +232,21 @@ public sealed class MitulaReturnTests
         for (int tick = 0; tick < 10000 && !until(session.Current); tick++)
         {
             var current = session.Current;
+            if (current.BattleMovement is { } movement)
+            {
+                Accept(session, new CompletePresentation(movement.Token, movement.CompletionKind)); continue;
+            }
+            if (current.BattleScene is { } scene)
+            {
+                Accept(session, scene.RequiresAcknowledgement ? new Acknowledge(scene.Token) :
+                    new CompletePresentation(scene.Token, scene.CompletionKind)); continue;
+            }
+            if (current.BattleRetreat is { } retreat)
+            {
+                Accept(session, retreat.Phase == BattleRetreatPhase.Text
+                    ? retreat.Revealed ? new Acknowledge(retreat.Token) : new CompleteTextReveal(retreat.Token)
+                    : new CompletePresentation(retreat.Token, retreat.CompletionKind)); continue;
+            }
             var pending = current.Exploration?.AllEntities.FirstOrDefault(e => e.WaitingForSprite && e.SpriteReady != e.SpriteRequest);
             if (pending is not null)
             {
