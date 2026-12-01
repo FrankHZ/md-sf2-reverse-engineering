@@ -368,6 +368,57 @@ Help display. Retained failure: initial field observer assumed unchanged root fo
 & Gameplay aids (fixed to seek Apply). Field runs reported 2 ObjectDB exit warnings (**Unknown**);
 physical controllers and sustained wall-time ratios remain **Unknown**.
 
+## Map36 ordinary Quit investigation (#2577)
+
+**Standard rigor:** a bounded host-shutdown audit with a frozen content dependency. The outcome is
+an evidenced ownership correction or an explicit unresolved boundary, not another campaign/save
+matrix. The writable owners are this reproduction route and
+[the incident record](../evidence/host-verification-records.md#map36-ordinary-quit-2577).
+Production, probe and fixture code remain read-only until a concrete defect receives ownership.
+The observed dependency was #2579 at `aaabfe5a16139567b3fac090466627744fd8b136`, based on
+`4825685f6666a291a0b3861d5683ecd55bfea19f`. Main-gate independently accepted this bounded audit
+and the two current-source routes as the missing final-adapter ordinary Quit observations for
+#2579. The original intermittent crash no longer blocks that content acceptance; #2577 remains
+OPEN with root cause **Unknown**, no fix or general shutdown-safety claim. The single-receipt
+resource gate remains failed, without a retrospective budget exception.
+[Independent disposition](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2581).
+The content implementation is accepted on main through #2579's squash commit
+`b8bb31b5c61686ee4bc68e60c3cc13bfe33dd110`; formal media selection is a separate decision.
+
+First inspect the retained failing native process, its actual assemblies and observer, the
+[input-binding investigation](map3-commission-save.md#ordinary-quit-and-input-binding-ownership),
+and [audio lifetime](../godot/audio.md#resource-lifetime-and-shutdown). A common finalizer stack
+does not identify the same allocating owner. Build the frozen stack's Debug adapter in an isolated
+resource tree before attributing a new observation to it. Record assembly informational versions,
+module IDs, native executable, command, port, PID, complete stderr and actual process exit.
+Project state checkpoints to map, player position, admission/failure and the relevant menu fields;
+enforce the 1 MiB receipt limit before each write. Do not retain full entity/action-program arrays.
+
+The discriminating first case uses ordinary Main and the existing semantic debug port, without
+the old GDScript synthetic-input driver or its attach-time `OpeningStartupControl` reader.
+Read the original Map36 Church Save slot, copy only that slot into a fresh disposable namespace,
+then follow Title/Witch Continue, one downward field step and ordinary System Menu Quit. Preserve
+the four selected media roles, replacing only gameplay/catalog with the frozen candidate in this
+process. Compare source and copied slot bytes before and after. If successful, the same build and
+slot may run the original synthetic observer's cold branch as a contrast. This changes observer
+participation, not gameplay content. Neither finite non-reproduction nor an exit-zero receipt
+establishes a fix; a difference between these paths alone does not isolate a specific wrapper.
+
+Use the registered Godot with the accepted hidden Windows desktop launcher and Dummy audio.
+The completed audit's bound was three game processes, each at most 90 seconds, 270 seconds total
+and 3 GiB per process family; stop new starts at the first product failure or repeated driver error.
+Allow at most one necessary resource import and two parse-only checks. Do not replay navigation, publish a Church
+Save, capture images, attach a debugger, add GC/delays, force a successful exit or skip cleanup.
+Two game starts were used. Main-gate requires no further native start under the current hypothesis;
+the unused third start is not continuing authorization.
+Local investigation output belongs in `local/issue2577-shutdown` (32 MiB), isolated build/dependency
+output there is bounded to 512 MiB; the operator's separate `local/runs/issue2577-shutdown` owns
+slots/logs/observations (16 MiB, each receipt at most 1 MiB). Require 2 GiB free before preparation.
+The worker owns these outputs until handoff; main-gate owns accepted cleanup. Existing #2573
+evidence stays read-only and retained until its consumers release it. Document-only acceptance
+checks links, scope, private boundary, diff and the planner against the frozen stack base; a
+production correction would additionally require its affected compilation and native contrast.
+
 ## Audio resource lifetime observation
 
 Active diagnostic probes isolating Godot `4.7.2.stable.mono` (`ed1daf0bf`) `AudioServer` deferred

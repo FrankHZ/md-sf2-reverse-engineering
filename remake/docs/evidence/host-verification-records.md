@@ -35,6 +35,174 @@ and verification route by the #2556 pilot.
 
 ---
 
+## Map36 ordinary Quit (#2577)
+
+[Current reproduction and budget](../verification/host.md#map36-ordinary-quit-investigation-2577).
+**Confirmed independent disposition:** main-gate accepted the bounded 2026-12-01 audit after
+checking 647 copied build inputs, the five documented import-sidecar newline changes, actual
+DLL/runtime identities, both native exits, cold Continue/first-step/Quit stages, the synthetic
+11-check result and source/disposable slot equality. The two current-source routes supply the
+specific final-adapter ordinary Quit observations missing from #2579. Main-gate accepts that
+bounded content implementation; the original intermittent shutdown defect no longer blocks it.
+The oversized receipt remains an actual resource-gate failure, without retrospective relaxation;
+it does not invalidate the separately corroborated process and slot observations.
+[Independent review and decision](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2581).
+The bounded content implementation subsequently entered accepted main as #2579 squash commit
+`b8bb31b5c61686ee4bc68e60c3cc13bfe33dd110`. Formal media selection remains separate.
+
+**Unknown:** the wrapper and allocating owner behind the original access violation. No production
+correction is proposed and no fix or general shutdown safety is claimed. The old #1716 remains
+closed `not_planned`; [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
+remains OPEN. No further native run is warranted by the current hypothesis.
+
+### Retained failure and construction boundary
+
+**Confirmed:** the original #2573 `map36-cold/process.json` reports Windows exit `3221225477`
+(`0xC0000005`), 4.27 seconds and sampled peak working set 1,422,991,360 bytes. Its complete stderr
+contains `Fatal error`, then `godotsharp_internal_object_get_associated_gchandle`,
+`GodotObject.Dispose(Boolean)`, `GodotObject.Finalize()` and `GC.RunFinalizers()`. The 11-check
+receipt was written before the last Confirm. It proves its gameplay assertions, not successful
+process termination. The other five fresh/cold processes exiting zero do not establish a failure
+rate or explain this crash. Original records and all eleven #2573 executions remain unchanged.
+
+The retained four DLLs identify `1.0.0+6bbd877ea7a34e698828e9314e47f1e6f3cecaeb`; the adapter's
+MVID is `8c77f01c-7855-4474-9b0e-009ba42df932`. They are not the final #2579 adapter. The producer,
+Domain/Application/Content source boundary is unchanged at the frozen stack, but accepted #2575
+changed adapter layout, pointer handling and GameRoot signal subscription/release. In particular,
+the final adapter disconnects the added viewport/window size, DPI and focus handlers in
+`GameRoot._ExitTree`. These source differences prevent reclassifying the old execution as a
+final-head host check. They do not show that #2575 fixed the access violation.
+[Independent dependency review](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579#pullrequestreview-6138080911).
+
+### Static ownership inspection
+
+- **Confirmed:** the original `native.gd` matches its retained `native-build/native.gd` bytes.
+  Its inherited `host_ui_observation.gd.edge` allocates GDScript `InputEventKey` objects and
+  dispatches them through `Input.parse_input_event`; the adapter receives those callbacks through
+  Godot's managed wrapper machinery. Its attach handler also creates an `OpeningStartupControl`
+  node, reads `CaptureSettledField`, and queues that reader for deletion. The capture reads the
+  managed session and serializes the snapshot; it does not use `InstanceFromId`, playback-object
+  lookup or the previously defective C# instance-ID validity observer. The common edge and cold
+  helpers are unchanged by #2575; changes in the inherited host script concern other preview cases.
+- **Confirmed:** ordinary System Quit selects `QuitFromMenu` / `RequestQuit`, presents Cancel
+  and Quit, then reaches `QuitGame` / `SceneTree.Quit` outside preview mode. It does not publish
+  a save. `GameRoot._ExitTree` closes the debug endpoint, disposes preparation, releases opening,
+  disconnects window/input signals and disposes session/prepared audio. The debug worker exchanges
+  strings, cancels pending I/O/replies and joins on disposal without waiting on scene work.
+- **Confirmed:** `ExplorationSessionView._ExitTree` detaches observation, clears input/pacing,
+  disconnects signals and disposes presentation textures/palette/map resources. Entry exit clears
+  its backdrop reference and disposes its assets. `SessionAudio.Dispose` is guarded, disconnects
+  completion callbacks, removes sound voices, stops players, clears/disposes their streams and
+  queues their nodes for deletion. Existing audio observations establish deferred native playback
+  deletion, not an identified access-violation object. There is no new evidence to replace that
+  mechanism with GC, an arbitrary delay or suppressed cleanup.
+- **Unknown:** the crashing wrapper type, allocation site and relationship to observer-created
+  input wrappers, application resources or native binding teardown. The earlier #1882 InputEventKey
+  empty-owner assertion was `0xC000001D`; #1883's asset-free reduction and #2402's input-template
+  ownership correction did not close the intermittent `0xC0000005`. This inspection did not
+  establish a concrete double-release/use-after-release defect in the named product paths.
+  It is not an exhaustive lifetime proof for all Godot objects.
+
+Source owners: [debug endpoint](../../game/src/Observation/DebugPort.cs),
+[ordinary Quit](../../game/src/Entry/OpeningPersistenceHost.cs),
+[host exit](../../game/src/GameRoot.cs), [field exit](../../game/src/Exploration/ExplorationSessionView.cs),
+[audio release](../../game/src/Audio/SessionAudio.cs),
+[prior input investigation](../verification/map3-commission-save.md#ordinary-quit-and-input-binding-ownership)
+and [audio boundary](../godot/audio.md#resource-lifetime-and-shutdown).
+
+### Two current-stack native observations
+
+**Confirmed:** the isolated source tree copied 22,660,327 bytes of tracked adapter, production
+projects and build configuration from `aaabfe5a16139567b3fac090466627744fd8b136`; direct comparison
+recorded all source bytes equal before building. Locked restore and Debug build passed with zero
+warnings/errors. One necessary first-use resource import and one parse-only check passed with
+empty stderr. No package locks or tracked sources were changed. All four new DLLs report
+`1.0.0+aaabfe5a16139567b3fac090466627744fd8b136`:
+
+| Assembly | MVID |
+| --- | --- |
+| Application | `f5986d0e-6798-4d3d-b06d-52bf6393b292` |
+| Content | `88bae806-de90-4c8f-b845-222221b2766d` |
+| Domain | `4044a7ab-5fcd-4d7f-870b-5de0708b5ce4` |
+| Godot adapter | `8c326dcc-f08f-47eb-a88e-0a6b14067dba` |
+
+Post-import comparison found only CRLF-to-LF normalization in the isolated copies of four
+battle-status PNG `.import` sidecars and the localization font `.import` sidecar; their normalized
+contents match. All other copied tracked bytes, including executable source, remain equal. The
+checkout originals were not modified. A first strict byte-equality output check rejected these
+five line-ending changes; the follow-up classified the actual differences rather than rebuilding.
+
+Both serial game processes used the registered native `Godot_v4.7.2-stable_mono_win64.exe`
+(the console executable was used for import/parse), Godot
+`4.7.2.stable.mono.official.ed1daf0bf`, OpenGL Compatibility, a hidden Windows desktop, 1920×1080
+and Dummy audio. The existing `debug_desktop.run_background` collected the actual native process
+exit. `hello` independently returned each PID and the above adapter MVID; the OS process-image
+query matched the selected native executable. The assigned port was 42577.
+
+Each process received its own single copy of the actual Map36 Church Save `slot3.json`
+(63,062 bytes, v6, `egressMap=map-36`), English/run-in-background preferences and separate save
+namespace. Both used the original four-role pairing, with only gameplay/catalog redirected to
+the frozen #2573 candidate. No media tree was copied. The origin slot and both run-local copies
+were byte-equal before and after execution. The original save records were read only.
+
+| Case | Route and observer difference | Native result |
+| --- | --- | --- |
+| `semantic`, PID 3888 | Ordinary Main, no `--script`, no synthetic key driver or attach reader. Existing semantic endpoint: Opening Skip, Title, Witch greeting skip, Continue texts 225/226/224, slot 3, Map36 `(40,5)` → `(40,6)`, System Quit row 4, dialog Cancel row 0 → Quit row 1. Field/presentation had no reported error. | Exit 0; 4.739 s; sampled peak 1,523,712,000 bytes. Complete stderr contains one warning of two ObjectDB instances leaked at exit; their types in this run are **Unknown**. |
+| `synthetic`, PID 26376 | Same build/content/slot, original `native.gd` cold branch with synthetic keys and attach reader. Only the copied diagnostic timer changed from 175 to 85 seconds to respect this ticket's bound. `hello` read identity but supplied no control input. All 11 original checks passed, including exact attach visit/party/registers and first movement. | Exit 0; 4.622 s; sampled peak 1,393,147,904 bytes; complete stderr empty. |
+
+Neither process was forcibly terminated. The first route's pre-Quit receipt and the second's
+11-check receipt were assessed separately from their process results. There was no new product
+failure or driver error. Total native game time was 9.361 seconds; two of three authorized starts
+were used. The unused third start was not consumed for repetition without a new discriminating
+hypothesis. No old-binary run, direct-seed bypass, screenshot, dump, debugger, H3, full suite or
+save/navigation replay was performed. No new tracked test was added for the observer.
+
+**Confirmed execution limit failure:** the semantic driver retained full state in its stage
+records, producing a 3,027,772-byte `receipt.json`, above the authorized 1 MiB per-receipt bound.
+The original oversized file is retained unchanged; a separate compact review summary does not
+erase this violation. The external run's total remained below 16 MiB. This was found during output
+audit and reported to main-gate; no further game start was made. Budget compliance is therefore
+not a passed gate, despite the successful process outcomes. Future reproduction must project
+only the required fields and enforce the receipt size before writing each checkpoint.
+Main-gate requested retention of the original and a review derivative no larger than 64 KiB;
+`semantic/receipt-summary.json` is 6,971 bytes and includes only the necessary phases, process
+result, input/build identity and historical-run distinction. It does not replace the original.
+
+**Unknown:** these two non-reproductions cannot attribute the old crash to either observer or
+product, rule out a race, certify general shutdown safety or prove that an adapter change fixed
+it. The different ObjectDB warning results likewise do not identify the crash. The new samples
+support only the named current-stack routes. Main-gate's independent disposition above supersedes
+the pending-content HOLD; it does not close the intermittent defect or convert the receipt resource
+failure into a pass. The shared stack itself is not independent review of its own content.
+
+### Reproduction artifacts and handoff
+
+The worker's `local/issue2577-shutdown` retains `prepare.py`, `run.py`, the copied `native.gd`,
+source equality inventory, old/new assembly identities, locked-build/import/parse logs and isolated
+build/dependencies. Its operator run of the same name retains separate `semantic` and `synthetic`
+directories with `launch.json`, `receipt.json`, `process.json`, stdout/stderr and disposable slots;
+the synthetic directory also retains `observer.json`. These private artifacts are not public
+fixtures. The tracked current route supplies the protocol and bounded acceptance independently
+of a chat summary. Both native PIDs ended and the assigned port had no listener at completion.
+The worker retains no active process or service. Main-gate is the named review consumer for these
+artifacts; they remain retained pending its minimal-evidence retention and cleanup decision.
+The worker releases
+its own read dependency on the older #2573 evidence at handoff; main-gate's existing hold remains
+and no old evidence is deleted or released on its behalf.
+
+Accepted main advanced to `fcdd568ced23a92509cc828b360b079349a896dc` during the audit. Its six
+#2580 documentation changes do not touch these two owners, executable source or native inputs.
+The initial audit handoff integrated them without dropping the frozen #2579 dependency. The two native
+samples still describe the exact recorded `aaabfe5a` build; there was no rebuild or claim of a
+new-head execution for this documentation advance. Initial local scope checks covered the two owned
+additions, preserved existing text/anchors, relative links, private boundary and the clean-head
+planner against the stack base. At that handoff, the PR's overall main diff included the unmerged
+#2579 implementation; those dependency changes were not this audit's independent change or approval.
+The final audit topic is based on accepted `b8bb31b5` and contains only the two host documentation
+owners. Its production source is unchanged from the recorded `aaabfe5a` build; the accepted merge's
+additional content-acceptance prose does not create a new execution identity. Final verification
+uses direct document/scope checks and the committed planner, with no rebuild or native rerun.
+
 ## Shared visual menu pilot (#1453)
 
 Owned by [`#1453`](presentation-agreement-records.md#shared-visual-rules-and-finite-consumers-1453).
