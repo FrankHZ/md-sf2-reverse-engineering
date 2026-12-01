@@ -14,8 +14,8 @@ internal sealed partial class FieldServiceMenu : Panel
     private readonly DiamondCommandButton[] _icons;
     private readonly string[] _keys;
     private readonly IReadOnlyDictionary<string, DiamondCommandButton[]> _resourceGroups;
-    private readonly Label _title = Label("Title", 32), _reason = Label("Reason", 30);
-    private readonly Label _hint = Label("Hint", StoryTheme.HintSize);
+    private readonly Label _title = ReadingLabel("Title", 32), _reason = ReadingLabel("Reason");
+    private readonly Label _hint = HintLabel("Hint");
     private readonly VBoxContainer _notes = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly ScrollContainer _reading = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
     private CompactCommandList _list = null!;
@@ -33,6 +33,7 @@ internal sealed partial class FieldServiceMenu : Panel
     public override void _Ready()
     {
         Theme = StoryTheme.Create();
+        ReadingSize.Follow(this, large => ReadingSize.Configure(Theme, large, bodyLabels: true));
         MouseFilter = MouseFilterEnum.Ignore;
         _list = new(_icons) { InvalidatePointer = () => InvalidatePointer() };
         AddChild(_title); AddChild(_list); AddChild(_reading); _reading.AddChild(_notes);
@@ -80,8 +81,14 @@ internal sealed partial class FieldServiceMenu : Panel
         reason = _reason.Text, hint = _hint.Text, readingRect = Rect(_reading), readingHeight = _notes.GetCombinedMinimumSize().Y, scroll = _reading.ScrollVertical,
         commands = _icons.Select((icon, i) => new { id = icon.Identity, selected = icon.Selected, enabled = icon.Available, rect = BattleMapViewport.Rectangle(RowRect(i)), art = icon.ObserveArt() }) };
     internal static object Rect(Control c) => BattleMapViewport.Rectangle(c.GetGlobalRect());
+    private static Label WrappingLabel(string name) => new()
+    { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
+    internal static Label ReadingLabel(string name, int standard = StoryTheme.BodySize)
+    { var label = WrappingLabel(name); label.ThemeTypeVariation = ReadingSize.Role(standard); return label; }
+    internal static Label HintLabel(string name)
+    { var label = WrappingLabel(name); label.ThemeTypeVariation = ReadingSize.HintRole; return label; }
     internal static Label Label(string name, int size)
-    { var label = new Label { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore }; label.AddThemeFontSizeOverride("font_size", size); return label; }
+    { var label = WrappingLabel(name); label.AddThemeFontSizeOverride("font_size", size); return label; }
 }
 
 // Measured, scrollable choices and a fixed input hint.
@@ -90,14 +97,16 @@ internal sealed partial class FieldChoicePanel : Panel
     private readonly ItemDescriptionView _description = new();
     private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
     private readonly VBoxContainer _body = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly Label _title = FieldServiceMenu.Label("Title", 32), _hint = FieldServiceMenu.Label("Hint", StoryTheme.HintSize);
+    private readonly Label _title = FieldServiceMenu.ReadingLabel("Title", 32), _hint = FieldServiceMenu.HintLabel("Hint");
     private readonly List<(Control Row, Label Text, Label Marker, IdentityIcon Icon)> _rows = [];
     internal Action InvalidatePointer { get; set; } = () => { };
     private int _focus = -1;
     private string _heading = "";
     public override void _Ready()
     {
-        Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
+        Theme = StoryTheme.Create();
+        ReadingSize.Follow(this, large => ReadingSize.Configure(Theme, large, bodyLabels: true));
+        MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_scroll); _scroll.AddChild(_body); _body.AddChild(_title); _body.AddThemeConstantOverride("separation", 8);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill; AddChild(_description); AddChild(_hint);
         ItemRectChanged += () => InvalidatePointer(); _scroll.GetVScrollBar().ValueChanged += _ => InvalidatePointer();
@@ -106,11 +115,14 @@ internal sealed partial class FieldChoicePanel : Panel
         IdentityIcons icons, int focus, float width = 560, string? description = null,
         object? descriptionSubject = null, GameInput? input = null)
     {
-        bool changed = _heading != title || _rows.Count < choices.Count; _heading = title; _title.Text = title; _hint.Text = hint;
+        bool changed = _heading != title || _rows.Count < choices.Count;
+        _heading = title; _title.Text = title;
+        // Establish the wrap width before assigning the footer's first string.
+        _hint.Size = new(width - 32, 0); _hint.Text = hint;
         while (_rows.Count < choices.Count)
         {
             var row = new Control { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            var text = FieldServiceMenu.Label("Choice" + _rows.Count, 30); var marker = FieldServiceMenu.Label("Marker", 30); var icon = new IdentityIcon(3);
+            var text = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count); var marker = FieldServiceMenu.ReadingLabel("Marker"); var icon = new IdentityIcon(3);
             _body.AddChild(row); row.AddChild(marker); row.AddChild(icon); row.AddChild(text); _rows.Add((row, text, marker, icon));
             row.ItemRectChanged += () => InvalidatePointer();
         }
@@ -126,7 +138,7 @@ internal sealed partial class FieldChoicePanel : Panel
             var color = !choices[i].Available ? StoryTheme.Unavailable : i == focus ? StoryTheme.Selected : Colors.White;
             row.Text.AddThemeColorOverride("font_color", color); row.Marker.AddThemeColorOverride("font_color", color);
         }
-        _hint.Position = new(16, 0); _hint.Size = new(width - 32, 0);
+        _hint.Size = new(width - 32, _hint.GetMinimumSize().Y);
         _description.Present(description, descriptionSubject, input);
         float descriptionSpace = description is null ? 0 : _description.ReadingHeight + 24;
         float footer = _hint.GetMinimumSize().Y + 24;
@@ -162,16 +174,18 @@ internal sealed partial class FieldChoicePanel : Panel
 // Four numbered positions remain visible even when empty or when another pack receives input.
 internal sealed partial class FieldPackPanel : Panel
 {
-    private readonly Label _title = FieldServiceMenu.Label("Owner", 30);
+    private readonly Label _title = FieldServiceMenu.ReadingLabel("Owner");
     private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
     private readonly Control _body = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly List<(Label Text, IdentityIcon Icon)> _rows = [];
     internal Action InvalidatePointer { get; set; } = () => { };
     public override void _Ready()
     {
-        Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore; AddChild(_scroll); _scroll.AddChild(_body); _body.AddChild(_title);
+        Theme = StoryTheme.Create();
+        ReadingSize.Follow(this, large => ReadingSize.Configure(Theme, large, bodyLabels: true));
+        MouseFilter = MouseFilterEnum.Ignore; AddChild(_scroll); _scroll.AddChild(_body); _body.AddChild(_title);
         _scroll.GetVScrollBar().ValueChanged += _ => InvalidatePointer();
-        for (int i = 0; i < 4; i++) { var text = FieldServiceMenu.Label("Slot" + i, 30); var icon = new IdentityIcon(3); _body.AddChild(text); _body.AddChild(icon); _rows.Add((text, icon)); }
+        for (int i = 0; i < 4; i++) { var text = FieldServiceMenu.ReadingLabel("Slot" + i); var icon = new IdentityIcon(3); _body.AddChild(text); _body.AddChild(icon); _rows.Add((text, icon)); }
     }
     internal void Present(PartyMemberDetails member, string name, IdentityIcons icons, Vector2 beside)
     {

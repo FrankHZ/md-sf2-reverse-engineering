@@ -67,19 +67,17 @@ the reading label combines the current Talk/Search action with the installed hol
 binding. A pad without an assigned acceleration input names the keyboard fallback. The field menu
 uses the actual child's rectangle for the full click gesture. Resize cancels an incomplete press.
 
-Operation hints use 24px in the shop root, stock, recipient, sell-slot, quote and result pages.
-Previously the root wrote the keys into its 30px reason label. The field, item and shop root lists
-now give prose and controls separate wrapping labels in the existing scroll area. Deals uses
-the same recipient and quote flow as Buy and shows
-localized empty stock with Back when its list is exhausted. Shop footer copy
-contains the actions available to the player. Item artwork and name resolution keep their existing
-display rules. [Production measurements](ui-scene-review.md#production-controls-audit)
+With Large text On, commands, offers, prices, member names, pack slots, descriptions and
+refusal copy use 36 logical units. Input and reading hints use 29. Off uses the existing
+standard sizes. The command list keeps prose and controls in separate wrapping labels.
 
-`FieldChoicePanel` measures the full heading/quote and rows inside a native scroll region; hints and
-Back remain outside it. `FieldPackPanel` scrolls its own complete pack when needed. A command refusal
-scrolls below the fixed command/Back rows. Existing English/Chinese text and fallback notices remain.
-F10 Help also describes Up/Down selection and Left/Right field/shop reading. Only its corresponding
-English/Chinese help text fields change; no global theme, localization framework or new input mapping is introduced.
+`FieldChoicePanel` measures the full heading and rows inside its scroll region and reserves
+a fixed footer outside it. The hint receives its wrap width before the first calculation of
+its height. `FieldPackPanel` scrolls its own complete pack when needed. Command-list reasons
+scroll below the command rows. Church measures its outcome or Save explanation as body
+above the binding hint. Deals uses the recipient and quote flow shared with Buy. With empty
+stock or unavailable custody, the page still gives the player a way back.
+[Typography and mounted consumers](ui-scene-review.md#typography-coverage-2457)
 
 Use mapped Up/Down for focus and Confirm for the selected action. Mapped Left/Right (the `↕` reading
 hint) scroll the current field/service reading region, including the adjacent pack. The pointer wheel
@@ -245,6 +243,53 @@ finite shop stock; reports contain only named semantic boundaries. Budget 55 sec
 native case, serial ownership, and 16 MiB for small authored inputs and reports (existing build/import
 state excluded). Completed cases take roughly 7–11 seconds; replan if a case exceeds those bounds.
 Build outputs, private inputs and retained prior reports remain ignored.
+
+### Two-role typography observation (#2457)
+
+Build the locked Debug adapter and use an imported Godot project. Load the worktree input
+configuration, create a disposable external save directory per run, and set
+`SF2_SAVE_ROOT` and `SF2_SAVE_NAMESPACE` before launch. Use worker-local app data, TEMP and
+`SF2_FIELD_MENU_OUTPUT`. The field case writes preferences through real Apply, so it needs
+writable isolated storage. Start with defaults for that case. For the Chinese cases, place
+`{"formatVersion":1,"language":"zh-CN","largeText":true,"textMode":"instant","runInBackground":true}`
+in `<save-root>/<namespace>/sf2-preferences/input.json`. Select the current InputMap bindings.
+
+```powershell
+$env:SF2_FIELD_UI_TYPE = '1'
+$env:SF2_FIELD_MENU_CASE = $caseName
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
+  --path remake/game --script res://probes/engine_field_service_ui_observation.gd -- `
+  $caseOption $caseInput
+```
+
+| Case | Launch input | Observed boundary |
+| --- | --- | --- |
+| `field` | `--authored-package` with the preparation variation above. Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Settings draft, Apply Off, persisted Off, reset staged and cancelled, reset applied On. Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
+| `shop` | `--authored-package` with `remake/content/authored/shop-supplies.json`. | Chinese stock and recipient pointer hits after 1600×1000 resize, quote and gold, Back with resources intact, and four Sell slots. |
+| `shop-type-followup` | Same shop input with `battle.actors[0].items` set to `[0,127,127,127]` in an ignored copy. | Four Repair slots, real undamaged-item refusal, unavailable Deals, Back and ordinary Quit. |
+| `map26-type` | `--private-campaign-start` with the current [registered Tristan media selection](../content/asset-inventory.md#pre-voyage-package-locations) and a version 1 controlled field start at (4,36), Up. | Ordinary Church commands and Raise refusal, route to the Caravan, reserve Join, Depot donor and Item family with real four-slot packs. |
+| `caravan-type-followup` | Same private start at (11,36), Up. | First-open footer height equals the two shaped lines. Give slot, recipient and layered Back keep the pack, custody, flags and gold. Exit dialogue returns to walking and ordinary Quit. |
+
+For the controlled field starts, use the existing campaign admission envelope. Set a descriptive
+`controlledBoundary`. The `start` fields are `map: "map-26"`, `player: "entity-0"`,
+`position: {x: 4, y: 36}` (or x = 11), `facing: 1`, `speed: 32`,
+`flags: [0,1,2,7,32,33,34,212,522,776,777,778,779,780]`, and
+`textSettings: {messageSpeed: 3, mouthControl: 0, viewSpeed: 0}`. These are controlled visits
+rather than evidence of how a player arrived.
+
+**Confirmed.** The samples measure mounted 36/29 labels, including shaped character bounds and
+visible lines, separate choice scroll and footer regions, and input routed to actual row rectangles.
+The initial Shop case used an empty authored pack, which prevented the Repair result check and
+caused the subsequent Deals and exit assertions to fail. The occupied-slot follow-up reproduced
+those boundaries with a legal carried item. The initial Caravan root allocated a 1,377-unit hint
+rectangle for 89 units of shaped text. The same observation also sent Back once beyond the root.
+The footer correction and phase-by-phase follow-up measured an 89-unit hint rectangle and confirmed
+ordinary exit.
+
+**Unknown.** These headless Godot observations use actual control geometry and window dimensions.
+Human readability, physical desktop DPI and device feel remain open. An eligible paid Church quote,
+a stocked Deals page, a successful Repair and the other campaign variant pages were not rerun for
+this typography slice. Their layout and business ownership remain in the listed presenters.
 
 ### Reproduce four-slot capacity and accounting
 
@@ -420,7 +465,7 @@ helpers with the F5–F7 observer. `engine_party_details_observation.gd` retains
 [shop route](../development-and-verification.md#galam-shop-and-supply-observation) retains
 `engine_shop_observation.gd` and its supply consumer against the current list/page projection.
 
-Use `SF2_FIELD_MENU_CASE=help` with the F5–F7 observer to open actual F10 → Settings → Help,
+Use `SF2_FIELD_MENU_CASE=help` with the F5–F7 observer to open Menu → Settings → Help,
 read the Exploration/Menus pages in the selected language and return to usable field control.
 Older combined field-art observers are explicitly historical at6c2d0982 under their presentation
 owner; their4×/cardinal geometry is not a current gate. No removed observation field is restored.

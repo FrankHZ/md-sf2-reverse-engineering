@@ -13,7 +13,9 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class ChurchServiceView : Control
 {
     private readonly Panel _panel = new();
-    private readonly Label _title = Text("Title", 32), _hint = Text("Hint", 24);
+    private readonly Label _title = FieldServiceMenu.ReadingLabel("Title", 32);
+    private readonly Label _note = FieldServiceMenu.ReadingLabel("ServiceNote", StoryTheme.HintSize);
+    private readonly Label _hint = FieldServiceMenu.HintLabel("Hint");
     private readonly DiamondCommandButton[] _commands = [new("Raise", "church.raise", "church-menu"),
         new("Cure", "church.cure", "church-menu"), new("Promote", "church.icon-promote", "church-menu"), new("Save", "church.icon-save", "church-menu")];
     private CompactCommandList _commandsList = null!;
@@ -40,9 +42,8 @@ internal sealed partial class ChurchServiceView : Control
         _commandsList = new(_commands) { Name = "ServiceCommands", InvalidatePointer = _pointer.Cancel };
         _panel.AddChild(_title); _panel.AddChild(_commandsList);
         _panel.ItemRectChanged += _pointer.Cancel;
-        _title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _panel.AddChild(_hint); _hint.Position = new(32, 612); _hint.Size = new(1008, 192);
+        _panel.AddChild(_note); _panel.AddChild(_hint);
+        ReadingSize.Follow(this, large => ReadingSize.Configure(Theme, large, bodyLabels: true));
         Hide();
     }
 
@@ -144,7 +145,7 @@ internal sealed partial class ChurchServiceView : Control
                             ? new ChooseChurch(wait.Token, ChurchAction.Promote) : null),
                     (GameText.Get("church.save"), new LeaveChurch(wait.Token, true))]);
             }
-            while (_rows.Count < Math.Max(1, _options.Count)) { var row = Text("Choice" + _rows.Count, 28); _rows.Add(row); _panel.AddChild(row); }
+            while (_rows.Count < Math.Max(1, _options.Count)) { var row = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count, 28); _rows.Add(row); _panel.AddChild(row); }
             for (int i = 0; i < _rows.Count; i++)
             { _rows[i].Visible = !IsMenu && i < _options.Count; }
         }
@@ -165,16 +166,12 @@ internal sealed partial class ChurchServiceView : Control
             _rows[i].Text = (i == _index ? "> " : "   ") + _options[i].Label;
             _rows[i].AddThemeColorOverride("font_color", i == _index ? StoryTheme.Selected : Colors.White);
         }
-        string? reason = _error;
-        _hint.Text = (reason is null ? "" : reason + "\n") + GameText.Get("church.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down),
-                input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel));
-        if (_wait?.Phase == ChurchPhase.Menu && _options[_index].Command is LeaveChurch { Save: true })
-            _hint.Text += "\n" + GameText.Get("church.save-hint");
-        if (GameText.Language == "zh-CN")
-        {
-            string fallback = GameText.Fallback("church.");
-            if (fallback.Length > 0) _hint.Text += "\n" + fallback;
-        }
+        bool save = IsMenu && _options[_index].Command is LeaveChurch { Save: true };
+        _note.Text = string.Join("\n", new[] { _error, save ? GameText.Get("church.save-hint") : null,
+            GameText.Language == "zh-CN" ? GameText.Fallback("church.") : null }.Where(text => !string.IsNullOrEmpty(text)));
+        _note.Visible = _note.Text.Length > 0;
+        _hint.Text = GameText.Get("church.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down),
+            input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel));
         Arrange();
     }
 
@@ -194,6 +191,11 @@ internal sealed partial class ChurchServiceView : Control
         {
             for (int i = 0; i < _options.Count; i++)
             { if (!_rows[i].Visible) continue; _rows[i].Position = new(inset, top); _rows[i].Size = new(inner, 0); top += Math.Max(64, _rows[i].GetMinimumSize().Y) + 12; }
+        }
+        if (_note.Visible)
+        {
+            _note.Position = new(inset, top + 12); _note.Size = new(inner, 0);
+            top += _note.Size.Y + 12;
         }
         _hint.Position = new(inset, top + 12); _hint.Size = new(inner, 0);
         _panel.Size = new(width, _hint.Position.Y + _hint.GetMinimumSize().Y + inset);
@@ -275,13 +277,13 @@ internal sealed partial class ChurchServiceView : Control
     { ChurchEffect.Poison => "poison", ChurchEffect.Stun => "stun", ChurchEffect.Curse => "uncurse", _ => "raise" };
     private static string Treatment(ChurchEffect effect) => GameText.Get("church." + EffectKey(effect));
     internal object Observe() => new { visible = IsVisibleInTree(), wait = _wait, index = _index, revision = _revision,
-        title = _title.Text, hint = _hint.Text, error = _error, page = IsMenu ? "services" : _wait?.Phase.ToString().ToLowerInvariant(),
+        // Existing observation readers use the whole footer for save/refusal and fallback copy.
+        title = _title.Text, hint = _note.Text.Length == 0 ? _hint.Text : _hint.Text + "\n" + _note.Text,
+        operationHint = _hint.Text, note = _note.Text, error = _error, page = IsMenu ? "services" : _wait?.Phase.ToString().ToLowerInvariant(),
         commandList = _commandsList.Observe(),
         commands = _commands.Select(button => new { id = button.Identity, label = button.Caption, selected = button.Selected, enabled = button.Available,
             rect = BattleMapViewport.Rectangle(button.GetGlobalRect()), art = button.ObserveArt() }),
         panelRect = BattleMapViewport.Rectangle(_panel.GetGlobalRect()), titleRect = BattleMapViewport.Rectangle(_title.GetGlobalRect()), titleMinimumHeight = _title.GetMinimumSize().Y,
         hintRect = BattleMapViewport.Rectangle(_hint.GetGlobalRect()), hintMinimumHeight = _hint.GetMinimumSize().Y, requiresRelease = _requiresRelease,
         rows = _rows.Where(row => row.Visible).Select(row => new { text = row.Text, rect = BattleMapViewport.Rectangle(row.GetGlobalRect()) }) };
-    private static Label Text(string name, int size)
-    { var label = new Label { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore }; label.AddThemeFontSizeOverride("font_size", size); return label; }
 }
