@@ -8,7 +8,11 @@ from pathlib import Path
 from sf2tool.jsonio import load_json
 from sf2tool.paths import repo_path
 from sf2tool.remake_exploration_battles import compile_routes
-from sf2tool.remake_exploration_content import checked_canonical, map_compiler, selected_map_palette_bindings
+from sf2tool.remake_exploration_content import (
+    checked_canonical,
+    map_compiler,
+    selected_map_palette_bindings,
+)
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_exploration_visuals import prepare_visuals
 from sf2tool.remake_hd_actors import encode
@@ -83,7 +87,8 @@ def compose(args):
                         for identity in ("map-0", "map-1"))
     for ordinal, x in ((0, 14), (1, 15)):
         old, new = maps["map-0"]["events"][ordinal], exterior["events"][ordinal]
-        _require(old["kind"] == "step" and old["program"]["program"] == "mitula-interior-chapter-boundary"
+        _require(old["kind"] == "step"
+                 and old["program"]["program"] == "mitula-interior-chapter-boundary"
                  and (old["x"], old["y"]) == (x, 11)
                  and new["kind"] == "warp" and new["map"] == "map-1",
                  "Map0 northern admission row mismatch")
@@ -140,9 +145,11 @@ def compose(args):
     encoded_scene = json.dumps(donor, ensure_ascii=False, separators=(",", ":")).encode()
     _require(len(encoded_scene) < 8 * 1024**2, "scene exceeds reader budget")
     placement = load_json(args.encounter / "placement.json")
-    _require(placement["battle"] == {"id": 30, "code": "VERSUS_ZALBARD"}
-             and placement["counts"] == {"allies": 12, "enemies": 16, "aiRegions": 4, "aiPoints": 1},
-             "expected complete Battle30 encounter")
+    _require(
+        placement["battle"] == {"id": 30, "code": "VERSUS_ZALBARD"}
+        and placement["counts"] == {"allies": 12, "enemies": 16, "aiRegions": 4, "aiPoints": 1},
+        "expected complete Battle30 encounter",
+    )
     package["encounters"].append({
         **{key: prior[key] for key in ("static", "enemies", "gold")},
         **{key: "inputs/battle30/" + leaf for key, leaf in (
@@ -173,8 +180,11 @@ def compose(args):
 def prepare(args):
     args.base = args.base.resolve(strict=True)
     output = args.output.resolve()
-    _require(output.is_relative_to(repo_path("local")) and not output.exists()
-             and not output.is_relative_to(args.base), "use a fresh independent checkout-local candidate")
+    _require(
+        output.is_relative_to(repo_path("local")) and not output.exists()
+        and not output.is_relative_to(args.base),
+        "use a fresh independent checkout-local candidate",
+    )
     audio = load_json(relative_file(args.lightning, "candidate.json"))["asset"]
     _require((audio["command"], audio["timerB"]) == (118, 189), "correct-timer lightning required")
     package, catalog, count, scene = compose(args)
@@ -182,7 +192,9 @@ def prepare(args):
     _require(len(encoded) <= 260 * 1024, "catalog output budget exceeded")
     output.mkdir(parents=True)
     for source in args.base.rglob("*"):
-        if not source.is_file() or source in (args.base / "world.json", args.base / "world.zh-CN.json"):
+        if not source.is_file() or source in (
+            args.base / "world.json", args.base / "world.zh-CN.json"
+        ):
             continue
         relative = source.relative_to(args.base)
         source = relative_file(args.base, relative.as_posix())
@@ -201,8 +213,11 @@ def prepare(args):
     size = (output / "world.json").stat().st_size
     total = sum(p.stat().st_size for p in output.rglob("*") if p.is_file())
     _require(size <= 124 * 1024**2 and total <= 465 * 1024**2, "candidate budget exceeded")
-    return dict(worldBytes=size, candidateBytes=total, catalogBytes=len(encoded), sceneBytes=len(scene),
-                newPrograms=count, maps=len(package["world"]["maps"]), encounters=len(package["encounters"]))
+    return dict(
+        worldBytes=size, candidateBytes=total, catalogBytes=len(encoded), sceneBytes=len(scene),
+        newPrograms=count, maps=len(package["world"]["maps"]),
+        encounters=len(package["encounters"]),
+    )
 
 
 def main():

@@ -75,6 +75,14 @@ The maintained public `uv run --offline sf2 verify engine` gate passes: 3504 pas
 66 private-input cases skipped, no failures. Those skips do not replace the bounded private
 integration results above. `uv run --offline sf2 verify adapter` restores locked dependencies
 and builds the Release adapter with no warnings or errors. Neither command starts Godot.
+The committed automatic plan still classifies the shared Python paths as research. Semantic
+review finds only finite remake encounter/scene admission and exact producer registration,
+with no parser, schema, research or classification-algorithm change; the authorized
+`verify plan --scope engine --base origin/main --head HEAD` retains engine, adapter and public
+source/metadata checks. Metadata, design-contract and research-index checks pass. The first
+Ruff run found only import wrapping and long lines in the new producer; the corrected file
+passes its narrow rerun with an identical AST (including import order) to the fresh-build
+commit. The original lint failures are retained; formatting does not invalidate the candidates.
 
 **Reproducibility:** producer commit `2c644b8f` generated the final candidate in a previously
 absent task-local directory in 3.12s, with 333,406,208B process peak working set. All 194 relative
