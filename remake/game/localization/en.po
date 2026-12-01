@@ -1349,6 +1349,21 @@ msgstr "{0} uses {1}."
 msgid "battle.scene.prism"
 msgstr "{0} fires a prism laser."
 
+msgid "battle.scene.aura-caption"
+msgstr "Aura {0} · Recipients: {1}"
+
+msgid "battle.scene.prism-caption"
+msgstr "Prism Laser"
+
+msgid "battle.scene.prism-charge"
+msgstr "Prism Laser · Charging"
+
+msgid "battle.scene.prism-fire"
+msgstr "Prism Laser · Firing"
+
+msgid "battle.scene.prism-settle"
+msgstr "Prism Laser · Fading"
+
 #. Project-authored functional battle feedback; typed operands, not source script translation.
 msgid "battle.scene.damage"
 msgstr "{0} takes {1} damage."

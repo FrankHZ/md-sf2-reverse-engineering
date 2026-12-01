@@ -1349,6 +1349,21 @@ msgstr "{0}使用{1}。"
 msgid "battle.scene.prism"
 msgstr "{0}发射棱镜光束。"
 
+msgid "battle.scene.aura-caption"
+msgstr "光环 {0} 级 · 治疗目标：{1}"
+
+msgid "battle.scene.prism-caption"
+msgstr "棱镜光束"
+
+msgid "battle.scene.prism-charge"
+msgstr "棱镜光束 · 蓄能中"
+
+msgid "battle.scene.prism-fire"
+msgstr "棱镜光束 · 发射中"
+
+msgid "battle.scene.prism-settle"
+msgstr "棱镜光束 · 消退中"
+
 #. Project-authored functional battle feedback; typed operands, not source script translation.
 msgid "battle.scene.damage"
 msgstr "{0}受到{1}点伤害。"

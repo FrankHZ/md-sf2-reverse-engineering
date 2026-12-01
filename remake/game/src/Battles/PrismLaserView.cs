@@ -1,4 +1,5 @@
 using Godot;
+using Sf2.Remake.GodotAdapter.Localization;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Domain.Battles;
 
@@ -12,13 +13,37 @@ internal sealed partial class PrismLaserView : Node2D
     private BattleSceneState? _scene;
     private EngineBattleState? _battle;
     private double _elapsed;
+    private bool _largeText;
+    internal Label Caption { get; } = new() { Name = "PrismCaption", Visible = false,
+        MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center };
+    internal void SetReadingSize(bool large)
+    {
+        _largeText = large;
+        RefreshCaption();
+        QueueRedraw();
+    }
+    internal void RefreshCaption()
+    {
+        Caption.Visible = _largeText && IsVisibleInTree();
+        if (Caption.Visible)
+            Caption.Text = GameText.Get(Stage switch
+            {
+                "charge" => "battle.scene.prism-charge",
+                "fire" => "battle.scene.prism-fire",
+                "settle" => "battle.scene.prism-settle",
+                _ => "battle.scene.prism-caption",
+            });
+    }
+    public override void _Ready() => VisibilityChanged += RefreshCaption;
     internal string Stage => _scene?.Phase != BattleScenePhase.ActionAnimation ? "idle" :
         _elapsed < 0.35 ? "charge" : _elapsed < 0.65 ? "fire" : _elapsed < 0.9 ? "settle" : "complete";
     internal void Present(BattleSceneState scene, EngineBattleState battle)
     { _scene = scene; _battle = battle; _elapsed = 0; Show(); QueueRedraw(); }
     internal bool Advance(double elapsed)
     {
+        string before = Stage;
         _elapsed = elapsed; QueueRedraw();
+        if (before != Stage) RefreshCaption();
         return elapsed >= (_scene!.Phase == BattleScenePhase.ActionAnimation ? 0.9 :
             _scene.Phase is BattleScenePhase.Initialize or BattleScenePhase.End ? 0.25 : 0.2);
     }
@@ -46,7 +71,7 @@ internal sealed partial class PrismLaserView : Node2D
             if (_scene.ReactionTarget == id && _scene.Phase is BattleScenePhase.Reaction or BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage)
                 DrawArc(point, 7, 0, Mathf.Tau, 24, Colors.White, 1);
         }
-        DrawString(ThemeDB.FallbackFont, new(8, 55), $"PRISM LASER  {Stage.ToUpperInvariant()}", fontSize: 9, modulate: new Color("cf8fff"));
+        if (!_largeText) DrawString(ThemeDB.FallbackFont, new(8, 55), $"PRISM LASER  {Stage.ToUpperInvariant()}", fontSize: 9, modulate: new Color("cf8fff"));
     }
     internal object Observe() => new
     {

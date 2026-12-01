@@ -120,6 +120,13 @@ internal sealed partial class BattleSceneView : Control
         _attackSpell = new AttackSpellView { Name = "AttackSpell", ZIndex = 4 }; _canvas.AddChild(_attackSpell); _attackSpell.Hide();
         _phoenixWave = new PhoenixWaveView { Name = "PhoenixWave", ZIndex = 4 }; _canvas.AddChild(_phoenixWave);
         _laser = new PrismLaserView { Name = "PrismLaser", ZIndex = 4 }; _canvas.AddChild(_laser); _laser.Hide();
+        _overlay.Theme = StoryTheme.Create();
+        _overlay.AddChild(_aura.Caption); _overlay.AddChild(_laser.Caption);
+        ReadingSize.Follow(_overlay, large =>
+        {
+            ReadingSize.Configure(_overlay.Theme, large);
+            _aura.SetReadingSize(large); _laser.SetReadingSize(large);
+        });
         Hide();
     }
 
@@ -148,6 +155,7 @@ internal sealed partial class BattleSceneView : Control
         if (_state?.Token == state.Token)
         {
             _state = state; PresentMessage(state);
+            _aura.RefreshCaption(); _laser.RefreshCaption();
             if (!Compact) ProjectHealing(state);
             return;
         }
@@ -159,8 +167,9 @@ internal sealed partial class BattleSceneView : Control
         _canvas.Visible = !Compact;
         try
         {
+            _laser.Hide(); _aura.Hide();
             if (Compact) { PresentCompact(state); return; }
-            _laser.Hide(); _aura.Hide(); ResetRasterEffects(state);
+            ResetRasterEffects(state);
             if (_detox.Active && state.Phase is BattleScenePhase.ActorExit or BattleScenePhase.Reward or BattleScenePhase.End)
                 _detox.Reset();
             if (_detox.Active && state.Phase == BattleScenePhase.SpellStop) _detox.Stop();
@@ -356,6 +365,13 @@ internal sealed partial class BattleSceneView : Control
         var viewport = GetViewportRect().Size;
         float scale = MathF.Min(viewport.X / 256, viewport.Y / 224);
         _canvas.Scale = new(scale, scale); _canvas.Position = (viewport - new Vector2(256, 224) * scale) / 2;
+        // Place captions in the unscaled UI, at the top of the diagram's artwork band.
+        var position = _canvas.Position + new Vector2(0, 44 * scale + 8);
+        foreach (var caption in new[] { _aura.Caption, _laser.Caption })
+        {
+            caption.Position = position;
+            caption.Size = new(256 * scale, 0);
+        }
     }
 
     internal SessionCommand? Read(double delta)
