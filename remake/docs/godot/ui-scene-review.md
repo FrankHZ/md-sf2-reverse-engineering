@@ -7,6 +7,11 @@ The ordinary game uses the corresponding production presenters.
 
 ## Scenes in the playable demo
 
+A page specification lists **Callers / entry**, **Regions & fields**, **Actions**, **States**,
+and **Status & evidence**. Actions give input, availability, consequence and Back destination.
+Shared pages list caller differences in their own specification. Evidence labels apply to the
+named boundary. Use the [shared visual language](ui-design-language.md) for common rules.
+
 This Standard-rigor coverage audit for [#2147](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2147)
 maps the main player-facing layers to their design and current review entry. It distinguishes a
 reachable preview page from a connected game route and from a proposed sample. The review boundary
@@ -35,8 +40,7 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 | Battle move → Main → Magic/Item → Target or confirmation | [Battle decision and target](#from-entry-to-committed-action) · [Target layout](#showing-range-and-choosing-a-target) | F4 (`--battle`): move Down, wait for delivery, Confirm Main, then H → MEND → GUARD A. Back from Target returns to the spell; execute for a production recovery scene. Main also exposes Attack, Item and Stay; connected action families have their own [decision evidence](battle-interaction-baseline.md#production-f4f8f9-contract). | Check cyan move vs warm target marks, acting vs recipient card, unavailable reasons, selected row and fixed footer. On Back, preserve the preview stop and the relevant row. |
 | Inspection cursor → unit details or empty ground → Options → Member, Map, Speed or Quit | [Viewing the battlefield](#viewing-the-battlefield) | F8 (`--inspect`) starts on the acting unit; Confirm an occupied cell for details or an empty cell for Options. For Member, switch panes and inspect a slot, then Back twice to the cursor. The [large package](battle-ui-composition.md#reproduce-the-native-member-layout) adds long names and roster pressure. Options Save eligibility remains [host-owned](host-ui.md#access-through-the-finite-demo). | Compare world and detail cards, movement field, Map legend, member conditions, all four slot rows and retained cursor after cover or Back. |
 | Playback → result or outcome → next input | [Presentation and outcome](#presentation-outcome-and-usable-return) | F4 MEND covers recovery playback. F9 outcome picker or `--results` / `--defeat` / `--retreat`: advance the before-battle message, confirm a stop, then Attack / Stay / Magic → EGRESS respectively. Read through actual results and resume field movement. [Connected playback and outcome evidence](battle-scenes.md#production-playback-and-result-layout) covers different content. | Keep action cards, artwork and current message distinct; read reward/defeat/retreat text before control changes. |
-| System Menu → Settings → category / Help / Change controls | [Host layout](#7-host-menu-settings-save-and-recovery) · [Control editing](input-remapping.md#current-production-boundary) | F10 (`--system`) boots the authored field when opened without a session. With an eligible battle or field loaded, F10 uses that caller. Open Settings → Controls → Help or Change controls → Accelerate → Keyboard → Capture/Review; Back or Apply at the root. The Witch has its own Settings entry in F1. | Compare focus and draft values, full binding names, reader vs fixed actions, muted Apply reason and retained caller on return. Preview preferences are in memory. |
-| Host Save/overwrite, Quit, backup and window recovery | [Host layout](#7-host-menu-settings-save-and-recovery) · [Host admission](host-ui.md#access-through-the-finite-demo) | F10 on the authored field shows the Save refusal and supports Quit confirmation. For admitted Save and return/quit, cold Continue, backup and undersized-window recovery, use the [ordinary host cases](host-ui.md#reproduction-and-finite-evidence). The [dedicated native-client demo](host-ui.md#dedicated-numbered-save-and-native-recovery-demo) is planned. | Keep the continuation destination, options and reasons legible. Recovery hides covered pages and restores their selection when the gameplay client is supported again. |
+| System Menu, Settings and save recovery | [System](host-ui.md#system-menu) · [Settings and categories](host-ui.md#settings) · [Help](host-ui.md#controls-help) · [Binding editor](host-ui.md#change-controls) · [History and write prompts](host-ui.md#numbered-save-history) · [Load warning](host-ui.md#in-game-load-warning) · [Backup](host-ui.md#recover-backup) · [Quit](host-ui.md#quit) · [Window recovery](host-ui.md#window-recovery) | Implemented on admitted callers. [Host methods](../verification/host.md#choose-verification-by-changed-host-behavior) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 
 **Confirmed, bounded preview navigation:** at 1600×900, F2 delivered two field text waits
 before walking resumed. Starting directly in F10 reached Menu with Save unavailable and Confirm
@@ -120,11 +124,8 @@ art and field recovery. Ordinary desktop and physical-device comfort remain **Un
 
 ### Numbered saves and native window recovery
 
-Use the [dedicated Main sample](host-ui.md#dedicated-numbered-save-and-native-recovery-demo)
-to open Witch Continue or field Save with disposable numbered history. The review opens page 2
-at damaged slot 7, then exercises the backup offer or protected-write reason. For resize, keep
-field Save on page 2 and shrink the native client. Quit Cancel and Restore Window return to the
-covered selection. Scaling the F1–F10 preview leaves its internal client fixed.
+See the [ordinary Main sample](../verification/host.md#numbered-save-main-state-and-input-checks)
+and its [bounded native result](../evidence/host-verification-records.md#numbered-save-main-state-and-input-checks).
 
 ### Preview gaps and targeted follow-ups
 
@@ -220,7 +221,7 @@ and human reading comfort remain with the [play review](../evidence/opening-loop
 | Party and items | Member and Item opened from the field list and Back restored the Item row. The status sheet's operation hint now uses 24px. Inventory keeps four positions. Original 16×24 and mounted HD 64×96 identity textures occupy the same 48×72 field slot. The system action is disabled while Party owns input. [Member and item sheets](field-and-shop.md#current-composition) |
 | Shop and Church | Ribble Continue reached two actual counters with Talk, speed and Adventure enclosed. The controlled Galam merchant exposed Buy/Sell, Repair refusal, member, slot, quote, result and Back. The same mapped hint measured 24px throughout. The Church list retained focus on refusal, Record completed the caller, and the shared Save host returned to field. [Shop phases](field-and-shop.md#reading-input-and-return) · [Church caller](#10-production-church-and-battle-command-lists) |
 | Battle | At native 1080p the acting and target headers begin at (1328,112). Free inspection places the unit/ground card at (1328,238) in the observed Battle01 position. The overview and right-side close-up card clear the host entry. [Menu clearance and input](#reproduce-gameplay-menu-clearance) |
-| Host layers and save recovery | Menu opens on Resume and Back restores the caller. Field cues retire during host cover. Church Record and title Continue exercise the shared slots. The 24px primary failure and translation notice scroll above fixed Cancel/Recover Backup buttons. [1080p slot recovery and overwrite](host-ui.md#slot-recovery-and-overwrite-at-1080p) |
+| Host layers and save recovery | [Earlier controls audit record](../evidence/host-verification-records.md#earlier-production-controls-audit) · [Current host specification](host-ui.md#system-menu) · [Current verification](../verification/host.md#numbered-save-main-state-and-input-checks) |
 | Settings reset footer | Root shows Apply and Reset all settings; Display, Gameplay aids, Controls, Debug and Battle Speed show Reset this page outside the scrolling choices. The dedicated F1 preview was visually inspected in EN/zh at 1920×1080, including keyboard H and pad north captions. Controls reset stages bindings/convention; installed hints remain active until Apply. Capture/review/Help and read-only boundaries use the ordinary host. [Scope, direct observations and retained failures](input-remapping.md#reset-footer-2290) |
 
 Physical controller legends, desktop DPI and reading comfort remain **Unknown** under [human play review](../verification/host.md#later-physical-focus-human-checklist-1456).
@@ -572,56 +573,11 @@ through their [connected routes](../application/caravan-services-design.md#curre
 
 ## 7. Host Menu, Settings, Save and recovery
 
-The [implemented F10 host layout and finite observations](host-ui.md) apply this design to the
-ordinary Menu, preferences/help, shared slots and window recovery. Its access table retains the
-existing per-phase settings and save predicates; headless evidence does not imply desktop or human
-visual acceptance.
+See the system-family entry in the [scene index](#scenes-in-the-playable-demo).
 
-#### Standalone buttons and grouped rows
-
-The title Start, Witch choices, name actions, opening Skip, gameplay Menu, inspection Back,
-save confirmation actions, and Settings/Help footers use a single 1px gold edge. System Menu,
-numbered slot rows and scrolling settings choices share their container's outer ornament.
-Exploration service lists and battle Main/inspection Options keep their existing custom row
-presenters. Battle Main encloses all four actions in one panel.
-
-**Confirmed:** in the dedicated [DesignPreview](../../game/probes/previews/README.md) at
-1600×900, F1 → Start → skip greeting showed thin individual outlines on the Witch actions.
-Hovering Settings brightened its blue fill. Holding the left button darkened it and turned its text
-gold. Release opened Settings. With longer English and Chinese New Game captions supplied
-in memory, both wrapped to two lines inside the outline, clear of the selection marker.
-New Game → empty slot → type eight Latin letters showed a dimmed Use Name beside an enabled Back
-and the seven-character limit above them. F10 on the authored field showed muted Save/Load
-rows and reasons inside one outer frame. The selected Settings row uses the same 2px focus outline as the footer actions.
-
-At 1920×1080 the English and Chinese Settings root and Controls pages kept the selected
-reset footer's outline and marker clear of the label and hints. Reproduce these pages using
-the [settings preview case](input-remapping.md) or navigate from
-F1 Settings. A separate ordinary-window input check skipped the opening, opened Witch Settings
-and returned to the Witch. **Unknown:** player approval and physical-controller reading comfort.
-
-The right-top Menu remains an unmistakable host entry with its own safe region. Its centered 800px
-menu groups the current Journey and Session actions. Cancel or Menu resumes play. Use the shared square
-surface treatment and ≥64px rows. Existing unavailable rows keep their explanatory text even
-when directional navigation skips them. Do not add a second persistent toolbar.
-
-| Page / state | Normal and focused composition | Unavailable, long, covered and return states |
-| --- | --- | --- |
-| Menu | Settings receives initial focus. Journey and Session are quiet group headings. Selected action uses marker/outline plus gold. | Save, Settings and New Game retain their real access predicates. Longer reasons wrap. Mapped Cancel, right-click or Menu resumes the retained gameplay phase after release. |
-| Settings / help | Current preference label, value and description are aligned; the root Apply action sits outside the reading/scroll area. Focus identifies the edited control. | Apply publishes the draft. Cancel returns through the current page. Controls → Change controls keeps capture and review in the shared draft; Help reads installed bindings. An incomplete draft keeps Apply unavailable with its reason. Long bilingual help scrolls. Return to the originating host page without applying on Cancel. |
-| Save slots / overwrite | Paged numbered history with clear focus, full continuation destination and the new-slot action when offered. Overwrite is a separate consequence panel, Cancel initially selected. | Unavailable location is a reason, not a disabled-looking successful save. Wrap occupant/date/location/error text; keep Retry/Back where legal. Back from confirmation → slots → Menu for that origin; Church entry follows its completed-caller route. |
-| Continue / backup recovery | Name the actual primary failure and the offered backup; recover only through the existing explicit choice. | Never label corrupt primary as Empty or silently load backup. Preserve the failure detail and safe Back. Loaded state, not UI recollection, determines the resulting world. |
-| Quit / session replacement | Quit shows the clean/dirty consequence with Cancel initially selected. The replacement menu opens on Settings and also offers New Game. | Long warnings fit before action rows; no destructive click-through. Cancel returns to the origin, including recovery if it owned entry. |
-| Undersized-window recovery | Recovery is the sole visible host action owner; offer the current legal restore/fullscreen/quit actions. | A physical client narrower than 1600px or shorter than 900px pauses gameplay and hides covered pages. Returning to a supported size restores the same host page and selection. At 1600×900, gameplay scales the 1920×1080 logical canvas. |
-
-Keep the current [system Menu](presentation.md#system-menu-agreement-1518),
-[preferences](presentation.md#basic-preferences-agreement),
-[Save/Quit](presentation.md#gameplay-save-and-quit-windows-1450) and
-[window recovery](presentation.md#window-support-and-recovery-1455) authorities.
-The [implemented battle Save/Continue contract](../application/battle-save-and-continue.md#implemented-ordinary-host-boundary-c)
-supplies admitted settled-Movement eligibility, Save and return / Save and Quit with shared history,
-battle destination labels and fresh-process continuation. The [host observation](host-ui.md#reproduction-and-finite-evidence) covers a real save and fresh-process Continue at the saved actor.
-The current user slot and backup must never be a design-validation fixture.
+<a id="standalone-buttons-and-grouped-rows"></a>
+See the [shared components](ui-design-language.md#components) and the
+[earlier preview observations](../evidence/host-verification-records.md#standalone-buttons-and-grouped-rows).
 
 ## 8. Battle: one complete decision, then its consequences
 
