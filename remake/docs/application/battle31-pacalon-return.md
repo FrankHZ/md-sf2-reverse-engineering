@@ -97,6 +97,15 @@ the `Battle31`/`PostVoyageGuidanceTests` filtered SDK invocation, and the clean 
 The task's `prepare.py`, `sdk.py`, native generator/driver and immutable per-attempt receipts retain
 the exact local operands; the PR records final Git identity and actual CI scope.
 
+The default plan includes `public-core` because the path policy file is shared. Its only change is
+the exact Battle31 product-producer registration, with no research/harness semantics; the authorized
+`--scope engine` plan therefore applies. It selects engine-unit, adapter-build, research-public,
+private-admission-build, live-inspection-build and h4-comparison-build. Those direct local checks
+passed; no H4 comparison or live attachment ran. Live-inspection initially failed offline restore
+with NU1100 for `Microsoft.Diagnostics.Runtime`4.2.751201. All27 missing locked transitive packages
+were found in an existing lane and copied independently (76,661,803 B), then that build alone passed.
+The failed restore is retained. No normal/full research suite or additional full engine run followed.
+
 Preparation failures before any candidate write (non-numeric voyage map selection and missing
 `ms_Empty` registration), the corrected field-death allowlists, compile-time test/guidance mistakes,
 and the wrong terminal-before-poison expectation remain in distinct task logs. They are not silently
