@@ -314,7 +314,7 @@ The registered Map26 Church visit from (4,36), Up, showed the Chinese Church com
 and Raise refusal before continuing to Caravan. The later observation-only combined Church
 footer adjustment was compiled after the rendered-label checks. The separate #2552 Caravan
 footer failure and follow-up stay under the
-[combined typography route](../godot/field-and-shop.md#two-role-typography-observation-2457).
+[Caravan reading record](#caravan-preview-and-reading-records).
 **Unknown** in this typography slice are eligible paid Church treatment, stocked Deals,
 successful Repair, additional variants, human readability, desktop DPI and physical controls.
 [Versioned recipe at `3d166808`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3d16680893c3e8e24935af16a76bd60b9e00aa52/remake/docs/godot/field-and-shop.md#two-role-typography-observation-2457) ·
@@ -362,6 +362,144 @@ buyback remain **Unknown**. The registered private runner is the versioned `issu
 handoff, including its #1955 helper dependencies.
 [Reviewed recipe at `447587fc`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/447587fc7da639ada4044f632daa6131fbc14749/remake/docs/godot/field-and-shop.md#hassan-deals-and-cold-continue) ·
 [#1972 exact checks and failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1972)
+
+## Caravan formation and caller records
+
+**Confirmed, bounded #1870.** The accepted #1877 candidate exercised real Map22 and Map26 NPCs in
+both languages, including Join, Purge, dead-reserve decline and accept, leader refusal,
+empty reserve, nested Back and held Confirm. Depot and Item refusals were part of this earlier
+formation-only candidate. After the final Purge of Peter, only active flag 39 was absent and
+the complete resources stayed with the party. The eleven deployed members entered Battle23 via
+the real cave/confrontation. Peter's resources persisted without a battle position. Cold field
+and battle Continue → Save matched complete decoded records in both languages, and the old
+Battle19 save round-tripped. Field movement and battle Stay resumed.
+
+The registered `handoffs/issue1870` bundle used fresh samples from Map26 (11,36), Up, with Peter
+in reserve, alongside `floor-*` and `desktop-*` siblings. The bundle's historical PowerShell 7
+`Play.ps1` modes were `formation`, `cold` and `exercise`, with a versioned `Rebuild.py` recipe.
+The exact arguments and retained `issue1864` seed ancestry are in the pinned agreement and its
+named input owners. Access depends on the retained compatible inputs and wrapper.
+Early admission, localization and source-copy attempts failed and are retained in the original
+handoff. Native exit status was recorded separately from state evidence. #1716 ObjectDB exit
+warnings remain and clean native shutdown is **Unknown**. The later readability-only correction
+reused the earlier runtime receipts and reran the affected behavior tests and adapter checks.
+[Exact historical recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3a42f0a41d930f72330503afe4d05222baf4ab66/remake/docs/application/caravan-services-design.md#current-formation-implementation) ·
+[#1877 results and exact-head CI](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1877)
+
+The original formation observation used twelve joined members. Full-party Relief and both F70
+portraits had controlled engine evidence there. Later, English Eric relieved Sarah and Chinese
+Karna relieved Peter through the aligned overworld caller. The ordinary witness restored music,
+following and walking, and an English branch carried Eric into and through Battle19. The
+separate older NPC witnesses retain their formation histories. Native F70-set/Astral traversal
+remains **Unknown**. [Creed witness and failures](../application/creed-recruitment.md#resources-and-verification) ·
+[Save and engine audit](creed-stage1-engine-save-audit.md)
+
+The original static design was inspected at `726da800a843a9af0bc951d6b83fd5d5ae0ee8df` and formation
+consumed the accepted Battle23 base `84a08691384a88f69fa4e85f9f52e8655f6e03d3`. The pinned
+upstream source and existing H2 fixtures were reviewed without a new ROM read or emulator run.
+The old source recipe names `common-menus`, `common-stats` and `field-item-effects`. Original hardware
+transaction/save behavior remains **Unknown**.
+[Original provenance route](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3a42f0a41d930f72330503afe4d05222baf4ab66/remake/docs/application/caravan-services-design.md#acceptance-and-reproduction-boundary) ·
+[Current service checks](../verification/field-programs.md#caravan-service-observation)
+
+## Caravan Depot records
+
+**Confirmed, bounded #1871.** The bilingual ordinary Map22/26 runs moved naturally held gear and
+herbs, including Bowie's Wooden Sword, free-space retrieval, cancellation before full-pack
+exchange, a committed exchange and reserve Peter's transfers. They inspected the weapon and
+cancelled then confirmed common-item Drop. Map22 purged and later restored Peter. The Map26
+weapon in storage survived field Save, Church Raise and cave/Battle23. Ordinary English victory
+and defeat and Chinese paid EGRESS retained it through their separate returns. Each cold-loaded
+and revisited the NPC for Look. Complete decoded field and battle data survived Save/Continue.
+The old field-v1 and Battle19 battle-v2 input gained only empty Depot. A controlled null-depot slot
+refused with its source bytes intact. Duplicate indices, 63→64, 65th refusal, full-Depot exchange,
+curse, rare saturation and controlled outcome coverage used engine behavior cases.
+
+The registered `handoffs/issue1871` inputs reused the #1870 world and catalogs. The historical
+`Play.ps1` recipe uses `journey`, `cold`, `exercise` and `return` in fresh samples. Exact seeds
+include the field, battle, victory, EGRESS and defeat descendants. The retained rebuild recipe
+mounts its compatible Debug adapter and imported PO data. The completed local aggregate reported
+2593 pass / 107 fail / 45 skip. After fixing the authored optional-field omission, the focused
+rerun reported 274 pass / 6 fail / 1 skip. The six failures concerned collection-reference
+assertions. The corrected owning selection passed 50 and the final Caravan selection passed 67.
+Tactical defeats and inherited native finalizer faults remain separate from observer success.
+[Exact historical recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3a42f0a41d930f72330503afe4d05222baf4ab66/remake/docs/application/caravan-services-design.md#current-depot-implementation) ·
+[#1878 results and exact-head CI](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1878)
+
+Later Look observations read Power Ring's eligible members and 2,250 gold valuation and the
+Chirrup Sandals' bilingual step-sound note. The Sandals use the controlled Map26 checkpoint with
+ordinary custody from the real prison acquisition.
+[Ring appraisal](../domain/ring-equipment-design.md#implemented-behavior-and-ordinary-input) ·
+[Sandals Deposit / Look / Retrieve](../content/special-equipment-reach.md#controlled-depot-ui)
+
+## Caravan Item records
+
+**Confirmed, bounded #1872.** Ordinary Map22/26 input in both languages exercised full-pack
+self-Give, cross-member exchange and cancellation, Equip, nonusable and then-unsupported
+Brave Apple feedback, target cancellation, Drop cancellation/commit and source text 10. The
+Map26 route kept nonempty Depot through paid Church recovery, cave entry and Battle23. Complete
+cold saves matched in both languages and ordinary Stay reached the next actor. Supported old
+inputs retained all data and gained only empty Depot. A separate ordinary Field regression
+kept the item on no-effect Use and exercised full self-exchange, Equip, Save and walking.
+Antidote and curse cases used controlled actual-engine inputs. The earlier Depot's natural
+victory, defeat and EGRESS remained separate evidence.
+
+The original Jaha pack `[161,19,127,127]` also supported a bilingual correction route. The
+Caravan gave the axe to Peter, received Bowie's Healing Seed and refused ring Use. Ordinary Field
+then exercised no-effect Seed Use and gave it back. Ring 19, other resources and the complete
+cold save were retained. Greeting/return ticks can advance RNG. Those comparisons separated
+tick and command observations and retained the actual saved seeds.
+
+The registered `handoffs/issue1872` reused #1870 input and #1871 slots. The pinned
+`correction/Play.ps1` recipes, their comparison scripts and seed inputs are in the versioned
+owner. Earlier receipts stay in `player/`. The original `en-items01` failure and earlier completed
+aggregate and native results remain in the handoff. The final correction had 81 passing
+affected Field/Caravan tests with one inherited skip, then 13 focused carry-policy cases.
+The recorded bilingual connected/cold-save check set counted 224 passes, plus 71 on the direct
+ring route. #1716 ObjectDB clean exit remains **Unknown**.
+[Exact historical recipes](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3a42f0a41d930f72330503afe4d05222baf4ab66/remake/docs/application/caravan-services-design.md#current-item-implementation) ·
+[#1879 results and exact-head CI](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1879)
+
+Later growth items, ring equipment and Fairy Powder use have their own reached witnesses.
+[Growth observations](../domain/permanent-growth-items-design.md#ordinary-input-observations) ·
+[Ring observations](../domain/ring-equipment-design.md#implemented-behavior-and-ordinary-input) ·
+[Pacalon Fairy Powder](../application/pacalon-first-visit.md#fairy-powder-use)
+
+## Caravan preview and reading records
+
+**Confirmed, dedicated 1600×900 preview.** #2219 used the #1870 Map26 approach with matched #2177
+world/scene/opening inputs. The historical #1870 world failed admission with
+`identity-icon-binding`. The admitted sample showed Peter's Join, Bowie protection, a Wooden
+Sword Deposit with its icon, Retrieve and Give cancellation, root focus and walking after source
+text 10. Save wrote only the preview slot. F7 restored the seed formation, packs and Depot and
+the seed bytes matched. Direct Chinese launch reached the localized root. Missing seed showed
+the named selection error and F2 recovered. The positive Chinese exit was 0 with an ObjectDB
+warning.
+[#2219 input and failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2219)
+
+#2222 checked Give, Retrieve and the Use target prompts and both full-pack exchange prompts in
+English and Chinese. The pack stayed beside the focused row, the scroll area cleared the wrapped
+footer, and Back from exchange kept the donor pack or stored item. The bounded Use target used
+Sarah's Brave Apple. F6 Buy retained its own recipient prompt/price and returned to stock on Esc.
+The first observer sampled before asynchronous Continue mounted the field, and two runs compared
+the wrong projection representation of map identity. Corrected observer and separate Use routes
+exited successfully without game errors.
+[#2222 exact candidate and retained failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2222) ·
+[Pinned preview recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3a42f0a41d930f72330503afe4d05222baf4ab66/remake/docs/godot/ui-scene-review.md#caravan-service-pages)
+
+**Confirmed, scoped #2552 on the earlier dual-size build.** The initial headless Map26 visit
+from (4,36), Up passed through Church and reached Caravan Join, Depot donor and Give with
+mounted 36/29 labels under Large text On.
+The Caravan root hint region allocated 1,377 units for 89 units of shaped text. The observer also
+sent Back once too often. The follow-up started at (11,36), Up, measured two lines in an 89-unit hint
+region and passed the phase-by-phase Give Back, preserved packs/custody, returned to walking and
+quit. The shared source recipe is pinned with its original input preferences and driver cases.
+Human reading comfort, desktop DPI and physical controls remain **Unknown** for this headless
+observation.
+[#2552 receipt and failure reasons](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2552) ·
+[Pinned reading recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3d16680893c3e8e24935af16a76bd60b9e00aa52/remake/docs/godot/field-and-shop.md#two-role-typography-observation-2457) ·
+[Church and Shop reading record](#church-and-shop-reading-size-record-2457) ·
+[Current Caravan observation](../verification/field-programs.md#caravan-service-observation)
 
 ## Held movement through a source zone
 
