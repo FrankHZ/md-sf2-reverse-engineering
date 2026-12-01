@@ -56,13 +56,14 @@ func form_geometry(name: String) -> void:
     check(panel != null and contained(panel.get_global_rect(),region),"entry form stays in right region: "+name)
     if panel == null: return
     check(not panel.get_global_rect().intersects(Rect2(160,92,1024,896)),"form does not cover Witch: "+name)
+    var body_size := SettingsNav.reading_size(host, 30, 36)
     for button in panel.find_children("*","Button",true,false):
         if button.is_visible_in_tree():
             if name == "SlotWindow" and host.find_child("SlotReading",true,false).is_ancestor_of(button):
                 check(button.get_theme_stylebox("normal") is StyleBoxFlat, "slot list shares the outer frame")
             else:
                 framed_action(button)
-            check(button.size.y >= 64 and button.get_theme_font_size("font_size") == 30,"readable action height and font")
+            check(button.size.y >= 64 and button.get_theme_font_size("font_size") == body_size,"readable action height and font")
             check(button.size.x <= 612,"wrapped action width inside column")
 
 func joy(button: JoyButton) -> void:
@@ -128,7 +129,7 @@ func _run() -> void:
     framed_action(start)
     check(start.find_child("FocusMarker",true,false).visible,"one selected marker")
     var hints := entry_view.find_child("EntryHint",true,false) as Label
-    check(contained(hints.get_global_rect(),Rect2(1216,64,640,952)) and hints.get_theme_font_size("font_size") == 24,"fixed entry hints fit without shrinking")
+    check(contained(hints.get_global_rect(),Rect2(1216,64,640,952)) and hints.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 36),"entry status fits its body size")
     await joy(JOY_BUTTON_DPAD_DOWN)
     check(entry_state().titleSelection == 1,"mapped pad moves entry focus")
     await joy(JOY_BUTTON_DPAD_UP)

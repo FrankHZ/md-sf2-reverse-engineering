@@ -42,11 +42,17 @@ public sealed partial class GameRoot
         owner.Surface = new Control { Name = "OpeningControls", Theme = UI.StoryTheme.CreateEntry(), MouseFilter = Control.MouseFilterEnum.Ignore };
         owner.Surface.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         owner.LoadingLabel = new Label { Text = GameText.Get("opening.loading"), Position = new(640, 460), Size = new(640, 100),
-            HorizontalAlignment = HorizontalAlignment.Center };
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         owner.Skip = new Button { Name = "OpeningSkip", Text = GameText.Get("opening.skip", _input!.CompactHint(GameAction.Equipment)),
-            Position = new(1510, 32), Size = new(370, 64), Theme = UI.StoryTheme.CreateEntry(),
+            Position = new(1510, 32), Size = new(370, 64),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
             FocusMode = Control.FocusModeEnum.None, MouseFilter = Control.MouseFilterEnum.Ignore };
         owner.Surface.AddChild(owner.LoadingLabel); owner.Surface.AddChild(owner.Skip); _hostUi.AddChild(owner.Surface);
+        UI.ReadingSize.Follow(owner.Surface, large =>
+        {
+            UI.StoryTheme.ConfigureEntryReading(owner.Surface.Theme, large);
+            ArrangeOpeningSkip(owner, large);
+        });
         owner.Pointer.Suspend(); DisarmInput();
         owner.Loading = Task.Run(() => OpeningSequenceReader.Read(selected, _openingAct));
         // Cancelled owners have no Godot continuation. Observe faults even after disposal.
@@ -56,7 +62,18 @@ public sealed partial class GameRoot
 
     private void RefreshOpeningHints()
     {
-        if (_opening is { } owner) owner.Skip.Text = GameText.Get("opening.skip", _input!.CompactHint(GameAction.Equipment));
+        if (_opening is not { } owner) return;
+        owner.Skip.Text = GameText.Get("opening.skip", _input!.CompactHint(GameAction.Equipment));
+        ArrangeOpeningSkip(owner, LargeTextEnabled);
+    }
+
+    private static void ArrangeOpeningSkip(OpeningOwner owner, bool large)
+    {
+        // Preserve the right inset and give editing/remapping room to wrap the active caption.
+        int width = large ? 600 : 370;
+        owner.Skip.CustomMaximumSize = new(width, -1);
+        owner.Skip.Position = new(1880 - width, 32);
+        owner.Skip.Size = new(width, 64);
     }
 
     private void ProcessOpening()
@@ -124,7 +141,8 @@ public sealed partial class GameRoot
         {
             // A bounded visible diagnostic retains the usable title and its ordinary actions.
             var label = new Label { Name = "OpeningDiagnostic", Text = GameText.Get("opening.failed"),
-                Position = new(320, 24), Size = new(1280, 80), HorizontalAlignment = HorizontalAlignment.Center,
+                Position = new(320, 24), Size = new(1280, 80), AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 MouseFilter = Control.MouseFilterEnum.Ignore };
             _entry!.AddChild(label);
         }

@@ -35,8 +35,10 @@ tracked player outside the restored window. The menu keeps its pause and return 
 
 The standalone gameplay Menu keeps compact symmetric padding. It shares the square normal, hover,
 pressed, disabled and focus style boxes with the entry family. Journey rows separately reserve
-space for their focus marker. Native binding tooltips use the square reading panel and 24px type,
-including the popup created on hover over Menu. The field footer retires on host cover.
+space for their focus marker. The Menu caption uses 36 in Large text On and 24 in Off.
+Its square tooltip uses the 29-unit binding role On. When pad admission is unavailable,
+the tooltip includes the 36-unit refusal and its recovery directions. The field footer
+retires on host cover.
 [Production observation](ui-scene-review.md#production-controls-audit)
 
 The centered Menu uses the existing square entry theme, an 800px capped width, at least 64px
@@ -140,6 +142,90 @@ scene's graphics publication has no retired close-up bindings to reload.
 The [battle presenter](battle-ui-composition.md#battle-animations-setting-2439)
 owns the action boundary and board feedback.
 
+## Entry and host reading sizes (#2457)
+
+This High-rigor slice applies the two reading roles to the ordinary title, Witch and
+opening controls, name and slot presenters, Persistent Menu, System, Settings, Controls Help
+and Window Recovery. The installed setting drives the role sizes. Settings drafts preview
+the selected value in the row and Apply updates the live themes. Existing entry geometry
+and the native canvas-fit policy control placement.
+
+Information and actions use 36 logical units with Large text On. This includes the opening
+status and error, difficulty and loading status under the Witch choices, name and validation,
+slot details and consequences, System groups and disabled reasons, preference values and
+binding summaries, the Help topic and page actions, and the recovery dimensions and choices.
+Gestures and reading instructions use 29. Help places installed gestures on their own lines
+below the descriptions. Settings keeps details and diagnostics in their own scroll pane so
+long messages leave the action footer reachable. Action captions that include a binding,
+such as Start and Reset, use the action's body size. The artwork has its own inventory.
+[Coverage and remaining owners](ui-scene-review.md#typography-coverage-2457)
+
+### Reproduce the native observations
+
+Use the Debug adapter, the current game's four-role private-media selection, and the
+existing unshown Windows desktop runner with Dummy audio. Select a distinct, external
+disposable save location and a fresh ignored output file for each observation. The production
+probe uses ordinary InputMap actions and reports size from the native display server and the
+current viewport. Pass it as the Godot script. [Debug environment](../verification/debug-port.md#development-default) · [Tracked probe](../../game/probes/host_ui_observation.gd)
+
+```powershell
+& $env:GODOT_BIN --path remake/game --audio-driver Dummy --max-fps 120 --script res://probes/host_ui_observation.gd --log-file $godotLog @startArgs
+```
+
+Set `SF2_HOST_UI_OUTPUT` to the ignored JSON receipt and `SF2_HOST_UI_CASE` to one of the
+cases below. `SF2_SAVE_ROOT` selects the external save directory. `SF2_SAVE_NAMESPACE` starts with
+`issue2457-`. Preferences are ordinary editable `input.json` files with `formatVersion` 1,
+language en or zh-CN, `largeText` true, `runInBackground` true, `reducedFlash` true, `textMode`
+instant and `charactersPerSecond` 77. Turn on `showDebugDiagnostics` for the System case.
+
+| Case | Fixture and exercised boundary |
+| --- | --- |
+| `reading-entry` | English and empty slots. Use ordinary startup with no custom arguments. Skip to title, read the Witch greeting and choose New Game. Back from the editor and confirm a new disposable slot. |
+| `reading-slot-history` | Simplified Chinese. Copy the English case's production-written slot 1 into a fresh namespace and write a malformed disposable `slot2.json` beside it. Use ordinary startup. Cancel the named slot 1 overwrite, open the protected slot 2 refusal, then open the corrupt slot from Witch Continue. Compare both files before and after. |
+| `reading-host` | Use the English diagnostics preference and pass the `--private-campaign-start` option with the tracked showcase fixture. Enter System through the persistent Menu button. Visit diagnostics, Help, keyboard binding capture and review, and root Reset. Cancel the reset, Apply Off and On, and open undersized-window recovery and its Quit panel before restoring Settings. The controlled field presents a Save refusal. |
+| `reading-cold` | Reuse the System namespace after Apply On. Point `SF2_PRIVATE_OPENING_CONTENT` at an ignored file containing an empty JSON object to trigger the production opening diagnostic. Enter the Witch's Settings normally and read the cold-loaded preference. |
+
+For the System case pass the user-argument delimiter before the startup option. The
+controlled start is [slade-join.json](../../tools/showcase_starts/slade-join.json).
+
+### Observed and remaining coverage
+
+**Confirmed, bounded native.** English New Game published a disposable slot. Simplified
+Chinese named the existing slot and showed its overwrite consequence, then exposed the
+protected write and damaged Continue details without changing either file. The malformed
+opening selection showed the diagnostic at 36 and allowed entry to Settings with the saved
+On preference. The System receipt records the disabled Save reason at 36, 36-unit menu
+actions, 29-unit Help gestures, Help Next pointer picking, Back to its launching row and
+keyboard capture through Review. Cancel preserved the preferences byte for byte. Held Apply
+published one draft and returned to System. Off yielded 30 on the System action and the
+remounted Settings read Off. Apply On and the next cold launch read On. Recovery and Quit
+preserved Settings focus on return.
+
+| Actual native client | Internal viewport | Settings panel on first process frame after resize |
+| --- | --- | --- |
+| 1920×1080 | 1920×1080 | (480, 80), 960×920 |
+| 1600×900 | 1920×1080 | (480, 80), 960×920 |
+| 3800×2100 | 3800×2100 | (1420, 590), 960×920 |
+| 2560×1080 | 2560×1080 | (800, 80), 960×920 |
+
+Display & text retained focus across the resizes and the final window transformed the
+synthetic pointer to the actual row. The resolved fonts covered the glyphs in all sampled nonempty captions and the controls
+met their measured minimum sizes. Settings and Help readers and action/hint regions
+remained disjoint in the sampled layouts. The 1280×720 recovery client used a 1920×1080
+logical viewport.
+
+The first Chinese check stopped after the observer sent a key press without its release.
+The focused rerun passed with a balanced input. The first System case used a controlled
+start missing its version, boundary and text settings. The declared showcase fixture
+reached the loaded field. That receipt passed the System, Settings, Help and recovery
+assertions and recorded two failures from the additional assumption that this field was
+eligible for Save. The refusal was visible and used body typography. Gameplay Save and
+overwrite handling use the established numbered-save observation and the same slot
+presenter. Backup recovery, additional settings and binding subpages, non-default tooltip
+reasons and unusual rebindings are statically routed to the roles. Human readability,
+physical pointer input and hardware DPI behavior remain **Unknown**. [Numbered-save observation](#numbered-save-location-observation-2477)
+
+
 ## Access through the finite demo
 
 System Menu now includes Load between Save and Settings. Settings remains the initial selection.
@@ -214,6 +300,7 @@ consequence stays at 30px and names the slot and what becomes its backup.
 
 Run the [slot reading observation](../../game/probes/save_recovery_reading_observation.gd)
 with the existing Debug adapter, matched product content, default bindings and instant zh-CN text.
+Set `largeText` to `false` for this probe's historical standard-size assertions.
 Prepare the source in a disposable validation namespace by saving twice to slot 1 on the settled
 Ribble field. This produces a current-recipe primary and backup through the actual Save host.
 Use a **new** `issue1769-*` namespace beneath the configured external validation root for each case.

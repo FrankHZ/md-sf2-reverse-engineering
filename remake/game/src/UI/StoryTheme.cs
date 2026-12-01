@@ -61,6 +61,12 @@ internal static class StoryTheme
         theme.SetColor("font_placeholder_color", "LineEdit", new("a7b9cf"));
         return theme;
     }
+    internal static void ConfigureEntryReading(Theme theme, bool large, bool tooltipIsBody = false)
+    {
+        ReadingSize.Configure(theme, large, bodyLabels: true);
+        theme.SetFontSize("font_size", "TooltipLabel", !large ? HintSize : tooltipIsBody ? LargeBodySize : LargeHintSize);
+    }
+
     internal static void Select(Button button, bool selected)
     {
         button.ThemeTypeVariation = selected ? "EntrySelectedButton" : "";

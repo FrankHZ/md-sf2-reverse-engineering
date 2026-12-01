@@ -115,10 +115,18 @@ public sealed partial class GameRoot
         _entry?.RefreshInputHints(); _slots?.RefreshInputHints();
         _systemMenu?.RefreshInputHints(); _settings?.RefreshInputHints();
         _windowRecovery?.RefreshInputHints(); _windowQuit?.RefreshInputHints();
-        if (_menuButton is not null)
-            _menuButton.TooltipText = _input!.CompactHint(GameAction.Menu) +
-                (_input.MenuPadAvailable ? "" : "\n" + GameText.Get("system.no-pad"));
+        RefreshPersistentMenuHint();
         _battle?.RefreshInputHints();
+    }
+
+    private void RefreshPersistentMenuHint()
+    {
+        if (_menuButton is null || _input is null) return;
+        bool padUnavailable = !_input.MenuPadAvailable;
+        UI.StoryTheme.ConfigureEntryReading(_menuButton.Theme, LargeTextEnabled, tooltipIsBody: padUnavailable);
+        _menuButton.AddThemeFontSizeOverride("font_size", LargeTextEnabled ? UI.StoryTheme.LargeBodySize : UI.StoryTheme.HintSize);
+        _menuButton.TooltipText = _input.CompactHint(GameAction.Menu) +
+            (padUnavailable ? "\n" + GameText.Get("system.no-pad") : "");
     }
 
     private bool BattleSettingsAvailable => _entry is null && _systemMenu is not null && _session is { } session &&
