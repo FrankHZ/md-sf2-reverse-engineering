@@ -114,6 +114,9 @@ def raft_placement(compiler, args, tail):
 
 
 def scene_operation(compiler, op, args):
+    if op == "fly":
+        return [{"op": "entity-layer", "entity": compiler.entity(args[0]),
+                 "layer": 16 if compiler.number(args[1]) != 0 else 0}]
     if op == "setSize":
         return [
             {

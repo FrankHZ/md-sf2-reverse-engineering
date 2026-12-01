@@ -944,6 +944,7 @@ class OriginalPrograms:
                 "stepEvent",
                 "setDest",
                 "setBlocks",
+                "fly",
             ):
                 result.extend(scene_operation(self, op, args))
             elif op in (

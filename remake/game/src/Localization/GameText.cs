@@ -215,7 +215,7 @@ internal static partial class GameText
         if (string.IsNullOrEmpty(path)) { _overlayError = "overlay-unavailable"; return; }
         try
         {
-            if (!System.IO.Path.IsPathFullyQualified(path) || new System.IO.FileInfo(path).Length > 256 * 1024) throw new ArgumentException();
+            if (!System.IO.Path.IsPathFullyQualified(path) || new System.IO.FileInfo(path).Length > 512 * 1024) throw new ArgumentException();
             var admission = DisplayCatalogReader.Read(System.IO.File.ReadAllBytes(path), source);
             _overlay = admission.Catalog; _overlayError = admission.Error;
             DisplayNames.Bind(source, _overlay);

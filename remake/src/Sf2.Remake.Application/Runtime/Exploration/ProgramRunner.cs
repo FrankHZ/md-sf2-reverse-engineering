@@ -610,6 +610,11 @@ internal static class ProgramRunner
                         active = new ActiveExploration(current.Exploration!.WithEntity(faced)); break;
                     case SetEntityPriority priority:
                         active = EditEntity(current, priority.Entity, entity => entity with { Priority = priority.Value }); break;
+                    case SetEntityLayer layer:
+                        if (layer.Layer is not (0 or 16))
+                            throw new BattleRuleException("entity-layer", "program.layer", true);
+                        active = EditEntity(current, layer.Entity, entity => entity with
+                            { Motion = entity.Motion with { Layer = layer.Layer } }); break;
                     case SetMapEntityAnimation animation:
                         active = EditEntity(current, animation.Entity, entity => entity with
                             { Motion = entity.Motion with { AnimationCounter = animation.Counter } }); break;

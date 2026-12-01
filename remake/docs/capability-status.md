@@ -13,6 +13,8 @@ admission**, **controlled native acceptance**, and **natural human play** are ne
 > changes; record single-run receipts and failures in the owning feature document or PR handoff. Do
 > not append chronological per-slice agreements to this entry.
 
+The [rain-return prerequisite](application/battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573) adds real F530 Map2/15/36 visits and Skreech in an unselected candidate. Managed behavior, catalog admission and three native Church Save/cold Continue gameplay pairs pass. Castle cold Quit fails under [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577); independent acceptance remains pending. Map1/Battle30/Taya and the formal selected endpoint are unchanged.
+
 ## Current Playable Frontier & Active Gaps
 
 - **Admitted connected campaign frontier (private local play / Windows candidate):** No hard

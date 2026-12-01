@@ -679,6 +679,11 @@ internal static class ExplorationContentReader
                 return new SetEntityFacing(new(Id(row, "entity")), (byte)Number(row, "facing", 0, 7),
                     row.TryGetProperty("refreshSprite", out _) && Boolean(row, "refreshSprite"));
             case "priority": Object(row, opcode, "op", "entity", "value"); return new SetEntityPriority(new(Id(row, "entity")), Boolean(row, "value"));
+            case "entity-layer":
+                Object(row, opcode, "op", "entity", "layer");
+                int layer = Number(row, "layer", 0, 16);
+                Require(layer is 0 or 16, "entity-layer", "program.layer");
+                return new SetEntityLayer(new(Id(row, "entity")), (byte)layer);
             case "entity-animation":
                 Object(row, opcode, "op", "entity", "counter");
                 return new SetMapEntityAnimation(new(Id(row, "entity")), (byte)Number(row, "counter", 0, 255));

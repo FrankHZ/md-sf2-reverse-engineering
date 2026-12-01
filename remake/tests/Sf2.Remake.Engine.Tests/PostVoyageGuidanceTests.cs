@@ -174,6 +174,22 @@ public sealed class PostVoyageGuidanceTests
         Assert.Equal(before.Exploration.Party.ThinkingSeed, restored.Current.Exploration.Party.ThinkingSeed);
     }
 
+    [Theory]
+    [InlineData(15, new[] { 530 }, "explore-rain-tristan", "rain-tristan-services")]
+    [InlineData(15, new[] { 530, 724 }, "explore-rain-tristan", "rain-tristan-square")]
+    [InlineData(15, new[] { 530, 724, 20 }, "explore-rain-tristan", "rain-tristan-square")]
+    [InlineData(15, new[] { 530, 724, 820 }, "explore-rain-tristan", "rain-tristan-services")]
+    [InlineData(2, new[] { 530, 529 }, "explore-rain-pacalon", "rain-pacalon-services")]
+    [InlineData(36, new[] { 530, 811 }, "explore-rain-pacalon", "rain-pacalon-services")]
+    public void RainVisitsUseAdmittedCapabilitiesAndSceneFlags(int map, int[] flags, string goal, string next)
+    {
+        var session = StartAt(CreateCampaign(5), Basis.Start, map, flags, new(12, 16));
+        Assert.Equal("guidance." + goal, session.QueryFieldGuidance()!.ObjectiveKey);
+        Assert.Equal("guidance." + next, session.QueryFieldGuidance()!.RouteKey);
+        var old = StartAt(CreateCampaign(4), Basis.Start, map, flags, new(12, 16));
+        Assert.Null(old.QueryFieldGuidance());
+    }
+
     internal static GameSession StartAt(ScenarioDefinition definition, BattleStartInput party,
         int map, int[] flags, MapPosition position)
     {
@@ -199,7 +215,8 @@ public sealed class PostVoyageGuidanceTests
         ExplorationMapDefinition Map(int id)
         {
             var layout = new WorkingMapLayout(new ushort[WorkingMapLayout.WordCount]);
-            int[] variants = id switch { 7 => [701, 805], 8 => [708], 10 => [722], 13 => [513], 14 => [458], 22 => [522], 33 => [784, 786], _ => [] };
+            int[] variants = id switch { 2 or 15 or 36 when northernChapters >= 5 => [530],
+                7 => [701, 805], 8 => [708], 10 => [722], 13 => [513], 14 => [458], 22 => [522], 33 => [784, 786], _ => [] };
             var variantsByFlag = variants.Select(flag => new MapSetupFlagVariant(new(flag.ToString()), new($"ms-map{id}-flag{flag}")));
             var setup = id is 35 or 47 or 48 or 50 or 71 ? null : new MapSetupRoute(new($"ms-map{id}"), variantsByFlag);
             var population = new ExplorationPopulation(1, 128, 0, []);
