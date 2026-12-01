@@ -40,6 +40,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | **Search, authored Yes/No and stopped field typography** | [Shared reader](../godot/presentation.md#shared-story-dialogue-agreement) | [Native field reader cases](#field-reader-reading-sizes-2457) | Body and decisions at 36, operation hints at 29, contained shaped glyphs, and the legal input return or stop for each case. |
 | **Scripted choice, Cancel skip and input handoff** | [Shared choice](../godot/presentation.md#scripted-yesno-choice) · [Skip contract](../application/dialogue-skip-design.md#current-coverage) | [Scripted choice](#scripted-yesno-choice) and [skip comparison](#skip-and-input-handoff) | Choice keeps its question and owns the next answer. Skip services the admitted segment and drains held input at the next owner's boundary. |
 | **Adventure, Field Member and field preparation** | [Field specification](../godot/field-and-shop.md#exploration-controls) · [Preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation) | [Field controls](#exploration-controls-and-adventure), [Field Member](#field-member-observation), [Prepare commands](#prepare-command-observation) or [field transactions](#field-preparation-input-and-transactions). | Keep pause and release, command availability, slot identities, and caller return. Require a fresh confirmation and revalidated commit. |
+| **Church and Shop pages, quotes and caller return** | [Church](../godot/field-and-shop.md#church-services) · [Shop](../godot/field-and-shop.md#shop-services) | [Church observation](#church-service-observation) · [Shop observation](#shop-service-observation) | Check active wait, focus and applicable fields, explicit revalidated payment, unchanged resources on refusal and the actual caller or Save return. |
 | **Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
 
@@ -458,8 +459,8 @@ slot, open Prepare, then Back to the same actor, pane and slot. F5 Supplies shar
 shop session and can show the unavailable Prepare result. See the
 [shared roster observation](../godot/battle-ui-composition.md#reproduce-the-shared-roster) for the
 14-member scroll/gesture case, and the
-[combined capacity and trade observation](../godot/field-and-shop.md#reproduce-four-slot-capacity-and-accounting)
-for the stress fixture that spans Member and Shop.
+[historical capacity and trade record](../evidence/field-program-verification-records.md#four-slot-capacity-and-trade-record)
+for the versioned stress fixture that spans Member and Shop.
 
 From settled input in an ordinary field session, open Member, Magic and Item through Adventure,
 then open Member with the mapped Party shortcut. Check the applicable footer actions, current
@@ -528,6 +529,91 @@ The supported outcomes and limits are in the
 [field preparation record](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
 Use the [field preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation)
 and the owning `FieldInventoryTests` for changes to transaction behavior.
+
+## Church and Shop verification
+
+Use the [service page specifications](../godot/field-and-shop.md#church-services) to select
+the affected phase and its parent. Start with a compatible [locked Debug adapter](../development-and-verification.md#locked-net-workflow)
+and [isolated environment](#exploration-controls-and-adventure). Use a fresh external save
+namespace and worktree-local reports. Read the live wait, focus, offer, gold, pack and error
+state as applicable. Use mapped gameplay input and verify input after the caller returns.
+The historical matches and failures live in the
+[service observation records](../evidence/field-program-verification-records.md#church-service-records).
+
+### Church service observation
+
+- **Practice page.** Use [F3 Church](../../game/probes/previews/README.md#run-from-the-repository-root)
+  or `-- --church` for Raise, decline/payment, unsupported Promote and its reason. Check that
+  root focus survives the refusal and a held Confirm crosses neither the offer nor result gate.
+- **Bounded authored input.** In an ignored copy of
+  [localization-pilot.json](../../content/authored/localization-pilot.json), set only
+  `start.program` to `{"program":"practice-church","instruction":0}`. Use Debug and
+  [engine_compact_commands_observation.gd](../../game/probes/engine_compact_commands_observation.gd)
+  with `SF2_COMPACT_CASE=authored-church` and a fresh `SF2_VIEWPORT_OUTPUT`. This authored
+  mode enters through `--authored-package`. Record may reach shared slots or the host error.
+  Check that Back restores field input from either outcome.
+- **Connected caller.** Use a compatible ordinary campaign Continue at an admitted Church and
+  a disposable save copy. Talk, finish the greeting, compare quote member/condition/cost/gold,
+  exercise decline or a legal payment, and confirm the correct next offer or service focus.
+  For Record, finish the caller, check the shared [Save admission](host.md#numbered-save-main-state-and-input-checks)
+  and return to ordinary field input. Use the [promotion reproduction](../application/church-promotion-design.md#playable-hero-and-reproduction)
+  for actual member selection and class offers. Sampled private controlled recipes are pinned
+  in the [Church record](../evidence/field-program-verification-records.md#church-service-records).
+
+```powershell
+$env:SF2_COMPACT_CASE = 'authored-church'
+$env:SF2_VIEWPORT_OUTPUT = $freshIgnoredReport
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
+  --path remake/game --script res://probes/engine_compact_commands_observation.gd -- `
+  --authored-package $ignoredAuthoredChurchInput --input-settings $instantSettings
+```
+
+Read `passed`, failure details and the native log along with the exit code. The authored case
+does not establish a connected saveable visit. For service behavior changes, run the affected
+`FieldServiceTests` cases through the [locked engine test workflow](#focused-engine-behavior-filters-and-source-checks).
+
+### Shop service observation
+
+- **Trade and caller return.** Use [F6 Shop](../../game/probes/previews/README.md#run-from-the-repository-root)
+  or `-- --shop`. Buy an item for a recipient with room. Confirm exact gold and the item in
+  F5 Supplies of the same session. Return to Shop, Sell from the changed pack, and verify Cancel
+  at the Sell quote returns to the owner. Submit a fresh quote and inspect the actual removal
+  and proceeds. Check root Cancel and the next usable field input through a compatible
+  ordinary merchant caller. A full pack and short balance should remain able to reach their
+  purchase quotes, with unchanged pending and final funds on refusal.
+- **Reading and actual clicks.** Use the Debug
+  [service UI driver](../../game/probes/engine_field_service_ui_observation.gd) in the normal
+  authored startup below. The `shop` typography case checks resized pointer hits, Buy quote
+  Back, Sell slots and ordinary return. The `shop-type-followup` case needs an ignored copy
+  with `battle.actors[0].items` set to `[0,127,127,127]` to reach the undamaged Repair refusal.
+  The follow-up also checks unavailable Deals, Back and ordinary Quit. For a zh-CN replay, use
+  isolated input preferences with Large text On, instant text and the current bindings.
+- **Connected services.** For legal successful Repair use the
+  [equipment owner](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction).
+  For rare stock, use an ordinary Continue with compatible vendor and custody data. Observe
+  the existing item/stock identity through decline, repurchase or refusal, caller exit and
+  cold Continue in the same disposable namespace if persistence is affected. The
+  [Hassan record](../evidence/field-program-verification-records.md#hassan-deals-and-cold-continue-record)
+  identifies the historical inputs and private runner. [Shop business rules](../application/session-and-programs.md#rare-stock-and-deals-repurchase)
+
+```powershell
+Remove-Item Env:SF2_INSPECTION_START -ErrorAction SilentlyContinue
+$env:SF2_FIELD_UI_TYPE = '1'
+$env:SF2_FIELD_MENU_CASE = 'shop' # use shop-type-followup with the occupied-slot variant
+$env:SF2_FIELD_MENU_OUTPUT = $freshIgnoredReport
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
+  --path remake/game --script res://probes/engine_field_service_ui_observation.gd -- `
+  --authored-package $shopInput
+```
+
+Point `$shopInput` at the absolute
+[shop-supplies.json](../../content/authored/shop-supplies.json) or the applicable ignored
+variant. Require exit 0, `pass:true`, no failures, and clean runtime error output. For
+transaction changes, use the affected `ShopServiceTests` cases through the
+[locked engine test workflow](#focused-engine-behavior-filters-and-source-checks).
+The earlier private Galam and plain `shop_flow` recipes carry old assertions that expect
+Repair to refuse at the root. The current presenter opens owner selection.
+[Historical Shop coverage](../evidence/field-program-verification-records.md#shop-service-records)
 
 ## Focused Engine Behavior Filters and Source Checks
 

@@ -34,8 +34,8 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 | Shared story reader and choices | [Reading and pagination](presentation.md#reading-and-pagination) · [Yes/No](presentation.md#scripted-yesno-choice) · [Skip and handoff](presentation.md#scripted-skip-and-input-handoff) | Implemented for the named field, battle and entry callers. [Reading and choice checks](../verification/field-programs.md#dialogue-reflow-confirm-d1-pause-and-join-music) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Exploration and Adventure | [Field controls](field-and-shop.md#exploration-controls) · [Adventure commands](field-and-shop.md#adventure-command-list) · [Search](field-and-shop.md#field-search) | Implemented at admitted field input. [Field checks](../verification/field-programs.md#exploration-controls-and-adventure) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Field Member and preparation | [Member entry](field-and-shop.md#field-member-entry) · [Prepare](field-and-shop.md#prepare-commands) · [Magic](field-and-shop.md#field-magic-levels-and-targets) · [Item operations](field-and-shop.md#field-item-operations) · [Slots and exchange](field-and-shop.md#field-item-slots-recipients-and-exchange) · [Confirmation and results](field-and-shop.md#preparation-confirmation-and-result) | Implemented for admitted party and content. [Member and preparation checks](../verification/field-programs.md#field-member-observation) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
-| Church → service → quote/refusal/result; Record → Save | [Church](#5-church-services) | F3 (`--church`) opens the practice Church. Choose Raise for a quote, decline or pay and read the result; Promotion can show refusal. Use the [ordinary Church/Record route](#direct-reproduction) for Save and the [admitted promotion route](../application/church-promotion-design.md#playable-hero-and-reproduction) for an actual rite. | Keep priest and gold visible, then check member/condition/price and distinct choices. Record must hand off to one host page and return to the field. |
-| Shop → Buy, Sell, Repair or Deals → selection, quote and result | [Shop](#6-shop-stock-recipient-and-price-before-commitment) | F6 (`--shop`) talks to the faced merchant. Buy and switch directly to F5 to inspect the added item. Return to F6 and sell from its actual slot. For admitted [Repair](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction) and [Deals repurchase](field-and-shop.md#hassan-deals-and-cold-continue), use the connected inputs. | Keep the merchant and recipient pack readable. Compare exact price, gold, full-pack/funds refusals and the return from a canceled quote. |
+| Church services and Record | [Services](field-and-shop.md#church-services) · [Treatment](field-and-shop.md#church-treatment-quote) · [Promotion members](field-and-shop.md#church-promotion-members) · [Promotion decisions](field-and-shop.md#church-promotion-decisions) · [Results](field-and-shop.md#church-result-and-another-service) · [Record / Save](field-and-shop.md#church-record-and-field-return) | Implemented for admitted Church callers. [Church checks](../verification/field-programs.md#church-service-observation) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
+| Shop Buy, Sell, Repair and Deals | [Services](field-and-shop.md#shop-services) · [Buy and Deals stock](field-and-shop.md#shop-buy-and-deals-stock) · [Member choice](field-and-shop.md#shop-recipient-or-owner) · [Sell and Repair slots](field-and-shop.md#shop-sell-and-repair-slots) · [Quote](field-and-shop.md#shop-quote-and-confirmation) · [Result and return](field-and-shop.md#shop-result-and-return) | Implemented for admitted shop stock and services. [Shop checks](../verification/field-programs.md#shop-service-observation) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Caravan → Join/Purge, Depot or Item | [Caravan pages](#caravan-service-pages) | F7 → Show Caravan (`--caravan`) restores the [registered Map26 approach](../../game/probes/previews/README.md#caravan-sample). Confirm to Talk. Join opens Peter's reserve entry. Item → Give and Depot → Retrieve open their own recipient pickers. | Distinguish active/reserve lists, numbered packs, ordered Depot rows and confirmation. Compare the transfer prompts with F6 Buy. Return from a subpage to its caller and from the root through the service dialogue to the field. |
 | Battle move → Main → Magic/Item → Target or confirmation | [Battle decision and target](#from-entry-to-committed-action) · [Target layout](#showing-range-and-choosing-a-target) | F4 (`--battle`): move Down, wait for delivery, Confirm Main, then H → MEND → GUARD A. Back from Target returns to the spell; execute for a production recovery scene. Main also exposes Attack, Item and Stay; connected action families have their own [decision evidence](battle-interaction-baseline.md#production-f4f8f9-contract). | Check cyan move vs warm target marks, acting vs recipient card, unavailable reasons, selected row and fixed footer. On Back, preserve the preview stop and the relevant row. |
 | Inspection cursor → unit details or empty ground → Options → Member, Map, Speed or Quit | [Viewing the battlefield](#viewing-the-battlefield) | F8 (`--inspect`) starts on the acting unit; Confirm an occupied cell for details or an empty cell for Options. For Member, switch panes and inspect a slot, then Back twice to the cursor. The [large package](battle-ui-composition.md#reproduce-the-native-member-layout) adds long names and roster pressure. Options Save eligibility remains [host-owned](host-ui.md#access-through-the-finite-demo). | Compare world and detail cards, movement field, Map legend, member conditions, all four slot rows and retained cursor after cover or Back. |
@@ -62,7 +62,7 @@ observations from the mounted production presenters.
 | New game and name entry in `Entry/NameEntryView`, selection/confirmation/save/restore in `Entry/SaveSlotView` | Large text On uses body for name title, editor, validation, choices, slot records, confirmations, backup details and localization coverage. Name and slot operation footers and slot tooltips use hint. Entry, gameplay and window Quit share the slot presenter. |
 | Persistent Menu, System, Settings, Help and native window recovery | Large text On uses body for Menu, headings, groups, decisions, refusal reasons, diagnostics, values, binding records and recovery actions and consequences. Separate controls carry operation hints, including Help binding lines, capture instructions and scroll reminders. See the [entry and host observation](host-ui.md#entry-and-host-reading-sizes-2457) for the exercised pages. |
 | World waits, Yes/No, item pickups and Search in `ExplorationDialogueView` and `ExplorationSessionView` | Large text On uses 36 for the destination/route, status, return, stopped-scene body and choices. Controls use 29. The bottom shortcut gives the binding and Adventure title their own labels inside one hit region. Native receipts cover guide geometry, the shortcut roles, the Member round trip and all four labels in the mixed return footer. At 1600×900, active Simplified Chinese Search body and hint fit and fresh Confirm returned field input. The English authored question, both answer rows and hint fit at 1920×1080 and after resizing to 3800×2100 while open. Cancel and Yes returned input along the sampled authored branches. The source-bound messenger has the same 36/29 roles with its portrait, held release and next-reading branch intact through native input. The stopped field specimen used the real Menu → Quit route. See the [messenger observation](../evidence/field-program-verification-records.md#source-bound-choice-reading-size-observations-2457), [field guidance observation](field-and-shop.md#field-guidance-and-shared-footer-2457) and [native reader observations](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457). |
-| Field command list, Shop, Church, Caravan, and Prepare/Item/Magic in `FieldMenuView`, the three service views (including Caravan's depot/item partials), and `FieldActionView` | `FieldServiceMenu`, `FieldChoicePanel` and `FieldPackPanel` were fixed at 24–32. The first batch makes their command/list captions, titles, reasons, transactions and four-slot previews body, and their operation hints hint. Church uses the same policy on its own rows. Visible command captions in these lists belong to `CompactCommandList`. See the [native service and Member observation](field-and-shop.md#two-role-typography-observation-2457). |
+| Field command list, Shop, Church, Caravan, and Prepare/Item/Magic in `FieldMenuView`, the three service views (including Caravan's depot/item partials), and `FieldActionView` | `FieldServiceMenu`, `FieldChoicePanel` and `FieldPackPanel` were fixed at 24–32. The first batch makes their command/list captions, titles, reasons, transactions and four-slot previews body, and their operation hints hint. Church uses the same policy on its own rows. Visible command captions in these lists belong to `CompactCommandList`. See the [Church and Shop reading-size record](../evidence/field-program-verification-records.md#church-and-shop-reading-size-record-2457) and the [field and Caravan observation](field-and-shop.md#two-role-typography-observation-2457). |
 | Field member/party accounting in `PartyStatusView`, `MemberPageView`, `MemberRosterView`, `PartyDetailsPanel` and its member partial | The field sheet used scaled 24–32 variants alongside the default body. The first batch makes names, class, stats, spells, items, portraits' unavailable text, accounting and action captions body. The footer instructions and description overflow instruction use hint. Field `PartyStatusView` and battle `BattleInspectionView` both mount `MemberPageView` with body-size labels. The battle inspection witness reads the roster and four slots through the battle caller. |
 | Battle command, target, and detail families in `BattleMenuLayout`, `BattleCommandMenu`, `BattleStatusCard`, `BattleTerrainPanel`, `BattleInspectionView`, `BattleInspectionOptions`, `BattleOverviewView` | Large Text On uses 36 for decisions, context, cards, inspection details, member data, map legends and known units. Actual input and gesture instructions use 29. The terrain legend wraps beside the schematic without changing its hit geometry. The native samples cover Cursor and Full, Options and Map, four-slot Member, live Apply and the Main, Magic, Item and Target return routes. Authored chest labels and actor numbers use 36 On. Each number and its facing arrow stay in the actor's cell. Cursor and Full own the full actor name and HP. Off retains 20 for chests and 24 for actor labels. The adjacent design demo verified both actors' names and HP in Cursor and Full, Back to each cell and fresh movement after closing Cursor. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457). See the [battle decision and inspection witness](battle-ui-composition.md#decision-and-inspection-reading-sizes-2457). |
 | Battle speech, playback, auxiliary item/equipment commands, notices, results and return in `BattleStoryView`, `BattleSceneView`, `BattleSessionView`, `BattleSearchView`, `BattleGiveView`, `BattleDiscardView`, `BattleRetreatView`, and `BattleAppearanceView` | Shared story panels follow 36/29 On for dialogue, auxiliary choices and results. `ContextHint` uses 36 On for the battle feedback body and appearance notices. Native observation covers the appearance label, the movement menu owning its refusal and the return to round-two control. The global region-program stop displayed a complete diagnostic at 36, rejected further battle input and reached ordinary Menu → Quit. See the [mounted global battle failure](battle-ui-composition.md#mounted-global-battle-failure-2457) and [shared feedback observation](battle-ui-composition.md#shared-feedback-reading-sizes-2457). `AuraRecoveryView` and `PrismLaserView` use body captions in logical UI space On. Off retains the original scene-canvas text. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457) for replay and resize evidence. |
@@ -222,7 +222,7 @@ for the reproduced clipping and the corrected field bounds.
 | Field and top-right Menu | The field frame contains the context and Adventure hit area. The host Menu button and hover popup resolved square corners. [Field controls and evidence](../evidence/field-program-verification-records.md#field-controls-and-adventure-records) · [Host action](host-ui.md#implemented-composition-and-return) |
 | Dialogue and choices | Controlled Map3 approach, ordinary directions and Confirm reached a Chinese source question. Reading, attached choices and hint had disjoint bounds. Left/Right moved the selection and Cancel answered No. The supplied portrait and reading viewport keep their own reserved space. [Source question](presentation.md#production-entry-and-field-dialogue-1606) |
 | Party and items | [Field Member](field-and-shop.md#field-member-entry) · [Recorded bounds and retained Item return](../evidence/field-program-verification-records.md#field-controls-and-adventure-records) |
-| Shop and Church | Ribble Continue reached two actual counters with Talk, speed and Adventure enclosed. The controlled Galam merchant exposed Buy/Sell, Repair refusal, member, slot, quote, result and Back. The same mapped hint measured 24px throughout. The Church list retained focus on refusal, Record completed the caller, and the shared Save host returned to field. [Shop phases](field-and-shop.md#reading-input-and-return) · [Church caller](#10-production-church-and-battle-command-lists) |
+| Shop and Church | [Church and Shop specifications](field-and-shop.md#church-services) · [Earlier Church and Shop controls audit](../evidence/field-program-verification-records.md#shop-service-records) |
 | Battle | At native 1080p the acting and target headers begin at (1328,112). Free inspection places the unit/ground card at (1328,238) in the observed Battle01 position. The overview and right-side close-up card clear the host entry. [Menu clearance and input](#reproduce-gameplay-menu-clearance) |
 | Host layers and save recovery | [Earlier controls audit record](../evidence/host-verification-records.md#earlier-production-controls-audit) · [Current host specification](host-ui.md#system-menu) · [Current verification](../verification/host.md#numbered-save-main-state-and-input-checks) |
 | Settings reset footer | Root shows Apply and Reset all settings; Display, Gameplay aids, Controls, Debug and Battle Speed show Reset this page outside the scrolling choices. The dedicated F1 preview was visually inspected in EN/zh at 1920×1080, including keyboard H and pad north captions. Controls reset stages bindings/convention; installed hints remain active until Apply. Capture/review/Help and read-only boundaries use the ordinary host. [Scope, direct observations and retained failures](input-remapping.md#reset-footer-2290) |
@@ -344,62 +344,13 @@ Use the ordinary demo with a fresh play slot and a gameplay client of at least 1
 
 ## 5. Church services
 
-Use the compact right-hand service list with the priest visible. Each row shows the original
-command icon and its localized name. Up/Down changes the selected service. Leave has a
-separate row. A refusal expands the panel below Leave, keeping all service hit areas fixed.
-
-```text
-     priest and room                       Church          Gold [amount]
-                                           [icon] Raise
-                                           [icon] Cure
-                                         › [icon] Promotion   Unavailable
-                                           [icon] Record adventure
-                                           [Leave]
-                                           [actual reason for this choice]
-                                                         [mapped hints]
-```
-
-In Chinese, scan 复活 / 治疗 / 转职 / 记录冒险…（存档） before moving focus. In English, compare
-full service names against the existing short icon captions. Confirming an eligible service replaces
-the list in the same side region with the member,
-condition, exact price and Confirm/Decline prompt. Check that the priest remains identifiable while
-reading the longest reason. The reviewed Church veil dims the room while the list stays on the right.
-
-| State | Layout, transaction and return |
-| --- | --- |
-| Root / selected service | Show each name with its original icon and focus marker on the current row. Keep current gold visible. |
-| Treatment quote / confirm | Replace the service list and use a reading panel with the actual next source-ordered member, condition, exact price and funds, followed by distinct Confirm/Decline rows. No new member picker or remote service. |
-| Unavailable / refusal / no eligible member | Actual curse, promotion, funds and no-member reasons remain readable. A refusal is located where the quote/result belongs, not as a fleeting toast behind another panel. No automatic payment. |
-| Long reason / name / localized hint | Grow the reading region or page the reason. Keep the focused row visible and measure the full mapped footer. Do not shrink fonts or delete hints to preserve the starting height. |
-| Promotion | With an admitted class variant, select a member, read regular/special class and item terms, and confirm or decline. Keep the result and Back in the Church caller. |
-| Result / Back | Result acknowledgement proceeds to the next real offer or services. Cancel declines the quote or leaves services as the existing wait dictates; prior paid treatment is retained. Restore the prior service focus where supported. |
-| Record / host overlap | Record completes the Church caller before the shared Save host opens at a legal settled point. Do not stack slots above an active ChurchWait or restore a consumed quote after Save. Other host/gameplay modals retain current exclusion. |
-
-The reviewed layout uses the transactions defined by the
-[Church/save agreement](presentation.md#church-and-shared-save-agreement-1519).
-The [promotion owner](../application/church-promotion-design.md#playable-hero-and-reproduction)
-describes the admitted classes and connected service route. Raise and Cure keep their treatment
-eligibility and quote; the practice Church can refuse Promotion.
+[Church specifications](field-and-shop.md#church-services) ·
+[Church checks](../verification/field-programs.md#church-service-observation)
 
 ## 6. Shop: stock, recipient and price before commitment
 
-Buy, Sell, Repair and Deals use the right-hand service list. Stock, recipient or owner,
-slot and quote replace it in place. The person's four-slot pack sits immediately to its
-left during recipient, slot and quote decisions. The quote names the item, member and
-price and shows the balance before and after payment. Keep the merchant visible.
-
-| State | What must remain legible and actionable |
-| --- | --- |
-| Buy / Sell selection | Marker identifies the current mode and subsequently the stock/owned-item row. Show the actual eligible stock and owner; no implied infinite depot or cross-town catalogue. |
-| Recipient / equipment preview | Name and occupied slots remain visible before purchase. Show only the existing equip/stat information; do not invent a purchase-and-auto-equip action. |
-| Insufficient funds / pack full / unsupported | Explain the actual refusal beside the affected selection/quote. Show the Repair slot refusal when it applies and the actual Deals stock or empty state according to custody. |
-| Repair | Show the selected broken item and actual price before agreeing to Repair; return to owner/slot selection with unchanged custody on decline. [Repair route](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction) |
-| Long stock names / wide gold | Allow taller rows and an aligned amount column; never cut a digit or replace the full price with an ellipsis. Scroll stock independently of fixed Back/confirm controls. |
-| Confirmation / result / Back | Display item, member and exact payment before the existing explicit commit. Back unwinds the current provisional phase; a successful sale/purchase stays committed. Leave completes the real service caller. |
-| Overlay / access | The real service owns input throughout; no Party/Menu panel competes for clicks. No near-town shortcut is added. Actual Galam caller/setup admission stays with the [capability owner](../capability-status.md#finite-galam-shop-and-purchased-supply-closure). |
-
-The [Galam shop observation](field-and-shop.md#verification-boundary-and-remaining-gaps)
-covers actual payment, slot changes, refusal and the merchant’s return to walking.
+[Shop specifications](field-and-shop.md#shop-services) ·
+[Shop checks](../verification/field-programs.md#shop-service-observation)
 
 ### Caravan service pages
 
@@ -667,12 +618,12 @@ Movement at the actor’s origin. For the final stretch, save on the Map58 tower
 
 ## 10. Production Church and battle command lists
 
-Church and Inspection Options use the [compact list](../../game/src/UI/CompactCommandList.cs).
+Inspection Options use the [compact list](../../game/src/UI/CompactCommandList.cs).
 It reserves the marker, 72×72 command icon and 30px label within each 528px row. Rows start at
 80px with 8px gaps and grow for wrapped labels. Admitted frames alternate every 250ms on selected
 available rows. Reduced Flash holds the selected frame. Public commands without mounted art
-display their localized names. The [field and shop lists](field-and-shop.md#current-composition)
-also use this component.
+display their localized names. The [Church](field-and-shop.md#church-services) and [Shop](field-and-shop.md#shop-services)
+lists also use this component.
 
 Battle Main uses one blue-and-gold frame around Attack, Magic, Item and Stay/Search. In F4
 Practice Yard, confirm the stop to see all four rows between the separate terrain frame and the
@@ -689,58 +640,22 @@ The public sample showed the unavailable Attack tint and the gold marker on Stay
 [long-text observation](battle-ui-composition.md#reproduce-slice-1) checks row growth and a
 right-edge target that moves the target card and reader to the left.
 
-Church places the measured 560px service panel on the right, below the host safe area, with the
-room under a 35% veil. Up/Down moves through the four services. Mapped Cancel or a complete
-right-click returns from the service list. Focus and refusals keep the root hit areas fixed.
-Promotion is unavailable in the public Church sample. See the
-[production promotion routes](../application/church-promotion-design.md). Quotes retain
-the actual source-ordered member, condition, funds and exact price; Cancel declines and paid
-results stay paid. Record completes the caller before the shared Save host opens. Back from that
-host resumes field control; reopening services requires a fresh priest interaction.
+The [Church pages](field-and-shop.md#church-services) specify the service list and supported
+transactions, including Record and field return.
 
 ### Direct reproduction
 
-Use this [compact command observer](../../game/probes/engine_compact_commands_observation.gd) for
-Church and the authored Search case. It uses the ordinary presenters and installed bindings,
-reading state, drawn icon identity and geometry. It does not mutate a running session, take screenshots, copy a world,
-or write player saves. Select the registered full-world/entry/battle inputs and an independently
-named namespace beneath the external validation save root using the
-[environment owner](../../../docs/operations/local-private-inputs.md).
+[Church service checks](../verification/field-programs.md#church-service-observation) ·
+[Versioned compact-list evidence](../evidence/field-program-verification-records.md#church-service-records)
 
-After loading that environment in the launching PowerShell process:
+The `authored-search` case of the
+[compact command observer](../../game/probes/engine_compact_commands_observation.gd) uses
+[battle-search.json](../../content/authored/battle-search.json) through ordinary authored startup.
+Set `SF2_COMPACT_CASE=authored-search` and pass the package with `-- --authored-package`.
+Ordinary movement and facing reach the Search offer, explicit confirmation and Item result.
 
-```powershell
-uv run sf2 verify adapter
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-& $env:DOTNET_BIN build remake/game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
-$env:SF2_COMPACT_CASE = 'church'
-$env:SF2_COMPACT_START = $controlledStart
-$env:SF2_INSPECTION_ROUTE = 'pad' # keyboard, pad, or remapped (installed keyboard bindings)
-$env:SF2_VIEWPORT_OUTPUT = Join-Path $freshRun 'native.json'
-& $env:GODOT_BIN --headless --path remake/game --audio-driver Dummy --max-fps 120 `
-  --resolution 1920x1080 --script res://probes/engine_compact_commands_observation.gd `
-  -- --input-settings $inputSettings
-```
-
-The start file is beneath this checkout's ignored `local/` and is consumed through the existing
-`StartPreVoyageLocalizationObservation` before any session mounts. Church uses map3, entity0,
-cell `(32,13)`, facing1, speed32 and flags `0,1,2,32,33,34,66,67,80,600,602,603`.
-Use English or zh-CN instant-text settings. The remapped observation used U/J/K/L for
-Up/Down/Left/Right and Q/B for Confirm/Cancel. The Church route resizes its own viewport
-to 2560×1440 and back.
-
-For `authored-church`, derive an ignored copy of the public `localization-pilot.json`, changing
-only `start.program` to `{"program":"practice-church","instruction":0}`, and pass it through
-`--authored-package`. This observes the actual quoted Raise payment and held-confirm guard.
-For `authored-search`, pass the existing public `battle-search.json`; its ordinary movement and
-facing must produce the real Search offer, explicit confirmation and Item result. Neither authored
-case invokes private admission. Outputs and supporting scripts stay worktree-local; a few serial
-native cases are sufficient and each is bounded to under 60 seconds.
-
-**Confirmed, compact-list observations.** English/zh-CN Church used keyboard, custom bindings,
-pad, complete row clicks, and canceled relayout gestures. The Church cases observed refusal,
-authored quote/decline/payment and the Record host return. The authored Search case observed the
-contextual Search offer and result. The earlier Battle01 compact-list run recorded HEAL targeting,
+**Confirmed, compact-list observations.** The authored Search case observed the contextual
+Search offer and result. The earlier Battle01 compact-list run recorded HEAL targeting,
 Item and Stay cancellation, and resource and RNG equality during browsing. The
 [current production contract](battle-interaction-baseline.md#production-f4f8f9-contract)
 links the restored Main rows and the phase layout observations. Some compact-list runs reported

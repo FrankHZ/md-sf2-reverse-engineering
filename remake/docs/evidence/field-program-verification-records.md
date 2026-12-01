@@ -185,8 +185,9 @@ case remained a static finding. [Native results and limits](https://github.com/F
   ObjectDB warning. The final two observations exited 0 with no warnings or errors, with warning
   ownership **Unknown**. The historical recipe uses the Galam controlled start with the wide
   test name, `SF2_FIELD_MENU_CASE=party-footer` and `SF2_INSPECTION_START`. That mode inherits
-  the call to `StartPreVoyageLocalizationObservation`, whose definition is excluded from
-  the current adapter build. Use the pinned host and input version for that recipe.
+  the call to `StartPreVoyageLocalizationObservation`. The current project includes that
+  local helper in Debug and excludes it from `ExportRelease`. The recorded result applies
+  to the pinned host, world and start inputs.
   [Exact #1791 recipe at `f0a2011e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/f0a2011e6a905e233379c068a303f1a1243760d2/remake/docs/godot/field-and-shop.md#reproduce-the-bounded-observations) ·
   [#1791 receipts and bounds](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1791).
 - **#2208 field input.** The 14-member `member-field` case used mapped pad and keyboard, rejected
@@ -195,7 +196,7 @@ case remained a static finding. [Native results and limits](https://github.com/F
   returned to the long worn/damaged item. The Map66 witness covered real Prepare and a
   same-instance remount. A verbose Map66 exit retained the known Dummy-audio references.
   [Shared native Member input observations](../godot/battle-ui-composition.md#native-member-input) ·
-  [Combined Member capacity and trade observations](../godot/field-and-shop.md#reproduce-four-slot-capacity-and-accounting).
+  [Combined Member capacity and trade record](#four-slot-capacity-and-trade-record).
 - **#2212 preview footer.** In the dedicated `--members` preview at 1600×900, English F5 showed
   distinct reading, Prepare… and Close areas. The ellipsis was present in the mounted label.
   Other long localized captions, physical devices and ordinary desktop comfort remain **Unknown**.
@@ -219,8 +220,9 @@ ownership, desktop focus, human readability and physical controller input remain
 [Exact #2123 recipe at candidate `9a8932cf`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/9a8932cfd8af5160d2a9f215a13a2d509cd76eb0/remake/docs/godot/field-and-shop.md#prepare-command-icons) ·
 [#2123 results and failed launch](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2123).
 The historical `prepare` case uses `SF2_PREPARE_START` with the registered #2035 Map16 return
-writer and published world of that candidate. It calls `StartPreVoyageLocalizationObservation`,
-whose definition is excluded from the current adapter build. The current `prepare-authored`
+writer and published world of that candidate. It calls the local Debug helper
+`StartPreVoyageLocalizationObservation`, which is excluded from `ExportRelease`. The
+private receipt applies to the pinned writer and world. The current `prepare-authored`
 case enters through ordinary authored startup.
 [Current Prepare check](../verification/field-programs.md#prepare-command-observation).
 
@@ -250,6 +252,116 @@ or long-name combinations remain **Unknown** within this record. Controlled admi
 its named boundary. [#1691 handoff](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1691) ·
 [Reviewed mixed field/shop recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5bedd64044eb8a6af18555b053ada57b1f83b35/remake/docs/godot/field-and-shop.md#reproduce-the-bounded-observations) ·
 [Current field check](../verification/field-programs.md#field-preparation-input-and-transactions).
+
+## Church service records
+
+**Confirmed, bounded compact list (#1685 / #1689).** English and Simplified Chinese samples
+used mapped keyboard and pad input, full row clicks and canceled mismatched/relayout gestures.
+The connected Map3 priest case measured stable command hit regions through a Promotion refusal
+and resize, then the Record handoff and Back from the shared host. The authored case covered
+the Raise quote, decline and an exact single payment through held Confirm. The original batch
+also covered authored Search and Battle01 browsing. Some exits reported 4 or 6 ObjectDB
+instances. Shutdown ownership remains **Unknown**.
+[Reviewed #1689 candidate and recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/688ca55d28da3435b10f537137869b079ab76c14/remake/docs/godot/ui-scene-review.md#direct-reproduction) ·
+[#1689 checks and limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1689).
+
+The private case called `StartPreVoyageLocalizationObservation` with the registered pre-voyage
+selection and a controlled Map3 (32,13) priest approach. This is a pinned local Debug observation.
+The tracked helper lives in `game/probes` and is excluded in `ExportRelease`. The current authored
+probe branch uses ordinary startup without that helper. Earlier Raise/Cure/funds and Record
+observations, including storage and input failures, stay with their
+[shared Save record](host-verification-records.md#church-and-shared-save-calibration) and
+[presentation agreement](presentation-agreement-records.md#church-and-shared-save-agreement-1519).
+The [promotion owner](../application/church-promotion-design.md) retains the named member, class,
+commit and persistence witnesses. [Current Church checks](../verification/field-programs.md#church-service-observation)
+
+## Shop service records
+
+**Confirmed, bounded Galam (#1687 / #1691).** The old full-world observation reached the
+merchant through the controlled Map16 item-counter approach at (35,26), facing up. The
+[versioned combined field/shop record](#field-preparation-and-shop-record) retains cancellation,
+funds and full-pack refusals, purchase and sale, connected return and original-art/Chinese-name
+coverage. The observer mounted a compatible private world and start through
+`StartPreVoyageLocalizationObservation`. The current project includes the helper in Debug and excludes it from `ExportRelease`.
+Its older `shop_flow` expects immediate Repair refusal in Menu. Current Repair reaches Member
+and Slot. Keep the old private Galam and `engine_shop_observation.gd` art branch with their
+[finite shop evidence](development-verification-records.md#galam-shop-and-supply-observation)
+and pinned inputs. For mounted Repair outcomes, read the
+[equipment observations](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction).
+
+**Confirmed, earlier production controls audit.** Ribble Continue reached two counters with
+Talk, speed and Adventure enclosed. Galam showed Buy/Sell and the then-current Repair refusal,
+member, slot, quote, result and Back. The observed mapped hint was 24px. Church retained focus
+on refusal, and Record closed the caller before Save and field return.
+[Versioned controls table at `5ff9ba4f`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/5ff9ba4f29ac32c612b229e4e69af421e8c8c5bd/remake/docs/godot/ui-scene-review.md#production-controls-audit)
+
+**Unknown.** Complete-world item inspection retained a two-instance ObjectDB warning. The
+scope also leaves human visual acceptance, physical controller, desktop focus/DPI/ultrawide,
+continuous Battles01–07-to-Map14 reach and unusual script, localization and long-name
+combinations open. The observations cover their own controls and inputs.
+[Current Shop checks](../verification/field-programs.md#shop-service-observation)
+
+### Church and Shop reading size record (#2457)
+
+**Confirmed, scoped #2552.** With Large text On, rendered service body and operation hints
+measured 36 and 29. Chinese Shop used actual stock and recipient clicks after resizing to
+1600×1000, retained gold/pack through quote Back and showed four Sell slots. The initial
+receipt exited 1 because the authored Repair pack was empty, followed by failures in the
+dependent Deals and exit assertions. The occupied-slot follow-up showed four Repair slots,
+the undamaged refusal, unavailable Deals, Back and ordinary Quit.
+
+The registered Map26 Church visit from (4,36), Up, showed the Chinese Church command list
+and Raise refusal before continuing to Caravan. The later observation-only combined Church
+footer adjustment was compiled after the rendered-label checks. The separate #2552 Caravan
+footer failure and follow-up stay under the
+[combined typography route](../godot/field-and-shop.md#two-role-typography-observation-2457).
+**Unknown** in this typography slice are eligible paid Church treatment, stocked Deals,
+successful Repair, additional variants, human readability, desktop DPI and physical controls.
+[Versioned recipe at `3d166808`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3d16680893c3e8e24935af16a76bd60b9e00aa52/remake/docs/godot/field-and-shop.md#two-role-typography-observation-2457) ·
+[#2552 completed results and failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2552).
+The distinct #2554 host receipts and retained red checks remain in
+[Entry and host reading sizes](host-verification-records.md#entry-and-host-reading-sizes-2457).
+
+### Four-slot capacity and trade record
+
+**Confirmed, bounded #2094 / #2122.** The English and Simplified Chinese native observations
+at 1600×900 and 1920×1080 showed four readable slots at zero scroll with long and worn/damaged
+items, synthetic icon art, a second member's empty slots, and retained member/pane/slot on
+Prepare Back. Accounting kept wide values and localized unavailable values. Preview F5/F6
+tracked the same party and observed 500 → 490 → 497 through Buy and Sell in both languages.
+The adjoining battle Member detail and Back passed. All seven final native logs were clean.
+
+The first compact layout clipped the fourth slot with a wrapped item. Earlier attempts hit
+authored input/presentation admission, first headless window size and overstrict revision
+comparisons. The final checks compare the configured viewport, session identity and resources.
+The versioned capacity fixture uses `PartyCapacitySample.cs` and synthetic color rasters.
+Larger content, physical input devices and human visual acceptance remain **Unknown**.
+[Reviewed fixture and commands at `8b3b6557`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/8b3b655706e8b9c55493d443244d9e8f47a5fb53/remake/docs/godot/field-and-shop.md#reproduce-four-slot-capacity-and-accounting) ·
+[#2122 results and failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2122) ·
+[Current Field Member check](../verification/field-programs.md#field-member-observation)
+
+### Hassan Deals and cold Continue record
+
+**Confirmed, bounded #1947 / #1972.** In English and Simplified Chinese, a disposable copy
+of the #1941 Search save entered ordinary Map9 play with its F201 receipt and Mithril in Bowie's
+fourth slot. After Drop, the weapon merchant from (20,10), Up, listed one Mithril in Deals.
+Cancel preserved the selection's resources. Repurchase at 2,000 gold changed 9,174 to 7,174
+and restored Mithril to the pack. The next Deals visit was empty. Merchant exit restored
+walking and the existing Hassan save anchor. Cold Continue then Save reproduced equivalent
+decoded gameplay data in both languages. The separate Chinese cold-stock load restored one
+listing from the pre-purchase save.
+
+The completed engine run failed
+`ShopServiceTests.ProtectedAndBrokenItemsRetainAllCustody(word: 317, expected: UnsupportedItem)`
+because the broken rare weapon hit the member loadout guard. The corrected targeted check
+passed. The initial cold-stock command failed before Godot due to a receipt filename mismatch.
+Its retry passed. An offline comparison first read the last field text locale, then passed
+against the actual Shop projection. Successful exits could report two or four ObjectDB
+instances without native ERROR. Physical controls, native rare Sell and undelivered-reward
+buyback remain **Unknown**. The registered private runner is the versioned `issue1947`
+handoff, including its #1955 helper dependencies.
+[Reviewed recipe at `447587fc`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/447587fc7da639ada4044f632daa6131fbc14749/remake/docs/godot/field-and-shop.md#hassan-deals-and-cold-continue) ·
+[#1972 exact checks and failures](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1972)
 
 ## Held movement through a source zone
 
