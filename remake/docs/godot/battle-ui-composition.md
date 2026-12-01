@@ -194,6 +194,7 @@ from the same native window.
 | Aura | English, On, 1600×900, [`aura-healing.json`](../../content/authored/aura-healing.json). Set `SF2_FALLBACK_READING=1` and `SF2_EXPLORATION_OBSERVATION_OUTPUT`. Run [the Aura observer](../../game/probes/engine_aura_observation.gd). Confirm Main, open Magic with H, choose the fourth row and Confirm. X backs out from the target. Confirm the same row and its target, then read each received result. |
 | Prism | Simplified Chinese, On, 1920×1080, [`prism-laser.json`](../../content/authored/prism-laser.json). Use the same environment with [the Prism observer](../../game/probes/engine_prism_laser_observation.gd). Stay off the ray for one round, move both allies onto the ray and Stay. At the action announcement the observer resizes to the near-4K client and samples the first frame at the held token before acknowledging it. |
 | Authored board | English, Off, 1920×1080. In an ignored copy of [`battle-search.json`](../../content/authored/battle-search.json), move Receiver from (5, 2) to (2, 2) to sample adjacent actors. Set `SF2_VIEWPORT_CASE=fallback-board` and `SF2_VIEWPORT_OUTPUT`. Run [the viewport observer](../../game/probes/engine_world_viewport_observation.gd). Apply Simplified Chinese and On, read the three numbers and four chests, then use X, Right and Confirm to inspect Champion and Receiver. Back out and move Up. |
+| Authored board in the design demo | Start the [production design demo](../../game/probes/previews/README.md#run-from-the-repository-root) at `res://probes/previews/DesignPreview.tscn -- --inspect --authored-package <absolute path to the adjacent fixture>`. Use the default Simplified Chinese and Large Text On at 1920×1080. The F8 entry opens Champion's Cursor. Press Enter and X, then Right to Receiver, Enter and X. Press X again to leave Cursor and Up to move. Read the mounted `ProductionViewport/GameRoot` and its battle observation at each step. |
 | Field icon binding | English, Off, 1920×1080, with the [viewport observer](../../game/probes/engine_world_viewport_observation.gd) and `SF2_VIEWPORT_CASE=fallback-icons`. Use an ignored copy of [`localization-pilot.json`](../../content/authored/localization-pilot.json). Remove the start program, start `medic-a` at HP 70 with no status and give the actor item words 0 and 113. Add only the item-0 normal/selected pair to `world.presentation.identityIcons` using valid synthetic 16×24 RGBA8 rasters. Open Member with E, Back with X, Apply On via the host Menu and reopen Member. The supplied pair draws through the ordinary texture path while the absent item-113 pair mounts the real warning. |
 
 **Confirmed, build and parse.** Locked Debug and Release builds passed. The Aura, Prism, world
@@ -222,8 +223,17 @@ number glyphs stayed in their own cells, had distinct identities and drew the ex
 Champion and Chest 700 had disjoint glyph bounds and the Reserve marker fit at the bottom of
 the board. The Cursor receipt shows Champion and 200/200 HP at the correct cell. The run
 exited 1 because the observer compared a JSON float coordinate dictionary to an integer
-dictionary. The observer now normalizes coordinates. Receiver's card, both Full paths and
-fresh movement after Back remain **Unknown** for this adjacent fixture.
+dictionary. The observer now normalizes coordinates.
+
+The design demo ran the same adjacent fixture through F8's production `Main.tscn` at a
+1920×1080 Windows client and a 1920×1080 production viewport. With Large Text On, the four
+chest labels and all three numbered actors fit their own cells at 36 with disjoint glyph
+bounds. All three actors drew their expected facing arrows. Cursor and Full both
+showed Champion at (1, 2) with 200/200 HP and Receiver at (2, 2) with 100/200 HP. X from
+each Full view restored its original cell. X from Cursor retained Champion's turn and
+preview at (1, 2). A fresh Up reached (1, 1) in the same turn without a session failure.
+The demo exited 0 with an empty error log. Human reading comfort and physical-device
+review remain **Unknown**.
 
 At 1920×1080, the field Member receipt measured the real missing item-113 warning at 40
 Off and 36 On inside its 48×72 cell. Item 0 drew its registered Original texture in both
