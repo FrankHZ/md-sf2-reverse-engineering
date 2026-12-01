@@ -1,42 +1,262 @@
 # Field, party and shop UI
 
 This is the production F5–F7 owner for [#1687](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1687).
-It consumes the accepted [scene review](ui-scene-review.md#3-exploration-world-speech-choices-and-search)
-and [design language](ui-design-language.md). **Standard** implementation rigor: the parent #1616
+See the [functional index](ui-scene-review.md#scenes-in-the-playable-demo) and the
+[shared design language](ui-design-language.md). **Standard** implementation rigor: the parent #1616
 controls the accepted visual scope; this bounded adapter change keeps the existing session, content,
 transactions, pause and modal boundaries. Acceptance is the real field/service input, current state,
 geometry and errors, followed by independent main-gate review.
 
+## Exploration controls
+
+- **Callers / entry.** An active exploration scene at ordinary player input. Dialogue, services
+  and battle handoffs own their inputs when active. See [continuous exploration](../verification/field-programs.md#continuous-exploration-control-and-contextual-talk)
+  and the [System Menu entry conditions](host-ui.md#system-menu).
+- **Regions & fields.** The world remains visible. The field footer presents the current
+  interaction and acceleration cues, with Adventure's mapped binding and title in one shortcut.
+  A pad without an assigned acceleration control shows the keyboard fallback. The shortcut
+  appears when Adventure can be opened and the command art has no presentation error.
+  [Shared reading and input rules](ui-design-language.md#focus-action-and-return).
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Direction | Field owns movement | Move in the selected direction | Release the held direction. |
+| Confirm | A faced interaction is available, or a faced Search is available with no interaction taking priority | Interact with the offered target, otherwise Search | The interaction or [reader](presentation.md#shared-story-dialogue-agreement) owns the next input. |
+| Mapped gameplay Cancel or click Adventure | Settled field input admits Adventure, with a fresh gesture | Open [Adventure](#adventure-command-list) | Adventure Back resumes field control. |
+| Mapped Party shortcut | Field accepts direct equipment input and no battle is mounted | Open [Field Member](#field-member-entry) on its default pane | Close to the field. |
+
+- **States.** Interaction offers follow the faced context. Adventure's complete pointer target
+  includes the gap between its labels. Relayout cancels a pending press. The independent host
+  Menu and gameplay Adventure routes keep their own bindings and availability.
+- **Status & evidence.** Implemented. **Confirmed** for bounded field-chrome input and return.
+  [Current checks](../verification/field-programs.md#exploration-controls-and-adventure) ·
+  [Field controls records](../evidence/field-program-verification-records.md#field-controls-and-adventure-records).
+
+## Adventure command list
+
+- **Callers / entry.** [Exploration controls](#exploration-controls). Admission requires a field
+  input boundary and an available presentation, with no active Member page, pending host entry
+  or battle handoff.
+- **Regions & fields.** A compact list beside the dimmed world shows Member, Magic, Item and
+  Search in that order. Each row has its caption, focus and availability, with command art
+  when supplied. The selected row has help or an unavailable reason, with input and overflow
+  cues in the footer. [Shared panels and states](ui-design-language.md#panels-and-states).
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Up/Down, pointer focus, Left/Right or wheel | List owns input | Focus a row or scroll its reading region | Focus and reading leave the session unchanged. |
+| Member | Party details query is available | Open Field Member with Prepare | Close restores the Member row. |
+| Magic / Item | At least one member has an admitted preparation query | Open Field Member on its spell / item pane with the corresponding primary action | Close restores the originating row. |
+| Search | The session admits Search at the faced cell | Close Adventure and submit [Search](#field-search) | The Search response owns dismissal. |
+| Cancel or right-click | List owns input | Close Adventure | Resume field control. |
+
+- **States.** Unavailable rows remain visible and focusable. Confirm or click on them leaves the
+  list open without submitting. Adventure pauses field time and excludes the host Menu and Save.
+  A held input must release before it can activate a newly opened page.
+- **Status & evidence.** Implemented. **Confirmed** for bounded list input, pause, denied commands
+  and caller return. [Current checks](../verification/field-programs.md#exploration-controls-and-adventure) ·
+  [Field controls records](../evidence/field-program-verification-records.md#field-controls-and-adventure-records).
+
+## Field Search
+
+- **Callers / entry.** Choose the admitted Search row in Adventure, or use Confirm on an admitted
+  faced Search with no interaction taking precedence.
+  [Search admission and grants](../application/opening-session-lifecycle.md#implemented-opening-search).
+- **Regions & fields.** The active exploration reader presents the actual faced response with
+  its line breaks, including an item receipt, full-pack feedback or descriptive text as supplied
+  by the Search result. The context footer yields to the reader.
+  [Shared reading and pagination](presentation.md#reading-and-pagination).
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Search | Session admits the faced cell | Resolve the actual cell and receipt in the field session | Response takes over input. |
+| Fresh Confirm / Cancel | Search response owns input, after the release barrier | Reveal or read more on Confirm while text remains. Acknowledge on final Confirm or Cancel | Restore ordinary field input. |
+
+- **States.** Search with no eligible row submits nothing. Full packs preserve the pending grant
+  for retry. An acknowledged pickup stays collected. Receipt and chest changes follow the
+  [Search contract](../application/opening-session-lifecycle.md#implemented-opening-search).
+- **Status & evidence.** Implemented. **Confirmed** for bounded Search receipts and return.
+  The accepted school sample measured the active Simplified Chinese body and dismissal hint
+  at a 1600×900 client and verified fresh Confirm returning field input. The
+  [earlier diagnostic](#field-guidance-and-shared-footer-2457) retains its failures.
+  [Search receipt checks](../verification/field-programs.md#opening-search-and-receipts) ·
+  [Native reading check](../verification/field-programs.md#field-reader-reading-sizes-2457) ·
+  [Accepted reader record](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457).
+
+## Field Member entry
+
+- **Callers / entry.** Adventure Member and the mapped Party shortcut open the shared page on
+  its roster pane. Adventure Magic starts on spells and Adventure Item starts on inventory.
+  [Shared Member page](battle-ui-composition.md#shared-member-page-2154) owns its complete sheet,
+  browsing, pane and numbered-slot behavior.
+- **Regions & fields.** The live joined party supplies the roster. The field sheet adds selected
+  member kills and defeats and the party's current gold, with a localized unavailable value
+  when one is missing. The footer pairs the shared reading hint with the caller's primary action
+  (Prepare…, Magic or Item) and Close. Each action has its own pointer target.
+  [Shared Member adapter](ui-architecture.md#member-page-from-either-caller).
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Shared roster, pane and slot controls | Member owns input | Browse the member and their details | Browsing never submits a preparation action. |
+| Confirm / primary footer action | A member is selected and the field command callback is present | Open [Prepare](#prepare-commands), [Magic levels](#field-magic-levels-and-targets) or [Item operations](#field-item-operations), according to the caller | Child Back restores the same member, pane, slot and roster scroll. |
+| Close, mapped Cancel, mapped Party shortcut or right-click | Member owns input | Close Member | Resume the originating Adventure row or return directly to the field from the shortcut. |
+
+- **States.** The current query can include reserve and defeated members. Unavailable members
+  retain the shared unavailable presentation. A preparation query can reject the selected member
+  even when the page opens. Field time stays paused while Member owns input. The host Menu and
+  Save are unavailable under Member.
+- **Status & evidence.** Implemented. **Confirmed** for bounded Member return, gesture
+  and accounting behavior. [Field Member checks](../verification/field-programs.md#field-member-observation) ·
+  [Member records](../evidence/field-program-verification-records.md#field-member-records) ·
+  [Combined capacity and trade observation](#reproduce-four-slot-capacity-and-accounting).
+
+## Prepare commands
+
+- **Callers / entry.** Confirm Prepare… on the selected member reached through Adventure Member
+  or the Party shortcut. Preparation queries require admitted field content and a valid member
+  and pack. Query failure opens a readable unavailable result.
+- **Regions & fields.** The compact command list names the member. Equip, Give / exchange,
+  Use item, Magic and Drop have visible captions and use registered Item or Field Magic art
+  when supplied. Authored content can use text-only rows. The adjacent pack shows the member's
+  four slots. Shared [motion](ui-design-language.md#motion-composition-and-modal-ownership)
+  governs focused art.
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Equip, Give / exchange, Use item or Drop | Preparation query succeeded | Open the corresponding [item selection](#field-item-slots-recipients-and-exchange) | Back restores the Prepare command. |
+| Magic | Preparation query succeeded | Open the member's [Magic levels](#field-magic-levels-and-targets) | Back restores the Magic command. |
+| Cancel, Party shortcut or right-click | Prepare owns input | Close the command list | Return to the retained member sheet. |
+
+- **States.** Command availability opens the corresponding query results. A command can lead
+  to a list of empty or refused choices. Browsing, provisional choices and Back do not make a
+  field command. The member remains the command owner through the child pages.
+- **Status & evidence.** Implemented. **Confirmed** for mounted and text-only command routes
+  within the named samples. [Command checks](../verification/field-programs.md#prepare-command-observation) ·
+  [Prepare command records](../evidence/field-program-verification-records.md#prepare-command-records).
+
+## Field Item operations
+
+- **Callers / entry.** Adventure Item opens the member sheet on inventory. Confirm Item there
+  for the selected member. Its query and unavailable result follow [Prepare](#prepare-commands).
+- **Regions & fields.** The command list names the selected member and shows Use, Give, Equip
+  and Drop in that order, with the member's pack beside it.
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Use, Give, Equip or Drop | Preparation query succeeded | Open the same [item selection](#field-item-slots-recipients-and-exchange) as Prepare | Back restores the initiating Item command. |
+| Cancel, Party shortcut or right-click | Item operations own input | Close the command list | Return to the retained member sheet. |
+
+- **States.** A successful preparation query admits the operation list even with empty slots
+  or no supported effect for a particular item. Those conditions are shown in the next choice.
+- **Status & evidence.** Implemented. **Confirmed** for bounded direct Item and Drop routes.
+  [Field checks](../verification/field-programs.md#exploration-controls-and-adventure) ·
+  [Field preparation records](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
+
+## Field Item slots, recipients and exchange
+
+- **Callers / entry.** Equip, Give, Use or Drop from [Prepare](#prepare-commands) or
+  [Item operations](#field-item-operations), with the selected member's live field query.
+- **Regions & fields.** The choice pane shows all four numbered owner slots including gaps and
+  duplicates, with item identity, worn/damaged labels and selected description where supplied.
+  Empty-slot focus clears the previous item's description.
+  Equip shows the available equipment changes and prospective attack or ring stats. Give names
+  the donor and item. Focusing a recipient shows their four-slot pack. A full pack has a
+  separate numbered return-slot list. [Item reading](ui-design-language.md#selected-item-descriptions).
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Choose Equip slot or alternate equipment row such as Unarmed | Query offers that change | Show equipment confirmation with the proposed change | Cancel returns to that choice. |
+| Choose Give item, then recipient | Donor slot is occupied. The recipient query is checked on selection. | With room, show transfer confirmation. With all four slots occupied, choose a return slot and confirm both items. An unavailable recipient shows a refusal. | Back returns confirmation to the selected recipient or exchange slot, exchange to recipients, and recipients to the donor slot. |
+| Choose Use slot, then recipient where prompted | Slot is occupied and the item has an admitted field effect | Admitted NoEffect or map effects can go directly to confirmation. A targeted effect first shows recipients. | Back returns to the prior slot or recipient. |
+| Choose Drop slot | Query marks the occupied slot droppable | Show confirmation for that item | Cancel returns to the selected slot. |
+| Choose a muted or empty slot | Row remains focusable | Show its empty or unavailable response without submitting | Back restores the slot and focus. |
+
+- **States.** Duplicate items retain their slot identities. Exchange is provisional until confirmed.
+  Both slot identities are checked on submission. Eligibility, equipped restrictions, rare
+  Drop custody and applied effects come from the
+  [field preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation).
+  The choice pane and pack support scoped reading and keep the input cue available.
+- **Status & evidence.** Implemented. **Confirmed** for bounded empty/duplicate slots, Give with
+  room and full-pack exchange, Equip cancellation and Drop.
+  [Field preparation check](../verification/field-programs.md#field-preparation-input-and-transactions) ·
+  [Field preparation records](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
+
+## Field Magic levels and targets
+
+- **Callers / entry.** Choose Magic in Prepare, or Confirm Magic on the member sheet reached
+  from Adventure Magic. The direct caller skips the Prepare command list. Both use the selected
+  member's field query.
+- **Regions & fields.** Rows show admitted learned spell names, levels and nominal MP costs.
+  The reader explains the selected level's field effect, any lower current deduction and
+  unavailable reason. Target repeats the chosen level and shows the recipient prompt and pack.
+  [Shared reading](ui-design-language.md#reading-without-shrinking).
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Browse / read | Levels are present | Focus a level and read its effect or reason | Reading spends no MP. |
+| Choose a level | The field query admits the level with no refusal reason | Open a recipient list for a targeted effect. Admitted Egress and NoEffect can go directly to confirmation. | Back from target selection or an untargeted confirmation restores that level. |
+| Choose a recipient | Target selection is open | Show cast confirmation for that level | Back from targeted confirmation restores that recipient. |
+| Choose a level with a refusal reason | The level remains inspectable | Show the rule-backed refusal | Back restores that level. |
+| Back | Levels or the empty choice owns input | Close the list | Return to Prepare's Magic row or the direct caller's member sheet. |
+
+- **States.** No admitted levels shows the localized empty choice. The row cost is nominal.
+  Field HEAL can produce a confirmed NoEffect at zero cost. DETOX and Egress follow their actual
+  field rules. Cancel before confirmation leaves MP and gameplay state intact.
+- **Status & evidence.** Implemented. **Confirmed** for the named direct, empty and populated
+  routes. [Prepare command check](../verification/field-programs.md#prepare-command-observation) ·
+  [Spell description checks](battle-ui-composition.md#reproduce-selected-spell-descriptions) ·
+  [Field recovery rules](../application/opening-session-lifecycle.md#implemented-field-preparation).
+
+## Preparation confirmation and result
+
+- **Callers / entry.** An admitted item, recipient, exchange, equipment or spell selection
+  reaches its confirmation page.
+- **Regions & fields.** The prompt names the action's selected operands, such as the item,
+  return item, spell level and nominal cost or prospective equipment effect. It shows Confirm
+  and Cancel and retains the applicable pack. The outcome replaces the choice with a localized
+  success, NoEffect or refusal and a Back action. Refusals can include the failing field and reason.
+
+**Actions**
+
+| Operation | Available when | Result | Back / return |
+| --- | --- | --- | --- |
+| Confirm | Confirmation owns input after release | Submit once against the queried revision and current session. The session revalidates the action and publishes an admitted change. | A field result is shown unless the action gives input to a new owner. |
+| Cancel / Back before submission | Confirmation owns input | Discard the provisional action | Restore the preceding choice and selected row. |
+| Visible Back on a refusal | Refusal result owns input | Acknowledge without applying the refused command | Restore the preceding page and index. |
+| Visible Back on a committed result | Result owns input | Acknowledge and refresh the member's current field query | Resume the originating Prepare, Item or Magic page. |
+| Mapped Cancel, Party shortcut or right-click on a result | Result owns input | Unwind the active page | Refusal returns to its preceding choice. After success, return to the member sheet with the committed result retained. |
+
+- **States.** A stale or rejected action shows its actual failure. An admitted NoEffect is a
+  result of the selected effect. A successful action can enter an exploration program and give
+  the next input to that program. The release barrier prevents held Confirm from crossing
+  into a second submission.
+- **Status & evidence.** Implemented. **Confirmed** for bounded held-confirm, cancellation,
+  refusal and completed field inventory actions. [Field preparation check](../verification/field-programs.md#field-preparation-input-and-transactions) ·
+  [Field preparation records](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
+
 ## Current composition
 
-- `FieldMenuView` presents Member / Magic / Item / Search in the right-hand list. `FieldServiceMenu`
-  directly consumes the accepted `CompactCommandList`, original command frames at nearest 3×,
-  80px minimum rows and reserved markers. Up/Down follows the list and Cancel returns to the field.
-  The list retains its initiating selection while a member/preparation page owns input.
-- `PartyStatusView` mounts the same [member page](battle-ui-composition.md#shared-member-page-2154) as battle Member.
-  The roster and selected sheet share layout, focus, scrolling, row and item-slot input.
-  The themed container layout places the arrows below the scrollable roster and reserves the footer
-  for the reading hint and actions. [Member layout and input ownership](ui-architecture.md#member-page-from-either-caller).
-  Field membership comes from the live Party query. Portrait, identity, vitals, attributes,
-  learned spells and inventory remain grouped. Member kills and defeats share a record frame,
-  and Party gold has its own frame. All three values use 48px rows, 24px horizontal insets,
-  left-aligned labels and right-aligned values at 30px, including the localized unavailable
-  value. The selected member supplies the records and the current party supplies gold, including
-  on return from actual shop transactions. The frames sit above the fixed bottom hint panel.
-  Inside that panel the reading hint takes the space on
-  the left; Prepare (Magic or Item at those entries) and Close sit together at the right inset.
-  Each uses its own visible rectangle for press and release. Both member callers use 3× list identity art. Direct board-unit inspection uses its compact sheet and 4× art.
-- Member → Prepare uses the same right-hand list for Equip, Give / exchange, Use item, Magic and
-  Drop. Its four item commands use the published Item operation frames and Magic uses the Field
-  Magic frames. Captions stay visible, and Reduced Flash holds the focused frame. The direct Item
-  entry retains Use / Give / Equip / Drop. Both lists use mapped Cancel or right-click for Back.
-  Item/level lists, recipients, exchange slots and confirmation use the existing field consumers. Spell rows include
-  their MP cost; equipment rows retain the prospective attack value. Empty, unavailable and
-  duplicate items retain their actual numbered positions. Inspecting an empty slot cannot submit a
-  previously selected item. Unsupported/no-effect behavior remains attributed by the real query/result.
-- Give names the donor and item while showing the focused recipient's four-slot pack. A full pack
-  opens its numbered return slots before the real exchange confirmation. A refusal's Back returns
-  to the same provisional page and index. Committed actions refresh their query before another action.
+For the field list and member sheet, see [Adventure](#adventure-command-list) and
+[Field Member](#field-member-entry). [Field Item slots](#field-item-slots-recipients-and-exchange)
+specifies preparation choices. The [shared member page](battle-ui-composition.md#shared-member-page-2154)
+owns the entire roster and detail sheet.
+
 - `ShopServiceView` shows Buy / Sell / Repair / Deals. B, Esc or a complete right-click returns
   through the current service caller. The service list yields
   to stock, member, slot, quote or result in the same region. The chosen person's four slots remain
@@ -44,28 +264,11 @@ geometry and errors, followed by independent main-gate review.
   current → prospective gold, including the existing sale ceiling. A known funds/capacity/unsupported
   refusal shows unchanged prospective funds; only the revalidated session command can commit.
 
-The four inventory positions use the full height of the right-hand column below its heading.
-Rows reserve 88px before wrapping and retain the icon, marker and text columns in empty slots.
-Equipment and damage labels wrap with the item name at 28px. The 196px item reader sits below the
-spell list, beside the inventory. Its position and 30px body hold steady as focus changes.
-The spell list scrolls independently in the space above it. Long names may grow an inventory row
-and long prose scrolls inside the reader. Item and spell identity art is 48×72px in field lists.
-Unavailable focus remains muted and inspectable.
-
-[Issue #2094](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2094) is a Standard adapter
-slice of the [shared reading and member design](ui-architecture.md#migration-and-independent-acceptance).
-The acceptance boundary covers all four slots, stable reader and hits, summary alignment and live
-balances on the [production preview](../../game/probes/previews/README.md), plus the shared Battle
-Member consumer. Party membership, slot identity and transaction authority stay with their existing
-queries and rules.
-
 ## Reading, input and return
 
-The field footer keeps a flexible copy column beside the right-aligned Adventure shortcut.
-The copy column places return and scene status above the Talk/Search and acceleration gestures.
-The shortcut gives its binding and title separate labels within one row. The entire row remains
-the pointer target, including the space between labels. Resize cancels an incomplete press.
-A pad without an assigned acceleration input names the keyboard fallback.
+See [exploration controls](#exploration-controls), [field Search](#field-search), and
+[preparation confirmation and result](#preparation-confirmation-and-result) for field callers.
+Shared [focus and reading rules](ui-design-language.md#focus-action-and-return) apply.
 
 With Large text On, commands, offers, prices, member names, pack slots, descriptions and
 refusal copy use 36 logical units. Input and reading hints use 29. Off uses the existing
@@ -79,31 +282,18 @@ above the binding hint. Deals uses the recipient and quote flow shared with Buy.
 stock or unavailable custody, the page still gives the player a way back.
 [Typography and mounted consumers](ui-scene-review.md#typography-coverage-2457)
 
-Use mapped Up/Down for focus and Confirm for the selected action. Mapped Left/Right (the `↕` reading
-hint) scroll the current field/service reading region, including the adjacent pack. The pointer wheel
-scrolls the region beneath it. A complete pointer gesture activates a row; pointer motion updates
-focus without submitting. Keyboard/pad, right-click Back, focus/relayout cancellation and opening
-release barriers keep their existing input ownership. Holding Confirm cannot commit through a new page.
+Use mapped Up/Down for focus and Confirm for the selected action. Mapped Left/Right reads the
+active service region, including its pack when supported. The wheel scrolls the region beneath
+the pointer. Pointer motion updates focus and a complete gesture activates a row. Release
+barriers, focus and relayout cancellation keep input with the active owner.
 
-Back unwinds provisional preparation to the same member and roster scroll, then returns to the
-originating field choice. [Shared roster observation](battle-ui-composition.md#reproduce-the-shared-roster)
-
-On Prepare Magic, Left/Right and the wheel over the description read the selected spell in the
-fixed reader. The row shows its nominal cost. The body describes the field effect and any lower
-deduction at the caster's current MP, including free NoEffect. Target shows the chosen level
-and the recipient prompt. Back from Target or confirmation returns to that level without payment.
-[Spell descriptions and reproduction](battle-ui-composition.md#reproduce-selected-spell-descriptions)
-
-Use/Drop/Give and completed purchases/sales remain committed after acknowledgement. Shop Back follows
+Completed purchases and sales remain committed after acknowledgement. Shop Back follows
 `ShopService.Back`: a quote returns to member selection (including Sell), a sale slot returns to its
 owner, a purchase recipient returns to its Buy or Deals stock, and Leave completes the actual
 source caller. The UI retains the corresponding owner/stock/slot focus when that phase is
-re-entered. Search continues to use
-its actual faced consumer and existing reader: meaningful line breaks, receipt/full-pack feedback,
-Cancel dismissal and subsequent usable control are unchanged.
+re-entered.
 
-The gameplay list and preparation pause field time and retain their host-menu exclusion. Services
-retain their actual wait owner. Repair opens member and held-slot selection with damage and
+Services retain their actual wait owner. Repair opens member and held-slot selection with damage and
 worn indicators. Damaged Power and Protect Rings quote 750 gold. Indra Staff quotes 800.
 Confirm checks current
 funds and the selected slot, then charges and clears damage together. Cancel at the quote
@@ -112,68 +302,14 @@ returns to the shop menu. [Ordinary New Granseal Repair and Continue](../domain/
 
 ## Reproduce the bounded observations
 
+[Field verification entry points](../verification/field-programs.md#exploration-controls-and-adventure)
+cover Adventure, Member and preparation. The combined shop, accounting and typography
+observations below also cross service boundaries.
+
 ### Prepare command icons
 
-For dedicated preview review, use **F5 Members → Show Preparation** or pass `-- --prepare` to
-[DesignPreview](../../game/probes/previews/README.md). Confirm **Prepare…** on Medic A. The
-authored package shows text-only command rows and admits **Give / exchange → Practice Leaf →
-recipient**. Magic shows the production empty list. Use the connected Map 16 recipe below
-to exercise mounted command art, supported recovery and populated spell choices.
-
-The [#2071 adapter slice](ui-architecture.md#prepare-command-rows) uses the existing
-[field preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation).
-Build the [Debug adapter](../development-and-verification.md#locked-net-workflow), import once for a
-fresh checkout, and load the registered configuration. The observer uses the [published Map 16
-world](../application/opening-session-lifecycle.md#reproduce-the-map16-observation). Set
-`APPDATA`, `LOCALAPPDATA`, `TEMP` and `TMP` to fresh checkout-local directories.
-
-In PowerShell from the checkout root, set `$review` to a fresh absolute directory under ignored
-`local/`. Run once with `$language = 'en'; $reduced = $false` and once with
-`$language = 'zh-CN'; $reduced = $true`. The observer selects the 1920×1080 and 1600×900 clients,
-respectively.
-
-```powershell
-$handoff = Join-Path $env:SF2_SHARED_INPUT_ROOT 'handoffs/issue2035/galam-town-v1'
-$package = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/issue2035/galam-town-v1'
-$env:SF2_PRIVATE_EXPLORATION_CONTENT = Join-Path $package 'world.json'
-$env:SF2_PRIVATE_ENTRY_CONTENT = Join-Path $package 'entry/entry.json'
-$env:SF2_PRIVATE_BATTLE_SCENE_CONTENT = Join-Path $package 'main-scenes.json'
-foreach ($key in @('SF2_PRIVATE_BATTLE01_DATA', 'SF2_PRIVATE_BATTLE01_SCENE', 'SF2_PRIVATE_BATTLE01_TERRAIN',
-    'SF2_PRIVATE_STATIC_DATA', 'SF2_PRIVATE_ENEMY_DATA', 'SF2_PRIVATE_ENEMY_GOLD')) {
-    [Environment]::SetEnvironmentVariable($key, (Join-Path $package "opening-inputs/$key.json"))
-}
-$env:SF2_SAVE_ROOT = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/disposable-saves'
-$env:SF2_SAVE_NAMESPACE = 'prepare-review-' + [guid]::NewGuid().ToString('N')
-$env:SF2_PREPARE_START = Join-Path $review 'start.json'
-$env:SF2_VIEWPORT_OUTPUT = Join-Path $review 'observation.json'
-$env:SF2_VIEWPORT_CASE = 'prepare'
-$env:SF2_PREPARE_LANGUAGE = $language
-$env:SF2_PREPARE_REDUCED = [int]$reduced
-$inputDoc = Get-Content -Raw -LiteralPath (Join-Path $handoff 'return-writer.json') | ConvertFrom-Json
-$inputDoc.start.position = @{ x = 35; y = 26 }
-$inputDoc.start.facing = 1
-$inputDoc | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $env:SF2_PREPARE_START -Encoding utf8NoBOM
-$settings = Join-Path $review 'settings.json'
-@{ formatVersion=1; language=$language; textMode='instant'; reducedFlash=$reduced; bindings=@{} } |
-    ConvertTo-Json | Set-Content -LiteralPath $settings -Encoding utf8NoBOM
-& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --quit-after 5200 --path remake/game `
-    --log-file (Join-Path $review 'native.log') --script res://probes/engine_prepare_commands_observation.gd `
-    -- --input-settings $settings
-```
-
-For the English text-only case set `SF2_VIEWPORT_CASE=prepare-authored`. Copy the tracked
-`remake/content/authored/localization-pilot.json` to ignored scratch with its `start.program`
-property removed. Append `--authored-package $authored` where `$authored` is the absolute path to
-that file. Require exit 0, `passed:true`, empty failure and unavailable lists and no runtime errors.
-
-**Confirmed, bounded headless.** The production host reports all five mounted command identities,
-localized captions and complete hit rows. The focused art alternates with normal motion and holds
-the selected frame with Reduced Flash. All five commands reach their existing choice pages. The
-ineligible Use slot stays muted and its refusal keeps resources and revision. Keyboard, caption
-click and mapped pad events cover selection and Back. Right-click returns to the retained member,
-pane and inventory slot. Direct Magic and Item retain their distinct routes. Authored content
-that admits preparation can show text-only rows. Human visual review, physical-device behavior and
-desktop focus remain **Unknown** under [#1456](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1456).
+[Current Prepare command check](../verification/field-programs.md#prepare-command-observation) ·
+[Recorded results and versioned recipe](../evidence/field-program-verification-records.md#prepare-command-records).
 
 ### Field and shop
 
@@ -193,31 +329,11 @@ Push-Location remake
 Pop-Location
 ```
 
-The direct observer is `res://probes/engine_field_service_ui_observation.gd`. Its default field case
-can use this small variation of tracked, project-authored content (no copied media):
-
-```powershell
-$case = Get-Content remake/content/authored/localization-pilot.json -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
-$case.start.Remove('program')
-$case.start.position = @{ x = 2; y = 2 }
-$case.start.facing = 2
-$case.battle.actors[0].items = @(0, 0)
-$case.battle.actors[1].items = @(0, 0, 0, 0) # use @() for the free-slot Give case
-$case | ConvertTo-Json -Depth 100 | Set-Content $ignoredAuthoredInput -Encoding utf8
-$env:SF2_FIELD_MENU_CASE = 'field'
-$env:SF2_FIELD_UI_FULL = '1'
-$env:SF2_FIELD_MENU_OUTPUT = $freshIgnoredReport
-& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 60 --resolution 1920x1080 `
-  --path remake/game --script res://probes/engine_field_service_ui_observation.gd -- `
-  --authored-package $ignoredAuthoredInput --input-settings $instantEnglishOrChineseSettings
-```
-
-For remapped Confirm/Back, supply actual settings binding Confirm to F5 and Cancel to F6 and set
-`SF2_FIELD_UI_REMAP=1`. Pad inputs still use the installed bindings. `SF2_FIELD_UI_LONG=1` supplies an
-explicit **UI translation variation** before localization loads: approximately 1,150-character
-quote/refusal/help strings with the original operand arity. For long slot reading, replace every
-`Practice Leaf` name in the authored variation consistently with a legal ≤64-character long name.
-This exercises presentation; it neither changes the shipped translations nor original-game evidence.
+The direct observer is `res://probes/engine_field_service_ui_observation.gd`. See the
+[field preparation check](../verification/field-programs.md#field-preparation-input-and-transactions)
+for the authored field case, remapping options and shared observer output. The shared
+`SF2_FIELD_UI_LONG=1` case also exercises long quote, refusal and help text with unchanged
+translation operands.
 
 For the actual private Galam caller, select the registered complete pre-voyage world, matching scene,
 static inputs and name catalog read-only. Use the existing
@@ -227,16 +343,6 @@ as `SF2_INSPECTION_START`, `SF2_FIELD_MENU_CASE=shop`, `SF2_FIELD_UI_ART=1`, and
 The direct observer admits the ordinary production session, talks to the real merchant, verifies
 quotes/cancel/funds/full/actual purchase and sale, then leaves and moves in that same session. The art case also opens the real field/Item owner, checks original command and identity art, inspects Use and returns without spending party resources. Paused menu RNG/flags/time are checked before resuming ordinary field time.
 Controlled initial admission does not prove natural preceding campaign reach.
-
-For the [member footer](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1788),
-use that same private field start, with `"names":{"ally-0":"WWWWWWW"}` inside `start` (seven
-wide letters, the legal name limit). Set `SF2_FIELD_MENU_CASE=party-footer`, select the existing
-English or zh-CN input settings and a fresh `SF2_FIELD_MENU_OUTPUT`, and use
-[`res://probes/party_footer_observation.gd`](../../game/probes/party_footer_observation.gd)
-as the script. At 1920×1080 it checks the whole member sheet, the inset hit rectangles and
-fully visible text, live gold and records, and the actual Member/Magic/Item and direct Party
-return paths. Mouse, keyboard and mapped pad drive the ordinary field UI, including opening
-equipment and backing out without changing the party.
 
 No acquisition or asset/world copy is required. Work is bounded by the selected party, four slots and
 finite shop stock; reports contain only named semantic boundaries. Budget 55 seconds / 2 MiB per
@@ -316,6 +422,10 @@ measurement on the active panel. Yes/No, the stopped-scene panel, human reading 
 physical input remain open. The field-chrome and settings-counter observers follow the applied
 role sizes in their checks. Their original full scenarios were outside this sample.
 
+The later [accepted school Search observation](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457)
+measured glyph fit and the dismissal hint on the active field panel for that sample. The same
+record gives the separate authored choice and stopped-field results and their remaining limits.
+
 ### Two-role typography observation (#2457)
 
 Build the locked Debug adapter and use an imported Godot project. Load the worktree input
@@ -336,7 +446,7 @@ $env:SF2_FIELD_MENU_CASE = $caseName
 
 | Case | Launch input | Observed boundary |
 | --- | --- | --- |
-| `field` | `--authored-package` with the preparation variation above. Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Settings draft, Apply Off, persisted Off, reset staged and cancelled, reset applied On. Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
+| `field` | `--authored-package` with the [authored preparation variation](../verification/field-programs.md#field-preparation-input-and-transactions). Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Settings draft, Apply Off, persisted Off, reset staged and cancelled, reset applied On. Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
 | `shop` | `--authored-package` with `remake/content/authored/shop-supplies.json`. | Chinese stock and recipient pointer hits after 1600×1000 resize, quote and gold, Back with resources intact, and four Sell slots. |
 | `shop-type-followup` | Same shop input with `battle.actors[0].items` set to `[0,127,127,127]` in an ignored copy. | Four Repair slots, real undamaged-item refusal, unavailable Deals, Back and ordinary Quit. |
 | `map26-type` | `--private-campaign-start` with the current [registered Tristan media selection](../content/asset-inventory.md#pre-voyage-package-locations) and a version 1 controlled field start at (4,36), Up. | Ordinary Church commands and Raise refusal, route to the Caravan, reserve Join, Depot donor and Item family with real four-slot packs. |
@@ -461,11 +571,8 @@ observed 500 → 490 → 497 in both languages. The existing battle Member obser
 and returned to the retained roster. Larger content and physical device or human visual review
 remain **Unknown**.
 
-**Confirmed with native member input.** The 14-member `member-field` route uses a mapped pad and
-the keyboard, rejects a row drag out and back in, and opens Prepare from the last visible row.
-Back restores that actor at the retained nonzero roster scroll. The capacity route reads all four
-slots, including the long equipped/damaged item, then returns from Prepare to the same slot.
-For real Prepare and a same-instance remount, use the [Map66 input observation](battle-ui-composition.md#native-member-input).
+See the [field member records](../evidence/field-program-verification-records.md#field-member-records)
+for the separate 14-member input observation.
 
 ### Hassan Deals and cold Continue
 
@@ -511,10 +618,8 @@ Physical input hardware and a native rare Sell or undelivered-reward buyback are
 
 ## Verification boundary and remaining gaps
 
-**Confirmed, bounded native:** the real field menu, persistent member sheet, spells, fixed empty and
-duplicate slots, Give with room/full-pack exchange, equipment cancellation, confirmed Drop, Search
-and return, pointer/pad/keyboard and remapped confirmation, 1080p/1440p/2160p list bounds, and long
-reading with a fixed footer. The real Galam shop exercises insufficient funds, full-pack refusal,
+[Field preparation and shop record](../evidence/field-program-verification-records.md#field-preparation-and-shop-record)
+preserves the field UI results and their limits. The real Galam shop exercises insufficient funds, full-pack refusal,
 exact sale/payment/slot changes, actual purchase and subsequent movement. Original command art and
 Chinese source names are checked when their existing private publication is selected. Shop behavior
 changes also run the relevant [engine tests](../../tests/Sf2.Remake.Engine.Tests/ShopServiceTests.cs).
@@ -529,18 +634,14 @@ services and the existing campaign/save boundaries remain with their capability 
 
 ## Current verification entry points
 
-The [host verification route](../verification/host.md#exploration-gameplay-menu-observation) keeps
-`engine_field_menu_observation.gd` current for opening/release, pause, close-edge, pointer focus recovery,
-host/Save exclusion, pad shortcut, disabled Search, remap and Drop paths. It shares only input/report
-helpers with the F5–F7 observer. `engine_party_details_observation.gd` retains the independent public
-14-member/value/gesture/scroll witness; its recipe is in the same host owner. The
+[Exploration and preparation checks](../verification/field-programs.md#exploration-controls-and-adventure)
+cover the gameplay list, direct Member and preparation callers. The
 [shop route](../development-and-verification.md#galam-shop-and-supply-observation) retains
-`engine_shop_observation.gd` and its supply consumer against the current list/page projection.
+`engine_shop_observation.gd` and its supply consumer against the current list and page projection.
 
 Use `SF2_FIELD_MENU_CASE=help` with the F5–F7 observer to open Menu → Settings → Help,
 read the Exploration/Menus pages in the selected language and return to usable field control.
-Older combined field-art observers are explicitly historical at6c2d0982 under their presentation
-owner; their4×/cardinal geometry is not a current gate. No removed observation field is restored.
+Older combined field-art observers are historical at `6c2d0982` under their presentation owner.
 
 ## Caravan formation
 
