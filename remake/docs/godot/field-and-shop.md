@@ -656,22 +656,14 @@ $env:SF2_FIELD_MENU_CASE = $caseName
 | Case | Launch input | Observed boundary |
 | --- | --- | --- |
 | `field` | `--authored-package` with the [authored preparation variation](../verification/field-programs.md#field-preparation-input-and-transactions). Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
-| `map26-type` | `--private-campaign-start` with the current [registered Tristan media selection](../content/asset-inventory.md#pre-voyage-package-locations) and a version 1 controlled field start at (4,36), Up. | Route past Church to the Caravan, reserve Join, Depot donor and Item family with real four-slot packs. |
-| `caravan-type-followup` | Same private start at (11,36), Up. | First-open footer height equals the two shaped lines. Give slot, recipient and layered Back keep the pack, custody, flags and gold. Exit dialogue returns to walking and ordinary Quit. |
 
-For the controlled field starts, use the existing campaign admission envelope. Set a descriptive
-`controlledBoundary`. The `start` fields are `map: "map-26"`, `player: "entity-0"`,
-`position: {x: 4, y: 36}` (or x = 11), `facing: 1`, `speed: 32`,
-`flags: [0,1,2,7,32,33,34,212,522,776,777,778,779,780]`, and
-`textSettings: {messageSpeed: 3, mouthControl: 0, viewSpeed: 0}`. These are controlled visits
-rather than evidence of how a player arrived.
+Use the [controlled Map26 observation](../verification/field-programs.md#caravan-service-observation)
+for the Caravan portion of the shared probe. Its original results and failed first-open footer
+remain in the [Caravan reading record](../evidence/field-program-verification-records.md#caravan-preview-and-reading-records).
 
-**Confirmed in the earlier service and field observations.** The samples measured mounted 36/29 labels, including shaped character bounds and
-visible lines, separate choice scroll and footer regions, and input routed to actual row rectangles.
-The initial Caravan root allocated a 1,377-unit hint
-rectangle for 89 units of shaped text. The same observation also sent Back once beyond the root.
-The footer correction and phase-by-phase follow-up measured an 89-unit hint rectangle and confirmed
-ordinary exit.
+**Confirmed in the earlier field observation.** The sample measured mounted 36/29 labels,
+including shaped character bounds and visible lines, separate choice scroll and footer regions,
+and input routed to actual row rectangles.
 
 **Unknown.** These headless Godot observations use actual control geometry and window dimensions.
 Human readability, physical desktop DPI and device feel remain open. For the Church and Shop parts of this typography observation, see the
@@ -705,24 +697,6 @@ Older combined field-art observers are historical at `6c2d0982` under their pres
 
 ## Caravan formation
 
-The ordinary Map22/26 Caravan service uses the field choice and pack panels.
-Up/Down selects a row, Left/Right scrolls, Confirm chooses and Back returns to the owning selection
-or exits the root. Pointer rows/footer and controller actions use the same commands.
-
-- [Join and Purge](../application/caravan-services-design.md#current-formation-implementation)
-  show current HP/MP and the selected pack, with dead-member confirmation, full-formation Relief
-  and a readable Bowie refusal.
-- [Depot](../application/caravan-services-design.md#current-depot-implementation) opens Look,
-  Deposit, Derive (retrieve) and Drop. Stored indices and numbered pack slots remain explicit
-  when choosing an item, recipient or return slot. The Retrieve prompt asks who should receive the
-  stored item. For a full pack, the exchange prompt asks which item to return to the Depot.
-- [Item](../application/caravan-services-design.md#current-item-implementation) opens Use, Give,
-  Equip and Drop. Choose a member's pack, then an item. Give and Use reuse the corresponding field
-  target prompts. Give uses the field exchange prompt when the recipient's pack is full. Admitted
-  actions return to the owning service page. Unsupported effects keep their refusal.
-
-Application owns phases and member validation. Each token requires release before another
-confirmation. Service input excludes movement and ordinary field menus. The greeting and exit
-dialogue bracket the service before field input and Save resume. The linked ordinary observations
-cover the current pages. Physical hardware remains **Unknown**.
-[Dedicated preview routes and observations](ui-scene-review.md#caravan-service-pages)
+See the [Caravan service specification](../application/caravan-services-design.md) for the
+entry, formation, Depot and Item pages. [Service checks](../verification/field-programs.md#caravan-service-observation)
+cover the preview and connected callers.
