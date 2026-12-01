@@ -342,31 +342,7 @@ remain with [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues
 [#1456](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1456). Original pixel and
 timing parity remain Unknown.
 
-## Proposed responsibility changes
-
-The [#2089 proposal as recorded before this consolidation](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4825685f6666a291a0b3861d5683ecd55bfea19f/remake/docs/godot/ui-architecture.md#proposed-responsibility-changes)
-chose presenter-local decisions and existing rule queries over a global navigator. Local
-patches addressed individual failures but left related checks open to drift. A global
-framework would mirror session state across waits, host pages, inspection and transactions.
-The accepted implementation applies the narrower decision and query work to named paths
-under [migration and acceptance](#migration-and-independent-acceptance).
-
-### Active surface, input and Back
-
-The original proposal also sketches sharing the root's active receiver across mapped input,
-pointer and world cover. The current root still has explicit host precedence, native GUI
-handoffs and scene-specific routing and pacing. The battle decision adoption establishes
-a common decision for its own consumers. A broader route consolidation remains a
-proposal. It requires tracing supported field, native capture and service callers and
-preserving their valid fallback and release behavior.
-
-The proposal's additional dedicated reading operation was conditional on demonstrated
-overflow and a free mapped action, with a visible entry and exit instruction. The named
-production paths use their current mapped and wheel readers. Wider portrait replacement
-atomicity or a borrowing change was likewise conditional on a caller crossing the existing
-synchronous publication boundary. The existing per-owner release and recovery rules apply.
-
-### Read queries and renderer responsibilities
+## Read queries and renderer responsibilities
 
 The following are current ownership boundaries.
 
@@ -406,6 +382,30 @@ The following are current ownership boundaries.
   [Query](../../src/Sf2.Remake.Application/Runtime/Battles/BattleRoundOrderQuery.cs) ·
   [Advance and skip](../../src/Sf2.Remake.Application/Runtime/Battles/BattleAdvancer.cs) ·
   [Queue and cursor](../../src/Sf2.Remake.Domain/Battles/Rules/BattleTurnFlow.cs)
+
+## Proposed responsibility changes
+
+The [#2089 proposal as recorded before this consolidation](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4825685f6666a291a0b3861d5683ecd55bfea19f/remake/docs/godot/ui-architecture.md#proposed-responsibility-changes)
+chose presenter-local decisions and existing rule queries over a global navigator. Local
+patches addressed individual failures but left related checks open to drift. A global
+framework would mirror session state across waits, host pages, inspection and transactions.
+The accepted implementation applies the narrower decision and query work to named paths
+under [migration and acceptance](#migration-and-independent-acceptance).
+
+### Active surface, input and Back
+
+The original proposal also sketches sharing the root's active receiver across mapped input,
+pointer and world cover. The current root still has explicit host precedence, native GUI
+handoffs and scene-specific routing and pacing. The battle decision adoption establishes
+a common decision for its own consumers. A broader route consolidation remains a
+proposal. It requires tracing supported field, native capture and service callers and
+preserving their valid fallback and release behavior.
+
+The proposal's additional dedicated reading operation was conditional on demonstrated
+overflow and a free mapped action, with a visible entry and exit instruction. The named
+production paths use their current mapped and wheel readers. Wider portrait replacement
+atomicity or a borrowing change was likewise conditional on a caller crossing the existing
+synchronous publication boundary. The existing per-owner release and recovery rules apply.
 
 ## Migration and independent acceptance
 
