@@ -250,61 +250,306 @@ geometry and errors, followed by independent main-gate review.
   refusal and completed field inventory actions. [Field preparation check](../verification/field-programs.md#field-preparation-input-and-transactions) ·
   [Field preparation records](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
 
+## Church services
+
+- **Callers / entry.** Talk to an admitted priest and finish the service greeting. The
+  [caller program](../application/opening-session-lifecycle.md#church-and-shop-entry-greetings)
+  supplies the Church wait and continues when it closes. The practice sample supplies its own wait.
+- **Regions & fields.** A compact list beside the dimmed room shows current gold and the localized
+  Raise, Cure, Promote and Record rows, with command art where mounted. The reason or Record
+  explanation has its own reading label above the current binding hint.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Raise / Cure | Both rows are available at the root | Open the first [treatment quote](#church-treatment-quote) or a no-applicable-member result. | Acknowledge the last result to return to this service row. |
+| Promote | Row is always shown. Enabled when the session has promotion variants. | Open [promotion members](#church-promotion-members) or a no-applicable-member result. Activating the unavailable row explains the refusal in place. | Return through the promotion flow. |
+| Record adventure… (Save) | Available at the root. Focusing it shows the Save explanation. | Complete the Church caller and [request shared Save](#church-record-and-field-return). | Save Back returns to the field. |
+| Mapped Cancel / complete right-click | Root owns input after release | Leave the Church service and continue its caller. | Finish any remaining caller work to resume field input. |
+
+- **States.** Up/Down and pointer motion focus the rows. Confirm or a complete row click
+  activates the focused choice. Root return restores its service focus. Refusal and Record
+  copy use the body reading role. Bindings use the hint role.
+  [Large text mode](ui-design-language.md#large-text-mode) · [Focus and return](ui-design-language.md#focus-action-and-return)
+- **Status & evidence.** Implemented. **Confirmed** at the sampled practice and connected
+  callers for focus, unsupported promotion, Cancel and separate Record handoff.
+  [Church checks](../verification/field-programs.md#church-service-observation) ·
+  [Church records](../evidence/field-program-verification-records.md#church-service-records)
+
+## Church treatment quote
+
+- **Callers / entry.** Raise or Cure with an applicable treatment, or Continue from the prior
+  result when more offers remain. The session selects one member at a time in source order
+  within each treatment family. Cure visits Poison, Stun and admitted worn-curse treatments
+  in that order. [Eligibility and costs](../application/opening-session-lifecycle.md#implemented-opening-church)
+- **Regions & fields.** The side reading panel shows the treatment, member name, exact cost,
+  current gold and separate Confirm treatment and Decline rows.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Confirm treatment | An offer is active and input has been released, including when displayed gold is short | Recheck the offer and current balance. Apply effect and payment together when admitted, or show insufficient gold. | Continue through the [result](#church-result-and-another-service). |
+| Decline / mapped Cancel / complete right-click | The active offer owns input | Decline the current offer with no payment. | Acknowledge the declined result before the next offer or root. |
+
+- **States.** Without an applicable member the caller goes straight to the result. Unsupported
+  curse treatment can be explained on the result. Insufficient funds for Cure skip the rest of
+  that treatment family. A stale offer produces a refusal without payment.
+- **Status & evidence.** Implemented. **Confirmed** for bounded Raise/Cure quotes,
+  decline, single payment and insufficient funds. See the equipment owner for the admitted
+  curse case. [Church records](../evidence/field-program-verification-records.md#church-service-records) ·
+  [Curse treatment observation](../domain/equipment-use-repair-design.md#black-ring-reproduction)
+
+## Church promotion members
+
+- **Callers / entry.** Choose the enabled Promote row. If the session finds no applicable member,
+  it opens a result instead. Most promotion results and declined consent return to this selection.
+- **Regions & fields.** A prompt asks whom to promote. The list shows each supplied member's
+  displayed name and level, four rows per page, with the current focus marked. This is the
+  Church selection list. The [shared Member sheet](battle-ui-composition.md#shared-member-page-2154)
+  is specified separately.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Up/Down or wheel | Member list owns input | Move focus, paging as focus crosses a group of four rows. | A freshly entered list starts at its first row. |
+| Confirm / complete row click | Any listed member | Open consent for that member, or show a class or level refusal. | Continue from that refusal to the refreshed list. |
+| Mapped Cancel / complete right-click | Member list owns input | Ask whether another Church service is wanted. | Yes restores the Church root and Promote focus. No or Cancel leaves. |
+
+- **States.** The list can include members who will receive a refusal on selection. Its contents
+  refresh after a promotion result.
+- **Status & evidence.** Implemented for admitted content. **Confirmed** for the named promotion
+  routes. [Promotion availability and reproduction](../application/church-promotion-design.md#playable-hero-and-reproduction) ·
+  [Church checks](../verification/field-programs.md#church-service-observation)
+
+## Church promotion decisions
+
+- **Callers / entry.** Select an admitted member from [promotion members](#church-promotion-members).
+  After consent the session supplies the regular class or special item route for that member.
+- **Regions & fields.** Each prompt presents Yes and No. Consent names the member. The regular
+  offer names the member and destination class. A supported special offer names the holder,
+  item, member and destination class. An unsupported special offer can still identify the holder
+  and item. The Sorcerer follow-up names the member and warns that current spells will be forgotten.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Yes on consent | Consent for the selected member | Advance to a special or regular offer or an unavailable result. | No, mapped Cancel or complete right-click restores member selection. |
+| Yes on special offer | The session supplies a held special item | Commit an admitted rite, ask separately about replacing the spellbook for Sorcerer, or show special promotion unavailable. | No, mapped Cancel or complete right-click proceeds to the regular offer when supplied, otherwise an unavailable result. |
+| Yes on regular offer or spellbook replacement | That decision owns input | Revalidate and commit the admitted promotion, then show the result. | No, mapped Cancel or complete right-click restores member selection. |
+
+- **States.** Each decision starts at the first row and requires fresh activation. The session
+  owns class eligibility, effects, item custody and spellbook replacement.
+  [Commit and refresh](../application/church-promotion-design.md#commit-and-refresh-boundary) ·
+  [Sorcerer route](../application/church-promotion-design.md#sorcerer-promotion)
+- **Status & evidence.** Implemented for admitted variants. **Confirmed** within the individual
+  class witnesses linked by the [promotion owner](../application/church-promotion-design.md).
+  Other member and content combinations follow their admission limits.
+
+## Church result and another service
+
+- **Callers / entry.** Choosing a service with no applicable member, answering a treatment, or
+  selecting or answering a promotion can open a result. Back from promotion members also reaches
+  the separate Another service prompt.
+- **Regions & fields.** Result information and a Continue row replace the decision. The result
+  can name the promoted member and class, explain a refusal or decline, or state the completed
+  treatment and charge. Unavailable curse treatment can add an explanation. Another service
+  has its own question with Yes and No.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Continue / mapped Cancel / complete right-click on a treatment result | Treatment result is active | Acknowledge the outcome. Paid results stay paid. | Next pending treatment quote, or root with the service focus restored. |
+| Continue / mapped Cancel / complete right-click on a promotion result | Promotion result is active | Acknowledge the outcome. | Refresh member selection, or ask about another service for the no-applicable-member result. |
+| Yes on Another service | Another service prompt is active | Reopen the root. | Restore Promote focus. |
+| No / mapped Cancel / complete right-click on Another service | Another service prompt is active | Close Church and complete its caller. | Return through the caller to field input. |
+
+- **States.** A command rejection with the current wait still active can display an inline
+  failure instead of a result transition. Changing focus clears that note.
+- **Status & evidence.** Implemented. **Confirmed** for the named refusal, treatment result and
+  caller-return observations. [Church records](../evidence/field-program-verification-records.md#church-service-records)
+
+## Church Record and field return
+
+- **Callers / entry.** Choose Record at the Church root. The service wait closes first and the
+  caller continues. At ordinary field input the host requests settled field Save admission.
+- **Regions & fields.** Church shows the Record explanation while its row has focus. Once the
+  caller has finished, the shared [numbered save history](host-ui.md#numbered-save-history)
+  owns slot details, confirmation and any admission or storage refusal.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Confirm Record / complete row click | Record row at an active root after release | Finish the caller and request shared Save at the field boundary. | Back in shared Save returns to the field. Opening Church again requires a fresh priest interaction. |
+| Slot choice, recovery or write | Shared host owns input and applies its [caller rules](host-ui.md#access-by-caller) | Use the shared host flow. | Save and return resumes field control. Save and Quit exits after successful publication. |
+
+- **States.** Save admission can refuse at the field boundary. A live service wait is never a Save
+  snapshot. [Settlement rules](../application/session-and-programs.md#ordinary-exploration-clock-and-save-boundary)
+- **Status & evidence.** Implemented. **Confirmed** for the sampled Record → shared host → Back
+  handoff. [Church records](../evidence/field-program-verification-records.md#church-service-records) ·
+  [Shared save agreement](../evidence/presentation-agreement-records.md#church-and-shared-save-agreement-1519)
+
+## Shop services
+
+- **Callers / entry.** Talk to an admitted merchant and finish the greeting to reach the shop wait.
+  Each shop uses its own stock and catalog. [Campaign shops](../content/profiles-and-trust.md#ordinary-campaign-shops)
+- **Regions & fields.** The side list shows current gold and the localized Buy, Sell, Repair and
+  Deals rows, with art where mounted. Subpages replace that list. The merchant and room remain
+  visible under the service overlay.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Buy | Active at the root | Open this shop's [regular stock](#shop-buy-and-deals-stock). | Stock Back restores Buy focus at the root. |
+| Sell / Repair | Both rows are active at the root | Choose a [party member](#shop-recipient-or-owner) before selecting a held slot. | Owner Back returns to the service row. |
+| Deals | Row is shown. Enabled when item custody is available. | Open [Deals stock](#shop-buy-and-deals-stock), including its empty state. Activating unavailable Deals shows an inline explanation. | Stock Back restores Deals focus at the root. |
+| Mapped Cancel / complete right-click | Root owns input after release | Leave and continue the merchant's actual caller. | Finish the return dialogue if supplied, then resume walking. |
+
+- **States.** Up/Down and pointer motion focus rows. Confirm or a complete click activates one
+  choice after release. Left/Right scrolls the active Shop reading region and the visible pack.
+  The wheel can scroll the pack under the pointer independently. The footer keeps the mapped
+  instructions separate. [Large text mode](ui-design-language.md#large-text-mode) ·
+  [Focus and return](ui-design-language.md#focus-action-and-return)
+- **Status & evidence.** Implemented. **Confirmed** at the sampled merchant and authored
+  boundaries. The central workspace is pending design in
+  [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551).
+  [Shop checks](../verification/field-programs.md#shop-service-observation) ·
+  [Shop records](../evidence/field-program-verification-records.md#shop-service-records)
+
+## Shop Buy and Deals stock
+
+- **Callers / entry.** Choose Buy or Deals at the [Shop root](#shop-services), or Back from a
+  purchase recipient. The latter restores the corresponding stock and its prior focus.
+- **Regions & fields.** Stock rows show localized item identity and list price, with the selected
+  item description and art where supplied. The header shows current gold and identifies Deals
+  when applicable. Deals lists catalogued items with positive counts outside this shop's
+  regular list. [Stock and custody rules](../application/session-and-programs.md#rare-stock-and-deals-repurchase) ·
+  [Item reader](ui-design-language.md#selected-item-descriptions)
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Confirm / click a stock row | Item is in the displayed stock. Funds and recipient capacity are checked later. | Open recipient selection for that item. | Back there returns to the same stock row. |
+| Mapped Cancel / complete right-click | Stock owns input, including with zero rows | Close stock. | Return to the service row. |
+
+- **States.** A zero-row stock list shows the localized empty-stock message and still accepts
+  Back. Long names and prices use the scrollable reading area.
+- **Status & evidence.** Implemented. **Confirmed** for ordinary Buy and the Hassan Deals
+  repurchase and empty-list boundary. [Shop checks](../verification/field-programs.md#shop-service-observation) ·
+  [Hassan record](../evidence/field-program-verification-records.md#hassan-deals-and-cold-continue-record)
+
+## Shop recipient or owner
+
+- **Callers / entry.** Select an item for Buy or Deals, choose Sell or Repair at the root, or
+  return from a slot, canceled quote or Repair result.
+- **Regions & fields.** The page asks for a recipient, seller or repair owner and shows current
+  gold, member rows and any selected item context carried by the wait. The adjacent pack shows
+  the focused member's name and four slots. Purchase selection also shows the selected product's
+  price and description.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Browse members | Member rows are supplied by the party query | Changing focus updates the pack. | Returning to Member restores its saved row, clamped to the available rows. |
+| Choose Buy or Deals recipient | Member row is selectable, including with a full pack or short balance | Validate the member and loadout and open the quote. | Quote Back restores the recipient row. |
+| Choose Sell or Repair owner | Member row is selectable | Validate the member and loadout and open the actual slots. | Slot Back restores the owner row. |
+| Mapped Cancel / complete right-click | Member selection owns input | Close the selection. | Buy/Deals return to stock. Sell/Repair return to the root. |
+
+- **States.** A rejected member or loadout keeps the active page and shows a failure. A pack is
+  visible when the selection resolves to a member. Returning focus belongs to the Shop phase.
+- **Status & evidence.** Implemented. **Confirmed** for bounded member selection and
+  quote/slot return. [Shop checks](../verification/field-programs.md#shop-service-observation) ·
+  [Shop records](../evidence/field-program-verification-records.md#shop-service-records)
+
+## Shop Sell and Repair slots
+
+- **Callers / entry.** Choose the owner from the Sell or Repair member page.
+- **Regions & fields.** Each row refers to an actual numbered slot. Filled rows display the item
+  or unknown-item label, equipped and broken indicators where applicable, and art where mounted.
+  Empty rows keep their slot position. The owner's pack stays visible and the selected item
+  description appears when available.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Confirm / click a held slot | Occupied slots are selectable, including items subject to a service refusal | Check the actual slot and item. Open an eligible quote, or show a slot-specific refusal. | A quote's Back returns to the owner selection. A result follows its service return. |
+| Confirm / click an empty slot | Visible and focusable, with no slot command | Show the unavailable reason in place. | Remain on the slot page. |
+| Mapped Cancel / complete right-click | Slot selection owns input | Leave the slots. | Return to the owner row. Revisiting Slot restores the remembered slot index. |
+
+- **States.** Sell can refuse unpriced/unsupported, unsellable, broken or equipped cursed items.
+  Repair can refuse undamaged or unsupported items at slot selection. An admitted damaged,
+  equipped cursed item can instead reach a quote and refuse at confirmation.
+  [Repair rules and admitted items](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction)
+- **Status & evidence.** Implemented. **Confirmed** for actual Sell slots, Repair refusal and
+  admitted Repair services within their respective witnesses.
+  [Shop records](../evidence/field-program-verification-records.md#shop-service-records) ·
+  [Repair and Continue](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction)
+
+## Shop quote and confirmation
+
+- **Callers / entry.** Choose a Buy/Deals recipient or an eligible Sell/Repair slot.
+- **Regions & fields.** The quote names the action, item, member and exact price. It shows
+  current → prospective gold, using the sale ceiling when applicable. The pack remains visible.
+  Known full-pack, funds or equipped-curse refusals show the reason and unchanged prospective gold.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Confirm transaction | Active quote. The Confirm row remains available with the displayed full-pack, funds or equipped-curse warning. | Revalidate live offer, member and stock or held slot, plus applicable funds, capacity and terms. Commit the item, gold and custody changes together or show the actual refusal. | Continue through [the result](#shop-result-and-return). A rejected command can leave the quote open with an error. |
+| Back / Cancel row, mapped Cancel or complete right-click | Quote owns input | Discard the quote with no charge or item change. | Return to the remembered recipient or owner row, including for Sell and Repair. |
+
+- **States.** A full pack or short balance can reach a purchase quote. The prospective amount
+  is a preview. The accepted transaction applies Buy/Deals delivery, Sell removal, or Repair
+  damage removal according to the [shop and custody rules](../application/session-and-programs.md#finite-galam-shop-transactions)
+  and the [Repair owner](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction).
+- **Status & evidence.** Implemented. **Confirmed** for exact quotes, cancellations, payment
+  and no-mutation refusals in the named cases. [Shop checks](../verification/field-programs.md#shop-service-observation) ·
+  [Shop records](../evidence/field-program-verification-records.md#shop-service-records)
+
+## Shop result and return
+
+- **Callers / entry.** Submit a quote or select a held slot that the service refuses.
+- **Regions & fields.** The result replaces the choice, shows current gold and a localized
+  completion or refusal with a Continue row. The pack is hidden here.
+
+**Actions**
+
+| Operation | Visible / enabled | Result | Back / return |
+| --- | --- | --- | --- |
+| Continue / mapped Cancel / complete right-click | Result owns input after release | Acknowledge the displayed outcome. A completed purchase, sale or repair stays committed. | Repair returns to owner selection. Buy, Deals and Sell return to the root. |
+| Leave | Root owns input after returning | Finish the waiting merchant program. | Resume walking when the caller completes. |
+
+- **States.** Refused transactions retain the previous resources. The next phase reads the
+  current party and shop state, including any admitted custody change.
+- **Status & evidence.** Implemented. **Confirmed** for the named trade and refusal results
+  and merchant return. **Unknown** coverage includes physical devices, human visual acceptance
+  and unobserved campaign variants. [Shop records](../evidence/field-program-verification-records.md#shop-service-records)
+
+
 ## Current composition
 
-For the field list and member sheet, see [Adventure](#adventure-command-list) and
-[Field Member](#field-member-entry). [Field Item slots](#field-item-slots-recipients-and-exchange)
-specifies preparation choices. The [shared member page](battle-ui-composition.md#shared-member-page-2154)
-owns the entire roster and detail sheet.
-
-- `ShopServiceView` shows Buy / Sell / Repair / Deals. B, Esc or a complete right-click returns
-  through the current service caller. The service list yields
-  to stock, member, slot, quote or result in the same region. The chosen person's four slots remain
-  to its left during member, slot and quote decisions. Quotes name the item/member/price and show
-  current → prospective gold, including the existing sale ceiling. A known funds/capacity/unsupported
-  refusal shows unchanged prospective funds; only the revalidated session command can commit.
+[Adventure](#adventure-command-list) · [Field Member entry](#field-member-entry) ·
+[Shared Member sheet](battle-ui-composition.md#shared-member-page-2154) · [Shop services](#shop-services)
 
 ## Reading, input and return
 
-See [exploration controls](#exploration-controls), [field Search](#field-search), and
-[preparation confirmation and result](#preparation-confirmation-and-result) for field callers.
-Shared [focus and reading rules](ui-design-language.md#focus-action-and-return) apply.
-
-With Large text On, commands, offers, prices, member names, pack slots, descriptions and
-refusal copy use 36 logical units. Input and reading hints use 29. Off uses the existing
-standard sizes. The command list keeps prose and controls in separate wrapping labels.
-
-`FieldChoicePanel` measures the full heading and rows inside its scroll region and reserves
-a fixed footer outside it. The hint receives its wrap width before the first calculation of
-its height. `FieldPackPanel` scrolls its own complete pack when needed. Command-list reasons
-scroll below the command rows. Church measures its outcome or Save explanation as body
-above the binding hint. Deals uses the recipient and quote flow shared with Buy. With empty
-stock or unavailable custody, the page still gives the player a way back.
-[Typography and mounted consumers](ui-scene-review.md#typography-coverage-2457)
-
-Use mapped Up/Down for focus and Confirm for the selected action. Mapped Left/Right reads the
-active service region, including its pack when supported. The wheel scrolls the region beneath
-the pointer. Pointer motion updates focus and a complete gesture activates a row. Release
-barriers, focus and relayout cancellation keep input with the active owner.
-
-Completed purchases and sales remain committed after acknowledgement. Shop Back follows
-`ShopService.Back`: a quote returns to member selection (including Sell), a sale slot returns to its
-owner, a purchase recipient returns to its Buy or Deals stock, and Leave completes the actual
-source caller. The UI retains the corresponding owner/stock/slot focus when that phase is
-re-entered.
-
-Services retain their actual wait owner. Repair opens member and held-slot selection with damage and
-worn indicators. Damaged Power and Protect Rings quote 750 gold. Indra Staff quotes 800.
-Confirm checks current
-funds and the selected slot, then charges and clears damage together. Cancel at the quote
-and dismissal after a result return to the member selection. Back at the member selection
-returns to the shop menu. [Ordinary New Granseal Repair and Continue](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction)
+[Exploration controls](#exploration-controls) · [Preparation confirmation](#preparation-confirmation-and-result) ·
+[Church](#church-services) · [Shop](#shop-services) · [Shared focus rules](ui-design-language.md#focus-action-and-return)
 
 ## Reproduce the bounded observations
 
-[Field verification entry points](../verification/field-programs.md#exploration-controls-and-adventure)
-cover Adventure, Member and preparation. The combined shop, accounting and typography
-observations below also cross service boundaries.
+[Field verification](../verification/field-programs.md#exploration-controls-and-adventure) ·
+[Shop and Church checks](../verification/field-programs.md#church-and-shop-verification)
 
 ### Prepare command icons
 
@@ -313,42 +558,8 @@ observations below also cross service boundaries.
 
 ### Field and shop
 
-Load the owning ignored environment in the launching process. Override its inherited save selection
-**before launching any game**, selecting a fresh disposable namespace outside every worktree; never
-select a player's namespace. Keep app data, TEMP and reports local to this checkout. Use the existing
-Godot installation/project and actual Debug assembly; no screenshots or new capture platform.
-
-```powershell
-. ./local/private-inputs.ps1
-$env:SF2_SAVE_ROOT = $disposableExternalRoot
-$env:SF2_SAVE_NAMESPACE = $freshNamespace
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-uv run sf2 verify adapter
-Push-Location remake
-& $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
-Pop-Location
-```
-
-The direct observer is `res://probes/engine_field_service_ui_observation.gd`. See the
-[field preparation check](../verification/field-programs.md#field-preparation-input-and-transactions)
-for the authored field case, remapping options and shared observer output. The shared
-`SF2_FIELD_UI_LONG=1` case also exercises long quote, refusal and help text with unchanged
-translation operands.
-
-For the actual private Galam caller, select the registered complete pre-voyage world, matching scene,
-static inputs and name catalog read-only. Use the existing
-[`StartPreVoyageLocalizationObservation`](../../game/probes/PreVoyageLocalizationObservation.cs) envelope:
-Map16/entity0 at (35,26), facing1, speed32, flags0/1/2/32/33/34/663. Set its worktree-local input path
-as `SF2_INSPECTION_START`, `SF2_FIELD_MENU_CASE=shop`, `SF2_FIELD_UI_ART=1`, and omit `--authored-package` from the command.
-The direct observer admits the ordinary production session, talks to the real merchant, verifies
-quotes/cancel/funds/full/actual purchase and sale, then leaves and moves in that same session. The art case also opens the real field/Item owner, checks original command and identity art, inspects Use and returns without spending party resources. Paused menu RNG/flags/time are checked before resuming ordinary field time.
-Controlled initial admission does not prove natural preceding campaign reach.
-
-No acquisition or asset/world copy is required. Work is bounded by the selected party, four slots and
-finite shop stock; reports contain only named semantic boundaries. Budget 55 seconds / 2 MiB per
-native case, serial ownership, and 16 MiB for small authored inputs and reports (existing build/import
-state excluded). Completed cases take roughly 7–11 seconds; replan if a case exceeds those bounds.
-Build outputs, private inputs and retained prior reports remain ignored.
+[Current Shop checks](../verification/field-programs.md#shop-service-observation) ·
+[Versioned Galam observation](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
 
 ### Field guidance and shared footer (#2457)
 
@@ -447,9 +658,7 @@ $env:SF2_FIELD_MENU_CASE = $caseName
 | Case | Launch input | Observed boundary |
 | --- | --- | --- |
 | `field` | `--authored-package` with the [authored preparation variation](../verification/field-programs.md#field-preparation-input-and-transactions). Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Settings draft, Apply Off, persisted Off, reset staged and cancelled, reset applied On. Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
-| `shop` | `--authored-package` with `remake/content/authored/shop-supplies.json`. | Chinese stock and recipient pointer hits after 1600×1000 resize, quote and gold, Back with resources intact, and four Sell slots. |
-| `shop-type-followup` | Same shop input with `battle.actors[0].items` set to `[0,127,127,127]` in an ignored copy. | Four Repair slots, real undamaged-item refusal, unavailable Deals, Back and ordinary Quit. |
-| `map26-type` | `--private-campaign-start` with the current [registered Tristan media selection](../content/asset-inventory.md#pre-voyage-package-locations) and a version 1 controlled field start at (4,36), Up. | Ordinary Church commands and Raise refusal, route to the Caravan, reserve Join, Depot donor and Item family with real four-slot packs. |
+| `map26-type` | `--private-campaign-start` with the current [registered Tristan media selection](../content/asset-inventory.md#pre-voyage-package-locations) and a version 1 controlled field start at (4,36), Up. | Route past Church to the Caravan, reserve Join, Depot donor and Item family with real four-slot packs. |
 | `caravan-type-followup` | Same private start at (11,36), Up. | First-open footer height equals the two shaped lines. Give slot, recipient and layered Back keep the pack, custody, flags and gold. Exit dialogue returns to walking and ordinary Quit. |
 
 For the controlled field starts, use the existing campaign admission envelope. Set a descriptive
@@ -461,183 +670,34 @@ rather than evidence of how a player arrived.
 
 **Confirmed.** The samples measure mounted 36/29 labels, including shaped character bounds and
 visible lines, separate choice scroll and footer regions, and input routed to actual row rectangles.
-The initial Shop case used an empty authored pack, which prevented the Repair result check and
-caused the subsequent Deals and exit assertions to fail. The occupied-slot follow-up reproduced
-those boundaries with a legal carried item. The initial Caravan root allocated a 1,377-unit hint
+The initial Caravan root allocated a 1,377-unit hint
 rectangle for 89 units of shaped text. The same observation also sent Back once beyond the root.
 The footer correction and phase-by-phase follow-up measured an 89-unit hint rectangle and confirmed
 ordinary exit.
 
 **Unknown.** These headless Godot observations use actual control geometry and window dimensions.
-Human readability, physical desktop DPI and device feel remain open. An eligible paid Church quote,
-a stocked Deals page, a successful Repair and the other campaign variant pages were not rerun for
-this typography slice. Their layout and business ownership remain in the listed presenters.
+Human readability, physical desktop DPI and device feel remain open. For the Church and Shop parts of this typography observation, see the
+[service reading-size record](../evidence/field-program-verification-records.md#church-and-shop-reading-size-record-2457).
 
 ### Reproduce four-slot capacity and accounting
 
-Large text keeps four selectable items visible in the supported 1600×900 client. The inventory
-can reduce the gap between its 80px rows when a long name or status needs extra height. The
-three accounting cells share the width needed by the widest translated value.
-
-Load the checkout-local environment and build the adapter in Release and Debug using the
-[locked workflow](../development-and-verification.md#locked-net-workflow). From the repository root,
-prepare this controlled variant of the tracked shop sample. The fixture uses synthetic color rasters
-to exercise actual identity texture layout without requiring game assets.
-
-```python
-from pathlib import Path
-import base64
-import hashlib
-import json
-
-p = json.loads(Path("remake/content/authored/shop-supplies.json").read_text(encoding="utf-8"))
-p["start"]["player"] = "entity-0"
-battle = p["battle"]
-battle["start"]["gold"] = 999999
-battle["start"]["actors"][0].update(kills=9999, defeats=4321)
-
-name = "Long-handled practice supply with a reinforced training grip"
-battle["items"][0]["name"] = name
-for row in p["world"]["programs"]:
-    for instruction in row["instructions"]:
-        if instruction["op"] == "shop":
-            for item in instruction["items"]:
-                if item["id"] == 0:
-                    item["name"] = name
-battle["actors"][0]["items"] = [128 | 256, 0, 1, 3]
-battle["actors"][1]["items"] = [0, 127, 127, 127]
-
-def raster(width, height):
-    raw = bytes([91, 173, 214, 255]) * (width * height)
-    return dict(width=width, height=height, format="rgba8", data=base64.b64encode(raw).decode(),
-                sha256=hashlib.sha256(raw).hexdigest())
-
-for field_map in p["world"]["maps"]:
-    field_map["population"] = dict(allyCount=30, nonAllyStart=128, playerSprite=0, followers=[], allySprites=[])
-    for entity in field_map["entities"]:
-        entity["sprite"] = 128
-direction = raster(48, 24)
-p["world"]["presentation"] = dict(
-    maps=[dict(map=m["id"], scale=1, atlas=raster(128, 320),
-               blocks=[[0] * 9] * (1 + max(word & 1023 for row in m["layout"] for word in row)))
-          for m in p["world"]["maps"]],
-    sprites=[dict(sprite=i, directions=[direction] * 3, portrait=None, speech=0) for i in (0, 128)],
-    portraits=[],
-    identityIcons={
-        f"identity-icon.item.{item}.{variant}": raster(16, 24)
-        for item in (0, 1, 3) for variant in ("normal", "selected")
-    })
-Path("local/party-capacity.json").write_text(json.dumps(p), encoding="utf-8")
-```
-
-The [sample loader](../../game/probes/PartyCapacitySample.cs) admits this package through the
-ordinary authored reader and supplies the second member's unavailable records and a wide first
-member name at startup. It mounts the real host. The
-[observer](../../game/probes/party_capacity_observation.gd) reads native controls and sends ordinary
-key and pointer input.
-
-For each case, set `$review` to a fresh absolute directory under the checkout's ignored `local/`.
-Create its `appdata` and `temp` directories before launch. Run in a PowerShell child so these
-environment selections are confined to the observation.
-
-```powershell
-. ./local/private-inputs.ps1
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-$env:APPDATA = $env:LOCALAPPDATA = Join-Path $review 'appdata'
-$env:TEMP = $env:TMP = Join-Path $review 'temp'
-$env:SF2_VIEWPORT_CASE = 'party-capacity'
-$env:SF2_PARTY_LANGUAGE = 'en'
-$env:SF2_PARTY_RESOLUTION = '1600x900'
-$env:SF2_PARTY_PACKAGE = (Resolve-Path -LiteralPath 'local/party-capacity.json').Path
-$env:SF2_VIEWPORT_OUTPUT = Join-Path $review 'observation.json'
-& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 60 --path remake/game `
-    --log-file (Join-Path $review 'native.log') --script res://probes/party_capacity_observation.gd
-```
-
-Run the capacity case at both 1600×900 and 1920×1080 with `en` and `zh-CN`. For the trade case,
-set `SF2_VIEWPORT_CASE=party-trade` and append `-- --members`. It drives F5 → F6 → F5 through each
-ordinary transaction and checks the balance of the same session. Use the
-[member-small route](battle-ui-composition.md#reproduce-the-shared-roster) for the adjacent
-battle Member sheet. Require exit 0, `passed:true`, empty failure and unavailable lists, and clean
-native logs.
-
-**Confirmed, bounded native.** At both window sizes in both languages, native rectangles and
-font measurements show the full four-slot inventory at zero scroll, including the wide member name,
-wrapped item name, mounted icon, equipped/damaged labels and the second member's empty slots.
-The reader fits the selected text at 30px in standard mode and 36px in large text mode. Mouse and mapped actions select the same visible slots,
-and Prepare Back retains the member, pane, slot and geometry. Member changes retain the six-digit
-balance and update the personal record or localized unavailable value. The production preview
-observed 500 → 490 → 497 in both languages. The existing battle Member observer reached the details
-and returned to the retained roster. Larger content and physical device or human visual review
-remain **Unknown**.
-
-See the [field member records](../evidence/field-program-verification-records.md#field-member-records)
-for the separate 14-member input observation.
+[Capacity and trade records and versioned fixture](../evidence/field-program-verification-records.md#four-slot-capacity-and-trade-record).
 
 ### Hassan Deals and cold Continue
 
-**Confirmed, bounded native.** Continue a disposable copy of the registered #1941 Hassan
-Search slot (`hassan-en-final`) with the matching #1941 world, scene and name catalog. This
-slot carries Search receipt F201 and Bowie holds Mithril in slot four. Use Field → Item →
-Bowie → Drop and confirm that piece. His pack loses the item and Deals gains one copy.
-Approach the weapon counter in Map9 from (20,10), facing Up. Talk, acknowledge the greeting
-and select Deals. Select Mithril and Bowie, decline, then reselect the recipient and confirm
-the same 2,000-gold quote. Gold moves from 9,174 to 7,174, Mithril returns to slot four, and
-the next visit to Deals shows its localized empty state. Back and Leave finish the merchant
-script. Walking remains available. F10 → Save uses the existing Hassan anchor.
-
-Both English and Simplified Chinese shop projections passed this flow. A fresh process
-continued each post-purchase save and saved identical decoded gameplay data, including the
-party, gold, location, flags, depot and Deals. In a separate Chinese Continue from the Save
-made just after Drop, the same merchant still listed one Mithril before purchase.
-The checked inputs, trade rules and remaining coverage are in the
-[session owner](../application/session-and-programs.md#rare-stock-and-deals-repurchase).
-
-The registered `handoffs/issue1947` entry stages the observer and its required #1955 helpers in
-the selected checkout. Load the worktree copy of the
-[private input configuration](../../../docs/operations/local-private-inputs.md#fresh-worktree-setup)
-and build the Debug adapter as above. On a fresh Godot project or after a localization edit,
-import the resources once before running the observer. Run from the owned review checkout.
-Use a fresh sample for Trade, and reuse it for the two cold modes. Each mode keeps its reports in
-the selected checkout and its save copies in a disposable namespace outside the worktree.
-
-```powershell
-$repo = (Get-Location).Path
-. ./local/private-inputs.ps1
-$review = Join-Path $env:SF2_SHARED_INPUT_ROOT 'handoffs/issue1947/Review.ps1'
-& $review -Repo $repo -Mode prepare -Language zh-CN
-& $review -Repo $repo -Mode trade -Language zh-CN -Sample review01
-& $review -Repo $repo -Mode cold-stock -Language zh-CN -Sample review01
-& $review -Repo $repo -Mode cold -Language zh-CN -Sample review01
-```
-
-The runner uses keyboard input, live state, UI projection and error output. It reuses the
-existing roughly 102 MB world read-only. Budget one native process at a time, 60 seconds and
-2 MiB of receipts per process. Some successful exits produced ObjectDB warnings.
-Physical input hardware and a native rare Sell or undelivered-reward buyback are **Unknown**.
+[Deals stock and purchase](#shop-buy-and-deals-stock) ·
+[Hassan observation and historical recipe](../evidence/field-program-verification-records.md#hassan-deals-and-cold-continue-record).
 
 ## Verification boundary and remaining gaps
 
-[Field preparation and shop record](../evidence/field-program-verification-records.md#field-preparation-and-shop-record)
-preserves the field UI results and their limits. The real Galam shop exercises insufficient funds, full-pack refusal,
-exact sale/payment/slot changes, actual purchase and subsequent movement. Original command art and
-Chinese source names are checked when their existing private publication is selected. Shop behavior
-changes also run the relevant [engine tests](../../tests/Sf2.Remake.Engine.Tests/ShopServiceTests.cs).
-Exact candidate identities, native receipts, completed failures and CI belong to the Issue/PR handoff.
-
-**Unknown:** human visual acceptance, physical controller hardware, native focus/DPI/ultrawide coverage,
-all campaign/script combinations, and every unusual long name/status combination. The complete-world item inspection retains a two-instance ObjectDB shutdown warning; its ownership is unresolved. Passing observations contain no native ERROR, which does not certify clean shutdown. This is bounded
-F5–F7 acceptance, not a fresh continuous Battles01–07-to-Map14 playthrough. Original natural reach and
-hardware timing are not established. Future content/translation changes require their actual reader
-check; the stress variants do not admit unlimited command-caption/footer sizes. Original unavailable
-services and the existing campaign/save boundaries remain with their capability owners.
+[Galam controlled start and retained limits](../evidence/field-program-verification-records.md#shop-service-records) ·
+[Field preparation and shop record](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
 
 ## Current verification entry points
 
-[Exploration and preparation checks](../verification/field-programs.md#exploration-controls-and-adventure)
-cover the gameplay list, direct Member and preparation callers. The
-[shop route](../development-and-verification.md#galam-shop-and-supply-observation) retains
-`engine_shop_observation.gd` and its supply consumer against the current list and page projection.
+[Exploration and preparation](../verification/field-programs.md#exploration-controls-and-adventure) ·
+[Church and Shop](../verification/field-programs.md#church-and-shop-verification) ·
+[Host Help](../verification/host.md#choose-verification-by-changed-host-behavior).
 
 Use `SF2_FIELD_MENU_CASE=help` with the F5–F7 observer to open Menu → Settings → Help,
 read the Exploration/Menus pages in the selected language and return to usable field control.
