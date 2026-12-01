@@ -1,6 +1,9 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Application.Runtime.Persistence;
+using Sf2.Remake.Content.Persistence;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
@@ -70,6 +73,119 @@ public sealed class Battle29RulesTests
             Assert.Equal(15, started.Session.Current.Battle.Actors.Count(row => !row.IsAlly));
             Assert.All(started.Session.Current.Battle.Actors, row => Assert.True(row.Initialized));
             Assert.Contains(479, started.Session.Current.Story.Flags);
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [PrivateInputFact(World, "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD")]
+    public void ActualBattleSaveColdRestoreAcceptsALegalLeaderDefeatWithOtherEnemiesAlive()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "sf2-battle29-save-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string start = Path.Combine(folder, "map0-battle-save.json");
+            File.WriteAllText(start, """
+                {
+                  "formatVersion": 1,
+                  "controlledBoundary": "Battle29 current-format battle save and controlled leader defeat test.",
+                  "start": {
+                    "map": "map-0", "player": "entity-0",
+                    "position": { "x": 14, "y": 34 }, "facing": 0, "speed": 32,
+                    "flags": [0, 1, 2, 32, 33, 34, 429],
+                    "textSettings": { "messageSpeed": 2, "mouthControl": 0, "viewSpeed": 0 }
+                  }
+                }
+                """);
+            var read = PrivateExplorationReader.CampaignStart(
+                Input(World), start, Input("SF2_PRIVATE_BATTLE01_DATA"),
+                Input("SF2_PRIVATE_BATTLE01_SCENE"), Input("SF2_PRIVATE_BATTLE01_TERRAIN"),
+                Input("SF2_PRIVATE_STATIC_DATA"), Input("SF2_PRIVATE_ENEMY_DATA"),
+                Input("SF2_PRIVATE_ENEMY_GOLD"), null).Read();
+            Assert.True(read is ExplorationReadAccepted,
+                read is ScenarioReadRejected failed ? failed.Failure.ToString() : "world admission");
+            var admitted = (ExplorationReadAccepted)read;
+            var supplied = admitted.Start.Party;
+            var naturalParty = new BattleStartInput(supplied.Encounter, supplied.Actors,
+                supplied.MainSeed, supplied.ThinkingSeed, supplied.Gold,
+                supplied.NewBattle! with
+                {
+                    Origin = BattleStartOrigin.NewGame,
+                    BridgeBoundary = "",
+                    AlreadyRefreshedAllies = true,
+                    RosterOnly = true,
+                    SkipIntro = false,
+                },
+                supplied.ActiveAllies, supplied.ItemCustody, supplied.StoryFlags, supplied.Visuals,
+                supplied.RetainedSourceSlots, supplied.DeathCredit);
+            var source = admitted.Start;
+            var naturalStart = new ExplorationStartInput(source.Map, source.Player, source.Position,
+                source.Facing, source.Speed, source.Flags, naturalParty, source.EntryProgram,
+                source.EntityPhases, source.Display, source.TextSettings, source.StepCounter, source.EgressMap)
+            { Names = source.Names };
+            var session = Assert.IsType<SessionStarted>(
+                GameSession.Start(admitted.Definition, naturalStart)).Session;
+            CompleteUntil(session, current => current.HasBattleControl);
+            var music = session.Current.Story.Music!;
+            Accept(session, new ObserveBattleMusic(music.Map, music.Area,
+                new(music.Cue, music.Previous)));
+
+            var current = session.Current;
+            var player = current.Battle.GetActor(current.Selection!.Actor);
+            var leader = current.Battle.Actors.Single(row => row.Deployment.SourceEnemy == 21);
+            var leaderPosition = leader.Position!;
+            var adjacent = new[]
+            {
+                new MapPosition(leaderPosition.X + 1, leaderPosition.Y),
+                new MapPosition(leaderPosition.X - 1, leaderPosition.Y),
+                new MapPosition(leaderPosition.X, leaderPosition.Y + 1),
+                new MapPosition(leaderPosition.X, leaderPosition.Y - 1),
+            }.First(position => position.X >= 0 && position.Y >= 0 &&
+                position.X < current.Battle.Definition.Width && position.Y < current.Battle.Definition.Height &&
+                current.Battle.Actors.All(row => row.Actor == player.Actor || row.Position != position));
+            var actors = current.Battle.Actors.Select(row => row.Actor == player.Actor
+                ? row.With(position: adjacent)
+                : row.Actor == leader.Actor ? row.With(hp: 1) : row).ToArray();
+            var controlledBattle = current.Battle.With(actors: actors);
+            var preview = BattleMovement.Preview(controlledBattle, player.Actor, adjacent);
+            var controlled = new SessionSnapshot(current.SessionId, current.Revision,
+                current.ObservationSequence, new ActiveBattle(controlledBattle,
+                    new(player.Actor, preview, BattleSelectionStage.Movement)),
+                current.Story, SessionStopReason.PlayerInput);
+            var captured = BattleSave.Capture(session.Definition, controlled, session.Rules,
+                controlled.SessionId, controlled.Revision);
+            Assert.Null(captured.Error);
+            var record = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, captured.Data!);
+            var wire = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(record), 1);
+            var cold = Assert.IsType<SessionStarted>(
+                SaveRecordRestore.Restore(session.Definition, wire, session.Rules)).Session;
+            Assert.Equal(adjacent, cold.Current.Battle.GetActor(player.Actor).Position);
+            Assert.Equal((ushort)1, cold.Current.Battle.GetActor(leader.Actor).Hp);
+            Assert.Equal(14, cold.Current.Battle.Actors.Count(row => !row.IsAlly && row.Actor != leader.Actor && row.Hp > 0));
+
+            Accept(cold, new Confirm());
+            Accept(cold, new ChooseAction(SessionAction.PhysicalAttack));
+            Accept(cold, new SelectTarget(leader.Actor));
+            var begun = Accept(cold, new Confirm());
+            var scene = Assert.IsType<BattleSceneState>(begun.Snapshot.BattleScene);
+            Assert.Equal(player.Actor, scene.Actor);
+            Assert.Equal(leader.Actor, scene.Target);
+            Assert.Equal(leader.Actor, scene.DisplayedEnemy);
+            var visual = session.Definition.ScenesFor("battle-29")!.Enemies[leader.Actor];
+            Assert.Equal((3, 2), (visual.Sprite, visual.Palette));
+
+            CompleteUntil(cold, snapshot => snapshot.Mode == SessionMode.Battle &&
+                snapshot.Battle.GetActor(leader.Actor).Hp == 0);
+            Assert.Equal(14, cold.Current.Battle.Actors.Count(row =>
+                !row.IsAlly && row.Actor != leader.Actor && row.Hp > 0));
+            CompleteUntil(cold, snapshot => snapshot.CanWaitAtInput);
+            Assert.Equal(new MapPosition(14, 30), cold.Current.Exploration!.PlayerEntity.Position);
+            Assert.Contains(529, cold.Current.Story.Flags);
         }
         finally
         {
@@ -154,13 +270,21 @@ public sealed class Battle29RulesTests
                 $"error={captured.Error}; newBattle={party.NewBattle}; death={party.DeathCredit}; " +
                 $"positions={string.Join(',', party.Actors.Select(row => row.PositionOverride))}; " +
                 $"retained={string.Join(',', party.Actors.Select(row => row.RetainDeadPosition))}");
+            var record = new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, captured.Data!);
+            var wire = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(record), 1);
             var restored = Assert.IsType<SessionStarted>(
-                GameSession.RestoreField(session.Definition, captured.Data!, session.Rules)).Session;
+                SaveRecordRestore.Restore(session.Definition, wire, session.Rules)).Session;
             Assert.Equal(session.Current.Exploration.Layout.Words, restored.Current.Exploration!.Layout.Words);
             Assert.Equal(session.Current.Story.Flags, restored.Current.Story.Flags);
             Accept(restored, new Move(ExplorationDirection.South));
             CompleteUntil(restored, current => current.CanWaitAtInput);
             Assert.Equal(new MapPosition(14, 13), restored.Current.Exploration.PlayerEntity.Position);
+            Accept(restored, new Search());
+            var search = Assert.IsType<FieldSearchWait>(restored.Current.Story.Wait);
+            Assert.Equal(FieldSearchKind.Empty, search.Result.Kind);
+            Assert.Equal(new[] { 423, 412 }, search.Result.Texts);
+            Accept(restored, new Acknowledge(search.Token));
+            CompleteUntil(restored, current => current.CanWaitAtInput);
         }
         finally
         {

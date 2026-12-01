@@ -79,11 +79,17 @@ reaches Battle29 Movement with 15 initialized enemy actors, applies the Dark Kni
 the 1/4 150% critical, 1/32 double, 1/16 counter profile, and writes F479. A controlled formal
 victory returns to Map0(14,30), writes F529, clears F429, follows the legal door route, executes
 the 222-instruction door body, sets F801/F840, delivers boundary text 60005, returns south, and
-round-trips a settled natural-origin field snapshot with identical working layout and story flags.
-The first ordinary South input after restore succeeds. Controlled natural-origin setup is used
-only to make the established persistence gate legal; the capture/restore rules are not weakened.
+round-trips a settled natural-origin field snapshot through the current save wire with identical
+working layout and story flags. The first ordinary South input and an empty Search with text
+423/412 succeed after the detached restore. A separate actual-content case observes the live
+battle music, captures the current Battle29 Movement state through the current battle-save wire,
+detaches and restores it, then accepts an ordinary physical attack from an adjacent ally against
+a one-HP Dark Knight. The mounted scene selects the Dark Knight 3/2 body, the leader dies while
+the other 14 enemies remain alive, and the formal victory returns to Map0. Controlled
+natural-origin setup and the one-HP enemy precondition only make the established persistence and
+outcome gates finite; the capture/restore and action rules are not weakened.
 
-**Confirmed (six bounded native starts, including retained failures):** a partial first start
+**Confirmed (six retained native starts, not a completed acceptance sample):** a partial first start
 observed the real first scene before its launcher lifetime ended. A full start reached Battle29
 Movement with all 15 enemy slots. A controlled auto-victory followed the formal result path back
 to Map0(14,30), with F479/F529 and without F429. Another start executed the door, delivered the
@@ -95,10 +101,13 @@ returned to ordinary field input. Actual audio receipts show shrine command40/ti
 command34/timer `$BD`, and command40 restart, with loop [1,351,199, 2,701,662), no delivery skip and
 no audio error. No screenshot or player/maintenance save was used.
 
-These observations do not establish a natural combat kill of the Dark Knight, a cold product
-Continue from an actual player battle/field save, visible effects for a post-Continue attack,
-pixel-level animation/rear-wrap fidelity, or normal access to the chest. Those remain **Unknown**
-and are not replaced by the controlled victory or persistence seam.
+These observations do not establish a natural combat kill of the Dark Knight, product-host Save
+followed by a process-cold Continue from Battle29 or the settled field, native visible effects for
+a post-Continue attack, native draw/source/frame state across both animation phases and rear wrap,
+near-4K framing, pixel-level fidelity, or normal access to the chest. Those remain **Unknown** and
+are not replaced by the controlled victory or managed persistence seam. The six starts above are
+retained evidence and failures for independent review, not main-gate acceptance of the incomplete
+product checks.
 
 ## Admission, population and bounded routes
 
@@ -343,13 +352,23 @@ No selection or publication writes belong to the implementation writer.
    committed producer and exact per-file comparison with the first candidate.
 2. **Managed playability.** Actual consumer checks own the complete intro, Battle29 initialization,
    formal win return, door callback, boundary, south input, working-layout flag order and settled
-   field capture/restore. Existing generic behavior tests continue to own paid loss/retreat, Source
-   AI legality, busy-save rejection and persistence schema; this slice does not duplicate them.
-3. **Focused native evidence.** Six starts are the accepted bounded sample. They cover first scene,
-   first Movement, formal victory, field return, door, boundary, legal cave return, legal empty
-   Search, continuous rear-axis state and actual 40→34→40 audio. The invalid chest-adjacent start is
-   retained as a configuration failure. No seventh/eighth recovery start is justified merely to
-   replace the explicit Unknowns above with a broader replay matrix.
+   field save-wire restore followed by movement and Search. The actual Battle29 Movement state also
+   round-trips through the current battle-save wire before an ordinary controlled leader attack and
+   formal result. Existing generic behavior tests continue to own paid loss/retreat, Source AI
+   legality, busy-save rejection and persistence schema; this slice does not duplicate them.
+3. **Focused native correction.** The six existing starts remain preliminary receipts, including the
+   retained invalid chest start. The minimum missing product closure is three process starts because
+   it contains two independent host Save → process termination → cold Continue edges and there is no
+   prior host-written Battle29 save: start 7 loads a managed-valid one-HP-leader seed and uses the
+   product host to publish a battle save; start 8 cold-loads that exact publication, observes the
+   ordinary attack/scene/leader death with the other 14 enemies alive, reaches the settled field and
+   publishes a field save; start 9 cold-loads that exact field publication, then performs movement
+   and Search. In start 8, sample the mounted board's actual draw/source/frame state at animation
+   phases 0 and 16 and immediately before/after the packed rear-row wrap, then collect the field
+   projection at the standard 1920×1080 viewport. A near-4K native sample needs either an explicitly
+   authorized launcher resolution input or an independent main-gate run because the maintained
+   background launcher currently fixes 1920×1080. Starts 7–9 and any launcher decision remain
+   unallocated; no worker native launch proceeds until the main gate transfers the slot and budget.
 4. **Review and later selection.** Keep compact failed and successful receipts. On the frozen exact
    head run dependency-selected gates and hand off for independent review. Formal publication uses
    the final paired candidate and exact role resolution, verifies the real consumer after scratch
@@ -364,8 +383,10 @@ conservatively counted lane output including builds and two candidates and 64 Mi
 external saves/receipts, with 140 MiB independent allocation headroom for later publication.
 The predecessor readers peaked at about 1.42 GiB; producer/managed work keeps the 2 GiB process
 budget and native work keeps the 3 GiB process budget, with resource-heavy stages serialized.
-The six ordinary native starts are complete; the two reserved recovery starts were not used.
-Evidence collection uses actions/states and compact receipt points.
+Six native starts have been consumed. The original two reserve starts are unallocated and are
+insufficient for both required cold-Continue edges; the focused correction above requests one
+additional start rather than hiding either edge. Evidence collection uses actions/states and compact
+receipt points.
 
 ## Reproduction and remaining limits
 
@@ -395,6 +416,8 @@ No screenshot is part of acceptance. Exact-head planning and selected CI cover t
 
 **Unknown:** natural original timing and reach, a normal route to the chest, whether an unusual
 first-active victory placement makes a reachable chest approach, exact VDP/audio fidelity, true
-leader-kill presentation with other enemies alive, cold product Continue from actual battle/field
-saves, post-Continue action effects, pixel-level animation/rear-wrap behavior, and every possible
-party/alias state. Historical comparison failures and prior slices' acceptance remain distinct.
+native leader-kill presentation with other enemies alive, product-host Save followed by cold
+Continue from Battle29 and the field, post-Continue native action effects, actual draw/source/frame
+state across both animation phases and rear wrap, near-4K framing, pixel-level fidelity, and every
+possible party/alias state. Historical comparison failures and prior slices' acceptance remain
+distinct.
