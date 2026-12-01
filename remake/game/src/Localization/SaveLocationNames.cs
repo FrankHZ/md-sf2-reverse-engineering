@@ -117,6 +117,7 @@ internal static class SaveLocationNames
             "battle-26" => "save.destination.north-parmecia",
             "battle-29" => "slot.place.mitula-shrine-exterior",
             "battle-30" => "guidance.mitula-shrine",
+            "battle-31" => "guidance.pacalon",
             "battle-44" => "slot.place.fairy-woods",
             _ => "slot.place.unknown",
         });

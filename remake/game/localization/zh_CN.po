@@ -3977,3 +3977,21 @@ msgstr "你可以使用商店和教堂，或重访密图拉神殿。本章节尚
 
 msgid "guidance.shrine-rain-tristan-square"
 msgstr "下一步：探索教堂东面的广场，也可以重访密图拉神殿。本章节尚未开放南方路线。"
+
+msgid "guidance.hear-frayja-request"
+msgstr "听听弗雷亚的请求。"
+
+msgid "guidance.frayja-castle"
+msgstr "下一步：前往镇北的帕卡隆城堡，与弗雷亚交谈。"
+
+msgid "guidance.frayja-talk"
+msgstr "下一步：与城堡大厅中的弗雷亚交谈。"
+
+msgid "guidance.pacalon-encounter"
+msgstr "迎战帕卡隆的敌军。"
+
+msgid "guidance.pacalon-castle-return"
+msgstr "下一步：从城堡南出口返回镇上。"
+
+msgid "guidance.pacalon-return-services"
+msgstr "探索帕卡隆城镇与城堡。可在教堂保存；本章节的南行道路尚未开放。"
