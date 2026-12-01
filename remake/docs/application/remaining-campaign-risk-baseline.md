@@ -3,16 +3,19 @@
 The first fork now supports two usable returns. Players can visit Elven Village before clearing Battle19, or win Battle19 and save on the overworld. Both branches can walk west to the [Harpy Pond bank saves](harpy-pond-approach.md). Both continue through [Battle20 and Elric’s recruitment](battle20-elric.md) to a usable Map51 save and through the [Fairy Cave passage](fairy-cave.md) to the [Battle21 victory save on Devil’s Tail](battle21-devils-tail.md). [Campaign feature trace](../capability-status.md#campaign-feature-trace)
 
 The current milestone under [the remaining campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818)
-is [Tristan first visit and caves](tristan-first-visit-and-caves.md#formal-selected-pair).
+is [Battle29 and the Mitula shrine exterior](battle29-mitula-exterior.md#formal-selected-pair).
 The selected pair extends the [Pacalon visit](pacalon-first-visit.md) through ordinary north
 scroll, Battle27, Mithril Search, Battle28, its retained bridge visit and the east exit to Map74
 at (53,31), then walking through the Tristan doorstep into F530-clear town and Map35 caves.
-The selected endpoint is the two localized cave-side shrine stops with a route back. Controlled native and
+Both cave exits now admit Map0/Battle29. The selected endpoint is the exterior side of the
+northern vestibule, with localized north-boundary feedback and a return through the caves. Controlled native and
 current-format cold Continue evidence do not establish natural full-campaign travel. Rigor
 remains **High** across encounter initialization, staged dialogue, resources and persistence.
 Town services, three cave chests, CURRENT transitions and changed-visit cold Continue are accepted
 within the [Tristan owner](tristan-first-visit-and-caves.md#phase-b-candidate-and-acceptance).
-The next passage is Map0/Battle29 and Mitula; rainy return visits remain later scope.
+Battle29 has bounded ordinary leader-defeat, battle/field cold Continue and large-viewport
+evidence in its owner; this is not natural whole-route or manual combat acceptance. The next
+passage is Map1/Battle30 and Mitula; rainy return visits remain later scope.
 The [Stage1 audit](../evidence/creed-stage1-engine-save-audit.md)
 retains the earlier assessment; the chapter owners record the consumed repairs and bounded results.
 The chapter owners track optional branches and human acceptance separately from progression.
