@@ -5,12 +5,15 @@
 [战术战斗循环](../themes/tactical-battle-loop.md) ·
 [核心战斗数值与成长速查](../themes/battle-numbers.md)
 
-本页作为持久覆盖地图，索引《光明力量 II》美版原版全部 **45 个战斗槽位**（`00`–`44`）现有的 L2 战术策划分析、限定样例与英文 L3 研究来源。排期、批次优先级与评审状态归 [`#2467`](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) 追踪，不写入本索引。
+本页索引《光明力量 II》美版原版全部 **45 个战斗槽位**（`00`–`44`）的 L2 分析、限定样例与英文 L3 研究。
+[#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) 追踪排期、批次优先级和评审。
+[成长基准](battle-growth-baseline.md) 提供两档强度对比所用的代表属性。
 
 ## 分母口径与覆盖边界
 
 - **以原版 45 个战斗槽位（`00`–`44`）为准，区别于 43 份地形与 48 条过场表：** **已确认**（见[战斗定义合同（英文源）](../../../contracts/battle/battle-encounter-definition.md#forty-five-slot-encounter-backbone)、[路由与地形清单（英文源）](../../../../research/battle/battle-routing-data.md)）——原版共有 **45** 个战斗槽位（`00`–`44`），底层复用 **43** 份独立地形（`Battle04` 复用 `Battle03` 地形，`Battle32` 复用 `Battle27` 地形），而战前/战后过场路由另占独立的 **48** 条表项。
-- **静态研究 ≠ L2 战术分析 ≠ 重制可玩进度：** 全部 45 个槽位均已有英文静态研究文档，各章节总览也按剧情串起战役流程，但都不能替代逐场战术策划分析。同样，分析原版遭遇也不等于宣称重制已实装——当前本地私密重制主线可玩前沿为 **`Battle01`–`Battle26`** 至首次旱灾状态 Pacalon，并另含不限时的 `Battle44` 可选切片（详见[重制能力状态（英文源）](../../../../../remake/docs/capability-status.md)）。
+- **覆盖层次。** 英文 L3 研究覆盖全部 45 个槽位，章节总览梳理剧情顺序。下方 L2 索引标明有独立分析或限定样例的战斗。
+  重制版当前可玩范围见[战役特性追踪（英文源）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)。
 - **语言分工：** L2 逐场战术分析维护完整英/中双语；L3 规则合同、数据表与原版研究直链英文规范源。
 
 ## 当前覆盖总览
@@ -24,7 +27,7 @@
 
 ## Grans 开篇（`01`–`07`）
 
-以下 7 场均已在当前本地私密重制中可玩，并覆盖于[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)。
+原版研究范围见[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)。
 
 | 槽位 | 遭遇与地点 | 现有材料 | L2 分析 / 覆盖 | 原版研究来源（英文源） | 事实覆盖边界 |
 | --- | --- | --- | --- | --- | --- |
@@ -37,8 +40,6 @@
 | `07` | 古代之塔：Dark Smokes（`Map58`） | 仅原版研究 | [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle07 开场与控制（英文源）](../../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) | 仅有原版静态配置与覆盖审计，尚无独立 L2 战术分析。 |
 
 ## Parmecia、Creed 与北方至首次 Pacalon（`08`–`26`）
-
-当前本地私密重制主线已可玩至 `Battle26` 与首次旱灾状态 Pacalon（见[战役特性追踪（英文源）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)）。
 
 | 槽位 | 遭遇与地点 | 现有材料 | L2 分析 / 覆盖 | 原版研究来源（英文源） | 事实覆盖边界 |
 | --- | --- | --- | --- | --- | --- |
@@ -64,27 +65,27 @@
 
 ## 首次 Pacalon 之后的后期战役（`27`–`43`）
 
-以下各槽位均已有英文原版静态研究，但**重制版主线可玩前沿目前止于 `Battle27` 之前**，且均尚无独立 L2 战术分析。
+以下各槽位均已有英文原版静态研究，尚待独立 L2 分析。
 
 | 槽位 | 遭遇与地点 | 现有材料 | 原版研究来源（英文源） | 事实覆盖边界 |
 | --- | --- | --- | --- | --- |
-| `27` | Pacalon 以北（`Map74`） | 仅原版研究 | [Battle27 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `28` | Pangoat 山谷大桥（`Map47`） | 仅原版研究 | [Battle28 大桥战（英文源）](../../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `29` | Mitula 神殿外部（`Map0`） | 仅原版研究 | [Battle29 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `30` | Mitula 神殿内部：Zalbard（`Map1`） | 仅原版研究 | [Battle30 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `31` | 雨后 Pacalon 城镇（`Map2`） | 仅原版研究 | [Battle31 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `32` | 通往 Moun：贾罗叛离（`Map74`，复用 `27` 地形） | 仅原版研究 | [Battle32 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | 私密/战役 Battle32 尚未接入（超出当前重制主线可玩前沿），但已存在有限自编版贾罗阵营转换/入队机制子集（见[特殊机制设计（英文源）](../../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)）；尚无 L2 分析。 |
-| `33` | Moun 城门：Frayja（`Map31`） | 仅原版研究 | [Battle33 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `34` | Nazca 飞船入口：Cameela（`Map55`） | 仅原版研究 | [Battle34 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `35` | 前往 Roft（`Map76`） | 仅原版研究 | [Battle35 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `36` | 棱镜花（`Map53`） | 仅原版研究 | [Battle36 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) · [激光规则（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) | 私密/战役 Battle36 尚未接入（超出当前重制主线可玩前沿），但已存在有界自编版棱镜激光机制子集（不含非 15 激活、边界输入与原版音画时序，见[特殊机制设计（英文源）](../../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)）；尚无 L2 分析。 |
-| `37` | Red Baron（`Map77`） | 仅原版研究 | [Battle37 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `38` | 重返 Grans：Geshp 与 Burst Rocks（`Map66`） | 仅原版研究 | [Battle38 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) · [自爆石（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `39` | 古代神殿进路：Hydra（`Map66`） | 仅原版研究 | [Battle39 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `40` | Odd Eye（`Map54`） | 仅原版研究 | [Battle40 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `41` | 古代之塔登顶（`Map56`） | 仅原版研究 | [Battle41 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `42` | 加拉姆国王（`Map59`） | 仅原版研究 | [Battle42 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
-| `43` | 泽翁（`Map59`） | 仅原版研究 | [Battle43 初始化（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [护卫激光（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | 超出当前重制主线可玩前沿；尚无 L2 分析。 |
+| `27` | Pacalon 以北（`Map74`） | 仅原版研究 | [Battle27 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `28` | Pangoat 山谷大桥（`Map47`） | 仅原版研究 | [Battle28 大桥战（英文源）](../../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md) | 尚无 L2 分析。 |
+| `29` | Mitula 神殿外部（`Map0`） | 仅原版研究 | [Battle29 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `30` | Mitula 神殿内部：Zalbard（`Map1`） | 仅原版研究 | [Battle30 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `31` | 雨后 Pacalon 城镇（`Map2`） | 仅原版研究 | [Battle31 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `32` | 通往 Moun：贾罗叛离（`Map74`，复用 `27` 地形） | 仅原版研究 | [Battle32 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | 重制版已有有限自编版贾罗阵营转换/入队机制子集（见[特殊机制设计（英文源）](../../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)）；尚无 L2 分析。 |
+| `33` | Moun 城门：Frayja（`Map31`） | 仅原版研究 | [Battle33 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `34` | Nazca 飞船入口：Cameela（`Map55`） | 仅原版研究 | [Battle34 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `35` | 前往 Roft（`Map76`） | 仅原版研究 | [Battle35 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `36` | 棱镜花（`Map53`） | 仅原版研究 | [Battle36 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) · [激光规则（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) | 重制版已有有界自编版棱镜激光机制子集（不含非 15 激活、边界输入与原版音画时序，见[特殊机制设计（英文源）](../../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)）；尚无 L2 分析。 |
+| `37` | Red Baron（`Map77`） | 仅原版研究 | [Battle37 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `38` | 重返 Grans：Geshp 与 Burst Rocks（`Map66`） | 仅原版研究 | [Battle38 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) · [自爆石（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) | 尚无 L2 分析。 |
+| `39` | 古代神殿进路：Hydra（`Map66`） | 仅原版研究 | [Battle39 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) | 尚无 L2 分析。 |
+| `40` | Odd Eye（`Map54`） | 仅原版研究 | [Battle40 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `41` | 古代之塔登顶（`Map56`） | 仅原版研究 | [Battle41 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) | 尚无 L2 分析。 |
+| `42` | 加拉姆国王（`Map59`） | 仅原版研究 | [Battle42 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | 尚无 L2 分析。 |
+| `43` | 泽翁（`Map59`） | 仅原版研究 | [Battle43 初始化（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [护卫激光（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | 尚无 L2 分析。 |
 
 ## 可选与通关后隐藏槽位（`44`、`00`）
 
@@ -96,4 +97,5 @@
 ## 依据与写作参考
 
 - **源码基线：** 原版 45 槽位事实源自锁定美版 ROM 与 `SF2DISASM` `c834c652b6862bc5679fd7f69a38a7093206efc6`（详见各行英文研究所有者与[原版剧情覆盖 · 槽位核查（英文源）](../../../../research/story-content-coverage.md#encounter-omission-check)）。
-- **写作规范：** 遵循[文档路线图（英文源）](../../../documentation-roadmap.md#bounded-battle-design-analysis-pilot)。分析严格区分原版已确认事实、推断的玩家取舍、重制现状与未解未知，不宣称原作者意图、最优路线或难度评分。
+- **新增 L2 分析。** 写清相对上一战的变化、值得关注的敌人或首领，以及有特点的地形。需要用数字解释威胁时，
+  加一小组两档强度对比，并列明原版依据、分析假设和未知项。早期限定样例见[文档路线图（英文源）](../../../documentation-roadmap.md#bounded-battle-design-analysis-pilot)。

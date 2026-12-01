@@ -40,10 +40,19 @@
       "source": "docs/design/synthesis/analyses/battle-design-index.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-index.md",
-      "sourceSha256": "b686bace9721103fd655159108c040c2281ae7fb03e476f6854e04bc13a3e2ba",
-      "mirrorSha256": "386ef8efa90685fc3b93f555ecba36ca056e2954e464c4ca9f879b408fed8aea",
+      "sourceSha256": "765c45a8b56860e6dd87eddacba8935bc03ffa750d6134db547901a52cac40f0",
+      "mirrorSha256": "ccf60686838ca022d84fa91cee4f3fe2e286fe3ce9734e4d2dfb83f95d4a6b4b",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-11-29"
+      "translatedDate": "2026-12-01"
+    },
+    {
+      "source": "docs/design/synthesis/analyses/battle-growth-baseline.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/battle-growth-baseline.md",
+      "sourceSha256": "1eeb8fbe603d7f5c8a028f2d5ba3b0aad7f71fe3a5be924277607b0f7ae5d2ac",
+      "mirrorSha256": "9bc56f51b4075ce783b03c15c29c6293140c8608ab52c28302f555ebac6f33ec",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-01"
     },
     {
       "source": "docs/design/synthesis/analyses/battle02-first-contact.md",
