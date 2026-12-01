@@ -78,8 +78,21 @@ internal sealed partial class IdentityIcon : Control
     private ImageTexture? _texture;
     private string? _identity, _resource, _drawn, _error;
     private string _mode = "original", _variant = "text";
-    private readonly Label _missing = new() { Text = "!", MouseFilter = MouseFilterEnum.Ignore };
-    public override void _Ready() { AddChild(_missing); _missing.AddThemeColorOverride("font_color", Colors.Red); _missing.AddThemeFontSizeOverride("font_size", 40); }
+    private readonly Label _missing = new() { Name = "MissingIdentityIcon", Text = "!", MouseFilter = MouseFilterEnum.Ignore,
+        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Visible = false };
+    public override void _Ready()
+    {
+        AddChild(_missing);
+        _missing.AddThemeColorOverride("font_color", Colors.Red);
+        ReadingSize.Follow(this, large =>
+        {
+            _missing.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 40);
+            _missing.Position = Vector2.Zero;
+            _missing.Size = large ? CustomMinimumSize : Vector2.Zero;
+            _missing.AddThemeConstantOverride("outline_size", large ? 4 : 0);
+            _missing.AddThemeColorOverride("font_outline_color", Colors.Black);
+        });
+    }
     internal IdentityIcon(int pixelScale = 4)
     { _pixelScale = pixelScale; MouseFilter = MouseFilterEnum.Ignore; TextureFilter = TextureFilterEnum.Nearest; CustomMinimumSize = new(16 * pixelScale, 24 * pixelScale); }
     internal void Present(IdentityIcons owner, string? identity, bool selected)

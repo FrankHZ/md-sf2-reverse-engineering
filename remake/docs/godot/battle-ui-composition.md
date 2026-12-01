@@ -111,8 +111,8 @@ The Member and Apply observations exercised these corrections. The complete stan
 route with both corrections has no separate passing receipt.
 
 The [shared feedback observation](#shared-feedback-reading-sizes-2457) covers the accepted story
-and return paths. Hand-drawn Aura and Prism fallback captions, board fallback markers and the
-missing-art diagnostic have separate typography review. Human reading comfort and physical
+and return paths. The [authored fallback scope](#authored-fallback-reading-sizes-2457) covers the
+close-up captions, board markers and missing-art diagnostic. Human reading comfort and physical
 controller feel remain **Unknown**.
 
 ### Shared feedback reading sizes (#2457)
@@ -154,6 +154,84 @@ during this route.
 **Unknown.** A visible global battle failure was outside the sampled path. The legacy appearance
 observer now selects its expected size from the installed preference. Its full animation and focus
 route was outside this sample. Human readability remains open.
+
+### Authored fallback reading sizes (#2457)
+
+This High-rigor slice covers four mounted text consumers on authored or missing-art paths.
+With Large Text On, the Aura level and recovery target count, Prism Laser name and beam status,
+battlefield chest and actor labels and the missing identity icon warning use the 36-unit body role.
+Playback retains the 29-unit operation hint on the existing story reader.
+
+Aura and Prism put their captions under `SceneUi` at the top of the diagram. The captions use
+ordinary Labels in the game's logical UI space. The diagram still fits at the 256×224 scene
+scale. Aura's raw phase enum and Prism's internal stage remain in the scene observation.
+The caption uses localized copy. The existing message shows the action and target-specific
+outcome, and the diagram still shows the recovery pulse or live laser stage. A caption retires
+with its diagram. Off retains the Aura 10/9 and Prism 9 source-canvas font sizes, including the
+original scene-canvas transform.
+
+Each authored actor marker uses a one-based number from the battle's complete deployment
+order, with an arrow for facing. A number follows its existing physical slot through movement,
+appearance and death. The Cursor inspection on that cell shows the actor's full name and
+current and maximum HP. Confirm opens the same actor's Full details. Chest state follows its
+existing flag, and each label fits its own cell. Off retains the actor name, HP and facing at
+24 and chest state at 20. The shared identity icon draws its warning in the existing icon cell
+at 36 On and 40 Off. The binding code and resource identity remain available in the icon
+observation. The icon and its warning still ignore pointer input. A successful binding uses the
+existing texture slot and draw path in both battle and field callers.
+
+#### Reproduce the fallback text and return
+
+Use the [native Windows isolation](#decision-and-inspection-reading-sizes-2457) with the locked
+Debug adapter and one disposable namespace per case. Write version-1 preferences to
+`<save root>/<namespace>/sf2-preferences/input.json` with `runInBackground=true`,
+`textMode=instant` and `battleAnimations=true`. Use regular preferences storage for the Apply
+cases. Pair Godot's window PID, HWND and viewport with a per-monitor-DPI-aware client rectangle
+from the same native window.
+
+| Case | Start and observer |
+| --- | --- |
+| Aura | English, On, 1600×900, [`aura-healing.json`](../../content/authored/aura-healing.json). Set `SF2_FALLBACK_READING=1` and `SF2_EXPLORATION_OBSERVATION_OUTPUT`. Run [the Aura observer](../../game/probes/engine_aura_observation.gd). Confirm Main, open Magic with H, choose the fourth row and Confirm. X backs out from the target. Confirm the same row and its target, then read each received result. |
+| Prism | Simplified Chinese, On, 1920×1080, [`prism-laser.json`](../../content/authored/prism-laser.json). Use the same environment with [the Prism observer](../../game/probes/engine_prism_laser_observation.gd). Stay off the ray for one round, move both allies onto the ray and Stay. At the action announcement the observer resizes to the near-4K client and samples the first frame at the held token before acknowledging it. |
+| Authored board | English, Off, 1920×1080. In an ignored copy of [`battle-search.json`](../../content/authored/battle-search.json), move Receiver from (5, 2) to (2, 2) to sample adjacent actors. Set `SF2_VIEWPORT_CASE=fallback-board` and `SF2_VIEWPORT_OUTPUT`. Run [the viewport observer](../../game/probes/engine_world_viewport_observation.gd). Apply Simplified Chinese and On, read the three numbers and four chests, then use X, Right and Confirm to inspect Champion and Receiver. Back out and move Up. |
+| Field icon binding | English, Off, 1920×1080, with the [viewport observer](../../game/probes/engine_world_viewport_observation.gd) and `SF2_VIEWPORT_CASE=fallback-icons`. Use an ignored copy of [`localization-pilot.json`](../../content/authored/localization-pilot.json). Remove the start program, start `medic-a` at HP 70 with no status and give the actor item words 0 and 113. Add only the item-0 normal/selected pair to `world.presentation.identityIcons` using valid synthetic 16×24 RGBA8 rasters. Open Member with E, Back with X, Apply On via the host Menu and reopen Member. The supplied pair draws through the ordinary texture path while the absent item-113 pair mounts the real warning. |
+
+**Confirmed, build and parse.** Locked Debug and Release builds passed. The Aura, Prism, world
+viewport and battle scene visibility scripts parsed with the pinned Godot Mono editor.
+
+**Confirmed, bounded Windows clients at 192 DPI.** English Aura at 1600×900 used a
+1920×1080 viewport. The mounted caption read “Aura 4 · Recipients: 6” at 36 and
+the separate Confirm hint measured 29. The caster paid 20 MP once. All six recipients
+received the ordered target-specific result, and the next actor accepted a fresh move.
+Chinese Prism held the action announcement's token and revision from 1920×1080 to
+3560×2089. The first resized frame used a 3560×2089 viewport, 36-unit caption and
+29-unit Confirm hint. The charge, fire and settle captions fit, field death delivered,
+and the returned leader accepted movement. The Prism run exited 0 with an empty error log.
+
+Two earlier Aura attempts stopped before spell submission. The first used the obsolete
+repeated-H route. The second stopped at the Magic offer checkpoint with a changed preview,
+still in Movement. The third passed the action and typography checks and exited 1 on the
+legacy simulated focus-suspension assertion under `runInBackground=true`. The typography
+route retains the hidden-view hold check. The separate non-typography route retains the
+legacy simulated focus check.
+
+The first board run exposed a clipping failure at the map's bottom and crowded the chest below
+Champion. The adjacent-actor run used the compact numbers. At a 1920×1080 client and viewport,
+Apply changed all four closed chest labels from English 20 to Simplified Chinese 36. All three
+number glyphs stayed in their own cells, had distinct identities and drew the expected facing.
+Champion and Chest 700 had disjoint glyph bounds and the Reserve marker fit at the bottom of
+the board. The Cursor receipt shows Champion and 200/200 HP at the correct cell. The run
+exited 1 because the observer compared a JSON float coordinate dictionary to an integer
+dictionary. The observer now normalizes coordinates. Receiver's card, both Full paths and
+fresh movement after Back remain **Unknown** for this adjacent fixture.
+
+At 1920×1080, the field Member receipt measured the real missing item-113 warning at 40
+Off and 36 On inside its 48×72 cell. Item 0 drew its registered Original texture in both
+visits, with the same field session, map, player position, party, gold and item custody
+after Apply. Back restored field input. The earlier field run reached the 40-unit warning
+and normal texture, then exited 1 after Apply because it required the ordinary field
+revision to stay fixed. The completed run recorded revisions 8 and 13. Both Prism and
+the completed field run exited with empty runtime error logs.
 
 ### Battle animations setting (#2439)
 

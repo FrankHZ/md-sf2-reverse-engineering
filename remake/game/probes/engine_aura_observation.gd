@@ -1,6 +1,8 @@
 extends "res://probes/engine_exploration_observation.gd"
 
 # Ordinary input and lifecycle events only. No state injection or fabricated completion.
+const FallbackReading := preload("res://probes/engine_world_viewport_observation.gd")
+var typography := OS.get_environment("SF2_FALLBACK_READING") == "1"
 var events: Array = []
 var last_sequence := -1
 var started := Time.get_ticks_msec()
@@ -22,38 +24,101 @@ func active() -> Dictionary:
     return JSON.parse_string(view.call("ReadObservationJson"))
 
 func sample(label: String, state: Dictionary) -> void:
-    samples.append({"label":label, "sessionId":state.sessionId, "revision":state.revision,
+    samples.append({"label":label, "sessionId":state.get("sessionId"), "revision":state.get("revision"),
         "actor":state.get("actor"), "stage":state.get("stage"), "actors":state.get("actors"),
+        "menu":state.get("menu", {}).get("page"), "row":state.get("menu", {}).get("row"),
+        "preview":[state.get("previewX"), state.get("previewY")],
         "mainSeed":state.mainSeed, "thinkingSeed":state.thinkingSeed, "scene":state.scene, "failure":state.failure})
 
 func _run() -> void:
     create_timer(175).timeout.connect(func(): _check(false, "native witness deadline"); _finish())
     node_added.connect(observe_node)
-    root.size = Vector2i(1280, 720)
-    root.content_scale_size = Vector2i(1280, 720)
+    if not typography:
+        root.size = Vector2i(1280, 720)
+        root.content_scale_size = Vector2i(1280, 720)
     host = (load("res://Main.tscn") as PackedScene).instantiate()
     root.add_child(host)
-    await process_frame
-    await process_frame
+    root.grab_focus()
+    var focus_deadline := Time.get_ticks_msec() + 1500
+    while not root.has_focus() and Time.get_ticks_msec() < focus_deadline: await process_frame
+    for frame in range(5): await process_frame
     view = host.find_child("BattleSessionView", true, false)
+    if view == null:
+        _check(false, "Authored Aura startup mounts BattleSessionView")
+        _finish()
+        return
+    if typography:
+        var native := FallbackReading.native_reading_sample(self, "aura-native")
+        samples.append(native)
+        if not native.valid or not native.focused:
+            _check(false, "Aura requires an actual focused native client")
+            _finish()
+            return
     var initial := active()
     sample("initial", initial)
-    _check(initial.get("actor") == "z-priest" and initial.failure == null, "authored caster has ordinary control")
+    _check(initial.get("actor") == "z-priest" and initial.get("stage") == "Movement" and initial.get("movement") == null
+        and initial.failure == null, "Authored caster has ordinary settled control")
     if not failures.is_empty():
         _finish()
         return
+    var bindings := {"confirm":KEY_ENTER, "spell":KEY_H, "down":KEY_DOWN, "cancel":KEY_X, "left":KEY_LEFT}
+    var input := FallbackReading.native_input_sample(self, host, bindings)
+    samples.append(input)
+    if not input.ready and Input.is_key_pressed(KEY_ENTER) and not "confirm" in input.unbound:
+        var release := InputEventKey.new()
+        release.keycode = KEY_ENTER
+        Input.parse_input_event(release)
+        await process_frame
+        input = FallbackReading.native_input_sample(self, host, bindings)
+        samples.append(input)
+    if not input.ready:
+        _check(false, "Aura requires ordinary focused and released input for the initial turn")
+        _finish()
+        return
     await _press(KEY_ENTER)
+    var main := active()
+    if main.get("stage") != "ActionChoice" or main.get("menu", {}).get("page") != "Main":
+        sample("unexpected-aura-main", main)
+        _check(false, "First focused Confirm opens the actual Main page")
+        _finish()
+        return
     await _press(KEY_H)
-    await _press(KEY_ESCAPE)
-    var canceled := active()
-    _check(canceled.mainSeed == initial.mainSeed and canceled.actors == initial.actors, "cancel preserves resources and RNG")
+    var magic := active()
+    if magic.get("menu", {}).get("page") != "Magic":
+        sample("unexpected-aura-magic", magic)
+        _check(false, "H opens the actual Magic list from Main")
+        _finish()
+        return
+    # H opens Magic. Navigate its current list before selecting AURA4.
+    for i in range(3): await _press(KEY_DOWN)
+    var offer := active()
+    if not offer.menu.visible or offer.menu.page != "Magic" or int(offer.menu.row) != 3:
+        sample("unexpected-aura-offer", offer)
+        _check(false, "Magic selects the fourth offer using ordinary navigation")
+        _finish()
+        return
     await _press(KEY_ENTER)
-    # Cancellation resets the candidate; select all four learned levels ordinarily.
-    for i in range(4): await _press(KEY_H)
     var selected := active()
     sample("selected", selected)
-    _check(selected.spell != null and selected.spell.Level == 4 and selected.target == "z-priest", "ordinary AURA4 selects self")
-    if not failures.is_empty():
+    if not selected.menu.visible or selected.menu.page != "Target" or selected.spell == null or selected.spell.Level != 4 or selected.target != "z-priest":
+        _check(false, "Ordinary AURA4 selects self")
+        _finish()
+        return
+    await _press(KEY_X)
+    var canceled := active()
+    var vitals := func(s: Dictionary): return s.actors.map(func(a): return [a.id, a.hp, a.mp, a.exp])
+    if canceled.menu.page != "Magic" or int(canceled.menu.row) != 3 or canceled.mainSeed != initial.mainSeed \
+        or canceled.thinkingSeed != initial.thinkingSeed or vitals.call(canceled) != vitals.call(initial):
+        sample("unexpected-aura-back", canceled)
+        _check(false, "Target Back retains the actual offer, resources and RNG")
+        _finish()
+        return
+    await _press(KEY_ENTER)
+    var confirmed := active()
+    if not confirmed.menu.visible or confirmed.menu.page != "Target" or confirmed.spell == null \
+        or confirmed.spell.Level != 4 or confirmed.target != "z-priest" or vitals.call(confirmed) != vitals.call(initial):
+        sample("unexpected-aura-target", confirmed)
+        _check(false, "Reselected AURA4 target is legal and resources remain unchanged before commit")
         _finish()
         return
     await _press(KEY_ENTER)
@@ -61,6 +126,7 @@ func _run() -> void:
     var returned := false
     var recovery_targets: Array = []
     var draw_count := 0
+    var read_caption := false
     while Time.get_ticks_msec() - started < 170000:
         var state := active()
         var scene: Dictionary = state.scene
@@ -91,6 +157,14 @@ func _run() -> void:
             if scene.phase == "ResultMessage":
                 recovery_targets.append(aura.target)
                 _check(scene.message.contains("recovered") and scene.displayedAlly == aura.target and aura.visible, "actual target-specific recovery feedback")
+        if typography and not read_caption and scene.phase == "ActionMessage" and draw_count > 0:
+            read_caption = true
+            var reading := FallbackReading.playback_reading(self, view, scene, "AuraCaption")
+            samples.append({"label":"aura-reading", "reading":reading, "canvas":scene.canvas})
+            if not reading.fits or reading.body.text != "Aura 4 · Recipients: 6":
+                _check(false, "Aura caption uses unscaled body, with separate continuation hint")
+                _finish()
+                return
         if scene.phase == "SpellCost" and not suspended_once:
             suspended_once = true
             var paid_revision = state.revision
@@ -99,18 +173,20 @@ func _run() -> void:
             for i in range(8): await process_frame
             var hidden := active()
             _check(hidden.revision == paid_revision and hidden.scene.elapsed == paid_elapsed, "hidden scene retains paid prefix and wait")
+            sample("hidden-after-payment", hidden)
             view.show()
-            root.emit_signal("focus_exited")
-            for i in range(8): await process_frame
-            var unfocused := active()
-            _check(unfocused.revision == paid_revision and unfocused.scene.suspended, "focus suspension retains wait and resources")
-            sample("suspended-after-payment", unfocused)
-            root.emit_signal("focus_entered")
+            if not typography:
+                root.emit_signal("focus_exited")
+                for i in range(8): await process_frame
+                var unfocused := active()
+                _check(unfocused.revision == paid_revision and unfocused.scene.suspended, "focus suspension retains wait and resources")
+                sample("suspended-after-payment", unfocused)
+                root.emit_signal("focus_entered")
         if scene.phase in ["ActionMessage", "ResultMessage", "RewardMessage", "GrowthMessage"]:
             await _press(KEY_ENTER)
         else: await process_frame
     _check(returned and suspended_once, "finite scene resumes to usable next turn")
-    _check(draw_count > 0, "authored recovery draw consumer ran")
+    _check(draw_count > 0 and (not typography or read_caption), "authored recovery draw and sampled caption")
     _check(recovery_targets == ["a-edge", "b-center", "n-neutral", "m-full", "z-priest", "f-far"], "all six recoveries shown in order")
     _check(events.filter(func(e):return e.Kind == "mp").size() == 1, "one MP payment")
     _check(events.filter(func(e):return e.Kind == "exp").size() == 1, "one EXP award")
