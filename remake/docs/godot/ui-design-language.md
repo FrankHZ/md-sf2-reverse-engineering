@@ -101,24 +101,23 @@ row height and the existing scroll regions for long text.
 
 **Settings → Display & text → Large text mode** defaults to On. Off remains available during
 migration and uses each presenter's existing standard sizes. For example, the common body and
-hint sizes are 30 and 24 in that mode. Retiring Off is the last step, after all implemented
-scenes use the two roles and the user reviews the result.
+hint sizes are 30 and 24 in that mode. Main-gate independently accepts the production UI demo
+and representative size, glyph, layout and input evidence before retiring Off. Sustained reading
+comfort and behavior on untested physical devices remain **Unknown**.
 
 The [#2457 coverage agreement](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2457)
 uses High rigor because shared presenters couple glyph layout, scrolling, focus and hit regions.
-The migrated presenters cover Shop, Church, Caravan, field commands, member inventory and
-preparation, plus opening, entry, naming, slots and the System and Settings host pages.
-`ReadingSize` and `StoryTheme` apply the roles to those themes. The field member sheet opts in
-independently of the battle instance. A command caption or class name keeps the body role
-regardless of its Off size. Choices wrap and grow inside their reading areas and footer hints
-keep a separate allocation. A Church refusal, Save consequence or recovery diagnostic uses
-body. Help keeps installed gestures separate from the descriptions and page actions.
+The [scene inventory](ui-scene-review.md#typography-coverage-2457) covers opening, entry, host
+pages, exploration, services and battle, including art and readable diagnostics.
+`ReadingSize` and `StoryTheme` apply the roles to those themes. The field and battle Member
+callers both opt into body-size labels on the shared page. Command captions, class names,
+Church refusals, Save consequences and recovery diagnostics use the body role. Choices
+wrap and grow inside their reading areas. Footer hints have their own space. Help keeps
+installed gestures separate from the descriptions and page actions.
 
-The [scene inventory](ui-scene-review.md#typography-coverage-2457) identifies the remaining
-field chrome, battle and fallback passes. Current battle caption and secondary multipliers
-belong to those pending presenters. Per-screen multipliers and fallback shrinkage have no place
-in the two-role target. Artwork, visible fallback paths and diagnostics have explicit inventory
-entries. Center placement and high-resolution anchoring have separate decisions.
+The two roles apply across the logical UI canvas. Artwork, fallback labels and diagnostics
+have explicit inventory entries. Center placement and high-resolution anchoring have separate
+decisions.
 
 Use the caller's existing viewport and the window owner's single fit. At 1600×900 a 36px
 body on the 1920×1080 gameplay canvas occupies about 30 physical pixels and a 96px world cell
@@ -131,6 +130,26 @@ Cancel discards the edit. Display reset and whole-settings reset both stage On u
 An older file without `largeText` loads as On. The status card measures names and vitals at
 the applied font size. Use the [production preview](../../game/probes/previews/README.md#compare-ui-size)
 to compare both sizes on the same sample.
+
+#### Off retirement scope (#2457)
+
+The retirement slice can take the current On layout as the single production layout. The
+[coverage inventory](ui-scene-review.md#typography-coverage-2457) and its native records give
+main-gate the representative acceptance routes.
+
+| Boundary | Retirement change |
+| --- | --- |
+| Format-1 preferences and launch overrides | `InputSettings.Parse` serves both `SettingsStore.Load` and `--input-settings`. Keep format 1 and accept the former optional boolean `largeText` at this read boundary. Normalize either value and an absent key to the single layout in memory. Preserve strict validation of other keys and values. Omit `largeText` from the next normal Apply write. Cold load and Cancel leave existing bytes intact, and all unrelated preferences, bindings and numbered saves follow their current paths. |
+| Settings and live publication | Remove the Display & text `large-text` row, its toggle, display-reset assignment and copy in `InputSettings.Draft` / `Publish`. Keep Apply, Cancel and both reset paths for the remaining preferences. Remove `GameRoot.LargeTextEnabled`, `ReadingSizeChanged` and its publication in `SettingsHost` once all consumers initialize the fixed theme. Remove the retired row's English and Simplified Chinese strings. |
+| Shared themes and layout | Collapse the size-driven branches found through `ReadingSize.Follow`, `ReadingSize.Configure`, `StoryTheme.ConfigureEntryReading` and their direct overrides. Preserve the margins, wrap/scroll, typography and hit regions of the current On paths in entry/slots/system/help/recovery, field guidance/services/readers/Member and battle decisions/inspection/playback. Use explicit Body and Hint roles in place of legacy per-size label variants. Keep content-driven layout and visibility branches. |
+| Battle fallback | Keep the logical Aura and Prism labels and remove the Off canvas text draw. Use the On chest labels, actor markers and overview labels. Preserve the existing board and close-up art paths, missing-art text, inspection disclosure, and ordinary input. |
+| Preview, observers and live docs | Retire U / `--larger` / `--scale-review` A/B behavior in `PreviewHost` and `DesignPreview`. Keep the production-mounted demo cases. Route active probes through `settings_navigation.gd` and its callers to fixed 36/29 expectations. Replace the active Off/Apply/resize and binding/reset probes' removed row steps with fixed-role and former-preference cold-load checks. Update the player guide, current host and feature routes, and preview launcher. Keep the archived dual-size measurements as observations of their recorded builds. |
+
+Acceptance uses a cold format-1 Off preset, a preset without the key and a fresh namespace.
+Check the same two role sizes, preservation of unrelated bindings and values, unchanged bytes
+through Cancel, and canonical serialization through Apply. Use the production UI demo and
+representative live labels, long text, open-page resize and return input. High-resolution
+positioning and central content placement have their own slices.
 
 ### Panels and states
 
