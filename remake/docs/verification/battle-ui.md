@@ -1,4 +1,4 @@
-# Battle decision and inspection verification
+# Battle UI verification
 
 [Battle UI page specifications](../godot/battle-ui-composition.md) define the player-visible
 behavior. Choose the observation for the affected page. Use [battle and rule verification](battles.md)
@@ -14,6 +14,10 @@ identify prior results and their limits.
 | Cursor, Full, Options and Map | [Free inspection](#free-inspection) |
 | Shared Member and caller-specific returns | [Member](#member) |
 | Fixed roles, settings and cover | [Reading sizes](#reading-sizes) |
+| Entry, round program, appearance and stop | [Entry and appearance](#entry-round-and-appearance) · [Mounted stop](#mounted-stop-observation) |
+| Actual participants, reader and animations | [Playback](#action-playback-observations) · [Animations](#battle-animation-settings) |
+| Authored diagrams, numbered board and missing icon | [Fallback](#authored-fallback-projections) |
+| Results, retreat, next input and strip-free HUD | [Outcomes](#outcomes-and-usable-return) · [HUD](#current-round-hud) |
 
 ## Launch and read the active page
 
@@ -193,3 +197,167 @@ The [retained result](../evidence/development-verification-records.md#battle-dec
 separates the partial corridor from the independent Member and Apply passes. Current source
 routing was checked for the above method. New native, human, physical device and DPI results
 remain **Unknown** for this documentation slice.
+
+## Entry, round and appearance
+
+Select a start from the [lifecycle cases](../evidence/development-verification-records.md#ordinary-host-lifecycle-observation).
+[The lifecycle observer](../../game/probes/engine_host_lifecycle_observation.gd) takes
+`SF2_HOST_LIFECYCLE_CASE` and the authored package through the ordinary host. Set
+`SF2_EXPLORATION_OBSERVATION_OUTPUT` for its receipt. Observe field-owned waits and visible
+mount separately from legal control. Record each scene, wait and input owner before fresh
+Movement. A standalone terminal start retains its result and rejects battle input.
+
+For the reading roles use the [native launcher](field-programs.md#field-reader-reading-sizes-2457)
+with editable format-1 preferences and ordinary bindings. Run
+[`engine_active_hints_observation.gd`](../../game/probes/engine_active_hints_observation.gd)
+at 1920×1080 with `SF2_VIEWPORT_OUTPUT` and an `issue2457-*` namespace.
+
+| `SF2_HINT_CASE` | Authored package and actual input | Checkpoint |
+| --- | --- | --- |
+| `reading-appearance` | English [hidden-spawns.json](../../content/authored/hidden-spawns.json). Cross the left range boundary, restore the column with legal Right inputs, then Up, Confirm, Stay. | The movement menu owns the refusal. The two appearance notices own their body text and hide commands until release. Open Main and Back during round two. |
+| `reading-return` | Simplified Chinese [leader-cleanup.json](../../content/authored/leader-cleanup.json). Talk, read the arrival, and attack `enemy` with the leader as the fixture allows. Read the actual action and victory program. | Measure the return footer, including separate body and mapped hint regions. Then fresh Left moves and dismisses the notice. |
+
+Verify shaped glyph bounds, same-session handoff and ordinary Quit.
+[Appearance and return records](../evidence/development-verification-records.md#battle-feedback-reading-observations-2457).
+
+### Mounted stop observation
+
+Use the same native launcher with
+[`engine_story_dialogue_observation.gd`](../../game/probes/engine_story_dialogue_observation.gd),
+`SF2_VIEWPORT_CASE=reader-battle-failure`, `SF2_VIEWPORT_OUTPUT`,
+`--rendering-method gl_compatibility --max-fps 120` and `--authored-package`. In an ignored copy
+of [hidden-spawns.json](../../content/authored/hidden-spawns.json), override the leader's
+`start.actors` position to (2,3). Set the encounter's `initialization.regionProgram` to
+`authored` and `regionPrograms` to `[{"region":0,"playedFlag":386,"program":"region"}]`.
+Add a `battleStory.texts` row with id 1 and “The patrol has reached the practice court.”
+Add a `battleStory.programs` row with id `region` and these instructions.
+
+```json
+[
+  {"op":"show-text","mode":"single","speaker":null,"text":1},
+  {"op":"reset-party-battle-stats"},
+  {"op":"end"}
+]
+```
+
+Acknowledge the initial text to stop the mounted round program on `battle-program-instruction`.
+Read the body-role `BattleFeedback/Help` diagnostic, hidden decision/auxiliary surfaces, and
+unchanged session, revision, sequence, round, cursor, selection and flags after Confirm, X
+and Right. Use ordinary Menu → Quit.
+[Retained mounted stop](../evidence/development-verification-records.md#mounted-stop-reading-observation-2457).
+
+## Action playback observations
+
+Use the [direct production observer](../godot/battle-interaction-baseline.md#direct-production-reproduction)
+with `battle`, `area` or `aura` as appropriate. Check current actor, displayed participant,
+live HP/MP and message token through physical attack, friendly recovery and multi-target
+switches. Read art/board visibility, mounted card bounds and reader fit separately.
+For paused close-up resize use
+[`engine_battle_cursor_observation.gd`](../../game/probes/engine_battle_cursor_observation.gd),
+`SF2_CURSOR_CLOSEUP_ONLY=1`, `SF2_INSPECTION_ROUTE=keyboard`, `SF2_VIEWPORT_OUTPUT` and
+the [versioned private Battle01 selection and controlled start](../godot/battle-ui-composition.md#reproduce-slice-1).
+Compare the held token before and after cover, then deliver its actual remaining input.
+
+For optional text, compare default and suppressed playback using the
+[settled Speed caller](../godot/host-ui.md#battle-speed). Use the same controlled attack and
+read the actual phase sequence. The eligible damage and coin waits each acknowledge once
+with no mounted text. Check required attack, death and EXP readers and compare HP, EXP,
+gold and next legal turn. The legacy Options driver, draft/cold restore and paired result
+remain pinned in the [Speed observation](../evidence/development-verification-records.md#battle-speed-and-message-observation).
+
+The [earlier E1-based map visibility script](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/b2132c0d5de9658c48cbad1ebd1d2cc81c4bebef/remake/game/probes/engine_battle_scene_visibility_observation.gd)
+and private HEAL comparison belong to the
+[versioned playback records](../evidence/development-verification-records.md#production-playback-and-result-observations).
+
+### Battle animation settings
+
+Use the [Debug launcher](debug-port.md#development-default) with `--scenario` and a format-1
+`--settings` override for each run. Compare identical prepared copies of
+[attack-spells.json](../../content/authored/attack-spells.json). Set `battleAnimations: false`
+in one override and omit it in the other. Set Mage to (3,2), HP20 and EXP0, Guard to (2,2)
+with item word 0, Center to HP11 and Wing to HP6. Add the Practice Leaf definition from
+[localization-pilot.json](../../content/authored/localization-pilot.json). Center, Wing and Reserve
+use the `stay` strategy. Keep Reserve alive. Attack Center, use Guard's item on Mage, then cast
+BLAZE 2 at Center on Mage's next turn. Read the waits with `observe scene`, acknowledge each
+current reader, and compare `observe state` at the next decision. Compare vitals, statuses,
+inventory, EXP, kills and gold. Disabled animation retains board, cards and reader with zero
+close-up textures.
+
+For transactional and cold preferences, use
+[`engine_battle_animation_setting_observation.gd`](../../game/probes/engine_battle_animation_setting_observation.gd)
+with the [battle UI launcher](#launch-and-read-the-active-page), `--max-fps 120 --quit-after 6600`,
+`SF2_OBSERVATION_EXPECT_POLICY=sf2` and `SF2_EXPLORATION_OBSERVATION_OUTPUT`. Set
+`SF2_SAVE_ROOT` and a fresh `SF2_SAVE_NAMESPACE` starting with `issue2439-`. Seed the namespace's
+`sf2-preferences/input.json` with `{"formatVersion":1,"runInBackground":true}` and omit
+`--input-settings`. Use `SF2_OBSERVATION_EXPECT_OUTCOME=victory` with
+[progression-outcome-victory.json](../../content/authored/progression-outcome-victory.json).
+Check Cancel, Apply, reset and cold preference selection. Check that a held Confirm does not
+advance the next reader and that the ordered outcome releases same-session field movement.
+
+For compact playback, copy [silence-watch.json](../../content/authored/silence-watch.json).
+Move Smoke to (3,1), set its strategy to `stay` and initial MP to 0, and add DISPEL 1 to
+Mage's spells. Start each route with saved Off from Apply, a fresh namespace and receipt.
+
+| `SF2_OBSERVATION_EXPECT_OUTCOME` | Controlled input | Read and return |
+| --- | --- | --- |
+| `compact-reactions` | Mage HP20, main seed `0x000e1234`, original agility and extra-action settings. | Attack Smoke and read both hits and the counter before Priest's Movement. |
+| `compact-heal-return` | Mage HP18 and agility 60, Priest agility 100, Smoke `extraRoundAction` false, main seed `0x00001234`. | HEAL 1 on Mage. Read the action and recovery at the timed gates, then acknowledge EXP. Main and Back from Mage's Movement. |
+| `compact-dispel` | Same HP, seed and extra-action setting, Mage agility 100 and Priest 60. | DISPEL 1 on Smoke. Read action, status and EXP. Main and Back from Priest's Movement. |
+
+The combined `compact-heal-status` timeout and missing phase stay in the
+[animation records](../evidence/development-verification-records.md#battle-animation-setting-observations-2439).
+The [accepted #2508 recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/173225d3b1ef70b676fa8ccec4c295299ac9deb9/remake/docs/godot/battle-ui-composition.md#verify-a-counter-timed-healing-and-active-status)
+preserves the historical combined Wait route.
+
+## Authored fallback projections
+
+Use the [native launcher](field-programs.md#field-reader-reading-sizes-2457) with disposable
+format-1 preferences, instant text, `runInBackground=true` and `battleAnimations=true`.
+Pass the fixture with `--authored-package`. Measure the actual focused Windows client and viewport
+together. For Aura and Prism set
+`SF2_FALLBACK_READING=1` and `SF2_EXPLORATION_OBSERVATION_OUTPUT`. For board and icons set
+`SF2_VIEWPORT_OUTPUT`.
+
+| Case | Setup and observer | Required boundary |
+| --- | --- | --- |
+| Aura | English, 1600×900. [aura-healing.json](../../content/authored/aura-healing.json), [Aura observer](../../game/probes/engine_aura_observation.gd). | Confirm Main, H opens Magic once, choose the fourth row and select the target. Exercise X back and reselect. Read the caption, ordered recipients, cost and next movement. |
+| Prism | Simplified Chinese, 1920×1080. [prism-laser.json](../../content/authored/prism-laser.json), [Prism observer](../../game/probes/engine_prism_laser_observation.gd). | Stay off-ray for one round, then move the allies onto it and Stay. Hold the announcement over resize, inspect the first resized frame and read charge/fire/settle, deaths and next control. |
+| Board | English, 1920×1080. In an ignored [battle-search.json](../../content/authored/battle-search.json) copy move Receiver to (2,2). [Viewport observer](../../game/probes/engine_world_viewport_observation.gd), `SF2_VIEWPORT_CASE=fallback-board`. | Apply Simplified Chinese. Read separate chest and actor glyphs and facing. X into Cursor, inspect Champion then Receiver with Right and Confirm, Back to each cell and fresh Up after closing Cursor. |
+| Field icons | English, 1920×1080. In an ignored [localization-pilot.json](../../content/authored/localization-pilot.json) copy remove the start program, give `medic-a` HP70, no status and item words 0 and 113. Add only the item-0 normal/selected pair to `world.presentation.identityIcons` with valid synthetic 16×24 RGBA8 rasters. Same viewport observer with `SF2_VIEWPORT_CASE=fallback-icons`. | E opens Member, X backs out, Apply through the host, then reopen Member. Check item 0 texture, item 113 warning, stable field identity and usable Back. |
+
+The [DesignPreview entry](../../game/probes/previews/README.md#run-from-the-repository-root)
+accepts `-- --inspect --authored-package <absolute adjacent fixture>`. Read the mounted
+`ProductionViewport/GameRoot` with the same Cursor/Full/Back/fresh movement sequence.
+The [accepted #2562 tree](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/2a3952b1908d7e77302f99646f90c9e6b21a3237/remake/docs/godot/battle-ui-composition.md#reproduce-the-fallback-text-and-return)
+retains the historical dual-size and earlier navigation recipe.
+[Completed passes, failures and limits](../evidence/development-verification-records.md#authored-fallback-reading-observations-2457).
+
+## Outcomes and usable return
+
+Use `victory` or `defeat` in the
+[direct production observer](../godot/battle-interaction-baseline.md#direct-production-reproduction)
+with the corresponding authored progression package. Follow actual field entry, before text and
+Attack or Stay. Read delivered death, reward, growth and outcome where reached. Require retired
+battle chrome and a fresh field step. For the production policy and resource trace, use the
+[progression/outcome witness](battles.md#replaceable-progression-and-outcome-observation) with its
+ordinary `sf2` policy. For retreat use the [Battle02 EGRESS / Angel Wing routes](field-programs.md#battle02-outcomes-and-retry)
+for free pre-commit Back, paid MP or item once, closure and field retry. A terminal-only result is
+covered separately by the [lifecycle observer](#entry-round-and-appearance).
+
+Use [F4 recovery and F9 outcomes](../../game/probes/previews/README.md#run-from-the-repository-root)
+in the public preview. F4 MEND reaches real recovery. F9 selects authored Victory, Defeat or
+Retreat with `--results`, `--defeat` or `--retreat`. Take the corresponding actual Attack, Stay or
+Magic → EGRESS through ordinary input. Read and complete each wait before stepping on the field.
+[Production outcome records](../evidence/development-verification-records.md#production-playback-and-result-observations).
+
+## Current-round HUD
+
+Use the [battle UI launch](#launch-and-read-the-active-page) with
+[`engine_battle_round_order_observation.gd`](../../game/probes/engine_battle_round_order_observation.gd)
+and unmodified [attack-spells.json](../../content/authored/attack-spells.json). Set
+`SF2_VIEWPORT_OUTPUT` and `SF2_INSPECTION_ROUTE=keyboard` or `pad` with matching bindings.
+The observer starts at 1920×1080, enters free inspection, checks hover and Back, moves and
+samples the 1600×900 command, Target and delivery phases. Require no RoundOrder node or
+layout slot and check remaining focus and card regions. For the preview branch pass `--battle`
+after the user-argument separator in place of the package and settings.
+[Historical display and withdrawal](../evidence/development-verification-records.md#current-round-display-observations).

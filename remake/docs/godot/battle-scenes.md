@@ -91,36 +91,25 @@ The scene releases them after playback returns control or the view retires.
 
 ## Production playback and result layout
 
-**Confirmed bounded remake, #1686:** compact live status cards use the accepted F4 placement.
-An ordinary ally/enemy close-up puts the ally upper right and enemy lower left, clearing the actual
-story reader beneath it. The lower position follows the reader's real height, including mapped hints.
-Friendly HEAL/item recovery shows only the currently displayed participant: caster upper right,
-then the other ally upper left at Application's actual target-switch phase; self recovery retains
-one caster window. Return-to-caster phases restore its side. AURA uses the same per-recipient
-projection. Physical, attack-spell, support and special scenes keep current actor/reaction-target
-identity; after-turn notices retain only the actor and field deaths hide close-up cards.
+[Action playback](battle-ui-composition.md#action-playback) owns player-facing layout,
+participants and input. The scene's compact card mode is explicit per battle consumer.
+Shared field/full cards keep their geometry. Names use two-line shaping and measured growth
+to reserve room above the actual reader, including mapped hints. Character, weapon and
+effect projection stay on their own layers. Cards consume live state and own neither cost,
+progression nor completion.
 
-Cards never predict damage, interpolate resources, pay costs or advance continuations. Their compact
-mode is explicit per battle consumer; shared field/full cards keep their existing geometry. Names
-retain two-line shaping and measured growth so an expanded name also reserves height above the
-reader. Commands, lists, range and round retire during playback. The map remains hidden for
-full close-ups and visible for field-owned death/notices/return. Message paging and the actual
-session's confirmation/completion tokens retain their existing owners.
+**Confirmed (pinned US source).** At SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`,
+`InitializeBattlescene` opens each present combatant's window with a zero placement argument and
+skips an absent index (-1). In tile coordinates, the ally opener chooses x = 31 − window width,
+y = 1, and the enemy opener chooses x = 1, y = 20. Their nonzero branches change the horizontal
+side while retaining the respective row. The switch/reaction routines supply these placement
+flags when reopening windows. Use the actual scene participants and phase for cases such as
+ally-to-ally healing. Exact on-screen transitions in that particular case remain **Unknown**
+here. [Initialization](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlescenes/initializebattlescene.asm#L253-L269)
+· [window destinations](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/menus/ministatuswindow.asm#L110-L205)
+· [ally reaction](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlescenes/battlesceneengine_0.asm#L1218-L1224)
 
-The [direct production observer and initial recipes](battle-interaction-baseline.md#direct-production-reproduction)
-read actual Battle01 attack/damage/death/reward and Sarah-to-Bowie HEAL, including HP recovery,
-one MP payment, card switch and usable subsequent control. The existing authored BLAZE2 and AURA4
-packages check real multi-target result delivery, current recipient and one cost. Long authored
-identifiers exercise shaped names and decision/reader containment. The authored victory/defeat
-packages enter by normal field interaction, deliver real result/growth/outcome reading and return
-to usable field movement. Connected source Battle02 separately checks ordinary EGRESS cancellation,
-payment and usable Map3 return. No preview timeline supplies a gameplay result.
-
-These are state/input/projection/error observations at explicit controlled boundaries, not a full
-private campaign replay or human visual acceptance. Unreached natural enemy HEAL, special proc,
-item/loadout and species combinations retain their prior campaign/resource evidence and limits;
-no new original-effect art or timing is inferred. Some exits still report ObjectDB leaks. Their
-cause, physical-device/window/DPI coverage and final foreground appearance remain **Unknown**.
+[Retained playback records](../evidence/development-verification-records.md#production-playback-and-result-observations).
 
 ### Equipped weapons from the campaign shops
 
@@ -431,11 +420,12 @@ keep their own scopes, including the ObjectDB exit Unknown.
 
 ## Message and outcome presentation
 
-Action/result/reward/growth text now uses the shared native 30px blue/gold story panel and mapped
-input hints. Existing scene tokens, reveal/acknowledgement semantics and source message operands
-remain authoritative. New message tokens reset reading scroll; reading overflow does not acknowledge
-unread content. The [E2 owner](presentation.md#battle-messages-return-and-party-status) describes
-window retirement, actual field return and the optional read-only party page. No rewards are replayed.
+Use the [shared story reader](presentation.md#reading-and-pagination) and its
+[fixed roles](ui-design-language.md#fixed-reading-sizes). Existing scene tokens,
+reveal/acknowledgement semantics and source message operands remain authoritative.
+New message tokens reset scroll. See [field delivery and outcomes](battle-ui-composition.md#field-delivery-rewards-and-battle-return)
+and the [E2 presentation owner](presentation.md#battle-messages-return-and-party-status)
+for window retirement, return and the optional read-only party page.
 
 ### Battlefield visibility during close-ups
 
@@ -446,95 +436,69 @@ occlude them. Hiding the branch suppresses actual map sprite/terrain rendering w
 actors, textures or changing gameplay. `engine_battle_scene_visibility_observation.gd` reuses the
 E1 ordinary inputs and reads native map/sprite visibility at semantic scene checkpoints.
 
-**Confirmed headless:** the pre-fix private HEAL run fails the close-up visibility assertion;
-fixed private HEAL and authored physical damage pass map suppression and subsequent control/map
-restoration. The physical case also traverses field-death delivery. Reproduce with the E1 status
-recipe, substituting that observer script and using `private` or `damage`; damage uses the unchanged
-`stone-court.json`. Local issue1398 `run-visibility.ps1` owns fresh outputs. The failed pre-fix run
-retains six ObjectDB exit warnings; fixed private HEAL retains two. These shutdown Unknowns and
-windowed joypad interference are unchanged. No screenshots or original timing claim is involved.
+[Visibility method](../verification/battle-ui.md#action-playback-observations)
+· [Pre-fix failure and corrected observations](../evidence/development-verification-records.md#production-playback-and-result-observations).
 
 ## Shared action status cards
 
-Command, target and action scenes share the [E1 card](presentation.md#battle-status-card-agreement).
-The current [compact playback layout](#production-playback-and-result-layout) follows actual
-participants: ordinary scenes project Actor/current ReactionTarget; recovery projects the single
-displayed caster or recipient. Multi-target Prism and AURA therefore switch at the actual reaction
-boundary, including ally/enemy switches and defeated targets. The native
-[status witness](../verification/host.md#battle-status-card-observation) reads all reached Prism
-TargetEnter/Reaction/ResultMessage/DeathMessage targets rather than retaining the first victim.
-After-turn notices show the actor only; field-death delivery hides the close-up scene and its cards.
-No speculative final HP, MP interpolation, extra acknowledgement or resource/progression owner exists.
-Scene messages use the same centralized readable names; diagnostic IDs remain in observations.
+Command, target and scene consumers use the [E1 card](presentation.md#battle-status-card-agreement).
+The actual [playback participants](battle-ui-composition.md#action-playback) follow the scene's
+Actor/current ReactionTarget or the single displayed recovery participant. Names are resolved centrally.
+Diagnostic IDs remain observable. [Card observation](../verification/battle-ui.md#action-playback-observations)
+· [Reached Prism targets](../evidence/host-verification-records.md#battle-status-card-observation).
 
 ## Authored poison notices
 
-The ordinary scene view projects the typed poison notices over the battlefield with readable authored
-text: fixed2 damage, then exhaustion for lethal HP. The finite no-input notice delivery uses the same
-modern0.5-second presentation service as sleep; focus loss or a hidden host pauses completion.
-Actual matching `CompletePresentation` releases each step. The existing battlefield spin/exit/settle
-consumer displays lethal removal. No second battle scene, artificial attack, reward or original text
-asset is synthesized. `BattlePresentation` displays the standalone terminal Victory/Defeat result.
+The typed notices use authored damage and exhaustion text. The finite notice uses the same
+modern 0.5-second presentation service as sleep. Focus loss or a hidden host pauses the clock.
+Matching `CompletePresentation` releases each step. Lethal poison uses the existing
+field spin/exit/settle consumer. `BattlePresentation` owns standalone terminal Victory/Defeat.
+Private field-death content and sleep retain their existing boundaries.
 
-The [native poison witness](../development-and-verification.md#poison-authored-observation) reads
-actual state, label text, focus/hide behavior and continued usable control. This is authored semantic
-presentation, with no original hardware/frame/audio fidelity or screenshot claim. Private field-death
-content and sleep continue through their existing boundaries.
+[After-turn and terminal UI](battle-ui-composition.md#field-delivery-rewards-and-battle-return)
+· [Authored poison record](../evidence/development-verification-records.md#poison-authored-observation).
+Original hardware/frame/audio fidelity remains outside the authored observation.
 
 ## Authored equipment feedback
 
-The existing semantic battle HUD displays current equipment, ATT and physical range. At battle
-`ActionChoice`, E / Pad Start opens the finite weapon selection. Directions (or E) cycle eligible
-slots; Enter confirms and Escape cancels back to battle actions. Each candidate displays its slot,
-name, prospective ATT and range; Unarmed appears only under the source slot-count policy.
+The [Equip caller](battle-ui-composition.md#give-drop-and-equip) owns selection and input.
+The view submits `BeginEquipment` / `SelectEquipment` and ordinary Confirm/Cancel.
+The preview is separate from authoritative equipment. The authored feedback uses the
+existing HUD and carries no PR692 diamond, source equipment-window art, pulsating
+range-grid or timing parity claim.
 
-The view submits `BeginEquipment`/`SelectEquipment`/ordinary Confirm/Cancel to the session. Its
-preview does not replace authoritative actor state. Focus loss and hiding block equipment input;
-resuming retains the pending choice. Confirmed equipment remains through later movement/action
-cancellation. This is authored text feedback through the existing HUD, not the frozen PR692 diamond
-redesign, original equipment-window graphics, pulsating original range grid or source timing parity.
-The [native observation](../development-and-verification.md#battle-equipment-authored-observation)
-reads actual choices, label visibility/text, state, input results and subsequent scene feedback.
+[Equipment record](../evidence/development-verification-records.md#battle-equipment-authored-observation).
 
 ## Authored AURA recovery
 
-`AuraRecoveryView` draws a small authored pulse; the shared `BattleSceneView` cards show readable
-actor/recipient names and live HP/MP. One cast is followed by each source-ordered recipient, including zero recovery.
-Target-specific recovery text and one EXP message require ordinary confirmation. Cast/reaction and
-switch stages complete after actual elapsed delivery; the same session then accepts next-turn
-movement. Authored AURA does not use the HEAL1–3 fairy cursor, private rasters or original animation-selector
-claims. The [Battle19 repeat](../application/battle19-repeat.md) uses the private Dark Bishop body and the
-HEALING_FAIRY selector for its AURA1.
+`AuraRecoveryView` draws an authored pulse. Cast, reaction and switch advance after actual
+elapsed delivery. The [fallback projection](battle-ui-composition.md#authored-fallback-reading-sizes-2457)
+uses source-ordered recipients, including zero recovery. The scene does not use the HEAL1–3 fairy
+cursor or private rasters. The [Battle19 repeat](../application/battle19-repeat.md) uses the private
+Dark Bishop body and HEALING_FAIRY selector for its AURA1.
 
-The scene clock and acknowledgement stop while hidden or focus-suspended, preserving paid resources
-and the wait token. Focus re-entry resumes without catch-up or duplicate completion. Presenter errors
-retain their wait. Observation reports target list, displayed recipient, HP/amount, elapsed time and
-actual draw count. No screenshot or synthetic completion is used. See the
-[source rules](../domain/gameplay-rules.md#authored-aura-group-healing) and
-[native recipe](../development-and-verification.md#aura-authored-observation).
+Hidden or focus-suspended playback preserves paid resources and the wait token. Focus re-entry
+resumes without catch-up or duplicate completion. Presenter errors retain their wait. Observation
+reports target list, displayed recipient, HP/amount, elapsed time and actual draw count.
+[Source rules](../domain/gameplay-rules.md#authored-aura-group-healing)
+· [Native method](../verification/battle-ui.md#authored-fallback-projections)
+· [Authored observation](../evidence/development-verification-records.md#aura-authored-observation).
 
 ## Authored Prism laser
 
-`PrismLaserView` draws a small deterministic tactical-ray diagram using Godot primitives. A purple
-origin charges for0.35s, a visible beam fires for0.30s, and settles for0.25s. These are authored modern
-presentation durations, not original animation timing. The actual view clock releases the scene's
-ActionAnimation token; ordinary Enter input acknowledges the laser-specific announcement and results.
-Empty shots use the same charge/fire/settle and complete without a fabricated target. Each subsequent
-reaction highlights its real target and faction; the shared card shows that target's readable name
-and current/max HP/MP. Existing field death delivery removes
-the ordered list and returns control.
+`PrismLaserView` draws a deterministic ray in Godot primitives. The purple origin charges
+for 0.35 s, fires for 0.30 s and settles for 0.25 s. These durations belong to the authored
+presenter. Actual elapsed delivery releases the ActionAnimation token. See the
+[diagram and target projection](battle-ui-composition.md#authored-fallback-reading-sizes-2457).
 
 The semantic source selection is message319 (authored paraphrase), animation21/enemy selector95(hex),
-loading sound103, firing sound108 and enemy music5. This slice supplies its own visual only: it does
-not deliver or claim the original animation, those sounds/music, original assets or hardware timing.
-Diagnostic `laser` fields expose actual stage/beam visibility, origin/direction, focus and targets,
-plus current target side. `BattleSessionView.deathCredit` is read-only and preserves its existing
-`itemCustody` field. No menu/input/layout redesign is included.
+loading sound103, firing sound108 and enemy music5. The authored visual carries no original
+animation, sound/music, art or timing claim. Diagnostic `laser` exposes stage/beam visibility,
+origin/direction, focus, targets and current target side. `BattleSessionView.deathCredit` is read-only
+and preserves `itemCustody`.
 
-The [native recipe](../development-and-verification.md#prism-laser-authored-observation) observes
-actual ordinary-input on/off-ray play, announcement, charge/fire/settle, both target factions,
-ordered deaths, accounting and subsequent movement without screenshots or injected completion.
-
+[Native method](../verification/battle-ui.md#authored-fallback-projections)
+· [Authored observation](../evidence/development-verification-records.md#prism-laser-authored-observation).
 
 ## Leader survivor field removal
 
@@ -545,47 +509,34 @@ still receive bookkeeping without inventing a map position. `BattleSceneState` e
 metadata safely without a physical action, reward or displayed combat-scene sides. The presenter
 chooses no source identities or kill policy.
 
-The [authored leader-cleanup observation](../development-and-verification.md#leader-cleanup-authored-observation)
-uses ordinary interaction and ATTACK input, actual spin/exit/settle state and marker visibility,
-then the ordinary victory program and field movement. No Godot menu/layout or presentation code
-change was required; the existing field consumer accepts the extended worklist. Original timing,
-pixels and full Battle18 remain outside this modern authored observation.
+See the [field delivery UI](battle-ui-composition.md#field-delivery-rewards-and-battle-return)
+and [leader-cleanup record](../evidence/development-verification-records.md#leader-cleanup-authored-observation).
+The existing field consumer accepts the extended worklist. Original timing, pixels and full
+Battle18 remain outside this authored observation.
 
 ## Ineffective physical feedback
 
-`BattleSceneView` consumes the semantic `Ineffective` reaction through the existing physical scene.
-It selects source message289 when admitted text exists and otherwise the authored message
-"The attack is ineffective against {NAME}." The actual result label is visible and uses the
-ordinary reveal/acknowledgement input. It has amount0 without presenting a zero-damage, dodge or
-critical-damage result. No damaging recoil, hit sound or damage-reaction RNG is requested for it.
-Supported later sleep and ordinary end EXP feedback keep their own continuation boundaries.
-
-The [authored Taros observation](../development-and-verification.md#taros-authored-observation)
-drives ordinary movement/ATTACK/target/confirm for both the wrong actor and bound equipped actor,
-reads actual label/projection/HP/events/errors, and proves usable movement/cancel after both scenes.
-It uses existing authored presentation with no imported Taros assets, screenshots or UI redesign.
-This proves modern delivery, not original Battle18 reach, hardware timing or full encounter parity.
+`BattleSceneView` consumes the semantic `Ineffective` reaction through the physical scene.
+It selects admitted source message289 or the authored “The attack is ineffective against {NAME}.”
+The reaction has amount0 and requests no damaging recoil, hit sound or damage-reaction RNG.
+Later sleep and EXP retain their own continuation boundaries. See the
+[playback UI](battle-ui-composition.md#action-playback) and
+[Taros observation](../evidence/development-verification-records.md#taros-authored-observation).
+Original Battle18 reach, full encounter parity and hardware timing remain outside that
+authored observation.
 
 ## Authored EGRESS delivery
 
-The selected retreat does not construct a `BattleSceneState` or play an ordinary attack scene.
-`BattleRetreatView` projects `ActiveBattle.Retreat` through the existing battle host: actual text
-reveal, fresh Confirm acknowledgement, a soft blue effect and authored tone, then a close fade.
-The scene remains in battle until the matching close completion; field return uses the ordinary
-exploration presenter. Existing menu/input layout is unchanged.
+[Retreat and return](battle-ui-composition.md#field-delivery-rewards-and-battle-return) owns the
+player-facing wait and handoff. `BattleRetreatView` consumes `ActiveBattle.Retreat` without
+constructing a `BattleSceneState`. The matching close completion releases the battle.
 
-Angel Wing uses the same consumer with a distinct item payment and `CHESTER used Angel Wing!` text
-for the controlled native party. Retreat resolves the existing active scene's admitted member name,
-using the actor's processing order just like the ordinary scene presenter; authored packages without
-that content retain the actor ID fallback. Shared EGRESS formatting uses the same name (Bowie in the
-private start). There is no separate naming registry.
-Normal Item input cycles held slots and selects the eligible self target. The projection exposes the
-actual selected item payment; `paidMp` is absent for Wing. Inventory is already compacted before the
-text request. It never claims a spell cast or starts the Herb recovery scene. The same authored tone,
-pulse and fade are a deliberate modern approximation for both exits. The
-[Wing observer](../verification/field-programs.md#battle02-angel-wing-and-walking-retry) checks actual
-item input/cancel, duplicate delivery, focus/process suspension and retained inventory through walking
-retry. It does not inject successful completions or acquire original media.
+EGRESS and Angel Wing use the same consumer with distinct payments. Retreat resolves the
+admitted member name by processing order with the authored actor ID fallback. Wing exposes
+the selected item payment with no `paidMp`. Inventory is compacted before the text request.
+Wing uses item wording, for example `CHESTER used Angel Wing!` in the controlled native party.
+It starts neither a spell cast nor the Herb scene. Both exits use the authored tone, pulse and fade.
+[Wing input, suspension and retry](../verification/field-programs.md#battle02-angel-wing-and-walking-retry).
 
 `authored-egress-tone-v1` is project-authored PCM16 mono at 22,050 Hz, 7,718 samples, with a sine envelope
 and rising phase `2π(440t+220t²)`, amplitude 12,000 and playback −18 dB. The pulse lasts 450 ms and closure
