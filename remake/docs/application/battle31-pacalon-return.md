@@ -94,8 +94,9 @@ Offline SDK restores use the task source-empty NuGet configuration and existing 
 absolute `DOTNET_BIN`, shared `DOTNET_CLI_HOME` and `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`.
 The owning commands are `python -m sf2tool verify engine`, `python -m sf2tool verify adapter`,
 the `Battle31`/`PostVoyageGuidanceTests` filtered SDK invocation, and the clean committed planner.
-The task's `prepare.py`, `sdk.py`, native generator/driver and immutable per-attempt receipts retain
-the exact local operands; the PR records final Git identity and actual CI scope.
+The preparation and private-test operands are recorded below independently of disposable helpers.
+Native generator/driver and immutable per-attempt receipts retain the bounded observation evidence;
+the PR records final Git identity and actual CI scope.
 
 The default plan includes `public-core` because the path policy file is shared. Its only change is
 the exact Battle31 product-producer registration, with no research/harness semantics; the authorized
@@ -110,6 +111,112 @@ Preparation failures before any candidate write (non-numeric voyage map selectio
 `ms_Empty` registration), the corrected field-death allowlists, compile-time test/guidance mistakes,
 and the wrong terminal-before-poison expectation remain in distinct task logs. They are not silently
 reclassified as successful attempts. Only affected checks were rerun after correction.
+
+### B preparation and private integration recipe
+
+Run from the checkout root with the registered
+[private inputs](../../../docs/operations/local-private-inputs.md#selections). `$Python` denotes the
+existing locked interpreter, `$Battle30Predecessor` the retained accepted **unselected** Battle30
+candidate, and `$Task` an absolute, authorized task directory under this checkout's `local/`.
+These three operator-selected paths are inputs to the recipe; do not substitute the formally
+selected `battle29-v1` package for the predecessor. The original task directory was
+`local/issue2583-implementation`. Require the pinned upstream and USA ROM identities in Source evidence;
+the maintained ROM check is included before extraction. Preserve existing outputs and failures:
+reproduction needs fresh destinations and the same budget/release agreement, not an overwrite.
+
+The executed function sequence was `prepare_encounter(..., 31, ...)`, `build(..., 31)`,
+`add_field_death(...)`, then `remake_battle31_content.prepare(...)`. These are its maintained CLI
+equivalents with the same operands. The corrected field-death result is the producer's scene input;
+neither the intermediate scene nor the earlier failed field-death preparation substitutes for it.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+. ./local/private-inputs.ps1
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:PYTHONPATH = Join-Path (Get-Location) 'src'
+$env:TEMP = $Task
+$env:TMP = $Task
+$root = $env:SF2_SHARED_INPUT_ROOT
+$upstream = Join-Path (Split-Path $root -Parent) 'upstream/SF2DISASM'
+$rom = Join-Path $root 'roms/sf2-us.bin'
+$encounter = Join-Path $Task 'encounter'
+$scene = Join-Path $Task 'scene'
+$fieldScene = Join-Path $Task 'scene-field-corrected'
+$Candidate = Join-Path $Task 'candidate-pilot'
+
+& $Python -m sf2tool rom verify --rom-path $rom
+if ($LASTEXITCODE) { throw 'Registered ROM verification failed' }
+& $Python -m sf2tool.remake_exploration_battles --battle 31 `
+    --rom $rom --upstream $upstream --output $encounter
+if ($LASTEXITCODE) { throw 'Encounter preparation failed' }
+& $Python -m sf2tool.remake_battle_scene_content --battle 31 `
+    --rom $rom --upstream $upstream --output $scene
+if ($LASTEXITCODE) { throw 'Battle scene preparation failed' }
+& $Python -m sf2tool.remake_battle_scene_content --rom $rom --upstream $upstream `
+    --field-death-base (Join-Path $scene 'battle-scenes.json') --output $fieldScene
+if ($LASTEXITCODE) { throw 'Field-death preparation failed' }
+& $Python -m sf2tool.remake_battle31_content --base $Battle30Predecessor `
+    --catalog (Join-Path $Battle30Predecessor 'world.zh-CN.json') `
+    --upstream $upstream --rom $rom --canonical (Join-Path $root 'derived/canonical-map-import.json') `
+    --encounter $encounter --scene (Join-Path $fieldScene 'battle-scenes.json') `
+    --corpus (Join-Path $root 'sources/localization/v1/full-text/source.jsonl') `
+    --names (Join-Path $root 'sources/localization/v1/full-text/names.zh-CN.jsonl') `
+    --asset-root $env:SF2_PRODUCT_ASSET_ROOT --asset-manifest $env:SF2_PRODUCT_ASSET_MANIFEST_SHA256 `
+    --output $Candidate
+if ($LASTEXITCODE) { throw 'Battle31 candidate preparation failed' }
+```
+
+The pilot ran first. After the producer commit, the last producer invocation ran once more with
+`$Candidate = Join-Path $Task 'candidate-final'`, which did not exist; it reused the same prepared
+inputs. The two candidates were compared by member set, length and bytes, separately from the
+predecessor-member/program/donor preservation checks reported above. Do not rerun all preparation
+steps or create a third candidate to repeat that comparison.
+
+For the finite private integration, use the same configured shell and set `$Candidate` to that
+fresh candidate. Prerequisites are the existing SDK and completed offline locked restore for
+`remake/tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj`, following the
+[locked .NET workflow](../development-and-verification.md#locked-net-workflow). This task used
+`--locked-mode`, a task source-empty NuGet configuration (`RestoreConfigFile`) and `NuGetAudit=false`,
+with existing packages in worktree-local caches. No dependency download is part of this recipe.
+The following inline body is the actual `sdk.py --private` environment mapping and test command,
+expressed without depending on that ignored helper. It retains the selected non-campaign roles,
+remaps campaign-contained inputs to the fresh candidate, and never writes formal selection.
+
+```powershell
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:B31_REPLAY_CANDIDATE = $Candidate
+@'
+import os, subprocess
+from pathlib import Path
+from sf2tool.dotnet_environment import shared_dotnet_environment
+from sf2tool.paths import REPO_ROOT
+from sf2tool.remake_media_selection import (
+    debug_environment, package_arguments, read_selection, shared_root,
+)
+
+env = shared_dotnet_environment(os.environ, REPO_ROOT)
+root, roles = shared_root(), read_selection()
+previous = package_arguments(roles, root)["campaign"]
+candidate = Path(os.environ["B31_REPLAY_CANDIDATE"])
+for key, value in debug_environment(roles, root).items():
+    path = Path(value)
+    env[key] = str(candidate / path.relative_to(previous)) if path.is_relative_to(previous) else value
+env["SF2_DISPLAY_CATALOG"] = str(candidate / "world.zh-CN.json")
+env["SF2_REQUIRE_PRIVATE_TESTS"] = "1"
+raise SystemExit(subprocess.call([
+    env["DOTNET_BIN"], "test", "tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj",
+    "-c", "Release", "--no-restore", "--filter",
+    "FullyQualifiedName~Battle31|FullyQualifiedName~PostVoyageGuidanceTests",
+], cwd=REPO_ROOT / "remake", env=env))
+'@ | & $Python -X utf8 -
+if ($LASTEXITCODE) { throw 'Finite private integration failed' }
+```
+
+This filter produced the recorded114 passes before the last poison-suffix case was added. That case
+then passed alone using `FullyQualifiedName~Battle31ContentTests.LastEnemyPoisonSuffix`; the current
+broad filter includes it. The recorded evidence remains114 plus1, not a claimed later combined run.
+These are private reader/GameSession integration checks, distinct from the small FREEZE3 rule tests
+and from the four native processes. No helper receipt replaces process exit or stderr evidence.
 
 ## Source evidence and preflight inventory
 
