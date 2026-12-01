@@ -32,6 +32,7 @@ internal static class PrivatePostVoyageGuidance
 
     internal static void Bind(ExplorationDefinition world, List<FieldGuidanceRule> rules)
     {
+        BindRainReturns(world, rules);
         bool Admits(int map) => world.Maps.ContainsKey(new($"map-{map}"));
 
         void Guide(int reached, int target, string goal, string destination, string elsewhere,
@@ -270,5 +271,36 @@ internal static class PrivatePostVoyageGuidance
         Guide(529, 0, "reached-shrine-gate", "mitula-shrine", "shrine-boundary-revisit",
             [.. caveBranches, new(35, "cave-main-return", Area: mainPassage)],
             required: [840], maps: [.. northernTravel, 15, 35]);
+    }
+    private static void BindRainReturns(ExplorationDefinition world, List<FieldGuidanceRule> rules)
+    {
+        // A flag alone does not admit a return capability in an older content package.
+        bool AdmitsReturn(int id) => world.Maps.TryGetValue(new($"map-{id}"), out var map) &&
+            map.Setups.ContainsKey(new($"ms-map{id}-flag530"));
+        void Add(int id, string goal, string destination, string next,
+            int[]? required = null, int[]? forbidden = null, OriginalMapTraversalArea? area = null)
+        {
+            if (!world.Maps.TryGetValue(new($"map-{id}"), out var map)) return;
+            PrivateFieldGuidance.AddRules(rules, map, [700, 530, .. required ?? []],
+                [431, 531, 532, 999, .. forbidden ?? []], goal, destination, next, area, null);
+        }
+        if (AdmitsReturn(15))
+        {
+            Add(15, "explore-rain-tristan", "tristan", "rain-tristan-services", forbidden: [724]);
+            Add(15, "explore-rain-tristan", "tristan", "rain-tristan-services", required: [724, 820]);
+            Add(15, "explore-rain-tristan", "tristan", "rain-tristan-square", required: [724], forbidden: [820]);
+            foreach (var (area, next) in new (OriginalMapTraversalArea, string)[]
+            {
+                (new(0, 0, 13, 15), "cave-west-stairs"),
+                (new(21, 0, 28, 16), "cave-return-town-mouth"),
+                (new(33, 0, 63, 15), "cave-east-return-stairs"),
+                (new(38, 25, 44, 35), "cave-east-exit"),
+                (new(0, 22, 28, 35), "cave-main-return"),
+            }) Add(35, "return-rain-tristan", "tristan", next, area: area);
+            Add(0, "return-rain-tristan", "tristan", "shrine-exterior-boundary");
+        }
+        if (AdmitsReturn(2) && AdmitsReturn(36))
+            foreach (int id in new[] { 2, 36 })
+                Add(id, "explore-rain-pacalon", "pacalon", "rain-pacalon-services");
     }
 }

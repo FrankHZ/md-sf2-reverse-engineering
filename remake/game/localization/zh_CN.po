@@ -3926,3 +3926,21 @@ msgstr "仅重置全部绑定和确认/取消习惯。返回设置主页应用�
 
 msgid "settings.reset-battle-detail"
 msgstr "仅重置战斗速度和命中/金币提示。确认后应用，取消则放弃。"
+
+msgid "guidance.explore-rain-tristan"
+msgstr "探索雨后的特里斯坦。"
+
+msgid "guidance.return-rain-tristan"
+msgstr "返回雨后的特里斯坦。"
+
+msgid "guidance.rain-tristan-services"
+msgstr "你可以使用商店和教堂，或重访洞窟与神殿外庭。本章节尚未开放南方路线和神殿内部。"
+
+msgid "guidance.rain-tristan-square"
+msgstr "下一步：探索教堂东面的广场。本章节尚未开放南方路线和神殿内部。"
+
+msgid "guidance.explore-rain-pacalon"
+msgstr "探索雨后的帕卡隆。"
+
+msgid "guidance.rain-pacalon-services"
+msgstr "镇上和城堡可使用商店、教堂并保存。本章节尚未开放帕卡隆外的路线和弗雷亚的旅程。"

@@ -3926,3 +3926,21 @@ msgstr "Bindings and confirm/cancel only. Apply or Cancel in Settings."
 
 msgid "settings.reset-battle-detail"
 msgstr "Battle speed and hit/coin messages only. Confirm applies; Cancel discards."
+
+msgid "guidance.explore-rain-tristan"
+msgstr "Explore Tristan after the rain."
+
+msgid "guidance.return-rain-tristan"
+msgstr "Return to Tristan after the rain."
+
+msgid "guidance.rain-tristan-services"
+msgstr "You can visit the shops and church, or revisit the caves and shrine grounds. The southern route and inner shrine remain closed in this chapter."
+
+msgid "guidance.rain-tristan-square"
+msgstr "Next: Explore the square east of the church. The southern route and inner shrine remain closed in this chapter."
+
+msgid "guidance.explore-rain-pacalon"
+msgstr "Explore Pacalon after the rain."
+
+msgid "guidance.rain-pacalon-services"
+msgstr "The town and castle offer shops, churches and saving. Travel beyond Pacalon and Frayja’s journey are not available in this chapter."

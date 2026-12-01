@@ -1,4 +1,4 @@
-# Battle30 and the Mitula shrine: implementation preflight
+# Battle30 preflight and the rain-return prerequisite
 
 [Issue #2566](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2566) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md) ·
@@ -11,10 +11,11 @@
 temporary followers, return population and saved progression share flags and production consumers.
 A locally successful boss scene would not establish a usable campaign continuation.
 
-Phase A is a static implementation preflight. Its accepted deliverable is this matrix and a bounded
-Phase B proposal, not an implemented route. Only this document is changed. Research, production code,
-selected media and registered inputs remain read-only. No candidate generation, managed gameplay,
-Godot, screenshots, H3, normal/full research suite or publication belongs to Phase A.
+The accepted Phase A matrix below remains the shrine implementation preflight.
+[Issue #2573](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2573) implements only
+the real rain-return prerequisite (step 1). Map1, Battle30, Mitula and Taya (step 2) remain
+unimplemented. Selected media and registered inputs remain read-only; the new candidate is
+separate from the formal Battle29 pair and does not advance ordinary play past Map0.
 
 The accepted implementation scope is both real Map0 northern entrances → Battle30 → the entire
 Mitula scene → ordinary Map1 exploration, including lore, Search, chests, optional Taya and ordinary
@@ -31,6 +32,194 @@ return capabilities before enabling the shrine entrance, with explicit recoverab
 only at the next unimplemented southern route and Frayja's active interaction. The additional
 Map2/36 review is limited to saved-anchor arrival, population, existing services, local travel,
 first ordinary operation and persistence; it is not a future-chapter survey.
+
+## Rain-return implementation and acceptance (#2573)
+
+The bounded producer [`remake_mitula_return_content.py`](../../../src/sf2tool/remake_mitula_return_content.py)
+adds the source F530 bodies for Map2/15/36 to the selected Battle29 package. It preserves all
+old bodies, services, working-layout definitions and media. It adds 27 programs and three
+English boundary rows; 45 source-matched Chinese rows plus the three boundary translations
+and the BDBT class name extend the paired catalog. `fly` becomes the existing entity motion
+layer 16/0; it does not change position, movement class or membership, and creates no new
+flight system. The actual reader and runner reject other values.
+
+Only three later-route requests return a readable notice and ordinary control: Tristan's
+F530 south exit, Pacalon's F530 south exit and Frayja's active interaction with F811 clear.
+Held F811 remains a no-op. The four Tristan cave entrances and Pacalon town/castle transfers
+remain real routes. A remote Pacalon return permits local services and saving; it does not
+promise a walk to Tristan. F530 and old church anchors remain intact. Map5/16's finite
+exclusion remains **Inferred**, not a broadened return policy.
+
+**Confirmed (managed):** the actual `OpeningNewGameReader` admits the candidate, and
+`MitulaReturnTests` runs the complete Skreech scene under eight combinations of F724/F820,
+joined20/active52 and 11/12-member capacity. Dead Skreech's carried HP/MP/EXP, other actors,
+gold and custody survive; first movement and current-format save/restore/recapture pass.
+Actual field EGRESS pays before returning to each Map2/15/36 anchor. The already admitted
+Battle29 retreat consumer also reaches each rain body and restores its field record. These
+are explicitly controlled return inputs, **not** Battle30 outcome or natural reach evidence.
+The item merchants accept payment and return to a persistable visit.
+
+Direct reader/GameSession observations also cover 23 finite resident callbacks (including
+Frayja's boundary), 24 Search rows and repeats, four cave round trips with displacement,
+two southern boundaries with reversal, and four castle CURRENT stair legs retaining257.
+Actual town-to-castle entry clears257. A direct controlled start that supplies257 is not an
+explicit re-entry and must not be substituted for that test. The temporary callback emits
+3314 only before257 and3315 on repeat. Unchanged stock, layout, source programs and assets
+are compared directly with the predecessor, not merely by file hashes.
+
+Modern guidance uses the existing query and bilingual PO keys. Rain rules require the
+actual alternate setup plus F700/F530; old Battle29 packages keep their existing endpoint.
+Tristan's square is suggested only while724 is held and820 clear. Town services, the five
+cave compartments, the shrine exterior and Pacalon's local loop have bounded next steps.
+F431/531/532 and debug999 suppress these rules. No rule promises the shrine interior.
+
+**Confirmed (admission):** gameplay catalog input accepts512KiB in both
+`DisplayCatalogReader` and the compiled adapter's actual `GameText.Bind`;512KiB+1 rejects.
+Entry stays256KiB. Direct reader checks retain strict UTF-8, source identity, namespace,
+token, row/name shape and duplicate guards. These are direct observations, not a new
+validator test suite. The producer's independent catalog budget remains260KiB.
+
+The final fresh candidate from committed producer `6bbd877e` contains60 maps,1,463 programs,
+4,276 English texts,30 encounters including the root,2,557 catalog texts and212 names.
+Its compact world is101,949,377B, catalog254,858B and total411,500,096B. Comparing both
+predecessor and candidate using the same compact serialization gives **70,325B added
+metadata**, below128KiB; compacting the old world is not counted as negative new content.
+All1,436 old programs,4,273 old texts,2,509 old catalog rows,211 old names and187 retained
+resource files compare equal. The first indented pilot's197,309B delta exceeded the budget;
+that failed candidate and receipt are retained. Producer measured peak working set is
+320,110,592B (3.13s); the initial pilot's failed zero-valued memory measurement is not evidence.
+
+**Confirmed (native gameplay, controlled inputs):** each Map15/2/36 rain visit completes
+ordinary Church Save, then an independent title/Witch Continue restores the actual v6 slot,
+visit, party and registers, permits first displacement and leaves the published file unchanged.
+The fresh visits also exercise Skreech and merchant exit, Pacalon's changed well and merchant,
+and castle CURRENT stairs and Frayja's boundary respectively. Each cold receipt has11 passing
+checks. Slots are discovered from actual publication, not assumed to be slot1: all three are
+slot3, with14/12/14 actors and24,510/24,558/63,062 bytes for Map15/2/36.
+These starts use controlled F530 inputs; they do not prove natural Battle30 completion.
+
+**Failed (native shutdown):** Map36 cold Continue passes its11 gameplay checks, then exits
+with3221225477 (`0xC0000005`) after ordinary System → Quit → confirmation. The receipt is
+written before the final Confirm, so `passed: true` does not establish process success.
+The stderr stack is `godotsharp_internal_object_get_associated_gchandle` →
+`GodotObject.Dispose(Boolean)` → `GodotObject.Finalize()` → `GC.RunFinalizers()`.
+Attribution remains **Unknown**; it is not an ObjectDB warning or an accepted clean exit.
+[Issue #2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) owns this
+reproduced shutdown failure and remains open. Following the
+[initial independent HOLD review](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579#pullrequestreview-6138080911),
+main-gate reviewed the bounded [#2581 shutdown investigation](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2581)
+and explicitly accepted this slice's finite content capability. The retained intermittent host
+failure no longer blocks this content merge; formal package selection remains a separate
+main-gate action. This decision does not identify the cause, prove a repair or turn the original
+failed run into a pass. No host repair, debugger, dump or extra native launch belongs to this
+content slice.
+
+**Confirmed (independent current-adapter observation):** #2581 used an isolated Debug build
+source-equal to `aaabfe5a16139567b3fac090466627744fd8b136`. Its ordinary Main semantic-control
+case and original synthetic-input/attach-reader case both completed cold Map36 Continue,
+first displacement and ordinary Quit with actual process exit0; the synthetic receipt retained
+all11 gameplay checks. Main-gate checked647 source files, DLL/hello identity, both processes,
+key stages and unchanged original/disposable slot bytes. These binaries share this slice's
+production content dependencies and include the accepted adapter changes absent from the old
+`6bbd877e` run below. They supply the missing current-adapter exit observation, not a successful
+rerun of the original old binaries. Root cause and a fix remain **Unknown**. #2581 also retained
+an unmet resource gate: its semantic receipt was3,027,772B, exceeding its1MiB per-file limit;
+the separate6,971B review summary does not erase that violation. Its owner retains that failure.
+
+The native binaries are retained before integration/rebuild. All four actual
+`Sf2.Remake.*.dll` files carry informational version
+`1.0.0+6bbd877ea7a34e698828e9314e47f1e6f3cecaeb`; their production source has no working-tree
+delta from that object. The later uncommitted changes at execution were tests/documentation.
+The retained Debug build uses Godot.NET.Sdk4.7.2/net8.0, production Main, `DesignPreview` and
+the existing `debug_desktop.run_background` launcher, a hidden desktop and Dummy audio.
+This source is based on accepted `cb796c48`; it does **not** include subsequently accepted
+menu/host changes in `f4681a97` (#2575). In particular that later commit changes GameRoot,
+service views, PresentationCanvas and menu placement. A rebased reporting HEAD must not be
+substituted for the executed build. The final candidate's189 member names and file bytes
+are identical to the native candidate; world/catalog objects also compare equal. The native
+candidate was freshly produced by `fd1db0f8`; the later producer change is formatting only.
+
+Minimal shutdown reproduction uses the retained Map36 fresh ordinary Church Save and the
+retained binaries/launcher. Bind the same four roles, replace gameplay/catalog with the
+retained candidate, and use a task-owned save root/namespace containing that exact published
+slot. Start production Main with the existing debug desktop launcher and Dummy audio;
+choose Witch Continue, select the actually listed slot3, wait for settled map36 body,
+compare visit/party/registers, move South from(40,5) to(40,6), then use ordinary System →
+Quit and Confirm. Capture the process exit and stderr separately from the gameplay receipt.
+The saved source is the preceding native Church Save, not a hand-authored slot or a player
+save. Original slot bytes, launcher, build files and logs remain private in task scratch/runs.
+This method records the observed sequence; repeatability and root cause beyond this one
+failure remain **Unknown**, and another execution requires main-gate's native allocation.
+
+Earlier failures remain available rather than being replaced by green receipts:
+
+| Observation | Result and bounded interpretation |
+| --- | --- |
+| First two Tristan launches | Full Skreech/service observations, then `no-live-layout-path`; exact input timing remains **Unknown**. First catalog exposed missing BDBT localization; the final catalog corrects that name. |
+| Third launch | Shop Back releases field input; actual movement(3,25)→(3,26) succeeds before the same observer planning failure. No service/layout product failure is established. |
+| Fourth diagnostic | Full4,096-word layout plus14 entities reproduces no path with243 reachable cells at(5,28). Moving NPC134 temporarily occupies remote(17,8); actual `EntityMotion.Tick` changesY2827→2813 and reopens a68-step path with the same NPC present. No actual move was refused. The observer froze transient occupancy into a permanent wall. |
+| Fifth launch | First obstacle resolves, then a second independent event hits an incorrectly shared observer deadline. This is a confirmed scratch-driver error, not a product failure. |
+
+The corrected observer waits only at ordinary field control with a moving source NPC, using
+normal actual frames and rereading existing layout/entity APIs. Each obstruction event has
+one120-frame/2-second limit, whichever expires first. A briefly found path without actual
+movement does not reset it; only successful displacement ends the event. The offline actual
+Tick and two-event budget checks precede the six final fresh/cold launches. No NPC, route,
+seed, engine clock or population was changed to make navigation pass.
+
+The11 authorized starts total485.43s (largest77.91s). Main-gate explicitly increased the
+original8-start ceiling to11 through bounded corrections; the original failures still count.
+Known observed peak working set is2,628,530,176B, below3GiB; the first run's memory sample
+is **Unknown**. Sampling covers the actual Godot PID, not a separately instrumented process
+family sum. Native clients were1920×1080 and3840×2160 at192DPI; the latter actual viewport
+was3552×2160. Full Skreech layer16→0,11 Chinese lines, flags and ordinary/large presentation
+were observed. No screenshot, foreground window or actual audio was used. All owned native
+processes have exited and42566 is released. There is no12th-launch authority.
+
+Reproduce production content with the registered immutable inputs and a fresh ignored output:
+
+```powershell
+. ./local/private-inputs.ps1
+uv run python -m sf2tool.remake_mitula_return_content `
+  --base <selected-battle29-gameplay> --catalog <selected-battle29-catalog> `
+  --upstream <registered-pinned-disassembly> --canonical <registered-canonical-map-import> `
+  --corpus <registered-full-text-source> --names <registered-reviewed-names> `
+  --output local/issue2573-mitula-return/<fresh-candidate>
+uv run sf2 verify engine
+uv run sf2 verify adapter
+```
+
+Resolve the four current roles through `remake_media_selection.read_selection`, `shared_root`
+and `debug_environment`; point only the test process's gameplay/catalog bindings at the
+candidate. Run the engine test project with the filter
+`FullyQualifiedName~MitulaReturnTests|FullyQualifiedName~PostVoyageGuidanceTests` for private
+behavior. The public engine gate passed3,495 and skipped58 private-input cases; the affected
+private run passed99, then one additional Frayja case failed because its test supplied the
+joined-follower placement flag to an unjoined actor. Correcting only that controlled test
+prestate passes the narrow case; the original99-pass/1-fail receipt is retained. Release
+adapter compilation passed after integrating #2575. Final-candidate actual reader and
+`GameText.Bind` checks pass again with all four role bindings. The initial repeat omitted
+the entry-role binding and failed `entry-content-selection`; its receipt is retained, and
+correcting the launcher environment requires no product change. Do not rerun the full suite merely
+to replace the retained observer failures. Scratch under `local/issue2573-mitula-return`
+retains direct reader, callback/Search/route and semantic-comparison receipts, original failures
+and the bounded observation drivers. It is coordination material, not original-game evidence.
+The clean committed planner uses `--scope engine` for the explicitly bounded producer
+registration: only its exact path is added to `REMAKE_PRODUCER_PATHS`; research semantics,
+classification and old rules are unchanged. Its automatic conservative plan is also retained.
+Selected CI jobs are engine-unit, adapter-build, private-admission-build,
+live-inspection-build, h4-comparison-build and research-public, plus scope. The public media
+metadata, Ruff, design-contract and research-index checks pass directly; the three standalone
+builds pass without native execution. No normal/full research or original H3 run is claimed.
+Final CI must match this selection at the exact Draft head.
+
+Generated import UIDs are not part of the change. All334 manifest entries (6,604B) were
+untracked regular files under this game's directory; they were moved byte-for-byte into
+ignored task scratch after native shutdown. Tracked and other untracked files are unchanged.
+Every candidate and original failure remains retained. The worker owns external task runs
+until handoff; main-gate owns cleanup after acceptance.
+The final candidate must remain available for independent review and a separately authorized
+successor/publication. No formal selection or player save was changed.
 
 ## Evidence and reproducibility
 
