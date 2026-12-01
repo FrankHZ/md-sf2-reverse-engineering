@@ -370,7 +370,11 @@ func type_settings(on: bool, commit: bool, chinese: bool = false) -> void:
     await reading_input("cancel")
     check(applied().LargeText == (on if commit else not on), "Apply or Cancel publishes the correct size")
 
-func search_label(role: String, label: Label, expected: int, container: Rect2) -> bool:
+func search_node(node: Control) -> Dictionary:
+    return {"path":str(node.get_path()),"id":str(node.get_instance_id()),
+        "visible":node.is_visible_in_tree(),"rect":rect(node.get_global_rect())}
+
+func search_label(label: Label, expected: int, container: Rect2) -> Dictionary:
     var bounds := label.get_global_rect()
     var glyphs := Rect2()
     var complete := true
@@ -380,12 +384,73 @@ func search_label(role: String, label: Label, expected: int, container: Rect2) -
         var character := label.get_global_transform() * label.get_character_bounds(i)
         complete = complete and character.has_area() and font.has_char(label.text.unicode_at(i))
         if character.has_area(): glyphs = glyphs.merge(character) if glyphs.has_area() else character
-    samples.append({"label":role, "text":label.text, "size":label.get_theme_font_size("font_size"),
-        "rect":rect(bounds), "container":rect(container), "glyphs":rect(glyphs), "completeGlyphs":complete})
-    var fits := label.is_visible_in_tree() and label.get_theme_font_size("font_size") == expected
-    fits = fits and complete and glyphs.has_area() and bounds.grow(1).encloses(glyphs) and container.grow(1).encloses(glyphs)
-    check(fits, role + ": visible role and complete glyph bounds")
-    return fits
+    var metric := search_node(label)
+    metric.merge({"text":label.text,"size":label.get_theme_font_size("font_size"),"expectedSize":expected,
+        "container":rect(container),"glyphs":rect(glyphs),"completeGlyphs":complete,
+        "glyphsInLabel":glyphs.has_area() and bounds.grow(1).encloses(glyphs),
+        "glyphsInContainer":glyphs.has_area() and container.grow(1).encloses(glyphs)})
+    metric.fits = metric.visible and metric.size == expected and metric.completeGlyphs \
+        and metric.glyphsInLabel and metric.glyphsInContainer
+    return metric
+
+func search_layout(phase: String, current: Dictionary, field: Control, footer: Control) -> Dictionary:
+    var panel := field.find_child("DialoguePanel",true,false) as Control
+    var sample := {"label":"search-layout","phase":phase,"processFrame":Engine.get_process_frames(),
+        "session":current.sessionId,"token":current.token,"wait":current.wait,
+        "client":str(DisplayServer.window_get_size(root.get_window_id())),"viewport":rect(root.get_visible_rect()),
+        "fieldViewport":rect(field.get_viewport_rect()),"field":search_node(field),
+        "statePanel":current.dialoguePanel,"context":search_node(footer),"contextVisible":footer.is_visible_in_tree()}
+    if panel == null:
+        sample.nodesPresent = false
+        samples.append(sample)
+        return sample
+    sample.pane = search_node(panel)
+    var reader := panel.find_child("ReadingArea",true,false) as Control
+    var body := panel.find_child("Dialogue",true,false) as Label
+    var hint := panel.find_child("DialogueHint",true,false) as Label
+    var status := panel.find_child("DialogueStatus",true,false) as Label
+    sample.nodesPresent = reader != null and body != null and hint != null and status != null
+    if sample.nodesPresent:
+        var pane := panel.get_global_rect()
+        var reader_rect := reader.get_global_rect()
+        var hint_rect := hint.get_global_rect()
+        sample.reader = search_node(reader)
+        sample.body = search_label(body,36,reader_rect)
+        sample.hint = search_label(hint,29,pane)
+        sample.status = search_node(status)
+        if status.is_visible_in_tree():
+            sample.status = search_label(status,36,pane)
+            var status_rect := status.get_global_rect()
+            sample.statusDisjoint = not status_rect.intersects(reader_rect) and not status_rect.intersects(hint_rect)
+        sample.fieldOwnsPane = field.is_ancestor_of(panel)
+        sample.fieldOwnsContext = field.is_ancestor_of(footer)
+        sample.paneInViewport = root.get_visible_rect().encloses(pane)
+        sample.readerInPane = pane.encloses(reader_rect)
+        sample.hintInPane = pane.encloses(hint_rect)
+        sample.readerHintDisjoint = not reader_rect.intersects(hint_rect)
+    samples.append(sample)
+    return sample
+
+func check_search_layout(layout: Dictionary) -> void:
+    var phase: String = layout.phase
+    check(layout.nodesPresent, phase + ": Search presenter nodes are mounted")
+    if not layout.nodesPresent: return
+    check(layout.fieldOwnsPane and layout.fieldOwnsContext, phase + ": Search and context belong to the active field")
+    check(layout.paneInViewport and layout.readerInPane and layout.hintInPane
+        and layout.readerHintDisjoint and not layout.contextVisible, phase + ": Search layout and context visibility")
+    check(layout.body.fits, phase + ": 36-unit Search body and glyph fit")
+    check(layout.hint.fits, phase + ": 29-unit dismissal hint and glyph fit")
+    if layout.status.visible:
+        check(layout.status.fits and layout.statusDisjoint, phase + ": visible status is contained and disjoint")
+
+func search_owns_input(current: Dictionary, session: String, token: int) -> bool:
+    var system := find("SystemMenuView") as Control
+    var save := find("SaveSlotView") as Control
+    return root.has_focus() and current.get("sessionId") == session and current.get("map") == "map-3" \
+        and current.get("failure") == null and current.get("wait") == "FieldSearchWait" \
+        and int(current.get("token",-1)) == token and current.dialoguePanel.visible \
+        and not current.fieldMenu.visible and not current.partyStatus.visible \
+        and (system == null or not system.is_visible_in_tree()) and (save == null or not save.is_visible_in_tree())
 
 func field_reading() -> void:
     root.size = Vector2i(1920,1080); root.position = Vector2i(-20000,-20000)
@@ -420,14 +485,17 @@ func field_reading() -> void:
                 "Ordinary school approach"): return
     var near := state()
     var traveler := player(near)
-    var footer := find("ContextHint") as Control
+    var field := find("ExplorationSessionView") as Control
+    var footer := field.find_child("ContextHint",true,false) as Control
     var help := footer.find_child("Help",true,false) as Label
     var near_pot: bool = near.get("failure") == null and int(traveler.x) == 59 * 384 and int(traveler.y) == 16 * 384 \
         and int(traveler.facing) == 3 and near.fieldMenu.entryVisible
     check(near_pot, "The ordinary approach faces the unclaimed pot from the legal school tile")
     if not near_pot: return
-    if not search_label("search-gesture",help,29,footer.get_global_rect()): return
-    check("搜索" in help.text, "The live operation offers Search")
+    var gesture := search_label(help,29,footer.get_global_rect())
+    gesture.label = "search-gesture"
+    samples.append(gesture)
+    check(gesture.fits and "搜索" in help.text, "The live operation offers Search and its glyphs fit")
     if not failures.is_empty(): return
     await click_field_shortcut()
     var menu: Dictionary = state().fieldMenu
@@ -456,50 +524,28 @@ func field_reading() -> void:
         and not guidance().visible and not found.fieldMenu.visible
     check(search_found, "Search row grants the real herb and opens its wait")
     if not search_found: return
-    await frames(2)
-    var shown := state()
     var token: int = int(found.token)
-    var presented: bool = shown.get("failure") == null and shown.wait == "FieldSearchWait" \
-        and int(shown.token) == token and shown.dialoguePanel.visible
-    check(presented, "Held activation leaves the same Search reader mounted")
-    if not presented: return
-    var panel := find("DialoguePanel") as Control
-    var body := panel.find_child("Dialogue",true,false) as Label
-    var reader := panel.find_child("ReadingArea",true,false) as Control
-    var close_hint := panel.find_child("DialogueHint",true,false) as Label
-    var status := panel.find_child("DialogueStatus",true,false) as Label
-    var pane := panel.get_global_rect()
-    var reader_rect := reader.get_global_rect()
-    var close_rect := close_hint.get_global_rect()
-    var viewport := root.get_visible_rect()
-    var layout := {"label":"search-layout","client":str(DisplayServer.window_get_size(root.get_window_id())),
-        "viewport":rect(viewport),"pane":rect(pane),"reader":rect(reader_rect),"hint":rect(close_rect),
-        "paneInViewport":viewport.encloses(pane),"readerInPane":pane.encloses(reader_rect),
-        "hintInPane":pane.encloses(close_rect),"readerHintDisjoint":not reader_rect.intersects(close_rect),
-        "contextVisible":footer.is_visible_in_tree()}
-    samples.append(layout)
-    var contained: bool = layout.paneInViewport and layout.readerInPane and layout.hintInPane \
-        and layout.readerHintDisjoint and not layout.contextVisible
-    check(contained, "Search reader and hint fit in separate panel regions")
-    var body_fits := search_label("search-body",body,36,reader_rect)
-    var hint_fits := search_label("search-dismiss",close_hint,29,pane)
-    if not contained or not body_fits or not hint_fits: return
-    if status.is_visible_in_tree():
-        if not search_label("search-status",status,36,pane): return
-        var status_rect := status.get_global_rect()
-        check(not status_rect.intersects(reader_rect) and not status_rect.intersects(close_rect),
-            "Search status fits separately from body and dismiss hint")
-        if not failures.is_empty(): return
+    var session: String = found.sessionId
+    search_layout("activation",found,field,footer)
+    # Fixed samples around the engine's ordinary layout. Record both results even if the first fails.
+    for phase in ["first-layout-frame","second-layout-frame"]:
+        await process_frame
+        var shown := state()
+        var owns := search_owns_input(shown,session,token)
+        check(owns, phase + ": held activation leaves the same Search reader owning input")
+        if not owns: return
+        check_search_layout(search_layout(phase,shown,field,footer))
     confirm = confirm.duplicate(); confirm.pressed = false; Input.parse_input_event(confirm); await frames()
     var released := state()
-    samples.append({"label":"search-release","wait":released.wait,"token":released.token,"reader":released.dialoguePanel.visible})
-    var retained: bool = released.get("failure") == null and released.wait == "FieldSearchWait" \
-        and int(released.token) == token and released.dialoguePanel.visible
+    var retained := search_owns_input(released,session,token)
+    samples.append({"label":"search-release","wait":released.wait,"token":released.token,
+        "reader":released.dialoguePanel.visible,"inputOwned":retained})
     check(retained, "Activation release preserves the Search reader and token")
     if not retained: return
     await reading_input("confirm")
     var returned := state()
-    var handed_back: bool = returned.get("failure") == null and returned.canWaitAtInput and returned.wait == null \
+    var handed_back: bool = returned.get("failure") == null and returned.get("sessionId") == session \
+        and returned.canWaitAtInput and returned.wait == null \
         and not returned.dialoguePanel.visible and not returned.fieldMenu.visible \
         and returned.flags.any(func(flag): return int(flag) == 128)
     check(handed_back, "Fresh Confirm alone acknowledges Search and restores field input")
@@ -517,11 +563,12 @@ func field_reading() -> void:
     await reading_input("down")
     quit_state = slots()
     check(int(quit_state.selected) == 1, "Down focuses the actual Quit choice")
-    if not failures.is_empty(): return
+    if int(quit_state.selected) != 1: return
     samples.append({"label":"ordinary-quit", "panel":quit_state.state,"selected":int(quit_state.selected)})
     var file := FileAccess.open(output, FileAccess.WRITE)
     if file == null: return
-    file.store_string(JSON.stringify({"passed":true, "checks":checks, "failures":failures, "case":case_name, "samples":samples}))
+    file.store_string(JSON.stringify({"passed":failures.is_empty(), "checks":checks, "failures":failures,
+        "case":case_name, "samples":samples}))
     file.close()
     await reading_input("confirm")
     check(false, "Ordinary Quit did not exit")
