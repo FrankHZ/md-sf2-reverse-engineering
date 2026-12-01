@@ -13,7 +13,7 @@ admission**, **controlled native acceptance**, and **natural human play** are ne
 > changes; record single-run receipts and failures in the owning feature document or PR handoff. Do
 > not append chronological per-slice agreements to this entry.
 
-The [rain-return prerequisite](application/battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573) adds real F530 Map2/15/36 visits and Skreech in an unselected candidate. Managed behavior, catalog admission and three native Church Save/cold Continue gameplay pairs pass. Castle cold Quit fails under [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577); independent acceptance remains pending. Map1/Battle30/Taya and the formal selected endpoint are unchanged.
+The [rain-return prerequisite](application/battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573) is accepted through [#2579](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579), but remains unselected. Its real F530 Map2/15/36 visits and Skreech underpin the separate [Battle30/Mitula/Taya candidate](application/battle30-mitula-shrine.md#shrine-implementation-and-verification-boundary-2566). That candidate implements the shrine and real southern return; bounded integration and the minimum native chain have distinct acceptance limits in its owner. The original castle cold Quit failure [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) remains open with cause **Unknown** despite the accepted bounded exit audit. The formal selected endpoint is unchanged.
 
 ## Current Playable Frontier & Active Gaps
 

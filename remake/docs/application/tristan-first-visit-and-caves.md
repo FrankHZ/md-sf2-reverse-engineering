@@ -6,7 +6,7 @@
 
 ## Rain-return prerequisite
 
-The separate [rain-return candidate](battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573) now implements Map15 F530 population, the complete Skreech scene, ordinary services and all four cave returns. Managed checks, native layer/membership, Church Save and independent cold Continue gameplay pass. The related castle cold Quit failure [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) remains explicit in the return owner; independent acceptance is pending. The F530-clear body and selected package remain intact. Map0 remains the shrine-entry endpoint; Map1/Battle30/Taya are not enabled.
+The separate [rain-return candidate](battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573), accepted through [#2579](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579) but unselected, implements Map15 F530 population, the complete Skreech scene, ordinary services and all four cave returns. Managed checks, native layer/membership, Church Save and independent cold Continue gameplay pass. The related original castle cold Quit failure [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) remains open with cause **Unknown**. The [Battle30 candidate](battle30-mitula-shrine.md#shrine-implementation-and-verification-boundary-2566) adds Map1/Mitula/Taya while preserving these returns and F530. Its owner records the bounded southern-return acceptance. The F530-clear body and selected package remain intact; the formal selected shrine-entry endpoint is still Map0.
 
 ## Agreement and evidence
 
