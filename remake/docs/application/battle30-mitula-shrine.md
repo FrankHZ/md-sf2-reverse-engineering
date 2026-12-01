@@ -179,11 +179,27 @@ behavior. The public engine gate passed3,495 and skipped58 private-input cases; 
 private run passed99, then one additional Frayja case failed because its test supplied the
 joined-follower placement flag to an unjoined actor. Correcting only that controlled test
 prestate passes the narrow case; the original99-pass/1-fail receipt is retained. Release
-adapter compilation passed. Do not rerun the full suite merely
+adapter compilation passed after integrating #2575. Final-candidate actual reader and
+`GameText.Bind` checks pass again with all four role bindings. The initial repeat omitted
+the entry-role binding and failed `entry-content-selection`; its receipt is retained, and
+correcting the launcher environment requires no product change. Do not rerun the full suite merely
 to replace the retained observer failures. Scratch under `local/issue2573-mitula-return`
 retains direct reader, callback/Search/route and semantic-comparison receipts, original failures
 and the bounded observation drivers. It is coordination material, not original-game evidence.
-The worker owns external task runs until handoff; main-gate owns cleanup after acceptance.
+The clean committed planner uses `--scope engine` for the explicitly bounded producer
+registration: only its exact path is added to `REMAKE_PRODUCER_PATHS`; research semantics,
+classification and old rules are unchanged. Its automatic conservative plan is also retained.
+Selected CI jobs are engine-unit, adapter-build, private-admission-build,
+live-inspection-build, h4-comparison-build and research-public, plus scope. The public media
+metadata, Ruff, design-contract and research-index checks pass directly; the three standalone
+builds pass without native execution. No normal/full research or original H3 run is claimed.
+Final CI must match this selection at the exact Draft head.
+
+Generated import UIDs are not part of the change. All334 manifest entries (6,604B) were
+untracked regular files under this game's directory; they were moved byte-for-byte into
+ignored task scratch after native shutdown. Tracked and other untracked files are unchanged.
+Every candidate and original failure remains retained. The worker owns external task runs
+until handoff; main-gate owns cleanup after acceptance.
 The final candidate must remain available for independent review and a separately authorized
 successor/publication. No formal selection or player save was changed.
 
