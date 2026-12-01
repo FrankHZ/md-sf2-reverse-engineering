@@ -6,10 +6,10 @@
 [Battle Numbers & Growth](../themes/battle-numbers.md)
 
 This durable coverage map indexes all **45 original battle slots** (`00`–`44`) in *Shining Force
-II* (USA retail) across existing L2 tactical analyses, bounded pilots, and English L3 research
-owners. Scheduling, batch priorities, and review tracking live in
-[`#2467`](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) rather than in this
-page.
+II* (USA retail) across existing L2 battle analyses, bounded pilots, and English L3 research
+owners. [#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) tracks scheduling,
+batch priorities, and review. The [growth baseline](battle-growth-baseline.md) gives representative
+ally stats for the two-level comparison.
 
 ## Denominator and Coverage Boundaries
 
@@ -19,12 +19,9 @@ page.
   defines **45** battle slots (`00`–`44`) sharing **43** unique terrain payloads (`Battle04`
   reuses `Battle03`'s terrain; `Battle32` reuses `Battle27`'s terrain), while pre/post-battle
   cutscene tables separately span **48** entries.
-- **Static research ≠ L2 tactical analysis ≠ remake playability:** All 45 slots have accepted
-  English static research documents, and the chapter overviews trace campaign story order, but
-  neither replaces a per-battle tactical analysis. Likewise, analyzing an original encounter does
-  not claim remake playability—mainline local private remake playability currently runs through
-  **`Battle01`–`Battle26`** and first drought-state Pacalon, plus a separate untimed optional slice
-  for `Battle44` (see [remake capability status](../../../../remake/docs/capability-status.md)).
+- **Coverage layers.** English L3 research covers all 45 slots. Chapter overviews trace story order.
+  The L2 entries below mark which encounters have a dedicated analysis or bounded pilot. For current
+  remake playability, see the [campaign feature trace](../../../../remake/docs/capability-status.md#campaign-feature-trace).
 - **Language scope:** L2 battle-design analyses are maintained bilingually (EN + `zh-CN`); L3 rules,
   source tables, and research owners stay English-only and are linked directly.
 
@@ -39,8 +36,7 @@ page.
 
 ## Grans Opening (`01`–`07`)
 
-Playable in the current local private remake and covered by the
-[pre-voyage coverage audit](pre-voyage-battle-model-coverage.md).
+See the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md) for the original research boundary.
 
 | Slot | Encounter / location | Available material | L2 analysis / coverage | Original research owner | Factual coverage boundary |
 | --- | --- | --- | --- | --- | --- |
@@ -53,9 +49,6 @@ Playable in the current local private remake and covered by the
 | `07` | Ancient Tower: Dark Smokes (`Map58`) | Research-only | [Coverage audit](pre-voyage-battle-model-coverage.md) | [Battle07 opening/control](../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) | Original static setup & coverage audit only; no dedicated L2 tactical analysis yet. |
 
 ## Parmecia, Creed & North through First Pacalon (`08`–`26`)
-
-Mainline local private remake playability currently runs through `Battle26` and first drought-state
-Pacalon ([capability trace](../../../../remake/docs/capability-status.md#campaign-feature-trace)).
 
 | Slot | Encounter / location | Available material | L2 analysis / coverage | Original research owner | Factual coverage boundary |
 | --- | --- | --- | --- | --- | --- |
@@ -81,28 +74,27 @@ Pacalon ([capability trace](../../../../remake/docs/capability-status.md#campaig
 
 ## Later Campaign beyond First Pacalon (`27`–`43`)
 
-Original English static research exists for every encounter below; **mainline remake playability
-currently stops before `Battle27`**, and none of these slots has a dedicated L2 analysis yet.
+Each encounter below has English static research and awaits a dedicated L2 analysis.
 
 | Slot | Encounter / location | Available material | Original research owner | Factual coverage boundary |
 | --- | --- | --- | --- | --- |
-| `27` | North of Pacalon (`Map74`) | Research-only | [Battle27 opening](../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `28` | Pangoat Valley Bridge (`Map47`) | Research-only | [Battle28 bridge account](../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `29` | Mitula Shrine exterior (`Map0`) | Research-only | [Battle29 opening](../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `30` | Mitula Shrine interior: Zalbard (`Map1`) | Research-only | [Battle30 opening](../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `31` | Restored Pacalon town (`Map2`) | Research-only | [Battle31 opening](../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `32` | Road to Moun: Jaro defection (`Map74`, reuses terrain `27`) | Research-only | [Battle32 opening](../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | Private/campaign Battle32 is not connected (beyond current mainline remake frontier); an authored finite Jaro conversion/recruitment mechanism subset exists ([special mechanics](../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)); no L2 analysis yet. |
-| `33` | Moun gate: Frayja (`Map31`) | Research-only | [Battle33 opening](../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `34` | Nazca ship approach: Cameela (`Map55`) | Research-only | [Battle34 opening](../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `35` | Road to Roft (`Map76`) | Research-only | [Battle35 opening](../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `36` | Prism Flowers (`Map53`) | Research-only | [Battle36 opening](../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) · [Laser](../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) | Private/campaign Battle36 is not connected (beyond current mainline remake frontier); a bounded authored Prism laser subset exists (excluding non-15 activation, edge inputs, and original A/V timing; [special mechanics](../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)); no L2 analysis yet. |
-| `37` | Red Baron (`Map77`) | Research-only | [Battle37 opening](../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `38` | Grans overworld: Geshp & Burst Rocks (`Map66`) | Research-only | [Battle38 opening](../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) · [Burst Rocks](../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `39` | Ancient Shrine approach: Hydra (`Map66`) | Research-only | [Battle39 opening/control](../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `40` | Odd Eye (`Map54`) | Research-only | [Battle40 opening](../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `41` | Ancient Tower ascent (`Map56`) | Research-only | [Battle41 opening/control](../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `42` | King Galam (`Map59`) | Research-only | [Battle42 opening](../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
-| `43` | Zeon (`Map59`) | Research-only | [Battle43 init](../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [Guard laser](../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | Beyond current mainline remake frontier; no L2 analysis yet. |
+| `27` | North of Pacalon (`Map74`) | Research-only | [Battle27 opening](../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) | No L2 analysis yet. |
+| `28` | Pangoat Valley Bridge (`Map47`) | Research-only | [Battle28 bridge account](../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md) | No L2 analysis yet. |
+| `29` | Mitula Shrine exterior (`Map0`) | Research-only | [Battle29 opening](../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) | No L2 analysis yet. |
+| `30` | Mitula Shrine interior: Zalbard (`Map1`) | Research-only | [Battle30 opening](../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | No L2 analysis yet. |
+| `31` | Restored Pacalon town (`Map2`) | Research-only | [Battle31 opening](../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | No L2 analysis yet. |
+| `32` | Road to Moun: Jaro defection (`Map74`, reuses terrain `27`) | Research-only | [Battle32 opening](../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | An authored finite Jaro conversion/recruitment mechanism subset exists ([special mechanics](../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)); no L2 analysis yet. |
+| `33` | Moun gate: Frayja (`Map31`) | Research-only | [Battle33 opening](../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | No L2 analysis yet. |
+| `34` | Nazca ship approach: Cameela (`Map55`) | Research-only | [Battle34 opening](../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | No L2 analysis yet. |
+| `35` | Road to Roft (`Map76`) | Research-only | [Battle35 opening](../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) | No L2 analysis yet. |
+| `36` | Prism Flowers (`Map53`) | Research-only | [Battle36 opening](../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) · [Laser](../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) | A bounded authored Prism laser subset exists (excluding non-15 activation, edge inputs, and original A/V timing; [special mechanics](../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)); no L2 analysis yet. |
+| `37` | Red Baron (`Map77`) | Research-only | [Battle37 opening](../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) | No L2 analysis yet. |
+| `38` | Grans overworld: Geshp & Burst Rocks (`Map66`) | Research-only | [Battle38 opening](../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) · [Burst Rocks](../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) | No L2 analysis yet. |
+| `39` | Ancient Shrine approach: Hydra (`Map66`) | Research-only | [Battle39 opening/control](../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) | No L2 analysis yet. |
+| `40` | Odd Eye (`Map54`) | Research-only | [Battle40 opening](../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) | No L2 analysis yet. |
+| `41` | Ancient Tower ascent (`Map56`) | Research-only | [Battle41 opening/control](../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) | No L2 analysis yet. |
+| `42` | King Galam (`Map59`) | Research-only | [Battle42 opening](../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | No L2 analysis yet. |
+| `43` | Zeon (`Map59`) | Research-only | [Battle43 init](../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [Guard laser](../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | No L2 analysis yet. |
 
 ## Optional & Post-Credits Slots (`44`, `00`)
 
@@ -116,7 +108,8 @@ currently stops before `Battle27`**, and none of these slots has a dedicated L2 
 - **Source baseline:** Original 45-slot facts derive from the pinned USA retail ROM and `SF2DISASM`
   revision `c834c652b6862bc5679fd7f69a38a7093206efc6` via the linked research owners and
   [Story Content Coverage](../../../research/story-content-coverage.md#encounter-omission-check).
-- **Authoring standard:** See
-  [Documentation Roadmap — Battle-design analyses](../../documentation-roadmap.md#bounded-battle-design-analysis-pilot).
-  Analyses separate confirmed original facts, inferred player tradeoffs, remake status, and open
-  Unknowns, without claiming author intent, optimal routes, or difficulty scores.
+- **New L2 entries.** Describe changes from the previous encounter, standout enemies or bosses,
+  and distinctive terrain. Use a small two-level strength comparison where it clarifies the threat.
+  Record the supporting original facts, analysis assumptions, and open Unknowns. See the
+  [documentation roadmap](../../documentation-roadmap.md#bounded-battle-design-analysis-pilot)
+  for the earlier bounded pilots.
