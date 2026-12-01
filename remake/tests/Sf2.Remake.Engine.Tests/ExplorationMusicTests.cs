@@ -190,6 +190,7 @@ public sealed class ExplorationMusicTests
     [Theory]
     [InlineData(18, true)]
     [InlineData(19, false)]
+    [InlineData(27, true)]
     public void FiniteMusicWithoutRecruitmentReturnStillRequiresNaturalCompletion(int command, bool restoresMusic)
     {
         var session = StartMusic(0, "Wait complete.", command: command, end: 5, edit: doc =>
@@ -207,6 +208,84 @@ public sealed class ExplorationMusicTests
         Accept(session, new CompleteMusic(music.Generation, music.Cue));
         if (restoresMusic) Assert.Equal(PresentationCueKind.PreviousMusic, Assert.IsType<PresentationWait>(session.Current.Story.Wait).Cue.Kind);
         else Assert.IsType<DialogueWait>(session.Current.Story.Wait);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DirectPreviousAfterFixedWaitRestoresTheSameHistoryWithOrWithoutDelivery(bool early)
+    {
+        var session = StartMusic(0, "Reward.", command: 27, end: 168, edit: doc =>
+        {
+            var instructions = doc["world"]!["programs"]![0]!["instructions"]!.AsArray();
+            instructions[4] = JsonNode.Parse("""{"op":"wait-ticks","ticks":100}""");
+        });
+
+        var finite = session.Current.Story.Music!;
+        Assert.Equal(new[] { "town" }, finite.Previous);
+        if (early) Accept(session, new CompleteMusic(finite.Generation, finite.Cue));
+        DrainTextWork(session);
+        Accept(session, new CompleteTextReveal(session.Current.Story.Wait!.Token));
+        var fixedWait = Assert.IsType<TickWait>(session.Current.Story.Wait);
+        Assert.Equal(100, fixedWait.Remaining);
+        long before = session.Current.Story.SimulationTick;
+        Accept(session, new AdvanceSimulation(fixedWait.Token, 99));
+        var music = session.Current.Story.Music!;
+        Assert.True(music.Step < music.EndStep);
+        Assert.False(music.PreviousEligible);
+        Assert.Equal(early, music.ActualDone);
+
+        Accept(session, new AdvanceSimulation(fixedWait.Token));
+        var previous = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        Assert.Equal(PresentationCueKind.PreviousMusic, previous.Cue.Kind);
+        var restored = session.Current.Story.Music!;
+        Assert.Equal("town", restored.Cue);
+        Assert.Equal(previous.Token.Value, restored.Generation);
+        Assert.Empty(restored.Previous);
+        Assert.Equal(before + 100, session.Current.Story.SimulationTick);
+
+        var stale = Send(session, new CompleteMusic(finite.Generation, finite.Cue));
+        Assert.Equal("stale-or-wrong-music", stale.Failure!.Code);
+        Assert.Same(restored, session.Current.Story.Music);
+        Accept(session, new CompletePresentation(previous.Token, previous.Cue.Kind));
+        Assert.IsType<DialogueWait>(session.Current.Story.Wait);
+    }
+
+    [Fact]
+    public void DirectPreviousPopsNestedFiniteHistoryAndRejectsAnEmptyStack()
+    {
+        var session = StartMusic(0, edit: doc =>
+        {
+            var audio = doc["world"]!["presentation"]!["audio"]!.AsArray();
+            var reward = audio[1]!.DeepClone();
+            reward["cue"] = "reward";
+            reward["command"] = 27;
+            reward["modernEndStep"] = 168;
+            audio.Add(reward);
+            doc["world"]!["programs"]![0]!["instructions"] = new JsonArray(
+                Cue("Sound", "town"), Cue("Sound", "join"), Cue("Sound", "reward"),
+                Cue("PreviousMusic"), Cue("PreviousMusic"), Cue("PreviousMusic"),
+                JsonNode.Parse("""{"op":"end"}"""));
+        });
+
+        var rewardGeneration = session.Current.Story.Music!.Generation;
+        var reward = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        Assert.Equal(new[] { "join", "town" }, session.Current.Story.Music!.Previous);
+        Accept(session, new CompletePresentation(reward.Token, reward.Cue.Kind));
+        var first = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        var resumed = session.Current.Story.Music!;
+        Assert.Equal("join", resumed.Cue);
+        Assert.Equal(505, resumed.EndStep);
+        Assert.Equal(new[] { "town" }, resumed.Previous);
+        Assert.Equal(first.Token.Value, resumed.Generation);
+        Assert.NotEqual(rewardGeneration, resumed.Generation);
+        Assert.Equal("stale-or-wrong-music", Send(session, new CompleteMusic(rewardGeneration, "reward")).Failure!.Code);
+
+        Accept(session, new CompletePresentation(first.Token, first.Cue.Kind));
+        var second = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        Assert.Equal("town", session.Current.Story.Music!.Cue);
+        Assert.Empty(session.Current.Story.Music.Previous);
+        Assert.Equal("music-previous-unavailable", Send(session, new CompletePresentation(second.Token, second.Cue.Kind)).Failure!.Code);
     }
 
     [Fact]

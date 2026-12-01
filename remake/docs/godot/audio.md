@@ -448,6 +448,73 @@ The full inventory includes the original Woman sprite 195's 72/CB voice; a faile
 omitted that entry while incorrectly assuming the entity was Sarah. That fixture failure does not
 establish a missing reached asset. The complete pack and source-derived speaker metadata agree.
 
+### Explicit previous music
+
+**Confirmed source structure.** At SF2DISASM
+[`c834c652b6862bc5679fd7f69a38a7093206efc6`](https://github.com/ShiningForceCentral/SF2DISASM/tree/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm),
+`ApplyZ80BusUpdates` in
+[`applyfadingeffectandz80busupdate.asm`](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/tech/interrupts/applyfadingeffectandz80busupdate.asm)
+delays queue processing when `WAIT_FOR_MUSIC_END` is set and channel 1 is still in use. Command
+`$F0` sets that gate. The `$FB` branch consumes the previous stack entry and submits its command
+when reached. `PlayMusicAfterCurrentOne` in
+[`music.asm`](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/tech/sound/music.asm)
+queues the gate and then its desired command. The Map30 [fixed-wait caller](../application/dwarven-mine-cannon.md#explicit-music-return-2549)
+submits `$FB` directly. Original hardware timing and acoustic behavior are **Unknown** at this seam.
+
+In the remake, `SoundWait` keeps its logical and actual delivery gates. Direct `PreviousMusic`
+consumes the known stack for the current context, even while the profiled finite stream is still
+playing. The ordinary adapter pops the same entry, starts it from the beginning and acknowledges
+the presentation. A replacement records a stop when the old stream was still playing. A stale
+completion cannot satisfy a watch on the new generation. Missing and invalidated history still
+reject. See the [finite-music policy](../../../docs/design/contracts/interface/music-wait-service.md#accepted-modern-finite-music-policy).
+
+**Confirmed bounded inventory.** For the roles recorded by
+[the Tristan selection](../content/metadata/selection.json) at `f1d62010`, the gameplay world
+has 1,429 programs, 26 `PreviousMusic` instructions and 25 `SoundWait` instructions. The
+producer lowers direct requests through `remake_exploration_items.py` and helper pairs through
+`remake_exploration_joins.py`. The helper sites all have a preceding text instruction and adjacent
+`SoundWait` and `PreviousMusic` in the same program.
+
+| Current world family | Sites | Boundary |
+| --- | ---: | --- |
+| Recruit and outcome text | 24 | 23 `MUSIC_JOIN`, including three `abcs-battle*` sites and eight `cs-5a8e6`–`cs-5aa7a` sites, plus one `MUSIC_SAD_JOIN` in `cs-540c0`. Keep the helper gates and the existing eligible join Confirm path. |
+| Item text helper | 1 | `byte-54c8e:10–11` waits explicitly on `MUSIC_ITEM` after the item-116 text and before restore. The Map30 rule introduces no shortcut through this wait. |
+| Map30 fixed wait | 1 | `loc-5a296:7` has `MUSIC_ITEM`, text, 100 ticks, close and F761 before direct restoration. Both ordinary and accelerated reading use this request. |
+
+The generated Caravan service is separate from the serialized inventory. Its explicit previous
+request follows headquarters music, the service, a fade and walking restoration. It already
+uses the same history pop. Segment skip still requires presentation delivery. Engine checks cover
+nested replacements and repeated pops, stale receipts, empty history and map/area invalidation.
+The counts describe the selected prepared world. Natural execution of every helper site remains
+**Unknown**.
+
+Reproduce the inventory from the configured checkout against the same selection:
+
+```powershell
+. ./local/private-inputs.ps1
+$selection = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json
+@'
+import collections, json, sys
+from pathlib import Path
+
+programs = json.loads(Path(sys.argv[1]).read_bytes())["world"]["programs"]
+counts = collections.Counter()
+for row in programs:
+    instructions = row["instructions"]
+    for index, op in enumerate(instructions):
+        if op.get("kind") == "SoundWait":
+            counts["SoundWait"] += 1
+        if op.get("kind") != "PreviousMusic":
+            continue
+        helper = index > 0 and instructions[index - 1].get("kind") == "SoundWait"
+        family = next((r["resource"] for r in reversed(instructions[:index])
+                       if r.get("kind") == "Sound"), "unbound") if helper else "direct"
+        counts[family] += 1
+        print(f"{row['id']}:{index} {family}")
+print(len(programs), counts)
+'@ | uv run --locked python -X utf8 - $selection.SF2_PRIVATE_EXPLORATION_CONTENT
+```
+
 ### Accepted fast-text speech policy
 
 The user accepted [the 9A/10A fast-text omission](../../../docs/decisions/0010-map3-battle01-product-acceptance.md#accepted-fast-text-speech-omission):
