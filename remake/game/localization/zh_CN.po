@@ -665,6 +665,9 @@ msgstr "妖精森林"
 msgid "slot.place.tactical-base"
 msgstr "战术基地"
 
+msgid "slot.place.mitula-shrine-exterior"
+msgstr "密图拉神殿外"
+
 msgid "slot.place.road-to-yeel"
 msgstr "通往耶尔的道路"
 

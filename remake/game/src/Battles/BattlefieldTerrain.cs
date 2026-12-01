@@ -22,6 +22,10 @@ internal sealed partial class BattlefieldTerrain : Node2D
     private bool _high, _overlay, _followsTarget;
     private readonly HashSet<(int X, int Y)> _openChests = [];
     internal Vector2 CameraShift { get; set; }
+    private Rect2I? _verticalRear;
+    private Vector2 _camera;
+    private int _rearRow;
+    private float _rearSubCell;
     private MapPosition _target = new(0, 0);
     private Node2D? _animated;
     private readonly List<Vector2I> _movingCells = [];
@@ -32,11 +36,13 @@ internal sealed partial class BattlefieldTerrain : Node2D
     private object? _first, _firstContext;
 
     internal void Configure(ExplorationMapDefinition map, ExplorationMapVisual visual, BattleMapRegion region, WorkingMapLayout layout,
-        MapBlockTextures textures, int width, int height, int cellSize, Vector2I sourceOrigin, bool overlay, bool high, bool followsTarget, bool hd)
+        MapBlockTextures textures, int width, int height, int cellSize, Vector2I sourceOrigin, bool overlay, bool high, bool followsTarget,
+        bool hd, Rect2I? verticalRear = null)
     {
         _map = map; _visual = visual; _region = region; _originalLayout = _layout = layout; _textures = textures;
         _width = width; _height = height; _cellSize = cellSize;
         _sourceOrigin = sourceOrigin; _overlay = overlay; _high = high; _followsTarget = followsTarget;
+        _verticalRear = verticalRear;
         Name = (overlay ? "Foreground" : "Background") + (high ? "High" : "Low");
         ZIndex = high ? 2 : 0;
         TextureFilter = TextureFilterEnum.Nearest;
@@ -57,7 +63,7 @@ internal sealed partial class BattlefieldTerrain : Node2D
         if (hd) _textures.PrepareHd(_visual);
         // Decode before the host reports successful attachment. Missing blocks or
         // atlas bytes must reach its visible adapter failure, not a draw callback.
-        for (int y = 0; y < _height; y++)
+        for (int y = 0; y < (_verticalRear?.Size.Y ?? _height); y++)
             for (int x = 0; x < _width; x++)
             {
                 var (sx, sy) = SourceCell(x, y);
@@ -73,10 +79,31 @@ internal sealed partial class BattlefieldTerrain : Node2D
         return _textures.Block(_visual, block, variant);
     }
 
-    private Rect2I Bounds => new(_sourceOrigin, _followsTarget ? new(19, 19) : new(_width, _height));
+    private Rect2I Bounds => _verticalRear ?? new(_sourceOrigin, _followsTarget ? new(19, 19) : new(_width, _height));
+
+    internal void SetCamera(Vector2 origin)
+    {
+        _camera = origin * CameraShift * WorldViewportLayout.PixelScale;
+        UpdatePosition();
+    }
+
+    private void UpdatePosition() => Position = _camera - new Vector2(0, _rearSubCell);
 
     internal void PresentTime(long tick)
     {
+        if (_verticalRear is { } rear)
+        {
+            const int unitsPerCell = WorldViewportLayout.SourceCell * 16;
+            int step = (int)(tick % (rear.Size.Y * unitsPerCell));
+            int row = step / unitsPerCell;
+            if (row != _rearRow)
+            {
+                _rearRow = row;
+                QueueRedraw();
+            }
+            _rearSubCell = (step % unitsPerCell) * (WorldViewportLayout.PixelScale / 16f);
+            UpdatePosition();
+        }
         int phase = _visual.TileAnimation?.PhaseAt(tick) ?? -1;
         if (phase == _phase) return;
         _phase = phase;
@@ -87,6 +114,13 @@ internal sealed partial class BattlefieldTerrain : Node2D
     {
         if (_hd == hd) return;
         _hd = hd;
+        QueueRedraw();
+    }
+
+    internal void PresentLayout(WorkingMapLayout layout)
+    {
+        _layout = layout;
+        Prepare(_hd);
         QueueRedraw();
     }
 
@@ -119,6 +153,8 @@ internal sealed partial class BattlefieldTerrain : Node2D
         // Extend its opaque edge over the larger presentation viewport.
         if (_followsTarget) return (_sourceOrigin.X + Math.Clamp(9 + x - _target.X, 0, 18),
             _sourceOrigin.Y + Math.Clamp(9 + y - _target.Y, 0, 18));
+        if (_verticalRear is { } rear) return WorldViewportLayout.SampleCell(_sourceOrigin.X + x,
+            _sourceOrigin.Y + y + _rearRow, new(0, 0), null, rear);
         return (_sourceOrigin.X + x, _sourceOrigin.Y + y);
     }
 
@@ -126,7 +162,8 @@ internal sealed partial class BattlefieldTerrain : Node2D
     {
         _draws = 0; _first = _firstContext = null; _drawSequence++;
         _movingCells.Clear();
-        for (int y = 0; y < _height; y++)
+        // The next row remains partially visible while the strip moves one cell.
+        for (int y = 0; y < _height + (_verticalRear is null ? 0 : 1); y++)
             for (int x = 0; x < _width; x++)
             {
                 var (sx, sy) = SourceCell(x, y);

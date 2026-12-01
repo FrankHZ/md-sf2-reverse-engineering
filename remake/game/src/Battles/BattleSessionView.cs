@@ -561,6 +561,7 @@ public sealed partial class BattleSessionView : Control
     }
 
     public string ReadObservationJson() => JsonSerializer.Serialize(ObservationFacts(true));
+    public string ReadTerrainObservationJson() => _map.ReadTerrainJson();
 
     public Godot.Collections.Dictionary ReadCaptureState(bool full = false) =>
         ObservationCapture.ToDictionary(ObservationFacts(full));

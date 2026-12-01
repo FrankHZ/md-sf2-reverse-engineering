@@ -141,7 +141,7 @@ internal static class MapTransfer
             throw new BattleRuleException("scroll-position", "event.position");
         // ProcessMapEventType1_Warp retains the population. Walking followers arrive
         // with the leader and DeclareRaftEntity projects the berth on the new map.
-        var layout = LoadLayout(target, current.Story.Flags);
+        var layout = FieldLayout.Load(target, current.Story.Flags);
         var next = new ExplorationState(target, layout, world.Player, world.AllEntities, world.Party, world.SpriteSize,
             world.Aliases, population: world.Population, quake: world.Quake, travelMode: world.TravelMode, currentEntities: world.CurrentEntities, populationSource: world.PopulationSource);
         next = FollowerMotion.Arrive(next, position, player.Motion.Facing);
@@ -149,14 +149,6 @@ internal static class MapTransfer
             next = RaftRuntime.OnScroll(next, current.Story.Flags, current.Story.Raft);
         var story = current.Story.Copy(null, logicalView: ExplorationViewRunner.Initialize(next));
         return ProgramRunner.Commit(current, new ActiveExploration(next), story, observations, "map-scrolled", target.Map.Value);
-    }
-
-    private static WorkingMapLayout LoadLayout(ExplorationMapDefinition map, IReadOnlyList<int> flags)
-    {
-        var layout = map.Layout;
-        foreach (var copy in map.LayoutEvents?.Flags ?? [])
-            if (flags.Contains(copy.Flag)) layout = layout.ApplyBlockCopy(copy.Copy);
-        return FieldSearch.RestoreChests(layout, map.Search, flags);
     }
 
     internal static SessionSnapshot BeginFade(SessionSnapshot current, StoryState story, PresentationCueKind kind,
@@ -261,7 +253,7 @@ internal static class MapTransfer
         byte facing, ushort speed, BattleStartInput party, IReadOnlyList<int> flags, IReadOnlyList<int>? layoutFlags = null, bool sourcePlacement = false)
     {
         map = map.SelectSetup(flags);
-        var layout = LoadLayout(map, layoutFlags ?? flags);
+        var layout = FieldLayout.Load(map, layoutFlags ?? flags);
         if (!map.Traversal.IsWithinActiveArea(position) || (!sourcePlacement && OriginalMapTraversal.IsBlocked(layout, position)))
             throw new BattleRuleException("map-entry-position", "map.position");
         if (map.Population is { } population)
@@ -302,7 +294,7 @@ internal static class MapTransfer
         {
             // The explicit map load still copies the battle blocks after flag and chest overlays.
             // Script operands address that working layout, including cells beyond the copy.
-            var field = LoadLayout(map.SelectSetup(current.Story.Flags), current.Story.Flags);
+            var field = FieldLayout.Load(map.SelectSetup(current.Story.Flags), current.Story.Flags);
             layout = field.ApplyBlockCopy(new(region.Origin.X, region.Origin.Y, 0, 0, battle.Width, battle.Height));
             // Before LoadBattle the scene camera and actors move through the declared map
             // area. Victory installs battle follow bounds after selecting the source area.

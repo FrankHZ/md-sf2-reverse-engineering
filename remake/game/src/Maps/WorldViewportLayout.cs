@@ -115,10 +115,19 @@ internal sealed class WorldViewportLayout
     internal static Vector2 ApertureOffset(Rect2I bounds, Vector2 target) =>
         (Vector2)(bounds.Position + bounds.Size / 2) * SourceCell - target;
 
-    internal static (int X, int Y) SampleCell(int x, int y, MapOverlayOffset offset, Rect2I? repeatEdges)
+    internal static Rect2I? PackedVerticalRear(ExplorationViewArea? area) =>
+        FieldLayout.HasPackedVerticalRear(area)
+            ? new Rect2I(area!.BackgroundX, 0, WorkingMapLayout.ColumnCount - area.BackgroundX, WorkingMapLayout.RowCount)
+            : null;
+
+    internal static (int X, int Y) SampleCell(int x, int y, MapOverlayOffset offset, Rect2I? repeatEdges,
+        Rect2I? verticalRear = null)
     {
         x += offset.X;
         y += offset.Y;
+        if (verticalRear is { } rear)
+            return x < rear.Position.X || x >= rear.End.X ? (-1, -1) :
+                (x, ((y % rear.Size.Y) + rear.Size.Y) % rear.Size.Y);
         return repeatEdges is { } bounds
             ? (Math.Clamp(x, bounds.Position.X, bounds.End.X - 1), Math.Clamp(y, bounds.Position.Y, bounds.End.Y - 1))
             : (x, y);

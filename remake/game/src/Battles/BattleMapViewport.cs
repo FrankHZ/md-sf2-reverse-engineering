@@ -2,6 +2,7 @@ using Godot;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
+using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.GodotAdapter.Maps;
@@ -52,6 +53,8 @@ internal sealed partial class BattleMapViewport : Control
     private Vector2 _mapSize;
     private readonly MapBlockTextures _mapTextures = new();
     private readonly List<BattlefieldTerrain> _terrain = [];
+    private ExplorationMapDefinition? _packedTerrainMap;
+    private readonly HashSet<int> _packedLayoutFlags = [];
     private BattleMapRegion? _region;
     private int _builds;
     private MapPosition? _inspectionFocus;
@@ -151,6 +154,8 @@ internal sealed partial class BattleMapViewport : Control
         foreach (Node child in _board.GetChildren()) { _board.RemoveChild(child); child.QueueFree(); }
         _chests.Clear(); _markers.Clear(); _sprites.Clear(); _spriteIds.Clear(); _terrain.Clear(); _focus = [];
         _neutrals.Clear();
+        _packedTerrainMap = null;
+        _packedLayoutFlags.Clear();
         _boardTime = 0;
         _specialSprite = null; _specialPoseTime = 0;
         _movement = null; _movementElapsed = _movementProgress = 0; _movementDelivered = false;
@@ -239,12 +244,16 @@ internal sealed partial class BattleMapViewport : Control
             ?? throw new InvalidOperationException("battlefield-map-area-unavailable");
         var offset = map.OverlayOffsets[area.OneBasedRecordOrdinal - 1];
         var view = map.ViewAreas.ElementAtOrDefault(area.OneBasedRecordOrdinal - 1);
+        var verticalRear = WorldViewportLayout.PackedVerticalRear(view);
         bool followsTarget = view is { Layer: not 0, AutoscrollBX: 128, AutoscrollBY: 128 };
         if (view is not null && (view.ParallaxAX != 256 || view.ParallaxAY != 256 ||
-            view.ParallaxBX is not (128 or 192 or 256) || view.ParallaxBY is not (128 or 192 or 256) ||
-            (view.Layer == 0 || followsTarget) && (view.ParallaxBX != 256 || view.ParallaxBY != 256) || view.AutoscrollAX != 0 ||
-            view.AutoscrollAY != 0 || !followsTarget && (view.AutoscrollBX != 0 || view.AutoscrollBY != 0)))
+            view.AutoscrollAX != 0 || view.AutoscrollAY != 0 || verticalRear is null &&
+            (view.ParallaxBX is not (128 or 192 or 256) || view.ParallaxBY is not (128 or 192 or 256) ||
+                (view.Layer == 0 || followsTarget) && (view.ParallaxBX != 256 || view.ParallaxBY != 256) ||
+                !followsTarget && (view.AutoscrollBX != 0 || view.AutoscrollBY != 0))))
             throw new InvalidOperationException("battlefield-map-plane-motion-unsupported");
+        if (verticalRear is not null)
+            _packedTerrainMap = map;
         // A shared plane uses the encounter crop for both priority passes.
         // Only separate planes use the layer type to assign the main and packed starts.
         var main = new Vector2I(region.Origin.X, region.Origin.Y);
@@ -275,11 +284,11 @@ internal sealed partial class BattleMapViewport : Control
             try
             {
                 layer.Configure(map, visual, region, layout, _mapTextures, definition.Width, definition.Height,
-                    CellSize, sourceOrigin, overlay, high, rearPlane && followsTarget, hd);
+                    CellSize, sourceOrigin, overlay, high, rearPlane && followsTarget, hd, rearPlane ? verticalRear : null);
             }
             catch { layer.Free(); throw; }
             if (rearPlane && view is not null)
-                layer.CameraShift = new(1f - view.ParallaxBX / 256f, 1f - view.ParallaxBY / 256f);
+                layer.CameraShift = new(1f - view.ParallaxBX / 256f, verticalRear is null ? 1f - view.ParallaxBY / 256f : 1f);
             _board.AddChild(layer); _terrain.Add(layer);
         }
     }
@@ -341,7 +350,20 @@ internal sealed partial class BattleMapViewport : Control
     {
         foreach (var (neutral, sprite) in _neutrals)
             sprite.Visible = !current.Story.Flags.Contains(neutral.CompletedFlag);
-        if (current.Battle.Definition.Search is not null)
+        if (_packedTerrainMap is { } map)
+        {
+            var flags = current.Story.Flags;
+            var relevant = (map.LayoutEvents?.Flags.Select(row => row.Flag) ?? [])
+                .Concat(map.Search?.Chests.Select(row => row.Flag) ?? []).Where(flags.Contains);
+            if (!_packedLayoutFlags.SetEquals(relevant))
+            {
+                _packedLayoutFlags.Clear();
+                _packedLayoutFlags.UnionWith(relevant);
+                var layout = FieldLayout.Load(map, flags);
+                foreach (var layer in _terrain) layer.PresentLayout(layout);
+            }
+        }
+        else if (current.Battle.Definition.Search is not null)
             foreach (var layer in _terrain) layer.PresentChests(current.Story.Flags);
         foreach (var chest in _chests)
         {
@@ -528,7 +550,7 @@ internal sealed partial class BattleMapViewport : Control
         _board.Scale = Vector2.One;
         _board.Position = (offset - WorldViewport.Origin) * WorldViewportLayout.PixelScale;
         foreach (var layer in _terrain)
-            layer.Position = (WorldViewport.Origin - offset) * layer.CameraShift * WorldViewportLayout.PixelScale;
+            layer.SetCamera(WorldViewport.Origin - offset);
         var subject = _inspectionFocus ?? _focus.LastOrDefault();
         SubjectChanged?.Invoke(_cursorRole == CursorRole.Movement ? _cursor.GetGlobalRect() :
             subject is null ? default : CellRect(subject));
