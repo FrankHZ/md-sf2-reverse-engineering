@@ -128,7 +128,7 @@ the other 14 enemies remain alive, and the formal victory returns to Map0. Contr
 natural-origin setup and the one-HP enemy precondition only make the established persistence and
 outcome gates finite; the capture/restore and action rules are not weakened.
 
-**Confirmed (ten bounded native starts, pending independent acceptance):** a partial first start
+**Confirmed (ten bounded native starts, independently accepted within the limits below):** a partial first start
 observed the real first scene before its launcher lifetime ended. A full start reached Battle29
 Movement with all 15 enemy slots. A controlled auto-victory followed the formal result path back
 to Map0(14,30), with F479/F529 and without F429. Another start executed the door, delivered the
