@@ -83,6 +83,47 @@ are retained with the frozen PR. Shared Python edits prepare remake content;
 they do not change research extraction or evidence contracts. Do not rerun the old completed
 aggregate merely to replace its retained obsolete-assertion failures. #1716 remains open.
 
+## Explicit music return (#2549)
+
+**Confirmed source and production reader.** `sub_5A278` branches on Bowie's pack. The
+space branch at `loc_5A296` gives Cannon114, starts MUSIC_ITEM27, shows text1728, waits 100
+ticks, closes text and sets F761 before requesting `$FB` and calling `cs_5A4FE`. The
+helper arm belongs to the distinct `$F0` command. See the
+[pinned mine source](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map30/mapsetups/s2_entityevents.asm#L100-L124)
+and [the audio owner](../godot/audio.md#explicit-previous-music).
+
+On the Tristan production reader and pre-fix engine, ordinary interaction with entity128 at
+Map30 (10,11) facing East reached `loc-5a296:7`, with one Cannon, F761, logical item progress
+162/168 and `MUSIC_MITHRIL_DIGGERS` on the stack. The previous request failed with
+`music-previous-unavailable` before digging. The fixed request pops that history at the same
+script boundary. Replaced finite playback may stop there. An already delivered completion yields
+the same restore, and a receipt for the replaced generation is stale.
+
+| Observation | Result |
+| --- | --- |
+| Current reader and managed session | With space, the 100-tick wait remains and text1726–1728 then 1730–1732 complete. With a full pack, two ordinary talks produce 1729 with zero Cannon and no F761. A normal Give to Chester frees a slot. Talk then gives one Cannon, writes F761 and digs. The ordinary East step after either successful grant moves (9,11) to (10,11) with the single reward. |
+| Current managed segment skip | The existing skip command starts at text1728 and uses the standard wait and presentation delivery. The same controlled retry digs, completes and releases field input. |
+| Current native Godot | A controlled v6 settled visit restores Map30, F760/F785 set, F761 clear, Bowie with three carried items. Ordinary reading and a route with six early Confirm actions during logical text work, including1728, each show one item start, one item stop, one playing mine-music restart, F761, one Cannon and the three-cell digging change. Both accept the next East input and exit through the ordinary Quit menu. The silent driver supplies playback receipts. |
+
+The controlled visit used the current reader, initialized party, actual F785 population and
+source flags for the post-recovery retry. The v6 capture, write, read and restore used the
+production snapshot APIs. For a comparable setup use Map30 (10,11), East, F67/F760/F762/F785 set
+with F69/F761 clear and Bowie, Sarah and Chester active. Settle the room and give one legal item
+to Bowie's initial two-item pack for space, or two for full. Drive entity128 with ordinary
+interaction or the debug port's `field interact`. In the normal run acknowledge only at text
+input. For accelerated reading send `story confirm` during GlyphCursor/GlyphDelay before
+logical completion. Read `observe state`, `observe audio` and `observe layout 4`, then
+send `field right` after control returns. The [debug launcher](../verification/debug-port.md#development-default)
+accepts the validated v6 seed through `--save` in a fresh disposable directory.
+
+Native playback order confirms a deliberate stop and restart in the observed routes. The
+finish/dispatch order in the original player report remains **Unknown**. Native hold-to-skip
+and post-dig conversation with the relocated dwarf were outside the confirmed observations.
+The source permits another direct reward call if Bowie again has space. The managed full-pack
+refusal and retry establish one successful grant. One observer attempt completed digging while
+its early-Confirm detector missed the logical text phase. It was retained and rerun with the
+logical phase predicate. The two passing native runs retain the known ObjectDB exit warning.
+
 ## Reproduction and private handoff
 
 The stable private handoff `issue1891/HANDOFF.md` names source dependencies, exact head, native samples,

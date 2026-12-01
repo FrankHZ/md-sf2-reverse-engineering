@@ -175,8 +175,9 @@ internal static class ExplorationMusicRunner
     internal static MusicProgress Previous(ExplorationDefinition definition, SessionSnapshot current, WaitToken token)
     {
         var music = current.Story.Music;
-        if (music is null || music.Previous.Count == 0 ||
-            music.EndStep is not null && !(music.PreviousEligible && (music.ActualDone || music.DeliverySkipped)))
+        // Direct $FB consumes the live history. SoundWait holds the program at its own cursor
+        // until both completion gates pass, before a subsequent PreviousMusic can run.
+        if (music is null || music.Previous.Count == 0)
             throw new BattleRuleException("music-previous-unavailable", "program.music", true);
         ValidateContext(current, music);
         string cue = music.Previous[0];
