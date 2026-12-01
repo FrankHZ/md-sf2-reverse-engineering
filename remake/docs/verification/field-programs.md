@@ -40,6 +40,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | **Search, authored Yes/No and stopped field typography** | [Shared reader](../godot/presentation.md#shared-story-dialogue-agreement) | [Native field reader cases](#field-reader-reading-sizes-2457) | Body and decisions at 36, operation hints at 29, contained shaped glyphs, and the legal input return or stop for each case. |
 | **Scripted choice, Cancel skip and input handoff** | [Shared choice](../godot/presentation.md#scripted-yesno-choice) · [Skip contract](../application/dialogue-skip-design.md#current-coverage) | [Scripted choice](#scripted-yesno-choice) and [skip comparison](#skip-and-input-handoff) | Choice keeps its question and owns the next answer. Skip services the admitted segment and drains held input at the next owner's boundary. |
 | **Adventure, Field Member and field preparation** | [Field specification](../godot/field-and-shop.md#exploration-controls) · [Preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation) | [Field controls](#exploration-controls-and-adventure), [Field Member](#field-member-observation), [Prepare commands](#prepare-command-observation) or [field transactions](#field-preparation-input-and-transactions). | Keep pause and release, command availability, slot identities, and caller return. Require a fresh confirmation and revalidated commit. |
+| **Selected item descriptions and localized names** | [Field and Shop reader](../godot/field-and-shop.md#selected-item-reading) · [Battle Item](../godot/battle-ui-composition.md#item-slots-and-use) | [Item-purpose reader cases and catalog derivation](#selected-item-description-verification) | The selected item supplies the admitted facts and name. Reading and return preserve the caller and resources. Candidate catalog generation changes the item name alone. |
 | **Church and Shop pages, quotes and caller return** | [Church](../godot/field-and-shop.md#church-services) · [Shop](../godot/field-and-shop.md#shop-services) | [Church observation](#church-service-observation) · [Shop observation](#shop-service-observation) | Check active wait, focus and applicable fields, explicit revalidated payment, unchanged resources on refusal and the actual caller or Save return. |
 | **Objective, Modern guidance and pickup glints** | [Guidance specification](../godot/objective-guidance.md) · [Settings caller](../godot/host-ui.md#gameplay-aids) | [Guidance checks](#objective-and-pickup-guidance) | Compare both paragraphs, the current input owner and covered surfaces. Verify eligible marks and receipts and, when affected, recomputation at Save/Continue. |
 | **Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
@@ -530,6 +531,100 @@ The supported outcomes and limits are in the
 [field preparation record](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
 Use the [field preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation)
 and the owning `FieldInventoryTests` for changes to transaction behavior.
+
+## Selected item description verification
+
+### Item-purpose reader observation
+
+The [Debug observer](../../game/probes/engine_item_description_observation.gd) mounts production
+`Main.tscn`. Its `purpose-ribble` and `purpose-desktop` modes use the ordinary
+[read-only seed route](../../game/src/Entry/OpeningPersistenceHost.cs) with `--load-save`.
+Use the [locked Debug workflow](../development-and-verification.md#locked-net-workflow) and the
+registered selection for current checks. To review naming independently, set
+`SF2_DISPLAY_CATALOG` to a candidate compatible with the world for this process.
+The official default comes from the [release selection](../content/metadata/selection.json).
+
+| Mode | Controlled field input and packs in slot order |
+| --- | --- |
+| `purpose-ribble` | Map8 (15,19), Up, after acquisition (F152) with F731 clear. Bowie holds his equipped sword, Medical Herb, Wooden Panel and an empty slot. |
+| `purpose-desktop` | Map22 (25,11), Up, after the reward chest (F212/F522/F776–778) with F779 clear. Bowie holds Pegasus Wing, Warrior Pride, Silver Tank and Secret Book. Sarah holds Vigor Ball, Cotton Balloon, Medical Herb and an empty slot. The promotion materials are controlled inventory. |
+
+Use the [controlled progression start](debug-port.md#preparing-a-progression-start) as the
+field-input boundary. Prepare the disposable v6 seeds from the `OpeningNewGameReader`
+party with seeds 305441741 and 305397760, its spell books, the slot overrides above and 60 gold.
+Begin with `entity-0`, speed 32, the admitted map base palette, New Game text settings, zero
+steps and Map3 refuge. Use the party's New Game policy for the settled record.
+
+- Ribble uses F0–10, F32–42, F458–465, F508–515, F64, F67, F68, F80, F152, F411, F700–702,
+  F705–710, F712–716, F718, F728–730, F732 and F799.
+- Desktop adds F11–14, F43, F65, F147, F212, F466–472, F516–522, F725, F731, F751,
+  F774 and F776–778.
+
+At ordinary input, settle ambient actions with `WaitAtInput` and acknowledge pending sprite
+requests by slot and request ID. Capture the field snapshot with `GameSession.CaptureFieldSnapshot`
+and write it with `OpeningSaveJson.WriteRecord`. Put the seed at an absolute ignored path
+outside the save namespace. Give each process isolated app-data and TEMP, a fresh disposable
+save and preferences namespace, and a fresh ignored `SF2_ITEM_DESCRIPTION_OUTPUT`. Start the
+namespace with format-1 preferences, `language="en"`, `modernGuidance=true`,
+`runInBackground=true` and installed gameplay Cancel distinct from System Menu. Set `SF2_ITEM_DESCRIPTION_CASE` to the case above.
+
+```powershell
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --path remake/game `
+    --script res://probes/engine_item_description_observation.gd -- --load-save $seed
+```
+
+The purpose modes set their own 1920×1080 viewport, open Member → Items through mapped input,
+and switch locale through ordinary Settings. Check the objective, item identity, complete
+36-unit description, neighboring geometry and any overflow. Both locale passes must return to
+ordinary control with the same packs, flags and gold. Record exit status and diagnostics
+separately. The entry was checked statically. Earlier seed and catalog results apply to the
+[recorded content pair and observations](../evidence/field-program-verification-records.md#item-purpose-reader-observations-2483).
+
+### Earlier Party, Shop and Battle02 recipe
+
+The observer's earlier `party`, `shop` and `battle` modes used a controlled Galam start
+and an edited disposable Battle02 slot. The first two call `StartPreVoyageLocalizationObservation`,
+a local Debug probe entry excluded from ExportRelease. Parts of the Prepare and Shop checks
+still default to a 30-unit assertion. The earlier Battle02 slot was prepared against its own
+registered content. Use the
+[pinned case table, inputs and command](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/470ae6232e62124a9b3920795388b50c63e77af2/remake/docs/godot/ui-design-language.md#observe-the-selected-item-pages)
+as the historical recipe. For current coverage use the
+[Field Member](#field-member-observation), [Prepare](#field-preparation-input-and-transactions),
+[Shop](#shop-service-observation) and [Battle Item](battle-ui.md#command-rows-and-reading) methods.
+
+### Localized Wooden Panel candidate
+
+Load the registered input configuration from the task checkout. Use the retained
+`campaign-zh-cn-elven-village-v1` display role as the predecessor and the registered full-text
+name authority as the identity check. The [producer](../../../src/sf2tool/remake_localization.py) checks locale, namespace/index and
+the source name before writing to a fresh ignored directory. Run from the checkout root with
+the locked Python environment. This derives a review candidate from the recorded predecessor.
+Selection belongs to the [release workflow](../content/asset-production-guide.md#7-validate-a-candidate-and-request-selection-cutover).
+
+```powershell
+. ./local/private-inputs.ps1
+$base = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/display-catalog/campaign-zh-cn-elven-village-v1/world.zh-CN.json'
+$names = Join-Path $env:SF2_SHARED_INPUT_ROOT 'sources/localization/v1/full-text/names.zh-CN.jsonl'
+$out = Join-Path (Get-Location).Path 'local/item-purpose-review/catalog'
+uv run python -m sf2tool.remake_localization --scope wooden-panel-name `
+    --base-catalog $base --names $names --output $out
+if ($LASTEXITCODE -ne 0) { throw 'Catalog derivation failed' }
+$utf8 = [Text.UTF8Encoding]::new($false, $true)
+$old = $utf8.GetString([IO.File]::ReadAllBytes($base))
+$new = $utf8.GetString([IO.File]::ReadAllBytes((Join-Path $out 'world.zh-CN.json')))
+$row = '{"namespace":"name.item","index":112,"text":"木板"}'
+$replacement = '{"namespace":"name.item","index":112,"text":"木质面板"}'
+if ([regex]::Matches($old, [regex]::Escape($row)).Count -ne 1 -or
+    -not [string]::Equals($old.Replace($row, $replacement), $new, [StringComparison]::Ordinal)) {
+    throw 'Expected one Wooden Panel name change'
+}
+```
+
+The exact comparison covers all message content and order, other names and the final newline.
+Content compatibility belongs to the production
+[display catalog reader](../../src/Sf2.Remake.Content/Localization/DisplayCatalogReader.cs)
+with the applicable world selection. See the
+[recorded derivation and publication](../evidence/field-program-verification-records.md#wooden-panel-naming-receipt-2483).
 
 ## Church and Shop verification
 

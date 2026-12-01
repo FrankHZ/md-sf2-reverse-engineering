@@ -657,20 +657,57 @@ For the Pacalon refuge use the
 
 ### Wooden Panel naming receipt (#2483)
 
-[#2526](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2526) sampled the admitted
-Map8 Ribble tree objective and the selected item's prose under the item-purpose candidate.
-The inventory and objective agreed on the displayed name and instruction in each locale. Those samples cover
-the controlled post-acquisition, pre-use objective and item reading, including the earlier
-dual-size behavior. The separate Desktop sample concerned Cotton Balloon and promotion
-item descriptions. The shipboard plank is a separate story item.
-[#2483 item-reader record at the publication revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/470ae6232e62124a9b3920795388b50c63e77af2/remake/docs/godot/ui-design-language.md#observe-the-selected-item-pages)
+**Confirmed — candidate derivation and admission.** The [#2526 candidate](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2526)
+changed exactly `name.item/112` in `campaign-zh-cn-elven-village-v1`, from 木板 to 木质面板.
+The production `DisplayCatalogReader` admitted both against the then-selected 27-encounter
+world, with 2,383 messages, 204 names and zero diagnostics each. The exact byte comparison
+preserved all messages and their order, including 60000–60003 and the #2407 and #2514
+additions. Separate script IDs 2248, 2254, 2260–2262, 2265 and 2266 describe the shipboard plank
+and retain 木板. The three modern Ribble guidance rows use 木质面板. See
+[candidate derivation](../verification/field-programs.md#localized-wooden-panel-candidate) and
+[fixed names in Modern guidance](../application/localization-design.md#fixed-names-in-modern-guidance).
 
-[#2527](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2527) independently
-selected the byte-identical candidate display catalog with `name.item/112` set to
-木质面板. The independent publication checked content admission with the then-selected
-world. Native evidence is the earlier candidate observation. See the
-[paired name and display revision](../godot/ui-design-language.md#selected-item-purpose-display-revision)
-and the [current guidance localization contract](../application/localization-design.md#fixed-names-in-modern-guidance).
+**Confirmed — publication at `470ae623`.** [#2527](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2527)
+published and selected the independently reproduced, byte-identical
+`campaign-zh-cn-item-purpose-v1` catalog. It passed production reader admission against
+`field-search-v1` with the same counts and no diagnostics. The published file held 238,028
+independent bytes. The 12 Debug bindings and 200 Windows input keys resolved with only the
+display payload changed. The 2,855-row role-relative metadata projection and the gameplay,
+opening and entry selections stayed the same. Selecting the retained predecessor as rollback
+would restore 木板 while updated UI guidance still used 木质面板. See the
+[pinned publication note](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/470ae6232e62124a9b3920795388b50c63e77af2/remake/docs/godot/ui-design-language.md#selected-item-purpose-display-revision)
+and the [live release selection](../content/metadata/selection.json) for subsequent revisions.
+The publication inherited the native evidence of the candidate. Its own checks covered
+content admission and selection. Windows export and player-install behavior were outside
+that publication check.
+
+### Item-purpose reader observations (#2483)
+
+**Confirmed for the controlled candidate in Godot 4.7.2 Mono.** The
+[#2526 observations](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2526) used ordinary
+Member → Items input after explicit field seed admission, before either story item was used.
+The earlier 30/36 size modes ran in English and Simplified Chinese. Ribble showed agreement
+between the objective and inventory name and instruction, with weapon, recovery and empty
+slots as controls (16 item and four objective readings). Desktop showed all five promotion
+class pairs and the Church level requirement, including Silver Tank with a different-class
+holder. Its Cotton Balloon reading named the next action in each locale (24 item and four
+objective readings). Final Desktop bodies used at most 165px of the existing 196px region
+with zero scroll. Both routes returned to ordinary control with the same packs, flags and gold.
+
+- The first two Ribble attempts stopped at the menu because Escape was shared with System Menu.
+  The third used the installed gameplay Cancel and passed.
+- The first Desktop run found 221px of wrapped Large Text in the 196px reader. Shortened
+  promotion and English Cotton Balloon text fit in the follow-up. Ordinary System Menu → Quit
+  exited 0 with two ObjectDB instances reported. Their identity and cause remain **Unknown**.
+- The initial local engine run reported 3,419 passed, 50 skipped and five new promotion cases
+  rejected during fixture admission. The class-switch fixture still equipped the old weapon.
+  All nine focused query cases passed after that fixture was corrected.
+
+The [versioned method](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/470ae6232e62124a9b3920795388b50c63e77af2/remake/docs/godot/ui-design-language.md#observe-the-selected-item-pages)
+retains the earlier controls and content boundary. Current
+[item verification](../verification/field-programs.md#selected-item-description-verification)
+uses the fixed reading roles. Desktop window-manager behavior, physical input and human reading
+comfort remained **Unknown** for the headless record.
 
 ### Northern guidance record (#2559)
 

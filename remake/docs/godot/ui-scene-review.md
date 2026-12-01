@@ -1,9 +1,11 @@
 # UI Along the Player's Journey
 
-This is the scene application of the [shared visual language](ui-design-language.md) for
-[#1616](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1616).
-The user accepted the F1–F10 layouts in the [Godot preview](../../game/probes/previews/README.md).
-The ordinary game uses the corresponding production presenters.
+Use the [scene index](#scenes-in-the-playable-demo) to find page specifications and their
+verification. The [shared visual language](ui-design-language.md) owns surfaces, reading,
+focus, Back and [relative layout](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
+[UI architecture](ui-architecture.md) owns adapter responsibilities, state and lifetime.
+The accepted F1–F10 [Godot preview](../../game/probes/previews/README.md) mounts the
+production presenters.
 
 ## Scenes in the playable demo
 
@@ -71,10 +73,10 @@ observations from the mounted production presenters.
 | Battle speech, playback, notices, results and return | [Shared reading](presentation.md#reading-and-pagination) · [Playback](battle-ui-composition.md#action-playback) · [Battle feedback](battle-ui-composition.md#shared-feedback-reading-sizes-2457) · [Authored fallback](battle-ui-composition.md#authored-fallback-reading-sizes-2457). |
 | Shared artwork, fallback and diagnostics | `ItemDescriptionView` takes body and operation hint roles from `FieldChoicePanel`, either caller of `PartyDetailsPanel`, or `BattleMenuLayout`. `CompactCommandList` supplies body captions in field and service menus, Church, battle action and inspection options. It hides the icon's internal 28 caption. The standalone `DiamondMenuView` has no production mount and keeps 28/24. Texture-only command, class, item and title art has no runtime font size. See the [shared missing-icon fallback](battle-ui-composition.md#authored-fallback-reading-sizes-2457) for its warning and observation. |
 
-The mounted roles are 36 and 29. Existing glyph and input observations cover the named specimens,
-including the source-bound messenger and a mounted global battle stop. Relative menu placement
-and content centering have separate review. Sustained reading and untested physical devices
-remain **Unknown**. [Settings compatibility and native resize](../verification/host.md#fixed-reading-preference-2457)
+Apply the [fixed reading roles](ui-design-language.md#fixed-reading-sizes). The observations
+cover the named specimens, including the source-bound messenger and mounted global battle
+stop. Sustained reading and untested physical devices remain **Unknown**.
+[Settings compatibility checks](../verification/host.md#fixed-reading-preference-2457)
 
 ### Fixed reading preview (#2457)
 
@@ -177,10 +179,9 @@ See the [entry and naming methods](../verification/host.md#ordinary-opening-titl
 and [earlier entry copy record](../evidence/host-verification-records.md#entry-copy-observation-1789)
 for Title, the Witch and New Game.
 
-Keep the prompt at the point where it changes a decision. A focusable row can say it is unavailable;
-an attempted action can explain why. Keep the price, item or recipient, turn cost, overwrite and
-recovery path before the player commits. A readable English story row needs the same reading
-controls as a translated row; text diagnostics can be inspected separately.
+See the [shared control roles](ui-design-language.md#components) and
+[reading rules](ui-design-language.md#reading-without-shrinking) for copy and feedback.
+The table records the earlier copy review by scene.
 
 | Scene | What appears in play |
 | --- | --- |
@@ -293,46 +294,15 @@ does not establish intermediate ordering, input ownership or resource lifetime.
 
 #### Reproduce gameplay Menu clearance
 
-Use the [relative placement runs](../verification/host.md#relative-menu-placement-2457) for the
-centered anchors and the relocated Map and close-up card. Run the F7, F3 and F10 preview
-routes inside the fixed 1920×1080 production viewport. Sample the near-4K menu and resized
-board on ordinary Main with an actual native client. The
-[relative placement receipts](../evidence/host-verification-records.md#relative-menu-placement-2457)
-record the sampled hit geometry, incomplete exit cases and remaining physical-input checks.
+Use the [current placement rules](ui-design-language.md#relative-menu-placement-at-high-resolution-2457),
+[host verification](../verification/host.md#relative-menu-placement-2457) and
+[accepted receipts](../evidence/host-verification-records.md#relative-menu-placement-2457).
+Physical desktop mouse delivery and mixed-DPI behavior remain **Unknown** in that matrix.
 
-**Confirmed in the earlier clearance observation.** At 1920×1080 the square 160×56 Menu hit area spans x=1728–1888 and y=32–88.
-The acting and target headers, the F8 overview and the right-side ally close-up start at y=112,
-leaving 24px below Menu. The left-side close-up keeps its own position. The overview ends at y=948,
-12px above its mapped Back hint. Clicking a marker on the resized map returns to that unit.
-A click 3px inside the Menu corner opens Resume on release. Mapped Back restores the field,
-inspection cell or battle command/target, and the caller accepts its next input.
-
-On the first Battle01 actor, focusing unavailable Magic wraps the complete reason. At 1080p its
-right-aligned footer widens below the fixed 560px command group to 1117px in English with keyboard
-hints and 722px in Chinese with pad hints. Back occupies y=965–1009 in both cases. At 2560×1440
-the reason fits the ordinary 560px column. The Attack row and the chosen target accept full clicks.
-On base `bccb670c`, the Menu intersected both the overview and the ally close-up card, and the
-same Magic reason placed Back below the viewport in both languages.
-
-Build Debug and load the registered world, scenes, catalogs and disposable namespace as in the
-[battle reproduction](battle-interaction-baseline.md#direct-production-reproduction). The Battle01
-samples use the registered pre-voyage BLAZE2 publication. Point `SF2_COMPACT_START` to an ignored copy of
-[`map3-followers-start.json`](../../reference/inputs/map3-followers-start.json) for the field.
-For the short Battle01 run, use the linked `battle` JSON with
-`start.activeAllies = ["ally-0", "ally-1", "ally-2"]` and set `ally-1` HP to zero. This starts
-with the swordsman at (8,14), a visible no-Magic reason and a legal adjacent Attack.
-Use English keyboard and zh-CN pad settings, with `SF2_INSPECTION_ROUTE` set to `keyboard` or `pad`.
-Each run uses its own output and settings. The [observer](../../game/probes/gameplay_menu_clearance.gd)
-reads the current mounted inspection frame and Back button, the shared reader viewport and
-shaped description text, and the caller's selection through pause and return. Earlier processes
-reported two or six ObjectDB instances at exit; their owner remains **Unknown**.
-
-```powershell
-$env:SF2_VIEWPORT_OUTPUT = Join-Path $freshRun 'menu-clearance.json'
-& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
-  --path remake/game --script res://probes/gameplay_menu_clearance.gd `
-  --log-file (Join-Path $freshRun 'godot.log') -- --input-settings $inputSettings
-```
+The [earlier clearance observation and recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4825685f6666a291a0b3861d5683ecd55bfea19f/remake/docs/godot/ui-scene-review.md#reproduce-gameplay-menu-clearance)
+records the pre-centered-area Battle01 geometry and input, including the original overlap
+on `bccb670c`, the widened Magic refusal reader and the ObjectDB shutdown observations.
+Its geometry applies to that versioned route.
 
 #### Reproduce the field controls
 
@@ -381,6 +351,7 @@ Use the ordinary demo with a fresh play slot and a gameplay client of at least 1
 
 [Field Member entry](field-and-shop.md#field-member-entry) · [Prepare commands](field-and-shop.md#prepare-commands) ·
 [Item](field-and-shop.md#field-item-operations) · [Magic](field-and-shop.md#field-magic-levels-and-targets) ·
+[Selected item reading](field-and-shop.md#selected-item-reading) ·
 [Field Member checks](../verification/field-programs.md#field-member-observation).
 
 ## 5. Church services
