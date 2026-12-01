@@ -164,12 +164,12 @@ def compose(args):
     catalog["texts"].extend(dict(namespace="world.text", id=text, text=chinese)
                             for text, _, _, chinese in BOUNDARIES)
     names = _jsonl(args.names, lambda row: (row["namespace"], row["index"]))
-    name = names[("name.ally", 20)]
-    _require(name["source"] == "SKREECH" and isinstance(name["translation"], str)
+    name = names[("name.class", 23)]
+    _require(name["source"] == "BDBT" and isinstance(name["translation"], str)
              and 0 < len(name["translation"].strip()) <= 128
-             and not any(row["namespace"] == "name.ally" and row["index"] == 20
-                         for row in catalog["names"]), "Skreech name authority")
-    catalog["names"].append(dict(namespace="name.ally", index=20, text=name["translation"]))
+             and not any(row["namespace"] == "name.class" and row["index"] == 23
+                         for row in catalog["names"]), "Skreech class name authority")
+    catalog["names"].append(dict(namespace="name.class", index=23, text=name["translation"]))
     delta = compact_bytes(package) - previous_bytes
     _require(0 < delta <= 128 * 1024, "metadata budget exceeded")
     return package, catalog, len(additions), delta
