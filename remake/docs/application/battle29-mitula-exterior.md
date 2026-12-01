@@ -8,20 +8,20 @@
 
 High rigor follows from the interaction between cave transfer, two presentation consumers of the
 same area, ordinary battle and its result, field script state, and two forms of cold Continue.
-The proposed slice starts at either accepted Map35 cave-side stop, admits Map0 or Battle29
+The selected slice starts at either accepted Map35 cave-side stop, admits Map0 or Battle29
 according to the live flags, and ends on the exterior side of the northern vestibule. After the
 door scene, players should be able to walk and Search, attempt either northern exit and receive
 a localized boundary message, or leave by either southern exit and continue into the caves.
 Map1, Battle30, Taya, rain-state Tristan/Skreech, overworld Wing
 [#2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542), new UI and new HD art
-remain outside this slice. The implementation is a private successor package; publication and
-formal media-role selection remain separate main-gate work.
+remain outside this slice. The implementation and selected private pair are accepted within the bounded evidence below;
+Map1/Battle30 remains the next mainline boundary.
 
 **Confirmed:** the [accepted Tristan pair](tristan-first-visit-and-caves.md#formal-selected-pair)
 at `523238d36e2d41f1748516939d00f7d3ee47c7b5` resolves `tristan-v1`,
 `campaign-zh-cn-tristan-v1`, `hd-v1` and `witch-v1`. The production selection resolvers
 resolve all 12 Debug bindings and 210 Windows delivery inputs (444,852,655 bytes).
-The selected world has 59 maps, 1,429 programs, 4,272 English rows, and 29 encounters including the
+That predecessor world has 59 maps, 1,429 programs, 4,272 English rows, and 29 encounters including the
 separate root. The display catalog has 2,466 texts and 209 names. Map35's two boundary entries are
 steps at the source warp markers. Map0 and Battle29 are absent.
 
@@ -59,8 +59,46 @@ Map0 field and Battle29 board admit the same rear profile; the native field obse
 B x at 1/16 tracking, autonomous B y, and `Scrolling=false` while the rear axis advances.
 **Unknown:** original hardware equivalence and pixel-level fidelity. The running remake's actual
 draw/source/frame projection across both animation phases and rear wrap is recorded below. The
-published Tristan pair remains the accepted campaign boundary until independent review and formal
-paired selection.
+[formal selected pair](#formal-selected-pair) now admits this exterior route.
+
+## Formal selected pair
+
+The [selection](../content/metadata/selection.json) pairs `media/gameplay/battle29-v1` with
+`media/display-catalog/campaign-zh-cn-battle29-v1`. Opening `hd-v1` and entry `witch-v1` are
+unchanged. The producer recipe below deliberately starts from retained `tristan-v1` and
+`campaign-zh-cn-tristan-v1`, not this successor.
+
+**Confirmed:** all 188 gameplay members and the independent catalog match the accepted fresh
+candidate byte for byte. The 182 unchanged members reuse immutable canonical predecessor files,
+including the retained historical Fairy Woods catalog copy. The rewritten world, five added
+dependencies and selected catalog are independent regular files: 133,911,001 newly allocated
+bytes. No role directory contains a junction or symbolic link. All 12 Debug bindings and 215
+Windows delivery inputs resolve within canonical media; delivery totals 463,347,875 bytes.
+Relative to Tristan, five delivery keys are added and only the existing world/catalog payloads
+change. The public role-relative projection has 2,896 data rows. All 2,466 predecessor texts and
+209 names retain their values and order; the selected catalog contains 2,509 texts and 211 names.
+
+With the producing task directory temporarily unavailable, `OpeningNewGameReader` and
+`DisplayCatalogReader` accept the published inputs: 60 maps, 30 encounters including the separate
+Battle01 root, and zero catalog diagnostics. `SaveRecordRestore` restores the original native
+Battle29 product publication to battle control with 15 enemies. The original native field
+publication restores and recaptures to exactly the same v6 wire bytes, then ordinary South moves
+(14,30) to (14,31), Search returns 423/412 and ordinary input resumes. Both source save files
+remain byte-identical. This is a published-input managed check, not a new native run or player
+install; it does not supply the missing native population/projection observations recorded below.
+
+For a read-only repeat, resolve the four roles with `python -m sf2tool.remake_media_selection`,
+check their table with `python -m sf2tool.remake_media_metadata`, and supply the resolved world,
+six opening inputs and main scene to `OpeningNewGameReader`. The existing
+`Battle29RulesTests` own selected-world entry and current-format battle/field restore behaviors;
+the retained native publication observations remain separately bounded below. Repeating these
+checks does not allocate another media revision or change the selected files.
+
+Rollback switches both roles to `tristan-v1` and `campaign-zh-cn-tristan-v1` with their matching
+metadata table. Those retained inputs lack Map0/Battle29, so use a compatible earlier save;
+rollback cannot restore a save made in this newly admitted area. Formal selection does not hot
+update an already running host or constitute a Windows export, manual installation or human play
+acceptance.
 
 ## Current private implementation and bounded evidence
 
@@ -90,7 +128,7 @@ the other 14 enemies remain alive, and the formal victory returns to Map0. Contr
 natural-origin setup and the one-HP enemy precondition only make the established persistence and
 outcome gates finite; the capture/restore and action rules are not weakened.
 
-**Confirmed (ten bounded native starts, pending independent acceptance):** a partial first start
+**Confirmed (ten bounded native starts, independently accepted within the limits below):** a partial first start
 observed the real first scene before its launcher lifetime ended. A full start reached Battle29
 Movement with all 15 enemy slots. A controlled auto-victory followed the formal result path back
 to Map0(14,30), with F479/F529 and without F429. Another start executed the door, delivered the
