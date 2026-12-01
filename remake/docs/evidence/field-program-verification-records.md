@@ -501,6 +501,212 @@ observation.
 [Church and Shop reading record](#church-and-shop-reading-size-record-2457) ·
 [Current Caravan observation](../verification/field-programs.md#caravan-service-observation)
 
+## Objective and pickup guidance records
+
+These records describe specific selected worlds, builds and controlled boundaries. Find the
+current [panel, preference and glint specifications](../godot/objective-guidance.md)
+and [verification routes](../verification/field-programs.md#objective-and-pickup-guidance).
+
+### Pre-voyage panel and preference records
+
+[#1706](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1706) introduced the
+shared query, preference and pilot panel. The
+[#1707 pre-voyage record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/34244d1ae1a7d33f068b2c0173418893bdd15dff/remake/docs/godot/objective-guidance.md)
+covers ordinary New Game and admission at prison and the retained Map58 slot, followed by the
+return to the docks and boarding. Its `opening`, `prison` and `voyage` observer uses the
+`issue1578-*` guard, and the Map58 route reads the copied `battle07-return` record. The
+older Witch and Menu sequences belong to that revision. The modern menu-retains-panel
+acceptance superseded the pilot's menu-hides-world and goal-in-command-help expectations.
+[#2075](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2075) retired the pilot's
+destination circles, labels and coordinates.
+
+The [#1710 compact record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/7c561e6ea9a175cda95947a24731e5545d41eb10/remake/docs/godot/objective-guidance.md)
+used the historical 30-unit body. `compact` checked an admitted opening and longer goal
+at 1920×1080 and 2560×1440 in English and Simplified Chinese, with `issue1705-*` isolation,
+Off/On and below-minimum recovery. The retained geometry and menu results follow.
+
+**Confirmed** in the bounded #1710 headless English and Simplified Chinese runs. One panel
+retained its text across repeated root-menu toggles and Party return, preserved command input
+and paused gameplay state, hid for host/Off/recovery and returned when eligible. In those runs, short opening copy measured
+345px in English and 242px in Chinese. Longer English and Chinese copy with the custom guide name
+wrapped to four lines at 480×209px. At the reached right-edge town checkpoint, commands moved left and the objective moved right
+clear of the player. The invitation, house-scene and F612 revisit observers passed. The runs
+observed input, state and geometry in the headless renderer. Retained early runs include a cross-pause RNG comparison
+failure: free-field ambient steps resume after root Back. The corrected observer compares the full
+save payload and seeds while the menu is still paused; it does not discard RNG fields.
+
+The [field guidance and shared footer record](../godot/field-and-shop.md#field-guidance-and-shared-footer-2457)
+owns the dual-size #2457 geometry and reading observations. The
+[#2570 merge](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2570) fixed the
+production body and hint roles. Its [System Menu F10 record](../godot/ui-scene-review.md#fixed-reading-preview-2457)
+owns the overflow failure and corrected observation.
+
+**Unknown.** Human usefulness, wording, preferred default and physical-device readability
+remain outside the bounded engineering observations. See
+[#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578) and
+[#1456](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1456).
+
+### Two-paragraph and Yeel records
+
+[#2188](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2188) confirmed the
+English Yeel witness (107 checks), the Simplified Chinese witness starting uncovered (98),
+and the read-only Off override (14). All three headless Godot processes exited 0 with
+empty error logs. The initial wrapper returned 1 by reading a success status the
+launcher had left unset. The corrected launcher set it explicitly and the direct receipt
+check passed. One earlier post-battle house start carried F403 and failed to attach the
+intended field. The corrected input clears F403.
+
+A controlled default-setup Yeel visit changed the objective after the invitation. The
+same live field switched language with a custom companion name intact, and cold Continue
+showed 耶尔 on the slot and preserved the localized goal, name and saved progress at
+attachment. The [earlier text-only recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/69a9e7ee7a36ab742d53f7ad456c38ed7a1a8439/remake/docs/godot/objective-guidance.md#text-only-observation)
+used the retained `derived/issue2035/galam-town-v1` world, the `derived/issue2001/catalogs-v1`
+display input and matching pre-voyage battle art. Its `town`, `house`, `revisit`, `save`,
+`continue` and `override` describe the old probe routes and selected checkpoints. Use the
+[current direct checks](../verification/field-programs.md#objective-panel-and-preferences)
+for current input and slot flow.
+
+### Pickup glint records
+
+The retained roles for these fixtures are the Kiwi world and matching scene bindings,
+Witch entry, HD opening and Simplified Chinese catalog from the
+[#2367-time private candidate selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/42276ca61ca516ead3a4344c3009548800a9dab9/remake/docs/windows-local-candidate.md#build-and-run).
+
+The [#2367 acceptance](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2367)
+for #2365 recorded 26 school checks each in Original and HD, 39 shrine and 13 cold Continue
+checks, exit 0 and clean logs. Native projection put the 5×5 warm star at source-cell
+offset (10,4), with 4× screen scaling, a 20×20 mark, and its center 10px from each edge
+inside the clip. Fill and center pulsed on a 2.4-second cycle. The school pot remained
+visible during the approach around the shelf and cleared at acquisition. Galam's roof hid
+the chests. The hold hid the whole star even with its lower tip outside the covering
+draw. The school, shrine and tower marks tracked the sampled plane origins.
+
+Early pickup launches failed on the startup override, old Witch sequence or older
+bindings. The accepted observer corrected those cases. The tower witness establishes
+the drawn and acquired mark in the remake. The earlier player's exact tower state remains
+**Unknown**. Separation of uncovered rooms in one shared traversal rectangle and human
+visual acceptance remain **Unknown**. [Pickup procedure](../verification/field-programs.md#pickup-observation) ·
+[Tower source owner](../application/opening-session-lifecycle.md#tower-exterior-search-admission)
+
+### Post-voyage cabin and Pacalon records (#2436)
+
+The [#2506 rule and managed boundary](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2506)
+is accepted at `a5a17f19f77e0b6ef8929f962549506600ff6338`. The [#2524 native follow-up](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2524)
+merged at `fcb85614c77c6285a5cc75338b6a47b414d2ca8c`. Those receipts apply to the older selected world ending at
+first drought-state Pacalon. The current Battle29 selection supplies a later endpoint.
+[Current procedure for the retained cases](../verification/field-programs.md#post-voyage-native-cases)
+
+**Confirmed at #2506.** The first cabin showed the English guide across four lines at the
+480px cap and the Simplified Chinese guide across two lines at 422px. Cancelling the Off draft
+kept the aid, applying Off hid it, and applying On and Simplified Chinese restored localized copy
+in the same visit. The first drought-state Pacalon Town endpoint in English wrapped to five lines
+at 480px. The earlier managed Map2 v6 publication and readback restored the position and
+recalculated the endpoint with the production reader. The managed v6 slot was 23,074 bytes.
+The first native cabin run sampled before the choice return, the late Menu attempt did not
+publish a slot, and the initial cold attempt missed Witch message 225.
+
+**Confirmed at #2524.** At the plank caller on Map14 (45,5), text 2261 reached a visible
+`ChoiceWait` with choice input ready, no held input and the release barrier clear. The aid was
+hidden. Right selected No in both the logical choice and the drawn row. A fresh Confirm returned
+control at (45,5) with F257 set and F89 clear. The panel again showed `guidance.help-ship-crew` and
+`guidance.bring-plank`. Ordinary Left reached (44,5) with both paragraphs visible. Field,
+presentation and localization errors were absent. The system menu's Quit confirmation exited
+with code 0 and reported two ObjectDB instances at shutdown.
+
+At first drought-state Pacalon, the initially visible field still
+reported `field-visit-action-pending` for the snapshot. The offer admitted Map2 (21,30) Up after
+ordinary field service. System Menu → Save → Create published v6 Slot 3 at sequence 1
+(22,198 bytes). The saved panel named Pacalon and the on-disk envelope passed its payload checksum.
+
+A new process entered ordinary Witch Continue. It acknowledged 225 before the slot page, selected
+Slot 3, then acknowledged 226 and 224 before attaching the field. The restored pose was Map2
+(21,30) Up. All flags and the active formation matched the saved record, with F526 set, F530 clear,
+Higins in reserve and Ketto (`map-25`) as refuge. The panel recomputed `guidance.explore-pacalon`
+and `guidance.pacalon-town-end` for the new session, with the same text as before Save.
+Ordinary Up moved to (21,29), still showing
+both paragraphs. The slot bytes matched their pre-Continue values. No field, presentation or
+localization error was observed. System-menu Quit exited with code 0 and reported two ObjectDB
+instances at shutdown.
+
+Earlier observers tried cabin Cancel before verifying the choice input boundary, attempted
+Pacalon Menu just after the first visible projection, and waited for cold slots before
+acknowledging 225. The first two cabin follow-up processes exited on observer assertions.
+`waitingAtInput` describes the held Wait action and is false at ordinary free movement.
+`choiceProjection.noAlternate` describes label modulation, while the journey theme shows focus
+with its styled marker. The second run drew `› No` before the observer stopped. The first Pacalon
+follow-up stopped on a first-frame snapshot check. The managed preflight read action pending,
+then sprite pending, then eligibility at the same pose. It encoded the record in memory only.
+The successful native Save process reached the saved panel and wrote Slot 3 before its observer
+exited 1 trying to read Slot 1. The probe now discovers the single published numbered file.
+Player-directed visual acceptance remains **Unknown**.
+
+#### Recorded cabin and Pacalon inputs
+
+The retained Pacalon endpoint and its matched world, scene, entry and display inputs
+were selected for the two endpoint cases. See the [accepted #2524 recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/fcb85614c77c6285a5cc75338b6a47b414d2ca8c/remake/docs/godot/objective-guidance.md#native-reproduction).
+The controlled starts used `entity-0`, speed 32, the opening reader's source-initialized
+allies and custody, 60 gold, source text settings and seed inputs 305441741/305397760.
+For the Pacalon refuge use the
+[checkout-local Debug helper override](../verification/field-programs.md#retain-a-controlled-refuge-for-the-observation).
+
+| Case | Controlled input and boundary |
+| --- | --- |
+| `post-cabin` | Map14 (40,8) Left (2). Flags 0–5, 32–37, 384, 501–507, 600–605, 607–612, 700, 703. F703 skips the unrelated explicit-init caller. Walk the [plank route](../application/map14-plank-deck.md#play-and-review), select No only after choice input is ready and released, and read the returned field panel. |
+| `post-save` | Map2 (21,30) Up (1), `egressMap: "map-25"`. Joined 0–5, 7, 9–11, 13, 14, 18, 19. Add 32 to the first twelve joined IDs for the active flags. Also set 65, 70, 384, 399, 507–513, 515–526, 700–703, 705–710, 715–716, 725, 727–729, 732, 781, 783–787, 799, 801–806. Wait for the field and production snapshot offer, then select Save, Create a new save and confirm. Verify v6 and Return. |
+| `post-continue` | No checkpoint. Start a new process at ordinary entry with the slot from `post-save`. After the Witch greeting and Continue selection, acknowledge 225 before waiting for the slot page. Select the published slot and acknowledge 226 then 224. Read the attached map, pose, flags, active formation, refuge and both guidance paragraphs. Send one Up and choose Quit. |
+
+### Wooden Panel naming receipt (#2483)
+
+[#2526](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2526) sampled the admitted
+Map8 Ribble tree objective and the selected item's prose under the item-purpose candidate.
+The inventory and objective agreed on the displayed name and instruction in each locale. Those samples cover
+the controlled post-acquisition, pre-use objective and item reading, including the earlier
+dual-size behavior. The separate Desktop sample concerned Cotton Balloon and promotion
+item descriptions. The shipboard plank is a separate story item.
+[#2483 item-reader record at the publication revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/470ae6232e62124a9b3920795388b50c63e77af2/remake/docs/godot/ui-design-language.md#observe-the-selected-item-pages)
+
+[#2527](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2527) independently
+selected the byte-identical candidate display catalog with `name.item/112` set to
+木质面板. The independent publication checked content admission with the then-selected
+world. Native evidence is the earlier candidate observation. See the
+[paired name and display revision](../godot/ui-design-language.md#selected-item-purpose-display-revision)
+and the [current guidance localization contract](../application/localization-design.md#fixed-names-in-modern-guidance).
+
+### Northern guidance record (#2559)
+
+[#2559](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2559) merged at
+`f0a19172457e3c7eb267d756de621adda4c11e26`. Targeted managed checks, selected Battle29
+reader preflight, Release adapter compile and bilingual keys/signatures passed. The native
+observations used a controlled predecessor in the formal Battle29 selection.
+[Northern fixtures and procedure](../verification/field-programs.md#northern-guidance-verification)
+
+**Confirmed in the remake:** Tristan's east-bank entrance changed the goal after one
+ordinary Up. The mounted panel used English, hid while Settings owned input, and refreshed
+both paragraphs in Simplified Chinese after Apply. The western stair changed the next step
+in the same Map35 visit. At the shrine, actual door dialogue 2731–2759 hid the panel.
+After F801 and F840 were set, free control returned at (14,13) with the localized exterior
+boundary and the southern way back.
+
+A separate controlled open-door start took the actual southern exit to Map35 (15,23).
+System Menu Save published slot 3, format 6, sequence 1 (16,598 bytes). The production
+reader and restorer independently accepted that record and retained the Tristan refuge.
+Fresh native Continue selected the same numbered row, restored the pose, flags and
+refuge, and recomputed identical Simplified Chinese objective and next-step text in a new
+session. Ordinary Down reached (15,24) and left the slot bytes intact.
+
+The door witness originally attempted to save immediately at (14,13). It captured the
+complete door and guidance change, then found Save disabled after opening the system menu.
+The empty-directory scan also reported an error. The reason for the disabled action was
+not captured. The first cold observer reached the correct slot page but stopped before
+selection because it counted the product's two empty rows as publications. The corrected
+observer selects the actual published slot by its localized number. Both completed failures
+were retained. The six bounded native starts took at most 83.6 seconds and peaked at
+3,166,797,824 bytes per process. Cold exit retains the existing two ObjectDB warnings
+tracked by [#1716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716).
+
+**Unknown.** The door Save refusal cause, player comprehension and original natural traversal
+remain unresolved. The successful save was after the south return.
+
 ## Held movement through a source zone
 
 Historical `#1776` keyboard observation on pinned SF2DISASM

@@ -41,6 +41,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | **Scripted choice, Cancel skip and input handoff** | [Shared choice](../godot/presentation.md#scripted-yesno-choice) · [Skip contract](../application/dialogue-skip-design.md#current-coverage) | [Scripted choice](#scripted-yesno-choice) and [skip comparison](#skip-and-input-handoff) | Choice keeps its question and owns the next answer. Skip services the admitted segment and drains held input at the next owner's boundary. |
 | **Adventure, Field Member and field preparation** | [Field specification](../godot/field-and-shop.md#exploration-controls) · [Preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation) | [Field controls](#exploration-controls-and-adventure), [Field Member](#field-member-observation), [Prepare commands](#prepare-command-observation) or [field transactions](#field-preparation-input-and-transactions). | Keep pause and release, command availability, slot identities, and caller return. Require a fresh confirmation and revalidated commit. |
 | **Church and Shop pages, quotes and caller return** | [Church](../godot/field-and-shop.md#church-services) · [Shop](../godot/field-and-shop.md#shop-services) | [Church observation](#church-service-observation) · [Shop observation](#shop-service-observation) | Check active wait, focus and applicable fields, explicit revalidated payment, unchanged resources on refusal and the actual caller or Save return. |
+| **Objective, Modern guidance and pickup glints** | [Guidance specification](../godot/objective-guidance.md) · [Settings caller](../godot/host-ui.md#gameplay-aids) | [Guidance checks](#objective-and-pickup-guidance) | Compare both paragraphs, the current input owner and covered surfaces. Verify eligible marks and receipts and, when affected, recomputation at Save/Continue. |
 | **Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
 
@@ -323,7 +324,7 @@ actual Settings Apply and Cancel. Start at 1920×1080.
 | `SF2_VIEWPORT_CASE=reader-failure`, `engine_story_dialogue_observation.gd`, `SF2_VIEWPORT_OUTPUT` | Use `--authored-package` with a separate ignored copy of the same tracked package. In `world.programs` insert `{"op":"wait-text-input"}` just after `show-text` in `invitation`. | Acknowledge the normal question and observe the existing `text-input-without-window` stop. Measure its diagnostic and exit hint, check that Confirm and Cancel leave the stopped state and diagnostic intact, then click the persistent Menu and exit through ordinary Quit. |
 
 Pass `--script res://probes/<observer>` before the Godot user-argument delimiter `--` and pass
-the startup fixture after it. The [native launcher recipe](../godot/objective-guidance.md#native-reproduction)
+the startup fixture after it. The [native launcher recipe](#native-guidance-launcher)
 uses the existing Windows desktop runner. Set `SF2_SAVE_NAMESPACE` to an `issue2457-*`
 name for Search. The original authored fixture and installed private inputs are read-only.
 
@@ -704,6 +705,237 @@ affected `CaravanServiceTests` / `CaravanWorldServiceTests` (caller and formatio
 (storage and saves), or `CaravanItemTests` (carried effects and item actions).
 The original pinned-source review and fixture routes stay with the
 [original-data boundary](../application/caravan-services-design.md#evidence-and-the-first-consumers).
+
+## Objective and pickup guidance
+
+Use the [objective, preference and glint specifications](../godot/objective-guidance.md).
+Choose the affected rule, projection, preference or persistence seam. A controlled start
+sets up prior history. Drive the subsequent transition, choice, Save or Continue through
+ordinary input and read the running state and projection. Compare receipt, process exit
+and stderr. Keep the original failure if a setup or observer assertion fails. See the
+[versioned observations](../evidence/field-program-verification-records.md#objective-and-pickup-guidance-records).
+
+### Rule selection and catalog checks
+
+Use `FieldGuidanceTests` for ambiguity, follower conditions and read-only queries.
+`PreVoyageGuidanceTests` covers the admitted finite rules and `PostVoyageGuidanceTests`
+and `NorthernGuidanceTests` cover successor selection, cave branches and later
+boundaries. Use `uv run sf2 verify engine` for affected behavior and `uv run sf2 verify adapter`
+for a changed presenter. See the [locked workflow](../development-and-verification.md#locked-net-workflow). The public tests
+construct field visits. For the private Map7 v6 reader case, use the four-role resolver
+to set `SF2_PRIVATE_EXPLORATION_CONTENT` and the paired battle reader inputs.
+For catalog changes, compare keys and placeholder arity/indices across the two private
+rule bindings, `GameText.Guidance.cs` and both PO catalogs. Include `save.destination.yeel-field`
+and compare companion-name handling against the [name owner](../application/localization-design.md#fixed-names-in-modern-guidance).
+
+### Objective panel and preferences
+
+Use `SF2_HOST_UI_CASE=reading-field` with
+[engine_objective_guidance_observation.gd](../../game/probes/engine_objective_guidance_observation.gd)
+and the [school start and native preference format](#field-reader-reading-sizes-2457).
+Pass the fixture via `--private-campaign-start`. Check resolved body and hint roles,
+two paragraphs, complete wrapping at the actual client sizes, and clearance from Adventure.
+The keyboard/controller focus stays with commands. Open Member from Adventure, go Back,
+and verify the panel and ordinary input return. Cancel a locale draft, then publish
+Simplified Chinese and compare the controlling session, flags and wait. Use `reading-search`
+for the Search reader itself.
+
+For an affected preference or disclosure rule, use the checkpoints below with the
+[ordinary Debug host](debug-port.md#preparing-a-progression-start). Use the
+[shared Settings write and override checks](host.md#choose-verification-by-changed-host-behavior)
+for draft, write refusal, defaults and read-only admission. While in the field, check Off and
+On at ordinary control and Adventure, and verify persistence on New Game or Continue when
+that boundary is affected. Compare paused progress at the same input boundary. Ambient field
+steps can consume RNG after Back. Use the production movement and dialogue inputs rather than
+setting active flags.
+
+| Affected seam | Fixture and direct observation |
+| --- | --- |
+| Initial disclosure | Start ordinary New Game into a disposable slot. Read the home goal, take the house exit and finish the mother caller. Compare before/after goal, hide during dialogue, and read the school goal on return. |
+| Prison and same-map transition | Use `start` Map17 (59,5), `entity-0`, Up (1), speed 32, flags 0–4, 32–36, 501–504, 611, 612, 650, 660. Check the actual doors, stairs warning, shortcut and tunnel/kitchen area change. |
+| Tower return, docks and boarding | In a compatible selection, Continue a disposable copy of the retained `battle07-return` Map58 slot. Compare the payload at attachment, take the ordinary return to the docks, choose No and Cancel before accepting, and check the cabin goal after input returns. Compare source and copied slot bytes across the observation. |
+| Yeel, locale and companion name | Copy the [post-Battle02 checkpoint](../../reference/inputs/yeel-to-battle03-start.json) under ignored `local/`. At (7,7) Up use F610/F502 set, F399 clear, and a seven-character `start.names["ally-4"]`. Compare the disclosed Hawel task with the uncovered case with F610 clear. Complete the actual F72 Talk, apply Simplified Chinese and check both paragraphs and the exact name. Read the north-exit advice before taking the real exit and the unavailable step on Map66 before F503. Use the [Yeel settled save](../application/opening-session-lifecycle.md#yeel-save-and-continue-observation) for the v6 publication, localized slot name and fresh attachment check. |
+| Hawel's house | Use the same checkpoint family at Map66 (6,6), Up, with F72/F503 set and F399/F403 clear. Follow the actual warp and house scene, then read the Ancient Shrine goal and leave-house step. For a completed Map43 revisit use F4/F612 set and F72 clear. |
+| Read-only Off | Admit a separate format-1 `--input-settings` with `modernGuidance: false`. Complete the Yeel invitation, check field and Adventure remain clear, and compare preference bytes. |
+
+See the [pre-voyage records](../evidence/field-program-verification-records.md#pre-voyage-panel-and-preference-records)
+and [earlier text-only receipts](../evidence/field-program-verification-records.md#two-paragraph-and-yeel-records)
+for the historical observer boundaries. The old `compact`
+case still asserts 30. The older objective observer cases that send F10 require the historical
+Menu binding. Its old `continue` and the pre-voyage `voyage` flows lack the current explicit
+Witch acknowledgements. For current continuation use the ordinary slot flow and the
+[post-voyage](#post-voyage-native-cases) or [northern](#northern-guidance-verification) observer.
+
+### Native guidance launcher
+
+Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) and
+load `. ./local/private-inputs.ps1` in the launch shell. Use the registered selection and
+[worktree environment](../../../docs/operations/local-private-inputs.md).
+Import resources after a resource/PO change and parse the affected probe with
+`--headless --path remake/game --script res://probes/<observer>.gd --check-only`. Native runs use
+the unshown Windows desktop, Dummy audio and a fresh absolute log directory and app profile.
+Set `SF2_SAVE_ROOT` to an owned location outside the checkout, `SF2_SAVE_NAMESPACE` to the
+case prefix, `SF2_HOST_UI_CASE` to the case, `SF2_HOST_UI_OUTPUT` to a fresh ignored receipt, and
+`SF2_GUIDANCE_SAMPLE_RUN` to the fresh log directory. Clear `SF2_HOST_UI_START` for cold entry.
+Use the editable format-1 file at `<save root>/<namespace>/sf2-preferences/input.json` when the
+case changes preferences. Only override cases pass `--input-settings`. Use the current keyboard
+bindings and `runInBackground: true`. Serial observation keeps each receipt bounded.
+
+From the worktree root, set `SF2_GUIDANCE_OBSERVER` to the probe filename and pass any Godot
+user arguments after the Python `-`. For `reading-field`, append `--private-campaign-start $schoolStart` to the last line. The resolver fills the selected role variables and preserves
+explicit complete role overrides for a compatible older selection.
+
+```powershell
+@'
+import os
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+game = Path("remake/game").resolve()
+sys.path.insert(0, str(game.parent / "tools"))
+from debug_desktop import run_background
+from debug_dev import launch_environment
+
+env = launch_environment(SimpleNamespace(selection=None, shared_root=None, scenario=None))
+run = Path(env["SF2_GUIDANCE_SAMPLE_RUN"])
+run.mkdir(parents=True)
+for key in ("APPDATA", "LOCALAPPDATA", "TEMP", "TMP"):
+    path = run / ("TEMP" if key == "TMP" else key)
+    path.mkdir(exist_ok=True)
+    env[key] = str(path)
+probe = "res://probes/" + env["SF2_GUIDANCE_OBSERVER"]
+command = [env["GODOT_BIN"], "--path", str(game), "--resolution", "1920x1080",
+           "--audio-driver", "Dummy", "--script", probe, "--", *sys.argv[1:]]
+with (run / "stdout.log").open("w", encoding="utf-8") as stdout, (run / "stderr.log").open("w", encoding="utf-8") as stderr:
+    raise SystemExit(run_background(command, game, env, stdout, stderr))
+'@ | uv run --no-sync python -X utf8 -
+```
+
+#### Retain a controlled refuge for the observation
+
+`StartPreVoyageLocalizationObservation` currently defaults to the New Game refuge. When the
+case specifies a different refuge, build the local Debug adapter with a checkout-local,
+ignored copy of [the helper](../../game/probes/PreVoyageLocalizationObservation.cs). Replace
+`egressMap: old.Map` in that copy with
+`egressMap: start.TryGetProperty("egressMap", out var refuge) ? new MapId(refuge.GetString()!) : old.Map`.
+Put the following targets beside the copy, outside the game project tree, and pass the
+absolute file via `-p:CustomAfterMicrosoftCommonTargets=<targets>` to the locked Debug build.
+
+```xml
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Sf2.Remake.Godot'">
+    <Compile Remove="probes/PreVoyageLocalizationObservation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PreVoyageLocalizationObservation.cs" />
+  </ItemGroup>
+</Project>
+```
+
+The input is an absolute checkout-local JSON path under ignored `local/`. Its `start` has
+`map`, `player`, `position: {x, y}`, `facing`, `speed`, `flags` and the optional `egressMap`.
+The probe waits for Title and invokes the helper before attaching a field session. The
+production reader initializes the party, custody and text settings.
+
+### Post-voyage native cases
+
+Use `engine_objective_guidance_observation.gd` with `post-cabin`, `post-save` or
+`post-continue` in the [native launcher](#native-guidance-launcher). Set `modernGuidance: true`
+and English, with separate `issue2436-*` namespaces for cabin and Pacalon. Keep the
+Save/Continue pair together. The Pacalon observer asserts the old endpoint keys, so select
+the retained endpoint package with its paired catalog, entry and opening roles, and use the
+[pinned #2436 predecessor and setup](../evidence/field-program-verification-records.md#post-voyage-cabin-and-pacalon-records-2436).
+The current Battle29 selection has an onward route.
+
+At the plank choice wait for released choice input, select No and Confirm. Read the restored
+two paragraphs and take one ordinary field step. At Pacalon wait for the production
+snapshot offer, then Save/Create and confirm through the numbered history. Select the
+actual publication in a cold Witch Continue, acknowledging 225 before slots and 226/224
+after selection. Compare pose, flags, active party, refuge and guidance across attach; take
+one ordinary step and compare slot bytes. Use ordinary Quit at the end.
+
+### Northern guidance verification
+
+Run the affected `PostVoyageGuidanceTests` and `NorthernGuidanceTests` with the locked
+[.NET workflow](../development-and-verification.md#locked-net-workflow). The public
+cases select the active rule through settled `GameSession` queries and check that the
+snapshot instance stays intact. Select the [formal Battle29 roles](../application/battle29-mitula-exterior.md#formal-selected-pair)
+for the actual reader case and set `SF2_NORTHERN_GUIDANCE_FIXTURES` to the absolute
+directory containing the four seed files below. Run
+`NorthernGuidanceTests.SelectedCampaignAcceptsObservationStartsAndOrdinaryRoutes`
+before launching Godot. It enters Tristan by ordinary input, crosses the western
+CURRENT stairs, reaches the real door's first text, verifies that guidance hides, and checks ordinary south return.
+
+Build the Debug adapter with the [checkout-local refuge override](#retain-a-controlled-refuge-for-the-observation).
+Import resources on first setup or after changing the PO catalogs, then parse
+`res://probes/engine_northern_guidance_observation.gd` with `--check-only`. For the native
+witness, use the [native launcher](#native-guidance-launcher) with the northern probe and
+formal four-role selection. Use separate fresh run logs and profiles. Configure writable
+format-1 preferences in `<save root>/<namespace>/sf2-preferences/input.json` with
+`runInBackground: true`, `modernGuidance: true`, `graphicsMode: "hd"` and the language
+in the table. Use a fresh `issue2558-*` namespace for each distinct journey. Only `save`
+and `continue` share a namespace. Give each process its own `SF2_HOST_UI_OUTPUT` and set
+`SF2_HOST_UI_CASE` to the case below. For a controlled start set `SF2_HOST_UI_START` to the
+corresponding absolute `<case>.json` path. Start `continue` at ordinary title with only the
+record from `save`.
+
+| Case | Start, language and input |
+| --- | --- |
+| `tristan` | Map74 (52,21), refuge Map2, English. Enter town with Up, then apply Simplified Chinese through Settings and return to free control. Read the actual visible panel label scoped to the field guidance view. |
+| `caves` | Map35 (4,14), refuge Map15, Simplified Chinese. Up three times, then Left twice to take the western stairs to (2,24). Read the changed next step on the same map. |
+| `door` | Map0 (14,30), refuge Map15, Simplified Chinese. Walk to the north gate, acknowledge the live door scene and read the new endpoint. |
+| `save` | Open-door Map0 (14,34), Down, refuge Map15, Simplified Chinese. Walk south to the caves, read the return guidance and use System Menu Save and Return to publish a numbered slot. |
+| `continue` | No start fixture, Simplified Chinese. Acknowledge the Witch and Continue from that slot in a new process. Compare route text, flags, refuge and pose, then move south and verify the slot stays byte-identical. |
+
+To build the seed files, use a task-owned directory under ignored `local/`. For all four fixtures
+set `start.player` to `entity-0`, `facing` to 1 (3 for `save`), `speed` to 32, and use the map, position and
+`egressMap` above as `"map-N"` identifiers. Join 0–5, 7, 9–11, 13, 14, 18 and 19, with the
+first twelve active (add 32 to those IDs). Include 65, 67, 70, 80, 384, 399, 430,
+451–478, 501–528, 700–703, 705–710, 715–716, 720–722, 725, 727–729, 732, 750–751,
+760–761, 774, 777–779, 781, 783–787, 799 and 804–806. For Tristan and caves add 429.
+For the shrine starts add 479 and 529 instead. Only `save` also adds 801 and 840.
+The controlled `door` fixture has F801/F840 clear and carries Peter and Astral's real
+follower bindings. Use the opening reader's source-initialized roster and custody.
+
+Read the applied locale, mounted objective label, release state, scene visibility and the
+actual Save/Continue result. Compare the compact receipt, exit code and stderr.
+
+### Pickup observation
+
+Use the owned Godot .NET Debug project, default English keyboard controls and
+`res://probes/engine_field_pickup_glints_observation.gd`. Use the
+[registered Debug environment](debug-port.md#launch-and-operate). For the historical
+closed-chest or occlusion fixtures select the [matched Kiwi roles](../evidence/field-program-verification-records.md#pickup-glint-records).
+The observer skips the opening through the ordinary Equipment binding when available. Set an
+external `SF2_SAVE_ROOT` and a fresh disposable `issue2365-*` namespace for each journey.
+`continue` reuses the `shrine` namespace.
+Use the [worktree configuration](../../../docs/operations/local-private-inputs.md)
+and worktree-local TEMP, APPDATA and LOCALAPPDATA. Set one `SF2_HOST_UI_CASE` and a fresh ignored
+`SF2_HOST_UI_OUTPUT` per process. Use an absolute `SF2_HOST_UI_START` path under ignored
+`local/` for controlled cases. Coordinates and facing go under `start`. Facing uses 0 for Right,
+1 for Up, 2 for Left and 3 for Down.
+
+```powershell
+& $env:GODOT_BIN --headless --path remake/game --audio-driver Dummy --max-fps 120 `
+    --resolution 1920x1080 --script res://probes/engine_field_pickup_glints_observation.gd
+```
+
+The observer reads the running draw commands and session. It frees its mounted host before exit.
+Require a passing report with a nonzero check count, exit zero and a clean engine error log.
+The school, shrine and tower witnesses compare the entire mark and its scale to the live
+plane origin and legal clip. Run `school` in Original and HD. For HD, append
+`-- --input-settings <absolute-settings-path>` with `formatVersion` 1 and `graphicsMode` set to
+`hd`. Run `shrine` and `continue` with editable settings.
+
+| `SF2_HOST_UI_CASE` | Controlled prerequisite and ordinary observation |
+| --- | --- |
+| `school` | Set `start` to `map-3`, `entity-0`, position (59,12), facing 2, speed 32 and flags 0, 32, 601, 602, 603. Left descends the stair and Down reaches the upper side of the solid shelf at (58,14). The mark on the herb pot (59,17) remains visible around the shelf. Ordinary Search grants item0/F128 and clears the mark. |
+| `shrine` | Prepare slot 1 from the accepted #2053 Map42 v6 shrine slot at (19,23), facing Down. Use the registered `handoffs/issue2053/snapshot-mechanisms` shrine writer to regenerate the source if needed. On a detached copy, remove F133 and layout delta index1555 to restore the base closed chest. Replace the granted item9 and the empty slots of the five joined members with item0. Keep the UTC save header and recalculate the normal save envelope checksum. Title Continue admits the result. Observe the post-Apply Off and Reduced flash policies and hidden marks under field commands and Search feedback. Search with Full leaves the same packs and closed chest. Drop one herb, Search for item9/F133, repeat empty, then save into slot 2. |
+| `continue` | New process in the same namespace, with no controlled start. Title Continue slot 2 preserves exactly one Power Water and F133, with no glint. Repeat Search and climb the CURRENT stair to (2,8). With F901 clear, (4,3) in the hall lacks its item marker. Exit to Map41 and check the new projection. |
+| `foreground` | Copy the #2035 `before-writer.json` controlled input under worktree `local/` and select it via `SF2_HOST_UI_START`. Set Map17 (59,5), Up. The hidden F205 mark appears in the prison area. Up, Left, Left and Search grant item126 and clear the mark. |
+| `wall` | Likewise use #2035 `return-writer.json` at Map16 (32,23), Right. An in-frame working wall at (33,23) separates the marked chests at (34–35,23). The later A-plane roof at source cells (34–35,55) draws over their glints. |
+| `docks` | Use the #2053 `dock-write.json` start at Map44 (27,7), Up. The A-plane mark appears on the deck barrel, the separate hold mark is absent, and Search grants item11/F139. |
+| `hold-foreground` | Use the same dock start at (59,9), Left. A later high-priority B-plane tile of block122 at (58,9) overlaps the upper strokes while the lower tip falls outside that draw. The entire glint is absent with F140 clear. |
+| `tower` | Create `start` with map `map-40`, player `entity-0`, position (15,7), facing 1 and speed 32. Decode the registered #2245 Map58 slot 1 envelope's base64 `payload` and use `data.flags` with F132 removed. Write only the controlled start under worktree `local/` and point `SF2_HOST_UI_START` there. The raised star fits above the later high-priority A-plane strip at (15,6) on working word `0xDC42`. Ordinary Search grants Mithril123 and sets F132. |
 
 ## Focused Engine Behavior Filters and Source Checks
 
