@@ -232,6 +232,22 @@ between arbitrary maps. Each phase expressly excludes later durable boundaries a
 alternatives are disjoint. Optional flags and visit counters appear only where they distinguish
 useful local advice. Map, warp, save and encounter admission stay with the campaign and persistence owners.
 
+### Rain-return prerequisite candidate
+
+The unselected [return candidate](../application/battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573)
+binds guidance only when the real F530 setup is present. With F700/F530 and without
+F431/531/532/debug999, Tristan offers its square while724 is held and820 clear, then local
+services. The caves use their five existing compartment routes; the exterior retains its
+north-gate stop. Pacalon offers town/castle services and explicitly excludes the outside
+route and Frayja journey. Existing town destination labels are reused. These controlled
+return inputs do not constitute a new naturally reached chapter. Older Battle29 packages
+retain the previous endpoint. Managed rule checks and the native Tristan before/after-scene
+panel pass. All three native Save/cold Continue gameplay pairs pass; castle cold Quit
+fails under [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577).
+Independent acceptance remains pending.
+Shared panel callers, five-part specifications, preference behavior and historical coverage
+remain authoritative.
+
 ## Pickup observation
 
 [Current fixture and pickup observer](../verification/field-programs.md#pickup-observation)

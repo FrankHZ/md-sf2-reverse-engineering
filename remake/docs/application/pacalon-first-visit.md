@@ -7,6 +7,10 @@ F431 held, both with F531 clear and held. These copies exercise the entrance
 selector. The two ordinary parties entered with F431 and F530 clear.
 [Original transfers and admission](../../../docs/research/chapters/northern-travel-mitula/battle26-return-through-pacalon-entry.md)
 
+## Rain-return prerequisite
+
+The separate [rain-return candidate](battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573) now implements Map2/36 F530 populations, callbacks, the changed well description, ordinary services, CURRENT stairs and retained church anchors. Managed checks and native church publication/cold Continue gameplay pass; castle cold Quit fails with the separately tracked [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) finalizer crash. Independent acceptance remains pending. The selected first-visit pair and drought behavior are retained. The south exit and Frayja interaction are recoverable later-chapter boundaries; no walking route back to Tristan or Frayja journey is claimed.
+
 ## Town
 
 **Confirmed** through ordinary input. The drought scene uses ten residents. Logical

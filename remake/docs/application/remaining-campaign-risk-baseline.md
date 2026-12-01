@@ -15,7 +15,7 @@ Town services, three cave chests, CURRENT transitions and changed-visit cold Con
 within the [Tristan owner](tristan-first-visit-and-caves.md#phase-b-candidate-and-acceptance).
 Battle29 has bounded ordinary leader-defeat, battle/field cold Continue and large-viewport
 evidence in its owner; this is not natural whole-route or manual combat acceptance. The next
-passage is Map1/Battle30 and Mitula; rainy return visits remain later scope.
+passage is Map1/Battle30 and Mitula. The separate [rain-return prerequisite](battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573) implements Map2/15/36 and Skreech in an unselected candidate; managed checks and all three native Church Save/cold Continue gameplay pairs pass. Castle cold Quit fails under [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577); independent acceptance remains pending. It does not move the current ordinary endpoint.
 The [Stage1 audit](../evidence/creed-stage1-engine-save-audit.md)
 retains the earlier assessment; the chapter owners record the consumed repairs and bounded results.
 The chapter owners track optional branches and human acceptance separately from progression.

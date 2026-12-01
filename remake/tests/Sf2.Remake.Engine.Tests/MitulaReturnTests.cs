@@ -77,6 +77,33 @@ public sealed class MitulaReturnTests
             Complete(session);
             Assert.NotEqual(position, session.Current.Exploration.PlayerEntity.Position);
             ColdRestore(session);
+            var rebuilt = MapTransfer.Build(admitted.Definition.Exploration.Maps[new("map-15")],
+                new("entity-0"), new(12, 16), 1, 32, session.Current.Exploration.Party,
+                session.Current.Story.Flags);
+            Assert.Equal(new MapPosition(63, 63), rebuilt.Entities[new("entity-20")].Position);
+            Assert.Same(session.Current.Exploration.Party, rebuilt.Party);
+        }
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
+        "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void FrayjaOfferBoundaryPreservesHeldProgressAndJoinedVisibility()
+    {
+        var admitted = ReadSelected();
+        foreach (bool joined in new[] { false, true })
+        foreach (bool offered in new[] { false, true })
+        {
+            int[] flags = [0, 32, 399, 530, 700, .. joined ? new[] { 22, 54, 82 } : [], .. offered ? new[] { 811 } : []];
+            var session = StartAt(admitted, 36, new(27, 9), flags, 1);
+            Assert.Equal(!joined, session.Current.Exploration!.Entities[new("entity-22")].Visible);
+            var before = session.Current.Story.Flags.ToArray();
+            if (!joined)
+            {
+                var texts = new List<(int Id, int? Speaker)>();
+                Accept(session, new Interact(new("entity-22"))); Complete(session, texts);
+                Assert.Equal(!offered, texts.Any(row => row.Id == 60008));
+            }
+            Assert.Equal(before, session.Current.Story.Flags);
         }
     }
 
