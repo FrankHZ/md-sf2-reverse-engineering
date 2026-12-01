@@ -44,6 +44,32 @@ opened Settings. Switching to F5, F6 and F7 reached Member, Shop and Adventure i
 field session. F3 mounted the practice Church wait. The deeper choices in the table are mapped
 from production owners and the linked observations.
 
+### Typography coverage (#2457)
+
+This is the static inventory of mounted text. It follows the control factories and caller
+themes under `game/src`, including direct font overrides and manual drawing. The project
+scenes mount scripts and contain no independent text widgets or font-size overrides. The
+production demo and probes drive or inspect these presenters. Their preview toolbar and
+test output are developer surfaces.
+
+| Journey and actual owner | Size source and migration boundary |
+| --- | --- |
+| Boot and Witch in `Entry/SessionEntryView`, opening in `Entry/OpeningSequenceHost` | Title numerals/logo and opening artwork are raster content. Start, Witch menu, read/reveal buttons, opening Skip/loading and opening error use the entry theme. Entry hints and tooltips are fixed 24. Witch prose uses `StoryDialoguePanel` and already follows size. Finish the surrounding entry chrome and release/error paths together. |
+| New game and name entry in `Entry/NameEntryView`, selection/confirmation/save/restore in `Entry/SaveSlotView` | Name title is fixed 32, edit/buttons/message inherit 30 and help is fixed 24. Slots follow Apply, with a scaled 34 title (41 On), body buttons/messages at 36 and scaled secondary hint, detail and localization coverage (26 On). Split slot information from operation help when migrating. |
+| Game Menu, System, Settings, Help and native window recovery in `GameRoot`, `Entry/SystemMenuView`, `UI/SettingsView` and its partials, `UI/ControlsHelpView`, `UI/WindowRecoveryView` | Persistent Menu/tooltip use 24. System has a 34 title, 30 actions and 24 groups/refusals/help. Settings inherits 36/29 On but still groups diagnostics and mixed help and action text. Controls Help uses 36 body and 29 for hints and currently its action buttons. Recovery uses 30 for information/actions and 24 for help. Check save/error/modal and binding/reset pages with their respective hosts. |
+| World waits, Yes/No, item pickups and Search in `ExplorationDialogueView` and `ExplorationSessionView` | `StoryDialoguePanel` and `StoryChoiceRow` already give 36 to body/choices and 29 to the read hint On. `ContextHint` and the field Menu shortcut still have fixed 24, `FieldGuidanceView` has fixed 30, and the transition-failure panel uses the unbound story theme. Check mixed shortcut, guidance, refusal and error content in the next field pass. |
+| Field command list, Shop, Church, Caravan, and Prepare/Item/Magic in `FieldMenuView`, the three service views (including Caravan's depot/item partials), and `FieldActionView` | `FieldServiceMenu`, `FieldChoicePanel` and `FieldPackPanel` were fixed at 24–32. The first batch makes their command/list captions, titles, reasons, transactions and four-slot previews body, and their operation hints hint. Church uses the same policy on its own rows. Visible command captions in these lists belong to `CompactCommandList`. |
+| Field member/party accounting in `PartyStatusView`, `MemberPageView`, `MemberRosterView`, `PartyDetailsPanel` and its member partial | The field sheet used scaled 24–32 variants alongside the default body. The first batch makes names, class, stats, spells, items, portraits' unavailable text, accounting and action captions body. The footer instructions and description overflow instruction use hint. The same member sheet is mounted in battle inspection with its current typography pending the battle pass. |
+| Battle command, target, and detail families in `BattleMenuLayout`, `BattleCommandMenu`, `BattleStatusCard`, `BattleTerrainPanel`, `BattleInspectionView`, `BattleInspectionOptions`, `BattleOverviewView` | Acting/target cards inherit the 36 body On. Command captions resolve to 29, other row/heading/target variants to 31–38, and compact round/terrain/hints use the 1.08 secondary multiplier (32/26). Inspection Options and its unit details, battlefield overview, footer and legends use unbound story themes and fixed 20–30. Map chest and actor fallback markers in `BattleMapViewport` draw at 20 and 24. Review marker meaning and fit without changing the map scale. |
+| Battle speech, playback, auxiliary item/equipment commands, notices, results and return in `BattleStoryView`, `BattleSceneView`, `BattleSessionView`, `BattleSearchView`, `BattleGiveView`, `BattleDiscardView`, `BattleRetreatView`, and `BattleAppearanceView` | Shared story panels already follow 36/29 On for dialogue, auxiliary choices and results. `ContextHint` for feedback and appearances still uses fixed 24. `AuraRecoveryView` and `PrismLaserView` manually draw phase/recipient text at 9–10 on presentation fallback paths. They can be seen by players on those paths and remain in the inventory pending battle review. |
+| Shared artwork, fallback and diagnostics | `ItemDescriptionView` inherits the caller: field readers join the first batch, the battle reader stays with its menu. `CompactCommandList` also serves the battle action and inspection menus. `DiamondCommandButton` hides its internal 28 caption when the list supplies one; the standalone `DiamondMenuView` has no production mount and keeps 28/24. Texture-only command, class, item and title art has no runtime font size. `IdentityIcon`'s 40-unit missing-art marker and tooltip, locale coverage, setting/debug reports and visible asset errors are tracked separately from ordinary game prose. Player-visible messages still require an explicit role or presentation decision. |
+
+The first batch covers the field service/member controls in the table. A passing representative
+run does not complete the remaining entry, host, field chrome, or battle rows. Small text Off
+and its installed preference stay available until the whole table has been implemented and
+the resulting player experience accepted. Relative menu placement and content centering
+have separate review.
+
 ### UI size calibration
 
 Compare Standard and Larger at the same physical client size with **U** in the

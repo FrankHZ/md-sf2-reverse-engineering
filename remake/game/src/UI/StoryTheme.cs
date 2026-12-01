@@ -18,7 +18,7 @@ internal static class StoryTheme
     }
     internal const int GameplayInset = 32, MenuHeight = 56;
     internal const int BelowMenu = GameplayInset + MenuHeight + 24;
-    internal const int BodySize = 30, HintSize = 24;
+    internal const int BodySize = 30, HintSize = 24, LargeBodySize = 36, LargeHintSize = 29;
     internal const string ActionNormal = "102c50", ActionHover = "204c76", ActionPressed = "354c64",
         ActionDisabled = "142235";
     internal static readonly Color Selected = new("ffe19a");

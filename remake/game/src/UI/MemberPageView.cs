@@ -13,6 +13,7 @@ internal sealed partial class MemberPageView : Control
 {
     private const int PageWidth = 1712, RosterWidth = 304, SummaryColumnWidth = 392;
     internal PartyDetailsPanel Details { get; }
+    internal bool UseBodyLabels { get; init; }
     private readonly Label _selector = Text("MemberSelector", 28), _hint = Text("PartyHint", StoryTheme.HintSize), _close = Text("Close", 26);
     private readonly Label _previous = Text("Previous", 32), _next = Text("Next", 32);
     private readonly Label _portraitNote = Text("PortraitNote", 24);
@@ -92,7 +93,7 @@ internal sealed partial class MemberPageView : Control
         Bind(_close, () => RequestAction?.Invoke(GameAction.Cancel));
         ReadingSize.Follow(this, large =>
         {
-            ReadingSize.Configure(Theme, large);
+            ReadingSize.Configure(Theme, large, bodyLabels: UseBodyLabels);
             page.OffsetLeft = -(PageWidth / 2 + (large ? 48 : 0));
             page.OffsetRight = -page.OffsetLeft;
             _selector.CustomMinimumSize = new(RosterWidth + (large ? 112 : 0), 52);
@@ -149,6 +150,7 @@ internal sealed partial class MemberPageView : Control
     {
         var footerRow = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         _footer.AddChild(footerRow);
+        _hint.ThemeTypeVariation = ReadingSize.HintRole;
         _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         footerRow.AddChild(_hint);

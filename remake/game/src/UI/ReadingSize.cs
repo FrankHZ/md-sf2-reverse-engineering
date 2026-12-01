@@ -6,18 +6,23 @@ internal static class ReadingSize
 {
     // Label variants inherit the presenter's theme, including for rows created after Apply.
     private static readonly int[] LabelSizes = [24, 26, 28, 30, 32];
+    internal const string HintRole = "ReadingHint";
     internal static string Role(int size) => $"ReadingLabel{size}";
     internal static int Pixels(int standard, bool large, bool secondary = false) =>
         large ? Mathf.RoundToInt(standard * (secondary ? 1.08f : 1.2f)) : standard;
 
-    internal static void Configure(Theme theme, bool large)
+    // Migrated themes use the standard variants only to preserve Off sizes.
+    // HintRole is explicit because a standard 24-unit label can be body copy.
+    internal static void Configure(Theme theme, bool large, bool bodyLabels = false)
     {
-        theme.DefaultFontSize = Pixels(StoryTheme.BodySize, large);
+        theme.DefaultFontSize = large ? StoryTheme.LargeBodySize : StoryTheme.BodySize;
+        theme.SetTypeVariation(HintRole, "Label");
+        theme.SetFontSize("font_size", HintRole, large ? StoryTheme.LargeHintSize : StoryTheme.HintSize);
         foreach (int standard in LabelSizes)
         {
             var role = Role(standard);
             theme.SetTypeVariation(role, "Label");
-            theme.SetFontSize("font_size", role, Pixels(standard, large));
+            theme.SetFontSize("font_size", role, large && bodyLabels ? StoryTheme.LargeBodySize : Pixels(standard, large));
         }
     }
 

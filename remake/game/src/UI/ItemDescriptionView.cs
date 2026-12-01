@@ -35,7 +35,7 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
         AddThemeConstantOverride("separation", 0);
         _body.AddThemeConstantOverride("separation", 8);
         Body.ThemeTypeVariation = ReadingSize.Role(BodySize);
-        _hint.ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize);
+        _hint.ThemeTypeVariation = ReadingSize.HintRole;
         AddChild(_scroll); _scroll.AddChild(_body); _body.AddChild(Body);
         AddChild(_hintSlot); _hintSlot.AddChild(_hint);
         _hint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

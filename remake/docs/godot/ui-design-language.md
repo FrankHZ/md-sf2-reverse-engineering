@@ -84,40 +84,40 @@ or IME admission follows from these layouts.
 
 ### Gameplay typography
 
-Use these standard sizes for the bundled font on the native 1920×1080 canvas.
-Presenters with large text support adapt these roles as described below.
+The target for every implemented scene is two semantic sizes on the logical gameplay canvas.
+Large text On uses these sizes in migrated views.
 
-| Size | What the player reads | Examples |
+| Role | Size | What the player reads |
 | --- | --- | --- |
-| Body · 30px | Game information, choices, and the consequences of a choice | Dialogue, menu and section labels, unit names and vitals, item and spell descriptions, prices, party gold, member kills and defeats, round and land effect |
-| Hint · 24px | Help with operating the current screen | Button bindings, mouse gestures, paging and scrolling instructions |
+| Body | 36 | Dialogue, choices and command captions, headings, names, class, vitals, status, prices, accounting, descriptions, refusals and consequences |
+| Hint | 29 | Bindings, gestures, paging, scrolling and other operation instructions |
 
-Use the existing light body color (`f4f5fc`). Keep menu rows at least 64px tall and allow wrapped choices to grow. Give a section heading its own line and spacing. Use alignment to associate labels with values,
-and use the existing focus marker, border and explicit status text for selection, danger or
-refusal. Keep the title screen's artwork. For a long localized or custom name, try wrapping
-and widening its column before considering a measured fit exception.
-
-The round and land-effect panels use the body size with equal margins and row dimensions. The
-[shared battle status card](battle-ui-composition.md#readable-battle-status-cards) uses 30px for
-names, class and level, and HP/MP labels and values. The name can wrap above the class and level.
-The two gauges share aligned label and value columns. Other screens still have local sizes,
-including compact command captions. Update those with their owning screen and verify fit in
-English and Chinese.
+Use the existing light body color (`f4f5fc`). Give headings their own line and spacing.
+Use alignment to associate labels with values and the existing focus marker, border and explicit
+status text for selection, danger or refusal. Keep the title artwork. Use wrapping, column width,
+row height and the existing scroll regions for long text.
 
 ### Large text mode
 
-**Settings → Display & text → Large text mode** defaults to On. Turning it Off restores
-standard type and spacing. With large text enabled, 30px body type becomes 36px and a 24px
-command caption becomes 29px. Secondary battle information grows more gently to leave room
-for the board. Each presenter uses the space available to its content.
+**Settings → Display & text → Large text mode** defaults to On. Off remains available during
+migration and uses each presenter's existing standard sizes. For example, the common body and
+hint sizes are 30 and 24 in that mode. Retiring Off is the last step, after all implemented
+scenes use the two roles and the user reviews the result.
 
-| Presenter | Response to Larger |
-| --- | --- |
-| World dialogue | Use the spare space inside the reading frame for larger body text, hints and 4 more design units between lines. Keep the speaker avoidance, portrait reservation and existing content-driven height and scrolling. A short page uses the same outer rectangle at both sizes. |
-| Battle decisions and HUD | Keep the card, four commands and reader in one column beside the board. Let measured vitals determine card height. A one-line caption fits the existing 80px hit row with its original icon. Allow wrapped captions to request more height. Increase round, land effect and footer text more gently. Check both column positions and the protected subject when measuring longer names or values. |
-| Members and inventory | Give the name, item list and adjacent description more width from the sheet's side margins. Reserve enough space for the member counter and all four slot targets. Use some row padding for type while retaining room for the icon and wrapped names. Keep the reader, accounting and footer in their own regions. |
-| Settings | Enlarge type inside the centered settings panel. Let the existing button style and text determine row height. The scrollable list gives up space before the fixed details and footer actions do. |
-| Shop, Church and other service lists | Proposed for follow-up. Measure rows against their labels, prices and actual targets. Wrap or grow the row where the text requires it, retain the provider's visible space and use the existing list scroller. |
+The [#2457 coverage agreement](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2457)
+uses High rigor because shared presenters couple glyph layout, scrolling, focus and hit regions.
+The current slice covers Shop, Church, Caravan, field commands and member inventory/preparation.
+`ReadingSize` and `StoryTheme` apply the roles to those themes. The field member sheet opts in
+independently of the battle instance. A command caption or class name remains body even if its
+Off size is 24. In the services, choices wrap and grow inside their existing reading areas and
+footer hints keep a separate allocation. A Church refusal or Save explanation uses body
+above the operation hint. The member sheet keeps its accounting, slots and footer accessible.
+
+The [scene inventory](ui-scene-review.md#typography-coverage-2457) identifies the remaining
+entry, field chrome, host and battle passes. Current battle caption and secondary multipliers
+belong to those pending presenters. Per-screen multipliers and fallback shrinkage have no place
+in the two-role target. Artwork, visible fallback paths and diagnostics have explicit inventory
+entries. Center placement and high-resolution anchoring have separate decisions.
 
 Use the caller's existing viewport and the window owner's single fit. At 1600×900 a 36px
 body on the 1920×1080 gameplay canvas occupies about 30 physical pixels and a 96px world cell
@@ -220,9 +220,9 @@ owns the coordinated end of the portrait and text window.
 3. Preserve intentional source Search line boundaries and admitted translation/fallback notes.
    Do not collapse all newlines as a layout shortcut. [#1608](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1608)
    records the implemented Search correction.
-4. Never solve overflow by shrinking 30px body or 24px hints, clipping an unavailable reason,
-   truncating a price/HP number, or hiding the Back control. Existing bounded status-name ellipsis
-   is the documented exception, not a new general truncation policy.
+4. Keep the assigned size for long text. Give unavailable reasons, prices, HP and Back sufficient
+   space through wrapping and scrolling. The older bounded status-name ellipsis remains listed
+   with its battle owner for the coverage pass.
 
 Use the footer for the current action, its cost or its consequence; allow multiple lines when
 needed. Keep unavailable labels visible and explain a refusal when the player tries it. Rows
