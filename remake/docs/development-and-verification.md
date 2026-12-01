@@ -55,6 +55,11 @@ over older blanket gate and test-preservation recipes:
 
 - Add small unit tests of actual new-engine behavior, with independent expected values and meaningful
   state/configuration variation. A small session using real reducers is a useful unit boundary.
+- Default new features to lightweight behavior unit tests and a small end-to-end (E2E) path for the
+  changed production connection. Construct the minimum legal in-memory state for rule tests; avoid
+  loading a full private campaign just to exercise arithmetic, eligibility, AI choice or payment.
+  A private reader/GameSession traversal is an integration check even when hosted in `Engine.Tests`;
+  label and budget it accordingly rather than describing it as a lightweight unit test.
 - Reference comparisons, validation, probes, fixture drivers, planners, gates, reports, and test
   helpers are themselves verification. Use them directly when needed; do not add tests of those
   programs.
@@ -312,6 +317,29 @@ private/generated inputs, tools, `.godot/`, `bin/`, `obj/`, exports, and receipt
 ---
 
 ## Observation and Comparison Planning
+
+### Minimum sufficient feature acceptance
+
+Use rule tests for meaningful state/flag/resource boundaries, a bounded real reader/session check
+when content composition changes, and small native E2E checks for the new adapter connection and
+return to ordinary input. Reuse unchanged evidence. Do not repeat the same combinations at all three
+levels, or expand a chapter into enemy × language × viewport × flag native scenarios by default.
+Choose those additional dimensions only for an affected behavior or an observed failure.
+
+Prefer one short consumer chain over separate launches for each assertion. Persistence legitimately
+needs a new process: product Save → terminate → cold Continue → next ordinary action. Chain battle
+and field saves when both changed; a managed roundtrip does not replace this specific product claim.
+Long source scenes may need a longer bounded run, but do not justify replaying the surrounding
+campaign or repeating unchanged town/service coverage.
+
+Check the actual observation API signatures, legal input owner, release barrier and exit route before
+launch. Stop on the first observation failure and retain the failed check separately from successful
+gameplay observations. Repeated driver repairs require narrowing or replacing the method, not
+automatic use of another launch allowance. Retain completed suite failures and rerun only affected
+nodes after correction unless changed dependencies require more. This does not waive applicable
+planner/CI gates or turn a missing required observation into a pass.
+
+### Collection cost
 
 Before a large or expanded capture/comparison, apply the
 [scale-planning owner](../../docs/operations/bounded-inspection-and-review.md#plan-before-scaling):

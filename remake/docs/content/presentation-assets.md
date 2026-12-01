@@ -11,6 +11,79 @@ current four-role coverage, and supported daily image/audio workflows. Use the t
 for active runtime bindings, and the [asset inventory](asset-inventory.md) to trace source,
 prepared library and historical `derived/issue2xxx` package provenance.
 
+## Campaign package storage
+
+**Confirmed:** the current representation mixes embedded assets and external members. The
+[asset reader](../../src/Sf2.Remake.Content/Scenarios/ExplorationAssetReader.cs) accepts both base64
+`pcm16` and `runtimeWav`; the latter resolves a package-local WAV while preserving command/timer,
+sample format, loop and PCM identity checks. The
+[existing audio mount](../../../src/sf2tool/remake_private_package.py) uses that external route.
+The [raster encoder](../../../src/sf2tool/remake_hd_actors.py) embeds base64 **PNG**, not uncompressed
+RGBA. The [battle scene reader](../../src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs)
+currently reads each document's own `rasters` and optional `hdRasters` banks.
+
+### Bounded Battle30 candidate diagnosis
+
+**Confirmed, candidate only:** the 2026-12-01 read-only comparison used the accepted rain-return
+predecessor from [#2579](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579) and the
+unselected Battle30 candidate generated at
+[`2c644b8f`](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/2c644b8fd8f92095560c9f671e87527bca72490e).
+These measurements do not change the [formal selection](metadata/selection.json), claim acceptance
+of that implementation, or establish a universal per-chapter budget. Bytes below are decimal;
+JSON subtree measurements use compact UTF-8 serialization and are not additive file offsets.
+
+| Quantity | Observed bytes | Interpretation |
+| --- | ---: | --- |
+| Complete predecessor / candidate | 411,500,096 / 419,600,538 | Net package growth 8,100,442, not 100 MB of new story |
+| Candidate `world.json` / growth | 102,418,244 / 468,867 | Whole retained world is rewritten when a few fields change |
+| World audio subtree | 75,651,688 | 84 unchanged inline cues occupy 75,641,751; 41 external WAV rows are small references |
+| Inline PCM encoding / decoded payload | 75,621,600 / 56,716,116 | Base64 expansion; all 84 rows equal the predecessor, no identical PCM strings among them |
+| World map/sprite/portrait presentation | 14,465,376 / 4,485,940 / 1,437,436 | Already prepared imagery and associated bindings across the campaign |
+| World gameplay maps / programs / texts | 2,613,260 / 2,239,317 / 267,658 | Gameplay structure and story are a small part of the world file |
+| New Battle30 scene document | 7,045,828 | Contains shared banks and actor descriptions, not all new art |
+| Scene Original rasters identical to Battle29 / unchanged HD bank | 2,615,940 / 3,231,783 | 1,451 identical Original entries; roughly 5.85 MB of repeated bank objects |
+| Scene new/different Original rasters | 66,436 | 15 entries, distinct from the repeated banks |
+| New lightning WAV / catalog growth / encounter inputs | 566,672 / 8,583 / 10,492 | Remaining additions outside world and scene |
+
+The pilot and fresh candidate share 190 unchanged file identities totaling 309,306,353 bytes.
+Fresh generation adds 110,294,185 independent file bytes: the **whole** world, scene, catalog and
+new lightning WAV. This is reproduction storage, not chapter content growth. Within the
+world, exact equality also finds 4,524,824 repeated base64 raster characters; this is an encoded
+payload duplication measure, not a prediction of safely removable bytes or runtime memory savings.
+
+To reproduce without exporting assets, pass explicit read-only predecessor/candidate directories.
+Inventory relative member sizes and added/changed-member deltas; parse one world at a time and
+measure its `world` and `world.presentation` fields with
+`len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))`.
+Compare the inline audio rows directly, count base64 length and decoded length, and compare the
+two scene dictionaries by key/value equality. Record only scalar counts/sizes and equality results.
+Use file identity/link counts for temporary sharing; do not introduce payload hashes solely for
+this audit. No game launch, image/audio export, screenshot or new capture is needed.
+
+### Reuse direction and acceptance boundary
+
+**Inferred design direction, not implemented by this audit:** first move retained inline PCM through
+the existing external WAV route, preserving the decoded bytes and every command/timer, loop,
+`modernEndStep` and default binding. This removes large audio payloads from repeated world rewrites
+and avoids base64 overhead; it does not eliminate the underlying audio or promise lower steady-state
+runtime memory, since the current reader still loads PCM. No recapture, lossy conversion or new audio
+codec is required for this direction.
+
+Shared scene banks are a separate bounded format/reader decision: reference immutable common
+resources while keeping encounter-specific actors, programs and new rasters local. Preserve Original/
+HD fallback, palette/context identity and all consumers. Do not merely delete donor entries or
+assume equal pixels have interchangeable semantics. Low image resolution is not the problem shown
+here; embedding the same bank in successive scene documents is. Keep this optimization separate from
+the active story implementation and prove a representative real reader/scene consumer before rollout.
+No general asset database, caching framework or new registry is implied.
+
+Use [package-growth accounting](../../../docs/operations/bounded-inspection-and-review.md#package-growth-and-temporary-copies)
+for logical versus temporary storage and the
+[minimum feature checks](../development-and-verification.md#minimum-sufficient-feature-acceptance)
+for rule tests, content integration and small E2E acceptance. Raising a temporary budget is not
+evidence that these repeated representations are efficient. Reader equivalence, actual runtime
+savings and migration of existing packages remain **Unknown** until separately implemented/observed.
+
 ## Controlled opening scene package (#2250)
 
 The successor ordinary-start selection is documented in [four-scene startup](#four-scene-startup-package-2252).
