@@ -215,9 +215,27 @@ booleans, UTF-8 BOM and fresh defaults. It rejected five malformed legacy value 
 member, an unknown top-level and binding member, a malformed duplicate value and format 2.
 
 The [production preview record](../godot/ui-scene-review.md#fixed-reading-preview-2457)
-covers entry, field and battle labels and the outstanding System Menu clipping at the
-sampled client. Earlier dual-size results remain in the
+covers entry, field and battle labels, the earlier System Menu clipping and its verified
+correction. Earlier dual-size results remain in the
 [historical host record](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457).
+
+### Native System Menu overflow (#2457)
+
+Use the locked Debug adapter and [native desktop runner](../../tools/debug_desktop.py).
+Select the registered entry bank and catalog for the preview's return to title. Use Dummy
+audio, fresh external app data and an isolated save root with an `issue2457-` namespace.
+Set `SF2_HOST_UI_CASE=reading-system-overflow` and `SF2_HOST_UI_OUTPUT` to the receipt. Pass
+`--script res://probes/host_ui_observation.gd -- --system` to open the production F10 sample.
+
+The observer extends the authored field's Save and Load refusal with three copies of its
+own translated text. It reads the first renderer pre-draw and settled geometry at 1600×900,
+then repeats the measurement after resizing the open menu to 2560×1440. It checks both
+languages, measures complete refusal rows after mapped scrolling and wheel input, and checks
+the clipped Quit rectangle against an actual pointer click. Keyboard selection must scroll
+the selected button into view. A click inside the reading viewport opens Settings. Back
+restores System and ordinary Quit leaves the active session for the preview's title.
+Read the explicit native client, DPI, geometry and shutdown log alongside the receipt.
+[Earlier failure and corrected result](../godot/ui-scene-review.md#fixed-reading-preview-2457)
 
 ### Native Settings focus and GUI picking
 

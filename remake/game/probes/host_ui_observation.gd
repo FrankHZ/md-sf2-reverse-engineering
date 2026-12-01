@@ -705,6 +705,9 @@ func reading_run() -> void:
     var save_root := OS.get_environment("SF2_SAVE_ROOT")
     if output.is_empty() or not space.begins_with("issue2457-") or not save_root.is_absolute_path() or DisplayServer.get_name() == "headless":
         push_error("Reading observation needs a native client and a disposable #2457 namespace"); quit(2); return
+    if case_name == "reading-system-overflow":
+        await reading_system_preview()
+        return
     var directory := save_root.path_join(space)
     root.size = Vector2i(1920, 1080)
     host = load("res://Main.tscn").instantiate(); root.add_child(host)
@@ -736,3 +739,135 @@ func reading_run() -> void:
     await reading_input("down")
     write_report()
     await reading_input("confirm")
+
+func system_preview_geometry(phase: String) -> bool:
+    var title := find("SystemMenuTitle") as Label
+    var hint := find("SystemMenuHint") as Label
+    var panel := find("SystemMenuWindow") as PanelContainer
+    var reading := find("SystemMenuReading") as ScrollContainer
+    var client := DisplayServer.window_get_size(root.get_window_id())
+    var viewport := panel.get_viewport_rect()
+    var bar := reading.get_v_scroll_bar()
+    var fits := viewport.encloses(panel.get_global_rect()) and panel.size.y <= 920
+    fits = fits and panel.get_global_rect().encloses(title.get_global_rect()) \
+        and panel.get_global_rect().encloses(hint.get_global_rect()) \
+        and title.is_visible_in_tree() and hint.is_visible_in_tree() \
+        and not reading.get_global_rect().intersects(hint.get_global_rect()) \
+        and title.get_theme_font_size("font_size") == READING_NAV.BODY_SIZE \
+        and hint.get_theme_font_size("font_size") == READING_NAV.HINT_SIZE
+    samples.append({"label":phase,"client":[client.x,client.y],"dpi":DisplayServer.screen_get_dpi(root.current_screen),
+        "viewport":rect(viewport),"panel":rect(panel.get_global_rect()),"title":rect(title.get_global_rect()),
+        "hint":rect(hint.get_global_rect()),"reading":rect(reading.get_global_rect()),
+        "readingMinimum":reading.get_combined_minimum_size().y,"scrollMode":reading.vertical_scroll_mode,
+        "scrollRange":bar.max_value-bar.page,"scrollVisible":bar.visible,"fits":fits})
+    return fits and reading.clip_contents and reading.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO \
+        and bar.visible and bar.max_value > bar.page
+
+func system_preview_pointer(picture: Control, game_point: Vector2, button: MouseButton) -> void:
+    var viewport_size := host.get_viewport().get_visible_rect().size
+    var at := root.get_stretch_transform() * picture.get_global_transform_with_canvas() * (game_point * picture.size / viewport_size)
+    for pressed in [true, false]:
+        var event := InputEventMouseButton.new()
+        event.button_index = button; event.position = at; event.global_position = at; event.pressed = pressed
+        Input.parse_input_event(event)
+        await frames()
+
+func system_preview_controls(picture: Control, locale: String) -> void:
+    var reading := find("SystemMenuReading") as ScrollContainer
+    var clip := reading.get_global_rect()
+    var bar := reading.get_v_scroll_bar()
+    var right_before := reading.scroll_vertical
+    await key(KEY_RIGHT)
+    check(reading.scroll_vertical > right_before, locale + " Right scrolls the reading viewport")
+    for attempt in 20:
+        if reading.scroll_vertical == 0: break
+        await key(KEY_LEFT)
+    check(reading.scroll_vertical == 0, locale + " Left returns to the first refusal")
+    for name_ in ["ReasonSave", "ReasonLoad"]:
+        var reason := find(name_) as Label
+        var before := reading.scroll_vertical
+        for attempt in 20:
+            if reason.get_global_rect().end.y <= clip.end.y or reading.scroll_vertical >= bar.max_value - bar.page: break
+            await system_preview_pointer(picture, clip.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
+        var bounds := reason.get_global_rect()
+        check(reason.is_visible_in_tree() and reason.get_line_count() >= 4 and reason.get_line_count() == reason.get_visible_line_count()
+            and reason.get_theme_font_size("font_size") == READING_NAV.BODY_SIZE and clip.grow(1).encloses(bounds),
+            locale + " reads every line of " + name_)
+        samples.append({"label":locale+"-"+name_,"lines":reason.get_line_count(),"bounds":rect(bounds),"scroll":reading.scroll_vertical})
+        if name_ == "ReasonLoad": check(reading.scroll_vertical > before, locale + " wheel reaches the lower refusal")
+    var quit_button := find("SystemQuit") as Button
+    var below := Rect2(Vector2(clip.position.x, clip.end.y), Vector2(clip.size.x, reading.get_viewport_rect().end.y - clip.end.y))
+    var clipped := quit_button.get_global_rect().intersection(below)
+    for attempt in 20:
+        if clipped.has_area() or reading.scroll_vertical >= bar.max_value - bar.page: break
+        await system_preview_pointer(picture, clip.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
+        clipped = quit_button.get_global_rect().intersection(below)
+    check(clipped.has_area(), locale + " finds an off-clip portion of the Quit button")
+    if clipped.has_area():
+        await system_preview_pointer(picture, clipped.get_center(), MOUSE_BUTTON_LEFT)
+        check(slots().is_empty() and selected_menu() == "Settings", locale + " clipped Quit does not pick")
+    await key(KEY_UP)
+    check(selected_menu() == "Quit" and clip.grow(1).encloses(quit_button.get_global_rect()),
+        locale + " keyboard selection scrolls Quit into view")
+    await key(KEY_DOWN)
+    var settings_button := find("SystemSettings") as Button
+    check(selected_menu() == "Settings" and clip.grow(1).encloses(settings_button.get_global_rect()),
+        locale + " keyboard selection scrolls Settings into view")
+    await system_preview_pointer(picture, settings_button.get_global_rect().intersection(clip).get_center(), MOUSE_BUTTON_LEFT)
+    check(settings().get("page") == "Root", locale + " visible Settings row accepts the click")
+    await key(KEY_X)
+    check(find("SettingsView") == null and selected_menu() == "Settings", locale + " Settings Back restores System")
+    check(system_preview_geometry(locale+"-after-settings"), locale + " title and hint stay in bounds after Settings")
+
+func reading_system_preview() -> void:
+    # Extend the real authored field refusal with the locale's own copy.
+    for path in ["res://localization/en.po", "res://localization/zh_CN.po"]:
+        var catalog := load(path) as Translation
+        var copy := str(catalog.get_message("save.error.busy"))
+        catalog.add_message("save.error.busy", (copy + "\n").repeat(3).strip_edges())
+    var demo: Node = load("res://probes/previews/DesignPreview.tscn").instantiate()
+    var first := {"phase":"open-zh-first-draw","client":Vector2i(1600,900),"checked":false}
+    var draw := func() -> void:
+        if first.checked or host == null or DisplayServer.window_get_size(root.get_window_id()) != first.client: return
+        var hint := find("SystemMenuHint") as Label
+        if hint == null or not hint.is_visible_in_tree(): return
+        first.checked = true
+        check(system_preview_geometry(first.phase), first.phase + " panel, title, footer and reading fit")
+    root.size = first.client
+    RenderingServer.frame_pre_draw.connect(draw)
+    root.add_child(demo); root.grab_focus()
+    host = demo.get_node("ProductionViewport/GameRoot")
+    var picture := demo.get_node("ProductionPicture") as Control
+    if not await reading_wait(func(): return first.checked, "First native draw of the 1600×900 F10 sample"):
+        RenderingServer.frame_pre_draw.disconnect(draw); finish(); return
+    check(system_preview_geometry("open-zh-settled"), "1600×900 settled System geometry")
+    await system_preview_controls(picture, "zh-CN")
+    first.phase = "resize-zh-first-draw"; first.client = Vector2i(2560,1440); first.checked = false
+    root.size = first.client
+    if not await reading_wait(func(): return first.checked, "First draw after actual 2560×1440 resize"):
+        RenderingServer.frame_pre_draw.disconnect(draw); finish(); return
+    check(system_preview_geometry("resize-zh-settled"), "2560×1440 settled System geometry")
+    await key(KEY_X)
+    check(find("SystemMenuView") == null and state().get("canWaitAtInput",false), "Cancel restores the field")
+    await key(KEY_L)
+    var applied := observation(host,"ReadSettingsHostObservationJson")
+    check(applied.get("applied",{}).get("Language") == "en", "Preview switched to English")
+    first.phase = "open-en-first-draw"; first.checked = false
+    await key(KEY_F10)
+    if not await reading_wait(func(): return first.checked, "First native draw of the English System Menu"):
+        RenderingServer.frame_pre_draw.disconnect(draw); finish(); return
+    check(system_preview_geometry("open-en-settled"), "English settled System geometry")
+    await system_preview_controls(picture, "en")
+    RenderingServer.frame_pre_draw.disconnect(draw)
+    var peak := int(observation(host, "ReadEntryPreparationObservationJson").get("peakWorkingSet",0))
+    samples.append({"label":"working-set","bytes":peak})
+    check(peak > 0 and peak < 3 * 1024 * 1024 * 1024, "Native working set below 3 GiB")
+    await key(KEY_UP); await key(KEY_ENTER)
+    if await reading_slot("confirm-quit"):
+        await key(KEY_DOWN)
+        check(slots().get("selected") == 1, "Ordinary Quit selected")
+        await key(KEY_ENTER)
+        check(not is_instance_valid(host) or host.get_parent() == null, "Ordinary Quit releases the covered session in the preview")
+    demo.queue_free()
+    await frames()
+    finish()

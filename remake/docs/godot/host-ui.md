@@ -45,7 +45,9 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   reader while denying commands whose underlying boundary is busy.
 - **Regions & fields.** Journey contains Save, Load and Settings. Session contains New Game and
   Quit. Unavailable commands remain visible with their reasons. Long reasons and the pad
-  refusal can use the scroll region. The title and mapped footer stay outside it.
+  refusal use a bounded scroll region when they extend below the visible rows. The centered
+  panel reflows as labels wrap. The 36-unit title and 29-unit mapped footer stay outside the
+  scroll region.
 - **Actions.** Up/Down selects enabled rows. Left/Right and the wheel read long reasons. Confirm
   or a completed pointer click invokes the enabled row inside the reading viewport.
   [Save and Load](#access-by-caller) share the live save-offer gate. [Settings](#settings)
@@ -57,7 +59,8 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   or save validation exposes the reason on both Save and Load. The offer is evaluated against
   the current session. A paused picture or completed animation alone confers no eligibility.
 - **Status & evidence.** Implemented. **Confirmed** for bounded entry, refusal and return paths.
-  See [host cases](../verification/host.md#finite-host-menu-cases) and
+  See [native System Menu overflow](../verification/host.md#native-system-menu-overflow-2457),
+  [host cases](../verification/host.md#finite-host-menu-cases) and
   [#2554](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457).
   Enemy strategy and difficulty controls are **pending design** in [#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).
 

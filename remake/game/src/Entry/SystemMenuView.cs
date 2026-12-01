@@ -25,7 +25,9 @@ internal sealed partial class SystemMenuView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true);
         var shade = new ColorRect { Color = new("051225b8"), MouseFilter = MouseFilterEnum.Ignore };
         shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade);
-        _panel = new PanelContainer { Name = "SystemMenuWindow", MouseFilter = MouseFilterEnum.Ignore }; AddChild(_panel);
+        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(center); center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _panel = new PanelContainer { Name = "SystemMenuWindow", MouseFilter = MouseFilterEnum.Ignore }; center.AddChild(_panel);
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 8); _panel.AddChild(column);
         _title = new Label { Name = "SystemMenuTitle", HorizontalAlignment = HorizontalAlignment.Center };
@@ -66,8 +68,8 @@ internal sealed partial class SystemMenuView : Control
     private void Arrange()
     {
         _pointer.Suspend();
-        _panel.Size = new(Math.Min(800, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
-        _panel.Position = (Size - _panel.Size) / 2;
+        // Let the container shrink again after the footer wraps at the assigned width.
+        _panel.CustomMinimumSize = new(Math.Min(800, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
     }
 
     internal void Present(bool save, string saveReason, bool settings, bool newGame,

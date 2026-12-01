@@ -85,13 +85,29 @@ rows fit their pack without overlapping. Back retired the Member page and return
 The first preview exited 1 because the launch omitted the entry selection. With the registered
 entry selected, F1 showed Start at 36 and Confirm opened the Witch body and hint at 36/29.
 
-**Confirmed clipping.** The same native F10 sample mounted a visible System panel at
+**Earlier clipping.** The same native F10 sample mounted a visible System panel at
 (560, −241), 800×1562 in the 1920×1080 production viewport. Its 29-unit hint occupied
 (574, 1220), 772×89 on the first four renderer pre-draw samples and after layout settled.
 The System reading area expanded to 1380 units and its scroll bar was hidden. Settings and
 Back remained reachable in the observed route. The follow-up exited 1 on the five System
 containment checks. The point at which clipping began is **Unknown** because this launch
 has no exact geometry receipt from the earlier On build.
+
+**Confirmed correction.** An offline mount trace found vertical scrolling already set to Auto.
+The 29-unit hint wrapped into 32 lines at its initial width of one unit. Its temporary minimum
+raised the panel to 1562 units. After the hint rewrapped, the panel minimum fell to 182 while
+the manually sized panel stayed at 1562. System now uses the same centering container as
+Settings. The container lays out the panel again when the hint minimum falls.
+
+On native Windows at 192 DPI, the F10 panel stayed at (560, 80), 800×920 in a 1920×1080
+production viewport. The title, 692-unit reading region and 135-unit footer fit on the first
+render and after layout settled at 1600×900 and following the open-menu resize to 2560×1440.
+The observer read both complete refusal labels using the wheel and mapped directions.
+Each reason used six lines in Simplified Chinese and nine in English. Keyboard selection
+scrolled the current button into view. A click on a clipped part of Quit had no effect.
+A visible Settings click, Back and ordinary Quit followed the production route. All 39
+checks passed. Godot reported two ObjectDB instances at shutdown. Their identity is
+**Unknown**. [Native System Menu overflow method](../verification/host.md#native-system-menu-overflow-2457)
 
 ### UI size calibration
 
