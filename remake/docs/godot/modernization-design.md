@@ -1,33 +1,26 @@
 # Modernization Design
 
-> - **Player & designer L2 overview:** [UI, UX, and Modernization](../../../docs/design/synthesis/themes/ui-and-modernization.md) · [中文版](../../../docs/design/zh-CN/synthesis/themes/ui-and-modernization.md)
-> - **Visual language & scene owners:** [Shared Visual Language](ui-design-language.md) · [UI Scene Review](ui-scene-review.md) · [Host UI](host-ui.md) · [Input Remapping](input-remapping.md) · [Historical baseline records](../evidence/modernization-design-records.md)
+This page owns the proposed local services and System Menu battle overview. The
+[functional UI index](ui-scene-review.md#ui-function-index) leads to current page specifications
+and evidence. For the design direction, see the bilingual L2 overview in
+[English](../../../docs/design/synthesis/themes/ui-and-modernization.md) or
+[Simplified Chinese](../../../docs/design/zh-CN/synthesis/themes/ui-and-modernization.md).
 
-This technical owner tracks the status and design boundaries of remake modernizations across
-exploration, battle, guidance, pacing, and proposed convenience features. Every item below keeps
-**implemented accepted behavior**, **unimplemented proposals**, and **open defects / human review**
-strictly separate against accepted `main` (connected campaign playable through Battle26 and first
-drought-state Pacalon; see [Capability Status](../capability-status.md#campaign-feature-trace)).
+<a id="current-status-matrix-implemented-vs-proposed-vs-open"></a>
 
-## Current Status Matrix (Implemented vs. Proposed vs. Open)
+## Current modernization
 
-| Feature or proposal | Status on accepted `main` | Authoritative owner & explicit boundary |
-| --- | --- | --- |
-| **Optional objective text & pickup glints (`#1578`, `#2024`)** | **Implemented (text pre-boarding; glints separate)** | [Objective Guidance](objective-guidance.md) · [Section below](#optional-objective-and-destination-guidance-1578). Shared `Modern guidance` toggle (default On): **objective text** covers New Game through ship boarding (`#2436` post-boarding text is **open / not implemented**); **pickup glints** query `QueryUnclaimedFieldItems` independently per map under collection/area/occlusion rules (not gated by boarding; not every later pickup individually observed). |
-| **Held acceleration (`#1619`, `#2168`)** | **Implemented (exploration & battle)** | [Section below](#held-15-acceleration-1619) · [Presentation](presentation.md#held-exploration-acceleration-1619-a) · [Host UI](host-ui.md#implemented-composition-and-return). `Shift` hold at `1.5×`–`3×` (default `1.5×`); subjective comfort remains **Unknown**. |
-| **Fixed reading roles (`#2457`)** | **Implemented** | Body uses 36 and operation hints use 29 across production UI, including Shop and Church. Presenters retain their own wrap and scroll regions. [Shared Visual Language](ui-design-language.md#large-text-mode) |
-| **Global dialogue segment skip (`#2405`, `#2438`)** | **Implemented (field, battle story, outcomes)** | [Dialogue Skip Design](../application/dialogue-skip-design.md). Mapped `Cancel` (`Esc`) finishes active scripted dialogue segments while preserving explicit choices, services, battle receipts, and independent opening/Witch entry. |
-| **Read-only battle inspection & on-demand Map (`#1633`)** | **Implemented** | [Battle UI Composition](battle-ui-composition.md) · [Presentation](presentation.md#battle-inspection-and-on-demand-map-1633). Reached via Movement Cancel → Free Inspection → empty tile → Map. Distinct from `#1543`'s unimplemented System Menu schematic proposal. |
-| **Three-bus Audio & Original/HD mode (`#2361`, `#1699`)** | **Implemented (partial HD rollout)** | [Art, Audio & Original/HD Experience](../../../docs/design/synthesis/themes/art-and-audio.md) · [Asset Production Guide](../content/asset-production-guide.md). Human visual/listening acceptance remains **Unknown**. |
-| **Near-town remote services (`#1543`)** | **Proposed (unimplemented)** | [Section below](#local-services-and-battle-overview-1543) · [Recommended town access](#recommended-town-access). Awaiting product choice. |
-| **System Menu battle overview schematic (`#1543`)** | **Proposed (unimplemented)** | [Read-only battle overview](#read-only-battle-overview). Separate from already-implemented Free Inspection Map (`#1633`). |
-| **Post-boarding objective guidance (`#2436`)** | **Proposed / open** | Extend `#1578` text guidance from boarding through Battle26 / Pacalon. Not yet implemented. |
-| **Disable battle close-up animations (`#2439`)** | **Proposed / open** | Optional setting to skip battle close-up animations while retaining result feedback and full settlement. Not yet implemented. |
-| **Starting unified item depot (`#2403`)** | **Proposed / open** | Early item storage before post-Taros Caravan (`Battle18`). Not yet implemented. |
-| **Enemy strategy / difficulty settings (`#2404`)** | **Proposed / open** | New Game and System Menu difficulty / enemy strategy options. Not yet implemented. |
-| **Open UI, viewport, rendering & story defects** | **Open (do not treat as resolved)** | `#2434` (near-4K maximized top-right Menu button hit mismatch), `#2440` (paused exploration resize redraw), `#2437` (Map6 NPC dynamic roof-tile occlusion), `#2442` (Ribble post-mayor event-table switching), and `#2406` (voyage pacing/camera human visual review still open). |
+The selected campaign reaches the Map0 north gate after Battle29, with a route south into the
+Tristan caves. [Campaign coverage](../capability-status.md#campaign-feature-trace) ·
+[Selected campaign and language pair](../application/battle29-mitula-exterior.md#formal-selected-pair)
 
----
+[Gameplay aids](host-ui.md#gameplay-aids) includes the implemented
+[Battle animations setting](battle-ui-composition.md#battle-animations-setting-2439).
+The [shared visual language](ui-design-language.md) supplies the reading, layout and input rules.
+Current [dialogue skip](presentation.md#scripted-skip-and-input-handoff),
+[battlefield inspection](battle-ui-composition.md#read-only-inspection-and-the-member-view), and
+[audio and graphics choices](../../../docs/design/synthesis/themes/art-and-audio.md) are documented
+with their respective constraints.
 
 ## Local services and battle overview (#1543)
 
@@ -110,76 +103,32 @@ rather than shrinking the 96px world cells for a permanent corner minimap.
 
 ## Optional objective and destination guidance (#1578)
 
-**Implemented: objective text covers pre-boarding main story (`#1578`, `#1710`, `#2072`;
-post-boarding text tracked under `#2436`); field pickup glints (`#2024`, `#2062`) share the same
-toggle via a separate per-map query.**
-
-Modern guidance renders one passive, non-focusable text panel with two short paragraphs (current
-objective and next step) during ordinary field control and while the root gameplay menu owns input.
-It obeys the **Settings → Gameplay aids → Modern guidance** preference (default On, including older
-preference files without the key) and collapses whenever dialogue, automatic scenes, services,
-battle, or other host windows own input. The same preference independently enables field
-[pickup glints](objective-guidance.md#field-pickup-glints) (`ExplorationSessionView` queries
-`QueryUnclaimedFieldItems` separately from objective-text rules, applying map placement, receipt
-flag, traversal-area, and foreground/roof occlusion rules during open field control without a
-pre-boarding cutoff; shared mechanism eligibility does not claim every later pickup was individually
-observed).
-
-- **Historical evolution:** The early `#1705` pilot included world entrance markers; `#1710`
-  established the independent text panel; `#2072` retired destination circles/markers and per-map
-  coordinate bindings in favor of pure text precision.
-- **Objective-text disclosure rule:** `GameSession.QueryFieldGuidance` reads only reached story
-  flags, admitted map/setup, and optional area/companion predicates without mutating clocks, RNG,
-  flags, or saves. Text stays strictly within story-disclosed knowledge, honors custom protagonist
-  names, and clears immediately at ship boarding (`F74`/`F700`).
-- **Coverage & open work:** Accepted objective-text coverage covers New Game through boarding
-  ([Objective Guidance](objective-guidance.md)). Extending objective text from boarding through
-  Battle26 and Pacalon is an **open implementation request** (`#2436`); human review of default-on
-  wording and usefulness remains with `#1578` / `#1456`.
-
----
+**Modern guidance** shows the current disclosed goal and next step during supported exploration
+before and after the voyage, through the selected northern boundary. It also controls pickup
+glints, which use their own visibility rules.
+[Objective and pickup guidance](objective-guidance.md) ·
+[Earlier panel and preference observations](../evidence/field-program-verification-records.md#pre-voyage-panel-and-preference-records)
 
 ## Held 1.5× acceleration (#1619)
 
-**Implemented and accepted in both exploration and battle (`#1619` Stages A/B/C and `#2168`).**
+<a id="behavioral-contract-current-accepted-implementation"></a>
 
-Holding `Accelerate` (default keyboard `Shift` on either side; gamepad unbound by default and
-optionally bindable in Settings) applies the selected **Settings → Gameplay aids → Hold speed**
-multiplier (`1.5×` / `2×` / `2.5×` / `3×`, default `1.5×`) while held and restores `1×`
-immediately on release.
+The applied **Hold speed** setting paces eligible automatic opening, exploration and battle
+playback while Accelerate is held. Dialogue reveal and routine battle messages have their own
+controls.
+[Host preference and defaults](host-ui.md#gameplay-aids) ·
+[Opening input and playback](presentation.md#pre-title-opening) ·
+[Battle Speed](host-ui.md#battle-speed)
 
-### Behavioral contract (current accepted implementation)
-
-| Domain | Accepted behavior and boundary |
-| --- | --- |
-| **Exploration & autonomous scripts** | Feeds `wallDelta × rate` into the existing 60 Hz clock (capped at 4 steps/callback; excess host time dropped, never compensating bursts). Player, NPCs, followers, animations, and autonomous script waits/camera/fades scale together so the player never outruns the world clock. |
-| **Battle** | One scaled 60 Hz parent budget routes player/automatic board movement, appearances, attack/spell/HEAL/death/status scenes, round programs, and automatic continuation while keeping turn legality, AI, ranges, and costs in Application/Domain. |
-| **Reading, choices & menus** | Ordinary dialogue, input-waiting/overflowing reading (`FieldTextPhase.Input` or panel `MoreBelow`), choice polls, Confirm/Cancel/shortcuts, services, and menu/target/inspection navigation stay `1×`. **Accepted automatic-opening exception (`AutomaticOpeningPlayback`):** during eligible non-input, non-overflowing pre-title opening playback (`IsOpeningSequence`), text reveal scales with `gameplayDelta`. Holding `Shift` never confirms a choice, skips text, or submits a movement command on its own. |
-| **Audio** | Sample rate, pitch, and music playback speed stay unchanged; finite music/cue completions remain real (never synthetically finished). |
-| **Input & safety guards** | Uses a dedicated acceleration release latch; disarms synchronously on modals, menus, focus loss, hide, ordinary field map transfers (`fieldChanged && !IsOpeningSequence`), field↔battle handoff, Save/Continue (always starts `1×`), and active entry/dialogue skip; requires fresh press after disarming. Pre-title opening playback retains held acceleration across its own internal scene-map loads. |
-
-- **Distinct from Message Speed:** Original battle Speed presets (`0`–`3` in Options → Speed, mapped
-  to modern reveal rates 15/30/60 cps and Instant, plus optional ordinary hit/coin message
-  filtering) remain a separate control ([Battle Speed](presentation.md#battle-speed-and-selective-messages-1650))
-  and are never rewritten by held acceleration.
-- **Determinism note:** Acceleration adds no extra RNG draws per action, but equal real-time hold
-  durations advance more logical steps and NPC opportunities, so seeds/collisions can legitimately
-  differ across different wall-clock holds.
-- **Accepted verification owners:** [Presentation acceleration records](../evidence/presentation-agreement-records.md#held-acceleration-agreements-1619-a-and-1619-bc),
-  [Field exploration rate acceptance](../verification/field-programs.md#held-exploration-rate-1619-a),
-  [Battle rate acceptance](../verification/host.md#held-battle-rate-1619-bc), and
-  [Host preferences transaction](host-ui.md#implemented-composition-and-return). Pre-implementation
-  source baseline (`a480804e`), slice plan, and pilot budgets are archived in
-  [Modernization Design Historical Records](../evidence/modernization-design-records.md#1619-pre-implementation-baseline-staged-plan-and-pilot-budget-a480804e).
-  Subjective comfort, original hardware timing, all-device drivers, and unrelated shutdown warnings
-  remain **Unknown**.
-
----
+[Current Hold speed checks](../verification/host.md#hold-speed-preference-2168) ·
+[Exploration observations](../verification/field-programs.md#held-exploration-rate-1619-a) ·
+[Battle observations](../verification/host.md#held-battle-rate-1619-bc) ·
+[Accepted acceleration agreements](../evidence/presentation-agreement-records.md#held-acceleration-agreements-1619-a-and-1619-bc) ·
+[Historical source baseline, staged plan and pilot budget](../evidence/modernization-design-records.md#1619-pre-implementation-baseline-staged-plan-and-pilot-budget-a480804e)
 
 ## Verification boundary
 
-Documentation-only updates to this page use direct link/anchor, diff, and committed-plan/CI checks
-and establish **no** new runtime acceptance. Each implemented feature retains its own linked
-verification owner above; unimplemented proposals (`#1543`, `#2436`, `#2439`, `#2403`, `#2404`) and
-open defects (`#2434`, `#2440`, `#2437`, `#2442`, `#2406`) require their own scoped code and
-acceptance slices before being described as implemented or resolved.
+The page specifications and their linked records define the observed boundaries. Human reading
+comfort, physical devices and original hardware timing remain **Unknown** beyond those checks.
+The [historical design records](../evidence/modernization-design-records.md) preserve the earlier
+service and acceleration baselines.

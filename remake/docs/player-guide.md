@@ -3,22 +3,18 @@
 > - **Language / 语言：** English | [简体中文](player-guide.zh-CN.md)
 > - **Setup & launch steps:** [Quickstart Guide](quickstart.md) ([中文上手指南](quickstart.zh-CN.md))
 
-This guide documents **currently implemented** controls, menus, town services, save rules, and
-modern conveniences in the remake. Planned features not yet implemented (such as New Game enemy
-AI/difficulty choices or early pre-Caravan item storage) are intentionally excluded.
+This guide covers the controls and menus you need to start, play, and save your journey.
 
 ## Current Playable Scope & Starting a New Game
 
-- **Connected campaign frontier:** The full private campaign has **no hard pre-voyage demo
-  wall**; ordinary play currently runs from New Game through **Battle26, first drought-state
-  Pacalon town and castle, and Map71 departure**. `Battle27`, Tristan, Mitula, restored rain, and
-  later chapters are not yet playable (see
-  [Capability Status](capability-status.md#campaign-feature-trace)).
-- **New Game flow:** From Title → **Witch** → **New Game**, pick an empty (or confirmed
-  overwrite) save slot, enter the protagonist's name (up to 7 valid ASCII characters; leaving it
-  blank keeps the default name), and confirm **Start**. The initial save is written before
-  gameplay begins. Currently, New Game configures only the protagonist's name—there are no
-  difficulty or enemy-strategy toggles in the menu.
+- The current private campaign takes you through **Battle29 to the Map0 north gate**, with a
+  route south back into the Tristan caves.
+  [Campaign coverage](capability-status.md#campaign-feature-trace)
+- From Title, enter the Witch's menu and choose **New Game**. Choose an empty slot or an
+  eligible overwrite destination. At the name page, use the keyboard to enter up to seven
+  supported ASCII characters or leave it blank for the default. Choose **Use name**, review
+  the destination, then select **Start and save**. Play begins after the first save succeeds.
+  [New Game screens](godot/presentation.md#new-game-setup)
 
 ---
 
@@ -46,12 +42,11 @@ row).
 
 ### Important input distinctions
 
-- **Menu (`Escape`) vs. Field Action Menu (`X`):** On fresh default bindings, `Escape` is shared
+- **System Menu (`Escape`) and Adventure (`X`).** On fresh default bindings, `Escape` is shared
   between **System Menu** and **Cancel**, while `X` (and Pad East) is Cancel-only. At settled
   field movement with no submenu open, pressing `Escape` (or `Start`) opens the **System Menu**,
-  whereas pressing `X` (or Pad East) opens the **Field Action Menu** (Member / Magic / Item /
-  Search). Inside any open submenu or shop/church/Caravan page, `Escape` returns one step back
-  first.
+  whereas pressing `X` (or Pad East) opens **Adventure** (Member / Magic / Item / Search). If a submenu or service page is
+  open, `Escape` first performs that page's Back action.
 - **Hold-to-move vs. single-step targeting:** Holding a direction walks continuously in the field,
   moves continuously across your cyan range in battle (repeating on tile arrival), and repeats
   across ordinary battle command menus and Free Inspection (at a short repeat interval). When
@@ -69,119 +64,103 @@ row).
 
 ### Exploration & Field Menu
 
-- Hold a direction to walk; face an NPC and press **Confirm** to talk.
-- Press **Cancel-only** (`X` / Pad East) on open ground for **Member / Magic / Item / Search**
-  (or press `E` to jump straight to **Member / Party Status**).
-- **Search** checks the tile you are facing for chests, ground pickups, bookshelves, signs, and
-  statues.
-- In field, shop, and service panels, **Up/Down** picks a row and **Left/Right** (or mouse wheel)
-  scrolls long descriptions or item lists.
+- Face someone and press **Confirm** to talk. Confirm also advances dialogue. In eligible
+  scripted dialogue, **Cancel** finishes the segment and stops when a choice or service needs
+  your input. [Dialogue and skip](godot/presentation.md#shared-story-dialogue-agreement)
+- On open ground, use `X` / Pad East for **Member**, **Magic**, **Item**, and **Search**.
+  **Search** checks the tile you face. Use `E` or Right Stick → for Member directly.
+  [Exploration and Search](godot/field-and-shop.md#exploration-controls)
 
 ### Party Status & Prepare
 
-- Displays every joined ally (including fallen members, who still keep inventory access), their
-  portrait, stats, learned spells, 4-slot pack, kills/defeats, and party gold.
-- Choose **Prepare** on a member for **Equip**, **Give** (supports exchanging with a full 4-slot
-  pack), **Use**, **Magic**, and **Drop**.
-- **Original SF2 field rules preserved:** `HEAL` and ordinary HP consumables (`Medical Herb`,
-  `Healing Seed`, `Healing Drop`) have no HP effect on the field (the menu explains this without
-  spending MP or the item). `Antidote`, `Fairy Powder`, and learned `DETOX` cure eligible field
-  statuses; permanent growth items work in Field/Caravan; `EGRESS` returns to your active Church
-  town from supported overworld maps.
+In **Member**, browse joined allies. Choose **Prepare** on a member to manage equipment and
+items or use eligible field magic. Read the reason shown if an action is unavailable.
+[Member and Prepare](godot/field-and-shop.md#field-member-entry)
 
 ### Shops, Church & Caravan
 
-- **Shops:** **Buy**, **Sell**, **Repair** (fixes cracked rings/staves for gold), and **Deals**
-  (buy back sold or missed rare items). Every transaction previews your gold before final
-  confirmation.
-- **Church:** **Raise** fallen allies, **Cure** poison/paralysis/curse, **Promote** eligible
-  level-20+ base classes (regular or special-item promotion), and **Record** (saves the game and
-  updates your `EGRESS`/defeat return town only if you confirm Save—cancelling keeps your old
-  return town).
-- **Caravan:** Unlocked after defeating Taros (`Battle18`). Step onto a dry riverbed on the
-  overworld to drive across, or interact with the Caravan (and the Desktop/Floor World Caravan
-  NPCs) for **Join/Purge** (swap active 12-member battle formation with reserves), 64-slot
-  **Depot** storage, and supported **Item** actions. *(Story checks such as North Cliff inspect
-  joined members' packs only—items left in the Depot do not count as carried.)*
+- **Shop:** Check the quote before confirming a purchase, sale, or repair. Look in **Deals**
+  for eligible rare stock. [Shop services](godot/field-and-shop.md#shop-services)
+- **Church:** Choose **Raise**, **Cure**, or **Promote** for the services your party needs.
+  **Record** opens Save. Back from that Save flow returns to the field.
+  [Church services](godot/field-and-shop.md#church-services) ·
+  [Record and return](godot/field-and-shop.md#church-record-and-field-return)
+- **Caravan:** After Taros, interact with the Caravan to change your formation or use the
+  **Depot**. Take out any story item you need to carry before leaving.
+  [Caravan entry and services](application/caravan-services-design.md#caravan-entry-and-exit)
 
 ---
 
 ## Battle Controls & Undo Rules
 
-1. **Movement phase:** Move your acting unit inside the cyan range (hold directions to walk) and
-   press **Confirm** to pick a stop tile and open the vertical **Main** command list (Attack,
-   Magic, Item, Stay/Search).
-2. **Main Back vs. Movement Cancel vs. Target Back:**
-   - **Target Back** returns to the exact command, spell level, or item slot you selected without
-     spending MP or items.
-   - **Main Back** closes the action list and resumes **Movement** right at your preview stop so
-     you can immediately adjust position (if an in-battle Equip/Drop reduced your MOV so the stop
-     is out of range, Main Back cleanly walks you back to your turn origin while keeping your
-     equipment change).
-   - **Movement Cancel** undoes any provisional move back to your turn's starting tile and opens
-     **Free Inspection** (browse any tile to read terrain and unit stats/movement ranges; press
-     **Confirm** on a unit for full details, or on empty ground for **Options**—Map, Members, and
-     Battle Speed; press **Cancel** to return to your unit's Movement).
-3. **Executing actions:** Selecting **Stay** commits immediately in one gesture. For Attack,
-   Magic, or Item, cycle eligible targets with fresh direction presses or `Tab`/`RB` (or hover
-   with the mouse), then press **Confirm** (or click the target) to execute.
+1. Move inside the cyan range. **Confirm** a legal stop to open **Main**. **Stay** commits
+   immediately. For Attack, Magic, or Item, preview an eligible target and Confirm to act.
+2. **Target Back** returns to your command, spell level, or item slot without spending MP or an item.
+   **Main Back** returns to Movement at your preview stop if it is still legal. A loadout
+   change that puts the stop out of range returns you to your turn's origin and keeps the equipment change.
+3. **Cancel during Movement** undoes the preview and opens **Free Inspection**. Confirm on a
+   unit for details or on empty ground for **Options**, where you can open Map, Member or
+   Speed. Back from the inspection cursor resumes the same unit's Movement at its origin.
+
+[Movement and Undo](godot/battle-ui-composition.md#movement-preview-and-undo) ·
+[Targets](godot/battle-ui-composition.md#target-selection-and-commitment) ·
+[Inspection and Options](godot/battle-ui-composition.md#read-only-inspection-and-the-member-view)
 
 ---
 
 ## System Menu, Settings & Modern Conveniences
 
-Press **System Menu** (`Escape` / `Start`) from settled exploration or base battle movement to
-open: **Save**, **Load**, **Settings**, **New Game**, and **Quit**. Unavailable entries stay
-visible with an explanation.
+Press **System Menu** (`Escape` / `Start`) from settled exploration or base battle Movement.
+The menu shows Save, Load, Settings, New Game, and Quit, with reasons for unavailable options.
+[System Menu](godot/host-ui.md#system-menu)
 
-All changes inside **Settings** stay in a shared draft until you choose **Apply** on the root
-Settings screen. Returning (`Back`/Cancel) from a category page returns to the root Settings list
-while **preserving** that category's draft edits so you can visit other pages or reach root
-**Apply**; aborting a key/pad capture returns to the Controls list without backing out further.
-Leaving the **root** Settings page without clicking **Apply** discards the entire draft. Installed
-navigation, on-screen hints, and **Controls → Help** continue showing currently installed bindings
-until **Apply** succeeds. The footer also offers **Reset this page** (stages defaults for one
-category) and root **Reset all settings**.
+In **Settings**, Back from a category keeps your draft. Cancel during control capture ends
+that capture and returns to the control list. Choose **Apply** on the root Settings page to
+install changes, including resets. Cancel from the root discards the draft.
+[Settings and category controls](godot/host-ui.md#settings)
 
-| Settings Category | Currently implemented options |
-| --- | --- |
-| **Display & text** | **Language** (`English` / `简体中文`) · **Graphics** (`Original` / `HD`, where HD art is installed) · **Text mode** (`Instant` / `Gradual`) · **Text speed** (`1`–`240` chars/sec) |
-| **Gameplay aids** | **Reduced flash** (`On`/`Off`) · **Modern guidance** (**On by default** — displays non-spoiler current objective text in supported pre-voyage free-control areas and highlights unclaimed field pickups with subtle glints) · **Hold speed** (`1.5×` / `2×` / `2.5×` / `3×`, default `1.5×`, activated by holding `Shift`) · **Run in background** (`Off` by default — when Off, losing focus pauses time and audio) |
-| **Controls** | **Confirm / Cancel** (`Standard` / `Swapped`) · **Change controls** (live key & gamepad capture for all 17 actions; Cancel must keep one key and one gamepad input separate from Menu) · **Controls Help** (displays currently installed bindings and Hold speed) |
-| **Audio** | Independent volume sliders (`0%`–`100%` in 10% steps; pressing Confirm at `100%` jumps straight to `0%`): **Music**, **System & exploration effects**, and **Battle effects** |
-| **Debug & diagnostics** | **Show debug diagnostics** (`Off` by default) · **Debug Auto Victory** (`Off` by default — never auto-enabled in normal play) |
-
-*(During battle, Free Inspection → empty tile → **Options → Speed** also opens a quick two-row
-Battle Speed dialog for text speed presets and hiding hit/coin messages.)*
+- **Display & text** sets the language, graphics, and text reveal. The game uses fixed reading
+  sizes and the Large Text switch has been retired.
+  [Display & text](godot/host-ui.md#display--text) ·
+  [Fixed reading sizes](godot/ui-design-language.md#fixed-reading-sizes)
+- In **Gameplay aids**, **Modern guidance** is on by default. It shows your goal and next
+  step during supported free exploration before and after the voyage, through the current
+  northern boundary. Pickup glints share the setting and follow each map's own pickup rules.
+  The same category offers Reduced flash, Battle animations, Hold speed, and Run in background.
+  Background playback defaults to Off, so leaving the window pauses play and audio.
+  [Gameplay aids](godot/host-ui.md#gameplay-aids) ·
+  [Guidance coverage](godot/objective-guidance.md#actual-coverage-and-precision)
+- Open **Controls Help** to see your active bindings. Use **Audio** for separate music,
+  system and exploration, and battle effect volumes. For quick battle text and message
+  adjustments, choose **Speed** in inspection Options.
+  [Controls Help](godot/host-ui.md#controls-help) · [Audio](godot/host-ui.md#audio) ·
+  [Battle Speed](godot/host-ui.md#battle-speed)
 
 ---
 
 ## Saving, Direct In-Game Load & Known Limits
 
-- **When you can Save:**
-  - **Field:** Settled walking exploration via System Menu → **Save** or Church → **Record**
-    (writes a unified v6 snapshot; older v1/v3 field anchor saves remain readable). Refused while
-    riding raft/Caravan, mid-cutscene, inside services, or during unfinished movement.
-  - **Battle:** Unfinished connected campaign battles at settled player **Movement** before
-    committing a move/action. **Battle Continue is reusable** (unlike the original game's
-    one-time suspend delete) and resumes at that exact actor's turn. Refused during animations,
-    enemy turns, or mid-action resolution.
-- **Direct In-Game Load:** System Menu → **Load** is available at the same settled field and
-  battle boundaries. If you have unsaved progress, a Cancel-first warning appears before opening
-  the slot list; the current session is replaced only after the selected save validates cleanly.
-- **Backups & Quit safety:** Overwriting a slot rotates the prior primary save to an adjacent
-  `.bak` file; corrupt slots show an explicit backup-recovery prompt instead of silently resetting.
-  There is **no autosave, cloud sync, or original SRAM import**. **Quit** warns when you have
-  unsaved progress and defaults to Cancel.
-- **Known shutdown boundary:** Intermittent native exit warnings or crashes after confirming Quit
-  are tracked in closed [`#1716`](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716)
-  (investigation stopped by user choice; not a confirmed fix). Always save before quitting.
+- **Save** from settled walking exploration, through Church **Record**, or at the acting
+  unit's starting tile in settled player Movement. Battle Continue is reusable and returns
+  to the saved actor's turn. The game relies on manual saves.
+  [Save access by caller](godot/host-ui.md#access-by-caller)
+- For **Load** during play, use the same settled boundary. The unsaved-progress warning
+  starts on **Cancel**. Your current journey stays open until the chosen save passes
+  validation. [Load warning](godot/host-ui.md#in-game-load-warning)
+- **Save safely.** The overwrite prompt starts on **Cancel**. Replacing a compatible slot
+  retains its previous save as a backup. If a slot is damaged and has a usable backup,
+  select **Recover Backup** explicitly to restore it. Wait for the save acknowledgement
+  before leaving, or use **Save and Quit**. Quit prompts before discarding unsaved progress.
+  [Overwrite](godot/host-ui.md#save-confirmation-and-overwrite) ·
+  [Backup recovery](godot/host-ui.md#recover-backup) · [Quit](godot/host-ui.md#quit)
+- With the unselected #2573 post-rain candidate, a controlled cold Continue on Map36
+  reproduced a native crash on Quit. Its cause and resolution remain **Unknown**.
+  [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 ---
 
 ## Technical Owners
 
-- [Input Remapping & Defaults](godot/input-remapping.md) · [Host UI & Settings](godot/host-ui.md) ·
-  [Battle UI Composition](godot/battle-ui-composition.md) · [Field & Shop UI](godot/field-and-shop.md) ·
-  [Audio & Volume](godot/audio.md#volume-preferences) · [Objective Guidance](godot/objective-guidance.md) ·
-  [Caravan Services](application/caravan-services-design.md) · [Battle Save & Continue](application/battle-save-and-continue.md)
+[Functional UI index](godot/ui-scene-review.md#ui-function-index) ·
+[Default bindings and remapping](godot/input-remapping.md) ·
+[Battle Save & Continue](application/battle-save-and-continue.md)

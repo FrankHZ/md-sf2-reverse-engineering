@@ -1,18 +1,25 @@
 # UI Along the Player's Journey
 
-Use the [scene index](#scenes-in-the-playable-demo) to find page specifications and their
-verification. The [shared visual language](ui-design-language.md) owns surfaces, reading,
+Use the [functional UI index](#ui-function-index) to find page specifications, status and
+verification. For ordinary play, start with the [Player Guide](../player-guide.md) or its
+[Simplified Chinese version](../player-guide.zh-CN.md). The [L2 design overview](../../../docs/design/synthesis/themes/ui-and-modernization.md)
+explains the design choices.
+
+The [shared visual language](ui-design-language.md) owns surfaces, reading,
 focus, Back and [relative layout](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
 [UI architecture](ui-architecture.md) owns adapter responsibilities, state and lifetime.
 The accepted F1–F10 [Godot preview](../../game/probes/previews/README.md) mounts the
 production presenters.
 
-## Scenes in the playable demo
+<a id="scenes-in-the-playable-demo"></a>
+
+## UI function index
 
 A page specification lists **Callers / entry**, **Regions & fields**, **Actions**, **States**,
 and **Status & evidence**. Actions give input, availability, consequence and Back destination.
-Shared pages list caller differences in their own specification. Evidence labels apply to the
-named boundary. Use the [shared visual language](ui-design-language.md) for common rules.
+Follow the shared story reader, numbered save history and Member links for behavior used across
+families. Each shared specification identifies differences by caller. Evidence labels apply to
+their named boundary. The [design system](ui-design-language.md) supplies the common rules.
 
 This Standard-rigor coverage audit for [#2147](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2147)
 maps the main player-facing layers to their design and current review entry. It distinguishes a
@@ -311,21 +318,22 @@ Its geometry applies to that versioned route.
 
 ### Short play route
 
-Use the ordinary demo with a fresh play slot and a gameplay client of at least 1600×900.
+Use ordinary play with a fresh play slot and a gameplay client of at least 1600×900.
 [Launch and Continue instructions](../evidence/opening-loop-acceptance.md#current-human-play-preparation-1456)
 
 1. At the Witch, open Settings → Controls help to see your bindings. Choose New Game in an empty
    slot, enter a name with the keyboard and confirm Start.
 2. In Granseal, hold a direction to walk, face someone and use Confirm to talk. After the dialogue,
-   open the field menu with Cancel, inspect Member → Prepare, then back out to walking. At the
-   Granseal priest, choose Record at a supported savepoint, save to your play slot and quit.
+   open the field menu with `X` or pad East on default bindings, inspect Member → Prepare, and
+   back out to walking. At the Granseal priest, choose Record at a supported savepoint, save to
+   your play slot and quit.
    Relaunch and Continue that slot. Take a step to check that you are back in control.
 3. Follow Astral to the tower. On your first turn, Cancel to inspect a unit, then Back to Movement.
    Move with directions and confirm your stop. Choose Attack when an enemy is in range. Hover to
    inspect the target, then click it or press Confirm to attack. Read the result until control returns.
-4. If you already have a compatible post-Battle07 tower save, Continue it for a short late-game segment. Walk down
+4. If you already have a compatible post-Battle07 tower save, Continue it for the departure sequence. Walk down
    through the castle and east through the damaged town to the docks. Tell the captain No to stay,
-   then Yes to board. After the crossing, take one step on the damaged ship. That is the demo endpoint.
+   then Yes to board. After the crossing, take one step on the damaged ship to finish this review route.
    [Tower save, dock choice and ship arrival](../application/pre-voyage-campaign.md#tower-return-through-first-damaged-ship-control)
 
 ## 1. Title and the Witch
@@ -371,7 +379,7 @@ See the [Caravan service specification](../application/caravan-services-design.m
 
 ## 7. Host Menu, Settings, Save and recovery
 
-See the system-family entry in the [scene index](#scenes-in-the-playable-demo).
+See the system-family entry in the [functional UI index](#ui-function-index).
 
 <a id="standalone-buttons-and-grouped-rows"></a>
 See the [shared components](ui-design-language.md#components) and the
@@ -404,12 +412,20 @@ See [action playback](battle-ui-composition.md#action-playback) and
 
 ## 9. Remaining differences in play
 
-**Progression.** The recorded campaign carries the party through Battles01–07, restores the
-post-Battle07 tower save in a fresh process and reaches a movable player on Map14. The UI records
-cover individual scenes and identify no new progression or restore blocker. Mid-battle Save needs settled
-Movement at the actor’s origin. For the final stretch, save on the Map58 tower return before leaving for the docks.
-[Campaign route](../application/pre-voyage-campaign.md#tower-return-through-first-damaged-ship-control) ·
-[Save access by phase](host-ui.md#access-through-the-finite-demo)
+**Progression.** The selected private campaign reaches the Map0 north gate after Battle29 and
+supports the southward return into the Tristan caves. The short review route above samples the
+opening through arrival on the damaged ship. For battle saves, see the settled Movement
+requirements in the host specification.
+[Campaign coverage](../capability-status.md#campaign-feature-trace) ·
+[Save access by caller](host-ui.md#access-by-caller)
+
+- **Central content area.** The central layout for Member, Prepare, Shop and Caravan is pending
+  design and implementation. [Shared placement rules](ui-design-language.md#relative-menu-placement-at-high-resolution-2457) ·
+  [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
+- **Quit.** A controlled cold Continue on Map36 with the unselected #2573 post-rain candidate
+  reproduced a native crash on Quit. Its cause and resolution remain **Unknown**.
+  [Quit specification](host-ui.md#quit) ·
+  [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 - **Targeting help.** See the [Target page](battle-ui-composition.md#target-selection-and-commitment)
   and [active host Help](host-ui.md#controls-help).
@@ -427,11 +443,11 @@ Movement at the actor’s origin. For the final stretch, save on the Map58 tower
   the bounded consumer. Foreground human appearance remains **Unknown**.
   [Publication owner](battle-scenes.md#original-target-and-inspection-cursor-publication) ·
   [Current board marks](battle-ui-composition.md#world-marks-and-panel-placement)
-- **Human review.** Physical pad use, release after switching desktop focus, fullscreen/DPI fit
-  and reading comfort in the ordinary game remain **Unknown**. The most useful checks are whether
-  focus returns to the intended row and whether a player can read the next action after a long
+- **Human review.** Physical pad use, release after switching desktop focus, fullscreen fit,
+  desktop pointer delivery, mixed-DPI picking and reading comfort remain **Unknown**. Check whether focus returns to the intended row and whether a player can read the next action after a long
   choice or battle result. Text guidance and contextual hints retain their own design owners.
   [Human review](../verification/host.md#later-physical-focus-human-checklist-1456) ·
+  [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434) ·
   [Objective and pickup guidance](objective-guidance.md) ·
   [Context hints](presentation.md#minimal-contextual-hints-1544)
 
