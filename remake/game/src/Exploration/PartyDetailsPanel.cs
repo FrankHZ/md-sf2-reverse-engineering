@@ -45,7 +45,6 @@ internal sealed partial class PartyDetailsPanel : Panel
 
     public override void _Ready()
     {
-        if (!MemberLayout) Theme = StoryTheme.Create();
         MouseFilter = MouseFilterEnum.Ignore;
         foreach (string title in _titles)
         {

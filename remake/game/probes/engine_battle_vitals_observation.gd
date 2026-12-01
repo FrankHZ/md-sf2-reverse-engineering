@@ -85,7 +85,7 @@ func header_geometry(label: String) -> bool:
         if row.visible and not expect(within(row.rect,layout.description),label+": target controls contained"): return false
     if not expect(inside(layout.description),label+": actual footer fits viewport"): return false
     var hint := view.find_child("DescriptionPanel",true,false).find_child("Help",true,false) as Label
-    if not expect(hint.is_visible_in_tree() and hint.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 26),
+    if not expect(hint.is_visible_in_tree() and hint.get_theme_font_size("font_size") == SettingsNav.reading_size(host, 24, 29),
             label+": operating help uses the hint size"): return false
     var entry := host.find_child("SystemMenuEntry",true,false) as Control
     return expect(disjoint(card.rect,control_rect(entry)) and disjoint(layout.description,control_rect(entry)),label+": host entry remains separate")

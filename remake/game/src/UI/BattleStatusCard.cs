@@ -42,7 +42,13 @@ internal sealed partial class BattleStatusCard : PanelContainer
         _identity.AddChild(_name); _column.AddChild(_role);
         _column.AddChild(_hp); _column.AddChild(_mp);
         if (!DecisionHeader) MinimumSizeChanged += () => Size = RequestedSize;
-        Size = RequestedSize;
+        ReadingSize.Follow(this, large =>
+        {
+            ReadingSize.Configure(Theme, large, bodyLabels: true);
+            _minimumWidth = MeasureMinimumWidth();
+            if (_actor is not null) ArrangeIdentity();
+            Size = RequestedSize;
+        });
     }
 
     internal void Present(BattleActorState? actor, string name) =>
@@ -76,16 +82,13 @@ internal sealed partial class BattleStatusCard : PanelContainer
         _role.Visible = role.Length > 0;
         _role.Modulate = hp > 0 && maxHp > 0 && hp * 4 <= maxHp ? StoryTheme.Selected : Colors.White;
         _hp.Present(hp, maxHp); _mp.Present(mp, maxMp);
-        _hp.AlignValueColumn(_mp);
         bool headerChanged = _name.Text != name || _role.Text != role;
         if (headerChanged)
         {
             _name.Text = name;
             _role.Text = role;
         }
-        float vitalsWidth = Mathf.Max(_hp.GetCombinedMinimumSize().X, _mp.GetCombinedMinimumSize().X);
-        float roleWidth = _role.Visible ? _role.GetMinimumSize().X : 0;
-        float minimumWidth = Mathf.Ceil(Mathf.Max(roleWidth, vitalsWidth)) + 2 * HorizontalPadding;
+        float minimumWidth = MeasureMinimumWidth();
         if (headerChanged || _minimumWidth != minimumWidth)
         {
             _minimumWidth = minimumWidth;
@@ -101,10 +104,12 @@ internal sealed partial class BattleStatusCard : PanelContainer
         ArrangeIdentity();
     }
 
-    internal void SetReadingSize(bool large)
+    private float MeasureMinimumWidth()
     {
-        ReadingSize.Configure(Theme, large);
-        if (_actor is not null) ArrangeIdentity();
+        _hp.AlignValueColumn(_mp);
+        float vitalsWidth = Mathf.Max(_hp.GetCombinedMinimumSize().X, _mp.GetCombinedMinimumSize().X);
+        float roleWidth = _role.Visible ? _role.GetMinimumSize().X : 0;
+        return Mathf.Ceil(Mathf.Max(roleWidth, vitalsWidth)) + 2 * HorizontalPadding;
     }
 
     private void ArrangeIdentity()

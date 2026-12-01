@@ -15,9 +15,9 @@ internal sealed partial class BattleInspectionOptions : PanelContainer
     internal Action InvalidatePointer { get; set; } = () => { };
     public override void _Ready()
     {
-        Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
+        MouseFilter = MouseFilterEnum.Ignore;
         var column = new VBoxContainer(); column.AddThemeConstantOverride("separation", 12); AddChild(column);
-        _list = new(_icons) { InvalidatePointer = () => InvalidatePointer() }; column.AddChild(_list);
+        _list = new(_icons) { Name = "Commands", InvalidatePointer = () => InvalidatePointer() }; column.AddChild(_list);
         ItemRectChanged += () => InvalidatePointer();
     }
     internal void Configure(BattleSceneDefinition? scene) =>

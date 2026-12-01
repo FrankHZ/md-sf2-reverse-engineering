@@ -15,7 +15,21 @@ func open_members() -> bool:
     await act("confirm")
     if not await inspect_page("Options"): return false
     if not check(("地图" if chinese else "Map") in state().inspection.options.commandList.rows[1].label, "Map remains an offered option"): return false
-    if not check(state().inspection.optionIndex == 0, "Member is the initial option"): return false
+    if not check(int(state().inspection.optionIndex) == 0, "Member is the initial option"): return false
+    if battle_reading == "member":
+        if not inspection_reading("options"): return false
+        await act("down"); await act("confirm")
+        if not await inspect_page("Map") or not inspection_reading("map"): return false
+        var before: Dictionary = state().inspection.overview
+        await act("down")
+        var current: Dictionary = state().inspection.overview
+        if not check(int(current.selected) != int(before.selected) and current.map == before.map,
+            "Browse a known unit without moving the schematic"): return false
+        if not inspection_reading("map"): return false
+        await act("cancel")
+        if not await inspect_page("Options") or not check(int(state().inspection.optionIndex) == 1,
+                "Map Back restores its Options row"): return false
+        await act("up")
     await send_action("confirm", true)
     await frames(10)
     if not await inspect_page("Members"): return false
@@ -74,6 +88,26 @@ func enter_roster() -> bool:
     await act("confirm")
     return await inspect_page("Members")
 
+func member_reading(description := false) -> bool:
+    if battle_reading.is_empty(): return true
+    var members := view.get_node_or_null("BattleUi/Content/Inspection/Members")
+    if not check(members != null and members.is_visible_in_tree(), "Active battle canvas owns Inspection/Members"): return false
+    var roster: Dictionary = state().inspection.roster
+    var details := members.find_child("MemberDetails",true,false) as Control
+    for field in [["MemberName",32],["Class",24],["MagicTitle",30],["ItemsTitle",30],["DEFENSE",28],["DEFENSEValue",30]]:
+        if not reading_label(details,field[0],field[1],36,details.get_global_rect()): return false
+    if not reading_label(members,"MemberSelector",28,36) or not reading_label(members,"PartyHint",24,29): return false
+    var items := details.find_child("Items",true,false) as Control
+    for slot in range(4):
+        var row := items.find_child("Slot" + str(slot+1),true,false)
+        if not reading_label(row,"Entry" + str(slot),28,36,items.get_global_rect()): return false
+    var magic := details.find_child("Magic",true,false) as Control
+    if not reading_label(magic,"Entry0",28,36,magic.get_global_rect()): return false
+    if description:
+        var reader := details.find_child("ItemDescription",true,false) as Control
+        return reading_label(reader,"Body",30,36,reader.get_global_rect(),true)
+    return check(int(roster.index) == 0,"Long-name member opens with ordinary roster focus")
+
 func authored_roster() -> bool:
     var baseline := signature(state())
     if not await enter_roster(): return false
@@ -81,6 +115,7 @@ func authored_roster() -> bool:
     var roster: Dictionary = inspection.roster
     var rows: Array = roster.rows
     var large := case_name == "member-large"
+    if not member_reading(): return false
     if not check(rows.size() == (14 if large else 2) and roster.rosterScroll == 0 and rows[0].focused
             and rows.map(func(row): return row.actor) == inspection.members.map(func(member): return member.Actor.Value)
             and rows.all(func(row): return not row.portrait and row.available),
@@ -141,7 +176,9 @@ func authored_roster() -> bool:
     if large:
         var slot_focus := root.gui_get_focus_owner()
         if not check(slot_focus != null and slot_focus.name == "Slot4", "Slot four owns native focus"): return false
-        await act("menu"); await act("cancel")
+        if battle_reading.is_empty(): await act("menu")
+        elif not await open_reading_system_menu(): return false
+        await act("cancel")
         if not await inspect_page("Members"): return false
         if not check(root.gui_get_focus_owner() == slot_focus and state().inspection.memberIndex == roster.index,
                 "Host cover returns to the same slot focus and actor"): return false
@@ -170,6 +207,7 @@ func authored_roster() -> bool:
         reading = state().inspection.roster
         if not check(reading.layout.itemSlot == 3 and not reading.layout.description.text.is_empty(),
                 "Filled fourth slot describes its effect"): return false
+        if not member_reading(true): return false
         await act("down"); await act("down")
         if not check(state().inspection.roster.layout.itemSlot == 1 and state().inspection.roster.layout.description.text.is_empty(),
                 "Empty slot clears the preceding item's description"): return false
@@ -327,6 +365,7 @@ func run() -> void:
             fail("Authored roster admission: " + str(JSON.parse_string(entry.call("ReadEntryObservationJson")).failure))
             return
         if not await enter_battle(): return
+        if not reading_window(Vector2i(1600,900) if case_name == "member-large" else Vector2i(1920,1080)): return
         if await authored_roster(): finish(true)
         return
     var admitted = host.call("StartPreVoyageLocalizationObservation", OS.get_environment("SF2_INSPECTION_START"))

@@ -45,7 +45,7 @@ func mouse(position: Vector2, pressed: bool) -> void:
     Input.parse_input_event(event); await frames(2)
 
 func click(rect: Dictionary) -> void:
-    var point := Vector2(rect.x+rect.width/2, rect.y+rect.height/2)
+    var point := root.get_stretch_transform() * Vector2(rect.x+rect.width/2, rect.y+rect.height/2)
     var move := InputEventMouseMotion.new(); move.position = point; move.relative = Vector2(4,3)
     Input.parse_input_event(move); await frames(2)
     await mouse(point,true); await mouse(point,false); await frames(3)
@@ -149,6 +149,99 @@ func church_case() -> bool:
     if not expect(state().canWaitAtInput and not state().church.visible,"Save Back returns field without consumed Church wait"): return false
     return true
 
+func command_reading() -> bool:
+    if battle_reading.is_empty(): return true
+    var current := state()
+    var projection: Dictionary = current.menu.layout
+    var layout := view.get_node_or_null("BattleUi/Content/CommandMenu/Layout")
+    if not check(layout != null and layout.is_visible_in_tree(), "Active battle canvas owns CommandMenu/Layout"): return false
+    var panel := layout.get_node("DescriptionPanel") as Control
+    if not reading_label(panel,"Help",24,29,panel.get_global_rect(),true): return false
+    if not projection.commandList.visible and not reading_label(panel,"Heading",32,36,panel.get_global_rect(),true): return false
+    if not projection.detail.strip_edges().is_empty() and not reading_label(panel,"Body",30,36,panel.get_global_rect(),true): return false
+    if projection.reader.hint != null and not reading_label(panel,"ReadHint",24,29,panel.get_global_rect()): return false
+    if projection.contextVisible:
+        var context := layout.get_node("ContextPanel") as Control
+        if not reading_label(context,"Context",30,36,context.get_global_rect()): return false
+    if projection.terrainPanel.visible:
+        var terrain := layout.get_node("TerrainPanel") as Control
+        if not reading_label(terrain,"TerrainReading",30,36,terrain.get_global_rect()): return false
+    if projection.actorCard.visible and not reading_card(layout.get_node("ActorCard")): return false
+    if projection.targetCard.visible and not reading_card(layout.get_node("TargetCard")): return false
+    if projection.commandList.visible:
+        for i in range(4):
+            var row := layout.get_node("CommandPanel/Commands/Command" + str(i)) as Control
+            if not reading_label(row,"Caption",24,36,row.get_global_rect()): return false
+    if projection.listVisible:
+        var list := layout.get_node("ChoicePanel") as Control
+        var choices := list.find_children("Choice","Label",true,false)
+        if not check(choices.size() == projection.rows.size(), "The active list owns every choice label"): return false
+        for choice in choices:
+            if not reading_label(choice.get_parent(),str(choice.name),30,36,list.get_global_rect(),true): return false
+    for control in projection.navigation:
+        if control.visible and not reading_label(layout,str(control.id),26,36,panel.get_global_rect()): return false
+    return true
+
+func apply_reading() -> bool:
+    if not await enter_battle(): return false
+    await act("confirm")
+    await act("down")
+    var main := state()
+    if not check(main.menu.page == "Main" and main.menu.command == 1,"Magic selected before covering the live menu"): return false
+    if not command_reading(): return false
+    if not await open_reading_system_menu(): return false
+    var system := host.get_node("HostUi/Content/SystemMenuView") as Control
+    var settings_row := system.find_child("SystemSettings",true,false) as Button
+    for i in range(5):
+        if settings_row.theme_type_variation == "EntrySelectedButton": break
+        await act("down")
+    if not check(settings_row.theme_type_variation == "EntrySelectedButton","Select shared Settings"): return false
+    await act("confirm")
+    var settings := host.get_node_or_null("HostUi/Content/SettingsView") as Control
+    if not check(settings != null and settings.is_visible_in_tree(),"Shared Settings owns input"): return false
+    if not await ReadingNav.setting(settings,"language"): return fail("Visible language setting")
+    await ReadingNav.tap(self,"confirm")
+    if not await ReadingNav.setting(settings,"large-text"): return fail("Visible Large Text setting")
+    await ReadingNav.tap(self,"confirm")
+    if not await ReadingNav.setting(settings,"apply"): return fail("Visible Apply setting")
+    await ReadingNav.tap(self,"confirm")
+    var applied: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).applied
+    if not check(applied.Language == "zh-CN" and applied.LargeText,"Apply installs Chinese and On"): return false
+    await act("cancel"); await frames(4)
+    var resumed := state()
+    if not check(resumed.menu.page == "Main" and resumed.menu.command == main.menu.command
+            and resumed.revision == main.revision and resources(resumed) == resources(main),
+            "Apply resumes the same Main row and battle state"): return false
+    var screen := DisplayServer.window_get_current_screen(root.get_window_id())
+    var usable := DisplayServer.screen_get_usable_rect(screen).size - (root.get_size_with_decorations() - root.size)
+    var near_4k := Vector2i(mini(3800,usable.x),mini(2100,usable.y))
+    if not check(near_4k.x >= 3200 and near_4k.y >= 1800,"Native usable area supports the near-4K sample"): return false
+    root.size = near_4k
+    await process_frame
+    if not reading_window(near_4k): return false
+    var resized := record("apply-resize-first-frame")
+    if not check(resized.menu.command == main.menu.command and resized.revision == main.revision
+            and resized.menu.layout.commands.all(func(row): return row.visible and root.get_visible_rect().encloses(reading_bounds(row.rect))),
+            "First resize frame retains the visible hit rows"): return false
+    await frames(4)
+    if not command_reading(): return false
+    await click(state().menu.layout.commands[1].rect)
+    if not check(state().menu.page == "Magic", "Resized hit row still opens its own command"): return false
+    await act("cancel"); await act("cancel")
+    if not await settled(): return false
+    var before := state()
+    await act("down")
+    if not await settled(): return false
+    var moved := state()
+    if not check(int(moved.previewX) == int(before.previewX) and int(moved.previewY) == int(before.previewY) + 1
+        and not moved.inspection.active, "Fresh direction restores ordinary Movement input"): return false
+    await act("up")
+    if not await settled(): return false
+    if not check(int(state().previewY) == int(before.previewY), "Return to the authored command position"): return false
+    root.size = Vector2i(1920,1080)
+    await frames(6)
+    return reading_window(Vector2i(1920,1080))
+
 func battle_case() -> bool:
     if not await enter_battle(): return false
     var authored := compact_case == "authored-battle"
@@ -166,6 +259,7 @@ func battle_case() -> bool:
             if current.get("scene",{}).get("requiresAcknowledgement",false): await act("confirm")
             else: await process_frame
     if not expect(state().actor == ("champion" if authored else "ally-1"), "Learned-spell actor reaches ordinary control"): return false
+    if not command_reading(): return false
     await act("confirm"); await frames(4)
     var opened := record("battle-actions")
     if route == "remapped" and not expect("U/" in opened.menu.layout.help and "/J" in opened.menu.layout.help and "Q" in opened.menu.layout.help,
@@ -183,7 +277,9 @@ func battle_case() -> bool:
             var top_left: Vector2 = stretch * Vector2(rect.x,rect.y)
             var bottom_right: Vector2 = stretch * Vector2(rect.x+rect.width,rect.y+rect.height)
             return top_left.x >= 0 and top_left.y >= 0 and bottom_right.x <= window.x+1 and bottom_right.y <= window.y+1
-        if not expect(root.size == window,"Actual client reached the requested size"): return false
+        if not reading_window(window): return false
+        if battle_reading.is_empty() and not expect(root.size == window,"Actual client reached the requested size"): return false
+        if not command_reading(): return false
         if not expect(layout.commandList.visible and rows.size() == 4,"Four visible Main rows"): return false
         var terrain: Dictionary = layout.terrainPanel.rect
         if not expect(fits.call(frame) and frame.x == layout.actor.x and frame.width == layout.actor.width and
@@ -261,10 +357,25 @@ func battle_case() -> bool:
         await click(state().menu.layout.commands[0].caption)
         if not expect(state().menu.page == "Target" and not state().menu.layout.commandList.visible,
                 "Attack caption opens the legal targets and hides the Main frame"): return false
+        if not battle_reading.is_empty():
+            var target_before := state()
+            var map := board()
+            var board_rect: Dictionary = map.board
+            var point := Vector2(board_rect.x + (target_before.previewX + 0.5) * map.cellSize,
+                board_rect.y + (target_before.previewY + 0.5) * map.cellSize)
+            await click({"x":point.x,"y":point.y,"width":0,"height":0})
+            await act("confirm")
+            var invalid := record("invalid-attack-target")
+            if not expect(invalid.menu.page == "Target" and invalid.candidate == null
+                    and not invalid.menu.layout.targetCard.visible and resources(invalid) == baseline
+                    and not invalid.menu.layout.detail.strip_edges().is_empty(),
+                    "Illegal self-target is refused by the active Target page"): return false
+            if not command_reading(): return false
         await act("cancel")
         if not expect(state().menu.page == "Main" and state().menu.command == 0,"Attack Target Back keeps the parent row"): return false
     await click(state().menu.layout.commands[1].rect)
     var magic := record("magic-child")
+    if not command_reading(): return false
     if not expect(magic.menu.page == "Magic" and not magic.menu.layout.commandList.visible,"Child replaces Main rows"): return false
     if not expect(abs(magic.menu.layout.list.x-opened.menu.layout.commandList.rect.x) < 1
             and abs(magic.menu.layout.list.y-opened.menu.layout.commandList.rect.y) < 1,"Child list keeps parent origin"): return false
@@ -275,6 +386,7 @@ func battle_case() -> bool:
         var spell: String = state().menu.layout.rows[action]
         await act("confirm"); await frames(3)
         var target := record("magic-target-or-refusal")
+        if not command_reading(): return false
         if not expect(target.menu.page == "Target", "Enabled actual healing offer reaches target page"): return false
         if target.menu.page == "Target":
             if not expect(target.menu.layout.targetCard.visible and not target.menu.layout.actorCard.visible
@@ -297,6 +409,7 @@ func battle_case() -> bool:
     await mouse(Vector2(item.caption.x+8,hit.y),false)
     if not expect(state().menu.page == "Items" and not state().menu.layout.commandList.visible,
             "Full click from row edge to caption opens Item and hides the Main frame"): return false
+    if not command_reading(): return false
     if authored:
         await act("down")
         var item_row: int = state().menu.row
@@ -361,6 +474,7 @@ func run() -> void:
         var admitted = host.call("StartPreVoyageLocalizationObservation",OS.get_environment("SF2_COMPACT_START"))
         if not expect(admitted == "started","Full-world controlled admission before ordinary input: "+str(admitted)): return
         await frames(6)
+    if battle_reading == "apply" and not await apply_reading(): return
     var completed := await search_case() if compact_case == "authored-search" else await church_case() if compact_case.ends_with("church") else await battle_case()
     finish(completed)
 
