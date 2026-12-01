@@ -264,11 +264,163 @@ func battle_case() -> bool:
     await mouse(point,false)
     return expect(state().scene.phase != null and not state().menu.visible, "One complete legal target click executes exactly once through original path")
 
+const TYPE_NAV = preload("res://probes/settings_navigation.gd")
+
+func type_label(mark: String, owner: Control, label: Label, expected: int) -> bool:
+    var frame := owner.get_global_rect()
+    var body := label.get_global_rect()
+    var size_ := label.get_theme_font_size("font_size")
+    samples.append({"label":mark,"text":label.text,"size":size_,
+        "lines":label.get_line_count(),"frame":str(frame),"textRect":str(body)})
+    return expect(owner.is_visible_in_tree() and label.is_visible_in_tree() and not label.text.is_empty()
+        and size_ == expected and root.get_visible_rect().encloses(frame) and frame.grow(1).encloses(body)
+        and body.size.y + 1 >= label.get_combined_minimum_size().y, mark + ": mounted type and bounds")
+
+func appearance_type_case() -> bool:
+    if not await settled(): return false
+    var origin: int = int(state().previewX)
+    var refused := false
+    for step in range(10):
+        var before := state()
+        await act("left")
+        var after := state()
+        if after.failure != null:
+            samples.append({"label":"legal-range-refusal","failure":after.failure,
+                "feedbackVisible":after.feedbackVisible,"menu":after.menu.visible})
+            if not expect(after.failureKind == "IllegalCommand" and before.revision == after.revision
+                and before.previewX == after.previewX and before.previewY == after.previewY,
+                "Real range refusal keeps the accepted preview"): return false
+            if not expect(after.menu.visible and not after.menu.layout.detail.is_empty() and not after.feedbackVisible,
+                "The visible movement menu owns its refusal"): return false
+            refused = true
+            break
+        if not await settled(): return false
+    if not expect(refused,"Ordinary board input reaches the range refusal"): return false
+    # Undo the accepted left previews with legal Right input, before the fixture's Up/Stay.
+    for x in range(int(state().previewX), origin):
+        await act("right")
+        if not await settled(): return false
+        if not expect(int(state().previewX) == x + 1, "Legal Right clears the refusal and restores the preview"): return false
+    await act("up")
+    if not await settled(): return false
+    if not await type_stay(): return false
+    var appeared := {}
+    var deadline := Time.get_ticks_msec()+12000
+    while Time.get_ticks_msec() < deadline and not ended:
+        var s := state()
+        if not expect(s.failure == null,"Healthy appearance delivery"): return false
+        if s.appearance.noticeVisible and not appeared.has(s.appearance.actor):
+            var notice := view.find_child("AppearanceNotice",true,false) as Control
+            if not type_label("appearance-"+str(s.appearance.actor),notice,notice.get_node("Help") as Label,36): return false
+            if not expect(s.stage == null and not s.menu.visible,"Appearance owns presentation until the receipt"): return false
+            appeared[s.appearance.actor] = true
+        if s.stage == "Movement" and int(s.round) == 2 and not s.appearance.active:
+            if not expect(appeared.keys() == ["returner","hidden"],"Both notices precede round two control"): return false
+            await act("confirm")
+            if not expect(state().stage == "ActionChoice","Fresh Confirm enters the real battle actions"): return false
+            await act("cancel")
+            return await settled()
+        if s.scene.get("requiresAcknowledgement",false) or s.scene.phase in ["ActionMessage","ResultMessage","DeathMessage","RewardMessage","GrowthMessage","GoldMessage"]:
+            await act("confirm")
+        else: await process_frame
+    return expect(false,"Finite appearance delivery reaches usable control")
+
+func return_type_case() -> bool:
+    if not await wait_for(func(s): return s.get("canWaitAtInput",false),"Ordinary quay control"): return false
+    var quay := state()
+    await act("confirm")
+    var caller := state()
+    if not expect(caller.get("map") != quay.map or caller.get("wait") != null or caller.has("stage"),
+            "Real Talk enters the authored arena continuation"): return false
+    var attacked := false
+    var deadline := Time.get_ticks_msec()+30000
+    while Time.get_ticks_msec() < deadline and not ended:
+        var s := state()
+        if not expect(s.get("failure") == null,"Healthy authored return"): return false
+        if attacked and s.get("canWaitAtInput",false) and not s.get("battleMounted",true):
+            var footer := view.find_child("ContextHint",true,false) as Control
+            var notice := footer.find_child("ContextBody",true,false) as Label
+            if not type_label("return-body",footer,notice,36): return false
+            if not expect(not str(s.returnNotice).is_empty() and str(s.returnNotice) in notice.text,
+                "Actual outcome owns the mounted notice"): return false
+            var hint := footer.find_child("Help",true,false) as Label
+            if hint.is_visible_in_tree():
+                if not type_label("return-operation",footer,hint,29): return false
+                if not expect(not hint.get_global_rect().intersects(notice.get_global_rect()),"Return notice and operation fit separately"): return false
+            var traveler: Dictionary = s.entities.filter(func(e): return e.id == "traveler")[0]
+            await act("left")
+            var moved := func(current: Dictionary) -> bool:
+                if not current.get("canWaitAtInput",false): return false
+                for entity in current.entities:
+                    if entity.id == "traveler":
+                        return int(entity.x) == int(traveler.x) - 384 and int(entity.y) == int(traveler.y) and not entity.moving
+                return false
+            return await wait_for(moved, "Fresh input moves the returned field")
+        if s.get("stage") == "Movement" and s.get("movement") == null and not attacked:
+            await act("confirm")
+            if not expect(state().stage == "ActionChoice", "Real Confirm opens the gate attack"): return false
+            await act("attack")
+            for attempt in range(4):
+                if state().get("target") == "enemy": break
+                await act("target")
+            if not expect(state().get("target") == "enemy", "Ordinary target selection reaches the gate"): return false
+            await act("confirm")
+            if not expect(state().get("scene",{}).get("phase") != null, "Gate attack enters ordinary playback"): return false
+            attacked = true
+        elif s.get("canWaitForText",false) or s.get("wait") in ["DialogueWait","FieldTextWait","W1TextWait"] \
+            or s.get("scene",{}).get("requiresAcknowledgement",false) \
+            or s.get("scene",{}).get("phase") in ["ActionMessage","ResultMessage","DeathMessage","RewardMessage","GrowthMessage","GoldMessage"]:
+            await act("confirm")
+        else: await process_frame
+    var terminal := state()
+    samples.append({"label":"return-deadline", "map":terminal.get("map"),"wait":terminal.get("wait"),
+        "stage":terminal.get("stage"),"actor":terminal.get("actor"),"failure":terminal.get("failure"),
+        "scenePhase":terminal.get("scene",{}).get("phase"),"returnNotice":terminal.get("returnNotice")})
+    return expect(false,"Bounded authored outcome reaches the field")
+
+func type_stay() -> bool:
+    await act("confirm")
+    if not expect(state().stage == "ActionChoice", "Real Confirm opens the action stage"): return false
+    await TYPE_NAV.tap(self,"stay")
+    return expect(state().get("stage") != "ActionChoice" and state().get("failure") == null,
+        "Installed Stay commits once from the authorized stage")
+
+func type_quit() -> void:
+    await act("menu")
+    var quit_button := host.find_child("SystemQuit",true,false) as Control
+    if not expect(quit_button != null and quit_button.is_visible_in_tree(),"Ordinary Quit is reachable"): return
+    var point := root.get_stretch_transform() * quit_button.get_global_rect().get_center()
+    await mouse(point,true); await mouse(point,false)
+    var quit_panel := host.find_child("SaveSlotView",true,false)
+    if not expect(quit_panel != null, "Ordinary Quit confirmation mounted"): return
+    var quit_state: Dictionary = JSON.parse_string(quit_panel.call("ReadSaveObservationJson"))
+    if not expect(quit_state.state == "confirm-quit" and int(quit_state.selected) == 0,
+            "Ordinary Quit starts at Cancel"): return
+    await act("down")
+    quit_state = JSON.parse_string(quit_panel.call("ReadSaveObservationJson"))
+    if not expect(int(quit_state.selected) == 1, "Down focuses the actual Quit choice"): return
+    var file := FileAccess.open(OS.get_environment("SF2_VIEWPORT_OUTPUT"),FileAccess.WRITE)
+    if not expect(file != null,"Explicit receipt destination"): return
+    samples.append({"label":"ordinary-quit","checks":checks})
+    file.store_string(JSON.stringify({"passed":true,"failures":failures,"samples":samples,
+        "elapsedMs":Time.get_ticks_msec()-began}))
+    file.close()
+    await act("confirm")
+    expect(false,"Ordinary Quit did not exit")
+
+
 func run() -> void:
     root.size = Vector2i(1920,1080); root.position = Vector2i(-20000,-20000)
     host = load("res://Main.tscn").instantiate(); root.add_child(host); root.grab_focus(); await frames(8)
     if not expect(root.has_focus(),"Owned native window has actual focus"): return
     route = "keyboard"; bind_events()
+    if hint_case in ["reading-appearance","reading-return"]:
+        if not expect(OS.get_environment("SF2_SAVE_NAMESPACE").begins_with("issue2457-")
+            and not OS.get_environment("SF2_VIEWPORT_OUTPUT").is_empty(),"Disposable typography run"): return
+        var completed := await appearance_type_case() if hint_case == "reading-appearance" else await return_type_case()
+        if completed: await type_quit()
+        if not ended: finish(false)
+        return
     events.equipment = InputMap.action_get_events("sf2_equipment").filter(func(e):return e is InputEventKey)[0]
     samples.append({"label":"native-device-boundary","connected":Input.get_connected_joypads(),"hints":hints()})
     if hint_case == "entry": finish(await entry_case()); return

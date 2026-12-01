@@ -118,7 +118,8 @@ public sealed partial class ExplorationSessionView : Control
             return result;
         };
         ui.AddChild(_partyStatus);
-        _fieldMenu = new FieldMenuView { Name = "FieldMenu", Entry = _dialogueView.MenuEntry }; ui.AddChild(_fieldMenu);
+        _fieldMenu = new FieldMenuView { Name = "FieldMenu", Entry = _dialogueView.MenuEntry,
+            EntryBinding = _dialogueView.MenuBinding, EntryTitle = _dialogueView.MenuTitle }; ui.AddChild(_fieldMenu);
         _guidance = new FieldGuidanceView { Name = "FieldGuidance" }; ui.AddChild(_guidance);
         // Member/preparation pages cover the root diamond and retain their existing consumers.
         ui.MoveChild(_partyStatus, -1);
@@ -130,6 +131,7 @@ public sealed partial class ExplorationSessionView : Control
             Size = new(1440, 140), Theme = UI.StoryTheme.Create(), MouseFilter = MouseFilterEnum.Ignore };
         _failureLabel = new Label { Name = "TransitionFailure", AutowrapMode = TextServer.AutowrapMode.WordSmart };
         ui.AddChild(failurePanel); failurePanel.AddChild(_failureLabel);
+        UI.ReadingSize.Follow(failurePanel, large => UI.ReadingSize.Configure(failurePanel.Theme, large));
         failurePanel.Hide();
         GetViewport().SizeChanged += RefreshViewport;
         GetWindow().FocusExited += SuspendPhysicalClock;

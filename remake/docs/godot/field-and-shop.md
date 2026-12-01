@@ -61,11 +61,11 @@ queries and rules.
 
 ## Reading, input and return
 
-The field footer owns one horizontal row with a flexible reading label, a 24px gap and a 320px
-right-aligned Adventure target inside the panel insets. With ordinary field input available,
-the reading label combines the current Talk/Search action with the installed hold-to-accelerate
-binding. A pad without an assigned acceleration input names the keyboard fallback. The field menu
-uses the actual child's rectangle for the full click gesture. Resize cancels an incomplete press.
+The field footer keeps a flexible copy column beside the right-aligned Adventure shortcut.
+The copy column places return and scene status above the Talk/Search and acceleration gestures.
+The shortcut gives its binding and title separate labels within one row. The entire row remains
+the pointer target, including the space between labels. Resize cancels an incomplete press.
+A pad without an assigned acceleration input names the keyboard fallback.
 
 With Large text On, commands, offers, prices, member names, pack slots, descriptions and
 refusal copy use 36 logical units. Input and reading hints use 29. Off uses the existing
@@ -243,6 +243,64 @@ finite shop stock; reports contain only named semantic boundaries. Budget 55 sec
 native case, serial ownership, and 16 MiB for small authored inputs and reports (existing build/import
 state excluded). Completed cases take roughly 7–11 seconds; replan if a case exceeds those bounds.
 Build outputs, private inputs and retained prior reports remain ignored.
+
+### Field guidance and shared footer (#2457)
+
+**High rigor.** The installed reading preference sets 36 for destinations, routes, return notices,
+scene status and stopped-scene details. The Adventure title uses 36 and its binding uses 29.
+The same 29 applies to field operation instructions and the dialogue footer. Status in the
+dialogue footer reserves measured body space. Off retains 30 for destinations and stopped scenes
+and 24 for the former context copy and shortcut. Guidance measures wrapping with the resolved
+label font and size. Its existing corner order and exclusions use the resulting panel rectangle.
+The command row continues to own one pointer gesture.
+
+Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) and the
+[current four-role selection](../content/metadata/selection.json) with an unshown native Windows
+desktop and Dummy audio. Set `SF2_SAVE_ROOT` to a fresh external directory and
+`SF2_SAVE_NAMESPACE` to an `issue2457-*` namespace. Use the
+[host preference format](host-ui.md#reproduce-the-native-observations) with Modern Guidance and
+Large Text On. In the observer, `reading-field` starts in English and publishes Simplified Chinese
+through Apply. `reading-search` starts in Simplified Chinese and exercises only the school Search.
+Set `SF2_HOST_UI_CASE` to the case and `SF2_HOST_UI_OUTPUT` to a fresh ignored receipt path.
+
+```powershell
+& $env:GODOT_BIN --path remake/game --audio-driver Dummy --max-fps 120 `
+  --script res://probes/engine_objective_guidance_observation.gd --log-file $godotLog `
+  -- --private-campaign-start $schoolStart
+```
+
+The school start uses the [ordinary school witness](objective-guidance.md#pickup-observation).
+Prepare a version 1 controlled field start at Map3, `entity-0`, (59,12), facing 2 and speed 32,
+with flags 0, 32, 601, 602, 603 and text settings `messageSpeed: 3`, `mouthControl: 0`,
+`viewSpeed: 0`. The observer opens the actual shortcut from the gap between its two labels.
+The report captures text, measured rectangles, actual client size and logical viewport.
+
+**Confirmed, bounded native.** On showed 36/36/29 for objective, Adventure title and binding.
+The first-frame objective and shortcut remained inside their respective frames. The English and
+Simplified Chinese castle objective and route each used three lines at 36. The shortcut accepted
+a gap click in the resized non-16:9 client. The objective cleared the open command rectangle.
+Member covered the footer and objective and Back restored ordinary field input. Cancel kept the
+preference bytes, Apply Off resolved 30/24/24, and Apply On with the language change restored
+36/36/29.
+
+| Actual client | First-frame logical viewport |
+| --- | --- |
+| 1920×1080 | 1920×1080 |
+| 1600×900 | 1920×1080 |
+| 3800×2100 | 3800×2100 |
+| 2560×1080 | 2560×1080 |
+
+The first field run also measured the Chinese Search gesture at 29 and acquired the real F128
+herb. Its paired-key sample failed to capture the mounted result. The follow-up issued the
+shared Escape binding at field base and entered Host Menu before issuing Search. The current
+observer uses the field shortcut's hit row and samples the Search activation before release.
+The corrected Search sequence has passed script parsing. The original completed failures are
+retained.
+
+**Unknown.** This slice has no passing native observation of the mounted Search result and its
+fresh acknowledgement, the native Yes/No choice, the mounted return notice or the stopped-scene panel. Human reading
+comfort and physical input remain open. The field-chrome and settings-counter observers follow
+the applied role sizes in their checks. Their original full scenarios were outside this sample.
 
 ### Two-role typography observation (#2457)
 

@@ -48,6 +48,42 @@ Visibility and hit testing change together.
 | Enemy action, close-up, field notice/death, result or battle exit | Actual delivered action or current message/return prompt | Playback cards for the actual participants, message reader, board only when owned by the continuation | Existing completion token and acknowledgement. All decision surfaces and board marks retire. Rebuild from live control after delivery. Field return uses field chrome. A failure shows once at its owning view. |
 | Host Menu, Save, Speed or recovery cover | Host/modal's current choice or reader | Only the permitted covered backdrop | Suspend battle gestures, holds and pacing using existing ownership. Restore the same eligible caller, with its current layout and fresh input after release. A resize while covered may recompute geometry. |
 
+### Shared feedback reading sizes (#2457)
+
+**High rigor.** The battle's shared `ContextHint` receives body copy at 36 with Large Text On
+and its previous 24 with Off. This applies to the authored appearance and the global
+feedback mounted outside command-owned failure, inspection, and auxiliary readers. The
+existing outcome, refusal, appearance phase and completion token still determine visibility.
+Its frame measures the actual mounted notice. The [field footer](field-and-shop.md#field-guidance-and-shared-footer-2457)
+handles return copy when the field takes over.
+
+Use the locked Debug adapter, Dummy audio and the
+[same native run isolation](field-and-shop.md#field-guidance-and-shared-footer-2457). Set
+`SF2_VIEWPORT_OUTPUT` to a fresh ignored receipt and `SF2_HINT_CASE` to the case below. Launch
+`res://probes/engine_active_hints_observation.gd` with the `--authored-package` user option and
+the corresponding tracked package.
+
+| Case | Fixture and input boundary |
+| --- | --- |
+| `reading-appearance` | [hidden-spawns.json](../../content/authored/hidden-spawns.json), English. Cross the left movement boundary, use Right to restore the original column, then Up, Confirm and Stay. Read the two authored appearances. Open and close the next turn's action list. |
+| `reading-return` | [leader-cleanup.json](../../content/authored/leader-cleanup.json), Simplified Chinese. Talk to the ferry operator, read the arrival and use the fixture's gate attack from the first leader turn. Select `enemy` and acknowledge playback and the victory program. Read the return notice before a fresh Left step. |
+
+**Confirmed, bounded native.** The movement-range refusal preserved revision and preview. The
+visible movement menu owned its reason and global feedback stayed hidden. After the legal
+recovery, Returner and Hidden each had their own 36-unit, one-line notice in a 1440×77 frame.
+Round two allowed fresh Confirm into the action list and Back to Movement. Ordinary Quit
+completed. In the first attempt, Cancel opened read-only inspection and the inherited wait
+check stopped on the previous refusal. The follow-up used legal Right movement to clear it.
+
+The initial return case used Stay and reached its deadline before a field return. The observer
+now follows the [fixture's gate attack](../evidence/development-verification-records.md#leader-cleanup-authored-observation).
+The corrected route passed script parsing. The original run retains its terminal failure.
+
+**Unknown.** A mounted return notice, its overlap with operations and fresh field input remain
+unverified in this slice. A visible global battle failure was outside the sampled path. The legacy appearance
+observer now selects its expected size from the installed preference. Its full animation and focus
+route was outside this sample. Human readability remains open.
+
 ### Battle animations setting (#2439)
 
 **Standard rigor.** The [host preference](host-ui.md#battle-animations) extends the

@@ -15,10 +15,14 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class ExplorationDialogueView : Control
 {
     internal StoryDialoguePanel Panel { get; } = new() { Name = "DialoguePanel", JourneyChoices = true };
-    internal Label MenuEntry { get; } = FieldServiceMenu.Label("FieldMenuEntry", StoryTheme.HintSize);
+    internal HBoxContainer MenuEntry { get; } = new() { Name = "FieldMenuShortcut", Alignment = BoxContainer.AlignmentMode.End,
+        CustomMinimumSize = new(320, 0), MouseFilter = MouseFilterEnum.Ignore };
+    internal Label MenuBinding { get; } = FieldServiceMenu.HintLabel("FieldMenuEntry");
+    internal Label MenuTitle { get; } = FieldServiceMenu.ReadingLabel("FieldMenuTitle", StoryTheme.HintSize);
+    private readonly Label _operationHint = FieldServiceMenu.HintLabel("Help");
     private ContextHint _context = null!;
     internal void HideContextHint() => _context.Hide();
-    internal Label ActiveHint => Panel.Visible ? Panel.Hint : _context.Text;
+    internal Label ActiveHint => Panel.Visible ? Panel.Hint : _operationHint;
     private Label _dialogue => Panel.Body;
     private TextWindow? _textWindow;
     private bool _fieldTextProjection;
@@ -31,8 +35,11 @@ internal sealed partial class ExplorationDialogueView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore;
-        MenuEntry.CustomMinimumSize = new(320, 0);
-        _context = new ContextHint { Name = "ContextHint", ActionHint = MenuEntry };
+        MenuEntry.AddThemeConstantOverride("separation", 12);
+        MenuBinding.AutowrapMode = MenuTitle.AutowrapMode = TextServer.AutowrapMode.Off;
+        MenuEntry.AddChild(MenuBinding); MenuEntry.AddChild(MenuTitle);
+        _context = new ContextHint { Name = "ContextHint", Action = MenuEntry, OperationHint = _operationHint };
+        _context.Text.Name = "ContextBody";
         AddChild(Panel); AddChild(_context);
         _dialogue.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
     }
@@ -163,6 +170,7 @@ internal sealed partial class ExplorationDialogueView : Control
         revealed = _dialogue.VisibleCharacters < 0 || _dialogue.VisibleCharacters >= _dialogue.GetTotalCharacterCount();
         var current = session.Current;
         bool atInput = current.Story.Wait is DialogueWait or FieldSearchWait or W1TextWait { AtInput: true, Revealed: true } || current.CanWaitForText;
+        string status = "";
         string hint = current.Story.Wait switch
         {
             _ when automaticOpening && Panel.Visible => GameText.Get("field.accelerate", input.CompactHint(GameAction.Accelerate)),
@@ -176,26 +184,36 @@ internal sealed partial class ExplorationDialogueView : Control
             _ when current.CanWaitAtInput => session.QueryExplorationInteraction(out bool isCaravan) is not null
                 ? GameText.Get(isCaravan ? "field.caravan" : "field.talk", input.CompactHint(GameAction.Confirm))
                 : session.CanSearch ? GameText.Get("field.search", input.CompactHint(GameAction.Confirm)) : "",
-            _ => GameText.Get("story.in-progress"),
+            _ => "",
         };
-        if (Panel.Visible && Panel.MoreBelow && revealed) hint = GameText.Get("field.more", input.CompactHint(GameAction.Confirm));
-        if (current.Story.Wait is ChoiceWait { Work: null } && !revealed) hint = GameText.Get("field.reveal", input.CompactHint(GameAction.Confirm));
-        if (BattleEntrySkip.Eligible(current)) hint += current.Story.EntrySkip is null
-            ? "    " + GameText.Get("story.skip", input.CompactHint(GameAction.Cancel)) : "    " + GameText.Get("story.skipping");
+        if (hint.Length == 0 && !current.CanWaitAtInput) status = GameText.Get("story.in-progress");
+        if (Panel.Visible && Panel.MoreBelow && revealed)
+        { hint = GameText.Get("field.more", input.CompactHint(GameAction.Confirm)); status = ""; }
+        if (current.Story.Wait is ChoiceWait { Work: null } && !revealed)
+        { hint = GameText.Get("field.reveal", input.CompactHint(GameAction.Confirm)); status = ""; }
+        if (BattleEntrySkip.Eligible(current))
+        {
+            if (current.Story.EntrySkip is null) hint += "    " + GameText.Get("story.skip", input.CompactHint(GameAction.Cancel));
+            else status = status.Length == 0 ? GameText.Get("story.skipping") : status + "    " + GameText.Get("story.skipping");
+        }
         if (canSkipDialogue && Panel.Visible)
             hint += "    " + GameText.Get("story.skip-segment", input.CompactHint(GameAction.Cancel));
-        if (current.Story.SegmentSkip is not null) hint = GameText.Get("story.skipping-segment");
+        if (current.Story.SegmentSkip is not null) { status = GameText.Get("story.skipping-segment"); hint = ""; }
         if (!Panel.Visible && current.CanWaitAtInput && canAccelerate)
         {
             string speed = GameText.Get("field.accelerate", input.CompactHint(GameAction.Accelerate));
             hint = hint.Length == 0 ? speed : hint.TrimEnd() + "    " + speed;
         }
-        if (!Panel.Visible && ReturnNotice.Length > 0) hint = ReturnNotice + "\n" + hint;
+        if (!Panel.Visible && ReturnNotice.Length > 0) status = JoinNotices(ReturnNotice, status);
         if (input.Settings.ShowDebugDiagnostics && (Panel.Visible || current.Story.Wait is FieldSearchWait) && GameText.Language == "zh-CN" && FallbackReason is { } bodyReason)
-            hint += "\n" + GameText.Get("localization.fallback", bodyReason);
-        _context.Text.Text = hint;
+            status = JoinNotices(status, GameText.Get("localization.fallback", bodyReason));
+        _context.Text.Text = status;
+        _operationHint.Text = hint;
         _context.Arrange(GetViewportRect().Size);
         if (Panel.Visible || battleMounted && !BattleEntrySkip.Eligible(current)) _context.Hide();
-        Panel.SetHint(hint);
+        Panel.SetFooter(hint, status);
     }
+
+    private static string JoinNotices(string first, string second) =>
+        first.Length == 0 ? second : second.Length == 0 ? first : first + "\n" + second;
 }
