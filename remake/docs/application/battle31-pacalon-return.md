@@ -1,0 +1,413 @@
+# Rain-state Pacalon, Frayja following and Battle31
+
+[Issue #2583](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2583) ·
+[Accepted predecessor](battle30-mitula-shrine.md) ·
+[Campaign agreement](remaining-campaign-risk-baseline.md) ·
+[Minimum feature verification](../development-and-verification.md#minimum-sufficient-feature-acceptance)
+
+## Agreement and implementation boundary
+
+**High:** encounter flags, temporary following, changed populations, battle outcomes and product
+saves cross content and session boundaries. This is Phase A, a static implementation preflight;
+Phase B is a proposal for independent dispatch and acceptance. No Battle31 candidate, running
+session or new original-runtime evidence is delivered here.
+
+The proposed player result starts in an actual, controllable rain-state Pacalon town/castle visit:
+actively speak to Frayja, complete the offer, leave the castle normally, play Battle31, and return
+to a real controllable and saveable visit. Preserve the complete opening, legal victories,
+defeat and paid retreat, repeated admission and inherited state. Following Frayja is not her
+formal recruitment. Moun, Jaro, Battle32/33, Nazca and generic resource-format changes are excluded.
+
+The smallest independently playable B keeps the existing disclosed boundary at **Map2's real
+south exit**, before the absent rain-state Map78. It removes the active Frayja boundary and
+admits Battle31, but does not promise a walk from Pacalon to Tristan or a playable Battle32.
+The actual subsequent route and scan are recorded below. No extra region is needed to preserve
+Battle31 retreat: its original special destination is the already admitted castle36, irrespective
+of the saved church. Do not clear F530/F811/F82, rewrite that saved church, force a save, remove
+residents or trigger battle directly to evade the route. Keep Tristan's existing southern boundary.
+
+Phase A owns only this file. There are no shared writes or stacked dependencies. Its accepted
+base is `3b642756584d1724ae49c8726ff22ce49d1b6376`, tree
+`6d5d5d5b312e48f4637105a1562d96e475049e7f` (#2585). Git worktrees and open PRs were checked;
+no competing Battle31 writer or open PR was found. Scope/document checks and the clean-head
+repository planner are the acceptance commands; no product suites are required for this change.
+
+## Evidence and actual consumer inventory
+
+The four original owners retain the detailed source operations, changed-state analysis and provenance:
+
+- [Return, Frayja and admission](../../../docs/research/chapters/northern-travel-mitula/pacalon-return-frayja-and-battle31-admission.md).
+- [Initialization and opening](../../../docs/research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md).
+- [Activation and first dispatch](../../../docs/research/chapters/northern-travel-mitula/battle31-activation-and-first-turn-dispatch.md).
+- [Outcomes and Battle32 admission](../../../docs/research/chapters/northern-travel-mitula/battle31-outcomes-and-battle32-admission.md).
+
+**Confirmed:** this audit reuses those original claims, checks the clean pinned SF2DISASM
+`c834c652b6862bc5679fd7f69a38a7093206efc6` and the existing `checked_canonical` identity guard,
+and inspects current producers, Content, Domain, Application and adapter source at the base above.
+Original ROM identity remains the owners' USA SHA-256
+`9ADF662D09881F58EC37D174AB01E87A7FCFB24700B5F84B26C0CD4F351509E9`; this audit does not reread
+or extract the ROM. No old consumer-gap paragraph is treated as a current implementation fact.
+
+The [formal selection](../content/metadata/selection.json) remains `battle29-v1` with its paired
+Chinese catalog. The separately retained **unselected** #2585 Battle30 `candidate-final` is read
+only, not copied: 419,600,538 B, 61 maps, 1,483 programs, 4,276 English texts and 30 additional
+encounters besides the root. It supplies the actual rain bodies and shrine continuation for this
+preflight. Its package is not the selected player delivery. Formal pairing remains main-gate work.
+
+In the following tables, **Supported** means an existing inspected mechanism or admitted predecessor
+binding, **Missing binding** means new finite content/registration, and **Missing mechanism** means
+the required current execution path rejects the behavior. These are engineering states, not evidence
+labels. **Confirmed** applies to the inspected structure; **Inferred** to bounded consequences;
+**Unknown** to unobserved execution. None of these rows claims a successful Battle31 run.
+
+| Surface and required content | Actual consumer / engineering state | B action and limit |
+| --- | --- | --- |
+| Map2/36 F530 populations, shops, churches, Search, CURRENT stairs and first field operation | **Supported:** accepted rain-return package and current exploration/services/save consumers | Retain both complete setups, layout/search and prior receipts; only change the active offer callback and battle route. |
+| Castle ally22 callback → `cs_5DA28` | **Missing binding:** candidate points to `frayja-journey-boundary`; actual compiler lowers the source wrapper and scene without native-call | Bind the real callback; held811 stays a no-op. Do not alter the shared init that hides already joined22. |
+| Temporary following and membership | **Supported:** `follow`, flag followers, duplicate suppression, party flags and current save state | Follow22→31/offset2, then431/433/434, then wrapper811/82; no JoinForce22, active54, key grant or forced travel. |
+| Map2 scan and Battle31 package | **Missing binding:** candidate has `battle-31`,431/531,`unavailable:true`; producer and encounter reader stop at30/44 | Admit exact PACALON31, header12/15/4/1, complete terrain/placements, source routes and live-party policy. |
+| Full before scene and empty start/defeated/after bodies | **Supported mechanisms; missing program/resource closure** | Bind all reached records, aliases and token/wait controls; empty hooks still have wrapper behavior. |
+| Regions, orders, ordinary AI, turn generation and no hidden spawns | **Supported:** current region/initialization/AI consumers | Preserve all15 rows/four regions/one point. No new scheduler, hidden-enemy system or exact-seed acceptance. |
+| Necromancer FREEZE3 | **Missing mechanism:** `BattleEquipment.OrdinaryAiLoadout` excludes rank3 and `AttackSpellDefinition.RequireSupported(enemy:true)` rejects its range/radius | Extend only the evidenced enemy FREEZE3 admission. Existing AI scoring, spell action, cost and FreezeEffect remain owners. |
+| Other spell/physical abilities | **Supported:** HEAL4/AURA1, BLAST3/FREEZE2, DISPEL1, status criticals and prowess patterns | Use real SourceEnemyAi selection. BOOST2 is retained in the book but original support AI does not cast it; do not invent a buff tactic. |
+| Enemy action visuals | **Missing binding:** `BattleSceneContentReader.Body` lacks DEVIL_SOLDIER and NECROMANCER | Bind source Soldier2/palette2 and Necromancer39/palette0; prepare those bodies, retain existing five species. |
+| Leader cleanup, exhaustion, defeat-first result ordering and after-join0 | **Supported:** `BattleOutcomeRules`, leader cleanup and `Sf2OutcomeReturnPolicy` | Configure source metadata; do not replace the result contract with a kill-boss-only objective. |
+| Battle loss/Egress/Wing destination | **Supported mechanism; missing fixed route binding:** compiler's fixed-egress list currently covers13/16/17 only | Add31's source special-case binding to36(40,5),Up; preserve the independent saved church register. |
+| New battle/field Save → cold Continue → next action | **Supported formats and consumers; Unknown for new closure** | Reuse current save codecs and return programs; verify the newly admitted encounter/follower state, not a new format. |
+| Modern goals, Chinese catalog and battle save label | **Missing binding:** rain guidance suppresses431/531 and says Frayja is unavailable; battle save labels stop at30 | Add content-aware B goals/steps and Battle31→Pacalon label; old packages keep their old endpoints. |
+| Beyond Pacalon / Battle32 | **Missing binding:** Map78 absent; Map74 has existing27 then unavailable32 and source811 callback | Keep the real southern city boundary in B. Do not present an unavailable encounter exception as recoverable gameplay. |
+| Natural reach, exact hardware timing, audio/visual equivalence and native exit | **Unknown** | Static success is not runtime evidence; preserve predecessor exceptions and #2577. |
+
+## Admission, companions and complete opening
+
+**Confirmed (source and lowering):** Map36's rain setup selects logical ally22 at(27,8), Left.
+Its active callback checks811 first. Clear811 calls the 19-record source scene, then writes811,
+then82; held811 returns. The scene faces Peter7 and alias31 toward131, plays11 texts3323–3333,
+follows22 behind31 at source offset2, and sets battle unlocks431/433/434. It contains no choice,
+warp or recruitment. LEADER text tokens rebuild cached party lists from flags; they do not join22.
+The source follow HP probe reads the high operand byte/Bowie; dead Frayja alone is not a reason
+to suppress the offer. Existing follow handling owns that distinction.
+
+The ordinary castle south warp is wildcard X/Y31 → town2(preserved X,1), Down. Map2's only battle
+row is31 with wildcard trigger and crop(0,0,48,32). Clear431 explores; held431/clear531 admits;
+held431/held531 clears431 **and still admits this scan**. Admission does not additionally require
+F530/811/82/join22/active54. Preheld431 can divert an inbound town visit without the offer. Before
+and start each check481; held481 skips their bodies while fresh roster/heal/load still occurs.
+The start wrapper sets481 before its empty body. Product battle Continue restores its actual
+saved battle; it is not a fabricated fresh field admission with original F88 set.
+
+| Before-scene phase | Full retained content and existing mechanism |
+| --- | --- |
+| Construction | Explicit Map2/camera(16,2); main at21,4; Peter7, Frayja22, Geshp128, Cameela129, flame130 and four display soldiers131–134. Flag followers can preallocate7/22; aliases stay source-resolved. |
+| Confrontation | Geshp/Cameela mosaics, flame animation acceleration, music34, fade, camera speed48, camera moves, actor moves/jumps/facings and complete texts2811–2844. Preserve C0 Geshp portrait modifiers and text2821's W2 despite its single-text macro. |
+| Departures and deployment display | White flash operand2, timed waits, stop/start animation, custom Geshp speed48/48, shiver, four soldier placements/jumps, Cameela/Geshp mosaic-out and normal terminator. No key transfer or Frayja join. |
+| Battle load | Rebuild physical entities from the actual combatants; no neutral31 table. Unjoined Frayja is not a battle member. Scene Death Monk131 differs from battle Master Monk135; Geshp/Cameela are not combat enemies. |
+| Completion | Start, defeated and after bodies are `ms_Empty`. Keep their guards/tails; there is no omitted dramatic after scene to invent. |
+
+Current `OriginalPrograms` lowering produces248 before instructions,62 offer instructions,5 wrapper
+instructions and1 return instruction:316 total across four programs. Recursive inspection finds
+no top-level or nested native-call. `cameraSpeed` now lowers to `camera-speed`; `ProgramRunner`
+sets view speed and `ExplorationViewRunner` consumes it. `ac_animSpeedX2` lowers to FlagsB16 and
+`EntityActionRunner` advances the stationary animation. `flashScreenWhite2` lowers to the supported
+8-tick white-pulses cue. Mosaic/shiver, source movement/waits, text, portraits and terminal view-speed
+reset also have consumers. These supersede the historical three refusal findings, but do not prove
+this scene's runtime completion, actor capacity under arbitrary flags or exact original timing.
+
+## All enemy slots, abilities and activation
+
+**Confirmed:** all15 declared enemies are STARTING, with placement item NOTHING. Definitions retain
+their equipped weapons. There are no hidden enemies, reinforcement rows or Battle31 region scripts.
+Absent slots143–159 are not invented content. Commands/orders below are source operands, not promises
+of a specific tactic. Region15 is the sentinel. FE means FOLLOW_ENEMY ordinal; FT means FOLLOW_TARGET;
+MT0 uses the sole point(23,27).
+
+| Ordinal / combatant | Species | Cell | Command | Primary / region; secondary / region |
+| --- | --- | --- | --- | --- |
+|0 /128|Devil Soldier23|23,27|LEADER|MT0 /2; NONE /15|
+|1 /129|Dark Bishop81|21,19|ATTACKER3|FE0 /1; NONE /15|
+|2 /130|Necromancer73|15,20|HEALER3|FE0 /1; NONE /15|
+|3 /131|Harpy Queen47|23,26|SENTRY|NONE /15; NONE /15|
+|4 /132|Harpy Queen47|32,23|ATTACKER1|FT0 /2; NONE /15|
+|5 /133|Dark Knight21|25,20|SENTRY|NONE /15; NONE /15|
+|6 /134|Orc Lord22|22,18|ATTACKER1|FT0 /1; NONE /15|
+|7 /135|Master Monk82|19,18|HEALER4|FE6 /1; FE0 /15|
+|8 /136|Harpy Queen47|10,16|ATTACKER1|FT0 /1; NONE /15|
+|9 /137|Dark Knight21|17,11|ATTACKER1|NONE /15; NONE /15|
+|10 /138|Orc Lord22|29,11|ATTACKER1|NONE /15; NONE /15|
+|11 /139|Master Monk82|31,10|HEALER3|FE10 /15; NONE /15|
+|12 /140|Orc Lord22|37,4|HEALER3|FE13 /0; FE13 /3|
+|13 /141|Dark Knight21|39,2|ATTACKER2|NONE /0; NONE /3|
+|14 /142|Harpy Queen47|23,15|SENTRY|NONE /15; NONE /15|
+
+| Species | Definition ability/equipment | Existing execution and delta |
+| --- | --- | --- |
+|Devil Soldier|BOOST2; Great Axe; status-minor resistance; 1/8 half-bonus critical|Existing loadout/physical rules. Source `ai/command/support.asm` admits only MUDDLE2/DISPEL1, so its BOOST2 does not become an AI cast. New field/body/name bindings.|
+|Dark Bishop|AURA1, BLAST3; Flail; 1/32 half-bonus critical/counter|Existing attack/healing AI and effects; preserve first-family and MP rules. Body42/1 already appears in Battle27.|
+|Necromancer|FREEZE3; Flail; lightning-minor/status immunity; 1/32 half-bonus critical|Enemy rank3 admission is the new rule; existing freeze visual and AI family are reusable. New field/body/name bindings.|
+|Harpy Queen|FREEZE2; unarmed; wind/fire weakness; silence critical|Existing flying movement, silence and enemy FREEZE2 from Battle30; body25/1.|
+|Dark Knight|Chrome Lance; no spell; 1/4 half-bonus critical|Existing centaur movement and physical rule; body3/2.|
+|Orc Lord|DISPEL1; Heavy Lance; 1/8 half-bonus critical|Existing ordinary DISPEL scoring/action and weapon rules; body10/2. HEALER3 on row12 does not add a healing spell.|
+|Master Monk|HEAL4, DISPEL1; Brass Knuckles; 1/4 quarter-bonus critical,1/8 double|Existing HEAL4 selection, cost, full healing and MasterMonk prowess; body41/2.|
+
+All seven use enhanced spell power, initial status NONE. Doubles are1/32 except Monk1/8;
+counters1/16 except Bishop1/32. Preserve the raw definition values/difficulty/equipment ordering
+from the initialization owner. No special drop-table row exists for31; do not convert the equipped
+Great Axe into a guaranteed drop, erase equipment because placement says NOTHING, or add a Mithril
+reward. Existing action rewards/custody and local town/castle Search remain separate.
+
+Regions are rectangles encoded as ordered source quadrilaterals:0=(29,0)..(47,31),
+1=(0,7)..(47,31),2=(0,14)..(47,31),3=(0,11)..(47,31). Reuse the integer triangle consumer,
+not a substitute bounding-box test. The12 ally placement slots are
+(21,4),(21,3),(22,3),(20,3),(22,4),(23,3),(20,4),(19,3),(21,2),(23,4),(20,2),(22,2),
+filled from current living party membership rather than fixed names. Fresh placement lies outside
+all four regions. F90–93 remain clear under that premise; no fresh spawn list is populated.
+Rows1/7/11 initialize activation3000, the others2000. Relevant primary flags set active bit0;
+rows12/13 can take secondary3 only when primary0 misses, retaining existing bit1 semantics.
+SENTRY/NONE and inactive status do not imply exclusion from turns. The old source's extra slot160
+RAM-alias observation is research evidence, not a reason to introduce a new shop-corruption rule here.
+
+## Outcomes, real returns and persistence
+
+**Confirmed:** `BattleOutcomeRules` counts placed living actors, gives leader/ally loss precedence,
+and supports enemy exhaustion as well as the existing leader cleanup. Source31's nonzero leader
+selector can remove remaining enemies when Bowie lives and enemy128 dies. A second-pass poison
+death does not rerun the defeated hook in that suffix. Preserve both legal terminal routes and
+simultaneous-loss precedence; the player goal must not say the leader must always be killed.
+
+| Reached result/state | Required continuation |
+| --- | --- |
+|Victory, including held531|Heal eligible living/immortal allies; seed Map2 from actual first active member position/facing; empty after body (skip body when completed); JoinForce0 tail; clear431/set531; fresh town population and first operation. No Frayja join,432 write or fixed victory tile.|
+|Defeat|Clear431 only when531 held; revive Bowie and halve gold; fixed castle36(40,5),Up. Preserve811/82/22/54/481/530 and the saved church register.|
+|Battle EGRESS|Require/pay the real8 MP before the presentation/return suffix; no defeat gold loss; same fixed castle destination and completion-sensitive unlock update. Recovery after payment is not evidence that payment did not occur.|
+|Battle Angel Wing|Consume the selected item slot before return; same destination/unlock rules, no defeat gold loss. Existing battle retreat mechanism is reused.|
+|Town/castle rebuilt after outcome|Select live F530 setup, ordinary flag followers and current party; explicit entry clears temporary257 while CURRENT castle stairs preserve it. Joined22's existing hide rule remains.|
+|Offer already completed / changed party|Held811 does not replay or rearm. F82 is independent of joined22/active54; preserve existing HP/MP/EXP/custody, including dead/unjoined22, and do not require a particular twelve-person party.|
+|Product save|Keep current-format party, flags, custody, field visit or battle state and saved church. Battle save label is Pacalon. Independent cold Continue must restore the published slot and allow the next ordinary action.|
+
+`Sf2OutcomeReturnPolicy.EgressDestination` already honors `FixedEgress`; the producer must emit it
+for31 rather than merely setting `outcomeEgressMap[31]=36`, which otherwise yields to the live
+church register. This is finite source binding, not a new return mechanism. Neither a castle visit
+nor temporary following authorizes changing `EGRESS_MAP`. No new battle item-drop or save schema
+is needed. Field Egress and the separate overworld Wing issue are not expanded by this local slice.
+
+## Working layout, exits and subsequent travel
+
+**Confirmed (direct candidate/canonical comparison):** Map2,36,74 base layouts equal the checked
+canonical words. Each uses64×64 storage; town's active area/battle crop is48×32. Map2's layer0 main
+plane is at0,0, other plane0,32, with256/256 parallax and no autoscroll. All20 F530 puddle copies,
+doors, roofs and two pickup rows remain. Battle terrain is a separate48×48 dataset, not collision
+bits from the town image. It still needs31's pinned encounter admission. Town music8 becomes33 in
+battle; opening explicitly requests34. Source custom background is TOWN_0.
+
+Castle36 retains its main0,0..47,31 area and upper50,0..61,15 area, four CURRENT stair transfers,
+shared search/init and priest. Town northern source rows(19,0)/(23,0), then wildcard X/Y0 enter
+castle(20,30)/(22,30)/preserved X,30. Castle wildcard X/Y31 returns to town preserved X,1. Town
+south wildcard X/Y31 requests71(22,16), Down, with live F530 substitution to78.
+
+**Inferred:** a finite breadth-first walk over the actual candidate layout, applying only F530
+copies, the current stair direction rule and collision/active-area masks, connects town(21,1)
+to both northern markers in3 steps and its south marker(22,31) in33. Castle(20,30) reaches the
+interaction cell(27,9) in30 steps and its south marker in1. It ignores dynamic actors, doors not
+yet opened, input timing and event interruptions. It does not prove a natural path or church
+reach: the closed-door graph does not connect the castle nave and priest wing. Reuse accepted
+castle services/stair evidence, then check the new returned state's first operation. Do not
+mistake this deliberately restricted graph for a new collision defect or remove population to
+make it pass. No full-world path survey or ROM geometry extraction was performed.
+
+| Ordinary later seam | Source contract and actual current boundary |
+| --- | --- |
+|Town south →71/78|Candidate replaces F530 south with a recoverable bilingual step response; dry route remains real. Map78 has no prepared map. B retains this exact boundary and offers town/castle exploration and saving.|
+|71/78 north →74|Source scroll at wildcard X/Y0 reaches74(preserved X,62), retaining the exploration lifetime.71 exists;78 does not. No Frayja scene warp supplies this journey.|
+|Map74 zone Y61|Existing source callback: clear527 arms427 then428–430/reload; held527 requires811 and clear532 to arm432/reload. It does not test531,82,22 or54. The partial request's ordinary seed is CURRENT(0,61), not preserve-X.|
+|Map74 scan|Existing candidate orders27 then unavailable32. Stale427 wins; held completion clears its unlock but still admits once. F531 alone does not admit32. `BattleEntry.Select` throws for unavailable32; that is not a bilingual return-to-control boundary.|
+|Alternate frontier proposal|Opening78 would also require its real layout/media/travel/field-Egress, reverse scrolls, legal Battle32 interception and all newly reached exits. It is a separate wider scope, not a hidden prerequisite for fixed castle retreat.|
+
+B must not enable the Map78 corridor, promise Battle32 travel in guidance, or silently convert the
+existing Map74 exception into a successful encounter. If a later implementation discovers a
+required accepted save or ordinary route that crosses that frontier, stop that expansion and give
+main-gate the precise start/flags/request and choices: retain the bounded Pacalon result, or admit
+the real corridor plus a recoverable boundary at its first unsupported interface. Never resolve
+it with flag clearing, fixed fake reload coordinates or an invented battle trigger.
+
+## Localization and resource delta
+
+**Confirmed (candidate inspection):** all45 English IDs2811–2844 and3323–3333 exist; all45 are
+absent from the paired Chinese catalog. Enemy names23/73 are absent. Required field sprites87
+(Devil Soldier) and137 (Necromancer) are absent;51,85,86,111,141,145,146,156,159,171 already exist.
+Frayja22, Cameela44 and Geshp45 portraits already exist. Existing audio includes town8/CB,
+battle33/C0, opening34/BD and relevant existing effect cues81/82. Reuse exact selected cue/context
+bindings; a matching command number alone does not establish the right timer/PCM. No audio capture
+or new actor portrait is justified by this inventory.
+
+The scene reader needs two new species mappings: DEVIL_SOLDIER→(2,2), NECROMANCER→(39,0), from
+`data/stats/enemies/enemybattlesprites.asm` and enums at the source pin. Other required bodies are
+already in retained Battle27–30 documents. Reuse the accepted scene donor and selected FreezeEffect,
+HEAL/AURA/BLAST/DISPEL/physical assets; merge only missing actors/resources, preserving existing
+ally/weapon bindings on name collisions. A new scene document may still serialize shared banks.
+
+Use the existing source/translation `_world_row` join and token checks for the45 new catalog rows,
+plus2 name rows. Do not write source dialogue into this owner or public fixtures. Modern guidance
+needs three content-aware phases: speak to Frayja; depart the castle/finish the Pacalon encounter;
+then explore/save in town and castle with the southern limit disclosed. Following is companionship,
+not a recruitment objective. Use the existing `guidance.pacalon` save label. Example new modern
+wording (not original dialogue):
+
+| State | English | Simplified Chinese |
+| --- | --- | --- |
+|Offer available|Speak to Frayja in Pacalon Castle.|前往帕卡隆城堡，与弗雷亚交谈。|
+|Offer complete, encounter pending|Leave the castle through its southern exit.|从南侧出口离开城堡。|
+|Victory/return|Explore Pacalon's town and castle. You can save at church; the southern route remains unavailable in this chapter.|探索帕卡隆城镇与城堡。你可以在教堂保存；本章节尚未开放南方路线。|
+
+Bind new guidance to actual31 content and relevant431/531/811/setup state; F530 alone must not
+advertise B on the selected Battle29 pair. Cover held811 with82 clear without inventing membership,
+and avoid telling a completed531 visit to repeat the offer. Existing old package text remains valid.
+
+**Inferred B planning budget, not a measured build:** one encounter, four newly reached programs,
+two field sprites, two scene bodies,45 Chinese rows/two names, and a few goal keys. Existing maps,
+portraits/audio and effects are reused. Allow256 KiB for new compact gameplay/program/catalog
+metadata,512 KiB for the two field sprites and changed scene imagery, and8 MiB total package growth
+including the serialized scene. Pilot before enlarging these limits; missing source-matched resources
+or further reached programs require a named delta, not automatic media regeneration.
+
+The [package storage diagnosis](../content/presentation-assets.md#campaign-package-storage) separates
+new content from whole-file rewrites. The predecessor world is102,418,244 B and its Battle30 scene
+7,045,828 B; about5.85 MB of that scene was repeated banks in the accepted diagnosis. Rewriting the
+world and a catalog while adding a similar scene can write roughly110–115 MB per reproduction even
+when new scripts/images are much smaller. Do not call that amount new story or hide the complete
+logical package size behind hardlinks. No shared-bank format, compression/cache layer or generic
+asset repository is proposed here.
+
+For B, propose one serial preparation pilot and one fresh committed reproduction, at most440 MiB
+logical bytes each/880 MiB per retained pair and1.5 GiB total lane scratch, including temporary
+assembly and logs. Reuse unchanged members by the existing safe mechanism. JSON handling is O(B)
+time/space for the loaded document; compare old/new serialized fields and files directly rather than
+add hashes for change detection. Budget1 GiB producer working set and60s per preparation based on
+the predecessor's333 MB/3.12s, with measurement and a stop/replan on material excess. This is headroom,
+not proof of memory or runtime. No network/model/media-generation expense is planned. Main-gate owns
+retained candidates, selection, rollback and cleanup after review.
+
+## Proposed B ownership and order
+
+Recheck accepted main and active ownership before dispatch. The following is a candidate write set,
+not permission to edit it during A; no blanket ownership of Application, schemas or rendering is
+needed. Each addition resolves a concrete missing binding or rejection named above.
+
+| Order | Exact candidate paths | Purpose |
+| --- | --- | --- |
+|1|`src/sf2tool/remake_battle31_content.py` (new); `src/sf2tool/remake_exploration_battles.py`; `src/sf2tool/remake_battle_scene_content.py`; `src/sf2tool/verification_engine_paths.py`|Compose the accepted predecessor; register31/code/header/source inputs and fixed36 retreat; admit scene31; register the new remake producer. Keep earlier programs/media and all existing southern stops.|
+|2|`remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs`|Add exact source/ROM encounter pin through existing admission and the two species/body pairs. Existing scenario reader already derives regions, leader cleanup and no-drop default.|
+|3|`remake/src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/AttackSpellDefinition.cs`|Admit source enemy FREEZE3 at actual loadout and range/radius gates. Keep spell-book agreement, actor, MP, targeting and higher-rank guards.|
+|4|`remake/src/Sf2.Remake.Content/Scenarios/PrivatePostVoyageGuidance.cs`; `remake/game/src/Localization/GameText.Guidance.cs`; `remake/game/src/Localization/SaveLocationNames.cs`; `remake/game/localization/en.po`; `remake/game/localization/zh_CN.po`|Actual-content goals/next steps, bilingual frontier disclosure and battle save label. Catalog output is private/generated.|
+|5|`remake/tests/Sf2.Remake.Engine.Tests/Battle31RulesTests.cs` (new); `remake/tests/Sf2.Remake.Engine.Tests/Battle31ContentTests.cs` (new); `remake/tests/Sf2.Remake.Engine.Tests/PostVoyageGuidanceTests.cs`|Small genuine rule tests; separately labeled finite private reader/GameSession observations; affected guidance behavior. No producer/observer/report tests.|
+|6|This owner; `remake/docs/godot/objective-guidance.md`; `remake/docs/application/remaining-campaign-risk-baseline.md`; `remake/docs/capability-status.md`|Record actual current boundary, runtime evidence/remaining Unknowns and handoff. Serialize shared docs.|
+
+No changes are presently justified in `OpeningLoadoutBindings`, save codecs, `BattleOutcome`,
+`SourceEnemyAi`, scene action runners, GameRoot or schemas. Existing public guidance keys can be
+registered by their existing mechanism; add `GameText.Keys.cs` only if the new keys actually require
+it. An observed additional consumer rejection or oversized touched responsibility requires a precise
+ownership amendment before editing, not suppressing the error. New handwritten files stay below
+1,000 physical lines; extract an affected oversized responsibility if needed, without speculative APIs.
+
+## Representative acceptance and stopping rules
+
+1. **Small behavior units first.** Exercise an automatic ordinary enemy's legal packed FREEZE3
+   book, real AI selection, action admission, range3/radius1, MP payment and affected targets; include
+   low-MP fallback/no-MP and a rejected unsupported higher rank. Use tiny authored public data, not
+   a private package. Do not duplicate already accepted HEAL/DISPEL/critical/region suites. Add a
+   small unit for any other genuinely new rule only if implementation reveals one.
+2. **One fresh candidate and finite integration.** Actual `OpeningNewGameReader`/GameSession admits
+   it with its paired catalog and scene closure. Check all15 placements/books/bodies/four regions,
+   real Frayja callback and full before→battle→empty after→field chain. Distinguish this from units.
+   Cover a leader cleanup and ordinary exhaustion (including poison suffix), defeat-first precedence,
+   held481/531 entry, held811 no-op and a changed living party. Use a few targeted cases, not a
+   Cartesian product. Inspect first returned movement/services and source follower/member separation.
+3. **Retreat and persistence at the real seam.** In finite integration, defeat/Egress/Wing each
+   returns to36 with payment/gold/custody as applicable even when the saved church is elsewhere;
+   verify the saved church remains unchanged. Check one meaningful ordinary field save with811/82
+   and one battle save, actual codecs and restored next action. Existing Map2/15/36 rain service,
+   Search, full-pack and localization evidence is reused; no three-city rerun.
+4. **Small product E2E chain.** Propose three serial game processes, total at most600s: active
+   Frayja interaction/ordinary south entry/full opening, one enemy FREEZE3 observation, battle Save
+   & Quit; independent cold battle Continue→ordinary legal victory→complete return/first operation
+   and field Save & Quit; independent cold field Continue→next action and the reversible southern
+   boundary. A controlled progression start is labeled, not called a natural full-campaign journey.
+   Native input/projection and process/error receipts are required, screenshots are prohibited.
+   A finite managed comparison covers other outcome branches; no enemy×language×flag×viewport matrix.
+5. **Reuse and stop.** Reuse the assigned installation/project/debug instance unless a concrete
+   startup/import/persistence requirement needs a process boundary. Before observation, check current
+   API signatures, input owner, published-session identity and quit completion. Stop at the first
+   observer failure; preserve it and narrow the correction. Do not relaunch old Battle30 to repair
+   its historical observer record. B may need its own cold comparison but cannot certify that old run.
+6. **Scoped integration gates.** Use `uv run --offline sf2 verify engine` and
+   `uv run --offline sf2 verify adapter` under the accepted environment selection, plus direct
+   affected content checks and clean committed `uv run sf2 verify plan --base origin/main --head HEAD`.
+   Interpret shared Python paths semantically before an authorized `--scope engine` override.
+   No normal/full research suite follows merely from adding finite remake bindings. Preserve failing
+   nodes and rerun only affected checks after correction. Independent main-gate reviews the exact
+   head/CI, merges, pairs/selects and releases outputs; the worker does none of those acceptance acts.
+
+The new B chain must separately report gameplay, observer exceptions, source/DLL identity, process
+exit and resource use. #2577's original native shutdown cause/fix remains **Unknown**. Battle30's
+limited cold-battle identity evidence, null-to-Dictionary observer errors and prior exit warnings
+remain as recorded in its owner. This static audit neither repairs nor turns them green.
+
+## Static reproduction and Phase A disposition
+
+Use the lane's ignored private-input configuration in the launching process, the authorized existing
+Python environment read-only, `PYTHONDONTWRITEBYTECODE=1`, this checkout's `src` as `PYTHONPATH`, and
+task-local TEMP. A does not install/sync, start SDK/Godot/H3, build a candidate or create external runs.
+Its total scratch allowance is2 MiB text,128 KiB per file. Read one world and small scene documents
+sequentially; output only scalar IDs/counts and selected structural rows, never image/PCM banks.
+
+The following bounded Python body reproduces the content/lowering claims; pass the registered
+pinned source and retained Battle30 candidate directories as its two arguments. Existing guarded
+canonical identity is reused. It does not read ROM bytes or create output content:
+
+```python
+import json, os, sys
+from pathlib import Path
+from sf2tool.remake_exploration_content import checked_canonical
+from sf2tool.remake_exploration_programs import OriginalPrograms
+
+up, candidate = map(Path, sys.argv[1:3])
+root = Path(os.environ["SF2_SHARED_INPUT_ROOT"])
+canonical = checked_canonical(root / "derived/canonical-map-import.json", up)
+world = json.loads((candidate / "world.json").read_bytes())["world"]
+catalog = json.loads((candidate / "world.zh-CN.json").read_bytes())
+needed = set(range(2811, 2845)) | set(range(3323, 3334))
+print("missing texts", sorted(needed - {r["id"] for r in world["texts"]}),
+      sorted(needed - {r["id"] for r in catalog["texts"]}))
+for kind, key, wanted in [("sprites", "sprite", {87, 137}),
+                          ("portraits", "portrait", {22, 44, 45})]:
+    print(kind, sorted(wanted - {r[key] for r in world["presentation"][kind]}))
+print("Map78 present", any(r["id"] == "map-78" for r in world["maps"]))
+compiler = OriginalPrograms(canonical, up, scene_maps=[2, 36])
+compiler.register_file("disasm/data/battles/entries/battle31/cs_beforebattle.asm")
+for f in (up / "disasm/data/maps/entries/map36/mapsetups").glob("*.asm"):
+    compiler.register_file(f.relative_to(up).as_posix())
+for symbol in ("bbcs_31", "cs_5DA28", "Map36_212_EntityEvent0"):
+    compiler.compile(symbol)
+def native_calls(value):
+    if isinstance(value, dict):
+        if value.get("op") == "native-call":
+            yield value.get("symbol")
+        for child in value.values():
+            yield from native_calls(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from native_calls(child)
+for key, program in compiler.programs.items():
+    print(key, len(program["instructions"]), list(native_calls(program)))
+```
+
+Direct Phase A checks cover this sole tracked path, valid UTF-8/LF, local links/anchors, table shape,
+balanced code fences, private-path/content exclusion and `git diff --check`. The clean committed
+planner and exact-head scope CI are reported with the PR. No product test result is claimed.
+One initial scratch script named `inspect.py` shadowed Python's standard module and failed during
+import; renaming it fixed that audit-only error. It did not execute gameplay or change inputs.
+
+Static source/candidate/borrowed-environment reads are released at handoff. The task-local text
+receipts remain for independent main-gate review, then main-gate may clean them under the existing
+post-merge rules. No runtime, port, external run, new dependency environment or media consumer remains.
+Phase B authorization, source-pinned preparation, actual consumer observations and selection are
+still outstanding; **Unknown** natural travel/presentation and existing native failures remain explicit.
