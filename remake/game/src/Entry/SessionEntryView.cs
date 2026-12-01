@@ -74,6 +74,15 @@ public sealed partial class SessionEntryView : Control
                 input is InputEventMouseMotion { Device: >= 0 } motion && motion.Relative.Length() >= 4) Select(selected); };
             actions.AddChild(button); StoryTheme.EntryChoice(button); _buttons.Add(button);
         }
+        _dialogue.Hint.ThemeTypeVariation = ReadingSize.HintRole;
+        ReadingSize.Follow(this, large =>
+        {
+            StoryTheme.ConfigureEntryReading(Theme, large);
+            // A fixed entry region uses its own theme instead of the field/battle subscription.
+            ReadingSize.Configure(_dialogue.Theme, large, bodyLabels: true);
+            _hint.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
+            RefreshHint();
+        });
         string operation = "load title/Witch presentation (SF2_PRIVATE_ENTRY_CONTENT)";
         try
         {
@@ -263,7 +272,6 @@ public sealed partial class SessionEntryView : Control
         foreach (var button in _buttons) button.Visible = _page == -2 && !_read.Visible && !CheckingSaves;
         _actionScroll.Visible = _page != -1;
         _read.Text = !Revealed ? GameText.Get("entry.reveal") : _dialogue.MoreBelow ? GameText.Get("entry.more") : GameText.Get("entry.continue");
-        _hint.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize);
         string info = _page == -2 && !Reading && CheckingSaves ? GameText.Get("entry.loading") :
             _page == -2 && !_read.Visible && _selection == 0 && !_buttons[0].Disabled ? GameText.Get("entry.normal") : "";
         if (_input?.Settings.ShowDebugDiagnostics == true)

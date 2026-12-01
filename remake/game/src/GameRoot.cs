@@ -433,8 +433,9 @@ public sealed partial class GameRoot : Node
             OffsetLeft = -UI.StoryTheme.GameplayInset - 160, OffsetRight = -UI.StoryTheme.GameplayInset,
             OffsetTop = UI.StoryTheme.GameplayInset, OffsetBottom = UI.StoryTheme.GameplayInset + UI.StoryTheme.MenuHeight,
             Theme = UI.StoryTheme.CreateEntry(), FocusMode = Control.FocusModeEnum.None };
-        _menuButton.AddThemeFontSizeOverride("font_size", 24);
-        _menuButton.Pressed += ShowSystemMenu; _hostUi.AddChild(_menuButton); RefreshSystemMenuLabels();
+        _menuButton.Pressed += ShowSystemMenu; _hostUi.AddChild(_menuButton);
+        UI.ReadingSize.Follow(_menuButton, _ => RefreshPersistentMenuHint());
+        RefreshSystemMenuLabels();
         ApplyHostPause(); DisarmInput();
 
         void CheckAudio() { if (_audio?.Error is { } failure) Fail(failure, "Required private audio could not be consumed."); }
@@ -497,8 +498,7 @@ public sealed partial class GameRoot : Node
         if (_menuButton is not null)
         {
             _menuButton.Text = GameText.Get("system.entry");
-            _menuButton.TooltipText = _input!.CompactHint(GameAction.Menu);
-            if (!_input.MenuPadAvailable) _menuButton.TooltipText += "\n" + GameText.Get("system.no-pad");
+            RefreshPersistentMenuHint();
         }
         if (_systemMenu is null) return;
         // Inspection Menu entry is pure, but Save must be reachable before its real

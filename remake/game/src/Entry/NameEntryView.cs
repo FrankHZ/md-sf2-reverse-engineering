@@ -26,7 +26,7 @@ internal sealed partial class NameEntryView : Control
             SizeFlagsVertical = SizeFlags.ExpandFill }; column.AddThemeConstantOverride("separation", 20); reading.AddChild(column);
         var title = new Label { Text = MemberName is null ? GameText.Get("name.title") : GameText.Get("name.member-title", MemberName),
             AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 32); column.AddChild(title);
+        column.AddChild(title);
         _edit = new LineEdit { Name = "NameInput", Text = Draft, CustomMinimumSize = new(500, 64),
             Alignment = HorizontalAlignment.Center, ContextMenuEnabled = false, KeepEditingOnTextSubmit = true };
         column.AddChild(_edit);
@@ -39,7 +39,12 @@ internal sealed partial class NameEntryView : Control
         _use = AddAction("UseName", "name.use", Finish);
         var hint = new Label { Name = "NameHint", Text = GameText.Get(Back is null ? "name.confirm-hint" : "name.hint"),
             AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
-        hint.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize); layout.AddChild(hint);
+        hint.ThemeTypeVariation = ReadingSize.HintRole; layout.AddChild(hint);
+        ReadingSize.Follow(this, large =>
+        {
+            StoryTheme.ConfigureEntryReading(Theme, large);
+            title.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 32);
+        });
         Validate(); FocusEditor(); _edit.SelectAll();
         GetWindow().FocusEntered += FocusEditor;
 

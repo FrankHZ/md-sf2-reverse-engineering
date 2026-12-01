@@ -61,17 +61,19 @@ internal sealed partial class SettingsView : Control
         _message = new Label { Name = "SettingsMessage", AutowrapMode = TextServer.AutowrapMode.WordSmart }; detailsText.AddChild(_message);
         _diagnostics = new Label { Name = "SettingsDiagnostics", AutowrapMode = TextServer.AutowrapMode.WordSmart }; detailsText.AddChild(_diagnostics);
         _detailsHint = new Label { Name = "SettingsDetailsHint", CustomMinimumSize = new(0, 36) };
-        _detailsHint.ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize);
+        _detailsHint.ThemeTypeVariation = ReadingSize.HintRole;
+        _detailsHint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         detailsPane.AddChild(_detailsHint);
         _details.GetVScrollBar().VisibilityChanged += RefreshDetailsHint;
         _footer = new HBoxContainer { Name = "SettingsActions" }; layout.AddChild(_footer);
         _footer.AddThemeConstantOverride("separation", 12);
         _hint = new Label { Name = "SettingsHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize); layout.AddChild(_hint);
+        _hint.ThemeTypeVariation = ReadingSize.HintRole; layout.AddChild(_hint);
         ReadingSize.Follow(this, large =>
         {
-            ReadingSize.Configure(Theme, large);
-            ReadingSize.Configure(_column.Theme, large);
+            StoryTheme.ConfigureEntryReading(Theme, large);
+            StoryTheme.ConfigureEntryReading(_column.Theme, large);
+            detailsPane.CustomMinimumSize = new(0, large ? 200 : 168);
             _pointer.Suspend();
         });
         SeedCaptureControls(); Resized += Arrange; Arrange(); ShowPage();
@@ -203,6 +205,9 @@ internal sealed partial class SettingsView : Control
             Page.Battle => Notice ?? T("battle.speed.mapping"), _ => EditorMessage() };
         bool diagnostics = _page == Page.Debug && Input.Settings.ShowDebugDiagnostics;
         if (_message.Text != message || _diagnostics.Visible != diagnostics) _details.ScrollVertical = 0;
+        bool instruction = _status.Length == 0 && (_page == Page.Capture || _page == Page.Assist && id == "acceleration");
+        _message.ThemeTypeVariation = instruction && Theme.DefaultFontSize == StoryTheme.LargeBodySize
+            ? ReadingSize.HintRole : "";
         _message.Text = message;
         _message.Visible = message.Length != 0;
         _diagnostics.Visible = diagnostics; _diagnostics.Text = GameText.Coverage;

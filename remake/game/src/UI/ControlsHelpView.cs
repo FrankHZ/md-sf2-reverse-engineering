@@ -45,6 +45,9 @@ internal sealed partial class ControlsHelpView : Control
     private ScrollContainer _scroll = null!;
     private Label _title = null!, _body = null!, _hint = null!;
     private readonly List<SettingsChoice> _buttons = [];
+    private readonly List<(Label Meaning, Label Binding)> _rows = [];
+    private string _bodyText = "";
+    private bool _largeText;
 
     public override void _Ready()
     {
@@ -56,22 +59,37 @@ internal sealed partial class ControlsHelpView : Control
         _title = new Label { Name = "HelpTitle", AutowrapMode = TextServer.AutowrapMode.WordSmart }; column.AddChild(_title);
         _scroll = new ScrollContainer { Name = "HelpScroll", SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }; column.AddChild(_scroll);
-        _body = new Label { Name = "HelpBody", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill }; _scroll.AddChild(_body);
-        _hint = new Label { Name = "HelpHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = ReadingSize.Role(StoryTheme.HintSize); column.AddChild(_hint);
+        var reading = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _scroll.AddChild(reading);
+        _body = new Label { Name = "HelpBody", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        reading.AddChild(_body);
+        for (int i = 0; i < Pages.Max(page => page.Rows.Length); i++)
+        {
+            var row = new VBoxContainer();
+            var meaning = new Label { Name = $"HelpMeaning{i}", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+            var binding = new Label { Name = $"HelpBinding{i}", AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                ThemeTypeVariation = ReadingSize.HintRole };
+            row.AddChild(meaning); row.AddChild(binding); reading.AddChild(row);
+            _rows.Add((meaning, binding));
+        }
+        _hint = new Label { Name = "HelpHint", AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            ThemeTypeVariation = ReadingSize.HintRole };
+        column.AddChild(_hint);
         var actions = new HBoxContainer(); column.AddChild(actions);
         foreach (string text in new[] { "Previous", "Next" })
         {
             var button = new SettingsChoice { Id = text, Gesture = Gesture, Activate = _ => Turn(text == "Previous" ? -1 : 1),
-                Name = "Help" + text, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new(0, 64) };
+                Name = "Help" + text, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new(0, 64),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart };
             actions.AddChild(button); _buttons.Add(button);
         }
         ReadingSize.Follow(this, large =>
         {
-            ReadingSize.Configure(Theme, large);
+            _largeText = large;
+            StoryTheme.ConfigureEntryReading(Theme, large);
             foreach (var button in _buttons)
-                button.AddThemeFontSizeOverride("font_size", ReadingSize.Pixels(StoryTheme.HintSize, large));
+                button.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
+            RefreshInputHints();
         });
         Resized += Arrange; Arrange(); Refresh();
         _buttons[1].GrabFocus();
@@ -92,7 +110,18 @@ internal sealed partial class ControlsHelpView : Control
         _title.Text = GameText.Get("host.help-title", Text(page.Group), _page + 1, Pages.Length);
         string note = page.Note == "controls.acceleration.note"
             ? GameText.Get(page.Note, Input.Settings.AccelerationMultiplier) : Text(page.Note);
-        _body.Text = note + string.Concat(page.Rows.Select(row => $"\n\n{Text(row.Meaning)}\n{Binding(row)}"));
+        _bodyText = note + string.Concat(page.Rows.Select(row => $"\n\n{Text(row.Meaning)}\n{Binding(row)}"));
+        _body.Text = _largeText ? note : _bodyText;
+        _body.ThemeTypeVariation = _largeText && page.Note == "host.help-text-45" ? ReadingSize.HintRole : "";
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            var (meaning, binding) = _rows[i];
+            var row = meaning.GetParent<Control>();
+            row.Visible = _largeText && i < page.Rows.Length;
+            if (!row.Visible) continue;
+            meaning.Text = Text(page.Rows[i].Meaning);
+            binding.Text = Binding(page.Rows[i]);
+        }
         _hint.Text = GameText.Get("host.help-hint", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right),
             Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Up), Input.CompactHint(GameAction.Down), Input.CompactHint(GameAction.Cancel));
         string[] keys = ["host.help-previous", "host.help-next"];
@@ -116,7 +145,7 @@ internal sealed partial class ControlsHelpView : Control
     }
 
     public string ReadControlsHelpObservationJson() => System.Text.Json.JsonSerializer.Serialize(new
-    { page = _page, count = Pages.Length, group = Pages[_page].Group, title = _title.Text, body = _body.Text,
+    { page = _page, count = Pages.Length, group = Pages[_page].Group, title = _title.Text, body = _bodyText,
         hint = _hint.Text, scroll = _scroll.ScrollVertical,
         rows = Pages[_page].Rows.Select(row => new { action = row.Action.ToString(), binding = Binding(row) }) });
 }

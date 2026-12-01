@@ -50,30 +50,28 @@ internal sealed partial class SaveSlotView : Control
         _confirmationActions.AddThemeConstantOverride("separation", OverEntry ? 24 : 12);
         layout.AddChild(_confirmationActions);
         _title = new Label { Name = "SlotTitle", HorizontalAlignment = HorizontalAlignment.Center, Visible = !OverEntry };
-        _title.AddThemeFontSizeOverride("font_size", 34); _column.AddChild(_title);
+        _column.AddChild(_title);
         _message = new Label { Name = "SlotMessage", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _column.AddChild(_message);
         _hint = new Label { Name = "SlotHint", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize);
+        _hint.ThemeTypeVariation = ReadingSize.HintRole;
         layout.AddChild(_hint);
         _detail = new Label { Name = "SlotDetail", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false };
-        _detail.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize);
         _detail.AddThemeColorOverride("font_color", new Color("a7b9cf")); _column.AddChild(_detail);
         _coverage = new Label { Name = "SlotCoverage", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _coverage.AddThemeFontSizeOverride("font_size", StoryTheme.HintSize); _column.AddChild(_coverage);
+        _column.AddChild(_coverage);
         ReadingSize.Follow(this, large =>
         {
-            ReadingSize.Configure(Theme, large);
-            ReadingSize.Configure(_column.Theme, large);
-            _title.AddThemeFontSizeOverride("font_size", ReadingSize.Pixels(34, large));
-            int hintSize = ReadingSize.Pixels(StoryTheme.HintSize, large, secondary: true);
-            _hint.AddThemeFontSizeOverride("font_size", hintSize);
-            _detail.AddThemeFontSizeOverride("font_size", hintSize);
-            _coverage.AddThemeFontSizeOverride("font_size", hintSize);
+            StoryTheme.ConfigureEntryReading(Theme, large);
+            StoryTheme.ConfigureEntryReading(_column.Theme, large);
+            _title.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 34);
+            _detail.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
+            _coverage.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
+            _pointer.Suspend();
         });
         Resized += ArrangeWindow; ArrangeWindow();
     }

@@ -106,15 +106,16 @@ scenes use the two roles and the user reviews the result.
 
 The [#2457 coverage agreement](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2457)
 uses High rigor because shared presenters couple glyph layout, scrolling, focus and hit regions.
-The current slice covers Shop, Church, Caravan, field commands and member inventory/preparation.
+The migrated presenters cover Shop, Church, Caravan, field commands, member inventory and
+preparation, plus opening, entry, naming, slots and the System and Settings host pages.
 `ReadingSize` and `StoryTheme` apply the roles to those themes. The field member sheet opts in
-independently of the battle instance. A command caption or class name remains body even if its
-Off size is 24. In the services, choices wrap and grow inside their existing reading areas and
-footer hints keep a separate allocation. A Church refusal or Save explanation uses body
-above the operation hint. The member sheet keeps its accounting, slots and footer accessible.
+independently of the battle instance. A command caption or class name keeps the body role
+regardless of its Off size. Choices wrap and grow inside their reading areas and footer hints
+keep a separate allocation. A Church refusal, Save consequence or recovery diagnostic uses
+body. Help keeps installed gestures separate from the descriptions and page actions.
 
 The [scene inventory](ui-scene-review.md#typography-coverage-2457) identifies the remaining
-entry, field chrome, host and battle passes. Current battle caption and secondary multipliers
+field chrome, battle and fallback passes. Current battle caption and secondary multipliers
 belong to those pending presenters. Per-screen multipliers and fallback shrinkage have no place
 in the two-role target. Artwork, visible fallback paths and diagnostics have explicit inventory
 entries. Center placement and high-resolution anchoring have separate decisions.

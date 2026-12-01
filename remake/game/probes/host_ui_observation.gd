@@ -11,7 +11,8 @@ var case_name := OS.get_environment("SF2_HOST_UI_CASE")
 var output := OS.get_environment("SF2_HOST_UI_OUTPUT")
 
 func _initialize() -> void:
-    create_timer(55).timeout.connect(func(): check(false, "55 second deadline"); finish())
+    var limit := 150 if case_name.begins_with("reading-") else 55
+    create_timer(limit).timeout.connect(func(): check(false, "Host observation deadline"); finish())
     call_deferred("run")
 
 func observe_node(node: Node) -> void:
@@ -375,6 +376,9 @@ func story_flow() -> void:
     check(find("SystemMenuView") == null, "Cancel restores the story caller")
 
 func run() -> void:
+    if case_name.begins_with("reading-"):
+        await reading_run()
+        return
     if output.is_empty() or not OS.get_environment("SF2_SAVE_NAMESPACE").begins_with("issue1688-"):
         push_error("Use SF2_HOST_UI_OUTPUT and a disposable issue1688-* namespace"); quit(2); return
     root.size = Vector2i(1920, 1080)
@@ -445,6 +449,290 @@ func run() -> void:
 func finish() -> void:
     if ended: return
     ended = true
+    write_report()
+    quit(0 if failures.is_empty() else 1)
+
+func write_report() -> void:
     var file := FileAccess.open(output, FileAccess.WRITE)
     if file != null: file.store_string(JSON.stringify({"passed": failures.is_empty(), "checks": checks, "failures": failures, "case": case_name, "samples": samples}, "\t")); file.close()
     quit(0 if failures.is_empty() else 1)
+
+
+# #2457 reads the real native controls and walks the current installed mappings.
+const READING_NAV = preload("res://probes/settings_navigation.gd")
+const READING_LIMIT := 15000
+
+func reading_wait(predicate: Callable, description: String) -> bool:
+    var deadline := Time.get_ticks_msec() + READING_LIMIT
+    while not predicate.call() and Time.get_ticks_msec() < deadline:
+        await process_frame
+    var reached: bool = predicate.call()
+    check(reached, description)
+    if reached: await frames()
+    return reached
+
+func reading_input(action: String) -> void:
+    await READING_NAV.tap(self, action)
+
+func reading_sample(label: String, owner: Control, expected := 36) -> void:
+    check(owner != null and owner.is_visible_in_tree(), label + " owner visible")
+    if owner == null: return
+    var candidates: Array = [owner] + owner.find_children("*", "Control", true, false)
+    var texts: Array = []
+    var invalid: Array = []
+    for c in candidates:
+        if not (c is Label or c is Button or c is LineEdit) or not c.is_visible_in_tree(): continue
+        if c.text.is_empty(): continue
+        var font: Font = c.get_theme_font("font")
+        var size_: int = c.get_theme_font_size("font_size")
+        var role_size: int = 29 if c.theme_type_variation == "ReadingHint" else expected
+        var fit: bool = c.size.x + 1 >= c.get_combined_minimum_size().x and c.size.y + 1 >= c.get_combined_minimum_size().y
+        var missing := []
+        for codepoint in c.text.length():
+            var ch: int = c.text.unicode_at(codepoint)
+            if ch >= 32 and not font.has_char(ch) and not ch in missing: missing.append(ch)
+        if (expected == 36 and size_ != role_size) or not fit or not missing.is_empty():
+            invalid.append({"name": str(c.name), "size": size_, "expected": role_size,
+                "fit": fit, "missing": missing})
+        texts.append({"name": str(c.name), "size": size_, "rect": rect(c.get_global_rect()),
+            "minimum": [c.get_combined_minimum_size().x, c.get_combined_minimum_size().y],
+            "characters": c.text.length(), "lines": c.get_line_count() if c is Label else null,
+            "tooltip": c.get_theme_font_size("font_size", "TooltipLabel") if not c.tooltip_text.is_empty() else null})
+    check(not texts.is_empty() and invalid.is_empty(), label + " roles, glyphs and minimums " + str(invalid))
+    var client := DisplayServer.window_get_size(root.get_window_id())
+    samples.append({"label": label, "client": [client.x, client.y],
+        "window": window(), "viewport": rect(root.get_visible_rect()), "focus": str(root.gui_get_focus_owner()),
+        "nativeFocus": root.has_focus(), "texts": texts})
+
+func reading_click(control: Control) -> void:
+    var at := root.get_stretch_transform() * control.get_global_transform_with_canvas() * (control.size / 2)
+    for pressed in [true, false]:
+        var e := InputEventMouseButton.new()
+        e.button_index = MOUSE_BUTTON_LEFT; e.position = at; e.global_position = at; e.pressed = pressed
+        Input.parse_input_event(e); await frames()
+
+func reading_entry() -> Dictionary:
+    return observation(find("SessionEntryView"), "ReadEntryObservationJson")
+
+func reading_witch(opening_error: bool) -> bool:
+    if opening_error:
+        if not await reading_wait(func(): return find("OpeningDiagnostic") != null, "Opening failure returns to title"): return false
+        reading_sample("opening-error", find("SessionEntryView") as Control)
+    else:
+        if not await reading_wait(func(): return find("OpeningSkip") != null, "Production opening controls"): return false
+        reading_sample("opening", find("OpeningControls") as Control)
+        await reading_input("equipment")
+        if not await reading_wait(func(): return reading_entry().get("stage") == "title", "Opening Skip reaches title"): return false
+    reading_sample("title", find("SessionEntryView") as Control)
+    await reading_input("confirm")
+    if not await reading_wait(func(): return reading_entry().get("stage") == "dialogue", "Title reaches Witch greeting"): return false
+    reading_sample("witch-prose", find("SessionEntryView") as Control)
+    await reading_input("equipment")
+    if not await reading_wait(func(): return reading_entry().get("stage") == "menu", "Witch menu ready"): return false
+    for page in range(10):
+        if not reading_entry().get("dialogue", {}).get("moreBelow", false): break
+        await reading_input("confirm")
+    reading_sample("witch-menu", find("SessionEntryView") as Control)
+    return true
+
+func reading_choice(id: String) -> bool:
+    for step in range(4):
+        if reading_entry().get("selectedAction") == id:
+            await reading_input("confirm")
+            return true
+        await reading_input("down")
+    check(false, "Witch choice reachable: " + id); return false
+
+func reading_slot(expected: String) -> bool:
+    return await reading_wait(func(): return slots().get("state") == expected, expected)
+
+func reading_storage(directory: String) -> void:
+    var slot1 := directory.path_join("sf2-opening/slot1.json")
+    var slot2 := directory.path_join("sf2-opening/slot2.json")
+    var existing := FileAccess.get_file_as_bytes(slot1) if FileAccess.file_exists(slot1) else PackedByteArray()
+    var damaged := FileAccess.get_file_as_bytes(slot2) if FileAccess.file_exists(slot2) else PackedByteArray()
+    if not await reading_choice("NewGame") or not await reading_slot("new-game-slots"): return
+    reading_sample("new-slots", find("SaveSlotView") as Control)
+    await reading_input("confirm")
+    if not await reading_wait(func(): return find("NameEntryView") != null, "Naming opens from slot"): return
+    var editor := find("NameInput") as LineEdit
+    var letter := InputEventKey.new(); letter.keycode = KEY_A; letter.unicode = 65; letter.pressed = true
+    Input.parse_input_event(letter); await frames()
+    await edge(KEY_A, false)
+    check(editor.text == "A" and editor.has_focus(), "Name edit owns the keyboard and displays typed value")
+    reading_sample("name", find("NameEntryView") as Control)
+    await key(KEY_ESCAPE)
+    if not await reading_slot("new-game-slots"): return
+    await reading_input("confirm")
+    if not await reading_wait(func(): return find("NameEntryView") != null, "Name Back preserves slot route"): return
+    await key(KEY_ENTER)
+    if not await reading_slot("confirm-new-game"): return
+    reading_sample("new-confirmation", find("SaveSlotView") as Control)
+    check(slots().selected == 0, "Confirmation starts on safe Back")
+    if existing.is_empty():
+        await reading_input("down")
+        await reading_input("confirm")
+        await reading_wait(func(): return FileAccess.file_exists(slot1) and find("ExplorationSessionView") != null,
+            "Ordinary New Game produces a disposable production-readable slot")
+        return
+    check(("覆" in slots().message or "替换" in slots().message or "replace" in slots().message.to_lower()
+        or "overwrite" in slots().message.to_lower()), "Existing slot confirmation describes replacement")
+    await reading_input("cancel")
+    await key(KEY_ESCAPE)
+    if not await reading_slot("new-game-slots"): return
+    await reading_input("down"); await reading_input("confirm")
+    if not await reading_slot("error"): return
+    reading_sample("write-protected-slot", find("SaveSlotView") as Control)
+    check("save-malformed" in (find("SlotDetail") as Label).text, "Protection retains explicit damaged-file detail")
+    await reading_input("cancel")
+    if not await reading_slot("new-game-slots"): return
+    await reading_input("cancel")
+    if not await reading_choice("Continue"): return
+    if not await reading_wait(func(): return reading_entry().get("stage") == "continue-dialogue",
+        "Continue's Witch transition"): return
+    for page in range(12):
+        if slots().get("state") == "continue-slots": break
+        if reading_entry().get("stage") == "continue-dialogue": await reading_input("confirm")
+        await frames()
+    if not await reading_slot("continue-slots"): return
+    reading_sample("continue-list", find("SaveSlotView") as Control)
+    await reading_input("down"); await reading_input("confirm")
+    if not await reading_slot("error"): return
+    reading_sample("continue-damaged-slot", find("SaveSlotView") as Control)
+    check("save-malformed" in (find("SlotDetail") as Label).text
+        and FileAccess.get_file_as_bytes(slot1) == existing and FileAccess.get_file_as_bytes(slot2) == damaged,
+        "Damaged Continue keeps both files byte for byte")
+    await reading_input("cancel")
+
+func reading_settings(directory: String) -> void:
+    if not await reading_wait(func(): return state().get("canWaitAtInput", false), "Settled controlled field"):
+        samples.append({"label": "start-refusal", "entryFailure": reading_entry().get("failure"),
+            "stage": state().get("stage"), "wait": state().get("wait")})
+        return
+    var button := find("SystemMenuEntry") as Button
+    reading_sample("persistent-menu", button)
+    await reading_click(button)
+    if not await reading_wait(func(): return selected_menu() == "Settings", "Native Menu click picks Settings"): return
+    reading_sample("system", find("SystemMenuView") as Control)
+    await reading_input("confirm")
+    if not await reading_wait(func(): return settings().get("page") == "Root", "System Settings opens"): return
+    var initial: Dictionary = settings()
+    var prefs := directory.path_join("sf2-preferences/input.json")
+    var original := FileAccess.get_file_as_bytes(prefs)
+    for client in [Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(3800, 2100), Vector2i(2560, 1080)]:
+        root.size = client
+        await process_frame
+        samples.append({"label": "resize-first-frame", "requested": [client.x, client.y],
+            "window": window(), "viewport": rect(root.get_visible_rect()),
+            "focus": settings().get("focus"), "menuRect": rect((find("SettingsWindow") as Control).get_global_rect())})
+        await frames(6)
+        geometry("SettingsWindow")
+        reading_sample("settings-resize-" + str(client), find("SettingsView") as Control)
+        check(root.size == client and DisplayServer.window_get_size(root.get_window_id()) == client
+            and settings().get("focus") == initial.focus, "Requested native client and Settings focus " + str(client))
+    await reading_click(find("Setting_display") as Control)
+    check(settings().get("page") == "Display", "Resize preserves pointer picking under the actual client transform")
+    await reading_input("cancel")
+    root.size = Vector2i(1920, 1080); await frames(6)
+    await select_setting("diagnostics")
+    reading_sample("diagnostics", find("SettingsView") as Control)
+    await reading_input("cancel")
+    await select_setting("help"); await reading_input("confirm")
+    if not await reading_wait(func(): return settings().get("help", false), "Controls Help opens"): return
+    geometry("HelpWindow")
+    reading_sample("help", find("ControlsHelpView") as Control)
+    await reading_click(find("HelpNext") as Control)
+    check(observation(find("ControlsHelpView"), "ReadControlsHelpObservationJson").get("page") == 1, "Help Next remains clickable")
+    await reading_input("cancel")
+    check(settings().get("focus") == "help", "Help Back restores focus")
+    await select_setting("edit"); await reading_input("confirm")
+    var view := find("SettingsView")
+    check(await READING_NAV.row(view, "action-accelerate"), "Accelerate row reachable")
+    await reading_input("confirm"); await reading_input("confirm")
+    check(await READING_NAV.row(view, "add"), "Keyboard binding Add reachable")
+    await reading_input("confirm")
+    if settings().get("page") != "Capture": check(false, "Binding capture opens"); return
+    reading_sample("capture", view as Control)
+    await edge(KEY_F7, true)
+    check(settings().get("page") == "Review", "Held binding key reaches Review once")
+    reading_sample("binding-review", view as Control)
+    await edge(KEY_F7, false)
+    for page in range(5):
+        if settings().get("page") == "Root": break
+        await reading_input("cancel")
+    check(settings().get("page") == "Root", "Binding Back unwinds to Settings")
+    check(await READING_NAV.row(view, "reset-page"), "Reset footer remains reachable")
+    reading_sample("reset", view as Control)
+    await reading_input("confirm")
+    check(settings().get("reset", false), "Reset remains staged until Apply")
+    await reading_input("cancel")
+    check(settings().is_empty() and FileAccess.get_file_as_bytes(prefs) == original, "Cancel preserves installed preference bytes")
+    await reading_input("confirm")
+    await select_setting("large-text"); await reading_input("confirm")
+    check(settings().get("draft", {}).get("LargeText") == false and settings().get("applied", {}).get("LargeText") == true,
+        "Large Text draft does not resize mounted controls before Apply")
+    await reading_input("cancel")
+    await select_setting("apply")
+    var apply_key: InputEventKey = InputMap.action_get_events("sf2_confirm").filter(func(e): return e is InputEventKey)[0]
+    await edge(apply_key.keycode, true)
+    check(settings().is_empty() and selected_menu() == "Settings" and (find("SystemSettings") as Button).get_theme_font_size("font_size") == 30,
+        "Held Apply returns once and updates covered System size")
+    await edge(apply_key.keycode, false)
+    check(JSON.parse_string(FileAccess.get_file_as_string(prefs)).get("largeText") == false, "Ordinary preferences persist Off")
+    await reading_input("confirm")
+    check(settings().get("applied", {}).get("LargeText") == false, "Remounted Settings reads installed Off")
+    await select_setting("large-text"); await reading_input("confirm"); await reading_input("cancel")
+    await select_setting("apply"); await reading_input("confirm")
+    check(JSON.parse_string(FileAccess.get_file_as_string(prefs)).get("largeText") == true, "Ordinary preferences persist On again")
+    await reading_input("confirm")
+    root.size = Vector2i(1280, 720); await frames(8)
+    if not await reading_wait(func(): return find("WindowRecoveryView") != null, "Native undersize enters Recovery"): return
+    reading_sample("window-recovery", find("WindowRecoveryView") as Control)
+    await reading_input("cancel")
+    if not await reading_wait(func(): return find("WindowQuitView") != null, "Recovery Quit opens consequence panel"): return
+    reading_sample("window-quit", find("WindowQuitView") as Control)
+    await reading_input("cancel")
+    root.size = Vector2i(1920, 1080); await frames(8)
+    check(find("WindowRecoveryView") == null and settings().get("applied", {}).get("LargeText") == true
+        and settings().get("focus") == initial.focus, "Supported client restores installed Settings focus")
+    await reading_input("cancel")
+    var save := find("SystemSave") as Button
+    var reason := find("ReasonSave") as Label
+    check(save.disabled and reason.is_visible_in_tree() and reason.get_theme_font_size("font_size") == 36,
+        "The controlled field's Save refusal remains readable body")
+
+func reading_run() -> void:
+    var space := OS.get_environment("SF2_SAVE_NAMESPACE")
+    var save_root := OS.get_environment("SF2_SAVE_ROOT")
+    if output.is_empty() or not space.begins_with("issue2457-") or not save_root.is_absolute_path() or DisplayServer.get_name() == "headless":
+        push_error("Reading observation needs a native client and a disposable #2457 namespace"); quit(2); return
+    var directory := save_root.path_join(space)
+    root.size = Vector2i(1920, 1080)
+    host = load("res://Main.tscn").instantiate(); root.add_child(host)
+    root.grab_focus()
+    await frames(8)
+    if case_name == "reading-host":
+        await reading_settings(directory)
+    elif await reading_witch(case_name == "reading-cold"):
+        if case_name == "reading-cold":
+            if await reading_choice("Settings"):
+                check(settings().get("applied", {}).get("LargeText") == true, "Cold launch reads saved Large Text")
+                reading_sample("cold-prefs", find("SettingsView") as Control)
+                await reading_input("cancel")
+        else:
+            await reading_storage(directory)
+    var prep := observation(host, "ReadEntryPreparationObservationJson")
+    samples.append({"label": "working-set", "bytes": prep.get("peakWorkingSet", 0)})
+    check(int(prep.get("peakWorkingSet", 0)) < 3 * 1024 * 1024 * 1024, "Native working set below 3 GiB")
+    if not failures.is_empty(): finish(); return
+    var session := observation(host, "ReadPersistenceObservationJson")
+    if session.get("sessionId") == null:
+        write_report()
+        host.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+        return
+    host.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+    if not await reading_slot("confirm-quit"): finish(); return
+    reading_sample("ordinary-quit", find("SaveSlotView") as Control)
+    await reading_input("down")
+    write_report()
+    await reading_input("confirm")
