@@ -33,7 +33,7 @@ harder than the Battle02 Rat. The other five retain their earlier type and stats
 | --- | --- |
 | Roster and strength | **1/6 new** Huge Bat at **11/15/8** (HP/final ATT/DEF). **5/6 retained types**: 2 Huge Rats at **10/12/8** and 3 Oozes at **9/11/6**. Relative to Battle02, one Bat replaces one Ooze in the roster. The Bat has +1 HP and +3 ATT over the Rat, with the same DEF. |
 | Flight, Sleep and clear | The Bat crosses rough ground without ground movement slowdowns. Its critical can inflict Sleep. All enemies attack at melee range and cast no spells. The party gains no spell on entry. Kazin joins combat later. Victory requires defeating all six enemies. |
-| Terrain and placement | The Grans road fight uses a distinct 22×30 terrain layout from Battle02's 22×18 area. The party starts southeast. The southwest Bat and the ground group to the northwest approach from different directions. |
+| Terrain and placement | The Grans road fight has a 22×30 battle operating area, compared with 22×18 in Battle02. The party starts southeast. The southwest Bat and the ground group to the northwest approach from different directions. |
 
 [Battle02 initialization and roster](../../../research/chapters/grans-opening/battle02-initialization-and-first-control.md) ·
 [Battle03 analysis](battle03-first-flier.md)
@@ -63,7 +63,7 @@ the new troops harder to remove by physical attacks.
 | --- | --- |
 | Roster and strength | **5/8 new**: 3 Galam Soldiers at **11/15/10** and 2 Galam Archers at **15/15/10** (HP/final ATT/DEF). **3/8 retained type**: Huge Bats at **11/15/8**, up from one. Soldiers and Archers have +2 DEF over the toughest Battle03 enemy. Archers have +4 HP over the Battle03 maximum. |
 | Reach, spells and leader | Soldiers are melee. Archers shoot at **exactly distance 2** and need a different position to shoot an adjacent target. Bats retain flight and Sleep criticals. Enemies still have no spells. Kazin debuts with `BLAZE 1`, a 2-MP, range 1–2 single-target spell that deals 6 noncritical damage to fire-neutral Galam troops without checking physical DEF. The deeper Archer has the leader AI role. Victory still requires all eight enemies, and Lemon appears in the cutscene only. |
-| Shared terrain, new placement | This battle uses the same 22×30 terrain as Battle03 (`BattleTerrain03`). The party now starts in the northwest, and the new enemy positions and activation regions put ranged and flying threats around that pocket. |
+| Shared terrain, new placement | The battle operating area is 22×30, as in Battle03. Both battles use the same terrain data, `BattleTerrain03`. The party now starts in the northwest, and the new enemy positions and activation regions put ranged and flying threats around that pocket. |
 
 [Battle04 analysis](battle04-galam-ambush.md) ·
 [Terrain and leader flag](../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md#selection-and-the-three-entry-lifetimes)
