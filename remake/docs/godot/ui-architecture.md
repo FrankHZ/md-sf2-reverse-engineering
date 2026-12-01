@@ -1,18 +1,13 @@
-# Godot UI responsibilities and refactoring design
+# Godot UI responsibilities
 
-The current decision in [#2191](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2191)
-is how to migrate two production surfaces: the complete field/battle member page and Settings
-with its child pages. **High rigor** applies because moving input from the root to Godot controls
-can change which player action fires when a page opens, closes or remounts. Both production surfaces
-now use native focus and GUI picking. The
-[campaign capability trace](../capability-status.md#campaign-feature-trace) records shipped behavior.
+<a id="godot-ui-responsibilities-and-refactoring-design"></a>
 
-Both callers already use the
-[complete member page](battle-ui-composition.md#shared-member-page-2154). Battle Main already
-uses the [vertical command list](battle-ui-composition.md#vertical-battle-main-2090), with
-the accepted blue rows and mapped Up/Down. The [visual language](ui-design-language.md),
-[battle phases](battle-ui-composition.md#phase-focus-and-return), [field services](field-and-shop.md)
-and [host return](host-ui.md) supply the player contracts.
+**High rigor.** The Godot adapter owns mounted surfaces, local focus, hit geometry and resource
+lifetimes. The host and session own admission, transactions and delivery. A change in one of
+these boundaries can alter which command fires while a page opens, covers or remounts.
+The [scene index](ui-scene-review.md#scenes-in-the-playable-demo) routes player behavior to
+its page specification. The [shared visual language](ui-design-language.md) owns common design
+rules. This page records implementation ownership and the limits of accepted changes.
 
 ## Current ownership and transition paths
 
@@ -30,32 +25,34 @@ dispatch](../../src/Sf2.Remake.Application/Runtime/Battles/BattleCommandDispatch
 
 ### Battle page and focus
 
-A confirmed legal stop enters ActionChoice. `BattleSessionView` derives `BattleDecision` from the
-live selection, offers, active presentation and disposable navigation. The selected action projects
-Target or Commit. Main versus Magic/Items comes from the local parent while ActionChoice is active.
-Action entry prefers self or the first enabled target from the resulting action state. The menu,
-board, mapped actions and pointer gestures consume the same decision. An invalid cell clears the card,
-cursor and effect marking. Confirm requires the attempted candidate to agree with the enabled
-session selection. Target Back clears the chosen action and target through the session and returns
-to the retained parent and row. Search keeps its distinct confirmation, ordinary Stay commits
-directly, and Main Back resumes Movement at the current preview when it is still in range. [Decision](../../game/src/Battles/BattleDecision.cs) ·
+`BattleSessionView` derives a `BattleDecision` from the live selection and offers, active
+presentation and local navigation. Main versus a child list is local to ActionChoice. Target
+and Commit derive from the returned selection stage. The presenter submits action selection
+and its initial target in sequence, retaining both session/audio/observation deliveries.
+It projects the resulting decision after resolving the local candidate and parent. Confirm
+requires agreement between the attempted candidate and the enabled session selection.
+Target Back submits through the session before returning to the retained parent and row.
+A rejected transition retains the current admission boundary. The menu, board, pointer and mapped routes use the same
+decision. Search, Stay and return to Movement keep their existing command boundaries.
+[Decision](../../game/src/Battles/BattleDecision.cs) ·
 [Transition owner](../../game/src/Battles/BattleSessionView.Decision.cs) ·
-[Battle composition](battle-ui-composition.md#battle-decision-projection-2107)
+[Battle page contracts](battle-ui-composition.md#battle-decision-projection-2107)
 
 ### Inspection and field pages
 
-`BattleInspectionView` owns Cursor, direct Full, Options, Map and the read-only Members caller. A provisional move first returns through the real movement delivery before inspection can
-open. Direct Full returns to Cursor, Map and Members return to Options, and Cursor Cancel restores Movement. Inspection rejects stale session/revision/actor
-identity, with a specific refresh after a successful paused Save can publish music. In exploration,
-`ExplorationSessionView` owns field-menu admission, the active service/wait and step settling.
-Both Member callers mount `MemberPageView`, which owns actor selection, pane focus and scrolling.
-`PartyStatusView` supplies the field roster, records, gold and Prepare action. `FieldActionView` owns the preparation page, row
-and parent return. Field preparation sends a revision-bound command. Read-only inspection/roster
-calls and local Back do not publish a gameplay command. [Inspection entry and
-return](../../game/src/Battles/BattleSessionView.Inspection.cs) · [Inspection
-pages](../../game/src/Battles/BattleInspectionView.cs) · [Field
-entry](../../game/src/Exploration/ExplorationSessionView.Menu.cs) ·
-[Prepare](../../game/src/Exploration/FieldActionView.cs)
+`BattleInspectionView` owns local read-only inspection and its Member caller. The battle
+presenter settles provisional motion through the actual movement delivery before admitting
+inspection. It checks session, revision and actor identity, with a specific refresh when a
+successful paused Save publishes a music revision. Read-only inspection and local Back publish
+no gameplay command. In exploration, `ExplorationSessionView` owns menu admission, active
+service/wait and step settling. `PartyStatusView` supplies the field roster, records, gold
+and Prepare callback. `FieldActionView` owns local page and row state, parent return and
+revision-bound commands. Both Member callers use the same native page.
+[Inspection entry](../../game/src/Battles/BattleSessionView.Inspection.cs) ·
+[Field entry](../../game/src/Exploration/ExplorationSessionView.Menu.cs) ·
+[Prepare](../../game/src/Exploration/FieldActionView.cs) ·
+[Inspection pages](battle-ui-composition.md#read-only-inspection-and-the-member-view) ·
+[Field pages](field-and-shop.md#field-member-entry)
 
 ### Device, repeat and gesture
 
@@ -90,143 +87,106 @@ mount](../../game/src/GameRoot.cs) · [Pause and recovery](../../game/src/Entry/
 
 ### Geometry and resources
 
-`PresentationCanvas` and the world viewport provide coordinate/layer boundaries. `BattleMenuLayout`
-measures and clips the decision UI and reports visible hit areas. `BattleSceneView.RefreshGeometry`
-can reflow a paused close-up from live delivery. Roster rows own local textures, actor focus and
-scroll. Field and battle callers own query and capability. The shared page borrows the selected row texture for its portrait and clears the borrow on tree exit. `IdentityIcons` prepares decoded replacements before
-disposal of the old set. `GameRoot.ReleaseSession` detaches and frees old view nodes before ending
-replaced-session audio. A battle view may also leave/reenter the tree during field handoff without
-being retired. [Layout](../../game/src/Battles/BattleMenuLayout.cs) ·
-[Playback](../../game/src/Battles/BattleSceneView.cs) ·
-[Roster](../../game/src/UI/MemberRosterView.cs) · [Shared
-summary](../../game/src/UI/MemberPageView.cs) · [Identity
-textures](../../game/src/UI/IdentityIcons.cs)
+`StoryTheme` supplies the shared font, body default, explicit reading hint type, square
+action styles and one frame raster for panels, popups and tooltips. Presenters own their
+content insets. [Theme](../../game/src/UI/StoryTheme.cs) ·
+[Design roles](ui-design-language.md#surfaces-and-hierarchy)
 
-Preserve the useful boundaries. `BattleChoices` tests offers through the same selected rule and
-confirmed-stop state as the dispatcher. `QueryBattleMovementRange` and
-`QueryBattleInspectionRange` already supply rule-derived cells, with traversable and stoppable
-cells distinguished. `MemberRosterView` successfully shares row geometry, clipped hits,
-actor-based selection and scroll without deciding who is on the force, who can be inspected or
-who can Prepare. Battle retains defeated/absent details and active-force order, while field
-retains its own membership and preparation rules. Host Menu's left/right reading and clipped
-row hits are a working example of separate read and action intents. The source-text delivery and
-step arrival policies are important counterexamples to a common repeat, press or reading clock.
-[Choices](../../src/Sf2.Remake.Application/Runtime/Battles/BattleChoices.cs) ·
-[Movement query](../../src/Sf2.Remake.Application/Runtime/Battles/BattleMovementQuery.cs) ·
-[Battle roster query](../../src/Sf2.Remake.Application/Runtime/Battles/BattleMemberQuery.cs) ·
-[Host Menu](../../game/src/Entry/SystemMenuView.cs) ·
-[Accepted roster observation](battle-ui-composition.md#reproduce-the-shared-roster)
+`WindowSupportHost` owns window fit and recovery. `PresentationCanvas` computes
+the centered area and Menu reservation while its Battle, Field and Host roots continue to
+fill the viewport. `GameRoot` places the native Menu and excludes gameplay pointer routing
+using the button's live rect. It invalidates old gestures when the viewport or client
+transform changes. Field opt-ins live in `ExplorationDialogueView`, `FieldMenuView` and
+`ShopServiceView`. `ContextHint` and `FieldServiceMenu` arrange those controls.
+`ChurchServiceView` owns its separate dock. Arrange the final dock before updating position
+so an unchanged alternate placement keeps its valid pointer gesture.
+[Shared geometry](../../game/src/UI/PresentationCanvas.cs) ·
+[Host mount/resize](../../game/src/GameRoot.cs) ·
+[Placement rule and scope](ui-design-language.md#relative-menu-placement-at-high-resolution-2457)
+
+`BattleMenuLayout` arranges the decision stack, measures and clips visible row hits and
+excludes covered board pixels. `BattleInspectionOptions` places its own panel.
+`BattleInspectionView` fits the Map and marker conversion together.
+`BattleInspectionPointer` and `BattleSceneView` resolve local card clearance.
+Paused close-up reflow reads the live delivery. Gameplay board projection retains its
+viewport extent. Field and battle refresh geometry while covered, without advancing the session.
+[Battle layout](../../game/src/Battles/BattleMenuLayout.cs) ·
+[Inspection](../../game/src/Battles/BattleInspectionView.cs) ·
+[Playback](../../game/src/Battles/BattleSceneView.Compact.cs) ·
+[Canvas order](display-composition-contract.md#viewport-and-visible-group-contract)
+
+Row owners supply the portrait resources. The shared page borrows the selected row texture.
+`IdentityIcons` prepares replacements before disposing the old set. `GameRoot.ReleaseSession`
+releases old views before ending the replaced session's audio. Reparent can also remove a
+retained battle view from the tree. See [lifetime boundaries](#hide-remount-and-disposal)
+and [texture findings](#texture-borrowers-depend-on-projection-order).
 
 ## Native controls for members and Settings
 
-**Recommendation.** Give containers responsibility for child geometry and give each open page one
-Godot focus owner. Use native GUI dispatch to pick the visible control under the pointer. Extend
-a control or its owning presenter where the game distinguishes *reading* a row from *acting* on it.
-Keep the existing `GameInput` mapping and host precedence. This removes two concrete maintenance
-costs: adjusting coordinates in multiple controls when text wraps, and reconciling a painted index
-with the button that actually received input.
-
-The [adapter](../../game/Sf2.Remake.Godot.csproj) pins Godot .NET 4.7.2. The API at the installed
-engine revision supplies focus neighbours, deferred focus placement, clipped GUI input, focus
-following and release-mode button signals. A plain button is sufficient for an ordinary choice.
-An `ItemList` can represent a simple single selection, but the member rows compose a portrait,
-wrapped condition, status treatment and an independently readable sheet. Reuse those children
-in focusable rows. A UI plugin would still need the same admission, return and input contracts.
-There is no uncovered control requirement in these two pages that justifies adopting one.
-[Containers](https://docs.godotengine.org/en/stable/tutorials/ui/gui_containers.html) ·
-[Theme inheritance](https://docs.godotengine.org/en/stable/tutorials/ui/gui_skinning.html) ·
-[Focus navigation](https://docs.godotengine.org/en/stable/tutorials/ui/gui_navigation.html) ·
-[4.7.2 Control](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/doc/classes/Control.xml) ·
-[BaseButton](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/doc/classes/BaseButton.xml) ·
-[ScrollContainer](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/doc/classes/ScrollContainer.xml)
+**Confirmed — production Member and Settings.** Each open page owns native focus. Containers
+arrange wrapped children and independent scroll regions. Native GUI dispatch picks the visible
+control. The matched-gesture check vetoes stale clicks at the owning page. This applies the
+[#2191 design](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2191); the
+[original proposal](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/a4c923e7bffb2ac733662fd4c41472f1ecbef28c/remake/docs/godot/ui-architecture.md#native-controls-for-members-and-settings)
+records the choice to compose native rows and preserve gameplay admission and host precedence.
+The adapter pins [Godot .NET 4.7.2](../../game/Sf2.Remake.Godot.csproj). Its native
+[Control](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/doc/classes/Control.xml),
+[BaseButton](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/doc/classes/BaseButton.xml)
+and [ScrollContainer](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/doc/classes/ScrollContainer.xml)
+provide focus, release and clip geometry.
 
 ### Member page from either caller
 
-**Confirmed.** Both callers mount the same capped 1712px column on the fitted game canvas.
-Native box containers stack its header, expanding body, summary row and measured footer. The framed
-roster gives spare height to its scroll viewport and reserves a separate arrow row. The member
-sheet puts the borrowed portrait above the attribute grid. The adjacent name and class wrap beside
-the vitals. The spell column reserves 196px for the reader while the four 88px-minimum pack rows
-use their own scrolling column. Field accounting uses equal-width cells. Battle hides the frames
-and retains the same reading height. The direct board Full sheet still uses `ArrangeInspection`
-and 4× icons. [Page](../../game/src/UI/MemberPageView.cs) ·
-[Member sheet composition](../../game/src/Exploration/PartyDetailsPanel.Member.cs) ·
-[Native and visual checks](battle-ui-composition.md#reproduce-the-native-member-layout)
-
-**Confirmed.** The focused roster row, spell reader or slot receives mapped navigation. Up/Down
-follows explicit wrapping neighbours in the roster and pack, and scrolls text in Spells. Target
-cycles those three panes. Left/Right changes the sheet's actor from any pane. Focus-entered signals
-retain the pane and numbered slot for restoration. The roster reconciles the selected `ActorRef`
-against each new projection. Its nearest-survivor rule checks neighbours in the previous order,
-preferring the following member on a tie. Empty rosters use the header as a focus target.
-
-Godot picks a release-mode button over the visible row, reader, arrow or footer action. These
-buttons leave keyboard focus on its previous owner during a press. On a valid release they focus
-the chosen row or reader, switch actor in place, or invoke the caller's action. A gesture carries
-its button, clipped bounds, actor, pane and scroll context. Roster buttons also carry their row's
-actor identity. Motion outside the original bounds, a wheel, resize or window exit cancels capture.
-Scroll containers own wheel reading. The page pairs window subscriptions across tree entry and exit.
-
-Field Prepare retains the member, slot and roster scroll. Battle exposes Back and applies
-its inspection release barrier on the return to Options. The host consumes mapped and unmapped
-keyboard/pad edges on the open page and yields pointer events to its controls after higher-priority
-host handling. [Page](../../game/src/UI/MemberPageView.cs) ·
+`MemberPageView` composes the native roster, member sheet, independent spell and item readers
+and caller footer. It owns selected actor, pane, numbered slot and reading state. The
+roster reconciles `ActorRef` against the live projection, checking previous neighbors with
+a following-member tie break. An empty roster focuses the header. The field and battle
+callers supply distinct queries, disclosure and actions. Direct board Full has its own
+layout route. An active Member page delegates visible controls and wheel input to GUI picking.
+Its release-mode buttons validate actor, pane and clipped scroll context before activation.
+Prepare retains the calling selection and scroll. The inspection caller also drains held
+input on return.
+[Page](../../game/src/UI/MemberPageView.cs) ·
+[Layout](../../game/src/Exploration/PartyDetailsPanel.Member.cs) ·
 [Pointer button](../../game/src/UI/MemberPageButton.cs) ·
-[Observed return and remount](battle-ui-composition.md#native-member-input)
+[Shared page and observations](battle-ui-composition.md#shared-member-page-2154) ·
+[Field caller](field-and-shop.md#field-member-entry)
 
 ### Settings and its children
 
-**Confirmed.** The root, editor pages and Battle Speed use a centered, capped panel with a
-scrollable choice column, fixed details region and separate footer. Changing page mounts a
-new set of choices. Editing a value updates the mounted captions and details in place. Up/Down
-moves the viewport's actual focus through explicit neighbours, including the footer and wrap.
-The focused button supplies the stable choice ID, marker and description. Disabled actions are
-skipped on mixed pages. On a wholly read-only page the disabled values take reading focus.
-Back restores the launching ID and list scroll. Left/Right adjusts the focused value or scrolls
-the list. Target pages overflowing details. [Settings](../../game/src/UI/SettingsView.cs)
-
-The GUI picks the clipped row or scroll region. Deliberate motion focuses a readable row.
-A release-mode button activates through its native signal after the page's gesture check.
-The root handles matched right-click Back over any child. Help uses the same buttons for
-Previous and Next. Mapped Left/Right/Confirm turn its pages and Up/Down scroll the text.
-Its Back restores the Controls → Help row. [Settings button](../../game/src/UI/SettingsChoice.cs) ·
-[Help](../../game/src/UI/ControlsHelpView.cs)
-
-Raw capture, release draining, duplicate and required-family refusal, the draft and the
-preference store retain their existing owners. The host alone prepares and publishes a
-binding change. Direct Battle Speed returns to its inspection option. [Editor](../../game/src/UI/SettingsView.Bindings.cs) ·
-[Host](../../game/src/Entry/SettingsHost.cs) · [Observed returns and visual review](../verification/host.md#native-settings-focus-and-gui-picking)
+`SettingsView` owns page-local choice IDs, actual control focus and reading scroll.
+Page changes mount the appropriate controls. Value edits update the mounted captions and
+details. Back restores the launching ID and scroll. GUI choices and the Help child use
+native buttons and clipped regions. Raw binding capture and its release drain precede
+ordinary navigation. The draft, validation and publication stay with their existing host
+and preference-store owners. `InputSettings.Parse` handles the read-only legacy
+`largeText` input for both cold load and `--input-settings`. The setter-only JSON binding
+consumes either boolean while retaining validation for invalid types and unknown members.
+[Settings](../../game/src/UI/SettingsView.cs) ·
+[Binding editor](../../game/src/UI/SettingsView.Bindings.cs) ·
+[Host publication](../../game/src/Entry/SettingsHost.cs) ·
+[Preference format](../../game/src/Input/InputSettings.cs) ·
+[Settings page contracts](host-ui.md#settings)
 
 ### One event from device to page and back
 
-1. Keep window recovery, release barriers and raw binding capture ahead of ordinary page input
-   in `GameRoot._Input`. For a migrated page, update device hints and resolve physical key/pad
-   events once using the installed `GameInput` actions. Consume these events there, including
-   unmapped keys, echoes and neutral releases, so default `ui_*` bindings cannot activate a row
-   after a remap. Translate an admitted navigation step to the focused control's explicit neighbour
-   (`FindValidFocusNeighbor` / `GrabFocus`). Dispatch Confirm for the focused ID or page-specific
-   operation once. Both mapped activation and native pointer signals call the same operation.
-   For a mapped Apply or capture opener, pass its actual key/button/axis event synchronously.
-   A parameterless `Pressed` signal cannot identify which old binding must release. A completed
-   mouse click has already released: keep it out of the host's non-mouse release drain. Preserve
-   the member page's entry/Prepare-return neutral barrier.
-2. For pointer events, the root yields to GUI picking only on the active migrated surface, before
-   forwarding to any covered field, board or system menu. Use a full-page input shield, ignored
-   decorative children, clipped scroll containers and a release-mode button. Stop wheel propagation
-   at the modal boundary. Intercept right-button edges for the active page before GUI delivery so Back works over a child that stops mouse input.
-   Raw Capture still sees keyboard/pad first. Its visible pointer Cancel must have one route as well.
-   Cover and restore the same caller through the existing host pause, audio and disarm operations.
-   Keep battle cell navigation, Target fresh-edge rules, movement repeat and wait delivery on their
-   existing owners. [Root](../../game/src/GameRoot.cs) · [Device edges](../../game/src/Input/GameInput.cs) ·
-   [Input order](https://docs.godotengine.org/en/stable/tutorials/inputs/inputevent.html)
-3. Use the GUI-picked control as the target. Where a native click can rearm after leaving and
-   re-entering, use the existing gesture cancellation policy as a small veto on the single
-   activation callback. Keep only press identity, button, visible bounds and caller boundary
-   needed to reject drag-out/back-in, chord/double click, scroll, resize, changed actor/page,
-   cover or window exit. Right-click uses a matched press/release on the same page. A stale
-   release after any transition is consumed. Retire the migrated callers' manual rectangle
-   searches and direct click dispatch together. Other `MenuPointer` consumers keep their own
-   boundaries. [Gesture contract](../../game/src/Input/MenuPointer.cs)
+1. `GameRoot._Input` drains focus/release barriers and handles recovery and raw capture ahead
+   of the ordinary page. On an active native Member or Settings page, resolve installed
+   bindings once and consume mapped and unmapped key and pad edges there. This blocks
+   unintended default `ui_*` activation alongside remapped actions. Resolve navigation
+   through actual focus neighbors and send Confirm through the page operation. Pass the real
+   key, button or axis event synchronously to Apply or capture when the transition needs its
+   release. A mouse click has already released.
+2. Yield the active native page's mouse input to GUI picking below root precedence and above
+   covered presenters. Respect clip regions and a single Back route over child controls.
+   Preserve the different ownership of field waits, battle movement repeat and fresh Target
+   edges. Raw capture keeps its dedicated cancellation path.
+3. Match button, visible bounds and caller context at release. Veto a stale release after
+   drag-out/back-in, resize, wheel, scene cover, window exit or a changed actor or page.
+   Use the same operation for native and mapped activation. Keep release barriers across
+   page handoffs.
+   [Root](../../game/src/GameRoot.cs) · [Device edges](../../game/src/Input/GameInput.cs) ·
+   [Gesture contract](../../game/src/Input/MenuPointer.cs)
 
 ### Hide, remount and disposal
 
@@ -239,31 +199,24 @@ Godot ordinarily calls `_Ready` once per instance. The #2152 command rows subscr
 window exit after remount. #2154 restored the pair on tree entry/exit. Settings subscribes to
 window resize and mouse exit for its mounted lifetime. Help shares its parent’s gesture. Keep row-signal lifetimes tied to their row and
 reject callbacks from a retired page. Clear the sheet's borrowed portrait before disposing the row
-texture and rebind from the live actor on remount. A replacement session gets fresh UI state.
+texture and rebind from the live actor on remount. A failed replacement keeps the current session
+through the existing error path. An admitted replacement gets fresh UI state. Session
+audio retains its own release authority.
 [Observed failure and correction](battle-ui-composition.md#reproduce-registered-portraits) ·
 [Command menu](../../game/src/Battles/BattleCommandMenu.cs) ·
 [Node lifecycle](https://github.com/godotengine/godot/blob/ed1daf0bf001b61586d9930840f2f1394092c079/doc/classes/Node.xml)
 
 ### Finite implementation slices
 
-Estimates are engineer-days for one implementer including debugging, visual review and independent
-review time. They assume the owned installation, production preview and existing disposable inputs.
-Each PR replaces one production path with its consumers and can be reverted with those consumers.
-
-| Player outcome, in delivery order | Main risk and acceptance before proceeding | Estimate |
-| --- | --- | --- |
-| 1. Read a complete member sheet in field and battle. | Implemented with containers and the existing input route. [Layout, visual review and ordinary returns](battle-ui-composition.md#reproduce-the-native-member-layout) | Implemented |
-| 2. Edit a preference or binding and return to the same caller. | Implemented in Settings, its editor and Help. [Mapped input, release drain, refusals and caller return](../verification/host.md#native-settings-focus-and-gui-picking) | Implemented |
-| 3. Browse members and slots by mapped device or pointer, then resume play. | [Native focus, clipped picking, retained Prepare return, remount and neutral battle return](battle-ui-composition.md#native-member-input) | Implemented |
-
-Use the [production demo routes](../../game/probes/previews/README.md#scene-ownership) for actual
-appearance and reading comfort. F5's public sample can display the unsupported Prepare outcome.
-Use the [connected route](battle-ui-composition.md#reproduce-registered-portraits) for actual Prepare.
-Use the [host observation](../verification/host.md#battle-system-settings-observation) and
-[remap observation](input-remapping.md#reproduce-the-installed-controls) for input and state.
-[#2147](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2147) owns broader scene/subpage
-coverage. Necessary pictures belong only to the dedicated UI demo and stay ignored locally.
-Gameplay acceptance reads live input, state, projection and errors. Physical-device comfort remains **Unknown**.
+The native [Member layout](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2198),
+[Settings](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2203) and
+[Member input](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2208) landed as
+separate changes. Each includes its production consumers. See the
+[Member observation](battle-ui-composition.md#native-member-input) and
+[Settings observation](../verification/host.md#native-settings-focus-and-gui-picking).
+Connected Prepare and the public F5 sample have distinct admission boundaries.
+[Connected Member checks](battle-ui-composition.md#reproduce-registered-portraits) ·
+[Preview routes](../../game/probes/previews/README.md#scene-ownership)
 
 ## Findings and limits
 
@@ -302,67 +255,49 @@ BoardPointer](../../game/src/Battles/BattleInspectionPointer.cs) ·
 
 ### Decision reading and inspection return
 
-**Confirmed** against the current adapter and the
-[bounded native observations](battle-ui-composition.md#shared-description-reading-and-inspection-return).
-The earlier battle footer only took a wheel gesture. Shared description reading now uses the
-active Left/Right mappings in vertical Main, Magic, Item and field Prepare descriptions. Field
-Prepare directs the operation to the selected description alone while it is present. Target
-retains its existing commands with a short action and availability footer.
-
-Inspection puts return instructions in its framed footer. Cursor and detail sheets also show a
-Back button whose complete left-click must match the actual button rectangle. Options, Map and
-Members use mapped Cancel or a complete right-click. Movement and inspection share the unit card and an independent terrain panel for cell coordinates and mover-qualified effect. The shared compact status card reads the live ally's current
-level from the acting projection or actor state in Movement, Target and playback. Enemies keep
-their established disclosure.
-[Description reader](../../game/src/UI/ItemDescriptionView.cs) ·
-[Inspection view](../../game/src/Battles/BattleInspectionView.cs) ·
-[Compact card](../../game/src/UI/BattleStatusCard.cs)
+**Confirmed — bounded production routes.** The earlier battle footer only accepted wheel input.
+`ItemDescriptionView` now owns the clipped read region and its overflow hint. Main, Magic,
+Item and the field Prepare consumer route mapped reading to the active description. Selection
+and transaction state stay with the caller. Host cover retains the reader state. Changing the
+subject or text resets its scroll. The inspection renderer routes visible and mapped Back to
+the same local return where that visible action is mounted.
+[Reader](../../game/src/UI/ItemDescriptionView.cs) ·
+[Inspection](../../game/src/Battles/BattleInspectionView.cs) ·
+[Bounded records](battle-ui-composition.md#shared-description-reading-and-inspection-return)
 
 ### DesignPreview production entry
 
-All F1–F10 tabs instantiate or reuse the production `Main.tscn`. The preview owns the
-toolbar, controlled startup choice, reset, fixed review viewport and pointer translation.
-F1 uses ordinary entry and one explicit isolated save. F2/F3 use the admitted authored
-dialogue and Church programs. The toolbar's native sample button offers F2 Yes / No and F5
-Preparation alongside their defaults. Both stage variations of `localization-pilot` before
-ordinary content admission. F5 Supplies, F6 and F7 share one live field session, so Party and
-Shop read the same inventory. F5 Preparation owns a fresh caller and opens the same Member
-page. F4/F8 use the same Practice Yard production battle, and F9 uses
-ordinary authored outcome continuations. F10 opens the actual System Menu over its
-eligible caller. Preferences live in memory. Game entry, admission, presentation and
-return keep their production owners.
-
-`StoryTheme` supplies one gold texture for the frame of all panel, popup and tooltip styles.
-Presenters retain their own content insets. The [sample routes](../../game/probes/previews/README.md#scene-ownership)
-describe which actual authored inputs exercise each view. The fixed review window fits the
-production viewport. Desktop window recovery and device/appearance acceptance retain their
-ordinary separate review boundaries.
+The F1–F10 preview mounts or reuses production `Main.tscn`. It owns the toolbar,
+controlled startup, reset, in-memory preferences, fixed review viewport and one pointer
+translation below the toolbar. Production entry, admission, state, rendering and return
+stay with their normal owners. The
+[preview routes](../../game/probes/previews/README.md#scene-ownership) give sample-specific
+state sharing and reset boundaries. The
+[functional index](ui-scene-review.md#scenes-in-the-playable-demo) routes each page.
+Ordinary desktop recovery and physical-device acceptance have separate observations.
 
 ### Risk from parallel route eligibility
 
-P2. **Confirmed** independent predicates in the #2089 inspection. **Inferred** drift outside the observed routes.
-
-At that base, battle action admission, pointer, navigation repeat and projection checked related
-wait/cover/stage conditions. Today the root asks the battle presenter for its direction policy. Field independently routes mapped input, pointer, draw calls and clock. For example pointer
-forwards open Party before the general field guard and leaves part of that guard to Party/Prepare, while
-mapped input reaches Party after rejecting presenter failure and handoff. Some of the differences are
-needed by services and the field-to-battle handoff. Matching predicates across layers is fragile when
-adding a page, shortcut, cover or rejection. The duplicate legacy spell/item/target cycling and
-candidate fields inside `BattleSessionView` are a separate fallback from the visible menu. Trace
-supported callers before retiring that fallback. [Root input](../../game/src/GameRoot.cs) · [Battle
-input](../../game/src/Battles/BattleSessionView.cs) · [Repeat
-boundary](../../game/src/Battles/BattleSessionView.Navigation.cs) · [Field mapped and pointer
-routes](../../game/src/Exploration/ExplorationSessionView.cs) · [Field
-pointer](../../game/src/Exploration/ExplorationSessionView.Mouse.cs)
+**Confirmed at #2089's inspected base.** Battle admission, pointer, repeat and projection had
+independent wait, cover and stage checks. The accepted battle decision now supplies the
+shared action surface, and the root queries the battle presenter's direction policy. Field
+still routes mapped input, pointer and clock in the presenter. For example, the pointer route
+checks open Party before the general field guard, with more checks in the Party/Prepare
+consumer. The mapped route reaches Party after presenter failure and handoff checks.
+Some distinctions protect real service and handoff boundaries. **Inferred:** more predicates
+can drift when a page, shortcut or rejection is added. The old spell/item/target cycling
+fallback belongs to the [#2089 snapshot](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3bff875d994758c30b44086bebf57c64346a0dfd/remake/game/src/Battles/BattleSessionView.cs).
+Trace live caller cases before combining any remaining checks.
+[Root](../../game/src/GameRoot.cs) ·
+[Battle navigation](../../game/src/Battles/BattleSessionView.Navigation.cs) ·
+[Field mapped route](../../game/src/Exploration/ExplorationSessionView.cs) ·
+[Field pointer route](../../game/src/Exploration/ExplorationSessionView.Mouse.cs)
 
 ### The action overlay reads the selected rule
 
-**Implemented (#2258).** The action overlay reads the current selection's footprint from Application.
-The selected item's admission supplies its effect. Healing Rain uses its self center and paints
-the living placed source-side roster. Attack and support items use the same area and recipient
-rules as their admitted spell effects. Godot draws the returned geometry with the existing board
-marks. [Overlay](../../game/src/Battles/BattleActionRangeView.cs) ·
-[Targeting and reproduction](battle-ui-composition.md#rule-backed-action-footprint)
+**Implemented (#2258).** `BattleActionRangeView` draws Application's footprint for the live
+selection. See [query and renderer ownership](#read-queries-and-renderer-responsibilities) and
+the [targeting specification and evidence](battle-ui-composition.md#rule-backed-action-footprint).
 
 ### Texture borrowers depend on projection order
 
@@ -374,10 +309,10 @@ selection. `MemberRosterView._ExitTree` drops row textures. The registered field
 checks the new borrow against its row after re-entry.
 `BattleMenuLayout` retains its icon set across reparent, `BattleMapViewport` releases on
 rebuild/predelete, and `BattleSceneView._ExitTree` clears its texture cache while retaining the mounted
-overlay. Current handoff retains only the permissible board during return. Tree exit is therefore an
-unsafe generic destroy signal. The accepted registered portraits observation exercised both callers and
-reported live textures and zero disposed-texture errors. Portrait leaks and failed reparent remain Unknown. Keep each texture owner and name its valid borrow, remount and error boundary when changing
-that caller. [Roster](../../game/src/UI/MemberRosterView.cs) ·
+overlay. Current handoff retains only the permissible board during return. Each owner distinguishes
+tree exit and final destruction. The accepted registered portraits observation exercised both callers and
+reported live textures and zero disposed-texture errors. Portrait leaks and failed reparent
+remain **Unknown**. Name the exact borrow, remount and error boundary when changing a caller. [Roster](../../game/src/UI/MemberRosterView.cs) ·
 [Summary](../../game/src/UI/MemberPageView.cs) · [Layout icon
 lifetime](../../game/src/Battles/BattleMenuLayout.cs) · [Board
 lifetime](../../game/src/Battles/BattleMapViewport.cs) · [Playback
@@ -385,100 +320,41 @@ lifetime](../../game/src/Battles/BattleSceneView.cs)
 
 ### Prepare command rows
 
-[#2071](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2071) gives the five Member →
-Prepare commands the common `FieldServiceMenu` projection. `FieldActionView` retains focus, Back,
-the revision-bound transaction and the `FieldChoicePanel` subpages. The Item command family supplies
-Equip, Give, Use and Drop. The field command family supplies Magic. Mapped Cancel and right-click
-return through the existing caller to the selected member. [Production observation](field-and-shop.md#prepare-command-icons)
+`FieldActionView` supplies the shared `FieldServiceMenu` with offers and focus, maintains
+its `FieldChoicePanel` pages and submits revision-bound commands. See the
+[Prepare page](field-and-shop.md#prepare-commands) and [command observation](field-and-shop.md#prepare-command-icons).
 
-Some defenses express real boundaries. Stale session/revision and actual wait tokens protect
-commands and acknowledgements. Distinct press/hold invalidation is needed at different physical
-and logical transitions. Keep these checks, content preflight, and local render guards for
-asynchronous node lifecycle. Remove equivalent guards only once the higher owner guarantees
-admission. Examples to inspect during migration are Party's already-returned `Open` branch
-repeated in `ExplorationSessionView.HandlePointer` and the repeated details-page test inside
-`BattleInspectionView.Handle`. Preserve the fallback behaviors reached by supported callers. The
-battle session's long `Present` currently combines eligibility, strings, widget projection, scene
-advancement and observation payload. The actionable coupling is visibility and command authority
-crossing that method, irrespective of file length.
+Keep checks that guard a real boundary, including session/revision identity, wait tokens,
+content preflight and node lifecycle. Preserve press and hold invalidation at their physical
+and logical boundaries. Replace equivalent guards only when the higher owner guarantees
+admission. The original audit identified repeated Party/inspection checks and the
+battle `Present` coupling between eligibility, strings, view projection, scene advancement
+and receipts. See the [original analysis](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4825685f6666a291a0b3861d5683ecd55bfea19f/remake/docs/godot/ui-architecture.md#prepare-command-rows).
 
-**Unknown.** The exact transient frame at nested Target Back, physical device release/reading
-comfort, and texture behavior on a newly introduced detach or bad raster replacement were outside
-the retained observations. The two retained WAV objects in #2082 are the shutdown evidence at this boundary. Their relationship to intermittent exit failure remains Unknown. `SessionAudio` owns those resources.
+**Unknown.** The draws during the historical nested Target Back, physical device release and
+reading comfort, and arbitrary detach or bad-raster replacement remain outside the retained
+observations. The two retained WAV objects in #2082 are shutdown evidence owned by
+`SessionAudio`. Their relationship to intermittent exit failure remains Unknown.
 [#1716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716) retains the paused
-shutdown investigation. Human experience and physical devices remain with
+shutdown investigation. [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
+owns the open Map36 cold Continue/Quit access violation. Physical input and human review
+remain with [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434) and
 [#1456](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1456). Original pixel and
 timing parity remain Unknown.
 
-## Proposed responsibility changes
+## Read queries and renderer responsibilities
 
-The default is to derive the active decision surface once in the existing scene presenter and
-reuse that decision for input and projection. Move rule-derived queries to the existing rule
-owners. Share only controls and gestures with established matching semantics. Keeping the
-current implementation and patching labels or pointer filters alone closes individual defects
-quickly, but the next change would still need to synchronize independent page/availability
-checks. A global navigator or general declarative menu framework could unify machinery at the
-cost of mirroring session state and conflating gameplay waits, native host controls, inspection
-and field service transactions. The selected design limits changes to concrete transition and
-query boundaries.
+The following are current ownership boundaries.
 
-### Active surface, input and Back
-
-- **Root** selects the current host receiver or world presenter using the existing finite modal
-  precedence. Use that same choice for mapped input, pointer and world cover, including explicit
-  native GUI delegation. The active gameplay presenter reports the directional edge policy used
-  by `GameInput`. The root owns focus loss/device release/host cover and replacement notification. The gameplay presenter owns when its movement, preview or wait may service. Reuse the existing
-  process-mode pause and release barrier. Migrate the battle consumer first and leave unrelated native
-  entry/capture and service paths on their existing contracts until their own changes need this
-  boundary.
-- **Battle session presenter** derives one disposable decision value from the live snapshot,
-  active inspection/host cover, and local navigation. It carries the current surface, allowed
-  operations and their input policy. Keep it local to presentation and rebuild as authority
-  changes. Main versus Magic/Items belongs to local navigation only while the session allows
-  ActionChoice. Target and Search/transaction commit derive from engine phase. Keep focused
-  spell level/item slot and parent identity, with a nearest valid fallback when the parent choice
-  disappeared. The attempted candidate remains local, while Confirm requires an enabled
-  candidate that agrees with the live selection. Rejection can expose an unavailable reason
-  without inventing a new selection or moving focus to another page.
-- **Command/result order** is explicit. The presenter evaluates a local intent against the current
-  surface, submits the necessary gameplay command, resolves local focus and Back against the
-  returned snapshot, then projects the coherent result. Use ordinary return values or a direct
-  presenter call. On Target Back, the caller knows the parent before submitting. Install it only
-  on accepted ActionChoice. Preserve the current Target on rejection. Action entry can still
-  submit its normal initial `SelectTarget` after `SelectBattleAction`. Keep the session, audio and
-  observation sequence for both submissions. Publish the final decision projection with the
-  resolved focus and candidate, including a rejected initial target. Terminal/failure/hand-off
-  results invalidate the old interaction. This retires the menu's synchronous submit-and-reread
-  contract without moving scene clocks or suppressing actual gameplay events.
-- **Battle decision controls** render allowed actions, captions, reasons and focus from that value. They return
-  clipped rectangles or stable action IDs from actual geometry. A layout rectangle may block
-  board input without being an activation target. A disabled row may still be readable if the
-  caller allows it, with the same explicit refusal for mapped and pointer activation. Classify
-  move, left/right gesture, wheel and other buttons before dispatch. Reuse `MenuPointer` for
-  matching gestures and invalidate captures and repeats on changes of page/owner, eligibility,
-  client rectangle, focus or cover. A release cannot substitute for a fresh activation in the
-  new owner. Retain the existing field token/phase matching and different movement clocks.
-- **Reader and return** use the existing fixed-height description body and measured footer where
-  the control semantics match. Use an explicit mapped reading intent with a visible overflow
-  hint. Left/Right is a workable separate pair for list pages that use Up/Down to select.
-  Use that pair on the restored vertical Main and the child lists where the page has it free.
-  Keep Target's accepted directions and use a concise action and availability footer there.
-  If supported layouts still overflow, accept a dedicated read operation only when the page
-  has an existing free mapped action and displays how to enter and leave the reader. Apply wheel input to the reader under the pointer.
-  Read changes scroll only and stays clear of selection, command publication and cost. Inspection
-  uses one visible Back action with the displayed hit rectangle and the same local return for
-  pointer and mapped input. Dialogue reveal/acknowledge and the auxiliary transaction Confirm
-  reading step keep their current semantics.
-- **Lifetime** distinguishes cover (pause and retain), handoff/reparent (release captures and
-  subscriptions as appropriate, retain or rebuild according to owner), and destruction (unbind
-  borrowers before releasing owned resources). Restore a failed candidate through the existing
-  error path and keep the current session intact. Only make a portrait replacement all-or-nothing
-  or change borrowing if a changed caller crosses the synchronous publication boundary. Prefer
-  storing roster focus by `ActorRef` and keeping a live row/texture projection. Keep shared member
-  rows independent of Party Prepare, battle disclosure, and service eligibility. Route audio through the existing session audio owner.
-
-### Read queries and renderer responsibilities
-
+- **Item descriptions.** `ItemDescriptionQuery` reads admitted item facts from the session
+  snapshot and definition, with holder context where needed. `ItemDescriptions` formats
+  those facts through localized UI phrases. The display catalog resolves identity. The reader
+  owns wrapping and scroll, and its caller owns admission and any transaction. Field and
+  battle effects share this projection. Empty slots or items without admitted facts supply
+  an empty description.
+  [Application query](../../src/Sf2.Remake.Application/Runtime/ItemDescriptionQuery.cs) ·
+  [Formatter](../../game/src/Localization/ItemDescriptions.cs) ·
+  [Design](ui-design-language.md#selected-item-descriptions)
 - **Action geometry.** `QueryBattleActionFootprint` reads the live selection and an optional
   candidate. It shares `AtConfirmedStop`, action admission and target choices with `BattleChoices`.
   Application applies `BattleRange` and the display mask to the reach band. The Domain area query
@@ -507,48 +383,48 @@ query boundaries.
   [Advance and skip](../../src/Sf2.Remake.Application/Runtime/Battles/BattleAdvancer.cs) ·
   [Queue and cursor](../../src/Sf2.Remake.Domain/Battles/Rules/BattleTurnFlow.cs)
 
+## Proposed responsibility changes
+
+The [#2089 proposal as recorded before this consolidation](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4825685f6666a291a0b3861d5683ecd55bfea19f/remake/docs/godot/ui-architecture.md#proposed-responsibility-changes)
+chose presenter-local decisions and existing rule queries over a global navigator. Local
+patches addressed individual failures but left related checks open to drift. A global
+framework would mirror session state across waits, host pages, inspection and transactions.
+The accepted implementation applies the narrower decision and query work to named paths
+under [migration and acceptance](#migration-and-independent-acceptance).
+
+### Active surface, input and Back
+
+The original proposal also sketches sharing the root's active receiver across mapped input,
+pointer and world cover. The current root still has explicit host precedence, native GUI
+handoffs and scene-specific routing and pacing. The battle decision adoption establishes
+a common decision for its own consumers. A broader route consolidation remains a
+proposal. It requires tracing supported field, native capture and service callers and
+preserving their valid fallback and release behavior.
+
+The proposal's additional dedicated reading operation was conditional on demonstrated
+overflow and a free mapped action, with a visible entry and exit instruction. The named
+production paths use their current mapped and wheel readers. Wider portrait replacement
+atomicity or a borrowing change was likewise conditional on a caller crossing the existing
+synchronous publication boundary. The existing per-owner release and recovery rules apply.
+
 ## Migration and independent acceptance
 
-The [native UI slices](#finite-implementation-slices) consume the battle and reading behavior
-implemented below.
+The accepted decision, reader and footprint changes each pair an owner with its consumers.
+Revert the decision routes together, without state conversion, if ordering regresses.
+Revert the description reader and inspection Back with their direct consumers if their
+shared input boundary regresses. Revert the footprint query and renderer together before
+downstream use. See the
+[pinned migration and recovery sequence](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4825685f6666a291a0b3861d5683ecd55bfea19f/remake/docs/godot/ui-architecture.md#migration-and-independent-acceptance),
+[decision checks](battle-ui-composition.md#reproduce-the-battle-decision),
+[reader and Back checks](battle-ui-composition.md#shared-description-reading-and-inspection-return)
+and [footprint checks](battle-ui-composition.md#rule-backed-action-footprint).
 
-1. **Coherent battle action entry, rejection and Back (#2107).** `BattleSessionView` owns local
-   focus and the action/target submission sequence. `BattleDecision` supplies the menu, board,
-   pointer and input policy from the same live revision. Session receipts, audio and pacing still
-   receive both action entry submissions before the final decision is drawn. Back derives its page
-   from the returned selection stage and the retained parent. Movement, direct Stay, Search,
-   transaction readers, read-only inspection and actual completion owners keep their boundaries.
-   The [bounded reproduction](battle-ui-composition.md#reproduce-the-battle-decision) covers the
-   shared input surface, retained parent and host/resize behavior. Reverting this slice restores
-   routing as a unit and needs no state conversion.
-2. **Shared reading behavior and visible inspection return (#2113 and #2085).**
-   `ItemDescriptionView` owns one clipped description and an overflow-dependent mapped hint.
-   The decision and Prepare callers route reading to that control with selection and transaction
-   state owned by the existing phase. A page, actor or focused offer change resets the body.
-   Same-page host cover retains scroll and focus. Inspection presents one visible pointer Back
-   control with the same parent as mapped Back. The reused compact status card adds current levels
-   for allies. The [bounded reproduction](battle-ui-composition.md#shared-description-reading-and-inspection-return)
-   exercises the reader, neighboring phases, retained roster, and card at real input/playback
-   boundaries. Revert the reader and Back with their direct consumers if the input boundary regresses.
-   Field Party follows this reader contract in [#2094](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2094).
-   Its independent spell, inventory and reading regions keep the four carried positions and their
-   item text visible together. Field summaries align live party gold and the selected member's
-   record with shared metrics. Battle Member mounts the complete shared page with its own read query and Back. [Current field behavior and verification](field-and-shop.md#reproduce-four-slot-capacity-and-accounting)
-3. **Rule-backed battle target footprint (#2258).** `BattleActionRangeView` consumes the selected
-   action's read query and shares its drawing motif with the movement overlay. The
-   [bounded reproduction](battle-ui-composition.md#rule-backed-action-footprint) covers single
-   and area effects, rejected centers, party-wide items and Silence. It compares the nominal area
-   and eligible recipients with actual resolution and checks the decision state across repeated
-   reads. Revert the query and consumer together before downstream uses.
-
-[Independent review](ui-scene-review.md#review-changed-ui-responsibilities) complements the
-existing scene feature checks. The accepted [#2079 review](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2084#issuecomment-7087838808)
-exercised final Target Back, legal/rejected gestures, wheel overflow, multiple recipients and
-paused resize. Those checks did not inspect the intermediate projection sequence, unrelated
-mouse buttons, mapped overflow or a full-party item's preview. The
-[#2082 review evidence](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2088) covered
-retained focus and live textures on a real bounded path. It did not generalize that lifetime
-to arbitrary detach or partial decode failure. Check one adjacent path that can contradict the
-changed ownership claim. Reuse the affected native observations and the existing adapter build
-for implementation. Documentation-only design changes use direct source and document checks, scope and link verification, and
-`uv run sf2 verify plan --base origin/main --head HEAD` on the committed candidate.
+The accepted [#2079 review](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2084#issuecomment-7087838808)
+covered final Target Back, legal and rejected gestures, wheel overflow, multiple recipients
+and paused resize. Intermediate projection, unrelated mouse buttons, mapped overflow and
+whole-party item preview were outside that review. The
+[#2082 review](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2088) witnessed
+retained focus and live textures on a bounded route. Arbitrary detach and partial decode
+failure remain **Unknown**. Check a relevant adjacent path that can contradict the changed
+ownership claim. See [independent UI review](ui-scene-review.md#review-changed-ui-responsibilities)
+and [verification selection](../development-and-verification.md#repository-planner).

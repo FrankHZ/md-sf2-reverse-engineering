@@ -94,7 +94,8 @@ geometry and errors, followed by independent main-gate review.
 - **Callers / entry.** Adventure Member and the mapped Party shortcut open the shared page on
   its roster pane. Adventure Magic starts on spells and Adventure Item starts on inventory.
   [Shared Member page](battle-ui-composition.md#shared-member-page-2154) owns its complete sheet,
-  browsing, pane and numbered-slot behavior.
+  browsing, pane and numbered-slot behavior. See [selected item reading](#selected-item-reading)
+  for the field inventory's descriptions.
 - **Regions & fields.** The live joined party supplies the roster. The field sheet adds selected
   member kills and defeats and the party's current gold, with a localized unavailable value
   when one is missing. The footer pairs the shared reading hint with the caller's primary action
@@ -173,7 +174,7 @@ geometry and errors, followed by independent main-gate review.
   Empty-slot focus clears the previous item's description.
   Equip shows the available equipment changes and prospective attack or ring stats. Give names
   the donor and item. Focusing a recipient shows their four-slot pack. A full pack has a
-  separate numbered return-slot list. [Item reading](ui-design-language.md#selected-item-descriptions).
+  separate numbered return-slot list. [Selected item reading](#selected-item-reading).
 
 **Actions**
 
@@ -430,7 +431,7 @@ geometry and errors, followed by independent main-gate review.
   item description and art where supplied. The header shows current gold and identifies Deals
   when applicable. Deals lists catalogued items with positive counts outside this shop's
   regular list. [Stock and custody rules](../application/session-and-programs.md#rare-stock-and-deals-repurchase) ·
-  [Item reader](ui-design-language.md#selected-item-descriptions)
+  [Selected item reading](#selected-item-reading)
 
 **Actions**
 
@@ -535,6 +536,28 @@ geometry and errors, followed by independent main-gate review.
   and merchant return. **Unknown** coverage includes physical devices, human visual acceptance
   and unobserved campaign variants. [Shop records](../evidence/field-program-verification-records.md#shop-service-records)
 
+
+## Selected item reading
+
+Member shows the selected inventory slot's description below Magic beside the full-height pack.
+Prepare item and equipment choices show it below the selection. In Shop, the selected stock or
+held item supplies the reader's content. While choosing the Buy recipient, the reader retains
+that item and can update holder-dependent details. The quote, confirmation and result own their
+own copy. See [shared reader format and empty states](ui-design-language.md#selected-item-descriptions).
+
+- The five special Church materials show the base class, destination class and minimum level
+  even when a different-class member carries the item. See
+  [promotion eligibility and materials](../application/church-promotion-design.md).
+- Wooden Panel tells the player to stand just south of the recess in Ribble's tree, face it and
+  choose Use from Items. The Simplified Chinese item name is 木质面板. See
+  [Ribble's Use rule](../application/ribble-sword-rohde.md#observed-in-the-remake).
+- Cotton Balloon tells the player to choose Use from Items at the marked table edge past the
+  guard. See [Desktop Kingdom's Use rule](../application/cotton-balloon-floor-world.md).
+
+These descriptions are implemented for admitted item facts. **Confirmed** for the recorded
+bilingual Member readings and the Wooden Panel naming publication. See
+[item-reader verification](../verification/field-programs.md#selected-item-description-verification)
+and [item-purpose observations](../evidence/field-program-verification-records.md#item-purpose-reader-observations-2483).
 
 ## Current composition
 
