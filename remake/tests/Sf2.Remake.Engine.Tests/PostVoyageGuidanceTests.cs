@@ -174,7 +174,7 @@ public sealed class PostVoyageGuidanceTests
         Assert.Equal(before.Exploration.Party.ThinkingSeed, restored.Current.Exploration.Party.ThinkingSeed);
     }
 
-    private static GameSession StartAt(ScenarioDefinition definition, BattleStartInput party,
+    internal static GameSession StartAt(ScenarioDefinition definition, BattleStartInput party,
         int map, int[] flags, MapPosition position)
     {
         var id = new MapId($"map-{map}");
@@ -189,22 +189,29 @@ public sealed class PostVoyageGuidanceTests
         return started.Session;
     }
 
-    private static ScenarioDefinition CreateCampaign()
+    internal static ScenarioDefinition CreateCampaign(int northernChapters = 0)
     {
         int[] maps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 22, 23, 24, 25, 26, 27,
             30, 32, 33, 34, 36, 44, 46, 48, 49, 50, 51, 52, 61, 62, 66, 67, 68, 69, 70, 71, 72, 73];
+        (int From, int To)[] routes = [(71, 74), (74, 47), (74, 15), (35, 0)];
+        int[] northernMaps = routes.Take(northernChapters).Select(route => route.To)
+            .Concat(northernChapters >= 3 ? [35] : Array.Empty<int>()).ToArray();
         ExplorationMapDefinition Map(int id)
         {
             var layout = new WorkingMapLayout(new ushort[WorkingMapLayout.WordCount]);
             int[] variants = id switch { 7 => [701, 805], 8 => [708], 10 => [722], 13 => [513], 14 => [458], 22 => [522], 33 => [784, 786], _ => [] };
             var variantsByFlag = variants.Select(flag => new MapSetupFlagVariant(new(flag.ToString()), new($"ms-map{id}-flag{flag}")));
-            var setup = id is 48 or 50 or 71 ? null : new MapSetupRoute(new($"ms-map{id}"), variantsByFlag);
+            var setup = id is 35 or 47 or 48 or 50 or 71 ? null : new MapSetupRoute(new($"ms-map{id}"), variantsByFlag);
             var population = new ExplorationPopulation(1, 128, 0, []);
-            return new(new($"map-{id}"), layout, new([new(0, 0, 63, 63)]), [], [], setup: setup,
+            var events = routes.Take(northernChapters).Append((From: 15, To: 35))
+                .Where(route => route.From == id)
+                .Select(route => new ExplorationEvent(ExplorationEventKind.Warp, 0, 0, null, null,
+                    new($"map-{route.To}"), new(1, 1)));
+            return new(new($"map-{id}"), layout, new([new(0, 0, 63, 63)]), [], events, setup: setup,
                 setups: variants.Select(flag => new ExplorationSetupDefinition(new($"ms-map{id}-flag{flag}"), [], [], null, null, population)));
         }
 
-        var world = new ExplorationDefinition(maps.Select(Map), [],
+        var world = new ExplorationDefinition(maps.Concat(northernMaps).Select(Map), [],
             provenance: new("authored", "guidance-rules", "no-private-input", [], "Settled field selection."));
         world.Guidance = PrivateFieldGuidance.Bind(world);
         return new("post-voyage-guidance", Basis.Definition.Encounters.Values, exploration: world);

@@ -12,8 +12,9 @@ retain their original acceptance records in Git. Human acceptance stays in #1578
 Deliver a useful current objective and next step during every supported main-story
 free-control segment. Choose text precision from the disclosed story. Include ordinary detours,
 defeats, EGRESS, revisits, eligible Continue and the dock decision. Do not make optional recruitment mandatory.
-The pre-voyage rules end at boarding. The successor rules cover the currently playable journey
-through first-visit Pacalon. Neither range uses destination markers.
+The pre-voyage rules end at boarding. The successor rules extend to the northern gate of Mitula Shrine.
+The northern extension uses High rigor for cross-chapter disclosure, route availability and the
+current private package boundary. Both ranges use the existing text panel.
 
 The [visual language](ui-design-language.md), F7 field controls and existing Modern guidance setting
 remain in force. The [design agreement](modernization-design.md#optional-objective-and-destination-guidance-1578)
@@ -109,7 +110,7 @@ The ordinary map and interaction systems own travel legality, entrances and thei
 ## Post-voyage coverage and disclosure
 
 [#2436](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2436) continues through the
-first playable drought-state Pacalon visit. The accepted
+first playable drought-state Pacalon visit. [#2558](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2558) continues north. The accepted
 [Eastern Parmecia](../../../docs/design/synthesis/chapters/eastern-parmecia/chapter-overview.md),
 [Southern Travel and Creed](../../../docs/design/synthesis/chapters/southern-travel-creed/chapter-overview.md),
 and [Northern Travel](../../../docs/design/synthesis/chapters/northern-travel-mitula/chapter-overview.md)
@@ -130,7 +131,25 @@ selected campaign unless a scene owns the handoff.
 | S11–S13 · [mansion](../application/creed-mansion-entry.md), [Chessboard](../application/desktop-battle22.md), [Balloon and Floor World](../application/cotton-balloon-floor-world.md) | Enter the mansion, continue past Goliath, seek the Desktop King, and approach the chessboard after permission. Claim the Balloon from its chest; use it on the ledge, then cross toward the burrow. | F774, F777, F522, F212 and F779 distinguish these steps. F522/F778 do not grant F212. A Desktop defeat returns to the king's domain; a Floor World retry retains the spent balloon and stays on the floor. |
 | S14–S16 · [restoration](../application/creed-restoration.md), [consultation](../application/evil-spirit-consultation.md), [hall](../application/creed-no-recruit-exit.md), [mine](../application/dwarven-mine-cannon.md) | Leave the burrow for the mansion. Follow Creed downstairs after restoration. Talk to the Fairy and choose one companion to clear the hall, in either available order. After the farewell go north with the Fairy. Ask the dwarf again if Bowie needed to make room. | F523, F783 and F784 govern return, restoration and consultation. F785/F787 can occur in either order and F786 completes departure. F760/F761 distinguish recovery and the actual gift. Clearing F69 at the mine never restores the Fairy objective. |
 | N1–N6 · [audience and Dynamite](../application/new-granseal-return.md), [cliff](../application/north-cliff-rohde.md), [North Cave](../application/battle25-north-cave.md) | Report Elis's fate, then ask the inventor about the Cannon. Bring Cannon and Dynamite in joined packs to North Cliff. After a refusal, correct custody and visit town before retrying. Use the opened entrance and exit the cave north. | F805 completes the independent audience; F761 completes the mine gift. If the audience occurred first, the gift remains pending. F804 starts the cliff task, F750 replaces it with the cave, and F525 establishes the route north. F524 marks a road victory, not an item test. Janet does not gate the cliff. The west and north sides of Map48 have distinct routes. |
-| N7–N9 · [Ketto](../application/ketto-town.md), [Higins](../application/battle26-higins.md), [Pacalon](../application/pacalon-first-visit.md) | Continue east toward Pacalon, optionally stop in Ketto, then follow Higins's request after victory. At the first Pacalon town and castle, show the exploration endpoint. | F526 establishes the completed confrontation, including on earlier-map revisits. Map2/36 provide town/castle advice. On the exterior, the same last destination covers arrival and departure because the town entry has no persistent completion flag. No advice points toward Battle27 or the later rain-state route. |
+| N7–N9 · [Ketto](../application/ketto-town.md), [Higins](../application/battle26-higins.md), [Pacalon](../application/pacalon-first-visit.md) | Continue east toward Pacalon, with an optional stop in Ketto. After F526, follow Higins's request. With the north road admitted, visit the castle or leave town south and take the north road. | The road outside town serves both arrival and departure. The town entry and the request to help Mitula have no lasting disclosure flag. F810 belongs to the optional centaur scene. Older packages without the north road retain the Pacalon endpoint. |
+
+### Pacalon to Mitula Shrine
+
+[#2558](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2558) covers the accepted
+[Battle27 road](../application/battle27-tristan-approach.md), [Battle28 bridge](../application/battle28-bridge.md),
+[Tristan and caves](../application/tristan-first-visit-and-caves.md) and
+[Battle29 exterior](../application/battle29-mitula-exterior.md). The formal selection pairs
+battle29-v1 and its Simplified Chinese catalog with the registered opening and entry roles.
+These owners supply the accepted routes, story boundaries and return anchors.
+
+| Reached free-control boundary | Current goal and next action | Disclosure and return contract |
+| --- | --- | --- |
+| F526, before F527 | In Pacalon, ask at the castle or leave town south. On the drought overworld, visit Pacalon or take the road north. On the northern road, follow it onward. | F427/F477 can survive defeat or EGRESS to either Pacalon refuge. They preserve the approach goal. The castle's spoken request has no durable flag, so the guide keeps its exact content private. |
+| F527, before F528 | Cross the bridge. From the northern road, approach the crossing. On the bridge, continue across. | F428/F478 alone leave the crossing pending. F527 retains the crossing goal on retreat to Pacalon. A package ending before the bridge retains its own route boundary. |
+| F528, before F529 | Go to Tristan, which the bridge aftermath names. Leave the bridge east. On the western bank use the bridge, and on the far bank go north to town. | First and repeat bridge returns use the current position and durable result. The east-side route requires the actual executable town entry. Before completion, a legal visit already in Tristan or its caves gets local advice without assuming bridge victory. |
+| Settled Tristan and caves, before F529 | In town, ask about the caves or use the middle cave entrances. In the caves, the main passage leads north. Use the west stairs, return stair from the upper east passage, east exit of the lower east branch, or lower west exit to town as appropriate. | Tristan's conversations and services have no shrine-knowledge flag. Physical position supplies the advice. No optional talk, chest, Search or recruitment is a prerequisite. The cave-only package stops at its cave-side boundary. F429/F479 alone never bind a victory or restore a completed Pacalon or bridge objective on return. |
+| Exterior with F840 and F801 clear | Approach the north gate, or return south through the caves. | A settled exterior visit supplies the location. F529 proves Battle29 victory independently of the door. The actual door caller owns any further disclosure, and its dialogue hides guidance. |
+| Exterior after the door, or changed door flags | With F840, show the playable endpoint and the southern way back. With F801 held and F840 clear, the way inside is unavailable and the southern route remains. | F840 is the passable copy. F801 is the scene-return latch. A changed flag pair establishes neither a missing flag nor a new victory. The ordinary completed state retains the endpoint on the journey back. |
 
 Text may describe an action the current locale makes apparent, such as approaching the deck
 workers or following a road. Specific later disclosures use their actual flags. Regional advice
@@ -279,6 +298,80 @@ guide caller. Applying Simplified Chinese refreshed the same session with a cust
 name. Fresh-process Continue showed 耶尔 on the slot and restored the localized goal, companion
 name and complete saved progress at attachment.
 
+### Northern guidance verification
+
+Run the affected `PostVoyageGuidanceTests` and `NorthernGuidanceTests` with the locked
+[.NET workflow](../development-and-verification.md#locked-net-workflow). The public
+cases select the active rule through settled `GameSession` queries and check that the
+snapshot instance stays intact. Select the [formal Battle29 roles](../application/battle29-mitula-exterior.md#formal-selected-pair)
+for the actual reader case and set `SF2_NORTHERN_GUIDANCE_FIXTURES` to the absolute
+directory containing the four seed files below. Run
+`NorthernGuidanceTests.SelectedCampaignAcceptsObservationStartsAndOrdinaryRoutes`
+before launching Godot. It enters Tristan by ordinary input, crosses the western
+CURRENT stairs, reaches the real door's first text, verifies that guidance hides, and checks ordinary south return.
+
+Build the Debug adapter with the [checkout-local refuge override below](#native-reproduction).
+Import resources after the two PO updates, then parse
+`res://probes/engine_northern_guidance_observation.gd` with `--check-only`. For the native
+witness, use the same unshown desktop launcher below with the northern probe and the
+formal four-role selection. Use separate fresh run logs and profiles. Configure writable
+format-1 preferences in `<save root>/<namespace>/sf2-preferences/input.json` with
+`runInBackground: true`, `modernGuidance: true`, `graphicsMode: "hd"` and the language
+in the table. Use a fresh `issue2558-*` namespace for each distinct journey. Both shrine
+processes use the same namespace. Give each process its own `SF2_HOST_UI_OUTPUT` and set
+`SF2_HOST_UI_CASE` to the case below. For a controlled start set `SF2_HOST_UI_START` to the
+corresponding absolute `<case>.json` path. Start `continue` at ordinary title with only the
+record from `save`.
+
+| Case | Start, language and input |
+| --- | --- |
+| `tristan` | Map74 (52,21), refuge Map2, English. Enter town with Up, then apply Simplified Chinese through Settings and return to free control. Read the actual visible panel label scoped to the field guidance view. |
+| `caves` | Map35 (4,14), refuge Map15, Simplified Chinese. Up three times, then Left twice to take the western stairs to (2,24). Read the changed next step on the same map. |
+| `door` | Map0 (14,30), refuge Map15, Simplified Chinese. Walk to the north gate, acknowledge the live door scene and read the new endpoint. |
+| `save` | Open-door Map0 (14,34), Down, refuge Map15, Simplified Chinese. Walk south to the caves, read the return guidance and use System Menu Save and Return to publish the first numbered slot. |
+| `continue` | No start fixture, Simplified Chinese. Acknowledge the Witch and Continue from that slot in a new process. Compare route text, flags, refuge and pose, then move south and verify the slot stays byte-identical. |
+
+To build the seed files, use a task-owned directory under ignored `local/`. For all four fixtures
+set `start.player` to `entity-0`, `facing` to 1 (3 for `save`), `speed` to 32, and use the map, position and
+`egressMap` above as `"map-N"` identifiers. Join 0–5, 7, 9–11, 13, 14, 18 and 19, with the
+first twelve active (add 32 to those IDs). Include 65, 67, 70, 80, 384, 399, 430,
+451–478, 501–528, 700–703, 705–710, 715–716, 720–722, 725, 727–729, 732, 750–751,
+760–761, 774, 777–779, 781, 783–787, 799 and 804–806. For Tristan and caves add 429.
+For the shrine starts add 479 and 529 instead. Only `save` also adds 801 and 840.
+The controlled `door` fixture has
+F801/F840 clear and carries Peter and Astral's real follower bindings. It uses the
+opening reader's source-initialized roster and custody for the named members.
+
+**Confirmed in the remake:** Tristan's east-bank entrance changed the goal after one
+ordinary Up. The mounted panel used English, hid while Settings owned input, and refreshed
+both paragraphs in Simplified Chinese after Apply. The western stair changed the next step
+in the same Map35 visit. At the shrine, actual door dialogue 2731–2759 hid the panel.
+After F801 and F840 were set, free control returned at (14,13) with the localized exterior
+boundary and the southern way back.
+
+A separate controlled open-door start took the actual southern exit to Map35 (15,23).
+System Menu Save published slot 3, format 6, sequence 1 (16,598 bytes). The production
+reader and restorer independently accepted that record and retained the Tristan refuge.
+Fresh native Continue selected the same numbered row, restored the pose, flags and
+refuge, and recomputed identical Simplified Chinese objective and next-step text in a new
+session. Ordinary Down reached (15,24) and left the slot bytes intact.
+
+The door witness originally attempted to save immediately at (14,13). It captured the
+complete door and guidance change, then found Save disabled after opening the system menu.
+The empty-directory scan also reported an error. The reason for the disabled action was
+not captured. The first cold observer reached the correct slot page but stopped before
+selection because it counted the product's two empty rows as publications. The corrected
+observer selects the actual published slot by its localized number. Both completed failures
+were retained. The six bounded native starts took at most 83.6 seconds and peaked at
+3,166,797,824 bytes per process. Cold exit retains the existing two ObjectDB warnings
+tracked by [#1716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716).
+
+The native observer reads applied-language status, the live objective label, input
+release, scene visibility and ordinary save and Continue. Check its compact receipt
+together with exit code and stderr. The chosen wording infers what route detail can
+be helpful based on durable completion and physical location. Player comprehension and
+original natural traversal remain **Unknown**.
+
 ### Post-voyage presentation samples
 
 **Confirmed** in the remake. The first cabin showed the English guide across four lines at the
@@ -331,7 +424,7 @@ Dummy audio at 1920×1080. Select English with modern guidance on and background
 in an isolated format-1 settings file. Give each process a fresh `SF2_HOST_UI_OUTPUT` and a
 disposable `SF2_SAVE_ROOT` outside the checkout. Use separate `issue2436-*`
 `SF2_SAVE_NAMESPACE` values for the cabin and Pacalon. Pacalon Save and Continue use the same
-disposable namespace, with no numbered record before Save.
+disposable namespace, with no numbered record before Save. Use the retained Pacalon package for the two endpoint cases.
 
 Set `SF2_HOST_UI_CASE` to `post-cabin`, `post-save` or `post-continue`. For the two controlled
 starts, point `SF2_HOST_UI_START` at an absolute checkout-local JSON file under `local/`.
