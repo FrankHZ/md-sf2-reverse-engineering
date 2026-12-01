@@ -25,7 +25,7 @@ public static class DisplayCatalogReader
     {
         try
         {
-            if (bytes.Length > 256 * 1024) throw new ArgumentException();
+            if (bytes.Length > (targetNamespace == "world.text" ? 512 : 256) * 1024) throw new ArgumentException();
             string json = new UTF8Encoding(false, true).GetString(bytes);
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;

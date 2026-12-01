@@ -329,6 +329,12 @@ internal static partial class GameText
             ["guidance.shrine-exterior-boundary"] = "The playable route ends here. You can return south through the caves.",
             ["guidance.shrine-boundary-revisit"] = "The gate is the current end of the journey. You can still explore or revisit Tristan.",
             ["guidance.cave-main-return"] = "Next: Head south to Tristan, or north to revisit the shrine grounds.",
+            ["guidance.explore-rain-tristan"] = "Explore Tristan after the rain.",
+            ["guidance.return-rain-tristan"] = "Return to Tristan after the rain.",
+            ["guidance.rain-tristan-services"] = "You can visit the shops and church, or revisit the caves and shrine grounds. The southern route and inner shrine remain closed in this chapter.",
+            ["guidance.rain-tristan-square"] = "Next: Explore the square east of the church. The southern route and inner shrine remain closed in this chapter.",
+            ["guidance.explore-rain-pacalon"] = "Explore Pacalon after the rain.",
+            ["guidance.rain-pacalon-services"] = "The town and castle offer shops, churches and saving. Travel beyond Pacalon and Frayja’s journey are not available in this chapter.",
         })
         {
             Recovery.Add(key, fallback);
