@@ -251,6 +251,146 @@ unit tests: `PoisonTurnTests`/`PoisonSessionTests`. Observes STAY -> champion `3
 feedback -> receiver `2->0` exhaustion, ordered removal, defeat -> next-round champion movement/
 cancel, focus/hide suspension, and exact damage/action/death counts (<180 s, <2 MiB).
 
+## Battle decision and inspection records
+
+The [battle UI methods](../verification/battle-ui.md) give the current observation routes.
+The [pre-migration composition source](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md)
+preserves the original scenario details and commands. These results retain the layout, theme,
+settings and input boundary of the named revisions.
+
+### Battle decision reading-size observations (#2457)
+
+**Confirmed, bounded native, [#2560](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2560).**
+The [accepted version and launcher](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/1f6324e41a52895543ddf6d8b6a4bf760490cbdd/remake/docs/godot/battle-ui-composition.md#decision-and-inspection-reading-sizes-2457)
+used the Windows renderer, an unshown desktop, instant text and isolated settings. At that
+revision On used 36-unit body and 29-unit instruction roles and Off used smaller roles.
+The legacy Off setting was retired by [#2570](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2570).
+
+| Receipt | Observed scope |
+| --- | --- |
+| Cursor and Full | 17 native measurements in zh-CN at 1920×1080. Hover identity/vitals, Land and details used body size and inspection/Back instructions used hint. Full Back after resize restored the same enemy cell. The composite corridor then failed before a complete return result. |
+| Member | Independent English run at 1600×900 with a fitted 1920×1080 viewport. All four Options captions, Map and its selected unit, wrapped member/class, spell, four slots and slot-four description measured within the layout. Map legend wrapping and known-unit selection preserved map bounds. Map Back restored its Options row, host cover restored member and slot, and hierarchical Back reached Movement. 27 matching samples, exit 0 and clean runtime log. |
+| Apply and commands | Independent run started English Off, applied Chinese and On, then resumed the selected Magic command at the same revision. The first 3560×2089 client/viewport frame retained all four hit regions. A fresh pointer click opened Magic and a fresh movement input worked after Back. At 1600×900 and 1920×1080 the observer covered the invalid physical target without spending resources, Magic/Item exact row returns, inert row gaps, stale-pointer rejection on resize, Main Back and a fresh Stay that advanced the turn. 114 matching samples, exit 0 and clean runtime log. |
+
+**Retained attempts.** The first headless command run missed `BattleUi/Content`. A second
+headless attempt measured 12 Movement labels and reached Main with zero native client size.
+The first corridor sent shared Escape while in Movement and opened Host Menu. Native
+inspection-b reached the 17 Cursor and Full measurements and same-cell Full Back, then
+shared Escape on Cursor requested local Back where the observer expected Host Menu.
+The observer uses the installed non-Menu Cancel binding for the local page and visible Menu
+for cover. The independent Member and Apply routes exercised the corrected inputs.
+A complete standalone inspection-b replacement receipt remains **Unknown**. Human reading
+comfort and physical controller feel remain **Unknown**.
+
+### Battle menu, preview and target observation records
+
+- **Vertical Main and ordinary Stay.** The
+  [accepted compact command record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/7082b441dccc546474a2cabbb01218181a3f8360/remake/docs/godot/battle-ui-composition.md#reproduce-the-main-rows)
+  covered English keyboard and Chinese mapped pad, all four rows and wrap at 1600×900 and
+  1920×1080, actual row clicks, Back from Attack and exact Magic/Item entry, and no spend from
+  browsing. A cross-resize release was rejected. Private Battle01 drew registered command
+  art and Stay advanced exactly once from pad Confirm or a complete click. The authored
+  Search route opened its own confirmation, canceled, then displayed the Item result.
+  Initial geometry exited 1 by comparing fitted canvas with physical client coordinates.
+  First Stay runs exited 1 on the old cardinal Down assumption. The corrected runs used
+  the viewport transform and traversed the vertical rows. One private attempt reported six
+  ObjectDB instances at exit and the rerun emitted no warning.
+- **Preview and selected target.** The
+  [#2190 movement return](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/6619cceaa5f7350069d344bc8f120215da503bb2/remake/docs/godot/battle-interaction-baseline.md#allied-traversal-range-2019)
+  retained the preview at (5,3) and origin range at (3,3) after Back. Fresh Right still
+  reached (6,3). The
+  [#2107 decision observation](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/1e38d52496421d25ea45ea85d772f597eff602c2/remake/docs/godot/battle-ui-composition.md#reproduce-the-battle-decision)
+  used keyboard, pad and axis to distinguish fresh target edges, legal/invalid pointer cells,
+  stale gestures and exact parent returns. Disabled zero-target Attack was observed at Main.
+  An empty Target after normal action entry had static coverage. The
+  [#2080 input and Stay recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#reproduce-target-navigation-and-stay)
+  identifies the separate one-, two- and zero-target, notice, Give and Drop cases.
+- **Rule-backed footprint.** The
+  [BLAZE2 and AURA4 observation](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4c88f006fbb863e5a28b38b041b5dcf13a4ac6dc/remake/docs/godot/battle-ui-composition.md#rule-backed-action-footprint)
+  recorded five nominal BLAZE2 cells and two recipients, and AURA4's ordered source-side
+  recipients. Repeated reads preserved revision, RNG, turn and resources. Back cleared marks.
+  Confirmation paid once and returned to usable control. Healing Rain was a controlled engine
+  case. See the [capability record](capability-acceptance-records.md#battle-action-preview-and-status-card-readability).
+- **Compact-list predecessor.** The
+  [historical mixed Church/battle review](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/ui-scene-review.md#direct-reproduction)
+  recorded earlier Battle01 HEAL targeting, Item and staged Stay cancellation, and resource/RNG
+  equality while browsing. Some runs reported four or six ObjectDB instances. Cause **Unknown**.
+  The ordinary Stay route now commits directly.
+- **Movement refusal within the shared feedback observation.** The
+  [#2457 appearance-route record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#shared-feedback-reading-sizes-2457)
+  observed a Movement refusal at unchanged revision and preview. The movement menu carried
+  the reason, while global feedback stayed hidden. On the initial attempt, Cancel opened
+  inspection and the inherited wait stopped on the previous refusal. The successful route
+  cleared it with a legal Right input and went on to observe the appearances.
+
+### Battle inspection and Member observation records
+
+- **Inspected range and return.** The
+  [#2081 controlled corridor](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#reproduce-the-inspected-movement-field)
+  passed with Reduced Flash off/on, with ally and hovering enemy traversal, legal stops,
+  empty terrain, subordinate page hiding and unchanged state/seed signature. This was an
+  earlier route than the #2560 composite corridor. Exact original pulse, graphics and timing
+  remain **Unknown**. The
+  [foundational inspection and Map record](presentation-agreement-records.md#battle-movement-selection-inspection-member-navigation--camera-records)
+  owns the earlier #1633/#1686 methods and private disclosure boundary.
+- **Roster and registered portraits.** The
+  [shared roster record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#reproduce-the-shared-roster)
+  covered 2 and 14 battle members, length-64 name, defeated and absent details, exact focus
+  and scroll, and free return. The first large attempt's length-65 ID failed admission.
+  The first field attempt failed with `field-preparation-unsupported` before adding matching
+  item metadata. The first long-name detail layout failed its width check and passed on rerun.
+  Native authored admission rejects uninitialized allies. Its unavailable details and nearest
+  surviving row were checked at query/source boundaries. The
+  [registered portrait record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#reproduce-registered-portraits)
+  observed Battle02's custom seven-character name, borrowed row portrait, and independent
+  Map66 Prepare Back. It preserves `observation-party-rejected`, the premature Battle02
+  deadline, `observation-input` for a non-copied start, `ally-formation` for omitted deployment,
+  and two signal disconnect errors on reparent/exit. Corrected starts and subscription
+  restored the named routes. The mounted empty roster had no actor or stale description
+  and returned to Options. Shutdown warnings of two or four instances remain recorded.
+- **Member layout and actual input.** The
+  [layout record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#reproduce-the-native-member-layout)
+  preserves the zero-width body failure in the capacity, retained-member click and parallel
+  reading checks, followed by a failed accounting height check. Corrections passed the
+  narrow observers; earlier roster arrows behind the frame were also corrected. The
+  [native Member input record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#native-member-input)
+  retains pilot settings rejection, missing locked restore, the actual movement field shape,
+  the incorrect retained-slot expectation after leaving Items, and the `_can_process`
+  error restoring focus during a host process-mode change. Corrected cases passed remapped
+  input, pane/row/slot retention, pointer release and clean return. Map66 and empty roster
+  retained two ObjectDB warnings with WAV audio identified in verbose logs.
+  Live membership removal during pause and physical-device comfort remain **Unknown**.
+  The [field Member record](field-program-verification-records.md#field-member-records) owns
+  the field-only account and Prepare runs.
+
+### Battle reader and card observation records
+
+- **Shared description and return.** The
+  [#2113/#2085 observations](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#reproduce-shared-description-reading-and-inspection-return)
+  exercised scoped reader overflow in both locales, named return targets, a resize between
+  press/release, same-cell return, and retained Member scroll. The linked close-up route
+  resized a covered live message and resumed its actual completion. The
+  [versioned spell observation](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#reproduce-selected-spell-descriptions)
+  read two ranks, area, self, insufficient MP, unbound effects and paid Silence suppression.
+  Mapped input and wheel did not change the gameplay signature. Its field counterpart
+  read free HEAL and DETOX 2, returned through selection pages, and observed an actual
+  recovery with MP deduction. That field process exited 0 with two ObjectDB instances.
+- **Target Help.** The
+  [#1686 review](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/ui-scene-review.md#9-remaining-differences-in-play)
+  checked English and Chinese F10 guidance for preview on hover, commit on complete legal
+  click, and invalid click with free Back. Its pinned source records the `help`,
+  `battle` and `wide` vitals observer routes and launch settings.
+- **Card and terrain.** The
+  [legacy card observation](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/battle-ui-composition.md#readable-battle-status-cards)
+  compared fitted and native geometry, name and class reflow, aligned gauges, public wide
+  vitals, card shielding, invalid Target and a legal commit. The earlier window recovery
+  covered the pending target at 1280×720 and restored it at 1920×1080. The
+  [F4/F8 visual review](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cb796c485839fdac761d0095ae7fe9d7b7f5dccb/remake/docs/godot/ui-scene-review.md#battle-card-and-terrain-visual-review)
+  sampled both languages, the terrain on an empty cell, a long authored name and wide HP.
+  Its 30-unit measurement belongs to the pre-fixed-role card. Physical feel, reading
+  comfort, campaign-wide visual acceptance and DPI coverage beyond the named samples
+  remain **Unknown**. See the [existing capability record](capability-acceptance-records.md#battle-action-preview-and-status-card-readability).
+
 ## Battle discard authored observation
 
 Package: `remake/content/authored/battle-discard.json`; probe: `res://probes/engine_discard_observation.gd`;
