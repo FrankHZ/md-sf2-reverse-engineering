@@ -16,24 +16,21 @@ Phase B proposal, not an implemented route. Only this document is changed. Resea
 selected media and registered inputs remain read-only. No candidate generation, managed gameplay,
 Godot, screenshots, H3, normal/full research suite or publication belongs to Phase A.
 
-The proposed player outcome is both real Map0 northern entrances → Battle30 → the entire Mitula
-scene → ordinary Map1 exploration, including lore, Search, chests, optional Taya and reversible
-south travel. F530 must remain set after victory. Rain-state Tristan/Skreech, Frayja/Pacalon,
-Battle31 and later chapters must not become accidentally available.
+The accepted implementation scope is both real Map0 northern entrances → Battle30 → the entire
+Mitula scene → ordinary Map1 exploration, including lore, Search, chests, optional Taya and ordinary
+return to Tristan. It also preserves legal F530-held Battle30 requests and outcome return to the
+actual saved church/refuge. F530 remains set after victory. Real F530 populations in Map15 and the
+already visited Pacalon town/castle are necessary return capabilities, not permission to start
+Frayja's journey, Battle31/32 or later chapters.
 
-**Decision required before B:** F530 changes the already visited town, not Map0 or Map35. The
-smallest proposed playable closure is the complete shrine plus return through Map0 into Map35,
-with an explicit, localized, recoverable campaign boundary on **all four** Map35→Map15 requests
-when F530 is set. Keep the player on the cave side, able to turn back; retain all F530-clear
-travel. This is a proposed remake progression boundary, not original behavior. It narrows south
-travel after victory and must be accepted as such. A raw `Unsupported` result, clearing F530,
-or loading the old town population is not an alternative. Do not describe this option as a
-completed return to Tristan. Under this option, also stop a F430+F530 repeat request at either
-Map0 northern entrance before battle admission, with a reversible message and neither flag changed;
-F530-set/F430-clear shrine exploration remains open. This avoids admitting a repeat whose loss
-could require the unavailable rain-town church. Ordinary first-battle defeat/Egress remains live.
-If ordinary return into town or that repeat battle is required now, the scope must instead
-include its F530 setup and Skreech dependency before opening the shrine; see [return closure](#return-closure).
+The [main-gate scope decision](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2569#pullrequestreview-6135990248)
+chooses the real return dependency. Do not implement cave-side stops at the four Map35→Map15
+entrances or suppress repeated Battle30 to avoid that dependency. Do not clear F530, change a
+saved anchor, force a Tristan save, or substitute first-visit population. Implement the real
+return capabilities before enabling the shrine entrance, with explicit recoverable boundaries
+only at the next unimplemented southern route and Frayja's active interaction. The additional
+Map2/36 review is limited to saved-anchor arrival, population, existing services, local travel,
+first ordinary operation and persistence; it is not a future-chapter survey.
 
 ## Evidence and reproducibility
 
@@ -281,10 +278,10 @@ unchecked mapping/facing read for an unplaced member. Preserve that explicit uns
 boundary rather than claiming equivalence for arbitrary corrupted/empty active lists. The usual
 current Tristan anchor is Map15 (12,16) Up; a carried legal church anchor
 can instead be Map2 (41,10) or Map36 (40,5). Source fallback (1,1) for Map1/0/35 is not permission
-to invent a safe playable church. Validate the actual session's anchor. A F530-held repeat battle
-can expose the alternate-town problem through outcome return as well as walking: a cave-only
-closure must supply a coherent recoverable boundary before such a return is committed, or exclude
-that re-entry by a truthful supported-content boundary. It must not make a legal loss strand the player.
+to invent a safe playable church. Validate the actual session's anchor. F530-held repeat battle
+can expose alternate town/castle setups through outcome return as well as walking; the return
+prerequisite below is mandatory before enabling that battle. Repeated admission and defeat/paid
+retreat stay legal; an unavailable destination must not be hidden by suppressing the request.
 
 ## Map1 resources, working layout and reach
 
@@ -384,39 +381,299 @@ hidden Harpy inventory and chest reward as one reward mechanism.
 
 **Confirmed:** F530 has no alternate Map0 or Map35 population. Walking south through them is
 structurally supported. The four Map35→Map15 exits are (15,31)→(18,6), (16,31)→(19,6),
-(24,16)→(4,10) and (4,15)→(7,3), facing Down. All four must share the chosen F530 boundary;
-blocking only the familiar southern pair leaves a hole.
+(24,16)→(4,10) and (4,15)→(7,3), facing Down. All four remain ordinary arrivals into the real
+F530-selected `ms-map15-flag530` body. They are not campaign cutoffs.
 
-The selected town has only its first-visit body. F530 chooses `ms-map15-flag530`; its setup and
-population must be genuinely admitted to allow town return. This is not merely a missing greeting.
-The rescue 724 plus not-yet-joined 820 condition can trigger Skreech at(24,18). His scene joins member 20
-and latches 820 after completion. Current lowering of `cs_5D04E` produces 130 instructions with two
-remaining native calls, both `fly` (operations 13 and 93); `setDest` is already supported. A full town
-return therefore has a concrete movement consumer gap, not a reason to reopen every old script gap.
+The bounded extension reuses the preceding shrine audit. Its additional evidence is the pinned
+Map2/15/36 setup files, the existing selected world/catalog, the
+[Tristan population/service owner](../../../docs/research/chapters/northern-travel-mitula/tristan-entry-interactions-and-exits.md#f530-alternate-population-and-event-frontier),
+[Skreech owner](../../../docs/research/chapters/northern-travel-mitula/mitula-return-and-skreech-recruitment.md)
+and [Pacalon return owner](../../../docs/research/chapters/northern-travel-mitula/pacalon-return-frayja-and-battle31-admission.md).
+The extra setup sources are small text inputs (approximately 50 KiB across the three maps).
+In-memory `compile_maps` with `selected_setups={15: 'ms_map15_flag530'}` and then
+`{2: 'ms_map2_flag530', 36: 'ms_map36_flag530'}` reproduces the population/event projections.
+It does not generate a candidate, interpret gameplay or make unreachable compiled registry entries
+part of the proposed closure. All three projected layouts equal their currently selected layouts.
 
-Going beyond that town opens further dependencies: Map15 south reaches Map74 (52,21); the battle
-scan can involve 27/32, Map74 Y61 under 527/811 and not 532 sets 432, and its south transition to Map71
-selects 78 under 530. Pacalon Map36 under 530 exposes Frayja's `cs_5DA28`, flag 811 and follower 82.
-Do not silently enable these on the strength of a shrine victory.
+### Finite church and refuge inventory
 
-Two viable implementation scopes, for main-gate to decide before dispatch:
+**Confirmed:** selected map definitions declare eight `churchSavepoint` values. The sixteen distinct
+outcome `egress` values below add nine other refuge maps, giving seventeen destination identities
+in their union. `FieldEgress.RecordAtChurch` changes the anchor only on a successful publication
+at a declared church (with its existing Granseal conditions); an outcome refuge row is not proof
+that any Save menu can select it. Cancellation, write refusal and merely opening church preserve
+the prior register. `Sf2OutcomeReturnPolicy.FindEgress` first uses the live map's declared church,
+then an applicable outcome refuge. Preserve this precedence and the actual saved `EgressMap`.
 
-1. **Recommended smallest B:** whole shrine/Battle30/Taya plus reversible Map0/Map35 travel;
-   finite authored, localized cave-side cutoff on four F530 town exits. Add truthful read-only
-   guidance for the cutoff. Stop F430+F530 repeat requests on both Map0 northern entries before
-   admission; keep F430-clear return exploration open. This explicit repeat-content boundary is
-   part of the proposed deviation and requires the same scope decision. Do not open Map1 with
-   a known return-to-town refusal reachable through an admitted ordinary action.
-2. **If town return is mandatory:** first prepare the actual rain-state Map15 body, its interactions,
-   conditional Skreech and the two `fly` operations, with finite stops before unsupported southern
-   dependencies. Then integrate shrine admission against that accepted return capability. This is a
-   causal prerequisite, not permission to implement Frayja/Battle31. Its detailed inventory, catalog
-   size and native budget require a separate bounded slice before acceptance; Phase A has not audited
-   all rain-state dialogue/resources and does not certify them.
+| Destination | Anchor / facing | Current role | Effect of adding F530 |
+| --- | --- | --- | --- |
+| Map3 | 32,13 Up | Church, outcome refuge | No530 setup; existing609/506/543 ordering and Record restrictions remain |
+| Map5 | 11,6 Up | Earlier Grans church/refuge | Missing530 body; late28 also unadmitted. Earlier650 does **not** override530 |
+| Map16 | 27,7 Up | Earlier Galam church/refuge | Missing530 body; earlier663 does **not** override530 |
+| Map23 | 61,4 Up | Church/refuge | Existing762 body; no530 delta |
+| Map25 | 12,11 Up | Church/refuge | No530 delta |
+| Map2 | 41,10 Up | Pacalon church/refuge | Missing530 body: required addition |
+| Map36 | 40,5 Up | Castle church | Missing530 body: required addition |
+| Map15 | 12,16 Up | Tristan church/refuge | Missing530 body: required addition |
+| Map6 | 11,22 Up | Refuge | Existing701/702 bodies; no530 delta |
+| Map8 | 22,22 Up | Refuge | Existing708 body; no530 delta |
+| Map9 | 8,9 Up | Refuge | Existing518 body; no530 delta |
+| Map10 | 27,35 Up | Refuge | Existing722 body; no530 delta |
+| Map13 | 18,25 Up | Refuge | Existing710/799/513 bodies; no530 delta |
+| Map14 | 45,7 Down | Ship refuge | Existing458 body; no530 delta |
+| Map22 | 5,8 Up | Desktop refuge | Existing522 body; no530 delta |
+| Map26 | 4,36 Up | Floor World refuge | No530 delta |
+| Map43 | 7,5 Down | Hawel refuge | Existing612 body; no530 delta |
 
-Splitting out Taya alone does not remove F530's return dependency. Prefer one complete shrine slice
-over separate tickets per enemy or a platform rewrite. If return semantics force option 2, expand the
-scope agreement explicitly; do not call option 1 a completed town-return implementation.
+The selected entry-program closures for the other fourteen destinations contain no F530 test.
+`MapSetupSelector` uses **last held alternative wins**, matching the source loop. Therefore Map5/16
+cannot be declared safe merely because650/663 are held. Those are real late-Grans gaps, but are not
+ordinary carried anchors at this accepted post-Creed frontier: selected `ms-map14-initfunction`
+writes14, `ms-map7-initfunction` writes6, Floor World writes26, and the mandatory accepted
+[Creed restoration](creed-restoration.md) writes9 in `ms-map33-initfunction` after its scene and783.
+The current campaign has no admitted return voyage to select a Grans church again. **Inferred:**
+ordinary continuation of that accepted route cannot carry the old5/16 register into Battle30.
+This is a progression-bound conclusion, not acceptance of arbitrary injected old anchors; a supplied
+F530+Map5/16 state still reaches a missing setup and is not a passed return case. Later Grans travel
+must admit those real bodies in its owning slice. Do not alter the existing register to hide such a
+state, or claim that this preflight closes every synthetic combination of the seventeen rows.
+
+For the current reachable return capability, Map2/36/15 are the additional F530 dependencies.
+Their first ordinary movement is geometrically available without an entry cutscene: from15(12,16),
+East/South/West are passable and initially resident-free; from2(41,10), East/South/West are likewise
+available; from36(40,5), South/West are available. This is a finite word/population check, not observed
+input. The facing priests are at15(12,15),2(41,8) across its existing counter, and36(40,4).
+
+### Tristan population, callbacks and services
+
+**Confirmed:** the F530 pointer table changes entities, entity events and zones; descriptions, item
+events and RTS init are shared. There are eleven source rows: fixed ally20 plus ten NPCs. Ally20
+does not consume NPC128; allocation deduplicates an existing ally mapping. The old twelve-NPC body
+loses the elf male and fairy. Logical service indices shift and the item merchant becomes a walker.
+The numbers below are logical identities, not fixed physical slots. W1/W2 here describe walking
+radius, not dialogue controls; F means fixed `eas_Init`.
+
+| Identity | Cell / facing; sprite | Motion | Callback / interaction mask; text or service |
+| --- | --- | --- | --- |
+| Ally20 | 63,63 Up; actual Skreech class sprite49 | F | Default RTS; no membership/820 guard suppresses allocation |
+| 128 | 27,28 Down; Duck218 | W1 | Event0 /1;1979–1980, already selected |
+| 129 | 14,28 Down; Beastman220 | W1 | 212_Event1 /1;1997–1998 |
+| 130 | 31,12 Left; Beastman222 | F | 212_Event2 /3;1999–2000 |
+| 131 | 20,14 Down; Dwarf226 | F | 212_Event3 /1;2001–2002 |
+| 132 | 22,19 Down; Kappa221 | W1 | 212_Event4 /1;2003 |
+| 133 | 10,25 Down; Elf224 | F | 212_Event5 /3;2004 |
+| 134 | 15,6 Down; Warrior225 | W2 | 212_Event6 /1;2005 |
+| 135 | 3,23 Down; Merchant193 | W1 | Event9 /1; item shop26 |
+| 136 | 12,15 Down; Priest192 | F | Event10 /1; church, unlike old138/mask3 |
+| 137 | 2,23 Down; Merchant193 | F | Event11 /3; weapon shop11 |
+
+Mask1 faces the speaker; mask3 also restores the prior facing afterward. Preserve all five walking
+origins/radii, the default callback and existing stock/prices/service transaction rules. Shared
+descriptions remain (31,3)→432/4161, (2,27)→425/4162 and (22,14)→427/4163. Chest/other-item tables
+are empty; the item callback is RTS. Four door and roof groups are unchanged. No rain-specific new
+palette, atlas, animation, portrait or music is declared by this alternate setup.
+
+The source zone row is exactly(24,18), before the default RTS. Its selected layout word is147D,
+kind1400. Merely landing at an entry coordinate does not run it. The callback checks724, then820,
+calls `cs_5D04E`, then sets820 only after return. Neither membership20 nor active52 nor841 is a gate.
+For the new body, use the actual F530 event table; keep the old F530-clear body/table. The current
+interaction query already selects a live table without rebuilding loaded actors. Source-zone
+dispatch uses the loaded body's events: include the two flag-guarded zone tables in both bodies
+if preserving a live530 change is required, using existing `requiredFlag`/ordered rows. This is a
+finite content composition, not a second population authority or a generic dispatcher rewrite.
+Patch the six new plain-dialogue programs with the same `useEventSpeaker` convention as the accepted
+Tristan producer; reuse the existing Duck/service programs rather than overwriting them unreviewed.
+
+### Skreech: the two missing operations and independent lifetimes
+
+**Confirmed:** `cs_5D04E` currently lowers to130 instructions, with `fly` native calls at raw source
+operations13 and93; both `setDest` calls and all inline motion/camera operations already lower.
+The complete scene stages Bowie/Peter/follower31, places Skreech at31,33, sets layer16, runs nine
+non-waited flight legs interleaved with awaited camera moves, then awaits destination26,18. Eleven
+texts2006–2016, Peter's shiver/two jumps/three waited movement blocks and service446 lead to join20;
+follow7→0/2,31→7/2,20→0/5 precede layer0 and return. Camera waits do not prove each replaced actor
+leg finished. Skreech follows Bowie at the source diagonal offset, not Taya or the last follower.
+
+`mapscriptengine_2.asm` csc2F reads actor/state words, writes layer16 for nonzero and0 for zero,
+without an own-HP precheck. It does not change movement class, altitude, coordinates, collision
+flags, shadows or membership. Minimum implementation: route `fly` through
+`remake_exploration_scene.scene_operation`, admit a finite entity-layer instruction in
+`ExplorationContentReader`/`StoryProgram`, and have `ProgramRunner` update only `Motion.Layer`
+through its existing entity resolution. Do not reuse `SetEntityPriority`, which is a different bit.
+The dispatch list in `remake_exploration_programs.py` needs the opcode; at997 lines it has room for
+a one-line dispatch addition, not new inline semantics. No new flight engine is justified.
+
+`EntityMotionState.Layer` already exists. `FieldLayout.Word/Offset` uses a nonzero field layer to
+sample the secondary layout origin (Map15 offset0,32); `EntityActionRunner` already calls it.
+`ExplorationPresentation` compares signed layer with window priority. Its actor coordinate origin
+comes from the area's main plane, as in `VInt_UpdateSprites`; do not shift the rendered actor into
+the roof plane merely because collision sampling changes. This separates two source consumers.
+Existing state/renderer consumers are reusable; their combined scene playback remains unexecuted.
+
+| Admission/state | Expected behavior and acceptance boundary |
+| --- | --- |
+|530 clear|No alternate zone or Skreech source row; old town remains usable |
+|530 set,724 clear|No scene or820 write, even if20 already joined |
+|530 set,724 set,820 set|No replay or follower/layer repair; keep actual party |
+|530 set,724 set,820 clear|Run full scene even with20 prejoined; latch820 after return |
+|Active count below12|Set joined20; rebuild lists; set active52; later rebuild reflects it |
+|Full active count12|Join reserve20; do not clear a preheld52 or reset stats/items |
+|Prejoined20,820 clear|No duplicate starter resources; source may activate52 if room exists |
+|Prefix interrupted before join / after join / before820|Keep the reached prefix distinct; no false completion. Current product Save is unavailable while script/input ownership is busy |
+|Fresh explicit re-entry|Rebuild ordinary followers and fixed20 at63,63; no ordinary20 follower row; preserve20/52/820 |
+|CURRENT re-entry|Keep loaded actors/actions/temp followers and rerun shared RTS init; no automatic replay |
+|Settled product Save/Continue|Preserve the actual bound setup, aliases, source action/follower bindings, party and flags; next ordinary action must work without scene replay |
+
+Join20 is BDBT level11 with Great Sword in the existing initial definitions; it does not initialize,
+heal or reset a preexisting member. The selected growth, name, sprite49, portrait20, battle ally
+appearances/equipment and class rules already exist. Source own-HP checks differ among position,
+action-install, destination and follow operations; use the existing scene semantics rather than
+skipping the whole scene for a dead member. Field snapshots currently admit settled layers0/2 only;
+the full scene resets20 to0 before ordinary control, so this task does not require mid-flight saves
+or a save-wire change. `FieldVisitBindings` already restores the saved body by setup ID instead of
+re-running entry; `FieldVisitSnapshot` must consume the new body on cold read.
+
+### Pacalon town and castle: true anchor destinations
+
+**Confirmed:** Map2 F530 selects nine NPC rows and a different description table. All event masks
+are1, followed by default RTS. All named sprites are already selected. The two merchants and priest
+keep their existing service programs, stock and prices, at new logical indices.
+
+| Map2 identity | Cell/facing; motion | Sprite | Callback / content |
+| --- | --- | --- | --- |
+|128|22,25 Down; walk1|233|212_Event0;3595–3596 |
+|129|41,26 Up; fixed|233|212_Event1;3597 |
+|130|30,17 Right; fixed|233|212_Event2;3598 |
+|131|8,21 Right; fixed|234|212_Event3;3599–3600 |
+|132|34,7 Down; walk1|234|212_Event4;3601–3602 |
+|133|21,7 Down; fixed|233|212_Event5;3603 |
+|134|9,8 Down; fixed|193|Event7; existing weapon shop |
+|135|15,5 Down; fixed|193|Event8; existing item shop |
+|136|41,8 Down; fixed|192|Event9; church |
+
+The shared init and default zone are RTS. Seven descriptions retain their coordinates; the well
+at(6,5) changes description4149 to4150 with investigation428. This extra translated row is required,
+not just the nine conversation rows. Other descriptions4144–4148/4151, items13/0 at(33,6)/(27,24)
+and flags172/173 are retained. There are no chests. Northern rows19,0 and23,0 enter Map36 at20,30
+and22,30 Up; the following wildcard-X row retains X. These remain real town/castle transitions.
+
+Map36 F530 has fixed ally22 plus ten NPCs. Every event mask is1, followed by default RTS.
+
+| Map36 identity | Cell/facing; motion | Sprite | Callback / content |
+| --- | --- | --- | --- |
+|Ally22|27,8 Left; fixed|actual Frayja sprite51|212_Event0; proposed interaction boundary below |
+|128|25,24 Left; fixed|233|212_Event1;3308 |
+|129|12,25 Down; walk1|233|212_Event2;3309–3310 |
+|130|21,16 Down; walk1|233|212_Event3;3311–3312 |
+|131|8,3 Down; fixed|233|212_Event4;3313 |
+|132|5,22 Left; fixed|233|212_Event5; when257 clear,3314 then set257;3315 on each call |
+|133|40,17 Down; fixed|233|212_Event6;3316–3317 |
+|134|29,3 Down; fixed|231|212_Event7;3318–3319 |
+|135|31,5 Left; fixed|233|Reused Event6;3291–3293 |
+|136|31,11 Left; fixed|233|212_Event9;3320–3322 |
+|137|40,4 Down; fixed|192|Reused Event12; church |
+
+The real shared `ms_map36_InitFunction` checks joined22 and hides that mapped actor if set; it
+does not run Frayja's offer or set811/82. The only zone callback is RTS. The offer is isolated in
+the **active interaction** on ally22: when811 is clear, it calls `cs_5DA28`, then sets811 and82;
+the scene would set431/433/434. Therefore a finite authored response at that interaction can return
+control before calling the scene, without skipping any automatic entry/zone suffix. Preserve held
+811's original no-op and all existing flags, including22/54/82; never fabricate their reset. This is
+an explicit product frontier, not a claim that Frayja is implemented.
+
+Castle descriptions, chest at(56,4)/flag176/Mithril123 and all other search rows are unchanged.
+Temporary257 must clear on explicit entry and persist across CURRENT stairs. Four CURRENT stair
+rows remain live: (2,4)→(52,3) Right, (52,3)→(2,4) Left, (55,11)→(5,12) Right,
+(5,12)→(55,11) Right. Wildcard-X/y31 returns to Map2 at retained X,1 Down. Keep existing
+Battle31-unavailable admission when431 is supplied; this slice does not produce431 or claim an
+arbitrary future431-held save is supported. Normal anchor arrivals have no automatic Frayja offer.
+
+### Exact future frontier and payment boundaries
+
+Only three finite authored responses are proposed, while retaining original first-visit routes:
+
+- Map15 F530 south wildcard-X/y31 request toward Map74(52,21): remain in town and allow reversal.
+  Crossing farther would expose27/32 scanning, the Y61 condition527/811/not532→432, and71→78.
+- Map2 F530 south wildcard-X/y31: replace current `map-2-switched-71` raw frontier with a readable
+  return-to-control response. Keep its F530-clear Map71(22,16) route. Map78 is not selected.
+- Map36 ally22 interaction while811 is clear: the response described above, before the offer.
+
+Pacalon town/castle remain a usable local loop with shops, churches, Search, movement and saving;
+this does **not** promise an F530 walking corridor from Pacalon back to Tristan. That southern
+overworld continuation is the explicit next-chapter boundary. This limitation must be disclosed
+by guidance after a legitimate remote church return; do not point back through an unimplemented
+Map78 route. No boundary on Map35 or on repeated Battle30 replaces these return capabilities.
+
+Battle defeat still revives Bowie and halves gold; B30 Egress requires8 MP, and battle Wing consumes
+the actual selected item. `BattleRetreatContinuation` owns payment before its presentation/return
+suffix; a later failure must not be mislabeled as unpaid. The return policy uses the saved church,
+not the most recently visited city. On F530-held repeat admission the source clears430 but admits
+that scan; loss/escape preserves530, while victory skips the one-shot Mitula scene and uses its
+pre-scene return seed. Verify all three actual new church bodies, not only the usual Tristan anchor.
+
+Field Egress is a different consumer: the selected eligible maps are66,67,68,69,70,71,72,73,74.
+It requires399, walking mode and neither64 nor640; its spell payment clamps to min(MP,8), unlike
+battle Egress's sufficient-MP admission. `FieldEgress.Begin` validates the real selected destination
+before publishing payment. It is not enabled on Map1/2/15/35/36 by this task. Field Angel Wing is
+currently a no-effect item on the explicitly bound indoor visits; it is not an implemented
+overworld retreat capability ([separate #2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542)).
+The new Map1 default item callback is RTS; add Map1 to the existing indoor no-effect Wing binding
+so its retained item/ordinary response is defined. Do not silently turn it into a teleport or
+pretend the separate overworld-Wing work passed here.
+
+## Cumulative return localization and resource budget
+
+**Confirmed:** return content reuses all existing map visuals/animations/audio and field sprites,
+including Skreech49/portrait20 and Frayja51/portrait22. No new return enemy, class, item or member
+name is needed. Shared TOWN8/timerCB and JOIN19/timerC0 are selected. Only shrine media deltas in
+the next section remain. Preserve all old media paths and setups; add alternate setup bodies,
+new callback programs and translations rather than re-running the first-visit producers.
+
+The complete new source-text set beyond the shrine is1997–2016,3308–3322,3595–3603 and4150:
+**45 rows**. Source program traversal (excluding the explicitly stopped Frayja scene) plus direct
+description rows also references3291–3293,4144–4148/4151–4163 and service/investigation rows already
+translated. `_world_row` verifies exact source equality and token topology against the registered
+corpus. All original English IDs already exist. Do not include untranslated original assets in Git.
+
+| Compact UTF-8 serialization, `ensure_ascii=False`, separators comma/colon, no BOM/newline | Bytes |
+| --- | --- |
+| Selected Battle29 catalog:2509 texts/211 names | 250092 |
+| Selected + all45 return rows | 254390 |
+| Selected + return +84 shrine rows +2 enemy names | 262973 |
+| Above + the three proposed frontier rows below:2641 texts/213 names | 263384 |
+| Existing256 KiB limit / overflow | 262144 /1240 |
+| Proposed gameplay-only260 KiB limit / remaining headroom | 266240 /2856 |
+
+These include complete proposed text, not an assumed reserve or shortened translations. IDs60006–60008
+are free in the inspected selection; reserve them only after checking the implementation base.
+
+| ID | English | Simplified Chinese |
+| --- | --- | --- |
+|60006|The southern route is not available{N}in this chapter. You can return{N}to town or Mitula Shrine.{W1}|本章节尚未开放南方路线。{N}你可以返回镇上{N}或密图拉神殿。{W1}|
+|60007|The route beyond Pacalon is not{N}available in this chapter. You can{N}still explore the town and castle.{W1}|本章节尚未开放{N}帕卡隆外的路线。{N}你仍可探索镇上和城堡。{W1}|
+|60008|Frayja's journey is not available{N}in this chapter. You can continue{N}exploring the town and castle.{W1}|本章节尚未开放{N}弗雷亚的旅程。{N}你仍可继续探索镇上和城堡。{W1}|
+
+To reproduce the exact size, load the selected catalog, append the45 return IDs in ascending order,
+then the84 shrine IDs listed earlier, then `name.enemy`47/91 from registered `names.zh-CN.jsonl`,
+then these three authored `world.text` rows. Use `sf2tool.remake_localization._world_row` for every
+source/translated row and `len(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).encode('utf8'))`.
+Keep existing values and order. Frayja's unopened scene dialogue is not part of this stopped closure.
+
+The smallest proposed capacity step is **260 KiB for gameplay/world.text only**, a4 KiB increase;
+keep the entry catalog's256 KiB bound. The current reader checks bytes before strict UTF-8 decode
+and JSON parsing, then validates namespace/source/duplicates/text tokens and per-row constraints.
+Those checks remain. No observed payload requires a broad512 KiB/megabyte increase, compression,
+truncated prose, omitted description or new catalog format. During B, read the actual cumulative
+catalog through both the production reader and Godot's `GameText.Bind`: its file-size precheck
+independently rejects above256 KiB before the reader runs. Raise that gameplay precheck in tandem;
+retain `GameText.EntryCatalog` at256 KiB. Verify Debug and Windows selected-path resolution, Chinese
+dialogue/names and language switching without `overlay-unavailable`, plus wrong-source/oversize
+refusal as direct consumer checks, not a new test suite for a validator. New finite producers must
+use the260 KiB output budget too. Existing earlier fixed-scope producers and the old
+`remake_localization.py` catalog-building commands retain their own256 KiB admission; this plan
+reuses `_world_row`, not those historical whole-catalog commands. No reason to rewrite all older
+producer limits is established. Any content growth beyond the2856-byte margin triggers
+another measured plan; the old limit cannot admit this complete closure unchanged.
 
 ## Resource delta and predecessor preservation
 
@@ -426,7 +683,7 @@ scope agreement explicitly; do not call option 1 a completed town-return impleme
 | Surface | Reuse | Required delta / acceptance |
 | --- | --- | --- |
 | English | All 51 opening/after rows 2760–2810,32 Taya/lore rows 3649–3680 and 4164 already present | Bind real programs; rows alone are not coverage |
-| Chinese | Existing generic services and Taya name | Add 84 missing text rows from registered corpus; add enemy names 91 Zalbard and 47 Harpy Queen; preserve existing rows/order |
+| Chinese | Existing generic services, Taya/Skreech/Frayja names | Add 84 shrine and 45 return rows from registered corpus, three frontier rows and enemy names91 Zalbard/47 Harpy Queen; preserve existing rows/order |
 | Field sprites | Main party, Astral, Taya 50, EFFECT1 sprite 63, Orb 172, object 181 and the six other enemy kinds’ field sprites are present | Add 111 Harpy Queen, 155 Zalbard, 215 Mitula; no invented sprite 240 requirement |
 | Portraits | Taya 21, Astral 31 and ordinary party | Add 36 Mitula and 43 Zalbard, including orientation |
 | Battle bodies | Gargoyle 24/palette 0, Knight 3/2, Orc 10/2, Wizard 38/0, Monk 41/2, Wyvern 26/0 already occur in selected scenes | Add Zalbard 47/0 and Harpy 25/1; compose their actual frames/sequences, not substitute recolors |
@@ -436,19 +693,21 @@ scope agreement explicitly; do not call option 1 a completed town-return impleme
 | Effects audio | Lightning 81/82 and battlefield death 116 at BD present | Intro lightning 118 is selected only at C2; before switches music 34 to BD, so 118/BD is missing. Do not substitute the wrong timer recording |
 | Fonts/names/save label | Existing bilingual renderer and all 30 force definitions | Add authored shrine/guidance/save-location labels; currently map 1/battle 30 falls through to unknown location |
 
-The 84 translated rows and two names project via the current catalog conversion to 258,675 bytes,
-leaving 3,469 bytes under `DisplayCatalogReader`'s 256 KiB limit before any further catalog additions.
-Keep authored guidance in its existing localization owner. Do not preemptively raise the limit or
-claim the larger rain-town scope fits. Correct-timer 118 availability outside the selected package
-is **Unknown**: inspect registered audio provenance before a separate bounded preparation/capture
-decision. Phase A did not capture audio or judge listening quality.
+The cumulative catalog above is263384 bytes and requires the explicitly proposed gameplay-only
+260 KiB admission. Keep product guidance/save labels in their existing localization owners; those
+PO/C# strings do not enlarge the world catalog. Correct-timer118 availability outside the selected
+package is **Unknown**: inspect registered audio provenance before a separate bounded preparation/
+capture decision. Phase A did not capture audio or judge listening quality.
 
 `remake_battle29_content.py` expects the Tristan predecessor shape (59 maps and its older catalog).
 It must not be rerun against the selected successor or used to recreate an earlier world and append
-Map1, losing later services/setups. A new finite `remake_battle30_content.py` should consume the
-accepted Battle29 four-role pair, preserve all existing program/map/catalog values and order except
-declared boundary/guidance changes, and add only the shrine closure. Reuse its map/scene/audio helpers;
-do not copy a complete old candidate and call that a fresh build.
+Map1, losing later services/setups. A finite `remake_mitula_return_content.py` should compose the
+three real return bodies into the accepted Battle29 world. Then `remake_battle30_content.py` should
+consume that accepted composition, preserving existing map/program/catalog values and order except
+the declared additions and boundaries. Reuse existing map/scene/audio helpers; do not copy a complete
+old candidate and call that a fresh build. Retain first-visit bodies, service callbacks and old-package
+guidance. The two implementation steps may share one final publication; an inactive return-only
+intermediate does not need selection merely to prove its implementation.
 
 `remake_battle_scene_content.py` currently permits battles 1–29 and 44; extend that finite admission.
 `PrivateBattleEncounterReader` likewise lacks 30. `PrivateBattleScenarioReader` needs the private
@@ -463,7 +722,13 @@ publication/selection remains a later, separately authorized action.
 
 | Candidate path, repository-relative | Purpose / credible failure addressed |
 | --- | --- |
-| `src/sf2tool/remake_battle30_content.py` (new) | Finite successor producer, Map1 scenes/setup/search/warps, all four return stops, new media/catalog closure; avoids dropping accepted predecessor content |
+| `src/sf2tool/remake_mitula_return_content.py` (new) | Add real Map2/15/36 F530 bodies, callbacks/Search, full return translations and three next-chapter responses; preserve predecessor bodies/services |
+| `src/sf2tool/remake_battle30_content.py` (new) | Consume accepted return composition; add Map1 scenes/setup/search/warps and full battle/media/catalog closure, with all four cave returns and legal repeated Battle30 |
+| `src/sf2tool/remake_exploration_programs.py`; `src/sf2tool/remake_exploration_scene.py` | Dispatch/lower the two source fly calls to a finite layer write; keep semantics out of the997-line dispatch owner |
+| `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs` | Declare, admit and execute the entity-layer operation through existing entity resolution; reader is980 lines, so keep addition bounded below1000 or extract its affected responsibility |
+| `remake/src/Sf2.Remake.Content/Localization/DisplayCatalogReader.cs` | Raise only world.text byte cap to260 KiB; preserve entry cap and existing per-row/source validation |
+| `remake/game/src/Localization/GameText.cs` | Match gameplay Bind's pre-read file-size cap to260 KiB; preserve EntryCatalog's256 KiB cap and overlay recovery behavior |
+| `remake/src/Sf2.Remake.Content/Persistence/OpeningLoadoutBindings.cs` | Include new indoor Map1 in the existing no-effect Wing binding; no overworld Wing feature |
 | `src/sf2tool/remake_battle_scene_content.py` | Admit30 and compose actual enemy/ground resources through existing machinery |
 | `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs` | Register pinned Battle30 inputs and geometry |
 | `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs` | Bind hidden-row drop without inventing spawn or changing authored format |
@@ -473,24 +738,37 @@ publication/selection remains a later, separately authorized action.
 | `remake/game/src/Localization/GameText.Guidance.cs` | Paired English/Chinese objectives and next steps |
 | `remake/game/src/Localization/SaveLocationNames.cs`; `remake/game/src/Localization/GameText.Keys.cs`; `remake/game/localization/en.po`; `remake/game/localization/zh_CN.po` | Map1/Battle30 product-save location and paired authored labels; retain existing PO conventions |
 | `remake/tests/Sf2.Remake.Engine.Tests/Battle30RulesTests.cs` (new, bounded) | Actual rule/session behavior for missing prowess and coupled outcomes/join; no producer/report tests |
+| `remake/tests/Sf2.Remake.Engine.Tests/MitulaReturnTests.cs` (new, bounded) | Actual layer-only mutation, Skreech conditional join/capacity, real anchor return/payment and settled snapshot behavior; no tests of producer/planner/validator programs |
 | `remake/tests/Sf2.Remake.Engine.Tests/PostVoyageGuidanceTests.cs` | Actual guidance query across old/new capabilities and live flags |
-| This owner; `remake/docs/godot/objective-guidance.md`; `remake/docs/application/remaining-campaign-risk-baseline.md`; `remake/docs/capability-status.md` | Update only when implemented/accepted behavior changes; serialize shared owners |
+| This owner; `remake/docs/godot/objective-guidance.md`; `remake/docs/application/remaining-campaign-risk-baseline.md`; `remake/docs/capability-status.md`; `remake/docs/application/pacalon-first-visit.md`; `remake/docs/application/tristan-first-visit-and-caves.md` | Update affected current capability/boundary statements only after implementation acceptance; serialize shared owners |
 
 The inspected base is `5ff9ba4f`; the preflight was subsequently updated onto accepted
 `3a42f0a41d930f72330503afe4d05222baf4ab66`. The intervening UI specifications/observations do not
 change the selected pair or the source, producer and gameplay consumers inspected here.
 
-If a generic interpreter, schema, save wire or return-policy change proves necessary, stop to name
-the observed failing state and add its exact owning path before editing; no such generic change is
-established merely by source script shape. Option2 additionally needs a separately scoped rain-town
-producer and the existing action-stream lowering/execution owners for `fly`, with real behavior
-tests. This preflight does not authorize an unbounded support platform.
+Implement in causal order, with separate reviewable commits or two dependent Issues:
+
+1. **Real return capability:** admit Map2/15/36 bodies, services, Skreech layer operation and complete
+   localization/capacity, plus the three finite future boundaries. Independently verify controlled
+   legal F530 anchor arrivals, first operations, payment through existing admitted return consumers
+   and current-format persistence. Actual Battle30 repeat/outcome cases belong to step2; this step
+   does not claim ordinary new F530 progression before the shrine entrance exists.
+2. **Shrine entrance and Battle30:** consume the accepted return capability, add the existing full
+   shrine/battle/Taya matrix and guidance, then enable both real Map0 entrances. Independently
+   accept the ordinary predecessor-to-victory-to-return chain and combined package closure.
+
+Do not enable the entrance between these dependencies or split tickets by individual enemy. No
+generic movement system, save schema, return-policy or renderer change is currently required.
+Existing `EntityMotionState`, `FieldLayout`, `EntityActionRunner`, `ExplorationPresentation`,
+`FieldVisitBindings` and `FieldVisitSnapshot` remain reuse surfaces. If an actual failing state
+requires another path, name that state and coordinate ownership before editing it.
 
 Guidance must keep old `battle29-v1` at its real northern stop. For the new pair, derive targets
 from admitted maps/programs and live 430/530/841/21, not a second quest-state store. Hide during
 battle/script, recompute after control resumes and after cold Continue. After victory, north-bound
-old goals must not reappear during south travel. Taya is optional, and no instruction may point
-through a locked return frontier or claim an invisible/unreachable interaction is the next step.
+old goals must not reappear during south travel. Taya and Skreech are conditional/optional; do not
+point at an unavailable zone, completed recruit or invisible actor. After a Pacalon church return,
+describe the usable town/castle and southern boundary rather than claim a route back to Tristan.
 Use the existing query and localization mechanisms; no new UI mode is required.
 
 ### Independent acceptance sequence
@@ -498,36 +776,54 @@ Use the existing query and localization mechanisms; no new UI mode is required.
 1. **Fresh candidate and actual readers:** generate once into new ignored output from registered
    inputs; load the candidate itself with production map/scene/catalog/session readers. Compare all
    predecessor dependencies and only declared changes; retain failures. Read all 16 enemy rows,
-   three areas, script/action closure, 84 translations, names and actual resource references. Preserve
+   three areas, script/action closure,129 source translations plus three authored rows, two names
+   and actual resource references. Read the263384-byte catalog through the production reader and
+   directly check unchanged malformed/source/oversize refusal boundaries. Preserve
    prior encounters, services, current saves and four-role selection independence.
 2. **Real engine behavior:** run the dedicated affected unit project and adapter compile. Exercise
    legal active/dead/reserve party states; all ability families, AI commands and region transitions;
    packed two-turn boss ordering separate from doubles; hidden slot remains hidden in fresh state.
    Test the missing prowess combination rather than testing the reader's switch statement.
 3. **Production GameSession controlled seams:** ordinary admissions from both Map0 cells; first/repeat
-  480 arms; actual legal boss lethal action with living other enemies; defeat/Egress/consumed Wing;
+   480 arms; actual legal boss lethal action with living other enemies; defeat/Egress/consumed Wing;
    source return seed vs scene positions; fresh layout/population and first ordinary action. Use
    existing controlled scenario inputs for legal random conditions only where comparison needs them.
 4. **Shrine behavior:** walk both doors/CURRENT loops and three areas; all eight lore callbacks,
    statue, both Taya entrances, four chest outcomes including full inventory/repeat; active-capacity
    and already-joined states; leave/re-enter to distinguish permanent members from temporary followers.
-   Cover the four southern town requests and any admitted 530-held outcome return. No assertion of
+   Cover all four ordinary cave-to-Tristan arrivals and F530-held repeated Battle30. No assertion of
    natural hidden reinforcement or Ground Orb reward is allowed.
 5. **Product persistence:** current-format actual product Save → terminate that owned process →
    independent new-process Continue → next ordinary action, for battle and post-victory field/Taya
-   state. Do not substitute JSON roundtrip or managed-only restore for this product evidence.
-6. **Native representative scenes:** inspect running state/input/projection/errors; no screenshots.
+   state, and settled Map15/2/36 actual church saves. Cold read must select the saved body, preserve
+   530/724/820/20/52 and actual follower bindings, then admit the next ordinary action without replay.
+   Do not substitute JSON roundtrip or managed-only restore for this product evidence.
+6. **Return behavior:** test724 clear/set,820 clear/set,20 already joined/unjoined and legal active
+   capacity below/full12; join must not duplicate/heal/reset resources or silently clear52. Run the
+   entire Skreech scene and first move/interaction; show that Save is busy during layer16 and settled
+   layer0 restores. Cover explicit entry vs CURRENT. For each real saved church2/15/36, exercise
+   Battle30 loss,8-MP Egress and consumed Wing, flag530 preservation and first lawful arrival action;
+   field Egress uses its separate min(MP,8) path from an eligible overworld. Verify payment failure
+   prefixes at their real commit boundary, not a fabricated refund. In Map2/36 exercise actual
+   merchant/priest services, changed well4150, castle stairs/local loop, fresh-vs-CURRENT257 and
+   save/cold-read/next operation. Frayja has no onLoad/zone activation; the explicit interaction
+   boundary returns control with811/82/431/433/434 unchanged. Keep existing future431 admission
+   unavailable. Indoor Map1 Wing is retained/no-effect; overworld Wing is not acceptance here.
+7. **Native representative scenes:** inspect running state/input/projection/errors; no screenshots.
    Separate natural predecessor entry from injected legal midbattle controls, and state playback from
    listening. Observe full Mitula conclusion and its first ordinary action, not only scene enqueue.
    Verify normal and near 4K actual client projection where area/palette/priority/camera changes matter.
 
-Suggested native reservation: **six bounded scenarios**, scheduled after the other lane releases its
+Suggested native reservation: **ten bounded scenarios**, scheduled after the other lane releases its
 owned instance/port. (1) ordinary Map0 entry/opening/first turn ≤8 min; (2) controlled representative
 boss BOLT2/two actions and Harpy silence/FREEZE2 ≤6 min; (3) lawful boss finish with survivors,
-complete after scene/first move+interaction ≤15 min; (4) room loops/Taya/Search/return cutoff ≤12 min;
+complete after scene/first move+interaction ≤15 min; (4) room loops/Taya/Search/cave return ≤12 min;
 (5) battle Save/new-process Continue/next action ≤6 min; (6) field Save/new-process Continue/next
-action and alternate viewport projection ≤8 min. Total ceiling 55 min, not six new installations.
-Reuse the owned instance except the two persistence-required process boundaries. Managed checks
+action and alternate viewport projection ≤8 min; (7) Tristan full Skreech/ordinary service/settled
+Save and cold Continue ≤12 min; (8) repeated Battle30 outcome/payment representatives ≤8 min;
+(9) real Pacalon town anchor/shops/well/church Save and cold Continue ≤8 min; (10) castle anchor,
+stairs/Frayja boundary/church Save and cold Continue ≤8 min. Total ceiling91 min, not ten installations.
+Reuse the owned instance except the persistence-required process boundaries. Managed checks
 carry exhaustive ability/flag combinations; do not create an enemy×language×viewport native matrix.
 If an observation fails, retain its exact state/error and rerun the affected seam after correction,
 not the whole reservation. A new coupled dependency requires scope review before more runs.
@@ -538,9 +834,14 @@ These are **Inferred planning bounds**, not a generated candidate or measured pe
 closure is 441.9 MiB. Map1's 241 blocks versus Map0's 505, two new enemy palettes/bodies, two portraits,
 three field sprites, scene programs and correct-timer audio suggest roughly 5–15 MiB additional
 delivery payload. Target a new closure ≤465 MiB, world ≤124 MiB (reader 128 MiB), each scene <8 MiB,
-and catalog <256 KiB. The known translated projection leaves only 3,469 bytes catalog headroom;
-measure exact compact serialization before further content. Exceeding a bound triggers a resource
-review, not silent cap growth or asset omission.
+and gameplay catalog ≤260 KiB with exact projection263384 bytes and2856 bytes headroom. Return
+content adds no raster/audio assets: the compact scalar compiled-instruction inventories are15130
+bytes for Map15 and10270 bytes for Map2/36, including reused/unreachable programs, not a candidate
+closure. Three alternate bodies/programs/frontiers are budgeted ≤128 KiB of metadata (Inferred,
+including composition overhead). Keep world below124 MiB with at least4 MiB reader margin; the
+selected world is115866317 bytes. Measure actual compact
+serialization before further additions. Exceeding a bound triggers a resource review, not silent
+cap growth or asset omission. The catalog adjustment above is the sole measured capacity proposal.
 
 Pilot the new map/scene scalar size inventory before the full candidate. Fresh generation is
 O(retained bytes + new decoded pixels); base 64/JSON RGBA expansion and Python object overhead dominate
@@ -560,10 +861,13 @@ Selection is not changed by Phase A or by a merely passing private candidate.
 
 ## Phase A acceptance boundary
 
-The static source/consumer/resource matrix is complete enough to dispatch a finite implementation
-after deciding the explicit return boundary. Remaining **Unknown** items are production execution
+The static source/consumer/resource matrix is complete enough to dispatch the two causally ordered
+implementation steps under the accepted real-return scope and proposed next-chapter boundaries.
+The finite anchor audit closes the additional current-route Map2/15/36 dependency; older Map5/16
+F530 bodies remain an explicitly excluded later-Grans combination, with the progression inference
+and unsupported supplied-state boundary above. Remaining **Unknown** items are production execution
 of the new composition, original natural hidden-enemy reach, exact hardware visuals/timing/audio,
-correct-timer 118 availability beyond the selected pair, and the separately scoped rain-town closure.
+peak resources of the combined composition and correct-timer118 beyond the selected pair.
 They are not automatic H3 or full-research work queues.
 
 Phase A checks are direct UTF-8/LF, links/anchors, table structure, scope/private-boundary and diff
