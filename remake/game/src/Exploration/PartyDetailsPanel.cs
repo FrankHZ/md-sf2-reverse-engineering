@@ -13,12 +13,12 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 // Original member-screen grouping, with modern readable spacing and independent list scrolling.
 internal sealed partial class PartyDetailsPanel : Panel
 {
-    private readonly Label _name = Text("MemberName", 32), _class = Text("Class", 24);
+    private readonly Label _name = Text("MemberName"), _class = Text("Class");
     private readonly string[] _titles = ["LEVEL", "ATTACK", "DEFENSE", "AGILITY", "EXP", "MOVE"];
     private readonly List<(Label Title, Label Value)> _stats = [];
     private readonly BattleVitalGauge _hp = new("HP"), _mp = new("MP");
-    private readonly Label _unknownHp = Text("UnknownHP", 28), _unknownMp = Text("UnknownMP", 28);
-    private readonly Label _magicTitle = Text("MagicTitle", 30), _itemsTitle = Text("ItemsTitle", 30);
+    private readonly Label _unknownHp = Text("UnknownHP"), _unknownMp = Text("UnknownMP");
+    private readonly Label _magicTitle = Text("MagicTitle"), _itemsTitle = Text("ItemsTitle");
     private readonly ScrollContainer _magic = Scroll("Magic"), _items = Scroll("Items");
     private readonly VBoxContainer _spells = new(), _inventory = new();
     private readonly List<(HBoxContainer Row, Label Text, IdentityIcon Icon, Label? Marker)> _spellRows = [], _itemRows = [];
@@ -48,8 +48,8 @@ internal sealed partial class PartyDetailsPanel : Panel
         MouseFilter = MouseFilterEnum.Ignore;
         foreach (string title in _titles)
         {
-            var label = Text(title, 28); label.Text = title;
-            var value = Text(title + "Value", 30); value.HorizontalAlignment = HorizontalAlignment.Right;
+            var label = Text(title); label.Text = title;
+            var value = Text(title + "Value"); value.HorizontalAlignment = HorizontalAlignment.Right;
             _stats.Add((label, value));
         }
         _name.AutowrapMode = _class.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -155,7 +155,7 @@ internal sealed partial class PartyDetailsPanel : Panel
         bool selectable = MemberLayout && labels == _itemRows;
         while (labels.Count < rows.Length)
         {
-            var label = Text("Entry" + labels.Count, 28);
+            var label = Text("Entry" + labels.Count);
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             if (selectable) label.VerticalAlignment = VerticalAlignment.Center;
             label.SizeFlagsHorizontal = SizeFlags.ExpandFill; label.CustomMinimumSize = new(0, selectable ? _memberSlotHeight : MemberLayout ? 80 : 56);
@@ -166,7 +166,7 @@ internal sealed partial class PartyDetailsPanel : Panel
             Label? marker = null;
             if (selectable)
             {
-                marker = Text("Focus", 30);
+                marker = Text("Focus");
                 marker.VerticalAlignment = VerticalAlignment.Center;
                 marker.CustomMinimumSize = new(20, 0);
                 marker.AddThemeColorOverride("font_color", StoryTheme.Selected);
@@ -269,8 +269,7 @@ internal sealed partial class PartyDetailsPanel : Panel
             rect = BattleMapViewport.Rectangle(row.Text.GetGlobalRect()), rowRect = BattleMapViewport.Rectangle(row.Row.GetGlobalRect()),
             icon = row.Icon.Observe() }) };
     private static string Number(object? value) => value?.ToString() ?? GameText.Get("party.value-unavailable");
-    private static Label Text(string name, int size)
-    { var label = new Label { Name = name, MouseFilter = MouseFilterEnum.Ignore }; label.ThemeTypeVariation = ReadingSize.Role(size); return label; }
+    private static Label Text(string name) => new() { Name = name, MouseFilter = MouseFilterEnum.Ignore };
     private static ScrollContainer Scroll(string name) => new() { Name = name, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         VerticalScrollMode = ScrollContainer.ScrollMode.Auto, FocusMode = FocusModeEnum.None };
 }

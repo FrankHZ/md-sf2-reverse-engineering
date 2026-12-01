@@ -36,10 +36,10 @@ prices and transaction state.
 
 **Confirmed — accepted implementation/source structure:**
 [StoryTheme](../../game/src/UI/StoryTheme.cs) supplies the shared double-gold frame with corner
-accents for blue panel, reading, popup and tooltip surfaces, 30px body,
-24px hints, selected `ffe19a` and unavailable `8e9bab`. Entry and host actions use the square
+accents for blue panel, reading, popup and tooltip surfaces, 36-unit body,
+29-unit hints, selected `ffe19a` and unavailable `8e9bab`. Entry and host actions use the square
 journey theme. Field, Church and shop use labeled lists with nearest 3× command art where mounted.
-Battle Main uses nearest 3× command art and persistent 24px labels in the shared compact rows.
+Battle Main uses nearest 3× command art and 36-unit labels in the shared compact rows.
 Magic and Item retain labeled rows. The [Church agreement](ui-scene-review.md#10-production-church-and-battle-command-lists)
 and [field and shop owner](field-and-shop.md#current-composition) identify the actual consumers.
 The [display contract](display-composition-contract.md) owns the world and UI layers.
@@ -84,8 +84,7 @@ or IME admission follows from these layouts.
 
 ### Gameplay typography
 
-The target for every implemented scene is two semantic sizes on the logical gameplay canvas.
-Large text On uses these sizes in migrated views.
+Production UI uses two semantic sizes on the logical gameplay canvas.
 
 | Role | Size | What the player reads |
 | --- | --- | --- |
@@ -97,59 +96,41 @@ Use alignment to associate labels with values and the existing focus marker, bor
 status text for selection, danger or refusal. Keep the title artwork. Use wrapping, column width,
 row height and the existing scroll regions for long text.
 
-### Large text mode
+<a id="large-text-mode"></a>
 
-**Settings → Display & text → Large text mode** defaults to On. Off remains available during
-migration and uses each presenter's existing standard sizes. For example, the common body and
-hint sizes are 30 and 24 in that mode. Main-gate independently accepts the production UI demo
-and representative size, glyph, layout and input evidence before retiring Off. Sustained reading
-comfort and behavior on untested physical devices remain **Unknown**.
+### Fixed reading sizes
 
 The [#2457 coverage agreement](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2457)
 uses High rigor because shared presenters couple glyph layout, scrolling, focus and hit regions.
 The [scene inventory](ui-scene-review.md#typography-coverage-2457) covers opening, entry, host
 pages, exploration, services and battle, including art and readable diagnostics.
-`ReadingSize` and `StoryTheme` apply the roles to those themes. The field and battle Member
-callers both opt into body-size labels on the shared page. Command captions, class names,
-Church refusals, Save consequences and recovery diagnostics use the body role. Choices
-wrap and grow inside their reading areas. Footer hints have their own space. Help keeps
-installed gestures separate from the descriptions and page actions.
 
-The two roles apply across the logical UI canvas. Artwork, fallback labels and diagnostics
-have explicit inventory entries. Center placement and high-resolution anchoring have separate
-decisions.
+`StoryTheme` initializes the body size and the explicit hint label role. Field and battle use
+the same Member page. Command captions, class names, Church refusals, Save consequences and recovery
+diagnostics use the body role. Choices wrap and grow inside their reading areas. Footer hints
+have their own space. Help puts installed gestures below the corresponding descriptions.
+Artwork and developer toolbar labels have their own entries in the scene inventory.
 
-Use the caller's existing viewport and the window owner's single fit. At 1600×900 a 36px
-body on the 1920×1080 gameplay canvas occupies about 30 physical pixels and a 96px world cell
-occupies 80. At native 1080p and larger gameplay sizes, keep 96px cells and let the viewport
-reveal the world. Apply the reading choice once on high-DPI screens. Keep the same map,
-characters and camera framing when switching choices on a page.
+Use the caller's existing viewport and the window owner's single fit. At 1600×900 a 36-unit
+body on the 1920×1080 gameplay canvas occupies about 30 physical pixels and a 96-unit world cell
+occupies 80. At native 1080p and larger gameplay sizes, the viewport reveals more of the world
+with 96-unit cells. Center placement and high-resolution anchoring have separate decisions.
 
-Apply saves the draft in the existing format 1 preferences and updates mounted presenters.
-Cancel discards the edit. Display reset and whole-settings reset both stage On until Apply.
-An older file without `largeText` loads as On. The status card measures names and vitals at
-the applied font size. Use the [production preview](../../game/probes/previews/README.md#compare-ui-size)
-to compare both sizes on the same sample.
+<a id="off-retirement-scope-2457"></a>
 
-#### Off retirement scope (#2457)
+#### Format-1 preferences and verification
 
-The retirement slice can take the current On layout as the single production layout. The
-[coverage inventory](ui-scene-review.md#typography-coverage-2457) and its native records give
-main-gate the representative acceptance routes.
+`InputSettings.Parse` serves both ordinary cold load and `--input-settings`. It accepts the
+legacy optional boolean `largeText` through a setter-only JSON property. Either boolean and
+absence produce the same settings and fixed layout. Invalid types and unknown members still
+fail validation. Cold load and Cancel keep the original bytes. Ordinary Apply writes format 1
+without the retired key and preserves unrelated settings and bindings in the draft. Display
+and whole-settings reset stage the remaining preferences.
 
-| Boundary | Retirement change |
-| --- | --- |
-| Format-1 preferences and launch overrides | `InputSettings.Parse` serves both `SettingsStore.Load` and `--input-settings`. Keep format 1 and accept the former optional boolean `largeText` at this read boundary. Normalize either value and an absent key to the single layout in memory. Preserve strict validation of other keys and values. Omit `largeText` from the next normal Apply write. Cold load and Cancel leave existing bytes intact, and all unrelated preferences, bindings and numbered saves follow their current paths. |
-| Settings and live publication | Remove the Display & text `large-text` row, its toggle, display-reset assignment and copy in `InputSettings.Draft` / `Publish`. Keep Apply, Cancel and both reset paths for the remaining preferences. Remove `GameRoot.LargeTextEnabled`, `ReadingSizeChanged` and its publication in `SettingsHost` once all consumers initialize the fixed theme. Remove the retired row's English and Simplified Chinese strings. |
-| Shared themes and layout | Collapse the size-driven branches found through `ReadingSize.Follow`, `ReadingSize.Configure`, `StoryTheme.ConfigureEntryReading` and their direct overrides. Preserve the margins, wrap/scroll, typography and hit regions of the current On paths in entry/slots/system/help/recovery, field guidance/services/readers/Member and battle decisions/inspection/playback. Use explicit Body and Hint roles in place of legacy per-size label variants. Keep content-driven layout and visibility branches. |
-| Battle fallback | Keep the logical Aura and Prism labels and remove the Off canvas text draw. Use the On chest labels, actor markers and overview labels. Preserve the existing board and close-up art paths, missing-art text, inspection disclosure, and ordinary input. |
-| Preview, observers and live docs | Retire U / `--larger` / `--scale-review` A/B behavior in `PreviewHost` and `DesignPreview`. Keep the production-mounted demo cases. Route active probes through `settings_navigation.gd` and its callers to fixed 36/29 expectations. Replace the active Off/Apply/resize and binding/reset probes' removed row steps with fixed-role and former-preference cold-load checks. Update the player guide, current host and feature routes, and preview launcher. Keep the archived dual-size measurements as observations of their recorded builds. |
-
-Acceptance uses a cold format-1 Off preset, a preset without the key and a fresh namespace.
-Check the same two role sizes, preservation of unrelated bindings and values, unchanged bytes
-through Cancel, and canonical serialization through Apply. Use the production UI demo and
-representative live labels, long text, open-page resize and return input. High-resolution
-positioning and central content placement have their own slices.
+Use the [native Settings cases](../verification/host.md#fixed-reading-preference-2457) for cold
+load, live layout, Cancel, Apply and independent restart. Use the [production preview](../../game/probes/previews/README.md#run-from-the-repository-root)
+for representative UI and return navigation. Earlier A/B measurements describe their recorded
+builds. Sustained reading comfort and behavior on untested physical devices remain **Unknown**.
 
 ### Panels and states
 
@@ -255,7 +236,7 @@ and [mapped input hints](presentation.md#minimal-contextual-hints-1544).
 [Issue #2023](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2023)
 is a Standard slice within the shared design. It covers field Party inventory and preparation
 item/equipment lists, merchant stock and held-item selection, and the battle Item command page.
-The selected item gets a fixed reading area with the shared 30px body face, word wrapping and
+The selected item gets a fixed reading area with the shared 36-unit body face, word wrapping and
 reserved space for empty slots or items without admitted facts. Preparation, Shop and Battle place
 it below their choice list. Field Party places the reader below Magic, beside the
 [full-height four-slot inventory](field-and-shop.md#current-composition). The rows,
@@ -380,13 +361,13 @@ Launch with the isolated runtime selections above.
 ```
 
 The [native observer](../../game/probes/engine_item_description_observation.gd) reads the running
-host's current selection, contents, 30px font, wrapped minimum height, layout and scroll state.
+host's current selection, contents, 36-unit body font, wrapped minimum height, layout and scroll state.
 It compares live packs, gold and flags and checks the disposable battle file after Continue.
 Native window-manager behavior and human reading comfort remain **Unknown**.
 
 For the #2483 modes, use the current selected world, a disposable supported field snapshot and an
 explicit `--load-save` user argument. Use an external disposable preferences namespace with
-`formatVersion=1`, `language="en"`, `largeText=false` and `runInBackground=true`.
+`formatVersion=1`, `language="en"` and `runInBackground=true`.
 Set `SF2_DISPLAY_CATALOG` to the candidate and select the mode with
 `SF2_ITEM_DESCRIPTION_CASE` and a fresh `SF2_ITEM_DESCRIPTION_OUTPUT`.
 
@@ -418,11 +399,11 @@ namespace and run the observer with the matching mode.
 ```
 
 The probe checks the objective at field control, then opens Member → Items. The reading area
-must contain the complete prose at 30px and 36px in English and Simplified Chinese. The probe
-switches language and reading size through ordinary Settings and compares flags, packs and gold
-on return from each pass.
+must contain the complete prose at 36 in English and Simplified Chinese. The probe
+switches language through ordinary Settings and compares flags, packs and gold on return
+from each pass.
 
-**Confirmed in Godot 4.7.2 Mono.** Ribble showed the same instruction and selected item name in
+**Confirmed in the earlier dual-size Godot 4.7.2 Mono run.** Ribble showed the same instruction and selected item name in
 the inventory and objective for each locale. Weapon, recovery and empty rows provided the
 comparison. Desktop showed all five class pairs and the church level requirement, including
 the Silver Tank with a different-class holder. Both locales showed the Balloon's next action.
@@ -463,7 +444,7 @@ canvas and larger native viewports.
 | Movement | Quiet round and a movement hint support the shared cursor and cyan field. Traversable ally cells have an edge and legal stops also have a fill. |
 | Main and spell/item lists | A measured acting card heads the 560px decision column. Main uses four labeled vertical rows above the blue reader. Magic and Item replace them with scrollable rows. The fixed footer contains descriptions, refusals and the mapped actions. |
 | Choose a target | The selected recipient takes the card. The cursor denotes the legal candidate, with one reach and effect field. Back retains the previous command, spell level or item slot. |
-| Free inspection | The shared 30px unit card aligns the name left and admitted class and level right, moving the role below when the header needs more width. HP and MP sit below the header. A separate frame 12px beneath the unit card shows coordinates and land effect. Empty ground shows the terrain frame alone. [Battle composition](battle-ui-composition.md#terrain-panel-beside-the-focused-unit) |
+| Free inspection | The shared 36-unit body card aligns the name left and admitted class and level right, moving the role below when the header needs more width. HP and MP sit below the header. A separate frame 12px beneath the unit card shows coordinates and land effect. Empty ground shows the terrain frame alone. [Battle composition](battle-ui-composition.md#terrain-panel-beside-the-focused-unit) |
 | Action playback and outcome | Decision windows retire. Actual close-up participants and their messages own the scene. Resize refreshes the art, cards and reader around the retained delivery state. |
 
 At supported sizes, move the card and footer together when the preferred column would cover the

@@ -25,7 +25,7 @@ func run() -> void:
     var caption := frame.find_child("Help", true, false) as Label
     var adventure := find("FieldMenuShortcut") as Control
     var keyboard := caption.text
-    check("F5" in keyboard and "Q" in keyboard and caption.get_theme_font_size("font_size") == preload("res://probes/settings_navigation.gd").reading_size(host, 24, 29),"editor-installed Talk and Accelerate at counter")
+    check("F5" in keyboard and "Q" in keyboard and caption.get_theme_font_size("font_size") == preload("res://probes/settings_navigation.gd").HINT_SIZE,"editor-installed Talk and Accelerate at counter")
     var motion := InputEventJoypadMotion.new(); motion.device = 4; motion.axis = JOY_AXIS_RIGHT_Y; motion.axis_value = -1
     Input.parse_input_event(motion); await frames(4)
     check(caption.text != keyboard and state().acceleration.rate == 1.5 and "↑" in caption.text,"signed controller alternative actually accelerates at counter")

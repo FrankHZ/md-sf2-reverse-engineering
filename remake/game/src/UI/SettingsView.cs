@@ -28,6 +28,7 @@ internal sealed partial class SettingsView : Control
     private ScrollContainer _scroll = null!, _details = null!;
     private Label _title = null!, _message = null!, _hint = null!, _diagnostics = null!, _detailsHint = null!;
     private readonly List<SettingsChoice> _buttons = [];
+    private const int DetailsPageOverlap = 30;
     private readonly MenuPointer _pointer = new();
     private static string T(string id, params object[] values) => GameText.Get(id, values);
     private static string S(string id, params object[] values) => T("settings." + id, values);
@@ -61,21 +62,16 @@ internal sealed partial class SettingsView : Control
         _message = new Label { Name = "SettingsMessage", AutowrapMode = TextServer.AutowrapMode.WordSmart }; detailsText.AddChild(_message);
         _diagnostics = new Label { Name = "SettingsDiagnostics", AutowrapMode = TextServer.AutowrapMode.WordSmart }; detailsText.AddChild(_diagnostics);
         _detailsHint = new Label { Name = "SettingsDetailsHint", CustomMinimumSize = new(0, 36) };
-        _detailsHint.ThemeTypeVariation = ReadingSize.HintRole;
+        _detailsHint.ThemeTypeVariation = StoryTheme.HintRole;
         _detailsHint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         detailsPane.AddChild(_detailsHint);
         _details.GetVScrollBar().VisibilityChanged += RefreshDetailsHint;
         _footer = new HBoxContainer { Name = "SettingsActions" }; layout.AddChild(_footer);
         _footer.AddThemeConstantOverride("separation", 12);
         _hint = new Label { Name = "SettingsHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = ReadingSize.HintRole; layout.AddChild(_hint);
-        ReadingSize.Follow(this, large =>
-        {
-            StoryTheme.ConfigureEntryReading(Theme, large);
-            StoryTheme.ConfigureEntryReading(_column.Theme, large);
-            detailsPane.CustomMinimumSize = new(0, large ? 200 : 168);
-            _pointer.Suspend();
-        });
+        _hint.ThemeTypeVariation = StoryTheme.HintRole; layout.AddChild(_hint);
+        detailsPane.CustomMinimumSize = new(0, 200);
+        _pointer.Suspend();
         SeedCaptureControls(); Resized += Arrange; Arrange(); ShowPage();
     }
 
@@ -112,8 +108,7 @@ internal sealed partial class SettingsView : Control
         Page.Display => [new("language", T("ui.settings.language", _draft.Language == "en" ? "English" : "简体中文"), ReadOnly),
             new("graphics", T("ui.settings.graphics", T("ui.settings.graphics-" + _draft.GraphicsMode)), ReadOnly),
             new("text", T("ui.settings.text", T(_draft.TextMode == "instant" ? "ui.settings.instant" : "ui.settings.gradual")), ReadOnly),
-            new("speed", T("ui.settings.speed", _draft.CharactersPerSecond), ReadOnly),
-            new("large-text", T("ui.settings.large-text", Toggle(_draft.LargeText)), ReadOnly)],
+            new("speed", T("ui.settings.speed", _draft.CharactersPerSecond), ReadOnly)],
         Page.Audio => [
             new("music-volume", S("music-volume", _draft.MusicVolume), ReadOnly),
             new("system-effects-volume", S("system-effects-volume", _draft.SystemEffectsVolume), ReadOnly),
@@ -206,8 +201,7 @@ internal sealed partial class SettingsView : Control
         bool diagnostics = _page == Page.Debug && Input.Settings.ShowDebugDiagnostics;
         if (_message.Text != message || _diagnostics.Visible != diagnostics) _details.ScrollVertical = 0;
         bool instruction = _status.Length == 0 && (_page == Page.Capture || _page == Page.Assist && id == "acceleration");
-        _message.ThemeTypeVariation = instruction && Theme.DefaultFontSize == StoryTheme.LargeBodySize
-            ? ReadingSize.HintRole : "";
+        _message.ThemeTypeVariation = instruction ? StoryTheme.HintRole : "";
         _message.Text = message;
         _message.Visible = message.Length != 0;
         _diagnostics.Visible = diagnostics; _diagnostics.Text = GameText.Coverage;
@@ -224,12 +218,6 @@ internal sealed partial class SettingsView : Control
     {
         RefreshCaptions();
         Paint(); _help?.RefreshInputHints();
-    }
-
-    internal void SetPreviewReadingSize(bool large)
-    {
-        _draft.LargeText = large;
-        RefreshCaptions();
     }
 
     private void RefreshCaptions()
@@ -265,7 +253,7 @@ internal sealed partial class SettingsView : Control
         if (action == GameAction.Target && _details.GetVScrollBar() is { Visible: true } reading)
         {
             _details.ScrollVertical = reading.Value + reading.Page >= reading.MaxValue
-                ? 0 : _details.ScrollVertical + (int)_details.Size.Y - StoryTheme.BodySize;
+                ? 0 : _details.ScrollVertical + (int)_details.Size.Y - DetailsPageOverlap;
             return;
         }
         if (Focused is not { } focused) return;
@@ -283,7 +271,7 @@ internal sealed partial class SettingsView : Control
         }
     }
 
-    private static bool IsValue(string id) => id is "large-text" or "language" or "graphics" or "text" or "speed" or "convention" or
+    private static bool IsValue(string id) => id is "language" or "graphics" or "text" or "speed" or "convention" or
         "flash" or "guidance" or "battle-animations" or "background" or "acceleration" or "diagnostics" or "victory" or "battle-speed" or "messages" or
         "music-volume" or "system-effects-volume" or "battle-effects-volume";
 
@@ -331,7 +319,6 @@ internal sealed partial class SettingsView : Control
             case "text": _draft.TextMode = _draft.TextMode == "instant" ? "adjustable" : "instant"; break;
             case "speed": _draft.CharactersPerSecond = Math.Clamp(_draft.CharactersPerSecond + direction * 10, 1, 240); break;
             case "convention": _draft.ConfirmCancel = _draft.ConfirmCancel == "standard" ? "swapped" : "standard"; break;
-            case "large-text": _draft.LargeText = !_draft.LargeText; break;
             case "flash": _draft.ReducedFlash = !_draft.ReducedFlash; break;
             case "battle-animations": _draft.BattleAnimations = !_draft.BattleAnimations; break;
             case "language": _draft.Language = _draft.Language == "en" ? "zh-CN" : "en"; break;

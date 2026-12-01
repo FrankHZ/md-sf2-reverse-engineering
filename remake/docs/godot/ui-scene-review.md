@@ -53,34 +53,66 @@ The inventory follows `Main.tscn` through `GameRoot` and the entry, host, field 
 mounts. It traces the caller's theme through shared controls, direct font overrides and manual
 draws. The production scenes mount scripts and contain no independent text widgets or font-size
 overrides. `DesignPreview` embeds the same GameRoot under `ProductionViewport`. Its toolbar
-and probe output are developer surfaces. The table pairs the static On role with representative
+and probe output are developer surfaces. The table pairs the fixed role with representative
 observations from the mounted production presenters.
 
-| Journey and actual owner | Size source and migration boundary |
+| Journey and actual owner | Size source and observation |
 | --- | --- |
-| Boot and Witch in `Entry/SessionEntryView`, opening in `Entry/OpeningSequenceHost` | Large text On uses body for Start, Skip, reading and Witch choices, opening/loading/diagnostic text, and Witch prose and status. Dialogue controls and tooltips separate the operation hints. Title numerals, logo and opening artwork are raster content. See the [entry and host observation](host-ui.md#entry-and-host-reading-sizes-2457). |
-| New game and name entry in `Entry/NameEntryView`, selection/confirmation/save/restore in `Entry/SaveSlotView` | Large text On uses body for name title, editor, validation, choices, slot records, confirmations, backup details and localization coverage. Name and slot operation footers and slot tooltips use hint. Entry, gameplay and window Quit share the slot presenter. |
-| Persistent Menu, System, Settings, Help and native window recovery | Large text On uses body for Menu, headings, groups, decisions, refusal reasons, diagnostics, values, binding records and recovery actions and consequences. Separate controls carry operation hints, including Help binding lines, capture instructions and scroll reminders. See the [entry and host observation](host-ui.md#entry-and-host-reading-sizes-2457) for the exercised pages. |
-| World waits, Yes/No, item pickups and Search in `ExplorationDialogueView` and `ExplorationSessionView` | Large text On uses 36 for the destination/route, status, return, stopped-scene body and choices. Controls use 29. The bottom shortcut gives the binding and Adventure title their own labels inside one hit region. Native receipts cover guide geometry, the shortcut roles, the Member round trip and all four labels in the mixed return footer. At 1600×900, active Simplified Chinese Search body and hint fit and fresh Confirm returned field input. The English authored question, both answer rows and hint fit at 1920×1080 and after resizing to 3800×2100 while open. Cancel and Yes returned input along the sampled authored branches. The source-bound messenger has the same 36/29 roles with its portrait, held release and next-reading branch intact through native input. The stopped field specimen used the real Menu → Quit route. See the [messenger observation](../evidence/field-program-verification-records.md#source-bound-choice-reading-size-observations-2457), [field guidance observation](field-and-shop.md#field-guidance-and-shared-footer-2457) and [native reader observations](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457). |
-| Field command list, Shop, Church, Caravan, and Prepare/Item/Magic in `FieldMenuView`, the three service views (including Caravan's depot/item partials), and `FieldActionView` | `FieldServiceMenu`, `FieldChoicePanel` and `FieldPackPanel` were fixed at 24–32. The first batch makes their command/list captions, titles, reasons, transactions and four-slot previews body, and their operation hints hint. Church uses the same policy on its own rows. Visible command captions in these lists belong to `CompactCommandList`. See the [Church and Shop reading-size record](../evidence/field-program-verification-records.md#church-and-shop-reading-size-record-2457) and the [field and Caravan observation](field-and-shop.md#two-role-typography-observation-2457). |
-| Field member/party accounting in `PartyStatusView`, `MemberPageView`, `MemberRosterView`, `PartyDetailsPanel` and its member partial | The field sheet used scaled 24–32 variants alongside the default body. The first batch makes names, class, stats, spells, items, portraits' unavailable text, accounting and action captions body. The footer instructions and description overflow instruction use hint. Field `PartyStatusView` and battle `BattleInspectionView` both mount `MemberPageView` with body-size labels. The battle inspection witness reads the roster and four slots through the battle caller. |
-| Battle command, target, and detail families in `BattleMenuLayout`, `BattleCommandMenu`, `BattleStatusCard`, `BattleTerrainPanel`, `BattleInspectionView`, `BattleInspectionOptions`, `BattleOverviewView` | Large Text On uses 36 for decisions, context, cards, inspection details, member data, map legends and known units. Actual input and gesture instructions use 29. The terrain legend wraps beside the schematic without changing its hit geometry. The native samples cover Cursor and Full, Options and Map, four-slot Member, live Apply and the Main, Magic, Item and Target return routes. Authored chest labels and actor numbers use 36 On. Each number and its facing arrow stay in the actor's cell. Cursor and Full own the full actor name and HP. Off retains 20 for chests and 24 for actor labels. The adjacent design demo verified both actors' names and HP in Cursor and Full, Back to each cell and fresh movement after closing Cursor. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457). See the [battle decision and inspection witness](battle-ui-composition.md#decision-and-inspection-reading-sizes-2457). |
-| Battle speech, playback, auxiliary item/equipment commands, notices, results and return in `BattleStoryView`, `BattleSceneView`, `BattleSessionView`, `BattleSearchView`, `BattleGiveView`, `BattleDiscardView`, `BattleRetreatView`, and `BattleAppearanceView` | Shared story panels follow 36/29 On for dialogue, auxiliary choices and results. `ContextHint` uses 36 On for the battle feedback body and appearance notices. Native observation covers the appearance label, the movement menu owning its refusal and the return to round-two control. The global region-program stop displayed a complete diagnostic at 36, rejected further battle input and reached ordinary Menu → Quit. See the [mounted global battle failure](battle-ui-composition.md#mounted-global-battle-failure-2457) and [shared feedback observation](battle-ui-composition.md#shared-feedback-reading-sizes-2457). `AuraRecoveryView` and `PrismLaserView` use body captions in logical UI space On. Off retains the original scene-canvas text. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457) for replay and resize evidence. |
-| Shared artwork, fallback and diagnostics | `ItemDescriptionView` takes body and operation hint roles from `FieldChoicePanel`, either caller of `PartyDetailsPanel`, or `BattleMenuLayout`. `CompactCommandList` supplies body captions in field and service menus, Church, battle action and inspection options. It hides the icon's internal 28 caption. The standalone `DiamondMenuView` has no production mount and keeps 28/24. Texture-only command, class, item and title art has no runtime font size. `IdentityIcon` uses a body-size missing-art warning inside the existing icon cell On and 40 Off. The error code and asset identity remain in the observation. The native field Member sample measured 40 Off and 36 On and drew the registered comparison icon before and after Apply. |
+| Boot and Witch in `Entry/SessionEntryView`, opening in `Entry/OpeningSequenceHost` | The body role covers Start, Skip, reading and Witch choices, opening/loading/diagnostic text, and Witch prose and status. Dialogue controls and tooltips separate the operation hints. Title numerals, logo and opening artwork are raster content. See the [entry and host observation](host-ui.md#entry-and-host-reading-sizes-2457). |
+| New game and name entry in `Entry/NameEntryView`, selection/confirmation/save/restore in `Entry/SaveSlotView` | The body role covers name title, editor, validation, choices, slot records, confirmations, backup details and localization coverage. Name and slot operation footers and slot tooltips use hint. Entry, gameplay and window Quit share the slot presenter. |
+| Persistent Menu, System, Settings, Help and native window recovery | The body role covers Menu, headings, groups, decisions, refusal reasons, diagnostics, values, binding records and recovery actions and consequences. Separate controls carry operation hints, including Help binding lines, capture instructions and scroll reminders. See the [entry and host observation](host-ui.md#entry-and-host-reading-sizes-2457) for the exercised pages. |
+| World waits, Yes/No, item pickups and Search in `ExplorationDialogueView` and `ExplorationSessionView` | The field uses 36 for the destination/route, status, return, stopped-scene body and choices. Controls use 29. The bottom shortcut gives the binding and Adventure title their own labels inside one hit region. Native receipts cover guide geometry, the shortcut roles, the Member round trip and all four labels in the mixed return footer. At 1600×900, active Simplified Chinese Search body and hint fit and fresh Confirm returned field input. The English authored question, both answer rows and hint fit at 1920×1080 and after resizing to 3800×2100 while open. Cancel and Yes returned input along the sampled authored branches. The source-bound messenger has the same 36/29 roles with its portrait, held release and next-reading branch intact through native input. The stopped field specimen used the real Menu → Quit route. See the [messenger observation](../evidence/field-program-verification-records.md#source-bound-choice-reading-size-observations-2457), [field guidance observation](field-and-shop.md#field-guidance-and-shared-footer-2457) and [native reader observations](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457). |
+| Field command list, Shop, Church, Caravan, and Prepare/Item/Magic in `FieldMenuView`, the three service views (including Caravan's depot/item partials), and `FieldActionView` | `FieldServiceMenu`, `FieldChoicePanel` and `FieldPackPanel` use body for command/list captions, titles, reasons, transactions and four-slot previews. Operation instructions use hint. Church uses the same policy on its own rows. Visible command captions in these lists belong to `CompactCommandList`. See the [Church and Shop reading-size record](../evidence/field-program-verification-records.md#church-and-shop-reading-size-record-2457) and the [field and Caravan observation](field-and-shop.md#two-role-typography-observation-2457). |
+| Field member/party accounting in `PartyStatusView`, `MemberPageView`, `MemberRosterView`, `PartyDetailsPanel` and its member partial | Names, class, stats, spells, items, portraits' unavailable text, accounting and action captions use body. The footer instructions and description overflow instruction use hint. Field `PartyStatusView` and battle `BattleInspectionView` both mount `MemberPageView` with body-size labels. The battle inspection witness reads the roster and four slots through the battle caller. |
+| Battle command, target, and detail families in `BattleMenuLayout`, `BattleCommandMenu`, `BattleStatusCard`, `BattleTerrainPanel`, `BattleInspectionView`, `BattleInspectionOptions`, `BattleOverviewView` | Battle uses 36 for decisions, context, cards, inspection details, member data, map legends and known units. Actual input and gesture instructions use 29. The terrain legend wraps beside the schematic without changing its hit geometry. The native samples cover Cursor and Full, Options and Map, four-slot Member, live Apply and the Main, Magic, Item and Target return routes. Authored chest labels and actor numbers use 36. Each number and its facing arrow stay in the actor's cell. Cursor and Full own the full actor name and HP. The adjacent design demo verified both actors' names and HP in Cursor and Full, Back to each cell and fresh movement after closing Cursor. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457). See the [battle decision and inspection witness](battle-ui-composition.md#decision-and-inspection-reading-sizes-2457). |
+| Battle speech, playback, auxiliary item/equipment commands, notices, results and return in `BattleStoryView`, `BattleSceneView`, `BattleSessionView`, `BattleSearchView`, `BattleGiveView`, `BattleDiscardView`, `BattleRetreatView`, and `BattleAppearanceView` | Shared story panels follow 36/29 for dialogue, auxiliary choices and results. `ContextHint` uses 36 for the battle feedback body and appearance notices. Native observation covers the appearance label, the movement menu owning its refusal and the return to round-two control. The global region-program stop displayed a complete diagnostic at 36, rejected further battle input and reached ordinary Menu → Quit. See the [mounted global battle failure](battle-ui-composition.md#mounted-global-battle-failure-2457) and [shared feedback observation](battle-ui-composition.md#shared-feedback-reading-sizes-2457). `AuraRecoveryView` and `PrismLaserView` use body captions in logical UI space. See the [authored fallback scope](battle-ui-composition.md#authored-fallback-reading-sizes-2457) for replay and resize evidence. |
+| Shared artwork, fallback and diagnostics | `ItemDescriptionView` takes body and operation hint roles from `FieldChoicePanel`, either caller of `PartyDetailsPanel`, or `BattleMenuLayout`. `CompactCommandList` supplies body captions in field and service menus, Church, battle action and inspection options. It hides the icon's internal 28 caption. The standalone `DiamondMenuView` has no production mount and keeps 28/24. Texture-only command, class, item and title art has no runtime font size. `IdentityIcon` uses a 36-unit missing-art warning inside the existing icon cell. The error code and asset identity remain in the observation. The earlier dual-size field Member sample measured 40 and 36 and drew the registered comparison icon before and after Apply. |
 
-The static audit found no mounted third size on the current On paths. The glyph and input
-evidence covers the named specimens, including the source-bound messenger and a mounted
-global battle stop. Sustained reading, unsampled content variants and untested physical devices
-remain **Unknown**. Main-gate independently accepts the production UI demo and representative
-size, glyph, layout and input evidence before the [Off retirement](ui-design-language.md#off-retirement-scope-2457).
-Relative menu placement and content centering have separate review.
+The mounted roles are 36 and 29. Existing glyph and input observations cover the named specimens,
+including the source-bound messenger and a mounted global battle stop. Relative menu placement
+and content centering have separate review. Sustained reading and untested physical devices
+remain **Unknown**. [Settings compatibility and native resize](../verification/host.md#fixed-reading-preference-2457)
+
+### Fixed reading preview (#2457)
+
+Use the [production preview](../../game/probes/previews/README.md#run-from-the-repository-root)
+with the current registered entry bank and catalog for F1. The F8 long roster uses the
+[14-member authored variation](battle-ui-composition.md#reproduce-the-shared-roster). At an
+actual 1600×900 Windows client and 192 DPI, F10 mounted the 36-unit Settings action, 29-unit
+System instructions and 36/29 Settings labels. F5 and F8 mounted 36-unit names and 29-unit
+footers. The 64-character battle name showed two complete lines, and four 36-unit inventory
+rows fit their pack without overlapping. Back retired the Member page and returned to Movement.
+The first preview exited 1 because the launch omitted the entry selection. With the registered
+entry selected, F1 showed Start at 36 and Confirm opened the Witch body and hint at 36/29.
+
+**Earlier clipping.** The same native F10 sample mounted a visible System panel at
+(560, −241), 800×1562 in the 1920×1080 production viewport. Its 29-unit hint occupied
+(574, 1220), 772×89 on the first four renderer pre-draw samples and after layout settled.
+The System reading area expanded to 1380 units and its scroll bar was hidden. Settings and
+Back remained reachable in the observed route. The follow-up exited 1 on the five System
+containment checks. The point at which clipping began is **Unknown** because this launch
+has no exact geometry receipt from the earlier On build.
+
+**Confirmed correction.** An offline mount trace found vertical scrolling already set to Auto.
+The 29-unit hint wrapped into 32 lines at its initial width of one unit. Its temporary minimum
+raised the panel to 1562 units. After the hint rewrapped, the panel minimum fell to 182 while
+the manually sized panel stayed at 1562. System now uses the same centering container as
+Settings. The container lays out the panel again when the hint minimum falls.
+
+On native Windows at 192 DPI, the F10 panel stayed at (560, 80), 800×920 in a 1920×1080
+production viewport. The title, 692-unit reading region and 135-unit footer fit on the first
+render and after layout settled at 1600×900 and following the open-menu resize to 2560×1440.
+The observer read both complete refusal labels using the wheel and mapped directions.
+Each reason used six lines in Simplified Chinese and nine in English. Keyboard selection
+scrolled the current button into view. A click on a clipped part of Quit had no effect.
+A visible Settings click, Back and ordinary Quit followed the production route. All 39
+checks passed. Godot reported two ObjectDB instances at shutdown. Their identity is
+**Unknown**. [Native System Menu overflow method](../verification/host.md#native-system-menu-overflow-2457)
 
 ### UI size calibration
 
-This comparison predates the current two-role migration. Its figures describe the sampled build.
-Compare Standard and Larger at the same physical client size with **U** in the
-[dedicated demo](../../game/probes/previews/README.md#compare-ui-size). These are practice
-scenarios in the production host. Geometry below uses Godot canvas units. The 1600×900 client
+The archived demo compared Standard and Larger using U in the sampled build. These figures
+describe the practice scenarios in that production host. Geometry below uses Godot canvas units. The 1600×900 client
 fits 1920×1080 once. The two larger clients used native coordinates. Windows reported 192 DPI.
 
 | Page and actual client | Observed result |
@@ -91,12 +123,11 @@ fits 1920×1080 once. The two larger clients used native coordinates. Windows re
 | F8, English 14-member roster, 1600×900 | A narrow selector wrapped its counter, pushing slot four past the inventory viewport in an initial candidate. Giving the selector more width and using 80px slot rows leaves the 38px long name on three lines. Slot four ends at y=798 inside the viewport ending at 808. Resizing to 1080p and returning to Standard retained slot focus. |
 | F10 → Settings, Chinese, 2560×1440 | The centered 960×920 panel keeps its bounds. The 36px category names raise the actual row height from 64 to 73. Clicking Display opens the language row at the larger size. Cancel returns focus to Display. Both footer actions fit. |
 
-The [large text setting](ui-design-language.md#large-text-mode) uses these presenter layouts
-in the ordinary host. U compares them in memory in the demo. The normal Settings flow verifies
-Apply, Cancel, reset and restart against both a fresh namespace and older preferences.
-The four-slot capacity observation also exercises full inventory, long item names and unavailable
+The current [fixed reading preview](#fixed-reading-preview-2457) uses one layout.
+The four-slot capacity observation exercises full inventory, long item names and unavailable
 accounting in both languages. Long dialogue with portraits and choices, target clearance in
-connected battles, other service pages and sustained reading comfort remain outside this sample.
+connected battles, other service pages and sustained reading comfort remained outside the
+archived calibration sample.
 
 ### F2 and F5 sample observation
 

@@ -122,11 +122,6 @@ internal sealed partial class BattleSceneView : Control
         _laser = new PrismLaserView { Name = "PrismLaser", ZIndex = 4 }; _canvas.AddChild(_laser); _laser.Hide();
         _overlay.Theme = StoryTheme.Create();
         _overlay.AddChild(_aura.Caption); _overlay.AddChild(_laser.Caption);
-        ReadingSize.Follow(_overlay, large =>
-        {
-            ReadingSize.Configure(_overlay.Theme, large);
-            _aura.SetReadingSize(large); _laser.SetReadingSize(large);
-        });
         Hide();
     }
 

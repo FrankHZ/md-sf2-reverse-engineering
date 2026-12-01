@@ -84,14 +84,11 @@ internal sealed partial class IdentityIcon : Control
     {
         AddChild(_missing);
         _missing.AddThemeColorOverride("font_color", Colors.Red);
-        ReadingSize.Follow(this, large =>
-        {
-            _missing.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : 40);
-            _missing.Position = Vector2.Zero;
-            _missing.Size = large ? CustomMinimumSize : Vector2.Zero;
-            _missing.AddThemeConstantOverride("outline_size", large ? 4 : 0);
-            _missing.AddThemeColorOverride("font_outline_color", Colors.Black);
-        });
+        _missing.AddThemeFontSizeOverride("font_size", StoryTheme.BodySize);
+        _missing.Position = Vector2.Zero;
+        _missing.Size = CustomMinimumSize;
+        _missing.AddThemeConstantOverride("outline_size", 4);
+        _missing.AddThemeColorOverride("font_outline_color", Colors.Black);
     }
     internal IdentityIcon(int pixelScale = 4)
     { _pixelScale = pixelScale; MouseFilter = MouseFilterEnum.Ignore; TextureFilter = TextureFilterEnum.Nearest; CustomMinimumSize = new(16 * pixelScale, 24 * pixelScale); }

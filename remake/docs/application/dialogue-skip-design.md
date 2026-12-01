@@ -112,7 +112,7 @@ first reading, text 2213.
   Clear old reading/join acknowledgements, Wait repeat, movement and pointer capture.
   Disarm on focus/owner loss, require observed neutral and a fresh edge on return, and cover key
   echo, held buttons, axis jitter, disconnect and remap. Keep Shift and Confirm semantics.
-  Advertise the effective binding only when eligible, with localized EN/zh-CN and large-text
+  Advertise the effective binding only when eligible, with localized EN/zh-CN and fixed-size
   checks on the current dialogue control.
 - Use the accepted entry ceilings as provisional pilot limits: 32 advancing commands per host
   frame, 32,768 per request, and the runner's 256-instruction bound per invocation. Count retained
@@ -188,7 +188,7 @@ input settings. Select the scenario with `SF2_DIALOGUE_SKIP_CASE`:
 
 | Case | Start and required settings |
 | --- | --- |
-| `normal`, `default`, `remap`, `swap`, `pad`, `zh` | `--authored-package` with `remake/content/authored/harbor-arrival.json`. For `remap`, set the Cancel row to keys Q, buttons East and empty axes. For `swap`, set `confirmCancel` to `swapped`. The `pad` case uses East. For `zh`, set `language` to `zh-CN` and `largeText` to true. |
+| `normal`, `default`, `remap`, `swap`, `pad`, `zh` | `--authored-package` with `remake/content/authored/harbor-arrival.json`. For `remap`, set the Cancel row to keys Q, buttons East and empty axes. For `swap`, set `confirmCancel` to `swapped`. The `pad` case uses East. For `zh`, set `language` to `zh-CN`. |
 | `focus`, `disconnect` | Copy the same authored package into the disposable run and insert `{"op":"wait-ticks","ticks":600}` before the first program's Yes/No. Use that package and default bindings. A secondary native window supplies the focus change. The device-loss case sends the normal Godot notification into the host while East is held. |
 | `dock-normal`, `dock-hold`, `dock-skip` | `--load-save` with the registered #2357 `docks-ready.json` record. Use the earlier multi-map gameplay role for these historical dock cases. For the selected voyage-v2 role use the cases in the [continuous voyage agreement](continuous-voyage-design.md). Resolve roles with `debug_dev.launch_environment`. Enable an explicit debug port and use `pre_voyage_showcase_field.walk(client, (11, 14))` for the legal approach. The observer then drives the native keys. Use `accelerationMultiplier: 3` for `dock-hold`. It still acknowledges text normally and holds Shift only during eligible post-handoff automatic work. |
 

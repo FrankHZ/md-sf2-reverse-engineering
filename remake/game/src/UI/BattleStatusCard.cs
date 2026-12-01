@@ -42,13 +42,8 @@ internal sealed partial class BattleStatusCard : PanelContainer
         _identity.AddChild(_name); _column.AddChild(_role);
         _column.AddChild(_hp); _column.AddChild(_mp);
         if (!DecisionHeader) MinimumSizeChanged += () => Size = RequestedSize;
-        ReadingSize.Follow(this, large =>
-        {
-            ReadingSize.Configure(Theme, large, bodyLabels: true);
-            _minimumWidth = MeasureMinimumWidth();
-            if (_actor is not null) ArrangeIdentity();
-            Size = RequestedSize;
-        });
+        _minimumWidth = MeasureMinimumWidth();
+        Size = RequestedSize;
     }
 
     internal void Present(BattleActorState? actor, string name) =>

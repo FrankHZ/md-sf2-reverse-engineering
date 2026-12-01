@@ -223,8 +223,8 @@ Active **authored** cases in
 [`engine_dialogue_reflow_observation.gd`](../../game/probes/engine_dialogue_reflow_observation.gd)
 (`field`, `field-zh`, `field-portrait`, `field-portrait-zh`, `field-name-zh`, `field-long`,
 `field-long-portrait-zh`, `field-wide-portrait-zh`, `w1`, `choice`, `choice-zh`) set `1920×1080`
-(`2560×1440` for `field-wide-portrait-zh`), read the active Large-text font size via
-`SettingsNav.reading_size(host, 30, 36)`, generate their finite authored package + `zh-CN` display
+(`2560×1440` for `field-wide-portrait-zh`), read the fixed 36-unit body via
+`SettingsNav.BODY_SIZE`, generate their finite authored package + `zh-CN` display
 overlay before `Main.tscn`, and use `KEY_ENTER` / `KEY_X`. From the **repository root** with a
 fresh ignored `$run` and a format-1 `$inputSettings` JSON whose `language` matches
 `SF2_REFLOW_LOCALE` (`{"formatVersion":1,"language":"zh-CN","textMode":"adjustable","charactersPerSecond":120}`):
@@ -246,7 +246,7 @@ For a resolver change, use `LocalizationDisplayTests` in the dedicated engine pr
 
 **Historical / superseded sub-cases (do not use as active entry checks):** `entry`, `entry-zh`, and
 `entry-switch` expect `SessionEntryView` on frame 2 without pre-title opening (`#2252`) and hardcode
-30px body text (`#2391` Large text defaults to 36px); their `#1583` evidence is archived in
+30px body text from that build. Their `#1583` evidence is archived in
 [Historical Records](../evidence/field-program-verification-records.md#source-line-reflow-and-confirm--historical-records).
 
 ### Ordinary dialogue Confirm observation
@@ -312,13 +312,13 @@ for the earlier Map3 portrait observation. [Choice specification](../godot/prese
 Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) on the
 native unshown Windows desktop with Dummy audio and a fresh external save namespace and log
 directory per case. Load the [format-1 editable preferences](host.md#entry-and-host-reading-size-cases)
-with English, Large Text On, Instant text and background playback enabled. Use the default
+with English, Instant text and background playback enabled. Use the default
 keyboard bindings. Keep the preference in the disposable namespace so the Search case can use
 actual Settings Apply and Cancel. Start at 1920×1080.
 
 | Case and observer | Startup fixture | Required observations |
 | --- | --- | --- |
-| `SF2_HOST_UI_CASE=reading-search`, `engine_objective_guidance_observation.gd`, `SF2_HOST_UI_OUTPUT` | Use the [current private selection](debug-port.md#preparing-a-progression-start) and `--private-campaign-start` with the [school start](../godot/field-and-shop.md#field-guidance-and-shared-footer-2457). Include a nonblank `controlledBoundary` in the format-1 envelope. | Cancel a draft Off, Apply Off, then Apply On with Simplified Chinese. Compare preference bytes and the same session, flags and wait. At an actual 1600×900 client take the ordinary school route and select Search in Adventure. Check F128 and item word 0, the active field panel body and hint, release on the same token, and fresh Confirm returning field control. |
+| `SF2_HOST_UI_CASE=reading-search`, `engine_objective_guidance_observation.gd`, `SF2_HOST_UI_OUTPUT` | Use the [current private selection](debug-port.md#preparing-a-progression-start) and `--private-campaign-start` with the [school start](../godot/field-and-shop.md#field-guidance-and-shared-footer-2457). Include a nonblank `controlledBoundary` in the format-1 envelope. | Start in Simplified Chinese, or apply Simplified Chinese from the English preference. Compare the same session, flags and wait across Apply if used. At an actual 1600×900 client take the ordinary school route and select Search in Adventure. Check F128 and item word 0, the active field panel body and hint, release on the same token, and fresh Confirm returning field control. |
 | `SF2_VIEWPORT_CASE=reader-choice`, `engine_story_dialogue_observation.gd`, `SF2_VIEWPORT_OUTPUT` | Use `--authored-package` with an ignored copy of [harbor-arrival.json](../../content/authored/harbor-arrival.json). Set only `battle` on the `yard-map` entry in `world.maps` to null. This keeps the transfer and arrival program with a free field destination. | Measure question, Yes, No and the hint with the choice open at 1920×1080 and on the first frame after resizing to 3800×2100. Check the same question, token and flags across resize. Focus No and Cancel, then move and return to the same interaction. Focus Yes and Confirm. Require F10, the authored transfer, and fresh movement in the same session. |
 | `SF2_VIEWPORT_CASE=reader-failure`, `engine_story_dialogue_observation.gd`, `SF2_VIEWPORT_OUTPUT` | Use `--authored-package` with a separate ignored copy of the same tracked package. In `world.programs` insert `{"op":"wait-text-input"}` just after `show-text` in `invitation`. | Acknowledge the normal question and observe the existing `text-input-without-window` stop. Measure its diagnostic and exit hint, check that Confirm and Cancel leave the stopped state and diagnostic intact, then click the persistent Menu and exit through ordinary Quit. |
 
@@ -432,7 +432,7 @@ response and verify movement after release. The connected Search receipt check i
 The [field chrome observer](../../game/probes/field_chrome_observation.gd) needs the registered
 world, scene, entry and catalogs and a test copy of a settled ordinary field save in slot 1
 (the recorded route used Ribble F708). Use an isolated `issue1764-*` namespace with writable input
-preferences for Settings Apply. Use instant text and Large text Off for the earlier comparison.
+preferences for Settings Apply. Use instant text.
 The default case starts in zh-CN. The reverse case starts in English with Cancel on B and
 Accelerate on Q / RightY−.
 
@@ -587,7 +587,7 @@ does not establish a connected saveable visit. For service behavior changes, run
   Back, Sell slots and ordinary return. The `shop-type-followup` case needs an ignored copy
   with `battle.actors[0].items` set to `[0,127,127,127]` to reach the undamaged Repair refusal.
   The follow-up also checks unavailable Deals, Back and ordinary Quit. For a zh-CN replay, use
-  isolated input preferences with Large text On, instant text and the current bindings.
+  isolated input preferences with instant text and the current bindings.
 - **Connected services.** For legal successful Repair use the
   [equipment owner](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction).
   For rare stock, use an ordinary Continue with compatible vendor and custody data. Observe

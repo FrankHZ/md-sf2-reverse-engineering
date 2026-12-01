@@ -127,7 +127,7 @@ func _run() -> void:
     if not await tap(KEY_ENTER): return
     if not await wait_until(func(): return state().wait in ["FieldTextWait","W1TextWait","DialogueWait"],"source text mounted"): return
     var first := record("source-layout")
-    if not geometry(first.dialoguePanel,Vector2(root.size),SettingsNav.reading_size(host, 30, 36)): return
+    if not geometry(first.dialoguePanel,Vector2(root.size),SettingsNav.BODY_SIZE): return
     if not require(first.dialoguePanel.portraitVisible == reading_case.contains("portrait"),"expected portrait reservation"): return
     if resize_w1:
         if not require(first.wait == "W1TextWait" and first.dialogue.begins_with("Leader reads aloud."),"actual W1 source span binds the leader before reflow"): return
@@ -137,7 +137,7 @@ func _run() -> void:
         await process_frame
         var narrow := record("narrow-w1")
         if not require(narrow.token == first.token and narrow.dialogue == first.dialogue,"resize retains W1 text and token"): return
-        if not geometry(narrow.dialoguePanel,Vector2(narrow.viewport.width,narrow.viewport.height),SettingsNav.reading_size(host, 30, 36)): return
+        if not geometry(narrow.dialoguePanel,Vector2(narrow.viewport.width,narrow.viewport.height),SettingsNav.BODY_SIZE): return
     if not baseline:
         if not require(not first.dialogue.contains("opening\n") and not first.dialogue.contains("文字\n"),"soft source break reflowed"): return
         if not long_case() and not reading_case.contains("name") and not reading_case.contains("choice") and not require(first.dialogue.count("\n\n") == 2,"literal and source blank paragraphs preserved"): return

@@ -47,7 +47,6 @@ internal sealed partial class ControlsHelpView : Control
     private readonly List<SettingsChoice> _buttons = [];
     private readonly List<(Label Meaning, Label Binding)> _rows = [];
     private string _bodyText = "";
-    private bool _largeText;
 
     public override void _Ready()
     {
@@ -68,12 +67,12 @@ internal sealed partial class ControlsHelpView : Control
             var row = new VBoxContainer();
             var meaning = new Label { Name = $"HelpMeaning{i}", AutowrapMode = TextServer.AutowrapMode.WordSmart };
             var binding = new Label { Name = $"HelpBinding{i}", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                ThemeTypeVariation = ReadingSize.HintRole };
+                ThemeTypeVariation = StoryTheme.HintRole };
             row.AddChild(meaning); row.AddChild(binding); reading.AddChild(row);
             _rows.Add((meaning, binding));
         }
         _hint = new Label { Name = "HelpHint", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            ThemeTypeVariation = ReadingSize.HintRole };
+            ThemeTypeVariation = StoryTheme.HintRole };
         column.AddChild(_hint);
         var actions = new HBoxContainer(); column.AddChild(actions);
         foreach (string text in new[] { "Previous", "Next" })
@@ -83,14 +82,6 @@ internal sealed partial class ControlsHelpView : Control
                 AutowrapMode = TextServer.AutowrapMode.WordSmart };
             actions.AddChild(button); _buttons.Add(button);
         }
-        ReadingSize.Follow(this, large =>
-        {
-            _largeText = large;
-            StoryTheme.ConfigureEntryReading(Theme, large);
-            foreach (var button in _buttons)
-                button.AddThemeFontSizeOverride("font_size", large ? StoryTheme.LargeBodySize : StoryTheme.HintSize);
-            RefreshInputHints();
-        });
         Resized += Arrange; Arrange(); Refresh();
         _buttons[1].GrabFocus();
     }
@@ -111,13 +102,13 @@ internal sealed partial class ControlsHelpView : Control
         string note = page.Note == "controls.acceleration.note"
             ? GameText.Get(page.Note, Input.Settings.AccelerationMultiplier) : Text(page.Note);
         _bodyText = note + string.Concat(page.Rows.Select(row => $"\n\n{Text(row.Meaning)}\n{Binding(row)}"));
-        _body.Text = _largeText ? note : _bodyText;
-        _body.ThemeTypeVariation = _largeText && page.Note == "host.help-text-45" ? ReadingSize.HintRole : "";
+        _body.Text = note;
+        _body.ThemeTypeVariation = page.Note == "host.help-text-45" ? StoryTheme.HintRole : "";
         for (int i = 0; i < _rows.Count; i++)
         {
             var (meaning, binding) = _rows[i];
             var row = meaning.GetParent<Control>();
-            row.Visible = _largeText && i < page.Rows.Length;
+            row.Visible = i < page.Rows.Length;
             if (!row.Visible) continue;
             meaning.Text = Text(page.Rows[i].Meaning);
             binding.Text = Binding(page.Rows[i]);

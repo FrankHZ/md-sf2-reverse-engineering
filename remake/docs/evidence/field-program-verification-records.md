@@ -303,7 +303,7 @@ combinations open. The observations cover their own controls and inputs.
 
 ### Church and Shop reading size record (#2457)
 
-**Confirmed, scoped #2552.** With Large text On, rendered service body and operation hints
+**Confirmed, scoped #2552 on the earlier dual-size build.** With Large text On, rendered service body and operation hints
 measured 36 and 29. Chinese Shop used actual stock and recipient clicks after resizing to
 1600×1000, retained gold/pack through quote Back and showed four Sell slots. The initial
 receipt exited 1 because the authored Repair pack was empty, followed by failures in the
