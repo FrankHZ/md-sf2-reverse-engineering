@@ -93,17 +93,11 @@ There is no hand-edited output. The two retained candidates total 839,201,076 lo
 The agreed pair allowance is 930 MiB, with 465 MiB per closure and 2 GiB for all lane outputs.
 Hardlinks do not reduce the stated logical package size. No third candidate is required.
 
-**Storage interpretation:** direct predecessor/member comparison gives an actual chapter
-increase of 8,100,442 B. The additional reproduction copy writes 110,294,185 B of independent
-data because it rewrites the complete world, scene and catalog and copies the new WAV. Of the
-102,418,244 B world, 75,651,688 B is audio: all 84 inline PCM rows are unchanged from the
-predecessor, with 75,621,600 base64 characters representing 56,716,116 PCM bytes. The world
-itself grows only 468,867 B. In the new scene, 1451 Original raster rows (2,615,940 B) and the
-whole HD bank (3,231,783 B) match Battle29; only 15 Original rows (66,436 B) are new or different.
-These are direct field/row comparisons and serialized section sizes, not estimated asset sizes.
-Existing runtime-WAV reuse and a later shared-scene-bank evaluation belong to the
-[presentation asset owner](../content/presentation-assets.md); this slice does not change
-that format or regenerate either candidate.
+**Storage interpretation:** the chapter adds 8,100,442 B; the additional reproduction copy
+writes 110,294,185 B because it rewrites existing world/scene/catalog data and copies the new
+WAV. The accepted [campaign package storage audit](../content/presentation-assets.md#campaign-package-storage)
+owns the inline-audio/raster decomposition, direct comparison method and future runtime-WAV
+reuse/shared-bank evaluation. This slice does not change that format or regenerate either candidate.
 
 Reproduction uses the existing ROM/source-pinned encounter and scene builders, followed by
 `python -m sf2tool.remake_battle30_content` with explicit `--base`, paired `--catalog`,
