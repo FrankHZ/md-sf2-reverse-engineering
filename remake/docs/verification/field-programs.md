@@ -332,6 +332,38 @@ Free field time can advance during settings transitions, so compare the relevant
 Read the finite JSON receipt together with exit 0 and clean Godot and stderr logs. The cases
 use ordinary Quit and collect no screenshots. [Observations and failed runs](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457)
 
+#### Source-bound choice reading sizes
+
+Use the same native launcher, locked Debug adapter and editable English preferences above,
+with `--rendering-method gl_compatibility --max-fps 120`. Use the registered
+[campaign selection](../content/metadata/selection.json) and pass
+`-- --private-campaign-start <absolute messenger start>`. Use a format-1 envelope with a
+nonblank `controlledBoundary` and this `start`:
+
+```json
+{
+  "map": "map-3",
+  "player": "entity-0",
+  "position": { "x": 43, "y": 11 },
+  "facing": 1,
+  "speed": 32,
+  "flags": [0, 32, 601, 602],
+  "textSettings": { "messageSpeed": 2, "mouthControl": 0, "viewSpeed": 0 }
+}
+```
+
+Use `engine_story_dialogue_observation.gd`, a fresh `SF2_VIEWPORT_OUTPUT` and disposable
+namespace for each of `SF2_VIEWPORT_CASE=reader-source-yes` and `reader-source-no`. Up enters
+Zone 8 from the adjacent tile. Confirm the ordinary script readings and hold the acknowledgement
+of text 531 through choice opening until the same token waits for release. Measure the visible
+field reader at 1920×1080 after release. The Yes case also reads it on the first frame at
+3800×2100. Require contained and disjoint question, choice and hint regions, 36/36/36/29 and
+the same question, flags and token through resize. Right and Left change focus without
+answering. Fresh Enter takes Yes to text 535 with F89 set. Fresh X takes No to text 532 with
+F89 clear. X maps only to Cancel under this setup. Both branches clear the choice, retain
+the session and exit through the persistent Menu and ordinary Quit.
+[Native source-bound record](../evidence/field-program-verification-records.md#source-bound-choice-reading-size-observations-2457)
+
 ### Skip and input handoff
 
 Use the [field segment-skip reproduction](../application/dialogue-skip-design.md#reproduce-the-field-slice)

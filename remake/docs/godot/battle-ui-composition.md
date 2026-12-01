@@ -151,9 +151,44 @@ were disjoint and clear of the shortcut. Fresh Left moved the traveler one cell,
 the notice and left ordinary Quit available. The additional dialogue status row did not mount
 during this route.
 
-**Unknown.** A visible global battle failure was outside the sampled path. The legacy appearance
-observer now selects its expected size from the installed preference. Its full animation and focus
-route was outside this sample. Human readability remains open.
+A visible global battle failure was outside the appearance and return runs. The
+[stopped battle run below](#mounted-global-battle-failure-2457) covers it separately.
+The legacy appearance observer selects its expected size from the installed preference.
+Its full animation and focus route and sustained human reading remain **Unknown**.
+
+#### Mounted global battle failure (#2457)
+
+Use an ignored copy of [hidden-spawns.json](../../content/authored/hidden-spawns.json) and the
+[field reader native launcher](../verification/field-programs.md#field-reader-reading-sizes-2457).
+Set the leader's `start.actors` position override to (2,3). Set the encounter's
+`initialization.regionProgram` to `authored`, and its `regionPrograms` to
+`[{"region":0,"playedFlag":386,"program":"region"}]`. Add `battleStory` with a `texts` row
+for id 1 and text “The patrol has reached the practice court.” Add a `programs` row with id
+`region` and these instructions:
+
+```json
+[
+  {"op":"show-text","mode":"single","speaker":null,"text":1},
+  {"op":"reset-party-battle-stats"},
+  {"op":"end"}
+]
+```
+
+Use `engine_story_dialogue_observation.gd`, `SF2_VIEWPORT_CASE=reader-battle-failure`,
+`--rendering-method gl_compatibility --max-fps 120` and the authored package option.
+The initial region text wait admits through the ordinary startup
+reader and mounts the battle. Confirm the real text to reach the region runner's unsupported
+instruction. The fault occurs after mount, where `BattleFeedback` owns it.
+
+**Confirmed, bounded native.** `battle-01` used Godot 4.7.2 .NET at 192 DPI, with a
+1920×1080 Windows client and matching viewport. The battle stayed in the same session and
+stopped at round zero with `UnsupportedCapability: battle-program-instruction`. The mounted
+`BattleFeedback/Help` label showed the recovery notice and diagnostic at 36. Three shaped
+lines fit inside the 1440×189 frame. The command menu, auxiliary reader and their hints
+were hidden. Confirm, X and Right preserved the failure, revision, observation sequence,
+round, queue cursor, selection and flags. The visible persistent Menu reached ordinary
+Quit and the process exited 0 with clean logs. This covers the global stopped feedback.
+The [movement refusal above](#shared-feedback-reading-sizes-2457) remains menu-owned.
 
 ### Authored fallback reading sizes (#2457)
 

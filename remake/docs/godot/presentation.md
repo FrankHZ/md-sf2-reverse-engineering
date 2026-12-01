@@ -379,9 +379,13 @@ portrait window. The observed examples are Galam prison Slade (919–945) and da
 - **Status & evidence.** **Confirmed** for bounded localized question retention, fresh decline
   and named source-bound Yes/No observations. The native authored sample measures the question,
   both rows and hint across resize and verifies both answer branches through return to field input.
+  The native Map 3 messenger sample measures those same four regions on a source-owned choice
+  with a retained portrait. It verifies held release, the same token through resize and fresh input
+  to the next reading on both branches.
   [Current choice method](../verification/field-programs.md#scripted-yesno-choice) ·
   [Authored typography and handoff observation](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457) ·
-  [Source-bound records](../evidence/field-program-verification-records.md#consumer-boundary-choice-raw-text--modern-finite-music-records)
+  [Native source-bound typography](../evidence/field-program-verification-records.md#source-bound-choice-reading-size-observations-2457) ·
+  [Earlier source-bound records](../evidence/field-program-verification-records.md#consumer-boundary-choice-raw-text--modern-finite-music-records)
 
 ### Scripted skip and input handoff
 

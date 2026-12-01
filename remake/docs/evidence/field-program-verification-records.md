@@ -44,9 +44,32 @@ package then opened its required before-battle `DialogueWait` (text 101). The pa
 variation changes only the yard's battle route, leaving the invitation, answer branches and
 transfer intact.
 
-**Unknown.** These samples leave current native glyph coverage of source-bound choice variants,
-full-route reading comfort and physical keyboard, pointer and controller behavior open. A mounted
-global battle failure is a separate consumer.
+Source-bound choice and mounted global battle failure were outside these runs. See the later
+[messenger observation](#source-bound-choice-reading-size-observations-2457) and
+[battle failure observation](../godot/battle-ui-composition.md#mounted-global-battle-failure-2457).
+Sustained reading comfort and untested physical input devices remain **Unknown**.
+
+## Source-bound choice reading size observations (#2457)
+
+[Current reproduction](../verification/field-programs.md#source-bound-choice-reading-sizes) ·
+[Shared reader specification](../godot/presentation.md#scripted-yesno-choice)
+
+**Confirmed, bounded native.** Godot 4.7.2 .NET on the unshown Windows desktop at 192 DPI
+used the registered campaign world and the controlled Map 3 approach. Ordinary Up entered
+Zone 8 and ran the admitted messenger program. Both sessions reached text 531. Holding the
+last reading Confirm brought the live choice to Release with default Yes and token 4561.
+Release kept the question, flags and token and enabled fresh input.
+
+| Run | Measured result and endpoint |
+| --- | --- |
+| `source-yes-01` | At actual 1920×1080 and on the first frame after resize to 3800×2100, client and viewport matched. The 1440×304 frame contained the 36-unit question and both 36-unit answers, with a 29-unit Choose/No hint. The reading regions were disjoint and the retained portrait had a 24-unit horizontal gap to their right. Resize kept the same pending answer and flags. Right focused No, Left restored Yes, and fresh Enter set F89 and reached text 535 in the same session with the choice retired. Ordinary Menu → Quit exited 0. |
+| `source-no-01` | At actual 1920×1080 the same four regions fit at 36/36/36/29 with the same portrait clearance. After Right then Left restored Yes focus, X took No and reached text 532 with F89 clear and the choice retired in the same session. Ordinary Menu → Quit exited 0. |
+
+Neither run reported a native or script error. The Yes run emitted the exit-time two-instance
+[ObjectDB warning](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1716).
+The receipts stop at the next real story reading on each branch. Source-bound glyph coverage
+for other questions/locales, full-route reading comfort and physical device behavior remain
+**Unknown** beyond the sampled surfaces.
 
 ## Historical Provenance vs. Present-Day Compatibility Boundary
 

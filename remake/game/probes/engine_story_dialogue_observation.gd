@@ -77,7 +77,9 @@ func run() -> void:
     state()
     await frames(4)
     if not await focus(): return
-    if case_name in ["reader-choice", "reader-failure"]:
+    if case_name in ["reader-source-yes", "reader-source-no", "reader-battle-failure"]:
+        await remaining_reader()
+    elif case_name in ["reader-choice", "reader-failure"]:
         await field_reader()
     elif case_name == "private-portraits":
         await portrait_pixels()
@@ -239,7 +241,7 @@ func choice_reader(initial: Dictionary) -> void:
     await reader_quit()
 
 func choice_layout(phase: String) -> bool:
-    var panel := view.find_child("DialoguePanel", true, false) as Control
+    var panel := view.get_node_or_null("FieldUi/Content/StoryDialogue/DialoguePanel") as Control
     if not check(panel != null and panel.is_visible_in_tree(), phase + ": active field dialogue panel"): return false
     var reader := panel.get_node_or_null("ReadingArea") as Control
     var question := panel.get_node_or_null("ReadingArea/Dialogue") as Label
@@ -266,6 +268,124 @@ func choice_layout(phase: String) -> bool:
         if not check(metrics[name_].fits, phase + ": " + name_ + " resolved size and full glyph fit"): return false
     return check(not yes.get_global_rect().intersects(no.get_global_rect()) and "Choose" in hint.text and "No" in hint.text,
         phase + ": separate Yes/No rows and active binding directions")
+
+func remaining_reader() -> void:
+    var client := native_reading_sample(self, "reader-native")
+    samples.append(client)
+    if not check(client.valid and client.focused and client.client == [1920,1080], "Focused native 1920x1080 client"): return
+    if not check(SettingsNav.reading_size(host, 30, 36) == 36, "Large Text On is installed"): return
+    var input := native_input_sample(self, host, {"confirm":KEY_ENTER,"cancel":KEY_X,
+        "right":KEY_RIGHT,"left":KEY_LEFT,"up":KEY_UP,"down":KEY_DOWN})
+    samples.append(input)
+    if not check(input.ready, "Uncovered input with Cancel distinct from Menu and no held keys"): return
+    if case_name == "reader-battle-failure":
+        await battle_failure_reader()
+    else:
+        await source_choice_reader()
+
+func source_choice_reader() -> void:
+    if not await wait_for(func(s): return s.get("canWaitAtInput", false), "Map 3 approach"): return
+    var initial := sample("source-approach")
+    if not check(initial.map == "map-3" and not initial.flags.any(func(flag): return int(flag) in [89,603]),
+            "Same-map approach before messenger and answer flags"): return
+    if not await tap(KEY_UP): return
+    if not await read_messenger(): return
+    if not await wait_for(func(s): return s.get("choice") != null and int(s.choice.Work.Phase) == 2,
+            "Source choice held release"): return
+    var held := sample("source-held")
+    if not check(held.gameplayHeld and held.choice.Work.Yes and not held.canWaitForChoice,
+            "Held reading Confirm leaves the source choice unanswered"): return
+    await frames(4)
+    if not check(state().token == held.token and not state().canWaitForChoice, "Held Confirm preserves the wait token"): return
+    key_event(KEY_ENTER, false)
+    if not await wait_for(func(s): return s.canWaitForChoice and not s.choiceRequiresRelease, "Source choice input after release"): return
+    var choice := sample("source-ready")
+    if not check(choice.token == held.token and choice.dialogue == held.dialogue and choice.flags == held.flags
+            and choice.dialoguePanel.choicesVisible, "Releasing the reading gesture admits a fresh answer on the same question"): return
+    if not choice_layout("source-choice-1080"): return
+    var accept := case_name == "reader-source-yes"
+    if accept:
+        root.size = Vector2i(3800,2100)
+        await process_frame
+        var resized := native_reading_sample(self, "source-resize-first-frame")
+        samples.append(resized)
+        if not check(resized.valid and resized.focused and resized.client == [3800,2100], "Real near-4K resize with choice open"): return
+        var after := sample("source-resized")
+        if not check(after.sessionId == choice.sessionId and after.token == choice.token and after.dialogue == choice.dialogue
+                and after.flags == choice.flags and after.canWaitForChoice, "Resize preserves the ready source choice"): return
+        if not choice_layout("source-choice-resize"): return
+    if not await tap(KEY_RIGHT): return
+    if not check(not state().choice.Work.Yes and state().token == choice.token, "Right selects No on the same source wait"): return
+    if not choice_layout("source-no-selected"): return
+    if not await tap(KEY_LEFT): return
+    if not check(state().choice.Work.Yes and state().token == choice.token, "Left restores Yes without answering"): return
+    if not await tap(KEY_ENTER if accept else KEY_X): return
+    var next_text := 535 if accept else 532
+    if not await wait_for(func(s): return s.textId != null and int(s.textId) == next_text and s.canWaitForText,
+            "Branch to the next source reading"): return
+    var branch := sample("source-choice-branch")
+    if not check(branch.sessionId == initial.sessionId and branch.choice == null and not branch.dialoguePanel.choicesVisible
+            and branch.flags.any(func(flag): return int(flag) == 89) == accept,
+            "Fresh input takes the expected source branch and clears the choice"): return
+    await reader_quit()
+
+func read_messenger() -> bool:
+    var deadline := Time.get_ticks_msec() + 55000
+    var previous_text := -1
+    while Time.get_ticks_msec() < deadline:
+        if not await focus(): return false
+        var s := state()
+        if not check(s.failure == null, "Messenger route remains healthy"): return false
+        if s.visibleCharacters >= 0 and s.visibleCharacters < s.totalCharacters:
+            if not await tap(KEY_ENTER): return false
+        elif s.canWaitForText or (s.get("w1") != null and s.w1.AtInput):
+            var id := int(s.textId) if s.textId != null else -1
+            if id != previous_text:
+                sample("source-reading-" + str(id))
+                previous_text = id
+            if id == 531:
+                key_event(KEY_ENTER, true)
+                return true
+            if not await tap(KEY_ENTER): return false
+        else: await process_frame
+    return fail("Messenger did not reach text 531")
+
+func battle_failure_reader() -> void:
+    var battle := host.get_node_or_null("BattleSessionView")
+    if not check(battle != null and battle.is_visible_in_tree(), "Production battle owns the stopped session"): return
+    if not await wait_for(func(s): return s.story.kind == "DialogueWait" and s.story.presented,
+            "Admitted battle reading before region fault"): return
+    var pending := state()
+    if not check(not pending.feedbackVisible and int(pending.round) == 0, "Mounted healthy battle awaits region text"): return
+    samples.append({"label":"battle-region-pending","state":battle_failure_state(pending),"story":pending.story})
+    if not await tap(KEY_ENTER): return
+    await frames(4)
+    var stopped := state()
+    if not check(view == battle and stopped.sessionId == pending.sessionId and stopped.failure == "battle-program-instruction" and stopped.stopReason == "Unsupported"
+            and stopped.feedbackVisible and not stopped.menu.visible and not stopped.hudPanel.visible,
+            "Reached global battle failure outside command menus and auxiliary readers"): return
+    var panel := battle.get_node_or_null("BattleUi/Content/BattleFeedback") as Control
+    var body := panel.get_node_or_null("Help") as Label if panel != null else null
+    if not check(panel != null and body != null and panel.is_visible_in_tree(), "Active battle feedback label"): return
+    var pane := panel.get_global_rect()
+    var glyphs := reading_glyphs(body,36,pane)
+    samples.append({"label":"global-battle-failure","pane":pane,"body":glyphs,"state":battle_failure_state(stopped)})
+    if not check(root.get_visible_rect().encloses(pane) and glyphs.fits and stopped.failure in body.text,
+            "36-unit failure diagnostic with complete glyphs inside its frame"): return
+    for code in [KEY_ENTER, KEY_X, KEY_RIGHT]:
+        if not await tap(code): return
+    var after := state()
+    samples.append({"label":"global-battle-failure-after-input","state":battle_failure_state(after)})
+    if not check(battle_failure_state(after) == battle_failure_state(stopped) and not after.menu.visible,
+            "Confirm, Cancel and direction cannot advance the stopped battle"): return
+    await reader_quit()
+
+func battle_failure_state(s: Dictionary) -> Dictionary:
+    var snapshot := {}
+    for key in ["sessionId","revision","observationSequence","stopReason","failure","failureKind","feedbackVisible",
+            "feedback","round","queueCursor","selection","regionFlags","storyFlags"]:
+        snapshot[key] = s[key]
+    return snapshot
 
 func stopped_reader() -> void:
     await frames(8)
