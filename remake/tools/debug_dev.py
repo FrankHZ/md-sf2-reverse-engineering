@@ -10,6 +10,12 @@ import sys
 from pathlib import Path
 
 
+def resolution(value: str) -> str:
+    if re.fullmatch(r"[1-9][0-9]*x[1-9][0-9]*", value) is None:
+        raise argparse.ArgumentTypeError("resolution must be positive WIDTHxHEIGHT")
+    return value
+
+
 def launch_environment(args):
     environment = os.environ.copy()
     if (
@@ -79,6 +85,12 @@ def main():
     )
     parser.add_argument(
         "--foreground", action="store_true", help="show the game for visual/input review"
+    )
+    parser.add_argument(
+        "--resolution",
+        type=resolution,
+        default="1920x1080",
+        help="client resolution WIDTHxHEIGHT (default: 1920x1080)",
     )
     parser.add_argument("--selection", type=Path, help="use exactly this four-role media selection")
     parser.add_argument("--shared-root", type=Path, help="root for shared-relative media roles")
@@ -178,7 +190,7 @@ def main():
         SF2_SAVE_ROOT=str(save_root),
         SF2_SAVE_NAMESPACE="debug-dev",
     )
-    command = [executable, "--path", str(root / "game"), "--resolution", "1920x1080"]
+    command = [executable, "--path", str(root / "game"), "--resolution", args.resolution]
     if not args.audio:
         command.extend(("--audio-driver", "Dummy"))
     if args.movie:

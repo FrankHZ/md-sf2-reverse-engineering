@@ -73,6 +73,8 @@ public sealed partial class GameRoot
             case ["observe", "audio"]: data = ReadAudioObservationJson(); break;
             case ["observe", "scene"]: data = _session is not null && SessionPresentationOwner.IsBattle(_session.Current)
                     ? _battle?.ReadSceneObservationJson() : null; break;
+            case ["observe", "terrain"]: data = _session is not null && SessionPresentationOwner.IsBattle(_session.Current)
+                    ? _battle?.ReadTerrainObservationJson() : null; break;
             case ["observe", "settings"]: data = _settings?.ReadSettingsObservationJson(); break;
             case ["observe", "slots"]: data = _slots?.ReadSaveObservationJson(); break;
             case ["observe", "name"]: data = _nameEntry?.ReadNameObservationJson(); break;

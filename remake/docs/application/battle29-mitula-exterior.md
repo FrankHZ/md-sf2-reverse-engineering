@@ -57,9 +57,10 @@ storage admission. Another authored test checks precedence when a flag copy and 
 share a cell. The application and adapter compile using the existing package shapes. The actual
 Map0 field and Battle29 board admit the same rear profile; the native field observation reports
 B x at 1/16 tracking, autonomous B y, and `Scrolling=false` while the rear axis advances.
-**Unknown:** original hardware equivalence and direct pixel-level observation of the two animation
-phases or rear wrap. The published Tristan pair remains the accepted campaign boundary until
-independent review and formal paired selection.
+**Unknown:** original hardware equivalence and pixel-level fidelity. The running remake's actual
+draw/source/frame projection across both animation phases and rear wrap is recorded below. The
+published Tristan pair remains the accepted campaign boundary until independent review and formal
+paired selection.
 
 ## Current private implementation and bounded evidence
 
@@ -89,7 +90,7 @@ the other 14 enemies remain alive, and the formal victory returns to Map0. Contr
 natural-origin setup and the one-HP enemy precondition only make the established persistence and
 outcome gates finite; the capture/restore and action rules are not weakened.
 
-**Confirmed (six retained native starts, not a completed acceptance sample):** a partial first start
+**Confirmed (nine bounded native starts, pending independent acceptance):** a partial first start
 observed the real first scene before its launcher lifetime ended. A full start reached Battle29
 Movement with all 15 enemy slots. A controlled auto-victory followed the formal result path back
 to Map0(14,30), with F479/F529 and without F429. Another start executed the door, delivered the
@@ -101,13 +102,27 @@ returned to ordinary field input. Actual audio receipts show shrine command40/ti
 command34/timer `$BD`, and command40 restart, with loop [1,351,199, 2,701,662), no delivery skip and
 no audio error. No screenshot or player/maintenance save was used.
 
-These observations do not establish a natural combat kill of the Dark Knight, product-host Save
-followed by a process-cold Continue from Battle29 or the settled field, native visible effects for
-a post-Continue attack, native draw/source/frame state across both animation phases and rear wrap,
-near-4K framing, pixel-level fidelity, or normal access to the chest. Those remain **Unknown** and
-are not replaced by the controlled victory or managed persistence seam. The six starts above are
-retained evidence and failures for independent review, not main-gate acceptance of the incomplete
-product checks.
+Starts 7–9 close the two product persistence edges without describing the controlled setup as a
+natural playthrough. Start 7 admitted a reader/restorer-validated NewGame-origin Battle29 Movement
+seed with the Dark Knight at one HP, then the product host published a 49,698-byte battle save
+(`ED6C9F...7295E`) and exited. Start 8 cold-loaded that exact publication, accepted Chester's
+ordinary adjacent physical attack, and mounted the actual scene with Dark Knight body3/palette2.
+The one-point hit killed enemy0 while the other 14 enemies remained alive; the ordinary result path
+returned to settled Map0(14,30). Before the attack, the mounted board reported its real 1920×1080
+draw/source/frame projection at phases 0 and 1, including animated block44/word370 selecting two
+textures, and BackgroundLow crossed source row63→0 under the normal runtime clock. The product host
+then published a 15,198-byte field save (`03FECB...E9AE`) and exited. Start 9 cold-loaded that exact
+field publication; flags, population source, 30 party records, gold, item custody, party lists,
+logical area and all sixteen normalized layout chunks matched the pre-save field state. An ordinary
+South input moved (14,30)→(14,31), empty Search exposed `FieldSearchWait` with texts423/412, and the
+field returned to ordinary input before a normal Save and Quit.
+
+The requested 3840×2160 start did not yield a near-4K client: the hidden host reported 1600×900 and
+the legal internal board viewport remained 1920×1080. Near-4K framing therefore remains **Unknown**;
+the failed request is retained rather than replaced by a tenth start. A natural unmodified full
+combat route to the leader kill, pixel-level fidelity and normal chest access also remain Unknown.
+All nine starts, including failures, remain evidence for independent review rather than main-gate
+acceptance.
 
 ## Admission, population and bounded routes
 
@@ -356,19 +371,14 @@ No selection or publication writes belong to the implementation writer.
    round-trips through the current battle-save wire before an ordinary controlled leader attack and
    formal result. Existing generic behavior tests continue to own paid loss/retreat, Source AI
    legality, busy-save rejection and persistence schema; this slice does not duplicate them.
-3. **Focused native correction.** The six existing starts remain preliminary receipts, including the
-   retained invalid chest start. The minimum missing product closure is three process starts because
-   it contains two independent host Save → process termination → cold Continue edges and there is no
-   prior host-written Battle29 save: start 7 loads a managed-valid one-HP-leader seed and uses the
-   product host to publish a battle save; start 8 cold-loads that exact publication, observes the
-   ordinary attack/scene/leader death with the other 14 enemies alive, reaches the settled field and
-   publishes a field save; start 9 cold-loads that exact field publication, then performs movement
-   and Search. In start 8, sample the mounted board's actual draw/source/frame state at animation
-   phases 0 and 16 and immediately before/after the packed rear-row wrap, then collect the field
-   projection at the standard 1920×1080 viewport. A near-4K native sample needs either an explicitly
-   authorized launcher resolution input or an independent main-gate run because the maintained
-   background launcher currently fixes 1920×1080. Starts 7–9 and any launcher decision remain
-   unallocated; no worker native launch proceeds until the main gate transfers the slot and budget.
+3. **Focused native correction.** The six earlier starts remain preliminary receipts, including the
+   retained invalid chest start. Authorized starts 7–9 completed both product Save → process exit →
+   cold Continue edges, the controlled ordinary leader attack and scene, the other-14-enemies-live
+   check, settled field publication, field-state comparison, movement and Search. Start 8 also
+   sampled actual mounted-board draw/source/frame state at both runtime phases and across packed
+   rear-row wrap. The authorized resolution option preserved the 1920×1080 default and rejected
+   invalid dimensions, but the 3840×2160 request produced only a 1600×900 client with the same
+   1920×1080 internal viewport, so it is a retained negative result rather than a near-4K pass.
 4. **Review and later selection.** Keep compact failed and successful receipts. On the frozen exact
    head run dependency-selected gates and hand off for independent review. Formal publication uses
    the final paired candidate and exact role resolution, verifies the real consumer after scratch
@@ -383,10 +393,9 @@ conservatively counted lane output including builds and two candidates and 64 Mi
 external saves/receipts, with 140 MiB independent allocation headroom for later publication.
 The predecessor readers peaked at about 1.42 GiB; producer/managed work keeps the 2 GiB process
 budget and native work keeps the 3 GiB process budget, with resource-heavy stages serialized.
-Six native starts have been consumed. The original two reserve starts are unallocated and are
-insufficient for both required cold-Continue edges; the focused correction above requests one
-additional start rather than hiding either edge. Evidence collection uses actions/states and compact
-receipt points.
+Nine native starts have been consumed, reaching the authorized hard ceiling. Evidence collection
+used actions/states and compact receipt points; no tenth start is authorized or needed to replace
+the retained near-4K failure.
 
 ## Reproduction and remaining limits
 
@@ -411,13 +420,16 @@ The producer rejects an existing output, verifies registered identities and enfo
 native-call boundaries above. Admission uses the actual content reader and `GameSession`, not a
 producer self-test. Native reproduction points `SF2_PRIVATE_EXPLORATION_CONTENT`,
 `SF2_PRIVATE_BATTLE_SCENE_CONTENT` and `SF2_DISPLAY_CATALOG` at the isolated candidate and launches
-`remake/tools/debug_dev.py --campaign-field` on port 42545 with a fresh external run directory.
+`remake/tools/debug_dev.py --campaign-field` or `--save <publication>` on port 42545 with a fresh
+external run directory.
+The background launcher accepts `--resolution WIDTHxHEIGHT` (default 1920×1080). At a battle input,
+`observe terrain` returns the existing mounted `BattleMapViewport.ReadTerrainJson()` draw/source/frame
+state through the same opt-in localhost debug boundary as `observe scene`; it does not advance time or
+alter the session.
 No screenshot is part of acceptance. Exact-head planning and selected CI cover the tracked change.
 
 **Unknown:** natural original timing and reach, a normal route to the chest, whether an unusual
-first-active victory placement makes a reachable chest approach, exact VDP/audio fidelity, true
-native leader-kill presentation with other enemies alive, product-host Save followed by cold
-Continue from Battle29 and the field, post-Continue native action effects, actual draw/source/frame
-state across both animation phases and rear wrap, near-4K framing, pixel-level fidelity, and every
-possible party/alias state. Historical comparison failures and prior slices' acceptance remain
-distinct.
+first-active victory placement makes a reachable chest approach, exact VDP/audio fidelity, a
+natural unmodified full-combat route to the leader kill, near-4K framing, pixel-level fidelity, and
+every possible party/alias state. Historical comparison failures and prior slices' acceptance
+remain distinct.
