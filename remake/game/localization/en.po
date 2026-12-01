@@ -665,6 +665,9 @@ msgstr "Fairy Woods"
 msgid "slot.place.tactical-base"
 msgstr "Tactical base"
 
+msgid "slot.place.mitula-shrine-exterior"
+msgstr "Mitula Shrine exterior"
+
 msgid "slot.place.road-to-yeel"
 msgstr "Road to Yeel"
 

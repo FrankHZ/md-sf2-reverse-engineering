@@ -160,9 +160,7 @@ def campaign_selection(selection: Path | None = None) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def campaign_ally_visuals(
-    battle, read, stats_table, members, carried_shops=()
-):
+def campaign_ally_visuals(battle, read, stats_table, members, carried_shops=()):
     # First encounter following access to Granseal, Galam, New Granseal, Ribble, Polca, Bedoe.
     shop_entry = (2, 5, 9, 10, 12, 13)
     cursor = stats_table["list_ShopInventories"]
@@ -203,17 +201,27 @@ def battle_scene_backdrops(read, battle: int) -> tuple[int, tuple[int, ...]]:
 
 
 def build(
-    rom_path: Path, upstream: Path, output: Path, battle: int = 1, selection: Path | None = None,
+    rom_path: Path,
+    upstream: Path,
+    output: Path,
+    battle: int = 1,
+    selection: Path | None = None,
     scratch_root: Path | None = None,
 ) -> dict:
-    if battle not in (*range(1, 29), 44):
+    if battle not in (*range(1, 30), 44):
         raise ValueError("unsupported battle-scene selection")
     root = repo_path("")
     output = output.resolve()
     writable = scratch_root.resolve() if scratch_root is not None else root / "local"
-    if (not output.is_relative_to(writable) or output == writable or output.exists()
-            or output.is_relative_to(upstream.resolve()) or output == rom_path.resolve()
-            or selection is not None and output == selection.resolve()):
+    if (
+        not output.is_relative_to(writable)
+        or output == writable
+        or output.exists()
+        or output.is_relative_to(upstream.resolve())
+        or output == rom_path.resolve()
+        or selection is not None
+        and output == selection.resolve()
+    ):
         raise ValueError("output must be a new worktree-local ignored directory")
     if output.is_relative_to(root):
         ignored = subprocess.run(
@@ -518,7 +526,8 @@ def build(
         )
         if side == "ally":
             actor_rows[-1]["members"] = [
-                member for (member, _), (_, sprite, palette_index, _) in bindings.items()
+                member
+                for (member, _), (_, sprite, palette_index, _) in bindings.items()
                 if (sprite, palette_index) == (index, pal_index)
             ]
 
@@ -753,6 +762,7 @@ def add_field_death(
             "battle-26",
             "battle-27",
             "battle-28",
+            "battle-29",
             "battle-44",
         )
         or "fieldDeath" in scene
@@ -805,8 +815,9 @@ def add_field_death(
         "battle-24",
         "battle-25",
         "battle-26",
-            "battle-27",
-            "battle-28",
+        "battle-27",
+        "battle-28",
+        "battle-29",
         "battle-44",
     ):
         battle = int(scene["encounter"].split("-")[1])
@@ -925,7 +936,7 @@ if __name__ == "__main__":
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--battle", type=int, choices=(*range(1, 29), 44), default=1)
+    parser.add_argument("--battle", type=int, choices=(*range(1, 30), 44), default=1)
     parser.add_argument(
         "--field-death-base",
         type=Path,

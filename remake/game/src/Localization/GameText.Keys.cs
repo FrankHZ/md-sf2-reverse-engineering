@@ -529,6 +529,7 @@ internal static partial class GameText
         ["slot.place.outside-elven-village"] = 0,
         ["slot.place.fairy-woods"] = 0,
         ["slot.place.tactical-base"] = 0,
+        ["slot.place.mitula-shrine-exterior"] = 0,
         ["slot.place.road-to-yeel"] = 0,
         ["slot.place.galam-castle"] = 0,
         ["slot.place.road-to-granseal"] = 0,

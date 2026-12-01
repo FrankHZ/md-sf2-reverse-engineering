@@ -1,7 +1,7 @@
-# Battle29 and Mitula shrine exterior preflight
+# Battle29 and Mitula shrine exterior
 
 [Issue #2545](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2545) ·
-[Phase A assignment](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2545#issuecomment-7293229015) ·
+[Phase B assignment](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2545#issuecomment-7294746759) ·
 [Campaign scope](remaining-campaign-risk-baseline.md)
 
 ## Agreement and evidence
@@ -14,7 +14,8 @@ door scene, players should be able to walk and Search, attempt either northern e
 a localized boundary message, or leave by either southern exit and continue into the caves.
 Map1, Battle30, Taya, rain-state Tristan/Skreech, overworld Wing
 [#2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542), new UI and new HD art
-remain outside this slice. Phase B needs a separate dispatch after acceptance of this preflight.
+remain outside this slice. The implementation is a private successor package; publication and
+formal media-role selection remain separate main-gate work.
 
 **Confirmed:** the [accepted Tristan pair](tristan-first-visit-and-caves.md#formal-selected-pair)
 at `523238d36e2d41f1748516939d00f7d3ee47c7b5` resolves `tristan-v1`,
@@ -32,9 +33,10 @@ The original owners hold [cave admission](../../../docs/research/chapters/northe
 [initialization](../../../docs/research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md),
 [activation](../../../docs/research/chapters/northern-travel-mitula/battle29-activation-and-first-turn-dispatch.md)
 and [outcome and door behavior](../../../docs/research/chapters/northern-travel-mitula/battle29-outcomes-and-shrine-exterior-route.md).
-Their then-current remake surveys predate several consumers used below. **Unknown:** original
-natural reach, interrupted hardware sequences, exact visuals/audio, and actual candidate admission
-or execution. The source and in-memory checks below leave those boundaries open.
+Their then-current remake surveys predate several consumers used below. Original natural reach,
+interrupted hardware sequences and exact hardware visuals/audio remain **Unknown**. The current
+candidate admission and the bounded managed/native execution described below are **Confirmed**;
+they do not close those original-hardware questions.
 
 ## Engine support
 
@@ -52,10 +54,51 @@ existing reaction logic.
 
 **Confirmed:** an authored test exercises rear-axis step, wrap, finite camera wait and packed
 storage admission. Another authored test checks precedence when a flag copy and opened chest
-share a cell. The application and adapter compile using the existing package shapes.
-**Unknown:** original hardware equivalence, visual observations of the new rear projection, and
-the encounter, content package, route, story and persistence acceptance described below.
-The published Tristan pair remains the accepted campaign boundary.
+share a cell. The application and adapter compile using the existing package shapes. The actual
+Map0 field and Battle29 board admit the same rear profile; the native field observation reports
+B x at 1/16 tracking, autonomous B y, and `Scrolling=false` while the rear axis advances.
+**Unknown:** original hardware equivalence and direct pixel-level observation of the two animation
+phases or rear wrap. The published Tristan pair remains the accepted campaign boundary until
+independent review and formal paired selection.
+
+## Current private implementation and bounded evidence
+
+The private producer mounts Map0, Battle29, Map35 route rows 10/11, seven new programs, 42 source
+dialogue rows, two enemy names, one authored bilingual boundary row, animation 46 and prepared
+music command 40 onto the selected Tristan package. It preserves the selected opening/entry and
+all predecessor maps, setups, services, programs and scene-bank entries outside those explicit
+mutations. The resulting candidate contains 60 maps, 29 numbered encounter rows plus the separate
+Battle01 root, 2,509 texts, 211 names and no newly reached native-call program. `world.json` is
+115,866,317 bytes, `world.zh-CN.json` is 250,092 bytes, `main-scenes.json` is 6,977,650 bytes, and
+the complete candidate is 425,412,270 bytes. These remain below the 122 MiB world, 256 KiB
+catalog, 8 MiB scene and 450 MiB candidate limits.
+
+**Confirmed (managed actual consumers):** the production reader admits the real package and all
+15 source enemy slots in order. `GameSession` executes the complete 148-instruction first scene,
+reaches Battle29 Movement with 15 initialized enemy actors, applies the Dark Knight 3/2 body and
+the 1/4 150% critical, 1/32 double, 1/16 counter profile, and writes F479. A controlled formal
+victory returns to Map0(14,30), writes F529, clears F429, follows the legal door route, executes
+the 222-instruction door body, sets F801/F840, delivers boundary text 60005, returns south, and
+round-trips a settled natural-origin field snapshot with identical working layout and story flags.
+The first ordinary South input after restore succeeds. Controlled natural-origin setup is used
+only to make the established persistence gate legal; the capture/restore rules are not weakened.
+
+**Confirmed (six bounded native starts, including retained failures):** a partial first start
+observed the real first scene before its launcher lifetime ended. A full start reached Battle29
+Movement with all 15 enemy slots. A controlled auto-victory followed the formal result path back
+to Map0(14,30), with F479/F529 and without F429. Another start executed the door, delivered the
+northern boundary, and followed the legal reverse route to Map35(15,23). A deliberately invalid
+chest-adjacent start was rejected as `map-entry-position`, matching the finite collision result
+rather than proving item acquisition. The final start performed legal empty Search at Map0(14,13):
+it exposed `FieldSearchWait` with text 423/412, preserved F529/F801/F840 without writing F179, and
+returned to ordinary field input. Actual audio receipts show shrine command40/timer `$C5`, battle
+command34/timer `$BD`, and command40 restart, with loop [1,351,199, 2,701,662), no delivery skip and
+no audio error. No screenshot or player/maintenance save was used.
+
+These observations do not establish a natural combat kill of the Dark Knight, a cold product
+Continue from an actual player battle/field save, visible effects for a post-Continue attack,
+pixel-level animation/rear-wrap fidelity, or normal access to the chest. Those remain **Unknown**
+and are not replaced by the controlled victory or persistence seam.
 
 ## Admission, population and bounded routes
 
@@ -182,18 +225,15 @@ equipment/stat refresh, poison, silence, reactions, and drop/kill/XP policy have
 consumers exercised on previous admitted battles. A rank being available in a spell book
 does not imply the AI will choose it from every legal position.
 
-**Confirmed gaps:** [encounter writer](../../../src/sf2tool/remake_exploration_battles.py) and
-[scene writer](../../../src/sf2tool/remake_battle_scene_content.py), including the field-death
-selection, exclude 29. [Encounter pin](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs)
-lacks its row. [BattleSceneContentReader](../../src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs)
-lacks Dark Knight3/2; the other five pairs are admitted. The ROM table at `$1F914` verifies all
-six. [PrivateBattleActionBindings](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs)
-does not map the Dark Knight prowess expression
-`CRITICAL150_1IN4|DOUBLE_1IN32|COUNTER_1IN16`; the existing Monk variant uses 1/16 double.
-Add one finite binding and one exact profile to the current physical rule owner.
-The other five source profiles and the declared move/spell/item expressions already have readers.
-No checked source operand justifies a shared AI expansion. Managed preflight still needs to exercise
-each commandset and the six initialized profiles with actual rules.
+**Confirmed:** the encounter and scene writers now include 29, including field-death selection;
+the encounter reader pins the exact generated rows, and the scene reader admits Dark Knight3/2.
+The physical binding maps only the witnessed
+`CRITICAL150_1IN4|DOUBLE_1IN32|COUNTER_1IN16` expression to one exact existing-rule profile.
+The other five source profiles and the declared move/spell/item expressions continue through
+their existing readers. No shared AI expansion was needed. The actual package reader and
+`GameSession` initialization exercise all six definitions over all 15 enemy slots; representative
+Leader, Attacker and Healer legality remains owned by the existing Source AI behavior tests rather
+than a replay of every possible decision.
 
 **Confirmed:** Battle29 has no neutral roster, no enemy-drop row, no half-EXP rule, and
 `enemyleaderpresence` selects -1. Field-death and result cleanup must distinguish the 15 admitted
@@ -261,16 +301,16 @@ or reason to change a save format.
 | Music and SFX | The new cue is shrine music40; prepared looping command40/timer `$C5` WAV is 10,806,692 bytes and includes valid loop metadata. Reuse the current prepared mount and select it explicitly so the generic shrine→34 fallback cannot replace it. Battle Theme1 command34, warp89 (PSG noise), and dialogue72–74 (PSG tone3) have current bindings; fade-out `$FD` is control, not a sound bank. Verify real requested timer versus bound variant, fade/restart, migration from shrine→battle→shrine, and same-slot replacement on actual text. A source cue and prepared WAV do not establish playback or hearing fidelity. |
 | EN / zh-CN | All 42 original IDs2718–2759 match registered translation sources and are absent from the selected zh-CN catalog. 423/412 and defeat363 are present; escape source274/275 also match the registered corpus and are absent from the selected field catalog. Determine their effective scope through the actual retreat panels (existing localized semantic UI versus source-raw replay) and append the pair only if the changed consumer requires it. Add the two missing enemy names21/22, retain20/46/72/82, item16 and ally names0/7, and check leader and NAME7 dynamic substitutions in both locales with an actual custom name. Add one deliberate bilingual doorstep notice using an unoccupied authored ID. Preserve every old catalog row/order and the separate opening/entry pair. |
 
-## Proposed Phase B ownership and staged acceptance
+## Phase B ownership and acceptance boundary
 
-Prefer one private successor based on the formal Tristan pair. Leave old media and all old world
+The implementation produces one private successor based on the formal Tristan pair. It leaves old media and all old world
 rows byte-for-byte when transport permits, and compare decoded rows when the world container
 changes. The expected mutations of predecessor rows are limited to Map35 warp rows10/11.
 Keep a single selected gameplay/display pair for later independent release; rollback selects
 both Tristan roles with their unchanged opening/entry and matching metadata. An exterior or
 Battle29 slot needs the new pair.
 
-| Exact proposed write path | Responsibility |
+| Exact write path | Responsibility |
 | --- | --- |
 | `remake/docs/application/battle29-mitula-exterior.md` | Acceptance, fresh command, verified limits and eventual publication readback. |
 | `src/sf2tool/remake_battle29_content.py` | One new bounded mount of the registered inputs, Map0, battle, Map35 rows and catalog closure. Reuse existing route, map, scene/animation and prepared audio helpers. |
@@ -286,44 +326,35 @@ Battle29 slot needs the new pair.
 | `remake/game/src/Battles/BattleMapViewport.cs` and `remake/game/src/Battles/BattlefieldTerrain.cs` | Same motion profile and initial working layout on battle projection, preserving board tracking and existing target-following aperture. |
 | `remake/tests/Sf2.Remake.Engine.Tests/Battle29RulesTests.cs` | Small behavior cases for the actual rule additions and regressions at engine boundaries; use actual consumer commands for the complete selected content. |
 
-Two follow-on path decisions should be settled before allocating the Phase B writer. For the
-working-layout path, reserve `remake/src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs`
-only if needed to share flag-then-chest initialization with the adapter; it already owns the field
-ordering. No write to battle Search, core AI, outcome, schema or save structure is currently
-justified. For player-facing slot names, current Map0 and battle-29 would both return the generic
-unknown place. To apply the accepted #2477 natural-landmark behavior through existing controls,
-include `remake/game/src/Localization/SaveLocationNames.cs`,
+The working-layout implementation reuses the existing field ordering and shares only its
+flag-then-chest initialization; it does not add a second layout authority. No write to battle
+Search, core AI, outcome, schema or save structure was required. Player-facing Map0 and battle-29
+slot names use one existing-style exterior landmark through
+`remake/game/src/Localization/SaveLocationNames.cs`,
 `remake/game/src/Localization/GameText.Keys.cs`, `remake/game/localization/en.po`, and
-`remake/game/localization/zh_CN.po` for one existing-style exterior key. Serialize ownership of
-the producer registry, scene and projection owners, and locale keys against other topics.
+`remake/game/localization/zh_CN.po`. Serialize ownership of the producer registry, scene and
+projection owners, and locale keys against other topics.
 No selection or publication writes belong to the implementation writer.
 
-1. **Private producer and actual managed preflight.** Produce encounter, scene, and the successor
-   once into a nonexistent directory with the registered source/import/ROM/retail/corpus inputs.
-   Actual `OpeningNewGameReader`, display reader, and `GameSession` should admit all 30 encounters,
-   all 60 maps, six enemy definitions over all 15 slots, map visuals and both languages. Make any
-   required final fresh run from the committed producer. Preserve the prior candidate and classify
-   exact changes before deciding what previous runtime receipts can still support.
-2. **Managed playability.** Drive both cave rows, both F429 entry conditions, F479/529 changes,
-   real Leader/Attacker/Healer decisions, region contact and true paid losses/retreats. Verify
-   outcome resource receipts, first moved victory seed, independent F801/F840 pairs, Search and
-   chest boundary, existing cave/town departures, and full v6/battle JSON capture/restore/recapture.
-   Check the before-field cutscene, sprite waits, door callback return, continuous view stepping,
-   and finite camera waits under ordinary/skip. Sample a protected save rejection while busy.
-3. **Focused native evidence.** Use a disposable current product start admitted in advance.
-   Group the runs by dependency: cave/before/first Movement and Battle Save; cold Battle Continue
-   with real movement/attack/visible effects; one true leader-win return with enemies still alive;
-   door, boundary, south return and field Save; cold field Continue with first successful step and
-   Search. Pair default/played intro and representative normal/skip checks without a full replay
-   matrix. Candidate projection checks read the actual two planes at standard and near-4K sizes,
-   rear wrap, both animation phases, battle-to-field handoff, English/Chinese and fallback body,
-   and actual audio starts/replacements. Use managed checks for independent loss/paid Wing/Egress
-   unless a specific visual or input discrepancy needs a native witness.
-4. **Review and later selection.** Keep compact failed and successful receipts. On the frozen
-   exact head run the affected planner gates, compare selected input closures and scoped CI,
-   and hand off for independent review. Formal publication uses the final paired candidate and
-   exact role resolution, verifies the resulting real consumer after scratch is unavailable,
-   and leaves a paired rollback. No phase here authorizes publishing ROM or private assets.
+1. **Private producer and actual managed preflight.** Encounter, scene and successor production use
+   registered read-only source/import/ROM/retail/corpus inputs and a previously nonexistent output.
+   The actual reader, display catalog and `GameSession` admit the 60-map/30-root encounter closure,
+   all 15 enemy slots, visuals and both locales. The final handoff requires a fresh output from the
+   committed producer and exact per-file comparison with the first candidate.
+2. **Managed playability.** Actual consumer checks own the complete intro, Battle29 initialization,
+   formal win return, door callback, boundary, south input, working-layout flag order and settled
+   field capture/restore. Existing generic behavior tests continue to own paid loss/retreat, Source
+   AI legality, busy-save rejection and persistence schema; this slice does not duplicate them.
+3. **Focused native evidence.** Six starts are the accepted bounded sample. They cover first scene,
+   first Movement, formal victory, field return, door, boundary, legal cave return, legal empty
+   Search, continuous rear-axis state and actual 40→34→40 audio. The invalid chest-adjacent start is
+   retained as a configuration failure. No seventh/eighth recovery start is justified merely to
+   replace the explicit Unknowns above with a broader replay matrix.
+4. **Review and later selection.** Keep compact failed and successful receipts. On the frozen exact
+   head run dependency-selected gates and hand off for independent review. Formal publication uses
+   the final paired candidate and exact role resolution, verifies the real consumer after scratch
+   is unavailable, and leaves a paired rollback. No phase here authorizes publishing ROM or private
+   assets.
 
 A single logical candidate should stay within 450 MiB from the 406,917,050-byte predecessor,
 plus an existing 10.81 MB WAV, one scene within 8 MiB, map animation and small encounter/catalog
@@ -331,32 +362,39 @@ differences. Keep world production below 122 MiB against the 128 MiB reader cap,
 256 KiB, and check actual closure sizes before any second fresh candidate. Allow 1.75 GiB
 conservatively counted lane output including builds and two candidates and 64 MiB disposable
 external saves/receipts, with 140 MiB independent allocation headroom for later publication.
-The predecessor readers peaked at about 1.42 GiB; plan 2 GiB per producer/managed process and
-3 GiB per native process, serial resource-heavy stages. Plan up to six ordinary native game
-starts and two explicit recovery starts, last only with the coordinator's accepted failure
-resolution. Freeze for reassessment if the first actual reader/board fails outside these
-owners, the fixture cannot reach its declared state, or any size, memory or launch bound is
-threatened. Evidence collection uses actions/states and compact receipt points.
+The predecessor readers peaked at about 1.42 GiB; producer/managed work keeps the 2 GiB process
+budget and native work keeps the 3 GiB process budget, with resource-heavy stages serialized.
+The six ordinary native starts are complete; the two reserved recovery starts were not used.
+Evidence collection uses actions/states and compact receipt points.
 
 ## Reproduction and remaining limits
 
 Load the checkout's `local/private-inputs.ps1` in the launching process. Run
-`uv run --locked sf2 rom verify`, verify the pinned upstream HEAD, resolve the four selection
-roles with `read_selection`, `debug_environment` and the Windows package's `inputs` with the
-configured shared root, then check real paths within canonical media. Use `checked_canonical`,
-`map_compiler`, `compile_routes` and `compile_maps` only in memory for Map0/35 and source
-slot29. Register the existing shared program sources and `cs_beforebattle.asm`. Repeat the
-door lowering with precisely the isolated operand substitution described above to expose
-following instructions without changing either source. For the asset/terrain checks, join the
-prepared Map0 layout/block index against canonical, decode the named Battle29 terrain range in
-memory, and resolve body/speech rows from the fixed ROM/source tables. For finite routes, use
-the active map area, original stair transition and collision predicates, stop on a matching
-zone/warp, and compare the six-word door rectangle before/after the explicit copy. These checks
-read the same finite data summarized in this owner without creating production content or a new
-maintained verifier. Exact-head planner and selected CI cover this documentation change.
+`uv run --locked sf2 rom verify`, verify the pinned upstream HEAD, and resolve the selected
+Tristan gameplay/catalog pair plus registered canonical, ROM, corpus, names, map library,
+prepared asset/audio roots and asset manifest. Build the encounter and scene into isolated
+directories, then run:
 
-**Unknown:** natural original timing and reach, a normal route to the chest, whether any
-unusual first-active victory placement makes a reachable chest approach, exact VDP/audio
-behavior, all changed live party/alias states, and observed product scene, result, saved-board,
-cold-visit, visual and first-use behavior. Phase A neither builds the candidate nor launches
-the runtime. Historical comparison failures and prior slices' acceptance remain distinct.
+```powershell
+uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_battle29_content `
+  --base <selected-tristan-package> --upstream <pinned-sf2disasm> `
+  --canonical <registered-canonical-map-export> --rom <registered-usa-rom> `
+  --encounter <battle29-encounter-output> --scene <battle29-scene-output> `
+  --catalog <selected-zh-cn-catalog> --corpus <registered-corpus> `
+  --names <registered-names> --output <new-output> `
+  --asset-root <selected-assets> --audio-root <prepared-audio> `
+  --map-library <registered-map-library> --asset-manifest <selected-asset-manifest>
+```
+
+The producer rejects an existing output, verifies registered identities and enforces the size and
+native-call boundaries above. Admission uses the actual content reader and `GameSession`, not a
+producer self-test. Native reproduction points `SF2_PRIVATE_EXPLORATION_CONTENT`,
+`SF2_PRIVATE_BATTLE_SCENE_CONTENT` and `SF2_DISPLAY_CATALOG` at the isolated candidate and launches
+`remake/tools/debug_dev.py --campaign-field` on port 42545 with a fresh external run directory.
+No screenshot is part of acceptance. Exact-head planning and selected CI cover the tracked change.
+
+**Unknown:** natural original timing and reach, a normal route to the chest, whether an unusual
+first-active victory placement makes a reachable chest approach, exact VDP/audio fidelity, true
+leader-kill presentation with other enemies alive, cold product Continue from actual battle/field
+saves, post-Continue action effects, pixel-level animation/rear-wrap behavior, and every possible
+party/alias state. Historical comparison failures and prior slices' acceptance remain distinct.
