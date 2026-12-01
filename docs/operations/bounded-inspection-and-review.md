@@ -46,6 +46,30 @@ estimates support design and total effort; explicit resource limits still constr
    explicitly; a budget or a smaller selection never turns an incomplete claim into PASS. Existing
    process-control, input-preservation and cleanup authority still applies.
 
+### Package growth and temporary copies
+
+For content delivery, distinguish the chapter's semantic additions, the complete logical package,
+and the temporary storage needed to reproduce it. Report added members and changed-member size
+deltas against the accepted predecessor. A rewritten monolithic file is not all new chapter data.
+When that file dominates growth or copying, inspect its fields and resource references before
+raising a cap; small source images do not justify repeated embedded banks or decoded audio.
+
+Budget a necessary pilot/fresh comparison pair as two bounded complete candidates, with explicit
+build/cache/staging headroom. Do not set the pair cap to the last measured total plus negligible
+slack. Keep package/admission limits separate from temporary workspace estimates. A larger scratch
+allowance neither accepts inefficient packaging nor authorizes another candidate or another run.
+
+Count logical bytes for portable package limits. Separately report unique file identities when
+hardlinks share immutable members; do not call this allocated disk space or claim deleting every
+logical copy will reclaim that total. Check concurrent consumers before cleanup. Keep the accepted
+predecessor, publication and required failure reproduction readable; release superseded derived
+candidates and regenerable build/cache outputs through the existing lifecycle, not permanent archives.
+Do not add a shared mutable cache, hash registry or new content system solely to improve this count.
+
+The [presentation owner](../../remake/docs/content/presentation-assets.md#campaign-package-storage)
+records the current packaging diagnosis and bounded reuse direction. Per-slice measured limits and
+exceptions belong in that slice's owner/dispatch, not universal constants in this runbook.
+
 ### Sampling, Events, and Writing
 
 These are defaults for future capture design, not permission to thin existing evidence or change
