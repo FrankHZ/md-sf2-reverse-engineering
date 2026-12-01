@@ -130,6 +130,104 @@ The final prison observer exited successfully with four ObjectDB warnings. The B
 case remained a static finding. [Native results and limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2101)
 [Current presentation rule](../godot/presentation.md#special-pose-dialogue-portraits-2070)
 
+## Field controls and Adventure records
+
+- **#1588 gameplay menu.** The prior host suite covers menu release, pause, close-edge, pointer
+  focus recovery, host/Save exclusion, the direct Party shortcut, disabled Search and Drop.
+  See the [versioned host record](host-verification-records.md#display-layer-system-menu-church--exploration-menu-observations)
+  for the legacy driver and failure history.
+- **#1764 field chrome (#1768).** On base `886cdcdb`, the 1080p context frame spanned x=240–1680,
+  the separate Adventure label ended at x=1888 and its Chinese glyphs at x=1777. Screen-only
+  containment had passed. The companion host Menu had rounded corners and its hover popup
+  resolved a different radius. The corrected Ribble observation contained the context and
+  Adventure hit area (x=1346–1666) and its Chinese caption (x=1457–1666). Actual clicks, a press
+  interrupted by resize, mapped Back, keyboard/pad changes, language Apply and 1440p exercised
+  the controls. Member and Item opened from Adventure and Back restored Item. The observation
+  recorded a 24-unit Member hint and the host Menu disabled under Member. Item identities used
+  the same 48×72 slot for both observed texture packs. The earlier original-only texture
+  assumption and a transient probe parse error were corrected. Some processes reported two to six
+  retained ObjectDB instances. Their owner remains **Unknown**. The exact controls recipe and
+  related discovery runs are preserved at the reviewed
+  [`87f3c3f4` candidate and #1768](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1768).
+  [Current field checks](../verification/field-programs.md#exploration-controls-and-adventure).
+
+## Field Member records
+
+- **#1788 member footer (#1791).** At `de45a086`, the actions and hint were separate children of
+  the member layer. At the `f0a2011e` candidate the actions were inside the fixed hint panel
+  and independent of its reading area. The connected 1080p English and zh-CN controlled visits
+  checked the seven-character wide name, current records and gold, mouse press/release and held
+  or invalid gestures, keyboard and injected pad, Member/Magic/Item and the direct Party return.
+  Equipment Back preserved the party. An earlier passing English run retained a two-instance
+  ObjectDB warning. The final two observations exited 0 with no warnings or errors, with warning
+  ownership **Unknown**. The historical recipe uses the Galam controlled start with the wide
+  test name, `SF2_FIELD_MENU_CASE=party-footer` and `SF2_INSPECTION_START`. That mode inherits
+  the call to `StartPreVoyageLocalizationObservation`, whose definition is excluded from
+  the current adapter build. Use the pinned host and input version for that recipe.
+  [Exact #1791 recipe at `f0a2011e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/f0a2011e6a905e233379c068a303f1a1243760d2/remake/docs/godot/field-and-shop.md#reproduce-the-bounded-observations) ·
+  [#1791 receipts and bounds](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1791).
+- **#2208 field input.** The 14-member `member-field` case used mapped pad and keyboard, rejected
+  a row drag out and back in, and opened Prepare at nonzero roster scroll. Back restored the
+  same actor and scroll. All four slots remained readable in the capacity case and Prepare
+  returned to the long worn/damaged item. The Map66 witness covered real Prepare and a
+  same-instance remount. A verbose Map66 exit retained the known Dummy-audio references.
+  [Shared native Member input observations](../godot/battle-ui-composition.md#native-member-input) ·
+  [Combined Member capacity and trade observations](../godot/field-and-shop.md#reproduce-four-slot-capacity-and-accounting).
+- **#2212 preview footer.** In the dedicated `--members` preview at 1600×900, English F5 showed
+  distinct reading, Prepare… and Close areas. The ellipsis was present in the mounted label.
+  Other long localized captions, physical devices and ordinary desktop comfort remain **Unknown**.
+  [Reviewed preview documentation at `638d96f7`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/638d96f76684d3316c8fe84873a43583186fb7e8/remake/docs/godot/ui-scene-review.md#4-party-inventory-and-preparation).
+
+[Current Field Member checks](../verification/field-programs.md#field-member-observation).
+
+## Prepare command records
+
+**Confirmed, bounded headless (#2071, #2123).** The Map16 English sample at 1920×1080 showed
+both Equip frames. Chinese at 1600×900 held the focused frame with Reduced Flash. Both samples
+covered the five mounted identities and localized captions, full hit rows, muted Use refusal
+with unchanged revision and resources, mapped pad, caption click, right-click Back to retained
+member/pane/slot and the distinct direct Adventure Magic and Item paths. The admitted authored
+case showed text-only commands. Its first run used a relative package path, exited 1 at
+`Deadline: authored field control` and emitted null observation reads. An absolute path and a
+mount check corrected the launch. Final English registered and authored logs were clean. Final
+zh-CN passed with exit 0 and retained two Dummy-audio objects in verbose shutdown. Intermittent
+ownership, desktop focus, human readability and physical controller input remain **Unknown**.
+
+[Exact #2123 recipe at candidate `9a8932cf`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/9a8932cfd8af5160d2a9f215a13a2d509cd76eb0/remake/docs/godot/field-and-shop.md#prepare-command-icons) ·
+[#2123 results and failed launch](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2123).
+The historical `prepare` case uses `SF2_PREPARE_START` with the registered #2035 Map16 return
+writer and published world of that candidate. It calls `StartPreVoyageLocalizationObservation`,
+whose definition is excluded from the current adapter build. The current `prepare-authored`
+case enters through ordinary authored startup.
+[Current Prepare check](../verification/field-programs.md#prepare-command-observation).
+
+**Confirmed, authored preview (#2217).** English F5 Prepare mounted all five commands, the
+numbered Practice Leaf slot and a recipient page. Back retained the selected slot, action,
+member, party and gold. Empty Magic returned to its own row. The reader wrapped above the fixed
+footer and the selected item distinguished itself from muted empty slots. The final native
+runs reported no engine or adapter errors. Art and connected recovery coverage come from the
+registered witnesses above. The F5/F6 trade preview remains a
+[combined record](../godot/ui-scene-review.md#f2-and-f5-sample-observation).
+
+## Field preparation and shop record
+
+**Confirmed, bounded native (#1687, #1691).** Field menu and persistent Member sheet, spell
+choices, fixed empty and duplicate slots, transfer with room and full-pack exchange, Equip
+cancellation, confirmed Drop, Search and return. Pointer, pad, keyboard and remapped confirmation,
+1080p/1440p/2160p list bounds and long reading with a fixed footer were covered. The connected
+Galam Shop observed its caller, funds and full-pack refusals, sale and purchase and subsequent
+movement. Original art and Chinese names used the selected private publication.
+
+The reviewed head `d5bedd64044eb8a6af18555b053ada57b1f83b35` passed final scoped observations.
+Completed discovery failures and exact receipts were retained by the original handoff. Two and
+four ObjectDB instances were reported on complete-world field/shop exits; cause **Unknown**.
+Passing results had no native ERROR. Human visual acceptance, physical input hardware,
+desktop focus/DPI/ultrawide, continuous Battles01–07-to-Map14 reach and unusual script, language
+or long-name combinations remain **Unknown** within this record. Controlled admission covers
+its named boundary. [#1691 handoff](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1691) ·
+[Reviewed mixed field/shop recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/d5bedd64044eb8a6af18555b053ada57b1f83b35/remake/docs/godot/field-and-shop.md#reproduce-the-bounded-observations) ·
+[Current field check](../verification/field-programs.md#field-preparation-input-and-transactions).
+
 ## Held movement through a source zone
 
 Historical `#1776` keyboard observation on pinned SF2DISASM

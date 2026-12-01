@@ -32,8 +32,8 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 | Opening, Title and Witch | [Opening](presentation.md#pre-title-opening) · [Title](presentation.md#title) · [Witch actions](presentation.md#witch-greeting-and-actions) · [Continue](presentation.md#witch-continue) | Implemented for admitted media and save callers. [Ordinary entry](../verification/host.md#ordinary-opening-title-and-witch) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | New Game setup | [Destination and name](presentation.md#destination-and-name) · [Final Start](presentation.md#final-start) · [Shared history](host-ui.md#numbered-save-history) | Implemented from Witch and admitted replacement entry. [Naming and write checks](../verification/host.md#new-game-name-and-final-start) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Shared story reader and choices | [Reading and pagination](presentation.md#reading-and-pagination) · [Yes/No](presentation.md#scripted-yesno-choice) · [Skip and handoff](presentation.md#scripted-skip-and-input-handoff) | Implemented for the named field, battle and entry callers. [Reading and choice checks](../verification/field-programs.md#dialogue-reflow-confirm-d1-pause-and-join-music) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
-| Field HUD → Adventure → Search reader | [Exploration and Search](#3-exploration-world-speech-choices-and-search) | F7 (`--field`) opens Adventure facing the sign. Select Search, read, dismiss and return to walking. | Keep the context cue and Adventure target inside the footer. Long Search text must leave a usable reading/return cue. |
-| Field Member → stats, spells and numbered Items; Prepare or direct Magic/Item | [Party and inventory](#4-party-inventory-and-preparation) · [Field composition](field-and-shop.md#current-composition) | F5 → Show Preparation (`--prepare`). Confirm Prepare… on Medic A, then Give / exchange → Practice Leaf → recipient. Back out to the same member. F5 Supplies (`--members`) shares F6 purchases and shows the unavailable Prepare outcome. Use [connected Map 16](field-and-shop.md#prepare-command-icons) for command art, populated Magic and direct Adventure entries. | Compare selection, grouped stats, four slot identities, costs, the recipient/exchange and read-before-commit states. Check the fixed footer after Back. |
+| Exploration and Adventure | [Field controls](field-and-shop.md#exploration-controls) · [Adventure commands](field-and-shop.md#adventure-command-list) · [Search](field-and-shop.md#field-search) | Implemented at admitted field input. [Field checks](../verification/field-programs.md#exploration-controls-and-adventure) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
+| Field Member and preparation | [Member entry](field-and-shop.md#field-member-entry) · [Prepare](field-and-shop.md#prepare-commands) · [Magic](field-and-shop.md#field-magic-levels-and-targets) · [Item operations](field-and-shop.md#field-item-operations) · [Slots and exchange](field-and-shop.md#field-item-slots-recipients-and-exchange) · [Confirmation and results](field-and-shop.md#preparation-confirmation-and-result) | Implemented for admitted party and content. [Member and preparation checks](../verification/field-programs.md#field-member-observation) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 | Church → service → quote/refusal/result; Record → Save | [Church](#5-church-services) | F3 (`--church`) opens the practice Church. Choose Raise for a quote, decline or pay and read the result; Promotion can show refusal. Use the [ordinary Church/Record route](#direct-reproduction) for Save and the [admitted promotion route](../application/church-promotion-design.md#playable-hero-and-reproduction) for an actual rite. | Keep priest and gold visible, then check member/condition/price and distinct choices. Record must hand off to one host page and return to the field. |
 | Shop → Buy, Sell, Repair or Deals → selection, quote and result | [Shop](#6-shop-stock-recipient-and-price-before-commitment) | F6 (`--shop`) talks to the faced merchant. Buy and switch directly to F5 to inspect the added item. Return to F6 and sell from its actual slot. For admitted [Repair](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction) and [Deals repurchase](field-and-shop.md#hassan-deals-and-cold-continue), use the connected inputs. | Keep the merchant and recipient pack readable. Compare exact price, gold, full-pack/funds refusals and the return from a canceled quote. |
 | Caravan → Join/Purge, Depot or Item | [Caravan pages](#caravan-service-pages) | F7 → Show Caravan (`--caravan`) restores the [registered Map26 approach](../../game/probes/previews/README.md#caravan-sample). Confirm to Talk. Join opens Peter's reserve entry. Item → Give and Depot → Retrieve open their own recipient pickers. | Distinguish active/reserve lists, numbered packs, ordered Depot rows and confirmation. Compare the transfer prompts with F6 Buy. Return from a subpage to its caller and from the root through the service dialogue to the field. |
@@ -110,12 +110,9 @@ mounted `ExplorationSessionView.ReadObservationJson` and native log.
   showed separate question, choice and help regions and a clear focus marker. The first
   choice observation failed with `presentation-unavailable` at the choice window's open
   sound. The sample now supplies command 65 using the existing authored clip.
-- **Confirmed, F5.** English Prepare mounted five commands, the numbered Practice Leaf
-  row and the recipient page. Back preserved the item slot, command focus, member, party
-  and gold. The empty Magic page also returned to its command. The item description
-  wrapped above the fixed footer, with the selected item legible against muted empty
-  slots. F6 opened a separate shop session. A purchase stayed in that session across
-  F5 Supplies and F7, and a repeated F5 reset to the original shop party.
+- [Authored F5 Prepare observations](../evidence/field-program-verification-records.md#prepare-command-records).
+  In the combined preview, F6 opened a separate shop session. A purchase stayed in that session
+  across F5 Supplies and F7, and a repeated F5 reset to the original shop party.
 
 The reviewed toolbar keeps the English tab labels and the sample switch in separate controls.
 The final native runs reported no engine or adapter errors. F2 uses a portraitless authored
@@ -210,14 +207,19 @@ and human reading comfort remain with the [play review](../evidence/opening-loop
 
 ### Production controls audit
 
-**Confirmed.** These observations used the production host, registered campaign packages, scoped test slots and native input events. The two player reports reproduced on base `886cdcdb`. At 1920×1080 the field frame covered x=240–1680. The separate 320px label ended at x=1888 and its Chinese glyphs at x=1777. Testing the label against the screen alone passed. The gameplay Menu button resolved 8px corners in five states. Its actual hover popup independently resolved 3px corners and 30px text.
+**Confirmed.** These observations used the production host, registered campaign packages,
+scoped test slots and native input events. The two player reports reproduced on base `886cdcdb`.
+The gameplay Menu button resolved 8px corners in five states. Its actual hover popup
+independently resolved 3px corners and 30px text. See the
+[field controls record](../evidence/field-program-verification-records.md#field-controls-and-adventure-records)
+for the reproduced clipping and the corrected field bounds.
 
 | Scene and caller | Production observation and disposition |
 | --- | --- |
 | Title, Witch and slots | New Game and Continue showed the focused row in the Witch column, with 24px between actions and footer. The scaled entry layout is intentional. The name form showed its default, editing keys and immediate errors for eight characters or an unsupported character. A corrected draft survived Back. Settings Help gives a single keyboard instruction. [Entry presenter](presentation.md#production-entry-and-field-dialogue-1606) |
-| Field and top-right Menu | In a Ribble slot, the frame now contains both the context label and the Adventure hit area. At 1080p the latter is x=1346–1666 and the Chinese keyboard caption is x=1457–1666. Talk and the mapped speed cue share the other column. Actual mouse press/release, resize during a press, mapped Back, keyboard/pad changes, language Apply and 1440p exercised the same live controls. The button and its hover popup now resolve square corners. [Field controls](field-and-shop.md#reading-input-and-return) · [Host action](host-ui.md#implemented-composition-and-return) |
+| Field and top-right Menu | The field frame contains the context and Adventure hit area. The host Menu button and hover popup resolved square corners. [Field controls and evidence](../evidence/field-program-verification-records.md#field-controls-and-adventure-records) · [Host action](host-ui.md#implemented-composition-and-return) |
 | Dialogue and choices | Controlled Map3 approach, ordinary directions and Confirm reached a Chinese source question. Reading, attached choices and hint had disjoint bounds. Left/Right moved the selection and Cancel answered No. The supplied portrait and reading viewport keep their own reserved space. [Source question](presentation.md#production-entry-and-field-dialogue-1606) |
-| Party and items | Member and Item opened from the field list and Back restored the Item row. The status sheet's operation hint now uses 24px. Inventory keeps four positions. Original 16×24 and mounted HD 64×96 identity textures occupy the same 48×72 field slot. The system action is disabled while Party owns input. [Member and item sheets](field-and-shop.md#current-composition) |
+| Party and items | [Field Member](field-and-shop.md#field-member-entry) · [Recorded bounds and retained Item return](../evidence/field-program-verification-records.md#field-controls-and-adventure-records) |
 | Shop and Church | Ribble Continue reached two actual counters with Talk, speed and Adventure enclosed. The controlled Galam merchant exposed Buy/Sell, Repair refusal, member, slot, quote, result and Back. The same mapped hint measured 24px throughout. The Church list retained focus on refusal, Record completed the caller, and the shared Save host returned to field. [Shop phases](field-and-shop.md#reading-input-and-return) · [Church caller](#10-production-church-and-battle-command-lists) |
 | Battle | At native 1080p the acting and target headers begin at (1328,112). Free inspection places the unit/ground card at (1328,238) in the observed Battle01 position. The overview and right-side close-up card clear the host entry. [Menu clearance and input](#reproduce-gameplay-menu-clearance) |
 | Host layers and save recovery | [Earlier controls audit record](../evidence/host-verification-records.md#earlier-production-controls-audit) · [Current host specification](host-ui.md#system-menu) · [Current verification](../verification/host.md#numbered-save-main-state-and-input-checks) |
@@ -291,15 +293,8 @@ $env:SF2_VIEWPORT_OUTPUT = Join-Path $freshRun 'menu-clearance.json'
 
 #### Reproduce the field controls
 
-Load the [registered environment](../../../docs/operations/local-private-inputs.md) and select the compatible world, scene, entry and catalogs. Use a fresh external `issue1764-*` validation namespace with a copy of a settled field save in slot 1 (observed on Ribble F708). Use its own writable input preferences with instant text and Large text Off, an ignored output directory and the current Debug host. The probe uses Settings Apply on this copy. Default controls start in zh-CN. The reverse run starts in English with Cancel on B and Accelerate on Q / RightY−.
-
-```powershell
-$env:SF2_HOST_UI_OUTPUT = Join-Path $freshRun 'field-chrome.json'
-& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
-  --path remake/game --script res://probes/field_chrome_observation.gd --log-file (Join-Path $freshRun 'godot.log')
-```
-
-The [observer](../../game/probes/field_chrome_observation.gd) checks the rendered character bounds, child and panel rectangles, mounted tooltip, actual bindings, speed hold/release, popup return and adapter state. The [shop reproduction](field-and-shop.md#reproduce-the-bounded-observations) exercises both prices and sizes. Some bounded processes reported two to six ObjectDB instances at exit. Their owner remains **Unknown**.
+[Current field controls and Adventure check](../verification/field-programs.md#exploration-controls-and-adventure) ·
+[Earlier controls observations](../evidence/field-program-verification-records.md#field-controls-and-adventure-records).
 
 ### Short play route
 
@@ -333,58 +328,17 @@ Use the ordinary demo with a fresh play slot and a gameplay client of at least 1
 
 ## 3. Exploration: world, speech, choices and Search
 
+[Field controls](field-and-shop.md#exploration-controls) ·
+[Adventure](field-and-shop.md#adventure-command-list) · [Search](field-and-shop.md#field-search) ·
 [Shared story reader, Confirm, choices and skip](presentation.md#shared-story-dialogue-agreement) ·
-[Reading and choice checks](../verification/field-programs.md#dialogue-reflow-confirm-d1-pause-and-join-music)
-
-Ordinary field control has an unobstructed world, the existing right-top Menu and the currently
-legal context hint. Adventure and Cancel retain their gameplay-menu route. Talk and Search
-depend on the actual faced context. Field commands use the compact right-hand list beside the
-world. Member, Magic, Item and Search retain their original art and admission. Back from
-preparation restores the initiating choice, then Back returns to field control.
-[Field controls](field-and-shop.md#reading-input-and-return) ·
-[Native Search, choice and stopped-scene coverage](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457)
+[Reading and choice checks](../verification/field-programs.md#dialogue-reflow-confirm-d1-pause-and-join-music) ·
+[Native Search, choice and stopped-scene coverage](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457).
 
 ## 4. Party, inventory and preparation
 
-Preserve source-grouped information rather than producing a dense spreadsheet of every stat.
-The member list is the navigation column; the selected person's name/class/level, HP/MP, combat
-statistics, items and spells remain grouped in the detail region. Prepare opens the existing
-action flow; it does not turn Party Status into a battle command sheet.
-
-```text
-  +----------------+  +---------------------------------------------+
-  | Members        |  | Selected member · class / level              |
-  | › Bowie        |  | HP / MP            combat statistics          |
-  |   Sarah        |  | Items              learned spells            |
-  |   Chester      |  | [selected item/spell detail or current pane]  |
-  +----------------+  +---------------------------------------------+
-                      [Prepare]                         [Close/Back]
-```
-
-| State | Layout and interaction |
-| --- | --- |
-| Member / pane selection | One marker per active navigation area; the selected member persists while a detail pane scrolls. Gauges and values remain current. Prepare/Close are ordinary actions, not both permanently gold. |
-| Item / spell / equipment | Current inventory slot and real item/spell name, cost and prospective equipment change are explicit. Selection previews; a separate existing confirmation commits. A long list scrolls with the selected row visible. |
-| Unavailable / no effect | Use the actual query reason; retain muted focus for inspectable unavailable rows. Field HEAL/Herb is not promised as free HP recovery. Unsupported effects remain explicit rather than looking like successful healing. |
-| Give/exchange / Drop | Show the owner and item. Focusing a recipient reveals their four fixed slots. If their pack is full, select the numbered return slot before confirming the exchange. Back restores the parent selection. Successful transfers or Drop remain completed when the result is dismissed. |
-| Long names / wide values | Grow rows/detail within the reading region, preserve full counts and costs, and use existing detail scrolling. Keep fixed Prepare/Back areas outside scroll content; do not reduce all text to fit the longest metadata. |
-| Cover / Back | Back unwinds action → member/pane → originating field menu or direct field entry as currently owned. Party's current host-Menu exclusion stays; no new overlay access or remote-service return is introduced. |
-
-The [Party agreement](presentation.md#party-details-agreement) and
-[field preparation owner](../application/opening-session-lifecycle.md#implemented-field-preparation)
-retain the detailed capabilities. F5 Members and F8 Inspect → empty ground → Member
-mount the [shared roster and detail page](battle-ui-composition.md#shared-member-page-2154).
-Prepare belongs to the field caller. Apply the same labeled-list treatment to Use/Give/Equip/Drop
-and the admitted item/recipient/return slots. Distinct copies of an item keep their slot identity
-when focus moves or Back restores a choice.
-
-**Confirmed, visual preview:** run `DesignPreview.tscn` with `--resolution 1600x900` and
-`-- --members`, then press L for English. The F5 footer kept its wrapped operation hint, Prepare
-and Close in separate readable regions. The English caption is literally `Prepare…` in
-[the catalog](../../game/localization/en.po); the visible ellipsis is part of the title.
-Capacity under other long localized captions and ordinary desktop/device comfort remain
-**Unknown**. The [large F8 review](battle-ui-composition.md#reproduce-the-native-member-layout)
-covers a different roster and deliberately long content.
+[Field Member entry](field-and-shop.md#field-member-entry) · [Prepare commands](field-and-shop.md#prepare-commands) ·
+[Item](field-and-shop.md#field-item-operations) · [Magic](field-and-shop.md#field-magic-levels-and-targets) ·
+[Field Member checks](../verification/field-programs.md#field-member-observation).
 
 ## 5. Church services
 

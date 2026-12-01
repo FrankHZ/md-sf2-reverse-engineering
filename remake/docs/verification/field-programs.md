@@ -39,6 +39,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | **Dialogue reflow, overflow paging, Confirm, W1/D1 pauses & JOIN music Confirm** | [Presentation Dialogue](../godot/presentation.md#shared-story-dialogue-agreement) · [Field Story Waits](../application/session-and-programs.md#confirm-during-field-story-waits) · [Dialogue Skip Design](../application/dialogue-skip-design.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationMusicTests`, `ServiceGreetingTests`, `LocalizationDisplayTests`); headless 1920×1080/2560×1440 `res://probes/engine_dialogue_reflow_observation.gd` (authored `field*`/`w1`/`choice*`) and `res://probes/engine_dialogue_confirm_observation.gd` (authored `field-join` only); [corpus layout audit](../evidence/dialogue-corpus-layout.md). | Exit 0, `passed: true`, zero native/script errors; one fresh Confirm advances single-screen text or D1/JOIN pauses, overflow pages retain token until final page, held/echo Confirm never crosses next token, use the segment skip observation for mapped Cancel at eligible field reading. |
 | **Search, authored Yes/No and stopped field typography** | [Shared reader](../godot/presentation.md#shared-story-dialogue-agreement) | [Native field reader cases](#field-reader-reading-sizes-2457) | Body and decisions at 36, operation hints at 29, contained shaped glyphs, and the legal input return or stop for each case. |
 | **Scripted choice, Cancel skip and input handoff** | [Shared choice](../godot/presentation.md#scripted-yesno-choice) · [Skip contract](../application/dialogue-skip-design.md#current-coverage) | [Scripted choice](#scripted-yesno-choice) and [skip comparison](#skip-and-input-handoff) | Choice keeps its question and owns the next answer. Skip services the admitted segment and drains held input at the next owner's boundary. |
+| **Adventure, Field Member and field preparation** | [Field specification](../godot/field-and-shop.md#exploration-controls) · [Preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation) | [Field controls](#exploration-controls-and-adventure), [Field Member](#field-member-observation), [Prepare commands](#prepare-command-observation) or [field transactions](#field-preparation-input-and-transactions). | Keep pause and release, command availability, slot identities, and caller return. Require a fresh confirmation and revalidated commit. |
 | **Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
 
@@ -379,6 +380,122 @@ Owning contracts: [Display Composition Contract](../godot/display-composition-co
   [Historical Records](../evidence/field-program-verification-records.md#scene-visible-area--historical-1589-private-records).
 
 ---
+
+## Exploration controls and Adventure
+
+The [field specification](../godot/field-and-shop.md#exploration-controls) covers the footer,
+Adventure and Search. Use the [locked adapter workflow](../development-and-verification.md#locked-net-workflow)
+and [registered environment](../../../docs/operations/local-private-inputs.md) when changing a
+production surface. Select compatible inputs read-only, an owned ignored report directory and
+worktree app data and TEMP. Use a fresh disposable save namespace outside Git. Use the
+[Debug Port](debug-port.md#development-default) for a live spot check of the relevant admission,
+pause, selection, release and return. Keep runtime state and error observations.
+
+For the dedicated preview use [DesignPreview](../../game/probes/previews/README.md#run-from-the-repository-root).
+F7 (`--field`) opens the sample Adventure facing the sign. Select Search, acknowledge the
+response and verify movement after release. The connected Search receipt check is
+[Opening Search and receipts](#opening-search-and-receipts).
+
+The [field chrome observer](../../game/probes/field_chrome_observation.gd) needs the registered
+world, scene, entry and catalogs and a test copy of a settled ordinary field save in slot 1
+(the recorded route used Ribble F708). Use an isolated `issue1764-*` namespace with writable input
+preferences for Settings Apply. Use instant text and Large text Off for the earlier comparison.
+The default case starts in zh-CN. The reverse case starts in English with Cancel on B and
+Accelerate on Q / RightY−.
+
+```powershell
+$env:SF2_HOST_UI_OUTPUT = Join-Path $freshRun 'field-chrome.json'
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
+  --path remake/game --script res://probes/field_chrome_observation.gd --log-file (Join-Path $freshRun 'godot.log')
+```
+
+Inspect the actual mounted captions, button and child bounds, tooltip, current bindings,
+speed hold/release, Adventure/Member/Item navigation, retained Item row and usable return.
+The probe tests a complete click and a press invalidated by relayout. See the
+[earlier controls results and failures](../evidence/field-program-verification-records.md#field-controls-and-adventure-records).
+For the original host menu input driver and its legacy key assumptions, see its
+[versioned record](../evidence/host-verification-records.md#display-layer-system-menu-church--exploration-menu-observations).
+The direct `engine_field_menu_observation.gd` driver retains hardcoded F10 and Escape cases.
+Use compatible bindings from that record when reproducing those cases.
+
+### Field Member observation
+
+Use F5 Members (`--members`) to browse the [shared member page](../godot/battle-ui-composition.md#shared-member-page-2154),
+and F5 → Show Preparation (`--prepare`) to exercise the authored Prepare path. Inspect a
+slot, open Prepare, then Back to the same actor, pane and slot. F5 Supplies shares an authored
+shop session and can show the unavailable Prepare result. See the
+[shared roster observation](../godot/battle-ui-composition.md#reproduce-the-shared-roster) for the
+14-member scroll/gesture case, and the
+[combined capacity and trade observation](../godot/field-and-shop.md#reproduce-four-slot-capacity-and-accounting)
+for the stress fixture that spans Member and Shop.
+
+From settled input in an ordinary field session, open Member, Magic and Item through Adventure,
+then open Member with the mapped Party shortcut. Check the applicable footer actions, current
+records and gold, and Back to the originating Adventure row or ordinary field input. For the
+older wide-name Galam measurement, see the
+[versioned member footer recipe and results](../evidence/field-program-verification-records.md#field-member-records).
+
+### Prepare command observation
+
+For the authored sample select **F5 Members → Show Preparation** or `-- --prepare` in
+[DesignPreview](../../game/probes/previews/README.md). Confirm **Prepare…** on Medic A.
+Inspect the command captions, choose **Give / exchange → Practice Leaf → recipient**, then Back
+to the selected slot and member. Check the empty Magic list and its Back.
+
+The [Prepare observer](../../game/probes/engine_prepare_commands_observation.gd) has a
+text-only `prepare-authored` case. Copy the tracked `remake/content/authored/localization-pilot.json`
+to ignored scratch with `start.program` removed. Set `$ignoredAuthoredInput` to its absolute
+path and use isolated English input settings at `$prepareSettings`. The observer uses E for Party,
+Enter for Confirm and Escape for gameplay Cancel. Give the host Menu a separate binding.
+
+```powershell
+$env:SF2_VIEWPORT_CASE = 'prepare-authored'
+$env:SF2_PREPARE_LANGUAGE = 'en'
+$env:SF2_VIEWPORT_OUTPUT = $freshIgnoredReport
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --quit-after 5200 --path remake/game `
+  --log-file $godotLog --script res://probes/engine_prepare_commands_observation.gd -- `
+  --input-settings $prepareSettings --authored-package $ignoredAuthoredInput
+```
+
+Check five visible text-only rows and Back to the member sheet. Require exit 0, `passed:true`,
+empty failure and unavailable lists and no native errors. The private Map16 art, Reduced Flash,
+populated choices and direct caller results are historical observations tied to the
+[versioned #2123 recipe](../evidence/field-program-verification-records.md#prepare-command-records).
+
+### Field preparation input and transactions
+
+Use [`engine_field_service_ui_observation.gd`](../../game/probes/engine_field_service_ui_observation.gd)
+with the Debug adapter and isolated launch environment above. Leave `SF2_INSPECTION_START`
+unset so the driver follows ordinary authored admission. This `localization-pilot` variation
+covers the field consumer with no additional assets:
+
+```powershell
+$case = Get-Content remake/content/authored/localization-pilot.json -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+$case.start.Remove('program')
+$case.start.position = @{ x = 2; y = 2 }
+$case.start.facing = 2
+$case.battle.actors[0].items = @(0, 0)
+$case.battle.actors[1].items = @(0, 0, 0, 0) # use @() for transfer into a free slot
+$case | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $ignoredAuthoredInput -Encoding utf8
+$env:SF2_FIELD_MENU_CASE = 'field'
+$env:SF2_FIELD_UI_FULL = '1' # omit for the free-slot case
+$env:SF2_FIELD_MENU_OUTPUT = $freshIgnoredReport
+& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 60 --resolution 1920x1080 `
+  --path remake/game --script res://probes/engine_field_service_ui_observation.gd -- `
+  --authored-package $ignoredAuthoredInput --input-settings $instantEnglishOrChineseSettings
+```
+
+For remapped Confirm and Cancel, supply F5 and F6 in the input settings and set
+`SF2_FIELD_UI_REMAP=1`. For long preparation text, set `SF2_FIELD_UI_LONG=1` and replace
+`Practice Leaf` consistently in the ignored variation with a legal long name (up to 64 characters).
+Set the report, absolute fixture and settings paths before launch. Check exit 0, `pass:true`,
+an empty failure list, live state and runtime errors. Observe four slot identities, Give with
+room and explicit full-pack exchange, cancellation and retained selection, one confirmed mutation
+and return to usable field control. An empty slot must never reuse the previous selected item.
+The supported outcomes and limits are in the
+[field preparation record](../evidence/field-program-verification-records.md#field-preparation-and-shop-record).
+Use the [field preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation)
+and the owning `FieldInventoryTests` for changes to transaction behavior.
 
 ## Focused Engine Behavior Filters and Source Checks
 
