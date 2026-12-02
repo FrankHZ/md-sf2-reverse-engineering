@@ -42,6 +42,8 @@ public sealed record SourceRandomBattle(int Battle, ProgramLocation OnRequest) :
 public sealed record WriteFlag(int Flag, bool Value) : StoryInstruction;
 public sealed record SetTextCursor(int Text) : StoryInstruction;
 public sealed record InitializeTacticalBase(IReadOnlyList<MapPosition> ActivePositions, int DeadSprite) : StoryInstruction;
+public sealed record InitializeNazcaCrew : StoryInstruction;
+public sealed record RandomTextCursor(int First, int Count) : StoryInstruction;
 public sealed record ShowText(TextDisplayMode Mode, EntityRef? Speaker, byte SpeakerFlags = 0, bool UseEventSpeaker = false,
     bool WaitForAcknowledgement = true, bool ExplicitWindows = false, int? NameMember = null, int? TextId = null,
     bool Narration = false, bool UseItemReceipt = false, int? DisplayMemberName = null,

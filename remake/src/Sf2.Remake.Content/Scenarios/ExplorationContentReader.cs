@@ -622,6 +622,10 @@ internal static class ExplorationContentReader
                 return new InitializeTacticalBase(System.Array.AsReadOnly(Array(row, "activePositions").Select(Position).ToArray()),
                     Number(row, "deadSprite", 0, 255));
             case "text-cursor": Object(row, opcode, "op", "text"); return new SetTextCursor(Number(row, "text", 0, 65534));
+            case "initialize-nazca-crew": Object(row, opcode, "op"); return new InitializeNazcaCrew();
+            case "random-text-cursor":
+                Object(row, opcode, "op", "first", "count");
+                return new RandomTextCursor(Number(row, "first", 0, 65534), Number(row, "count", 1, 256));
             case "show-text":
                 ObjectOptional(row, opcode, ["op", "mode", "speaker"],
                     "speakerFlags", "nameMember", "text", "explicitWindows", "waitForAcknowledgement", "narration", "useEventSpeaker", "useItemReceipt", "displayMemberName", "useRemovedPartyMember");
@@ -947,6 +951,9 @@ internal static class ExplorationContentReader
                     case CallProgram call: Target(call.Target); break;
                     case SourceRandomBattle random: Target(random.OnRequest); break;
                     case SetEgressMap egress: Require(definition.Maps.ContainsKey(egress.Map), "missing-map", "program.egressMap"); break;
+                    case RandomTextCursor random:
+                        Require(random.First + random.Count <= 65535 && Enumerable.Range(random.First, random.Count).All(definition.Texts.ContainsKey),
+                            "missing-dialogue-text", "program.text"); break;
                     case TransferToMap transfer: Require(definition.Maps.ContainsKey(transfer.Map), "missing-map", "program.map"); break;
                     case QueueMapWarp warp: Require(definition.Maps.ContainsKey(warp.Map), "missing-map", "program.map"); break;
                     case ParkRaft park:

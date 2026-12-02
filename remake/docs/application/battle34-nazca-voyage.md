@@ -648,27 +648,60 @@ preparation must get an explicit bounded implementation budget, not inherit perm
 
 ### M4 — both ship visits retain fixed crew identity and ordinary Talk
 
-Minimum ownership: new `App/Runtime/Exploration/NazcaCrew.cs`,
-`App/Content/Scenarios/StoryProgram.cs`, `App/Runtime/Exploration/ProgramRunner.cs`,
-`Content/Scenarios/ExplorationContentReader.cs`, new `Tests/NazcaCrewTests.cs`, and
-`src/sf2tool/remake_battle34_programs.py` for finite initializer/default-Talk lowering.
-Map37 follower suppression belongs in its compiled population profiles; only touch
-`src/sf2tool/remake_exploration_maps.py` if explicit map-local composition cannot provide it.
+Current mechanism ownership is `App/Runtime/Exploration/NazcaCrew.cs`, `StoryProgram.cs`,
+`ProgramRunner.cs`, `FieldVisitBindings.cs`, `Content/Scenarios/ExplorationContentReader.cs`,
+and `Tests/NazcaCrewTests.cs`. The named `initialize-nazca-crew` instruction requires the fixed
+physical slots 1..29 / characters 1..29 bindings and a follower-free population. Unjoined records receive
+the four 0x5E80 coordinates, Down and the real idle action; joined records retain their positions,
+sprites and action state regardless of active membership or HP. Visibility, aliases, current
+entity membership and party resources are unchanged. In particular, a later living unjoined character 26
+can be positioned by its caller; copying Tactical Base's `Visible=false` would break that case.
+F76 does not join character 26 or append an ordinary follower. The initializer is explicit;
+`setup-entities` rebuilds the selected population without invoking it.
 
-Choose a named crew initialization instruction, following the existing tactical-base ownership
-pattern but sharing only the actually identical unjoined-crew operation. Reuse source joined
-flags, actual party state, fixed1..29 records and existing alias mapping. Never reposition active
-members into tactical seats or replace dead members with a different sprite as part of this helper.
-Validate the fixed crew shape at its owning admission boundary. Initializers call the helper;
-setup-entities alone must not call it. Test joined/dead/reserve/unjoined, no ordinary followers,
-F76 versus joined26, both profiles, explicit helper versus bare setup rebuild and cold stable visits.
+`random-text-cursor` draws once through `BattleRandom.NextMain`, updates the carried main seed
+and selects a bounded text range. The finite default-Talk caller selects 3756..3759 and then uses
+ordinary `ShowText` and entity-event cleanup. Text acknowledgement does not rerun the selector;
+normal text-service RNG consumption still follows the existing rules. The four documented word
+seeds 0/1260/2521/3781 are injected only for this random-selection rule, in the high word of the
+existing main-seed image. First-visit alive/deployed quotes retain the existing branch/text path.
 
-Add only the necessary random-text operation to current story/text execution: draw range4 once
-from `BattleRandom.NextMain`, update the carried main seed and deliver base3756 plus result through
-normal text. Tests of this random rule may inject the four documented seeds0/1260/2521/3781;
-ordinary chapter tests must not impose seed equality. A second acknowledgement must not redraw.
-First-visit tactical quotes and the alternate specific callbacks use existing mechanisms.
-Native crew obstruction and Talk are chapter risks; no separate process matrix is justified.
+`src/sf2tool/remake_battle34_programs.py` validates the complete named crew procedure and shared
+default-Talk shape, including its return. The main compiler delegates only the two named Map37
+initializer call sites and the named default callback; unknown shapes remain explicit failures.
+The module is registered in `REMAKE_PRODUCER_PATHS`. Map37's common map compiler population
+construction suppresses ordinary followers for both profiles and their setup rebuilds. Full
+initializer continuations and chapter assembly remain Queue 2 work; this finite lowering does
+not claim the alternate cinematics or every init-local branch already closes.
+
+**Confirmed at the authored mechanism boundary:** seventeen new cases use the actual authored
+reader/session for fixed identity, active/reserve/dead distinctions, living/unjoined repositioning,
+both setup profiles, bare rebuild, default Talk, existing quote selection and ordinary return.
+Four existing Tactical Base cases also passed. Stable-visit cases reuse the existing lawful
+opening party/provenance, implicit music and refuge with the parsed authored world; the public
+authored start itself does not claim an opening save profile. They capture through the actual
+codec, read unchanged bytes into a new session, compare recaptured bytes, then Talk and Move.
+The installed idle is resolved by a finite `ProgramEntityActions` binding to the initializer,
+without a new source kind, save field or wire format.
+
+The single finite pinned-source run emitted two programs/five instructions equal to the two
+authored test instruction constants, with no native operation. Reproduction uses the registered
+pin and the existing `OriginalPrograms` on only `headquartersfunctions.asm` and Map37's
+`s2_entityevents_999.asm`, plus enums; it does not read a world or original media. Run
+`dotnet test remake/tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj -c Release --no-build --no-restore --filter FullyQualifiedName~NazcaCrewTests`
+against the selected locked Release build for the mechanism consumers. Normal verification
+selection remains the clean committed repository planner; hosted adapter compilation is separate.
+
+Retained local failures are two test-source compilation errors (raw-string braces and a setup-ID
+access), then the two cold fixtures' missing music and refuge prerequisites. The first behavior
+run completed 19 pass / 2 fail; only the two cold nodes were rerun after each fixture correction,
+ending 2 pass. No production save rule was relaxed, no accepted passing matrix was rerun, and no
+local aggregate or adapter build was substituted for the selected hosted checks.
+
+**Unknown:** natural visits, actual ship obstruction, conditional chapter callbacks, all original
+text/catalog/resource bindings, native presentation/input, and full Nazca progression. The small
+world uses project-authored coordinates, prose and visuals; it is not original map evidence.
+Native crew obstruction and Talk remain chapter risks, without a separate process matrix.
 
 ## Queue 2: content closure after accepted Moun and mechanisms
 

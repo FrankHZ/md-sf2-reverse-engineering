@@ -94,6 +94,7 @@ internal sealed class FieldVisitBindings(ExplorationDefinition content)
             {
                 // The producing instruction resolved its alias at installation. That alias can change later.
                 StartEntityMotion motion => motion.Actions,
+                InitializeNazcaCrew when slot is >= 1 and <= 29 && entity == SceneEntities.Reference(slot) => NazcaCrew.Idle,
                 ApplyVehicleFollowerActions followers when entity != player => followers.Actions,
                 _ => null,
             },

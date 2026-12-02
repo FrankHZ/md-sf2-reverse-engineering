@@ -8,6 +8,7 @@ from typing import Any
 
 from sf2tool import remake_battle32_programs as battle32
 from sf2tool import remake_battle33_programs as battle33
+from sf2tool import remake_battle34_programs as battle34
 from sf2tool import remake_exploration_services as services
 from sf2tool.h2.battle_ai import _equates
 from sf2tool.h2.battle_global_data import _arguments, _integer, _statements, _tokens
@@ -180,6 +181,7 @@ class OriginalPrograms:
         if bound := (
             battle32.helper(relative, symbol)
             or battle33.helper(relative, symbol, rows)
+            or battle34.helper(self, relative, symbol, rows)
             or tactical_base_program(self, symbol, rows)
         ):
             self.programs[symbol].update(instructions=bound, entitiesRunning=False)
@@ -472,6 +474,8 @@ class OriginalPrograms:
                 instruction, consumed = resource
                 result.append(instruction)
                 index += consumed
+            elif op == "jsr" and args == [battle34.CREW]:
+                result.extend(battle34.initialize(self, relative, symbol))
             elif op == "jsr" and args == ["(WaitForViewScrollEnd).l"]:
                 result.append(
                     {
