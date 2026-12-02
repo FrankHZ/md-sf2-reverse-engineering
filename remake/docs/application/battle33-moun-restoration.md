@@ -625,12 +625,18 @@ bytes; every process family ended clean with zero active processes. No source cl
 repeated. Original hardware timing, natural chapter reach, actual presentation, full scene
 composition, catalog/package selection and native execution remain unverified here.
 
-The clean committed planner has no unclassified paths. It selects engine/adapter/public
-partitions and additionally `tooling-python` because the new finite Python owner is not yet
-in `REMAKE_PRODUCER_PATHS`. The latter's generic `uv run pytest`, normal research aggregate
-and local adapter build were not run under this bounded slice's authorization. Direct Ruff,
-scope/private-boundary checks and the small behavior/source consumers above are the local
-evidence; independent CI and main-gate disposition of that selection remain required.
+The initial clean committed planner selected engine/adapter/public partitions and additionally
+`tooling-python` because the finite Python owner was not in `REMAKE_PRODUCER_PATHS`; it had no
+unclassified paths. That result and the unexecuted generic `uv run pytest`, normal research
+aggregate and local adapter build remain retained. The owner is now registered as one exact
+producer path beside Battle32; no pattern, shared-compiler classification or existing partition
+is changed. The registry edit itself retains its ordinary gate-wiring selection. Direct Ruff,
+scope/private-boundary checks and a new clean committed plan cover this registration/alignment;
+the unchanged Frayja product/test blobs retain the preceding source and behavior evidence.
+The resulting research-scoped plan has no unclassified paths or `tooling-python`: it selects
+engine-unit, adapter-build, research-public, public-core, private-admission-build,
+live-inspection-build and h4-comparison-build. Independent exact-head CI and main-gate review
+remain required; registration does not claim that these additional local builds were run.
 
 ## Assets, text and resource plan
 
