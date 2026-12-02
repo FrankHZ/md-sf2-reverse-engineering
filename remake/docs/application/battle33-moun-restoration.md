@@ -307,7 +307,7 @@ need their actual base and F830 setups. Do not populate the surface immediately 
 | Church | Existing service at priest135 with real Save/record and dynamic Map31 anchor. Outcome returns must load the applicable F830 setup, not an empty fallback. |
 | Ordinary dialogue | Local2032–2042 and descriptions4165–4169; girl's2040 direct bit0 Yes/No branches to2041/2042. Existing compiler rejects this caller shape: add only the verified form. |
 | Painter | First interaction sets832 before the scene; No loops until Yes, rather than exiting. Complete movement/dialogue2024–2029; later2030/2031 do not replay. On load832 relocates painter to `(30,6)` Left. |
-| Picture Search | At `(29,5)` with832: actual explicit portrait52, right side, unmirrored, wait180 and close. Source `sub_5D73E` is not sprite-derived portrait lookup. Reuse portrait runner's explicit index/flags; existing `OpenServicePortrait` hardcodes flags0 and needs a finite extension. |
+| Picture Search | At `(29,5)` with832: actual explicit portrait52, right side, unmirrored, wait180 and close. Source `sub_5D73E` is not sprite-derived portrait lookup. The explicit key/flags consumer below is implemented; source lowering and the actual painting asset binding remain pending. |
 | Arm reveal | Zone `(5,2)`, only834-clear: show137 at `(8,3)` Left with SLIDE_IN effect5, then set834 after return. |
 | Arm award | Description `(8,3)` requires834 and !835 and menu Search (`d6=0`), not quick C. No returns2023. Yes attempts mandatory item117 among all joined members in source order, including reserve/dead; full inventories retain retry and show2020/2023. Success receipt213 precedes835 and moving137 out of map. Never delete the entity or drop another item. |
 | Arm reload | On F830 load,834 with !835 is cleared after painter setup. Item possession,835 and834 remain distinct. Preserve source combinations instead of reconciling them to an invented single truth. |
@@ -367,6 +367,42 @@ remaining native-call → Map31/39 full profiles and services → encounter33 an
 all dialogue/catalog/portrait bindings → real entrance substitutions and guidance → actual
 reader/session closure → the few necessary native chains. Do not open a route while its
 required consumer is still Unsupported. Keep older packages' guidance at their own boundaries.
+
+### B3 explicit-portrait consumer boundary
+
+**Confirmed (engine, synthetic content):** the finite `open-service-portrait` instruction accepts exactly `op`, `portrait` (0–55)
+and `flags` (0–255). It cannot also select an entity or event speaker. It reads into the
+existing `OpenServicePortrait`, whose optional typed flags default to zero for the
+existing Caravan callers. The runner forwards those flags to the existing explicit-key
+portrait service. A registered open window remains unchanged until close; the instruction
+does not replace it or reset its service counters.
+
+`MounStoryPresentationTests` uses project-authored synthetic portrait data through the
+actual authored reader and `GameSession`. It verifies explicit key52 with flags0,
+128 (right, unmirrored) and192 (right, mirrored), the180-tick wait, existing-window preservation,
+close and restored ordinary input. The companion narrow regression is
+`ServiceGreetingTests.CaravanMessagesSelectTheirOwnPortraitAndReturnThroughTheActualCaller`.
+Reproduce from `remake/` after loading the registered environment and a locked offline restore:
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj --configuration Release --no-restore --filter "FullyQualifiedName~MounStoryPresentationTests|FullyQualifiedName~ServiceGreetingTests.CaravanMessagesSelectTheirOwnPortraitAndReturnThroughTheActualCaller"
+```
+
+The four new behavior cases and both existing Caravan cases passed in bounded Release runs.
+The first offline restore failed on three additional SDK8.0.27 targeting packs (NETCore,
+WindowsDesktop and AspNetCore); the same authorized offline source supplied them. The initial
+test compile's missing namespace and the synthetic fixture's rejected empty text are retained
+as completed failures. Their corrections changed only the new test, and its four failed cases
+were rerun. The reader's nonempty-text rule and package locks were preserved.
+
+The task used15 offline packages (176,869,174 bytes), isolated Release output and the existing
+SDK; cumulative SDK/test execution was22.11 seconds, with a999,051,264-byte peak under a1GiB
+Job limit. Every process family was reaped. No aggregate suite or native launch ran.
+This slice does not lower source
+`sub_5D73E`, bind the actual painting asset, exercise Godot pixels or admit the full Moun
+chapter. It changes no catalog, package selection, shared story state or save format.
 
 ## Assets, text and resource plan
 
