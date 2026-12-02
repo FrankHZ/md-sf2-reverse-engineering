@@ -21,9 +21,9 @@
 | 现有设计材料 | 数量 | 对应槽位 | 当前覆盖内容 |
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
-| **限定样例 / 算例** | 3 | `01`、`02`、`22` | 定性样例（`01`、`22`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 16 | `05`–`20` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md) 与 [Battle18–20](battle18-20-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
-| **仅原版研究** | 24 | `00`、`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **限定样例 / 算例** | 2 | `01`、`02` | 定性样例（`01`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
+| **轻量分析** | 19 | `05`–`23` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md) 与 [Battle21–23](battle21-23-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
+| **仅原版研究** | 22 | `00`、`24`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -57,9 +57,9 @@
 | `18` | Taros 神殿（`Map12`） | 轻量分析 | [Battle18 兴趣点](battle18-20-interest.md#battle18-对比-battle17) · [三场分析样例](battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色) | [Battle18 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md) | 鲍伊装备阿喀琉斯之剑的门槛、塔洛斯的道具 `BOLT 2` 及限定伤害算例。具体地形通行性与接敌时机仍为**未知**。 |
 | `19` | 精灵村外（`Map68`） | 轻量分析 | [Battle19 兴趣点](battle18-20-interest.md#battle19-对比-battle18) | [Battle19 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle19-initialization-and-first-control.md) | Orc 的高 DEF、更强的已学法术与首领清场。进村另有独立入口。 |
 | `20` | 鹰身女妖之池（`Map51`） | 轻量分析 | [Battle20 兴趣点](battle18-20-interest.md#battle20-对比-battle19) | [Battle20 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) | 五只飞行 Harpy、三档等待条件、中立 Elric 和全歼胜利。十二名敌人开场均已在场。 |
-| `21` | 恶魔之尾（`Map67`） | 仅原版研究 | — | [Battle21 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle21-initialization-and-first-control.md) | 仅有原版静态研究，尚无独立 L2 战术分析。 |
-| `22` | 桌面王国：棋盘战（`Map22`） | 限定样例 | [三场分析样例](battle-design-analysis-pilot.md#棋盘决定何时扩大交战) | [Battle22 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md) | 定性样例（棋子计数激活阈值与国王首领清场）；精确地形与接敌顺序仍为**未知**。 |
-| `23` | Willard 巢穴（`Map27`） | 仅原版研究 | — | [Battle23 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle23-initialization-and-first-control.md) | 仅有原版静态研究（`AQUA 2`、Willard 二动），尚无独立 L2 分析。 |
+| `21` | 恶魔之尾（`Map67`） | 轻量分析 | [Battle21 兴趣点](battle21-23-interest.md#battle21-对比-battle20) | [Battle21 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle21-initialization-and-first-control.md) | Skeleton 首领清场、四个激活区域及独立装备掉落。 |
+| `22` | 桌面王国：棋盘战（`Map22`） | 轻量分析 | [Battle22 兴趣点](battle21-23-interest.md#battle22-对比-battle21) · [三场分析样例](battle-design-analysis-pilot.md#棋盘决定何时扩大交战) | [Battle22 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md) | 开场十六枚棋子，九枚按击倒数等待，攻击法术强化，King 二动并可触发首领清场。精确地形与接敌顺序仍为**未知**。 |
+| `23` | Willard 巢穴（`Map27`） | 轻量分析 | [Battle23 兴趣点](battle21-23-interest.md#battle23-对比-battle22) | [Battle23 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle23-initialization-and-first-control.md) | Rat 与 Ooze、相邻吐息 `AQUA 2`，以及 Willard 二动和首领清场。 |
 | `24` | 北 Parmecia 道路（`Map72`） | 仅原版研究 | — | [Battle24 初始化与控制（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-initialization-and-first-control.md) | 仅有原版静态研究（全歼条件、`AURA 1` 与施法者），尚无独立 L2 分析。 |
 | `25` | 北方洞窟（`Map48`） | 仅原版研究 | — | [Battle25 初始化与控制（英文源）](../../../../research/chapters/northern-travel-mitula/battle25-initialization-and-first-control.md) | 仅有原版静态研究（全歼条件、战后 `Fairy Tear` 宝箱），尚无独立 L2 分析。 |
 | `26` | Geshp 伏击 / 营救 Higins（`Map72`） | 仅原版研究 | — | [Battle26 编队（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-initialization-and-roster.md) · [派发（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md) | 仅有原版静态研究（0 HP 中立 Higins、蜥蜴人首领清场、`Black Ring` 掉落），尚无独立 L2 分析。 |
