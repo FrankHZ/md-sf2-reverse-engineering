@@ -22,8 +22,8 @@
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
 | **限定样例 / 算例** | 4 | `01`、`02`、`18`、`22` | 定性样例（`01`、`18`、`22`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 10 | `05`–`14` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md) 与 [Battle12–14](battle12-14-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理强度。 |
-| **仅原版研究** | 29 | `00`、`15`–`17`、`19`–`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **轻量分析** | 13 | `05`–`17` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md) 与 [Battle15–17](battle15-17-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理强度。 |
+| **仅原版研究** | 26 | `00`、`19`–`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -51,9 +51,9 @@
 | `12` | 火山地带（`Map52`） | 轻量分析 | [Battle12 兴趣点](battle12-14-interest.md#battle12-对比-battle11) | [Battle12 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle12-initialization-and-first-control.md) | Death Archer 首领清场、悬浮的 Evil Cloud 和新增敌方治疗。 |
 | `13` | Polca 村保卫战（`Map13`） | 轻量分析 | [Battle13 兴趣点](battle12-14-interest.md#battle13-对比-battle12) | [Battle13 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle13-initialization-and-first-control.md) | Zombie 的近战压力、格哈特入队和彼得可按条件手动指挥。 |
 | `14` | 东南沙漠（`Map70`） | 轻量分析 | [Battle14 兴趣点](battle12-14-interest.md#battle14-对比-battle13) | [Battle14 沙漠遭遇（英文源）](../../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) | Map70 的 Golem 与全清规则，以及再访时有条件的敌种替换。 |
-| `15` | 古代神殿 / 南方神祠（`Map50`） | 仅原版研究 | — | [Battle15 神殿进路（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md) | 仅有原版静态研究（隐藏石像鬼宝箱、木板路线），尚无独立 L2 分析。 |
-| `16` | 南 Parmecia 河道：Kraken（`Map49`） | 仅原版研究 | — | [Battle16 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md) | 仅有原版静态研究（触手波次、本体二动），尚无独立 L2 分析。 |
-| `17` | Hassan 前往 Taros 道路（`Map69`） | 仅原版研究 | — | [Battle17 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md) | 仅有原版静态研究，尚无独立 L2 战术分析。 |
+| `15` | 古代神殿 / 南方神祠（`Map50`） | 轻量分析 | [Battle15 兴趣点](battle15-17-interest.md#battle15-对比-battle14) | [Battle15 神殿进路（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md) | Arrow Launcher 首领清场、隐藏 Golem 的美版菜单边界，以及独立的木板宝箱。 |
+| `16` | 南 Parmecia 河道：Kraken（`Map49`） | 轻量分析 | [Battle16 兴趣点](battle15-17-interest.md#battle16-对比-battle15) | [Battle16 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md) | 水栖肢体、头部的 SWARM 门槛与额外行动，以及独立的胜利条件。 |
+| `17` | Hassan 前往 Taros 道路（`Map69`） | 轻量分析 | [Battle17 兴趣点](battle15-17-interest.md#battle17-对比-battle16) | [Battle17 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md) | 全灭胜利、两只高 DEF Soulsower，以及独立的 Map69 活动区和重战替换。 |
 | `18` | Taros 神殿（`Map12`） | 限定样例 | [三场分析样例](battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色) | [Battle18 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md) | 定性样例（鲍伊装备阿喀琉斯之剑门槛与 `BOLT 2`）；地形通行与量化余量仍为**未知**。 |
 | `19` | 精灵村外（`Map68`） | 仅原版研究 | — | [Battle19 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle19-initialization-and-first-control.md) | 仅有原版静态研究（独立于进村），尚无独立 L2 分析。 |
 | `20` | 鹰身女妖之池（`Map51`） | 仅原版研究 | — | [Battle20 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) | 仅有原版静态研究（增援阈值、中立 Elric），尚无独立 L2 分析。 |
