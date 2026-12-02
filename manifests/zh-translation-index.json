@@ -40,8 +40,8 @@
       "source": "docs/design/synthesis/analyses/battle-design-index.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-index.md",
-      "sourceSha256": "6e8aee8e63b4dc203a43ae5817b4106d2311ec3b688ca89821198352b8adb488",
-      "mirrorSha256": "26a5dcf199e2b9a2e89c25271b8acc670be66a35458186dd4d2f49dcb129c87b",
+      "sourceSha256": "7eb94643a7195a3e454d47a487d92a93a71a9b512b0e301d78683dc52b90af06",
+      "mirrorSha256": "e53e35240852ba561995b0b82a3ecb66b0cac38af6422baab79a80329861cd15",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-01"
     },
@@ -90,6 +90,15 @@
       "mirrorSha256": "01831f657446b1fa5e788774bc02747b17823288054c9dacec0a3f0149d0ad0a",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-11-29"
+    },
+    {
+      "source": "docs/design/synthesis/analyses/battle05-07-interest.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/battle05-07-interest.md",
+      "sourceSha256": "1d16475654f03ec8790dc3917e5c91f2de6e3b78effaf780935b669b589076a3",
+      "mirrorSha256": "8430f79738a712d013644826b57d6a4463cc1b7e75f49f86da9136db6ee6321e",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-01"
     },
     {
       "source": "docs/design/synthesis/chapters/eastern-parmecia/chapter-overview.md",

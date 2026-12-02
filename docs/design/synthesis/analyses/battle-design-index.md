@@ -20,7 +20,7 @@ ally stats for the two-level comparison used in the [Battle03–04 interest-poin
   reuses `Battle03`'s terrain; `Battle32` reuses `Battle27`'s terrain), while pre/post-battle
   cutscene tables separately span **48** entries.
 - **Coverage layers.** English L3 research covers all 45 slots. Chapter overviews trace story order.
-  The L2 entries below mark which encounters have a dedicated analysis or bounded pilot. For current
+  The L2 entries below mark dedicated analyses, lightweight analyses, and bounded pilots. For current
   remake playability, see the [campaign feature trace](../../../../remake/docs/capability-status.md#campaign-feature-trace).
 - **Language scope:** L2 battle-design analyses are maintained bilingually (EN + `zh-CN`); L3 rules,
   source tables, and research owners stay English-only and are linked directly.
@@ -31,7 +31,8 @@ ally stats for the two-level comparison used in the [Battle03–04 interest-poin
 | --- | ---: | --- | --- |
 | **Dedicated L2 analysis** | 2 | `03`, `04` | Full bilingual L2 encounter analyses (player problem, pressure structure, bounded arithmetic, and conditional responses). |
 | **Bounded pilot / case study** | 4 | `01`, `02`, `18`, `22` | Qualitative pilot readings (`01`, `18`, `22`) or bounded first-contact calculation (`02`), each with explicit scope limits. (`01`–`07` also share the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md).) |
-| **Research-only** | 39 | `00`, `05`–`17`, `19`–`21`, `23`–`44` | Original English static research exists; no dedicated L2 tactical analysis yet. |
+| **Lightweight analysis** | 3 | `05`–`07` | [Bilingual interest points](battle05-07-interest.md) covering roster changes, special enemies, terrain, and two levels of physical threat. |
+| **Research-only** | 36 | `00`, `08`–`17`, `19`–`21`, `23`–`44` | Original English static research exists; no dedicated L2 tactical analysis yet. |
 | **Total** | **45** | `00`–`44` | Complete 45-slot original battle backbone. |
 
 ## Grans Opening (`01`–`07`)
@@ -44,9 +45,9 @@ See the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md) for the
 | `02` | Road to Yeel (`Map66`) | Bounded case study | [First-contact analysis](battle02-first-contact.md) · [Coverage](pre-voyage-battle-model-coverage.md) | [Battle02 init/control](../../../research/chapters/grans-opening/battle02-initialization-and-first-control.md) | Bounded Rat/Jaha/Sarah first-contact calculation; full encounter tactics and natural AI paths remain **Unknown**. |
 | `03` | Road to Hawel's house (`Map66`) | Dedicated L2 analysis | [Battle03: first flier](battle03-first-flier.md) · [Coverage](pre-voyage-battle-model-coverage.md) | [Battle03 init/control](../../../research/chapters/grans-opening/battle03-initialization-and-first-control.md) | First-visit Normal analysis; natural growth, repeat enemy substitutions, and exact AI routes remain **Unknown**. |
 | `04` | Galam ambush (`Map66`, reuses terrain `03`) | Dedicated L2 analysis | [Battle04: Galam ambush](battle04-galam-ambush.md) · [Coverage](pre-voyage-battle-model-coverage.md) | [Battle04 init/control](../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md) | Reuses `03` terrain from inverted corner with Kazin joined, distance-2 archers, and dual capture paths; natural stats/AI paths remain **Unknown**. |
-| `05` | Galam Castle (`Map16`) | Research-only | [Coverage audit](pre-voyage-battle-model-coverage.md) | [Battle05 init/control](../../../research/chapters/grans-opening/battle05-initialization-and-first-control.md) | Original static setup & coverage audit only; no dedicated L2 tactical analysis yet. |
-| `06` | Road back to Granseal (`Map66`) | Research-only | [Coverage audit](pre-voyage-battle-model-coverage.md) | [Battle06 opening/control](../../../research/chapters/grans-opening/battle06-opening-and-first-control.md) | Original static setup & coverage audit only; no dedicated L2 tactical analysis yet. |
-| `07` | Ancient Tower: Dark Smokes (`Map58`) | Research-only | [Coverage audit](pre-voyage-battle-model-coverage.md) | [Battle07 opening/control](../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) | Original static setup & coverage audit only; no dedicated L2 tactical analysis yet. |
+| `05` | Galam Castle (`Map16`) | Lightweight analysis | [Battle05 interest points](battle05-07-interest.md#battle05-compared-with-battle04) · [Coverage audit](pre-voyage-battle-model-coverage.md) | [Battle05 init/control](../../../research/chapters/grans-opening/battle05-initialization-and-first-control.md) | Spear Knight's conditional clear, two fire casters and a castle interior. |
+| `06` | Road back to Granseal (`Map66`) | Lightweight analysis | [Battle06 interest points](battle05-07-interest.md#battle06-compared-with-battle05) · [Coverage audit](pre-voyage-battle-model-coverage.md) | [Battle06 opening/control](../../../research/chapters/grans-opening/battle06-opening-and-first-control.md) | Cleric healing window and all-enemies clear on a new overworld sector. |
+| `07` | Ancient Tower: Dark Smokes (`Map58`) | Lightweight analysis | [Battle07 interest points](battle05-07-interest.md#battle07-compared-with-battle06) · [Coverage audit](pre-voyage-battle-model-coverage.md) | [Battle07 opening/control](../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) | Two hovering Smokes with extra turns and Silence. The fight requires all ten enemies. |
 
 ## Parmecia, Creed & North through First Pacalon (`08`–`26`)
 

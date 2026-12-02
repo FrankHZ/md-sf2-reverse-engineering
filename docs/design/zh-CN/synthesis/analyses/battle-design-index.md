@@ -12,7 +12,7 @@
 ## 分母口径与覆盖边界
 
 - **以原版 45 个战斗槽位（`00`–`44`）为准，区别于 43 份地形与 48 条过场表：** **已确认**（见[战斗定义合同（英文源）](../../../contracts/battle/battle-encounter-definition.md#forty-five-slot-encounter-backbone)、[路由与地形清单（英文源）](../../../../research/battle/battle-routing-data.md)）——原版共有 **45** 个战斗槽位（`00`–`44`），底层复用 **43** 份独立地形（`Battle04` 复用 `Battle03` 地形，`Battle32` 复用 `Battle27` 地形），而战前/战后过场路由另占独立的 **48** 条表项。
-- **覆盖层次。** 英文 L3 研究覆盖全部 45 个槽位，章节总览梳理剧情顺序。下方 L2 索引标明有独立分析或限定样例的战斗。
+- **覆盖层次。** 英文 L3 研究覆盖全部 45 个槽位，章节总览梳理剧情顺序。下方 L2 索引标明有独立分析、轻量分析或限定样例的战斗。
   重制版当前可玩范围见[战役特性追踪（英文源）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)。
 - **语言分工：** L2 逐场战术分析维护完整英/中双语；L3 规则合同、数据表与原版研究直链英文规范源。
 
@@ -22,7 +22,8 @@
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
 | **限定样例 / 算例** | 4 | `01`、`02`、`18`、`22` | 定性样例（`01`、`18`、`22`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **仅原版研究** | 39 | `00`、`05`–`17`、`19`–`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **轻量分析** | 3 | `05`–`07` | [双语兴趣点](battle05-07-interest.md)涵盖敌群变化、特殊敌人、地形与两档物理强度。 |
+| **仅原版研究** | 36 | `00`、`08`–`17`、`19`–`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -35,9 +36,9 @@
 | `02` | 通往耶尔村（`Map66`） | 限定算例 | [Battle02 首次接敌](battle02-first-contact.md) · [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle02 初始化与控制（英文源）](../../../../research/chapters/grans-opening/battle02-initialization-and-first-control.md) | 限定条件巨鼠/贾哈/莎拉首次接敌算例；整场策略与自然 AI 路径仍为**未知**。 |
 | `03` | 通往哈维尔小屋（`Map66`） | 独立 L2 分析 | [Battle03：首个飞行威胁](battle03-first-flier.md) · [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle03 初始化与控制（英文源）](../../../../research/chapters/grans-opening/battle03-initialization-and-first-control.md) | 普通难度首次遇敌分析；自然养成、重复战替换与精确 AI 路径仍为**未知**。 |
 | `04` | 加拉姆伏击战（`Map66`，复用 `03` 地形） | 独立 L2 分析 | [Battle04：加拉姆伏击战](battle04-galam-ambush.md) · [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle04 初始化与控制（英文源）](../../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md) | 反置复用 `03` 地形、卡辛入队、距离 2 弓手与胜/败双线入狱；自然属性与 AI 路径仍为**未知**。 |
-| `05` | 加拉姆城堡（`Map16`） | 仅原版研究 | [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle05 初始化与控制（英文源）](../../../../research/chapters/grans-opening/battle05-initialization-and-first-control.md) | 仅有原版静态配置与覆盖审计，尚无独立 L2 战术分析。 |
-| `06` | 南返格兰希尔（`Map66`） | 仅原版研究 | [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle06 开场与控制（英文源）](../../../../research/chapters/grans-opening/battle06-opening-and-first-control.md) | 仅有原版静态配置与覆盖审计，尚无独立 L2 战术分析。 |
-| `07` | 古代之塔：Dark Smokes（`Map58`） | 仅原版研究 | [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle07 开场与控制（英文源）](../../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) | 仅有原版静态配置与覆盖审计，尚无独立 L2 战术分析。 |
+| `05` | 加拉姆城堡（`Map16`） | 轻量分析 | [Battle05 兴趣点](battle05-07-interest.md#battle05-对比-battle04) · [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle05 初始化与控制（英文源）](../../../../research/chapters/grans-opening/battle05-initialization-and-first-control.md) | 短矛骑士触发条件清场，两名火焰法师，城堡室内。 |
+| `06` | 南返格兰希尔（`Map66`） | 轻量分析 | [Battle06 兴趣点](battle05-07-interest.md#battle06-对比-battle05) · [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle06 开场与控制（英文源）](../../../../research/chapters/grans-opening/battle06-opening-and-first-control.md) | 新野外战区，牧师提供治疗窗口，需击败所有敌人。 |
+| `07` | 古代之塔：Dark Smokes（`Map58`） | 轻量分析 | [Battle07 兴趣点](battle05-07-interest.md#battle07-对比-battle06) · [覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md) | [Battle07 开场与控制（英文源）](../../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) | 两只悬浮 Dark Smoke 可额外行动并施加沉默，胜利须击败全部十敌。 |
 
 ## Parmecia、Creed 与北方至首次 Pacalon（`08`–`26`）
 
