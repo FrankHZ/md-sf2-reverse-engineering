@@ -7,7 +7,7 @@
 
 本页索引《光明力量 II》美版原版全部 **45 个战斗槽位**（`00`–`44`）的 L2 分析、限定样例与英文 L3 研究。
 [#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) 追踪排期、批次优先级和评审。
-[成长基准](battle-growth-baseline.md) 提供两档强度对比所用的代表属性。
+[Battle03–04 兴趣点样例](battle-interest-pilot.md) 的两档强度对比沿用[成长基准](battle-growth-baseline.md)的代表属性。
 
 ## 分母口径与覆盖边界
 

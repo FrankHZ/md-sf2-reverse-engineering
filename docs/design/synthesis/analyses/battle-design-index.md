@@ -9,7 +9,7 @@ This durable coverage map indexes all **45 original battle slots** (`00`–`44`)
 II* (USA retail) across existing L2 battle analyses, bounded pilots, and English L3 research
 owners. [#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) tracks scheduling,
 batch priorities, and review. The [growth baseline](battle-growth-baseline.md) gives representative
-ally stats for the two-level comparison.
+ally stats for the two-level comparison used in the [Battle03–04 interest-point pilot](battle-interest-pilot.md).
 
 ## Denominator and Coverage Boundaries
 
