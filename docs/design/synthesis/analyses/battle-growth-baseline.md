@@ -6,10 +6,10 @@
 
 Use this pilot to look up an ally's representative base stats at a specified level for
 [#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467). The input is the
-**character, class, displayed level, and promotion history**. These samples all start at level 1
-in the joining class with no promotions. A promoted row would need the promotion level, route,
-and inherited state. The pilot assumes ordinary play without rerolling growth, permanent stat
-items, hidden best-in-slot equipment, or temporary stat effects.
+**character, class, displayed level, and promotion history**. The early samples start at Lv1
+in the joining class. The promotion samples specify the route and inherited state at a Lv20
+rite. Both comparisons assume ordinary play without rerolling growth, permanent stat items,
+hidden best-in-slot equipment, or temporary stat effects.
 
 ## Estimate base stats from the cumulative curve
 
@@ -79,6 +79,95 @@ The selected starting weapons have no DEF or AGI bonus. Weapon sources are
 Read the spells from the same class records. Start with spells learned at joining and apply the
 matching thresholds in order. Use the highest rank learned for each spell. The spell list and
 available MP are separate inputs to a threat comparison.
+
+## Cross the promotion boundary
+
+**Confirmed** for the ordinary Church routes `SDMN → HERO` and `MAGE → WIZ` at Lv20.
+Promotion keeps max and current HP/MP, base ATT/DEF/AGI, learned spells, and the
+equipped weapons used here. It loads the new class's movement allowance, movement type,
+resistance and combat prowess, then refreshes derived stats with status and equipment.
+These routes keep the same base movement (6 for Bowie, 5 for Kazin) and resistance (none).
+Bowie's double and counter rates and Kazin's counter rate increase. The rite ends at displayed
+Lv1 with 0 EXP. For EXP from damage and kills, promoted Lv1 counts as effective Lv21. Use the
+displayed level for the promoted growth curve and the effective level for EXP.
+[Church contract](../../contracts/party/service-interactions.md#church-source-boundary) ·
+[Ally class and promotion tables](../../contracts/party/ally-definition-data.md#class-and-promotion-definition-topology)
+
+**Inferred** comparison method. Project the unpromoted Lv20 row with the
+[existing cumulative formula](#estimate-base-stats-from-the-cumulative-curve) and carry those
+values into promoted Lv1 as the assumed inherited state. The estimate for later displayed
+levels through 30 adds the cumulative gain from the promoted class.
+
+```text
+promotedEstimate(L) = inherited + base_promoted(L) - base_promoted(1)
+```
+
+Here `base_promoted` uses the same cumulative formula with the promoted class record. Its
+Lv1 values are curve inputs. They happen to match the projected Lv20 stats shown here.
+A different inherited state keeps its own starting values. Original level-ups use the promoted
+curve's per-level fraction, per-level rounding and RNG. The one-point correction compares
+the actual stat plus that level's randomized gain with the promoted class's cumulative target.
+The comparison rounds cumulative growth once and leaves out that correction. For example, Bowie's assumed 42 HP carries into `HERO` Lv1.
+The Lv2 curve contributes 2 HP from the 42-to-102 projection and `LINEAR` fraction 8,
+giving 44. With 43 inherited HP, the same projection gives 45. Actual promotion states
+and later rolls are **Unknown**. Use a sourced inherited state in place of the Lv20
+projection when a suitable comparison provides one.
+
+## Two ordinary promotion samples
+
+Assume both allies are active and reach Lv20 before taking their regular promotion. Kazin
+joins as a Lv4 `MAGE` before Battle04. His Lv20 HP and MP use the stored class curve from Lv1
+as a projection anchor. The displayed Lv20 → Lv1 → Lv2 sequence maps to EXP levels 20 → 21 → 22
+for both examples. A comparison using `L_ref` or `L_grind` must still declare whether the rite has
+happened before using a promoted row.
+[Kazin's recruitment](../../../research/chapters/grans-opening/battle03-to-battle04-content-route.md#hawel-house-content-and-caller-state)
+
+Hold Steel Sword on Bowie and Power Stick on Kazin across the rite. Both are ordinary
+purchases from early Hassan, where the Church and this counter are available before Battle18.
+The counter uses zero-based index 6 (the “Weapon shop 7” comment). The merchant using index 7
+appears on fresh entry after Battle18 completion. Steel Sword is legal for `SDMN/HERO` and adds
+16 ATT. Power Stick is legal for `MAGE/WIZ` and adds 15 ATT, with no HP, MP or spell-power
+bonus. The comparison assumes the purchases and keeps that loadout in the later row.
+[Hassan entry and shop timing](battle15-17-interest.md#legal-party-equipment-and-hits)
+
+| Bowie / displayed Lv | Max HP | Max MP | Base ATT | Base DEF | Base AGI | Equipped ATT | Learned spells (MP) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `SDMN` 20 | 42 | 14 | 28 | 25 | 24 | 44 | `EGRESS` (8) |
+| `HERO` 1 | 42 | 14 | 28 | 25 | 24 | 44 | `EGRESS` (8) |
+| `HERO` 2 | 44 | 14 | 29 | 27 | 26 | 45 | `EGRESS` (8), `BOLT 1` (8) |
+
+| Kazin / displayed Lv | Max HP | Max MP | Highest learned `BLAZE` (MP) | Other learned spells (MP) |
+| --- | ---: | ---: | --- | --- |
+| `MAGE` 20 | 26 | 40 | `BLAZE 2` (6) | `MUDDLE 1` (6), `DISPEL 1` (5), `DESOUL 1` (8) |
+| `WIZ` 1 | 26 | 40 | `BLAZE 2` (6) | `MUDDLE 1` (6), `DISPEL 1` (5), `DESOUL 1` (8) |
+| `WIZ` 2 | 27 | 41 | `BLAZE 3` (10) | `MUDDLE 1` (6), `DISPEL 1` (5), `DESOUL 1` (8) |
+
+Both promoted classes reuse their first class's learn list. The rite preserves the old
+spellbook. On the next level-up the spell check reaches exactly effective Lv22, so Bowie
+learns `BOLT 1` and Kazin upgrades `BLAZE 2 → 3`. Kazin learned `BLAZE 2`, `MUDDLE 1`,
+`DISPEL 1` and `DESOUL 1` at base Lv5, 9, 13 and 18.
+[Spell learning evidence](../../contracts/party/level-up.md#confirmed-projection-cap-and-spell-boundaries)
+
+Kazin's first gain is stronger fire magic even with the same HP, MP and spell rank.
+Against a fire-neutral target with no critical, `BLAZE 2` goes from 8–10 damage per target
+before promotion to 10–12 after it. `BLAZE 3` at `WIZ` Lv2 deals 14–18 under the same
+conditions. Both ranks reach 1–2 tiles with radius 1. Starting at full MP and spending it
+only on the listed rank gives six casts at `WIZ` Lv1 or four at Lv2. Current MP in a
+particular fight and target resistances affect the usable damage.
+[Spell power, resistance and spread](../../contracts/battle/spell-resolution.md#1-resolve-base-power-and-caster-adjustment)
+
+Source references for these samples follow the same pinned revision.
+
+- `churchactions_1.asm:ChurchMenu`, `newgame.asm:Promote/LoadAllyClassData`,
+  `updatecombatantstats.asm:UpdateCombatantStats`, `classes/promotions.asm`,
+  and `classes/classdefs.asm` give the rite, class defaults and refresh.
+- `levelup.asm:LevelUp/CalculateStatGain`, `earnexp.asm:battlesceneScript_GetKillExp`,
+  `allystats00.asm`, `allystats04.asm`, and `spelldefs.asm` give growth, EXP, and spell inputs.
+  The curve numerators are `LINEAR/EARLY = 167/181` at Lv20 and
+  `LINEAR/EARLY/LATE/EARLYANDLATE = 8/11/6/12` at Lv2.
+- `Map9_EntityEvent5/7`, `shopactions.asm:GetShopInventoryAddress`,
+  `shopinventories.asm`, `itemdefs.asm` records 60 and 89, and
+  `itemstats.asm:IsWeaponOrRingEquippable` give the Church, stock and equip checks.
 
 ## Use the two comparison levels
 

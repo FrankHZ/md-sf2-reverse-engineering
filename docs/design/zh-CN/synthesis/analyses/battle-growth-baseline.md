@@ -5,9 +5,8 @@
 [核心战斗数值与成长速查](../themes/battle-numbers.md)
 
 这份试点供 [#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) 按等级查询角色的代表性基础属性。
-查表条件是**人物、职业、显示等级和转职史**。三位样例都从入队职业的 1 级起算，全程未转职。
-日后若要加入转职样例，需明确转职等级、路线和继承的状态。本试点采用普通成长条件，排除凹点、永久属性道具、
-隐藏最优装备和临时属性增益。
+查表条件是**人物、职业、显示等级和转职史**。早期样例从入队职业的 1 级起算。转职样例明确了 20 级转职时的
+路线和继承状态。两组都采用普通成长条件，排除凹点、永久属性道具、隐藏最优装备和临时属性增益。
 
 ## 用累计曲线估算基础属性
 
@@ -70,6 +69,78 @@ HP 和 MP 取上限，ATT、DEF、AGI 取基础值。累计比例和初值来自
 
 从同一职业记录读取法术。先记入入队时已学的法术，再按顺序应用后续等级门槛。每种法术保留已习得的最高阶。
 比较威胁时分别列出已学法术与可用 MP。
+
+## 跨过转职节点
+
+**已确认**普通教堂转职可在 20 级走 `SDMN → HERO` 或 `MAGE → WIZ` 路线。转职保留 HP/MP 上限和当前值、
+基础 ATT/DEF/AGI、已学法术，以及这里选用的两件武器的装备状态。游戏载入新职业的基础移动力、移动类型、抗性和
+暴击、连击、反击设定，再按状态和装备刷新派生属性。两条路线的基础移动力（鲍伊 6、卡辛 5）和抗性（无）保持一致。
+鲍伊的连击和反击率提高，卡辛的反击率提高。仪式结束时，显示等级为 1 级、经验为 0。计算造成伤害及击杀所得的经验时，
+转职后 1 级按有效等级 21 计算。成长曲线使用显示等级，经验计算使用有效等级。
+[教堂契约（英文源）](../../../contracts/party/service-interactions.md#church-source-boundary) ·
+[职业与转职数据（英文源）](../../../contracts/party/ally-definition-data.md#class-and-promotion-definition-topology)
+
+**推断**的对比方法是先用[已有累计公式](#用累计曲线估算基础属性)投影未转职 20 级数值，作为转职后 1 级的继承前提。
+估算转职后至显示等级 30 级的属性时，在继承值上加新职业的累计成长量。
+
+```text
+promotedEstimate(L) = inherited + base_promoted(L) - base_promoted(1)
+```
+
+其中 `base_promoted` 将新职业的成长记录代入同一个累计公式。记录中的 1 级值是曲线参数，恰好与本页列出的 20 级投影值一致。
+其他继承状态仍使用各自的实际起点。原版升级使用转职后曲线的单级比例，逐级随机、取整，再拿实际属性与新职业的累计目标比较，
+判断是否补 1 点。样例对累计增量只取整一次，省去这项补偿。以鲍伊为例，假设他把 42 HP 带入 `HERO` 1 级。
+该职业 HP 的投影从 42 到 102，2 级的 `LINEAR` 分子为 8，因此样例增加 2 HP，得到 44。若继承 43 HP，
+同一投影得到 45。实际转职时的属性和后续随机成长仍为**未知**。若有适合对比、来源明确的转职状态，可用它替代 20 级投影作为继承值。
+
+## 两个普通转职样例
+
+假设两人都在出战队伍中，并在 20 级进行普通转职。卡辛在 Battle04 前以 4 级 `MAGE` 入队。
+这里用职业记录的 1 级曲线初值投影其 20 级 HP 和 MP。两个样例的显示等级依次为 20 → 1 → 2，
+对应经验判定有效等级 20 → 21 → 22。用 `L_ref` 或 `L_grind` 做对比时，须交代是否已经转职，再选用转职后的样例行。
+[卡辛入队（英文源）](../../../../research/chapters/grans-opening/battle03-to-battle04-content-route.md#hawel-house-content-and-caller-state)
+
+鲍伊固定装备钢剑（Steel Sword），卡辛固定装备力量杖（Power Stick）。两件武器都是哈桑早期柜台的普通商品，
+该柜台和教堂在 Battle18 开战前就已开放。早期柜台使用从零数的索引 6（源码注释为“Weapon shop 7”），
+Battle18 完成后重新进城，才会出现使用索引 7 的商人。钢剑适用于 `SDMN/HERO`，加 16 ATT。力量杖适用于 `MAGE/WIZ`，加 15 ATT，
+对 HP、MP 和法术威力均无加成。本对比假设已买到两件武器，转职后的样例继续沿用。
+[哈桑进城与柜台时序](battle15-17-interest.md#合法队员装备与命中)
+
+| 鲍伊 / 显示等级 | HP 上限 | MP 上限 | 基础 ATT | 基础 DEF | 基础 AGI | 装备后 ATT | 已学法术（MP） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `SDMN` 20 | 42 | 14 | 28 | 25 | 24 | 44 | `EGRESS`（8） |
+| `HERO` 1 | 42 | 14 | 28 | 25 | 24 | 44 | `EGRESS`（8） |
+| `HERO` 2 | 44 | 14 | 29 | 27 | 26 | 45 | `EGRESS`（8）、`BOLT 1`（8） |
+
+| 卡辛 / 显示等级 | HP 上限 | MP 上限 | 已学最高阶 `BLAZE`（MP） | 其他已学法术（MP） |
+| --- | ---: | ---: | --- | --- |
+| `MAGE` 20 | 26 | 40 | `BLAZE 2`（6） | `MUDDLE 1`（6）、`DISPEL 1`（5）、`DESOUL 1`（8） |
+| `WIZ` 1 | 26 | 40 | `BLAZE 2`（6） | `MUDDLE 1`（6）、`DISPEL 1`（5）、`DESOUL 1`（8） |
+| `WIZ` 2 | 27 | 41 | `BLAZE 3`（10） | `MUDDLE 1`（6）、`DISPEL 1`（5）、`DESOUL 1`（8） |
+
+两种转职职业都沿用各自首个职业记录的法术学习表。仪式保留已有法术。之后第一次升级的有效等级恰为 22，
+因此鲍伊习得 `BOLT 1`，卡辛将 `BLAZE 2` 升为 3。卡辛在未转职的 5、9、13、18 级分别学会
+`BLAZE 2`、`MUDDLE 1`、`DISPEL 1` 和 `DESOUL 1`。
+[习得法术的证据（英文源）](../../../contracts/party/level-up.md#confirmed-projection-cap-and-spell-boundaries)
+
+卡辛刚转职时，HP、MP 和法术等级保持一致，火焰法术已经变强。对火焰抗性中性目标，且不触发暴击时，
+`BLAZE 2` 转职前每个目标受 8–10 点伤害，转职后为 10–12 点。升到 `WIZ` 2 级后改用 `BLAZE 3`，
+相同条件下为 14–18 点。两阶的射程均为 1–2 格，作用半径为 1。若满 MP 且只施放表中对应阶的火焰法术，
+`WIZ` 1 级可以施放六次，2 级可以施放四次。实战的当前 MP 和目标抗性会影响能打出的伤害。
+[法术威力、抗性与伤害浮动（英文源）](../../../contracts/battle/spell-resolution.md#1-resolve-base-power-and-caster-adjustment)
+
+以下源码位置均对应前文锁定的版本。
+
+- `churchactions_1.asm:ChurchMenu`、`newgame.asm:Promote/LoadAllyClassData`、
+  `updatecombatantstats.asm:UpdateCombatantStats`、`classes/promotions.asm` 和 `classes/classdefs.asm`
+  对应转职仪式、职业默认值与属性刷新。
+- `levelup.asm:LevelUp/CalculateStatGain`、`earnexp.asm:battlesceneScript_GetKillExp`、
+  `allystats00.asm`、`allystats04.asm` 和 `spelldefs.asm` 对应成长、经验判定和法术。
+  20 级的 `LINEAR/EARLY` 曲线分子为 `167/181`，2 级的
+  `LINEAR/EARLY/LATE/EARLYANDLATE` 为 `8/11/6/12`。
+- `Map9_EntityEvent5/7`、`shopactions.asm:GetShopInventoryAddress`、
+  `shopinventories.asm`、`itemdefs.asm` 第 60、89 条和 `itemstats.asm:IsWeaponOrRingEquippable`
+  对应教堂、柜台库存及装备资格。
 
 ## 用于两档等级对比
 
