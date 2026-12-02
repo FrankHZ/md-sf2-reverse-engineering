@@ -1,0 +1,442 @@
+# Battle34, the Sky Orb and the Nazca voyage
+
+[Issue #2604](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2604) ·
+[Moun prerequisite](battle33-moun-restoration.md) ·
+[Campaign agreement](remaining-campaign-risk-baseline.md) ·
+[Feature acceptance](../development-and-verification.md#minimum-sufficient-feature-acceptance)
+
+## Agreement and decision
+
+**High:** inventory custody, asynchronous entity actions, special sprite/palette projection,
+scene-map lifetime and a new saved refuge meet in one ordinary route. This Phase A decision
+defines implementable dependencies; it does not implement the chapter, accept a candidate,
+select media or establish natural play. The inspected accepted code is
+`96ba67b6d180f6940125693377143d7c893f93fd`, tree
+`80ded46ac3c6327671b7b381f4af323c3ae20150`. Formal media selection is Battle31.
+Battle32 is accepted but unselected. Moun B1 is accepted; B2 physical MP drain and B3 complete
+Moun remain dependencies, not capabilities inferred from their active branches.
+
+The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
+boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
+Map37, Map55's initializer and usable Map75 control. The same party must retain real inventory,
+membership and follower state, save, cold Continue and take the next ordinary action. Paid
+escape and defeat must reach their actual refuge. The new Map45 refuge must provide its real
+church and usable exit; a bare EgressMap assignment is insufficient.
+
+**Selected design:** accept the necessary mechanisms independently, then compose the chapter
+on accepted complete Moun. Prioritize mandatory item receipt, asynchronous absolute movement,
+Nazca special presentation, and ship crew visits as the four coherent mechanism slices below.
+They need no Moun candidate, but shared files require main-gate's serial ownership handoff.
+Dojo's reachable visit, including Sheela, belongs to content closure because the voyage makes
+it the refuge. Keep Roft/Map76 and Battle35 outside this chapter with a disclosed reversible
+stop at the real west edge of Map75. Do not block inside the Dojo, remove its inhabitants,
+move its savepoint, clear flags, force saves, fake the Orb or skip long scenes.
+
+This document is the sole tracked write owner for Phase A. Future paths below are proposed
+ownership, not permission to edit them. B2 owns physical MP/scene/progression surfaces;
+B3 will own Moun composition. #2467 owns the separate bilingual battle synthesis/index work.
+No research L3, shared index, registry, schema or AGENTS changes belong to this delivery.
+
+## Evidence and reproduction boundary
+
+Original claims are **Confirmed (static)** at the clean registered SF2DISASM
+`c834c652b6862bc5679fd7f69a38a7093206efc6`. The registered canonical map input is
+12,000,595 bytes and passes `checked_canonical`; no ROM extraction, emulator observation,
+SDK/Godot launch, image/audio decoding or download occurred. Source paths below are relative
+to that checkout's `disasm/`. The accepted research owners retain ROM identity, addresses,
+source provenance and complete command orders:
+
+| Owner | Boundary used here |
+| --- | --- |
+| [Moun to Nazca](../../../docs/research/chapters/moun-nazca-grans/moun-to-nazca-and-battle34-admission.md) | Retained scroll, four entrances, ordered battle selection |
+| [Battle34 opening](../../../docs/research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | Entire before scene, population and equipped roster |
+| [Battle34 activation](../../../docs/research/chapters/moun-nazca-grans/battle34-activation-and-first-turn-dispatch.md) | Regions, ordinary Mud Men, Cameela's turn records |
+| [Outcomes and Orb](../../../docs/research/chapters/moun-nazca-grans/battle34-outcomes-and-sky-orb-handoff.md) | Return seed, award/discard and completion order |
+| [Boarding and Item Use](../../../docs/research/chapters/moun-nazca-grans/nazca-ship-boarding-and-departure-admission.md) | Crew, chest185, exact item callback and exit |
+| [Voyage](../../../docs/research/chapters/moun-nazca-grans/nazca-voyage-and-map59-arrival.md) | Full cs_5FB6A and special sprite/scroll/palette helpers |
+| [Shootdown](../../../docs/research/chapters/moun-nazca-grans/nazca-ship-shootdown-and-crash-handoff.md) | Five scenes, request-before-flag tail, new refuge |
+| [Post-crash return](../../../docs/research/chapters/moun-nazca-grans/post-crash-ship-and-nazca-overworld-return.md) | Alternate37, temporary latches, live Map75 event context |
+| [Dojo](../../../docs/research/chapters/moun-nazca-grans/dojo-exploration-and-sheela-recruitment.md) | Church, local action loops, searches, Sheela and internal/external exits |
+| [Roft admission](../../../docs/research/chapters/moun-nazca-grans/nazca-to-roft-and-battle35-admission.md) | Real west-edge boundary only; no Battle35 implementation |
+
+Current consumer findings are **Confirmed (static)** by direct source reads and bounded
+in-memory lowering against the accepted code. Successful lowering is not execution. Reproduce:
+
+1. Load this checkout's ignored private configuration in the launching process. Verify pinned
+   upstream `git rev-parse HEAD` and clean status. Use the registered canonical input; do not
+   create a second source checkout or silently substitute a ROM.
+2. Call `checked_canonical`, then `OriginalPrograms(canonical, upstream,
+   scene_maps=[37,45,53,55,59,73,74,75])`. Register the selected maps' `mapsetups/*.asm`,
+   Battle34 `cs_beforebattle.asm`/`cs_afterbattle.asm`, and `ms_empty.asm`.
+3. Use a **fresh compiler per root**. Inspect complete emitted instructions and nested actions,
+   plus exceptions; a partially populated `programs` dictionary is not a closed program.
+   Compile the roots and helper symbols named in the matrices below. Keep unselected ending
+   branches out of the chapter's executable claim; Map59's flag543 setup is not this itinerary.
+4. For map conversion, call `compile_maps` with the needed event/search/item-event maps, both
+   Map37 setups and `churchSavepointMaps=[45]`. Its generic `map-N-setup`/input frontiers are
+   composition placeholders requiring actual init attachment, not new engine mechanisms.
+   The ordinary `map_compiler` import list omits `s1_entities`; register Dojo's local action
+   owner explicitly before diagnosing it. Neither import success nor absence of native calls
+   proves that an action stream retained its fallthrough and backward branch.
+5. For geometry only, project canonical layout words, apply held flag copies in source order,
+   then use `OriginalMapTraversal`'s area/collision/stair rules on at most 4,096 cells per map.
+   Do not treat this as a legal input driver: it omits NPC occupancy, vehicles and event execution.
+
+The assigned existing Python interpreter was used read-only, with this lane's `src` on
+PYTHONPATH, bytecode disabled and TEMP/TMP inside `local/issue2604-preflight`. No new environment
+or external run exists. That directory contains only bounded audit scripts/scalar receipts;
+main-gate owns cleanup after acceptance. One permitted formal Battle31 world parse succeeded,
+but its scalar inventory projection failed on the existing `voyage-sea` map ID before writing
+a result. **No second world read was made.** Preserve that failure; media availability below
+is limited to tracked consumer/owner evidence and small manifests, not a successful whole-world
+inventory. Future composition must handle both named and numeric map IDs.
+
+## State and return contract
+
+| Ordinary boundary | Required state, operation and resulting lifetime |
+| --- | --- |
+| Moun →74→75 | Consume complete accepted Moun, including Frayja, F434, F76 and independent F836. West scroll retains population, loads75/layout copies and skips fresh setup/init/battle scan. Reverse scroll must remain valid on the eastern component. Fresh74 still has ordered27 before32 admission; never clear inherited unlocks to manufacture the route. |
+| Four75 entrances →55 | (47,16), (46,17), (46,18), (45,19) request55 (30,30) Up. Held434 admits34 even if534 held; completed admission clears434 but still selects34 on that call. Clear434 admits exploration. |
+| Battle34 entry/play | 12 placement templates, 17 STARTING enemies, six regions, one AI point. F484 first-start, F434 unlock, F534 completion remain separate. F76 creates a temporary Zynk follower; it neither joins26 nor reserves a battle formation slot. Scene aliases129/130 become ordinary enemy aliases after reconstruction. |
+| Victory | Capture first active member's final local position/facing plus crop origin before after-scene movement. Complete before/after programs, including Cameela/Geshp/Orb, actual item receipt and following, then ordinary completion/return. Hiding Orb sprite172 is independent of item113. Held534 skips the after scene; it is not an item-repair trigger. |
+| Loss / EGRESS / Wing | Preserve the source outcome rules, actual paid MP or item slot and defeat gold/Bowie revival. Battle34 uses live refuge selection, not Battle31/32's fixed Pacalon override. Return with incomplete unlock/completion state and permit legal retry. Do not infer success merely from a posted warp. |
+| Boarding | A later real Map55 zone at (7,7) plus F534 invokes cs_5E27C. Each selected actor runs eas_5E2C4: absolute destination, shrinking while moving, wait-destination, blank sprite, idle. F76 controls Zynk's boarding call. Request37 (29,8) Left only after the required waits. Spawn at the zone or exit tile is not itself another movement event. |
+| First37 | Rebuild 29 fixed ally records plus Astral128/physical30 and Caravan129/physical31, suppress ordinary followers, then hide unjoined crew by the named helper. Joined, active, HP, visibility and alias are distinct. F836 can position living26 despite no formal join. First-visit quotes reuse tactical-base alive/deployed selection; chest185 awards Nazca Cannon51 with ordinary full-pack rollback. |
+| Orb use | A real joined carrier's selected slot supplies113; player must be at (8,11), facing Left. F999 held gives ordinary no-effect. F999 clear/F836 clear gives advice; F836 held enters cs_5FB6A. F534 and F836 are not possession. No selected voyage/crash operation consumes113. Nonmatching tile/facing/item must not launch. |
+| Departure | Complete cs_5FB6A, including37→75→37→75 **scene loads**. `loadEntitiesFromMapSetup` alone does not call the crew initializer. Finally request59 (63,63) Right. Scene loads neither fresh-heal nor run battle scans. |
+| Map59 and five scenes | Fresh59 still has normal battle/setup selection: ordinary inputs must have no admitted42/43 and clear543/999. Do not forcibly repair them. Execute cs_5EB44, cs_5EBFC, cs_5ED06, cs_5EDB8, cs_5EF60 in order, including53/73/37/75 cutaways. Prism volley actors are scene effects, not Battle36 combat. |
+| Crash tail | Fifth scene posts37 (8,12) Down; only after its return does the initializer set999, EGRESS_MAP45, then436/440/442/443. No join, Orb removal or battle-completion write accompanies these flags. Ship hits do not deal party HP damage; subsequent fresh entry healing is separate. |
+| Alternate37 | Fresh entry clears temporary256/257. Initialize crew, run full cs_5FABC, then set256. Astral Talk runs cs_5FB30/hide128 then sets257; talking is not an exit prerequisite. These scenes may replay after a later fresh37 entry. Shared chest and Item Use remain; F999 blocks relaunch without removing Orb. |
+| 37→55→75 | Ordinary exit29,8 requests55 (7,7) Up. With clear434/F999 held, fresh55 initializes once, then cs_5E320/cs_5E346 scene-load75 and nominally finish Bowie (10,19) Right. No second fresh heal/temp clear/battle scan occurs. Subsequent event/lookups must use live75, not55. Ordinary65/67/70/76 recreate Caravan/Peter/Astral/Zynk; hiding old128 did not delete follower31. |
+
+These are source contracts; **Unknown** remains actual natural traversal, complete device
+presentation and native/cold continuation for this chapter. Do not emulate invalid empty-force
+memory walks, force arbitrary missing aliases into valid states, or silently repair save data.
+Use legal changed states: joined reserve/dead carriers, full packs, F76/F836 distinction,
+ordinary retry, different active formations and independently held completion flags.
+
+### Map45 and the preserved refuge set
+
+Source `data/maps/global/savepointmapcoords.asm` gives45 **(12,25) Up**, immediately below
+priest131 at (12,24). His callback delivers2081/2082 then `ChurchMenu`; `FieldEgress.RecordAtChurch`
+and `Sf2OutcomeReturnPolicy.FindEgress` already consume `ChurchSavepoint` and live `Story.EgressMap`.
+The new map requires the actual anchor, population, church, Record, service return and cold
+restoration. Do not add a second refuge registry or change shared return policy to force45.
+Field Egress/Wing also needs the existing map capability admission, F399 and normal walking
+conditions; flag64/640 exclusions are not evidence that a spell is usable everywhere.
+
+Dojo includes monk Talk, well description4170, chest189/Mithril123, other186/Vigor Ball122 and
+187/Brave Apple15, real all-full pickup rollback, both CURRENT passages (22,23)↔(15,52), the
+F25-dependent initializer and full Y17 Sheela scene. Sheela's join/deployment and temporary
+following are independent; fresh75 drops that temporary following because its table has no25.
+Exits at Y44, X4 and X27 request75 (2,27) Down. Church interaction/Record may change refuge;
+ordinary menu Save must preserve the existing refuge instead of silently recording a church.
+
+The canonical geometric projection is **Inferred**, not natural play: from post-crash75 (10,19),
+Dojo's entrance is 16 cardinal/stair steps away and a west76 boundary is 10; the eastern74
+component and old Nazca entrance component are disconnected. Held999 changes the four old
+Nazca entrance markers from0x1000 to0. Therefore walking back to Moun after the crash is not
+an acceptance requirement fabricated from the earlier scroll route. From45's refuge the south
+boundary and internal passage are geometrically reachable; the upper region is connected in
+the layout projection. This supports full reachable Dojo scope, not a guarantee that the
+projected path survives NPC/event handling. From37 (8,12), the ordinary exit, cockpit and chest
+approach are geometrically reachable; finite consumers must resolve real crew obstruction.
+
+Preserve **every inherited admitted refuge**, including its outcome-route fallback, in successor
+composition. Source earlier refuge rows are2,3,4,5,6,8,9,10,13,14,15,16,22,23,25,26,29,36 and43;
+do not blindly enable all those rows as modern Church Record locations. Existing settled-visit
+exclusions (including43), conditional3 and fixed-retreat routes remain owned by their consumers.
+The predecessor explicitly registers3,5,16,23,25,2,36 and the Tristan/rain composition adds15;
+accepted Moun must add its31 (20,8) Up. Preserve older route-owned anchors as well as these map
+properties. The final candidate must enumerate its actual inherited set once and consume each
+under its compatible current setup, then show services and an ordinary exit; do not substitute
+an older population to pass. This static phase does not certify that set's runtime closure.
+
+After the source crash overwrites the live refuge with45, Egress/Wing must select45; an earlier
+save whose live refuge is another admitted town must continue to use that town. Test both
+lifetimes, plus actual Record45 → save → cold Continue → paid return. Roft38 and late56 are
+not admitted merely because the source savepoint table contains them. No Battle35 defeat run
+is needed: exercise the existing return resolver with legal controlled inputs and Battle34's
+real outcome consumers, without opening later combat or moving the actual crash refuge.
+
+## Source to consumer matrix
+
+Paths in this section name current owners, not proof of a successful chapter run.
+
+| Source need | Actual consumer and inspected result | Classification / deciding check |
+| --- | --- | --- |
+| Scroll versus scene/fresh/CURRENT loads | `MapTransfer.cs`, `ExplorationViewRunner.cs`, `SceneEntities.cs`, `ExplorationContentReader.cs`; existing `scene-map`, setup-entities, reload and layout-copy instructions | Reuse. Read actual state after each load;75 event context after55 init, area73 selection and fresh versus retained temp/heal behavior require chapter consumers. |
+| Mandatory113 / option1 | `remake_exploration_items.py` only binds the earlier Map06 option0 call. `TryAddPartyItem`/`FieldStoryInventory` can choose first joined pack; `FieldInventory.FieldDrop` owns removal/curse/deals, but ordinary access requires `CanWaitAtInput`. No forced story receipt selector exists. | **New mechanism M1.** Capacity, protected/cursed choices, rare removal loop, same selected recipient, acknowledgement/resume. |
+| eas_5E2C4 ac_moveAbs | Lowerer emits native `ac_moveAbs`. `MoveEntityAbsolute` already exists, but `EntityActionRunner` always sets WaitingForMotion and yields. Source esc05→loc_55C8 clears timer and proceeds to the next command while motion continues. | **New admitted asynchronous behavior M2**, extending existing motion action. A waiting alias would delay shrink until arrival. Existing resize, blank, sprite wait and wait-destination are reusable. |
+| Nazca253 / Zeon251 | Allocator already reserves physical47 for special sprites. `scene_entities` admits only Kraken/Taros; visuals have Kraken/Taros/Evil Spirit, not native253/251 binding. Ordinary projection assumes square two-frame/direction sheets; layer only affects priority. | **New ship projection M3**, plus finite Zeon resource admission using existing battle-style special raster extraction. Preserve physical/alias and camera behavior; do not put a ship into a 24px actor sheet. |
+| Special layer and palette4 | Ship source draws two groups of nine SAT records; unsigned layer offsets first group's Y, second group's X, with parity hiding the second group. Layer ramps0→24→0 and palette4 replacements are required. Reader/runner allow entity-layer only0/16. `ScenePaletteRunner` supplies terrain-bank0 pulse or terrain/all-bank offsets, not a persistent special-sprite palette4 replacement. | M3 owns actual layer byte/palette resource lifetime and projection. Existing allocation, motion, clocks, fade and presentation acknowledgement remain. No universal hardware-register interpreter. |
+| Map37 crew | `InitializeTacticalBase` has seating/dead-sprite changes not present here. `HideMapEntity` moves to0x7000 and changes current entity membership; source ship helper writes0x5E80, Down and idle to fixed unjoined1..29, retains aliases and does no HP test. Map compiler suppresses followers only for Tactical Base. | **New finite crew behavior M4**, plus content-level follower exclusion for37 in both profiles/rebuild callers. Do not invoke Tactical Base init or general Hide as a substitute. |
+| Crew Talk/default | First-visit `DisplayTacticalBaseQuote` already lowers alive/deployed selection. Map37 default uses GenerateRandomNumber(4), then3756..3759; no random-text instruction exists. Main RNG/state and text delivery do exist. | M4 admits this small random text selection through the existing RNG and dialogue path. No separate generator or dialogue-state authority. |
+| Camera, quake, flash, tint | Current camera-speed, wait-idle, quake, palette fade, and `flashScreenWhite` consumers exist.2/20/60 lower to1/3/8 pulses (8/24/64 modern cue ticks). Battle34 before compiles133 instructions with only flickerOnce native; after compiles192 with flickerOnce and mandatory-item JMP native. | Mostly reuse. Bind flickerOnce to the existing finite bank1 fade offsets/period6 from FLICKER_ONCE; preserve its source sequence. Do not invent another flash subsystem or confuse operand20 with20 elapsed VInts. |
+| Plane helper loops | csub_5FD3A/sub_5FD4C/sub_5FD66 compile18/18/38 instructions without native calls; sub_5F32E compiles2. `ExplorationViewRunner` handles byte wrap, zero and128 mode. sub_5F338's NOP-containing loop still emits native Sleep/dbf. | Finite lowering correction, existing scroll engine. Preserve all8/8/12/16 iterations and final waits. Native names alone are not proof of missing view infrastructure. |
+| Dojo local actions | After explicit import, eas_5FFC4 emits only its wait16; eas_5FFC8 emits14 actions and loses continuation at byte_60000/backward branch. cs_600CE emits339 instructions without native calls. | **Confirmed silent truncation**, a lowering defect. Preserve fallthrough into the shared loop and both phase entries using existing action jumps. Do not add a new entity scheduler or accept the partial idle animation. |
+| Callback glue | Map37 init roots reject local `@Return`; item callback has unbound item-name write; finite ship palette helpers remain native; setup/init attachment is still required. | Chapter-owned finite helper lowering, not generic register emulation. Validate selected source shape; use existing item-name, return, flag, text and call instructions. |
+| Return/persistence | `FieldEgress`, `Sf2OutcomeReturnPolicy`, field/battle codecs, `SetEgressMap`, Church service already own this behavior. | Register45 and new map admissions, retain inherited anchors. Actual codecs and native Save→fresh Continue decide closure; no save-format or anchor framework is presently justified. |
+| Audio/text | `prepare_visuals` binds cue plus command/timer; `ExplorationAudio` and `SessionAudio` select against current TimerB. Existing text/token/portrait and matching Chinese catalog consumers remain authoritative. | Content/resources. Inventory presence alone is not a valid pair or completed playback; no new audio engine or translation framework. |
+
+### Battle34 is content plus the Moun physical dependency
+
+All17 enemies start present. The Mud Men here are ordinary defined enemies; do not import
+Battle35's conditional Mud Man spawning or later Prism Flower beam rules. Cameela's raw AGI186
+uses the existing high-bit two-turn mechanism:17 enemies contribute18 turn records. Leader
+defeat/exhaustion, regions/point/follow orders and enemy equipment already have consumers.
+
+| Enemy family | Necessary binding / behavior |
+| --- | --- |
+| Cameela | New species/body and Iron Ball102. Existing physical arithmetic suffices, but add the exact prowess tuple critical1/4 with quarter bonus, double1/4, counter1/4: the current finite switch lacks it; Zalbard's double1/8 is not equivalent. Existing turn/critical/counter rules need no new boss framework. |
+| Shaman | Consume **accepted B2** physical magic drain, plus Moun's Shaman43/0 appearance. AURA2/BLAST3 are existing spell behaviors. Do not fake SPOIT or implement drain concurrently. |
+| Necromancer | Existing39/0 body, Flail and FREEZE3. |
+| Cerberus | Existing14/0 body and FLAME; reuse breath action and fire/ice resistance. |
+| Pegasus Knight / Bow Master | Existing27/0 and31/2 bodies; Chrome Lance and Assault Shell (range2–3). |
+| Mud Man / Dragonewt | Consume Moun's Mud Man7/1 admission; add Dragonewt species/body/Heat Axe40 as needed. Ordinary physical rules; no conditional reinforcements. |
+
+Current `SUPPORTED_ENCOUNTERS` ends at32 plus44, and the scene/name/encounter readers have finite
+species admissions. Extend these for34 only after prerequisites. Keep default inventories:
+placement NOTHING does not remove equipped items. Original source refresh leaves Cameela's
+fresh status0 despite cursed Iron Ball; do not impose ally curse behavior on her. Verify legal
+equipment/status/formation variants and first-turn ordering through current rules, not a fixed
+roster, exact seed or a selected receipt count. The additional prowess constant belongs to
+chapter binding after B2 releases `EngineBattleState.cs`/`PrivateBattleActionBindings.cs`.
+
+## Queue 1: mechanisms independent of complete Moun
+
+Main-gate may dispatch these after accepting A and checking then-current ownership. Each
+delivery is a separate behavior outcome with small engine unit tests, actual reader/session
+consumption and only its necessary adapter observation. Do not run a chapter candidate to
+prove an isolated mechanism. Use the selected engine scope and compile the actual adapter
+when its code changes; the implementation owner records exact finite commands at dispatch.
+
+For path precision, `App` below means `remake/src/Sf2.Remake.Application`, `Content` means
+`remake/src/Sf2.Remake.Content`, `Game` means `remake/game/src`, and `Tests` means
+`remake/tests/Sf2.Remake.Engine.Tests`. New files are candidate names, not precreated scaffolding.
+
+### M1 — a mandatory story item can finish with full joined inventories
+
+Minimum ownership: new `App/Runtime/Exploration/MandatoryItemReceipt.cs`,
+`App/Content/Scenarios/StoryProgram.cs`, `App/Runtime/Exploration/ProgramRunner.cs`,
+`ExplorationState.cs`, `ExplorationDispatcher.cs`, `FieldStoryInventory.cs`, `FieldInventory.cs`
+in that same runtime directory, `App/Runtime/SessionContract.cs`,
+`Content/Scenarios/ExplorationContentReader.cs`, and new
+`Game/Exploration/MandatoryItemReceiptView.cs` attached through
+`Game/Exploration/ExplorationSessionView.cs`; `Tests/MandatoryItemReceiptTests.cs`.
+Reuse item/party selectors and existing item display/localization keys. If new visible wording
+is needed, declare `remake/game/localization/en.po` and `zh_CN.po` at ownership handoff.
+Finite source-call lowering belongs later in `src/sf2tool/remake_battle34_programs.py`.
+
+Choose a typed story receipt with a resumable selection/confirmation wait. It owns the story
+cursor while reusing joined-member order, inventory removal/refresh and deals custody. Do not
+call the ordinary field menu while it is disabled, or grant at the first free slot discovered
+after a rare discard: source DiscardItem continues selection until a non-rare removal returns.
+Then grant113 to that selected member, in the first empty slot after compaction; it need not
+be the discarded slot. Option0 callers retain their current full-pack result.
+
+Small behavior cases: first available joined reserve/dead member; all full; cancellation/No
+stays in selection; unsellable and equipped cursed refusal; unequipped cursed eligibility;
+rare removal enters deals and loops even with new space; eventual non-rare removal/grant;
+stale selection cannot duplicate receipt; message acknowledgement resumes exactly once.
+Only protected choices may legitimately keep the source service waiting. Do not invent an
+escape that completes the reward. Saving mid-service remains unavailable; settled inventory,
+deals and flags use existing persistence. Native risk is real selector/confirmation input and
+locked scene resumption, tested once on a small authored legal scenario, without original media.
+
+Merge dependency: accepted A; no Moun content dependency. Shared story/reader/dispatcher/UI
+paths require release from any active B2/B3 owner. Do not overlap a B3 writer simply because
+the new helper file is distinct.
+
+### M2 — boarding movement continues while its action script shrinks the actor
+
+Minimum ownership: `App/Content/Scenarios/StoryProgram.cs`,
+`App/Runtime/Exploration/EntityActionRunner.cs`, `Content/Scenarios/ExplorationContentReader.cs`,
+`src/sf2tool/remake_exploration_actions.py`, and `Tests/EntityMotionTests.cs` or one small new
+`Tests/AbsoluteEntityActionTests.cs`. Reuse `Domain/Maps/EntityMotion.cs`; change that file only
+if the actual admitted Start/Tick behavior fails the named source semantics.
+
+Extend the existing absolute action with explicit waiting behavior, retaining existing waiting
+callers' semantics. Source `esc05_moveToAbsoluteDest` → `loc_55C8` proceeds to the next command,
+with normal obstruction retry before installation. The later ac_waitDest supplies the wait.
+Tests must demonstrate size/sprite commands reached while position still differs from destination,
+blocked destination retry, no teleport and final wait/idle ordering; retain existing absolute
+movement behavior. Current resizable flag/global size/sprite-refresh consumers already support
+the22→12 sequence. A native observation is needed only for the actual shrinking presentation
+while moving, using ordinary input/projection; no new graphics system is implied.
+
+The Dojo action-loop repair can accompany finite lowering in content, using existing jumps;
+it is not another movement mechanism. Directly inspect both complete emitted streams and run
+their actual engine actions across loop wrap. Do not add tests of the compiler itself.
+
+### M3 — special ship layer, palette and projection survive scene changes
+
+Minimum ownership: new `Game/Exploration/NazcaShipProjection.cs` and
+`Game/Exploration/ExplorationPresentation.cs` (extract the touched responsibility; this owner
+is already large), `Game/Exploration/ExplorationPresentation.Palette.cs` if needed,
+`App/Content/Scenarios/StoryProgram.cs`, `ExplorationDefinition.cs` and
+`ScenePaletteDefinition.cs` in that scenarios directory, `App/Runtime/Exploration/ProgramRunner.cs`,
+`SceneEntities.cs`, `ScenePaletteRunner.cs` in that runtime directory,
+`Content/Scenarios/ExplorationAssetReader.cs`, `ExplorationContentReader.cs` and
+`ScenePaletteReader.cs`, `src/sf2tool/remake_exploration_scene.py`,
+`src/sf2tool/remake_exploration_visuals.py`, and new `Tests/NazcaShipPresentationTests.cs`.
+Confirm the minimal subset after independent design review; avoid gratuitous changes to allocation
+or persistence. A small projection value object may live in Application only if needed to make
+the actual state-to-projection behavior testable; do not create a parallel actor model.
+
+Admit253's finite special geometry and its palette resource explicitly. Reuse physical47/alias128,
+existing motion/camera and presentation clocks. The layer is an unsigned offset, not a height
+or z-order replacement. Support source explicit24 and modulo-byte increments/decrements, including
+0→24 and24→0; preserve the two nine-record groups and parity behavior. New declaration resets
+layer0; a scene-map load resets area scroll but does not itself recreate actors. Bind Zeon251
+as a finite existing battle-style special asset, distinct from the Evil Spirit252 graphics swap.
+
+Palette helpers replace16 words of base bank4 and preserve their selected timer-low-byte1/0
+meaning; existing bank0 pulses/offsets cannot express that lifetime. Add the narrow special
+palette transition/resource selection to the existing presentation state, including the final
+Nazca palette restoration, without a general RAM/register model. Source helpers remain finite
+lowering; raw palette words stay private. FlickerOnce should use the existing bank1 fading
+mechanism, not this new special-sprite state.
+
+Small tests cover declaration/reset, live layer wrap, group offsets/parity, palette replacement
+and restore across a scene-map boundary, and normal actor projection remaining intact. Native
+risk is non-square composite projection, palette change, camera-follow and eventual wait completion;
+observe actual resources/state/input/errors, not screenshots. Mechanism acceptance can use
+authored synthetic tiles; original private resource binding remains C2. Any necessary real asset
+preparation must get an explicit bounded implementation budget, not inherit permission from A.
+
+### M4 — both ship visits retain fixed crew identity and ordinary Talk
+
+Minimum ownership: new `App/Runtime/Exploration/NazcaCrew.cs`,
+`App/Content/Scenarios/StoryProgram.cs`, `App/Runtime/Exploration/ProgramRunner.cs`,
+`Content/Scenarios/ExplorationContentReader.cs`, new `Tests/NazcaCrewTests.cs`, and
+`src/sf2tool/remake_battle34_programs.py` for finite initializer/default-Talk lowering.
+Map37 follower suppression belongs in its compiled population profiles; only touch
+`src/sf2tool/remake_exploration_maps.py` if explicit map-local composition cannot provide it.
+
+Choose a named crew initialization instruction, following the existing tactical-base ownership
+pattern but sharing only the actually identical unjoined-crew operation. Reuse source joined
+flags, actual party state, fixed1..29 records and existing alias mapping. Never reposition active
+members into tactical seats or replace dead members with a different sprite as part of this helper.
+Validate the fixed crew shape at its owning admission boundary. Initializers call the helper;
+setup-entities alone must not call it. Test joined/dead/reserve/unjoined, no ordinary followers,
+F76 versus joined26, both profiles, explicit helper versus bare setup rebuild and cold stable visits.
+
+Add only the necessary random-text operation to current story/text execution: draw range4 once
+from `BattleRandom.NextMain`, update the carried main seed and deliver base3756 plus result through
+normal text. Tests of this random rule may inject the four documented seeds0/1260/2521/3781;
+ordinary chapter tests must not impose seed equality. A second acknowledgement must not redraw.
+First-visit tactical quotes and the alternate specific callbacks use existing mechanisms.
+Native crew obstruction and Talk are chapter risks; no separate process matrix is justified.
+
+## Queue 2: content closure after accepted Moun and mechanisms
+
+| Order | Concrete composition and acceptance dependency |
+| --- | --- |
+| C1 finite lowering | New `src/sf2tool/remake_battle34_programs.py` owns selected local labels, mandatory call, palette/layer helpers, NOP loop, flicker, Orb name/callback and default-Talk binding. Reuse existing instructions. `remake_exploration_programs.py` is999 lines at the inspected base: extract the touched responsibility instead of adding net growth. Preserve Dojo shared-action fallthrough/loop in `remake_exploration_actions.py`; register its s1 owner. Complete all reachable programs with no native refusal or truncated action before mounting a candidate. |
+| C2 encounter and resources | New `src/sf2tool/remake_battle34_content.py`; finite34 registration in `remake_exploration_battles.py`; `PrivateBattleEncounterReader.cs`, `PrivateBattleActionBindings.cs`, `BattleSceneContentReader.cs`; selected existing scene producer helpers only as needed. Consume accepted B2 and B3; add Cameela tuple/species and Dragonewt, retain33 Shaman/Mud Man. Reuse scene/media families and exact source audio pairs. |
+| C3 full map/callback surface |37 default/999,45 full visit,55 init/boarding,75 copied layouts and scroll, scene53/59/73. On59 admit only the itinerary through the five scenes under its actual predicates; no late battle/ending capability claim. Consume Moun's real player save and F76/F836/434 state. Preserve74 eastern return and all previous maps/profiles/anchors. Register45 church and new field-Egress map capability. |
+| C4 text, guidance, boundary | Resolve every reached text/token/name/portrait, including mandatory214/215, crew default3756..3759 and Dojo2081..2112/4170 as actually called. Use matching English/Chinese catalog with `world.text` namespace. `PrivatePostVoyageGuidance.cs`, `Game/Localization/GameText.Guidance.cs`, both PO files and `objective-guidance.md` need serialized ownership. Put the reversible Roft stop on75's source west-scroll event, with ordinary movement back available. |
+| C5 actual consumers | New finite `Tests/Battle34ContentTests.cs` and/or `Battle34RulesTests.cs` exercise real readers/GameSession/rules/codec, not producer/probe tests. Register genuinely new engine-only producer paths in `src/sf2tool/verification_engine_paths.py` only at this handoff. Current document records results. No formal selection edit belongs to these implementation slices. |
+
+This order prevents a reader from accepting a beautiful but unfinishable ship scene. Scene53/59
+are cutaway resources in this itinerary, not new free-exploration destinations. Retain old
+capabilities and unsupported future boundaries explicitly; do not open all maps merely to
+silence transfer validation. A change to this player outcome or a genuine shared-path conflict
+returns to main-gate before implementation, while independent mechanisms may proceed.
+
+## Resource and observation plan
+
+Phase A only read bounded text/source and canonical metadata, with scratch capped at2 MiB and
+each scalar at128 KiB. The one world projection failure is retained above; peak interpreter memory
+was not sampled and is **Unknown**. No external output, installed dependency, extracted pixels,
+PCM, candidate or production process was created.
+
+Metadata-only measurement of formal Battle31 is197 files /426,516,021 bytes,
+world102,490,375 bytes. The accepted Battle32 owner records202 files /434,337,763 bytes,
+world102,855,261 bytes and catalog269,899 bytes. Moun's future estimate is443–447 MB; that is
+not a measured or accepted predecessor. Rebase content budgets on the actual accepted Moun
+package before a pilot. [Package-storage policy](../content/presentation-assets.md#campaign-package-storage)
+requires separate delta, rewrite, publication and temporary-copy accounting.
+
+| Quantity | Inferred implementation planning bound; revise from first necessary pilot |
+| --- | --- |
+| Chapter net growth | Start with12–30 MiB over accepted Moun, provisional48 MiB ceiling. Covers one34 scene, new/changed map resources, special ship/Zeon assets, programs/catalog and missing sound pairs. It is not a claim that a100 MB world rewrite adds100 MB of new content. |
+| Finite non-media data | Up to512 KiB new programs/map callbacks/scene bindings/catalog additions; split counts by owner. Many source texts already exist in the corpus, which does not establish Chinese coverage. No duplicate full text collection. |
+| Rewritten files | Budget roughly105–130 MB world and8–12 MiB new34 scene. Reuse unchanged map banks/scene families. Inspect embedded resource repetition if growth exceeds the semantic inventory; do not add caches/manifests or raise limits solely to accommodate duplication. |
+| Full gameplay/catalog publication | Roughly460–500 MB conditional on Moun; provisional520 MiB per complete candidate. Opening/entry roles remain referenced unchanged; report their complete delivery size separately if assembling an installation. Formal selection is a later main-gate operation. |
+| Two necessary candidates and staging | Pilot plus clean committed candidate ≤1,040 MiB logical, plus one publication copy up to520 MiB if authorized. Plan3 GiB lane storage for dependencies/builds/staging/receipts and ≥4 GiB free headroom. Immutable hardlinks reduce unique bytes only; do not claim allocated-space savings. Preserve predecessor and required failure material. |
+| Compute and memory | Sequential bounded producer, initially≤120 s /1.5 GiB peak; complexity O(source + selected pixels + selected audio samples + rewritten package bytes), not O(chapter delta). Copying/serialization and native import add separate time/space. A first pilot validates these estimates before another full write. No paid API/model batch or network asset download is part of this plan. |
+| Native evidence | Scalar event/state/error receipts, proposed≤24 MiB total and≤1 MiB per receipt. No frames/screenshots. Cumulative initial launch-to-exit estimate1,800 s plus one≤300 s correction reserve, process-family≤3 GiB. Measure source waits/movement and actual full text acknowledgement cost in finite consumers before setting each launch deadline. |
+
+Audio is a specific dependency, not an automatic acquisition queue. Source requires Main Theme,
+Mitula Shrine, Witch, Battle Theme1, Enemy Attack, Item/Join where called, big-door rumble,
+battlefield-death, Prism-laser firing, intro-lightning and normal text/service sounds. Existing
+small presentation manifest confirms some pairs (for example Battle Theme1 command34/timer189,
+Enemy Attack5/204 and battlefield-death116/189), not every timer reached by the voyage. The
+retail metadata points to an existing prepared library; no audio was opened here. Before content
+production, join selected source commands to that library's metadata and active music TimerB,
+including cut/fade/previous-music behavior. Bind only the required pairs through existing
+`ExplorationAudio.SelectCue`/`SessionAudio`; preserve any missing pair as a named resource
+dependency. Never reuse a wrong-timer sample, infer PCM availability from a coverage row, or
+capture/render new audio under Phase A permission.
+
+A material budget overrun, missing necessary media, a new mechanism beyond the matrix, or two
+caller failures requires a concentrated replan before another acquisition/native launch. It does
+not justify deleting scene waits, weakening the boundary or treating a failed run as interrupted.
+
+## Minimum acceptance for the assembled chapter
+
+First consume final readers, catalog and Resolve with all four selected roles. Run small actual
+engine behaviors for the changed rules and a finite GameSession closure with acknowledgements,
+ordinary actions and legal supplied predecessor states. Check every reached opcode/action and
+counterexample before native launch. Expose source/caller uncertainty rather than guessing another
+launch. Do not require the retired aggregate suite or equal final RNG seeds.
+
+| Necessary consumer | Decisive observations |
+| --- | --- |
+| Real Moun continuation | Both entrances/ordinary restored state stay owned by B3. From its accepted save, release the west boundary, scroll74→75, enter55, run full before, initialize correct actual party/enemies and take an ordinary turn. Repeat/completed unlock and retreat variants use finite legal states, not flag edits during a run. |
+| Victory and inventory | Predict seed before after scene; defeat Cameela legally, run full after. Show actual113 owner/slot and separately hidden sprite. Exercise full joined packs through M1, including rare-loop behavior, without treating reserve capacity as full12 deployment. Preserve the earlier completed failure if the planned victory route fails. |
+| Ship visit/launch | Actual boarding resize/wait, fixed crew/default/999 selection, one representative crew Talk, chest185 full/room state, exact Orb Use and nonmatching/no-possession/clear836/held999 cases. No member teleport or fake receipt may replace a missing caller. |
+| Complete travel/return | Full37→75→37→75→59 five-scene chain, special projection/palette/scroll/audio, source flag/refuge tail, alternate37 scene and optional Astral Talk. Real37 exit then55 init ends with75 event context, ordinary next step, input restored and no Unsupported. |
+| Dojo and old refuges | Actual45 church/services/search/Sheela/exit/CURRENT passage, inherited refuge set under compatible flags, real MP/item payment and defeat policy. Post-crash45 must be usable, not only resolvable. Roft stop returns control and allows backing away. |
+| Save and cold continuation | Product battle save and settled post-crash field save retain current-format inventory/deals/flags/party/retained enemy143, source population and actual EgressMap. Fresh process Continue must publish the saved session and take the next ordinary action. Record45 and next paid return exercise the new anchor; old compatible save copies retain their own anchors. |
+
+Use three initial native chains, revised only after the finite duration/route check: entry and
+battle Save & Quit (about300 s); cold battle, legal victory, complete Orb/flight/crash/first75
+and field Save & Quit (about1,100 s); cold field, Dojo church/return and normal exit (about400 s).
+The long middle chain needs its full source content and sufficient time; these estimates are not
+permission to skip it. Additional capacity/RNG/refuge variants belong primarily to engine/codec
+consumers. M1/M2/M3 independent adapter checks add only their unique risks and count in their
+own implementation budgets. Reuse the owned project/install/debug process where suitable;
+restart only for named startup/import/new-candidate or required cold-read behavior.
+
+Before the first native call, review the whole driver against actual published session identity,
+readiness, async slot/confirmation API, motion/world coordinate units, source window/portrait
+semantics, input acknowledgements and legal navigation/victory route. The inherited launcher
+must protect the child/process family and deadline before diagnostics/hello. Separate recipe
+result, process completion, stderr and actual exit. Background debug is the default; screenshots
+are prohibited for this gameplay check. Do not repeat Battle32's incremental caller guessing.
+
+## Phase A completion boundary and remaining uncertainty
+
+Phase A ends at independent review of this decision and its bounded direct checks. Its acceptance
+commands are `git diff --check`, a direct UTF-8/local-link/table/scope/private-content check, and,
+on a clean committed head, `sf2 verify plan --base origin/main --head HEAD` through the assigned
+existing Python environment (equivalent CLI planner to `uv run sf2 verify plan`, without creating
+an environment). No product/research/full suite is justified for this document. Record actual
+exact-head CI and any absent workflow on the Draft PR; do not reopen it or add empty commits
+to manufacture a trigger. Main-gate owns integration and later implementation dispatch.
+
+**Unknown:** natural full-route play, final Moun inheritance, final resource/catalog closure,
+native ship/crew/refuge behavior and cold continuation. A does not fix #2577's original Quit
+failure, existing ObjectDB exit warnings, Battle30's limited cold-battle observation, Battle31's
+observer failure or Battle32's unsuccessful native attempts and limited controlled acceptance.
+The dispatched B2 launcher failures remain with B2; their diagnosis/result is not established
+by this source-only audit. They are not erased by documentation CI. The single world-inventory
+projection failure and partial/truncated lowering findings above also remain explicit.
+
+No writer continues into implementation after this Draft. All Phase A scratch is retained for
+main-gate review and released for its cleanup after acceptance; there are no external runs or
+product processes to transfer. The recommended first next delivery is M1, subject to the live
+shared-path ownership check; Moun composition remains a separate prerequisite for C1–C5.
