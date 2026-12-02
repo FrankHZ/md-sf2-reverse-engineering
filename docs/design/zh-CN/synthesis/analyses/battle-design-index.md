@@ -22,8 +22,8 @@
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
 | **限定样例 / 算例** | 2 | `01`、`02` | 定性样例（`01`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 19 | `05`–`23` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md) 与 [Battle21–23](battle21-23-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
-| **仅原版研究** | 22 | `00`、`24`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **轻量分析** | 22 | `05`–`26` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md)、[Battle21–23](battle21-23-interest.md) 与 [Battle24–26](battle24-26-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
+| **仅原版研究** | 19 | `00`、`27`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -60,9 +60,9 @@
 | `21` | 恶魔之尾（`Map67`） | 轻量分析 | [Battle21 兴趣点](battle21-23-interest.md#battle21-对比-battle20) | [Battle21 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle21-initialization-and-first-control.md) | Skeleton 首领清场、四个激活区域及独立装备掉落。 |
 | `22` | 桌面王国：棋盘战（`Map22`） | 轻量分析 | [Battle22 兴趣点](battle21-23-interest.md#battle22-对比-battle21) · [三场分析样例](battle-design-analysis-pilot.md#棋盘决定何时扩大交战) | [Battle22 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md) | 开场十六枚棋子，九枚按击倒数等待，攻击法术强化，King 二动并可触发首领清场。精确地形与接敌顺序仍为**未知**。 |
 | `23` | Willard 巢穴（`Map27`） | 轻量分析 | [Battle23 兴趣点](battle21-23-interest.md#battle23-对比-battle22) | [Battle23 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle23-initialization-and-first-control.md) | Rat 与 Ooze、相邻吐息 `AQUA 2`，以及 Willard 二动和首领清场。 |
-| `24` | 北 Parmecia 道路（`Map72`） | 仅原版研究 | — | [Battle24 初始化与控制（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-initialization-and-first-control.md) | 仅有原版静态研究（全歼条件、`AURA 1` 与施法者），尚无独立 L2 分析。 |
-| `25` | 北方洞窟（`Map48`） | 仅原版研究 | — | [Battle25 初始化与控制（英文源）](../../../../research/chapters/northern-travel-mitula/battle25-initialization-and-first-control.md) | 仅有原版静态研究（全歼条件、战后 `Fairy Tear` 宝箱），尚无独立 L2 分析。 |
-| `26` | Geshp 伏击 / 营救 Higins（`Map72`） | 仅原版研究 | — | [Battle26 编队（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-initialization-and-roster.md) · [派发（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md) | 仅有原版静态研究（0 HP 中立 Higins、蜥蜴人首领清场、`Black Ring` 掉落），尚无独立 L2 分析。 |
+| `24` | 北 Parmecia 道路（`Map72`） | 轻量分析 | [Battle24 兴趣点](battle24-26-interest.md#battle24-对比-battle23) | [Battle24 初始化与控制（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-initialization-and-first-control.md) | 全歼十六名敌人、范围施法者与单独持有的 Blizzard。 |
+| `25` | 北方洞窟（`Map48`） | 轻量分析 | [Battle25 兴趣点](battle24-26-interest.md#battle25-对比-battle24) | [Battle25 初始化与控制（英文源）](../../../../research/chapters/northern-travel-mitula/battle25-initialization-and-first-control.md) | 全歼十五名敌人、高 DEF 的 Dark Soldier 和战后 Fairy Tear 宝箱。 |
+| `26` | Geshp 伏击 / 营救 Higins（`Map72`） | 轻量分析 | [Battle26 兴趣点](battle24-26-interest.md#battle26-对比-battle25) | [Battle26 编队（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-initialization-and-roster.md) · [派发（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md) | Lizardman 首领清场、独立的 Map72 战区、中立 Higins 与 Black Ring 条件掉落。 |
 
 ## 首次 Pacalon 之后的后期战役（`27`–`43`）
 
