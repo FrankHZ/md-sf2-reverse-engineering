@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from sf2tool import remake_battle32_programs as battle32
+from sf2tool import remake_battle33_programs as battle33
 from sf2tool import remake_exploration_services as services
 from sf2tool.h2.battle_ai import _equates
 from sf2tool.h2.battle_global_data import _arguments, _integer, _statements, _tokens
@@ -176,7 +177,11 @@ class OriginalPrograms:
             "instructions": result,
         }
         rows, index = self.source_operations(relative, symbol), 0
-        if bound := battle32.helper(relative, symbol) or tactical_base_program(self, symbol, rows):
+        if bound := (
+            battle32.helper(relative, symbol)
+            or battle33.helper(relative, symbol, rows)
+            or tactical_base_program(self, symbol, rows)
+        ):
             self.programs[symbol].update(instructions=bound, entitiesRunning=False)
             return symbol
         if loop := counted_view_loop(self, relative, symbol, rows):
@@ -200,6 +205,9 @@ class OriginalPrograms:
             if found := inventory_operation(self, relative, op, args, registers, rows, index):
                 operation, index = found
                 result.extend(operation if isinstance(operation, list) else [operation])
+            elif op == "joinBatParty":
+                result.extend(battle33.participation(self, relative, symbol, rows, index))
+                index += 1
             elif palette := scene_palette_operation(self, op, args):
                 result.append(palette)
             elif lowered_view := view_operation(self, op, args):
