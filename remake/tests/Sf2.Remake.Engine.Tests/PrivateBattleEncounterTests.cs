@@ -126,7 +126,7 @@ public sealed class PrivateBattleEncounterTests
             case "outside": entities[1]!["x"] = 12; break;
             case "region-ref": entities[1]!["behavior"]!["primaryRegion"] = 4; break;
             case "degenerate": placement["aiRegions"]![0]!["vertices"]![1]!["x"] = 0; break;
-            case "region-outside": placement["aiRegions"]![0]!["vertices"]![1]!["x"] = 12; break;
+            case "region-outside": placement["aiRegions"]![0]!["vertices"]![1]!["x"] = 48; break;
             case "point-outside": placement["aiPoints"]![0]!["y"] = 11; break;
             case "range": placement["romRange"]!["endExclusive"] = 1057; break;
             case "record-length": placement["romRange"]!["endExclusive"] = 1057; placement["romRange"]!["lengthBytes"] = 57; break;
