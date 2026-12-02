@@ -562,6 +562,82 @@ bytes and were compared directly to the read-only source. Cumulative SDK time wa
 seconds, peak810,037,248 bytes, and every process family was reaped. No aggregate suite,
 new environment, assets, catalog/selection change or Godot/native run is covered.
 
+### B3 finite Frayja participation and notification
+
+**Confirmed (static and synthetic engine consumer):** `remake_battle33_programs` owns only
+the named `bbcs_33` join/helper pair and `csub_4D078` in Battle33's `cs_beforebattle.asm`.
+The compiler delegates `joinBatParty` at this exact caller, checks Frayja22 and the following
+helper/textCursor2875/nextSingleText continuation, then emits forced participation and a call.
+The helper checks the complete sentinel/branch/close/text2874/close/return shape. Changed
+shapes fail explicitly; no general register or branch interpreter is introduced.
+
+The helper branches directly to its return when the existing B1 result has no removed member.
+Only actual replacement closes the preceding text window, resolves the actual removed member
+for2874, waits for normal text completion, closes the window and returns to the caller's next
+instruction. The accepted B1 party rule still owns flags, stale party-list cache, resource
+preservation and scene entities. This slice does not lower the whole before scene, perform
+ordinary recruitment, or bind the real2875 continuation and subsequent831/82 writes.
+
+At pin `c834c652b6862bc5679fd7f69a38a7093206efc6`, verify the registered source root's
+remote, HEAD and clean selected files. With the existing read-only Python environment,
+current checkout on `PYTHONPATH`, and `upstream` set to that root, the finite closure is:
+
+```python
+from sf2tool import remake_battle33_programs as battle33
+from sf2tool.remake_exploration_programs import OriginalPrograms
+
+compiler = OriginalPrograms({"resources": {
+    "standaloneScriptPrograms": [{"id": battle33.HELPER,
+        "path": battle33.SOURCE.removeprefix("disasm/")}],
+    "initSourcePrograms": [],
+}}, upstream)
+rows = compiler.source_operations(battle33.SOURCE, "bbcs_33")
+index = next(i + 1 for i, row in enumerate(rows) if row["opcode"] == "joinBatParty")
+caller = battle33.participation(compiler, battle33.SOURCE, "bbcs_33", rows, index)
+notification = compiler.programs[battle33.HELPER]["instructions"]
+```
+
+The single bounded run read only `disasm/sf2enums.asm` and that before-scene source:
+120,757 cumulative bytes,0.308 seconds and8,552,448-byte process-family peak. The two caller
+and five helper instructions equal `FrayjaCaller` and `FrayjaNotification` in
+`ForcedPartyParticipationTests`; the serialized output is747 bytes on the host (704 bytes
+before newline conversion). No original text or asset is copied into the authored fixture.
+
+The actual instruction reader and `GameSession` consume the emitted chain with project-owned
+text/name data and a bounded continuation. Two cases cover already-active Frayja (no replacement
+or2874), and replacement of dead member0 with its custom name. They check blocked continuation
+during text/close work, an empty caller stack after return, next ordinary input, flags/cache,
+unchanged actor resources, retained enemy143, entities and aliases. The first run passed four
+of five cases; the replacement case failed an overly strong whole-world reference assertion.
+Existing text input legitimately advances RNG via `PollFieldText`/`CopyTextSeed`; the assertion
+now compares preserved gameplay state and retains reference identity only for the no-text path.
+Both corrected cases passed on the narrow rerun; the original failed result remains retained.
+
+After the bounded locked offline restore, use the preceding Release command with this filter:
+
+```text
+FullyQualifiedName~ForcedPartyParticipationTests.FrayjaCallerReturnsFromConditionalNotificationBeforeContinuing|FullyQualifiedName~ForcedPartyParticipationTests.TypedBranchAndRemovedNameUseTheActualTextDeliveryAndReturn|FullyQualifiedName~ForcedPartyParticipationTests.OrdinaryJoinBelowCapacityMakesForcedParticipationANoopAndKeepsJoinCache
+```
+
+The15 authorized offline packages total176,869,174 bytes and were compared directly to the
+read-only source. Cumulative SDK time including the failed run is18.612 seconds, peak887,578,624
+bytes; every process family ended clean with zero active processes. No source closure was
+repeated. Original hardware timing, natural chapter reach, actual presentation, full scene
+composition, catalog/package selection and native execution remain unverified here.
+
+The initial clean committed planner selected engine/adapter/public partitions and additionally
+`tooling-python` because the finite Python owner was not in `REMAKE_PRODUCER_PATHS`; it had no
+unclassified paths. That result and the unexecuted generic `uv run pytest`, normal research
+aggregate and local adapter build remain retained. The owner is now registered as one exact
+producer path beside Battle32; no pattern, shared-compiler classification or existing partition
+is changed. The registry edit itself retains its ordinary gate-wiring selection. Direct Ruff,
+scope/private-boundary checks and a new clean committed plan cover this registration/alignment;
+the unchanged Frayja product/test blobs retain the preceding source and behavior evidence.
+The resulting research-scoped plan has no unclassified paths or `tooling-python`: it selects
+engine-unit, adapter-build, research-public, public-core, private-admission-build,
+live-inspection-build and h4-comparison-build. Independent exact-head CI and main-gate review
+remain required; registration does not claim that these additional local builds were run.
+
 ## Assets, text and resource plan
 
 Confirmed predecessor reuse includes all original world text rows, sprites for existing actors

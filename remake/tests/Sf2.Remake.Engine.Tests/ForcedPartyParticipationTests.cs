@@ -13,6 +13,70 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class ForcedPartyParticipationTests
 {
+    private const string FrayjaCaller = """
+        [{"op":"force-party-participation","member":22},
+         {"op":"call","target":{"program":"csub-4d078","instruction":0}}]
+        """;
+
+    private const string FrayjaNotification = """
+        [{"op":"branch-removed-party-member","whenPresent":false,"target":{"program":"csub-4d078","instruction":4}},
+         {"op":"close-text"},
+         {"op":"show-text","text":2874,"mode":"single","speaker":null,"narration":true,"explicitWindows":true,"useRemovedPartyMember":true},
+         {"op":"close-text"}, {"op":"return"}]
+        """;
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void FrayjaCallerReturnsFromConditionalNotificationBeforeContinuing(bool alreadyActive)
+    {
+        using var helper = JsonDocument.Parse(FrayjaNotification);
+        var notification = new StoryProgram("csub-4d078",
+            helper.RootElement.EnumerateArray().Select(ExplorationContentReader.ReadInstruction), entitiesRunning: false);
+        var session = Scene(alreadyActive ? [0, 1, 22] : [0, 1], [0],
+            FrayjaCaller.Trim()[1..^1] + """
+            ,{"op":"wait-ticks","ticks":1},
+            {"op":"set-flag","flag":998,"value":true},{"op":"end"}
+            """, notification: notification);
+        var before = session.Current;
+        Continue(session);
+        if (alreadyActive)
+        {
+            Assert.Null(session.Current.Story.RemovedPartyMember);
+            Assert.Equal(before.Story.Flags, session.Current.Story.Flags);
+            Assert.Same(before.Story.PartyLists, session.Current.Story.PartyLists);
+            Assert.Same(before.Exploration, session.Current.Exploration);
+        }
+        else
+        {
+            ExplorationTextWaitTests.DrainTextWork(session);
+            var wait = Assert.IsType<FieldTextWait>(session.Current.Story.Wait);
+            Assert.Equal(2874, wait.Text);
+            Assert.Equal("Captain", wait.Projection);
+            Assert.Equal(0, Assert.Single(wait.DisplayNames!).Member);
+            Assert.Equal(0, session.Current.Story.RemovedPartyMember);
+            Assert.Single(session.Current.Story.Callers);
+            Assert.DoesNotContain(998, session.Current.Story.Flags);
+            Accept(session, new CompleteTextReveal(wait.Token));
+            Accept(session, new Acknowledge(wait.Token));
+            Assert.IsType<TextCloseWait>(session.Current.Story.Wait);
+            Assert.DoesNotContain(998, session.Current.Story.Flags);
+            for (int i = 0; session.Current.Story.Wait is TextCloseWait && i < 20; i++)
+                Accept(session, new AdvanceSimulation(session.Current.Story.Wait.Token));
+            Assert.Equal(before.Story.Flags.Where(flag => flag != 32).Append(54).Order(), session.Current.Story.Flags.Order());
+            Assert.Equal(new[] { 0, 1 }, session.Current.Story.PartyLists!.Active);
+        }
+        Assert.Empty(session.Current.Story.Callers);
+        Assert.IsType<ClosedTextWindow>(session.Current.Story.TextWindow);
+        Assert.DoesNotContain(998, session.Current.Story.Flags);
+        Continue(session);
+        Assert.Contains(998, session.Current.Story.Flags);
+        Assert.True(session.Current.CanWaitAtInput);
+        Assert.Equal(before.Exploration!.Party.Actors, session.Current.Exploration!.Party.Actors);
+        Assert.Same(before.Exploration.Party.RetainedEnemy143, session.Current.Exploration.Party.RetainedEnemy143);
+        Assert.Equal(before.Exploration.AllEntities, session.Current.Exploration.AllEntities);
+        Assert.Equal(before.Exploration.Aliases, session.Current.Exploration.Aliases);
+    }
+
     [Theory]
     [InlineData(12, -1, 11)] // All alive: last by member ID, not recruitment order.
     [InlineData(12, 3, 3)]
@@ -186,7 +250,8 @@ public sealed class ForcedPartyParticipationTests
     private static void Continue(GameSession session) =>
         Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token, 1));
 
-    private static GameSession Scene(IEnumerable<int> active, int[] dead, string instructions, bool joinedTarget = true)
+    private static GameSession Scene(IEnumerable<int> active, int[] dead, string instructions, bool joinedTarget = true,
+        StoryProgram? notification = null)
     {
         var (basis, saved) = OpeningFixture.Create();
         var source = basis.Exploration!;
@@ -200,7 +265,8 @@ public sealed class ForcedPartyParticipationTests
         using var json = JsonDocument.Parse("[{\"op\":\"wait-ticks\",\"ticks\":1}," + instructions + "]");
         var program = new StoryProgram("force", json.RootElement.EnumerateArray().Select(ExplorationContentReader.ReadInstruction), entitiesRunning: false);
         var world = new ExplorationDefinition(source.Maps.Values,
-            [program, new("done", [new WriteFlag(998, true), new EndProgram()], entitiesRunning: false)],
+            new[] { program, new("done", [new WriteFlag(998, true), new EndProgram()], entitiesRunning: false) }
+                .Concat(notification is null ? [] : new[] { notification }),
             [new(2874, "{NAME}{W1}")], source.Provenance, source.PartyFlags, source.Visuals,
             memberNames: Enumerable.Range(0, 30).Select(id => "Member" + id),
             textTokens: [new KeyValuePair<int, IReadOnlyList<ExplorationTextToken>>(2874,
