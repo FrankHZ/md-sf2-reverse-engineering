@@ -31,8 +31,8 @@ ally stats for the two-level comparison used in the [Battle03–04 interest-poin
 | --- | ---: | --- | --- |
 | **Dedicated L2 analysis** | 2 | `03`, `04` | Full bilingual L2 encounter analyses (player problem, pressure structure, bounded arithmetic, and conditional responses). |
 | **Bounded pilot / case study** | 2 | `01`, `02` | Qualitative pilot reading (`01`) or bounded first-contact calculation (`02`), each with explicit scope limits. (`01`–`07` also share the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md).) |
-| **Lightweight analysis** | 25 | `05`–`29` | Bilingual interest points for [Battle05–07](battle05-07-interest.md), [Battle08–11](battle08-11-interest.md), [Battle12–14](battle12-14-interest.md), [Battle15–17](battle15-17-interest.md), [Battle18–20](battle18-20-interest.md), [Battle21–23](battle21-23-interest.md), [Battle24–26](battle24-26-interest.md), and [Battle27–29](battle27-29-interest.md) covering roster changes, special enemies, terrain, and two levels of physical or spell pressure. |
-| **Research-only** | 16 | `00`, `30`–`44` | Original English static research exists; no dedicated L2 tactical analysis yet. |
+| **Lightweight analysis** | 28 | `05`–`32` | Bilingual interest points for [Battle05–07](battle05-07-interest.md), [Battle08–11](battle08-11-interest.md), [Battle12–14](battle12-14-interest.md), [Battle15–17](battle15-17-interest.md), [Battle18–20](battle18-20-interest.md), [Battle21–23](battle21-23-interest.md), [Battle24–26](battle24-26-interest.md), [Battle27–29](battle27-29-interest.md), and [Battle30–32](battle30-32-interest.md) covering roster changes, special enemies, terrain, and two levels of physical or spell pressure. |
+| **Research-only** | 13 | `00`, `33`–`44` | Original English static research exists; no dedicated L2 tactical analysis yet. |
 | **Total** | **45** | `00`–`44` | Complete 45-slot original battle backbone. |
 
 ## Grans Opening (`01`–`07`)
@@ -75,16 +75,16 @@ See the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md) for the
 
 ## Later Campaign beyond First Pacalon (`27`–`43`)
 
-Each encounter below has English static research. Slots 27–29 also have bilingual L2 interest points.
+Each encounter below has English static research. Slots 27–32 also have bilingual L2 interest points.
 
 | Slot | Encounter / location | Available material | Original research owner | Factual coverage boundary |
 | --- | --- | --- | --- | --- |
 | `27` | North of Pacalon (`Map74`) | [Lightweight analysis](battle27-29-interest.md#battle27-compared-with-battle26) | [Battle27 opening](../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) | Wyvern breath and the Lizardman leader clear in the Map74 crop. |
 | `28` | Pangoat Valley Bridge (`Map47`) | [Lightweight analysis](battle27-29-interest.md#battle28-compared-with-battle27) | [Battle28 bridge account](../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md) | Separate bridge admission, rescue scenes and Wizard leader clear. |
 | `29` | Mitula Shrine exterior (`Map0`) | [Lightweight analysis](battle27-29-interest.md#battle29-compared-with-battle28) | [Battle29 opening](../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) | The opening priest's reveal and the Dark Knight leader clear, with Master Monks as support. |
-| `30` | Mitula Shrine interior: Zalbard (`Map1`) | Research-only | [Battle30 opening](../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | No L2 analysis yet. |
-| `31` | Restored Pacalon town (`Map2`) | Research-only | [Battle31 opening](../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | No L2 analysis yet. |
-| `32` | Road to Moun: Jaro defection (`Map74`, reuses terrain `27`) | Research-only | [Battle32 opening](../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | An authored finite Jaro conversion/recruitment mechanism subset exists ([special mechanics](../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)); no L2 analysis yet. |
+| `30` | Mitula Shrine interior: Zalbard (`Map1`) | [Lightweight analysis](battle30-32-interest.md#battle30-compared-with-battle29) | [Battle30 opening](../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | Zalbard's two turn entries, BOLT 2 and the hidden Harpy Queen's spawn boundary. |
+| `31` | Restored Pacalon town (`Map2`) | [Lightweight analysis](battle30-32-interest.md#battle31-compared-with-battle30) | [Battle31 opening](../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | Devil Soldier leader cleanup, new ice magic and Frayja's temporary following. |
+| `32` | Road to Moun: Jaro defection (`Map74`, reuses terrain `27`) | [Lightweight analysis](battle30-32-interest.md#battle32-compared-with-battle31) | [Battle32 opening](../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | Bow Master leader cleanup, the region-gated Jaro defection and Battle27 terrain reuse. |
 | `33` | Moun gate: Frayja (`Map31`) | Research-only | [Battle33 opening](../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | No L2 analysis yet. |
 | `34` | Nazca ship approach: Cameela (`Map55`) | Research-only | [Battle34 opening](../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | No L2 analysis yet. |
 | `35` | Road to Roft (`Map76`) | Research-only | [Battle35 opening](../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) | No L2 analysis yet. |
