@@ -333,7 +333,7 @@ seconds by the caller's preselected 16 KiB stdout guard. The retained stdout is 
 ordinary initial scan/script-registration progress; stderr is empty. This is an incomplete
 import, not a completed engine-error result or a successful import. It generated 336 untracked
 UID sidecars (6,637 bytes), individually
-listed in the ignored cleanup manifest. They remain unstaged and unignored for main-gate cleanup;
+listed in the ignored cleanup manifest. They were retained unstaged for main-gate review;
 no pre-existing tracked sidecar changed. The held-process/Job cleanup reported clean and zero
 active processes. Restore/build used 11.250 additional SDK seconds; their largest recorded Job
 peak was 574,152,704 bytes; import peaked at 716,435,456 bytes, all below the 2 GiB cap.
@@ -345,18 +345,23 @@ the existing suspended-process launcher reported
 `owned desktop exit: residual=True, cleanup=clean`. Its root process had signaled exit, but
 the launcher's immediate Job/held-descendant check still observed a residual. Cleanup then
 reported zero active Job processes; the targeted post-run process inventory was empty.
-The wrapper did not return an exit code, so exit 0 and successful import are **Unknown**.
+The helper read the root's exit code before that check, but the caller did not retain its value
+when the helper threw. Residual identities and exit ordering were not recorded. Exit 0 and
+successful import are **Unknown**; cleanup only establishes process reclamation.
 Both retained logs are empty, not affirmative evidence of a successful import. The recorded
 Job peak was 745,684,992 bytes under the 2 GiB limit; cumulative import time was 24.214 seconds.
 No retry or game launch followed this failure.
 
 Post-failure checks retained all 336 UID bytes, added no UID, and verified the five old
-restore metadata files and five deployed runtime files byte-for-byte. Git reports five tracked
+restore metadata files and five deployed runtime files byte-for-byte. Git then reported five tracked
 `.import` files modified: the four `assets/ui/battle-status` textures (`frame`, `hp-fill`,
 `mp-fill`, `track`) and `fonts/localization/NotoSansCJKsc-Regular.otf`, all under `remake/game`.
-Their content diff is empty and both index/worktree report LF; their pre-import worktree bytes
-were not captured. They remain untouched and unstaged for main-gate review. This Git status
-blocked the attempted final rebase; neither a clean checkout nor a clean planner gate is claimed.
+Their content diff was empty and both index/worktree reported LF; their pre-import worktree bytes
+were not captured. This Git status blocked the initial final rebase. Main-gate subsequently
+moved the 336 UID files byte-for-byte into the same task's `main-gate-import-preserved`
+directory, preserved the five observed `.import` files there, and restored only those five
+worktree files. Independent checks confirmed the UID bytes, the preserved imports' semantic
+equivalence to HEAD, and a clean checkout. Other task evidence and `.godot` remain retained.
 Task, generated/runtime and UID storage measured 327,596,692 bytes before the small closing
 receipts, below 384 MiB; Debug build plus deployment was 29,295,913 bytes below 32 MiB.
 
@@ -367,7 +372,8 @@ port through the real view/session, checking actual phase/token/revision and inv
 request; a `dispatched` reply alone is insufficient. Physical focus, real key-down/up and mixed
 DPI remain outside this bounded observation. The fixture/caller are ignored task-local preparation,
 not a new product or verification framework; neither was run in a game instance. No external run
-or player save was created. The SDK window was released before restore/build. The execution
+or player save was created. The SDK/installation window was released after the bounded
+build/import work completed, before the Girl slice took the window. The execution
 of restore/build and `import-01` used head `8fbd8449c23f4945ee31e29d3a9a2fdff729c5ed`;
 the separate `import-02` head is identified above. Documentation changes do not claim new
 execution. No engine suite, chapter lowering, M2–M4 or publication is included.
