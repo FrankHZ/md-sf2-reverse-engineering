@@ -43,7 +43,8 @@ public sealed record SetTextCursor(int Text) : StoryInstruction;
 public sealed record InitializeTacticalBase(IReadOnlyList<MapPosition> ActivePositions, int DeadSprite) : StoryInstruction;
 public sealed record ShowText(TextDisplayMode Mode, EntityRef? Speaker, byte SpeakerFlags = 0, bool UseEventSpeaker = false,
     bool WaitForAcknowledgement = true, bool ExplicitWindows = false, int? NameMember = null, int? TextId = null,
-    bool Narration = false, bool UseItemReceipt = false, int? DisplayMemberName = null) : StoryInstruction;
+    bool Narration = false, bool UseItemReceipt = false, int? DisplayMemberName = null,
+    bool UseRemovedPartyMember = false) : StoryInstruction;
 public sealed record OpenPortrait(EntityRef? Entity, byte Flags = 0, bool UseEventSpeaker = false, bool UseCurrentSpeaker = false) : StoryInstruction;
 public sealed record ClosePortrait : StoryInstruction;
 public sealed record WaitForTextInput : StoryInstruction;
@@ -100,6 +101,8 @@ public sealed record RestoreCachedRoof : StoryInstruction;
 public sealed record ReloadDefaultEntities(MapId Map, MapSetupId? Setup = null) : StoryInstruction;
 public sealed record FaceOtherEntity(EntityRef Entity, EntityRef Target) : StoryInstruction;
 public sealed record JoinPartyMember(int Member, bool? AiControlled = null) : StoryInstruction;
+public sealed record ForcePartyParticipation(int Member) : StoryInstruction;
+public sealed record BranchRemovedPartyMember(bool WhenPresent, ProgramLocation Target) : StoryInstruction;
 public abstract record OutcomePartyInstruction(int Member) : StoryInstruction;
 public sealed record ClearOutcomePartyAi(int Member) : OutcomePartyInstruction(Member);
 public sealed record LeaveOutcomeBattleParty(int Member) : OutcomePartyInstruction(Member);

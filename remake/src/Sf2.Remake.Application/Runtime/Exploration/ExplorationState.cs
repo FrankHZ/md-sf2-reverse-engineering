@@ -139,8 +139,10 @@ public sealed class StoryState
         MusicProgress? music = null, OrdinaryWarp? scriptWarp = null, short? stepCounter = null,
         bool battleRequest = false, MapId? egressMap = null, FieldPlayerBinding? fieldPlayer = null, BattleEntrySkipState? entrySkip = null, FieldReturnAnchor? saveAnchor = null,
         IReadOnlyDictionary<string, string>? names = null, Battles.DefeatedProgramState? defeatedScene = null, RaftBerth? raft = null, StoryItemReceipt? itemReceipt = null, byte? dialogueItem = null,
-        int? mapMusicReturnDepth = null, DialogueSegmentSkipState? segmentSkip = null, Battles.BattleEntryProgramState? entryScene = null)
+        int? mapMusicReturnDepth = null, DialogueSegmentSkipState? segmentSkip = null, Battles.BattleEntryProgramState? entryScene = null,
+        int? removedPartyMember = null)
     {
+        RemovedPartyMember = removedPartyMember;
         DialogueItem = dialogueItem;
         ItemReceipt = itemReceipt;
         Raft = raft;
@@ -219,6 +221,8 @@ public sealed class StoryState
     public RaftBerth? Raft { get; }
     public byte? DialogueItem { get; }
     public StoryItemReceipt? ItemReceipt { get; }
+    // Finite csc51 result, reset by every forced-participation instruction; not durable save state.
+    public int? RemovedPartyMember { get; }
     internal StoryState Copy(ProgramLocation? cursor, ProgramWait? wait = null,
         IEnumerable<int>? flags = null, IEnumerable<ProgramLocation>? callers = null, int? textCursor = null,
         ProgramContinuation? continuation = null, ExplorationBattleRoute? enteringBattle = null,
@@ -234,7 +238,8 @@ public sealed class StoryState
         Battles.DefeatedProgramState? defeatedScene = null, bool clearDefeatedScene = false, IReadOnlyDictionary<string, string>? names = null, RaftBerth? raft = null, StoryItemReceipt? itemReceipt = null, bool clearItemReceipt = false, byte? dialogueItem = null,
         int? mapMusicReturnDepth = null, bool clearMapMusicPending = false,
         DialogueSegmentSkipState? segmentSkip = null, bool clearSegmentSkip = false,
-        Battles.BattleEntryProgramState? entryScene = null, bool clearEntryScene = false, bool clearLogicalView = false) =>
+        Battles.BattleEntryProgramState? entryScene = null, bool clearEntryScene = false, bool clearLogicalView = false,
+        int? removedPartyMember = null, bool clearRemovedPartyMember = false) =>
         new(flags ?? Flags, cursor, callers ?? Callers, wait, textCursor ?? TextCursor,
             continuation ?? Continuation, clearEnteringBattle ? null : enteringBattle ?? EnteringBattle, returnAnchor ?? ReturnAnchor,
             textWindow ?? TextWindow, simulationTick ?? SimulationTick, partyLists ?? PartyLists, null,
@@ -247,7 +252,8 @@ public sealed class StoryState
             battleRequest ?? BattleRequest, egressMap ?? EgressMap,
             clearEnteringBattle ? null : fieldPlayer ?? FieldPlayer, clearEntrySkip ? null : entrySkip ?? EntrySkip, saveAnchor ?? SaveAnchor, names ?? Names, clearDefeatedScene ? null : defeatedScene ?? DefeatedScene, raft ?? Raft, clearItemReceipt ? null : itemReceipt ?? ItemReceipt, dialogueItem ?? DialogueItem,
             clearMapMusicPending ? null : mapMusicReturnDepth ?? MapMusicReturnDepth,
-            clearSegmentSkip ? null : segmentSkip ?? SegmentSkip, clearEntryScene ? null : entryScene ?? EntryScene);
+            clearSegmentSkip ? null : segmentSkip ?? SegmentSkip, clearEntryScene ? null : entryScene ?? EntryScene,
+            clearRemovedPartyMember ? null : removedPartyMember ?? RemovedPartyMember);
 }
 
 public sealed record ExplorationEntity(EntityRef Entity, EntityMotionState Motion, bool Visible,

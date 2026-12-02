@@ -329,6 +329,22 @@ internal static class ProgramRunner
                         var joined = MapPartyMembership.Join(current.Story.Flags, layout, join.Member);
                         active = JoinResources(definition, current, join);
                         story = story.Copy(story.Cursor, flags: joined.Flags, partyLists: joined.Lists); break;
+                    case ForcePartyParticipation force:
+                        var forced = MapPartyMembership.ForceParticipation(current.Story.Flags,
+                            definition.Exploration!.PartyFlags ?? throw new BattleRuleException("party-flag-layout", "world.partyFlags", true),
+                            force.Member, member =>
+                            {
+                                var actor = CharacterNames.Binding(definition, member);
+                                return current.Exploration!.Party.Actors.FirstOrDefault(row => row.Actor == actor)?.Hp
+                                    ?? throw new BattleRuleException("missing-party-member", "party.active", true);
+                            });
+                        story = story.Copy(story.Cursor, flags: forced.Flags, partyLists: forced.Lists,
+                            removedPartyMember: forced.RemovedMember, clearRemovedPartyMember: forced.RemovedMember is null);
+                        break;
+                    case BranchRemovedPartyMember branch:
+                        if ((story.RemovedPartyMember is not null) == branch.WhenPresent)
+                            story = story.Copy(branch.Target);
+                        break;
                     case AddExplorationFollower added:
                         var followerWorld = current.Exploration!;
                         int lastSlot = followerWorld.CurrentEntities.LastOrDefault();
@@ -463,6 +479,7 @@ internal static class ProgramRunner
                         }
                         break;
                     case ShowText text:
+                        text = ExplorationTextRunner.BindRemovedMember(current.Story, text);
                         bool defeatedName = ExplorationTextRunner.MemberDefeated(definition, current, text.DisplayMemberName);
                         if (current.BattleRound is { Program: true } && text.Speaker is { } battleSpeaker)
                             _ = BattleStoryOperations.Visual(current, battleSpeaker);

@@ -9,8 +9,9 @@
 
 **High:** opening Moun couples a forced party replacement, a new physical attack effect,
 two population profiles, optional persistent interactions and saved return destinations.
-This document is a source/consumer preflight, not implementation, natural-play evidence or
-permission to select a package. Phase B remains unimplemented.
+The Phase A preflight defines the chapter boundary; its static findings are not natural-play
+evidence or permission to select a package. B1 now implements the forced-party mechanism below.
+Physical MP drain and full chapter composition remain unimplemented.
 
 The proposed player outcome is ordinary travel from Battle32's controllable Map74 through
 either real Moun entrance; the source battle/exploration admission branch; Frayja's actual
@@ -19,7 +20,7 @@ its reachable surface and underground interactions. Include Gyan, Zynk, both sho
 painter, picture and Arm of Golem. Opening only the battlefield would expose unfinished
 town consumers immediately after victory.
 
-**Decision proposed for main-gate:** first accept two bounded behavior prerequisites—forced
+**Accepted staging:** first accept two bounded behavior prerequisites—forced
 scene participation and the Shaman's physical MP-drain effect—then compose the chapter on
 those accepted mechanisms. Keep the existing reversible Map74 western disclosure before
 Map75/Nazca. Open the two Moun entrances and all Moun returns; do not introduce a new boundary
@@ -49,7 +50,7 @@ Original behavior below is **Confirmed (static)** against the registered US sour
 | [Underground, Gyan and Zynk](../../../docs/research/chapters/moun-nazca-grans/moun-underground-gyan-and-zynk.md) | Both setups, recruitment/follower distinction and returning surface |
 | [Moun to Nazca](../../../docs/research/chapters/moun-nazca-grans/moun-to-nazca-and-battle34-admission.md) | Real outgoing requests and the retained western boundary |
 
-Remake-consumer observations are **Confirmed (static)** only for the accepted tree above.
+Phase A remake-consumer observations are **Confirmed (static)** only for the accepted tree above.
 They establish supported interfaces or specific missing branches, not original-game facts.
 Phase A performed no ROM extraction, SDK/game build, emulator or native run. Geometry and
 future resource projections are **Inferred**; natural reach, dynamic paths, presentation and
@@ -116,9 +117,10 @@ formation trimming; do not guarantee that Frayja survives into the first twelve 
 
 `MapPartyMembership.Join` already models the ordinary join/cached-list behavior;
 `Deploy` requires caller-selected non-leader relief and does not implement this scene.
-Add a small source-scene participation rule with an explicit removed-member result; consume
-it in the story runner and bind conditional text2874 to that member through existing name
-resolution. Do not reuse item receipts as party-replacement state or add a global dialogue
+`MapPartyMembership.ForceParticipation` implements the source-scene rule with an explicit
+removed-member result. The story runner consumes it and can bind conditional text2874 through
+existing name resolution. Chapter lowering remains separate. Do not reuse item receipts as
+party-replacement state or add a global dialogue
 register framework or save format. The current model has no raw-RAM combatant X/Y authority:
 express combatant absence through existing logical membership and later battle placement,
 without moving the separate scene entity/physical alias or adding a second coordinate state.
@@ -128,6 +130,45 @@ leader before healing, plus13-active replacement followed by ordinary formation 
 direct inactive-target path also replaces for N≥2, rather than consulting the capacity limit.
 Its N0/1 DBF underflow is not a justified ordinary input;
 document that original boundary instead of inventing a safe source result.
+
+### B1 mechanism and verification boundary
+
+**Confirmed (engine):** the typed `force-party-participation` instruction carries a member ID;
+`branch-removed-party-member` selects a continuation by presence of the last replacement result.
+Every force instruction resets that finite result, including the already-active no-op. The
+`show-text` operand `useRemovedPartyMember` resolves it through the existing explicit-window
+`{NAME}` path, including custom names and display-name bindings. Missing results or conflicting
+name/item operands fail explicitly. This transient scene value adds no save field.
+
+The Domain operation returns the pre-write lists only on the inactive path. The runner retains
+the same exploration/resource object while changing flags and scene continuation; it does not
+move physical entities or aliases. Existing field-control return and battle entry consume the
+current membership. B1 does not change ordinary `Join` or `Deploy`. The N0/1 inactive path stops
+with `forced-party-size` as an unsupported source boundary, without publishing a replacement.
+
+The actual instruction reader, runner, text delivery and ordinary battle-entry consumer are
+covered by `ForcedPartyParticipationTests`. Reproduce the bounded behavior selection with:
+
+```powershell
+# From remake/, after the registered environment and locked offline dependency restore.
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj --configuration Release --no-restore --filter "FullyQualifiedName~ForcedPartyParticipationTests|FullyQualifiedName~CreedRecruitmentTests.ChoiceSeparatesJoinedDeployedAndCurrentFollowing|FullyQualifiedName~ExplorationTextWaitTests.LeaderNameComesFromCurrentActiveMembershipRatherThanMemberZero"
+```
+
+The affected behavior selection passed, and the Release adapter compiled with no warnings or
+errors. The offline restore initially lacked the SDK's WindowsDesktop targeting pack; its
+registered local copy resolved that failure. A Release-configured restore also rejected the
+unchanged Godot lock because it omits the editor reference. The ordinary dependency restore
+followed by Release `--no-restore` compilation passed. Both failures remain in task receipts;
+locks were not changed. A receipt-array error after the corrected test restore also remains
+recorded; its successful restore output was retained and the following compilation used it.
+
+B1 uses only the assigned local task directory (512 MiB total, 1 MiB per evidence log), copied
+required offline dependencies and existing installations. No Debug build, Godot/native run,
+import, H3, candidate, media work or package selection was performed. Full Battle33 admission,
+source lowering, physical MP drain and natural chapter play remain outside this mechanism's
+acceptance. Independent review owns integration before the next prerequisite is dispatched.
 
 ### Complete enemy and action inventory
 
@@ -229,15 +270,16 @@ add a redundant provenance flag or second actor authority. Existing13-active sav
 and ordinary battle entry trimming remain applicable. Forced Frayja participation must not
 discard carry when rebuilding party resources.
 
-The following are **candidate write paths**, not granted implementation ownership. Recheck
-current accepted main and competing writers before B. Preserve source files below1,000 lines;
+The following identify the staged implementation owners. B1 uses row1; the other rows remain
+**candidate write paths**, not granted implementation ownership. Recheck current accepted main
+and competing writers before each dispatch. Preserve source files below1,000 lines;
 `remake_exploration_programs.py` is already999 lines, so extract the touched finite lowering
 responsibility rather than adding net growth. New chapter code owns composition, not a new
 parser, save format, asset cache or validation framework.
 
 | Order / responsibility | Exact candidate paths |
 | --- | --- |
-|1. Forced scene participation | `remake/src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs`; `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/ForcedPartyParticipationTests.cs` |
+|1. Forced scene participation | `remake/src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs`; `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs`, `ExplorationState.cs` and `ExplorationTextRunner.cs`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs` and its narrow `ExplorationPartyInstructionReader.cs`; `remake/tests/Sf2.Remake.Engine.Tests/ForcedPartyParticipationTests.cs` |
 |2. Physical MP drain | `remake/src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs` for actual action admission; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalStrikeRules.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2PhysicalAction.cs`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs`; `remake/src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs`; `remake/game/src/Battles/BattleSceneView.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/PhysicalMpDrainTests.cs` |
 |3. Finite scene/lowering | New `src/sf2tool/remake_battle33_programs.py`; `src/sf2tool/remake_exploration_programs.py`; `remake/src/Sf2.Remake.Application/Content/Scenarios/CaravanServiceInstructions.cs` for explicit portrait flags, with the existing runner/reader paths above |
 |4. Encounter/assets/composition | `src/sf2tool/remake_exploration_battles.py` finite33 / `BATTLE_INSIDE_MOUN` registration; new `src/sf2tool/remake_battle33_content.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs`; `src/sf2tool/verification_engine_paths.py` exact producer/helper registration only |
@@ -364,15 +406,15 @@ named stable-projection limits remain in its owner. Its ObjectDB warnings, the o
 Battle30's limited cold-battle identity and Battle31's observer failure retain their original
 boundaries. Nothing in this preflight fixes, reattributes or washes those results green.
 
-## Phase A completion and next decision
+## Staging and next decision
 
-This slice writes only this English implementation owner. Direct document/scope/link/format
-checks and the clean committed planner apply; no product suite is justified by the document.
-The original-source and predecessor read leases end at handoff. Task-local scalar evidence is
-retained solely for main-gate independent review and cleanup after acceptance; no external run
-or runtime consumer is created.
+Phase A was accepted through [PR #2601](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2601).
+B1 supplies only the bounded forced-party mechanism and its actual behavior tests described
+above. Its committed planner and required CI accompany the Draft handoff. Task-local outputs
+and the released offline-dependency read lease are reported for main-gate independent review
+and cleanup after acceptance; there is no external run or native runtime consumer.
 
-Main-gate's implementation decision is the staged prerequisite order and precise writer/path
-allocation above, followed by the full Moun closure and bounded native plan. Asset availability,
+Main-gate owns B1 integration and the next prerequisite's precise writer/path allocation,
+followed by the full Moun closure and bounded native plan. Asset availability,
 final output sizes and the actual legal victory/navigation route must be established by their
 finite consumers before native launch. Phase A does not claim these future gates passed.

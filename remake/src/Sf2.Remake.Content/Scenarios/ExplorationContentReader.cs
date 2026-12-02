@@ -549,6 +549,7 @@ internal static class ExplorationContentReader
     {
         string opcode = Text(row, "op");
         if (ScenePaletteReader.Instruction(row, opcode) is { } palette) return palette;
+        if (ExplorationPartyInstructionReader.Read(row, opcode) is { } party) return party;
         switch (opcode)
         {
             case "caravan": Object(row, opcode, "op"); return new OpenCaravan();
@@ -558,19 +559,12 @@ internal static class ExplorationContentReader
                 return new OpenChurch(new((ushort)Number(row, "raisePerLevel", 1, 65535),
                     (ushort)Number(row, "promotedExtra", 0, 65535), (ushort)Number(row, "raisedHpCap", 1, 65535),
                     (ushort)Number(row, "poisonCost", 1, 65535), (ushort)Number(row, "stunCost", 1, 65535)));
-            case "convert-battle-actor":
-                Object(row, opcode, "op", "enemySlot", "allySlot");
-                return new ConvertBattleActor(Number(row, "enemySlot", 128, 159), Number(row, "allySlot", 0, 29));
-            case "join-force-ai":
-                Object(row, opcode, "op", "allySlot", "value");
-                return new JoinBattleForceAi(Number(row, "allySlot", 0, 29), (ushort)Number(row, "value", 0, 65535));
             case "end": Object(row, opcode, "op"); return new EndProgram();
             case "end-map-script": Object(row, opcode, "op"); return new EndProgram(true);
             case "return": Object(row, opcode, "op"); return new ReturnProgram();
             case "egress-map": Object(row, opcode, "op", "map"); return new SetEgressMap(new(Id(row, "map")));
             case "source-random-battle": Object(row, opcode, "op", "battle", "onRequest");
                 return new SourceRandomBattle(Number(row, "battle", 0, 43), RequiredLocation(row.GetProperty("onRequest")));
-            case "reset-party-battle-stats": Object(row, opcode, "op"); return new ResetPartyBattleStats();
             case "battle-return-map": Object(row, opcode, "op"); return new ReturnBattleMap();
             case "retired-map3-entity-scratch": Object(row, opcode, "op"); return new RetiredMap3EntityScratch();
             case "jump": Object(row, opcode, "op", "target"); return new JumpProgram(RequiredLocation(row.GetProperty("target")));
@@ -627,7 +621,7 @@ internal static class ExplorationContentReader
             case "text-cursor": Object(row, opcode, "op", "text"); return new SetTextCursor(Number(row, "text", 0, 65534));
             case "show-text":
                 ObjectOptional(row, opcode, ["op", "mode", "speaker"],
-                    "speakerFlags", "nameMember", "text", "explicitWindows", "waitForAcknowledgement", "narration", "useEventSpeaker", "useItemReceipt", "displayMemberName");
+                    "speakerFlags", "nameMember", "text", "explicitWindows", "waitForAcknowledgement", "narration", "useEventSpeaker", "useItemReceipt", "displayMemberName", "useRemovedPartyMember");
                 string mode = Text(row, "mode"); Require(mode is "single" or "continued", "text-mode", "program.mode");
                 bool narration = row.TryGetProperty("narration", out _) && Boolean(row, "narration");
                 Require(!narration || row.GetProperty("speaker").ValueKind == JsonValueKind.Null &&
@@ -640,7 +634,8 @@ internal static class ExplorationContentReader
                     row.TryGetProperty("explicitWindows", out _) && Boolean(row, "explicitWindows"),
                     row.TryGetProperty("nameMember", out _) ? Number(row, "nameMember", 0, 29) : null,
                     row.TryGetProperty("text", out _) ? Number(row, "text", 0, 65535) : null, narration, row.TryGetProperty("useItemReceipt", out _) && Boolean(row, "useItemReceipt"),
-                    row.TryGetProperty("displayMemberName", out _) ? Number(row, "displayMemberName", 0, 29) : null);
+                    row.TryGetProperty("displayMemberName", out _) ? Number(row, "displayMemberName", 0, 29) : null,
+                    row.TryGetProperty("useRemovedPartyMember", out _) && Boolean(row, "useRemovedPartyMember"));
             case "open-portrait":
                 ObjectOptional(row, opcode, ["op", "entity", "flags"], "useEventSpeaker");
                 return new OpenPortrait(row.GetProperty("entity").ValueKind == JsonValueKind.Null ? null : new EntityRef(Id(row, "entity")),
@@ -651,7 +646,6 @@ internal static class ExplorationContentReader
             case "wait-view": Object(row, opcode, "op"); return new WaitForView();
             case "yes-no": Object(row, opcode, "op", "flag"); return new ChooseYesNo(Number(row, "flag", 0, 65535));
             case "prompt-yes-no": Object(row, opcode, "op", "noTarget"); return new ChooseYesNo(null, Location(row.GetProperty("noTarget")));
-            case "name-member": Object(row, opcode, "op", "member"); return new NamePartyMember(Number(row, "member", 0, 29));
             case "plane-autoscroll":
                 Object(row, opcode, "op", "axis", "value", "relative");
                 return new SetPlaneAutoscroll(Number(row,"axis",0,3), Number(row,"value",-127,255), Boolean(row,"relative"));
@@ -721,9 +715,6 @@ internal static class ExplorationContentReader
                 Object(row, opcode, "op", "entity", "position", "facing", "sprite", "actions");
                 return new AddMapEntity(new(Id(row, "entity")), Position(row.GetProperty("position")),
                     (byte)Number(row, "facing", 0, 3), Number(row, "sprite", 0, 255), Actions(row));
-            case "restore-member-resource":
-                Object(row, opcode, "op", "member", "hp");
-                return new RestoreMemberResource(Number(row, "member", 0, 29), Boolean(row, "hp"));
             case "quake": Object(row, opcode, "op", "amount"); return new SetMapQuake((byte)Number(row, "amount", 0, 255));
             case "reset-scene-map": Object(row, opcode, "op"); return new ReloadSceneMap(new(0, 0), ResetLayout: true);
             case "reload-scene-map": Object(row, opcode, "op", "camera"); return new ReloadSceneMap(Position(row.GetProperty("camera")));
@@ -767,10 +758,6 @@ internal static class ExplorationContentReader
                     installation = Enum.Parse<EntityScriptInstallation>(Text(row, "installation"));
                 }
                 return new StartEntityMotion(new(Id(row, "entity")), Actions(row), Boolean(row, "wait"), installation);
-            case "clear-outcome-party-ai":
-                Object(row, opcode, "op", "member"); return new ClearOutcomePartyAi(Number(row, "member", 0, 29));
-            case "leave-outcome-battle-party":
-                Object(row, opcode, "op", "member"); return new LeaveOutcomeBattleParty(Number(row, "member", 0, 29));
             case "request-current-map": Object(row, opcode, "op"); return new RequestCurrentMap();
             case "restore-cached-roof": Object(row, opcode, "op"); return new RestoreCachedRoof();
             case "reload-default-entities": Object(row, opcode, "op", "map"); return new ReloadDefaultEntities(new(Id(row, "map")));
@@ -778,9 +765,6 @@ internal static class ExplorationContentReader
             case "reload-setup-entities":
                 Object(row, opcode, "op", "map", "setup");
                 return new ReloadDefaultEntities(new(Id(row, "map")), new MapSetupId(Id(row, "setup")));
-            case "join-player-party": Object(row, opcode, "op", "member"); return new JoinPartyMember(Number(row, "member", 0, 29), false);
-            case "join-ai-party":
-            case "join-party": Object(row, opcode, "op", "member"); return new JoinPartyMember(Number(row, "member", 0, 255), opcode == "join-ai-party" ? true : null);
             case "follow":
                 Object(row, opcode, "op", "entity", "leader", "x", "y");
                 var follower = new EntityRef(Id(row, "entity"));
@@ -941,6 +925,7 @@ internal static class ExplorationContentReader
                     case BranchHasItem branch: Target(branch.Target); break;
                     case BranchPackSpace branch: Target(branch.Target); break;
                     case TryAddPartyItem add: Target(add.FullTarget); break;
+                    case BranchRemovedPartyMember branch: Target(branch.Target); break;
                     case BranchAlive branch: Target(branch.Target); break;
                     case BranchFlag branch: Target(branch.Target); break;
                     case BranchInteractionFacing branch: Target(branch.Target); break;
