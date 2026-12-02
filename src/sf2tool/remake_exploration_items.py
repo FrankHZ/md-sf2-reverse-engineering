@@ -75,12 +75,24 @@ def inventory_operation(compiler, relative, op, args, registers, rows, index):
     # Other chapters call these services with different operands and continuations.
     # They retain their existing boundaries until their callers are admitted.
     map_path = "disasm/data/maps/entries/"
-    if (op == "bsr.w" and args == ["ReceiveMandatoryItem"]
-            and relative == map_path + "map06/mapsetups/s2_entityevents_701.asm"):
+    arm = relative == map_path + "map31/mapsetups/s4_descriptions.asm"
+    if arm and op == "jsr" and args == ["MoveEntityOutOfMap"]:
+        if (registers.get("d0") != 137
+                or [(r["opcode"], _tokens(r["operandText"]))
+                    for r in rows[index - 3:index + 1]] != [
+                    ("setFlg", ["835"]), ("move.w", ["#137", "d0"]),
+                    ("jsr", ["MoveEntityOutOfMap"]), ("bra.s", ["loc_5D606"])]):
+            raise ValueError("unsupported Moun Arm entity return")
+        return {"op": "move-off-map", "entity": "entity-137"}, index
+    if (args == ["ReceiveMandatoryItem"] and (relative, op) in (
+            (map_path + "map06/mapsetups/s2_entityevents_701.asm", "bsr.w"),
+            (map_path + "map31/mapsetups/s4_descriptions.asm", "jsr"))):
         test, branch = rows[index:index + 2]
         if not (registers.get("d1") == 0 and test["opcode"] == "btst"
                 and _tokens(test["operandText"]) == ["#0", "d0"]
-                and branch["opcode"] == "bne.s"):
+                and branch["opcode"] == "bne.s"
+                and (not arm or registers.get("d0") == 117
+                     and branch["operandText"] == "byte_5D5FE")):
             raise ValueError("unsupported mandatory-item result/option")
         compiler.sources.update(("disasm/code/common/stats/iteminventory.asm",
                                  "disasm/code/common/stats/itemstats.asm"))
