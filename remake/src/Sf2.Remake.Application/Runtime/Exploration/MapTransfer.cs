@@ -27,7 +27,8 @@ internal static class MapTransfer
             warp.LoadMode, current.Story, [], rules, sourcePlacement);
         if (BattleEntry.First(definition, current.Story, definition.Exploration!.Maps[warp.DestinationMap!], rules, position) is not null) return;
         ValidateDisplay(current.Story.Display);
-        if (current.Story.Display?.Special is { } special && !special.Restored(current.Story.SimulationTick))
+        // A rebuild releases this bank; preserved visits must still admit their live bank.
+        if (admitted.Story.Display?.Special is { } special && !special.Restored(admitted.Story.SimulationTick))
             throw new BattleRuleException("field-special-palette-active", "story.display", true);
         var target = definition.Exploration.Maps[warp.DestinationMap!].SelectSetup(current.Story.Flags);
         if (warp.LoadMode == MapLoadMode.Rebuild && target.BasePalette is not { Valid: true })

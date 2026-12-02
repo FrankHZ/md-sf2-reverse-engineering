@@ -585,8 +585,11 @@ transition independently of terrain and RGB remaps. Replacement snapshots curren
 the established32-service component interpolation applies, and return=true exchanges the
 target/copy roles every32 services until superseded. Return=false stays at its selected target.
 Scene-map loading preserves this bank; ordinary rebuilding and scene termination release it.
-Ordinary field control requires explicit base restoration to settle first, then drops this
-transient state. There is no new save field or actor model.
+Same-body ordinary field return requires explicit base restoration to settle first, then drops
+this transient state. A queued ordinary Rebuild instead consumes the bank with the actual map
+replacement, before destination initialization; its admission checks that pure replacement's
+state, without exempting preserved visits or changing unrelated display checks. There is no new
+save field or actor model.
 
 The timing/parity facts consume the already pinned `c834c652b6862bc5679fd7f69a38a7093206efc6`
 procedural symbols `UpdateFadingPalette`, `UpdateBasePalettesAndBackupCurrent` and
@@ -597,9 +600,10 @@ services here are not evidence of hardware frames or DMA completion.
 
 Managed reproduction: run `dotnet test` on `remake/tests/Sf2.Remake.Engine.Tests` in Release
 with filter `FullyQualifiedName~NazcaShipPresentationTests`, under the locked workflow.
-Seven new actual authored-reader/session cases cover declaration, byte wrap, the shared
+Eight new actual authored-reader/session cases cover declaration, byte wrap, the shared
 state-to-projection function, palette slot identity/replacement/return across a scene map,
-restoration and field input, normal layer admission, and existing motion/camera/sprite refresh.
+restoration and field input, queued Rebuild/arrival/on-load release, normal layer admission,
+and existing motion/camera/sprite refresh.
 Fourteen affected existing palette/shared-graphics cases passed. Nonblocking palette commands
 advance the caller immediately; scene continuity preserves actor identity and retained resources,
 not frozen animation counters or RNG object identity. Corrections used the affected cases and

@@ -27,7 +27,7 @@ public sealed class NazcaShipPresentationTests
     private static string Palette(bool returns, ushort[]? colors = null) => JsonSerializer.Serialize(new
         { op = "special-palette", entity = "entity-128", colors = colors ?? TargetColors, @return = returns });
 
-    private static GameSession StartShip(string operations, bool black = false) =>
+    private static GameSession StartShip(string operations, bool black = false, Action<JsonNode>? configure = null) =>
         ExplorationTextWaitTests.StartFieldText("A", enabled: true, configure: document =>
         {
             document["start"]!["player"] = "entity-0";
@@ -52,6 +52,7 @@ public sealed class NazcaShipPresentationTests
                     colors = BaseColors, parts },
             }));
             document["world"]!["programs"]![0]!["instructions"] = JsonNode.Parse($"[{Declaration},{operations}]");
+            configure?.Invoke(document);
         });
 
     private static ExplorationEntity Ship(GameSession session) => session.Current.Exploration!.Entities[new("entity-128")];
@@ -147,6 +148,66 @@ public sealed class NazcaShipPresentationTests
         Assert.Equal(47, session.Current.Exploration.Aliases[new("entity-128")]);
         Ticks(session, 1); Ticks(session, 32);
         Assert.IsType<SceneEndWait>(session.Current.Story.Wait);
+        Assert.Null(session.Current.Story.Display!.Special);
+    }
+
+    [Fact]
+    public void QueuedRebuildConsumesLiveBankBeforeDestinationOnLoadAndReturnsControl()
+    {
+        var session = StartShip($$"""
+            {{Palette(true)}},{{Pause}},
+            {"op":"queue-warp","map":"arrival","position":{"x":3,"y":2},"facing":1},
+            {"op":"set-flag","flag":700,"value":true},{"op":"end"}
+            """, configure: document =>
+        {
+            var world = document["world"]!;
+            var destination = world["maps"]![0]!.DeepClone();
+            destination["id"] = "arrival";
+            destination["events"] = new JsonArray();
+            destination["onLoad"] = JsonNode.Parse("""{"program":"arrival-init","instruction":0}""");
+            world["maps"]!.AsArray().Add(destination);
+            var visual = world["presentation"]!["maps"]![0]!.DeepClone();
+            visual["map"] = "arrival";
+            world["presentation"]!["maps"]!.AsArray().Add(visual);
+            world["programs"]!.AsArray().Add(JsonNode.Parse("""
+                {"id":"arrival-init","instructions":[{"op":"set-flag","flag":701,"value":true},
+                 {"op":"wait-ticks","ticks":1},{"op":"end"}]}
+                """));
+        });
+        Ready(session);
+        var original = session.Current.Exploration!;
+        var bank = session.Current.Story.Display!.Special!;
+        Assert.True(bank.Return);
+        Ticks(session, 1);
+        Assert.Same(original.Definition, session.Current.Exploration!.Definition);
+        Assert.Same(bank, session.Current.Story.Display!.Special);
+        Assert.Contains(700, session.Current.Story.Flags);
+        Assert.DoesNotContain(701, session.Current.Story.Flags);
+        Assert.IsType<FullFadeWait>(session.Current.Story.Wait);
+        for (int i = 0; i < 200 && !session.Current.Story.Flags.Contains(701); i++)
+        {
+            if (session.Current.Story.Wait is FullFadeWait { LogicalDone: true } fade)
+                Accept(session, new CompletePresentation(fade.Token, fade.Kind));
+            else Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        }
+        Assert.Contains(701, session.Current.Story.Flags);
+        Assert.Equal("arrival", session.Current.Exploration!.Map.Value);
+        Assert.NotSame(original, session.Current.Exploration);
+        Assert.Equal(new MapPosition(3, 2), session.Current.Exploration.PlayerEntity.Position);
+        Assert.Equal(1, session.Current.Exploration.PlayerEntity.Motion.Facing);
+        Assert.False(session.Current.Exploration.Aliases.ContainsKey(new("entity-128")));
+        Assert.Null(session.Current.Story.Display!.Special);
+        Assert.Equal(new ProgramLocation("arrival-init", 1), session.Current.Story.Cursor);
+        Ticks(session, 1);
+        for (int i = 0; i < 200 && !session.Current.CanWaitAtInput; i++)
+        {
+            if (session.Current.Story.Wait is FullFadeWait { LogicalDone: true } fade)
+                Accept(session, new CompletePresentation(fade.Token, fade.Kind));
+            else Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        }
+        Assert.True(session.Current.CanWaitAtInput);
+        Assert.Null(session.Current.Story.ScriptWarp);
+        Assert.Null(session.Current.Story.Warp);
         Assert.Null(session.Current.Story.Display!.Special);
     }
 
