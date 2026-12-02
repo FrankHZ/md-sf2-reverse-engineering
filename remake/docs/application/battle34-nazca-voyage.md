@@ -290,9 +290,8 @@ passed; the subsequently added same-holder compaction and protected-only cases p
 separate two-case run. The 44 passing regressions were not repeated. Failed attempts and
 exact commands remain in the task-local review evidence; no original media were used.
 
-**Unknown:** local adapter compilation. Its locked restore failed with `NU1403` for the three
-Godot 4.7.2 package hashes; both authorized offline sources fail to match the accepted lock.
-The adapter did not compile locally. [Hosted CI](https://github.com/FrankHZ/md-sf2-reverse-engineering/actions/runs/46957514968/job/143736165062)
+**Confirmed:** the earlier local adapter restore failed with `NU1403` using the authorized
+offline packages. [Hosted CI](https://github.com/FrankHZ/md-sf2-reverse-engineering/actions/runs/46957514968/job/143736165062)
 for head `b42d15ac2938f61ebaea8f33f7861b49dc0012cf` restored successfully
 but failed compilation with `CS1061`: the view accessed internal `FieldPreparation`. The view now
 uses the existing public `CaravanDepotQuery.Name` projection: private definitions supply
@@ -301,38 +300,56 @@ service state; `DisplayNames.Item` retains existing localization. This one-line 
 does not change Application behavior. Corrected head `b4758daf8484c5a932194e3e397f2eb6ae3abf7b`
 was independently accepted with hosted adapter compilation in
 [#2630](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2630); both prior failures remain
-evidence. Hosted compilation does not supply a runnable local Debug build. Do not change locks,
-versions or SDK, bypass hash checks, substitute an old DLL, or retry the same failure.
-Compilation alone does not
-prove selector focus/input release, overlay restoration, repeated rare selection or final
-acknowledgement returning control. Those native observations remain unperformed; this slice
-has not started Godot or imported resources. No chapter lowering, M2–M4, resources or publication
-is included. The local task budget is 384 MiB (packages 256 MiB, build 64 MiB, text 2 MiB,
-each evidence file 128 KiB), cumulative SDK time 120 seconds and a 2 GiB Job limit. Preserve
-failures until independent intake; main-gate owns post-acceptance cleanup.
+evidence. The follow-up also completed one local Debug locked restore/build successfully; neither
+compile result proves native input behavior. No lock, version, SDK or product change was made.
 
-The subsequent single-run native preparation is **blocked before SDK or Godot execution**.
-The authorized official source is the repository's `remake/NuGet.Config` service index,
-`https://api.nuget.org/v3/index.json`. Its `PackageBaseAddress/3.0.0` resolved to the official
-flat-container endpoint. The first exact package request was
-`https://api.nuget.org/v3-flatcontainer/godot.sourcegenerators/4.7.2/godot.sourcegenerators.4.7.2.nupkg`.
-The retained 58,771-byte response has actual whole-file SHA-512 (base64)
-`uINKQdXh/77XNHo7EbgQUSkL5IAqLnDzeSOGAj3Cagyf0KT31jirTo9ayfqQ5HgwrpsWfiebMVJOa9NyRkJ2DQ==`,
-where the accepted lock requires
-`PeYESFlRxlmeClrPhlMINhVvt2HiKnx2Ux/FYA10rimDevHljji3/jmRZOMo9XDNQsZzPH4uQmDyPgQgzTFvAg==`.
-This fails the approved direct-byte identity prerequisite; its cause is **Unknown**. The attempt
-stopped immediately, without retry, requesting the other two packages, moving cache directories,
-or claiming package-name/version metadata verification. The package and receipt remain ignored
-for independent review; the existing failures, packages and build outputs remain untouched.
+The official package preparation first stopped after comparing the retained 58,771-byte
+`Godot.SourceGenerators/4.7.2` nupkg's whole-file SHA-512 to `lock.contentHash`. That comparison
+standard was wrong for this signed package: the two hashes do not have equivalent semantics.
+It was a preparation-tool error, not evidence of package corruption or another restore failure.
+The original download/comparison receipt remains preserved. Using SDK 10.0.204's existing
+`NuGet.Packaging.PackageArchiveReader.GetIdentity()` and
+`GetContentHash(CancellationToken.None, null)` confirmed the retained first package against the
+lock. The remaining `GodotSharp` and `GodotSharpEditor` 4.7.2 packages were each fetched once
+from the official NuGet flat-container service selected by `remake/NuGet.Config`; all three
+identities and NuGet content hashes matched. Total download was 3,484,792 bytes. The first
+package was not downloaded again. This correction does not erase the earlier actual `NU1403`.
 
-The intended one-scene input chain remains the authored full-pack fixture → protected refusal →
+After byte-preserving moves of the three conflicting task-cache directories, the real locked
+restore consumed the verified local package source and succeeded. Debug build succeeded with
+zero warnings/errors. Reproduction uses the registered absolute SDK/CLI home, PATH opt-out,
+task-local TEMP/NuGet state, the game project, `--locked-mode`, then
+`build -c Debug --no-restore -p:UseSharedCompilation=false -m:1 -nr:false`. A task-local
+`DirectoryBuildPropsPath` imports the original props and assigns distinct per-project output
+and intermediate paths. This is necessary because Godot's SDK defaults to the project's
+`.godot/mono/temp` even when ordinary artifact-path isolation is requested. The five prior
+failed-restore metadata files were backed up byte-for-byte and remain unchanged in place.
+Only four newly built product DLLs and the game deps JSON (5,394,347 bytes total) were deployed
+to `.godot/mono/temp/bin/Debug`; no prior DLL substituted for this build.
+
+**Unknown:** native mandatory-receipt behavior. The one permitted first-use command,
+`Godot --headless --path remake/game --editor --import --quit`, was interrupted after 21.095
+seconds by the caller's preselected 16 KiB stdout guard. The retained stdout is 16,559 bytes of
+ordinary initial scan/script-registration progress; stderr is empty. This is an incomplete
+import, not a completed engine-error result or a successful import. No second import or game
+launch followed. The import generated 336 untracked UID sidecars (6,637 bytes), individually
+listed in the ignored cleanup manifest. They remain unstaged and unignored for main-gate cleanup;
+no pre-existing tracked sidecar changed. The held-process/Job cleanup reported clean and zero
+active processes. Restore/build used 11.250 additional SDK seconds; their largest recorded Job
+peak was 574,152,704 bytes; import peaked at 716,435,456 bytes, all below the 2 GiB cap.
+
+The prepared but unexecuted one-scene input chain is the authored full-pack fixture → protected refusal →
 rare into Deals with selection retained → non-rare same-holder receipt → one acknowledgement →
 ordinary movement → ordinary Quit confirmation. It uses the existing semantic `menu`/`field`
 port through the real view/session, checking actual phase/token/revision and inventory after each
 request; a `dispatched` reply alone is insufficient. Physical focus, real key-down/up and mixed
-DPI remain outside this bounded observation. No native fixture or caller was materialized after
-the failed prerequisite. The approved once-only restore/build/import/game stages remain unused,
-and the separate shared SDK-window release would still be required before any such stage.
+DPI remain outside this bounded observation. The fixture/caller are ignored task-local preparation,
+not a new product or verification framework; neither was run in a game instance. No external run
+or player save was created. The SDK window was released before restore/build. The execution
+used head `8fbd8449c23f4945ee31e29d3a9a2fdff729c5ed`; the later documentation-only alignment
+does not claim a new execution. No engine suite, chapter lowering, M2–M4 or publication is included.
+All failures, generated files and process/resource receipts remain for independent review;
+main-gate owns cleanup. Any further import or game launch requires a new explicit decision.
 
 ### M2 — boarding movement continues while its action script shrinks the actor
 
