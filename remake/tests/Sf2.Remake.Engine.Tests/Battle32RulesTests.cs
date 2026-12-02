@@ -6,6 +6,7 @@ using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Content.Persistence;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Gameplay.Sf2;
 using Sf2.Remake.Domain.Maps;
 using Xunit;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
@@ -78,10 +79,42 @@ public sealed class Battle32RulesTests
         Assert.Null(retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Position);
     }
 
-    [Fact]
-    public void PaidRetreatFieldColdReadResourceChangeAndFormationPreserveTheSourceSlot()
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void PaidRetreatFieldColdReadResourceChangeAndFormationPreserveTheSourceSlot(bool muddled, bool clear)
     {
         var (basis, context, _, target, carry) = CarryContext();
+        if (muddled)
+        {
+            // Produce the carried status through the actual spell effect, not a save edit.
+            var spell = new SpellRef("muddle", 1);
+            var caster = new BattleDeploymentDefinition(new(new("caster"), BattleClassRule.Ordinary,
+                1, 20, 10, 5, 5, 5, false, 5, [spell]), BattleFaction.Ally, 0,
+                BattleControl.Player, null, new(6, 7));
+            var source = new BattleDefinition(carry.Encounter, target.Map, 20, 20, target.Terrain,
+                [caster, carry.Deployment], [], target.Rewards, supportSpells: [new(spell, 6, 1, 2, 1)]);
+            var before = new EngineBattleState(source,
+                [new(caster, 20, 10, 0, caster.Position, 0, 0), carry.Rebuild(carry.Deployment)],
+                4010u << 16, 0, 1, [], 0, 400);
+            var action = BattleActionRules.Prepare(new Sf2SupportSpellAction(), before, caster.Actor, caster.Position,
+                new(BattleActionKind.SupportSpell, spell), carry.Deployment.Actor, new Sf2BattleProgressionRule());
+            var reaction = Assert.Single(action.Reactions);
+            Assert.Equal(BattleReactionKind.Status, reaction.Kind);
+            var affected = action.ApplyReaction(action.ApplySpellCost(action.Prepared), reaction);
+            Assert.Equal(4, affected.GetActor(caster.Actor).Mp);
+            carry = RetainedEnemySlot.Capture(affected, null)!;
+            Assert.Equal(0x30, carry.Actor.Status);
+            if (clear)
+            {
+                var absent = source.WithDeployments([caster]);
+                carry = RetainedEnemySlot.Capture(new(absent, [affected.GetActor(caster.Actor)],
+                    affected.MainSeed, 0, 1, [], 0, 400), carry)!;
+                Assert.True(carry.Cleared);
+                Assert.Equal(0x30, carry.Actor.Status);
+            }
+        }
         var encounter = carry.Bind(target).WithOutcome(target.Outcome!, retreatItems: [new(115, "Authored escape item")]);
         var definition = new ScenarioDefinition(basis.Package,
             basis.Encounters.Values.Select(e => e.Encounter == target.Encounter ? target.WithOutcome(target.Outcome!, retreatItems: [new(115, "Authored escape item")]) : e),
@@ -118,10 +151,26 @@ public sealed class Battle32RulesTests
         var route = definition.Exploration.Maps.Values.SelectMany(m => m.Battles).Single();
         var entering = cold.Current.WithStory(cold.Current.Story.Copy(null, enteringBattle: route, continuation: ProgramContinuation.BattleStartFinished));
         var retry = BattleEntry.Continue(definition, entering, [], RuleCompositions.Sf2());
-        Assert.Equal(5, retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Hp);
-        Assert.Equal(2, retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Deployment.Initialization!.PrimaryRegion);
+        var retained = retry.Battle.Actors.Single(a => a.ProcessingOrder == 143);
+        Assert.Equal(clear ? 0 : 5, retained.Hp);
+        Assert.Equal(clear ? 15 : 2, retained.Deployment.Initialization!.PrimaryRegion);
+        Assert.Equal(muddled ? 0x30 : 0, retained.Status);
+        Assert.Equal(clear ? null : new MapPosition(7, 7), retained.Position);
         var missing = captured with { Party = captured.Party with { RetainedEnemy143 = null } };
         Assert.Equal("save-retained-enemy-missing", Assert.Throws<BattleRuleException>(() => missing.Build(definition, RuleCompositions.Sf2())).Code);
+    }
+
+    [Fact]
+    public void OrdinaryNewEnemyStillRejectsMuddleWithoutRetainedBinding()
+    {
+        var (_, context, _, target, _) = CarryContext();
+        var inputs = context.Battle.Actors.Select(actor => new BattleActorStartInput(actor.Actor,
+            actor.Hp, actor.Mp, actor.Exp, actor.Kills, actor.Defeats,
+            actor.ProcessingOrder == 143 ? (ushort)0x30 : actor.Status, null, actor.Progress,
+            actor.SourceLoadout, actor.ActivationWord, actor.Initialized)).ToArray();
+        var start = new BattleStartInput(target.Encounter, inputs, 1, 2, 400, context.Battle.StartPolicy,
+            [context.Battle.Actors.First(a => a.IsAlly).Actor], context.Battle.ItemCustody);
+        Assert.Equal("new-battle-status-refresh", Assert.Throws<BattleRuleException>(() => BattleTurnFlow.Start(target, start)).Code);
     }
 
     [Theory]

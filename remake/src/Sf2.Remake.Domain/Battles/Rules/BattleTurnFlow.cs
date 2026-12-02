@@ -140,7 +140,7 @@ internal static class BattleTurnFlow
             Require(input.Hp <= (input.Progress?.MaxHp ?? actor.MaxHp) && input.Mp <= (input.Progress?.MaxMp ?? actor.MaxMp) && (input.Exp is null || input.Exp <= (start.NewBattle is null ? 99 : 200)) &&
                 (input.Kills is null or <= 9999) && (input.Defeats is null or <= 9999), "numeric-range", "start.actors.resources");
             Require(hasMuddle
-                    ? supportedStatus && (start.NewBattle is null || deployment.Faction == BattleFaction.Ally)
+                    ? supportedStatus && (start.NewBattle is null || deployment.Faction == BattleFaction.Ally || retainedEnemy)
                     : supportedStatus || start.NewBattle is not null ||
                         definition.Initialization?.RegionProgram == BattleRegionProgram.Authored,
                 "actor-status", "start.actors.status", true);

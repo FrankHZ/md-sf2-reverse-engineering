@@ -50,6 +50,12 @@ an encounter without143 clears HP, position, activation and initialization while
 other known fields. Battle32 with already joined23 binds that validated source definition before
 initialization and skips143's initializer. Fresh Battle32 uses its ordinary JAR definition.
 The field-player snapshot carries entry context for battle persistence, not a second editable actor.
+Supported MUDDLE status also survives this skip, including an absent-slot clear: source retreat
+healing cleans ally slots0–29, not enemy143. Start admission permits that status only after the
+retained source binding has been validated; ordinary new enemies remain prohibited and the final
+`MuddleRules.CanTurn` check still applies. The small paid-retreat regression creates MUDDLE1 with
+the actual spell action, preserves0x30 through payment, field codec/cold read and Battle32 reentry,
+and covers both a live retained slot and a later absent-slot clear.
 
 The wire stores an admitted source encounter, enemy identity and finite actor values. Restore
 resolves the actual source slot and definition again. An internal immutable deployment binding
@@ -115,6 +121,14 @@ The aggregate was not rerun to replace its original result. The finite private c
 their retained admission/fixture failures; final paired catalog admission and actual `Resolve`
 for2845–2865 and both authored boundary rows pass with effective `zh-CN` and no fallback.
 Existing full engine evidence and the adapter gate are separate from these private observations.
+Independent review found a retained MUDDLE admission defect. Before its narrow correction, both
+new live/cleared retry cases reproduced `actor-status` after successful field cold restore. The
+first negative assertion also expected the later guard, while the actual ordinary-enemy boundary
+correctly rejected earlier with `new-battle-status-refresh`; that assertion was corrected without
+changing the ordinary admission rule. These scoped failures remain separate from the original
+aggregate and native failures. The corrected Battle32 rules plus the affected MUDDLE behavior
+files pass70 cases; the dependent locked offline Release adapter build passes with no warnings
+or errors. No local aggregate rerun or additional native launch was used for this correction.
 
 Two native processes ran at1920×1080, silent Original graphics, Chinese settings, from a controlled
 promoted level99 Bowie field seed. The seed uses actual growth rules and codecs; it is not a
