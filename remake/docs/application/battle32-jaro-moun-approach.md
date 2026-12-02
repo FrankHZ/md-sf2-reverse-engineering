@@ -11,7 +11,7 @@
 script continuations and saves cross existing ownership boundaries. Phase B implements the
 accepted proposal against the formal `battle31-v1` / `campaign-zh-cn-battle31-v1` pair.
 The predecessor matrix below records Phase A's inspected inputs. The implementation now has
-finite consumer evidence, but native acceptance is **HOLD** after two preserved failures.
+finite consumer evidence, but native acceptance is **HOLD** after three preserved launch failures.
 This candidate is not a selected playable release; main-gate owns the remaining runtime decision.
 
 The B outcome agreement is ordinary departure from controllable rain-state Pacalon, reversible
@@ -36,8 +36,10 @@ Phase B scratch belongs to this lane's `local/issue2594-implementation/`, with a
 owned external run directory. Main-gate owns acceptance, selection and cleanup. The two private
 candidates are each bounded to 440 MiB, their logical pair to 880 MiB, and task scratch, isolated
 offline packages and new builds together to 1.5 GiB. Each producer is bounded to 60 seconds and
-1 GiB memory. Native acceptance has three planned sessions (180/240/180 seconds); a fourth
-correction session of at most 180 seconds requires main-gate's decision after a preserved failure.
+1 GiB memory. The current native ceiling is five launches and780 cumulative seconds, including
+all failed launches. Three launches have been consumed; a new observer failure keeps the two
+unstarted slots on HOLD. With no product save yet, the three successful processes needed for
+both independent cold-Continue edges would require a sixth launch, which is not authorized.
 No download, installation, H3, audio acquisition, player-save write or shared-input mutation belongs
 to this implementation.
 
@@ -130,7 +132,7 @@ aggregate and native failures. The corrected Battle32 rules plus the affected MU
 files pass70 cases; the dependent locked offline Release adapter build passes with no warnings
 or errors. No local aggregate rerun or additional native launch was used for this correction.
 
-Two native processes ran at1920×1080, silent Original graphics, Chinese settings, from a controlled
+The first two native processes ran at1920×1080, silent Original graphics, Chinese settings, from a controlled
 promoted level99 Bowie field seed. The seed uses actual growth rules and codecs; it is not a
 played-through campaign or promotion-history claim. Both processes walked the ordinary south
 exit, Map78 and Map74, full before and the real region trigger. No product save was produced.
@@ -139,19 +141,24 @@ exit, Map78 and Map74, full before and the real region trigger. No product save 
 | --- | --- | --- |
 | First planned chain | At43.491s the observer incorrectly required Automatic immediately after143→23 conversion, while the region was still at instruction4/TickWait. The alias and sprite52 were already present. Separately, `BattleStoryView._ExitTree` reported an unsubscribed visibility-signal disconnect at reparenting and again at exit; stderr also records2 ObjectDB instances leaked at exit. | Ordinary Quit, native exit0. Launch-to-confirmed-exit record upper bound92.993s, including the post-exit read; exit0 does not erase the failures or leak warning. |
 | Allocated corrective reserve | Lifecycle correction produced no stderr in this run; first region dialogue mounted portrait23, left, Original texture, body role36. At44.007s actual catalog resolution returned `en`/`overlay-unavailable`, so the observer failed. Two authored catalog rows lacked mandatory `namespace`; actual reader reproduction rejected the malformed pair. | Ordinary Quit, native exit0; upper bound86.618s. The exit supplement saw final Automatic control, but does not prove the planned AI action or save chain. |
+| Authorized remaining-chain first process | Final paired inputs and rebuilt Debug source were selected. At1.273s the task observer's process-identity query failed with `UnicodeDecodeError`: child PowerShell output was not valid UTF-8. No hello identity, published session or gameplay witness was recorded; the watchdog had not yet mounted. The raw error was retained locally, not published. | Launcher returned0 and stderr is empty; launch-to-exit-record upper bound5.263s. No successful product Quit confirmation or exact native-handle wall time was recorded. Direct post-exit inspection found no task Godot/Python process or listener. This remains a failed observer run, not a product pass. |
 
-The original candidate and both native identities/receipts/errors remain retained. The corrected
+The original candidate, both earlier native identities and all three launch receipts/errors remain retained. The corrected
 candidate differs in exactly the two missing `world.text` namespace fields; all other201 members
 compare byte-for-byte equal. The actual reader/Resolve correction passes. **Unknown / not accepted:**
 corrected Chinese native region continuation, actual Jaro automatic action, product battle Save &
 Quit, unchanged cold battle/next action/legal victory/full after/product field Save & Quit, and
 unchanged cold field/Moun dismissal/reverse seam/Quit. The two originally planned cold runs were
-not started. Main-gate explicitly kept native HOLD; unused planned slots are not retries and no
-fifth process is authorized. The two process wall upper bounds total179.611s; their observed native
+not started. Main-gate's five-launch allocation did not grant another retry after the third failure;
+the fourth/fifth slots remain unused and HOLD. The first two process wall upper bounds remain
+179.6100323s; adding the third launch's5.2628383s gives184.8728706s, conservatively184.873s. The first two observed native
 peak working sets were1,590,980,608 B and1,590,419,456 B, below the3 GiB family allowance with the
 small launch/observer processes (combined headroom is an estimate). The first run's ObjectDB
 warning cause remains **Unknown**; its absence in the corrected run is not a general leak fix.
 No screenshots, H3 or input mutation occurred.
+The third observer failed before its family sampler was established, so it adds no measured native
+memory or loaded-module claim. Its selected Debug adapter identity is recorded privately as a
+build fact only. The remaining automatic-action and save/cold chains are still **Unknown**.
 
 ### Measured candidate and reproduction
 
@@ -525,7 +532,7 @@ The B Draft handoff requires the51 explicitly assigned paths only, valid UTF-8/l
 `git diff --check`, private-path/content exclusion, clean committed planner and actual exact-head CI.
 At freeze, source/predecessor/interpreter read leases are released; no owned runtime/listener remains.
 The two candidate pairs, task-local preparation/finite consumer receipts, isolated cache/builds,
-original failures and native seed remain for main-gate review. Two task-owned external native run
+original failures and native seed remain for main-gate review. Three task-owned external native run
 directories retain stdout/stderr and launch settings; no player save or product save was written.
 Their consumer is main-gate's independent implementation/runtime-closure review, and release
 requires that review's explicit decision. Main-gate owns acceptance, eventual selection/rollback
