@@ -124,7 +124,7 @@ public sealed record UnsupportedInstruction(string Opcode, string Source) : Stor
 
 public abstract record EntityAction;
 public sealed record MoveEntityRelative(int X, int Y, bool Wait = true) : EntityAction;
-public sealed record MoveEntityAbsolute(MapPosition Position, bool FieldInput = false) : EntityAction;
+public sealed record MoveEntityAbsolute(MapPosition Position, bool FieldInput = false, bool Wait = true) : EntityAction;
 public sealed record PositionEntity(MapPosition Position) : EntityAction;
 public sealed record RandomWalkEntity(MapPosition Origin, int Radius) : EntityAction;
 public sealed record FaceEntity(byte Facing) : EntityAction;
