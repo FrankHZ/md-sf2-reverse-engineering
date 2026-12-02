@@ -377,10 +377,8 @@ class _WindowsJobObject:
     def cleanup_created_process(self, process_handle: int, timeout: int, reap_timeout: int) -> str:
         """Reap the borrowed root independently of Job termination; never close it."""
         tree_clean = False
-        try:
+        with suppress(OSError):
             tree_clean = self._cleanup_handles(timeout, finish_held_on_job_failure=True)
-        except OSError:
-            pass
         # Even a failed Job API or an escaped root cannot skip its held-handle cleanup.
         deadline = time.monotonic() + reap_timeout
         handles_clean = True
@@ -393,7 +391,9 @@ class _WindowsJobObject:
             handles_clean = handles_clean and status == _WAIT_OBJECT_0
         return "clean" if tree_clean and handles_clean else "survivor"
 
-    def _cleanup_handles(self, timeout: int, *, finish_held_on_job_failure: bool = False) -> bool | None:
+    def _cleanup_handles(
+        self, timeout: int, *, finish_held_on_job_failure: bool = False
+    ) -> bool | None:
         try:
             self._tracker_stop.set()
             if self._tracker is not None:
