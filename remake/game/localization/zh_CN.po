@@ -1546,6 +1546,9 @@ msgstr "{0}的攻击加成消失了。"
 msgid "battle.scene.mp-absorbed"
 msgstr "{0}吸收了{1}点魔法值。"
 
+msgid "battle.scene.mp-drained"
+msgstr "{0}被吸走了{1}点魔法值。"
+
 msgid "battle.scene.item-damaged"
 msgstr "{0}损坏了。"
 

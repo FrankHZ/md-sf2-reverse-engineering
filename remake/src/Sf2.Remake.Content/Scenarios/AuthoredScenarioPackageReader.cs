@@ -268,17 +268,18 @@ public sealed class AuthoredScenarioPackageReader : IScenarioSource
                 ObjectOptional(criticalInput, "actors.physical.critical", ["chance", "damageBonus"], "doubleChance", "counterChance");
                 string chance = Text(criticalInput, "chance"), bonus = Text(criticalInput, "damageBonus");
                 bool silence = (chance, bonus) == ("one-in-4", "silence");
-                Require(silence || (chance, bonus) is ("one-in-32", "half") or ("one-in-16", "quarter"),
+                bool drain = (chance, bonus) == ("one-in-4", "mp-drain");
+                Require(silence || drain || (chance, bonus) is ("one-in-32", "half") or ("one-in-16", "quarter"),
                     "physical-critical-rule", "actors.physical.critical", true);
-                var critical = silence ? PhysicalCriticalRule.Silence : chance == "one-in-32" ? PhysicalCriticalRule.OneIn32WithHalfBonus
+                var critical = drain ? PhysicalCriticalRule.MagicDrain : silence ? PhysicalCriticalRule.Silence : chance == "one-in-32" ? PhysicalCriticalRule.OneIn32WithHalfBonus
                     : PhysicalCriticalRule.OneIn16WithQuarterBonus;
-                if (!silence && criticalInput.TryGetProperty("doubleChance", out _))
+                if (!silence && !drain && criticalInput.TryGetProperty("doubleChance", out _))
                 {
                     Require(Text(criticalInput, "doubleChance") == "one-in-16" && chance == "one-in-16" && bonus == "quarter",
                         "physical-double-rule", "actors.physical.critical", true);
                     critical = PhysicalCriticalRule.Thief;
                 }
-                if (!silence && criticalInput.TryGetProperty("counterChance", out _))
+                if (!silence && !drain && criticalInput.TryGetProperty("counterChance", out _))
                 {
                     Require(Text(criticalInput, "counterChance") == "one-in-16" && chance == "one-in-32" && bonus == "half" &&
                         !criticalInput.TryGetProperty("doubleChance", out _), "physical-counter-rule", "actors.physical.critical", true);
@@ -286,6 +287,8 @@ public sealed class AuthoredScenarioPackageReader : IScenarioSource
                 }
                 if (silence) Require(Text(criticalInput, "doubleChance") == "one-in-16" &&
                     Text(criticalInput, "counterChance") == "one-in-16", "physical-silence-prowess", "actors.physical.critical", true);
+                if (drain) Require(Text(criticalInput, "doubleChance") == "one-in-32" &&
+                    Text(criticalInput, "counterChance") == "one-in-32", "physical-mp-drain-prowess", "actors.physical.critical", true);
                 bool promoted = Boolean(physicalInput, "promoted");
                 Require(className == "ordinary" || !promoted, "class-promotion", "actors.physical.promoted");
                 physical = new(critical, promoted, Boolean(physicalInput, "leader"),
