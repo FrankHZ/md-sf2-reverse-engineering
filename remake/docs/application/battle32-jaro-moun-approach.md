@@ -12,8 +12,9 @@ script continuations and saves cross existing ownership boundaries. Phase B impl
 accepted proposal against the formal `battle31-v1` / `campaign-zh-cn-battle31-v1` pair.
 The predecessor matrix below records Phase A's inspected inputs. The implementation now has
 finite consumer evidence and all three bounded native gameplay/save chains, with known exit
-warnings. Six unsuccessful attempts remain preserved. The Draft awaits independent acceptance;
-this candidate is not a selected playable release. Main-gate owns acceptance and publication.
+warnings. Six unsuccessful attempts remain preserved. Main-gate
+[accepted the implementation within this bounded controlled-input evidence](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2599#pullrequestreview-6148657378).
+Formal selection remains Battle31; this candidate is unpublished and is not a selected playable release.
 
 The B outcome agreement is ordinary departure from controllable rain-state Pacalon, reversible
 Map78 travel, real Battle32 opening and region conversion, legal outcomes, and a controllable,
@@ -160,7 +161,8 @@ next legal input, legal victory/full after/first field operation and product fie
 then unchanged cold field/first operation/Moun dismissal/reverse seam/Quit. The named stable
 projection excludes full retained143, progression and population equality; their separate codec
 evidence is not a full native comparison. Natural whole-route play, unobserved optional branches
-and exit-warning identity/cause remain **Unknown**, and independent acceptance is pending.
+and exit-warning identity/cause remain **Unknown**. Implementation acceptance does not extend
+these evidence boundaries or establish a leak fix.
 The first seven process upper bounds total535.3341994s; adding241.7162746s and40.4061031s gives
 817.4565771s, conservatively817.457s, under the final nine-launch/1,100s authorization. The first two observed native
 peak working sets were1,590,980,608 B and1,590,419,456 B, below the3 GiB family allowance with the
@@ -650,7 +652,7 @@ The two candidate pairs, task-local preparation/finite consumer receipts, isolat
 original failures and native seed remain for main-gate review. Nine task-owned external native run
 directories retain stdout/stderr and launch settings. The sixth run's product battle save and eighth
 run's product field save are retained unchanged; no player save was written.
-Their consumer is main-gate's independent implementation/runtime-closure review, and release
-requires that review's explicit decision. Main-gate owns acceptance, eventual selection/rollback
-and cleanup; the worker neither merges nor closes #2594. The Draft freezes the implementation
-and bounded native closure for independent acceptance, without selecting or publishing the pair.
+Their consumers are main-gate's successor and publication work; all candidates and product saves
+remain retained until its explicit release decision. Main-gate owns selection/rollback and cleanup;
+the worker neither merges nor closes #2594. The accepted implementation and bounded native closure
+do not select or publish the pair.

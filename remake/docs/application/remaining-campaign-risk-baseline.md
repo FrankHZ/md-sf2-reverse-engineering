@@ -40,7 +40,8 @@ outcomes and a controllable Map74 return, with Moun and the west road stopping a
 entrances. Finite engine/content/codec and paired-catalog consumers pass within that owner's
 bounds. The three bounded native chains now cover Jaro action, product battle/field saves and
 independent cold Continue, victory/full after, Moun dismissal and reverse travel. Earlier failures
-and ObjectDB exit warnings remain explicit; the Draft awaits independent acceptance. This changes neither
+and ObjectDB exit warnings remain explicit. Main-gate accepted the implementation within the
+owner's bounded controlled-input evidence; the candidate remains unpublished. This changes neither
 the selected Battle31 frontier nor Frayja's later formal recruitment, and does not close #2577.
 The [Stage1 audit](../evidence/creed-stage1-engine-save-audit.md)
 retains the earlier assessment; the chapter owners record the consumed repairs and bounded results.

@@ -28,7 +28,9 @@ has finite engine, actual private reader/session, save-codec and paired-catalog 
 Map78 travel, region conversion/retained143 and controllable returns. Three bounded native chains
 cover Jaro action, product battle/field saves, independent cold Continue, victory/full after and
 reversible Moun/travel boundaries, with preserved earlier failures and Unknown ObjectDB exit warnings.
-It is not selected or accepted for the playable frontier below. Moun/Battle33/Nazca remain deferred.
+Main-gate accepted the implementation within the owner's bounded controlled-input evidence.
+The candidate remains unpublished; formal selection and the playable frontier below remain
+Battle31. Moun/Battle33/Nazca remain deferred.
 
 ## Current Playable Frontier & Active Gaps
 

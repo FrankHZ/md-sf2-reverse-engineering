@@ -270,8 +270,9 @@ the same progress. F532 changes the objective to the real Moun entrance disclosu
 doors and the west Map75 edge display dismissible bilingual limits. Older packages keep their
 existing southern endpoint. Eleven new guidance keys and Map78/Battle32 save names are bound;
 small guidance behavior checks pass. The bounded native save/cold chains and one actual Chinese
-Moun disclosure pass with retained exit warnings. Independent acceptance remains pending; this
-does not extend the selected package's accepted guidance frontier.
+Moun disclosure pass with retained exit warnings. Main-gate accepted the implementation within
+the owner's bounded controlled-input evidence. The candidate remains unpublished; formal selection
+remains Battle31, so this does not extend the selected package's accepted guidance frontier.
 
 ## Pickup observation
 
