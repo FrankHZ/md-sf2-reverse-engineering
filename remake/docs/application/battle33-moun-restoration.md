@@ -1,0 +1,378 @@
+# Battle33 and the restoration of Moun
+
+[Issue #2600](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2600) ·
+[Battle32 predecessor](battle32-jaro-moun-approach.md) ·
+[Campaign agreement](remaining-campaign-risk-baseline.md) ·
+[Feature acceptance](../development-and-verification.md#minimum-sufficient-feature-acceptance)
+
+## Agreement and Phase A decision
+
+**High:** opening Moun couples a forced party replacement, a new physical attack effect,
+two population profiles, optional persistent interactions and saved return destinations.
+This document is a source/consumer preflight, not implementation, natural-play evidence or
+permission to select a package. Phase B remains unimplemented.
+
+The proposed player outcome is ordinary travel from Battle32's controllable Map74 through
+either real Moun entrance; the source battle/exploration admission branch; Frayja's actual
+recruitment and gate scene; Battle33's legal outcomes; and a controllable, saveable Moun with
+its reachable surface and underground interactions. Include Gyan, Zynk, both shops, church,
+painter, picture and Arm of Golem. Opening only the battlefield would expose unfinished
+town consumers immediately after victory.
+
+**Decision proposed for main-gate:** first accept two bounded behavior prerequisites—forced
+scene participation and the Shaman's physical MP-drain effect—then compose the chapter on
+those accepted mechanisms. Keep the existing reversible Map74 western disclosure before
+Map75/Nazca. Open the two Moun entrances and all Moun returns; do not introduce a new boundary
+inside a service or cutscene. Nazca, Battle34, Claude recruitment and use of the Arm are out
+of scope. Do not clear F433, remove residents, move a church anchor, force a save or substitute
+Unsupported for a player-facing frontier. Main-gate decides the prerequisite dispatch/merge
+order; Phase A does not independently authorize these code changes.
+
+The inspected accepted predecessor is the **unselected** Battle32 final pair from
+`944fd24a44185fb348299f76b27673d61587c867`: 202 members / 434,337,763 bytes,
+world 102,855,261 bytes and display catalog 269,899 bytes. Formal selection remains Battle31.
+Use the final Battle32 world, scenes, opening inputs and its matching catalog explicitly;
+the retained failed-pilot environment recipe is deliberately not a final-pair selector.
+Opening HD/Witch roles remain unchanged. Publication and rollback are separate main-gate work.
+
+## Evidence and reproducible input boundary
+
+Original behavior below is **Confirmed (static)** against the registered US source at
+`c834c652b6862bc5679fd7f69a38a7093206efc6`, through these accepted owners:
+
+| Original owner | Contract consumed here |
+| --- | --- |
+| [Initialization and opening](../../../docs/research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | Entrance predicates, formation, Frayja, gate and before script |
+| [Activation and dispatch](../../../docs/research/chapters/moun-nazca-grans/battle33-activation-and-first-turn-dispatch.md) | Sixteen slots, region, spell books, prowess and AI |
+| [Outcomes and Zynk handoff](../../../docs/research/chapters/moun-nazca-grans/battle33-outcomes-and-zynk-handoff.md) | Leader/exhaustion results, payment/return and complete after script |
+| [Town, painter and Arm](../../../docs/research/chapters/moun-nazca-grans/moun-town-painter-and-golem-arm.md) | F830 population, services, picture, Search and reload flags |
+| [Underground, Gyan and Zynk](../../../docs/research/chapters/moun-nazca-grans/moun-underground-gyan-and-zynk.md) | Both setups, recruitment/follower distinction and returning surface |
+| [Moun to Nazca](../../../docs/research/chapters/moun-nazca-grans/moun-to-nazca-and-battle34-admission.md) | Real outgoing requests and the retained western boundary |
+
+Remake-consumer observations are **Confirmed (static)** only for the accepted tree above.
+They establish supported interfaces or specific missing branches, not original-game facts.
+Phase A performed no ROM extraction, SDK/game build, emulator or native run. Geometry and
+future resource projections are **Inferred**; natural reach, dynamic paths, presentation and
+device behavior remain **Unknown** until their appropriate consumers run.
+
+Reproduce the finite source audit with the registered configuration in the same process:
+
+1. Verify the pinned upstream with `git rev-parse HEAD` and clean status. Resolve its root and
+   `derived/canonical-map-import.json` using the local-input owner; do not invent a worktree ROM.
+2. Call `checked_canonical(canonical, upstream)`, then
+   `OriginalPrograms(canonical, upstream, scene_maps=[31, 39])`. Register Battle33
+   `cs_beforebattle.asm`, `cs_afterbattle.asm`, and Map31/39 `mapsetups/s2_*`, `s3_*`, `s4_*`,
+   `s6_*` and `scripts.asm`. Compile reachable event, description, script and **both default
+   and flag830 initialization** roots. Inspect nested instructions for `native-call` and
+   preserve compiler failures; a partially filled `programs` dictionary is not a clean closure.
+3. Read only target metadata from the predecessor. The one world/catalog audit confirmed that
+   Map31, Map39 and Map75 are absent, all prospective text IDs already exist in world text,
+   and the selected display rows for the new local dialogue are absent. Do not dump world,
+   PCM, raster payloads or dialogue into reports.
+4. Follow the actual readers and runtime callers named below; do not copy the older research
+   owners' then-current consumer-gap lists as present implementation status.
+
+The first lowering pass produced 54 entries / 73,934 compact bytes, **including partial
+failure**, not a publishable program set. `Map31_33E_EntityEvent4` rejects its direct Yes/No
+caller. Remaining native seams are `joinBatParty`, `csub_4D078`'s removed-member notification,
+`sub_5D73E`'s explicit portrait and the Arm's `ReceiveMandatoryItem` caller/branch shape.
+A separate narrow pass included the four default/flag830 initialization roots omitted from
+the first root filter: nine resulting programs / eighteen instructions, no native-call.
+These counts are audit bounds, not final producer output sizes. No caller failure was treated
+as a passing chapter gate.
+
+## Travel, battle and result closure
+
+| Seam | Required behavior and existing dependency |
+| --- | --- |
+| Two entrances | Map74 `(3,25)` requests Map31 `(1,12)` Right; `(4,25)` requests `(30,37)` Up. Dispatch the existing candidate warp before ordinary collision; D07C/D07D are not evidence of an unreachable doorway. |
+| Admission | F433 set admits Battle33 even with F533 already set, and consumes F433. Clear433 enters exploration. Preserve actual priority in Map74's other encounter scans. |
+| Intro | F483 controls before replay. An empty/skipped before still latches intro state. F483 alone does not prove a completed scene. |
+| Formation | Source Battle33 crop `(0,0,32,38)`, twelve ally placements, sixteen declared enemy rows. Fresh HP/status handling and sorted active-prefix trimming reuse existing battle entry, after the forced-party seam below. |
+| Before | Complete `bbcs_33`, texts2866–2875 and446, real map copies/gate, camera and timed actions. Formal join22, then source forced participation; eventually set831 and clear82. Do not recruit at the Moun disclosure or treat temporary follower82 as joined22. |
+| Activation | Region0 is the left rectangle through X18, Y38. Seven declared rows reference it; remaining15 values are sentinels. Initial activation words3000 for Shaman and2000 for others are distinct from HP and actual first-turn decisions. |
+| Victory | Living Bowie plus dead leader128 permits leader cleanup; legitimate enemy exhaustion also wins. Preserve end-pass poison and simultaneous-defeat priority. Do not require a particular kill, round, target or final coordinate. |
+| Drop | The Mage Staff is on source slot135 / enemy7, using drop bit11. It is not story F11. Preserve actual attack-side custody, full inventory and repeat semantics. |
+| After | Complete `abcs_battle33`, texts2876–2894, Object2 rock actor128 and separate Zynk26, interrupted/timed movement and quake. Set833 at the source end. This does not join26 or set follower76. Common result handling joins0, clears433 and sets533. |
+| Return seed | Capture the actual first active actor's local position plus the zero crop and facing before the after scene. Cinematic `(11,11)` is not the saved victory destination. |
+| Defeat / EGRESS / Wing | Reuse the current dynamic church return policy; Battle33 has no fixed override. Pay the actual spell/item or death loss, revive as required, retain already reached831/22/54. Clear433 on retreat only under the source completed-battle condition. |
+| Church31 | Bind the existing source savepoint `(20,8)` Up through `churchSavepointMaps` and `savepoints`; preserve older Map2/15/36 and other admitted anchors. Do not force a new anchor before a battle. |
+| Back to field | Both town exits return to Map74; legal return can encounter its existing ordered scans. Preserve completion/unlock flags rather than silently forcing exploration. |
+
+### Frayja's forced participation is a new rule
+
+`mapscriptengine_1.asm:csc51_joinBattleParty` resets the removed-name register to FFFF and
+returns immediately when22 is already active, without calling `UpdateForce`. Otherwise it
+calls `UpdateForce` to rebuild the sorted active list, tests the first N−1 members for current
+HP zero, takes the first dead member, or takes the last
+member without testing its HP. `battleparty.asm:LeaveBattleParty` clears that member's active
+flag and calls `SetCombatantX(-1)`; it does not change combatant Y/HP, move or hide a scene
+entity, or remove its physical sprite/alias. `JoinBattleParty` sets54 for Frayja. Neither flag
+write rebuilds the cached lists; joined flags and resources remain intact. The replacement can
+be Bowie; the ordinary Caravan rule that excludes the leader is inappropriate. Selection precedes fresh
+battle healing. A normal join below capacity already activates22 and makes this seam a no-op.
+With a carried13-active party, apply the same source replacement before ordinary sorted
+formation trimming; do not guarantee that Frayja survives into the first twelve placements.
+
+`MapPartyMembership.Join` already models the ordinary join/cached-list behavior;
+`Deploy` requires caller-selected non-leader relief and does not implement this scene.
+Add a small source-scene participation rule with an explicit removed-member result; consume
+it in the story runner and bind conditional text2874 to that member through existing name
+resolution. Do not reuse item receipts as party-replacement state or add a global dialogue
+register framework or save format. The current model has no raw-RAM combatant X/Y authority:
+express combatant absence through existing logical membership and later battle placement,
+without moving the separate scene entity/physical alias or adding a second coordinate state.
+Preserve the scene continuation, source cached-list timing and existing resource/retained143 authority.
+Test active target, under-capacity join, full party/all alive, first dead, last dead and dead
+leader before healing, plus13-active replacement followed by ordinary formation trim. The source
+direct inactive-target path also replaces for N≥2, rather than consulting the capacity limit.
+Its N0/1 DBF underflow is not a justified ordinary input;
+document that original boundary instead of inventing a safe source result.
+
+### Complete enemy and action inventory
+
+| Definition / source ID | Count | Map sprite / body | Book or new behavior |
+| --- | --- | --- | --- |
+| SHAMAN83 | 1 | 147 /43 palette0 | Wish Staff; AURA2, BLAST3; physical MAGIC_DRAIN, double1/32, counter1/32 |
+| DEVIL_SOLDIER23 | 3 | 87 /2 palette2 | Great Axe, BOOST2 book; no invented buff AI |
+| MUD_MAN25 | 2 | 89 /7 palette1 | Existing150% critical, double1/16, counter1/16 combination |
+| CERBERUS24 | 3 | 88 /14 palette0 | Existing FLAME family and stealth movement |
+| NECROMANCER_0 /101 | 1 | 137 /39 palette0 | Mage Staff, FREEZE3; distinct definition/drop from73 |
+| BOW_MASTER63 | 3 | 127 /31 palette2 | Assault Shell, strict range2–3 |
+| PEGASUS_KNIGHT48 | 2 | 112 /27 palette0 | Chrome Lance, flying mover |
+| NECROMANCER73 | 1 | 137 /39 palette0 | Flail, FREEZE3 |
+
+Existing `BattleEquipment.OrdinaryAiLoadout`, `EnemySpellDecision`, healing and offensive
+definitions already consume AURA2/BLAST3/FREEZE3/FLAME. In particular the source-family Aura
+selection may choose level1 from an Aura2 book; the book is not an instruction to force level2.
+BOOST2's presence is not authorization to invent a new ordinary enemy tactic. Check actual
+chosen action, rank, MP and result; do not add spell-list strings as a substitute for behavior.
+
+Shaman physical magic drain is a specific missing effect. Source
+`battleactions/attack.asm` skips it after dodge or lethal damage; otherwise it follows ordinary
+damage/critical and precedes curse recoil and double/counter scheduling.
+`determinecriticalhit.asm` selects the drain ailment at probability1/4 without a damage bonus.
+`inflictailment.asm:inflictAilment_AbsorbMp` calls `castspell.asm:spellEffect_AbsorbMp` only for
+nonzero target MP: bounded3–5 drain, target loss and attacker recovery with maximum-MP clamp,
+then the source status reaction. `earnexp.asm:battlesceneScript_AddStatusEffectSpellExp`
+returns for an enemy actor, so the Shaman gains no status-effect EXP. Preserve status,
+source-eligible EXP and progressive resources across double/counter reactions. This is not a
+learned SPOIT cast or a new AI choice.
+
+`PhysicalCriticalRule`, `PrivateBattleActionBindings` and the physical hit/reaction path have
+no drain branch. The existing support `MpTransfer` arithmetic can be reused/extracted narrowly,
+but its item-use action identity and complete cast path cannot replace physical ordering.
+`BattleActionResolution.ValidatePhysical`, called by actual action admission, currently allows
+at most six reactions, accepts only Damage/Dodge/Ineffective outside curse recoil, and requires
+unchanged MP. Appending two Resource reactions is therefore rejected before delivery. Include
+this owner in the prerequisite: admit each strike with its ordered damage/resource/recoil group,
+track both actors' progressive MP through second/counter strikes, and validate each resource
+transition without counting it as another strike. Preserve ordinary physical strictness; do not
+globally relax reaction kinds, counts or MP invariants to admit drain.
+Cover trigger/nontrigger, zero/low target MP, attacker cap, miss/lethal target, existing status,
+and repeated/counter strikes through actual action admission and reaction delivery, not direct
+validator tests. Bind the exact source prowess only after the behavior exists.
+`BattleSceneContinuation.AbsorbsMp` currently requires a support
+spell, and its paired-resource path assumes reactions0/1. Ordinary subsequent physical
+reactions otherwise restart at ActionMessage. Therefore adding two Domain resource reactions
+alone would not establish the correct physical continuation. Extend that finite continuation
+and the existing `BattleSceneView` result message without fabricating an item/spell cast or
+replaying a physical strike for each resource reaction. `AbsorbEffectView` is specifically an
+equipment SPOIT cast; the source physical ailment does not invoke that cast animation. Final
+scene/message/audio availability still needs the actual adapter, not static arithmetic alone.
+Observe one actually triggered physical drain through damage → both MP changes → drain message
+→ normal input, without duplicate strikes, a fabricated SPOIT cast or spell cost. Stable battle
+saves already carry actor MP through `BattleSaveWire`; this effect does not justify a new schema.
+
+## Moun's reachable exploration contract
+
+**F830 selects population; F533 victory and F833 rock removal do not.** Both Map31 and Map39
+need their actual base and F830 setups. Do not populate the surface immediately on victory.
+
+| Surface31 branch | Required consumer |
+| --- | --- |
+| Base830-clear | Empty normal population, source descriptions and entrances still usable. Battle's temporary rows are not permanent town residents. |
+| F830 set | Eleven fixed rows128–138, moving townspeople, priest135, painter136, Arm137 and merchants129/138. Keep original flags/actions/occupancy. |
+| Weapon shop12 | Ordered Buster Sword, Great Sword, Javelin, Chrome Lance, Large Axe, Great Axe, Assault Shell, Great Shot, Guardian Staff, Indra Staff, Brass Knuckles, Iron Knuckles. Reuse actual equipment/stock definitions and existing shop service. |
+| Item shop27 | Healing Herb, Healing Seed, Healing Drop, Antidote, Fairy Powder, Angel Wing; existing purchase/inventory/cancel return. |
+| Church | Existing service at priest135 with real Save/record and dynamic Map31 anchor. Outcome returns must load the applicable F830 setup, not an empty fallback. |
+| Ordinary dialogue | Local2032–2042 and descriptions4165–4169; girl's2040 direct bit0 Yes/No branches to2041/2042. Existing compiler rejects this caller shape: add only the verified form. |
+| Painter | First interaction sets832 before the scene; No loops until Yes, rather than exiting. Complete movement/dialogue2024–2029; later2030/2031 do not replay. On load832 relocates painter to `(30,6)` Left. |
+| Picture Search | At `(29,5)` with832: actual explicit portrait52, right side, unmirrored, wait180 and close. Source `sub_5D73E` is not sprite-derived portrait lookup. Reuse portrait runner's explicit index/flags; existing `OpenServicePortrait` hardcodes flags0 and needs a finite extension. |
+| Arm reveal | Zone `(5,2)`, only834-clear: show137 at `(8,3)` Left with SLIDE_IN effect5, then set834 after return. |
+| Arm award | Description `(8,3)` requires834 and !835 and menu Search (`d6=0`), not quick C. No returns2023. Yes attempts mandatory item117 among all joined members in source order, including reserve/dead; full inventories retain retry and show2020/2023. Success receipt213 precedes835 and moving137 out of map. Never delete the entity or drop another item. |
+| Arm reload | On F830 load,834 with !835 is cleared after painter setup. Item possession,835 and834 remain distinct. Preserve source combinations instead of reconciling them to an invented single truth. |
+
+The mandatory-item operation already exists as `TryAddPartyItem`/`FieldStoryInventory`;
+the missing piece is this exact source caller/branch lowering. Verify recipient selection,
+receipt and resource updates through the existing consumer before extending it.
+
+| Underground39 / transition | Required consumer |
+| --- | --- |
+| Base | Gyan24 at `(22,7)`, Zynk26 initially off map and seven residents128–134. Existing merchant is dialogue, not an additional shop. |
+| Gyan zone `(18,7)` | Complete2053–2072 and446; ordinary join24 (active56 only below capacity, otherwise reserve), temporary follow and Zynk placement `(4,12)`. Set830 only after scene returns. Joined24 alone does not suppress the830-clear source event. |
+| F830 setup | Seven residents, no fixed Gyan row. If !836, init creates Zynk `(4,12)` Up. Do not make this formal membership. |
+| Zynk interaction | Under830, complete2073–2076, add follower26, then set76 and836. No joined26 or active58. Handler has no extra836 guard; ordinary talking excludes a current follower. Preserve that distinction and existing alias handling. |
+| Residents and Search |2043–2052, door `(4,9)`, ground183 Running Pimento at `(10,10)` and184 Angel Wing at `(19,6)`. Preserve full-inventory/retry/repeat behavior and flags; these are not treasure chests. |
+| Two stair pairs |31 `(16,8)` ↔39 `(3,21)` and31 `(27,7)` ↔39 `(14,20)`, with source arrival facings. Gyan's830 changes the surface on rebuild. Persistent follower76 is distinct from the scene-only Gyan following. |
+| Town exits |31 left edge →74 `(2,25)` Down; right/bottom →74 `(5,25)` Down. Preserve ordinary74↔78 travel and earlier return seams. |
+| Frontier | Keep the accepted reversible west74→75 disclosure. Map75/Nazca/Battle34 are not silently admitted. Moun exits must return input before any later encounter scan or disclosure owns it. |
+
+## Existing consumer reuse and exact implementation candidates
+
+Do not recreate Battle32's retained143/save machinery. `RetainedEnemySlot` resolves admitted
+source encounters, rather than a closed numeric whitelist; Battle33's enemy15 Cerberus overwrites
+the retained slot naturally. `PrivateWorldEncounterReader.CampaignScenes` already enumerates
+every admitted source143 and includes its species/frames for Battle32. Verify33→paid return→
+field/battle cold read→joined23 Battle32 reentry and a subsequent absent-slot clear; do not
+add a redundant provenance flag or second actor authority. Existing13-active save compatibility
+and ordinary battle entry trimming remain applicable. Forced Frayja participation must not
+discard carry when rebuilding party resources.
+
+The following are **candidate write paths**, not granted implementation ownership. Recheck
+current accepted main and competing writers before B. Preserve source files below1,000 lines;
+`remake_exploration_programs.py` is already999 lines, so extract the touched finite lowering
+responsibility rather than adding net growth. New chapter code owns composition, not a new
+parser, save format, asset cache or validation framework.
+
+| Order / responsibility | Exact candidate paths |
+| --- | --- |
+|1. Forced scene participation | `remake/src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs`; `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/ForcedPartyParticipationTests.cs` |
+|2. Physical MP drain | `remake/src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs` for actual action admission; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalStrikeRules.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2PhysicalAction.cs`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs`; `remake/src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs`; `remake/game/src/Battles/BattleSceneView.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/PhysicalMpDrainTests.cs` |
+|3. Finite scene/lowering | New `src/sf2tool/remake_battle33_programs.py`; `src/sf2tool/remake_exploration_programs.py`; `remake/src/Sf2.Remake.Application/Content/Scenarios/CaravanServiceInstructions.cs` for explicit portrait flags, with the existing runner/reader paths above |
+|4. Encounter/assets/composition | `src/sf2tool/remake_exploration_battles.py` finite33 / `BATTLE_INSIDE_MOUN` registration; new `src/sf2tool/remake_battle33_content.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs`; `src/sf2tool/verification_engine_paths.py` exact producer/helper registration only |
+|5. Actual content consumers | New `remake/tests/Sf2.Remake.Engine.Tests/Battle33ContentTests.cs` and `Battle33RulesTests.cs` in the same directory; existing shared behavior assertions only when the prerequisite changes their behavior |
+|6. Guidance and owner | `remake/src/Sf2.Remake.Content/Scenarios/PrivatePostVoyageGuidance.cs`; `remake/game/src/Localization/GameText.Guidance.cs`; `remake/game/localization/en.po`; `remake/game/localization/zh_CN.po`; `remake/tests/Sf2.Remake.Engine.Tests/PostVoyageGuidanceTests.cs`; this document and `remake/docs/application/objective-guidance.md` |
+
+If shared MP-transfer arithmetic needs extraction, resolve write ownership of
+`remake/src/Sf2.Remake.Domain/Gameplay/Sf2/SupportSpellDefinition.cs` first. A further projection
+change beyond the named continuation/view, or a different story-state carrier for the replacement
+result, requires a concrete consumer finding and precise path expansion; these are not blanket
+writes to adapter, persistence or protocol code. Prefer existing ordered resource reactions and
+named text substitution. New tests must exercise these behaviors, not test the producer,
+planner, probe or report generator.
+
+Stage the content in this order: accepted prerequisites → finite helper lowering with no
+remaining native-call → Map31/39 full profiles and services → encounter33 and scene/species →
+all dialogue/catalog/portrait bindings → real entrance substitutions and guidance → actual
+reader/session closure → the few necessary native chains. Do not open a route while its
+required consumer is still Unsupported. Keep older packages' guidance at their own boundaries.
+
+## Assets, text and resource plan
+
+Confirmed predecessor reuse includes all original world text rows, sprites for existing actors
+and Object2, Frayja/Gyan/Zynk portraits, existing equipment definitions and music8/Town and
+33/Battle Theme3. New field bindings include sprites89,147,174 and portrait52. Add Shaman43/0,
+Mud Man7/1 and definition101's existing Necromancer body39/0 to finite body/name binding.
+The other five species appearances already have consumers. The scene donor still needs a
+fresh actual content/scene read; presence of a species name is not proof that every frame,
+MP-drain reaction or exact sound/timer pair is available. No new audio capture is authorized
+by this preflight; any missing pair is a separately budgeted dependency.
+
+The broad missing display range contains94 rows;2019/2021/2022 are unused local alternatives
+in the inspected reachable scripts. Plan for at most91 used new rows from2017–2076,
+2866–2894 and4165–4169, plus any actually missing names. Resolve every reachable token and
+name from the final catalog, including dynamic removed-member2874, item receipt213 and
+generic446. Do not delete unused inherited rows. Every added authored frontier row must carry
+the real `world.text` namespace. Battle32's two missing namespaces caused a whole-catalog
+rejection; field fallback English is not an acceptable Chinese admission check.
+
+All new-package figures below are **Inferred planning bounds**, not measurements or permission
+to allocate them. Use the [existing package-storage owner](../content/presentation-assets.md#campaign-package-storage)
+for the distinction between chapter growth, full rewrites, logical copies and physical space.
+
+| Quantity | Planning estimate / proposed limit |
+| --- | --- |
+| Chapter net growth | Approximately8–12 MB: one new scene package, two maps' new payloads, small actors/portrait, programs/catalog. Pilot must split these contributions; use16 MiB as provisional growth ceiling, not a target. |
+| Compact metadata delta | First partial program lowering alone is73,934 B. Two map/profile/event tables and new bindings add overhead. Propose192 KiB total new non-media metadata, reassess if pilot exceeds it without deleting source semantics. |
+| World and scene rewrites | World approximately104–108 MB; new scene approximately7.2–7.8 MB. Proposed scene ceiling8 MiB; these rewrites are not chapter net growth. No stage-A pixel/PCM decode was performed. |
+| Catalog | Current269,899 B; roughly10–20 KiB additional display rows/names. Existing512 KiB gameplay admission remains ample; do not enlarge the reader. |
+| One complete package | Approximately443–447 MB; proposed465 MiB ceiling. Count preserved members as well as changed ones. |
+| Two retained fresh candidates | Approximately886–894 MB logical; proposed930 MiB logical ceiling, separately from per-package limit. Reusing immutable files may reduce unique bytes but does not change logical accounting or prove allocated-space savings. |
+| Producer / lane | Proposed60 seconds /1 GiB producer peak; lane with two candidates, isolated dependencies/builds and evidence ≤2 GiB, free disk ≥3 GiB. One pilot then one committed fresh output and direct member/byte comparison, no third candidate by default. |
+| Native / evidence | Three successful processes plus one bounded correction reserve proposed; ≤1,000 seconds cumulative launch-to-exit, ≤3 GiB process-family peak, external evidence ≤16 MiB, each receipt ≤1 MiB. Failures consume these totals. |
+
+The Phase A read budget was one existing world/catalog parse, canonical metadata and bounded
+source reads, no media decode; a supplemental canonical-only init-root check did not reread the
+world. Python peak was not sampled and remains **Unknown**. Only scalar receipts are retained
+under the assigned task's2 MiB total /128 KiB individual limits. Later acquisition, a larger
+candidate, a missing asset or repeated caller failures triggers replan before another run.
+
+## Minimum sufficient acceptance for implementation
+
+### Small behavior and actual content consumers
+
+1. Forced-party and MP-drain rules above, using actual state/action admission/reaction delivery, plus
+   unaffected ordinary Caravan deployment, ordinary physical damage and normal joining.
+2. Final `OpeningNewGameReader`, `DisplayCatalogReader` and actual text/name `Resolve` with the
+   complete four-role input selection. Cover all reachable new rows, instructions, species and
+   scene frames; require accepted/no fallback. Do this before spending native budget.
+3. Actual `GameSession` for both entrances, clear/set433, held483/533, full before/after,
+   lawful leader/exhaustion/poison/defeat outcomes, real EGRESS/Wing payment, old and new church
+   returns, source143 overwrite/clear and codec restoration. Verify saved stable data and the
+   next ordinary action through real codecs, without replacing native cold consumers below.
+4. Both31/39 profiles and first operations; Gyan under/full capacity and already joined;
+   Zynk follow/revisit and flag76/836 distinction; both stairs; shops and church returns;
+   painter No-loop/Yes/revisit/picture; Arm reveal/full/retry/award/reload; ground Search and
+   outgoing scans/disclosures. Keep NPC motion and collision active. Do not write tests of
+   validation helpers or create a new scripted-test platform.
+5. Before native victory is required to reach the after scene, establish one finite legal
+   ordinary-input route against the intended controlled state in the actual session. Use
+   actual movement costs, occupancy and enabled targets, not Manhattan distance or a forced
+   boss kill. A failed route is evidence, not permission to edit HP/seeds/save or search seeds.
+
+### Three necessary native chains, not a presentation matrix
+
+| Chain / proposed launch ceiling | Unique risk and acceptance |
+| --- | --- |
+|1. Entry and battle save /240s | Ordinary74→31, full before including forced replacement/name and gate, actual fresh party/field-to-battle handoff, relevant new actor presentation and one triggered physical MP drain (damage → both MP changes → message → normal input; no duplicate strike, SPOIT cast or spell cost), then product battle Save & Quit at a legal stable boundary. Use one planned branch; other source/capacity cases remain finite consumers. |
+|2. Cold battle, victory and town save /360s | Original product file → newly published battle session, named stable projection and next lawful action; tested legal victory/full after; actual underground Gyan/Zynk progression, restored F830 surface and ordinary Church Save & Quit. Precompute lawful navigation/scene duration; if this chain cannot fit, revise scope of observation before launching. |
+|3. Cold field, optional visual seam and return /220s | Original product field file → published field/first input; the explicit picture52/right/close and one Arm presentation/return if their new adapter seam requires it; then a real Moun return to74 and retained western disclosure/back. Save byte preservation and ordinary Quit. Optional state differences use existing lawful controlled inputs, never mutate the produced save. |
+
+The remaining180s is a proposed correction reserve inside the same1,000s ceiling, not automatic
+retry authorization. If the optional visual preconditions cannot coexist naturally in chain3,
+decide which seam needs a separate observation before dispatch rather than forcing flags during
+the run. Avoid repeating old resolution/language/Shop/Church matrices. Source-only branches,
+hardware sound, physical input and natural full play remain named limitations.
+
+### Caller and process safeguards inherited from Battle32
+
+Review the **whole** task caller against current APIs before first launch: published real view
+and host session identity (not provisional attach), nullable observation shape, instantaneous
+session/revision/selected actor, field fixed units384 versus battle tile units, movement-finished
+and PlayerInput readiness rather than preview equality, and the exact expected speaker/portrait
+window per source segment. A deliberate absent portrait must reject residual texture, not fail
+because every segment was assumed to have a face. Observe action completion and queue advance;
+an Automatic flag or movement-start token alone is insufficient.
+
+Preflight asynchronous save-slot/confirmation selection and ordinary Quit. Each cold consumer
+reads the preceding unmodified product file into a new session, compares explicitly listed
+stable values, and performs the next operation. Do not call that projection full carry,
+progression or population equality; actual codec consumers own the additional claims.
+
+Reuse the existing bounded launcher: assign the suspended child to its task Job and arm
+deadline protection **before** process discovery, Unicode decoding or hello. Diagnostic failure
+must not defeat cleanup. Bound and filter process queries by held task identities. Record real
+renderer/assembly identities, stderr, actual exits, family peak and launch-to-exit time separately
+from `receipt.passed`; reserve shutdown time. After two caller failures, stop and review remaining
+phases together. Freeze scratch corrections and run final applicable CI together, rather than
+turning every assertion correction into another launch or full suite.
+
+Battle32's six unsuccessful native attempts, nine-launch budget, successful product chains and
+named stable-projection limits remain in its owner. Its ObjectDB warnings, the original
+[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) access violation,
+Battle30's limited cold-battle identity and Battle31's observer failure retain their original
+boundaries. Nothing in this preflight fixes, reattributes or washes those results green.
+
+## Phase A completion and next decision
+
+This slice writes only this English implementation owner. Direct document/scope/link/format
+checks and the clean committed planner apply; no product suite is justified by the document.
+The original-source and predecessor read leases end at handoff. Task-local scalar evidence is
+retained solely for main-gate independent review and cleanup after acceptance; no external run
+or runtime consumer is created.
+
+Main-gate's implementation decision is the staged prerequisite order and precise writer/path
+allocation above, followed by the full Moun closure and bounded native plan. Asset availability,
+final output sizes and the actual legal victory/navigation route must be established by their
+finite consumers before native launch. Phase A does not claim these future gates passed.
