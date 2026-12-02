@@ -22,8 +22,8 @@
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
 | **限定样例 / 算例** | 4 | `01`、`02`、`18`、`22` | 定性样例（`01`、`18`、`22`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 3 | `05`–`07` | [双语兴趣点](battle05-07-interest.md)涵盖敌群变化、特殊敌人、地形与两档物理强度。 |
-| **仅原版研究** | 36 | `00`、`08`–`17`、`19`–`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **轻量分析** | 7 | `05`–`11` | [Battle05–07](battle05-07-interest.md) 与 [Battle08–11](battle08-11-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理强度。 |
+| **仅原版研究** | 32 | `00`、`12`–`17`、`19`–`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -44,10 +44,10 @@
 
 | 槽位 | 遭遇与地点 | 现有材料 | L2 分析 / 覆盖 | 原版研究来源（英文源） | 事实覆盖边界 |
 | --- | --- | --- | --- | --- | --- |
-| `08` | 北崖营救战（`Map72`） | 仅原版研究 | — | [Battle08 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) | 仅有原版静态研究，尚无独立 L2 战术分析。 |
-| `09` | 通往 Ribble（`Map69`） | 仅原版研究 | — | [Battle09 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) | 仅有原版静态研究（AI 控制彼得），尚无独立 L2 分析。 |
-| `10` | Ribble 以东（`Map70`） | 仅原版研究 | — | [Battle10 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md) | 仅有原版静态研究（可选 May、力量戒指掉落），尚无独立 L2 分析。 |
-| `11` | 黑暗洞窟（`Map48`） | 仅原版研究 | — | [Battle11 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) | 仅有原版静态研究，尚无独立 L2 战术分析。 |
+| `08` | 北崖营救战（`Map72`） | 轻量分析 | [Battle08 兴趣点](battle08-11-interest.md#battle08-对比-battle07) | [Battle08 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) | 敌群全部换新，两名冰系法师和中立营救对象。 |
+| `09` | 通往 Ribble（`Map69`） | 轻量分析 | [Battle09 兴趣点](battle08-11-interest.md#battle09-对比-battle08) | [Battle09 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) | 飞行范围施法者可暴击施毒，彼得按条件交由我方 AI 控制。 |
+| `10` | Ribble 以东（`Map70`） | 轻量分析 | [Battle10 兴趣点](battle08-11-interest.md#battle10-对比-battle09) | [Battle10 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md) | 两名 Dark Dwarf、可选队员 May 和力量戒指的条件掉落。 |
+| `11` | 黑暗洞窟（`Map48`） | 轻量分析 | [Battle11 兴趣点](battle08-11-interest.md#battle11-对比-battle10) | [Battle11 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) | 一只高 DEF 的 Hobgoblin，延续敌方法术档位，区分洞窟地形和画面表现。 |
 | `12` | 火山地带（`Map52`） | 仅原版研究 | — | [Battle12 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle12-initialization-and-first-control.md) | 仅有原版静态研究（双区触发、首领清场），尚无独立 L2 分析。 |
 | `13` | Polca 村保卫战（`Map13`） | 仅原版研究 | — | [Battle13 初始化与控制（英文源）](../../../../research/chapters/eastern-parmecia/battle13-initialization-and-first-control.md) | 仅有原版静态研究（格哈特入队、手动彼得、败北返 Bedoe），尚无独立 L2 分析。 |
 | `14` | 东南沙漠（`Map70`） | 仅原版研究 | — | [Battle14 沙漠遭遇（英文源）](../../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) | 仅有原版静态研究（随机升级规则），尚无独立 L2 分析。 |

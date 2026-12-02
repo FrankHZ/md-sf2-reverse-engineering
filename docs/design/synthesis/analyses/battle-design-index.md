@@ -31,8 +31,8 @@ ally stats for the two-level comparison used in the [Battle03–04 interest-poin
 | --- | ---: | --- | --- |
 | **Dedicated L2 analysis** | 2 | `03`, `04` | Full bilingual L2 encounter analyses (player problem, pressure structure, bounded arithmetic, and conditional responses). |
 | **Bounded pilot / case study** | 4 | `01`, `02`, `18`, `22` | Qualitative pilot readings (`01`, `18`, `22`) or bounded first-contact calculation (`02`), each with explicit scope limits. (`01`–`07` also share the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md).) |
-| **Lightweight analysis** | 3 | `05`–`07` | [Bilingual interest points](battle05-07-interest.md) covering roster changes, special enemies, terrain, and two levels of physical threat. |
-| **Research-only** | 36 | `00`, `08`–`17`, `19`–`21`, `23`–`44` | Original English static research exists; no dedicated L2 tactical analysis yet. |
+| **Lightweight analysis** | 7 | `05`–`11` | Bilingual interest points for [Battle05–07](battle05-07-interest.md) and [Battle08–11](battle08-11-interest.md) covering roster changes, special enemies, terrain, and two levels of physical threat. |
+| **Research-only** | 32 | `00`, `12`–`17`, `19`–`21`, `23`–`44` | Original English static research exists; no dedicated L2 tactical analysis yet. |
 | **Total** | **45** | `00`–`44` | Complete 45-slot original battle backbone. |
 
 ## Grans Opening (`01`–`07`)
@@ -53,10 +53,10 @@ See the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md) for the
 
 | Slot | Encounter / location | Available material | L2 analysis / coverage | Original research owner | Factual coverage boundary |
 | --- | --- | --- | --- | --- | --- |
-| `08` | North Cliff rescue (`Map72`) | Research-only | — | [Battle08 init/control](../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) | Original static research only; no dedicated L2 tactical analysis yet. |
-| `09` | Road to Ribble (`Map69`) | Research-only | — | [Battle09 init/control](../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) | Original static research only (AI-controlled Peter); no dedicated L2 analysis yet. |
-| `10` | East of Ribble (`Map70`) | Research-only | — | [Battle10 init/control](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md) | Original static research only (optional May, Power Ring drop); no dedicated L2 analysis yet. |
-| `11` | Dark Caves (`Map48`) | Research-only | — | [Battle11 init/control](../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) | Original static research only; no dedicated L2 tactical analysis yet. |
+| `08` | North Cliff rescue (`Map72`) | Lightweight analysis | [Battle08 interest points](battle08-11-interest.md#battle08-compared-with-battle07) | [Battle08 init/control](../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) | Whole-roster replacement, two ice casters, and a neutral rescue subject. |
+| `09` | Road to Ribble (`Map69`) | Lightweight analysis | [Battle09 interest points](battle08-11-interest.md#battle09-compared-with-battle08) | [Battle09 init/control](../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) | Flying area casters with a poison critical, and conditional ally AI for Peter. |
+| `10` | East of Ribble (`Map70`) | Lightweight analysis | [Battle10 interest points](battle08-11-interest.md#battle10-compared-with-battle09) | [Battle10 init/control](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md) | Two Dark Dwarves, optional May and the conditional Power Ring drop. |
+| `11` | Dark Caves (`Map48`) | Lightweight analysis | [Battle11 interest points](battle08-11-interest.md#battle11-compared-with-battle10) | [Battle11 init/control](../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) | One high-DEF Hobgoblin, unchanged enemy spell ranks and the cave presentation boundary. |
 | `12` | Mount Volcano (`Map52`) | Research-only | — | [Battle12 init/control](../../../research/chapters/eastern-parmecia/battle12-initialization-and-first-control.md) | Original static research only (dual regions, leader clear); no dedicated L2 analysis yet. |
 | `13` | Polca Village defense (`Map13`) | Research-only | — | [Battle13 init/control](../../../research/chapters/eastern-parmecia/battle13-initialization-and-first-control.md) | Original static research only (Gerhalt join, manual Peter, Bedoe defeat return); no dedicated L2 analysis yet. |
 | `14` | Southeast Desert (`Map70`) | Research-only | — | [Battle14 desert account](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) | Original static research only (random-upgrade rules); no dedicated L2 analysis yet. |
