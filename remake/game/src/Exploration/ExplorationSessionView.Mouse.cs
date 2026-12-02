@@ -7,7 +7,7 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 
 public sealed partial class ExplorationSessionView
 {
-    internal UI.MemberPageView? NativeMembers => _partyStatus?.NativeMembers;
+    internal UI.MemberPageView? NativeMembers => _mandatory?.NativeMembers ?? _partyStatus?.NativeMembers;
     private readonly MenuPointer _choicePointer = new();
     private WaitToken? _pointerChoice;
     private bool ChoiceButtonsHeld => GetWindow().HasFocus() && (_input.GameplayHeld || Godot.Input.IsMouseButtonPressed(MouseButton.Left) ||
@@ -24,12 +24,13 @@ public sealed partial class ExplorationSessionView
 
     internal void HandlePointer(InputEvent input)
     {
-        if (_session?.Current.Story.Wait is ChurchWait or ShopWait or CaravanWait)
+        if (_session?.Current.Story.Wait is ChurchWait or ShopWait or CaravanWait or MandatoryItemWait)
         {
             if (_handedOff || _battleHandoffPending || _skipRequiresRelease || !GetWindow().HasFocus() ||
                 !CanProcess() || !IsVisibleInTree() || PresentationFailure is not null)
-            { _church.Suspend(); _shop.Suspend(); _caravan.Suspend(); return; }
-            if (_session.Current.Story.Wait is ShopWait) _shop.HandlePointer(input);
+            { SuspendServices(); return; }
+            if (_session.Current.Story.Wait is MandatoryItemWait) _mandatory.HandlePointer(input);
+            else if (_session.Current.Story.Wait is ShopWait) _shop.HandlePointer(input);
             else if (_session.Current.Story.Wait is CaravanWait) _caravan.HandlePointer(input);
             else _church.HandlePointer(input); return;
         }

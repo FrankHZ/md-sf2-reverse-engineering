@@ -24,6 +24,7 @@ public sealed record NameDialogueItem(byte Item) : StoryInstruction;
 public sealed record BranchPackSpace(ActorRef Actor, ProgramLocation Target) : StoryInstruction;
 public sealed record TryAddActorItem(ActorRef Actor, byte Item) : StoryInstruction;
 public sealed record TryAddPartyItem(byte Item, ProgramLocation FullTarget) : StoryInstruction;
+public sealed record ReceiveMandatoryItem(byte Item) : StoryInstruction;
 public sealed record RemovePartyItem(byte Item) : StoryInstruction;
 public sealed record FaceInteraction(EntityRef Entity) : StoryInstruction;
 public sealed record BranchAlive(ActorRef Actor, bool WhenAlive, ProgramLocation Target) : StoryInstruction;
