@@ -23,6 +23,7 @@ cross-Issue planning and independent integration; Issues and repository owners h
 | Responsibility | Default model / reasoning |
 | --- | --- |
 | Main-gate | `gpt-6.2-astra` / `high` |
+| User-authorized dispatcher: Issue preparation, dispatch, preliminary investigation and monitoring | `gpt-6.2-sol` / `xhigh` |
 | Bounded design, implementation, research, documentation and audit workers | `gpt-6.2-sol` / `high` |
 | Large redesign or cross-layer architectural refactoring | `gpt-6.2-astra` / `high` |
 
@@ -30,6 +31,10 @@ Select the model at dispatch from the actual engineering responsibility. Work th
 changes ownership, interfaces or a mechanism across layers starts with Astra; it need not first
 fail on Sol. An audit that only inspects existing architecture, or bounded implementation against
 an accepted design, retains the Sol default. An explicit user selection takes precedence.
+
+The dispatcher follows the [mainline stub and mechanism Issue division](../operations/github-project-governance.md#mainline-stubs-and-the-dispatcher).
+Its persistent goal includes necessary mechanism-ticket creation and eligible worker dispatch,
+not only monitoring. It does not replace main-gate's independent acceptance or merge authority.
 
 If a running Sol slice grows into substantial redesign or architectural refactoring, continue the
 same task with Astra at a safe boundary. Preserve its checkout, code, decisions, completed checks
