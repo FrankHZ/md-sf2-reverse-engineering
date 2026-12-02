@@ -21,9 +21,9 @@
 | 现有设计材料 | 数量 | 对应槽位 | 当前覆盖内容 |
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
-| **限定样例 / 算例** | 4 | `01`、`02`、`18`、`22` | 定性样例（`01`、`18`、`22`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 13 | `05`–`17` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md) 与 [Battle15–17](battle15-17-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理强度。 |
-| **仅原版研究** | 26 | `00`、`19`–`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **限定样例 / 算例** | 3 | `01`、`02`、`22` | 定性样例（`01`、`22`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
+| **轻量分析** | 16 | `05`–`20` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md) 与 [Battle18–20](battle18-20-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
+| **仅原版研究** | 24 | `00`、`21`、`23`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -54,9 +54,9 @@
 | `15` | 古代神殿 / 南方神祠（`Map50`） | 轻量分析 | [Battle15 兴趣点](battle15-17-interest.md#battle15-对比-battle14) | [Battle15 神殿进路（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md) | Arrow Launcher 首领清场、隐藏 Golem 的美版菜单边界，以及独立的木板宝箱。 |
 | `16` | 南 Parmecia 河道：Kraken（`Map49`） | 轻量分析 | [Battle16 兴趣点](battle15-17-interest.md#battle16-对比-battle15) | [Battle16 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md) | 水栖肢体、头部的 SWARM 门槛与额外行动，以及独立的胜利条件。 |
 | `17` | Hassan 前往 Taros 道路（`Map69`） | 轻量分析 | [Battle17 兴趣点](battle15-17-interest.md#battle17-对比-battle16) | [Battle17 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md) | 全灭胜利、两只高 DEF Soulsower，以及独立的 Map69 活动区和重战替换。 |
-| `18` | Taros 神殿（`Map12`） | 限定样例 | [三场分析样例](battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色) | [Battle18 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md) | 定性样例（鲍伊装备阿喀琉斯之剑门槛与 `BOLT 2`）；地形通行与量化余量仍为**未知**。 |
-| `19` | 精灵村外（`Map68`） | 仅原版研究 | — | [Battle19 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle19-initialization-and-first-control.md) | 仅有原版静态研究（独立于进村），尚无独立 L2 分析。 |
-| `20` | 鹰身女妖之池（`Map51`） | 仅原版研究 | — | [Battle20 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) | 仅有原版静态研究（增援阈值、中立 Elric），尚无独立 L2 分析。 |
+| `18` | Taros 神殿（`Map12`） | 轻量分析 | [Battle18 兴趣点](battle18-20-interest.md#battle18-对比-battle17) · [三场分析样例](battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色) | [Battle18 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md) | 鲍伊装备阿喀琉斯之剑的门槛、塔洛斯的道具 `BOLT 2` 及限定伤害算例。具体地形通行性与接敌时机仍为**未知**。 |
+| `19` | 精灵村外（`Map68`） | 轻量分析 | [Battle19 兴趣点](battle18-20-interest.md#battle19-对比-battle18) | [Battle19 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle19-initialization-and-first-control.md) | Orc 的高 DEF、更强的已学法术与首领清场。进村另有独立入口。 |
+| `20` | 鹰身女妖之池（`Map51`） | 轻量分析 | [Battle20 兴趣点](battle18-20-interest.md#battle20-对比-battle19) | [Battle20 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) | 五只飞行 Harpy、三档等待条件、中立 Elric 和全歼胜利。十二名敌人开场均已在场。 |
 | `21` | 恶魔之尾（`Map67`） | 仅原版研究 | — | [Battle21 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle21-initialization-and-first-control.md) | 仅有原版静态研究，尚无独立 L2 战术分析。 |
 | `22` | 桌面王国：棋盘战（`Map22`） | 限定样例 | [三场分析样例](battle-design-analysis-pilot.md#棋盘决定何时扩大交战) | [Battle22 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md) | 定性样例（棋子计数激活阈值与国王首领清场）；精确地形与接敌顺序仍为**未知**。 |
 | `23` | Willard 巢穴（`Map27`） | 仅原版研究 | — | [Battle23 初始化与控制（英文源）](../../../../research/chapters/southern-travel-creed/battle23-initialization-and-first-control.md) | 仅有原版静态研究（`AQUA 2`、Willard 二动），尚无独立 L2 分析。 |
