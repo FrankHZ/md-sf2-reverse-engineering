@@ -190,9 +190,9 @@ across the roster again.
 [Repeat selection](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#f517-and-actual-repeat-definition-selection) ·
 [Outcome](../../../research/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md#end-conditions-and-firstrepeated-outcome-returns)
 
-| Matchup | `L_ref` Lv15 | `L_grind` Lv23 |
 Battle17 uses the Steel Sword and Power Axe below. The Kraken Leg row holds Battle17 Jaha fixed to compare the enemies.
 
+| Matchup | `L_ref` Lv15 | `L_grind` Lv23 |
 | --- | --- | --- |
 | Battle16 Leg → Jaha | 26/39/25 · 11–13 damage · 2–3 hits | 35/47/36 · 2 damage · 18 hits |
 | Soulsower → Jaha | 26/39/25 · 14–18 damage · 2 hits | 35/47/36 · 7 damage · 5 hits |

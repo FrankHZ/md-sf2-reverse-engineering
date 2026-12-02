@@ -171,9 +171,9 @@ Sarah 要命中三次，旧 Death Archer 要五到六次。击倒首领那一台
 [重战替换（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#f517-and-actual-repeat-definition-selection) ·
 [胜利条件（英文源）](../../../../research/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md#end-conditions-and-firstrepeated-outcome-returns)
 
-| 对比 | `L_ref` Lv15 | `L_grind` Lv23 |
 下表采用 Battle17 的钢剑和力量斧配置。Kraken 腿一行也用 Battle17 的 Jaha 属性，以便单独比较敌人。
 
+| 对比 | `L_ref` Lv15 | `L_grind` Lv23 |
 | --- | --- | --- |
 | Battle16 腿 → Jaha | 26/39/25 · 11–13 伤害 · 2–3 击 | 35/47/36 · 2 伤害 · 18 击 |
 | Soulsower → Jaha | 26/39/25 · 14–18 伤害 · 2 击 | 35/47/36 · 7 伤害 · 5 击 |
