@@ -9,8 +9,13 @@ from ctypes import wintypes
 
 
 def run_background(command, cwd, environment, stdout, stderr, *,
-                   own_suspended=None, timeout=None, stop_event=None):
-    """An optional owner borrows the suspended creation handle before any native code runs."""
+                   own_suspended=None, timeout=None, stop_event=None, exit_evidence=None):
+    """Borrow a suspended root; optionally retain owned exit snapshots in a caller dict.
+
+    Snapshots distinguish natural completion from cleanup, including on exceptions.
+    Only the root and handles already held by the owner have per-process evidence;
+    a Job count never identifies an unheld child or supplies its exit code.
+    """
     import msvcrt
 
     if own_suspended is not None and (timeout is None or timeout <= 0 or stop_event is None):
@@ -92,6 +97,55 @@ def run_background(command, cwd, environment, stdout, stderr, *,
     process = ProcessInfo()
     job = None
     cleaned = False
+    evidence = exit_evidence if exit_evidence is not None else {}
+
+    def snapshot(phase):
+        rows = []
+        errors = []
+        held = {process.pid: process.process} if process.process else {}
+        if job is not None:
+            held.update(job._descendant_handles.copy())
+        for pid, handle in held.items():
+            status = kernel.WaitForSingleObject(handle, 0)
+            row = {"pid": pid, "role": "root" if pid == process.pid else "held-child",
+                   "signaled": status == 0, "exitCode": None}
+            if status == 0:
+                value = wintypes.DWORD()
+                if kernel.GetExitCodeProcess(handle, ctypes.byref(value)):
+                    row["exitCode"] = value.value
+                    if phase == "natural":
+                        evidence.setdefault("naturalExits", {}).setdefault(str(pid), dict(row))
+                else:
+                    errors.append(ctypes.WinError(ctypes.get_last_error()))
+                    row["error"] = str(errors[-1])
+            elif status != 258:
+                errors.append(ctypes.WinError(ctypes.get_last_error()))
+                row["error"] = str(errors[-1])
+            rows.append(row)
+        active = None
+        if job is not None:
+            try:
+                active = job._active_processes()
+            except OSError as error:
+                errors.append(error)
+        evidence[phase] = {"processes": rows, "jobActive": active,
+                           "unheldChildExits": "Unknown", "errors": [str(e) for e in errors]}
+        return rows, active, errors
+
+    def cleanup_owned():
+        nonlocal cleaned
+        _, _, before_errors = snapshot("beforeCleanup")
+        # One cleanup attempt; its exception must not discard the original failure.
+        cleaned = True
+        try:
+            result = job.cleanup_created_process(process.process, 3, 3)
+            evidence["cleanup"] = result
+        finally:
+            _, _, after_errors = snapshot("afterCleanup")
+        if before_errors or after_errors:
+            raise (before_errors + after_errors)[0]
+        return result
+
     try:
         with open(os.devnull, "rb") as stdin:
             handles = [msvcrt.get_osfhandle(file.fileno()) for file in (stdin, stdout, stderr)]
@@ -151,35 +205,57 @@ def run_background(command, cwd, environment, stdout, stderr, *,
                     raise InterruptedError("owned desktop process stopped")
                 if time.monotonic() >= deadline:
                     raise TimeoutError("owned desktop process deadline")
-            status = kernel.WaitForSingleObject(process.process, 100)
+            wait_ms = 100 if deadline is None else min(50, max(0, int((deadline - time.monotonic()) * 1000)))
+            status = kernel.WaitForSingleObject(process.process, wait_ms)
             if status == 0:
                 break
             if status != 258:  # WAIT_TIMEOUT
                 raise ctypes.WinError(ctypes.get_last_error())
+        if job is not None:
+            # The entry process may finish before its children. Drain within the
+            # original deadline, retaining evidence before any forced cleanup.
+            while True:
+                rows, active, errors = snapshot("natural")
+                if errors:
+                    raise errors[0]
+                if stop_event.is_set():
+                    raise InterruptedError("owned desktop drain stopped")
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("owned desktop process deadline")
+                if active == 0 and all(row["signaled"] for row in rows):
+                    break
+                stop_event.wait(min(0.05, remaining))
+            root_code = next(row["exitCode"] for row in rows if row["role"] == "root")
+            if any(row["exitCode"] != 0 for row in rows if row["role"] == "held-child"):
+                raise RuntimeError("owned desktop child exited unsuccessfully")
+            cleanup = cleanup_owned()
+            if cleanup != "clean":
+                raise RuntimeError(f"owned desktop cleanup: {cleanup}")
+            return root_code
         code = wintypes.DWORD()
         if not kernel.GetExitCodeProcess(process.process, ctypes.byref(code)):
             raise ctypes.WinError(ctypes.get_last_error())
-        if job is not None:
-            residual = job._active_processes() != 0 or any(
-                kernel.WaitForSingleObject(handle, 0) != 0 for handle in job._descendant_handles.values())
-            cleanup = job.cleanup_created_process(process.process, 3, 3)
-            cleaned = True
-            if residual or cleanup != "clean":
-                raise RuntimeError(f"owned desktop exit: residual={residual}, cleanup={cleanup}")
         return code.value
     except BaseException as error:
         if own_suspended is not None:
             if job is not None and not cleaned:
-                cleanup = job.cleanup_created_process(process.process, 3, 3)
-                cleaned = True
-                if cleanup != "clean":
-                    error.add_note(f"owned desktop cleanup: {cleanup}")
+                try:
+                    cleanup = cleanup_owned()
+                    if cleanup != "clean":
+                        error.add_note(f"owned desktop cleanup: {cleanup}")
+                except BaseException as cleanup_error:
+                    error.add_note(f"owned desktop cleanup: {cleanup_error}")
+            elif job is None and process.process:
+                snapshot("beforeCleanup")
             # Job success or failure must never substitute for the held process handle.
             if process.process and kernel.WaitForSingleObject(process.process, 0) == 258:
                 if not kernel.TerminateProcess(process.process, 1):
                     error.add_note(f"TerminateProcess: WinError {ctypes.get_last_error()}")
                 if kernel.WaitForSingleObject(process.process, 3000) != 0:
                     error.add_note("owned desktop process did not exit within reap deadline")
+            if job is None and process.process:
+                snapshot("afterCleanup")
         elif process.process and kernel.WaitForSingleObject(process.process, 0) != 0:
             subprocess.run(
                 ["taskkill", "/PID", str(process.pid), "/T", "/F"],
