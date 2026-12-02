@@ -330,6 +330,24 @@ def scene_entities(compiler, relative: str, symbol: str) -> dict[str, Any]:
 
 
 def graphics_helper(compiler, symbol):
+    if symbol == "sub_5D73E":
+        path = "disasm/data/maps/entries/map31/mapsetups/scripts.asm"
+        compiler.sources.update((path, "disasm/code/common/menus/portraitwindow.asm"))
+        rows = compiler.source_operations(path, symbol)
+        if compiler.number("PORTRAIT_BOWIE_PAINTING") != 52 or [
+            (r["opcode"], _tokens(r["operandText"])) for r in rows
+        ] != [
+            ("movem.l", ["d0-d2/a0", "-(sp)"]),
+            ("move.w", ["#PORTRAIT_BOWIE_PAINTING", "d0"]),
+            ("moveq", ["#-1", "d1"]),
+            ("clr.w", ["d2"]),
+            ("jsr", ["j_OpenPortraitWindow"]),
+            ("movem.l", ["(sp)+", "d0-d2/a0"]),
+            ("rts", []),
+        ]:
+            raise ValueError("Moun picture portrait helper changed")
+        # The caller retains its own wait/close; d1 selects right and d2 no mirror.
+        return [{"op": "open-service-portrait", "portrait": 52, "flags": 128}]
     variants = {"csub_5BFD0": "evil-spirit", "sub_5BFDA": "evil-spirit-alt", "sub_5BFE4": "zeon"}
     if symbol in variants:
         path = "disasm/data/maps/entries/map34/mapsetups/scripts.asm"

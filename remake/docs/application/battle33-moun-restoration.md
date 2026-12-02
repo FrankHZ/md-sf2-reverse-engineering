@@ -307,7 +307,7 @@ need their actual base and F830 setups. Do not populate the surface immediately 
 | Church | Existing service at priest135 with real Save/record and dynamic Map31 anchor. Outcome returns must load the applicable F830 setup, not an empty fallback. |
 | Ordinary dialogue | Local2032–2042 and descriptions4165–4169; girl's2040 direct bit0 Yes/No branches to2041/2042. Existing compiler rejects this caller shape: add only the verified form. |
 | Painter | First interaction sets832 before the scene; No loops until Yes, rather than exiting. Complete movement/dialogue2024–2029; later2030/2031 do not replay. On load832 relocates painter to `(30,6)` Left. |
-| Picture Search | At `(29,5)` with832: actual explicit portrait52, right side, unmirrored, wait180 and close. Source `sub_5D73E` is not sprite-derived portrait lookup. The explicit key/flags consumer below is implemented; source lowering and the actual painting asset binding remain pending. |
+| Picture Search | At `(29,5)` with832: actual explicit portrait52, right side, unmirrored, wait180 and close. Source `sub_5D73E` is not sprite-derived portrait lookup. The explicit key/flags consumer and finite description lowering below are implemented; the actual painting asset binding and natural town reach remain pending. |
 | Arm reveal | Zone `(5,2)`, only834-clear: show137 at `(8,3)` Left with SLIDE_IN effect5, then set834 after return. |
 | Arm award | Description `(8,3)` requires834 and !835 and menu Search (`d6=0`), not quick C. No returns2023. Yes attempts mandatory item117 among all joined members in source order, including reserve/dead; full inventories retain retry and show2020/2023. Success receipt213 precedes835 and moving137 out of map. Never delete the entity or drop another item. |
 | Arm reload | On F830 load,834 with !835 is cleared after painter setup. Item possession,835 and834 remain distinct. Preserve source combinations instead of reconciling them to an invented single truth. |
@@ -400,9 +400,52 @@ were rerun. The reader's nonempty-text rule and package locks were preserved.
 The task used15 offline packages (176,869,174 bytes), isolated Release output and the existing
 SDK; cumulative SDK/test execution was22.11 seconds, with a999,051,264-byte peak under a1GiB
 Job limit. Every process family was reaped. No aggregate suite or native launch ran.
-This slice does not lower source
-`sub_5D73E`, bind the actual painting asset, exercise Godot pixels or admit the full Moun
-chapter. It changes no catalog, package selection, shared story state or save format.
+That consumer prerequisite did not lower `sub_5D73E`; the finite lowering below now consumes
+the same instruction. Neither slice binds the actual painting asset, exercises Godot pixels
+or admits the full Moun chapter. Catalog, package selection, shared story state and save format
+remain unchanged.
+
+### B3 finite picture-description lowering
+
+**Confirmed (static and synthetic engine consumer):** the existing `graphics_helper` admits
+only Map31's `sub_5D73E` with its complete seven-operation shape and portrait equate52.
+A changed shape raises `Moun picture portrait helper changed`. It emits only
+`open-service-portrait`52/128; the existing caller lowering retains wait180, portrait/text close
+and `end-map-script`. The999-line main compiler and the accepted reader/runtime are unchanged.
+
+The pinned source is `c834c652b6862bc5679fd7f69a38a7093206efc6`. The finite read consists of
+`disasm/sf2enums.asm` and Map31 `mapsetups/scripts.asm` / `s4_descriptions.asm`.
+After checking the registered source remote, exact commit and clean selected files, reproduce
+with the existing Python environment, the current checkout on `PYTHONPATH`, and `upstream`
+set to that verified read-only source root:
+
+```python
+from sf2tool.remake_exploration_programs import OriginalPrograms
+from sf2tool.remake_exploration_search import _description_program
+
+compiler = OriginalPrograms(
+    {"resources": {"standaloneScriptPrograms": [], "initSourcePrograms": []}}, upstream
+)
+for name in ("scripts.asm", "s4_descriptions.asm"):
+    compiler.register_file("disasm/data/maps/entries/map31/mapsetups/" + name)
+entry = _description_program(compiler, "Map31_DescFunc0")
+programs = sorted(compiler.programs.values(), key=lambda program: program["id"])
+```
+
+This uses project-authored empty program registries and the pinned source, not a canonical
+world export. Its reachable closure is four programs / thirteen instructions with no native
+operation: F832-clear returns, F832-set calls the picture scene, then both return through
+the existing description wrapper. The normalized output directly equals `PictureSearchPrograms`
+in `MounStoryPresentationTests`; the test exercises those instructions through the actual
+authored reader and `GameSession`, using synthetic visuals and a faced description at29,5.
+Both menu and quick Search preserve flags/resources, hold the picture for180 ticks when832
+is set, close both windows, empty the nested caller stack and restore ordinary movement input.
+
+The finite closure ran once (193,127 source bytes including the preparatory static read;
+1,828 output bytes). Locked offline restore and the six affected Moun behavior cases passed;
+run the preceding test command with filter `FullyQualifiedName~MounStoryPresentationTests`.
+This proves the finite source-program/consumer agreement, not production map selection,
+coordinate-table composition, actual painting pixels or natural painter progression.
 
 ## Assets, text and resource plan
 
