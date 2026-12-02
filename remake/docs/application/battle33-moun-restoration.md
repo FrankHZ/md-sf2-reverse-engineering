@@ -12,7 +12,8 @@ two population profiles, optional persistent interactions and saved return desti
 The Phase A preflight defines the chapter boundary; its static findings are not natural-play
 evidence or permission to select a package. B1 implements forced-party participation. B2 implements
 physical MP drain through actual action admission and scene continuation; its controlled native
-observation has the limited acceptance recorded below. Full chapter composition remains unimplemented.
+observation has the limited acceptance recorded below. Chapter composition and managed consumption now have the bounded acceptance below; natural
+campaign reach, formal selection and native chapter presentation remain outside that acceptance.
 
 The proposed player outcome is ordinary travel from Battle32's controllable Map74 through
 either real Moun entrance; the source battle/exploration admission branch; Frayja's actual
@@ -637,6 +638,214 @@ The resulting research-scoped plan has no unclassified paths or `tooling-python`
 engine-unit, adapter-build, research-public, public-core, private-admission-build,
 live-inspection-build and h4-comparison-build. Independent exact-head CI and main-gate review
 remain required; registration does not claim that these additional local builds were run.
+
+### Chapter composition input boundary
+
+Managed chapter assembly is available with the observation limits below. The finite `remake_battle33_content.chapter_content`
+function connects the existing canonical Map31/39 profiles, their F830 variants, source Battle33
+route and both Map74 Moun entrances, with recursive program closure checking. It does not
+prepare visual assets, publish a package, change the selected entrance or bypass a reader.
+The first actual consumer attempt read the registered canonical input (12,000,595 B, accepted
+by `checked_canonical`) and the accepted Battle32 candidate world (102,855,261 B).
+
+**Confirmed (current input metadata):** that world has62 maps and32 encounters, but no Map31/39
+map definitions or presentation, sprites89/147/174, or portrait52; its package has no
+`inputs/battle33` directory. The registered retail library separately lists Map31/39 prepared
+atlas/block/layout records, the required enemy bodies and portrait/walking resources. Their
+presence does not provide an admitted Battle33 placement/scene/terrain transport or a closed
+chapter package. Battle33 transport generation is part of the finite assembly scope, not a
+prerequisite input. The composer mounts the existing prepared resource records and preserves
+the predecessor's other members; it does not render replacement map, character or audio assets.
+
+The first attempt failed before reading upstream source: a nonnumeric predecessor map ID,
+`voyage-sea`, reached a numeric-map conversion. The function now uses the existing producers'
+`map-` filter. Preserve the initial failure:1.824 seconds, exit1, source reads/bytes0.
+The assigned Job reported clean/active0 and8,478,720 B peak; that unexpectedly small counter
+does **not** establish actual Python child memory containment or peak for the parsed input.
+The selected environment's executable is a Windows Python launcher. A subsequent bounded
+probe launched the actual Python3.13.14 image suspended, assigned it to the Job before resume,
+and verified the child PID/image and unchanged read-only environment dependency selection.
+Its24 MiB touched allocation produced44,855,296 B Job peak; exit0 and clean/active0.
+
+**Confirmed (corrected source closure):** the same chapter metadata consumer completed in
+1.256 seconds, exit0,294,359,040 B Job peak and clean/active0. It reached63 new programs with
+736 instructions, both default/F830 map profiles and both entrances, with no reached native
+operation or missing program. Unique source input was287,274 B; cumulative reads1,676,363 B
+over311 opens, separately from the canonical and predecessor world inputs. This receipt proves the lowering closure only; candidate production and managed consumption
+have their separate results below. It does not establish native acceptance.
+
+The actual managed checks below consume the chapter package. Original tests, input failures
+and resource uncertainty remain separate from those corrected runs. Natural campaign reach and
+native presentation are not established by these managed observations.
+
+The first complete candidate contains206 members and441,763,891 B; the corrected fresh
+candidate contains206 members and441,918,520 B. The accepted predecessor remains read-only.
+The latter's net growth is7,580,757 B, world rewrite103,091,117 B and catalog278,595 B;
+compact metadata growth is168,239 B and the final new scene7,180,200 B. The34 scene rewrites
+total118,474,423 B; count those separately from net growth. These are generated local
+transports, not public assets.
+The prepared Arm117 icon pair must be mounted in the field and retained battle scenes: a
+joined item remains legal after returning to an earlier encounter. This uses the existing
+`bind_field_item_icons` mechanism and entails scene rewrites as well as the world rewrite.
+Neither candidate was overwritten and no third candidate has been produced.
+
+**Confirmed (bounded production):** Battle33's placement/scene/terrain transport completed in
+1.002 seconds with63,287,296 B Job peak. The first and corrected assembly runs completed in
+5.390/5.516 seconds with294,133,760/294,445,056 B Job peaks. Each reported clean/active0.
+They mount prepared PNGs and their original animation metadata without raster decoding or
+new audio capture. The first transport read2,097,152 B ROM for identity and its finite terrain
+range. Each assembly read832,866 B unique source input,2,517,508 B cumulatively, separately
+from canonical/library/translation and predecessor reads.
+
+**Current managed boundary:** locked restore and Release compilation pass. Eleven Moun
+guidance cases pass, including the unchanged older-package disclosure. The actual chapter
+consumer first rejected `identity-icon-binding` for117; that candidate and failure are retained.
+The first corrected-selection attempt still pointed at the pilot because a mixed-separator
+path replacement did not match; its identical rejection is retained as a selection failure.
+An explicit fresh selection then reached `private-encounter/regions`. The region's southern
+vertices are geometric edges at y38, not deployable cells inside the height38 crop; the
+[accepted activation evidence](../../../docs/research/chapters/moun-nazca-grans/battle33-activation-and-first-turn-dispatch.md)
+prohibits clipping them. The reader now uses the existing activation consumer's48×48 vertex
+domain while keeping distinct/nondegenerate geometry, deployment and AI-point checks.
+After that correction the actual reader reached `source-prowess/actor.prowess`: MUD_MAN's
+`CRITICAL150_1IN8|DOUBLE_1IN16|COUNTER_1IN16` needs its exact named parameter combination.
+The exact finite binding now uses the existing-rule instance with critical denominator8,
+half damage bonus and double/counter denominators16; no fallback, algorithm change or changed
+enemy input is used. Corrected admission of the fresh candidate passes; both retained candidates remain unchanged.
+
+**Confirmed (managed behavior):** the actual gameplay, retained opening and entry readers
+accept the four-role selection; gameplay and opening catalogs admit, and selected new Moun
+dialogue/description rows resolve in zh-CN without fallback. Source-bound region geometry
+also has a project-authored activation case at a crop boundary, preserving deployable rows.
+The actual Map74 entrance with declared F433 runs the full before scene, joins/forces Frayja,
+sets831/483, clears82 and admits Battle33. Ordinary turn input reaches Bowie's actual EGRESS,
+pays8 MP and returns to the previously recorded Map15 church; an unchanged save-byte cold
+read accepts the next ordinary walk. No party HP, battle seed or save payload is rewritten.
+
+A controlled settled F830/F533/F833 visit follows Map39's diagonal staircase with East/West
+input, returns to Map31, preserves party/flags, and accepts a walk after the real save codec's
+cold read. The actual priest135 reaches the church service and returns to input. Merely
+opening the menu retains the old anchor; successful `RecordChurchSnapshot` publication
+changes it to Map31. Its original serialized bytes restore to a new session which accepts
+the next walk. Preserved failed assertions cover missing F433 in the first controlled entry,
+two blocked basement start cells, vertical rather than horizontal stair input, and expecting
+the church anchor to change before Record. These are test-premise corrections, not changed
+map layouts, collision rules or runtime workarounds.
+
+The two candidates have206 matching members:171 are byte-identical. Direct structured
+comparison proves the remaining35 differ only by the Arm117 normal/selected icon pair in
+the world and34 referenced scenes. The first comparison used a too-narrow filename suffix
+assumption; its failure is retained, and the correction uses the actual encounter references.
+This is a preserved failed pilot and corrected fresh output, not a claim of identical reruns.
+Remaining **Unknown** chapter observations include the other entrance, naturally reached
+recruitment and local branches, defeat/Wing return,
+all new localized tokens, and native input/pixel/audio behavior. Formal selection is unchanged.
+
+Reproduce with the registered read-only selections and a fresh ignored destination, under
+the owned process/time/storage limits (the executable names below are operator selections):
+
+```powershell
+& $ReadOnlyPython -B -m sf2tool.remake_exploration_battles --battle 33 `
+    --upstream $PinnedSource --rom $RegisteredRom --output $EncounterOutput
+& $ReadOnlyPython -B -m sf2tool.remake_battle33_content `
+    --base $AcceptedBattle32 --upstream $PinnedSource --canonical $CanonicalInput `
+    --encounter $EncounterOutput --library $PreparedRetailLibrary `
+    --catalog $PairedCatalog --corpus $TextCorpus --names $NameCorpus --output $FreshCandidate
+```
+
+Set the normal private reader inputs to that candidate's world, main scene and opening inputs;
+retain the formal opening and entry roles and select the candidate's paired catalog. The narrow
+managed filter is `FullyQualifiedName~Battle33ContentTests|FullyQualifiedName~PostVoyageGuidanceTests.Moun`.
+Use locked restore and Release build with absolute managed SDK/shared CLI home, global-tool PATH
+opt-out, and task-local package/cache/TEMP/build paths. Native, adapter pixel/audio observation,
+formal selection and natural campaign reach are outside this run.
+
+The initial managed executable work used94.211 seconds, including42.279 seconds of targeted consumer
+runs. Direct SDK-root Jobs observed a1,303,773,184 B maximum; all ended clean/active0.
+The initial locked restore used a Python parent Job and its9,498,624 B counter does not
+establish the child SDK's peak; retain that measurement limitation. Subsequent builds/tests
+assign the managed executable itself before resume. The15 exact offline packages occupy
+176,869,174 B and were compared byte-for-byte with their read-only lease; no download,
+new environment or Godot package was used. The final managed test results are carried by
+their affected paths, not replaced with a new aggregate run.
+The committed planner classifies every changed path and selects engine-unit, adapter-build,
+research-public, public-core, private-admission-build, live-inspection-build and h4-comparison-build.
+The direct CI scope selector agrees; these additional selections are not claims of additional
+local execution. Exact-head CI and independent review remain required. Changed Python files
+pass Ruff. Preserve two final-check invocation failures: the real-image child did not inherit
+its read-only environment launcher selection, and the direct CI selector requires exact commit
+IDs rather than symbolic refs. Explicit child environment selection and resolved Git IDs pass;
+no dependency install or planner override was used.
+
+### Review correction and legal victory observation
+
+The first exact-head public engine run completed with3,605 passes,80 skips and one failure:
+`PrivateBattleEncounterTests.InvalidRecordsRejectAtTheirOwningField("region-outside", "regions")`.
+Its old x12 negative sample equalled its width12 crop. Accepted region evidence and the actual
+activation consumer invalidate the assumption that geometric vertices must remain inside that
+crop, including an inclusive-crop restriction. Keep the existing0..47 engine geometry domain,
+distinct/nondegenerate vertices, and separately strict deployment/cell/AI-point bounds. This
+is an engine-consumer boundary, not a new claim of a universal hardware coordinate domain.
+The same negative case now uses48; it and the two actual activation cases at crop-height and
+crop-height+1 pass without adding a deployable row. No new validator suite was introduced.
+
+Preserve the failed three-member routes with Bowie, Frayja and Jaro at supported level40,
+source classes/equipment and initialization seed123/thinking456. Holding the other two at the
+entrance first lost Bowie. Adding healing exposed the older field completion helper's missing
+healing logical advance, resolved by reusing existing `FinishBattleScenes`. Jaro then defeated
+most enemies but died while the others held the entrance, reaching the160-player-turn limit.
+Advancing all three together lost Bowie. Full-party Aura targeting with entrance defense still
+lost Jaro and left the leader and three enemies. These failed tactics are not product faults
+or a completed after scene. At177.088/180 SDK seconds, execution stopped for resource review.
+
+**Confirmed (distinct controlled force):** initial active members0,1,4,7,9,10,11,19,20,21,23
+are followed by real Frayja recruitment22 as the twelfth. Each retains the admitted source
+class and original four inventory slots, with level40 derived by `OpeningPartyInitialization`.
+The classes are SDMN, PRST, MAGE, PHNK, WFMN, BDMN, BRGN, PLDN, BDBT, SORC and PGNT respectively;
+Frayja retains VICR. Initialization seed123/thinking456 are fixed and growth advances the seed
+normally. This differs from the failed three-member condition and does not establish naturally
+reached progression. The initial story includes predecessor recruitment evidence526,724/820
+and841; it does not pre-set Moun victory/after/population flags. The actual Map74 entrance runs
+the full before scene and the existing join/force mechanism, rather than injecting Frayja.
+
+Bowie, Sarah, Higins and Frayja defend the entrance; eight others advance using existing
+movement range/path and enabled action queries. Healing targets living deployed allies below
+half health, including actual full-party Aura targeting. Enabled attack spells and physical
+attacks prefer the leader when targetable, otherwise clear blockers. Existing battle-scene
+completion handles healing logical steps and acknowledgements. The case has a256-player-turn
+limit and does not use a new navigation/simulation framework. No enemy, battle HP, position,
+status, outcome, production RNG or serialized save is rewritten; no seed search is performed.
+
+The first twelve-member attempt reached legal victory, Map31 and all2876–2894 after texts;
+533/831/833/22/54 held,433/82 cleared, and830/26/76 remained absent. Default physical population,
+twelve active members, living Bowie and the next ordinary South movement passed. Actual field
+capture, original-byte codec read into a new session and identical re-encoded save bytes also
+passed. A following object equality assertion failed because deserialized loadouts/known-spell
+collections have different references. Keep that completed failure: build4.071 seconds,
+consumer5.937 seconds; the cold session's next North action had not yet run.
+
+**Confirmed (corrected value assertion):** the same force, seed, candidate and product code
+pass the complete node after comparing actor identity/persistent scalars and item/spell content
+sequences, retaining the unchanged exact-byte codec comparison. The cold session's ordinary
+North move returns to the original field position and yields normal input. Build4.112 seconds
+and consumer6.718 seconds both passed, clean/active0. Population checks use `AllEntities` and
+entity origins; the alias dictionary deliberately retains absent characters' keys. Victory
+rebuilds the default population, not the later F830 survivor population, and does not recruit
+Zynk or Gyan. Natural recruitment/local branches and native chapter presentation remain Unknown.
+
+Cumulative SDK work is197.926 seconds, including98.245 consumer seconds, within the explicitly
+extended210/300 second limits. The two approved attempts after177.088 used20.838 of their30
+additional SDK seconds. Every controlled Job ended clean/active0; maximum measured Job usage
+remains1,303,773,184 B. Earlier restore-child attribution remains Unknown as recorded above.
+No original source closure, already passing matrix, candidate production or native run was repeated.
+
+The current producer files equal their first committed versions, but the full Python blob/AST
+was not frozen when the fresh candidate was generated. Historical byte-for-byte/AST equality
+is therefore **Unknown**. The known subsequent composer adjustment changes only the reported
+`sceneBytes` from pre-icon encoded length to the final file's length. The preserved fresh receipt
+reports7,175,782 B; the actual final scene is7,180,200 B. Receipt identities, two-candidate member
+comparison and current Git objects are available; they do not retroactively establish a missing
+generation-time code snapshot. Candidate contents remain unchanged.
 
 ## Assets, text and resource plan
 

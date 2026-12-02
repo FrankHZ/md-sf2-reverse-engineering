@@ -113,7 +113,11 @@ public sealed class PrivateBattleEncounterReader
             int count = Number(region, "vertexCount", 3, 4, "aiRegions.vertexCount");
             var vertices = Array(region, "vertices", 4).EnumerateArray().Take(count).Select(point =>
             { Properties(point, "aiRegions.vertices", "x", "y"); return Position(point); }).ToArray();
-            Require(vertices.All(Within) && vertices.Distinct().Count() == count &&
+            // Region vertices describe polygon edges in the 48x48 battle grid,
+            // not deployed cells. Moun's southern edge is y=38, equal to the
+            // playable area's height. Keep placement bounds separate, as in the
+            // existing activation-region consumer.
+            Require(vertices.All(point => point.X < 48 && point.Y < 48) && vertices.Distinct().Count() == count &&
                 Cross(vertices[0], vertices[1], vertices[^1]) != 0 &&
                 (count == 3 || Cross(vertices[2], vertices[1], vertices[3]) != 0),
                 "regions", "Region vertices must be distinct, bounded and form nondegenerate triangles.");
@@ -172,6 +176,11 @@ public sealed class PrivateBattleEncounterReader
         int TerrainId, EncounterRange PlacementRange, EncounterRange TerrainRange);
     private static readonly Dictionary<int, EncounterPin> Pins = new()
     {
+        [33] = new("INSIDE_MOUN", "31B018E28654C240C62A1C8AF193C342A4DA5C2C48B61723739699DD9134CFD6",
+            "F35EA6704DDDBCED55D1633809399A28E35013110BA663898274AC8D9FAAFED8",
+            "074CDB5B4FC55EEF1F995C7DAF814CB5B3537DF4379F451011782FF448B0F5C9",
+            "E2AD6C376F8595762D22A750A5AE82BEA4EB91C5699E346A586498DF745C985F",
+            33, new(1792618, 1792972, 354), new(1769104, 1769518, 414)),
         [32] = new("TO_MOUN", "5B80044439EFA3C8EED4EBF7CA44910FBC4D4E961F2390119456031E924815D4",
             "B3376D3E9EC99C7C02D8DE916A0B6A1454FFEEEA3895A03F123D789BDBB1C3DC",
             "9C69FAFC043F3B5DB358CC0817FFF98A517A23754FFDBF1DF2BC9A979ABB90A6",

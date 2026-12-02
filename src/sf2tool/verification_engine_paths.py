@@ -36,6 +36,7 @@ REMAKE_PRODUCER_PATHS = frozenset(
         "src/sf2tool/remake_battle30_content.py",
         "src/sf2tool/remake_battle31_content.py",
         "src/sf2tool/remake_battle32_content.py",
+        "src/sf2tool/remake_battle33_content.py",
         "src/sf2tool/remake_battle32_programs.py",
         "src/sf2tool/remake_battle33_programs.py",
         "src/sf2tool/remake_tristan_content.py",

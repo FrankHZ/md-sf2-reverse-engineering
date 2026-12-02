@@ -14,6 +14,15 @@ This page owns the projection and disclosure at those boundaries. The campaign o
 supply playable routes and progress, and [#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578)
 and [#2024](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2024) track the aid families.
 
+The Moun extension is conditional on both local maps, the Battle33 route and its before/after
+programs, and an actual Map74 entrance. Older selections retain the Moun approach boundary.
+The chapter rule separates a pending encounter from the completed encounter and uses F830,
+not F833, for the residents' return. Local guidance leads downstairs before that return and
+then names shops, priest and the eastern return while retaining the western chapter boundary.
+Managed guidance cases and the actual Moun reader/entry/retreat/save consumers pass. Native
+panel observation remains pending; see the
+[chapter's consumer boundary](../application/battle33-moun-restoration.md#chapter-composition-input-boundary).
+
 ## UI, language and persistence
 
 ### Objective and next-step panel

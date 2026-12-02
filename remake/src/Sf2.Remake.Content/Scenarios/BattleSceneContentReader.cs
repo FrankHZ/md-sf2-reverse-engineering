@@ -347,6 +347,7 @@ internal static class BattleSceneContentReader
             "ORC_LORD" => (10, 2), "DARK_KNIGHT" => (3, 2),
             "ZALBARD" => (47, 0), "HARPY_QUEEN" => (25, 1),
             "DEVIL_SOLDIER" => (2, 2), "NECROMANCER" => (39, 0),
+            "SHAMAN" => (43, 0), "MUD_MAN" => (7, 1), "NECROMANCER_0" => (39, 0),
             "BOW_MASTER" => (31, 2), "CERBERUS" => (14, 0), "PEGASUS_KNIGHT" => (27, 0), "JAR" => (27, 1),
             "LIZARDMAN" => (12, 0), "LESSER_DEMON" => (24, 1), "DARK_SNIPER" => (32, 1), "DARK_SOLDIER" => (5, 1),
             "WORM" => (13, 1), "WYVERN" => (26, 0), "DARK_BISHOP" => (42, 1), "MASTER_MONK" => (41, 2),
