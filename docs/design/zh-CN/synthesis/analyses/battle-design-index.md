@@ -22,8 +22,8 @@
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
 | **限定样例 / 算例** | 2 | `01`、`02` | 定性样例（`01`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 37 | `05`–`41` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md)、[Battle21–23](battle21-23-interest.md)、[Battle24–26](battle24-26-interest.md)、[Battle27–29](battle27-29-interest.md)、[Battle30–32](battle30-32-interest.md)、[Battle33–35](battle33-35-interest.md)、[Battle36–38](battle36-38-interest.md) 与 [Battle39–41](battle39-41-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
-| **仅原版研究** | 4 | `00`、`42`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **轻量分析** | 41 | `00`、`05`–`44` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md)、[Battle21–23](battle21-23-interest.md)、[Battle24–26](battle24-26-interest.md)、[Battle27–29](battle27-29-interest.md)、[Battle30–32](battle30-32-interest.md)、[Battle33–35](battle33-35-interest.md)、[Battle36–38](battle36-38-interest.md)、[Battle39–41](battle39-41-interest.md) 与 [Battle42–44、00](battle42-44-00-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
+| **仅原版研究** | 0 | — | 全部槽位均有 L2 分析或限定样例。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -66,7 +66,7 @@
 
 ## 首次 Pacalon 之后的后期战役（`27`–`43`）
 
-以下各槽位均已有英文原版静态研究，其中 27–35 另有双语 L2 兴趣点。
+以下各槽位均有英文原版静态研究与双语 L2 兴趣点。
 
 | 槽位 | 遭遇与地点 | 现有材料 | 原版研究来源（英文源） | 事实覆盖边界 |
 | --- | --- | --- | --- | --- |
@@ -85,15 +85,15 @@
 | `39` | 古代神殿进路：Hydra（`Map66`） | [轻量分析](battle39-41-interest.md#battle39-对比-battle38) | [Battle39 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) | 同为 Map66，战场范围收窄。Hydra 是唯一新敌种，自爆石退场。 |
 | `40` | Odd Eye（`Map54`） | [轻量分析](battle39-41-interest.md#battle40-对比-battle39) | [Battle40 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) | Odd Eye 有两条行动记录和范围光束。区域场景改地图布局，战斗地形独立读取。 |
 | `41` | 古代之塔登顶（`Map56`） | [轻量分析](battle39-41-interest.md#battle41-对比-battle40) | [Battle41 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) | Reaper 只有一条行动记录。普通敌群增加了 `FREEZE 4`、强化吐息和范围治疗的压力。 |
-| `42` | 加拉姆国王（`Map59`） | 仅原版研究 | [Battle42 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | 尚无 L2 分析。 |
-| `43` | 泽翁（`Map59`） | 仅原版研究 | [Battle43 初始化（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [护卫激光（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | 尚无 L2 分析。 |
+| `42` | 加拉姆国王（`Map59`） | [轻量分析](battle42-44-00-interest.md#battle42-对比-battle41) | [Battle42 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | Galam 有两条行动记录。15 名开场活敌之外另有四个一次性隐藏槽。 |
+| `43` | 泽翁（`Map59`） | [轻量分析](battle42-44-00-interest.md#battle43-对比-battle42) | [Battle43 初始化（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [护卫激光（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | 共用 Map59 战场范围，Zeon 有 500 HP，两名护卫可用射线打中双方。 |
 
 ## 可选与通关后隐藏槽位（`44`、`00`）
 
 | 槽位 | 遭遇与地点 | 现有材料 | 原版研究来源（英文源） | 事实覆盖边界 |
 | --- | --- | --- | --- | --- |
-| `44` | Fairy Woods 可选限时试炼（`Map24`） | 仅原版研究 | [Battle44 Fairy Woods 试炼（英文源）](../../../../research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md) | 主线 `01`–`43` 之外的可选限时试炼（区别于 Fairy Cave `Map32`）；重制版另行支持不限时可选切片（计时与纪录仍开放）；尚无 L2 分析。 |
-| `00` | 通关字幕后隐藏战（`Map63`） | 仅原版研究 | [Battle00 隐藏战与复位（英文源）](../../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md) | 通关后隐藏战，拒绝战斗中断并软复位返回；重制版未实装；尚无 L2 分析。 |
+| `44` | Fairy Woods 可选限时试炼（`Map24`） | [轻量分析](battle42-44-00-interest.md#battle44-对比-battle19) | [Battle44 Fairy Woods 试炼（英文源）](../../../../research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md) | Map23 东出口可进入独立试炼，与 Fairy Cave（`Map32`）分开。开场仅 Ooze 在场，计时快照用于纪录。重制版另行支持不限时可选切片（计时与纪录仍开放）。 |
+| `00` | 通关字幕后隐藏战（`Map63`） | [轻量分析](battle42-44-00-interest.md#隐藏战-battle00-对比-battle43) | [Battle00 隐藏战与复位（英文源）](../../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md) | 字幕后隐藏战须清除所有计数敌人，拒绝战斗中断，正常返回后软复位。重制版未实装。 |
 
 ## 依据与写作参考
 
