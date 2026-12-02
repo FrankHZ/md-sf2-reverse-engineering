@@ -6,6 +6,15 @@ namespace Sf2.Remake.Application.Runtime.Exploration;
 
 internal static class ExplorationTextRunner
 {
+    internal static ShowText BindRemovedMember(StoryState story, ShowText text)
+    {
+        if (!text.UseRemovedPartyMember) return text;
+        if (!text.ExplicitWindows || story.TextSettings is null || text.UseItemReceipt || text.NameMember is not null ||
+            story.RemovedPartyMember is not { } member)
+            throw new BattleRuleException("removed-party-text", "program.text", true);
+        return text with { NameMember = member, UseRemovedPartyMember = false };
+    }
+
     internal static bool MemberDefeated(ScenarioDefinition? definition, SessionSnapshot current, int? member) =>
         definition is not null && member is { } id && current.Exploration?.Party.Actors
             .Any(actor => actor.Actor == CharacterNames.Binding(definition, id) && actor.Hp == 0) == true;
