@@ -12,7 +12,13 @@ internal class Sf2BattleProgressionRule : IBattleProgressionRule
         foreach (var reaction in reactions.Where(reaction => reaction.Actor == recipient.Actor && reaction.Kind != BattleReactionKind.CurseRecoil))
         {
             var target = battle.GetActor(reaction.Target);
-            if (kind == BattleActionKind.SupportSpell ||
+            if (kind == BattleActionKind.Physical && reaction.Kind == BattleReactionKind.Resource)
+            {
+                // AbsorbMp awards status EXP once for the target debit, never the recovery.
+                if (recipient.IsAlly && reaction.MpAfter < reaction.MpBefore)
+                    accumulated = Math.Min(49, accumulated + 5);
+            }
+            else if (kind == BattleActionKind.SupportSpell ||
                 kind is BattleActionKind.Healing or BattleActionKind.Item && reaction.Kind is BattleReactionKind.Status or BattleReactionKind.Ineffective)
             {
                 int before = accumulated;

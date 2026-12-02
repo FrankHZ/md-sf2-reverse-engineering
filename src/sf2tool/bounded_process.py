@@ -148,6 +148,22 @@ class _WindowsJobObject:
     """Suspended-launch Job plus ancestry handles for an ownership-proven Windows tree."""
 
     def __init__(self, process: subprocess.Popen[str]) -> None:
+        self._initialize(int(process._handle), process.pid)
+
+    @classmethod
+    def from_created_process(
+        cls, process_handle: int, pid: int, *, memory_limit_bytes: int
+    ) -> _WindowsJobObject:
+        """Borrow a real suspended creation handle; the caller owns resume and close."""
+        if memory_limit_bytes <= 0:
+            raise ValueError("a positive Job memory limit is required")
+        job = cls.__new__(cls)
+        job._initialize(process_handle, pid, memory_limit_bytes=memory_limit_bytes)
+        return job
+
+    def _initialize(
+        self, process_handle: int, pid: int, *, memory_limit_bytes: int | None = None
+    ) -> None:
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
         kernel32.CreateJobObjectW.restype = wintypes.HANDLE
@@ -160,6 +176,10 @@ class _WindowsJobObject:
         kernel32.SetInformationJobObject.restype = wintypes.BOOL
         kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
         kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+        kernel32.IsProcessInJob.argtypes = [
+            wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)
+        ]
+        kernel32.IsProcessInJob.restype = wintypes.BOOL
         kernel32.QueryInformationJobObject.argtypes = [
             wintypes.HANDLE,
             ctypes.c_int,
@@ -204,7 +224,8 @@ class _WindowsJobObject:
             raise ctypes.WinError(ctypes.get_last_error())
         self._kernel32 = kernel32
         self._handle = handle
-        self._root_pid = process.pid
+        self._root_pid = pid
+        self._track_ancestry = memory_limit_bytes is None
         self._descendant_handles: dict[int, int] = {}
         self._tracker_failed = False
         self._tracker_stop = threading.Event()
@@ -212,6 +233,9 @@ class _WindowsJobObject:
         try:
             limits = _JobObjectExtendedLimitInformation()
             limits.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if memory_limit_bytes is not None:
+                limits.BasicLimitInformation.LimitFlags |= 0x00000200  # JOB_OBJECT_LIMIT_JOB_MEMORY
+                limits.JobMemoryLimit = memory_limit_bytes
             if not kernel32.SetInformationJobObject(
                 handle,
                 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS,
@@ -219,9 +243,14 @@ class _WindowsJobObject:
                 ctypes.sizeof(limits),
             ):
                 raise ctypes.WinError(ctypes.get_last_error())
-            process_handle = wintypes.HANDLE(int(process._handle))
             if not kernel32.AssignProcessToJobObject(handle, process_handle):
                 raise ctypes.WinError(ctypes.get_last_error())
+            if memory_limit_bytes is not None:
+                member = wintypes.BOOL()
+                if not kernel32.IsProcessInJob(process_handle, handle, ctypes.byref(member)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                if not member.value:
+                    raise RuntimeError("created process is not in its assigned Job")
         except Exception:
             self.close()
             raise
@@ -282,6 +311,8 @@ class _WindowsJobObject:
         return parents
 
     def _discover_descendants(self) -> int:
+        if not self._track_ancestry:
+            return 0
         parents = self._process_parents()
         owned = {self._root_pid, *self._descendant_handles}
         discovered: set[int] = set()
@@ -328,16 +359,55 @@ class _WindowsJobObject:
 
     def cleanup(self, process: subprocess.Popen[str], timeout: int, reap_timeout: int) -> str:
         try:
+            tree_clean = self._cleanup_handles(timeout)
+            if tree_clean is None:
+                return "survivor"
+            try:
+                process.wait(timeout=reap_timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                try:
+                    process.wait(timeout=reap_timeout)
+                except subprocess.TimeoutExpired:
+                    return "survivor"
+            return "clean" if tree_clean and process.poll() is not None else "survivor"
+        except OSError:
+            return "survivor"
+
+    def cleanup_created_process(self, process_handle: int, timeout: int, reap_timeout: int) -> str:
+        """Reap the borrowed root independently of Job termination; never close it."""
+        tree_clean = False
+        with suppress(OSError):
+            tree_clean = self._cleanup_handles(timeout, finish_held_on_job_failure=True)
+        # Even a failed Job API or an escaped root cannot skip its held-handle cleanup.
+        deadline = time.monotonic() + reap_timeout
+        handles_clean = True
+        for handle in dict.fromkeys([process_handle, *self._descendant_handles.values()]):
+            status = self._kernel32.WaitForSingleObject(handle, 0)
+            if status == _WAIT_TIMEOUT:
+                self._kernel32.TerminateProcess(handle, 1)
+                remaining = max(0, int((deadline - time.monotonic()) * 1000))
+                status = self._kernel32.WaitForSingleObject(handle, remaining)
+            handles_clean = handles_clean and status == _WAIT_OBJECT_0
+        return "clean" if tree_clean and handles_clean else "survivor"
+
+    def _cleanup_handles(
+        self, timeout: int, *, finish_held_on_job_failure: bool = False
+    ) -> bool | None:
+        try:
             self._tracker_stop.set()
             if self._tracker is not None:
                 self._tracker.join(timeout=timeout)
                 if self._tracker.is_alive():
-                    return "survivor"
+                    return None
             self._discover_descendants()
+            termination_failed = False
             if self._active_processes() > 0 and not self._kernel32.TerminateJobObject(
                 self._handle, 1
             ):
-                return "survivor"
+                if not finish_held_on_job_failure:
+                    return None
+                termination_failed = True
             deadline = time.monotonic() + timeout
             stable_empty_scans = 0
             while time.monotonic() < deadline:
@@ -368,29 +438,27 @@ class _WindowsJobObject:
             )
             tree_clean = (
                 self._active_processes() == 0 and descendants_clean and not self._tracker_failed
+                and not termination_failed
             )
-            try:
-                process.wait(timeout=reap_timeout)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                try:
-                    process.wait(timeout=reap_timeout)
-                except subprocess.TimeoutExpired:
-                    return "survivor"
-            return "clean" if tree_clean and process.poll() is not None else "survivor"
+            return tree_clean
         except OSError:
-            return "survivor"
+            return None
 
     def close(self) -> None:
         self._tracker_stop.set()
         if self._tracker is not None:
             self._tracker.join(timeout=1)
+        close_errors = []
         for handle in self._descendant_handles.values():
-            self._kernel32.CloseHandle(handle)
+            if not self._kernel32.CloseHandle(handle):
+                close_errors.append(ctypes.get_last_error())
         self._descendant_handles.clear()
         if self._handle:
-            self._kernel32.CloseHandle(self._handle)
+            if not self._kernel32.CloseHandle(self._handle):
+                close_errors.append(ctypes.get_last_error())
             self._handle = None
+        if close_errors and not self._track_ancestry:
+            raise OSError(close_errors[0], "CloseHandle for owned Job")
 
 
 class _PosixProcessGroup:

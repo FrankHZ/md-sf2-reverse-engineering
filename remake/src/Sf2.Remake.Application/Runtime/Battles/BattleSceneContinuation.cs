@@ -70,7 +70,13 @@ public sealed class BattleSceneState
         ? Action.Prepared.Definition.SupportItems.GetValueOrDefault(use.ItemId) : null;
     public EquipmentWear Wear => _action?.EquipmentUse?.Wear ?? EquipmentWear.None;
     public bool RaisesAttack => SupportSpell?.Spell.Value == "attack";
-    public bool AbsorbsMp => SupportSpell?.AbsorbsMp == true;
+    public bool IsPhysicalMpDrain => HasReaction && Reaction.Action == "physical-mp-drain";
+    public bool AbsorbsMp => SupportSpell?.AbsorbsMp == true || IsPhysicalMpDrain;
+    internal bool MpDrainDebit => AbsorbsMp && HasReaction && ReactionIndex + 1 < Action.Reactions.Count &&
+        Action.Reactions[ReactionIndex + 1].Kind == BattleReactionKind.Resource;
+    public ActorRef? MpDrainTarget => !AbsorbsMp ? null : MpDrainDebit ? Target : Action.Reactions[ReactionIndex - 1].Target;
+    private ActorRef? PhysicalDefender => IsPhysicalMpDrain || IsCurseRecoil
+        ? Action.Reactions.Take(ReactionIndex).Last(r => r.Action is "physical-first" or "physical-second" or "physical-counter").Target : Target;
     public HealingItemDefinition? Item => _action?.Item;
     public BattleItemReceipt? ItemReceipt => !HasReaction ? null : Reaction.Receipt;
     public HealingSpellDefinition? Spell => _action?.Spell;
@@ -118,15 +124,15 @@ public sealed class BattleSceneState
         ? Action.Prepared.GetActor(OffensiveDisplayed).IsAlly ? OffensiveDisplayed : null : Laser is not null
         ? HasReaction && LaserTargetsVisible && Action.Prepared.GetActor(Reaction.Target).IsAlly ? Reaction.Target : null : Item is not null || Spell is not null || FriendlySupport
         ? Action.Prepared.GetActor(RecoveryDisplayed).IsAlly ? RecoveryDisplayed : null
-        : Action.Prepared.GetActor(Actor).IsAlly ? Actor : Target;
+        : Action.Prepared.GetActor(Actor).IsAlly ? Actor : PhysicalDefender;
     private bool LaserTargetsVisible => Phase is BattleScenePhase.TargetEnter or BattleScenePhase.Reaction or
         BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage;
     public ActorRef? DisplayedEnemy => IsAfterTurnNotice || IsFieldDeath ? null : OwnSideAttack
         ? !Action.Prepared.GetActor(OffensiveDisplayed).IsAlly ? OffensiveDisplayed : null : Item is not null || Spell is not null || FriendlySupport
         ? !Action.Prepared.GetActor(RecoveryDisplayed).IsAlly ? RecoveryDisplayed : null
         : Laser is not null ? HasReaction && LaserTargetsVisible && !Action.Prepared.GetActor(Reaction.Target).IsAlly ? Reaction.Target : Action.Actor
-        : IsCurseRecoil ? Action.Reactions[ReactionIndex - 1].Target
-        : AbsorbsMp ? Action.Reactions[0].Target : Action.Prepared.GetActor(Actor).IsAlly ? Target : Actor;
+        : SupportSpell?.AbsorbsMp == true ? Action.Reactions[0].Target
+        : Action.Prepared.GetActor(Actor).IsAlly ? PhysicalDefender : Actor;
     public bool IsCutoff => HasReaction && Reaction.CutoffDamage is not null;
     public bool Critical => HasReaction && Reaction.Critical;
     public bool SpecialPhysicalAnimation => HasReaction && Reaction.SpecialAnimation;
@@ -319,7 +325,7 @@ internal static class BattleSceneContinuation
                 motion = Array.AsReadOnly(playback.Motion.Select(offset => new BattleSceneOffset(offset.X, offset.Y)).ToArray());
                 next = BattleScenePhase.Reaction;
                 break;
-            case BattleScenePhase.Reaction when scene.AbsorbsMp && index == 0:
+            case BattleScenePhase.Reaction when scene.MpDrainDebit:
                 index++;
                 next = BattleScenePhase.TargetEnter;
                 break;
@@ -390,7 +396,7 @@ internal static class BattleSceneContinuation
                 {
                     index++;
                     next = scene.EquipmentItem is not null && scene.FriendlySupport ? BattleScenePhase.TargetExit :
-                        scene.Action.Reactions[index].Kind == BattleReactionKind.CurseRecoil ||
+                        scene.Action.Reactions[index].Kind is BattleReactionKind.CurseRecoil or BattleReactionKind.Resource ||
                         scene.Laser is not null || scene.AttackSpell is not null || scene.SupportSpell is not null
                             ? BattleScenePhase.TargetEnter : BattleScenePhase.ActionMessage;
                     break;

@@ -33,15 +33,16 @@ public sealed record SupportSpellDefinition(SpellRef Spell, byte MpCost, byte Mi
         ? (5 + (target.Definition.Resistance >> 14), (ushort)(target.Status | MuddleRules.Mask))
         : (MuddleRules.Confused(target.Status) ? 8 : 5, (ushort)(target.Status | MuddleRules.CounterMask));
 
-    internal static BattleReaction[] MpTransfer(BattleActorState caster, BattleActorState target, int roll)
+    internal static BattleReaction[] MpTransfer(BattleActorState caster, BattleActorState target, int roll, string action = "item-use")
     {
         int drained = Math.Min(3 + roll, target.Mp);
+        byte casterMp = caster.Actor == target.Actor ? (byte)(caster.Mp - drained) : caster.Mp;
         return
         [
-            new(caster.Actor, target.Actor, "item-use", BattleReactionKind.Resource,
+            new(caster.Actor, target.Actor, action, BattleReactionKind.Resource,
                 target.Hp, target.Hp, target.Mp, (byte)(target.Mp - drained), Amount: drained),
-            new(caster.Actor, caster.Actor, "item-use", BattleReactionKind.Resource,
-                caster.Hp, caster.Hp, caster.Mp, (byte)Math.Min(caster.MaxMp, caster.Mp + drained), Amount: drained),
+            new(caster.Actor, caster.Actor, action, BattleReactionKind.Resource,
+                caster.Hp, caster.Hp, casterMp, (byte)Math.Min(caster.MaxMp, casterMp + drained), Amount: drained),
         ];
     }
 

@@ -779,6 +779,7 @@ internal static partial class GameText
         ["battle.scene.attack-expired"] = 1,
         ["battle.scene.item-damaged"] = 1,
         ["battle.scene.mp-absorbed"] = 2,
+        ["battle.scene.mp-drained"] = 2,
         ["battle.scene.item-destroyed"] = 1,
         ["battle.inspect.status.attack"] = 0,
         ["shop.repair-owner"] = 0,
