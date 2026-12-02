@@ -237,10 +237,14 @@ be the discarded slot. Option0 callers retain their current full-pack result.
 
 Small behavior cases: first available joined reserve/dead member; all full; cancellation/No
 stays in selection; unsellable and equipped cursed refusal; unequipped cursed eligibility;
-rare removal enters deals and loops even with new space; eventual non-rare removal/grant;
+rare removal enters deals and loops even with new space; non-rare removal/grant when an
+acceptable non-rare choice exists; only rare items discardable → rare enters deals → space is
+free but no grant or story resumption, including after all remaining slots become empty;
 stale selection cannot duplicate receipt; message acknowledgement resumes exactly once.
-Only protected choices may legitimately keep the source service waiting. Do not invent an
-escape that completes the reward. Saving mid-service remains unavailable; settled inventory,
+Protected/rare-only choices, or no remaining selectable non-rare item, can keep the service
+waiting indefinitely. Freed capacity is not rescanned after a rare discard. Do not require
+eventual success or invent a cancellation exit that completes the reward. Saving mid-service
+remains unavailable; settled inventory,
 deals and flags use existing persistence. Native risk is real selector/confirmation input and
 locked scene resumption, tested once on a small authored legal scenario, without original media.
 
