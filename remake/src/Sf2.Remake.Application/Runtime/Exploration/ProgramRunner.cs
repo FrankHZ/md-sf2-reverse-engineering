@@ -373,6 +373,11 @@ internal static class ProgramRunner
                         int leaderSlot = Entity(current, follow.Leader).Slot;
                         active = new ActiveExploration(current.Exploration!.WithFollower(FollowerMotion.Install(Entity(current, follow.Entity), leaderSlot, follow.OffsetX, follow.OffsetY))); break;
                     case SetTextCursor text: story = story.Copy(story.Cursor, textCursor: text.Text); break;
+                    case RandomTextCursor randomText:
+                        var textParty = current.Exploration!.Party;
+                        var textDraw = BattleRandom.NextMain(textParty.MainSeed, (ushort)randomText.Count);
+                        active = new ActiveExploration(current.Exploration.WithParty(textParty.WithSeeds(textDraw.After, textParty.ThinkingSeed)));
+                        story = story.Copy(story.Cursor, textCursor: checked(randomText.First + textDraw.Value)); break;
                     case SetDialogueSpeaker speaker: story = story.Copy(story.Cursor, speaker: speaker.Entity, clearSpeaker: speaker.Entity is null); break;
                     case SetPlaneAutoscroll scroll:
                         story = story.Copy(story.Cursor, logicalView: ExplorationViewRunner.Autoscroll(
@@ -450,6 +455,9 @@ internal static class ProgramRunner
                             definition.Exploration!.PartyFlags ?? throw new BattleRuleException("tactical-base-membership", "world.partyFlags", true),
                             headquarters, token.Value));
                         story = current.Story.Copy(cursor, new EntitySetSpriteWait(token)); break;
+                    case InitializeNazcaCrew:
+                        active = new ActiveExploration(NazcaCrew.Initialize(current.Exploration!, story.Flags,
+                            definition.Exploration!.PartyFlags, cursor)); break;
                     case LoadSceneEntities load:
                         CaravanRuntime.RequireOrdinaryMapOperation(current.Exploration!);
                         active = new ActiveExploration(SceneEntities.Reload(current.Exploration!, load, story.Flags, token.Value, new ProgramPopulationSource(cursor)));
