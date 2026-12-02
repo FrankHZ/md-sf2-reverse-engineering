@@ -100,6 +100,12 @@ internal static class ProgramRunner
                     }
                     current = MapEventDispatcher.Finish(current, observations, fieldMoveToken);
                     if (current.Story.Wait is not null) continue;
+                    if (current.Story.Display is { Special: { } specialDisplay } heldDisplay)
+                    {
+                        if (!specialDisplay.Restored(current.Story.SimulationTick))
+                            throw new BattleRuleException("field-special-palette-active", "story.display", true);
+                        current = current.WithStory(current.Story.Copy(null, display: heldDisplay with { Special = null }));
+                    }
                     if (current.Story.Display is { } display &&
                         (display.Scene is not null || display.Visibility != FullFadeVisibility.BaseRestored || display.Current != display.Base))
                         throw new BattleRuleException("field-display-not-visible", "story.display", true);
@@ -252,6 +258,10 @@ internal static class ProgramRunner
                                 { Message = $"{rules.SourceStory.Identity}: {source.GetType().Name} at {cursor.Program}:{cursor.Instruction}; {failed.Failure.Message}" } });
                         }
                         break;
+                    case ReplaceSpecialPalette special:
+                        story = ScenePaletteRunner.ReplaceSpecial(definition, current, special.Entity, special.Colors, special.Return); break;
+                    case RestoreSpecialPalette restoreSpecial:
+                        story = ScenePaletteRunner.ReplaceSpecial(definition, current, restoreSpecial.Entity, null, false); break;
                     case ScenePaletteOperation palette:
                         story = ScenePaletteRunner.Begin(definition, current, palette, token); break;
                     case EndScene:
@@ -647,10 +657,17 @@ internal static class ProgramRunner
                     case SetEntityPriority priority:
                         active = EditEntity(current, priority.Entity, entity => entity with { Priority = priority.Value }); break;
                     case SetEntityLayer layer:
-                        if (layer.Layer is not (0 or 16))
+                        var layerActor = Entity(current, layer.Entity);
+                        if (layer.Layer is not (0 or 16) && (layerActor.Sprite != 253 ||
+                            definition.Exploration!.Visuals?.Sprites.GetValueOrDefault(253)?.Composite is null))
                             throw new BattleRuleException("entity-layer", "program.layer", true);
                         active = EditEntity(current, layer.Entity, entity => entity with
                             { Motion = entity.Motion with { Layer = layer.Layer } }); break;
+                    case AdjustSpecialEntityLayer change:
+                        _ = ScenePaletteRunner.SpecialResource(definition, current, change.Entity);
+                        if (change.Delta is not (-1 or 1)) throw new BattleRuleException("special-layer-delta", "program.delta", true);
+                        active = EditEntity(current, change.Entity, entity => entity with
+                            { Motion = entity.Motion with { Layer = unchecked((byte)(entity.Motion.Layer + change.Delta)) } }); break;
                     case SetMapEntityAnimation animation:
                         active = EditEntity(current, animation.Entity, entity => entity with
                             { Motion = entity.Motion with { AnimationCounter = animation.Counter } }); break;

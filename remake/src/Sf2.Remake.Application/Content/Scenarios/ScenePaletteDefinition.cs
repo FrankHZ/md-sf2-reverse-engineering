@@ -29,3 +29,6 @@ public abstract record ScenePaletteOperation : StoryInstruction;
 public sealed record FadeScenePalette(int Banks, IReadOnlyList<int> Offsets, int Period) : ScenePaletteOperation;
 public sealed record PulseScenePalette(int Bank, IReadOnlyList<ushort> Colors, int Ticks) : ScenePaletteOperation;
 public sealed record EndScene : StoryInstruction;
+// A replacement of the sixteen indexed colors belonging to the special actor only.
+public sealed record ReplaceSpecialPalette(EntityRef Entity, IReadOnlyList<ushort> Colors, bool Return) : StoryInstruction;
+public sealed record RestoreSpecialPalette(EntityRef Entity) : StoryInstruction;

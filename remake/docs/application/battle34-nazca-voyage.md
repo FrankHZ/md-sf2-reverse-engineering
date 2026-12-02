@@ -569,18 +569,61 @@ their actual engine actions across loop wrap. Do not add tests of the compiler i
 
 ### M3 — special ship layer, palette and projection survive scene changes
 
-Minimum ownership: new `Game/Exploration/NazcaShipProjection.cs` and
-`Game/Exploration/ExplorationPresentation.cs` (extract the touched responsibility; this owner
-is already large), `Game/Exploration/ExplorationPresentation.Palette.cs` if needed,
-`App/Content/Scenarios/StoryProgram.cs`, `ExplorationDefinition.cs` and
-`ScenePaletteDefinition.cs` in that scenarios directory, `App/Runtime/Exploration/ProgramRunner.cs`,
-`SceneEntities.cs`, `ScenePaletteRunner.cs` in that runtime directory,
-`Content/Scenarios/ExplorationAssetReader.cs`, `ExplorationContentReader.cs` and
-`ScenePaletteReader.cs`, `src/sf2tool/remake_exploration_scene.py`,
-`src/sf2tool/remake_exploration_visuals.py`, and new `Tests/NazcaShipPresentationTests.cs`.
-Confirm the minimal subset after independent design review; avoid gratuitous changes to allocation
-or persistence. A small projection value object may live in Application only if needed to make
-the actual state-to-projection behavior testable; do not create a parallel actor model.
+Current mechanism: authored sprite253 uses an explicitly indexed `composite` resource with
+eighteen bounded rectangles, divided into two groups of nine. It has no ordinary `directions`
+sheet. The first group subtracts the unsigned layer from Y; the second subtracts it from X and
+is hidden on even logical service parity. Geometry and palette indices are data; the existing
+actor, physical47/alias128 allocation, motion, camera, declaration reset and sprite-ready
+acknowledgement remain authoritative. Ordinary actors retain layer0/16 admission. Sprite251
+can use the existing48px battle-style shape; this does not bind its original private resource.
+
+`entity-layer` accepts a byte for the admitted composite actor; `adjust-special-layer` accepts
+only delta−1/+1 and wraps that byte. `special-palette` selects sixteen indexed colors and a
+`return` boolean; `restore-special-palette` requests the resource's base colors with return
+disabled. Both continue their caller immediately. `ExplorationDisplay.Special` owns the
+transition independently of terrain and RGB remaps. Replacement snapshots current colors;
+the established32-service component interpolation applies, and return=true exchanges the
+target/copy roles every32 services until superseded. Return=false stays at its selected target.
+Scene-map loading preserves this bank; ordinary rebuilding and scene termination release it.
+Same-body ordinary field return requires explicit base restoration to settle first, then drops
+this transient state. A queued ordinary Rebuild instead consumes the bank with the actual map
+replacement, before destination initialization; its admission checks that pure replacement's
+state, without exempting preserved visits or changing unrelated display checks. There is no new
+save field or actor model.
+
+The timing/parity facts consume the already pinned `c834c652b6862bc5679fd7f69a38a7093206efc6`
+procedural symbols `UpdateFadingPalette`, `UpdateBasePalettesAndBackupCurrent` and
+`specialSpriteUpdate_Exploration`; the narrow inspection read12,484 bytes across those two
+source files. No original geometry, palette words or image payload was used. Low timer byte1
+is not cleared by the exchange, so a single automatic return would be incomplete. Logical
+services here are not evidence of hardware frames or DMA completion.
+
+Managed reproduction: run `dotnet test` on `remake/tests/Sf2.Remake.Engine.Tests` in Release
+with filter `FullyQualifiedName~NazcaShipPresentationTests`, under the locked workflow.
+Eight new actual authored-reader/session cases cover declaration, byte wrap, the shared
+state-to-projection function, palette slot identity/replacement/return across a scene map,
+restoration and field input, queued Rebuild/arrival/on-load release, normal layer admission,
+and existing motion/camera/sprite refresh.
+Fourteen affected existing palette/shared-graphics cases passed. Nonblocking palette commands
+advance the caller immediately; scene continuity preserves actor identity and retained resources,
+not frozen animation counters or RNG object identity. Corrections used the affected cases and
+retain their original failure evidence for independent review.
+
+The adapter uses the same finite projection, one indexed texture updated in place, and existing
+presentation/resource observations. Ordinary sprite preparation was extracted into
+`ExplorationPresentation.Sprites.cs`; preheat, sprite-ready preparation and drawing all accept
+the composite. Local Release engine compilation passed. Actual adapter compilation remains an
+exact-head hosted gate: this slice has no verified local Godot package lease. Godot/native was
+not run. Actual rendered geometry, palette/camera completion and ordinary native input/Quit,
+original253/251 resource bindings, chapter helper lowering and the complete voyage remain
+**Unknown** or subsequent C1/C2 work; managed checks do not close the M3 adapter observation.
+
+Current ownership: `Game/Exploration/NazcaShipProjection.cs` and the presentation's main,
+Sprites and Palette partials; Application scenario definitions and existing ProgramRunner,
+ScenePaletteRunner and MapTransfer; Content's asset, instruction and palette readers; and
+`Tests/NazcaShipPresentationTests.cs`. Allocation and persistence remain unchanged. The small
+Application projection value is consumed by the actual adapter, not a parallel actor model.
+Later C1/C2 source lowering and private resource binding remain separately scoped work.
 
 Admit253's finite special geometry and its palette resource explicitly. Reuse physical47/alias128,
 existing motion/camera and presentation clocks. The layer is an unsigned offset, not a height
