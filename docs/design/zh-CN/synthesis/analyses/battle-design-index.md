@@ -22,8 +22,8 @@
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
 | **限定样例 / 算例** | 2 | `01`、`02` | 定性样例（`01`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 25 | `05`–`29` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md)、[Battle21–23](battle21-23-interest.md)、[Battle24–26](battle24-26-interest.md) 与 [Battle27–29](battle27-29-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
-| **仅原版研究** | 16 | `00`、`30`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **轻量分析** | 28 | `05`–`32` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md)、[Battle21–23](battle21-23-interest.md)、[Battle24–26](battle24-26-interest.md)、[Battle27–29](battle27-29-interest.md) 与 [Battle30–32](battle30-32-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
+| **仅原版研究** | 13 | `00`、`33`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -66,16 +66,16 @@
 
 ## 首次 Pacalon 之后的后期战役（`27`–`43`）
 
-以下各槽位均已有英文原版静态研究，其中 27–29 另有双语 L2 兴趣点。
+以下各槽位均已有英文原版静态研究，其中 27–32 另有双语 L2 兴趣点。
 
 | 槽位 | 遭遇与地点 | 现有材料 | 原版研究来源（英文源） | 事实覆盖边界 |
 | --- | --- | --- | --- | --- |
 | `27` | Pacalon 以北（`Map74`） | [轻量分析](battle27-29-interest.md#battle27-对比-battle26) | [Battle27 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) | Wyvern 吐息、Map74 独立战区与 Lizardman 首领清场。 |
 | `28` | Pangoat 山谷大桥（`Map47`） | [轻量分析](battle27-29-interest.md#battle28-对比-battle27) | [Battle28 大桥战（英文源）](../../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md) | 大桥独立入战、救援演出与 Wizard 首领清场。 |
 | `29` | Mitula 神殿外部（`Map0`） | [轻量分析](battle27-29-interest.md#battle29-对比-battle28) | [Battle29 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) | 开场祭司揭示身份、Dark Knight 首领清场与 Master Monk 支援。 |
-| `30` | Mitula 神殿内部：Zalbard（`Map1`） | 仅原版研究 | [Battle30 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | 尚无 L2 分析。 |
-| `31` | 雨后 Pacalon 城镇（`Map2`） | 仅原版研究 | [Battle31 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | 尚无 L2 分析。 |
-| `32` | 通往 Moun：贾罗叛离（`Map74`，复用 `27` 地形） | 仅原版研究 | [Battle32 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | 重制版已有有限自编版贾罗阵营转换/入队机制子集（见[特殊机制设计（英文源）](../../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)）；尚无 L2 分析。 |
+| `30` | Mitula 神殿内部：Zalbard（`Map1`） | [轻量分析](battle30-32-interest.md#battle30-对比-battle29) | [Battle30 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) | Zalbard 二动与 BOLT 2，以及隐藏 Harpy Queen 的出场边界。 |
+| `31` | 雨后 Pacalon 城镇（`Map2`） | [轻量分析](battle30-32-interest.md#battle31-对比-battle30) | [Battle31 开场（英文源）](../../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) | Devil Soldier 首领清场、新的冰系法术与 Frayja 的临时随行。 |
+| `32` | 通往 Moun：贾罗叛离（`Map74`，复用 `27` 地形） | [轻量分析](battle30-32-interest.md#battle32-对比-battle31) | [Battle32 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) | Bow Master 首领清场、Jaro 的区域倒戈与 Battle27 地形复用。 |
 | `33` | Moun 城门：Frayja（`Map31`） | 仅原版研究 | [Battle33 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | 尚无 L2 分析。 |
 | `34` | Nazca 飞船入口：Cameela（`Map55`） | 仅原版研究 | [Battle34 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | 尚无 L2 分析。 |
 | `35` | 前往 Roft（`Map76`） | 仅原版研究 | [Battle35 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) | 尚无 L2 分析。 |
