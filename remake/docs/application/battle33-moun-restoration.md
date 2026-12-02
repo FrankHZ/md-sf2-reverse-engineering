@@ -256,6 +256,13 @@ Total native launch-to-exit upper bound is268.159s. All native stderr logs were 
 memory remains **Unknown**; launcher-only Job peaks do not prove the3 GiB family bound.
 Keep all three failures, both non-game diagnostics and the prelaunch Python import-name error;
 no native success or further launch authorization is implied.
+The same Draft adds an opt-in owned mode to the existing hidden-desktop launcher: it creates the
+actual executable suspended through ctypes, lets the existing Job owner configure/verify the real
+creation handle, then resumes that creation thread. The prior default Popen/desktop callers retain
+their behavior. Two bounded non-game checks passed: normal default exit and owned pre-resume
+protection followed by stop-event cleanup (Job empty, process/thread/desktop closed). This does not
+prove the Godot chain; that native observation remains held. The rejected Popen desktop-attribute
+proposal was never implemented. Shared-tool changes retain their own planner/required-CI scope.
 Main-gate must resolve the remaining observation before B2 acceptance. Stable battle saves already
 carry actor MP through `BattleSaveWire`.
 
