@@ -22,8 +22,8 @@
 | --- | ---: | --- | --- |
 | **独立 L2 分析** | 2 | `03`、`04` | 完整双语 L2 遭遇分析（核心战术问题、压力结构、关键算例与有条件应对）。 |
 | **限定样例 / 算例** | 2 | `01`、`02` | 定性样例（`01`）或限定条件首次接敌算例（`02`），均带明确范围边界（`01`–`07` 另有[渡海前覆盖审计（英文源）](../../../synthesis/analyses/pre-voyage-battle-model-coverage.md)）。 |
-| **轻量分析** | 31 | `05`–`35` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md)、[Battle21–23](battle21-23-interest.md)、[Battle24–26](battle24-26-interest.md)、[Battle27–29](battle27-29-interest.md)、[Battle30–32](battle30-32-interest.md) 与 [Battle33–35](battle33-35-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
-| **仅原版研究** | 10 | `00`、`36`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
+| **轻量分析** | 34 | `05`–`38` | [Battle05–07](battle05-07-interest.md)、[Battle08–11](battle08-11-interest.md)、[Battle12–14](battle12-14-interest.md)、[Battle15–17](battle15-17-interest.md)、[Battle18–20](battle18-20-interest.md)、[Battle21–23](battle21-23-interest.md)、[Battle24–26](battle24-26-interest.md)、[Battle27–29](battle27-29-interest.md)、[Battle30–32](battle30-32-interest.md)、[Battle33–35](battle33-35-interest.md) 与 [Battle36–38](battle36-38-interest.md) 的双语兴趣点涵盖敌群变化、特殊敌人、地形与两档物理或法术威胁。 |
+| **仅原版研究** | 7 | `00`、`39`–`44` | 已有英文原版静态研究，尚无独立 L2 战术策划分析。 |
 | **合计** | **45** | `00`–`44` | 与原版 45 个战斗槽位完全一致。 |
 
 ## Grans 开篇（`01`–`07`）
@@ -79,9 +79,9 @@
 | `33` | Moun 城门：Frayja（`Map31`） | [轻量分析](battle33-35-interest.md#battle33-对比-battle32) | [Battle33 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) | Shaman 的物理吸魔与治疗、Frayja 强制出战及首领清场。 |
 | `34` | Nazca 飞船入口：Cameela（`Map55`） | [轻量分析](battle33-35-interest.md#battle34-对比-battle33) | [Battle34 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) | Cameela 二动、四只 Dragonewt 与战后强制发放 Sky Orb。 |
 | `35` | 前往 Roft（`Map76`） | [轻量分析](battle33-35-interest.md#battle35-对比-battle34) | [Battle35 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) | Bow Rider 首领清场、BLAZE 4 及五只由区域触发的 Mud Man。 |
-| `36` | 棱镜花（`Map53`） | 仅原版研究 | [Battle36 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) · [激光规则（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) | 重制版已有有界自编版棱镜激光机制子集（不含非 15 激活、边界输入与原版音画时序，见[特殊机制设计（英文源）](../../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)）；尚无 L2 分析。 |
-| `37` | Red Baron（`Map77`） | 仅原版研究 | [Battle37 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) | 尚无 L2 分析。 |
-| `38` | 重返 Grans：Geshp 与 Burst Rocks（`Map66`） | 仅原版研究 | [Battle38 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) · [自爆石（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) | 尚无 L2 分析。 |
+| `36` | 棱镜花（`Map53`） | [轻量分析](battle36-38-interest.md#battle36-对比-battle35) | [Battle36 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) · [激光规则（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) | 棱镜花固定射线可误伤双方，击倒 Executioner 可清场。重制版已有有界自编版棱镜激光机制子集（不含非 15 激活、边界输入与原版音画时序，见[特殊机制设计（英文源）](../../../../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)）。 |
+| `37` | Red Baron（`Map77`） | [轻量分析](battle36-38-interest.md#battle37-对比-battle36) | [Battle37 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) | Red Baron 二动、首领清场，以及独立的 Lemon 剧情和招募。 |
+| `38` | 重返 Grans：Geshp 与 Burst Rocks（`Map66`） | [轻量分析](battle36-38-interest.md#battle38-对比-battle37) | [Battle38 开场（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) · [自爆石（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) | 区域触发的自爆石、条件连爆与 Geshp 的 FREEZE 4。 |
 | `39` | 古代神殿进路：Hydra（`Map66`） | 仅原版研究 | [Battle39 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) | 尚无 L2 分析。 |
 | `40` | Odd Eye（`Map54`） | 仅原版研究 | [Battle40 开场（英文源）](../../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) | 尚无 L2 分析。 |
 | `41` | 古代之塔登顶（`Map56`） | 仅原版研究 | [Battle41 开场与控制（英文源）](../../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) | 尚无 L2 分析。 |
