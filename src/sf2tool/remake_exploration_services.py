@@ -49,6 +49,43 @@ def raw_display_text():
     }
 
 
+def direct_prompt(compiler, relative, symbol, source, rows, index):
+    """Keep admitted d0-returning callers separate from the F89-writing script macro."""
+    def location(target):
+        return {"program": target.lower().replace("_", "-"), "instruction": 0}
+
+    if (relative == "disasm/data/maps/entries/map31/mapsetups/s2_entityevents_830.asm"
+            and symbol == "Map31_33E_EntityEvent4"):
+        if index != 2 or [(r["opcode"], _tokens(r["operandText"])) for r in rows] != [
+            ("txt", ["2040"]), ("jsr", ["j_YesNoPrompt"]), ("btst", ["#0", "d0"]),
+            ("bne.s", ["byte_5D508"]), ("txt", ["2041"]), ("bra.s", ["return_5D50C"]),
+        ]:
+            raise ValueError("Moun girl direct Yes/No caller changed")
+        # This source helper returns only Yes=0 or No/Cancel=-1, so bit0 selects No.
+        index += 1
+    elif index < len(rows) and (rows[index]["opcode"], rows[index]["operandText"]) == (
+        "tst.w", "d0"
+    ):
+        index += 1
+    if index < len(rows) and rows[index]["opcode"] in ("bne.s", "bne.w"):
+        return [{"op": "prompt-yes-no",
+                 "noTarget": location(compiler.compile(rows[index]["operandText"]))}], index + 1
+    tail = rows[index:index + 3]
+    if ([r["opcode"] for r in tail] != ["clsTxt", "tst.w", "bne.s"]
+            or tail[1]["operandText"] != "d0"):
+        raise ValueError("direct Yes/No caller is not admitted")
+    declined = symbol + "-declined"
+    compiler.programs[declined] = {
+        "id": location(declined)["program"], "source": source, "entitiesRunning": False,
+        "instructions": [
+            {"op": "close-text"},
+            {"op": "jump", "target": location(compiler.compile(tail[2]["operandText"]))},
+        ],
+    }
+    return [{"op": "prompt-yes-no", "noTarget": location(declined)},
+            {"op": "close-text"}], index + 3
+
+
 def description_service(op, args, registers):
     if op == "clr.w" and args == ["((DIALOGUE_NAME_INDEX_1-$1000000)).w"]:
         registers["nameMember"] = 0

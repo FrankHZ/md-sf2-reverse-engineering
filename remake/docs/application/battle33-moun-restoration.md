@@ -78,7 +78,7 @@ The first lowering pass produced 54 entries / 73,934 compact bytes, **including 
 failure**, not a publishable program set. `Map31_33E_EntityEvent4` rejects its direct Yes/No
 caller. Remaining native seams are `joinBatParty`, `csub_4D078`'s removed-member notification,
 `sub_5D73E`'s explicit portrait and the Arm's `ReceiveMandatoryItem` caller/branch shape.
-Those are the retained audit results; the finite B3 picture and Arm consumers below describe
+Those are the retained audit results; the finite B3 picture, Arm and Girl consumers below describe
 their current supported boundaries. They do not constitute a new whole-chapter closure.
 A separate narrow pass included the four default/flag830 initialization roots omitted from
 the first root filter: nine resulting programs / eighteen instructions, no native-call.
@@ -307,7 +307,7 @@ need their actual base and F830 setups. Do not populate the surface immediately 
 | Weapon shop12 | Ordered Buster Sword, Great Sword, Javelin, Chrome Lance, Large Axe, Great Axe, Assault Shell, Great Shot, Guardian Staff, Indra Staff, Brass Knuckles, Iron Knuckles. Reuse actual equipment/stock definitions and existing shop service. |
 | Item shop27 | Healing Herb, Healing Seed, Healing Drop, Antidote, Fairy Powder, Angel Wing; existing purchase/inventory/cancel return. |
 | Church | Existing service at priest135 with real Save/record and dynamic Map31 anchor. Outcome returns must load the applicable F830 setup, not an empty fallback. |
-| Ordinary dialogue | Local2032–2042 and descriptions4165–4169; girl's2040 direct bit0 Yes/No branches to2041/2042. Existing compiler rejects this caller shape: add only the verified form. |
+| Ordinary dialogue | Local2032–2042 and descriptions4165–4169; girl's2040 direct bit0 Yes/No branches to2041/2042. The finite Girl caller below is lowered and has a synthetic ordinary-interaction consumer; actual town composition remains pending. |
 | Painter | First interaction sets832 before the scene; No loops until Yes, rather than exiting. Complete movement/dialogue2024–2029; later2030/2031 do not replay. On load832 relocates painter to `(30,6)` Left. |
 | Picture Search | At `(29,5)` with832: actual explicit portrait52, right side, unmirrored, wait180 and close. Source `sub_5D73E` is not sprite-derived portrait lookup. The explicit key/flags consumer and finite description lowering below are implemented; the actual painting asset binding and natural town reach remain pending. |
 | Arm reveal | Zone `(5,2)`, only834-clear: show137 at `(8,3)` Left with SLIDE_IN effect5, then set834 after return. |
@@ -501,6 +501,66 @@ was38.37 seconds, with824,512,512-byte peak and all process families reaped. No 
 content export, permanent producer-test system, asset read, catalog/selection change,
 Godot/native run or full suite is covered. Actual Arm graphics, original audio, natural
 chapter progression and item-menu presentation remain outside this finite consumer.
+
+### B3 finite Girl dialogue and ordinary return
+
+**Confirmed (static and synthetic engine consumer):** the existing direct-prompt responsibility
+now lives in `remake_exploration_services.direct_prompt`; the main compiler shrinks from999
+to970 physical lines. The helper preserves the admitted optional `tst.w d0`/`bne.s|w` and
+`clsTxt`/`tst.w d0`/`bne.s` forms, including the latter's separate declined close/jump.
+A one-time comparison against the accepted compiler used project-authored rows for both
+forms and produced identical programs, without reading additional original source.
+
+The only new bit-test admission is Map31 `s2_entityevents_830.asm:Map31_33E_EntityEvent4`:
+its complete local shape is2040, direct prompt, `btst #0,d0`, `bne.s byte_5D508`,2041,
+`bra.s return_5D50C`. A changed shape raises `Moun girl direct Yes/No caller changed`;
+other bit-test callers remain unsupported. The original helper's Yes0 and No/Cancel−1
+map to the existing `prompt-yes-no` No target. This does not emulate arbitrary registers,
+change F89, or add a runtime native fallback. Reader, choice work and entity-event cleanup
+are unchanged.
+
+At pin `c834c652b6862bc5679fd7f69a38a7093206efc6`, verify the registered source root's
+remote, HEAD and clean selected files, then use the existing read-only Python environment
+with the current checkout on `PYTHONPATH` and `upstream` set to that verified root:
+
+```python
+from sf2tool.remake_exploration_programs import OriginalPrograms
+
+compiler = OriginalPrograms(
+    {"resources": {"standaloneScriptPrograms": [], "initSourcePrograms": []}}, upstream
+)
+compiler.register_file("disasm/data/maps/entries/map31/mapsetups/s2_entityevents_830.asm")
+compiler.compile("Map31_33E_EntityEvent4")
+programs = sorted(compiler.programs.values(), key=lambda program: program["id"])
+```
+
+The single bounded run read only that file and `disasm/sf2enums.asm`:234,813 cumulative
+bytes, three programs /ten instructions, no native operation,1,729 output bytes,
+0.310 seconds and8,491,008-byte process-family peak. All targets close within the result.
+Normalized output equals `GirlPrograms` in `MounGirlDialogueTests`.
+
+The actual authored reader and `GameSession` consume those programs through ordinary
+`Interact`, with a synthetic entity132, text and optional portrait. Tests retain packed
+event flags1: face the player on entry and do not restore the earlier facing on return.
+They cover Yes, No and conditioned semantic Cancel, entry-held release, closing and return
+delay before2041/2042, unchanged F89/834/835 and carried actors, portrait/text close,
+caller clearing, restored entity services, repeated interaction and subsequent Move.
+Four companion cases retain or close the text window before either branch according to
+the two existing direct-prompt contracts. No physical controller B, actual Girl graphics,
+random-walk trajectory, live F830 setup composition or natural town route is claimed.
+
+After the bounded locked offline restore, run the preceding Release test command with:
+
+```text
+FullyQualifiedName~MounGirlDialogueTests|FullyQualifiedName~ChoiceIntentTests|FullyQualifiedName~MounArmSearchTests.RefusingReturnsControlWithoutChangingArmInventoryOrFlags
+```
+
+All14 cases (eight new, six existing) passed on the first SDK run. The initial direct Ruff
+check found one103-character line; the corrected check passed and the failure remains
+retained. No source closure was repeated. The15 authorized offline packages total176,869,174
+bytes and were compared directly to the read-only source. Cumulative SDK time was13.39
+seconds, peak810,037,248 bytes, and every process family was reaped. No aggregate suite,
+new environment, assets, catalog/selection change or Godot/native run is covered.
 
 ## Assets, text and resource plan
 
