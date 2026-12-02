@@ -538,7 +538,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 .ThenBy(entity => entity.Motion.Y).ThenBy(entity => entity.Slot))
             {
                 if (_blankSprites.Contains((world.Map, entity.Slot, entity.SpriteRequest))) continue;
-                if (entity.Sprite is { } sprite && _visuals.Sprites[sprite].Composite is { } composite)
+                if (entity.Sprite is { } compositeSpriteId && _visuals.Sprites[compositeSpriteId].Composite is { } composite)
                 { DrawShip(entity, composite, actorOrigin, pass++, actors, drawnActors); continue; }
                 bool? highPriority = view is null ? null : High(entity);
                 int actorPass = pass++;
