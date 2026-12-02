@@ -636,6 +636,9 @@ internal static class ExplorationContentReader
                     row.TryGetProperty("text", out _) ? Number(row, "text", 0, 65535) : null, narration, row.TryGetProperty("useItemReceipt", out _) && Boolean(row, "useItemReceipt"),
                     row.TryGetProperty("displayMemberName", out _) ? Number(row, "displayMemberName", 0, 29) : null,
                     row.TryGetProperty("useRemovedPartyMember", out _) && Boolean(row, "useRemovedPartyMember"));
+            case "open-service-portrait":
+                Object(row, opcode, "op", "portrait", "flags");
+                return new OpenServicePortrait(Number(row, "portrait", 0, 55), (byte)Number(row, "flags", 0, 255));
             case "open-portrait":
                 ObjectOptional(row, opcode, ["op", "entity", "flags"], "useEventSpeaker");
                 return new OpenPortrait(row.GetProperty("entity").ValueKind == JsonValueKind.Null ? null : new EntityRef(Id(row, "entity")),
