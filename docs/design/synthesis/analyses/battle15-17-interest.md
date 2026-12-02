@@ -57,25 +57,34 @@ The substitution list omits 15 and 16.
 Use living, active Bowie (`SDMN`), Sarah (`PRST`) and Jaha (`WARR`, if
 recruited). Each joins at Lv1. Assume they defer promotion, which becomes
 available at Lv20. Lv22–23 is legal in these classes and displayed level
-equals EXP effective level in every sample. Their equipment comes from the
-Bedoe weapon counter and is held fixed at both levels and across battles.
+equals EXP effective level in every sample. Hold equipment fixed between
+levels. Battle15 and Battle16 use the Bedoe loadout. Battle17 assumes a
+purchase at Hassan's early counter and shows the effect of keeping the
+Bedoe weapons. A party may reach the Kraken before visiting Hassan. A party
+that shops in Hassan before the Hall can bring those upgrades to Battle15.
 [Recruitment](../chapters/grans-opening/battle01-return-through-battle02.md) ·
 [Level caps](../../contracts/party/level-up.md) ·
+[Bedoe purchases](battle12-14-interest.md#two-legal-levels-and-ordinary-equipment) ·
 [Growth inputs](battle05-07-interest.md#calculate-the-displayed-stats-and-hits)
 
-| Ally | Bedoe weapon / ATT bonus | Other available equipment on the route |
+| Ally | Bedoe weapon / ATT bonus | Early Hassan upgrades / ATT bonus |
 | --- | --- | --- |
-| Bowie | Long Sword / +12 | The early Hassan counter also sells it. After the Panel/tree/Sword branch he can equip Achilles Sword (+19). |
-| Sarah | Bronze Rod / +8 | The early Hassan counter also sells it. Battle14's conditional Power Stick drop offers +15 ATT if received and equipped. |
-| Jaha | Hand Axe / +9 | Hassan's early counter sells Middle Axe (+13). |
+| Bowie | Long Sword / +12 | Steel Sword / +16 |
+| Sarah | Bronze Rod / +8 | Iron Rod / +12 or Power Stick / +15 |
+| Jaha | Middle Axe / +13 | Power Axe / +17 |
 
-Pinned SF2DISASM revision `c834c652b6862bc5679fd7f69a38a7093206efc6` supplies
-`map10/mapsetups/s2_entityevents.asm:Map10_EntityEvent9`,
-`map09/mapsetups/s2_entityevents.asm:Map9_EntityEvent5` and
-`shopinventories.asm` (indices 5 and 6), with `itemdefs.asm` records
-34–35, 59, 61, 87 and 89. Hassan's later stock (index 7) is on the merchant
-moved off-map at fresh entry before Battle18 completion. Actual purchases
-and equipped gear are **Unknown**.
+The early Hassan counter sells Power Stick. Battle14's conditional drop
+is another way to obtain it. Bowie can equip Achilles Sword (+19) after
+the Panel/tree/Sword branch. Actual purchases and equipped gear are
+**Unknown**.
+
+In pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`,
+`Map10_EntityEvent9` selects Bedoe (index 5) and `Map9_EntityEvent5`
+selects early Hassan (index 6). `GetShopInventoryAddress` uses zero-based
+indices, corresponding to the comments “Weapon shop 6” and “Weapon shop 7”
+in `shopinventories.asm`. `itemdefs.asm` supplies records 35–36, 59–61
+and 87–89. Hassan's later stock (index 7) is on the merchant moved off-map
+at fresh entry before Battle18 completion.
 [Hassan population and init](../../../research/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md#fresh-hassan-population-init-and-conditional-control) ·
 [Power Stick drop](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md#terminal-power-stick-victory-and-retreats)
 
@@ -153,8 +162,8 @@ the Hall.
 
 | Matchup | `L_ref` Lv14 | `L_grind` Lv22 |
 | --- | --- | --- |
-| Leg → Jaha | 25/30/24 · 12–14 damage · 2–3 hits | 34/38/34 · 4 damage · 9 hits |
-| Head → Jaha | 25/30/24 · 20–26 damage · 1–2 hits | 34/38/34 · 12–16 damage · 3 hits |
+| Leg → Jaha | 25/34/24 · 12–14 damage · 2–3 hits | 34/42/34 · 4 damage · 9 hits |
+| Head → Jaha | 25/34/24 · 20–26 damage · 1–2 hits | 34/42/34 · 12–16 damage · 3 hits |
 | Bowie → Head | 32/33/18 · 4 damage · 9 hits | 45/43/27 · 12–14 damage · 3 hits |
 
 **Inferred.** At Lv14 a high physical roll from the Head can fell Jaha in a
@@ -181,15 +190,20 @@ across the roster again.
 [Repeat selection](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#f517-and-actual-repeat-definition-selection) ·
 [Outcome](../../../research/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md#end-conditions-and-firstrepeated-outcome-returns)
 
+Battle17 uses the Steel Sword and Power Axe below. The Kraken Leg row holds Battle17 Jaha fixed to compare the enemies.
+
 | Matchup | `L_ref` Lv15 | `L_grind` Lv23 |
 | --- | --- | --- |
-| Battle16 Leg → Jaha | 26/31/25 · 11–13 damage · 2–3 hits | 35/39/36 · 2 damage · 18 hits |
-| Soulsower → Jaha | 26/31/25 · 14–18 damage · 2 hits | 35/39/36 · 7 damage · 5 hits |
-| Bowie → Soulsower | 34/34/19 · 2 damage · 14 hits | 47/44/28 · 10–12 damage · 3 hits |
+| Battle16 Leg → Jaha | 26/39/25 · 11–13 damage · 2–3 hits | 35/47/36 · 2 damage · 18 hits |
+| Soulsower → Jaha | 26/39/25 · 14–18 damage · 2 hits | 35/47/36 · 7 damage · 5 hits |
+| Bowie → Soulsower | 34/38/19 · 6 damage · 5 hits | 47/48/28 · 12–16 damage · 2–3 hits |
 
-**Inferred.** At Lv15, Bowie with the Long Sword barely passes the
-Soulsower's DEF. If the Sword branch was completed first and Bowie equips
-Achilles Sword, the same Lv15 single rises from 2 damage to 7–9 and the
-full-HP threshold falls from fourteen hits to 3–4. Actual branch order,
-the Soulsowers' first targets and the composition of any upgraded repeat
-are **Unknown**.
+**Inferred.** Ordinary Hassan purchases make the higher DEF easier to
+overcome. At Lv15/Lv23, keeping Bowie's Long Sword gives 2 / 10–12 damage
+and 14 / 3 hits. The Steel Sword in the table brings those thresholds to
+5 / 2–3 hits. Jaha's Middle Axe gives 3 / 9–11 damage and 9 / 3 hits.
+The Power Axe raises that to 7 / 13–15 damage and lowers the thresholds
+to 4 / 2–3 hits. If Bowie completes the Sword branch first and equips
+Achilles Sword, he deals 7–9 / 15–19 damage and needs 3–4 / 2 hits.
+Actual branch order, the Soulsowers' first targets and the composition of
+any upgraded repeat are **Unknown**.

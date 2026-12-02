@@ -105,9 +105,9 @@
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle08-11-interest.md",
       "sourceSha256": "bb6ec6d06487715d3385b9c67a3af6608ad6efbbbccbf62956eda89e19b4227b",
-      "mirrorSha256": "f5fcfc7ee2e2ed70491ce694de8737797a57c4862c770fc47e026bc86e895abb",
+      "mirrorSha256": "948598a99262745e3c42c9328e7520e52ae7abd45ed241c6769b474b05a2ff80",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-01"
+      "translatedDate": "2026-12-02"
     },
     {
       "source": "docs/design/synthesis/analyses/battle12-14-interest.md",
@@ -122,10 +122,10 @@
       "source": "docs/design/synthesis/analyses/battle15-17-interest.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle15-17-interest.md",
-      "sourceSha256": "8e40241e9d9bc494bec913410a03eee5c871600cda82e01a67ec474320103b37",
-      "mirrorSha256": "8963aefae5bf051a0b06292a0b035c2007d6bfe7859ffeb5d34b7f391fc7c9e3",
+      "sourceSha256": "c09828e8d462de09fb61e0cf4ea49bfae876c0a2309ff9be0b8f8975a91f5713",
+      "mirrorSha256": "139842a0ac5778bda6f2cd0a3cde8a9fe3d2d5282d23e7233223a48a34d989bb",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-01"
+      "translatedDate": "2026-12-02"
     },
     {
       "source": "docs/design/synthesis/chapters/eastern-parmecia/chapter-overview.md",
