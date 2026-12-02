@@ -1546,6 +1546,9 @@ msgstr "The attack bonus wears off for {0}."
 msgid "battle.scene.mp-absorbed"
 msgstr "{0} absorbed {1} MP."
 
+msgid "battle.scene.mp-drained"
+msgstr "{0} was drained of {1} MP."
+
 msgid "battle.scene.item-damaged"
 msgstr "{0} is damaged."
 

@@ -403,11 +403,14 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             return;
         }
 
-        Require(Inaction is null && Reactions.Count is > 0 and <= 6);
+        int maximumReactions = 6 + (BattleEquipment.Physical(actor)?.Critical.DrainsMp == true ? 4 : 0) +
+            (BattleEquipment.Physical(target)?.Critical.DrainsMp == true ? 2 : 0);
+        Require(Inaction is null && Reactions.Count > 0 && Reactions.Count <= maximumReactions);
         ushort actorHp = actor.Hp, targetHp = target.Hp;
+        byte actorMp = actor.Mp, targetMp = target.Mp;
         bool ineffective = before.Definition.TarosEffectiveness?.PrepareInitial(actor, target) ?? false;
         bool counter = false;
-        int strikes = 0, dropDraws = 0, recoilDraws = 0;
+        int strikes = 0, dropDraws = 0, recoilDraws = 0, drainDraws = 0;
         List<BattleEffect> facts = [];
         var inventory = before;
         for (int index = 0; index < Reactions.Count; index++)
@@ -419,7 +422,8 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 : strikes < (Side == OffensiveTargetSide.OwnSide ? 1 : 2) &&
                     reaction.Actor == actorRef && reaction.Target == targetRef));
             counter = reversed;
-            var attacker = reversed ? target : actor; var defender = reversed ? actor : target;
+            var attacker = (reversed ? target : actor).With(hp: reversed ? targetHp : actorHp, mp: reversed ? targetMp : actorMp);
+            var defender = (reversed ? actor : target).With(hp: reversed ? actorHp : targetHp, mp: reversed ? actorMp : targetMp);
             var profile = BattleEquipment.Physical(attacker) ?? throw new BattleRuleException("physical-definition", "actor.physical", true);
             bool inRange = reversed ? BattleRange.Contains(target.Position!, destination, profile.MinimumRange, profile.MaximumRange) :
                 Sf2PhysicalAction.InRange(actor, target, destination, profile);
@@ -490,6 +494,26 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                     critical is not null && critical.RandomRange == (reaction.SpecialAnimation ? 1 : profile.Critical.ChanceDenominator));
             }
             var recoilRolls = impact.Where(effect => effect.Kind == "rng-curse-recoil").ToArray();
+            byte attackerMp = attacker.Mp, defenderMp = defender.Mp;
+            var drainRolls = impact.Where(effect => effect.Kind == "rng-mp-absorb").ToArray();
+            bool drains = profile.Critical.DrainsMp && reaction.Kind != BattleReactionKind.Dodge &&
+                reaction.HpAfter > 0 && defenderMp > 0 &&
+                impact.Single(effect => effect.Kind == "rng-critical").RandomValue == 0;
+            Require(drainRolls.Length == (drains ? 1 : 0));
+            if (drains)
+            {
+                drainDraws++;
+                var roll = drainRolls[0];
+                Require(!reaction.Critical && roll.Actor == attacker.Actor && roll.Target == defender.Actor &&
+                    roll.RandomRange == 3 && roll.RandomValue is not null &&
+                    !impact.TakeWhile(effect => effect != roll).Any(effect => IsFollowUpDraw(effect) || effect.Kind == "rng-curse-recoil"));
+                var transfer = SupportSpellDefinition.MpTransfer(attacker.With(hp: attackerHp),
+                    defender.With(hp: reaction.HpAfter), roll.RandomValue!.Value, "physical-mp-drain");
+                Require(index + 2 < Reactions.Count && Reactions[index + 1] == transfer[0] && Reactions[index + 2] == transfer[1]);
+                index += 2;
+                defenderMp = transfer[0].MpAfter;
+                attackerMp = transfer[1].MpAfter;
+            }
             bool canRecoil = CurseRules.CanRecoil(attacker, reaction.Kind == BattleReactionKind.Dodge, reaction.HpAfter);
             Require(recoilRolls.Length == (canRecoil ? 1 : 0));
             if (canRecoil)
@@ -507,7 +531,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                         recoil.Amount == CurseRules.RecoilDamage(reaction.Amount)));
                     ushort after = (ushort)Math.Max(0, attackerHp - recoil.Amount);
                     Require(recoil == new BattleReaction(attacker.Actor, attacker.Actor, "curse-recoil",
-                        BattleReactionKind.CurseRecoil, attackerHp, after, attacker.Mp, attacker.Mp, Amount: recoil.Amount));
+                        BattleReactionKind.CurseRecoil, attackerHp, after, attackerMp, attackerMp, Amount: recoil.Amount));
                     Require(after > 0 || !impact.Any(IsFollowUpDraw));
                     attackerHp = after;
                     var recoilFact = new BattleEffect(recoil.Action, recoil.Actor, recoil.HpBefore, recoil.HpAfter, Target: recoil.Target);
@@ -517,6 +541,8 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             }
             (actorHp, targetHp) = self ? (attackerHp, attackerHp) :
                 reversed ? (reaction.HpAfter, attackerHp) : (attackerHp, reaction.HpAfter);
+            (actorMp, targetMp) = self ? (attackerMp, attackerMp) :
+                reversed ? (defenderMp, attackerMp) : (attackerMp, defenderMp);
 
             // Loot belongs to the opposing strike, after recoil and before the next strike.
             var lastDraw = ConstructionEffects.Take(cursor).LastOrDefault(effect =>
@@ -531,7 +557,8 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             dropDraws += dropped.Effects.Count(effect => effect.Kind == "rng-item-drop");
         }
         Require(ConstructionEffects.Count(effect => effect.Kind == "rng-item-drop") == dropDraws &&
-            ConstructionEffects.Count(effect => effect.Kind == "rng-curse-recoil") == recoilDraws);
+            ConstructionEffects.Count(effect => effect.Kind == "rng-curse-recoil") == recoilDraws &&
+            ConstructionEffects.Count(effect => effect.Kind == "rng-mp-absorb") == drainDraws);
         foreach (var reaction in Reactions) BattleOffense.RequireDeathAccounting(before, reaction);
         var goldKill = Reactions.SingleOrDefault(r => BattleOffense.PaysGold(before, r));
         if (goldKill is not null && before.Gold is null)

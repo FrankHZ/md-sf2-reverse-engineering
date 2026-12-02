@@ -10,8 +10,9 @@
 **High:** opening Moun couples a forced party replacement, a new physical attack effect,
 two population profiles, optional persistent interactions and saved return destinations.
 The Phase A preflight defines the chapter boundary; its static findings are not natural-play
-evidence or permission to select a package. B1 now implements the forced-party mechanism below.
-Physical MP drain and full chapter composition remain unimplemented.
+evidence or permission to select a package. B1 implements forced-party participation. B2 implements
+physical MP drain through actual action admission and scene continuation; its controlled native
+observation has the limited acceptance recorded below. Full chapter composition remains unimplemented.
 
 The proposed player outcome is ordinary travel from Battle32's controllable Map74 through
 either real Moun entrance; the source battle/exploration admission branch; Frayja's actual
@@ -189,7 +190,7 @@ selection may choose level1 from an Aura2 book; the book is not an instruction t
 BOOST2's presence is not authorization to invent a new ordinary enemy tactic. Check actual
 chosen action, rank, MP and result; do not add spell-list strings as a substitute for behavior.
 
-Shaman physical magic drain is a specific missing effect. Source
+Shaman physical magic drain is a distinct physical effect. Source
 `battleactions/attack.asm` skips it after dodge or lethal damage; otherwise it follows ordinary
 damage/critical and precedes curse recoil and double/counter scheduling.
 `determinecriticalhit.asm` selects the drain ailment at probability1/4 without a damage bonus.
@@ -200,30 +201,97 @@ returns for an enemy actor, so the Shaman gains no status-effect EXP. Preserve s
 source-eligible EXP and progressive resources across double/counter reactions. This is not a
 learned SPOIT cast or a new AI choice.
 
-`PhysicalCriticalRule`, `PrivateBattleActionBindings` and the physical hit/reaction path have
-no drain branch. The existing support `MpTransfer` arithmetic can be reused/extracted narrowly,
-but its item-use action identity and complete cast path cannot replace physical ordering.
-`BattleActionResolution.ValidatePhysical`, called by actual action admission, currently allows
-at most six reactions, accepts only Damage/Dodge/Ineffective outside curse recoil, and requires
-unchanged MP. Appending two Resource reactions is therefore rejected before delivery. Include
-this owner in the prerequisite: admit each strike with its ordered damage/resource/recoil group,
-track both actors' progressive MP through second/counter strikes, and validate each resource
-transition without counting it as another strike. Preserve ordinary physical strictness; do not
-globally relax reaction kinds, counts or MP invariants to admit drain.
-Cover trigger/nontrigger, zero/low target MP, attacker cap, miss/lethal target, existing status,
-and repeated/counter strikes through actual action admission and reaction delivery, not direct
-validator tests. Bind the exact source prowess only after the behavior exists.
-`BattleSceneContinuation.AbsorbsMp` currently requires a support
-spell, and its paired-resource path assumes reactions0/1. Ordinary subsequent physical
-reactions otherwise restart at ActionMessage. Therefore adding two Domain resource reactions
-alone would not establish the correct physical continuation. Extend that finite continuation
-and the existing `BattleSceneView` result message without fabricating an item/spell cast or
-replaying a physical strike for each resource reaction. `AbsorbEffectView` is specifically an
-equipment SPOIT cast; the source physical ailment does not invoke that cast animation. Final
-scene/message/audio availability still needs the actual adapter, not static arithmetic alone.
-Observe one actually triggered physical drain through damage → both MP changes → drain message
-→ normal input, without duplicate strikes, a fabricated SPOIT cast or spell cost. Stable battle
-saves already carry actor MP through `BattleSaveWire`; this effect does not justify a new schema.
+**Implemented, behavior-confirmed:** `PhysicalCriticalRule.MagicDrain` binds exactly Shaman's
+`CRITICAL_MAGIC_DRAIN|DOUBLE_1IN32|COUNTER_1IN32` from `enemydefs.asm:SHAMAN`.
+Demon's different counter1/16 profile is not admitted by this finite addition. Both the private
+binding and authored reader consume the same rule. `Sf2PhysicalAction` reuses `MpTransfer`
+arithmetic with a physical-resource identity after the impact and before curse recoil; it carries
+both actors' current HP/MP into subsequent strikes. `BattleActionResolution` admits the exact
+ordered resource pair only for a successful surviving drain strike with target MP, checks the
+random draw and both clamped transitions, then continues recoil/strike admission. Ordinary
+physical reactions retain their MP invariant and six-reaction ceiling; only a drain-capable
+profile adds room for its paired resources. Resources never count as extra strikes.
+
+`Sf2BattleProgressionRule` keeps the ordered damage/kill contributions and adds five status EXP
+only for the eligible ally's drain debit, subject to the existing per-action cap and award rules.
+Recovery grants none; an enemy Shaman gains no status EXP. Resource quantities are not damage EXP.
+`BattleSceneContinuation` advances the actual pair at its current index, keeps the two combatants
+displayed during recovery/recoil, and starts another physical animation only for another strike.
+`BattleSceneView` uses the actor's absorb message for allies and the drained target's name/amount
+for enemies. No SPOIT selector, spell payment, item use, AI choice or save schema is introduced.
+
+`PhysicalMpDrainTests` exercises actual reader/session or source-default action admission and
+delivery for trigger/nontrigger, target MP zero/low, recovery cap, miss/lethal hit, existing status,
+curse ordering, double/counter progression, enemy rewards and usable subsequent input. Direct
+affected verification is `dotnet test tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj
+--no-restore --filter "FullyQualifiedName~PhysicalMpDrainTests|FullyQualifiedName~PhysicalCurseTests|FullyQualifiedName~EquipmentItemTests.IndraConstructsOrderedMpReactionsBeforeWearAndReturnsToControl"`
+from `remake/`, with the locked SDK/offline environment and isolated outputs. Release adapter
+compilation also passes. Initial local failures are retained: a nullable EXP assertion did not
+compile; test starts used an invalid status spelling, unsupported enemy/player control and an
+uncomposed last-enemy victory. Corrected tests use valid existing inputs/consumers, not broader
+production admission. The earlier counter1/16 draft binding was corrected to Shaman's exact profile.
+
+**Limited implementation acceptance; full native plan incomplete:** main-gate accepts the observed
+physical-drain behavior, subsequent usable input and protected Godot error-recovery boundary.
+The public authored `battle-mp-drain.json` is a controlled
+three-actor start with main seed11997748. Ordinary Confirm → Attack → raider target → Confirm
+produces one player strike, then an enemy counter: enemy HP60→53, player HP60→56, player MP10→5,
+enemy MP2→7, one target-name drain message and return to input. The actual session confirms this
+chain. The original full native plan requires the rendered `Swordsman was drained of 5 MP.` message,
+the ordered damage/resource updates, no SpellCost/SPOIT and a usable next menu, followed by ordinary Quit.
+This authored reader supplies no battle-scene sequences. The unframed physical animation phase
+defaults to1/60s; serial socket polling cannot guarantee observing it. Exact two logical animation
+visits remain covered by the finite session/continuation behavior check, not a native sample count.
+Native samples do not establish actual sprite animation or the contents of unsampled phases.
+Use the existing debug desktop/port against this same authored file; `hello` must match the
+published Debug assembly MVID, and `observe scene` supplies phase/token/resources/message.
+Normal `battle` inputs and the system-menu Quit confirmation own control and exit.
+
+The revised B2 native budget was five launches, each120 seconds, cumulative480 seconds, process
+family3 GiB, external evidence8 MiB with receipts128 KiB; dependency/build scratch is512 MiB.
+The first three failed before gameplay input. First, a caller selected1280×720 below the existing minimum
+and assumed hidden-desktop focus was false. Second, the native-PID Job membership step failed with
+Windows access-denied; its receipt cannot identify which Win32 subcall failed. A non-game correction
+then confirmed Job inheritance and immediate error cleanup for three processes using the queried
+actual Python image, without proving the Godot chain. The sole third native launch used that image
+and matched the unchanged adapter MVID, but IsProcessInJob succeeded with membership=false.
+No late assignment or gameplay input followed. TerminateJobObject succeeded immediately, but the
+held out-of-Job Godot process was only reaped by the110-second timeout cleanup: elapsed110.127s,
+error-to-exit108.555s, exit23, timedOut=true, cleanup clean. This fails immediate-error cleanup.
+The fourth directly created the registered engine in the limited Job before resume, matched
+creation/hello PID and MVID, and observed both damage reactions, MP debit/recovery and the exact
+target-name message. Its14 retained scene samples include player56HP/5MP and enemy53HP/7MP.
+The caller then failed because it sampled no ActionAnimation phases; this does not establish
+whether animations failed or polling missed them. Later next-menu/ordinary-Quit assertions were
+not reached. Stop-event cleanup took0.065s; actual exit1, no timeout, Job empty, root signaled,
+cleanup clean. The protected engine Job peak was307,400,704 bytes; elapsed5.271s.
+The fifth retained the same fixture, seed, nine published Debug files and assembly MVID, with
+only a new caller/output identity and the authorized sampling assertion correction. Both ordered
+damage results, the resource pair/target-name message and final player56HP/5MP and enemy53HP/7MP
+passed. Real subsequent Confirm opened the visible Main action menu; Back returned to Movement.
+The caller then failed on `observe audio`'s null result before opening the system menu. This
+authored start has no exploration definition or prepared audio: `GameRoot.MountSession` leaves
+`_audio` null and `ReadAudioObservationJson` serializes null. The caller incorrectly indexed it;
+ordinary Quit was not attempted. This is a missed nullable caller precondition, not evidence of
+an audio or physical-drain product failure. The failed caller and all prior receipts remain unchanged.
+Its actual exit was1 after stop-event cleanup, no timeout, Job empty/root signaled, cleanup clean,
+peak311,021,568 bytes, elapsed5.176s and error-to-exit0.096s. Ordinary exit0 remains unverified.
+Total native launch-to-exit upper bound is278.606s. All native stderr logs were empty. Full-family
+memory for the first three remains **Unknown**; their launcher-only peaks do not prove the bound.
+Keep all five failures, the non-game diagnostics and the prelaunch Python import-name error;
+no full native-plan success or further launch authorization is implied.
+The same Draft adds an opt-in owned mode to the existing hidden-desktop launcher: it creates the
+actual executable suspended through ctypes, lets the existing Job owner configure/verify the real
+creation handle, then resumes that creation thread. The prior default Popen/desktop callers retain
+their behavior. Two bounded non-game checks passed: normal default exit and owned pre-resume
+protection followed by stop-event cleanup (Job empty, process/thread/desktop closed). These checks
+do not replace native evidence. Main-gate accepts the actual Godot suspended-creation protection
+and error-recovery observations above; ordinary native Quit/exit0 and real sprite animation remain
+unverified. This does not establish every generic launcher path or a fix for
+[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577). The rejected Popen desktop-attribute
+proposal was never implemented. Shared-tool changes retain their own planner/required-CI scope.
+No sixth launch is required for this limited B2 acceptance. Stable battle saves already
+carry actor MP through `BattleSaveWire`.
 
 ## Moun's reachable exploration contract
 
@@ -270,7 +338,7 @@ add a redundant provenance flag or second actor authority. Existing13-active sav
 and ordinary battle entry trimming remain applicable. Forced Frayja participation must not
 discard carry when rebuilding party resources.
 
-The following identify the staged implementation owners. B1 uses row1; the other rows remain
+The following identify the staged implementation owners. B1 uses row1 and B2 uses row2; later rows remain
 **candidate write paths**, not granted implementation ownership. Recheck current accepted main
 and competing writers before each dispatch. Preserve source files below1,000 lines;
 `remake_exploration_programs.py` is already999 lines, so extract the touched finite lowering
@@ -280,7 +348,7 @@ parser, save format, asset cache or validation framework.
 | Order / responsibility | Exact candidate paths |
 | --- | --- |
 |1. Forced scene participation | `remake/src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs`; `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs`, `ExplorationState.cs` and `ExplorationTextRunner.cs`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs` and its narrow `ExplorationPartyInstructionReader.cs`; `remake/tests/Sf2.Remake.Engine.Tests/ForcedPartyParticipationTests.cs` |
-|2. Physical MP drain | `remake/src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs` for actual action admission; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalStrikeRules.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2PhysicalAction.cs`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs`; `remake/src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs`; `remake/game/src/Battles/BattleSceneView.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/PhysicalMpDrainTests.cs` |
+|2. Physical MP drain | `remake/src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs` for actual action admission; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalStrikeRules.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2PhysicalAction.cs`, `SupportSpellDefinition.cs` and `Sf2BattleProgressionRule.cs`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs` and `AuthoredScenarioPackageReader.cs`; `remake/src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs`; `remake/game/src/Battles/BattleSceneView.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/PhysicalMpDrainTests.cs` and `remake/content/authored/battle-mp-drain.json`; `remake/game/src/Localization/GameText.Keys.cs`, `remake/game/localization/en.po` and `zh_CN.po` |
 |3. Finite scene/lowering | New `src/sf2tool/remake_battle33_programs.py`; `src/sf2tool/remake_exploration_programs.py`; `remake/src/Sf2.Remake.Application/Content/Scenarios/CaravanServiceInstructions.cs` for explicit portrait flags, with the existing runner/reader paths above |
 |4. Encounter/assets/composition | `src/sf2tool/remake_exploration_battles.py` finite33 / `BATTLE_INSIDE_MOUN` registration; new `src/sf2tool/remake_battle33_content.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs`; `src/sf2tool/verification_engine_paths.py` exact producer/helper registration only |
 |5. Actual content consumers | New `remake/tests/Sf2.Remake.Engine.Tests/Battle33ContentTests.cs` and `Battle33RulesTests.cs` in the same directory; existing shared behavior assertions only when the prerequisite changes their behavior |
@@ -409,12 +477,18 @@ boundaries. Nothing in this preflight fixes, reattributes or washes those result
 ## Staging and next decision
 
 Phase A was accepted through [PR #2601](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2601).
-B1 supplies only the bounded forced-party mechanism and its actual behavior tests described
-above. Its committed planner and required CI accompany the Draft handoff. Task-local outputs
-and the released offline-dependency read lease are reported for main-gate independent review
-and cleanup after acceptance; there is no external run or native runtime consumer.
+B1 was accepted through [PR #2603](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2603).
+B2 supplies the physical-drain mechanism and controlled authored start above. Main-gate accepts
+the ordered damage/MP/message/final state, real next menu/Back/Movement and suspended protection
+with actual Godot error recovery. The original full native plan, including ordinary Quit/exit0,
+remains incomplete; real sprite animation is also unverified. All five failed runs (including
+the fifth exit1) and the exact process-budget uncertainty remain retained, without relabeling
+any receipt as passed. Integration still requires final required CI and independent main-gate review.
+Main-gate consumes task scratch, external receipts and the previous/current Debug
+assembly inventory, and owns cleanup of import-generated UID files and other runtime outputs.
+Neither prerequisite composes Battle33 or changes the selected package.
 
-Main-gate owns B1 integration and the next prerequisite's precise writer/path allocation,
-followed by the full Moun closure and bounded native plan. Asset availability,
+Main-gate owns B2 integration and any revised native authorization, followed by the full Moun
+closure and its precise writer/path allocation. Asset availability,
 final output sizes and the actual legal victory/navigation route must be established by their
 finite consumers before native launch. Phase A does not claim these future gates passed.

@@ -129,6 +129,7 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
             !SilenceRules.SupportedInBattle(target.Status, current.Definition.Poison))
             throw new BattleRuleException("physical-status", "actors.status", true);
         ushort actorHp = actor.Hp, targetHp = target.Hp;
+        byte actorMp = actor.Mp, targetMp = target.Mp;
         uint seed = current.MainSeed;
         var effects = new List<BattleEffect>();
         var reactions = new List<BattleReaction>();
@@ -206,8 +207,8 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
 
         (bool DoubleRolled, bool CounterRolled) Hit(string kind, bool counter)
         {
-            var attacker = counter ? target : actor;
-            var defender = counter ? actor : target;
+            var attacker = (counter ? target : actor).With(hp: counter ? targetHp : actorHp, mp: counter ? targetMp : actorMp);
+            var defender = (counter ? actor : target).With(hp: counter ? actorHp : targetHp, mp: counter ? actorMp : targetMp);
             var targetPosition = counter || self ? destination : target.Position!;
             ushort hp = counter ? actorHp : targetHp;
             var profile = BattleEquipment.Physical(attacker)!;
@@ -230,7 +231,7 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
                 ineffective: !counter && ineffective, silenceCritical: profile.Critical.InflictsSilence, poisonCritical: profile.Critical.InflictsPoison,
                 stunCritical: profile.Critical.InflictsStun, archerBonus: archerBonus,
                 gisarme: BattleEquipment.EquippedWeaponItem(attacker) == 109,
-                immuneToDesoul: (defender.Definition.Resistance >> 14 & 3) == 3);
+                immuneToDesoul: (defender.Definition.Resistance >> 14 & 3) == 3, drainCritical: profile.Critical.DrainsMp);
             int impactIndex = reactions.Count;
             reactions.Add(new(attacker.Actor, defender.Actor, kind,
                 strike.Dodged ? BattleReactionKind.Dodge : strike.Ineffective ? BattleReactionKind.Ineffective : BattleReactionKind.Damage,
@@ -245,6 +246,15 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
             effects.Add(new(kind, attacker.Actor, Target: defender.Actor));
             AddRolls(strike.Rolls, attacker.Actor, defender.Actor);
             ushort attackerHp = self ? strike.Hp : counter ? targetHp : actorHp;
+            byte attackerMp = attacker.Mp, defenderMp = defender.Mp;
+            if (strike.DrainsMp && defenderMp > 0)
+            {
+                var transfer = SupportSpellDefinition.MpTransfer(attacker.With(hp: attackerHp),
+                    defender.With(hp: strike.Hp), Roll("mp-absorb", 3, attacker.Actor, defender.Actor), "physical-mp-drain");
+                reactions.AddRange(transfer);
+                defenderMp = transfer[0].MpAfter;
+                attackerMp = transfer[1].MpAfter;
+            }
             BattleReaction? recoil = null;
             if (CurseRules.CanRecoil(attacker, strike.Dodged, strike.Hp) &&
                 Roll("curse-recoil", CurseRules.RecoilRange, attacker.Actor, defender.Actor) != 0)
@@ -252,7 +262,7 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
                 int damage = CurseRules.RecoilDamage(strike.DamageForRecoil);
                 ushort after = (ushort)Math.Max(0, attackerHp - damage);
                 recoil = new(attacker.Actor, attacker.Actor, "curse-recoil", BattleReactionKind.CurseRecoil,
-                    attackerHp, after, attacker.Mp, attacker.Mp, Amount: damage);
+                    attackerHp, after, attackerMp, attackerMp, Amount: damage);
                 reactions.Add(recoil);
                 attackerHp = after;
             }
@@ -271,6 +281,8 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
                 effects.Add(new(recoil.Action, recoil.Actor, recoil.HpBefore, recoil.HpAfter, Target: recoil.Target));
             (actorHp, targetHp) = self ? (attackerHp, attackerHp) :
                 counter ? (strike.Hp, attackerHp) : (attackerHp, strike.Hp);
+            (actorMp, targetMp) = self ? (attackerMp, attackerMp) :
+                counter ? (defenderMp, attackerMp) : (attackerMp, defenderMp);
             // WriteBattlesceneScript calls DropEnemyItem after each effect, before
             // second/counter dispatch and GiveExpAndGold. HP/status playback is later.
             var dropped = EnemyItemDropRules.Prepare(inventory.With(mainSeed: seed), attacker.Actor,
