@@ -49,10 +49,10 @@
       "source": "docs/design/synthesis/analyses/battle-growth-baseline.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-growth-baseline.md",
-      "sourceSha256": "1eeb8fbe603d7f5c8a028f2d5ba3b0aad7f71fe3a5be924277607b0f7ae5d2ac",
-      "mirrorSha256": "9bc56f51b4075ce783b03c15c29c6293140c8608ab52c28302f555ebac6f33ec",
+      "sourceSha256": "bc15807f4f682f26a246199e93aa49bf49b9f2fe0d381dde47980f7aab05bb9a",
+      "mirrorSha256": "bc992f53608388d558268c279a81da6dd1e397c23517375177422bcce8e59ce8",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-01"
+      "translatedDate": "2026-12-02"
     },
     {
       "source": "docs/design/synthesis/analyses/battle-interest-pilot.md",
