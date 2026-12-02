@@ -9,8 +9,9 @@
 
 **High:** encounter flags, temporary following, changed populations, battle outcomes and product
 saves cross content and session boundaries. Phase B implements the accepted bounded preflight
-on the Battle30 predecessor. The candidate is local and unselected; independent acceptance and
-formal pairing remain main-gate responsibilities. This work adds no original-runtime evidence.
+on the Battle30 predecessor. The accepted implementation is paired by the
+[publication below](#formal-selected-pair); independent publication acceptance and integration
+remain main-gate responsibilities. This work adds no original-runtime evidence.
 
 The player result starts in an actual, controllable rain-state Pacalon town/castle visit:
 actively speak to Frayja, complete the offer, leave the castle normally, play Battle31, and return
@@ -32,6 +33,86 @@ The isolated lane has sole ownership of those paths; there is no unmerged code d
 The accepted, unselected Battle30 package is a read-only predecessor. No selection, schema,
 general AI, player-slot or maintenance changes belong to this slice.
 
+## Formal selected pair
+
+[Issue #2595](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2595) follows the
+[Battle29 publication mechanism](battle29-mitula-exterior.md#formal-selected-pair). The
+[tracked selection](../content/metadata/selection.json) pairs `media/gameplay/battle31-v1` with
+`media/display-catalog/campaign-zh-cn-battle31-v1`; opening `hd-v1` and entry `witch-v1` retain
+their existing versions. The prepared canonical pair is a publication candidate until main-gate
+independently accepts and merges the selection change. Preparation does not switch accepted
+`main`, an already running host, a pinned launcher or an installed Windows package.
+
+The pair includes the accepted rain-return/Skreech, Battle30/Mitula/optional Taya and
+Battle31/Frayja implementations (#2579, #2585 and #2587). Their conditional populations, offers,
+services and legal results retain the implementation owners' evidence limits. Frayja follows
+without formal recruitment. Map2's reversible southern stop and Tristan's existing southern
+limit remain; rain-state Map78, Battle32, Jaro, Moun and formal Frayja recruitment are excluded.
+This is admitted chapter content through Battle31, not a newly observed natural whole route.
+
+**Confirmed:** all 197 gameplay members and the separate catalog match the accepted fresh
+Battle31 candidate's 198 members, 426,783,358 bytes, by direct file comparison. The 187 unchanged
+gameplay members reuse same-volume immutable canonical Battle29 files (309,295,861 logical
+bytes), including the retained historical Fairy Woods catalog. The changed world, nine added
+gameplay dependencies and selected catalog are independent regular files, totaling 117,487,497
+newly allocated payload bytes. This includes the full 102,490,375-byte world rewrite; it is not
+a measure of new story data. The logical publication is below 470 MiB and independent allocation
+below 150 MiB. Both new role trees contain only real directories and regular files; no new
+directory links or candidate-to-canonical hard links are introduced. The configured shared root
+is real; its existing media junction resolves to the registered canonical entity.
+
+**Confirmed:** all 12 Debug bindings and 224 Windows delivery inputs resolve inside canonical
+media; delivery inputs total 464,718,963 bytes. Relative to Battle29 there are nine added delivery
+keys; only the existing world and selected catalog change. The historical Fairy Woods catalog
+is retained outside the delivery mapping, as in #2553. The exact public projection contains
+2,930 data rows. All 2,509 predecessor texts and 211 names retain their values and order;
+the new catalog has 2,686 texts and 216 names. The Battle29 files, modification metadata and
+previous selection remain intact. The four-role dependency mapping and real readers establish
+the canonical path closure without moving or hiding the candidate used by the next worker.
+
+**Confirmed, published-input managed readback:** the actual `OpeningNewGameReader` admits 61
+maps and 32 encounters (including the separate Battle01 root); `DisplayCatalogReader` admits
+all 2,686 texts/216 names with zero diagnostics. `OpeningSaveJson.ReadRecord` and
+`SaveRecordRestore.Restore` consume the original Battle31 product slot1 and slot3 from the
+retained native chain. Battle slot1 restores to Battle31 player control with 15 living enemies,
+recaptures to exactly the original wire bytes, and completes ordinary Confirm → Stay → Confirm
+with control advancing from ally14 to ally0. Field slot3 recaptures to exactly the original v6
+wire bytes, moves South from (21,5) to (21,6), and returns ordinary input with following F82 and
+completion F531 retained and recruitment F22/F54 absent. Both source slots remain byte-identical.
+The single readback took 3.47 seconds and peaked at 1,091,751,936 process bytes.
+
+This check reused the three production DLLs whose identities match the original native launch
+receipts at `365d6f75`; their tracked production sources have no diff from this publication's
+accepted base. A small scratch-only reader references those DLLs without rebuilding the engine
+or adapter. Its first offline restore failed NU1100 for four .NET 8 targeting/host packages;
+118,185,045 bytes of the exact existing 8.0.27 cache were copied into task scratch, then locked
+offline restore and the reader build passed. The failure log remains retained. No dependency
+download, Godot/native launch, H3, screenshot, export or player-save access occurred. Managed
+readback does not replace the native chain or repair #2577's original `0xC0000005`: cause and
+stability remain **Unknown**. The older Battle30 cold-identity limit and observer errors, and
+Battle31's failed third observer attempt, remain recorded in their owners below.
+
+For a read-only repeat, load the checkout's private configuration and run
+`python -m sf2tool.remake_media_selection` and `python -m sf2tool.remake_media_metadata` (then
+`--public-check`) against the tracked pair. Use `package_arguments`/`remake_windows_package.inputs`
+to enumerate the four-role closure without exporting. Pass the resolved world, six opening inputs
+and main scene to `OpeningNewGameReader`, and the separate catalog bytes plus admitted definition
+to `DisplayCatalogReader.Read`. Decode the original slot envelopes with
+`OpeningSaveJson.ReadRecord(bytes, 1)` / `(bytes, 3)`; restore with the admitted definition and
+`RuleCompositions.Sf2()`. Recapture with `CaptureBattleSave` / `CaptureFieldSnapshot`, preserving
+each record's slot, sequence and timestamp for byte equality. The ordinary commands above own the
+next-action check; presentation completion uses the actual session tokens. Source slot1 is the
+unchanged copy of native entry's product battle publication; slot3 is native victory's field
+publication. Do not substitute controlled synthesized saves. The retained task readback harness
+and receipt supply exact local operands without publishing private content.
+
+Rollback changes both roles to `battle29-v1` / `campaign-zh-cn-battle29-v1` and restores or
+regenerates that pair's matching metadata. Those retained inputs do not support saves in the new
+shrine/Battle30–31 or rain-state areas; use a compatible earlier save. New canonical revisions
+are retained publication inputs pending main-gate acceptance, not disposable task scratch.
+Original rain/Battle30/Battle31 candidates, native slots and failures remain available for
+independent review and the next slice; this preparation authorizes no cleanup.
+
 ## B implementation and verification
 
 The engine reuses existing source programs, map population selection, battle admission/outcomes,
@@ -47,7 +128,7 @@ FREEZE ranks and mismatched packed books remain rejected. There is no BOOST2 AI 
 | Legal results | Implemented through existing outcomes, empty hooks and join0 wrapper | Finite leader cleanup, ordinary exhaustion, last-enemy poison suffix and simultaneous-loss rule. A terminal attack victory precedes the later poison suffix, as in the source. Native ordinary leader victory returns full control. |
 | Fixed retreat and church | Implemented: defeat/Egress/Wing return to Map36(40,5), Up; saved Map15 church remains independent | Finite real action payment, consumed Wing, defeat gold, field codec and next movement. Existing service/three-city evidence is reused. |
 | Layout, population and later travel | Retained real rain town/castle layouts, people, shops and church; southern Map2 boundary remains reversible | Native first returned move, field save/cold visit and southern boundary. Map78/Battle32 remain unsupported; no population deletion or forced save. |
-| English/Chinese content and guidance | Implemented:45 catalog texts,2 enemy names,6 modern keys and existing Pacalon save label | Source/token join, actual private reader and content-aware guidance tests. Native sample is Chinese1080p; prior language/viewport coverage is reused. Formal selection remains Battle29. |
+| English/Chinese content and guidance | Implemented:45 catalog texts,2 enemy names,6 modern keys and existing Pacalon save label | Source/token join, actual private reader and content-aware guidance tests. Native sample is Chinese1080p; prior language/viewport coverage is reused. The [paired publication](#formal-selected-pair) retains those limits. |
 
 **Confirmed, bounded preparation:** producer commit `365d6f75` made one pilot and one fresh
 candidate. Both have198 identical relative members, lengths and bytes. All192 unchanged predecessor
@@ -118,8 +199,8 @@ Run from the checkout root with the registered
 [private inputs](../../../docs/operations/local-private-inputs.md#selections). `$Python` denotes the
 existing locked interpreter, `$Battle30Predecessor` the retained accepted **unselected** Battle30
 candidate, and `$Task` an absolute, authorized task directory under this checkout's `local/`.
-These three operator-selected paths are inputs to the recipe; do not substitute the formally
-selected `battle29-v1` package for the predecessor. The original task directory was
+These three operator-selected paths are inputs to the recipe; do not substitute the retained
+`battle29-v1` package for the predecessor. The original task directory was
 `local/issue2583-implementation`. Require the pinned upstream and USA ROM identities in Source evidence;
 the maintained ROM check is included before extraction. Preserve existing outputs and failures:
 reproduction needs fresh destinations and the same budget/release agreement, not an overwrite.
@@ -234,15 +315,16 @@ Original ROM identity is the owners' USA SHA-256
 `9ADF662D09881F58EC37D174AB01E87A7FCFB24700B5F84B26C0CD4F351509E9`; B verifies that identity
 before bounded encounter/scene extraction. No old consumer-gap paragraph is treated as a current fact.
 
-The [formal selection](../content/metadata/selection.json) remains `battle29-v1` with its paired
-Chinese catalog. The separately retained **unselected** #2585 Battle30 `candidate-final` is read
+At the Phase A baseline, the formal selection was `battle29-v1` with its paired
+Chinese catalog; [current publication](#formal-selected-pair) supersedes that selection boundary.
+The separately retained **unselected** #2585 Battle30 `candidate-final` is read
 only: 419,600,538 B, 61 maps, 1,483 programs, 4,276 English texts and 30 additional
 encounters besides the root. It supplies the actual rain bodies and shrine continuation for this
 preflight. B copies unchanged members into two independent candidates, never writable links.
 Its package is not the selected player delivery. Formal pairing remains main-gate work.
 
 The following inventory records the accepted A baseline; the B implementation and verification
-section below supersedes its missing-binding states. **Supported** means an existing inspected mechanism or admitted predecessor
+section above supersedes its missing-binding states. **Supported** means an existing inspected mechanism or admitted predecessor
 binding, **Missing binding** means new finite content/registration, and **Missing mechanism** means
 the required current execution path rejects the behavior. These are engineering states, not evidence
 labels. **Confirmed** applies to the inspected structure; **Inferred** to bounded consequences;
@@ -602,4 +684,5 @@ acceptance/cleanup consumer; cleanup follows review/merge and release of any pai
 The worker does not remove candidates, receipts, external runs or predecessor material. Exactly334
 new untracked non-reparse UID files were moved intact to task `import-generated` and byte-compared;
 five import-only tracked sidecars were archived and restored to their clean Git checkout bytes.
-No generated sidecar enters the PR. Formal selection and natural whole-route play remain outstanding.
+No generated sidecar enters the PR. The [publication section](#formal-selected-pair) owns the
+later paired selection and rollback; natural whole-route play remains outstanding.
