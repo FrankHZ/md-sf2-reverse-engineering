@@ -619,6 +619,10 @@ internal sealed partial class BattleSceneView : Control
     {
         _messageFallback = "";
         if (Suppressed(state)) return "";
+        if (state.IsPhysicalMpDrain && state.Phase == BattleScenePhase.ResultMessage)
+            return _session.Current.Battle.GetActor(state.Actor).IsAlly
+                ? LocalizedMessage("battle.scene.mp-absorbed", ActorName(state.Actor), state.Amount)
+                : LocalizedMessage("battle.scene.mp-drained", ActorName(state.MpDrainTarget!.Value), state.Amount);
         if (state.Phase == BattleScenePhase.EquipmentWearMessage) return SemanticMessage(state)!;
         if (state.Phase == BattleScenePhase.MuddleTurnMessage)
             return LocalizedMessage("battle.scene.muddle-expired", ActorName(state.Actor));
