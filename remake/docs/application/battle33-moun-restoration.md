@@ -102,22 +102,31 @@ as a passing chapter gate.
 ### Frayja's forced participation is a new rule
 
 `mapscriptengine_1.asm:csc51_joinBattleParty` resets the removed-name register to FFFF and
-returns immediately when22 is already active. Otherwise it rebuilds the sorted active list,
-tests the first N−1 members for current HP zero, takes the first dead member, or takes the last
-member without testing its HP. It clears that member's active flag and removes its field X,
-sets54 for Frayja, and preserves joined flags and resources. The replacement can be Bowie;
-the ordinary Caravan rule that excludes the leader is inappropriate. Selection precedes fresh
+returns immediately when22 is already active, without calling `UpdateForce`. Otherwise it
+calls `UpdateForce` to rebuild the sorted active list, tests the first N−1 members for current
+HP zero, takes the first dead member, or takes the last
+member without testing its HP. `battleparty.asm:LeaveBattleParty` clears that member's active
+flag and calls `SetCombatantX(-1)`; it does not change combatant Y/HP, move or hide a scene
+entity, or remove its physical sprite/alias. `JoinBattleParty` sets54 for Frayja. Neither flag
+write rebuilds the cached lists; joined flags and resources remain intact. The replacement can
+be Bowie; the ordinary Caravan rule that excludes the leader is inappropriate. Selection precedes fresh
 battle healing. A normal join below capacity already activates22 and makes this seam a no-op.
+With a carried13-active party, apply the same source replacement before ordinary sorted
+formation trimming; do not guarantee that Frayja survives into the first twelve placements.
 
 `MapPartyMembership.Join` already models the ordinary join/cached-list behavior;
 `Deploy` requires caller-selected non-leader relief and does not implement this scene.
 Add a small source-scene participation rule with an explicit removed-member result; consume
 it in the story runner and bind conditional text2874 to that member through existing name
 resolution. Do not reuse item receipts as party-replacement state or add a global dialogue
-register framework. Preserve the scene continuation and existing resource/retained143 authority.
+register framework or save format. The current model has no raw-RAM combatant X/Y authority:
+express combatant absence through existing logical membership and later battle placement,
+without moving the separate scene entity/physical alias or adding a second coordinate state.
+Preserve the scene continuation, source cached-list timing and existing resource/retained143 authority.
 Test active target, under-capacity join, full party/all alive, first dead, last dead and dead
-leader before healing. The source direct inactive-target path also replaces for N≥2, rather
-than consulting the capacity limit. Its N0/1 DBF underflow is not a justified ordinary input;
+leader before healing, plus13-active replacement followed by ordinary formation trim. The source
+direct inactive-target path also replaces for N≥2, rather than consulting the capacity limit.
+Its N0/1 DBF underflow is not a justified ordinary input;
 document that original boundary instead of inventing a safe source result.
 
 ### Complete enemy and action inventory
@@ -145,15 +154,25 @@ damage/critical and precedes curse recoil and double/counter scheduling.
 `determinecriticalhit.asm` selects the drain ailment at probability1/4 without a damage bonus.
 `inflictailment.asm:inflictAilment_AbsorbMp` calls `castspell.asm:spellEffect_AbsorbMp` only for
 nonzero target MP: bounded3–5 drain, target loss and attacker recovery with maximum-MP clamp,
-then the source status reaction. Preserve status, relevant EXP and progressive resources
-across double/counter reactions. This is not a learned SPOIT cast or a new AI choice.
+then the source status reaction. `earnexp.asm:battlesceneScript_AddStatusEffectSpellExp`
+returns for an enemy actor, so the Shaman gains no status-effect EXP. Preserve status,
+source-eligible EXP and progressive resources across double/counter reactions. This is not a
+learned SPOIT cast or a new AI choice.
 
 `PhysicalCriticalRule`, `PrivateBattleActionBindings` and the physical hit/reaction path have
 no drain branch. The existing support `MpTransfer` arithmetic can be reused/extracted narrowly,
 but its item-use action identity and complete cast path cannot replace physical ordering.
+`BattleActionResolution.ValidatePhysical`, called by actual action admission, currently allows
+at most six reactions, accepts only Damage/Dodge/Ineffective outside curse recoil, and requires
+unchanged MP. Appending two Resource reactions is therefore rejected before delivery. Include
+this owner in the prerequisite: admit each strike with its ordered damage/resource/recoil group,
+track both actors' progressive MP through second/counter strikes, and validate each resource
+transition without counting it as another strike. Preserve ordinary physical strictness; do not
+globally relax reaction kinds, counts or MP invariants to admit drain.
 Cover trigger/nontrigger, zero/low target MP, attacker cap, miss/lethal target, existing status,
-and repeated/counter strikes with actual reaction delivery. Bind the exact source prowess only
-after the behavior exists. `BattleSceneContinuation.AbsorbsMp` currently requires a support
+and repeated/counter strikes through actual action admission and reaction delivery, not direct
+validator tests. Bind the exact source prowess only after the behavior exists.
+`BattleSceneContinuation.AbsorbsMp` currently requires a support
 spell, and its paired-resource path assumes reactions0/1. Ordinary subsequent physical
 reactions otherwise restart at ActionMessage. Therefore adding two Domain resource reactions
 alone would not establish the correct physical continuation. Extend that finite continuation
@@ -161,6 +180,9 @@ and the existing `BattleSceneView` result message without fabricating an item/sp
 replaying a physical strike for each resource reaction. `AbsorbEffectView` is specifically an
 equipment SPOIT cast; the source physical ailment does not invoke that cast animation. Final
 scene/message/audio availability still needs the actual adapter, not static arithmetic alone.
+Observe one actually triggered physical drain through damage → both MP changes → drain message
+→ normal input, without duplicate strikes, a fabricated SPOIT cast or spell cost. Stable battle
+saves already carry actor MP through `BattleSaveWire`; this effect does not justify a new schema.
 
 ## Moun's reachable exploration contract
 
@@ -216,7 +238,7 @@ parser, save format, asset cache or validation framework.
 | Order / responsibility | Exact candidate paths |
 | --- | --- |
 |1. Forced scene participation | `remake/src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs`; `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/ForcedPartyParticipationTests.cs` |
-|2. Physical MP drain | `remake/src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalStrikeRules.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2PhysicalAction.cs`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs`; `remake/src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs`; `remake/game/src/Battles/BattleSceneView.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/PhysicalMpDrainTests.cs` |
+|2. Physical MP drain | `remake/src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs` for actual action admission; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalStrikeRules.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2PhysicalAction.cs`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleActionBindings.cs`; `remake/src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs`; `remake/game/src/Battles/BattleSceneView.cs`; new `remake/tests/Sf2.Remake.Engine.Tests/PhysicalMpDrainTests.cs` |
 |3. Finite scene/lowering | New `src/sf2tool/remake_battle33_programs.py`; `src/sf2tool/remake_exploration_programs.py`; `remake/src/Sf2.Remake.Application/Content/Scenarios/CaravanServiceInstructions.cs` for explicit portrait flags, with the existing runner/reader paths above |
 |4. Encounter/assets/composition | `src/sf2tool/remake_exploration_battles.py` finite33 / `BATTLE_INSIDE_MOUN` registration; new `src/sf2tool/remake_battle33_content.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs`; `src/sf2tool/verification_engine_paths.py` exact producer/helper registration only |
 |5. Actual content consumers | New `remake/tests/Sf2.Remake.Engine.Tests/Battle33ContentTests.cs` and `Battle33RulesTests.cs` in the same directory; existing shared behavior assertions only when the prerequisite changes their behavior |
@@ -280,7 +302,7 @@ candidate, a missing asset or repeated caller failures triggers replan before an
 
 ### Small behavior and actual content consumers
 
-1. Forced-party and MP-drain rules above, using actual state/action/reaction delivery, plus
+1. Forced-party and MP-drain rules above, using actual state/action admission/reaction delivery, plus
    unaffected ordinary Caravan deployment, ordinary physical damage and normal joining.
 2. Final `OpeningNewGameReader`, `DisplayCatalogReader` and actual text/name `Resolve` with the
    complete four-role input selection. Cover all reachable new rows, instructions, species and
@@ -303,7 +325,7 @@ candidate, a missing asset or repeated caller failures triggers replan before an
 
 | Chain / proposed launch ceiling | Unique risk and acceptance |
 | --- | --- |
-|1. Entry and battle save /240s | Ordinary74→31, full before including forced replacement/name and gate, actual fresh party/field-to-battle handoff, relevant new actor/reaction presentation, then product battle Save & Quit at a legal stable boundary. Use one planned branch; other source/capacity cases remain finite consumers. |
+|1. Entry and battle save /240s | Ordinary74→31, full before including forced replacement/name and gate, actual fresh party/field-to-battle handoff, relevant new actor presentation and one triggered physical MP drain (damage → both MP changes → message → normal input; no duplicate strike, SPOIT cast or spell cost), then product battle Save & Quit at a legal stable boundary. Use one planned branch; other source/capacity cases remain finite consumers. |
 |2. Cold battle, victory and town save /360s | Original product file → newly published battle session, named stable projection and next lawful action; tested legal victory/full after; actual underground Gyan/Zynk progression, restored F830 surface and ordinary Church Save & Quit. Precompute lawful navigation/scene duration; if this chain cannot fit, revise scope of observation before launching. |
 |3. Cold field, optional visual seam and return /220s | Original product field file → published field/first input; the explicit picture52/right/close and one Arm presentation/return if their new adapter seam requires it; then a real Moun return to74 and retained western disclosure/back. Save byte preservation and ordinary Quit. Optional state differences use existing lawful controlled inputs, never mutate the produced save. |
 
