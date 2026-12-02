@@ -217,15 +217,47 @@ The corrected continuation used actual mover costs, live enemy occupancy and
 attacked enemy12. Each turn's final movement preview cost12. This demonstrates legal alternatives to the old
 local ranking, not a complete victory route. At the next player boundary the caller found no
 unoccupied complete path to a leader-adjacent cell and stopped. No engine command failed in this
-corrected attempt. Clearing a blocking enemy and continuing was not verified; neither impossibility
-of victory nor a successful victory plan follows from this incomplete caller policy.
+corrected attempt. That attempt did not verify clearing a blocking enemy and continuing; neither
+impossibility of victory nor a successful victory plan follows from that incomplete caller policy.
 
 The corrected check used71 ordinary inputs including acknowledgements,1,035 presentation/simulation
 deliveries,4.023s and1,084,784,640 B peak memory; it exited1 with empty stderr and clean owned-process
 cleanup. Its two receipts total7,295 B. The original publication compared byte-for-byte unchanged
-afterward. No seed/state/HP/content edit, alternate-seed search, additional continuation or native
-launch followed. The first failed caller remains separate evidence (one input,3.798s). Native
-victory/full-after/field-save and cold-field acceptance remain **Unknown**.
+afterward. The first failed caller remains separate evidence (one input,3.798s). Both versions'
+sources, binaries and results remain retained independently of the subsequent authorized check.
+
+**Confirmed (one separately authorized finite clearance continuation):** a fixed task policy uses
+actual `BattleMovement.Range.Destinations` and `Preview` paths for current-turn legality. Actor-free
+terrain distances only identify a forward corridor. It prefers a reachable leader attack, otherwise
+the first reachable blocking enemy along that corridor, with ordinal actor-ID ties. Legal stops
+are ordered by remaining terrain distance, actual preview cost, Y, then X. With no target it requires
+distance progress; uncovered states stop explicitly. Every chosen attack must also pass the actual
+enabled physical-action and exact-target query after ordinary movement/Confirm. No hypothetical
+session mutation, replacement AI, alternate seed or parameter search supplies the result.
+
+The unchanged sixth-run publication completed this ordinary sequence in the actual GameSession:
+
+| Player round | Destination | Ordinary movement and action |
+| --- | --- | --- |
+|4|(14,33)|West, North; physical attack enemy5.|
+|5|(13,28)|North, West, North×4; Stay.|
+|6–12|(13,28)|No movement; physical attacks enemy14,11,1,12,8,6,2 respectively.|
+|13|(13,26)|North×2; physical attack enemy0.|
+
+The actual result was controllable Map74 with F23/82/482/532, recovered Bowie HP198, and every
+after text2853–2865 plus446 consumed. This one continuation used10 player turns,227 ordinary
+inputs including acknowledgements and3,641 presentation/simulation deliveries:4.249s,
+1,094,492,160 B peak, exit0, empty stderr and clean owned-process cleanup. Its two receipts total
+14,366 B, and the original54,682 B publication remained byte-for-byte identical. Production modules,
+capabilities, HP, seeds and candidate content were unchanged. This proves a bounded same-save
+legal victory/full-after sequence; it does not prescribe the only legal strategy or prove native
+timing. The preceding wrong-actor failure, incomplete route and native defeat remain failures.
+
+No new native process followed this check. Native victory/full-after/field-save and cold-field
+acceptance remain **Unknown**. The remaining native work is two successful processes from the
+retained battle publication, not a repeat of the successful first chain. The old240-second battle
+process allowance is not established by a4.249-second managed run: the failed native route had
+already used roughly185 seconds by round11, before the required full after.
 
 ### Measured candidate and reproduction
 
