@@ -104,9 +104,9 @@ internal static class EntityActionRunner
                     case MoveEntityAbsolute absolute:
                         motion = EntityMotion.Start(motion, (short)(absolute.Position.X * 384), (short)(absolute.Position.Y * 384),
                             entities.Values.Where(other => other.Slot != entity.Slot).Select(other => other.Motion), absolute.FieldInput);
-                        if (motion is null) { next--; motion = entity.Motion; }
-                        else waitingForMotion = true;
-                        yield = true; break;
+                        if (motion is null) { next--; motion = entity.Motion; yield = true; }
+                        else { waitingForMotion = absolute.Wait; yield = absolute.Wait; }
+                        break;
                     case PositionEntity position:
                         short px = unchecked((short)(position.Position.X * 384)), py = unchecked((short)(position.Position.Y * 384));
                         motion = motion with { X = px, Y = py, XDestination = px, YDestination = py,

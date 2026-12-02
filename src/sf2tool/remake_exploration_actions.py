@@ -194,6 +194,9 @@ def compile_action(self, op: str, args: list[str], source: str) -> list[dict[str
         return [{"op": "animation-counter", "counter": 1 if self.number(args[0]) else 255}]
     if op == "ac_moveRel":
         return [{"op": "move", "x": self.number(args[0]), "y": self.number(args[1]), "wait": False}]
+    if op == "ac_moveAbs":
+        return [{"op": "destination", "position": {
+            "x": self.number(args[0]), "y": self.number(args[1])}, "wait": False}]
     if op in ("ac_setSpeed", "ac_accelFactors"):
         return [
             {
