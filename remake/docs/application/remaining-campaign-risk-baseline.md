@@ -38,8 +38,9 @@ The [Battle32/Jaro implementation candidate](battle32-jaro-moun-approach.md#b-im
 adds reversible Map78 travel, the actual region conversion and retained143 save lifetime, legal
 outcomes and a controllable Map74 return, with Moun and the west road stopping at their real
 entrances. Finite engine/content/codec and paired-catalog consumers pass within that owner's
-bounds. Two failed native first-chain attempts remain retained; product battle/field save and
-both cold chains are missing. Native is **HOLD** for independent review. This changes neither
+bounds. The three bounded native chains now cover Jaro action, product battle/field saves and
+independent cold Continue, victory/full after, Moun dismissal and reverse travel. Earlier failures
+and ObjectDB exit warnings remain explicit; the Draft awaits independent acceptance. This changes neither
 the selected Battle31 frontier nor Frayja's later formal recruitment, and does not close #2577.
 The [Stage1 audit](../evidence/creed-stage1-engine-save-audit.md)
 retains the earlier assessment; the chapter owners record the consumed repairs and bounded results.
