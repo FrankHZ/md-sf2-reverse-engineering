@@ -68,6 +68,7 @@ public sealed record SetEntityDestination(EntityRef Entity, MapPosition Position
 public sealed record CopyMapLayout(WorkingMapBlockCopy Copy) : StoryInstruction;
 public sealed record SetEntityPriority(EntityRef Entity, bool Value) : StoryInstruction;
 public sealed record SetEntityLayer(EntityRef Entity, byte Layer) : StoryInstruction;
+public sealed record AdjustSpecialEntityLayer(EntityRef Entity, int Delta) : StoryInstruction;
 public sealed record SetMapEntityAnimation(EntityRef Entity, byte Counter) : StoryInstruction;
 public sealed record AddMapEntity(EntityRef Entity, MapPosition Position, byte Facing, int Sprite,
     EntityActionProgram Actions) : StoryInstruction;

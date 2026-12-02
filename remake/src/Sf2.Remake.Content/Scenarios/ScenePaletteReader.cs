@@ -41,6 +41,13 @@ internal static class ScenePaletteReader
     }
     internal static StoryInstruction? Instruction(JsonElement row, string opcode)
     {
+        if (opcode == "special-palette")
+        {
+            Object(row, opcode, "op", "entity", "colors", "return");
+            return new ReplaceSpecialPalette(new(Id(row, "entity")), Colors(row, "colors"), Boolean(row, "return"));
+        }
+        if (opcode == "restore-special-palette")
+        { Object(row, opcode, "op", "entity"); return new RestoreSpecialPalette(new(Id(row, "entity"))); }
         if (opcode == "end-scene")
         { Object(row, opcode, "op"); return new EndScene(); }
         if (opcode == "scene-palette-fade")

@@ -3,6 +3,33 @@ using Sf2.Remake.Domain.Battles;
 
 namespace Sf2.Remake.Application.Runtime.Exploration;
 
+// The special actor owns one indexed bank. Its clock is the existing service tick;
+// equal RGB values in different slots must never collapse into a color lookup.
+public sealed record SpecialPaletteState(NazcaShipVisual Resource, IReadOnlyList<ushort> Target,
+    IReadOnlyList<ushort> Copy, long StartedAt, bool Return)
+{
+    public IReadOnlyList<ushort> ColorsAt(long tick)
+    {
+        long elapsed = Math.Max(0, tick - StartedAt);
+        // A nonzero low timer byte is not consumed: every completion exchanges
+        // BASE/COPY and starts another 32 services until a low-zero request.
+        long phase = Return && elapsed > 0 ? (elapsed - 1) / 32 : 0;
+        bool returning = (phase & 1) != 0;
+        int timer = (int)Math.Clamp(32 - (elapsed - phase * 32), 0, 32);
+        int t = timer >> 2;
+        var source = returning ? Target : Copy;
+        var target = returning ? Copy : Target;
+        return Array.AsReadOnly(target.Select((word, index) =>
+        {
+            int result = 0;
+            for (int shift = 0; shift <= 8; shift += 4)
+                result |= (((((source[index] >> shift) & 14) * t + ((word >> shift) & 14) * (8 - t)) >> 3) & 14) << shift;
+            return (ushort)result;
+        }).ToArray());
+    }
+    public bool Restored(long tick) => !Return && tick - StartedAt >= 32 && Target.SequenceEqual(Resource.Colors);
+}
+
 public sealed record ScenePaletteState(ScenePaletteDefinition Resource, IReadOnlyList<ushort> Terrain, int ActorOffset)
 {
     public static ushort Offset(ushort word, int offset) => (ushort)(
@@ -31,6 +58,30 @@ public sealed record SceneEndWait(WaitToken Token) : ProgramWait(Token);
 
 internal static class ScenePaletteRunner
 {
+    internal static NazcaShipVisual SpecialResource(ScenarioDefinition definition, SessionSnapshot current, EntityRef entity)
+    {
+        if (!current.Exploration!.TryResolveEntity(entity, out var actor) || actor.Sprite != 253 ||
+            definition.Exploration!.Visuals?.Sprites.GetValueOrDefault(253)?.Composite is not { } resource)
+            throw new BattleRuleException("special-palette-entity", "program.entity", true);
+        return resource;
+    }
+
+    internal static StoryState ReplaceSpecial(ScenarioDefinition definition, SessionSnapshot current,
+        EntityRef entity, IReadOnlyList<ushort>? colors, bool returns)
+    {
+        var resource = SpecialResource(definition, current, entity);
+        var display = current.Story.Display ?? throw new BattleRuleException("special-palette-display", "story.display", true);
+        var previous = display.Special;
+        if (previous is not null && !ReferenceEquals(previous.Resource, resource))
+            throw new BattleRuleException("special-palette-resource", "story.display", true);
+        var target = colors ?? resource.Colors;
+        if (target.Count != 16 || target.Any(color => !PaletteColorTransition.Valid(color)))
+            throw new BattleRuleException("special-palette-colors", "program.colors", true);
+        var state = new SpecialPaletteState(resource, Array.AsReadOnly(target.ToArray()),
+            previous?.ColorsAt(current.Story.SimulationTick) ?? resource.Colors, current.Story.SimulationTick, returns);
+        return current.Story.Copy(ProgramRunner.Next(current.Story.Cursor!.Value), display: display with { Special = state });
+    }
+
     internal static StoryState Begin(ScenarioDefinition definition, SessionSnapshot current,
         ScenePaletteOperation operation, WaitToken token)
     {
@@ -89,6 +140,6 @@ internal static class ScenePaletteRunner
         if (current.Story.TextWindow is not ClosedTextWindow || current.Story.PortraitWindow is not ClosedPortraitWindow)
             throw new BattleRuleException("scene-end-windows", "story.windows", true);
         var display = current.Story.Display ?? throw new BattleRuleException("scene-end-display", "story.display", true);
-        return current.Story.Copy(current.Story.Cursor, new SceneEndWait(token), display: display with { Scene = null });
+        return current.Story.Copy(current.Story.Cursor, new SceneEndWait(token), display: display with { Scene = null, Special = null });
     }
 }

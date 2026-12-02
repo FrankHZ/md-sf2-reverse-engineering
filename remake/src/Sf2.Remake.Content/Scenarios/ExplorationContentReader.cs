@@ -682,9 +682,13 @@ internal static class ExplorationContentReader
             case "priority": Object(row, opcode, "op", "entity", "value"); return new SetEntityPriority(new(Id(row, "entity")), Boolean(row, "value"));
             case "entity-layer":
                 Object(row, opcode, "op", "entity", "layer");
-                int layer = Number(row, "layer", 0, 16);
-                Require(layer is 0 or 16, "entity-layer", "program.layer");
+                int layer = Number(row, "layer", 0, 255);
                 return new SetEntityLayer(new(Id(row, "entity")), (byte)layer);
+            case "adjust-special-layer":
+                Object(row, opcode, "op", "entity", "delta");
+                int delta = Number(row, "delta", -1, 1);
+                Require(delta != 0, "special-layer-delta", "program.delta");
+                return new AdjustSpecialEntityLayer(new(Id(row, "entity")), delta);
             case "entity-animation":
                 Object(row, opcode, "op", "entity", "counter");
                 return new SetMapEntityAnimation(new(Id(row, "entity")), (byte)Number(row, "counter", 0, 255));
