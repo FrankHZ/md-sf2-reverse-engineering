@@ -10,6 +10,32 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class ExplorationAssetReader
 {
+    private static NazcaShipVisual Composite(JsonElement row)
+    {
+        Object(row, "composite", "width", "height", "indices", "colors", "parts");
+        int width = Number(row, "width", 1, 256), height = Number(row, "height", 1, 256);
+        byte[] indices = Convert.FromBase64String(Text(row, "indices"));
+        Require(indices.Length == width * height && indices.All(index => index < 16), "ship-indices", "composite.indices");
+        var colors = Array(row, "colors").Select(value =>
+        {
+            Require(value.TryGetUInt16(out ushort color) && (color & ~0xEEE) == 0, "palette-word", "composite.colors");
+            return color;
+        }).ToArray();
+        Require(colors.Length == 16, "ship-palette", "composite.colors");
+        var parts = Array(row, "parts").Select(part =>
+        {
+            Object(part, "shipPart", "x", "y", "width", "height", "sourceX", "sourceY");
+            var result = new ShipSpritePart(Number(part, "x", -256, 256), Number(part, "y", -256, 256),
+                Number(part, "width", 1, 32), Number(part, "height", 1, 32),
+                Number(part, "sourceX", 0, width - 1), Number(part, "sourceY", 0, height - 1));
+            Require(result.SourceX + result.Width <= width && result.SourceY + result.Height <= height,
+                "ship-part-bounds", "composite.parts");
+            return result;
+        }).ToArray();
+        Require(parts.Length == 18, "ship-part-count", "composite.parts");
+        return new(width, height, indices, parts, colors);
+    }
+
     private static IReadOnlyDictionary<string, IReadOnlyList<ExplorationRaster>>? Graphics(JsonElement row, int size, string name = "graphics")
     {
         if (!row.TryGetProperty(name, out var graphics)) return null;
@@ -58,10 +84,21 @@ internal static class ExplorationAssetReader
         var sprites = new Dictionary<int, ExplorationSpriteVisual>();
         foreach (var sprite in Array(row, "sprites"))
         {
-            ObjectOptional(sprite, "spriteVisual", ["sprite", "directions", "portrait", "speech"], "hdDirections", "graphics", "hdGraphics");
+            ObjectOptional(sprite, "spriteVisual", ["sprite", "portrait", "speech"], "directions", "hdDirections", "graphics", "hdGraphics", "composite");
             int id = Number(sprite, "sprite", 0, 255);
-            Require(id < 240 || id is 252 or 254 or 255, "sprite-id", "presentation.sprites");
-            int size = id is 252 or 254 or 255 ? 48 : 24;
+            Require(id < 240 || id is 251 or 252 or 253 or 254 or 255, "sprite-id", "presentation.sprites");
+            if (id == 253)
+            {
+                Require(sprite.TryGetProperty("composite", out var composite) &&
+                    !sprite.TryGetProperty("directions", out _) && !sprite.TryGetProperty("hdDirections", out _) &&
+                    !sprite.TryGetProperty("graphics", out _) && !sprite.TryGetProperty("hdGraphics", out _) &&
+                    sprite.GetProperty("portrait").ValueKind == JsonValueKind.Null, "ship-resource-shape", "presentation.sprites");
+                Require(sprites.TryAdd(id, new(id, [], null, Number(sprite, "speech", 0, 255), Composite: Composite(composite))),
+                    "duplicate-sprite-visual", "presentation.sprites");
+                continue;
+            }
+            Require(!sprite.TryGetProperty("composite", out _), "ordinary-sprite-composite", "presentation.sprites");
+            int size = id is 251 or 252 or 254 or 255 ? 48 : 24;
             var directions = Array(sprite, "directions").Select(Raster).ToArray();
             Require(directions.Length == 3 && directions.All(raster => raster.Width == 2 * size && raster.Height == size), "sprite-shape", "presentation.sprites");
             int? portrait = sprite.GetProperty("portrait").ValueKind == JsonValueKind.Null ? null : Number(sprite, "portrait", 0, 55);

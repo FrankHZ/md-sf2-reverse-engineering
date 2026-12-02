@@ -27,6 +27,8 @@ internal static class MapTransfer
             warp.LoadMode, current.Story, [], rules, sourcePlacement);
         if (BattleEntry.First(definition, current.Story, definition.Exploration!.Maps[warp.DestinationMap!], rules, position) is not null) return;
         ValidateDisplay(current.Story.Display);
+        if (current.Story.Display?.Special is { } special && !special.Restored(current.Story.SimulationTick))
+            throw new BattleRuleException("field-special-palette-active", "story.display", true);
         var target = definition.Exploration.Maps[warp.DestinationMap!].SelectSetup(current.Story.Flags);
         if (warp.LoadMode == MapLoadMode.Rebuild && target.BasePalette is not { Valid: true })
             throw new BattleRuleException("warp-palette-binding", "map.basePalette", true);
@@ -373,6 +375,7 @@ internal static class MapTransfer
         return story.Copy(story.Cursor, logicalView: view,
             logicalText: new(), textWindow: new ClosedTextWindow(),
             display: story.Display! with { Base = palette, Current = new(0, 0), Visibility = FullFadeVisibility.Black,
+                // The scene replaces terrain, not the special actor's indexed bank.
                 Colors = null, Scene = null }, clearCameraEntity: true, clearCameraTarget: true);
     }
 
@@ -441,7 +444,7 @@ internal static class MapTransfer
         {
             if (target.BasePalette is not { Valid: true })
                 throw new BattleRuleException("warp-palette-binding", "map.basePalette", true);
-            story = story.Copy(story.Cursor, display: story.Display with { Base = target.BasePalette, Colors = null });
+            story = story.Copy(story.Cursor, display: story.Display with { Base = target.BasePalette, Colors = null, Special = null });
         }
         if (story.Display is { Visibility: FullFadeVisibility.Black } && definition.Exploration.Visuals is { Audio.Count: > 0 })
             story = story.Copy(story.Cursor, mapMusicReturnDepth: story.Cursor is null ? -1 : story.Callers.Count);

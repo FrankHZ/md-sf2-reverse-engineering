@@ -172,6 +172,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
         if (Error is not null) return completions;
         try
         {
+            SelectScenePalette(current);
             _palette.Project(current.Story.Display?.Scene is null ? current.Story.Display?.Colors : null, current.Story.SimulationTick);
             _spriteGraphics = current.Exploration?.SpriteGraphics ?? new Dictionary<int, string>();
             bool skipping = current.Story.EntrySkip is not null;
@@ -537,6 +538,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 .ThenBy(entity => entity.Motion.Y).ThenBy(entity => entity.Slot))
             {
                 if (_blankSprites.Contains((world.Map, entity.Slot, entity.SpriteRequest))) continue;
+                if (entity.Sprite is { } sprite && _visuals.Sprites[sprite].Composite is { } composite)
+                { DrawShip(entity, composite, actorOrigin, pass++, actors, drawnActors); continue; }
                 bool? highPriority = view is null ? null : High(entity);
                 int actorPass = pass++;
                 bool gesture = sourceNod is not null ? sourceNod.Entity == entity.Entity : _gesture == entity.Entity;
@@ -901,64 +904,9 @@ internal sealed partial class ExplorationPresentation : IDisposable
         MapBlockTextures.Variant(visual, Painted(visual.Map), layout, x, y, bounds, _terrainPhase, out contextual,
             _mapTextures.HdPaletteBank);
 
-    private static int AnimationHalf(ExplorationEntity entity) =>
-        (sbyte)entity.Motion.AnimationCounter >= (entity.Sprite is 252 or 254 or 255 ? 16 : 15) ? 1 : 0;
-
-    private ImageTexture Sprite(ExplorationEntity entity, bool nod, MapId map, int headShift = 0)
-    {
-        if (_visuals is null || entity.Sprite is not { } sprite || !_visuals.Sprites.TryGetValue(sprite, out var visual))
-            throw new InvalidOperationException("entity-sprite-binding");
-        int direction = entity.Motion.Facing switch { 1 => 0, 3 => 2, _ => 1 };
-        int frameSize = visual.Directions[0].Height;
-        int half = AnimationHalf(entity);
-        int orientation = entity.Motion.FlagsB & 3;
-        int size = entity.RenderSize;
-        bool shadowless = entity.ShadowRemovedAt == entity.SpriteRequest;
-        string? graphics = _spriteGraphics.GetValueOrDefault(entity.SpriteSlot);
-        var original = graphics is null ? visual.Directions :
-            visual.Graphics?.GetValueOrDefault(graphics) ?? throw new InvalidOperationException("shared-sprite-graphics-binding");
-        var variant = graphics is null ? visual.HdDirections : visual.HdGraphics?.GetValueOrDefault(graphics);
-        bool hd = _settings.GraphicsMode == "hd" && variant is not null;
-        var key = (sprite, direction, half, nod, headShift, orientation, size, hd, shadowless, graphics, SceneActorOffset);
-        if (_sprites.TryGetValue(key, out var texture)) return texture;
-        var directions = hd ? variant! : original;
-        using var sheet = ExplorationRasterImages.Open(directions[direction]);
-        int density = sheet.GetHeight() / frameSize;
-        using var image = sheet.GetRegion(new(half * sheet.GetHeight(), 0, sheet.GetHeight(), sheet.GetHeight()));
-        if (shadowless)
-        {
-            using var originalSheet = ExplorationRasterImages.Open(original[direction]);
-            using var originalFrame = originalSheet.GetRegion(new(half * frameSize, 0, frameSize, frameSize));
-            ExplorationStoryEffects.RemoveShadow(image, originalFrame);
-        }
-        ExplorationStoryEffects.Transform(image, orientation, size);
-        ExplorationStoryEffects.ShiftHead(image, headShift);
-        if (nod)
-        {
-            // sub_45D70 moves the central head band down one pixel and clears the top tile row.
-            using var head = image.GetRegion(new(7 * density, 0, 10 * density, 12 * density));
-            image.BlitRect(head, new(0, 0, head.GetWidth(), head.GetHeight()), new(7 * density, density));
-            image.FillRect(new(0, 0, 24 * density, density), Colors.Transparent);
-        }
-        OffsetSprite(image, SceneActorOffset);
-        _sprites[key] = texture = ImageTexture.CreateFromImage(image);
-        _resourceSelectors[texture] = new { kind = "entity", sprite, graphics, direction, half, nod, orientation, size, hd,
-            paletteOffset = SceneActorOffset, pixels = image.GetWidth() };
-        List<Rect2> ink = [];
-        for (int y = 0; y < frameSize; y++)
-            for (int x = 0; x < frameSize;)
-            {
-                if (image.GetPixel(x * density + density / 2, y * density + density / 2).A == 0) { x++; continue; }
-                int start = x++;
-                while (x < frameSize && image.GetPixel(x * density + density / 2, y * density + density / 2).A != 0) x++;
-                ink.Add(new(start, y, x - start, 1));
-            }
-        _spriteInk[texture] = ink;
-        return texture;
-    }
-
     public void Dispose()
     {
+        _ship?.Dispose();
         ReleaseTransition();
         _palette.Dispose();
         foreach (var texture in _sprites.Values.Concat(_portraits.Values)) texture.Dispose();

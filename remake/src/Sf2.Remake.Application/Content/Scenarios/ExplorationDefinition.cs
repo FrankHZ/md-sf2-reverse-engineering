@@ -51,7 +51,39 @@ public sealed record ExplorationMapVisual(MapId Map, ExplorationRaster Atlas, in
 public sealed record ExplorationSpriteVisual(int Sprite, IReadOnlyList<ExplorationRaster> Directions, int? Portrait, int Speech,
     IReadOnlyList<ExplorationRaster>? HdDirections = null,
     IReadOnlyDictionary<string, IReadOnlyList<ExplorationRaster>>? Graphics = null,
-    IReadOnlyDictionary<string, IReadOnlyList<ExplorationRaster>>? HdGraphics = null);
+    IReadOnlyDictionary<string, IReadOnlyList<ExplorationRaster>>? HdGraphics = null,
+    NazcaShipVisual? Composite = null);
+
+public sealed record ShipSpritePart(int X, int Y, int Width, int Height, int SourceX, int SourceY);
+public sealed record ShipSpriteProjection(ShipSpritePart Part, int Group, int X, int Y, bool Hidden);
+
+// Finite indexed geometry, not an alternative actor or a hardware sprite interpreter.
+public sealed class NazcaShipVisual
+{
+    private readonly byte[] _indices;
+    public int Width { get; }
+    public int Height { get; }
+    public IReadOnlyList<ShipSpritePart> Parts { get; }
+    public IReadOnlyList<ushort> Colors { get; }
+    public NazcaShipVisual(int width, int height, IEnumerable<byte> indices,
+        IEnumerable<ShipSpritePart> parts, IEnumerable<ushort> colors)
+    {
+        Width = width; Height = height; _indices = indices.ToArray();
+        Parts = Array.AsReadOnly(parts.ToArray()); Colors = Array.AsReadOnly(colors.ToArray());
+        if (width is < 1 or > 256 || height is < 1 or > 256 || _indices.Length != width * height ||
+            _indices.Any(index => index > 15) || Parts.Count != 18 || Colors.Count != 16 ||
+            Colors.Any(color => !Runtime.Exploration.PaletteColorTransition.Valid(color)) ||
+            Parts.Any(p => p.Width is < 1 or > 32 || p.Height is < 1 or > 32 ||
+                p.X is < -256 or > 256 || p.Y is < -256 or > 256 || p.SourceX < 0 || p.SourceY < 0 ||
+                p.SourceX + p.Width > width || p.SourceY + p.Height > height))
+            throw new ArgumentException("ship-composite-resource");
+    }
+    public byte Index(int x, int y) => _indices[y * Width + x];
+    public IReadOnlyList<ShipSpriteProjection> Project(byte layer, long tick) =>
+        Array.AsReadOnly(Parts.Select((part, i) => new ShipSpriteProjection(part, i / 9,
+            part.X - (i < 9 ? 0 : layer), part.Y - (i < 9 ? layer : 0),
+            i >= 9 && (tick & 1) == 0)).ToArray());
+}
 public sealed record PortraitTileChange(byte X, byte Y, byte AlternateX, byte AlternateY);
 public sealed record ExplorationPortraitVisual(int Portrait, ExplorationRaster Raster,
     IReadOnlyList<PortraitTileChange>? Eyes = null, IReadOnlyList<PortraitTileChange>? Mouth = null, ExplorationRaster? HdRaster = null);
@@ -137,7 +169,8 @@ public sealed record PalettePair(ushort Color2, ushort Color3)
 }
 public enum FullFadeVisibility { Black, BaseRestored, Transitioning, White }
 public sealed record ExplorationDisplay(byte Period, PalettePair Base, PalettePair Current, FullFadeVisibility Visibility,
-    Runtime.Exploration.PaletteColorTransition? Colors = null, Runtime.Exploration.ScenePaletteState? Scene = null);
+    Runtime.Exploration.PaletteColorTransition? Colors = null, Runtime.Exploration.ScenePaletteState? Scene = null,
+    Runtime.Exploration.SpecialPaletteState? Special = null);
 
 internal readonly record struct FieldMapBody(MapId Map, MapSetupId? Setup);
 

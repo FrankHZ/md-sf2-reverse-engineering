@@ -59,6 +59,8 @@ internal sealed partial class ExplorationPresentation
     private void SelectScenePalette(SessionSnapshot current)
     {
         var display = current.Story.Display;
+        _specialPalette = display?.Special;
+        _specialTick = current.Story.SimulationTick;
         // Scene banks bake darkness into textures with white node modulation.
         // A black map load releases those banks before its first ordinary draw.
         if (_scenePalette is not null && display is { Scene: null, Visibility: FullFadeVisibility.Black })
