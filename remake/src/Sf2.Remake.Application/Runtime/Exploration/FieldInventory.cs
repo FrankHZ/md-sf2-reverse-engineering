@@ -41,15 +41,20 @@ public sealed record FieldActionChoices(Guid SessionId, long Revision, ActorRef 
     IReadOnlyList<BattleEquipmentChoice> Equipment, IReadOnlyList<FieldInventoryChoice> Items,
     IReadOnlyList<FieldSpellChoice> Spells, string? Error = null);
 
-internal enum FieldItemCaller { Field, Caravan }
+internal enum FieldItemCaller { Field, Caravan, MandatoryReceipt }
 
 internal static class FieldInventory
 {
     internal static PartyMemberDetails Member(ScenarioDefinition definition, SessionSnapshot current, ActorRef actor,
         FieldItemCaller caller = FieldItemCaller.Field)
     {
-        bool available = caller == FieldItemCaller.Field ? current.CanWaitAtInput :
-            current.Story.Wait is CaravanWait { Action: CaravanAction.Item };
+        bool available = caller switch
+        {
+            FieldItemCaller.Field => current.CanWaitAtInput,
+            FieldItemCaller.Caravan => current.Story.Wait is CaravanWait { Action: CaravanAction.Item },
+            FieldItemCaller.MandatoryReceipt => current.Story.Wait is MandatoryItemWait,
+            _ => false,
+        };
         if (!available || current.Mode != SessionMode.Exploration || current.Story.Warp is not null ||
             current.Story.ScriptWarp is not null || current.Story.BattleRequest)
             throw new BattleRuleException("field-preparation-unavailable", "field");

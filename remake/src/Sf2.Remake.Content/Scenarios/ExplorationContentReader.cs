@@ -588,6 +588,9 @@ internal static class ExplorationContentReader
             case "try-add-party-item":
                 Object(row, opcode, "op", "item", "fullTarget");
                 return new TryAddPartyItem((byte)Number(row, "item", 0, 126), RequiredLocation(row.GetProperty("fullTarget")));
+            case "receive-mandatory-item":
+                Object(row, opcode, "op", "item");
+                return new ReceiveMandatoryItem((byte)Number(row, "item", 0, 126));
             case "try-add-actor-item":
                 Object(row, opcode, "op", "actor", "item");
                 return new TryAddActorItem(new(Id(row, "actor")), (byte)Number(row, "item", 0, 126));

@@ -288,6 +288,9 @@ internal static class ProgramRunner
                     case TryAddActorItem add:
                         active = FieldStoryInventory.Add(definition, current, add.Actor, add.Item);
                         break;
+                    case ReceiveMandatoryItem receipt:
+                        (active, story) = MandatoryItemReceipt.Begin(definition, current, receipt.Item, token);
+                        break;
                     case TryAddPartyItem add:
                         var recipient = FieldStoryInventory.Recipient(definition, current);
                         if (recipient is null) story = story.Copy(add.FullTarget, clearItemReceipt: true);
@@ -862,7 +865,7 @@ internal static class ProgramRunner
         {
             SceneEndWait or ScenePaletteWait { LogicalDone: true } or FullFadeWait { LogicalDone: true } or FieldTextWait { LogicalDone: true } or NodWait { LogicalDone: true } or MusicWait { LogicalDone: true } => SessionStopReason.PresentationWait,
             ChoiceWait { Work.Automatic: true } => SessionStopReason.SimulationWait,
-            DialogueWait or W1TextWait or ChoiceWait or NameWait or ChurchWait or ShopWait or CaravanWait or PresentationWait or EntitySpriteWait or EntitySetSpriteWait => SessionStopReason.PresentationWait,
+            DialogueWait or W1TextWait or ChoiceWait or NameWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait or PresentationWait or EntitySpriteWait or EntitySetSpriteWait => SessionStopReason.PresentationWait,
             EntityWait or PhysicalEntityWait or TickWait => SessionStopReason.SimulationWait,
             _ => SessionStopReason.SimulationWait,
         };

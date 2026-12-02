@@ -24,7 +24,7 @@ public static class DialogueSegmentSkip
          });
 
     internal static bool IsDecision(ProgramWait? wait) =>
-        wait is ChoiceWait or NameWait or ChurchWait or ShopWait or CaravanWait;
+        wait is ChoiceWait or NameWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait;
 
     public static bool RequiresDelivery(SessionSnapshot current) =>
         current.Story.Wait is PresentationWait or MusicWait or FullFadeWait or NodWait or

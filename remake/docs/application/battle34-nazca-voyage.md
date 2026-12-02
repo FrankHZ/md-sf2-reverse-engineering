@@ -217,15 +217,21 @@ For path precision, `App` below means `remake/src/Sf2.Remake.Application`, `Cont
 
 ### M1 — a mandatory story item can finish with full joined inventories
 
-Minimum ownership: new `App/Runtime/Exploration/MandatoryItemReceipt.cs`,
+Implementation ownership for [#2622](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2622):
+new `App/Runtime/Exploration/MandatoryItemReceipt.cs`,
 `App/Content/Scenarios/StoryProgram.cs`, `App/Runtime/Exploration/ProgramRunner.cs`,
-`ExplorationState.cs`, `ExplorationDispatcher.cs`, `FieldStoryInventory.cs`, `FieldInventory.cs`
-in that same runtime directory, `App/Runtime/SessionContract.cs`,
+`ExplorationDispatcher.cs`, `FieldInventory.cs`, `DialogueSegmentSkip.cs`
+in that same runtime directory,
 `Content/Scenarios/ExplorationContentReader.cs`, and new
 `Game/Exploration/MandatoryItemReceiptView.cs` attached through
-`Game/Exploration/ExplorationSessionView.cs`; `Tests/MandatoryItemReceiptTests.cs`.
-Reuse item/party selectors and existing item display/localization keys. If new visible wording
-is needed, declare `remake/game/localization/en.po` and `zh_CN.po` at ownership handoff.
+`Game/Exploration/ExplorationSessionView.cs` and its `.Mouse.cs`, `.Menu.cs`, `.Clock.cs`
+and new `.Services.cs` partials; `Tests/MandatoryItemReceiptTests.cs`; this M1 section.
+The native member/pack page and existing English/Chinese item, confirmation and service keys
+are reused. `ExplorationState`, `SessionContract`, `FieldStoryInventory`, persistence and both
+catalogs require no changes. The new typed wait/commands extend the existing story/session
+protocol: ordinary field preparation cannot own a locked story cursor. There is no parallel
+menu business state. The services partial extracts the touched mount/presentation responsibility
+to keep the handwritten view below 1,000 lines.
 Finite source-call lowering belongs later in `src/sf2tool/remake_battle34_programs.py`.
 
 Choose a typed story receipt with a resumable selection/confirmation wait. It owns the story
@@ -251,6 +257,50 @@ locked scene resumption, tested once on a small authored legal scenario, without
 Merge dependency: accepted A; no Moun content dependency. Shared story/reader/dispatcher/UI
 paths require release from any active B2/B3 owner. Do not overlap a B3 writer simply because
 the new helper file is distinct.
+
+#### M1 implementation and verification boundary
+
+**Confirmed:** `receive-mandatory-item` reads an item ID through the real exploration reader
+and starts `ReceiveMandatoryItem` in the actual `GameSession`. The project-authored small
+fixture covers joined order (including dead/reserve), full packs, rare custody/continued
+selection, same-holder compaction, protected-only/empty waiting, stale revision/token/word,
+acknowledgement and nested caller resumption. Ordinary full-pack behavior and Field/Caravan
+admission remain separate. Connected authored content still rejects equipment; equipped and
+unequipped curse rules use separate small legal typed states carrying the parsed program.
+The settled save check uses the existing save-admissible typed opening fixture and existing
+codec/restore. These do not claim a playable Battle34 or authored equipment admission.
+
+Reproduce the finite engine behavior from `remake/` with the registered absolute SDK and
+shared CLI home selected by the [locked workflow](../development-and-verification.md#locked-net-workflow),
+`DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`, task-local TEMP/caches, an explicit offline source
+configuration and task-local artifacts. Run locked restore of
+`tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj`, then Release `dotnet test`
+on that project with `--no-restore`, `--artifacts-path <task-build>`,
+`-p:UseSharedCompilation=false -m:1 -nr:false` and this filter:
+
+```text
+FullyQualifiedName~MandatoryItemReceiptTests|FullyQualifiedName~FieldInventoryTests|FullyQualifiedName~CaravanItemTests|FullyQualifiedName~NewGransealReturnTests.GiftUsesFirstJoinedCapacityIncludingDeadReserveAndFailureCanRetry
+```
+
+The completed initial filtered run had 44 passing regressions and 12 new fixture failures.
+Retained failures also include missing WindowsDesktop reference-pack restore, the nullable
+cursor compile correction, and reader fixture rejection for equipment, conflicting item names
+and missing deployment initialization. After correcting only those causes, the 12 new cases
+passed; the subsequently added same-holder compaction and protected-only cases passed in a
+separate two-case run. The 44 passing regressions were not repeated. Failed attempts and
+exact commands remain in the task-local review evidence; no original media were used.
+
+**Unknown:** local adapter compilation. Its locked restore failed with `NU1403` for the three
+Godot 4.7.2 package hashes; both authorized offline sources fail to match the accepted lock.
+The adapter did not compile locally. Do not change locks, versions or SDK, bypass hash checks,
+substitute an old DLL, or retry the same failure. The independent reviewer must verify the
+real `adapter-build` CI execution for the exact submitted head. Compilation alone does not
+prove selector focus/input release, overlay restoration, repeated rare selection or final
+acknowledgement returning control. Those native observations remain unperformed; this slice
+has no Godot launch/import/native budget. No chapter lowering, M2–M4, resources or publication
+is included. The local task budget is 384 MiB (packages 256 MiB, build 64 MiB, text 2 MiB,
+each evidence file 128 KiB), cumulative SDK time 120 seconds and a 2 GiB Job limit. Preserve
+failures until independent intake; main-gate owns post-acceptance cleanup.
 
 ### M2 — boarding movement continues while its action script shrinks the actor
 
