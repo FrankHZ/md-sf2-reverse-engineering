@@ -22,7 +22,8 @@ internal sealed record BattleFieldProjection(ExplorationState Shell, List<Explor
             battle.Actors.Where(a => a.IsAlly).Select(a => new BattleActorStartInput(a.Actor, a.Hp, a.Mp,
                 a.Exp, a.Kills, a.Defeats, a.Status, null, a.Progress, a.SourceLoadout, a.ActivationWord, a.Initialized))
                 .Concat(binding.RetainedAllies ?? []), battle.MainSeed, battle.ThinkingSeed, battle.Gold,
-            battle.StartPolicy, itemCustody: battle.ItemCustody);
+            battle.StartPolicy, itemCustody: battle.ItemCustody,
+            retainedEnemy143: RetainedEnemySlot.Capture(battle, binding.RetainedEnemy143));
         MapPosition MapPoint(MapPosition p) => new(p.X + origin.X, p.Y + origin.Y);
         var leaderPosition = MapPoint(leader.Position);
         var shell = MapTransfer.Build(map, binding.Player, leaderPosition, 3, binding.Speed, party,

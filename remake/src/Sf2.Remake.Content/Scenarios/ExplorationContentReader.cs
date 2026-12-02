@@ -259,9 +259,10 @@ internal static class ExplorationContentReader
             int shrine = System.Array.FindIndex(encounters, encounter => encounter.Encounter == "battle-15");
             if (shrine >= 0) encounters[shrine] = BattleSearchReader.BindShrine(encounters[shrine], definition, privateContent);
         }
+        if (!authored) PrivateBattle32Bindings.RequirePrograms(encounters, programs, partyFlags);
         foreach (var operation in programs.SelectMany(p => p.Instructions).OfType<OutcomePartyInstruction>())
         {
-            Require(authored && partyFlags == new MapPartyFlagLayout(30, 0, 32, 12),
+            Require((authored || encounters.Any(e => e.Encounter == "battle-32") && PrivateBattle32Bindings.OutcomeOperation(programs, operation)) && partyFlags == new MapPartyFlagLayout(30, 0, 32, 12),
                 "outcome-party-layout", "world.partyFlags", true);
             var bindings = encounters.SelectMany(e => e.Deployments)
                 .Where(d => d.Faction == BattleFaction.Ally && d.Initialization?.AllyPartyMember == operation.Member)
@@ -504,7 +505,7 @@ internal static class ExplorationContentReader
                 EntityFlags: row.TryGetProperty("entityFlags", out _) ? (byte)Number(row, "entityFlags", 0, 255) : null,
                 Unavailable: row.TryGetProperty("unavailable", out _) ? Text(row, "unavailable") : null);
         }
-        if (kind is "step" or "warp-frontier" or "source-zone")
+        if (kind is "step" or "warp-frontier" or "warp-program" or "source-zone")
         {
             Object(row, "event", ["kind", "x", "y", "program", "marker", "requiredFlag", "requiredValue",
                 .. kind == "source-zone" ? new[] { "actions" } : System.Array.Empty<string>()]);

@@ -33,6 +33,7 @@ public static class OpeningSaveJson
                         info.Type == typeof(BattleSaveWire.Progress) && property.Name is "classId" or "baseMove" or "currentStats" ||
                         info.Type == typeof(BattleSaveWire.Custody) && property.Name == "depot" ||
                         info.Type == typeof(BattleSaveWire.Story) && property.Name == "raft" ||
+                        info.Type == typeof(BattleSaveWire.Player) && property.Name == "retainedEnemy143" ||
                         info.Type == typeof(BattleSaveWire.Data) && property.Name == "enemyDefinitions");
                 }
                 RejectUnknownMembers(info);
@@ -65,6 +66,7 @@ public static class OpeningSaveJson
         options.Converters.Add(new FieldSnapshotWire.MapConverter());
         options.Converters.Add(new FieldSnapshotWire.SetupConverter());
         options.Converters.Add(new FieldSnapshotWire.EntityConverter());
+        options.Converters.Add(new RetainedEnemyConverter());
         return options;
     }
 
@@ -84,7 +86,18 @@ public static class OpeningSaveJson
         options.Converters.Add(new PresenceConverter<BattleSaveWire.Progress>());
         options.Converters.Add(new PresenceConverter<BattleSaveWire.Loadout>());
         options.Converters.Add(new PresenceConverter<BattleSaveWire.Anchor>());
+        options.Converters.Add(new RetainedEnemyConverter());
         return options;
+    }
+
+    // Field and battle recipes share the same finite actor wire representation.
+    private sealed class RetainedEnemyConverter : JsonConverter<SavedRetainedEnemySlot>
+    {
+        public override SavedRetainedEnemySlot Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
+            BattleSaveWire.DecodeCarry(JsonSerializer.Deserialize<BattleSaveWire.SlotCarry>(ref reader, BattleOptions)
+                ?? throw new SaveFormatException("save-retained-enemy-shape"));
+        public override void Write(Utf8JsonWriter writer, SavedRetainedEnemySlot value, JsonSerializerOptions options) =>
+            JsonSerializer.Serialize(writer, BattleSaveWire.EncodeCarry(value), BattleOptions);
     }
 
     // One encoding: UTF-8 JSON record, base64 payload, SHA-256 over those exact decoded bytes.

@@ -140,7 +140,7 @@ internal static class CaravanService
             {
                 var active = changed.Lists.Active.Select(member => Member(definition, current, member).Actor).ToArray();
                 party = new(party.Encounter, party.Actors, party.MainSeed, party.ThinkingSeed, party.Gold,
-                    party.NewBattle, active, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit);
+                    party.NewBattle, active, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit, party.RetainedEnemy143);
             }
             List<SessionObservation> observations = [];
             current = ProgramRunner.Commit(current, new ActiveExploration(field.WithParty(party)),

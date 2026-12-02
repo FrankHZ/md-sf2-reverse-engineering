@@ -3995,3 +3995,36 @@ msgstr "Next: Return to town through the castle's southern exit."
 
 msgid "guidance.pacalon-return-services"
 msgstr "Explore Pacalon's town and castle. You can save at church; the southern route remains unavailable in this chapter."
+
+msgid "guidance.pacalon-open-services"
+msgstr "Explore Pacalon's town and castle. You can save at church or take the southern exit."
+
+msgid "guidance.follow-frayja-road"
+msgstr "Follow the road toward Moun with Frayja."
+
+msgid "guidance.moun-approach"
+msgstr "Road to Moun"
+
+msgid "guidance.pacalon-leave-south"
+msgstr "Next: Leave Pacalon through the southern exit."
+
+msgid "guidance.rain-road-north"
+msgstr "Next: Follow the road north toward Moun."
+
+msgid "guidance.moun-battle-road"
+msgstr "Next: Continue along the road toward Moun and face the soldiers."
+
+msgid "guidance.rain-return-north"
+msgstr "Next: Take the northern road back toward Pacalon and Moun."
+
+msgid "guidance.rain-return-east"
+msgstr "Next: Follow the eastern road toward Pacalon, then go north."
+
+msgid "guidance.tristan-return-south"
+msgstr "Next: Leave Tristan south to return to the northern road."
+
+msgid "guidance.explore-moun-approach"
+msgstr "Explore the road to Moun."
+
+msgid "guidance.moun-approach-boundary"
+msgstr "Moun and the western route remain closed in this chapter. You can return to Pacalon or Tristan for services and saving."

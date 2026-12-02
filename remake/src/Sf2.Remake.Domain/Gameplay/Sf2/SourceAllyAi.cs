@@ -98,8 +98,9 @@ internal sealed class SourceAllyAi : IBattleDecisionRule
     // Activation-driven ally control retains its existing physical capability.
     internal static bool PhysicalOnly(BattleActorState actor, BattleSourceLoadout loadout) =>
         loadout.Spells.All(spell => spell == 63) && actor.Spells.Count == 0 &&
-        actor.Definition.Physical is { MinimumRange: 1, MaximumRange: 1 } &&
+        actor.Definition.Physical is not null &&
         loadout.Items.All(word => word is 127 or 19 or 0 ||
-            word <= 511 && actor.Definition.Equipment?.Rings.ContainsKey((byte)(word & 127)) == true &&
+            word <= 511 && actor.Definition.Equipment is { } equipment &&
+            (equipment.Weapons.ContainsKey((byte)(word & 127)) || equipment.Rings.ContainsKey((byte)(word & 127))) &&
             ((word & BattleInventory.Broken) == 0 || BattleEquipment.CanBeDamaged(actor.Definition, (byte)(word & 127))));
 }

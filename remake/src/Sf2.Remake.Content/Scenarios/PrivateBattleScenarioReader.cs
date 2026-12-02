@@ -51,7 +51,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         var encounter = definitions.Encounter;
         Require(start.Battle == encounter.Battle.Id, "controlled-encounter", "start.battle");
         // The pinned table_BattleRegionCutscenes has entries only for To Moun and Odd Eye.
-        Require(encounter.Battle.Id is not (32 or 40), "region-program-table", "encounter.regionProgram", true);
+        Require(encounter.Battle.Id != 40 && (encounter.Battle.Id != 32 || campaign), "region-program-table", "encounter.regionProgram", true);
         Require(encounter.AllyCount <= 30 && encounter.EnemyCount <= 32, "roster-capacity", "encounter.placements");
         var deployments = new List<BattleDeploymentDefinition>(); var actorInputs = new List<BattleActorStartInput>();
         var formation = encounter.Placements.Where(row => row.Kind == EncounterEntityKind.Ally)
@@ -118,11 +118,12 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         };
         var battle = new BattleDefinition(encounterId, new("map" + encounter.Area.MapId.ToString(CultureInfo.InvariantCulture)),
             encounter.Area.Width, encounter.Area.Height, terrain, deployments, healing, new BattleRewardDefinition(encounter.Scene.HalfExperience),
-            initialization: new(regions, BattleRegionProgram.None,
+            initialization: new(regions, encounter.Battle.Id == 32 ? BattleRegionProgram.Authored : BattleRegionProgram.None,
                 formation,
                 encounter.AiPoints.Select(point => new MapPosition(point.X, point.Y)),
                 deployments.ToDictionary(row => row.ProcessingOrder, row => row.Actor), encounter.EnemyCount,
                 // GetMoveOrderPosition reads the first two bytes of spriteset19 after the empty point table.
+                regionPrograms: encounter.Battle.Id == 32 ? PrivateBattle32Bindings.Regions : null,
                 pointAfterTable: encounter.Battle.Id == 18 ? new(12, 15) : null),
             healingItems: PrivateBattleActionBindings.HealingItems(definitions),
             sourceMapRegion: new(new("map-" + encounter.Area.MapId.ToString(CultureInfo.InvariantCulture)),
@@ -238,8 +239,8 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         var actorInput = new BattleActorStartInput(actor, input.Hp, input.Mp, input.Exp, input.Kills, input.Defeats, input.Status, null, ActivationWord: input.ActivationWord);
         var initialization = new BattleDeploymentInitialization(null, 0, 15, 15, 0, 0, 255, 255, AllyPartyMember: id);
         return (new(definition, BattleFaction.Ally, id, BattleControl.Player,
-            id == 7 ? new BattleStrategyRef("source-ally-physical") : null, position, initialization,
-            SourceAllyControl: id == 7), actorInput);
+            id is 7 or 23 ? new BattleStrategyRef("source-ally-physical") : null, position, initialization,
+            SourceAllyControl: id is 7 or 23), actorInput);
     }
 
     // Each pinned table_SwarmAiEnemyCounts row is indexed by source enemy slot.

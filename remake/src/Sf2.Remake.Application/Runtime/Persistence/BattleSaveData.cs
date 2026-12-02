@@ -6,7 +6,8 @@ using Sf2.Remake.Domain.Maps;
 namespace Sf2.Remake.Application.Runtime.Persistence;
 
 public sealed record SavedBattleRoute(string Map, int Ordinal);
-public sealed record SavedBattlePlayer(string Entity, ushort Speed, IReadOnlyList<BattleActorStartInput> RetainedAllies);
+public sealed record SavedBattlePlayer(string Entity, ushort Speed, IReadOnlyList<BattleActorStartInput> RetainedAllies,
+    SavedRetainedEnemySlot? RetainedEnemy143 = null);
 public sealed record SavedBattleMusic(string Map, int Area, string Cue, IReadOnlyList<string> Previous);
 public sealed record SavedBattleStory(IReadOnlyList<int> Flags, IReadOnlyDictionary<string, string> Names,
     short StepCounter, string EgressMap, int TextCursor, ExplorationTextSettings TextSettings,

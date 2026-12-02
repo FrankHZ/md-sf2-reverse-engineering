@@ -262,6 +262,16 @@ discloses the southern limit. It never calls following recruitment, manufactures
 Battle32. Battle31 saves reuse the Pacalon location label. The six new modern guidance keys have
 English and Simplified Chinese entries; the source catalog adds45 dialogue and2 enemy-name rows.
 
+The [Battle32 candidate](../application/battle32-jaro-moun-approach.md#b-implementation-and-verification-boundary)
+adds a separate content-gated route: Map78, an executable Battle32 route and its before/after
+programs must all be present. After the castle return, held811 with the earlier chapter flags
+offers the ordinary Pacalon south exit and Moun road; Map78/74 and reachable return maps query
+the same progress. F532 changes the objective to the real Moun entrance disclosure. Both Moun
+doors and the west Map75 edge display dismissible bilingual limits. Older packages keep their
+existing southern endpoint. Eleven new guidance keys and Map78/Battle32 save names are bound;
+small guidance behavior checks pass. This candidate's native save/cold chain is **HOLD** and
+does not extend the selected package's accepted guidance frontier.
+
 ## Pickup observation
 
 [Current fixture and pickup observer](../verification/field-programs.md#pickup-observation)

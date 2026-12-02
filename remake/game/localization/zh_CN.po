@@ -3995,3 +3995,36 @@ msgstr "下一步：从城堡南出口返回镇上。"
 
 msgid "guidance.pacalon-return-services"
 msgstr "探索帕卡隆城镇与城堡。可在教堂保存；本章节的南行道路尚未开放。"
+
+msgid "guidance.pacalon-open-services"
+msgstr "探索帕卡隆镇和城堡。你可以在教堂存档，或从南口出城。"
+
+msgid "guidance.follow-frayja-road"
+msgstr "与弗雷亚一同沿路前往莫恩。"
+
+msgid "guidance.moun-approach"
+msgstr "通往莫恩的道路"
+
+msgid "guidance.pacalon-leave-south"
+msgstr "下一步：从帕卡隆南口出城。"
+
+msgid "guidance.rain-road-north"
+msgstr "下一步：沿道路向北前往莫恩。"
+
+msgid "guidance.moun-battle-road"
+msgstr "下一步：沿通往莫恩的道路前进，迎战士兵。"
+
+msgid "guidance.rain-return-north"
+msgstr "下一步：沿北方道路返回帕卡隆与莫恩方向。"
+
+msgid "guidance.rain-return-east"
+msgstr "下一步：沿东边道路前往帕卡隆，再向北走。"
+
+msgid "guidance.tristan-return-south"
+msgstr "下一步：从特里斯坦南口出镇，返回北方道路。"
+
+msgid "guidance.explore-moun-approach"
+msgstr "探索通往莫恩的道路。"
+
+msgid "guidance.moun-approach-boundary"
+msgstr "本章节尚未开放莫恩镇和西方路线。你可以返回帕卡隆或特里斯坦使用城镇服务并存档。"

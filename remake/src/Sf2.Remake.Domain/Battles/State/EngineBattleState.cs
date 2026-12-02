@@ -267,6 +267,7 @@ public sealed record BattleDeploymentDefinition(BattleActorDefinition Definition
     }
 
     internal byte? SourceEnemy { get; init; }
+    internal RetainedEnemyBinding? RetainedEnemy { get; init; }
     internal IReadOnlyDictionary<byte, BattleDeploymentDefinition>? Replacements { get; init; }
     public ActorRef Actor => Definition.Actor;
 }

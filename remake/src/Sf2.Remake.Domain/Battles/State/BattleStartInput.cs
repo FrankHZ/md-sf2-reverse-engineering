@@ -24,9 +24,11 @@ public sealed class BattleStartInput
     public BattleStartInput(string encounter, IEnumerable<BattleActorStartInput> actors,
         uint mainSeed, uint thinkingSeed, uint? gold, NewBattleStartPolicy? newBattle = null,
         IEnumerable<ActorRef>? activeAllies = null, BattleItemCustody? itemCustody = null,
-        IEnumerable<int>? storyFlags = null, BattleVisualState? visuals = null, IEnumerable<int>? retainedSourceSlots = null, BattleDeathCredit? deathCredit = null)
+        IEnumerable<int>? storyFlags = null, BattleVisualState? visuals = null, IEnumerable<int>? retainedSourceSlots = null, BattleDeathCredit? deathCredit = null,
+        RetainedEnemySlot? retainedEnemy143 = null)
     {
         ArgumentNullException.ThrowIfNull(actors);
+        RetainedEnemy143 = retainedEnemy143;
         DeathCredit = deathCredit; Visuals = visuals; RetainedSourceSlots = Array.AsReadOnly((retainedSourceSlots ?? []).ToArray());
         Encounter = encounter; Actors = Array.AsReadOnly(actors.ToArray());
         MainSeed = mainSeed; ThinkingSeed = thinkingSeed; Gold = gold; NewBattle = newBattle; ItemCustody = itemCustody;
@@ -34,11 +36,11 @@ public sealed class BattleStartInput
         StoryFlags = Array.AsReadOnly((storyFlags ?? []).Distinct().Order().ToArray());
     }
     internal BattleStartInput WithSeeds(uint mainSeed, uint thinkingSeed) => new(Encounter, Actors,
-        mainSeed, thinkingSeed, Gold, NewBattle, ActiveAllies, ItemCustody, StoryFlags, Visuals, RetainedSourceSlots, DeathCredit);
+        mainSeed, thinkingSeed, Gold, NewBattle, ActiveAllies, ItemCustody, StoryFlags, Visuals, RetainedSourceSlots, DeathCredit, RetainedEnemy143);
 
     // Same carried-party lifetime: replace resources without resetting entry/presentation context.
     internal BattleStartInput WithResources(IEnumerable<BattleActorStartInput> actors, uint? gold) => new(Encounter, actors,
-        MainSeed, ThinkingSeed, gold, NewBattle, ActiveAllies, ItemCustody, StoryFlags, Visuals, RetainedSourceSlots, DeathCredit);
+        MainSeed, ThinkingSeed, gold, NewBattle, ActiveAllies, ItemCustody, StoryFlags, Visuals, RetainedSourceSlots, DeathCredit, RetainedEnemy143);
 
     public string Encounter { get; }
     public IReadOnlyList<BattleActorStartInput> Actors { get; }
@@ -52,4 +54,5 @@ public sealed class BattleStartInput
     public BattleVisualState? Visuals { get; }
     public BattleDeathCredit? DeathCredit { get; }
     public IReadOnlyList<int> RetainedSourceSlots { get; }
+    public RetainedEnemySlot? RetainedEnemy143 { get; }
 }

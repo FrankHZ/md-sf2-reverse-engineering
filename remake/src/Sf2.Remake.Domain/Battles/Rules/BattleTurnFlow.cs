@@ -13,6 +13,8 @@ internal static class BattleTurnFlow
         // Deployment order owns turn/candidate order; the external input array is only keyed data.
         var actors = BattleInitializationRules.Deployments(definition, start).Select(deployment =>
         {
+            if (RetainedEnemySlot.Skips(definition, start, deployment))
+                return start.RetainedEnemy143!.Rebuild(deployment, freshPhysical: true);
             var input = inputs[deployment.Actor];
             ushort status = deployment.Faction == BattleFaction.Ally
                 ? BattleEquipment.RefreshCurse(deployment.Definition,
@@ -28,6 +30,13 @@ internal static class BattleTurnFlow
         var initial = new EngineBattleState(definition, actors, start.MainSeed, start.ThinkingSeed, 0, [], 0, start.Gold, start.NewBattle,
             regions: definition.Initialization is null ? null : new(new bool[16], 0), itemCustody: start.ItemCustody, visuals: start.Visuals, deathCredit: start.DeathCredit);
         if (start.NewBattle is not null) initial = BattleInitializationRules.Initialize(initial, start);
+        if (definition.Encounter == "battle-32" && initial.Visuals is null)
+        {
+            var placed = initial.Actors.Where(a => a.Position is not null && a.Hp > 0).ToArray();
+            var physical = placed.Select((actor, slot) => new BattleVisual(slot, actor.Actor, actor.Position!, 3)).ToArray();
+            var aliases = initial.Actors.ToDictionary(a => a.Actor, a => Array.FindIndex(placed, p => p.Actor == a.Actor));
+            initial = initial.With(visuals: new(aliases.ToDictionary(p => p.Key, p => p.Value < 0 ? 0 : p.Value), physical));
+        }
         Require(initial.Actors.All(actor => MuddleRules.CanTurn(initial, actor, actor.Status)), "actor-status", "start.actors.status", true);
         return initial.Visuals is { } visuals ? initial.With(visuals: visuals.ProjectStart(initial.Actors)) : initial;
     }
@@ -54,6 +63,17 @@ internal static class BattleTurnFlow
     {
         Require(start.StoryFlags.All(flag => flag is >= 0 and <= 65535), "story-flag", "start.storyFlags");
         Require(start.Encounter == definition.Encounter, "missing-encounter", "start.encounter");
+        if (definition.Encounter == "battle-32" && start.NewBattle is not null && start.StoryFlags.Contains(23))
+        {
+            Require(start.RetainedEnemy143 is not null, "retained-enemy-missing", "start.retainedEnemy143");
+            definition = start.RetainedEnemy143!.Bind(definition);
+            var carried = start.RetainedEnemy143.Start();
+            Require(start.Actors.Any(a => a.Actor == carried.Actor && BattleContinuationValues.SameCarried(a, carried)),
+                "retained-enemy-input", "start.retainedEnemy143");
+        }
+        Require(definition.Deployments.All(row => row.RetainedEnemy is null ||
+            RetainedEnemySlot.Skips(definition, start, row) && RetainedEnemyBinding.Admits(definition, row)),
+            "retained-enemy-context", "start.retainedEnemy143");
         Require(definition.ItemDrops is null || start.ItemCustody is not null,
             "drop-custody-unknown", "start.itemCustody", true);
         Require(start.Gold is null or <= 9999999, "numeric-range", "start.gold");
@@ -89,7 +109,8 @@ internal static class BattleTurnFlow
         {
             ValidateDeployment(deployment);
             var input = inputs[deployment.Actor]; var actor = deployment.Definition;
-            Require(input.Initialized != false || deployment.Faction == BattleFaction.Enemy &&
+            bool retainedEnemy = RetainedEnemySlot.Skips(definition, start, deployment);
+            Require(input.Initialized != false || retainedEnemy || deployment.Faction == BattleFaction.Enemy &&
                 deployment.Initialization?.SpawnMode is 2 or 3 && input.Hp == 0 && input.PositionOverride is null,
                 "dormant-start-state", "start.actors.initialization");
             var loadout = input.SourceLoadout ?? input.Progress?.SourceLoadout ?? actor.SourceLoadout;
@@ -136,8 +157,8 @@ internal static class BattleTurnFlow
             var tile = definition.Terrain[position.Y * 48 + position.X];
             bool stationaryEnemy = deployment.Faction == BattleFaction.Enemy && actor.Move == 0 && position == deployment.Position;
             Require(stationaryEnemy || BattleTerrainRules.MovementCost(tile, actor.Mover) > 0, "blocked-placement", "start.actors.positionOverride");
-            if (input.Hp == 0 && !(start.NewBattle is not null && (deployment.Faction == BattleFaction.Enemy ||
-                deployment.Initialization?.AllyPartyMember is 7 or 28)))
+            if (input.Hp == 0 && (retainedEnemy || !(start.NewBattle is not null && (deployment.Faction == BattleFaction.Enemy ||
+                deployment.Initialization?.AllyPartyMember is 7 or 28))))
             {
                 Require(actor.Physical?.Leader != true, "leader-defeat-program", "start.actors", true);
                 continue;

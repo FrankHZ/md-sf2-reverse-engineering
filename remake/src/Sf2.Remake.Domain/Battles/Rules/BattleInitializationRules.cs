@@ -55,6 +55,8 @@ internal static class BattleInitializationRules
         }
         foreach (var input in start.Actors)
         {
+            var row = definition.Deployments.Single(d => d.Actor == input.Actor);
+            if (RetainedEnemySlot.Skips(definition, start, row)) continue;
             bool ally = definition.Deployments.Any(row => row.Actor == input.Actor && row.Faction == BattleFaction.Ally);
             bool sleepingCasualty = ally && input.Hp == 0 && (input.Status & ~0xC0) == 0;
             bool muddledCarry = ally && MuddleRules.Present(input.Status) && SilenceRules.SupportedInBattle(input.Status);
@@ -87,6 +89,7 @@ internal static class BattleInitializationRules
         var policy = before.StartPolicy!;
         var actors = before.Actors.Select(actor =>
         {
+            if (RetainedEnemySlot.Skips(before.Definition, start, actor.Deployment)) return actor;
             if (!actor.IsAlly && actor.Deployment.Initialization!.SpawnMode >= 2)
             {
                 // Fresh hidden slots skip InitializeEnemyStats, including its inventory copy.

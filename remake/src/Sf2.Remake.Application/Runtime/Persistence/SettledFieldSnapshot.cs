@@ -150,7 +150,9 @@ internal sealed record SettledFieldRegisters(IReadOnlyList<int> Flags, IReadOnly
             SettledFieldSnapshot.Require(joined.Count <= partyLayout.MemberCount &&
                 joined.All(member => member >= 0 && member < partyLayout.MemberCount) &&
                 joined.SequenceEqual(lists.Active.Concat(lists.Reserve).Order()) &&
-                joined.Distinct().Count() == joined.Count && lists.Active.Count <= partyLayout.Capacity, "party-lists");
+                joined.Distinct().Count() == joined.Count && (lists.Active.Count <= partyLayout.Capacity ||
+                    partyLayout == new MapPartyFlagLayout(30, 0, 32, 12) && lists.Active.Count == 13 && lists.Active.Contains(23) &&
+                    RetainedEnemySlot.Converted(world.Party.RetainedEnemy143, Flags)), "party-lists");
         }
         var view = View.Rebuild(world);
         var music = Music.Rebuild(content, world.Map, View.Area);

@@ -1,0 +1,257 @@
+using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Application.Gameplay;
+using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Runtime.Battles;
+using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Application.Runtime.Persistence;
+using Sf2.Remake.Content.Persistence;
+using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Maps;
+using Xunit;
+using static Sf2.Remake.Engine.Tests.EngineTestContent;
+using static Sf2.Remake.Engine.Tests.JaroConversionTests;
+
+namespace Sf2.Remake.Engine.Tests;
+
+public sealed class Battle32RulesTests
+{
+    [Fact]
+    public void InterveningEncounterOverwritesOrClearsTheSingleRetainedSlot()
+    {
+        var (_, context, source, target, prior) = CarryContext();
+        var absent = target.WithDeployments(target.Deployments.Where(row => row.ProcessingOrder != 143));
+        var empty = new EngineBattleState(absent, context.Battle.Actors.Where(a => a.ProcessingOrder != 143),
+            0, 0, 0, [], 0, 0);
+        var cleared = RetainedEnemySlot.Capture(empty, prior)!;
+        Assert.True(RetainedEnemySlot.Same(prior.Clear(), cleared));
+        Assert.Equal(prior.Actor.PrimaryOrder, cleared.Actor.PrimaryOrder);
+        Assert.Equal(prior.Actor.Attack, cleared.Actor.Attack);
+        var replacement = source with { Definition = target.Deployments.First(d => d.Faction == BattleFaction.Enemy).Definition };
+        var replacementBattle = new BattleDefinition("intervening", target.Map, 20, 20, target.Terrain, [replacement], []);
+        var live = new BattleActorState(replacement, 3, 0, null, new(3, 4), null, null, activationWord: 1);
+        var overwritten = RetainedEnemySlot.Capture(new(replacementBattle, [live], 0, 0, 0, [], 0, 0), cleared)!;
+        Assert.Equal("intervening", overwritten.Encounter);
+        Assert.Equal(3, overwritten.Actor.Hp);
+        Assert.False(overwritten.Cleared);
+        var bound = prior.Bind(target);
+        var inputs = context.Battle.Actors.Select(a => new BattleActorStartInput(a.Actor, a.Hp, a.Mp,
+            a.Exp, a.Kills, a.Defeats, a.Status, null, a.Progress, a.SourceLoadout)).ToArray();
+        Assert.Equal("retained-enemy-context", Assert.Throws<BattleRuleException>(() => BattleTurnFlow.Start(bound,
+            new(target.Encounter, inputs, 0, 0, 0, context.Battle.StartPolicy))).Code);
+    }
+
+    [Fact]
+    public void ActualConversionCanRetreatAndColdSaveThirteenBeforeRetryTrimsTheFormation()
+    {
+        var (basis, context, _, target, _) = CarryContext(full: true);
+        target = target.WithOutcome(target.Outcome!, retreatItems: [new(115, "Authored escape item")]);
+        var defaults = target.Deployments.Select(d => new BattleActorStartInput(d.Actor, d.Definition.MaxHp, d.Definition.MaxMp,
+            null, null, null, 0, null)).ToArray();
+        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == target.Encounter ? target : e),
+            exploration: basis.Exploration, encounterStarts: [new(target.Encounter, defaults, 0, 0, 0)]) { SaveRecipeRevision = 1 };
+        var flags = Enumerable.Range(0, 12).Concat(Enumerable.Range(32, 12)).Concat(context.Story.Flags.Where(f => f >= 64)).Append(386).ToArray();
+        var inputs = context.Battle.Actors.Select(a => a.ProcessingOrder == 143 ? defaults.Single(d => d.Actor == a.Actor) :
+            new BattleActorStartInput(a.Actor, a.Hp, a.Mp, a.Exp, a.Kills, a.Defeats, a.Status, null, a.Progress,
+                a.Actor.Value == "ally-0" ? new([115, 127, 127, 127], [63, 63, 63, 63]) : a.SourceLoadout, a.ActivationWord, a.Initialized)).ToArray();
+        var battle = BattleTurnFlow.Start(target, new(target.Encounter, inputs, 1, 2, 400, context.Battle.StartPolicy,
+            Enumerable.Range(0, 12).Select(i => new ActorRef("ally-" + i)), context.Battle.ItemCustody, storyFlags: flags));
+        var initial = new SessionSnapshot(Guid.NewGuid(), 0, 0, new ActiveBattle(battle, null),
+            context.Story.Copy(null, flags: flags, partyLists: MapPartyMembership.Rebuild(flags, definition.Exploration!.PartyFlags!),
+                fieldPlayer: context.Story.FieldPlayer! with { RetainedAllies = [], RetainedEnemy143 = RetainedEnemySlot.Capture(battle, null) }),
+            SessionStopReason.SimulationWait);
+        var converted = BattleStoryOperations.JoinAi(BattleStoryOperations.Convert(initial, new(143, 23), []), new(23, 1), []);
+        Assert.Equal(13, converted.Story.PartyLists!.Active.Count);
+        var ready = BattleSaveFixture.At(converted.Battle.With(round: 1, queue: [new(new("ally-0"), 20), new(null, 255)], cursor: 0), converted.Story);
+        var returned = BattleSaveReturnTests.End(definition, ready, BattleOutcomeKind.Retreat);
+        Assert.Equal(13, returned.Exploration!.Party.ActiveAllies!.Count);
+        var captured = SettledFieldSnapshotTests.Capture(definition, returned);
+        var record = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, new(captured))), 1);
+        var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session;
+        Assert.Equal(13, cold.Current.Exploration!.Party.ActiveAllies!.Count);
+        Assert.Equal(12, definition.Exploration.PartyFlags!.Capacity);
+        var route = definition.Exploration.Maps.Values.SelectMany(m => m.Battles).Single();
+        var entering = cold.Current.WithStory(cold.Current.Story.Copy(null, enteringBattle: route, continuation: ProgramContinuation.BattleStartFinished));
+        var retry = BattleEntry.Continue(definition, entering, [], RuleCompositions.Sf2());
+        Assert.DoesNotContain(55, retry.Story.Flags);
+        Assert.Equal(12, retry.Story.PartyLists!.Active.Count);
+        Assert.Equal(0, retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Hp);
+        Assert.Null(retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Position);
+    }
+
+    [Fact]
+    public void PaidRetreatFieldColdReadResourceChangeAndFormationPreserveTheSourceSlot()
+    {
+        var (basis, context, _, target, carry) = CarryContext();
+        var encounter = carry.Bind(target).WithOutcome(target.Outcome!, retreatItems: [new(115, "Authored escape item")]);
+        var definition = new ScenarioDefinition(basis.Package,
+            basis.Encounters.Values.Select(e => e.Encounter == target.Encounter ? target.WithOutcome(target.Outcome!, retreatItems: [new(115, "Authored escape item")]) : e),
+            exploration: basis.Exploration, encounterStarts: [new(target.Encounter, target.Deployments.Select(d =>
+                new BattleActorStartInput(d.Actor, d.Definition.MaxHp, d.Definition.MaxMp, null, null, null, 0, null)), 0, 0, 0)]) { SaveRecipeRevision = 1 };
+        var leader = context.Battle.Actors.First(a => a.IsAlly);
+        var actors = context.Battle.Actors.Select(a => a.Actor == leader.Actor
+            ? a.With(sourceLoadout: new([115, 127, 127, 127], [63, 63, 63, 63]), status: 0)
+            : a.ProcessingOrder == 143 ? carry.Rebuild(encounter.Deployments.Single(d => d.ProcessingOrder == 143)) : a).ToArray();
+        var battle = new EngineBattleState(encounter, actors, 1, 2, 1, [new(leader.Actor, 20), new(null, 255)], 0, 400,
+            context.Battle.StartPolicy, new(new bool[16], 0), itemCustody: context.Battle.ItemCustody);
+        var flags = context.Story.Flags.Concat([23, 386]).ToArray();
+        var story = context.Story.Copy(null, flags: flags, partyLists: MapPartyMembership.Rebuild(flags, definition.Exploration!.PartyFlags!),
+            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry });
+        var returned = BattleSaveReturnTests.End(definition, BattleSaveFixture.At(battle, story), BattleOutcomeKind.Retreat);
+        Assert.DoesNotContain((ushort)115, returned.Exploration!.Party.Actors.Single(a => a.Actor == leader.Actor).SourceLoadout!.Items);
+        Assert.True(RetainedEnemySlot.Same(carry, returned.Exploration.Party.RetainedEnemy143));
+        var captured = SettledFieldSnapshotTests.Capture(definition, returned);
+        var record = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, new(captured))), 1);
+        var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session;
+        Assert.True(RetainedEnemySlot.Same(carry, cold.Current.Exploration!.Party.RetainedEnemy143));
+        var party = cold.Current.Exploration.Party;
+        var changed = FieldInventory.Replace(party, [party.Actors.Single(a => a.Actor == leader.Actor) with { Mp = 1 }]);
+        Assert.Same(party.RetainedEnemy143, changed.RetainedEnemy143);
+        var service = new SessionSnapshot(cold.Current.SessionId, 0, 0, new ActiveExploration(cold.Current.Exploration.WithParty(changed)),
+            cold.Current.Story.Copy(null, new CaravanWait(new(1))), SessionStopReason.PlayerInput);
+        var menu = CaravanService.Submit(definition, service, new ChooseCaravan(new(1), CaravanAction.Join), RuleCompositions.Sf2());
+        Assert.Null(menu.Failure);
+        var joined = CaravanService.Submit(definition, menu.Snapshot,
+            new SelectCaravanMember(menu.Snapshot.Story.Wait!.Token, 23), RuleCompositions.Sf2());
+        Assert.Null(joined.Failure);
+        Assert.Contains(55, joined.Snapshot.Story.Flags);
+        Assert.Same(changed.RetainedEnemy143, joined.Snapshot.Exploration!.Party.RetainedEnemy143);
+        var route = definition.Exploration.Maps.Values.SelectMany(m => m.Battles).Single();
+        var entering = cold.Current.WithStory(cold.Current.Story.Copy(null, enteringBattle: route, continuation: ProgramContinuation.BattleStartFinished));
+        var retry = BattleEntry.Continue(definition, entering, [], RuleCompositions.Sf2());
+        Assert.Equal(5, retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Hp);
+        Assert.Equal(2, retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Deployment.Initialization!.PrimaryRegion);
+        var missing = captured with { Party = captured.Party with { RetainedEnemy143 = null } };
+        Assert.Equal("save-retained-enemy-missing", Assert.Throws<BattleRuleException>(() => missing.Build(definition, RuleCompositions.Sf2())).Code);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void JoinedRetryRetainsOverwrittenOrClearedSlotThroughBattleCodec(bool clear)
+    {
+        var (definition, context, source, target, carry) = CarryContext();
+        if (clear) carry = carry.Clear();
+        var inputs = context.Battle.Actors.Select(actor => actor.ProcessingOrder == 143 ? carry.Start() :
+            new BattleActorStartInput(actor.Actor, actor.Hp, actor.Mp, actor.Exp, actor.Kills, actor.Defeats,
+                actor.Status, null, actor.Progress, actor.SourceLoadout, actor.ActivationWord, actor.Initialized)).ToArray();
+        var start = new BattleStartInput("battle-32", inputs, 1, 2, 400, context.Battle.StartPolicy,
+            [context.Battle.Actors.First(a => a.IsAlly).Actor], context.Battle.ItemCustody, storyFlags: [23, 386], retainedEnemy143: carry);
+        var initialized = BattleTurnFlow.Start(target, start);
+        var actor = initialized.Actors.Single(a => a.ProcessingOrder == 143);
+        Assert.Equal(clear ? 0 : 5, actor.Hp);
+        Assert.Equal(clear ? 0 : 10, actor.MaxHp);
+        Assert.Equal(carry.Actor.Mp, actor.Mp);
+        Assert.Equal(carry.Actor.Attack, actor.Attack);
+        Assert.Equal(carry.Actor.Status, actor.Status);
+        Assert.Equal(clear ? null : new MapPosition(7, 7), actor.Position);
+        Assert.Equal(clear ? 15 : 2, actor.Deployment.Initialization!.PrimaryRegion);
+        var scanned = BattleActivationRules.BeforeRound(initialized);
+        Assert.False(scanned.Regions!.Flags[2]);
+        var leader = initialized.Actors.First(a => a.IsAlly);
+        var ready = initialized.With(round: 1, queue: [new(leader.Actor, 20), new(null, 255)], cursor: 0);
+        var savedFlags = context.Story.Flags.Concat([23, 386]).ToArray();
+        var story = context.Story.Copy(null, flags: savedFlags, partyLists: MapPartyMembership.Rebuild(savedFlags, definition.Exploration!.PartyFlags!),
+            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry });
+        var before = BattleSaveFixture.At(ready, story);
+        var saved = BattleSaveFixture.Capture(definition, before);
+        Assert.Equal(3, saved.BattleRecipeRevision);
+        Assert.Null(saved.EnemyDefinitions);
+        var record = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, saved)), 1);
+        var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session;
+        Assert.Equal(clear ? 0 : 5, cold.Current.Battle.Actors.Single(a => a.ProcessingOrder == 143).Hp);
+        Assert.Equal(carry.Deployment.SourceEnemy, cold.Current.Battle.Actors.Single(a => a.ProcessingOrder == 143).Deployment.SourceEnemy);
+        Assert.Null(Send(cold, new Confirm()).Failure);
+        Assert.Equal(BattleSelectionStage.ActionChoice, cold.Current.Selection!.Stage);
+        var malformed = carry.Save() with { Encounter = "missing" };
+        Assert.Throws<BattleRuleException>(() => RetainedEnemySlot.Restore(malformed, definition.Encounters));
+        Assert.Throws<BattleRuleException>(() => RetainedEnemySlot.Restore(carry.Save() with { EnemyDefinition = 100 }, definition.Encounters));
+        Assert.Throws<BattleRuleException>(() => (carry.Clear() with { Actor = carry.Actor with { Hp = 1 } }).Validate());
+        // Ordinary malformed content cannot acquire the retained-region exception.
+        var unbound = target.WithDeployments(target.Deployments.Select(row => row.ProcessingOrder == 143 ? source : row));
+        Assert.Equal("missing-activation-region", Assert.Throws<BattleRuleException>(() => BattleActivationRules.Validate(unbound)).Code);
+    }
+
+    private static (ScenarioDefinition, SessionSnapshot, BattleDeploymentDefinition, BattleDefinition, RetainedEnemySlot) CarryContext(bool full = false)
+    {
+        var (basis, context) = BattleSaveFixture.Create(encounterId: "battle-32");
+        var original = basis.Encounters["battle-32"];
+        var allyBase = original.Deployments.First(row => row.Faction == BattleFaction.Ally);
+        var d = allyBase.Definition;
+        var jaro = allyBase with { Definition = new(new("ally-23"), d.ClassRule, d.Level, d.MaxHp, d.MaxMp,
+            d.Attack, d.Defense, d.Agility, d.ExtraRoundAction, d.Move, d.Spells, d.Physical, d.Mover, d.SourceLoadout, d.Growth, d.Equipment),
+            ProcessingOrder = 23, Initialization = allyBase.Initialization! with { AllyPartyMember = 23, PrimaryOrder = 255, SecondaryOrder = 255 },
+            SourceAllyControl = true, AiStrategy = new("source-ally-physical") };
+        var additions = full ? Enumerable.Range(1, 11).Select(i => allyBase with {
+            Definition = new(new("ally-" + i), d.ClassRule, d.Level, d.MaxHp, d.MaxMp, d.Attack, d.Defense,
+                d.Agility, d.ExtraRoundAction, d.Move, d.Spells, d.Physical, d.Mover, d.SourceLoadout, d.Growth, d.Equipment),
+            ProcessingOrder = i, Initialization = allyBase.Initialization! with { AllyPartyMember = i } }).Append(jaro).ToArray() : [jaro];
+        var rows = original.Deployments.Select(row => row.ProcessingOrder == 129
+            ? row with { ProcessingOrder = 143, SourceEnemy = 99, Initialization = row.Initialization! with { SpawnMode = 0, PrimaryRegion = 0, SecondaryRegion = 1 } }
+            : row.Faction == BattleFaction.Enemy ? row with { Initialization = row.Initialization! with { PrimaryRegion = 15 } } : row).Concat(additions).ToArray();
+        var target = new BattleDefinition("battle-32", original.Map, 20, 20, original.Terrain, rows, [], original.Rewards,
+            new([new(0, [new(0, 0), new(19, 0), new(19, 19)]), new(1, [new(0, 0), new(0, 19), new(19, 19)])],
+                BattleRegionProgram.None, full ? Enumerable.Range(0, 12).Select(i => new MapPosition(i % 6 + 1, i / 6 + 1)) : original.Initialization!.AllyFormation,
+                sourceCombatants: rows.ToDictionary(row => row.ProcessingOrder, row => row.Actor), enemyCount: 16), original.Outcome);
+        var sourceRow = rows.Single(row => row.ProcessingOrder == 143) with { SourceEnemy = 63,
+            Initialization = rows.Single(row => row.ProcessingOrder == 143).Initialization! with { PrimaryRegion = 2, SecondaryRegion = 2 } };
+        var source = new BattleDefinition("battle-27", original.Map, 20, 20, original.Terrain, [sourceRow], []);
+        var sourceActor = new BattleActorState(sourceRow, 5, 0, null, new(7, 7), null, null, attack: 5, activationWord: 1);
+        var sourceBattle = new EngineBattleState(source, [sourceActor], 0, 0, 0, [], 0, 0);
+        var carry = RetainedEnemySlot.Capture(sourceBattle, null)!;
+        var actors = context.Battle.Actors.Select(actor => actor.ProcessingOrder == 129 ? sourceActor :
+            actor.IsAlly ? actor : new BattleActorState(rows.Single(row => row.Actor == actor.Actor), actor.Hp, actor.Mp,
+                actor.Exp, actor.Position, actor.Kills, actor.Defeats, activationWord: actor.ActivationWord))
+            .Concat(additions.Select(row => new BattleActorState(row, d.MaxHp, d.MaxMp, 0, null, 0, 0, activationWord: 0,
+                progress: context.Battle.Actors.First(a => a.IsAlly).Progress))).ToArray();
+        var current = new EngineBattleState(target, actors, context.Battle.MainSeed, context.Battle.ThinkingSeed,
+            0, [], 0, context.Battle.Gold, context.Battle.StartPolicy, new(new bool[16], 0), itemCustody: context.Battle.ItemCustody);
+        var definition = new ScenarioDefinition(basis.Package, [target, source, basis.Encounters["opening"]],
+            exploration: basis.Exploration, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
+        return (definition, new(context.SessionId, 0, 0, new ActiveBattle(current, null), context.Story, SessionStopReason.SimulationWait), sourceRow, target, carry);
+    }
+
+    [Fact]
+    public void RegionProgramUsesWorldAuthorityWithFieldSettingsAndResumesTheSameRound()
+    {
+        var input = Admitted("jaro-conversion");
+        var source = input.Definition.BattleStory!;
+        var world = new ExplorationDefinition([], source.Programs.Values, source.Texts,
+            partyFlags: BattleStoryDefinition.PartyFlags);
+        var definition = new ScenarioDefinition("world-region", input.Definition.Encounters.Values, exploration: world);
+        var battle = BattleTurnFlow.Start(input.Definition.Encounters[input.Start.Encounter], input.Start);
+        battle = battle.With(actors: battle.Actors.Select(a => a.Actor == Leader ? a.With(position: new(0, 5)) : a));
+        var flags = input.Start.StoryFlags;
+        var story = new StoryState(flags, textSettings: new(2, 0, 32),
+            partyLists: MapPartyMembership.Rebuild(flags, BattleStoryDefinition.PartyFlags));
+        var initial = new SessionSnapshot(Guid.NewGuid(), 0, 0, new ActiveBattle(battle, null), story, SessionStopReason.SimulationWait);
+        var selected = BattleRoundContinuation.Begin(initial, []);
+        Assert.Contains(386, selected.Snapshot.Story.Flags);
+        Assert.Null(definition.BattleStory);
+        var rules = RuleCompositions.Sf2().Bind(definition.Encounters.Values);
+        var result = ProgramRunner.Run(definition, selected.Snapshot, [], rules);
+        Assert.Null(result.Failure);
+        Assert.IsType<PresentationWait>(result.Snapshot.Story.Wait);
+        for (int step = 0; result.Snapshot.BattleRound is { Program: true }; step++)
+        {
+            Assert.True(step < 20);
+            var wait = result.Snapshot.Story.Wait!;
+            SessionCommand command = wait switch
+            {
+                PresentationWait cue => new CompletePresentation(cue.Token, cue.Cue.Kind),
+                DialogueWait text => new Acknowledge(text.Token),
+                _ => new AdvanceSimulation(wait.Token),
+            };
+            result = ExplorationDispatcher.Submit(definition, result.Snapshot, command, rules);
+            Assert.Null(result.Failure);
+        }
+        Assert.Equal(initial.SessionId, result.Snapshot.SessionId);
+        Assert.Contains(23, result.Snapshot.Story.Flags);
+        Assert.Contains(55, result.Snapshot.Story.Flags);
+        Assert.Equal(BattleControl.Automatic, result.Snapshot.Battle.GetActor(Ally).Control);
+        Assert.Equal(result.Snapshot.Battle.Visuals!.Resolve(Enemy), result.Snapshot.Battle.Visuals.Resolve(Ally));
+        Assert.Equal(1, result.Snapshot.Battle.Round);
+        Assert.Null(result.Snapshot.Story.Cursor);
+        var next = BattleRoundContinuation.Begin(result.Snapshot, []);
+        Assert.DoesNotContain(next.Observations, row => row.Kind == "region-program-started");
+    }
+}

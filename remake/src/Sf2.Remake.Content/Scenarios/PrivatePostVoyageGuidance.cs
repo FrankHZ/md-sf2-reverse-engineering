@@ -32,6 +32,7 @@ internal static class PrivatePostVoyageGuidance
 
     internal static void Bind(ExplorationDefinition world, List<FieldGuidanceRule> rules)
     {
+        BindMounApproach(world, rules);
         BindShrine(world, rules);
         BindRainReturns(world, rules);
         bool Admits(int map) => world.Maps.ContainsKey(new($"map-{map}"));
@@ -323,12 +324,35 @@ internal static class PrivatePostVoyageGuidance
                     [532, 999, .. forbidden], goal, "pacalon", next, null, null);
             Add([], [431, 531, 811, 22], "hear-frayja-request", id == 2 ? "frayja-castle" : "frayja-talk");
             Add([431], [], "pacalon-encounter", id == 36 ? "leave-castle-south" : "pacalon-castle-return");
-            Add([531], [431], "explore-rain-pacalon", "pacalon-return-services");
-            Add([811], [431, 531], "explore-rain-pacalon", "pacalon-return-services");
+            bool approach = AdmitsMounApproach(world);
+            Add([531], approach ? [431, 811] : [431], "explore-rain-pacalon",
+                approach ? "pacalon-open-services" : "pacalon-return-services");
+            Add([811], [431, 531], "explore-rain-pacalon", approach ? "pacalon-open-services" : "pacalon-return-services");
             // A supplied joined flag hides the original offer actor; do not advertise that interaction.
             Add([22], [431, 531, 811], "explore-rain-pacalon", "pacalon-return-services");
         }
         return true;
+    }
+
+    private static bool AdmitsMounApproach(ExplorationDefinition world) =>
+        world.Maps.ContainsKey(new("map-78")) && world.Maps.TryGetValue(new("map-74"), out var field) &&
+        field.Battles.Any(route => route is { Encounter: "battle-32", Unavailable: false }) &&
+        world.Programs.ContainsKey("rbcs-battle32") && world.Programs.ContainsKey("abcs-battle32");
+
+    private static void BindMounApproach(ExplorationDefinition world, List<FieldGuidanceRule> rules)
+    {
+        if (!AdmitsMounApproach(world)) return;
+        foreach (int id in new[] { 2, 36, 78, 74, 70, 72, 15 })
+        {
+            if (!world.Maps.TryGetValue(new($"map-{id}"), out var map)) continue;
+            string next = id switch { 2 => "pacalon-leave-south", 36 => "pacalon-castle-return",
+                78 => "rain-road-north", 74 => "moun-battle-road", 70 => "rain-return-north",
+                72 => "rain-return-east", _ => "tristan-return-south" };
+            PrivateFieldGuidance.AddRules(rules, map, [700,530,531,811], [431,532,999],
+                "follow-frayja-road", "moun-approach", next, null, null);
+            PrivateFieldGuidance.AddRules(rules, map, [700,530,532], [999],
+                "explore-moun-approach", "moun-approach", "moun-approach-boundary", null, null);
+        }
     }
 
     private static void BindShrine(ExplorationDefinition world, List<FieldGuidanceRule> rules)
