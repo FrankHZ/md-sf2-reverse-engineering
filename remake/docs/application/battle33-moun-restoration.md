@@ -78,6 +78,8 @@ The first lowering pass produced 54 entries / 73,934 compact bytes, **including 
 failure**, not a publishable program set. `Map31_33E_EntityEvent4` rejects its direct Yes/No
 caller. Remaining native seams are `joinBatParty`, `csub_4D078`'s removed-member notification,
 `sub_5D73E`'s explicit portrait and the Arm's `ReceiveMandatoryItem` caller/branch shape.
+Those are the retained audit results; the finite B3 picture and Arm consumers below describe
+their current supported boundaries. They do not constitute a new whole-chapter closure.
 A separate narrow pass included the four default/flag830 initialization roots omitted from
 the first root filter: nine resulting programs / eighteen instructions, no native-call.
 These counts are audit bounds, not final producer output sizes. No caller failure was treated
@@ -446,6 +448,59 @@ The finite closure ran once (193,127 source bytes including the preparatory stat
 run the preceding test command with filter `FullyQualifiedName~MounStoryPresentationTests`.
 This proves the finite source-program/consumer agreement, not production map selection,
 coordinate-table composition, actual painting pixels or natural painter progression.
+
+### B3 finite Arm Search caller
+
+**Confirmed (static and synthetic engine consumer):** `inventory_operation` admits the
+Map31 description's `jsr ReceiveMandatoryItem` only for item117, option0, `btst #0,d0`
+and `bne.s byte_5D5FE`. It reuses the existing non-forced `try-add-party-item`, receipt213,
+music/input and close sequence. The success tail is separately locked to set835,
+entity137, `MoveEntityOutOfMap` and `bra.s loc_5D606`; it emits `move-off-map` before
+the compiler's generic hide fallback. Changed result or return shapes fail explicitly.
+The existing Map06 option0 path, main compiler, reader, runtime and option1 service are unchanged.
+
+The sole finite source run used pin `c834c652b6862bc5679fd7f69a38a7093206efc6` and only
+`disasm/sf2enums.asm` plus `disasm/data/maps/entries/map31/mapsetups/s4_descriptions.asm`.
+After verifying the registered root's remote, exact pin and clean selected files, reproduce
+with the preceding Python recipe, registering only `s4_descriptions.asm` and requesting
+`_description_program(compiler, "Map31_DescFunc1")`. The complete reachable output has
+six programs /32 instructions and no native operation. Its normalized JSON equals
+`ArmSearchPrograms` in `MounArmSearchTests`; the run read168,810 bytes cumulatively,
+emitted4,890 bytes, and completed in0.311 seconds with an8,495,104-byte process-family peak.
+
+`MounArmSearchTests` passes those finite instructions through the actual authored reader
+and `GameSession`, using project-authored text, silent audio and visuals. Ordinary menu
+Search at8,3 runs the description; quick Search does not. F834-clear and F835-set return
+without awarding, and No returns2023 without changing flags, inventory or the Arm.
+Full joined packs take2020/2023 without a mandatory-discard wait; a legal ordinary item
+drop enables a later Search retry. Reversed actor storage still selects the first joined
+member with space, including a dead reserve; unjoined space does not qualify.
+
+Success grants117 once, exposes receipt213, waits for item music and two input boundaries,
+then sets835 and changes only the Arm's four motion coordinates to0x7000. The real session
+retains its entity, visible property, aliases and current-entity list. Both caller frames
+return, the text window closes, subsequent Search does not duplicate the item, and ordinary
+movement remains available. The population here is synthetic: it proves the retained alias
+operation, not the full F830 population, reveal/reload scene or natural map reach.
+
+Run the preceding bounded locked Release command with this narrow filter:
+
+```text
+FullyQualifiedName~MounArmSearchTests|FullyQualifiedName~NewGransealReturnTests.GiftUsesFirstJoinedCapacityIncludingDeadReserveAndFailureCanRetry|FullyQualifiedName~MandatoryItemReceiptTests.UnjoinedCapacityAndOrdinaryFullPackDoNotBecomeMandatoryReceipts
+```
+
+The nine Arm cases and four existing option0 cases passed. Four completed unsuccessful
+runs remain retained: an initial fixture admission failure, its `discard-item-unsupported`
+diagnosis, zero-speed rejection, and an unrelated inherited map's missing encounter.
+Corrections stayed in this fixture (remove the unused discard definition, use legal speed,
+and retain only its own map/program closure); no reader rule was relaxed. Final tests use
+one actual session start, with temporary diagnostic reads removed.
+The15 offline packages total176,869,174 bytes and were compared directly against the
+authorized read-only lease. Release outputs total30,205,547 bytes; cumulative SDK execution
+was38.37 seconds, with824,512,512-byte peak and all process families reaped. No canonical
+content export, permanent producer-test system, asset read, catalog/selection change,
+Godot/native run or full suite is covered. Actual Arm graphics, original audio, natural
+chapter progression and item-menu presentation remain outside this finite consumer.
 
 ## Assets, text and resource plan
 
