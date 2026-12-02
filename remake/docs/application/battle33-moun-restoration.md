@@ -12,7 +12,7 @@ two population profiles, optional persistent interactions and saved return desti
 The Phase A preflight defines the chapter boundary; its static findings are not natural-play
 evidence or permission to select a package. B1 implements forced-party participation. B2 implements
 physical MP drain through actual action admission and scene continuation; its controlled native
-observation remains blocked below. Full chapter composition remains unimplemented.
+observation has the limited acceptance recorded below. Full chapter composition remains unimplemented.
 
 The proposed player outcome is ordinary travel from Battle32's controllable Map74 through
 either real Moun entrance; the source battle/exploration admission branch; Frayja's actual
@@ -231,11 +231,13 @@ compile; test starts used an invalid status spelling, unsupported enemy/player c
 uncomposed last-enemy victory. Corrected tests use valid existing inputs/consumers, not broader
 production admission. The earlier counter1/16 draft binding was corrected to Shaman's exact profile.
 
-**Native observation partial and still unaccepted:** the public authored `battle-mp-drain.json` is a controlled
+**Limited implementation acceptance; full native plan incomplete:** main-gate accepts the observed
+physical-drain behavior, subsequent usable input and protected Godot error-recovery boundary.
+The public authored `battle-mp-drain.json` is a controlled
 three-actor start with main seed11997748. Ordinary Confirm → Attack → raider target → Confirm
 produces one player strike, then an enemy counter: enemy HP60→53, player HP60→56, player MP10→5,
 enemy MP2→7, one target-name drain message and return to input. The actual session confirms this
-chain. Native acceptance must observe the rendered `Swordsman was drained of 5 MP.` message,
+chain. The original full native plan requires the rendered `Swordsman was drained of 5 MP.` message,
 the ordered damage/resource updates, no SpellCost/SPOIT and a usable next menu, followed by ordinary Quit.
 This authored reader supplies no battle-scene sequences. The unframed physical animation phase
 defaults to1/60s; serial socket polling cannot guarantee observing it. Exact two logical animation
@@ -277,15 +279,18 @@ peak311,021,568 bytes, elapsed5.176s and error-to-exit0.096s. Ordinary exit0 rem
 Total native launch-to-exit upper bound is278.606s. All native stderr logs were empty. Full-family
 memory for the first three remains **Unknown**; their launcher-only peaks do not prove the bound.
 Keep all five failures, the non-game diagnostics and the prelaunch Python import-name error;
-no native success or further launch authorization is implied.
+no full native-plan success or further launch authorization is implied.
 The same Draft adds an opt-in owned mode to the existing hidden-desktop launcher: it creates the
 actual executable suspended through ctypes, lets the existing Job owner configure/verify the real
 creation handle, then resumes that creation thread. The prior default Popen/desktop callers retain
 their behavior. Two bounded non-game checks passed: normal default exit and owned pre-resume
-protection followed by stop-event cleanup (Job empty, process/thread/desktop closed). This does not
-prove the Godot chain; that native observation remains held. The rejected Popen desktop-attribute
+protection followed by stop-event cleanup (Job empty, process/thread/desktop closed). These checks
+do not replace native evidence. Main-gate accepts the actual Godot suspended-creation protection
+and error-recovery observations above; ordinary native Quit/exit0 and real sprite animation remain
+unverified. This does not establish every generic launcher path or a fix for
+[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577). The rejected Popen desktop-attribute
 proposal was never implemented. Shared-tool changes retain their own planner/required-CI scope.
-Main-gate must resolve the remaining observation before B2 acceptance. Stable battle saves already
+No sixth launch is required for this limited B2 acceptance. Stable battle saves already
 carry actor MP through `BattleSaveWire`.
 
 ## Moun's reachable exploration contract
@@ -473,13 +478,17 @@ boundaries. Nothing in this preflight fixes, reattributes or washes those result
 
 Phase A was accepted through [PR #2601](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2601).
 B1 was accepted through [PR #2603](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2603).
-B2 supplies the physical-drain mechanism and controlled authored start above. Its native
-observation remains unaccepted; five failed runs and the exact process-budget uncertainty are
-retained. Main-gate consumes task scratch, external receipts and the previous/current Debug
+B2 supplies the physical-drain mechanism and controlled authored start above. Main-gate accepts
+the ordered damage/MP/message/final state, real next menu/Back/Movement and suspended protection
+with actual Godot error recovery. The original full native plan, including ordinary Quit/exit0,
+remains incomplete; real sprite animation is also unverified. All five failed runs (including
+the fifth exit1) and the exact process-budget uncertainty remain retained, without relabeling
+any receipt as passed. Integration still requires final required CI and independent main-gate review.
+Main-gate consumes task scratch, external receipts and the previous/current Debug
 assembly inventory, and owns cleanup of import-generated UID files and other runtime outputs.
 Neither prerequisite composes Battle33 or changes the selected package.
 
-Main-gate owns B2 acceptance and any revised native authorization, followed by the full Moun
+Main-gate owns B2 integration and any revised native authorization, followed by the full Moun
 closure and its precise writer/path allocation. Asset availability,
 final output sizes and the actual legal victory/navigation route must be established by their
 finite consumers before native launch. Phase A does not claim these future gates passed.
