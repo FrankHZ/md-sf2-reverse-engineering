@@ -236,12 +236,16 @@ three-actor start with main seed11997748. Ordinary Confirm → Attack → raider
 produces one player strike, then an enemy counter: enemy HP60→53, player HP60→56, player MP10→5,
 enemy MP2→7, one target-name drain message and return to input. The actual session confirms this
 chain. Native acceptance must observe the rendered `Swordsman was drained of 5 MP.` message,
-the ordered resource updates, two physical animations, no SpellCost/SPOIT and a usable next menu.
+the ordered damage/resource updates, no SpellCost/SPOIT and a usable next menu, followed by ordinary Quit.
+This authored reader supplies no battle-scene sequences. The unframed physical animation phase
+defaults to1/60s; serial socket polling cannot guarantee observing it. Exact two logical animation
+visits remain covered by the finite session/continuation behavior check, not a native sample count.
+Native samples do not establish actual sprite animation or the contents of unsampled phases.
 Use the existing debug desktop/port against this same authored file; `hello` must match the
 published Debug assembly MVID, and `observe scene` supplies phase/token/resources/message.
 Normal `battle` inputs and the system-menu Quit confirmation own control and exit.
 
-The revised B2 native budget was four launches, each120 seconds, cumulative480 seconds, process
+The revised B2 native budget was five launches, each120 seconds, cumulative480 seconds, process
 family3 GiB, external evidence8 MiB with receipts128 KiB; dependency/build scratch is512 MiB.
 The first three failed before gameplay input. First, a caller selected1280×720 below the existing minimum
 and assumed hidden-desktop focus was false. Second, the native-PID Job membership step failed with
@@ -259,9 +263,20 @@ The caller then failed because it sampled no ActionAnimation phases; this does n
 whether animations failed or polling missed them. Later next-menu/ordinary-Quit assertions were
 not reached. Stop-event cleanup took0.065s; actual exit1, no timeout, Job empty, root signaled,
 cleanup clean. The protected engine Job peak was307,400,704 bytes; elapsed5.271s.
-Total native launch-to-exit upper bound is273.430s. All native stderr logs were empty. Full-family
+The fifth retained the same fixture, seed, nine published Debug files and assembly MVID, with
+only a new caller/output identity and the authorized sampling assertion correction. Both ordered
+damage results, the resource pair/target-name message and final player56HP/5MP and enemy53HP/7MP
+passed. Real subsequent Confirm opened the visible Main action menu; Back returned to Movement.
+The caller then failed on `observe audio`'s null result before opening the system menu. This
+authored start has no exploration definition or prepared audio: `GameRoot.MountSession` leaves
+`_audio` null and `ReadAudioObservationJson` serializes null. The caller incorrectly indexed it;
+ordinary Quit was not attempted. This is a missed nullable caller precondition, not evidence of
+an audio or physical-drain product failure. The failed caller and all prior receipts remain unchanged.
+Its actual exit was1 after stop-event cleanup, no timeout, Job empty/root signaled, cleanup clean,
+peak311,021,568 bytes, elapsed5.176s and error-to-exit0.096s. Ordinary exit0 remains unverified.
+Total native launch-to-exit upper bound is278.606s. All native stderr logs were empty. Full-family
 memory for the first three remains **Unknown**; their launcher-only peaks do not prove the bound.
-Keep all four failures, the non-game diagnostics and the prelaunch Python import-name error;
+Keep all five failures, the non-game diagnostics and the prelaunch Python import-name error;
 no native success or further launch authorization is implied.
 The same Draft adds an opt-in owned mode to the existing hidden-desktop launcher: it creates the
 actual executable suspended through ctypes, lets the existing Job owner configure/verify the real
@@ -459,7 +474,7 @@ boundaries. Nothing in this preflight fixes, reattributes or washes those result
 Phase A was accepted through [PR #2601](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2601).
 B1 was accepted through [PR #2603](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2603).
 B2 supplies the physical-drain mechanism and controlled authored start above. Its native
-observation remains unaccepted; four failed runs and the exact process-budget uncertainty are
+observation remains unaccepted; five failed runs and the exact process-budget uncertainty are
 retained. Main-gate consumes task scratch, external receipts and the previous/current Debug
 assembly inventory, and owns cleanup of import-generated UID files and other runtime outputs.
 Neither prerequisite composes Battle33 or changes the selected package.
