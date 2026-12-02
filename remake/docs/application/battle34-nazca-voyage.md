@@ -350,7 +350,7 @@ when the helper threw. Residual identities and exit ordering were not recorded. 
 successful import are **Unknown**; cleanup only establishes process reclamation.
 Both retained logs are empty, not affirmative evidence of a successful import. The recorded
 Job peak was 745,684,992 bytes under the 2 GiB limit; cumulative import time was 24.214 seconds.
-No retry or game launch followed this failure.
+No game launch followed this failure; the later separately authorized attempt is recorded below.
 
 Post-failure checks retained all 336 UID bytes, added no UID, and verified the five old
 restore metadata files and five deployed runtime files byte-for-byte. Git then reported five tracked
@@ -410,6 +410,34 @@ are retained for independent review. This was exactly two non-game families, not
 import or game launch. Stop/API-failure branches, console-wrapper identity/exit ordering and
 mandatory-item UI remain unobserved by this follow-up. SDK and native gameplay remain on hold;
 the prior incomplete imports and unknown exit codes are not retroactively accepted.
+
+**Current native boundary:** the separately authorized `import-03` used the registered
+installation's actual engine executable, not its console entry, with
+`--quiet --headless --path remake/game --editor --import --quit`. Execution head was
+`820cd521abbe1dc0788ada601b19cc949ed9fd9f` (tree
+`45f122f17a2f94fe7bc5a6e5e59a202c54ceace2`). Direct comparison found no changed production
+C# / game-project / package-lock inputs from the earlier successful Debug build. All four
+deployed DLLs and deps JSON matched their retained build bytes; the actual PE metadata MVID
+remained `6d271760-3cd7-4a8e-9820-c7e668b9f454`. No restore/build was repeated.
+
+The new caller isolated `APPDATA`/`LOCALAPPDATA` under the task, following the existing
+package tool's profile-location convention. Its output guard incorrectly counted the entire
+generated profile against the 128 KiB text allowance. A 3,268,029-byte binary editor cache
+(`editor_doc_cache-4.7.res`, `RSCC` header) and a 2,569-byte keystore triggered that guard.
+This was a caller accounting error, not an observed text-budget violation or engine error.
+Actual new top-level text was 36,340 bytes; retained task plus `.godot` totalled 330,909,977
+bytes, below 384 MiB. Both stdout and stderr were empty.
+
+The attempt stopped after 3.018 s. The accepted helper retained the actual engine root as
+unsignaled, exit code unknown and Job active 1 before cleanup; after forced cleanup the root
+was signaled with code 1, cleanup clean and Job active 0. No natural exit 0 was observed.
+The Job peak was 690,475,008 bytes under 2 GiB, and cumulative import time was 27.233 s.
+The caller failure, profile files and original receipt remain unchanged for independent review.
+No correction/retry or game launch followed. All five tracked import sidecars retained their
+pre-attempt bytes; old failed-restore metadata and Debug deployment also matched. Post-attempt
+inspection found no live UID, external game run or player save. The earlier 336 UID files remain preserved.
+The prepared caller's readiness/menu/Quit waits and the mandatory-item input chain remain
+unexecuted. Native UI acceptance and any further runtime allocation remain with main-gate.
 
 ### M2 — boarding movement continues while its action script shrinks the actor
 
