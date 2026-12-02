@@ -640,7 +640,7 @@ remain required; registration does not claim that these additional local builds 
 
 ### Chapter composition input boundary
 
-The chapter assembly remains in progress. The finite `remake_battle33_content.chapter_content`
+Managed chapter assembly is available with the observation limits below. The finite `remake_battle33_content.chapter_content`
 function connects the existing canonical Map31/39 profiles, their F830 variants, source Battle33
 route and both Map74 Moun entrances, with recursive program closure checking. It does not
 prepare visual assets, publish a package, change the selected entrance or bypass a reader.
@@ -670,9 +670,8 @@ Its24 MiB touched allocation produced44,855,296 B Job peak; exit0 and clean/acti
 1.256 seconds, exit0,294,359,040 B Job peak and clean/active0. It reached63 new programs with
 736 instructions, both default/F830 map profiles and both entrances, with no reached native
 operation or missing program. Unique source input was287,274 B; cumulative reads1,676,363 B
-over311 opens, separately from the canonical and predecessor world inputs. This proves the
-lowering closure only. The resource composer and transport/reader registration remain under
-implementation; no full candidate, SDK or native acceptance follows from these receipts.
+over311 opens, separately from the canonical and predecessor world inputs. This receipt proves the lowering closure only; candidate production and managed consumption
+have their separate results below. It does not establish native acceptance.
 
 The actual managed checks below consume the chapter package. Original tests, input failures
 and resource uncertainty remain separate from those corrected runs; none establishes natural
@@ -711,7 +710,7 @@ After that correction the actual reader reached `source-prowess/actor.prowess`: 
 `CRITICAL150_1IN8|DOUBLE_1IN16|COUNTER_1IN16` needs its exact named parameter combination.
 The exact finite binding now uses the existing-rule instance with critical denominator8,
 half damage bonus and double/counter denominators16; no fallback, algorithm change or changed
-enemy input is used. Corrected admission passes with the two retained candidates unchanged.
+enemy input is used. Corrected admission of the fresh candidate passes; both retained candidates remain unchanged.
 
 **Confirmed (managed behavior):** the actual gameplay, retained opening and entry readers
 accept the four-role selection; gameplay and opening catalogs admit, and selected new Moun
