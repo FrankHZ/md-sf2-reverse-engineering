@@ -310,19 +310,59 @@ Choose a supported completion-reporting route at dispatch. A child-to-ancestor c
 must be reported through the supported agent channel; do not retry it or treat a queued agent message
 as proof that an idle main-gate was resumed. Apply the completion-intake limitation below.
 
+#### Mainline Stubs and the Dispatcher
+
+Main-gate defines the campaign sequence and creates chapter stubs under
+[#1818](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818). A stub names the
+ordinary entry, intended playable return, predecessor, source owners and unresolved dependencies.
+It authorizes bounded preflight when dispatched, not implementation, resource acquisition or
+opening the next frontier. Refine it into an executable scope before assigning a writer.
+
+The user-authorized dispatcher owns Issue preparation and dispatch, simple preliminary
+investigation, worker coordination and long-running activity/CI monitoring. Its standing goal
+must explicitly include creating necessary mechanism child Issues and dispatching eligible work;
+monitoring alone is not progress. Main-gate retains independent PR review, acceptance, merge,
+publication, cleanup and material scope/resource decisions. The dispatcher does not review its
+own preparations as accepted contracts or bypass missing required checks.
+
+Before opening a mechanism Issue, search existing open and closed work and inspect the accepted
+consumer. Describe one missing behavior, its original evidence or accepted design, next ordinary
+consumer, dependencies, non-goals and minimum sufficient acceptance. General engine extensions
+belong under [#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369); the original
+six special-mechanic families remain under
+[#1370](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1370). Cross-link the dependent
+chapter Issue instead of creating a second implementation ticket there. Reuse accepted mechanisms;
+an Epic or speculative future need does not authorize a broad platform or all deferred capabilities.
+
+The dispatcher may create and dispatch bounded mechanism children within the approved campaign
+outcome without another human confirmation. Declare exact paths, accepted dependencies, budgets,
+isolated checkout and stopping condition first. Shared writer/resource conflicts, unaccepted
+design choices or changed acceptance boundaries return to main-gate. Parallelize genuinely
+independent mechanisms and content preflight; serialize shared paths and consume accepted main.
+Keep same-outcome corrections with their executor. A new independent outcome gets its own worker.
+
+Workers report frozen delivery, failure or needed decisions to the named dispatcher, with the
+human reporting authorization and destination in the dispatch. The dispatcher checks delivery
+completeness and sends main-gate a concise actionable review or decision request. Urgent safety or
+data-loss risks may go directly to main-gate. Use completion events, compact cursor-based waits
+and proportionate CI checks; do not repeatedly read full chats, poll unchanged state, repeat gates
+or forward routine progress. Main-gate remains event-driven rather than a second monitoring loop.
+Record current Issue/worker/PR dependencies in existing handoffs, not another tracking framework.
+
 #### Dispatch and Execution
 
-Before dispatch, main-gate checks the Issue's [product constraint](#product-constraint-workflow),
+Before dispatch, main-gate or its authorized dispatcher checks the Issue's [product constraint](#product-constraint-workflow),
 scope, dependencies, authorization and competing owners. Apply the [model routing](../decisions/0018-astra-role-routing-trial.md#current-routing)
 and select an available isolated worktree under [the environment rules below](#worktree-selection-and-retirement).
 Create the task with the Issue number and outcome in its title. The initial message names the Issue,
-selected checkout, accepted base, local ownership constraints, stopping condition, and main-gate
-task/thread and host IDs. Include the human authorization source for reporting, not only an
+selected checkout, accepted base, local ownership constraints, stopping condition, main-gate
+identity and the designated intake task/thread and host IDs. Intake is the dispatcher when enabled,
+otherwise main-gate; urgent safety/data-loss risks may go directly to main-gate. Include the human authorization source for reporting, not only an
 orchestrator's request to reply. Link stable rules and relevant results. The core instruction is:
 
 > Work on #NNN following the current lane runbook and repository rules; stop at the declared
 > stopping condition. On a frozen, reviewable delivery, failure, blocker or needed decision, send
-> one concise report to main-gate <thread ID, host ID> using the user's reporting authorization
+> one concise report to the designated intake <dispatcher or main-gate thread ID, host ID> using the user's reporting authorization
 > <source chat/message>. Include the Issue/PR, exact head, decisive result, material limits and
 > writer/process state; link the detailed handoff. Keep ordinary progress in your own chat.
 > Main-gate will not remain in a wait loop. Do not merge your own delivery.
@@ -350,7 +390,7 @@ The executor:
 At completion, freeze the Draft PR and record the Issue/PR handoff. The final answer identifies
 the Issue and PR, exact head, decisive checks and CI, completed failures, material limits and
 stopped writer/process state. Send a concise notification linking that handoff to the designated
-main-gate. Also report a concrete failure, blocker, ownership conflict or needed decision when it
+intake (dispatcher when enabled, otherwise main-gate). Also report a concrete failure, blocker, ownership conflict or needed decision when it
 arises; do not send periodic progress or repeat an unchanged report.
 
 Include every owned external run directory, including failed attempts, and mark it released after

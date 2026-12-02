@@ -164,7 +164,7 @@ internal static class ProgramRunner
                     case OpenCaravan when current.Exploration is not null:
                         story = story.Copy(story.Cursor, new CaravanWait(token)); break;
                     case OpenServicePortrait servicePortrait:
-                        current = ExplorationPortraitRunner.Open(definition, current, default, 0, observations, false,
+                        current = ExplorationPortraitRunner.Open(definition, current, default, servicePortrait.Flags, observations, false,
                             servicePortrait.Portrait);
                         story = current.Story.Wait is null ? current.Story.Copy(Next(cursor)) : current.Story; break;
                     case OpenShop shop when current.Exploration is not null:
