@@ -342,37 +342,8 @@ class OriginalPrograms:
             elif (service := services.menu_service(self, op, args, registers)) is not None:
                 result.extend(service)
             elif op == "jsr" and args == ["j_YesNoPrompt"]:
-                # The direct prompt returns d0, unlike csc06 which writes F89.
-                if rows[index]["opcode"] == "tst.w" and rows[index]["operandText"] == "d0":
-                    index += 1
-                if rows[index]["opcode"] in ("bne.s", "bne.w"):
-                    result.append(
-                        {
-                            "op": "prompt-yes-no",
-                            "noTarget": _location(self.compile(rows[index]["operandText"])),
-                        }
-                    )
-                    index += 1
-                    continue
-                tail = rows[index : index + 3]
-                if [r["opcode"] for r in tail] != ["clsTxt", "tst.w", "bne.s"] or tail[1][
-                    "operandText"
-                ] != "d0":
-                    raise ValueError("direct Yes/No caller is not admitted")
-                declined = symbol + "-declined"
-                self.programs[declined] = {
-                    "id": declined.lower().replace("_", "-"),
-                    "source": source,
-                    "entitiesRunning": False,
-                    "instructions": [
-                        {"op": "close-text"},
-                        {"op": "jump", "target": _location(self.compile(tail[2]["operandText"]))},
-                    ],
-                }
-                result.extend(
-                    [{"op": "prompt-yes-no", "noTarget": _location(declined)}, {"op": "close-text"}]
-                )
-                index += 3
+                prompt, index = services.direct_prompt(self, relative, symbol, source, rows, index)
+                result.extend(prompt)
             elif op == "jsr" and args == ["j_NameAlly"]:
                 self.sources.add("disasm/code/common/menus/nameallyscreen.asm")
                 result.append({"op": "name-member", "member": registers["d0"]})
