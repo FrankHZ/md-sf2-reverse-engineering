@@ -298,16 +298,41 @@ but failed compilation with `CS1061`: the view accessed internal `FieldPreparati
 uses the existing public `CaravanDepotQuery.Name` projection: private definitions supply
 `DisplayName`, while authored content falls back to the same field-item name. It needs no Caravan
 service state; `DisplayNames.Item` retains existing localization. This one-line adapter correction
-does not change Application behavior. Both failures remain evidence; corrected-head compilation
-still requires independent CI verification. Do not change locks, versions or SDK, bypass hash checks,
-substitute an old DLL, or retry the same failure. The independent reviewer must verify the
-real `adapter-build` CI execution for the exact submitted head. Compilation alone does not
+does not change Application behavior. Corrected head `b4758daf8484c5a932194e3e397f2eb6ae3abf7b`
+was independently accepted with hosted adapter compilation in
+[#2630](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2630); both prior failures remain
+evidence. Hosted compilation does not supply a runnable local Debug build. Do not change locks,
+versions or SDK, bypass hash checks, substitute an old DLL, or retry the same failure.
+Compilation alone does not
 prove selector focus/input release, overlay restoration, repeated rare selection or final
 acknowledgement returning control. Those native observations remain unperformed; this slice
-has no Godot launch/import/native budget. No chapter lowering, M2–M4, resources or publication
+has not started Godot or imported resources. No chapter lowering, M2–M4, resources or publication
 is included. The local task budget is 384 MiB (packages 256 MiB, build 64 MiB, text 2 MiB,
 each evidence file 128 KiB), cumulative SDK time 120 seconds and a 2 GiB Job limit. Preserve
 failures until independent intake; main-gate owns post-acceptance cleanup.
+
+The subsequent single-run native preparation is **blocked before SDK or Godot execution**.
+The authorized official source is the repository's `remake/NuGet.Config` service index,
+`https://api.nuget.org/v3/index.json`. Its `PackageBaseAddress/3.0.0` resolved to the official
+flat-container endpoint. The first exact package request was
+`https://api.nuget.org/v3-flatcontainer/godot.sourcegenerators/4.7.2/godot.sourcegenerators.4.7.2.nupkg`.
+The retained 58,771-byte response has actual whole-file SHA-512 (base64)
+`uINKQdXh/77XNHo7EbgQUSkL5IAqLnDzeSOGAj3Cagyf0KT31jirTo9ayfqQ5HgwrpsWfiebMVJOa9NyRkJ2DQ==`,
+where the accepted lock requires
+`PeYESFlRxlmeClrPhlMINhVvt2HiKnx2Ux/FYA10rimDevHljji3/jmRZOMo9XDNQsZzPH4uQmDyPgQgzTFvAg==`.
+This fails the approved direct-byte identity prerequisite; its cause is **Unknown**. The attempt
+stopped immediately, without retry, requesting the other two packages, moving cache directories,
+or claiming package-name/version metadata verification. The package and receipt remain ignored
+for independent review; the existing failures, packages and build outputs remain untouched.
+
+The intended one-scene input chain remains the authored full-pack fixture → protected refusal →
+rare into Deals with selection retained → non-rare same-holder receipt → one acknowledgement →
+ordinary movement → ordinary Quit confirmation. It uses the existing semantic `menu`/`field`
+port through the real view/session, checking actual phase/token/revision and inventory after each
+request; a `dispatched` reply alone is insufficient. Physical focus, real key-down/up and mixed
+DPI remain outside this bounded observation. No native fixture or caller was materialized after
+the failed prerequisite. The approved once-only restore/build/import/game stages remain unused,
+and the separate shared SDK-window release would still be required before any such stage.
 
 ### M2 — boarding movement continues while its action script shrinks the actor
 
