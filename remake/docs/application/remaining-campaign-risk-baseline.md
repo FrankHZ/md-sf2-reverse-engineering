@@ -3,19 +3,36 @@
 The first fork now supports two usable returns. Players can visit Elven Village before clearing Battle19, or win Battle19 and save on the overworld. Both branches can walk west to the [Harpy Pond bank saves](harpy-pond-approach.md). Both continue through [Battle20 and Elric’s recruitment](battle20-elric.md) to a usable Map51 save and through the [Fairy Cave passage](fairy-cave.md) to the [Battle21 victory save on Devil’s Tail](battle21-devils-tail.md). [Campaign feature trace](../capability-status.md#campaign-feature-trace)
 
 The current milestone under [the remaining campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818)
-is [Battle29 and the Mitula shrine exterior](battle29-mitula-exterior.md#formal-selected-pair).
+is [Battle31 and the rain-state Pacalon return](battle31-pacalon-return.md#formal-selected-pair).
 The selected pair extends the [Pacalon visit](pacalon-first-visit.md) through ordinary north
 scroll, Battle27, Mithril Search, Battle28, its retained bridge visit and the east exit to Map74
 at (53,31), then walking through the Tristan doorstep into F530-clear town and Map35 caves.
-Both cave exits now admit Map0/Battle29. The selected endpoint is the exterior side of the
-northern vestibule, with localized north-boundary feedback and a return through the caves. Controlled native and
-current-format cold Continue evidence do not establish natural full-campaign travel. Rigor
-remains **High** across encounter initialization, staged dialogue, resources and persistence.
+Both cave exits admit Map0/Battle29. The paired content continues through Map1/Battle30,
+Mitula and optional Taya to real rain-state visits, then Frayja's active castle offer, temporary
+following, Battle31 and a controllable/saveable return. Map2's reversible southern stop and
+Tristan's existing southern limit remain; Map78/Battle32, Jaro, formal Frayja recruitment and
+Moun are excluded. Controlled native and current-format cold Continue evidence do not establish
+natural full-campaign travel. Rigor remains **High** across encounter initialization, staged
+dialogue, conditional populations, resources and persistence.
 Town services, three cave chests, CURRENT transitions and changed-visit cold Continue are accepted
 within the [Tristan owner](tristan-first-visit-and-caves.md#phase-b-candidate-and-acceptance).
 Battle29 has bounded ordinary leader-defeat, battle/field cold Continue and large-viewport
-evidence in its owner; this is not natural whole-route or manual combat acceptance. The next
-passage is Map1/Battle30 and Mitula. The separate [rain-return prerequisite](battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573), accepted through [#2579](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2579), implements Map2/15/36 and Skreech but is not selected. The [Battle30 candidate](battle30-mitula-shrine.md#shrine-implementation-and-verification-boundary-2566) adds the complete shrine, optional Taya and real southern return; its owner distinguishes small rule tests, bounded private content integration and the minimum production save/cold-read chain. The original castle cold Quit failure [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) remains open with cause **Unknown**; the accepted bounded exit audit does not erase it. The separate [Battle31/Frayja candidate](battle31-pacalon-return.md) continues from rain-state Pacalon through the active offer, temporary following, real Battle31 and a controllable/saveable return. Fixed retreat remains at the castle without rewriting the saved church. Map2's reversible southern boundary and Tristan's old limit remain; Map78/Battle32, formal Frayja recruitment and Moun are excluded. These candidates do not move the formal selected endpoint.
+evidence in its owner; this is not natural whole-route or manual combat acceptance.
+The [rain-return prerequisite](battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573)
+owns F530 Map2/15/36 and conditional Skreech; the
+[Battle30/Mitula owner](battle30-mitula-shrine.md#shrine-implementation-and-verification-boundary-2566)
+distinguishes rules, private integration and the minimum native save/cold-read chain, including
+its original observer failure and limited cold battle identity. The
+[Battle31 owner](battle31-pacalon-return.md) retains the failed third native observer attempt
+and its authorized correction. Fixed retreat remains at the castle without rewriting the saved
+church. The original castle cold Quit failure
+[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) remains open with cause
+**Unknown**; neither the accepted bounded exit audit nor publication readback repairs it.
+The Battle31 pair's actual readers and original product saves pass canonical-input readback;
+that managed check adds no native or natural-play claim. Publication preparation becomes the
+formal selection only after main-gate's independent acceptance and merge. The Battle29 pair
+remains for rollback with matching metadata and compatible earlier saves; it cannot restore
+new-area saves or hot-update an existing installation.
 The [Stage1 audit](../evidence/creed-stage1-engine-save-audit.md)
 retains the earlier assessment; the chapter owners record the consumed repairs and bounded results.
 The chapter owners track optional branches and human acceptance separately from progression.
