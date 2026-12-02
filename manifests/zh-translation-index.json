@@ -40,8 +40,8 @@
       "source": "docs/design/synthesis/analyses/battle-design-index.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-index.md",
-      "sourceSha256": "992190b010b158fcf6e86e0066d6adea52b756cefd5da247306d05c9313fc985",
-      "mirrorSha256": "3d07d9f80dcd568c470e5c8039955f1f66c9c62e3bab2e075bcc5668b4dfac94",
+      "sourceSha256": "e9623fe369124b018a5ffdac1c4c05a6b23d38af089ed5b2fb2a4faa9799b196",
+      "mirrorSha256": "86027c37ec40dc364699bc696cba6e3b052e232e440210ae8247e489c59961cf",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-02"
     },
@@ -160,6 +160,15 @@
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle27-29-interest.md",
       "sourceSha256": "a2e5b230c66aa1cbb18c6d0e18e1b7b90290a027049ed95e4b6999897a363939",
       "mirrorSha256": "3fceb28d78e46c03a011a4ee77824d5c9fcd04c68081320bf306ce51a9ee961f",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-02"
+    },
+    {
+      "source": "docs/design/synthesis/analyses/battle30-32-interest.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/battle30-32-interest.md",
+      "sourceSha256": "760679c435e5f1f0a7956cb9a4d7115bd03c0656c386e18600f77e8661a6539c",
+      "mirrorSha256": "7eea41ec38093fdfdde61014340657385f7e5f2dac58c601e00d3868bd0af18b",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-02"
     },
