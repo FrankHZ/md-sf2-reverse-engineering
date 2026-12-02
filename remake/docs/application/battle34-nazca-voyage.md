@@ -327,7 +327,7 @@ failed-restore metadata files were backed up byte-for-byte and remain unchanged 
 Only four newly built product DLLs and the game deps JSON (5,394,347 bytes total) were deployed
 to `.godot/mono/temp/bin/Debug`; no prior DLL substituted for this build.
 
-**Unknown:** native mandatory-receipt behavior. The initial first-use command,
+Before the native follow-up below, mandatory-receipt presentation remained **Unknown**. The initial first-use command,
 `Godot --headless --path remake/game --editor --import --quit`, was interrupted after 21.095
 seconds by the caller's preselected 16 KiB stdout guard. The retained stdout is 16,559 bytes of
 ordinary initial scan/script-registration progress; stderr is empty. This is an incomplete
@@ -411,7 +411,7 @@ import or game launch. Stop/API-failure branches, console-wrapper identity/exit 
 mandatory-item UI remain unobserved by this follow-up. SDK and native gameplay remain on hold;
 the prior incomplete imports and unknown exit codes are not retroactively accepted.
 
-**Current native boundary:** the separately authorized `import-03` used the registered
+The separately authorized `import-03` used the registered
 installation's actual engine executable, not its console entry, with
 `--quiet --headless --path remake/game --editor --import --quit`. Execution head was
 `820cd521abbe1dc0788ada601b19cc949ed9fd9f` (tree
@@ -433,13 +433,120 @@ unsignaled, exit code unknown and Job active 1 before cleanup; after forced clea
 was signaled with code 1, cleanup clean and Job active 0. No natural exit 0 was observed.
 The Job peak was 690,475,008 bytes under 2 GiB, and cumulative import time was 27.233 s.
 The caller failure, profile files and original receipt remain unchanged for independent review.
-No correction/retry or game launch followed. All five tracked import sidecars retained their
-pre-attempt bytes; old failed-restore metadata and Debug deployment also matched. Post-attempt
+The 03 script and receipt were not edited or rerun, and no game launch followed that attempt.
+All five tracked import sidecars retained their pre-attempt bytes; old failed-restore metadata and Debug deployment also matched. Post-attempt
 inspection found no live UID, external game run or player save. The earlier 336 UID files remain preserved.
-The prepared caller's readiness/menu/Quit waits and the mandatory-item input chain remain
-unexecuted. Native UI acceptance and any further runtime allocation remain with main-gate.
+At that boundary, the prepared caller's readiness/menu/Quit waits and mandatory-item chain
+were unexecuted. Subsequent authorized results follow below; acceptance remains with main-gate.
+
+The separately authorized `import-04` corrected only task-local
+artifact accounting. Explicit script/log/receipt paths count toward the text limit; profile,
+TEMP and other generated artifacts count toward generation and the shared total, without
+extension-based text guessing or duplicate directory totals. Static classification retained
+all 03 evidence: 36,340 bytes of text and 3,270,598 bytes of profile output. Before running,
+the classified shared total was 330,950,887 bytes, generated output 23,207,784 bytes and Debug
+build/deployment 29,295,913 bytes; no artifact had an unknown role. New stage paths used 04,
+and the registered engine, production inputs and Debug identity still matched.
+
+On actual execution head `9aacb90ede13febd4983a9cdd9ab5e146a2fa76c` (tree
+`ddda25bb237b41286a675a3f025b2a7a8296f084`), the one import-04 attempt stopped after 23.541 s
+at the 64 KiB stderr guard. The complete retained stderr is 66,781 bytes: exactly 336 missing
+UID warnings saying the files were recreated from cache, with their source-location lines;
+there are no other nonempty lines or `ERROR`/`SCRIPT ERROR`/unhandled-exception matches.
+Stdout is empty. Quiet mode did not suppress these warnings. No log was truncated and no
+game followed that failed attempt; warning-only output is not proof of successful import.
+Before cleanup the actual engine root was unsignaled with unknown exit code and Job active 1;
+after forced cleanup it was signaled with code 1, cleanup clean and Job active 0. Natural exit
+0 was not observed. Peak Job memory was 731,934,720 bytes below 2 GiB.
+
+Post-failure accounting was 334,297,831 bytes shared total, 26,485,123 bytes generated output,
+110,515 bytes of declared new text and the unchanged 29,295,913-byte Debug allocation, within
+the respective 384 MiB / 64 MiB / 128 KiB / 32 MiB limits. The separate stderr cap was exceeded.
+All 336 live UID files (6,637 bytes) match the preserved originals. The tracked
+`remake/game/fonts/localization/NotoSansCJKsc-Regular.otf.import` has an empty content diff
+but modified Git status; it and the live UIDs remain unstaged for main-gate cleanup. Old
+restore metadata and the five build/runtime deployment files still match. The generated
+state prevented a clean committed planner claim pending main-gate handling. No external game
+run, save, SDK/build or download occurred during that attempt.
+
+**Confirmed — current M1 native boundary:** the separately authorized `import-05` and sole
+`game-01` completed on the same execution head/tree identified for import-04 above, consuming
+the unchanged Debug deployment and MVID. The 05 static caller initially compared Windows
+manifest separators with Git separators and failed before any engine launch. Its failure is
+retained separately; the corrected comparison normalizes only path keys, rejects duplicate
+normalized keys, and requires all 336 live UID paths and bytes to equal the preserved files.
+The original manifests and live files were not changed. The cumulative text allowance was
+raised prospectively to 224 KiB; the complete earlier 66,781-byte stderr remains counted,
+and each new stdout/stderr stream still has its own 64 KiB cap.
+
+Reproduction uses the retained one-use `native-stage-05.py import-05`, followed only on
+actual import success by `native-stage-05.py game-01`, under the same ignored M1 task.
+It calls the accepted suspended owned-process helper with the registered actual engine
+executable, a 2 GiB Job limit and isolated profile/TEMP. No restore, build or download was
+repeated. Import took 3.614 s with empty stdout/stderr and a 687,665,152-byte Job peak.
+The actual held root naturally exited 0, the Job was already empty before cleanup, all held
+handles were signaled, and cleanup was clean without API errors. Earlier forced exits and
+unknown import outcomes remain failures; this result does not reinterpret them.
+
+The single game launch took 2.507 s, with a 314,753,024-byte Job peak. Its hello PID matched
+the held engine root and its module matched the verified deployment MVID. The existing
+DebugPortHost semantic menu/field inputs traversed the real view/session chain; 83 observations
+and 20 actions completed in 1.958 s within the 85 s / 140 observation / 40 action caller bounds.
+Published state, host menu and Quit slots were awaited across distinct frames, without fixed
+presentation sleeps or action resubmission. The retained compact sequence establishes:
+
+- Full joined packs entered visible `MandatoryItemWait`; protected slot 2 was refused without
+  changing revision/token 3 or inventory.
+- Rare word 61 moved into Deals (14 to 15), compacting the holder to `[0,113,0,127]`.
+  Its acknowledgement returned to selection at revision/token 6, with no story completion
+  flags despite the new empty slot.
+- Discarding nonrare word 0 delivered item 113 to the same holder's first compacted empty slot:
+  `[113,0,113,127]`; the other holder and Deals remained unchanged. One result acknowledgement
+  resumed the caller, cleared the wait, hid the service and settled flags 900/901. An additional
+  old menu-context confirm returned `action-unavailable` and did not issue another item.
+- The next ordinary right input moved the actor from `(384,384)` to `(768,384)` and settled.
+  One menu-open reached the system menu; normal selection reached Quit, its confirmation page
+  and the affirmative choice. The actual held engine root then naturally exited 0, with Job 0,
+  all held handles signaled and clean cleanup. EOF or dispatch replies were not exit evidence.
+
+The visible service release-barrier projection was false while selecting and true after
+acknowledgement hid the service. **Unknown:** physical focus, real key-down/up and held-release
+behavior, mixed DPI, and transitions shorter than the sampled frames. Semantic dispatch does
+not prove those physical-input boundaries. The extra confirm tested an obsolete menu context,
+not an injected stale token. Initial free-space, reserve/dead-party and other legal variants
+remain covered by the existing small behavior cases, not a new native matrix. No screenshots,
+Save/cold-read, original assets or full chapter were exercised.
+
+After both receipts were fully written, shared task/runtime/external storage was 338,665,636
+bytes under 384 MiB; cumulative text was 175,191 bytes under 224 KiB. Generated output was
+30,788,651 bytes under 64 MiB and Debug build/deployment remained 29,295,913 bytes under
+32 MiB. New receipts were at most 10,780 bytes. Game stdout contained 180 bytes of engine/
+renderer identification, stderr was empty, and the 177-byte runtime log contained no engine
+error. No player save was created. All 336 live UID files still matched preservation; the five
+registered `.import` sidecars had only allowed newline normalization, with unchanged old
+restore metadata and deployed assemblies. Processes are released; retained task, live generated
+files and the exclusive external run remain for independent review/archive and main-gate cleanup.
+Issue #2622 remains open for independent acceptance; there is no further runtime authorization.
+After the runtime consumer released the files, main-gate separately preserved the live UID
+and sidecar bytes, moved only those UIDs and restored only the five sidecars. The resulting
+clean checkout permits final documentation planning; execution evidence and Debug/cache remain
+retained. Final alignment to #2639 does not claim that the earlier deployed MVID ran its changes.
+
+Keep generated UID/import sidecars in their live project paths while the import cache,
+runtime or evidence-archival consumer still needs them. Main-gate cleans them only after
+those consumers release them; moving or restoring them merely to obtain clean Git/planner
+status during that interval is not part of runtime acceptance.
 
 ### M2 — boarding movement continues while its action script shrinks the actor
+
+**Current accepted boundary:** #2639 adds the trailing `Wait` option to absolute destination
+moves, defaulting to blocking for legacy content. Explicit nonblocking moves continue the
+following actions after destination admission; obstruction still retries before continuation,
+and `wait-destination` waits for actual arrival. The accepted small behavior cases exercise
+these paths through the real reader/session, including sprite-request acknowledgement and
+subsequent ordinary movement. Full Nazca ship presentation remains **Unknown**; this accepted
+mechanism and the M1 observation do not establish a complete chapter. No M2 runtime or tests
+were rerun for this documentation update.
 
 Minimum ownership: `App/Content/Scenarios/StoryProgram.cs`,
 `App/Runtime/Exploration/EntityActionRunner.cs`, `Content/Scenarios/ExplorationContentReader.cs`,
