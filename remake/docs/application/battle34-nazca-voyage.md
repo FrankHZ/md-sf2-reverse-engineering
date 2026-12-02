@@ -292,7 +292,14 @@ exact commands remain in the task-local review evidence; no original media were 
 
 **Unknown:** local adapter compilation. Its locked restore failed with `NU1403` for the three
 Godot 4.7.2 package hashes; both authorized offline sources fail to match the accepted lock.
-The adapter did not compile locally. Do not change locks, versions or SDK, bypass hash checks,
+The adapter did not compile locally. [Hosted CI](https://github.com/FrankHZ/md-sf2-reverse-engineering/actions/runs/46957514968/job/143736165062)
+for head `b42d15ac2938f61ebaea8f33f7861b49dc0012cf` restored successfully
+but failed compilation with `CS1061`: the view accessed internal `FieldPreparation`. The view now
+uses the existing public `CaravanDepotQuery.Name` projection: private definitions supply
+`DisplayName`, while authored content falls back to the same field-item name. It needs no Caravan
+service state; `DisplayNames.Item` retains existing localization. This one-line adapter correction
+does not change Application behavior. Both failures remain evidence; corrected-head compilation
+still requires independent CI verification. Do not change locks, versions or SDK, bypass hash checks,
 substitute an old DLL, or retry the same failure. The independent reviewer must verify the
 real `adapter-build` CI execution for the exact submitted head. Compilation alone does not
 prove selector focus/input release, overlay restoration, repeated rare selection or final

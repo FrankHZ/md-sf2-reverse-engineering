@@ -96,7 +96,7 @@ internal sealed partial class MandatoryItemReceiptView : Control
             GameText.Get(wait.Phase == MandatoryItemPhase.Result ? "shop.continue" : "shop.confirm"));
     }
 
-    private string ItemName(byte item) => DisplayNames.Item(item, _session.Definition.FieldPreparation!.Items[item].Name);
+    private string ItemName(byte item) => DisplayNames.Item(item, CaravanDepotQuery.Name(_session.Definition, item));
 
     private void Select()
     {
