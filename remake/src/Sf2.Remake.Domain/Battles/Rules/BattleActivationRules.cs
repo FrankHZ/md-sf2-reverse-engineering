@@ -25,7 +25,9 @@ internal static class BattleActivationRules
                 throw new BattleRuleException("missing-deployment-initialization", "placements.initialization");
             if (source.SpawnMode is not (0 or 2 or 3) || deployment.Faction == BattleFaction.Ally && source.SpawnMode != 0)
                 throw new BattleRuleException("spawn-mode", "placements.spawn", true);
-            if (deployment.Faction == BattleFaction.Enemy &&
+            if (source.PrimaryRegion > 15 || source.SecondaryRegion > 15)
+                throw new BattleRuleException("activation-region-range", "placements.region");
+            if (deployment.Faction == BattleFaction.Enemy && !RetainedEnemyBinding.Admits(definition, deployment) &&
                 (source.PrimaryRegion != 15 && !ids.Contains(source.PrimaryRegion) ||
                 source.SecondaryRegion != 15 && !ids.Contains(source.SecondaryRegion)))
                 throw new BattleRuleException("missing-activation-region", "placements.region");

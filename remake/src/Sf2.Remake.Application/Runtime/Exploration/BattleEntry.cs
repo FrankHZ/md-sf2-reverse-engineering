@@ -108,6 +108,10 @@ internal static class BattleEntry
             active = partyLists.Active.Select(member => members.TryGetValue(member, out var actor) ? actor :
                 throw new BattleRuleException("party-member-definition", "entry.party", true)).ToArray();
         }
+        bool retainEnemy = encounter.Encounter == "battle-32" && story.Flags.Contains(23);
+        var enemyCarry = world.Party.RetainedEnemy143;
+        if (retainEnemy)
+            encounter = (enemyCarry ?? throw new BattleRuleException("retained-enemy-missing", "entry.party")).Bind(encounter);
         var actors = world.Party.Actors;
         if (definition.EncounterStarts.TryGetValue(selected.Encounter, out var defaults))
         {
@@ -115,6 +119,7 @@ internal static class BattleEntry
             var starts = defaults.Actors.ToDictionary(input => input.Actor);
             actors = encounter.Deployments.Select(deployment =>
             {
+                if (retainEnemy && deployment.ProcessingOrder == 143) return enemyCarry!.Start();
                 if (deployment.Faction == BattleFaction.Ally && carried.TryGetValue(deployment.Actor, out var input))
                     return input with { PositionOverride = null };
                 var start = starts[deployment.Actor];
@@ -125,7 +130,8 @@ internal static class BattleEntry
         var input = new BattleStartInput(selected.Encounter, actors, main,
             world.Party.ThinkingSeed, world.Party.Gold,
             world.Party.NewBattle is { } policy ? policy with { SkipIntro = false, BeforeBattleRouted = true } : null, active, world.Party.ItemCustody,
-            deathCredit: world.Party.DeathCredit ?? (encounter.Poison ? new BattleDeathCredit(null) : null));
+            storyFlags: story.Flags,
+            deathCredit: world.Party.DeathCredit ?? (encounter.Poison ? new BattleDeathCredit(null) : null), retainedEnemy143: enemyCarry);
         // Validate and compute the whole initialization before publishing its flags or actor state.
         var battle = BattleTurnFlow.Start(encounter, input);
         var flags = input.NewBattle is null ? story.Flags : story.Flags.Where(flag => flag is < 90 or > 105);
@@ -134,7 +140,7 @@ internal static class BattleEntry
         var retained = world.Party.Actors.Where(actor => !encounter.Deployments.Any(row => row.Actor == actor.Actor)).ToArray();
         var player = new FieldPlayerBinding(world.Player,
             world.Population is null ? world.PlayerEntity.Motion.XSpeed : (ushort)32,
-            retained.Length == 0 ? null : Array.AsReadOnly(retained));
+            retained.Length == 0 ? null : Array.AsReadOnly(retained), RetainedEnemySlot.Capture(battle, enemyCarry));
         return ProgramRunner.Commit(current, new ActiveBattle(battle, null),
             story.Copy(selected.LoadProgram, flags: flags, partyLists: partyLists, continuation: ProgramContinuation.BattleLoadFinished,
                 fieldPlayer: player),

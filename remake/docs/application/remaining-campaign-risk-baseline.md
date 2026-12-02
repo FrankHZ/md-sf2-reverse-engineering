@@ -33,6 +33,16 @@ that managed check adds no native or natural-play claim. Publication preparation
 formal selection only after main-gate's independent acceptance and merge. The Battle29 pair
 remains for rollback with matching metadata and compatible earlier saves; it cannot restore
 new-area saves or hot-update an existing installation.
+
+The [Battle32/Jaro implementation candidate](battle32-jaro-moun-approach.md#b-implementation-and-verification-boundary)
+adds reversible Map78 travel, the actual region conversion and retained143 save lifetime, legal
+outcomes and a controllable Map74 return, with Moun and the west road stopping at their real
+entrances. Finite engine/content/codec and paired-catalog consumers pass within that owner's
+bounds. The three bounded native chains now cover Jaro action, product battle/field saves and
+independent cold Continue, victory/full after, Moun dismissal and reverse travel. Earlier failures
+and ObjectDB exit warnings remain explicit. Main-gate accepted the implementation within the
+owner's bounded controlled-input evidence; the candidate remains unpublished. This changes neither
+the selected Battle31 frontier nor Frayja's later formal recruitment, and does not close #2577.
 The [Stage1 audit](../evidence/creed-stage1-engine-save-audit.md)
 retains the earlier assessment; the chapter owners record the consumed repairs and bounded results.
 The chapter owners track optional branches and human acceptance separately from progression.

@@ -8,7 +8,8 @@ namespace Sf2.Remake.Application.Runtime.Persistence;
 internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedAlly> Allies,
     IReadOnlyList<string> ActiveAllies, uint MainSeed, uint ThinkingSeed, uint Gold,
     IReadOnlyList<byte> OnceFlags, IReadOnlyList<SavedDeal> Deals, IReadOnlyList<byte> Depot,
-    byte Difficulty, bool AllyAutoBattle, bool OpponentControl, ushort? MissingCandidateAllyWord = null)
+    byte Difficulty, bool AllyAutoBattle, bool OpponentControl, ushort? MissingCandidateAllyWord = null,
+    SavedRetainedEnemySlot? RetainedEnemy143 = null)
 {
     internal static FieldPartySnapshot Capture(ScenarioDefinition definition, BattleStartInput party)
     {
@@ -33,15 +34,18 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             party.Gold.Value, Array.AsReadOnly(party.ItemCustody.OnceFlags.ToArray()),
             Array.AsReadOnly(party.ItemCustody.Deals.Select(pair => new SavedDeal(pair.Key, pair.Value)).ToArray()),
             Array.AsReadOnly(party.ItemCustody.Depot.ToArray()), party.NewBattle.Difficulty,
-            party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord);
+            party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord, party.RetainedEnemy143?.Save());
     }
 
     internal BattleStartInput Rebuild(ScenarioDefinition definition,
         IReadOnlyList<int> flags, IReadOnlyDictionary<string, string> names)
     {
+        var carried = RetainedEnemy143 is null ? null : RetainedEnemySlot.Restore(RetainedEnemy143, definition.Encounters);
+        Require(!definition.Encounters.ContainsKey("battle-32") || !flags.Contains(23) || carried is not null, "save-retained-enemy-missing");
         Require(Depot is { Count: <= 64 } && Depot.All(item => item < 127), "save-depot");
         Require(Allies is { Count: > 0 and <= 30 } && flags is { Count: <= 65536 } &&
-            ActiveAllies is { Count: > 0 and <= 12 } && OnceFlags is { Count: <= 30 } && Deals is { Count: <= 127 }, "save-shape");
+            ActiveAllies is { Count: > 0 and <= 13 } && (ActiveAllies.Count <= 12 || RetainedEnemySlot.Converted(carried, flags) && flags.Contains(55)) &&
+            OnceFlags is { Count: <= 30 } && Deals is { Count: <= 127 }, "save-shape");
         Require(flags.All(flag => flag is >= 0 and <= 65535) && flags.Distinct().Count() == flags.Count &&
             ActiveAllies.Distinct().Count() == ActiveAllies.Count && Allies.Select(a => a.Actor).Distinct().Count() == Allies.Count &&
             OnceFlags.All(flag => flag <= 29) && OnceFlags.Distinct().Count() == OnceFlags.Count &&
@@ -70,11 +74,13 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
         return new BattleStartInput(Encounter, actors, MainSeed, ThinkingSeed, Gold,
             new("opening-new-game", "source-initialization", "", Difficulty, false, true, true,
                 AllyAutoBattle, OpponentControl, MissingCandidateAllyWord) { Origin = BattleStartOrigin.NewGame },
-            ActiveAllies.Select(id => new ActorRef(id)), new(OnceFlags, Deals.ToDictionary(deal => deal.Item, deal => deal.Count), Depot));
+            ActiveAllies.Select(id => new ActorRef(id)), new(OnceFlags, Deals.ToDictionary(deal => deal.Item, deal => deal.Count), Depot),
+            retainedEnemy143: carried);
     }
 
     internal bool SameValues(FieldPartySnapshot other) =>
-        this == (other with { Allies = Allies, ActiveAllies = ActiveAllies, OnceFlags = OnceFlags, Deals = Deals, Depot = Depot }) &&
+        this == (other with { Allies = Allies, ActiveAllies = ActiveAllies, OnceFlags = OnceFlags, Deals = Deals, Depot = Depot, RetainedEnemy143 = RetainedEnemy143 }) &&
+        RetainedEnemySlot.SameSaved(RetainedEnemy143, other.RetainedEnemy143) &&
         ActiveAllies.SequenceEqual(other.ActiveAllies) && OnceFlags.SequenceEqual(other.OnceFlags) &&
         Deals.SequenceEqual(other.Deals) && Depot.SequenceEqual(other.Depot) && Allies.Count == other.Allies.Count &&
         Allies.Zip(other.Allies).All(pair => pair.First == (pair.Second with { Items = pair.First.Items, Spells = pair.First.Spells }) &&

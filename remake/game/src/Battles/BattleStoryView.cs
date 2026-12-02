@@ -5,6 +5,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.GodotAdapter.Input;
+using Sf2.Remake.GodotAdapter.Exploration;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
 
@@ -21,11 +22,17 @@ internal sealed partial class BattleStoryView : Control
     private ProgramWait? _wait;
     private ulong _mountedFrame;
     private bool _delivered;
+    private ImageTexture? _portrait;
+    private (int Id, byte Flags, bool Hd, bool Eyes, bool Mouth)? _portraitKey;
+    private bool _subscribed;
+    private string _effectiveLocale = "en";
+    private string? _fallbackReason;
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore;
         _panel = new StoryDialoguePanel { Name = "DialoguePanel" };
-        AddChild(_panel); Hide();
+        AddChild(_panel); _panel.Choices.Hide(); _text.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+        Hide();
     }
     public override void _Process(double delta)
     {
@@ -47,30 +54,82 @@ internal sealed partial class BattleStoryView : Control
                 _input.CompactHint(GameAction.Confirm)) : GameText.Get("story.in-progress");
         if (_session.Current.Story.SegmentSkip is not null) hint = GameText.Get("story.skipping-segment");
         else if (CanRequestSkip) hint += "    " + GameText.Get("story.skip-segment", _input.CompactHint(GameAction.Cancel));
-        if (_input.Settings.ShowDebugDiagnostics && _wait is DialogueWait && _text.IsVisibleInTree() && GameText.Language == "zh-CN")
-            hint += "\n" + GameText.Get("localization.fallback", "unmigrated-consumer");
+        if (_input.Settings.ShowDebugDiagnostics && _wait is DialogueWait && _text.IsVisibleInTree() &&
+            GameText.Language == "zh-CN" && _fallbackReason is { } reason)
+            hint += "\n" + GameText.Get("localization.fallback", reason);
         _panel.SetHint(hint);
     }
     private bool Revealed => _text.VisibleCharacters < 0 || _text.VisibleCharacters >= _text.GetTotalCharacterCount();
     internal void Configure(GameSession session, BattleMapViewport map, GameInput input)
     {
-        if (_map is not null) _map.SubjectChanged -= ObserveSubject;
+        Unsubscribe(); ReleasePortrait(); _wait = null; _subject = default;
+        _effectiveLocale = "en"; _fallbackReason = null;
         _session = session; _map = map; _input = input;
-        _map.SubjectChanged += ObserveSubject;
+        Subscribe();
     }
+    private void Subscribe()
+    { if (_map is not null && !_subscribed) { _map.SubjectChanged += ObserveSubject; _subscribed = true; } }
+    private void Unsubscribe()
+    { if (_map is not null && _subscribed) { _map.SubjectChanged -= ObserveSubject; _subscribed = false; } }
+    private void ReleasePortrait()
+    {
+        if (_panel is not null) _panel.Portrait.Texture = null;
+        _portrait?.Dispose(); _portrait = null; _portraitKey = null;
+    }
+    public override void _EnterTree() => Subscribe();
+    public override void _Notification(int what)
+    {
+        if (what != NotificationVisibilityChanged) return;
+        if (IsVisibleInTree()) Subscribe();
+        else { ReleasePortrait(); Unsubscribe(); }
+    }
+    public override void _ExitTree()
+    { Unsubscribe(); ReleasePortrait(); }
     private void ObserveSubject(Rect2 subject) => _subject = subject;
     internal void Present()
     {
         var current = _session.Current;
         if (current.BattleRound is not { Program: true }) { Hide(); _panel.Present(false, false, false, default, "", false); _wait = null; return; }
-        Show();
+        Show(); Subscribe();
         if (_wait?.Token != current.Story.Wait?.Token)
         { _mountedFrame = Engine.GetProcessFrames(); _delivered = false; _revealed = 0; _panel.ResetReading();
             _text.VisibleCharacters = _input.Settings.TextMode == "instant" ? -1 : 0; }
         _wait = current.Story.Wait;
-        _text.Text = _wait is DialogueWait dialogue ? _session.Definition.Texts[dialogue.Text] : "";
+        _effectiveLocale = "en"; _fallbackReason = null;
+        if (_wait is DialogueWait dialogue && _session.Definition.Exploration is not null)
+        {
+            var display = GameText.Dialogue(dialogue, _session);
+            _text.Text = display.Text; _effectiveLocale = display.EffectiveLocale; _fallbackReason = display.Reason;
+        }
+        else
+        {
+            _text.Text = _wait is DialogueWait authored ? _session.Definition.Texts[authored.Text] : "";
+            if (_wait is DialogueWait) _fallbackReason = "unmigrated-consumer";
+        }
         _map.PresentStoryCamera(current);
-        _panel.Present(_wait is DialogueWait, false, false, _subject, "", _wait is DialogueWait);
+        var portrait = current.Story.PortraitWindow as OpenPortraitWindow;
+        if (portrait is not null && _session.Definition.Exploration?.Visuals is { } visuals)
+        {
+            var visual = visuals.Portraits[portrait.Portrait];
+            var key = (portrait.Portrait, portrait.Flags, _input.Settings.GraphicsMode == "hd" && visual.HdRaster is not null,
+                portrait.Work?.EyesClosed == true, portrait.Work?.MouthOpen == true);
+            if (_portraitKey != key)
+            {
+                ReleasePortrait();
+                var tiles = Enumerable.Range(0, 64).ToArray();
+                foreach (var change in key.Item4 ? visual.Eyes! : [])
+                    tiles[change.Y * 8 + change.X] = change.AlternateY * 8 + change.AlternateX;
+                foreach (var change in key.Item5 ? visual.Mouth! : [])
+                    tiles[change.Y * 8 + change.X] = change.AlternateY * 8 + change.AlternateX;
+                _portrait = ExplorationRasterImages.Portrait(visual, tiles, mirror: (portrait.Flags & 0x40) != 0, hd: key.Item3);
+                _portraitKey = key;
+            }
+            _panel.MountPortrait(_portrait!, portrait.Work?.Y ?? 0);
+        }
+        else ReleasePortrait();
+        bool open = _wait is DialogueWait || current.Story.TextWindow is OpenTextWindow || portrait is not null;
+        _panel.Present(_wait is DialogueWait, _portrait is not null, ((portrait?.Flags ?? 0) & 0x80) != 0,
+            _subject, "", open);
         Hint();
     }
     private bool DeliveryReady => !_delivered && IsVisibleInTree() && CanProcess() && Engine.GetProcessFrames() > _mountedFrame;
@@ -93,6 +152,10 @@ internal sealed partial class BattleStoryView : Control
     internal object Observe() => new { active = _session.Current.BattleRound is { Program: true },
         cursor = _session.Current.Story.Cursor, callers = _session.Current.Story.Callers, token = _wait?.Token.Value,
         kind = _wait?.GetType().Name, text = _text.Text, visible = _text.IsVisibleInTree(),
+        effectiveLocale = _effectiveLocale, fallbackReason = _fallbackReason,
+        portrait = _portraitKey is { } portrait ? new { id = portrait.Id, flags = portrait.Flags,
+            side = (portrait.Flags & 0x80) != 0 ? "right" : "left", resource = portrait.Hd ? "hd" : "original",
+            visible = _panel.Portrait.IsVisibleInTree() } : null,
         delivered = _delivered, presented = Engine.GetProcessFrames() > _mountedFrame, suspended = !CanProcess(),
         panel = _panel.Observe(), visibleCharacters = _text.VisibleCharacters, totalCharacters = _text.GetTotalCharacterCount(),
         cameraSlot = _session.Current.Story.CameraEntitySlot, lists = _session.Current.Story.PartyLists };

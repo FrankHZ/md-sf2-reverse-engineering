@@ -52,15 +52,18 @@ internal static class BattleSave
         BattleSaveStory.RequireMembership(definition, current.Story, current.Battle);
         var battle = current.Battle;
         var enemies = battle.Definition.Deployments.Where(row => row.Faction == BattleFaction.Enemy).ToArray();
-        var original = definition.Encounters[battle.Definition.Encounter].Deployments.Where(row => row.Faction == BattleFaction.Enemy);
-        bool replaced = !enemies.Select(row => row.SourceEnemy).SequenceEqual(original.Select(row => row.SourceEnemy));
+        var original = definition.Encounters[battle.Definition.Encounter].Deployments.Where(row => row.Faction == BattleFaction.Enemy).ToArray();
+        var selectedIds = enemies.Select(row => row.RetainedEnemy is null ? row.SourceEnemy :
+            original.Single(source => source.Actor == row.Actor).SourceEnemy).ToArray();
+        bool replaced = !selectedIds.SequenceEqual(original.Select(row => row.SourceEnemy));
         var starting = BattleSaveStory.AllyDefinitions(definition);
         bool Changed(ActorRef actor, BattleActorProgress? progress) =>
             progress?.ClassId is { } id && starting[actor].Definition.Growth?.ClassId != id;
         bool changedClass = battle.Actors.Any(row => row.IsAlly && Changed(row.Actor, row.Progress)) ||
             (current.Story.FieldPlayer?.RetainedAllies?.Any(row => Changed(row.Actor, row.Progress)) ?? false);
-        return new(compatibility, replaced ? 2 : 1, route, BattleContinuationValues.Capture(battle), BattleSaveStory.Capture(current.Story),
-            replaced ? enemies.Select(row => row.SourceEnemy!.Value).ToArray() : null) { HasClassTerms = changedClass };
+        return new(compatibility, current.Story.FieldPlayer?.RetainedEnemy143 is not null ? 3 : replaced ? 2 : 1,
+            route, BattleContinuationValues.Capture(battle), BattleSaveStory.Capture(current.Story),
+            replaced ? selectedIds.Select(id => id!.Value).ToArray() : null) { HasClassTerms = changedClass };
     }
 
     internal static void RequireStable(SessionSnapshot current, SessionRules rules)

@@ -69,7 +69,7 @@ internal static class PrivateWorldEncounterReader
         var start = new BattleStartInput(first.Start.Encounter, party, first.Start.MainSeed, first.Start.ThinkingSeed,
             first.Start.Gold, first.Start.NewBattle, first.Start.ActiveAllies);
         var scenes = admitted.SelectMany(read => read.Definition.EncounterScenes.Values).ToArray();
-        if (newGame is not null) scenes = CampaignScenes(scenes, merged);
+        if (newGame is not null) scenes = CampaignScenes(scenes, merged, encounters);
         return new(new(first.Definition.Package, encounters, merged,
             battleScenes: scenes.FirstOrDefault(scene => scene.Encounter == first.Start.Encounter),
             encounterStarts: admitted.Select(read => read.Start),
@@ -78,7 +78,8 @@ internal static class PrivateWorldEncounterReader
 
     // An admitted party can revisit any selected encounter. Older scene inputs carry only
     // the ally resources known at their chapter. Share their immutable frames by reference.
-    internal static BattleSceneDefinition[] CampaignScenes(BattleSceneDefinition[] scenes, PrivateBattleDefinitions source)
+    internal static BattleSceneDefinition[] CampaignScenes(BattleSceneDefinition[] scenes, PrivateBattleDefinitions source,
+        IReadOnlyList<BattleDefinition>? encounters = null)
     {
         var bodies = scenes.SelectMany(scene => scene.Allies.Select(pair => (pair.Key, pair.Value, Scene: scene)))
             .DistinctBy(row => row.Key).ToArray();
@@ -105,6 +106,30 @@ internal static class PrivateWorldEncounterReader
             var allies = scene.Allies.ToDictionary();
             var weapons = scene.Equipment!.ToDictionary();
             var actorVisuals = (scene.AllyAppearances ?? new Dictionary<(ActorRef Actor, BattleClassRule Class, int Item), BattleSceneActorVisual>()).ToDictionary();
+            var species = scene.Species?.ToDictionary();
+            if (scene.Encounter == "battle-32")
+            {
+                Require(encounters is not null && species is not null, "retained-enemy-scenes", "battleScenes.species");
+                foreach (var encounter in encounters!)
+                {
+                    var slot = encounter.Deployments.SingleOrDefault(row => row.Faction == BattleFaction.Enemy && row.ProcessingOrder == 143);
+                    if (slot is null) continue;
+                    var donor = scenes.SingleOrDefault(value => value.Encounter == encounter.Encounter);
+                    Require(donor?.Species is not null, "retained-enemy-scene", "battleScenes.species");
+                    foreach (var row in new[] { slot }.Concat(slot.Replacements?.Values ?? []))
+                    {
+                        Require(row.SourceEnemy is { } && donor!.Species!.ContainsKey(row.SourceEnemy.Value), "retained-enemy-species", "battleScenes.species");
+                        byte id = row.SourceEnemy!.Value;
+                        var appearance = donor!.Species![id];
+                        if (species!.TryGetValue(id, out var known))
+                            Require(known.Name == appearance.Name && known.MapSprite == appearance.MapSprite &&
+                                known.Body.Sprite == appearance.Body.Sprite && known.Body.Palette == appearance.Body.Palette &&
+                                known.Body.Frames.SequenceEqual(appearance.Body.Frames) && known.Body.WeaponFrames.SequenceEqual(appearance.Body.WeaponFrames),
+                                "retained-enemy-identity", "battleScenes.species");
+                        else { species.Add(id, appearance); IncludeFrames(appearance.Body, donor); }
+                    }
+                }
+            }
             foreach (var row in bodies)
                 if (allies.TryAdd(row.Key, row.Value)) IncludeFrames(row.Value, row.Scene);
             foreach (var row in equipment)
@@ -116,7 +141,7 @@ internal static class PrivateWorldEncounterReader
                     IncludeFrames(row.Value, row.Scene);
                 }
             return scene with { Rasters = rasters.AsReadOnly(), Allies = allies.AsReadOnly(), Equipment = weapons.AsReadOnly(),
-                AllyAppearances = actorVisuals.AsReadOnly(), HdRasters = hdRasters.AsReadOnly(),
+                AllyAppearances = actorVisuals.AsReadOnly(), HdRasters = hdRasters.AsReadOnly(), Species = species?.AsReadOnly(),
                 FieldDeath = scene.FieldDeath is { } field ? field with { AllySprites = sprites.AsReadOnly() } : null };
 
             void IncludeFrames(BattleSceneActorVisual visual, BattleSceneDefinition donor)

@@ -126,7 +126,7 @@ internal static class ProgramRunner
                             throw new BattleRuleException("party-member-definition", "party.active", true));
                         current = new(current.SessionId, current.Revision, current.ObservationSequence,
                             new ActiveExploration(returned.WithParty(new(party.Encounter, party.Actors, party.MainSeed,
-                                party.ThinkingSeed, party.Gold, party.NewBattle, activeMembers, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit))),
+                                party.ThinkingSeed, party.Gold, party.NewBattle, activeMembers, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit, party.RetainedEnemy143))),
                             // Gameplay consumes current flags; the source counted lists change
                             // only at their actual UpdateForce consumers (join, LEADER, entry).
                             current.Story.Copy(null), current.StopReason);
@@ -142,9 +142,10 @@ internal static class ProgramRunner
                 if (current.Story.Continuation == ProgramContinuation.DefeatedProgramFinished)
                     BattleDefeatedProgram.RequireStagingInstruction(instruction);
                 if (current.BattleRound is { Program: true } && instruction is not
-                    (EndProgram { SourceMapScript: false } or ReturnProgram or JumpProgram or BranchFlag or CallProgram { ActivateEntities: false } or WriteFlag or
+                    (EndProgram or ReturnProgram or JumpProgram or BranchFlag or CallProgram { ActivateEntities: false } or WriteFlag or
                     SetTextCursor or ShowText { ExplicitWindows: false, UseEventSpeaker: false } or CloseText or
                     WaitProgramTicks or ConvertBattleActor or JoinBattleForceAi or SetEntityFacing { Facing: < 4 } or SetCameraEntity or SetCameraTarget or
+                    SetCameraSpeed or OpenPortrait { UseEventSpeaker: false, UseCurrentSpeaker: false } or ClosePortrait or
                     PresentCue { Kind: PresentationCueKind.CameraWait, FullBlack: null, Entity: null, Position: null, Resource: null, DurationTicks: null }))
                     throw new BattleRuleException("battle-program-instruction", "program." + instruction.GetType().Name, true);
                 // Only synchronous dispatch without input takeover may preserve the producing Move.
@@ -185,6 +186,21 @@ internal static class ProgramRunner
                         if (camera.Entity is not { } cameraActor) throw new BattleRuleException("battle-camera-entity", "program.camera", true);
                         var cameraVisual = BattleStoryOperations.Visual(current, cameraActor);
                         story = story.Copy(story.Cursor, cameraEntitySlot: cameraVisual.Slot, clearCameraTarget: true); break;
+                    case SetCameraTarget target when current.BattleRound is { Program: true }:
+                        story = story.Copy(story.Cursor, cameraTarget: target.Position, clearCameraEntity: true); break;
+                    case OpenPortrait portrait when current.BattleRound is { Program: true }:
+                        if (portrait.Entity is not { } battlePortraitActor || story.PortraitWindow is OpenPortraitWindow) break;
+                        var appearance = current.Battle.GetActor(BattleStoryOperations.Visual(current, battlePortraitActor).Appearance);
+                        var fieldSprites = definition.ScenesFor(current.Battle.Definition)?.FieldDeath
+                            ?? throw new BattleRuleException("battle-portrait-resources", "battleScenes.fieldDeath");
+                        int battlePortraitSprite = appearance.IsAlly
+                            ? fieldSprites.AllySprites[appearance.Deployment.Initialization!.AllyPartyMember!.Value]
+                            : fieldSprites.EnemySprites[appearance.Actor];
+                        var spriteVisual = definition.Exploration!.Visuals!.Sprites[battlePortraitSprite];
+                        story = story.Copy(story.Cursor, portraitWindow: spriteVisual.Portrait is { } battlePortraitId
+                            ? new OpenPortraitWindow(battlePortraitId, portrait.Flags) : new ClosedPortraitWindow()); break;
+                    case ClosePortrait when current.BattleRound is { Program: true }:
+                        story = story.Copy(story.Cursor, portraitWindow: new ClosedPortraitWindow()); break;
                     case SetEntityFacing facing when current.BattleRound is { Program: true }:
                         var facingActor = current.Battle.Actors.SingleOrDefault(a => a.Actor.Value == facing.Entity.Value)
                             ?? throw new BattleRuleException("battle-story-entity", "program.entity", true);
@@ -480,7 +496,7 @@ internal static class ProgramRunner
                             text.WaitForAcknowledgement ? new DialogueWait(token, selectedText, text.Mode, text.UseEventSpeaker ? current.Story.EntityEvent?.Entity : text.Speaker, text.SpeakerFlags,
                                 CloseOnAcknowledgement: !text.ExplicitWindows) : null,
                             textCursor: nextTextCursor,
-                            portraitWindow: text.ExplicitWindows ? current.Story.PortraitWindow : new UnknownPortraitWindow(
+                            portraitWindow: text.ExplicitWindows || current.BattleRound is { Program: true } ? current.Story.PortraitWindow : new UnknownPortraitWindow(
                                 text.UseEventSpeaker ? current.Story.EntityEvent?.Entity : text.Speaker, text.SpeakerFlags),
                             textWindow: new OpenTextWindow(selectedText, text.Mode, text.UseEventSpeaker ? current.Story.EntityEvent?.Entity : text.Speaker,
                                 text.SpeakerFlags, text.DisplayMemberName, defeatedName)); break;
@@ -511,7 +527,7 @@ internal static class ProgramRunner
                     case WaitProgramTicks ticks when ticks.Ticks > 0:
                         story = current.Story.Copy(cursor, new TickWait(token, ticks.Ticks)); break;
                     case WaitProgramTicks: break;
-                    case PresentCue { Kind: PresentationCueKind.CameraWait } when current.Story.TextSettings is not null:
+                    case PresentCue { Kind: PresentationCueKind.CameraWait } when current.Story.TextSettings is not null && current.BattleRound is not { Program: true }:
                         ExplorationTextRunner.ValidateContext(current);
                         story = current.Story.Copy(cursor, new ViewWait(token, !current.Story.LogicalView!.Scrolling));
                         break;
@@ -656,7 +672,7 @@ internal static class ProgramRunner
                             party.Actors.Select(row => row.Actor != member.Actor ? row : restoreResource.Hp
                                 ? row with { Hp = row.Progress?.MaxHp ?? member.Definition.MaxHp }
                                 : row with { Mp = row.Progress?.MaxMp ?? member.Definition.MaxMp }),
-                            party.MainSeed, party.ThinkingSeed, party.Gold, party.NewBattle, party.ActiveAllies, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit)));
+                            party.MainSeed, party.ThinkingSeed, party.Gold, party.NewBattle, party.ActiveAllies, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit, party.RetainedEnemy143)));
                         break;
                     case MoveEntityNextToPlayer beside:
                         var playerMotion = current.Exploration!.PlayerEntity.Motion;

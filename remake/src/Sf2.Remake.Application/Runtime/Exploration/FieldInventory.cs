@@ -166,7 +166,7 @@ internal static class FieldInventory
         var actors = changed.ToDictionary(actor => actor.Actor);
         return new(party.Encounter, party.Actors.Select(actor => actors.GetValueOrDefault(actor.Actor, actor)),
             party.MainSeed, party.ThinkingSeed, gold ?? party.Gold, party.NewBattle, party.ActiveAllies, custody ?? party.ItemCustody,
-            party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit);
+            party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit, party.RetainedEnemy143);
     }
 
     internal static FieldInventoryChoice Slot(ScenarioDefinition definition, PartyMemberDetails member, int slot, ushort expectedWord)

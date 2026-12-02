@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from sf2tool import remake_battle32_programs as battle32
 from sf2tool import remake_exploration_services as services
 from sf2tool.h2.battle_ai import _equates
 from sf2tool.h2.battle_global_data import _arguments, _integer, _statements, _tokens
@@ -175,9 +176,8 @@ class OriginalPrograms:
             "instructions": result,
         }
         rows, index = self.source_operations(relative, symbol), 0
-        if headquarters := tactical_base_program(self, symbol, rows):
-            result.extend(headquarters)
-            self.programs[symbol]["entitiesRunning"] = False
+        if bound := battle32.helper(relative, symbol) or tactical_base_program(self, symbol, rows):
+            self.programs[symbol].update(instructions=bound, entitiesRunning=False)
             return symbol
         if loop := counted_view_loop(self, relative, symbol, rows):
             lowered, rows = loop
@@ -430,15 +430,15 @@ class OriginalPrograms:
                     }
                 )
             elif op == "joinForceAI":
-                result.append(
-                    {
-                        "op": "join-ai-party" if self.number(args[1]) else "join-player-party",
-                        "member": self.number(args[0]),
-                    }
+                result.append(battle32.join_ai(self, relative, args))
+            elif (
+                op == "executeSubroutine"
+                and args == ["j_FadeOut_WaitForP1Input"]
+                and relative == "disasm/data/maps/entries/map07/mapsetups/scripts.asm"
+            ):
+                self.sources.add(
+                    "disasm/code/gameflow/battle/battlefunctions/battlefunctions_0.asm"
                 )
-            elif (op == "executeSubroutine" and args == ["j_FadeOut_WaitForP1Input"]
-                  and relative == "disasm/data/maps/entries/map07/mapsetups/scripts.asm"):
-                self.sources.add("disasm/code/gameflow/battle/battlefunctions/battlefunctions_0.asm")
                 result.extend(music_input_return())
             elif op == "reloadEntities" and (
                 variant := re.fullmatch(r"ms_map(\d+)_flag(\d+)_Entities", args[0])
@@ -649,8 +649,7 @@ class OriginalPrograms:
                 result.append(raft_placement(self, args, rows[index : index + 2]))
                 index += 2
             elif op == "newEntity" and (
-                128 <= self.number(args[0]) < 160
-                or self.number(args[0]) < 30
+                128 <= self.number(args[0]) < 160 or self.number(args[0]) < 30
             ):
                 self.sources.add("disasm/code/common/scripting/entity/entityfunctions_1.asm")
                 result.append(
@@ -678,9 +677,8 @@ class OriginalPrograms:
                         {"op": "wait-motion", "entity": "entity-0"},
                     ]
                 )
-            elif (
-                op in ("setQuake", "setSize", "cloneEntity")
-                or (op in ("clr.b", "move.b") and args[-1] == "((PLAYER_TYPE-$1000000)).w")
+            elif op in ("setQuake", "setSize", "cloneEntity") or (
+                op in ("clr.b", "move.b") and args[-1] == "((PLAYER_TYPE-$1000000)).w"
             ):
                 result.extend(scene_operation(self, op, args))
             elif op == "loadEntitiesFromMapSetup":
@@ -706,11 +704,13 @@ class OriginalPrograms:
             elif op == "playSound":
                 result.append(sound_operation(args[0]))
             elif op == "warp" and args[0] == "MAP_CURRENT":
-                result.append({
-                    "op": "queue-current-map",
-                    "position": {"x": self.number(args[1]), "y": self.number(args[2])},
-                    "facing": self.number(args[3]),
-                })
+                result.append(
+                    {
+                        "op": "queue-current-map",
+                        "position": {"x": self.number(args[1]), "y": self.number(args[2])},
+                        "facing": self.number(args[3]),
+                    }
+                )
             elif op == "warp" and (
                 self.scene_maps is None or self.number(args[0]) in self.scene_maps
             ):
@@ -984,6 +984,7 @@ class OriginalPrograms:
             if successor is None or successor not in self.raw:
                 raise ValueError("source program fallthrough requires an explicit owner: " + symbol)
             result.append({"op": "jump", "target": _location(self.compile(successor))})
+        battle32.finish(relative, symbol, result)
         return symbol
 
     def frontier(self, symbol: str, source: str) -> str:

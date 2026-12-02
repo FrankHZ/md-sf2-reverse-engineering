@@ -45,7 +45,7 @@ internal static class SaveLocationNames
         "map-69" => "slot.place.south-parmecia",
         "map-70" when NearEntrance(map, position, "map-62") => "slot.place.east-shrine-approach",
         "map-70" => "guidance.eastern-parmecia",
-        "map-71" or "map-72" => "save.destination.north-parmecia",
+        "map-71" or "map-72" or "map-78" => "save.destination.north-parmecia",
         "map-68" when NearEntrance(map, position, "map-23") => "slot.place.outside-elven-village",
         "map-68" => "save.destination.southwest-parmecia",
         "map-8" => "guidance.ribble",
@@ -118,6 +118,7 @@ internal static class SaveLocationNames
             "battle-29" => "slot.place.mitula-shrine-exterior",
             "battle-30" => "guidance.mitula-shrine",
             "battle-31" => "guidance.pacalon",
+            "battle-32" => "guidance.moun-approach",
             "battle-44" => "slot.place.fairy-woods",
             _ => "slot.place.unknown",
         });

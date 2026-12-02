@@ -352,6 +352,17 @@ internal static partial class GameText
             ["guidance.pacalon-encounter"] = "Face the soldiers in Pacalon.",
             ["guidance.pacalon-castle-return"] = "Next: Return to town through the castle's southern exit.",
             ["guidance.pacalon-return-services"] = "Explore Pacalon's town and castle. You can save at church; the southern route remains unavailable in this chapter.",
+            ["guidance.pacalon-open-services"] = "Explore Pacalon's town and castle. You can save at church or take the southern exit.",
+            ["guidance.follow-frayja-road"] = "Follow the road toward Moun with Frayja.",
+            ["guidance.moun-approach"] = "Road to Moun",
+            ["guidance.pacalon-leave-south"] = "Next: Leave Pacalon through the southern exit.",
+            ["guidance.rain-road-north"] = "Next: Follow the road north toward Moun.",
+            ["guidance.moun-battle-road"] = "Next: Continue along the road toward Moun and face the soldiers.",
+            ["guidance.rain-return-north"] = "Next: Take the northern road back toward Pacalon and Moun.",
+            ["guidance.rain-return-east"] = "Next: Follow the eastern road toward Pacalon, then go north.",
+            ["guidance.tristan-return-south"] = "Next: Leave Tristan south to return to the northern road.",
+            ["guidance.explore-moun-approach"] = "Explore the road to Moun.",
+            ["guidance.moun-approach-boundary"] = "Moun and the western route remain closed in this chapter. You can return to Pacalon or Tristan for services and saving.",
         })
         {
             Recovery.Add(key, fallback);

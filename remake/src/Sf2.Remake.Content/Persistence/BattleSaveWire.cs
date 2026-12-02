@@ -42,7 +42,13 @@ internal static class BattleSaveWire
     internal sealed record Retained(string Actor, ushort Hp, byte Mp, Presence<byte> Exp, Presence<ushort> Kills,
         Presence<ushort> Defeats, ushort Status, Presence<MapPosition> PositionOverride, Presence<Progress> Progress,
         Presence<Loadout> SourceLoadout, Presence<ushort> ActivationWord, Presence<bool> Initialized, bool Absent, bool RetainDeadPosition);
-    internal sealed record Player(string Entity, ushort Speed, IReadOnlyList<Retained> RetainedAllies);
+    internal sealed record Player(string Entity, ushort Speed, IReadOnlyList<Retained> RetainedAllies,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRetainedEnemySlot? RetainedEnemy143 = null);
+    internal sealed record SlotCarry(string Encounter, Presence<byte> EnemyDefinition, Actor Actor, bool Cleared);
+    internal static SlotCarry EncodeCarry(SavedRetainedEnemySlot value) =>
+        new(value.Encounter, Optional(value.EnemyDefinition), EncodeActor(value.Actor, true), value.Cleared);
+    internal static SavedRetainedEnemySlot DecodeCarry(SlotCarry value) =>
+        new(value.Encounter, Value(value.EnemyDefinition), DecodeActor(value.Actor), value.Cleared);
     internal sealed record Palette(ushort Color2, ushort Color3);
     internal sealed record Display(byte Period, Palette Base, Palette Current, FullFadeVisibility Visibility);
     internal sealed record Text(bool Open, byte X, byte Y, int Row, int AnimationLength, int AnimationCounter,
@@ -99,10 +105,15 @@ internal static class BattleSaveWire
     { BaseMove = p.BaseMove, CurrentStats = p.CurrentStats };
     private static Axis Encode(LogicalViewAxis a) => new(a.Position, Optional(a.Destination), a.Speed);
     private static LogicalViewAxis Decode(Axis a) => new(a.Position, Value(a.Destination), a.Speed);
-    private static Battle Encode(BattleContinuationData b, bool classes) => new(b.Encounter, b.Actors.Select(a => new Actor(a.Actor,
+    private static Actor EncodeActor(SavedBattleActor a, bool classes) => new(a.Actor,
         Optional(a.Position, p => p), a.DeploymentPosition, a.Facing, a.Hp, a.Mp, Optional(a.Exp), Optional(a.Kills), Optional(a.Defeats),
         a.Status, a.Initialized, a.Attack, Optional(a.ActivationWord), a.AiMemory, Optional(a.PrimaryOrder), Optional(a.SecondaryOrder),
-        String(a.LastTarget), Optional(a.Progress, p => Encode(p, classes)), Optional(a.Loadout, Encode), a.LastRefreshCounters)).ToArray(),
+        String(a.LastTarget), Optional(a.Progress, p => Encode(p, classes)), Optional(a.Loadout, Encode), a.LastRefreshCounters);
+    private static SavedBattleActor DecodeActor(Actor a) => new(a.ActorId, Value(a.Position, p => p),
+        a.DeploymentPosition, a.Facing, a.Hp, a.Mp, Value(a.Exp), Value(a.Kills), Value(a.Defeats), a.Status,
+        a.Initialized, a.Attack, Value(a.ActivationWord), a.AiMemory, Value(a.PrimaryOrder), Value(a.SecondaryOrder),
+        String(a.LastTarget), Value(a.Progress, Decode), Value(a.Loadout, Decode), a.LastRefreshCounters);
+    private static Battle Encode(BattleContinuationData b, bool classes) => new(b.Encounter, b.Actors.Select(a => EncodeActor(a, classes)).ToArray(),
         b.MainSeed, b.ThinkingSeed, b.Round, b.Queue.Select(t => new Turn(String(t.Actor), t.AlteredAgility)).ToArray(), b.Cursor, b.Gold,
         new(b.Options.Difficulty, b.Options.AllyAutoBattle, b.Options.OpponentControl, Optional(b.Options.MissingCandidateAllyWord)),
         Optional(b.Regions, r => r), Optional(b.DeathCredit, c => new Credit(String(c.Ally?.Value))),
@@ -114,10 +125,7 @@ internal static class BattleSaveWire
         if (!b.Custody.OnceFlags.SequenceEqual(b.Custody.OnceFlags.Distinct().Order()) ||
             b.Custody.Deals.Select(d => d.Item).Distinct().Count() != b.Custody.Deals.Count)
             throw new SaveFormatException("save-battle-custody");
-        return new(b.Encounter, b.Actors.Select(a => new SavedBattleActor(a.ActorId, Value(a.Position, p => p),
-            a.DeploymentPosition, a.Facing, a.Hp, a.Mp, Value(a.Exp), Value(a.Kills), Value(a.Defeats), a.Status,
-            a.Initialized, a.Attack, Value(a.ActivationWord), a.AiMemory, Value(a.PrimaryOrder), Value(a.SecondaryOrder),
-            String(a.LastTarget), Value(a.Progress, Decode), Value(a.Loadout, Decode), a.LastRefreshCounters)).ToArray(),
+        return new(b.Encounter, b.Actors.Select(DecodeActor).ToArray(),
             b.MainSeed, b.ThinkingSeed, b.Round, b.Queue.Select(t => new SavedBattleTurn(String(t.Actor), t.AlteredAgility)).ToArray(),
             b.Cursor, b.Gold, new(b.Options.Difficulty, b.Options.AllyAutoBattle, b.Options.OpponentControl, Value(b.Options.MissingCandidateAllyWord)),
             Value(b.Regions, r => r), Value(b.DeathCredit, c => new BattleDeathCredit(c.Ally.Present ? new ActorRef(c.Ally.Value) : null)),
@@ -137,7 +145,7 @@ internal static class BattleSaveWire
         new(s.Player.Entity, s.Player.Speed, s.Player.RetainedAllies.Select(a => new Retained(a.Actor.Value, a.Hp, a.Mp,
             Optional(a.Exp), Optional(a.Kills), Optional(a.Defeats), a.Status, Optional(a.PositionOverride, p => p),
             Optional(a.Progress, p => Encode(p, classes)), Optional(a.SourceLoadout, Encode), Optional(a.ActivationWord), Optional(a.Initialized),
-            a.Absent, a.RetainDeadPosition)).ToArray()), s.Raft);
+            a.Absent, a.RetainDeadPosition)).ToArray(), s.Player.RetainedEnemy143), s.Raft);
     private static SavedBattleStory Decode(Story s) => new(s.Flags, s.Names, s.StepCounter, s.EgressMap, s.TextCursor,
         s.TextSettings, new(s.Display.Period, new(s.Display.Base.Color2, s.Display.Base.Color3),
             new(s.Display.Current.Color2, s.Display.Current.Color3), s.Display.Visibility),
@@ -151,7 +159,7 @@ internal static class BattleSaveWire
         new(s.Player.Entity, s.Player.Speed, s.Player.RetainedAllies.Select(a => new BattleActorStartInput(new(a.Actor), a.Hp, a.Mp,
             Value(a.Exp), Value(a.Kills), Value(a.Defeats), a.Status, Value(a.PositionOverride, p => p),
             Value(a.Progress, Decode), Value(a.SourceLoadout, Decode), Value(a.ActivationWord), Value(a.Initialized),
-            a.Absent, a.RetainDeadPosition)).ToArray()), s.Raft);
+            a.Absent, a.RetainDeadPosition)).ToArray(), s.Player.RetainedEnemy143), s.Raft);
 }
 
 // Every absence is explicit: {"present":false} or {"present":true,"value":...}.

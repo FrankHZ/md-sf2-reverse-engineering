@@ -11,7 +11,9 @@ internal static class BattleRestore
     {
         OpeningSave.RequireCompatibility(data.Compatibility, OpeningSave.FieldCompatibility(definition, rules),
             "save-battle-incompatible", "save.battle");
-        Require(data.BattleRecipeRevision == (data.EnemyDefinitions is null ? 1 : 2), "recipe-version");
+        var retained = data.Story.Player.RetainedEnemy143 is { } savedCarry
+            ? RetainedEnemySlot.Restore(savedCarry, definition.Encounters) : null;
+        Require(data.BattleRecipeRevision == (retained is not null ? 3 : data.EnemyDefinitions is null ? 1 : 2), "recipe-version");
         Require(definition.Encounters.TryGetValue(data.Battle.Encounter, out var encounter), "encounter");
         if (data.EnemyDefinitions is { } ids)
         {
@@ -27,6 +29,11 @@ internal static class BattleRestore
             var actors = data.Battle.Actors.Select(actor => actor.Actor).ToHashSet(StringComparer.Ordinal);
             encounter = encounter!.WithDeployments(encounter.Deployments.Where(row =>
                 row.Faction == BattleFaction.Enemy || actors.Contains(row.Actor.Value)));
+        }
+        if (encounter!.Encounter == "battle-32" && data.Story.Flags.Contains(23))
+        {
+            Require(retained is not null, "retained-enemy-missing");
+            encounter = retained!.Bind(encounter);
         }
         var roster = BattleSaveStory.AllyDefinitions(definition);
         BattleActorProgress? RestoreClass(ActorRef actor, BattleActorProgress? progress)

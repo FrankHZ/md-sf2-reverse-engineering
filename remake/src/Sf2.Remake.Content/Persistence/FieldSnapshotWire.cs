@@ -120,7 +120,7 @@ internal static class FieldSnapshotWire
                 _ when info.Type == typeof(SettledFieldRegisters) => property.Name is not ("entityServices" or "itemReceipt" or
                     "dialogueItem" or "speaker" or "partyLists" or "cameraTarget" or "cameraEntitySlot" or "colors"),
                 _ when info.Type == typeof(FieldMapBody) => property.Name != "setup",
-                _ when info.Type == typeof(FieldPartySnapshot) => property.Name != "missingCandidateAllyWord",
+                _ when info.Type == typeof(FieldPartySnapshot) => property.Name is not ("missingCandidateAllyWord" or "retainedEnemy143"),
                 _ when info.Type == typeof(LogicalViewAxis) => property.Name != "destination",
                 _ when info.Type == typeof(SavedAlly) => property.Name is not ("baseMove" or "currentStats"),
                 _ when info.Type == typeof(BattleCurrentStats) => false,

@@ -42,12 +42,14 @@ internal static class BattleContinuationRestore
 
     private static BattleActorState Actor(BattleDeploymentDefinition deployment, SavedBattleActor saved, BattleDefinition battle)
     {
-        ValidateValues(saved, deployment.Definition);
+        bool clearedCarry = RetainedEnemyBinding.Admits(battle, deployment) && deployment.RetainedEnemy!.Cleared;
+        Require(!clearedCarry || saved is { Hp: 0, Position: null, ActivationWord: 0, Initialized: false }, "retained-cleared-state");
+        ValidateValues(clearedCarry ? saved with { Initialized = true } : saved, deployment.Definition);
         Require(InBoard(saved.DeploymentPosition, battle) && (deployment.Faction == BattleFaction.Enemy
             ? saved.DeploymentPosition == deployment.Position
             : saved.DeploymentPosition == deployment.Position || battle.Initialization?.AllyFormation?.Contains(saved.DeploymentPosition) == true), "deployment");
         Require(saved.Position is null || InBoard(saved.Position, battle), "position");
-        Require(saved.Initialized || deployment.Faction == BattleFaction.Enemy && deployment.Initialization?.SpawnMode is 2 or 3 &&
+        Require(saved.Initialized || clearedCarry || deployment.Faction == BattleFaction.Enemy && deployment.Initialization?.SpawnMode is 2 or 3 &&
             saved.Hp == 0 && saved.Position is null, "initialization");
         ushort applied = saved.LastRefreshCounters ?? saved.Status;
         Require(deployment.Faction == BattleFaction.Ally || (saved.Status & BattleStatCounters.Attack) == 0, "attack-status");
@@ -55,11 +57,12 @@ internal static class BattleContinuationRestore
         if (deployment.Faction == BattleFaction.Ally)
             Require(saved.Status == BattleEquipment.RefreshCurse(deployment.Definition, saved.Loadout, saved.Status), "curse-status");
         byte ordinaryAttack = BattleEquipment.Attack(deployment.Definition, saved.Progress, saved.Loadout, applied);
-        if (deployment.Faction == BattleFaction.Enemy && saved.Initialized)
+        if (deployment.Faction == BattleFaction.Enemy && (saved.Initialized || clearedCarry))
         {
             byte initializedAttack = BattleInitializationRules.EnemyAttack(deployment.Definition.Attack, 0);
             Require(saved.Attack == (deployment.Definition.Equipment is null ? initializedAttack :
-                BattleEquipment.EffectiveAttack(initializedAttack, 0, deployment.Definition, saved.Loadout)), "attack");
+                BattleEquipment.EffectiveAttack(initializedAttack, 0, deployment.Definition, saved.Loadout)) ||
+                clearedCarry && saved.Attack == ordinaryAttack, "attack");
         }
         else Require(saved.Attack == ordinaryAttack || DormantAttack(deployment, saved), "attack");
         if (deployment.Initialization is not null || deployment.SourceAllyControl)

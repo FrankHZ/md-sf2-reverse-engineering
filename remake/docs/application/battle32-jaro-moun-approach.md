@@ -8,11 +8,15 @@
 ## Agreement and decision
 
 **High:** travel, encounter admission, two logical Jaro actors, physical aliases, party capacity,
-script continuations and saves cross existing ownership boundaries. This is Phase A's static
-implementation proposal, aligned to accepted `575830b9abd506a7933e0b9acc130f935a09e33a`.
-It implements nothing and supplies no new original-runtime or remake-runtime evidence.
+script continuations and saves cross existing ownership boundaries. Phase B implements the
+accepted proposal against the formal `battle31-v1` / `campaign-zh-cn-battle31-v1` pair.
+The predecessor matrix below records Phase A's inspected inputs. The implementation now has
+finite consumer evidence and all three bounded native gameplay/save chains, with known exit
+warnings. Six unsuccessful attempts remain preserved. Main-gate
+[accepted the implementation within this bounded controlled-input evidence](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2599#pullrequestreview-6148657378).
+Formal selection remains Battle31; this candidate is unpublished and is not a selected playable release.
 
-The proposed B result is ordinary departure from controllable rain-state Pacalon, reversible
+The B outcome agreement is ordinary departure from controllable rain-state Pacalon, reversible
 Map78 travel, real Battle32 opening and region conversion, legal outcomes, and a controllable,
 saveable Map74 return. Keep Frayja following until her actual later recruitment. Preserve the
 existing towns, services, optional Search and inherited party. Use actual entry predicates,
@@ -23,22 +27,283 @@ edge, with dismissible, non-mutating chapter disclosures and returned input. Do 
 partial Moun population, clear F433, delete an NPC, force a save, move the return anchor or
 throw Unsupported to establish the boundary. Moun/Battle33/Nazca remain subsequent work.
 Moun is not necessary to restore Battle32 control: victory explicitly reloads Map74; all
-three retreat paths explicitly select Pacalon Map2. Main-gate accepts this boundary before B.
+three retreat paths explicitly select Pacalon Map2. Main-gate accepted this boundary at B dispatch.
 
-The directly inspected predecessor is the accepted Battle31 `candidate-final` retained by its
-owner: 198 members, 426,783,358 B. Phase A only reads it. Accepted #2596 now formally selects
-`battle31-v1` / `campaign-zh-cn-battle31-v1`; the predecessor's
+The implementation reads only formal `battle31-v1` / `campaign-zh-cn-battle31-v1`:
+198 paired members, 426,783,358 B. The predecessor's
 [publication owner](battle31-pacalon-return.md#formal-selected-pair) records exact byte equality.
-That main advance changes no inspected engine/producer mechanism. Main-gate names the definitive
-paired operands at B dispatch. No package selection, registry/index edit, other lane write or
-player-save write belongs to A.
+No package selection, registry/index edit, other lane write or player-save write belongs to B.
 
-A owns only this document. Scratch belongs to this lane's `local/issue2594-preflight/`, at most
-4 MiB total and 256 KiB per text file; main-gate owns cleanup after review. No external runs,
-SDK, Godot, H3, extraction, candidate assembly, download or installation are authorized in A.
-Its read-only interpreter uses this checkout's `src`, no bytecode writes and task-local TEMP.
+Phase B scratch belongs to this lane's `local/issue2594-implementation/`, with an independently
+owned external run directory. Main-gate owns acceptance, selection and cleanup. The two private
+candidates are each bounded to 440 MiB, their logical pair to 880 MiB, and task scratch, isolated
+offline packages and new builds together to 1.5 GiB. Each producer is bounded to 60 seconds and
+1 GiB memory. The final authorized native ceiling is nine launches and1,100 cumulative seconds,
+including all failures. Nine launches consumed817.457s of conservative launch-to-exit upper bounds.
+The last two had360s/180s limits, each reserving20s for ordinary shutdown; both passed. Product
+battle and field saves remain unchanged after their independent cold Continue consumers. No
+tenth launch or retry is authorized.
+No download, installation, H3, audio acquisition, player-save write or shared-input mutation belongs
+to this implementation.
 
-## Evidence and current consumer matrix
+### Retained143 implementation authority
+
+The live enemy actor is the only mutable authority while its battle contains source slot143.
+`RetainedEnemySlot` captures finite values at entry/return/projection boundaries; the field party
+and its save carry that value between encounters. An intervening encounter with143 overwrites it;
+an encounter without143 clears HP, position, activation and initialization while retaining the
+other known fields. Battle32 with already joined23 binds that validated source definition before
+initialization and skips143's initializer. Fresh Battle32 uses its ordinary JAR definition.
+The field-player snapshot carries entry context for battle persistence, not a second editable actor.
+Supported MUDDLE status also survives this skip, including an absent-slot clear: source retreat
+healing cleans ally slots0–29, not enemy143. Start admission permits that status only after the
+retained source binding has been validated; ordinary new enemies remain prohibited and the final
+`MuddleRules.CanTurn` check still applies. The small paid-retreat regression creates MUDDLE1 with
+the actual spell action, preserves0x30 through payment, field codec/cold read and Battle32 reentry,
+and covers both a live retained slot and a later absent-slot clear.
+
+The wire stores an admitted source encounter, enemy identity and finite actor values. Restore
+resolves the actual source slot and definition again. An internal immutable deployment binding
+permits only this validated Battle32/143 case to retain old trigger indices0..15 absent from the
+current polygons; current region-program rows still require real current polygons, and both
+trigger indices are range checked before indexing. New battle region flags remain fresh; cold
+battle flags retain the existing continuation rules. Binding cannot make an ordinary initialization
+or an unrelated deployment inherit the exception. No fake polygon or forced active region is used.
+
+Field saves add an optional retained value; older unjoined saves remain readable. Joined23 saves
+without a source value are rejected rather than fabricating an enemy. Battle saves containing the
+value use battle recipe3, preserve unrelated validation, and do not use repeat-enemy replacement
+metadata for this purpose. Older readers reject the unfamiliar field/recipe instead of silently
+discarding it. Claimed cleared states with live HP, position or activation are rejected.
+
+The ordinary party capacity remains12. A saved active13 is admitted only for the actual converted
+Battle32 JAR state with joined23, shared conversion flag386 and active55. The next ordinary battle
+entry applies the existing formation trim. Existing resource and caravan operations preserve the
+same carry. Small authored behavior tests exercise paid retreat, field codec/cold read, resource
+change, formation, retained retry, battle codec/cold next action, overwrite/absent clear and malformed
+sources. They establish engine behavior, not original runtime observations or complete content admission.
+
+## B implementation and verification boundary
+
+**Confirmed (finite consumers):** `Battle32RulesTests`, the affected `SourceAllyAiTests` and
+`PostVoyageGuidanceTests` exercise actual engine behavior. `Battle32ContentTests` separately reads
+the private pair through `OpeningNewGameReader`, GameSession, field/battle codecs and
+`ScenarioDefinition.ScenesFor(liveBattle)`. It covers ordinary Map2→78→74/full before, all32 source
+slots with16 enemy rows, shared386 conversion, automatic ally23/physical143 alias, legal leader
+victory/full after and first cold field operation, both blocked Moun candidate entrances, the west
+boundary, reversible78/70/72/74 and rain Tristan seams, paid EGRESS/Wing and poison defeat with an
+unchanged church anchor. Actual Battle27 DARK_SNIPER definition62, overwrite/absent clear and
+Battle32 retry use the admitted species' body/name/map sprite and resolvable frame references;
+the battle codec preserves that definition and the next action. These controlled cases do not
+establish natural whole-route progression or every possible preceding party state.
+
+The world remains the sole region program/text authority. Source-map-script return clears camera
+speed instead of becoming an ordinary End. Source `joinForceAI` uses its real65535 operand.
+`PrivateBattle32Bindings` admits the exact source helper and shared0/1 region rows. The scene reader
+includes only actual admitted source143 species/resources; duplicate species identities must agree.
+No repeat-enemy registration, second actor authority or copied image bank supplies the carry.
+
+The existing `warp-frontier` reader sets an unavailable result before its program can run. The
+actual consumer check corrected A's static assumption: the new `warp-program` binding uses the
+existing Warp program branch with no unavailable result. Both collision-marked Moun candidates
+therefore show their authored bilingual disclosure and return control without transferring maps.
+
+`BattleStoryView` previously bypassed `GameText.Dialogue` and always hid the portrait. It now
+resolves world-backed dialogue through the existing paired catalog and projects the actual
+`OpenPortraitWindow` ID/flags/variant through the existing raster and dialogue panel. One owned
+texture is replaced/released on state change, hide, reconfiguration and exit; map subscription is
+idempotent across reparenting. Authored/no-world dialogue retains its prior source path. Tokens,
+acknowledgement, camera completion and gameplay scheduling are unchanged. Empty choice controls
+are hidden in this dialogue-only consumer. This final small projection correction is compiled and
+exercised by the successful first native chain below. The remaining save/cold chains also pass
+within their stated controlled-input and exit-warning boundaries.
+
+### Preserved results and native closure
+
+The one engine aggregate completed: **3,526 passed,75 private-input skips,2 failures** in the new
+`JoinedRetryRetainsOverwrittenOrClearedSlotThroughBattleCodec` theory. Both tiny fixtures omitted
+the two required AI orders; correcting those fixtures and rerunning only those two nodes passed.
+The aggregate was not rerun to replace its original result. The finite private cases passed after
+their retained admission/fixture failures; final paired catalog admission and actual `Resolve`
+for2845–2865 and both authored boundary rows pass with effective `zh-CN` and no fallback.
+Existing full engine evidence and the adapter gate are separate from these private observations.
+Independent review found a retained MUDDLE admission defect. Before its narrow correction, both
+new live/cleared retry cases reproduced `actor-status` after successful field cold restore. The
+first negative assertion also expected the later guard, while the actual ordinary-enemy boundary
+correctly rejected earlier with `new-battle-status-refresh`; that assertion was corrected without
+changing the ordinary admission rule. These scoped failures remain separate from the original
+aggregate and native failures. The corrected Battle32 rules plus the affected MUDDLE behavior
+files pass70 cases; the dependent locked offline Release adapter build passes with no warnings
+or errors. No local aggregate rerun or additional native launch was used for this correction.
+
+The first two native processes ran at1920×1080, silent Original graphics, Chinese settings, from a controlled
+promoted level99 Bowie field seed. The seed uses actual growth rules and codecs; it is not a
+played-through campaign or promotion-history claim. Both processes walked the ordinary south
+exit, Map78 and Map74, full before and the real region trigger. No product save was produced.
+
+| Run | Observation and retained failure | Actual exit / total wall boundary |
+| --- | --- | --- |
+| First planned chain | At43.491s the observer incorrectly required Automatic immediately after143→23 conversion, while the region was still at instruction4/TickWait. The alias and sprite52 were already present. Separately, `BattleStoryView._ExitTree` reported an unsubscribed visibility-signal disconnect at reparenting and again at exit; stderr also records2 ObjectDB instances leaked at exit. | Ordinary Quit, native exit0. Launch-to-confirmed-exit record upper bound92.993s, including the post-exit read; exit0 does not erase the failures or leak warning. |
+| Allocated corrective reserve | Lifecycle correction produced no stderr in this run; first region dialogue mounted portrait23, left, Original texture, body role36. At44.007s actual catalog resolution returned `en`/`overlay-unavailable`, so the observer failed. Two authored catalog rows lacked mandatory `namespace`; actual reader reproduction rejected the malformed pair. | Ordinary Quit, native exit0; upper bound86.618s. The exit supplement saw final Automatic control, but does not prove the planned AI action or save chain. |
+| Authorized remaining-chain first process | Final paired inputs and rebuilt Debug source were selected. At1.273s the task observer's process-identity query failed with `UnicodeDecodeError`: child PowerShell output was not valid UTF-8. No hello identity, published session or gameplay witness was recorded; the watchdog had not yet mounted. The raw error was retained locally, not published. | Launcher returned0 and stderr is empty; launch-to-exit-record upper bound5.263s. No successful product Quit confirmation or exact native-handle wall time was recorded. Direct post-exit inspection found no task Godot/Python process or listener. This remains a failed observer run, not a product pass. |
+| Fourth process, corrected monitor and field units | Actual hello matched the reviewed Debug module; a newly published session completed ordinary Map2→78→74 and before dialogue2845–2848 in `zh-CN` without fallback. At26.137s the observer failed `planned battle movement rejected`. Its last snapshot has a live Player movement token from(15,44) to(15,43), progress0 and delivered=false. The driver waited only for the preview destination before sending another direction; `BattleSessionView.DispatchDirect` explicitly rejects input while `BattleMovement` is present. This is an observer readiness defect, not evidence that the engine rejects legal movement. | Ordinary Quit; all six held family process handles exited0, actual Godot wall26.680s and launch-to-exit-record upper27.002s. The Job was clean. Stderr separately records4 ObjectDB instances leaked at exit; cause **Unknown**. No region/AI/save acceptance was reached. |
+| Fifth process, corrected movement readiness | Same reviewed Debug identity, new published session, ordinary entry/full before and two player turns completed. The first region dialogue was `zh-CN` without fallback, with visible Jaro23 left/Original portrait, body36, hidden choices and hint below body. At56.396s the observer failed on the second region dialogue's null portrait: it incorrectly required a portrait for all four speakers. The actual enemy0 sprite127 and accepted region contract require the Bow Master line to have no portrait; the lowerer closes each single-text window and `ProgramRunner` retains a closed portrait for a sprite without a portrait binding. | Ordinary Quit; all six held family handles exited0, native wall58.959s, launch-to-exit-record upper59.260s, Job clean. Stderr records2 ObjectDB instances leaked at exit, cause **Unknown**. Third/fourth region dialogue observations occurred only during failure cleanup and do not turn the failed chain into a pass. No completed automatic-action witness or product save. |
+| Sixth process, first chain passed with exit warning | Ordinary entry/full before, four correctly identified Chinese region paragraphs and portrait23/absent/23/23 passed, including no stale texture on2850 and closed final panel/portrait. All four intermediate close states happened to be observed. Jaro Automatic movement token2751 traversed(8,32)→(6,32), then queue7→8 and actual destination confirmed completion. Player used ordinary Stay while waiting; at round4/queue0 fresh player input, product Save & Quit published a54,682 B format4/slot1/sequence1 battle save. Actual `OpeningSaveJson.ReadRecord` admitted `BattleSaveRecord` without changing it. | All six held family handles exited0, native wall77.569s, launch-to-exit-record upper77.876s, Job clean. Stderr contains only the permitted2 ObjectDB exit-leak warning, cause **Unknown**. This is a bounded gameplay/save pass with warnings, not a leak/stability fix. |
+| Seventh process, cold battle passed but victory chain failed | Unmodified sixth-run publication produced a new session with equal named stable projection and subsequent legal player input. Ordinary movement/physical actions advanced from round4 to11. At184.496s dialogue363 appeared; at185.635s the required victory-return assertion failed. Actual field state was controllable Map2, saved church anchor Map15 unchanged, flags432/482 present and532 absent, gold4,780, Bowie HP198 and defeats1. This is an actual defeat/recovery, not the requested victory/full-after result. | Ordinary Quit; all six held family handles exited0, native wall186.020s, launch-to-exit-record upper186.326s, Job clean. Stderr records2 ObjectDB instances leaked at exit, cause **Unknown**. No product field save was produced by this failed process. |
+| Eighth process, cold battle through field Save & Quit passed | The unchanged sixth-run battle publication produced a new session and equal named stable projection. The finite ten-turn ordinary movement/physical-target recipe below reached legal victory, all after text2853–2865 plus446 in Chinese without fallback, and controllable Map74(15,42), F23/F82/F532, with the Map15 church anchor unchanged. The first ordinary field operation reached(15,41); product Save & Quit published17,674 B, format6/slot1/sequence1. Actual `OpeningSaveJson.ReadRecord` admitted `FieldSnapshotRecord` without changing it. | All six held family handles exited0, native wall241.440s, launch-to-exit-record upper241.717s, Job clean. Only the known2-instance ObjectDB exit warning was present; cause **Unknown**. The original54,682 B battle input remained byte-identical. |
+| Ninth process, cold field and reversible boundary passed | The unchanged eighth-run field publication produced a new session and equal named stable projection. First operation moved(15,41)→(15,40). At(5,25), ordinary Left reached the real Moun candidate callback and displayed60009 in Chinese without fallback; dismissal returned control without changing flags or church anchor. Ordinary74→78 at(20,1)→74 at(20,62), then Up to(20,61), preserved F532 and did not retrigger completed32. | Ordinary Quit; all six held family handles exited0, native wall40.137s, launch-to-exit-record upper40.407s, Job clean. Only the known4-instance ObjectDB exit warning was present; cause **Unknown**. Field input remained byte-identical; no new save output was requested. |
+
+The original candidate, earlier native identities and all nine launch receipts remain retained. The corrected
+candidate differs in exactly the two missing `world.text` namespace fields; all other201 members
+compare byte-for-byte equal. The actual reader/Resolve correction passes. **Confirmed (bounded native):**
+first-chain region/window/automatic-action and product battle save; unchanged cold battle with
+next legal input, legal victory/full after/first field operation and product field Save & Quit;
+then unchanged cold field/first operation/Moun dismissal/reverse seam/Quit. The named stable
+projection excludes full retained143, progression and population equality; their separate codec
+evidence is not a full native comparison. Natural whole-route play, unobserved optional branches
+and exit-warning identity/cause remain **Unknown**. Implementation acceptance does not extend
+these evidence boundaries or establish a leak fix.
+The first seven process upper bounds total535.3341994s; adding241.7162746s and40.4061031s gives
+817.4565771s, conservatively817.457s, under the final nine-launch/1,100s authorization. The first two observed native
+peak working sets were1,590,980,608 B and1,590,419,456 B, below the3 GiB family allowance with the
+small launch/observer processes (combined headroom is an estimate). The fourth run's sampled
+family peak aggregation was1,665,339,392 B; the fifth's was1,665,867,776 B, sixth's1,665,167,360 B
+and seventh's1,758,232,576 B; the eighth/ninth were1,756,479,488 B and1,676,898,304 B.
+The first and fourth-through-ninth runs' ObjectDB warning causes
+remain **Unknown**; absence in the second run is not a general leak fix.
+Main-gate permits only the already-observed ObjectDB exit-warning class to accompany an otherwise
+successful gameplay/save chain after normal exit0; full count/text/cleanup stack must be retained.
+Script/engine errors, new diagnostics, forced/nonzero exit and gameplay or publication failures
+still stop execution. This diagnostic distinction does not excuse the five observer failures or
+the seventh run's failure to achieve the requested victory chain.
+No screenshots, H3 or input mutation occurred.
+The third observer failed before its family sampler was established, so it adds no measured native
+memory or loaded-module claim. Its selected Debug adapter identity is recorded privately as a
+build fact only. Later successful chains do not retroactively establish that failed run's identity.
+
+Before the fourth launch, a disposable non-game family directly exercised the corrected observer's
+normal Unicode query, deadline cleanup and injected decode-failure cleanup; each left zero Job
+processes. Suspended creation and Job/deadline ownership precede resume and optional diagnostics.
+The query filters owned process IDs before bounded UTF-8 serialization; cleanup does not depend
+on decoding it. Source-backed scalar checks separately corrected field coordinates to384 units per
+tile without changing battle tile coordinates. These finite checks establish those observer fixes
+only; they did not establish battle input readiness or replace a successful product chain.
+The subsequent task-only movement correction follows the existing `outcome_settle` boundary:
+same published session/actor/turn, expected stage/preview, `PlayerInput`, no active movement or
+conflicting presentation, and no failure. It rejected the actual fourth-run snapshot; a separately
+labelled counterfactual checked predicate shape only. The fifth run exercised ordinary movement
+past that failure. The corrected region portrait expectation follows the accepted speaker-specific
+[dialogue properties](../../../docs/research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md),
+not a requirement for every speaker to have a portrait. Short post-close waits are optional native
+samples: observed incorrect state fails, but a missed transient sample leaves its timing Unknown.
+The required presentation boundary is four correct paragraphs, no stale enemy portrait and final
+closure. The sixth run happened to observe all four closes; it does not establish exact source
+timing. No production movement, portrait, AI, stats, HP or save behavior changed for these runs.
+
+### Same-publication route diagnosis
+
+The seventh run's Map2 recovery is a legal defeat, not evidence of a product movement failure.
+The final killing action was not retained by that observer and remains **Unknown**. Its caller
+ranked only current-turn destinations by Manhattan distance to the leader; that ranking does not
+establish a complete route. The restored Bowie uses Regular movement, so the caller's terrain
+costs agree with the actual rules. Its occupancy model was narrower: it blocked friendly transit,
+whereas the engine permits friendly transit but prohibits an occupied final stop.
+
+A task-only finite consumer reused the original sixth-run54,682 B publication, final paired
+content, actual `OpeningSaveJson`/`SaveRecordRestore`/GameSession, and the same production modules.
+The first attempt restored successfully but sent a null command-envelope actor; the existing
+`wrong-actor` guard rejected its first Move. The original source, binary and receipts are retained.
+One separately authorized correction bound every command to the immediate current session,
+revision and selected actor, matching the existing sender. It changed no gameplay inputs or save.
+
+The corrected continuation used actual mover costs, live enemy occupancy and
+`BattleMovement.Preview`/`RequireStop`, then submitted ordinary moves and actions. Round4 moved
+(15,34)→(13,30) and stayed; round5 moved to(11,29) and stayed; round6 moved to(10,26) and physically
+attacked enemy12. Each turn's final movement preview cost12. This demonstrates legal alternatives to the old
+local ranking, not a complete victory route. At the next player boundary the caller found no
+unoccupied complete path to a leader-adjacent cell and stopped. No engine command failed in this
+corrected attempt. That attempt did not verify clearing a blocking enemy and continuing; neither
+impossibility of victory nor a successful victory plan follows from that incomplete caller policy.
+
+The corrected check used71 ordinary inputs including acknowledgements,1,035 presentation/simulation
+deliveries,4.023s and1,084,784,640 B peak memory; it exited1 with empty stderr and clean owned-process
+cleanup. Its two receipts total7,295 B. The original publication compared byte-for-byte unchanged
+afterward. The first failed caller remains separate evidence (one input,3.798s). Both versions'
+sources, binaries and results remain retained independently of the subsequent authorized check.
+
+**Confirmed (one separately authorized finite clearance continuation):** a fixed task policy uses
+actual `BattleMovement.Range.Destinations` and `Preview` paths for current-turn legality. Actor-free
+terrain distances only identify a forward corridor. It prefers a reachable leader attack, otherwise
+the first reachable blocking enemy along that corridor, with ordinal actor-ID ties. Legal stops
+are ordered by remaining terrain distance, actual preview cost, Y, then X. With no target it requires
+distance progress; uncovered states stop explicitly. Every chosen attack must also pass the actual
+enabled physical-action and exact-target query after ordinary movement/Confirm. No hypothetical
+session mutation, replacement AI, alternate seed or parameter search supplies the result.
+
+The unchanged sixth-run publication completed this ordinary sequence in the actual GameSession:
+
+| Player round | Destination | Ordinary movement and action |
+| --- | --- | --- |
+|4|(14,33)|West, North; physical attack enemy5.|
+|5|(13,28)|North, West, North×4; Stay.|
+|6–12|(13,28)|No movement; physical attacks enemy14,11,1,12,8,6,2 respectively.|
+|13|(13,26)|North×2; physical attack enemy0.|
+
+The actual result was controllable Map74 with F23/82/482/532, recovered Bowie HP198, and every
+after text2853–2865 plus446 consumed. This one continuation used10 player turns,227 ordinary
+inputs including acknowledgements and3,641 presentation/simulation deliveries:4.249s,
+1,094,492,160 B peak, exit0, empty stderr and clean owned-process cleanup. Its two receipts total
+14,366 B, and the original54,682 B publication remained byte-for-byte identical. Production modules,
+capabilities, HP, seeds and candidate content were unchanged. This proves a bounded same-save
+legal victory/full-after sequence; it does not prescribe the only legal strategy or prove native
+timing. The preceding wrong-actor failure, incomplete route and native defeat remain failures.
+
+Main-gate then authorized the remaining two native processes with360s/180s bounds. The eighth
+process consumed this finite ordinary input recipe with actual published session/actor/readiness,
+movement completion and enabled exact physical targets checked at every step; it did not port a
+general strategy engine or alter seeds/HP/position. Both native chains passed as recorded above.
+The4.249-second managed duration was not used to infer a native budget: the successful native
+victory/full-after/save process required241.440s through real exit, exceeding the old240s allowance.
+
+### Preparation lessons for the next slice
+
+Before native execution, admit the final paired catalog with its actual reader and review the
+whole caller chain together: published session/actor identity, coordinate units, input readiness,
+speaker-specific windows, asynchronous product save and cold publication boundaries. When victory
+only opens the next acceptance stage, first establish a finite legal route with the actual session.
+Reuse the bounded launcher and protect the owned process before optional diagnostics. After two
+caller errors, review the remaining stages together before another launch. Preserve each failure
+immediately, but batch scratch-only diagnosis into the next correction/freeze record and final
+exact-head required checks; it does not need successive tracked heads or a permanent observer
+test suite. Main-gate owns this preparation/review coordination; the worker owns caller correctness.
+
+### Measured candidate and reproduction
+
+The final private pair has202 members and434,337,763 B. The retained malformed pair has202 members
+and434,337,713 B; together868,675,476 logical and independent file bytes. Neither uses predecessor
+links. Relative to the formal predecessor pair, net package growth is7,554,405 B; this includes
+whole-member duplication, not just new chapter content. New compact metadata is72,043 B and
+encoded image contribution374,201 B. Whole-file output is102,855,261 B world,269,899 B catalog,
+7,176,391 B Battle32 scene, plus9,030 B placement,954 B scene metadata and582 B terrain.
+No new audio is acquired. The original698 B encoded scripts plus112 B temporary entity lists
+remain a different accounting unit from lowered JSON and package storage.
+
+Final preparation took6.207s. Its outer Windows venv launcher measurement did not measure the
+actual Python child and is not a producer peak claim. A no-copy re-composition compared all three
+serialized outputs directly with the final candidate:4.927s, actual Python peak315,658,240 B.
+The private reader/seed helper's separate peak was1,083,056,128 B; it is not producer or native
+memory evidence. Task scratch plus the complete local Godot cache/build was1,212,256,759 B before
+final small logs/docs, below1.5 GiB. No third full package was created.
+
+Reproduce with the `sf2tool.remake_battle32_content` CLI using formal paired predecessor, registered
+canonical/pinned source/verified ROM, the existing encounter/scene producers, source corpus and
+names, and a fresh lane-local output. The exact options are owned by that module's parser.
+Run only the relevant finite tests with the candidate gameplay inputs and `SF2_DISPLAY_CATALOG`
+pointing to its matching catalog. `catalog-reader-red.trx` preserves malformed-pair rejection;
+`catalog-final-reader.trx` records corrected actual admission/resolution. Exact committed planner
+and CI belong in the Draft handoff. Native outputs remain review evidence, not product acceptance.
+
+## Phase A predecessor evidence matrix
 
 **Confirmed (static)** original facts below come from clean pinned SF2DISASM
 `c834c652b6862bc5679fd7f69a38a7093206efc6` and these accepted owners:
@@ -245,10 +510,11 @@ reachable interactions: B stops before either Moun transfer. Map75/Nazca remains
 edge. Use the existing Warp event's program path for bilingual disclosure and normal End; this
 path already returns control without transfer. It must work for blocked candidate markers too.
 
-## Candidate ownership and implementation order
+## Implementation owners and dependency order
 
-These are proposed B paths, **not A write authority**. Main-gate resolves ownership against live
-topics and #2595 before dispatch. Each row fixes an observed rejection or lost lifetime above.
+These are the original B implementation groups. Main-gate serialized their ownership before
+dispatch and approved the concrete carry/presentation dependencies below. Each row fixes an
+observed rejection or lost lifetime above.
 No whole-directory ownership, new schema family, resource format or general AI redesign is implied.
 
 | Order | Exact candidate paths | Responsibility |
@@ -269,6 +535,16 @@ second mutable authority. Do not advertise B as content-only. A required ownersh
 reported before editing that path. All new handwritten files stay below1,000 physical lines;
 `remake_battle_scene_content.py` is958, `ProgramRunner.cs`852. Put additional chapter composition
 in its owner, not a long new conditional block in either shared dispatcher.
+
+The approved dependency closure additionally owns the existing party reconstruction sites
+`CaravanService`, `FieldInventory`, `IOutcomeReturnPolicy` and `BattleFieldProjection`; the
+field-player context in `ExplorationState`; `BattleSaveData`, `BattleSaveStory`, `BattleSave`,
+`BattleRestore`, `BattleSaveWire` and `BattleContinuationRestore`; trusted deployment metadata
+in `EngineBattleState` and its consumer `BattleActivationRules`; `PrivateWorldEncounterReader`
+for retained species resources; and `BattleStoryView` for actual region text/portrait projection.
+Each remains in its existing Application, Domain, Content or adapter directory. None owns a
+parallel save platform, resource library or general interpreter. The affected program lowering
+was extracted into `remake_battle32_programs.py`; its existing dispatcher remains999 physical lines.
 
 ## Resource estimate and bounded verification
 
@@ -369,9 +645,14 @@ used a nonexistent resource collection name; corrected lookup completed. Earlier
 that tried to walk onto blocked Moun/Search markers are negative probes, superseded by the actual
 candidate-dispatch analysis above. None started a runtime or built a candidate.
 
-Handoff requires only this owned tracked path, valid UTF-8/links/tables/fences, `git diff --check`,
-private-path/content exclusion, clean committed planner and exact-head CI recorded in the Draft PR.
+The B Draft handoff requires the51 explicitly assigned paths only, valid UTF-8/links/tables/fences,
+`git diff --check`, private-path/content exclusion, clean committed planner and actual exact-head CI.
 At freeze, source/predecessor/interpreter read leases are released; no owned runtime/listener remains.
-Only small task-local inspection scripts/scalar receipts are retained for main-gate review and
-cleanup after acceptance. No external output was created. Main-gate owns independent acceptance,
-B dispatch, eventual selection/rollback and cleanup; the worker neither merges nor closes #2594.
+The two candidate pairs, task-local preparation/finite consumer receipts, isolated cache/builds,
+original failures and native seed remain for main-gate review. Nine task-owned external native run
+directories retain stdout/stderr and launch settings. The sixth run's product battle save and eighth
+run's product field save are retained unchanged; no player save was written.
+Their consumers are main-gate's successor and publication work; all candidates and product saves
+remain retained until its explicit release decision. Main-gate owns selection/rollback and cleanup;
+the worker neither merges nor closes #2594. The accepted implementation and bounded native closure
+do not select or publish the pair.

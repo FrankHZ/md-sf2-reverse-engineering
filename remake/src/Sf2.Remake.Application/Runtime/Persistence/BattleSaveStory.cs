@@ -18,7 +18,8 @@ internal static class BattleSaveStory
         left with { Flags = right.Flags, Names = right.Names, Music = right.Music, Player = right.Player } == right &&
         left.Flags.SequenceEqual(right.Flags) && left.Names.OrderBy(p => p.Key).SequenceEqual(right.Names.OrderBy(p => p.Key)) &&
         left.Music with { Previous = right.Music.Previous } == right.Music && left.Music.Previous.SequenceEqual(right.Music.Previous) &&
-        left.Player with { RetainedAllies = right.Player.RetainedAllies } == right.Player &&
+        left.Player with { RetainedAllies = right.Player.RetainedAllies, RetainedEnemy143 = right.Player.RetainedEnemy143 } == right.Player &&
+        RetainedEnemySlot.SameSaved(left.Player.RetainedEnemy143, right.Player.RetainedEnemy143) &&
         left.Player.RetainedAllies.Count == right.Player.RetainedAllies.Count &&
         left.Player.RetainedAllies.Zip(right.Player.RetainedAllies).All(p => BattleContinuationValues.SameCarried(p.First, p.Second));
 
@@ -56,7 +57,7 @@ internal static class BattleSaveStory
             story.Display! with { }, story.LogicalText! with { }, story.LogicalView! with { }, story.Speaker,
             story.EntityServices, story.WindowFixPending, story.SaveAnchor is null ? null : story.SaveAnchor with { },
             new(music.Map.Value, music.Area, music.Cue, Array.AsReadOnly(music.Previous.ToArray())),
-            new(player.Player.Value, player.Speed, Array.AsReadOnly((player.RetainedAllies ?? []).Select(BattleContinuationValues.Carried).ToArray())),
+            new(player.Player.Value, player.Speed, Array.AsReadOnly((player.RetainedAllies ?? []).Select(BattleContinuationValues.Carried).ToArray()), player.RetainedEnemy143?.Save()),
             SavedRaft.Capture(story.Raft));
     }
 
@@ -125,7 +126,8 @@ internal static class BattleSaveStory
             windowFixPending: value.WindowFixPending,
             music: new(1, music.Cue, Array.AsReadOnly(music.Previous.ToArray()), new(music.Map), music.Area, null, Battle: true),
             stepCounter: value.StepCounter, egressMap: new(value.EgressMap), fieldPlayer: new(new(value.Player.Entity), value.Player.Speed,
-                Array.AsReadOnly(retained.Select(BattleContinuationValues.Carried).ToArray())), saveAnchor: value.SaveAnchor, names: value.Names,
+                Array.AsReadOnly(retained.Select(BattleContinuationValues.Carried).ToArray()), value.Player.RetainedEnemy143 is { } enemy
+                    ? RetainedEnemySlot.Restore(enemy, definition.Encounters) : null), saveAnchor: value.SaveAnchor, names: value.Names,
             raft: value.Raft?.Restore(world));
     }
 
