@@ -26,7 +26,7 @@ readback does not repair those failures or add new native evidence.
 The separate [Battle32/Jaro candidate](application/battle32-jaro-moun-approach.md#b-implementation-and-verification-boundary)
 has finite engine, actual private reader/session, save-codec and paired-catalog evidence for
 Map78 travel, region conversion/retained143 and controllable returns. Native acceptance is
-**HOLD** after two preserved first-chain failures; product save/cold chains are not complete.
+**HOLD** after preserved first-chain and observer failures; product save/cold chains are not complete.
 It is not selected or accepted for the playable frontier below. Moun/Battle33/Nazca remain deferred.
 
 ## Current Playable Frontier & Active Gaps
