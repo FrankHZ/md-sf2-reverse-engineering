@@ -31,8 +31,8 @@ ally stats for the two-level comparison used in the [Battle03–04 interest-poin
 | --- | ---: | --- | --- |
 | **Dedicated L2 analysis** | 2 | `03`, `04` | Full bilingual L2 encounter analyses (player problem, pressure structure, bounded arithmetic, and conditional responses). |
 | **Bounded pilot / case study** | 2 | `01`, `02` | Qualitative pilot reading (`01`) or bounded first-contact calculation (`02`), each with explicit scope limits. (`01`–`07` also share the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md).) |
-| **Lightweight analysis** | 37 | `05`–`41` | Bilingual interest points for [Battle05–07](battle05-07-interest.md), [Battle08–11](battle08-11-interest.md), [Battle12–14](battle12-14-interest.md), [Battle15–17](battle15-17-interest.md), [Battle18–20](battle18-20-interest.md), [Battle21–23](battle21-23-interest.md), [Battle24–26](battle24-26-interest.md), [Battle27–29](battle27-29-interest.md), [Battle30–32](battle30-32-interest.md), [Battle33–35](battle33-35-interest.md), [Battle36–38](battle36-38-interest.md), and [Battle39–41](battle39-41-interest.md) covering roster changes, special enemies, terrain, and two levels of physical or spell pressure. |
-| **Research-only** | 4 | `00`, `42`–`44` | Original English static research exists; no dedicated L2 tactical analysis yet. |
+| **Lightweight analysis** | 41 | `00`, `05`–`44` | Bilingual interest points for [Battle05–07](battle05-07-interest.md), [Battle08–11](battle08-11-interest.md), [Battle12–14](battle12-14-interest.md), [Battle15–17](battle15-17-interest.md), [Battle18–20](battle18-20-interest.md), [Battle21–23](battle21-23-interest.md), [Battle24–26](battle24-26-interest.md), [Battle27–29](battle27-29-interest.md), [Battle30–32](battle30-32-interest.md), [Battle33–35](battle33-35-interest.md), [Battle36–38](battle36-38-interest.md), [Battle39–41](battle39-41-interest.md), and [Battle42–44 and 00](battle42-44-00-interest.md) covering roster changes, special enemies, terrain, and two levels of physical or spell pressure. |
+| **Research-only** | 0 | — | Every slot has L2 analysis or a bounded pilot. |
 | **Total** | **45** | `00`–`44` | Complete 45-slot original battle backbone. |
 
 ## Grans Opening (`01`–`07`)
@@ -75,7 +75,7 @@ See the [pre-voyage coverage audit](pre-voyage-battle-model-coverage.md) for the
 
 ## Later Campaign beyond First Pacalon (`27`–`43`)
 
-Each encounter below has English static research. Slots 27–35 also have bilingual L2 interest points.
+Each encounter below has English static research and bilingual L2 interest points.
 
 | Slot | Encounter / location | Available material | Original research owner | Factual coverage boundary |
 | --- | --- | --- | --- | --- |
@@ -94,15 +94,15 @@ Each encounter below has English static research. Slots 27–35 also have biling
 | `39` | Ancient Shrine approach: Hydra (`Map66`) | [Lightweight analysis](battle39-41-interest.md#battle39-compared-with-battle38) | [Battle39 opening/control](../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) | Narrower Map66 crop, Hydra as the sole new type, and no Burst Rocks. |
 | `40` | Odd Eye (`Map54`) | [Lightweight analysis](battle39-41-interest.md#battle40-compared-with-battle39) | [Battle40 opening](../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) | Two Odd Eye queue entries, an area beam, and region scenes that edit the map layout separately from battle terrain. |
 | `41` | Ancient Tower ascent (`Map56`) | [Lightweight analysis](battle39-41-interest.md#battle41-compared-with-battle40) | [Battle41 opening/control](../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) | Reaper gets one queue entry. The ordinary roster adds more `FREEZE 4` casters, stronger breath and area healing. |
-| `42` | King Galam (`Map59`) | Research-only | [Battle42 opening](../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | No L2 analysis yet. |
-| `43` | Zeon (`Map59`) | Research-only | [Battle43 init](../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [Guard laser](../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | No L2 analysis yet. |
+| `42` | King Galam (`Map59`) | [Lightweight analysis](battle42-44-00-interest.md#battle42-compared-with-battle41) | [Battle42 opening](../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) | Galam has two queue entries. Four one-time hidden placements sit outside the 15 living opening enemies. |
+| `43` | Zeon (`Map59`) | [Lightweight analysis](battle42-44-00-interest.md#battle43-compared-with-battle42) | [Battle43 init](../../../research/chapters/final-confrontations-ending/battle43-initialization.md) · [Guard laser](../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | Shared Map59 crop, 500-HP Zeon, and two Guards with rays that can hit both sides. |
 
 ## Optional & Post-Credits Slots (`44`, `00`)
 
 | Slot | Encounter / location | Available material | Original research owner | Factual coverage boundary |
 | --- | --- | --- | --- | --- |
-| `44` | Fairy Woods optional timed trial (`Map24`) | Research-only | [Battle44 Fairy Woods trial](../../../research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md) | Optional timed trial outside the main `01`–`43` spine (distinct from Fairy Cave `Map32`); remake supports an untimed optional slice separately (timers/records remain open); no L2 analysis yet. |
-| `00` | Post-credits hidden bonus battle (`Map63`) | Research-only | [Battle00 bonus battle & reset](../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md) | Post-credits hidden fight rejecting battle Suspend with soft-reset return; remake unsupported; no L2 analysis yet. |
+| `44` | Fairy Woods optional timed trial (`Map24`) | [Lightweight analysis](battle42-44-00-interest.md#battle44-compared-with-battle19) | [Battle44 Fairy Woods trial](../../../research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md) | Optional trial via the Map23 east exit, distinct from Fairy Cave (`Map32`). Only Ooze starts live, and a timer snapshot supplies the result. The remake separately supports an untimed optional slice (timers and records remain open). |
+| `00` | Post-credits hidden bonus battle (`Map63`) | [Lightweight analysis](battle42-44-00-interest.md#bonus-battle00-compared-with-battle43) | [Battle00 bonus battle & reset](../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md) | Post-credits fight with a full clear, blocked battle Suspend, and soft reset after a normal return. Remake unsupported. |
 
 ## Basis and Authoring Reference
 
