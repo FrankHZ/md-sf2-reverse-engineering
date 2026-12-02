@@ -767,6 +767,14 @@ assign the managed executable itself before resume. The15 exact offline packages
 176,869,174 B and were compared byte-for-byte with their read-only lease; no download,
 new environment or Godot package was used. The final managed test results are carried by
 their affected paths, not replaced with a new aggregate run.
+The committed planner classifies every changed path and selects engine-unit, adapter-build,
+research-public, public-core, private-admission-build, live-inspection-build and h4-comparison-build.
+The direct CI scope selector agrees; these additional selections are not claims of additional
+local execution. Exact-head CI and independent review remain required. Changed Python files
+pass Ruff. Preserve two final-check invocation failures: the real-image child did not inherit
+its read-only environment launcher selection, and the direct CI selector requires exact commit
+IDs rather than symbolic refs. Explicit child environment selection and resolved Git IDs pass;
+no dependency install or planner override was used.
 
 ## Assets, text and resource plan
 
