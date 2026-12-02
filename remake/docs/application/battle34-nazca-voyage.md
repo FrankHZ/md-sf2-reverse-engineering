@@ -327,16 +327,38 @@ failed-restore metadata files were backed up byte-for-byte and remain unchanged 
 Only four newly built product DLLs and the game deps JSON (5,394,347 bytes total) were deployed
 to `.godot/mono/temp/bin/Debug`; no prior DLL substituted for this build.
 
-**Unknown:** native mandatory-receipt behavior. The one permitted first-use command,
+**Unknown:** native mandatory-receipt behavior. The initial first-use command,
 `Godot --headless --path remake/game --editor --import --quit`, was interrupted after 21.095
 seconds by the caller's preselected 16 KiB stdout guard. The retained stdout is 16,559 bytes of
 ordinary initial scan/script-registration progress; stderr is empty. This is an incomplete
-import, not a completed engine-error result or a successful import. No second import or game
-launch followed. The import generated 336 untracked UID sidecars (6,637 bytes), individually
+import, not a completed engine-error result or a successful import. It generated 336 untracked
+UID sidecars (6,637 bytes), individually
 listed in the ignored cleanup manifest. They remain unstaged and unignored for main-gate cleanup;
 no pre-existing tracked sidecar changed. The held-process/Job cleanup reported clean and zero
 active processes. Restore/build used 11.250 additional SDK seconds; their largest recorded Job
 peak was 574,152,704 bytes; import peaked at 716,435,456 bytes, all below the 2 GiB cap.
+
+The separately authorized `import-02` reused the verified Debug deployment without another
+restore/build and added `--quiet` to the same import command. On execution head
+`ad8305effb62ccab8503ccfb7702d38c63b95def`, it failed after 3.119 seconds:
+the existing suspended-process launcher reported
+`owned desktop exit: residual=True, cleanup=clean`. Its root process had signaled exit, but
+the launcher's immediate Job/held-descendant check still observed a residual. Cleanup then
+reported zero active Job processes; the targeted post-run process inventory was empty.
+The wrapper did not return an exit code, so exit 0 and successful import are **Unknown**.
+Both retained logs are empty, not affirmative evidence of a successful import. The recorded
+Job peak was 745,684,992 bytes under the 2 GiB limit; cumulative import time was 24.214 seconds.
+No retry or game launch followed this failure.
+
+Post-failure checks retained all 336 UID bytes, added no UID, and verified the five old
+restore metadata files and five deployed runtime files byte-for-byte. Git reports five tracked
+`.import` files modified: the four `assets/ui/battle-status` textures (`frame`, `hp-fill`,
+`mp-fill`, `track`) and `fonts/localization/NotoSansCJKsc-Regular.otf`, all under `remake/game`.
+Their content diff is empty and both index/worktree report LF; their pre-import worktree bytes
+were not captured. They remain untouched and unstaged for main-gate review. This Git status
+blocked the attempted final rebase; neither a clean checkout nor a clean planner gate is claimed.
+Task, generated/runtime and UID storage measured 327,596,692 bytes before the small closing
+receipts, below 384 MiB; Debug build plus deployment was 29,295,913 bytes below 32 MiB.
 
 The prepared but unexecuted one-scene input chain is the authored full-pack fixture → protected refusal →
 rare into Deals with selection retained → non-rare same-holder receipt → one acknowledgement →
@@ -346,8 +368,9 @@ request; a `dispatched` reply alone is insufficient. Physical focus, real key-do
 DPI remain outside this bounded observation. The fixture/caller are ignored task-local preparation,
 not a new product or verification framework; neither was run in a game instance. No external run
 or player save was created. The SDK window was released before restore/build. The execution
-used head `8fbd8449c23f4945ee31e29d3a9a2fdff729c5ed`; the later documentation-only alignment
-does not claim a new execution. No engine suite, chapter lowering, M2–M4 or publication is included.
+of restore/build and `import-01` used head `8fbd8449c23f4945ee31e29d3a9a2fdff729c5ed`;
+the separate `import-02` head is identified above. Documentation changes do not claim new
+execution. No engine suite, chapter lowering, M2–M4 or publication is included.
 All failures, generated files and process/resource receipts remain for independent review;
 main-gate owns cleanup. Any further import or game launch requires a new explicit decision.
 
