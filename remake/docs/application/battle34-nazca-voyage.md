@@ -380,6 +380,37 @@ execution. No engine suite, chapter lowering, M2–M4 or publication is included
 All failures, generated files and process/resource receipts remain for independent review;
 main-gate owns cleanup. Any further import or game launch requires a new explicit decision.
 
+The owned path in `remake/tools/debug_desktop.py` now waits after the root exits until the
+Job is empty and every already-held process handle is signaled, within the original total
+deadline and in at most 50 ms intervals. Its optional caller-owned `exit_evidence` dictionary
+keeps natural exit codes separately from before/after-cleanup snapshots, including API errors.
+Unheld children remain unidentified with unknown exit codes; Job counts do not supply per-PID
+evidence. Timeout, stop and API failure retain the existing forced cleanup and independent
+root-handle guard. Suspended assignment, membership, memory limits, kill-on-close and handle
+closure are unchanged. The non-owned path and integer root-code return remain compatible.
+Callers must opt into the dictionary to retain these snapshots outside the helper; the old
+native caller has not been changed or rerun.
+
+**Confirmed, bounded non-game observation:** two authored Python process families consumed
+the actual helper and existing Job owner. Each child inherited the output pipes and its real
+creation handle was duplicated into the observer, checked against the same Job and registered
+Python image, then retained by the owner; there was no process enumeration or PID reopening.
+With a 3 s deadline, the first root exited with 23, its child completed 1.015 s later with 0,
+and the helper returned 23 after natural completion (1.185 s total). With a 2 s deadline,
+the second root exited with 29 while its child remained alive: `TimeoutError` retained 29,
+the pre-cleanup child code was unknown, and forced cleanup produced child code 1. The second
+family took 2.048 s. Both ended with all held handles signaled, cleanup clean and Job active 0;
+no handle-close error was reported. Combined wall time was 3.234 s, with Job peaks
+18,055,168 and 17,899,520 bytes below the separate 256 MiB limits.
+
+The one-use ignored reproduction is `local/issue2622-exit-drain/observe.py`, launched with the
+registered real Python image using `-B -X utf8`; it calls the existing suspended launcher with
+the authored `family.py` and stops at the first unexpected failure. Its receipts and small logs
+are retained for independent review. This was exactly two non-game families, not another Godot
+import or game launch. Stop/API-failure branches, console-wrapper identity/exit ordering and
+mandatory-item UI remain unobserved by this follow-up. SDK and native gameplay remain on hold;
+the prior incomplete imports and unknown exit codes are not retroactively accepted.
+
 ### M2 — boarding movement continues while its action script shrinks the actor
 
 Minimum ownership: `App/Content/Scenarios/StoryProgram.cs`,
