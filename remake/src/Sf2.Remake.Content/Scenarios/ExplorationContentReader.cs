@@ -841,7 +841,10 @@ internal static class ExplorationContentReader
                     actions.Add(new MoveEntityRelative(Number(action, "x", -63, 63), Number(action, "y", -63, 63),
                         !action.TryGetProperty("wait", out _) || Boolean(action, "wait"))); break;
                 case "random-walk": Object(action, opcode, "op", "x", "y", "radius"); actions.Add(new RandomWalkEntity(new(Number(action, "x", 0, 63), Number(action, "y", 0, 63)), Number(action, "radius", 0, 63))); break;
-                case "destination": Object(action, opcode, "op", "position"); actions.Add(new MoveEntityAbsolute(Position(action.GetProperty("position")))); break;
+                case "destination":
+                    ObjectOptional(action, opcode, "wait", "op", "position");
+                    actions.Add(new MoveEntityAbsolute(Position(action.GetProperty("position")),
+                        Wait: !action.TryGetProperty("wait", out _) || Boolean(action, "wait"))); break;
                 case "position": Object(action, opcode, "op", "position"); actions.Add(new PositionEntity(Position(action.GetProperty("position")))); break;
                 case "face": Object(action, opcode, "op", "facing"); actions.Add(new FaceEntity((byte)Number(action, "facing", 0, 7))); break;
                 case "wait": Object(action, opcode, "op", "ticks"); actions.Add(new WaitEntityTicks((byte)Number(action, "ticks", 0, 255))); break;
