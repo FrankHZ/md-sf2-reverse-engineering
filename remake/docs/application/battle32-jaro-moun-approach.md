@@ -195,6 +195,38 @@ The required presentation boundary is four correct paragraphs, no stale enemy po
 closure. The sixth run happened to observe all four closes; it does not establish exact source
 timing. No production movement, portrait, AI, stats, HP or save behavior changed for these runs.
 
+### Same-publication route diagnosis
+
+The seventh run's Map2 recovery is a legal defeat, not evidence of a product movement failure.
+The final killing action was not retained by that observer and remains **Unknown**. Its caller
+ranked only current-turn destinations by Manhattan distance to the leader; that ranking does not
+establish a complete route. The restored Bowie uses Regular movement, so the caller's terrain
+costs agree with the actual rules. Its occupancy model was narrower: it blocked friendly transit,
+whereas the engine permits friendly transit but prohibits an occupied final stop.
+
+A task-only finite consumer reused the original sixth-run54,682 B publication, final paired
+content, actual `OpeningSaveJson`/`SaveRecordRestore`/GameSession, and the same production modules.
+The first attempt restored successfully but sent a null command-envelope actor; the existing
+`wrong-actor` guard rejected its first Move. The original source, binary and receipts are retained.
+One separately authorized correction bound every command to the immediate current session,
+revision and selected actor, matching the existing sender. It changed no gameplay inputs or save.
+
+The corrected continuation used actual mover costs, live enemy occupancy and
+`BattleMovement.Preview`/`RequireStop`, then submitted ordinary moves and actions. Round4 moved
+(15,34)→(13,30) and stayed; round5 moved to(11,29) and stayed; round6 moved to(10,26) and physically
+attacked enemy12. Each turn's final movement preview cost12. This demonstrates legal alternatives to the old
+local ranking, not a complete victory route. At the next player boundary the caller found no
+unoccupied complete path to a leader-adjacent cell and stopped. No engine command failed in this
+corrected attempt. Clearing a blocking enemy and continuing was not verified; neither impossibility
+of victory nor a successful victory plan follows from this incomplete caller policy.
+
+The corrected check used71 ordinary inputs including acknowledgements,1,035 presentation/simulation
+deliveries,4.023s and1,084,784,640 B peak memory; it exited1 with empty stderr and clean owned-process
+cleanup. Its two receipts total7,295 B. The original publication compared byte-for-byte unchanged
+afterward. No seed/state/HP/content edit, alternate-seed search, additional continuation or native
+launch followed. The first failed caller remains separate evidence (one input,3.798s). Native
+victory/full-after/field-save and cold-field acceptance remain **Unknown**.
+
 ### Measured candidate and reproduction
 
 The final private pair has202 members and434,337,763 B. The retained malformed pair has202 members
