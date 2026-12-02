@@ -123,7 +123,7 @@ exit, Map78 and Map74, full before and the real region trigger. No product save 
 
 | Run | Observation and retained failure | Actual exit / total wall boundary |
 | --- | --- | --- |
-| First planned chain | At43.491s the observer incorrectly required Automatic immediately after143→23 conversion, while the region was still at instruction4/TickWait. The alias and sprite52 were already present. Separately, initial reparenting reported a real `BattleStoryView._ExitTree` disconnect of an unsubscribed visibility signal. | Ordinary Quit, native exit0. Launch-to-confirmed-exit record upper bound92.993s, including the post-exit read; exit0 does not erase either failure. |
+| First planned chain | At43.491s the observer incorrectly required Automatic immediately after143→23 conversion, while the region was still at instruction4/TickWait. The alias and sprite52 were already present. Separately, `BattleStoryView._ExitTree` reported an unsubscribed visibility-signal disconnect at reparenting and again at exit; stderr also records2 ObjectDB instances leaked at exit. | Ordinary Quit, native exit0. Launch-to-confirmed-exit record upper bound92.993s, including the post-exit read; exit0 does not erase the failures or leak warning. |
 | Allocated corrective reserve | Lifecycle correction produced no stderr in this run; first region dialogue mounted portrait23, left, Original texture, body role36. At44.007s actual catalog resolution returned `en`/`overlay-unavailable`, so the observer failed. Two authored catalog rows lacked mandatory `namespace`; actual reader reproduction rejected the malformed pair. | Ordinary Quit, native exit0; upper bound86.618s. The exit supplement saw final Automatic control, but does not prove the planned AI action or save chain. |
 
 The original candidate and both native identities/receipts/errors remain retained. The corrected
@@ -135,7 +135,9 @@ unchanged cold field/Moun dismissal/reverse seam/Quit. The two originally planne
 not started. Main-gate explicitly kept native HOLD; unused planned slots are not retries and no
 fifth process is authorized. The two process wall upper bounds total179.611s; their observed native
 peak working sets were1,590,980,608 B and1,590,419,456 B, below the3 GiB family allowance with the
-small launch/observer processes. No screenshots, H3 or input mutation occurred.
+small launch/observer processes (combined headroom is an estimate). The first run's ObjectDB
+warning cause remains **Unknown**; its absence in the corrected run is not a general leak fix.
+No screenshots, H3 or input mutation occurred.
 
 ### Measured candidate and reproduction
 
