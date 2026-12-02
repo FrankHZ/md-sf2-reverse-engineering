@@ -232,6 +232,7 @@ internal static class PrivateBattleActionBindings
             "CRITICAL_POISON|DOUBLE_1IN32|COUNTER_1IN16" => PhysicalCriticalRule.PoisonWithFrequentCounter,
             "CRITICAL_STUN|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.Stun,
             "CRITICAL_SLEEP|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.Sleep,
+            "CRITICAL_MAGIC_DRAIN|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.MagicDrain,
             _ => throw new BattleRuleException("source-prowess", "actor.prowess", true),
         };
         var equipped = items.Where(word => (word & 128) != 0).Select(word => definitions.Items[(byte)(word & 127)]).ToArray();

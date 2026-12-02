@@ -20,8 +20,8 @@ public enum BattleFaction { Ally, Enemy }
 public sealed class PhysicalCriticalRule
 {
     private PhysicalCriticalRule(ushort chanceDenominator, int damageBonusShift, bool inflictsSleep = false,
-        ushort doubleChanceDenominator = 32, ushort counterChanceDenominator = 32, bool inflictsSilence = false, bool inflictsPoison = false, bool inflictsStun = false)
-    { InflictsStun = inflictsStun; InflictsPoison = inflictsPoison; InflictsSilence = inflictsSilence; CounterChanceDenominator = counterChanceDenominator; DoubleChanceDenominator = doubleChanceDenominator; ChanceDenominator = chanceDenominator; DamageBonusShift = damageBonusShift; InflictsSleep = inflictsSleep; }
+        ushort doubleChanceDenominator = 32, ushort counterChanceDenominator = 32, bool inflictsSilence = false, bool inflictsPoison = false, bool inflictsStun = false, bool drainsMp = false)
+    { DrainsMp = drainsMp; InflictsStun = inflictsStun; InflictsPoison = inflictsPoison; InflictsSilence = inflictsSilence; CounterChanceDenominator = counterChanceDenominator; DoubleChanceDenominator = doubleChanceDenominator; ChanceDenominator = chanceDenominator; DamageBonusShift = damageBonusShift; InflictsSleep = inflictsSleep; }
     public static PhysicalCriticalRule OneIn32WithHalfBonus { get; } = new(32, 1);
     public static PhysicalCriticalRule OneIn16WithQuarterBonus { get; } = new(16, 2);
     public static PhysicalCriticalRule OneIn32WithFrequentDoubleAndCounter { get; } = new(32, 1, doubleChanceDenominator: 16, counterChanceDenominator: 16);
@@ -50,6 +50,8 @@ public sealed class PhysicalCriticalRule
     public static PhysicalCriticalRule Poison { get; } = new(4, 0, inflictsPoison: true);
     public static PhysicalCriticalRule PoisonWithFrequentCounter { get; } = new(4, 0, counterChanceDenominator: 16, inflictsPoison: true);
     public static PhysicalCriticalRule Stun { get; } = new(4, 0, inflictsStun: true);
+    public static PhysicalCriticalRule MagicDrain { get; } = new(4, 0, drainsMp: true);
+    public bool DrainsMp { get; }
     public bool InflictsStun { get; }
     public bool InflictsPoison { get; }
     public bool InflictsSilence { get; }
@@ -69,7 +71,7 @@ public sealed class PhysicalCriticalRule
             ? new((ushort)(32 >> (setting / 2)), (setting & 1) == 0 ? 1 : 2,
                 doubleChanceDenominator: twice, counterChanceDenominator: counter)
             : new(ChanceDenominator, DamageBonusShift, InflictsSleep, twice, counter,
-                InflictsSilence, InflictsPoison, InflictsStun);
+                InflictsSilence, InflictsPoison, InflictsStun, DrainsMp);
     }
 
     private static int ChanceSetting(ushort denominator) => denominator switch
@@ -83,7 +85,7 @@ public sealed class PhysicalCriticalRule
         if (combined == 8) combined = 7;
         return new(ChanceDenominator, DamageBonusShift, InflictsSleep,
             (ushort)(32 >> (combined & 3)), (ushort)(32 >> ((combined >> 2) & 3)),
-            InflictsSilence, InflictsPoison, InflictsStun);
+            InflictsSilence, InflictsPoison, InflictsStun, DrainsMp);
     }
 
     internal PhysicalCriticalRule IncreaseCritical(byte amount)
