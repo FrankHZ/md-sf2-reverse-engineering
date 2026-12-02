@@ -243,6 +243,21 @@ public sealed class PostVoyageGuidanceTests
         Assert.Equal("guidance.pacalon-return-services", old.QueryFieldGuidance()!.RouteKey);
     }
 
+    [Theory]
+    [InlineData(74, new[] { 530,532 }, "enter-moun")]
+    [InlineData(31, new[] { 433,533,830 }, "moun-square")]
+    [InlineData(31, new[] { 533,833 }, "moun-basement")]
+    [InlineData(39, new[] { 533 }, "moun-survivors")]
+    [InlineData(31, new[] { 533,830 }, "moun-services-boundary")]
+    public void MounChapterGuidanceUsesTheAdmittedRouteAndIndependentPopulationFlag(
+        int map, int[] flags, string next)
+    {
+        var session = StartAt(CreateCampaign(9), Basis.Start, map, flags, new(20,20));
+        Assert.Equal("guidance." + next, session.QueryFieldGuidance()!.RouteKey);
+        var prior = StartAt(CreateCampaign(8), Basis.Start, 74, [530,532,533,830], new(20,20));
+        Assert.Equal("guidance.moun-approach-boundary", prior.QueryFieldGuidance()!.RouteKey);
+    }
+
     internal static GameSession StartAt(ScenarioDefinition definition, BattleStartInput party,
         int map, int[] flags, MapPosition position)
     {
@@ -265,7 +280,8 @@ public sealed class PostVoyageGuidanceTests
         (int From, int To)[] routes = [(71, 74), (74, 47), (74, 15), (35, 0), (0, 1)];
         int routeCount = northernChapters >= 6 ? 5 : Math.Min(northernChapters, 4);
         int[] northernMaps = routes.Take(routeCount).Select(route => route.To)
-            .Concat(northernChapters >= 3 ? [35] : Array.Empty<int>()).Concat(northernChapters >= 8 ? [78] : []).ToArray();
+            .Concat(northernChapters >= 3 ? [35] : Array.Empty<int>())
+            .Concat(northernChapters >= 8 ? [78] : []).Concat(northernChapters >= 9 ? [31,39] : []).ToArray();
         ExplorationMapDefinition Map(int id)
         {
             var layout = new WorkingMapLayout(new ushort[WorkingMapLayout.WordCount]);
@@ -275,12 +291,15 @@ public sealed class PostVoyageGuidanceTests
             var setup = id is 35 or 47 or 48 or 50 or 71 ? null : new MapSetupRoute(new($"ms-map{id}"), variantsByFlag);
             var population = new ExplorationPopulation(1, 128, 0, []);
             var events = routes.Take(routeCount).Append((From: 15, To: 35))
+                .Concat(northernChapters >= 9 ? new[] { (From: 74, To: 31) } : [])
                 .Where(route => route.From == id)
                 .Select(route => new ExplorationEvent(ExplorationEventKind.Warp, 0, 0, null, null,
                     new($"map-{route.To}"), new(1, 1)));
             return new(new($"map-{id}"), layout, new([new(0, 0, 63, 63)]), [], events, setup: setup,
                 battle: id == 2 && northernChapters >= 7 ? new("battle-31", 431, 531, 481, null, null) :
-                    id == 74 && northernChapters >= 8 ? new("battle-32",432,532,482,null,null) : null,
+                    id == 74 && northernChapters >= 8 ? new("battle-32",432,532,482,null,null) :
+                    id == 31 && northernChapters >= 9 ? new("battle-33",433,533,483,null,null,
+                        TriggerX: 0, TriggerY: 0) : null,
                 setups: variants.Select(flag => new ExplorationSetupDefinition(new($"ms-map{id}-flag{flag}"), [], [], null, null, population)));
         }
 
@@ -290,6 +309,8 @@ public sealed class PostVoyageGuidanceTests
             new("map36-212-entityevent0", [new EndProgram()]), new("bbcs-31", [new EndProgram()])];
         if (northernChapters >= 8) programs = [..programs,
             new("rbcs-battle32", [new EndProgram()]), new("abcs-battle32", [new EndProgram()])];
+        if (northernChapters >= 9) programs = [..programs,
+            new("bbcs-33", [new EndProgram()]), new("abcs-battle33", [new EndProgram()])];
         var world = new ExplorationDefinition(maps.Concat(northernMaps).Select(Map), programs,
             provenance: new("authored", "guidance-rules", "no-private-input", [], "Settled field selection."));
         world.Guidance = PrivateFieldGuidance.Bind(world);

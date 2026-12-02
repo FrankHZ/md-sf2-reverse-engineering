@@ -4031,3 +4031,33 @@ msgstr "Explore the road to Moun."
 
 msgid "guidance.moun-approach-boundary"
 msgstr "Moun and the western route remain closed in this chapter. You can return to Pacalon or Tristan for services and saving."
+
+msgid "guidance.moun"
+msgstr "Moun"
+
+msgid "guidance.visit-moun"
+msgstr "Visit Moun with Frayja."
+
+msgid "guidance.enter-moun"
+msgstr "Next: Enter Moun from the northern road."
+
+msgid "guidance.free-moun"
+msgstr "Face the soldiers in Moun."
+
+msgid "guidance.moun-square"
+msgstr "Next: Continue into the town square with Frayja."
+
+msgid "guidance.moun-upstairs"
+msgstr "Next: Return upstairs to the town."
+
+msgid "guidance.explore-moun"
+msgstr "Explore Moun and speak with its residents."
+
+msgid "guidance.moun-basement"
+msgstr "Next: Look for the residents in the underground rooms."
+
+msgid "guidance.moun-survivors"
+msgstr "Next: Speak with the residents sheltering here."
+
+msgid "guidance.moun-services-boundary"
+msgstr "You can visit the shops and priest, explore Moun, or return to the eastern road. The western route remains closed in this chapter."

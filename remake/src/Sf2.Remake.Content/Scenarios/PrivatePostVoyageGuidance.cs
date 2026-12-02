@@ -342,6 +342,12 @@ internal static class PrivatePostVoyageGuidance
     private static void BindMounApproach(ExplorationDefinition world, List<FieldGuidanceRule> rules)
     {
         if (!AdmitsMounApproach(world)) return;
+        bool chapter = world.Maps.TryGetValue(new("map-31"), out var town) &&
+            world.Maps.ContainsKey(new("map-39")) &&
+            town.Battles.Any(route => route is { Encounter: "battle-33", Unavailable: false }) &&
+            world.Programs.ContainsKey("bbcs-33") && world.Programs.ContainsKey("abcs-battle33") &&
+            world.Maps[new("map-74")].Events.Any(e => e.Kind == ExplorationEventKind.Warp &&
+                e.DestinationMap == new MapId("map-31") && e.Unavailable is null);
         foreach (int id in new[] { 2, 36, 78, 74, 70, 72, 15 })
         {
             if (!world.Maps.TryGetValue(new($"map-{id}"), out var map)) continue;
@@ -351,7 +357,21 @@ internal static class PrivatePostVoyageGuidance
             PrivateFieldGuidance.AddRules(rules, map, [700,530,531,811], [431,532,999],
                 "follow-frayja-road", "moun-approach", next, null, null);
             PrivateFieldGuidance.AddRules(rules, map, [700,530,532], [999],
-                "explore-moun-approach", "moun-approach", "moun-approach-boundary", null, null);
+                chapter ? "visit-moun" : "explore-moun-approach",
+                chapter ? "moun" : "moun-approach",
+                chapter ? id == 74 ? "enter-moun" : next : "moun-approach-boundary", null, null);
+        }
+        if (!chapter) return;
+        foreach (int id in new[] { 31, 39 })
+        {
+            var map = world.Maps[new($"map-{id}")];
+            void Add(int[] required, int[] forbidden, string goal, string next) =>
+                PrivateFieldGuidance.AddRules(rules, map, [700, .. required], [999, .. forbidden],
+                    goal, "moun", next, null, null);
+            Add([433], [], "free-moun", id == 31 ? "moun-square" : "moun-upstairs");
+            Add([], [433,533], "visit-moun", id == 31 ? "moun-square" : "moun-upstairs");
+            Add([533], [433,830], "explore-moun", id == 31 ? "moun-basement" : "moun-survivors");
+            Add([533,830], [433], "explore-moun", "moun-services-boundary");
         }
     }
 

@@ -4031,3 +4031,33 @@ msgstr "探索通往莫恩的道路。"
 
 msgid "guidance.moun-approach-boundary"
 msgstr "本章节尚未开放莫恩镇和西方路线。你可以返回帕卡隆或特里斯坦使用城镇服务并存档。"
+
+msgid "guidance.moun"
+msgstr "莫恩镇"
+
+msgid "guidance.visit-moun"
+msgstr "与弗雷亚一同前往莫恩镇。"
+
+msgid "guidance.enter-moun"
+msgstr "接下来：从北方道路进入莫恩镇。"
+
+msgid "guidance.free-moun"
+msgstr "迎战莫恩镇的敌兵。"
+
+msgid "guidance.moun-square"
+msgstr "接下来：与弗雷亚一同前往镇中广场。"
+
+msgid "guidance.moun-upstairs"
+msgstr "接下来：上楼返回镇内。"
+
+msgid "guidance.explore-moun"
+msgstr "探索莫恩镇，与镇民交谈。"
+
+msgid "guidance.moun-basement"
+msgstr "接下来：到地下房间寻找镇民。"
+
+msgid "guidance.moun-survivors"
+msgstr "接下来：与在此避难的镇民交谈。"
+
+msgid "guidance.moun-services-boundary"
+msgstr "你可以使用商店与神父的服务、探索镇内，或返回东方道路。本章节尚未开放西方道路。"
