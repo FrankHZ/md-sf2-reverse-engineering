@@ -11,7 +11,7 @@
 script continuations and saves cross existing ownership boundaries. Phase B implements the
 accepted proposal against the formal `battle31-v1` / `campaign-zh-cn-battle31-v1` pair.
 The predecessor matrix below records Phase A's inspected inputs. The implementation now has
-finite consumer evidence, but native acceptance is **HOLD** after four preserved launch failures.
+finite consumer evidence, but native acceptance is **HOLD** after five preserved launch failures.
 This candidate is not a selected playable release; main-gate owns the remaining runtime decision.
 
 The B outcome agreement is ordinary departure from controllable rain-state Pacalon, reversible
@@ -36,10 +36,10 @@ Phase B scratch belongs to this lane's `local/issue2594-implementation/`, with a
 owned external run directory. Main-gate owns acceptance, selection and cleanup. The two private
 candidates are each bounded to 440 MiB, their logical pair to 880 MiB, and task scratch, isolated
 offline packages and new builds together to 1.5 GiB. Each producer is bounded to 60 seconds and
-1 GiB memory. The current native ceiling is six launches and780 cumulative seconds, including
-all failed launches. Four launches have been consumed; a new observer failure keeps the two
+1 GiB memory. The current native ceiling is seven launches and840 cumulative seconds, including
+all failed launches. Five launches have been consumed; a new observer failure keeps the two
 unstarted slots on HOLD. With no product save yet, the three successful processes needed for
-both independent cold-Continue edges would require a seventh launch, which is not authorized.
+both independent cold-Continue edges would require an eighth launch, which is not authorized.
 No download, installation, H3, audio acquisition, player-save write or shared-input mutation belongs
 to this implementation.
 
@@ -143,21 +143,26 @@ exit, Map78 and Map74, full before and the real region trigger. No product save 
 | Allocated corrective reserve | Lifecycle correction produced no stderr in this run; first region dialogue mounted portrait23, left, Original texture, body role36. At44.007s actual catalog resolution returned `en`/`overlay-unavailable`, so the observer failed. Two authored catalog rows lacked mandatory `namespace`; actual reader reproduction rejected the malformed pair. | Ordinary Quit, native exit0; upper bound86.618s. The exit supplement saw final Automatic control, but does not prove the planned AI action or save chain. |
 | Authorized remaining-chain first process | Final paired inputs and rebuilt Debug source were selected. At1.273s the task observer's process-identity query failed with `UnicodeDecodeError`: child PowerShell output was not valid UTF-8. No hello identity, published session or gameplay witness was recorded; the watchdog had not yet mounted. The raw error was retained locally, not published. | Launcher returned0 and stderr is empty; launch-to-exit-record upper bound5.263s. No successful product Quit confirmation or exact native-handle wall time was recorded. Direct post-exit inspection found no task Godot/Python process or listener. This remains a failed observer run, not a product pass. |
 | Fourth process, corrected monitor and field units | Actual hello matched the reviewed Debug module; a newly published session completed ordinary Map2→78→74 and before dialogue2845–2848 in `zh-CN` without fallback. At26.137s the observer failed `planned battle movement rejected`. Its last snapshot has a live Player movement token from(15,44) to(15,43), progress0 and delivered=false. The driver waited only for the preview destination before sending another direction; `BattleSessionView.DispatchDirect` explicitly rejects input while `BattleMovement` is present. This is an observer readiness defect, not evidence that the engine rejects legal movement. | Ordinary Quit; all six held family process handles exited0, actual Godot wall26.680s and launch-to-exit-record upper27.002s. The Job was clean. Stderr separately records4 ObjectDB instances leaked at exit; cause **Unknown**. No region/AI/save acceptance was reached. |
+| Fifth process, corrected movement readiness | Same reviewed Debug identity, new published session, ordinary entry/full before and two player turns completed. The first region dialogue was `zh-CN` without fallback, with visible Jaro23 left/Original portrait, body36, hidden choices and hint below body. At56.396s the observer failed on the second region dialogue's null portrait: it incorrectly required a portrait for all four speakers. The actual enemy0 sprite127 and accepted region contract require the Bow Master line to have no portrait; the lowerer closes each single-text window and `ProgramRunner` retains a closed portrait for a sprite without a portrait binding. | Ordinary Quit; all six held family handles exited0, native wall58.959s, launch-to-exit-record upper59.260s, Job clean. Stderr records2 ObjectDB instances leaked at exit, cause **Unknown**. Third/fourth region dialogue observations occurred only during failure cleanup and do not turn the failed chain into a pass. No completed automatic-action witness or product save. |
 
-The original candidate, earlier native identities and all four launch receipts/errors remain retained. The corrected
+The original candidate, earlier native identities and all five launch receipts/errors remain retained. The corrected
 candidate differs in exactly the two missing `world.text` namespace fields; all other201 members
 compare byte-for-byte equal. The actual reader/Resolve correction passes. **Unknown / not accepted:**
-corrected Chinese native region continuation, actual Jaro automatic action, product battle Save &
+complete corrected Chinese native region continuation, actual Jaro automatic action, product battle Save &
 Quit, unchanged cold battle/next action/legal victory/full after/product field Save & Quit, and
 unchanged cold field/Moun dismissal/reverse seam/Quit. The two originally planned cold runs were
-not started. Main-gate authorized a six-launch ceiling after finite monitor and coordinate corrections;
-the fourth failure stops execution, and the fifth/sixth slots remain unused and HOLD. The first
-three process wall upper bounds total184.8728706s; adding the fourth's27.0016777s gives
-211.8745483s, conservatively211.875s. The first two observed native
+not started. Main-gate authorized seven launches with remaining per-process limits180/240/160s
+including20s shutdown reserves and840s cumulative ceiling. The fifth failure stops execution;
+the sixth/seventh slots remain unused and HOLD. The first four process wall upper bounds total
+211.8745483s; adding the fifth's59.2591367s gives271.1336850s, conservatively271.134s. The first two observed native
 peak working sets were1,590,980,608 B and1,590,419,456 B, below the3 GiB family allowance with the
 small launch/observer processes (combined headroom is an estimate). The fourth run's sampled
-family peak aggregation was1,665,339,392 B. The first and fourth runs' ObjectDB warning causes
+family peak aggregation was1,665,339,392 B; the fifth's was1,665,867,776 B. The first, fourth and fifth runs' ObjectDB warning causes
 remain **Unknown**; absence in the second run is not a general leak fix.
+Main-gate permits only the already-observed ObjectDB exit-warning class to accompany an otherwise
+successful gameplay/save chain after normal exit0; full count/text/cleanup stack must be retained.
+Script/engine errors, new diagnostics, forced/nonzero exit and gameplay or publication failures
+still stop execution. This diagnostic distinction does not excuse any of the five observer failures.
 No screenshots, H3 or input mutation occurred.
 The third observer failed before its family sampler was established, so it adds no measured native
 memory or loaded-module claim. Its selected Debug adapter identity is recorded privately as a
@@ -170,6 +175,13 @@ The query filters owned process IDs before bounded UTF-8 serialization; cleanup 
 on decoding it. Source-backed scalar checks separately corrected field coordinates to384 units per
 tile without changing battle tile coordinates. These finite checks establish those observer fixes
 only; they did not establish battle input readiness or replace a successful product chain.
+The subsequent task-only movement correction follows the existing `outcome_settle` boundary:
+same published session/actor/turn, expected stage/preview, `PlayerInput`, no active movement or
+conflicting presentation, and no failure. It rejected the actual fourth-run snapshot; a separately
+labelled counterfactual checked predicate shape only. The fifth run exercised ordinary movement
+past that failure. The next region portrait expectation must follow the accepted speaker-specific
+[dialogue properties](../../../docs/research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md),
+not require every speaker to have a portrait. No production movement or portrait behavior changed.
 
 ### Measured candidate and reproduction
 
@@ -543,7 +555,7 @@ The B Draft handoff requires the51 explicitly assigned paths only, valid UTF-8/l
 `git diff --check`, private-path/content exclusion, clean committed planner and actual exact-head CI.
 At freeze, source/predecessor/interpreter read leases are released; no owned runtime/listener remains.
 The two candidate pairs, task-local preparation/finite consumer receipts, isolated cache/builds,
-original failures and native seed remain for main-gate review. Four task-owned external native run
+original failures and native seed remain for main-gate review. Five task-owned external native run
 directories retain stdout/stderr and launch settings; no player save or product save was written.
 Their consumer is main-gate's independent implementation/runtime-closure review, and release
 requires that review's explicit decision. Main-gate owns acceptance, eventual selection/rollback
