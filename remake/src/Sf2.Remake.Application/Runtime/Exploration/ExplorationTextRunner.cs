@@ -19,13 +19,14 @@ internal static class ExplorationTextRunner
         definition is not null && member is { } id && current.Exploration?.Party.Actors
             .Any(actor => actor.Actor == CharacterNames.Binding(definition, id) && actor.Hp == 0) == true;
 
-    internal static StoryState Initialize(ExplorationState world, StoryState story)
+    internal static StoryState Initialize(ExplorationState world, StoryState story, bool allowFirstAreaFallback = false)
     {
         if (story.TextSettings is not { } settings) return story;
         if (settings.MessageSpeed > 3 || settings.ViewSpeed != 0)
             throw new BattleRuleException("field-text-settings", "start.textSettings", true);
         return story.Copy(story.Cursor, story.Wait, portraitWindow: new ClosedPortraitWindow(),
-            logicalText: new(), logicalView: ExplorationViewRunner.Initialize(world), clearEntityServices: true, typewriting: false);
+            logicalText: new(), logicalView: ExplorationViewRunner.Initialize(world, allowFirstAreaFallback),
+            clearEntityServices: true, typewriting: false);
     }
 
     internal static StoryState AfterEntities(ExplorationState world, StoryState story)
