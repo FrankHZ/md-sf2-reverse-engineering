@@ -254,9 +254,11 @@ def scene_palette_operation(compiler, op, args):
 
 
 def sound_operation(command):
-    control = {"SOUND_COMMAND_FADE_OUT": "SoundFade", "SOUND_COMMAND_CUT_OUT": "SoundCut"}.get(
-        command
-    )
+    control = {
+        "SOUND_COMMAND_FADE_OUT": "SoundFade",
+        "SOUND_COMMAND_CUT_OUT": "SoundCut",
+        "SOUND_COMMAND_PLAY_PREVIOUS_MUSIC": "PreviousMusic",
+    }.get(command)
     return {
         "op": "present",
         "kind": control or "Sound",

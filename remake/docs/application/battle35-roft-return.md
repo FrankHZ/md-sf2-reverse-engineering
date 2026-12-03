@@ -8,7 +8,8 @@ chapter under [the remaining campaign](remaining-campaign-risk-baseline.md). Cha
 hidden enemies and saved refuges have different lifetimes. The private candidate connects a controlled
 post-crash Map75 field start to the first ordinary Battle35 input. Separate sessions exercise
 victory return on Map76 and paid EGRESS to the current refuge. The standalone encounter also
-supports the bounded combat cases below.
+supports the bounded combat cases below. Independent field sessions enter Roft, witness Petro's
+last conversation, recruit Zynk, use the town services and return to the overworld.
 
 The core outcome starts at the actually accepted post-crash Map75 return from
 [#2604](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2604): ordinary west
@@ -20,7 +21,7 @@ Map77 boundary; Battle36 and later Grans content are outside this slice.
 
 The [Nazca and Dojo owner](battle34-nazca-voyage.md) supplies the accepted predecessor.
 The [role selection](../content/metadata/selection.json) still selects the Battle31 gameplay
-and display catalog. A natural Battle35 victory, Roft exploration, save/cold Continue, native projection
+and display catalog. A natural Battle35 victory, save/cold Continue at Roft, native projection
 and continuous play from a real predecessor save remain **Unknown**.
 
 ## Standalone Battle35
@@ -114,7 +115,7 @@ With F535 held and F435 clear, the zone returns field control at (61,17) and Eas
 
 Map76 has the prepared layout, blockset, area, indexed palette and Main Theme (1).
 The world binds the admitted transport and terrain-dependent battle scenes. Program
-selection starts at the actual Map76 callbacks and battle route. The two unavailable
+selection starts at the actual Map76 callbacks and battle route. In the world-entry candidate the two unavailable
 warps expose the Map38 and Map77 boundaries. The compiler's unused generic Map76 setup
 does not participate in this route. The preceding Map75 setup, terrain and Dojo entrance
 retain their existing bindings.
@@ -192,6 +193,86 @@ After a [locked Release build](../development-and-verification.md#locked-net-wor
 from `remake/`. For a standalone compatibility check use the standalone inputs above and
 select `FullyQualifiedName~PreparedRoftEncounterBindsInitialRosterEquipmentFieldAndTerrainScenes`.
 
+## Roft on foot
+
+**Confirmed:** The [Roft sessions](../../tests/Sf2.Remake.Engine.Tests/RoftFlowTests.cs) use the
+paired private world and Chinese catalog. From Map76 (8,48), North enters Roft at (14,30)
+facing up with Battle35 completion clear. The first greeting moves the resident and party,
+with Astral in FOLLOWER_B and unjoined Zynk following. Lines 2132–2136 play before 910 and
+258 set. South through the outer gate returns to Map76 (8,48) facing down. North rebuilds
+the town, clears 258 and gives walking control without repeating the greeting.
+
+**Confirmed:** In a local visit with 76 held, walking onto (12,6) plays lines 2154–2160.
+Petro (142) stays visible at (13,3) with his animation stopped. The sad theme plays over
+the previous town music. The last command restores that music and the zone then sets 911.
+Walking south onto (12,8) starts the waiting party movements. Zynk's second jump overlaps
+Peter's speech. During 446 his current RBT class and name resolve in Chinese, 26 and 58 are
+set, and 76 still holds. By 2175, 76 has cleared. The three physical follow links form
+Peter → Bowie, Astral → Peter and Zynk → Astral, each with offset (−24,0). The active party
+includes Zynk and retains its actor resources, pockets, custody and gold. The next zone
+crossing leaves field control. A local start at the outer gate carries these resulting
+flags and party through an ordinary exit and fresh visit with no Zynk field follower.
+
+**Confirmed:** On the alternate 921-held, 26/76-clear visit, init creates Zynk at (11,8)
+and sets 911 and 260. Talking to 138 sets 257. Walking over (12,8) still leaves Zynk
+outside the Force. The player walks back and talks to 137, who sets 256 at the end of
+2165–2166. The next crossing plays the ceremony, joins Zynk and returns walking control.
+Another session takes an interior CURRENT stair both ways with the same physical cast,
+dynamically created Zynk and temporary flag 260.
+
+**Confirmed:** The weapon and item merchants offer the source inventories (13 and 28).
+Buying a Medical Herb deducts its price and adds it to Bowie's pocket. Both menus return
+walking control. Searches award item 17 from chest 190 and item 2 from chest 191, with
+the recipient's pocket and placement flag updated. The shelf at (3,14) yields 427 and
+4171 in Chinese. At priest 139, cancel keeps the Dojo refuge. Choosing Record also keeps
+that refuge until the snapshot publisher accepts the record. Publication installs the Roft
+refuge at (21,27) facing right and the player can walk west.
+
+### Reproduce the town sessions
+
+Use the Battle35 outcome candidate with its own opening inputs, encounters and scenes.
+Supply the pinned disassembly and canonical map import from the outcome recipe. Select
+the registered product library at revision `bae351a75fe36d1675877ef6af36e4b0ba6cc317`
+and the registered full-text message and name authorities. From the worktree root, give
+the producer a fresh output directory under the ignored task directory.
+
+```powershell
+. ./local/private-inputs.ps1
+$authority = Join-Path $env:SF2_SHARED_INPUT_ROOT 'sources/localization/v1/full-text'
+uv run --locked python -m sf2tool.remake_battle35_content --roft $outcomeCandidate `
+    --upstream $pinnedSource --canonical $canonicalMapImport --output $roftCandidate `
+    --library "$env:SF2_PRODUCT_ASSET_ROOT/runtime/retail-v1" `
+    --corpus "$authority/source.jsonl" --names "$authority/names.zh-CN.jsonl"
+$env:SF2_PRIVATE_ROFT_WORLD = (Resolve-Path -LiteralPath $roftCandidate).Path
+```
+
+From `remake/`, use the [locked SDK](../development-and-verification.md#locked-net-workflow)
+and a task-owned `$artifacts` directory. Restore in locked mode and run
+`& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-restore --artifacts-path $artifacts --filter FullyQualifiedName~RoftFlowTests`.
+Pass the same `--artifacts-path` to restore. All seven cases require the private candidate.
+
+The first composition stopped at `approach candidate growth budget exceeded`. The registered
+15/C0 music file alone requires 22,741,172 bytes. The Roft producer selects a 24 MiB growth
+budget and other callers keep 16 MiB. A source cross-check of `PlayMapMusic` selected
+Battle Theme 3 for the four battle-context operands. All four field music operands select
+Town. These four battle values are the only content differences from the diagnostic output.
+The final candidate occupies 480,963,454 bytes. Of 216 predecessor files, 214 remain byte-identical,
+including every battle transport, scene and opening input. The new WAV is the only additional
+file. The world grows by 101,274 bytes and the catalog by 4,579, for total growth of
+22,847,025 bytes. Map38 adds 15 fixed actors, four areas and nine warps. Its actual init and
+event roots admit 41 additional programs with no reached native instruction. Among the
+71 prior maps, only the Map76 Roft entrance changes. The catalog adds 48 text rows and two
+names (class 29 and item 29). Existing walking sprites and portraits cover the town.
+
+The first Release session run passed four cases and failed three assertions. Regular NPC
+dialogue carries the speaker in the entity event. JoinForce counts active members before
+writing 58, while the playable party reflects the new member on control return. Interior
+roof processing can replace a layout object while retaining the population and temporary
+flags. Corrected assertions passed in those three cases. A later movement check expected
+Zynk to have landed when Peter spoke. His nonwaiting jump was still in progress, and the
+focused correction checks its excursion and the subsequent landing. The original failures
+remain in the private run records.
+
 ## Evidence and actual consumer matrix
 
 The original owners pin USA retail input identity and
@@ -220,8 +301,8 @@ to [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramR
 | Battle35 before/start:485 gates the opening independently; spriteset12/18/4/1,13 starting enemies and5 hidden. | `prepare_encounter`/`compile_routes`/`scene_entities` → private encounter and scene readers → `BattleEntry`, `SceneEntities`, `ProgramRunner`. | **Confirmed:** the complete world before/load/start and the independent485 guard reach ordinary battle selection. Shaman uses the accepted physical MP-drain rule. |
 | Region3 admits hidden141–145 at five distinct starts; occupancy can refuse/reset later. | Spriteset placement/region content → `BattleActivationRules`/`BattleSpawnRules` → `BattleRoundContinuation`. | **Confirmed:** hidden spawn, region checked state, occupancy retry and presentation continuation have consumers and behavior tests. The standalone session triggered region 3, completed four appearances and preserved one occupied start. Completed re-entry has a separate upgrade sampling gap below. |
 | Victory: empty after, common JoinForce0, clear435/set535; first active member position plus crop seeds fresh76. Defeat/Egress/Wing read actual refuge. | `compile_routes` → `Sf2OutcomeReturnPolicy` → `ProgramRunner`/`MapTransfer.Rebuild`. Action drops come from `PrivateBattleScenarioReader`. | **Confirmed:** controlled victory restores the moved first member's position and facing. Paid EGRESS reads both tested refuges. Campaign enemy5 has the Heat Axe/drop13 binding. |
-| Map76(8,47) → fresh38(14,30)/Up; eight CURRENT interior warps, exit to76(8,48)/Down; shops13/28, chests190/191 and church38(21,27)/Right. | Map event/search/church-savepoint selections and service lowering → reader → service waits, `FieldEgress`, `Sf2OutcomeReturnPolicy`, `SettledFieldSnapshot`. | **Confirmed:** generic services, search and save/refuge consumers exist. **Unknown:** local complete bindings and usable Save/cold Continue. Visiting or opening church is not Record; preserve the saved refuge until its actual writer. Town entry does not require35 victory. |
-| Map38 init/greeting, Petro zone(12,6), Zynk zone(12,8); join26, clear76 and three follows. | Local source callbacks → `OriginalPrograms`/`scene_operation` → reader → `ProgramRunner`, `MapPartyMembership`, `FollowerMotion`. | **Confirmed:** waiting `setDest`, newEntity, animation, camera, shiver, join and follow have consumers. Source follow now includes the Bowie high-byte HP guard. Complete local resources, call order, final control and persistence remain **Unknown**; do not reopen the old native setDest/services gaps. |
+| Map76 town entrance, interior CURRENT warps, overworld exit, two shops, chests and church | Compiled map events and searches → reader → service waits and snapshot publication | **Confirmed:** [local visits](#roft-on-foot) reach both shops, both chests, a book, a CURRENT round trip, priest Record and a fresh exit/return. Cold Continue remains **Unknown**. |
+| Map38 greeting, Petro zone (12,6) and Zynk zone (12,8) | Source callbacks → compiler → reader → `ProgramRunner`, `MapPartyMembership` and `FollowerMotion` | **Confirmed:** both eligible recruitment paths return ordinary control with the carried party. Dead-ally variants and native presentation remain **Unknown**. |
 
 ## Conditional gaps and local caller closure
 
@@ -271,10 +352,9 @@ scope must be resolved before assigning a correction. No upgrade change is autho
   Zynk facing independently of waiting `setDest`, which has no original HP guard. Keep this a
   local caller closure candidate; use existing expression capabilities before extending a shared
   instruction. Do not reclassify dead Zynk, temporary following and joined membership as one state.
-- **Confirmed:** Petro's `playSound` previous-music command still lowers through generic `Sound`;
-  a typed `PreviousMusic` consumer already exists. Verify the local command binding and music
-  history through it rather than inventing an audio framework. Preserve `stopEntity142` as animation
-  control, not death, hiding or removal of Petro from the population.
+- **Confirmed:** Petro's `playSound SOUND_COMMAND_PLAY_PREVIOUS_MUSIC` previously lowered to
+  generic `Sound`. It now lowers to `PreviousMusic` and consumes the session's live music history.
+  The local visit restores the town cue after the sad theme.
 
 Zynk admission retains both branches:911 is required;76 takes precedence, otherwise921 held,
 joined26 clear and temp256 held are required. Temp257 from the other speaker is not256. Fresh38
@@ -289,10 +369,10 @@ Recheck ownership before shared map, scene, outcome, reader or program changes.
 
 | Candidate paths | Responsibility and dependency |
 | --- | --- |
-| `src/sf2tool/remake_battle35_content.py`; only if needed `src/sf2tool/remake_battle35_programs.py` (new) | Chapter composition and finite caller bindings under #2613, after #2604's accepted return. Configure local event/search/church selections here before changing generic map/services code. |
+| `src/sf2tool/remake_battle35_content.py` | Chapter composition, field resources, catalog selections and Roft event/search/church bindings under #2613. |
 | `src/sf2tool/remake_exploration_battles.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs` | Standalone admission, source identity, species and the campaign outcome route are bound. These owners are shared with preceding chapters. Acquire serial ownership for changes. |
 | `src/sf2tool/remake_exploration_programs.py`; `src/sf2tool/remake_exploration_scene.py`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs` | Only the local caller closures above that existing chapter expressions cannot carry. Any necessary `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs` change requires a separate shared-path handoff. Do not grant these paths wholesale. |
-| `remake/tests/Sf2.Remake.Engine.Tests/RoftFlowTests.cs` (candidate) and the existing `Battle35EntryTests.cs`; existing `HiddenSpawnTests.cs`/`HiddenSpawnSessionTests.cs` in that directory | Small actual engine behavior assertions; reuse hidden-spawn assertions. Real producer/reader/session runs are verification, not programs needing their own tests. |
+| `remake/tests/Sf2.Remake.Engine.Tests/RoftFlowTests.cs` and `Battle35EntryTests.cs` | Private town and regional entry sessions. The hidden-spawn rules have separate behavior assertions. |
 | Conditional only: `remake/src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/RepeatEnemySelection.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs` | Completed-entry sampling correction only after reachable pre-state and acceptance scope are resolved. No speculative save/schema rewrite. |
 
 Reuse the accepted Nazca mechanisms, Shaman MP drain and enemy spell decisions.
@@ -304,7 +384,7 @@ Formal selection and publication belong to main-gate.
 | Boundary | Smallest useful evidence, not yet run |
 | --- | --- |
 | Hidden units and outcomes | Region3 trigger with free starts yields five arrivals; an occupant at26,21 blocks141 while the other four appear, then allows retry. Preserve checked-region state, activation0201 and maximum-HP lifetime. Natural leader termination and Battle35 defeat/Wing returns remain open. |
-| Roft caller closure | Full init/greeting/Petro/Zynk through real lowered programs; both recruit branches, active capacity12, dead Zynk, already joined, fresh versus CURRENT and final ordinary control. Check services13/28, both chests including full-inventory rollback, church Record and unchanged old refuge for ordinary Save. |
+| Roft changed-state boundaries | Full active Force, HP0 variants, full pockets and ordinary Save with a previous refuge remain open. |
 | Persistence | Product save plus actual codec/readers for field and necessary battle state, resources, joined/active/following, working layout and refuge. Validate the next action after restore. No arbitrary mid-scene saving is introduced. |
 | Small product E2E | From #2604's accepted compatible return, ordinary75→76/zone, full35 opening, hidden appearance and legal victory to controllable fresh76; independent38 entry through required scenes/services, Save → new-process Continue → ordinary next action and usable exit. Controlled starts remain labeled controlled. Session coverage handles the branch matrix; native observation is reserved for actual adapter/input/save risks. |
 

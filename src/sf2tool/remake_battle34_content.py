@@ -469,12 +469,12 @@ def copy_candidate(base, output):
     return previous
 
 
-def write_candidate(output, package, catalog, programs, previous):
+def write_candidate(output, package, catalog, programs, previous, *, growth_budget=16 * 1024**2):
     (output / "world.zh-CN.json").write_bytes(catalog)
     with (output / "world.json").open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(package, stream, ensure_ascii=False, separators=(",", ":"))
     total = sum(path.stat().st_size for path in output.rglob("*") if path.is_file())
-    _require(total - previous <= 16 * 1024**2, "approach candidate growth budget exceeded")
+    _require(total - previous <= growth_budget, "approach candidate growth budget exceeded")
     return dict(battle=34, newPrograms=len(programs), candidateBytes=total,
                 growthBytes=total - previous, worldBytes=(output / "world.json").stat().st_size,
                 catalogBytes=len(catalog))
