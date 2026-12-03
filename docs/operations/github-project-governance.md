@@ -321,13 +321,13 @@ ordinary entry, intended playable return, predecessor, source owners and unresol
 It authorizes bounded preflight when dispatched, not implementation, resource acquisition or
 opening the next frontier. Refine it into an executable scope before assigning a writer.
 
-The user-authorized dispatcher owns preliminary investigation, Issue preparation and the complete
-initial dispatch. Its standing goal includes necessary mechanism child Issues and ready-to-execute
-work, not continuous supervision of an active executor. It may collect completion events and track
-required CI to route a frozen PR; this does not authorize implementation coaching or progress queries.
-Main-gate retains independent PR review, acceptance, merge,
-publication, cleanup and material scope/resource decisions. The dispatcher does not review its
-own preparations as accepted contracts or bypass missing required checks.
+Main-gate directly owns preliminary investigation, Issue preparation, the complete initial dispatch
+and worker completion intake, together with independent PR review, acceptance, merge, publication,
+cleanup and material scope/resource decisions. There is no standing dispatcher or dispatcher goal.
+Workers report directly to main-gate; do not route work through an archived dispatcher chat or
+reactivate that role without a new explicit user request. Preserve the existing section anchor for
+links. Direct coordination does not authorize implementation coaching or routine progress queries,
+self-acceptance of prepared contracts, or bypassing missing required checks.
 
 Before opening a mechanism Issue, search existing open and closed work and inspect the accepted
 consumer. Describe one missing behavior, its original evidence or accepted design, next ordinary
@@ -338,8 +338,8 @@ six special-mechanic families remain under
 chapter Issue instead of creating a second implementation ticket there. Reuse accepted mechanisms;
 an Epic or speculative future need does not authorize a broad platform or all deferred capabilities.
 
-The dispatcher may create and dispatch bounded mechanism children within the approved campaign
-outcome without another human confirmation. Main-gate and the dispatcher settle each ticket's
+Main-gate may create and dispatch bounded mechanism children within the approved campaign
+outcome without another human confirmation. Main-gate settles each ticket's
 player outcome, included and excluded behavior, dependencies and minimum acceptance before handing
 it to a worker. Group a coherent behavior rather than making one ticket per opcode, assertion or
 run. Workers choose implementation details within that agreement; they do not expand the outcome,
@@ -355,7 +355,7 @@ the delivery boundary. If an unresolved question determines implementation or ac
 that investigation first or assign an explicitly investigation-only task. Do not start implementation
 with a partial packet and send the remaining requirements as they are discovered.
 
-Once execution starts, both main-gate and dispatcher leave the agreed packet stable. Do not send
+Once execution starts, main-gate leaves the agreed packet stable. Do not send
 additional acceptance cases, budgets, path restrictions, implementation suggestions or status prompts
 mid-slice. Record nonblocking ideas for review or the next ticket. The executor owns local choices
 and same-outcome corrections. On an executor-reported blocker, main-gate resolves any scope decision
@@ -366,7 +366,7 @@ packet once before resuming; ordinary planning incompleteness is not an emergenc
 
 Routine execution is delegated with the ticket. Workers may reuse or obtain the small exact locked
 dependencies needed for its checks, correct task-local paths, fixtures, accounting and callers, and
-rerun the affected check without a fresh approval for each package, file or attempt. The dispatcher
+rerun the affected check without a fresh approval for each package, file or attempt. Main-gate
 resolves nonconflicting path handoffs within the agreed outcome. Agent estimates for per-command
 seconds, receipt sizes or attempt counts are planning aids, not independent stop/approval gates;
 adjust them together within practical host capacity and report material actual use at handoff.
@@ -377,10 +377,9 @@ new verification tooling merely to satisfy an agent-created micro-budget. After 
 failures, consolidate and repair the local method before the next focused check; do not replay the
 whole chapter to rediscover the same boundary.
 
-Workers report frozen delivery or a blocker they cannot resolve within the agreed authority to the
-named dispatcher, with the human reporting authorization and destination in the dispatch. Routine
-failed attempts stay with the executor until correction or delivery. The dispatcher sends main-gate
-only (1) a PR/delivery blocker needing a decision, with evidence and the proposed resolution, or
+Workers report directly to main-gate, with the human reporting authorization and destination in the
+dispatch. Routine failed attempts stay with the executor until correction or delivery. Send only
+(1) a PR/delivery blocker needing a decision, with evidence and the proposed resolution, or
 (2) a frozen delivery ready for independent review, with its exact head, scope and decisive checks.
 Required CI pending at review readiness is stated once; its terminal result may complete that handoff.
 Do not forward preliminary findings, individual passing checks, intermediate CI states or repeated
@@ -392,18 +391,17 @@ Record current Issue/worker/PR dependencies in existing handoffs, not another tr
 
 #### Dispatch and Execution
 
-Before dispatch, main-gate or its authorized dispatcher checks the Issue's [product constraint](#product-constraint-workflow),
+Before dispatch, main-gate checks the Issue's [product constraint](#product-constraint-workflow),
 scope, dependencies, authorization and competing owners. Apply the [model routing](../decisions/0018-astra-role-routing-trial.md#current-routing)
 and select an available isolated worktree under [the environment rules below](#worktree-selection-and-retirement).
 Create the task with the Issue number and outcome in its title. The initial message names the Issue,
 selected checkout, accepted base, local ownership constraints, stopping condition, main-gate
-identity and the designated intake task/thread and host IDs. Intake is the dispatcher when enabled,
-otherwise main-gate; urgent safety/data-loss risks may go directly to main-gate. Include the human authorization source for reporting, not only an
+identity and its intake task/thread and host IDs. Intake is main-gate. Include the human authorization source for reporting, not only an
 orchestrator's request to reply. Link stable rules and relevant results. The core instruction is:
 
 > Work on #NNN following the current lane runbook and repository rules; stop at the declared
 > stopping condition. On a frozen, reviewable delivery or a blocker outside your delegated authority, send
-> one concise report to the designated intake <dispatcher or main-gate thread ID, host ID> using the user's reporting authorization
+> one concise report to main-gate <thread ID, host ID> using the user's reporting authorization
 > <source chat/message>. Include the Issue/PR, exact head, decisive result, material limits and
 > writer/process state; link the detailed handoff. Keep ordinary progress in your own chat.
 > Main-gate will not remain in a wait loop. Do not merge your own delivery.
@@ -435,7 +433,7 @@ decision packet; it does not need a PR merely to satisfy this implementation han
 At completion, freeze the Draft PR and record the Issue/PR handoff. The final answer identifies
 the Issue and PR, exact head, decisive checks and CI, completed failures, material limits and
 stopped writer/process state. Send a concise notification linking that handoff to the designated
-intake (dispatcher when enabled, otherwise main-gate). Report an unresolved blocker, ownership
+main-gate intake. Report an unresolved blocker, ownership
 conflict or needed decision when it arises; correct routine failures locally and include them in the
 delivery. Do not send periodic progress or repeat an unchanged report.
 
