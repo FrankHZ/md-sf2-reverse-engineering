@@ -33,7 +33,7 @@ internal static class PhysicalStrikeRules
     internal static PhysicalStrike Resolve(int attack, int defense, ushort hp, int multiplier,
         uint seed, ushort dodgeRange, ushort criticalRange, int criticalShift, bool counter = false,
         bool sleepCritical = false, bool sleepingDefender = false, bool ineffective = false,
-        bool silenceCritical = false, bool poisonCritical = false, bool stunCritical = false, bool archerBonus = false, bool gisarme = false, bool immuneToDesoul = false, bool drainCritical = false)
+        bool silenceCritical = false, bool poisonCritical = false, bool stunCritical = false, bool archerBonus = false, bool gisarme = false, bool immuneToDesoul = false, bool drainCritical = false, bool rockTarget = false)
     {
         var rolls = new List<PhysicalRoll>();
         bool dodged = !sleepingDefender && Roll(ref seed, rolls, "dodge", dodgeRange) == 0, critical = false;
@@ -57,9 +57,12 @@ internal static class PhysicalStrikeRules
             if (!ineffective)
             {
                 if (counter) damage >>= 1;
-                ushort spread = (ushort)((damage >> 3) + 1);
-                damage -= Roll(ref seed, rolls, "spread-1", spread);
-                damage -= Roll(ref seed, rolls, "spread-2", spread);
+                if (!rockTarget)
+                {
+                    ushort spread = (ushort)((damage >> 3) + 1);
+                    damage -= Roll(ref seed, rolls, "spread-1", spread);
+                    damage -= Roll(ref seed, rolls, "spread-2", spread);
+                }
                 damage = Math.Max(1, damage);
                 // InflictDamage consumes ordinary variance and damage EXP before lethal cutoff.
                 if (cutoff) { cutoffDamage = damage; damage = 0x8000; }

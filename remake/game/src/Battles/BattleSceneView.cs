@@ -120,6 +120,7 @@ internal sealed partial class BattleSceneView : Control
         _attackSpell = new AttackSpellView { Name = "AttackSpell", ZIndex = 4 }; _canvas.AddChild(_attackSpell); _attackSpell.Hide();
         _phoenixWave = new PhoenixWaveView { Name = "PhoenixWave", ZIndex = 4 }; _canvas.AddChild(_phoenixWave);
         _laser = new PrismLaserView { Name = "PrismLaser", ZIndex = 4 }; _canvas.AddChild(_laser); _laser.Hide();
+        CreateBurstRockView();
         _overlay.Theme = StoryTheme.Create();
         _overlay.AddChild(_aura.Caption); _overlay.AddChild(_laser.Caption);
         Hide();
@@ -138,7 +139,7 @@ internal sealed partial class BattleSceneView : Control
         if (state is null)
         {
             _messagePanel.Present(false, false, false, default, "", false);
-            Hide(); _laser.Hide(); _aura.Hide(); ResetRasterEffects();
+            Hide(); _burstRock.Hide(); _laser.Hide(); _aura.Hide(); ResetRasterEffects();
             if (_detox.Active) _detox.Reset();
             if (_debuff.Active) _debuff.Reset();
             _desoul.Reset(); ResetSummons();
@@ -162,7 +163,7 @@ internal sealed partial class BattleSceneView : Control
         _canvas.Visible = !Compact;
         try
         {
-            _laser.Hide(); _aura.Hide();
+            _burstRock.Hide(); _laser.Hide(); _aura.Hide();
             if (Compact) { PresentCompact(state); return; }
             ResetRasterEffects(state);
             if (_detox.Active && state.Phase is BattleScenePhase.ActorExit or BattleScenePhase.Reward or BattleScenePhase.End)
@@ -194,6 +195,7 @@ internal sealed partial class BattleSceneView : Control
                 throw new InvalidOperationException("kiwi-original-group-incomplete");
             _preparedAttackSpell = preparedResources is not null &&
                 Content is { } preparedContent && preparedResources.All(preparedContent.Rasters.ContainsKey);
+            if (state.IsBurstRock) { PresentBurstRock(state); return; }
             if (UsesMessagePlayback(state))
             {
                 foreach (var node in new CanvasItem[] { _background, _backgroundWrap, _ground, _ally, _enemy, _weapon }) node.Hide();
@@ -458,6 +460,7 @@ internal sealed partial class BattleSceneView : Control
         {
             return state.Healing is { LogicalComplete: false, AtTimedInput: false } ? new AdvanceSimulation(state.Token) : null;
         }
+        if (state.IsBurstRock) return AdvanceBurstRock(state);
         if (UsesMessagePlayback(state))
         {
             if (_elapsed < 0.25) return null;
@@ -701,14 +704,14 @@ internal sealed partial class BattleSceneView : Control
         }
         // Chinese uses authored functional templates from typed state. English keeps
         // the admitted source-ID route below; missing Chinese rows fall back whole.
-        if ((GameText.Language != "en" || Compact && Content is null) && SemanticMessage(state) is { } translated) return translated;
+        if ((GameText.Language != "en" || (Compact || state.HasExplosions) && Content is null) && SemanticMessage(state) is { } translated) return translated;
         bool ally = _session.Current.Battle.GetActor(state.Actor).IsAlly;
         int id = state.Phase switch
         {
             BattleScenePhase.SleepMessage => 338,
             BattleScenePhase.SleepTurnMessage => state.SleepTurnText!.Value,
             BattleScenePhase.PoisonDamageMessage => 307, BattleScenePhase.PoisonExhaustedMessage => 308,
-            BattleScenePhase.ActionMessage => state.ActionKind switch { "prism-laser" => 319, "item-use" => 275, "physical-second" => 293, "physical-counter" => 292, _ => 273 },
+            BattleScenePhase.ActionMessage => state.ActionKind switch { "burst-rock" => 318, "prism-laser" => 319, "item-use" => 275, "physical-second" => 293, "physical-counter" => 292, _ => 273 },
             BattleScenePhase.ResultMessage => state.ReactionKind == "Ineffective" ? 289 : state.ReactionKind == "Recovery" ? 298 : state.ReactionKind == "Dodge" ? 286 : state.Critical ? (ally ? 287 : 288) : (ally ? 284 : 285),
             BattleScenePhase.DeathMessage => _session.Current.Battle.GetActor(state.Target!.Value).IsAlly ? 291 : 290,
             BattleScenePhase.ItemDroppedMessage => 396, BattleScenePhase.ItemReceivedMessage => 395,
@@ -720,9 +723,11 @@ internal sealed partial class BattleSceneView : Control
                 BattleGrowthNoticeKind.Agility => 270, BattleGrowthNoticeKind.Spell => 271, _ => -1 };
         if (id < 0) return "";
         if (GameText.Language != "en") _messageFallback = GameText.Unmigrated("battle.text/" + id);
-        string name = ActorName(state.Phase is BattleScenePhase.ActionMessage or BattleScenePhase.ItemReceivedMessage ? state.Actor :
+        string name = ActorName(state.Phase is BattleScenePhase.ActionMessage or BattleScenePhase.ItemReceivedMessage or BattleScenePhase.GoldMessage ? state.Actor :
             state.Phase is BattleScenePhase.RewardMessage or BattleScenePhase.GrowthMessage ? state.RewardActor!.Value : state.Target!.Value);
         int amount = state.GrowthNotice?.Amount ?? (state.Phase == BattleScenePhase.RewardMessage ? state.RewardAmount : state.Phase == BattleScenePhase.GoldMessage ? state.GoldAmount : state.Amount);
+        if (state.HasExplosions && Content?.Texts.ContainsKey(id) != true && SemanticMessage(state) is { } authored)
+            return authored;
         string text = Content?.Texts.GetValueOrDefault(id) ?? (id == 307 ? "{NAME} takes {#} poison damage." : id == 308 ? "{NAME} is exhausted." : id == 319 ? "{NAME} fires a prism laser!" : id == 396 ? "{NAME} dropped {ITEM}." : id == 395 ? "{NAME} received {ITEM}." : id == 289 ? "The attack is ineffective against {NAME}." : id == 338 ? "{NAME} fell asleep." : id == 306 ? "{NAME} is sleeping." : id == 354 ? "{NAME} has awakened." : state.Phase == BattleScenePhase.ActionMessage ? "{NAME}'s attack!" :
             state.Phase == BattleScenePhase.RewardMessage ? "{NAME} earned {#} EXP." : state.Phase == BattleScenePhase.GoldMessage ? "Found {#} gold." : "{NAME}: {#}");
         // Text timing remains the existing product setting. No battle speech bleeps:
@@ -766,6 +771,7 @@ internal sealed partial class BattleSceneView : Control
                 "physical-second" => LocalizedMessage("battle.scene.second", ActorName(state.Actor)),
                 "physical-counter" => LocalizedMessage("battle.scene.counter", ActorName(state.Actor)),
                 "item-use" => LocalizedMessage("battle.scene.item", ActorName(state.Actor), DisplayNames.Item(state.Item!.ItemId, state.Item.Name)),
+                "burst-rock" => LocalizedMessage("battle.scene.burst-rock", ActorName(state.Actor)),
                 "prism-laser" => LocalizedMessage("battle.scene.prism", ActorName(state.Actor)), _ => null,
             },
             BattleScenePhase.ResultMessage when state.AbsorbsMp =>
@@ -908,7 +914,8 @@ internal sealed partial class BattleSceneView : Control
         item = _state?.EquipmentItem?.ItemId ?? _state?.AttackItem?.ItemId ?? _state?.Item?.ItemId,
         equipmentWear = _state?.Wear.ToString(),
         spell = _state?.RecoveryEffect?.Spell ?? _state?.AttackSpell?.Spell ?? _state?.SupportSpell?.Spell ?? _state?.SilencedSpell,
-        spellAnimationSelector = AbsorbEffectView.Selector(_state) ?? BuffEffectView.Selector(_state) ?? DebuffSelector(_state) ?? _state?.AttackAnimationSelector ?? (_state?.AttackItem is not null || _state?.EquipmentItem is not null ? 0 : _state?.AttackSpell is { } attack ? attack.SourceAnimationSelector : _state is { Spell.IsAura: true, Healing: null } ? (int?)null : _state?.Laser is not null ? 149 : DetoxSelector(_state) ?? (_state?.RecoveryEffect is { } recoveryEffect ? 4 + 32 * (recoveryEffect.Spell.Level - 1) : _state?.Item is not null ? 0 : (int?)null)),
+        burstRockOrigin = _state?.ExplosionOrigin,
+        spellAnimationSelector = _state?.IsBurstRock == true ? 30 : AbsorbEffectView.Selector(_state) ?? BuffEffectView.Selector(_state) ?? DebuffSelector(_state) ?? _state?.AttackAnimationSelector ?? (_state?.AttackItem is not null || _state?.EquipmentItem is not null ? 0 : _state?.AttackSpell is { } attack ? attack.SourceAnimationSelector : _state is { Spell.IsAura: true, Healing: null } ? (int?)null : _state?.Laser is not null ? 149 : DetoxSelector(_state) ?? (_state?.RecoveryEffect is { } recoveryEffect ? 4 + 32 * (recoveryEffect.Spell.Level - 1) : _state?.Item is not null ? 0 : (int?)null)),
         healing = _state?.Healing is { } healing ? new { healing.Caller, healing.Remaining, healing.AtTimedInput,
             healing.LogicalComplete, healing.Delivered, healing.CastRequested, healing.CastFrame, healing.Fairy } : null,
         fairySprites = _fairyBodies.Concat(_fairyWings).Concat(_fairyDust).Where(sprite => sprite.Visible)

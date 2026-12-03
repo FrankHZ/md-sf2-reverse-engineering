@@ -78,6 +78,8 @@ internal sealed class Sf2AttackSpellAction : IBattleActionRule
         var centerPosition = center == actorRef ? destination : target.Position!;
         var targets = Area(BattleOffense.OrderedRoster(battle, actor, side), actor, destination, centerPosition, spell.Radius, side)
             .OrderBy(unit => unit.ProcessingOrder).ToArray();
+        if (!spell.IsInstantDeath && battle.Definition.Deployments.Any(BurstRock.IsRock))
+            targets = BurstRock.Order(battle.Definition, targets, unit => unit.Hp);
         foreach (var unit in targets)
         {
             if (!SilenceRules.SupportedInBattle(unit.Status, battle.Definition.Poison))
@@ -125,18 +127,13 @@ internal sealed class Sf2AttackSpellAction : IBattleActionRule
             var reaction = spell.IsInstantDeath ? ResolveInstantDeath(target) : ResolveDamage(target);
             ushort hp = reaction.HpAfter;
             BattleOffense.RequireDeathAccounting(battle, reaction);
-            if (BattleOffense.PaysGold(battle, reaction))
-            {
-                gold = BattleProgressionRules.Invoke(progression.Identity, "gold", () => progression.Gold(
-                    gold ?? throw new BattleRuleException("unspecified-gold", "battle.gold", true), target.Definition.Physical!.Gold));
-            }
             // The ordinary source post-effect drop helper remains ordered before the next target and award.
             var dropped = EnemyItemDropRules.Prepare(inventory.With(mainSeed: seed), actorRef, target.Actor, hp == 0);
             inventory = dropped.Battle; seed = inventory.MainSeed;
             effects.AddRange(dropped.Effects);
-            reactions.Add(reaction with { Receipt = dropped.Receipt });
+            reactions.Add(reaction with { Receipt = dropped.Receipt,
+                DeferredRemoval = BurstRockResolution.Registers(target, reaction, target == targets[^1]) });
         }
-        BattleOutcomeSelection.RequireContinuing(battle, reactions);
         EquipmentItemUse? equipmentUse = null;
         if (item is not null)
         {
@@ -157,16 +154,24 @@ internal sealed class Sf2AttackSpellAction : IBattleActionRule
             }
             inventory = inventory.With(actors: inventory.Actors.Select(unit => unit.Actor == actorRef ? holder : unit));
         }
-        bool earnsExp = actor.IsAlly && BattleOffense.Survives(actor, reactions);
+        var positioned = inventory.With(actors: inventory.Actors.Select(unit => unit.Actor == actorRef ? unit.With(position: destination) : unit));
+        var passes = BurstRockResolution.Build(positioned, reactions, BurstRockResolution.Pending(reactions), false, ref seed, effects);
+        BattleOutcomeSelection.RequireContinuing(battle, reactions, passes);
+        bool earnsExp = actor.IsAlly && BurstRockResolution.Survives(actor, reactions, passes);
+        foreach (var reaction in reactions.Where(hit => BattleOffense.PaysGold(battle, hit) && (passes.Count == 0 || earnsExp)))
+        {
+            gold = BattleProgressionRules.Invoke(progression.Identity, "gold", () => progression.Gold(
+                gold ?? throw new BattleRuleException("unspecified-gold", "battle.gold", true),
+                battle.GetActor(reaction.Target).Definition.Physical!.Gold));
+        }
         var award = earnsExp ? BattleProgressionRules.Award(progression, inventory.With(mainSeed: seed),
             inventory.GetActor(actorRef), BattleActionKind.AttackSpell, reactions)
             : (Amount: 0, Seed: seed, Effects: (IReadOnlyList<BattleEffect>)Array.Empty<BattleEffect>());
         effects.AddRange(award.Effects);
         if (gold != battle.Gold) effects.Add(new("gold", actorRef, battle.Gold, gold));
-        var prepared = inventory.With(mainSeed: award.Seed, gold: gold,
-            actors: inventory.Actors.Select(unit => unit.Actor == actorRef ? unit.With(position: destination) : unit));
+        var prepared = positioned.With(mainSeed: award.Seed, gold: gold);
         return new(prepared, actorRef, destination, reactions.AsReadOnly(), earnsExp ? new(actorRef, award.Amount) : null,
-            effects.AsReadOnly(), [], AttackSpell: spell, AttackItemSlot: itemSlot, AttackItem: item, EquipmentUse: equipmentUse);
+            effects.AsReadOnly(), [], AttackSpell: spell, AttackItemSlot: itemSlot, AttackItem: item, EquipmentUse: equipmentUse) { Explosions = passes };
 
         BattleReaction ResolveInstantDeath(BattleActorState target)
         {
@@ -189,7 +194,9 @@ internal sealed class Sf2AttackSpellAction : IBattleActionRule
                     target.Hp, target.Hp, target.Mp, target.Mp, false, 0, target.Status);
             if (critical) damage += quarter;
             ushort range = checked((ushort)(damage / 8 + 1));
-            damage = Math.Max(1, damage - Roll(range, "spell-variance", target.Actor) - Roll(range, "spell-variance", target.Actor));
+            if (!BurstRock.IsRock(target))
+                damage -= Roll(range, "spell-variance", target.Actor) + Roll(range, "spell-variance", target.Actor);
+            damage = Math.Max(1, damage);
             ushort hp = (ushort)Math.Max(0, target.Hp - damage);
             return new(actorRef, target.Actor, reactionAction, BattleReactionKind.Damage,
                 target.Hp, hp, target.Mp, target.Mp, critical, damage, target.Status);

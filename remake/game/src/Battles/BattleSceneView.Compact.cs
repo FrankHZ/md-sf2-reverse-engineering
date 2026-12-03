@@ -71,6 +71,15 @@ internal sealed partial class BattleSceneView
         var target = !state.IsAfterTurnNotice && state.Target is { } id ? battle.GetActor(id) : null;
         if (state.IsCurseRecoil) target = null;
         // Single-side scenes switch the one status card to Application's displayed combatant.
+        if (state.IsBurstRock)
+        {
+            var displayed = state.DisplayedAlly ?? state.DisplayedEnemy;
+            actor = displayed.HasValue ? battle.GetActor(displayed.Value) : null;
+            _actorCard.Present(actor, actor is null ? "" : ActorName(actor.Actor));
+            _targetCard.Present(null, "");
+            ArrangeStatus(state);
+            return;
+        }
         if (Compact && actor.Actor == target?.Actor) target = null;
         if (!Compact && (state.Spell is not null || state.Item is not null || state.FriendlySupport ||
             target?.Faction == actor.Faction))

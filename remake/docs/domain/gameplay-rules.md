@@ -852,8 +852,12 @@ these rules and their ordinary scene/return consumers, including state retained 
 
 ## Burst Rock
 
-The [Burst Rock design](burst-rock-design.md) specifies the automatic turn, reactive explosions
-and their shared scene settlement. The engine does not yet implement this action.
+An active kind-32 enemy with ring occupants can explode or take MOVE1 and Stay. The same
+pass builder handles lethal final rock hits from a physical attack, damaging spell or prior
+explosion. The scene delivers the original attack and receipts, then removes each exploder at
+its animation completion. Death accounting and return to control run once for the root turn.
+See [Burst Rock rules and managed acceptance](burst-rock-design.md) and the
+[authored encounter](../../content/authored/burst-rock.json).
 
 ## Finite Prism laser
 

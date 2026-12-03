@@ -36,7 +36,7 @@ public sealed class SessionRules
         Outcome = outcome ?? RuleCompositions.SourceOutcome();
         OutcomeReturn = outcomeReturn ?? RuleCompositions.SourceOutcomeReturn();
         SourceStory = sourceStory ?? RuleCompositions.SourceStory();
-        Actions = Array.AsReadOnly<IBattleActionRule>([physical, new Sf2.Remake.Domain.Gameplay.Sf2.Sf2SupportSpellAction(), new Sf2.Remake.Domain.Gameplay.Sf2.Sf2AttackSpellAction(), new HealingAction(healing), new Sf2RetreatAction(), new Sf2.Remake.Domain.Gameplay.Sf2.PrismLaser(), item, stay]);
+        Actions = Array.AsReadOnly<IBattleActionRule>([physical, new Sf2.Remake.Domain.Gameplay.Sf2.Sf2SupportSpellAction(), new Sf2.Remake.Domain.Gameplay.Sf2.Sf2AttackSpellAction(), new HealingAction(healing), new Sf2RetreatAction(), new Sf2.Remake.Domain.Gameplay.Sf2.PrismLaser(), new BurstRock(), item, stay]);
     }
     internal IBattleProgressionRule Progression { get; }
     internal IBattleOutcomeRule Outcome { get; }
@@ -58,6 +58,7 @@ public sealed class SessionRules
         foreach (var encounter in encounters)
         {
             encounter.PrismLaser?.RequireDefinition(encounter);
+            BurstRock.RequireDefinition(encounter);
             foreach (var deployment in encounter.Deployments)
             {
                 BattleTurnFlow.ValidateDeployment(deployment);

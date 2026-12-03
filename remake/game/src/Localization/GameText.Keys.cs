@@ -712,6 +712,7 @@ internal static partial class GameText
         ["battle.scene.second"] = 1,
         ["battle.scene.counter"] = 1,
         ["battle.scene.item"] = 2,
+        ["battle.scene.burst-rock"] = 1,
         ["battle.scene.prism"] = 1,
         ["battle.scene.aura-caption"] = 2,
         ["battle.scene.prism-caption"] = 0,
