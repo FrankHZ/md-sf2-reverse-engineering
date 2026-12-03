@@ -929,11 +929,51 @@ remain recorded: unspecified EXP blocked an action; the lower-defense lone parti
 reached the unsupported standalone leader-defeat program; an xUnit assertion spelling failed
 the analyzer. Only affected nodes were rerun after correction, without changing combat rules.
 
-**Unknown:** actual region-crossing behavior beyond the tested ordinary approach, subsequent
-exploration, before/after, audio and native presentation. `scene.json` is encounter metadata;
-`battle-scenes.json` is its paired visual resource document. No predecessor save, full victory,
-formal selection or release was exercised. This independent battle/scene boundary does not
-complete the chapter or validate every spell, equipment variant and scene sequence.
+### C2 native independent start
+
+**Confirmed:** the native `--private-battle-start` for Battle34 reaches a logical battle state
+and fails to mount its battlefield. The protected Windows Godot 4.7.2 Mono run used the
+retained encounter and 7,213,352-byte scene file above, the authenticated static/enemy/gold
+inputs, and the DEF100/Short Sword controlled start. The Debug build used locked SDK 10.0.204
+from `792e090a1b046a25732f4444c249a77e3f0c2115`. The previously imported project was based on
+`b55b56cdb72ee91cbe9cbe6ae02102bed8d76f59` with identical tracked `remake/game` source
+between the two commits. The deployed Debug adapter's
+`5f0112c9-742a-4948-9d8a-08dfcead60fd` module ID and the held native process PID both
+matched `hello`. The run used English, Original graphics, Dummy audio and a disposable
+profile with background playback.
+
+Select the eight inputs above. Launch the normal Debug project with
+`-- --private-battle-start <controlled-start.json> --input-settings <run-settings.json>`
+using the [protected background launcher](../../tools/debug_desktop.py) and an explicit
+`SF2_DEBUG_PORT`. Issue `hello`, then `observe scene` with
+[the existing client](../../tools/debug_client.py). The first scene observation showed
+round 1, revision 5, `ally-0`, and `failure: battlefield-map-resource-unavailable` with
+no scene phase or wait token, the close-up hidden and zero scene textures. The same reply
+reported logical `hasBattleControl: true`. The adapter failure blocks its input route, so
+that Boolean alone cannot establish usable combat control. The run stopped before sending
+battle input. Forced Job cleanup signaled the root with exit code 1 and left zero active Job
+members. The native stderr was empty.
+
+GameRoot passes the eight arguments to PrivateBattleScenarioReader.
+The reader binds the close-up scene while leaving `ScenarioDefinition.Exploration` absent.
+The encounter declares a Map55 source region.
+The battlefield viewport builds that region
+from the exploration map and its visual resources before the adapter can route ordinary input.
+`SF2_PRIVATE_EXPLORATION_CONTENT` is consumed by the other launch routes. Setting it on
+`--private-battle-start` cannot supply the missing binding. The next product slice needs
+a supported controlled-start composition that supplies the compatible Map55 definition and
+visuals to this Battle34 session. After that admission, observe ordinary movement, an actual
+physical close-up with bound NAZCA background and ground, message acknowledgement, and
+the next usable battle input.
+[Host selector](../../game/src/GameRoot.cs) ·
+[Independent reader](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs) ·
+[Battlefield viewport](../../game/src/Battles/BattleMapViewport.cs)
+
+**Unknown:** the native Battle34 action, scene bindings and return to usable input after
+battlefield admission, region-crossing beyond the managed approach, before/after sequences,
+audio, and subsequent exploration. Victory, predecessor save inheritance, cold continuation
+and formal selection remain outside this observation. `scene.json` is encounter metadata.
+`battle-scenes.json` is its paired close-up resource document.
 
 ## Resource and observation plan
 
