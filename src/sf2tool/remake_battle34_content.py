@@ -1,4 +1,4 @@
-"""Mount prepared Battle34 content through the first Nazca ship visit."""
+"""Mount prepared Battle34 content, the first ship visit and its voyage resource."""
 
 import argparse
 import base64
@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 from sf2tool.h2.battle_ai import _equates
+from sf2tool.h2.battle_global_data import _integer, _label_block, _statements
 from sf2tool.paths import repo_path
 from sf2tool.remake_asset_build import (
     ACCEPTED_ROM_SHA256,
@@ -465,17 +466,22 @@ def write_candidate(output, package, catalog, programs, previous):
                 catalogBytes=len(catalog))
 
 
-def nazca_predecessor(args, base):
-    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
-                          args.canonical.resolve().parent,
-                          args.corpus.resolve().parent, args.names.resolve().parent)
-    canonical = checked_canonical(args.canonical, args.upstream)
+def read_nazca_candidate(base):
     package = read_json(relative_file(base, "world.json"))
     pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
                romSha256=ACCEPTED_ROM_SHA256)
     _require(all(package["provenance"][key] == value for key, value in pin.items())
              and package["encounters"][-1]["placement"] == "inputs/battle34/placement.json",
              "expected pinned Battle34 candidate")
+    return package, pin
+
+
+def nazca_predecessor(args, base):
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent,
+                          args.corpus.resolve().parent, args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package, pin = read_nazca_candidate(base)
     return output, canonical, package, pin
 
 
@@ -558,6 +564,63 @@ def prepare_boarding(args):
     return write_candidate(output, package, catalog, programs, previous)
 
 
+def prepared_nazca_ship(library, pin, layout):
+    records = prepared_family(library, "walking", pin)
+    record = records["special"]["data/graphics/specialsprites/nazcaship.bin"]
+    data = relative_file(library / "walking", record["tiles"]).read_bytes()
+    palette = bytes.fromhex(record["paletteWords"])
+    colors = [int.from_bytes(palette[i:i + 2], "big") for i in range(0, len(palette), 2)]
+    _require(len(data) == 162 * 32 and len(palette) == 32 and all(c & ~0xEEE == 0 for c in colors),
+             "expected prepared Nazca tiles and base palette")
+
+    table = _label_block(layout.read_text(encoding="utf-8"), "SpecialSpriteData_NazcaShip")
+    rows = _statements(table)
+    _require(len(rows) == 18 * 5, "expected eighteen Nazca sprite records")
+    # One atlas row per group. Overlapping SAT destinations still have distinct source pixels.
+    width, height = 9 * 24, 2 * 24
+    indices, parts = bytearray(width * height), []
+    for part in range(18):
+        record_rows = rows[part * 5:part * 5 + 5]
+        y, size, _, attributes, x = [_integer(row.split()[1]) for row in record_rows]
+        first = (attributes & 0x7FF) - 0xA3C0 // 32
+        _require(size == 0xA and attributes >> 11 == 0xC and first == part * 9,
+                 "expected unflipped Nazca 3x3 tiles in DMA order")
+        sx, sy = part % 9 * 24, part // 9 * 24
+        # DrawShip uses the ordinary entity sprite origin (SAT bias +128, +112).
+        parts.append(dict(x=x - 128, y=y - 112, width=24, height=24, sourceX=sx, sourceY=sy))
+        for tile in range(9):
+            offset = (first + tile) * 32
+            pixels = decode_md_4bpp_tile(data[offset:offset + 32])
+            for row in range(8):
+                start = (sy + tile % 3 * 8 + row) * width + sx + tile // 3 * 8
+                indices[start:start + 8] = pixels[row * 8:row * 8 + 8]
+    return dict(width=width, height=height, indices=base64.b64encode(indices).decode("ascii"),
+                colors=colors, parts=parts)
+
+
+def prepare_ship_resource(args):
+    base = args.ship_resource.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve())
+    package, pin = read_nazca_candidate(base)
+    world = package["world"]
+    sprites = world["presentation"]["sprites"]
+    maps = {row["id"]: row for row in world["maps"]}
+    _require("map-37" in maps and maps["map-55"]["battle"].get("outcome")
+             and all(row["sprite"] != 253 for row in sprites),
+             "ship resource requires a first-boarding candidate without sprite 253")
+    graphics = "disasm/code/common/tech/graphics/"
+    layout = graphics + "specialspritesanims.asm"
+    include_sources(package, args.upstream, [
+        layout, graphics + "specialsprites.asm",
+        "disasm/code/common/scripting/entity/entityscriptengine_1.asm",
+    ])
+    composite = prepared_nazca_ship(args.library, pin, args.upstream / layout)
+    sprites.append(dict(sprite=253, portrait=None, speech=0, composite=composite))
+    catalog = relative_file(base, "world.zh-CN.json").read_bytes()
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, [], previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "output"):
@@ -573,13 +636,18 @@ def main():
     )
     mode.add_argument("--outcome", type=Path, help="admitted Nazca approach candidate directory")
     mode.add_argument("--boarding", type=Path, help="admitted Nazca victory candidate directory")
+    mode.add_argument("--ship-resource", type=Path, help="admitted first-boarding candidate")
     parser.add_argument("--canonical", type=Path)
     parser.add_argument("--controlled-start", type=Path)
     for name in ("base", "catalog", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     approach_inputs = (args.base, args.catalog, args.corpus, args.names)
-    if args.outcome or args.boarding:
+    if args.ship_resource:
+        if any((*approach_inputs, args.canonical, args.encounter, args.controlled_start)):
+            parser.error("--ship-resource takes only --upstream, --library and --output")
+        result = prepare_ship_resource(args)
+    elif args.outcome or args.boarding:
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
