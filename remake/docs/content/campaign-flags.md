@@ -1,32 +1,18 @@
-# Campaign flags from New Game through Tristan caves
+# Campaign flags from New Game through the Red Baron opening
 
-**Standard rigor.** This is a developer lookup for the connected campaign and its alternative
-callers. It joins several state lifecycles across chapters, so the index records the scope,
-producer, consumer and evidence boundary together. The [private campaign selection](../../content/private/pre-voyage-opening.json)
-defines the base map defaults, admitted setup variants, event and Search selections and Battles01–26.
-The bounded [Battle27](../../../src/sf2tool/remake_battle27_content.py) and
-[Battle28](../../../src/sf2tool/remake_battle28_content.py) and
-[Tristan](../../../src/sf2tool/remake_tristan_content.py) producers extend that base.
-The [feature trace](../capability-status.md#campaign-feature-trace) and [campaign agreement](../application/remaining-campaign-risk-baseline.md)
-define playable acceptance. The selected endpoint includes Battle27 victory, Map74 Mithril,
-Battle28, F530-clear Tristan and the Map35 cave-side shrine stops. The index includes optional and refusal branches, retained
-unavailable callers and later guards read at that boundary. Later chapters, debug routes and the
-full game-wide flag space are outside the inventory. Older chapter observations retain their
-individual start and end conditions.
+**Standard rigor.** This index follows important state from its writer to the next chapter that
+reads it. It covers the connected route, named optional branches and guards at the edge of
+accepted implementation. The original columns trace the pinned US baseline. The remake evidence
+names the observed caller and start conditions.
 
-The accepted [Battle27/Map74 predecessor](../application/battle27-tristan-approach.md#current-implementation-and-candidate-verification)
-extends controlled/native verification through victory, Mithril and the west bridge approach.
-The retained [Battle28 pair](../application/battle28-bridge.md#formal-selected-pair)
-adds Map47. F428 admits28 and clears on victory; F478 suppresses repeated before; F528 gates the
-neutral and first-only after. First victory preserves the scripted visit, completed victory rebuilds,
-and incomplete loss/paid escape does not set528. Native09 confirms actual71 start/Playing/finished
-and scene return to field control. Ordinary cold Continue and the east exit reach the doorstep;
-the selected [Tristan successor](../application/tristan-first-visit-and-caves.md#formal-selected-pair)
-adds F530-clear Map15 and Map35. F177/F178/F203 gate the three chest receipts; church Record
-sets F399 and the Tristan refuge. CURRENT preserves the changed visit. Both cave-side shrine
-stops retain flags and return control with F429 clear or set; they do not mount Map0 or start
-Battle29. F530-set town/Skreech and later story guards remain outside this selected endpoint.
-
+The [selected gameplay and Chinese catalog](../application/battle31-pacalon-return.md#formal-selected-pair)
+reach the rain-state Pacalon return after Battle31. Accepted private chapters continue through
+Jaro's conversion, Moun's restoration, the Sky Orb voyage, the Dojo, Roft and the Prism Flowers.
+The [late-campaign table](campaign-flags-late-campaign.md) ends at Battle37's Map77 admission
+and opening. The [feature trace](../capability-status.md#campaign-feature-trace) identifies which
+segments have native observations. Natural continuous play across the chapters is **Unknown**.
+The [base selection](../../content/private/pre-voyage-opening.json) and the linked chapter
+producers define the inputs for each segment.
 
 ## Look up a chapter or number
 
@@ -40,14 +26,19 @@ identifies a source-supported interpretation without independent reproduction at
 
 | Decimal ID or range | Lookup |
 | --- | --- |
-| F0–29, F32–61 | [Joined and active families](#joined-active-and-following). F22 also selects [late Creed](campaign-flags-creed.md#creed-choices-and-departure) and affects [Pacalon Castle](campaign-flags-north.md#ketto-and-pacalon). |
+| F0–29, F32–61 | [Joined and active families](#joined-active-and-following). For F20–26, see the [late recruits and followers](campaign-flags-late-campaign.md). F22 also selects [late Creed](campaign-flags-creed.md#creed-choices-and-departure) and affects [Pacalon Castle](campaign-flags-north.md#ketto-and-pacalon). |
 | F64–77, F82–84 | [Transport and followers](#joined-active-and-following). See chapter rows for the writers. |
 | F78–80, F88–105, F399 | [System and battle-local controls](#system-and-battle-local-controls). |
-| F128–132, F134–168, F170–176, F188, F196–197, F200–202, F205–217, F220–221 | [Placement receipts](#pickup-receipts-and-custody). The table lists individual covered IDs and identifies later or unavailable placements. |
-| F256–383 | [Visit latches](#visit-latches-and-map-entry), with chapter-local uses on each page. |
+| F128–132, F134–191, F196–197, F200–217, F220–221 | [Placement receipts](#pickup-receipts-and-custody). The table lists individual covered IDs and identifies later or unavailable placements. |
+| F256–383 | [Visit latches](#visit-latches-and-map-entry), including distinct [ship](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo) and [Roft](campaign-flags-late-campaign.md#roft-and-the-galam-road) uses. |
 | F384–385, F600–605, F607–612, F620–624, F640, F650, F660–664, F700, F940 | [Grans opening, Galam and the voyage](campaign-flags-grans.md). |
 | F401–426, F451–476, F501–526 | [Battle admission, introduction and completion](#battle-admission-introduction-and-completion). Find unlock producers in [Grans 01–07](campaign-flags-grans.md), [Parmecia 08–18](campaign-flags-parmecia.md), [Creed route 19–23](campaign-flags-creed.md) and [north 24–26](campaign-flags-north.md). F470 has an additional field writer. |
-| F427–431, F438–439, F527, F530–531, F537–539, F543, F982, F999 | [Guards for later routes](#later-guards-at-the-boundary). F811 also occurs at the [Pacalon frontier](campaign-flags-north.md#ketto-and-pacalon). |
+| F169, F177–178, F203, F427–428, F477–478, F527–528 | [Battle27, the bridge and Tristan](#battle27-lifetime). |
+| F429–431, F479–481, F529–531, F724, F801, F811, F820, F840–841 | [Mitula, rain-state returns and the Pacalon offer](campaign-flags-late-campaign.md#mitula-and-the-rain-return). |
+| F386, F432–433, F482–483, F532–533, F830–836 | [Jaro, Frayja and the restored Moun population](campaign-flags-late-campaign.md#jaro-and-moun). |
+| F434, F484, F534, F836, F999, F436/F440/F442/F443 | [Sky Orb, crash writes and Dojo](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). |
+| F435–437, F485–487, F535–537, F910–911, F921 | [Roft, Zynk and the Battle36/37 scans](campaign-flags-late-campaign.md#roft-and-the-galam-road). |
+| F438–439, F538–539, F543, F982 | [Later guards](#later-guards-at-the-boundary). |
 | F701–703, F705–709, F710–724, F725–732, F798–799 | [New Granseal, eastern Parmecia, the raft and Taros](campaign-flags-parmecia.md). F701/F702 have later consumers on the [north page](campaign-flags-north.md#new-granseal-and-the-north-road). |
 | F751, F762, F774, F776–781, F783–787 | [Caravan, Elric and Creed](campaign-flags-creed.md). F762 and F785 also have [mine consumers](campaign-flags-north.md#mine-and-cannon). |
 | F750, F759–761, F800, F802–806, F810–811 | [Mine return, North Cliff, Ketto and Pacalon](campaign-flags-north.md). F802 is first written at [Creed](campaign-flags-creed.md#creed-choices-and-departure). |
@@ -127,7 +118,7 @@ entry rule above. A cold-save witness applies to the named scene, path and suppo
 | F64 raft, F65 Caravan | Polca's mayor sets F64 with the first berth. The Taros victory scene grants F65. F64 admits raft declaration at matching berth, influences certain retreat resets and guards field Wing. F65 controls overworld Caravan and related placement/narrative consumers. Ownership, vehicle location, walking/riding mode and physical actor/control are separate. Both ownership flags survive ordinary fresh entry. | [Raft](../application/polca-first-raft.md), [Caravan](../application/caravan-travel.md) and [Item/Depot/Relief](../application/caravan-services-design.md) bind separate state. Save/Continue preserves both ownership and admitted berth/depot data. An older battle payload can explicitly lack a berth while retaining F64. |
 | F66 Sarah/Chester, F67 Peter, F68 Oddler, F69 Fairy, F70 later Astral | These select follower rows on fresh population. F66 covers two rows and is cleared by Jaha's zone caller. F67 starts after Peter's audience. Polca sets F68. Creed's departure sets F69, then clears F68. Mine recovery clears F69. The New Granseal return sets F805, then F70. B can be rebound by multiple selected rows. Physical follow instructions can precede the flag writes or survive changes to them on a current visit. | [Source follower iteration](../../../docs/research/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md), [Creed scene restore](../application/creed-recruitment.md#persistence-and-continuation) and [Astral current/fresh return](../application/new-granseal-return.md#current-fresh-and-cold-state). |
 | F72 Kazin, F73 Slade, F74 Astral/King/Minister, F75 Luke, F77 old man, F83 King/Minister, F84 Rohde | The earlier temporary role can exist with membership clear. House clears F72 after joining Kazin. Battle05 after clears F73 after joining Slade. Battle07 intro clears F83. First after installs the royal train with F74. Captain clears F74. Polca's departure clears F75 before Luke's separate field join. Shrine after clears F77. Hassan's choice sets F84. Taros clears it. North Cliff later joins Rohde. Several roles share logical aliases. | [Grans writers](campaign-flags-grans.md), [Parmecia writers](campaign-flags-parmecia.md) and [cliff join](campaign-flags-north.md#north-cliff-and-north-cave). Actual actors and relationships use the loaded scene. The save owner validates which scene can be reconstructed from flags and which requires its recorded state. |
-| F71 Lemon, F76 Zynk, F82 Frayja | Shared population table has rows for these later followers. F82 can affect Pacalon Castle under supplied flags. F22/F54 are Frayja's membership and active flags. Normal first Pacalon has no F82-producing scene. | Original [follower table](../../../docs/research/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md) and [later Pacalon return](../../../docs/research/chapters/northern-travel-mitula/pacalon-return-frayja-and-battle31-admission.md). Later natural producers and journeys remain outside the connected remake boundary. |
+| F71 Lemon, F76 Zynk, F82 Frayja | The [shared population table](../../../docs/research/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md) allocates later followers. The Pacalon castle offer sets F82 before Frayja joins at Moun. Zynk follows under F76 from Moun until his Roft join. The two formal joins use F22/F54 and F26/F58 respectively. | [Offer and Moun opening](campaign-flags-late-campaign.md#jaro-and-moun) · [Roft's two recruitment paths](campaign-flags-late-campaign.md#roft-and-the-galam-road). Lemon's later story remains outside accepted Battle37 entry. |
 
 ## Battle admission, introduction and completion
 
@@ -138,7 +129,7 @@ and [common loop](../../../docs/research/battle/battle-loop.md#top-level-battle-
 binds the three IDs, [BattleEntry](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs)
 selects a matching route, and [BattleOutcome](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs)
 and [SF2 return policy](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OutcomeReturnPolicy.cs)
-own the result.
+own the result. For Battles27–37, consult the chapter rows below and the [late-campaign table](campaign-flags-late-campaign.md) for ordered scans, completed admission, fixed refuges and first-only scenes.
 
 | Decimal family | Write → read and return |
 | --- | --- |
@@ -174,7 +165,9 @@ The working tile and reachable approach determine whether an admitted placement 
 | F157–159, F202, F214, F221 | Source Map23 Fairy Powder, Secret Book, Mithril and Vigor Ball are F157, F158, F202 and F221. Map51 Healing Drop F159 and Map67 Mithril F214 are known rows. Ordinary Search obtained all five Map23/51 receipts. Map67 is selected and its ordinary F214 grant remains **Unknown** here. [Search routes](../application/campaign-field-search.md#hassan-the-shrines-elven-village-and-harpy-pond) [Village research](../../../docs/research/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md) · [Current selection](../../content/private/pre-voyage-opening.json). |
 | F160–167, F212 | Fairy Cave F160–163 grants in source order are Angel Wing, Brave Apple, Medical Herb and Mithril. Creed F164–167 are Healing Rain, Antidote, Medical Herb and Running Ring. Ordinary first-visit Search set F164. It survived Kazin's Battle22 Use and cold Continue. [Rain receipt and consumption](../domain/recovery-items-design.md#ordinary-input-observations). Desktop F212 is the Cotton Balloon receipt and exit guard input. Own-tile Use requires actual custody, and Floor World transfer removes an item. F212 persists. [Cave observation](../application/fairy-cave.md) · [Creed inventory](../application/creed-restoration.md#reachable-interactions-and-remaining-boundary) · [Balloon](../application/cotton-balloon-floor-world.md). |
 | F170–176 | Ketto F170 Bright Honey/F171 Healing Water. Pacalon town F172 Cheerful Bread/F173 Medical Herb. Castle F174 Fairy Powder/F175 Pegasus Wing/F176 Mithril chest. F175 and the held Wing survived the ordinary HERO rite in both parties. [Class and custody](../application/church-promotion-design.md#playable-hero-and-reproduction). Ordinary collection and cold receipts are observed at the named saves. [Ketto](../application/ketto-town.md#search-and-departure) · [Pacalon](../application/pacalon-first-visit.md#church-and-continue). |
-| F215–216 | F215 is the Right of Hope chest receipt and F216 the Life Ring chest receipt at the Fairy Woods trial map. Both remain outside the connected remake. Use the [trial owner](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md) for their specific consumers. |
+| F169, F177–179, F203 | Map74 Mithril F169 and Map35 chests F177/F178/F203 have pickup observations. At Map0 the F179 Shining Ball binding has no ordinary walking approach from the examined arrivals. [Map74](../application/battle27-tristan-approach.md) · [Tristan](../application/tristan-first-visit-and-caves.md) · [Map0 geometry](../application/battle29-mitula-exterior.md#admission-population-and-bounded-routes). |
+| F180–187, F189–191, F204 | Shrine chests F180–182/F204, underground Moun loose pickups F183–184, ship chest F185, Dojo pickups F186/F187/F189 and Roft chests F190–191. Each receipt gates its placement. The Sky Orb award and Golem Arm story latch use separate callers. Ordinary ship chest acquisition remains **Unknown**. [Shrine](../application/battle30-mitula-shrine.md#lore-search-taya-and-membership) · [Moun](../application/battle33-moun-restoration.md#mouns-reachable-exploration-contract) · [Ship](../application/battle34-nazca-voyage.md#state-and-return-contract) · [Dojo](../application/battle34-nazca-voyage.md#dojo-refuge-and-sheela-recruitment) · [Roft](../application/battle35-roft-return.md#roft-on-foot). |
+| F215–216 | F215 is the Right of Hope chest receipt and F216 the Life Ring chest receipt at the Fairy Woods trial map. The selected untimed trial has bounded invitation, battle and return evidence. Acquisition of these chests is outside that evidence. [Original placements](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md) · [Remake trial](../application/fairy-woods.md). |
 | Separate battle drop once bits | The four-byte source drop bank is separate from GAME_FLAGS. For example Battle26's Black Ring bit 10 and Luke's joined F10 coexist independently. Leader cleanup without the carrier's ordinary death gives no ring. An eligible full-pack drop can go to Deals. The once bit suppresses another receipt. Battle save and return carry once bits and Deals independently. [Original Black Ring](../../../docs/research/chapters/northern-travel-mitula/battle26-outcomes-and-higins-recruitment.md#the-independent-black-ring-drop) · [Remake custody](../application/session-and-programs.md#battle-item-custody-and-receipt-playback) · [Battle26 observation](../application/battle26-higins.md#retreat-defeat-and-victory). |
 
 ## System and battle-local controls
@@ -192,17 +185,24 @@ The working tile and reachable approach determine whether an admitted placement 
 
 ### Battle27 lifetime
 
-**Confirmed in the accepted pair:** ordinary Map74 zone entry with F527 clear writes F427 and
-F428–430; Battle27 sets F477 before the three-line start. Normal and fast delivery resume the
-same initialized battle without replaying admission. Ordinary leader-kill victory clears F427,
-sets F527 and retains F477/F428–430. Mithril Search writes F169 only on receipt. Current field
-Save/Continue retains these flags at (49,31). The next eastward request remains an unavailable
-Map47 frontier; no F428 bypass is implemented. Managed EGRESS, Wing and defeat retain F427/F477
-without setting F527. F811/F532's later Battle32 caller remains unavailable. Source and actual
-consumer boundaries are recorded in the [chapter owner](../application/battle27-tristan-approach.md#story-presentation-outcomes-and-save).
+On Map74 the F527-clear zone arms Battle27 (F427) and the next three encounters (F428–430).
+F477 latches the Battle27 intro. Victory clears F427 and sets F527, leaving the other unlocks
+armed. Paid retreat or defeat before completion preserves the retry. F169 records the separate
+Mithril pickup. The original zone has a second branch once F527 is held, used later for
+[Battle32 admission](campaign-flags-late-campaign.md#jaro-and-moun).
+[Map74 zone](../../../docs/research/chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md) ·
+[Verified Battle27 and Map74](../application/battle27-tristan-approach.md#story-presentation-outcomes-and-save)
 
-| ID | Scope |
+Either bridge entrance with F428 armed can admit Battle28 on Map47. F478 controls the Battle28
+intro and F528 controls the neutral actor and first-only after scene. First victory preserves
+the scripted visit, clears F428 and sets F528. The ordinary east exit and Tristan visit lead
+to F530-clear town, the F177/F178/F203 cave chests and both Map35 shrine entrances. The later
+Map0 scan reads F429. [Original bridge and outcomes](../../../docs/research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md) ·
+[Battle28](../application/battle28-bridge.md#formal-selected-pair) ·
+[Tristan](../application/tristan-first-visit-and-caves.md#formal-selected-pair) ·
+[Mitula admission](campaign-flags-late-campaign.md#mitula-and-the-rain-return)
+
+| ID | Later use on an earlier map |
 | --- | --- |
-| F438/F439, F537–539 | Map66’s Y9/10 callback uses F537 set and F538 clear to arm F438. Its Y28 callback uses F538 set and F539 clear to arm F439. These are original alternate branches, excluded from the connected package. [Map66 conditions and consequences](../../../docs/research/chapters/grans-opening/battle02-to-battle03-content-route.md). |
-| F530, F431/F531, F427–430/F527, F811 | F530 selects the rainy Pacalon variants and Map71→78. F431 arms the Battle31 boundary and F531 is its independent completion flag. Battle27 has the selected coverage above; F811's later branch remains closed. [Pacalon boundary details](campaign-flags-north.md#ketto-and-pacalon). |
-| F543, F982, F999 | Later selector inputs on the early maps. F543 can override Grans setup rows and F982 can reset the castle route to baseline. F999 can substitute Map59 for Map58 and gates later layout copies. The campaign evidence assumes the applicable late inputs clear. It supplies no accepted early producer. [Castle selectors](../../../docs/research/chapters/grans-opening/battle01-to-battle02-content-route.md) · [Map58 return](../../../docs/research/chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md). |
+| F438/F439, F537–539 | Map66's Y9/10 callback uses F537 set and F538 clear to arm F438. Its Y28 callback uses F538 set and F539 clear to arm F439. These are original alternate branches. Accepted Red Baron entry ends before the first victory write to F537. [Map66 conditions](../../../docs/research/chapters/grans-opening/battle02-to-battle03-content-route.md) · [Battle37 boundary](../application/battle37-red-baron.md). |
+| F543, F982, F999 | F543 can override Grans setup rows and F982 can reset the castle route. F999 can substitute Map59 for Map58. Its accepted later writer and crash-site layout consumers are in the [Nazca table](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). The opening observations use the earlier state. [Castle selectors](../../../docs/research/chapters/grans-opening/battle01-to-battle02-content-route.md) · [Map58 return](../../../docs/research/chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md). |
