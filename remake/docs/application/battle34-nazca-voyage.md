@@ -20,7 +20,8 @@ native/display observations do not block an independent Nazca mechanism or contr
 check. Actual chapter composition requires compatible inputs, not a naturally produced Moun save.
 
 The private managed chapter currently reaches the [first ship visit and ordinary return](#first-nazca-ship-visit-and-ordinary-return).
-The next ship capability is the Sky Orb's cockpit Item Use callback.
+The [prepared sprite 253](#prepared-nazca-ship-for-voyage-content) is available to voyage
+content. The next player-facing ship capability is the Sky Orb's cockpit Item Use callback.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -667,8 +668,8 @@ This confirms finite composite draw/state, indexed palette progression, scene re
 usable ordinary return through the actual adapter. It does not prove every pixel, physical
 focus/key-down/up, hardware frame/DMA timing, natural Quit, original253/251 resource bindings,
 Battle34 transport/scene admission, Orb, save inheritance, or the complete voyage/crash.
-Those remain **Unknown** or subsequent C1/C2 work; this self-authored input is not a substitute
-for the missing real chapter resources or a formal selection change.
+The [prepared resource check](#prepared-nazca-ship-for-voyage-content) below covers the
+original sprite 253 binding in the managed consumer. Native display of that resource is **Unknown**.
 
 Current ownership: `Game/Exploration/NazcaShipProjection.cs` and the presentation's main,
 Sprites and Palette partials; Application scenario definitions and existing ProgramRunner,
@@ -695,7 +696,7 @@ Small tests cover declaration/reset, live layer wrap, group offsets/parity, pale
 and restore across a scene-map boundary, and normal actor projection remaining intact. Native
 risk is non-square composite projection, palette change, camera-follow and eventual wait completion;
 observe actual resources/state/input/errors, not screenshots. Mechanism acceptance can use
-authored synthetic tiles; original private resource binding remains C2. Any necessary real asset
+authored synthetic tiles. The private sprite 253 binding is recorded below. Any further real asset
 preparation must get an explicit bounded implementation budget, not inherit permission from A.
 
 ### M4 — both ship visits retain fixed crew identity and ordinary Talk
@@ -1160,6 +1161,55 @@ Search, the voyage and crash scenes, the F999 setup, the later Map55 calls
 (`cs_5E320` and `cs_5E346`), and Dojo. **Unknown** for this visit are the
 remaining crew/state variants in actual play, native presentation, natural
 campaign inheritance and save continuity.
+
+### Prepared Nazca ship for voyage content
+
+**Confirmed.** The first-boarding candidate can supply the ship's hull and shadow to a
+sprite 253 scene declaration. The prepared library at `bae351a75fe36d1675877ef6af36e4b0ba6cc317`
+provides `walking/index.json` under `runtime/retail-v1`. Its `records.special` entry for
+`data/graphics/specialsprites/nazcaship.bin` selects `nazcaship.4bpp` (5,184 bytes)
+and the 16 big-endian base palette words. The cockpit script's palette targets belong to
+the scene instructions.
+
+At the pinned SF2DISASM commit above, `specialSprite_Exploration` in
+`code/common/tech/graphics/specialsprites.asm` loads the tile data at VRAM $A3C0.
+In the adjacent `specialspritesanims.asm`, record *i* of `SpecialSpriteData_NazcaShip`
+(zero-based) starts at tile $51E + 9×*i*. Size $A selects three columns of three tiles
+each, numbered down the column. The two groups of nine occupy separate 216×24 pixel
+rows of an indexed atlas. Each record keeps its source rectangle, including the two
+right-column parts per group with the same destination. `VInt_UpdateSprites` in
+`code/common/scripting/entity/entityscriptengine_1.asm` uses (+128,+112) for the ordinary
+sprite origin. Relative to the same origin in `DrawShip`, each part therefore uses
+the table's (X−128,Y−112) in source pixels, before layer, camera and display scale.
+
+From the configured worktree, set `$boardingCandidate` to the
+[first-visit candidate](#first-nazca-ship-visit-and-ordinary-return), `$upstream` to the
+pinned SF2DISASM checkout and `$output` to a fresh candidate directory under `local/`.
+
+```powershell
+$library = Join-Path $env:SF2_PRODUCT_ASSET_ROOT 'runtime/retail-v1'
+python -m sf2tool.remake_battle34_content --ship-resource $boardingCandidate `
+    --upstream $upstream --library $library --output $output
+```
+
+Direct comparison against the boarding input found a single new sprite in the world
+document. Its existing provenance already covered all three source files. All 209 other
+files matched byte for byte, including the paired catalog. The candidate totals
+449,625,841 bytes. Its 103,414,814-byte world grew by 15,150 bytes. To check the atlas,
+read each part's rectangle at `sourceX,sourceY` and compare each 8×8 cell (column *c*,
+row *r*) with `decode_md_4bpp_tile` on prepared tile
+`(recordTile - 0x51E) + 3*c + r`. All 162 tiles (10,368 indices), the 18 source
+positions and the 16 base words matched.
+
+Select the output's `world.json`, `opening-inputs` and `main-scenes.json` for the locked
+Release engine filter `FullyQualifiedName~NazcaPreparedShipTests`. The test adds one
+controlled scene caller in memory to the field content admitted by `OpeningNewGameReader`.
+GameSession acknowledged the declared ship in slot 47. At layer 24, the hull shifted up
+and the shadow left. The shadow was visible only on odd service parity. Transparent
+slot 0 and opaque shadow slot 8 shared a black base word and responded independently to
+the controlled palette change. A scene load of Map75 retained the ship and live bank.
+Ordinary Map55 rebuild released both, then a South step moved the player from (7,7) to
+(7,8). Natural cockpit activation, voyage, shootdown and post-crash return remain planned.
 
 ## Resource and observation plan
 
