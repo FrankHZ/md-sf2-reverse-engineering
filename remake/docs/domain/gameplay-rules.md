@@ -882,8 +882,10 @@ With normal initialization, the laser reads each enemy's declared priority nibbl
 `BattleInitializationRules`. Ordinary occupants can carry the primary (OR 1) or secondary (OR 3)
 activation written by `BattleActivationRules`. Neutral bit 3 still excludes an occupant. The laser
 preserves these words through decision and damage. The authored encounter without initialization
-continues to start with word 0. Original non-SWARM AI also clears the shared region-tested mask
-before dispatch. The finite laser decision leaves that mask in place. [Activation and first-turn dispatch](../../../docs/research/chapters/moun-nazca-grans/battle36-activation-and-first-turn-dispatch.md#the-later-ai-reset-is-a-different-boundary)
+continues to start with word 0. Before an initialized flower checks its ray, it clears the shared
+region-tested mask and preserves all triggered region flags. After either Stay or a shot, the
+next round can check the allies' current positions and activate a previously missed region.
+[Activation and first-turn dispatch](../../../docs/research/chapters/moun-nazca-grans/battle36-activation-and-first-turn-dispatch.md#the-later-ai-reset-is-a-different-boundary)
 
 Each ordinary target receives base16 minus two main-stream `RNG(3)` results, with minimum1 before
 HP clamp. The same range is used twice and the stream continues in sorted order; thinking RNG is
@@ -902,7 +904,9 @@ before death publication. Ordinary physical and healing validators keep their ow
 
 `PrismLaserInitializationTests` uses an authored encounter and a fresh controlled battle start.
 Movement onto and off the ray exercises automatic turns, ordered HP writes, acknowledgement and
-return to player input with initialized priorities and regional activation. To reproduce from
+return to player input with initialized priorities and regional activation. With the flower as the
+only AI that clears the mask, both decisions let the next round activate a newly entered region
+while an earlier flag stays set after the player leaves it. To reproduce from
 `remake/` after locked restore, run
 `& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore --filter FullyQualifiedName~PrismLaserInitializationTests`
 with the [configured SDK](../development-and-verification.md#locked-net-workflow). Private Battle36

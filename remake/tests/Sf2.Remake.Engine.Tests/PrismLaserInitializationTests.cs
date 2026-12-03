@@ -70,6 +70,44 @@ public sealed class PrismLaserInitializationTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FlowerTurnReopensRegionChecksAfterPlayerEntersAPreviouslyMissedRegion(bool fires)
+    {
+        var document = Encounter(1, 15, 0x2000);
+        var encounter = document["encounters"]![0]!;
+        encounter["initialization"]!["regions"]!.AsArray().Add(JsonNode.Parse("""
+            {"id":1,"vertices":[{"x":4,"y":4},{"x":3,"y":4},{"x":4,"y":3}]}
+            """));
+        encounter["prismLaser"]!["combatants"]![2]!["direction"] = fires ? 0 : 2;
+        encounter["placements"]![3]!["y"] = 3; // The sentry only stays and survives either ray.
+        var session = FreshBattle(document);
+        var opening = session.Current.Battle;
+        Assert.Equal(3, opening.Regions!.Tested);
+        Assert.True(opening.Regions.Flags[0]);
+        Assert.False(opening.Regions.Flags[1]);
+        Assert.Equal<ushort?>(0x2000, opening.GetActor(Sentry).ActivationWord);
+
+        FinishMovement(session, Accept(session, new Move(ExplorationDirection.North)));
+        Stay(session);
+        var turn = Stay(session);
+        Assert.Equal(fires, session.Current.BattleScene?.Laser is not null);
+        var finished = FinishBattleScenes(session, turn);
+
+        var next = session.Current.Battle;
+        Assert.Equal(2, next.Round);
+        Assert.True(next.Regions!.Flags[1]);
+        Assert.True(next.Regions.Flags[0]);
+        Assert.Equal<ushort?>(0x2001, next.GetActor(Sentry).ActivationWord);
+        var reset = Assert.Single(finished.Observations, e => e.Kind == "regions-tested-cleared");
+        Assert.Equal(Flower, reset.Actor);
+        Assert.Equal(3, reset.Before);
+        Assert.Equal(0, reset.After);
+        Assert.Equal(Leader, session.Current.Selection!.Actor);
+        FinishMovement(session, Accept(session, new Move(ExplorationDirection.South)));
+    }
+
+    [Theory]
     [InlineData("primaryRegion", 0)]
     [InlineData("secondaryRegion", 0)]
     [InlineData("commandset", 15)]

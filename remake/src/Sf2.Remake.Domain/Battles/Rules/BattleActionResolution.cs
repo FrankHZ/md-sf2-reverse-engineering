@@ -45,12 +45,19 @@ internal sealed record BattleAutomaticAction(EngineBattleState Battle, IReadOnly
             ChosenAction is { } sword && TarosEffectiveness.IsSwordUse(actor, sword) && Target is not null && !QueueOnly ||
             ChosenAction is { Kind: BattleActionKind.AttackSpell or BattleActionKind.Healing or BattleActionKind.SupportSpell, Spell: not null, ItemSlot: null } &&
                 Target is not null && !QueueOnly);
-        if (ChosenAction?.Kind == BattleActionKind.PrismLaser)
+        bool firesLaser = ChosenAction?.Kind == BattleActionKind.PrismLaser;
+        bool initializedFlowerStay = ChosenAction is null && Target is null &&
+            actor.Deployment.Initialization is not null && actor.AiStrategy?.Value == "prism-laser";
+        if (firesLaser || initializedFlowerStay)
         {
-            PrismLaser.RequireActor(before, actorRef);
-            Require(Target is not null && Path.Count == 1 && Destination == actor.Position && !QueueOnly &&
-                ReferenceEquals(Battle, before) && Effects.Count == 0 &&
+            Require(firesLaser == Target.HasValue && Path.Count == 1 && Destination == actor.Position && !QueueOnly &&
                 PrismLaser.Targets(before, actorRef, alliesOnly: true).FirstOrDefault()?.Actor == Target);
+            if (actor.Deployment.Initialization is null)
+                Require(ReferenceEquals(Battle, before) && Effects.Count == 0);
+            else
+                Require(before.Regions is { } prior && Battle.Regions?.Tested == 0 &&
+                    Battle.Actors.SequenceEqual(before.Actors) && Effects is [var cleared] &&
+                    cleared == new BattleEffect("regions-tested-cleared", actorRef, prior.Tested, 0));
         }
         Require(ReferenceEquals(Battle.Definition, before.Definition) &&
             Battle.Round == before.Round && Battle.Cursor == before.Cursor && Battle.Gold == before.Gold &&

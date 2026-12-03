@@ -48,8 +48,15 @@ internal sealed class PrismLaserDecision : IBattleDecisionRule
     public BattleAutomaticAction Decide(EngineBattleState battle, ActorRef actor, IPhysicalActionRule physical)
     {
         var flower = PrismLaser.RequireActor(battle, actor);
+        IReadOnlyList<BattleEffect> effects = [];
+        if (flower.Deployment.Initialization is not null)
+        {
+            var regions = battle.Regions ?? throw new BattleRuleException("prism-actor-state", "battle.regions", true);
+            battle = battle.With(regions: new(regions.Flags, 0));
+            effects = [new("regions-tested-cleared", actor, regions.Tested, 0)];
+        }
         var focus = PrismLaser.Targets(battle, actor, alliesOnly: true).FirstOrDefault();
-        return new(battle, [], flower.Position!, [flower.Position!], focus?.Actor,
+        return new(battle, effects, flower.Position!, [flower.Position!], focus?.Actor,
             ChosenAction: focus is null ? null : new(BattleActionKind.PrismLaser));
     }
 }
