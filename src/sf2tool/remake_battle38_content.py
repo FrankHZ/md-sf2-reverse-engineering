@@ -1,4 +1,4 @@
-"""Prepare the Geshp encounter and its southern approach from the western Galam road."""
+"""Prepare the Geshp encounter and its southern road, aftermath and field return."""
 
 import argparse
 import json
@@ -13,13 +13,14 @@ from sf2tool.remake_asset_build import (
     ACCEPTED_UPSTREAM_COMMIT,
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
-from sf2tool.remake_battle33_content import encoded, mount_scene
+from sf2tool.remake_battle33_content import encoded, mount_scene, prepared_family
 from sf2tool.remake_battle34_content import (
     copy_candidate,
     extend_catalog,
     fresh_output,
     include_approach_programs,
     prepare_battlefield,
+    prepared_map_indices,
     write_candidate,
 )
 from sf2tool.remake_battle35_content import mount_actors
@@ -68,6 +69,21 @@ def prepare(args):
                 battlefield=field)
 
 
+def southern_road_routes(upstream, canonical, *, outcome=False):
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[77, 66], battles=[38], eventMaps=[], searchMaps=[],
+                     unavailableBattles=[], unavailablePrograms=[],
+                     outcomeBattles=[38] if outcome else [])
+    if outcome:
+        selection.update(outcomeEgressMap={"38": 38}, paidRetreatBattles=[38])
+    compiler = map_compiler(canonical, upstream, selection, [])
+    compiler.register_file("disasm/data/battles/entries/battle38/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    if outcome:
+        compiler.register_file("disasm/data/battles/entries/battle38/cs_afterbattle.asm")
+    return compiler, selection, compile_routes(compiler, selection, upstream)
+
+
 def open_southern_road(upstream, canonical, world, field):
     maps = {row["id"]: row for row in world["maps"]}
     west, south = maps["map-77"], maps["map-66"]
@@ -78,13 +94,7 @@ def open_southern_road(upstream, canonical, world, field):
              == ["battle-2", "battle-3", "battle-4", "battle-6"],
              "expected Battle37 return and original Map66 battle scan")
 
-    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
-    selection.update(maps=[77, 66], battles=[38], eventMaps=[], searchMaps=[],
-                     unavailableBattles=[], unavailablePrograms=[], outcomeBattles=[])
-    compiler = map_compiler(canonical, upstream, selection, [])
-    compiler.register_file("disasm/data/battles/entries/battle38/cs_beforebattle.asm")
-    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
-    routes = compile_routes(compiler, selection, upstream)
+    compiler, selection, routes = southern_road_routes(upstream, canonical)
     north_rows, south_rows = compile_maps(compiler, canonical, selection, routes)
     _require(open_warps(west, north_rows, "map-66") == 1, "expected Map77 south scroll")
     # Map66's earlier flag-switched exit occupies two runtime rows. The frontier
@@ -152,6 +162,50 @@ def prepare_entry(args):
     return write_candidate(output, package, catalog, programs, previous) | {"battle": 38}
 
 
+def prepare_outcome(args):
+    base = args.outcome.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent, args.corpus.resolve().parent,
+                          args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = {key: package["provenance"][key] for key in ("repository", "commit", "romSha256")}
+    _require(pin["repository"] == ACCEPTED_UPSTREAM_REPOSITORY
+             and pin["commit"] == canonical["upstream"]["commit"]
+             and pin["romSha256"] == canonical["romSha256"]
+             and package["encounters"][-1]["placement"] == "inputs/battle38/placement.json",
+             "expected pinned Battle38 world-entry candidate")
+    world = package["world"]
+    (field,) = [row for row in world["maps"] if row["id"] == "map-66"]
+    compiler, _, routes = southern_road_routes(args.upstream, canonical, outcome=True)
+    (route,) = routes[66]
+    (entry,) = [row for row in field["battles"] if row["encounter"] == route["encounter"]]
+    outcome = route.pop("outcome")
+    _require(entry == route, "expected unchanged Battle38 entry without outcome")
+    entry["outcome"] = outcome
+    programs = include_approach_programs(compiler, world, [outcome], set())
+    sprites = {actor["sprite"] for program in programs for op in program["instructions"]
+               if op["op"] == "scene-entities" for actor in op["entities"]}
+    # tintMap and flickerOnce use the prepared indexed terrain and palette for Map66.
+    maps = prepared_family(args.library, "maps", pin)
+    terrain = next(row for row in maps["maps"] if row["id"] == 66)
+    visual = next(row for row in world["presentation"]["maps"] if row["map"] == field["id"])
+    visual["scenePalette"] = prepared_map_indices(
+        args.library / "maps", terrain["tilesets"], maps["palettes"][str(terrain["palette"])]
+    )
+    # Geshp swaps sprites during the ring attack and the eas_Die action.
+    sprites.update(compiler.number(name) for name in ("MAPSPRITE_OBJECT3", "MAPSPRITE_EFFECT1"))
+    mount_actors(args.library, world, sprites, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3012, 3029), {("name.ally", 0)}))
+    _require(len(catalog) <= 512 * 1024, "Battle38 catalog reader budget")
+    previous = copy_candidate(base, output)
+    receipt = write_candidate(output, package, catalog, programs, previous,
+                              growth_budget=2 * 1024**2)
+    return receipt | {"battle": 38}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "canonical", "output"):
@@ -159,6 +213,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--rom", type=Path, help="prepare the standalone encounter")
     mode.add_argument("--world-entry", type=Path, help="mount the retained standalone encounter")
+    mode.add_argument("--outcome", type=Path, help="extend the retained world-entry candidate")
     for name in ("donor", "controlled-start", "base", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
@@ -168,6 +223,10 @@ if __name__ == "__main__":
         if not all(entry_inputs) or any(standalone_inputs):
             parser.error("--world-entry requires --base, --corpus and --names")
         result = prepare_entry(args)
+    elif args.outcome:
+        if not args.corpus or not args.names or any((*standalone_inputs, args.base)):
+            parser.error("--outcome requires --corpus and --names")
+        result = prepare_outcome(args)
     else:
         if not all(standalone_inputs) or any(entry_inputs):
             parser.error("--rom requires --donor and --controlled-start")

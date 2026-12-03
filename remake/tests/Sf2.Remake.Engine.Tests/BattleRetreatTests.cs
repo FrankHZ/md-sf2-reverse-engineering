@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Gameplay;
+using Sf2.Remake.Application.Gameplay.Sf2;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
@@ -150,14 +151,18 @@ public sealed class BattleRetreatTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ReturnFailureRetainsPaymentClosureAndRepeatFlagPrefix(bool completed)
+    [InlineData(false, false, false, false)]
+    [InlineData(true, false, false, true)]
+    [InlineData(false, true, false, true)]
+    [InlineData(false, true, true, false)]
+    public void ReturnFailureRetainsPaymentClosureAndSelectedUnlockChange(
+        bool completed, bool geshp, bool keepUnlock, bool cleared)
     {
-        var session = StartRetreat(8, "missing-savepoint");
+        var session = StartRetreat(8, "missing-savepoint", geshp: geshp, policy: keepUnlock ? new KeepUnlock() : null);
         Select(session);
         var current = session.Current;
-        if (completed) current = current.WithStory(current.Story.Copy(null, flags: current.Story.Flags.Append(502)));
+        int completedFlag = geshp ? 538 : 502;
+        if (completed) current = current.WithStory(current.Story.Copy(null, flags: current.Story.Flags.Append(completedFlag)));
         var result = BattleCommandDispatcher.Submit(current, new Confirm(), session.Rules);
         result = BattleRetreatContinuation.Submit(session.Definition, result.Snapshot, new CompleteTextReveal(result.Snapshot.BattleRetreat!.Token), session.Rules);
         result = BattleRetreatContinuation.Submit(session.Definition, result.Snapshot, new Acknowledge(result.Snapshot.BattleRetreat!.Token), session.Rules);
@@ -170,9 +175,9 @@ public sealed class BattleRetreatTests
         Assert.Equal(BattleRetreatPhase.Return, result.Snapshot.BattleRetreat?.Phase);
         Assert.Equal(0, result.Snapshot.Battle.GetActor(Caster).Mp);
         Assert.Equal(101u, result.Snapshot.Battle.Gold);
-        Assert.Equal(completed, result.Snapshot.Story.Flags.Contains(502));
-        Assert.Equal(!completed, result.Snapshot.Story.Flags.Contains(402));
-        Assert.Equal(completed ? 1 : 0, result.Observations.Count(e => e.Kind == "battle-unlock-cleared"));
+        Assert.Equal(completed, result.Snapshot.Story.Flags.Contains(completedFlag));
+        Assert.Equal(!cleared, result.Snapshot.Story.Flags.Contains(geshp ? 438 : 402));
+        Assert.Equal(cleared ? 1 : 0, result.Observations.Count(e => e.Kind == "battle-unlock-cleared"));
     }
 
     [Fact]
@@ -263,6 +268,11 @@ public sealed class BattleRetreatTests
         Assert.Null(result.Snapshot.Exploration);
     }
 
+    private sealed class KeepUnlock : Sf2OutcomeReturnPolicy
+    {
+        public override bool ClearUnlockOnEgress(StoryState story) => false;
+    }
+
     private sealed class UnpaidRetreatOutcome : IBattleOutcomeRule
     {
         public string Identity => "unpaid-retreat";
@@ -275,9 +285,15 @@ public sealed class BattleRetreatTests
     private static void Select(GameSession session)
     { Accept(session, new Confirm()); Accept(session, new SelectSpell(Egress)); Accept(session, new SelectTarget(Caster)); }
 
-    private static GameSession StartRetreat(byte mp, string liveDestination = "camp-a", bool deadAlly = false, bool armedReturn = false)
+    private static GameSession StartRetreat(byte mp, string liveDestination = "camp-a", bool deadAlly = false, bool armedReturn = false,
+        bool geshp = false, IOutcomeReturnPolicy? policy = null)
     {
         var document = Document();
+        if (geshp)
+        {
+            document["start"]!["encounter"] = "battle-38";
+            document["encounters"]![0]!["id"] = "battle-38";
+        }
         document["spells"] = JsonNode.Parse("""[{"id":"egress","level":1,"mpCost":8,"minimumRange":0,"maximumRange":0,"effect":{"kind":"retreat"}}]""");
         document["actors"]![0]!["spells"] = JsonNode.Parse("""[{"id":"egress","level":1}]""");
         document["start"]!["actors"]![0]!["mp"] = mp;
@@ -289,7 +305,7 @@ public sealed class BattleRetreatTests
             d.Spells.Values, d.Rewards, outcome: new(Caster, new("dummy-a")), retreatSpells: d.RetreatSpells.Values);
         ExplorationOutcomeRoute Outcome(string map) => new(new("empty", 0), 0, new("empty", 0), new("defeat", 0),
             new("return", 0), new("arena"), 3, new(map), new(1, 1), 0);
-        var route = new ExplorationBattleRoute(d.Encounter, 402, 502, null, null, null, Outcome: Outcome("camp-a"));
+        var route = new ExplorationBattleRoute(d.Encounter, geshp ? 438 : 402, geshp ? 538 : 502, null, null, null, Outcome: Outcome("camp-a"));
         var layout = new WorkingMapLayout(new ushort[WorkingMapLayout.WordCount]);
         var traversal = new OriginalMapTraversal([new(0, 0, 12, 12)]);
         var maps = new[] {
@@ -304,7 +320,9 @@ public sealed class BattleRetreatTests
             new("initial", [new SetEgressMap(new(liveDestination)), new EndProgram()]),
             new("return", [new ReturnBattleMap(), new EndProgram()])]);
         var definition = new ScenarioDefinition("retreat-tests", [encounter], exploration: world, encounterStarts: [read.Start]);
+        var rules = policy is null ? RuleCompositions.Sf2() : new SessionRules("selected-return", RuleCompositions.Sf2().Healing,
+            RuleCompositions.SourcePhysical(), RuleCompositions.SourceItem(), RuleCompositions.SourceStay(), outcomeReturn: policy);
         return Assert.IsType<SessionStarted>(GameSession.Start(definition,
-            new ExplorationStartInput(new("arena"), new("entity-0"), new(1, 1), 0, 96, [399, 402], read.Start))).Session;
+            new ExplorationStartInput(new("arena"), new("entity-0"), new(1, 1), 0, 96, [399, geshp ? 438 : 402], read.Start), rules)).Session;
     }
 }

@@ -2,7 +2,8 @@
 
 **Standard rigor.** The Battle37 outcome world supplies the field, party definitions and paired
 catalog for the Map77 south scroll and the Map66 admission to Geshp's opening and first action
-menu. An independent encounter covers the first Burst Rock explosion, Geshp and the White Dragon.
+menu. The outcome candidate extends that pair through Geshp's last scene and ordinary walking
+on Map66. Paid EGRESS and leader defeat return control at the recorded refuge. An independent encounter covers the first Burst Rock explosion, Geshp and the White Dragon.
 The formal campaign selection ends at Battle31. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
 [Map66 admission research](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md)
 
@@ -43,7 +44,7 @@ Zynk's F26/F58 stay clear. [Finite sound selection](../godot/audio.md#explicit-f
 With F537 clear, or with F537 and F538 both held, the same zone leaves F438 clear and accepts
 the next field step to (30,10). With F537 and F488 held and F538 clear, the step admits Battle38,
 skips all nine lines and reaches the first action menu. **Unknown:** Continuous traversal from
-Lemon's return through Galam, the Geshp outcome and subsequent route, natural victory, save/cold
+Lemon's return through Galam, the route from Geshp to Battle39, natural victory, save/cold
 continuation, native presentation and hardware timing.
 
 ### Reproduce world entry
@@ -89,6 +90,98 @@ seen-opening case. The opening observation expected a numeric sound operand and 
 the named Bolt Spell wait. After checking the named resource and finite selection, that case
 passed through the final flash and first menu. The seen-opening case with the shared custody
 and walking-resource assertions and the neighboring Red Baron opening also passed.
+
+## Geshp's aftermath and return to Map66
+
+**Confirmed:** From Map66 (30,8) with F537, F488 and the Roft visit F910 held, the southern step
+admits Battle38 without repeating the opening. The paired world supplies the party, item custody and
+refuge. This managed case gives Bowie 80 current/maximum HP and 100 defense. He moves south from
+(13,11) to (13,12) and chooses Stay. At the next battle input, one `DebugWinBattle` enters the normal
+victory flow. The first active member's position plus the battle origin (17,0) sets the return
+anchor to (30,12) with his battle facing before the scene moves its actors.
+[Engine outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle38OutcomeTests.cs)
+
+With F538 clear, the scene loads its overworld population. Geshp is entity 136 at (6,27), the
+Caravan stands at (9,24), and F76 places Zynk at (63,62). All 17 lines 3012–3028 resolve in the
+paired zh-CN catalog. Astral speaks as 31, Peter as 7 and the offscreen voice as 137. Line 3023
+resolves LEADER to Bowie. Geshp moves at speed 8, reaches (8,27), then tries to escape north.
+The camera follows him at speed 8. A white flash and battlefield death sound precede the quake
+and first map tint. Eight actors 128–135 form a ring, converge and disappear in sequence with
+eight bolt sounds. Geshp changes to object sprite 180, returns to 159, then uses effect sprite 63
+in his death action and ends at (63,63). The flicker and speed-48 camera move to (3,20) precede
+the last three lines. At the return fade, the Caravan follows Bowie, and Peter and Astral follow
+the Caravan with their respective offsets. The after scene uses the registered Map66 indexed
+palette. The field music requests Timer B C2. The finite selector supplies command 116 at C2
+and command 119 at CB. These are managed presentation choices. [Pinned scene and cast](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/battles/entries/battle38/cs_afterbattle.asm) · [Sound selection](../godot/audio.md#explicit-finite-defaults)
+
+The victory tail joins member 0, clears F438 and sets F538. F488, F439/F539, party membership,
+equipment, gold, drop bits, Deals, depot and the Roft refuge retain their prior values.
+The restored base display and Map66 population match the field visit. An ordinary south step
+reaches (30,13). A separate start at the Map18 drawbridge exit with F438/F538 held selects
+Battle38 on the Map66 scan and consumes F438 there. Controlled victory skips the whole scene,
+runs the same join and returns to the unmoved first active member's anchor. South reaches (30,12).
+[Original outcome and battle scan](../../../docs/research/chapters/moun-nazca-grans/battle38-outcomes-and-geshp-aftermath.md)
+
+**Confirmed:** EGRESS level 1 spends 8 MP at confirmation. The caster's semantic retreat
+message reveals and closes before field recovery refills MP. With F538 clear, the return
+clears F438, preserves F488 and reaches the recorded Roft church at (21,27). West reaches
+(20,27). A separate 1-HP Bowie start reaches leader defeat through ordinary turns. The party
+loses half its gold and walks from the same church with F438 and F538 clear. The source policy
+selects the unlock change before paid retreat looks up its destination, preserving the flag
+and payment history if lookup fails. Ordinary unfinished encounters retain their unlock.
+[Retreat failure and policy cases](../../tests/Sf2.Remake.Engine.Tests/BattleRetreatTests.cs) · [Pinned egress helper](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleloop/getegresspositionforbattle.asm)
+
+The campaign encounter defines the Dark Gunner action drop at enemy slot 137, item 52
+(Buster Shot), once bit 14. The debug victories leave custody intact. The standalone reader
+continues to accept its own controlled start. **Unknown:** Natural victory or acquisition of
+the Buster Shot, standalone drop custody, continuous travel to Battle39, save/cold continuation,
+native playback and original hardware timing. [Drop conditions](../../../docs/research/chapters/moun-nazca-grans/battle38-outcomes-and-geshp-aftermath.md)
+
+### Reproduce the outcome
+
+Select the same pinned inputs as world entry, set `$entry` to the retained Battle38 **world-entry**
+candidate and `$battle38` to the retained standalone. Use a fresh ignored worktree-local
+`$candidate`. With at least 3 GiB free, a single producer copies the 229-file predecessor and
+rewrites its world and catalog once. Allow 2 GiB for task files and 2 GiB per reader or producer
+process tree. Run the private readers in separate test processes.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked sf2 rom verify
+uv run --locked python -m sf2tool.remake_battle38_content --outcome $entry `
+    --upstream $pinnedSource --canonical $canonicalMapImport `
+    --library "$env:SF2_PRODUCT_ASSET_ROOT/runtime/retail-v1" `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" --output $candidate
+$env:SF2_PRIVATE_BATTLE38_OUTCOME = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE37_OUTCOME = $env:SF2_PRIVATE_BATTLE38_OUTCOME
+$env:SF2_PRIVATE_BATTLE38_WORLD = $env:SF2_PRIVATE_BATTLE38_OUTCOME
+$env:SF2_PRIVATE_BATTLE38_ROOT = (Resolve-Path -LiteralPath $battle38).Path
+$env:SF2_PRIVATE_BATTLE38_OPENING_INPUTS = Join-Path $env:SF2_PRIVATE_BATTLE38_OUTCOME 'opening-inputs'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+# Run from remake/ with the locked Release build and its artifact directory.
+$project = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+foreach ($case in 'Battle38OutcomeTests','ReturnFailureRetainsPaymentClosureAndSelectedUnlockChange',
+    'Battle37OutcomeTests.PaidEgressReturnsToTheRecordedRoftChurch','GeshpRosterBindsSourceOrdersEquipmentAndMap66Visuals',
+    'MarkedSouthernStepArmsGeshpAndPlaysTheOpeningBeforeFirstControl') {
+    & $env:DOTNET_BIN test $project -c Release --no-build --no-restore --artifacts-path $artifacts `
+        --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Failed $case" }
+}
+```
+
+The candidate occupies 503,235,020 bytes, an increase of 104,706 bytes. Direct comparison found
+227 byte-identical files. The world adds the Battle38 outcome, two programs (19 and 267
+instructions), walking sprite 162, the Map66 scene palette and source provenance. The catalog
+adds 17 text rows. The Map66 routes for 2, 3, 4 and 6, the Battle38 opening and the Map77
+routes retain their predecessor definitions.
+
+The first trial distinguished the border scroll from an ordinary warp that requests a battle
+scan, and exposed the Roft arrival scene when F910 is clear. The camera uses the field logical
+view. Checking the restored cast also showed that Map66 reuses scene alias numbers for its
+own entities. The final comparison uses slots, sprites, follower links and aliases from the
+original field visit. A separate sound check expecting the opening's BD timer observed C2
+during the aftermath. The corrected case passed with the same recordings.
 
 ## Standalone encounter
 
