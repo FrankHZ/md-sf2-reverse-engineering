@@ -18,7 +18,8 @@ internal static class BattleSceneContentReader
             "scene-" + prefix.TrimEnd('/'), "battleScenes.rasters");
     }
 
-    internal static BattleSceneDefinition Read(string path, PrivateBattleDefinitions definitions, IEnumerable<byte>? controlledMembers = null)
+    internal static BattleSceneDefinition Read(string path, PrivateBattleDefinitions definitions, IEnumerable<byte>? controlledMembers = null,
+        IReadOnlyList<SourceAllyDefinition>? memberIdentities = null)
     {
         Require(Path.IsPathFullyQualified(path), "scene-content-selection", "battleScenes");
         byte[] bytes;
@@ -90,6 +91,8 @@ internal static class BattleSceneContentReader
         var equipment = new Dictionary<(BattleClassRule Class, int Item), BattleSceneActorVisual>();
         var allyAppearances = new Dictionary<(ActorRef Actor, BattleClassRule Class, int Item), BattleSceneActorVisual>();
         var enemyBodies = new Dictionary<(int, int), BattleSceneActorVisual>();
+        IReadOnlyDictionary<byte, SourceAllyDefinition> sourceAllies = memberIdentities is null
+            ? definitions.Allies : memberIdentities.ToDictionary(member => member.Id);
         foreach (var row in Array(root, "actors"))
         {
             ObjectOptional(row, "sceneActor", ["side", "sprite", "palette", "item", "frames", "weaponFrames", "sequences", "idleTicks"], "members", "classId");
@@ -151,7 +154,7 @@ internal static class BattleSceneContentReader
                 {
                     var members = Array(row, "members").Select(value =>
                     {
-                        Require(value.TryGetByte(out byte id) && definitions.Allies.TryGetValue(id, out var member) &&
+                        Require(value.TryGetByte(out byte id) && sourceAllies.TryGetValue(id, out var member) &&
                             Sf2ClassRules.SourceClass(kind) is { } classId &&
                             (member.ClassId == classId || Sf2ClassRules.PromotionDestination(member.ClassId, classId) == kind &&
                                 definitions.Classes.ContainsKey(classId)),
@@ -348,6 +351,7 @@ internal static class BattleSceneContentReader
             "ZALBARD" => (47, 0), "HARPY_QUEEN" => (25, 1),
             "DEVIL_SOLDIER" => (2, 2), "NECROMANCER" => (39, 0),
             "SHAMAN" => (43, 0), "MUD_MAN" => (7, 1), "NECROMANCER_0" => (39, 0),
+            "CAMEELA" => (48, 0), "DRAGONEWT" => (12, 1),
             "BOW_MASTER" => (31, 2), "CERBERUS" => (14, 0), "PEGASUS_KNIGHT" => (27, 0), "JAR" => (27, 1),
             "LIZARDMAN" => (12, 0), "LESSER_DEMON" => (24, 1), "DARK_SNIPER" => (32, 1), "DARK_SOLDIER" => (5, 1),
             "WORM" => (13, 1), "WYVERN" => (26, 0), "DARK_BISHOP" => (42, 1), "MASTER_MONK" => (41, 2),

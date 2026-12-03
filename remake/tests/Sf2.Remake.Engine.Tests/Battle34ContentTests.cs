@@ -1,8 +1,10 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
+using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.TestSupport;
 using Xunit;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
@@ -10,7 +12,7 @@ using static Sf2.Remake.Engine.Tests.EngineTestContent;
 namespace Sf2.Remake.Engine.Tests;
 
 // Authored prowess cases and a separately selected, authenticated private encounter.
-// Neither boundary requires a chapter package or renderer resource bundle.
+// Scene consumption is selected separately and does not require a chapter package.
 public sealed class Battle34ContentTests
 {
     private static readonly ActorRef Player = new("ally-0"), Enemy = new("enemy-0");
@@ -26,6 +28,7 @@ public sealed class Battle34ContentTests
         var started = Assert.IsType<SessionStarted>(GameSession.Start(PrivateBattleScenarioTests.Selected()));
         var session = started.Session;
         var source = session.Definition.PrivateDefinitions!.Encounter;
+        Assert.Empty(session.Definition.PrivateDefinitions.Allies);
         Assert.Equal(new EncounterIdentity(34, "VERSUS_CAMEELA"), source.Battle);
         Assert.Equal((byte)55, source.Area.MapId);
         Assert.Equal(32, session.Current.Battle.Definition.Width);
@@ -58,6 +61,99 @@ public sealed class Battle34ContentTests
         Assert.Equal(origin, session.Current.Battle.GetActor(actor).Position);
         Assert.True(session.Current.Battle.Round > round);
         Assert.True(session.Current.Battle.GetActor(actor).Hp > 0);
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN",
+        "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
+        "SF2_PRIVATE_CONTROLLED_START", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void ActualBattle34ScenesPresentAnOrdinaryAttackAndReturnControl()
+    {
+        string Input(string key) => Environment.GetEnvironmentVariable("SF2_PRIVATE_" + key)!;
+        var reader = new PrivateBattleScenarioReader(Input("BATTLE01_DATA"), Input("BATTLE01_SCENE"),
+            Input("BATTLE01_TERRAIN"), Input("STATIC_DATA"), Input("ENEMY_DATA"), Input("ENEMY_GOLD"),
+            Input("CONTROLLED_START"), Input("BATTLE_SCENE_CONTENT"));
+        var outcome = GameSession.Start(reader);
+        Assert.True(outcome is SessionStarted, outcome.ToString());
+        var started = Assert.IsType<SessionStarted>(outcome);
+        var session = started.Session;
+        // Artwork identities must not become opening/growth inputs for controlled actors.
+        Assert.Empty(session.Definition.PrivateDefinitions!.Allies);
+        var scenes = session.Definition.ScenesFor(session.Current.Battle.Definition)!;
+        Assert.Equal("battle-34", scenes.Encounter);
+        Assert.Equal(17, scenes.Enemies.Count);
+        Assert.Equal("background23", scenes.Background);
+        Assert.Equal("ground23", scenes.Ground);
+        Assert.True(scenes.Rasters.ContainsKey(scenes.Background));
+        Assert.True(scenes.Rasters.ContainsKey(scenes.Ground));
+        var cameela = scenes.Enemies[Enemy];
+        Assert.Equal((48, 0), (cameela.Sprite, cameela.Palette));
+        Assert.Equal(5, cameela.Frames.Count);
+        Assert.Equal((48, 108), (cameela.Sequences["attack"].Index, cameela.Sequences["dodge"].Index));
+        var drakes = scenes.EnemyNameIds!.Where(pair => pair.Value == 26).ToArray();
+        Assert.Equal(4, drakes.Length);
+        Assert.All(drakes, pair =>
+        {
+            var visual = scenes.Enemies[pair.Key];
+            Assert.Equal((12, 1), (visual.Sprite, visual.Palette));
+            Assert.Equal(5, visual.Frames.Count);
+            Assert.Equal((12, 72), (visual.Sequences["attack"].Index, visual.Sequences["dodge"].Index));
+        });
+        Assert.All(scenes.Enemies.Values, visual =>
+        {
+            Assert.Null(visual.Item); Assert.Empty(visual.WeaponFrames);
+            Assert.Contains("attack", visual.Sequences.Keys); Assert.Contains("dodge", visual.Sequences.Keys);
+        });
+        Assert.Equal(17, scenes.FieldDeath!.EnemySprites.Count);
+        Assert.Equal(3, scenes.FieldDeath.ExitFrames.Count);
+        Assert.NotEmpty(scenes.Equipment!);
+        var player = Assert.Single(session.Current.Battle.Actors, actor => actor.IsAlly);
+        Assert.Equal(Player, player.Actor);
+        Assert.True(scenes.TryAllyVisual(player, out var playerVisual));
+        Assert.Equal((int?)BattleEquipment.EquippedWeaponItem(player), playerVisual.Item);
+        Assert.NotEmpty(playerVisual.WeaponFrames);
+        FinishBattleScenes(session, started.Result);
+        static int Distance(MapPosition a, MapPosition b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+        for (int turn = 0; turn < 12; turn++)
+        {
+            Assert.True(session.Current.HasBattleControl);
+            var battle = session.Current.Battle;
+            var actor = session.Current.Selection!.Actor;
+            var range = session.QueryBattleMovementRange()!;
+            var target = battle.Actors.Where(enemy => !enemy.IsAlly && enemy.Hp > 0 && enemy.Position is not null)
+                .OrderBy(enemy => Distance(range.Origin, enemy.Position!)).ThenBy(enemy => enemy.ProcessingOrder).First();
+            var destination = range.Destinations.OrderBy(cell => Distance(cell, target.Position!))
+                .ThenBy(cell => Distance(cell, range.Origin)).ThenBy(cell => cell.Y).ThenBy(cell => cell.X).First();
+            var path = BattleMovement.Preview(battle, actor, destination).Path;
+            for (int step = 1; step < path.Count; step++)
+            {
+                var from = path[step - 1]; var to = path[step];
+                FinishMovement(session, Accept(session, new Move(to.X > from.X ? ExplorationDirection.East :
+                    to.X < from.X ? ExplorationDirection.West :
+                    to.Y > from.Y ? ExplorationDirection.South : ExplorationDirection.North)));
+            }
+            Accept(session, new Confirm());
+            var physical = session.QueryBattleChoices().Actions.First(choice => choice.Action.Kind == BattleActionKind.Physical);
+            var victim = physical.Targets.FirstOrDefault(target => target.Enabled);
+            if (!physical.Enabled || victim is null)
+            {
+                Accept(session, new ChooseAction(SessionAction.Stay));
+                FinishBattleScenes(session, Accept(session, new Confirm()));
+                continue;
+            }
+            Accept(session, new ChooseAction(SessionAction.PhysicalAttack));
+            Accept(session, new SelectTarget(victim.Actor));
+            var action = Accept(session, new Confirm());
+            Assert.NotNull(session.Current.BattleScene);
+            Assert.False(session.Current.HasBattleControl);
+            var completed = FinishBattleScenes(session, action);
+            Assert.Contains(completed.Observations, observation => observation.Kind == "physical-first");
+            Assert.Contains(completed.Observations, observation => observation.Kind == "action-committed");
+            Assert.Null(session.Current.BattleScene);
+            Assert.True(session.Current.HasBattleControl);
+            Assert.True(session.Current.Battle.GetActor(Player).Hp > 0);
+            return;
+        }
+        Assert.Fail("The controlled party did not reach an ordinary physical attack.");
     }
 
     private static ScenarioReadAccepted Authored(bool extraTurn = true, bool armed = true)

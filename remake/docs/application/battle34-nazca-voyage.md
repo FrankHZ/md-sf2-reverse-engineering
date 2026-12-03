@@ -889,12 +889,51 @@ not a claim about natural growth, recruitment, or preceding campaign continuity.
 filtered `Battle34ContentTests` command above after a locked Release build. The actual
 private case and all five retained authored cases passed; the build had no warnings/errors.
 
-**Unknown / planned:** paired battle-scene visual resources, Cameela48/0 and Dragonewt12/1
-bindings, actual region-crossing behavior beyond the tested initialization/ordinary turn,
-and subsequent exploration, before/after, audio and native acceptance. `scene.json` here
-is encounter metadata, not `battle-scenes.json` renderer resources. No predecessor save,
-full victory, formal selection or release was exercised. Independent battle admission does
-not complete the whole C2 resource bundle or the chapter.
+**Confirmed:** `remake_battle34_content` now mounts a separate `battle-scenes.json` from
+the admitted Battle33 scene and the registered prepared retail library. Its 7,213,352-byte
+output is below the existing 8 MiB reader limit. It reads the selected transport and two
+pinned source files (enums and enemy map-sprite identities), without reading a chapter world,
+decoding media or rebuilding a candidate. Cameela48/0 and Dragonewt12/1 join the six reused
+enemy bodies; their attack/dodge sequences are48/108 and12/72. NAZCA background/ground23,
+the donor ally equipment and three FieldDeath exit frames are retained. Enemy four-byte
+sequences have no independent weapon overlay; Iron Ball and Heat Axe do not acquire one.
+The shared mount's default32→33 result was compared directly against its accepted version:
+all7,180,200 output bytes, enemy identities and recorded source dependencies were identical.
+
+```powershell
+python -B -X utf8 -m sf2tool.remake_battle34_content `
+  --upstream $upstream --library $preparedRetailLibrary --donor $battle33Scene `
+  --encounter $battle34EncounterDirectory --output $newIgnoredSceneDirectory
+```
+
+Select that output with `SF2_PRIVATE_BATTLE_SCENE_CONTENT` as the eighth input to the actual
+`PrivateBattleScenarioReader`. Scene validation receives static member identities from the
+already authenticated static file, using the same parser as `OpeningAllies`. Those identities
+remain local to `BattleSceneContentReader`; returned gameplay `PrivateBattleDefinitions.Allies`
+stays unchanged. Otherwise an attached controlled-world encounter could make opening/growth
+logic apply source initial prowess to controlled members. The scene and no-scene consumers
+check that this gameplay collection remains empty. Opening growth checks remain in place;
+non-scene and chapter call paths keep their existing selection. The initial actual scene read
+failed `scene-ally-member` because the independent reader previously supplied no member
+identities; the failed results are retained.
+
+`ActualBattle34ScenesPresentAnOrdinaryAttackAndReturnControl` passes with the same one-Bowie
+controlled start above, except DEF100, explicit EXP/kills/defeats0 and equipped Short Sword57
+(item word185); ATT65 remains the supplied already-refreshed value. It admits all17 enemy
+bindings, including four Dragonewts, resolves Bowie's inherited weapon frames, moves through
+ordinary legal path inputs, performs a physical attack, consumes its real scene completion
+and acknowledgement commands, and returns to player control with Bowie alive. This proves
+managed scene consumption, not rendered pixels or natural growth. The unarmed variant also
+passed. The existing no-scene admission/turn case passed separately. Earlier fixture failures
+remain recorded: unspecified EXP blocked an action; the lower-defense lone participant
+reached the unsupported standalone leader-defeat program; an xUnit assertion spelling failed
+the analyzer. Only affected nodes were rerun after correction, without changing combat rules.
+
+**Unknown:** actual region-crossing behavior beyond the tested ordinary approach, subsequent
+exploration, before/after, audio and native presentation. `scene.json` is encounter metadata;
+`battle-scenes.json` is its paired visual resource document. No predecessor save, full victory,
+formal selection or release was exercised. This independent battle/scene boundary does not
+complete the chapter or validate every spell, equipment variant and scene sequence.
 
 ## Resource and observation plan
 
