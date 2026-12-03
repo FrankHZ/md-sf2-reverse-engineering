@@ -1,10 +1,90 @@
 # The road to the Ancient Shrine
 
-**Confirmed:** A standalone managed session loads Battle39 on Map66. Bowie moves into range
-of the Hydra, receives a physical hit, acknowledges the result and opens his action menu again.
-The controlled start skips the before-battle scene. The selected campaign ends at Battle31.
-[Managed cases](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs) ·
+**Confirmed:** From a local start on Map66, a southward step onto Y28 selects Battle39,
+plays its opening and reaches the first action menu. A separate standalone session exercises
+the Hydra's physical hit through Bowie's next menu. The selected campaign ends at Battle31.
+[Managed entry](../../tests/Sf2.Remake.Engine.Tests/Battle39EntryTests.cs) ·
+[Standalone encounter](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md)
+
+## Map66 Y28 and the first menu
+
+**Confirmed:** The managed party starts at (25,27) on the Battle38 outcome world with F538 held
+and F439, F489 and F539 clear. South attempts the marked tile (25,28). Its zone program sets
+F439 and requests the current map. The Map66 scan, ordered 2, 3, 4, 6, 38, 39, selects the
+Ancient Shrine approach. With F538 clear, or F538 and F539 both held, the same step leaves
+F439 clear. The party can walk south again to (25,29).
+[Entry and guard cases](../../tests/Sf2.Remake.Engine.Tests/Battle39EntryTests.cs)
+
+At the opening fade-in, Bowie stands at (8,9), Peter at (9,8), Astral (FOLLOWER_B) at (7,8)
+and the F65 Caravan (FOLLOWER_A) at (8,8). With both follower flags held, Zynk (F76) stands
+at (8,7) and Lemon (F71) at (63,62). The source positions are observable before follower
+motion resumes. The five scene actors use the pinned sprites and positions. Hydra speaks
+3029–3032, Dark Gunner speaks 3033–3034 and Hydra speaks 3035. All seven lines resolve in the
+paired Chinese catalog with their source speakers and closed portrait windows.
+[Pinned opening and population](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/battles/entries/battle39/cs_beforebattle.asm)
+
+The camera reaches (3,18) at speed setting 48. Hydra moves from (8,20) to (8,21).
+Chaos Wizard, Evil Bishop, Dark Gunner and Cyclops all move during the concurrent jumps.
+After the wait on Cyclops, the script waits 50 ticks. Dark Gunner and Cyclops then each
+move up one tile from their observed post-jump coordinates. The camera reaches (3,5),
+waits 60 ticks and returns to (3,18). Hydra moves down three tiles and faces up at (8,24).
+F489 stays clear through the before hook and load, then the start hook sets it. F539 stays
+clear. Confirm opens ActionChoice. A second local start with F489 already held reaches the
+same menu without opening a text window.
+
+The field supplies active allies 0 and 7 and reserves 22 and 24. Their HP, MP, items and
+active formation positions carry into Battle39 with the party's gold, depot, deals, once
+flags and Roft refuge. Zynk and Lemon remain physical followers during the opening with
+their join and active flags clear. The encounter mounts all fourteen enemies and their
+field and battle-scene resources.
+[Formation and inventory](#encounter-and-equipment) · [Geshp return](battle38-geshp.md#geshps-aftermath-and-return-to-map66)
+
+### Reproduce the paired world
+
+Select the pins in [private inputs](#reproduce-with-private-inputs). Set `$battle38Outcome` to
+the retained outcome directory including its catalog, main scenes and opening inputs. Set
+`$bundle` to the retained Battle39 standalone directory and `$fullText` to the registered
+`localization/v1/full-text` directory. Choose a fresh `$candidate` under this checkout's
+ignored scratch. Allow 1.5 GiB for two candidates and build files, 2 GiB per process tree
+and at least 4 GiB free. Run one reader at a time.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked sf2 rom verify
+uv run --locked python -m sf2tool.remake_battle39_content --world-entry $bundle --base $battle38Outcome `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/world-producer.json"
+$env:SF2_PRIVATE_BATTLE39_WORLD = $env:SF2_PRIVATE_BATTLE38_WORLD = (Resolve-Path $candidate).Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+# From remake/, after the locked Release build of the engine tests.
+foreach ($case in 'Battle39EntryTests', 'MarkedSouthernStepArmsGeshpAndPlaysTheOpeningBeforeFirstControl') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Failed private case $case" }
+}
+```
+
+The candidate occupies 510,651,467 bytes in 233 files. Its world is 104,501,066 bytes and
+its catalog is 309,126 bytes. Direct comparison found 227 byte-identical inherited files
+and four files identical to the standalone placement, scene, terrain and battle scenes.
+Within the rewritten pair, the predecessor maps, Battle38 outcome, population and frontiers
+compare equal after removing the appended Battle39 route. The additions comprise one
+encounter, its source record, three programs (13, 3 and 58 instructions), walking sprite 97,
+the Holy Thunder field icon pair, seven translated lines and the Hydra name (enemy 33).
+[World producer](../../../src/sf2tool/remake_battle39_content.py)
+
+The first world failed all three cases during admission at `identity-icon.item.18`. The world
+reader also checks the merged item definitions. Mounting both existing Holy Thunder rasters
+from the Battle39 scene into the field icon table satisfied that reader. The first offline
+restore needed a task-local NuGet source mapping to select the fifteen locked archives.
+During session verification the guard case passed. The fresh-entry observation initially
+sampled Zynk at line 3029, after following had moved him to (9,8). The seen-intro observation
+initially read the field after battle load. Sampling at the request itself still saw (25,27).
+The final cases check the fresh-entry tile at encounter selection and the conditional positions
+at fade-in. The three Battle39 cases and the neighboring Battle38 opening passed on this pair.
 
 ## Encounter and equipment
 
@@ -48,8 +128,8 @@ message, physical hit, HP change, result acknowledgement and end of scene occur 
 The remaining turns settle and Bowie's next Confirm opens ActionChoice.
 [Managed actions](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs)
 
-**Unknown:** The managed world route from Geshp's return through the Map66 Y28 zone,
-the Battle39 opening, natural victory, the outcome and Force Sword route, native presentation,
+**Unknown:** Continuous travel from Geshp's return to Y28, natural victory, the Battle39
+outcome and Force Sword route, native presentation,
 save/cold continuation and release readiness beyond Battle31. Enemy use or drops of the two
 carried items also remain outside the observed action.
 [Geshp return](battle38-geshp.md#geshps-aftermath-and-return-to-map66) ·

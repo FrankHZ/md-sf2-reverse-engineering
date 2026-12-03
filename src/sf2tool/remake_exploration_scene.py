@@ -339,6 +339,7 @@ def scene_entities(compiler, relative: str, symbol: str) -> dict[str, Any]:
             ("disasm/data/battles/entries/battle37/cs_afterbattle.asm", "ce_4DD8C"),
             ("disasm/data/battles/entries/battle38/cs_beforebattle.asm", "ce_4DE74"),
             ("disasm/data/battles/entries/battle38/cs_afterbattle.asm", "ce_4E372"),
+            ("disasm/data/battles/entries/battle39/cs_beforebattle.asm", "ce_4E4AC"),
         )),
         "entities": entities,
     }
