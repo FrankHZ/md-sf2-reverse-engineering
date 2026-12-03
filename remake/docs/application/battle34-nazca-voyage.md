@@ -1020,6 +1020,60 @@ recorded root exit 1 with zero Job members remaining and empty stderr.
 physical focus behavior, natural Quit, before/after sequences, chapter exploration,
 victory, predecessor inheritance, cold continuation and formal selection.
 
+### Nazca approach and first Battle34 entry
+
+The private `remake_battle34_content --approach` mode mounts Map75, Map55 and the
+already-admitted Battle34 encounter and scenes on the accepted Moun candidate. It
+changes only the west-edge disclosure among the inherited Map74 events. Other Map74
+events and ordered battle routes retain their predecessor definitions. The Map75
+eastern scroll returns to Map74 using the current population and Y coordinate.
+The two remaining unadmitted Map75 exits give a reversible disclosure at their
+original triggers. Map55 retains the source guards on the later boarding and
+post-voyage calls. Those calls and the Battle34 outcome route remain outside this
+admission boundary.
+
+The two map layouts, areas and blocksets agree with the registered canonical and
+prepared inputs. Map55 also binds the prepared 16-color palette and the five-slot
+indexed scene atlas from prepared tileset 20, with empty slots kept zero. This
+preserves index identity for the source tint and flicker. The before scene uses the
+prepared Cameela and Geshp walking sprites and portraits, and the inherited battle
+theme command 34 at TimerB 189. The paired Chinese catalog adds reached before
+dialogue and newly needed enemy names, preserving inherited rows. The independent
+close-up and battlefield preparation modes remain available.
+
+**Confirmed** through the actual private opening/world reader and GameSession in
+`Battle34ContentTests`:
+
+- From Map74 (1,25), ordinary West reached Map75 (62,25). East returned to Map74
+  (1,25). Both transfers kept the population, including followers, and the next
+  ordinary East reached (2,25).
+- From Map75 (48,16) with F434 set and F484/F534 clear, ordinary West entered the
+  Map55 Battle34 route. The first before scene reached texts 2895–2910 in order
+  through their normal waits. The actual catalog resolver returned `zh-CN` with no
+  fallback on each line, including dynamic leader references. The managed scene
+  consumed the Cameela/Geshp portraits, battle theme cue, tint and flicker. F484
+  stayed clear through the last dialogue and was set at battle handoff. F434 stayed
+  set and F534 stayed clear. Bowie and Peter deployed in the 32×32 encounter with
+  17 living enemies. Frayja and Gyan stayed in reserve. Zynk remained a follower
+  with party membership and formation flags clear. Ordinary Confirm, Stay and
+  Confirm committed a turn.
+
+To reproduce, use the selected local Python environment and run
+`python -m sf2tool.remake_battle34_content --approach <battle-scenes> --upstream <pinned-source> --library <prepared-library> --encounter <admitted-transport> --canonical <registered-map-import> --base <Moun-candidate> --catalog <paired-Moun-catalog> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
+Use its world and paired catalog plus the unchanged opening-role inputs for the
+`Battle34ContentTests.Nazca` engine filter. The bounded producer wrote one local
+candidate of 449,316,445 bytes, a net addition of 7,397,925 bytes, including the
+unchanged prepared Battle34 scene. Its initial world write was 103,262,461 bytes
+and the catalog 280,463 bytes. Locked restore first rejected the local source
+mapping and passed with an isolated configuration for the same exact packages.
+The first before test attempted the tint acknowledgement before the logical wait
+completed. It passed on a targeted rerun after using the real completion boundary.
+
+**Unknown** here are natural preceding travel, the other three Map55 entrances
+through actual input, already-seen and already-completed battle entry, native
+before presentation and audio delivery, Battle34 victory and return, Orb, boarding,
+voyage, Dojo, Roft, and save continuity. Formal selection is unchanged.
+
 ## Resource and observation plan
 
 Phase A only read bounded text/source and canonical metadata, with scratch capped at2 MiB and
@@ -1029,9 +1083,9 @@ PCM, candidate or production process was created.
 
 Metadata-only measurement of formal Battle31 is197 files /426,516,021 bytes,
 world102,490,375 bytes. The accepted Battle32 owner records202 files /434,337,763 bytes,
-world102,855,261 bytes and catalog269,899 bytes. Moun's future estimate is443–447 MB; that is
-not a measured or accepted predecessor. Rebase content budgets on the actual accepted Moun
-package before a pilot. [Package-storage policy](../content/presentation-assets.md#campaign-package-storage)
+world102,855,261 bytes and catalog269,899 bytes. The accepted Moun candidate used for
+the approach pilot is 441,918,520 bytes with a 103,091,117-byte world.
+[Package-storage policy](../content/presentation-assets.md#campaign-package-storage)
 requires separate delta, rewrite, publication and temporary-copy accounting.
 
 | Quantity | Inferred implementation planning bound; revise from first necessary pilot |
