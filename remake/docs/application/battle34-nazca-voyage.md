@@ -1054,8 +1054,9 @@ close-up and battlefield preparation modes remain available.
   consumed the Cameela/Geshp portraits, battle theme cue, tint and flicker. F484
   stayed clear through the last dialogue and was set at battle handoff. F434 stayed
   set and F534 stayed clear. Bowie and Peter deployed in the 32×32 encounter with
-  17 living enemies. Zynk remained a follower with party membership and formation
-  flags clear. Ordinary Confirm, Stay and Confirm committed a turn.
+  17 living enemies. Frayja and Gyan stayed in reserve. Zynk remained a follower
+  with party membership and formation flags clear. Ordinary Confirm, Stay and
+  Confirm committed a turn.
 
 To reproduce, use the selected local Python environment and run
 `python -m sf2tool.remake_battle34_content --approach <battle-scenes> --upstream <pinned-source> --library <prepared-library> --encounter <admitted-transport> --canonical <registered-map-import> --base <Moun-candidate> --catalog <paired-Moun-catalog> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
