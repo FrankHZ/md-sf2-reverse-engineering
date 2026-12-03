@@ -1,4 +1,4 @@
-"""Prepare the standalone battle on the road to the Ancient Shrine."""
+"""Prepare the Ancient Shrine approach encounter or mount it on the Geshp return world."""
 
 import argparse
 import json
@@ -7,12 +7,27 @@ import subprocess
 from pathlib import Path
 
 from sf2tool.h2.battle_ai import _equates
-from sf2tool.remake_asset_build import ACCEPTED_ROM_SHA256, ACCEPTED_UPSTREAM_COMMIT
+from sf2tool.paths import repo_path
+from sf2tool.remake_asset_build import (
+    ACCEPTED_ROM_SHA256,
+    ACCEPTED_UPSTREAM_COMMIT,
+    ACCEPTED_UPSTREAM_REPOSITORY,
+)
 from sf2tool.remake_battle33_content import encoded, mount_scene, prepared_family
-from sf2tool.remake_battle34_content import fresh_output, prepare_battlefield
+from sf2tool.remake_battle34_content import (
+    copy_candidate,
+    extend_catalog,
+    fresh_output,
+    include_approach_programs,
+    prepare_battlefield,
+    write_candidate,
+)
+from sf2tool.remake_battle35_content import mount_actors
 from sf2tool.remake_battle_scene_content import battle_scene_backdrops
-from sf2tool.remake_exploration_battles import prepare_encounter
+from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
+from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_localization import _require
+from sf2tool.remake_private_package import include_sources, relative_file
 from sf2tool.remake_promotion_appearances import read_json
 
 
@@ -57,8 +72,97 @@ def prepare(args):
                 battlefield=field)
 
 
+def append_shrine_route(upstream, canonical, world, field):
+    (south,) = [row for row in world["maps"] if row["id"] == "map-66"]
+    _require(field["encounter"] == "battle-39"
+             and all(south[key] == value for key, value in field["map"].items())
+             and [row["encounter"] for row in south["battles"]]
+             == ["battle-2", "battle-3", "battle-4", "battle-6", "battle-38"]
+             and south["battles"][-1].get("outcome"), "expected paired Map66 Geshp return")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[66], battles=[39], unavailableBattles=[], unavailablePrograms=[],
+                     outcomeBattles=[])
+    compiler = map_compiler(canonical, upstream, selection, [])
+    compiler.register_file("disasm/data/battles/entries/battle39/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    (route,) = compile_routes(compiler, selection, upstream)[66]
+    south["battles"].append(route)
+    return compiler, include_approach_programs(compiler, world, [route], set())
+
+
+def prepare_entry(args):
+    base = args.base.resolve(strict=True)
+    bundle = args.world_entry.resolve(strict=True)
+    output = fresh_output(args.output, base, bundle, args.upstream.resolve(),
+                          args.library.resolve(), args.canonical.resolve().parent,
+                          args.corpus.resolve().parent, args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    prior = package["encounters"][-1]
+    _require(all(package["provenance"][key] == value for key, value in pin.items())
+             and prior["placement"] == "inputs/battle38/placement.json", "expected Battle38 world")
+    inputs = {key: relative_file(bundle, path) for key, path in (
+        ("placement", "encounter/placement.json"), ("scene", "encounter/scene.json"),
+        ("terrain", "encounter/terrain.bin"), ("battleScenes", "scenes/battle-scenes.json"),
+    )}
+    placement = read_json(inputs["placement"])
+    transport = read_json(inputs["scene"])
+    scene = read_json(inputs["battleScenes"])
+    _require(placement["battle"] == transport["battle"] == dict(id=39, code="TO_ANCIENT_SHRINE")
+             and transport["map"]["id"] == 66 and scene["encounter"] == "battle-39"
+             and all(doc["provenance"][key] == pin[key] for doc in (placement, transport)
+                     for key in ("repository", "commit")), "expected admitted Battle39 transport")
+    world = package["world"]
+    compiler, programs = append_shrine_route(
+        args.upstream, canonical, world, read_json(relative_file(bundle, "field/battlefield.json")))
+    sprites = {actor["sprite"] for group in ("allies", "enemies", "neutrals")
+               for actor in scene["fieldDeath"].get(group, [])}
+    sprites.update(actor["sprite"] for program in programs for op in program["instructions"]
+                   if op["op"] == "scene-entities" for actor in op["entities"])
+    mount_actors(args.library, world, sprites, pin)
+    # The world reader also binds Holy Thunder against the merged item definitions.
+    for state in ("normal", "selected"):
+        key = f"identity-icon.item.18.{state}"
+        world["presentation"]["identityIcons"].setdefault(key, scene["rasters"][key])
+    include_sources(package, args.upstream, compiler.sources)
+    enemies = {("name.enemy", compiler.number("ENEMY_" + row["identityExpression"]))
+               for row in placement["entities"] if row["kind"] == "enemy"}
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3029, 3036), enemies))
+    _require(len(catalog) <= 512 * 1024, "Battle39 catalog reader budget")
+    package["encounters"].append({
+        **{key: prior[key] for key in ("static", "enemies", "gold")},
+        **{key: f"inputs/battle39/{source.name}" for key, source in inputs.items()},
+    })
+    previous = copy_candidate(base, output)
+    target = output / "inputs/battle39"
+    target.mkdir()
+    for source in inputs.values():
+        shutil.copyfile(source, target / source.name)
+    return write_candidate(output, package, catalog, programs, previous,
+                           growth_budget=8 * 1024**2) | {"battle": 39}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "rom", "library", "canonical", "donor", "controlled-start", "output"):
+    for name in ("upstream", "library", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    print(json.dumps(prepare(parser.parse_args()), indent=2))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--rom", type=Path, help="prepare the standalone encounter")
+    mode.add_argument("--world-entry", type=Path, help="mount the retained standalone encounter")
+    for name in ("donor", "controlled-start", "base", "corpus", "names"):
+        parser.add_argument("--" + name, type=Path)
+    args = parser.parse_args()
+    standalone_inputs = (args.donor, args.controlled_start)
+    entry_inputs = (args.base, args.corpus, args.names)
+    if args.world_entry:
+        if not all(entry_inputs) or any(standalone_inputs):
+            parser.error("--world-entry requires --base, --corpus and --names")
+        result = prepare_entry(args)
+    else:
+        if not all(standalone_inputs) or any(entry_inputs):
+            parser.error("--rom requires --donor and --controlled-start")
+        result = prepare(args)
+    print(json.dumps(result, indent=2))
