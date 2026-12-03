@@ -1,4 +1,4 @@
-# Campaign flags from New Game through the Battle37 field return
+# Campaign flags from New Game through the Battle38 approach
 
 **Standard rigor.** This index follows important state from its writer to the next chapter that
 reads it. It covers the connected route, named optional branches and guards at the edge of
@@ -9,7 +9,8 @@ The [selected gameplay and Chinese catalog](../application/battle31-pacalon-retu
 reach the rain-state Pacalon return after Battle31. Accepted private chapters continue through
 Jaro's conversion, Moun's restoration, the Sky Orb voyage, the Dojo, Roft and the Prism Flowers.
 The [late-campaign table](campaign-flags-late-campaign.md) follows Battle37 through Lemon's
-departure and the return to walking on Map77. The [feature trace](../capability-status.md#campaign-feature-trace)
+departure and the return to walking on Map77. A [standalone Battle38 session](../application/battle38-geshp.md)
+exercises the hidden rocks on Map66. The [feature trace](../capability-status.md#campaign-feature-trace)
 identifies which segments have native observations. Natural continuous play across the chapters is **Unknown**.
 The [base selection](../../content/private/pre-voyage-opening.json) and the linked chapter
 producers define the inputs for each segment.
@@ -204,5 +205,5 @@ Map0 scan reads F429. [Original bridge and outcomes](../../../docs/research/chap
 
 | ID | Later use on an earlier map |
 | --- | --- |
-| F438/F439, F537–539 | Map66's Y9/10 callback uses F537 set and F538 clear to arm F438. Its Y28 callback uses F538 set and F539 clear to arm F439. The controlled Battle37 victory sets F537. Its managed observation ends after the next step on Map77. The subsequent Map66 triggers have source evidence only. [Map66 conditions](../../../docs/research/chapters/grans-opening/battle02-to-battle03-content-route.md) · [Battle37 return](../application/battle37-red-baron.md#lemons-departure-and-return-to-map77). |
+| F438/F439, F537–539 | Map66's Y9/10 callback uses F537 set and F538 clear to arm F438. Its Y28 callback uses F538 set and F539 clear to arm F439. The controlled Battle37 victory sets F537. Its managed observation ends after the next step on Map77. The Map66 triggers have source evidence only. The [standalone Geshp battle](../application/battle38-geshp.md) starts inside the encounter and exercises its first rock region. [Map66 conditions](../../../docs/research/chapters/grans-opening/battle02-to-battle03-content-route.md) · [Battle37 return](../application/battle37-red-baron.md#lemons-departure-and-return-to-map77). |
 | F543, F982, F999 | F543 can override Grans setup rows and F982 can reset the castle route. F999 can substitute Map59 for Map58. Its accepted later writer and crash-site layout consumers are in the [Nazca table](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). The opening observations use the earlier state. [Castle selectors](../../../docs/research/chapters/grans-opening/battle01-to-battle02-content-route.md) · [Map58 return](../../../docs/research/chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md). |

@@ -81,7 +81,7 @@ public sealed class Battle31RulesTests
     }
 
     [Fact]
-    public void EnemyFreezeThreeDoesNotAdmitHigherRanksOrWiderGeometry()
+    public void EnemyFreezeRejectsMismatchedBooksAndUnsupportedGeometry()
     {
         var valid = Freeze(42).Definition.AttackSpells[new("freeze", 3)];
         valid.RequireSupported(enemy: true);
@@ -89,7 +89,8 @@ public sealed class Battle31RulesTests
         Assert.True(BattleEquipment.OrdinaryAiLoadout(caster.Definition, caster.SourceLoadout, false, true));
         Assert.False(BattleEquipment.OrdinaryAiLoadout(caster.Definition,
             new([127, 127, 127, 127], [0xCC, 63, 63, 63]), false, true));
-        foreach (var invalid in new[] { valid with { Spell = new("freeze", 4), Radius = 0 },
+        foreach (var invalid in new[] { valid with { Spell = new("freeze", 5), Radius = 0 },
+            valid with { Spell = new("freeze", 4), Radius = 1 },
             valid with { MaximumRange = 4 }, valid with { Radius = 2 } })
             Assert.Throws<BattleRuleException>(() => invalid.RequireSupported(enemy: true));
     }

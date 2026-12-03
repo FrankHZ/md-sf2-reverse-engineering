@@ -9,6 +9,10 @@ program. Lemon left at (35,64). The party returned to Map77 and walked one tile.
 with F537 held skipped the scene. Paid EGRESS returned control at Roft's recorded church.
 [Lemon and the field return](battle37-red-baron.md#lemons-departure-and-return-to-map77)
 
+A standalone Battle38 session loads Map66, reveals the first three hidden rocks and returns
+control after an explosion. The playable field route from Map77 to Geshp, the opening and
+the battle outcome remain **Unknown**. [Geshp](battle38-geshp.md)
+
 The [campaign feature trace](../capability-status.md#campaign-feature-trace) gives the
 verification level for each handoff. Battle32 has native Jaro, battle and field save/cold
 Continue witnesses. Moun has managed victory and restored-town sessions, plus native observations
@@ -74,7 +78,7 @@ the start and end of each actual run.
 
 | Player boundary | Evidence available and unresolved check |
 | --- | --- |
-| 1 · Continue south from the Battle37 return | The managed observation ends after one ordinary step on Map77. The next handoff is the south scroll to Map66, where a separate zone reads F537 held and F538 clear, sets F438 and requests the scan that can admit Battle38. Playable travel and admission from the returned state remain **Unknown**. [Field return](battle37-red-baron.md#lemons-departure-and-return-to-map77) · [Original Map66 route and Battle38 admission](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md) |
+| 1 · Continue south from the Battle37 return | The managed observation ends after one ordinary step on Map77. The next handoff is the south scroll to Map66, where a separate zone reads F537 held and F538 clear, sets F438 and requests the scan that can admit Battle38. The standalone encounter is playable. Travel and admission from the returned state remain **Unknown**. [Field return](battle37-red-baron.md#lemons-departure-and-return-to-map77) · [Original Map66 route and Battle38 admission](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md) |
 | 2 · Extend the selected campaign beyond Battle31 | Keep each candidate's actual gameplay/catalog pair, affected reader bindings and evidence tier explicit when selection advances. The selected pair supports its named saves. Roft Record has managed coverage, with Roft cold Continue and inherited later campaign saves still **Unknown**. [Selection and rollback](battle31-pacalon-return.md#formal-selected-pair) · [Roft](battle35-roft-return.md#roft-on-foot) |
 | 3 · Carry a changed force, items and progress through later Grans | Moun and Roft distinguish physical following, joined, active and restored populations. Follow the remaining route with the state its next caller reads. Battle35's occupied Mud Man and completed-entry upgrade timing, natural late drops and unobserved defeat/Wing paths retain their individual boundaries. [Party and story states](../content/campaign-flags-late-campaign.md) · [Battle35 repeat sampling](battle35-roft-return.md#completed-re-entry-and-hidden-upgrade-sampling) · [Battle36 returns](battle36-prism-galam.md#battle36-victory-and-paid-retreat) |
 | 4 · Read, act, save and return on the actual client | Inspect changed controls, text or presentation at the affected native consumer. A managed receipt establishes only its named rules, selections or codec restore. The Map36 Quit crash and Battle32 ObjectDB warnings remain separate from the observed gameplay. [Bilingual consumers](../capability-status.md#bounded-bilingual-localization) · [Map36 issue](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) · [Battle32 native results](battle32-jaro-moun-approach.md#preserved-results-and-native-closure) |

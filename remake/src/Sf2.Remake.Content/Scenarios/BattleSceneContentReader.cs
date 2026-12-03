@@ -354,6 +354,8 @@ internal static class BattleSceneContentReader
             "BOW_RIDER" => (35, 0), "CHAOS_WIZARD" => (38, 1),
             "PURPLE_WORM" => (13, 2), "GRIFFIN" => (28, 0),
             "EXECUTIONER" => (15, 1), "PRISM_FLOWER" => (49, 0),
+            "GESHP" => (51, 0), "DARK_GUNNER" => (34, 2), "WHITE_DRAGON" => (30, 1),
+            "CYCLOPS" => (17, 0), "BURST_ROCK" => (18, 0),
             "RED_BARON" => (50, 0), "EVIL_BISHOP" => (42, 2),
             "MINOTAUR" => (16, 1), "HELL_HOUND" => (14, 1),
             "CAMEELA" => (48, 0), "DRAGONEWT" => (12, 1),
