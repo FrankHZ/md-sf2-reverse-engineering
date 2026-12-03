@@ -1,4 +1,4 @@
-"""Mount prepared Battle34 scenes, independent battlefield, or the Nazca approach."""
+"""Mount prepared Battle34 scenes, battlefield, approach, or victory return."""
 
 import argparse
 import base64
@@ -19,7 +19,7 @@ from sf2tool.remake_exploration_battles import compile_routes
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _jsonl, _require, _world_row
-from sf2tool.remake_private_package import include_sources, relative_file
+from sf2tool.remake_private_package import bind_field_item_icons, include_sources, relative_file
 from sf2tool.remake_promotion_appearances import installed_png, mount_walking, read_json
 from sf2tool.texture_extract import decode_md_4bpp_tile
 
@@ -343,17 +343,10 @@ def mount_approach_field(library, canonical, world, maps, programs, scene, pin):
     )
 
 
-def approach_catalog(args, package, pin, compiler, programs, placement, disclosure):
-    catalog = read_json(args.catalog)
+def extend_catalog(path, package, pin, args, texts, name_keys):
+    catalog = read_json(path)
     _require(catalog["package"] == package["package"] and catalog["source"] == pin
-             and catalog["locale"] == "zh-CN", "paired approach catalog identity")
-    intro = [row for row in programs if row["id"] in ("bbcs-34", "cs-4d38e", "cs-4d3c6")]
-    intro_ops = [op for row in intro for op in row["instructions"]]
-    texts = range(2895, 2895 + sum(op["op"] == "show-text" for op in intro_ops))
-    _require(
-        [op["text"] for op in intro_ops if op["op"] == "text-cursor"] == [2895]
-        and texts.stop == 2911, "expected complete Battle34 before text cursor",
-    )
+             and catalog["locale"] == "zh-CN", "paired Battle34 catalog identity")
     originals = {row["id"]: row["text"] for row in package["world"]["texts"] if row["id"] in texts}
     known = {row["id"] for row in catalog["texts"] if row["namespace"] == "world.text"}
     candidates = {}
@@ -369,19 +362,31 @@ def approach_catalog(args, package, pin, compiler, programs, placement, disclosu
         _require(candidates[text]["source"] == originals[text], "approach dialogue/source mismatch")
         if text not in known:
             catalog["texts"].append(_world_row(candidates, text))
-    _require(disclosure["id"] not in known, "approach disclosure catalog collision")
-    catalog["texts"].append(disclosure)
-    enemies = {compiler.equates["ENEMY_" + row["identityExpression"]]
-               for row in placement["entities"] if row["kind"] == "enemy"}
     names = _jsonl(args.names, lambda row: (row["namespace"], row["index"]))
     keys = {(row["namespace"], row["index"]) for row in catalog["names"]}
-    for enemy in sorted(enemies):
-        key = ("name.enemy", enemy)
+    for key in sorted(name_keys):
         if key not in keys:
             text = names[key]["translation"]
             _require(isinstance(text, str) and 0 < len(text.strip()) <= 128,
-                     "approach enemy name authority")
-            catalog["names"].append(dict(namespace=key[0], index=enemy, text=text))
+                     "Battle34 name authority")
+            catalog["names"].append(dict(namespace=key[0], index=key[1], text=text))
+    return catalog
+
+
+def approach_catalog(args, package, pin, compiler, programs, placement, disclosure):
+    intro = [row for row in programs if row["id"] in ("bbcs-34", "cs-4d38e", "cs-4d3c6")]
+    intro_ops = [op for row in intro for op in row["instructions"]]
+    texts = range(2895, 2895 + sum(op["op"] == "show-text" for op in intro_ops))
+    _require(
+        [op["text"] for op in intro_ops if op["op"] == "text-cursor"] == [2895]
+        and texts.stop == 2911, "expected complete Battle34 before text cursor",
+    )
+    enemies = {("name.enemy", compiler.equates["ENEMY_" + row["identityExpression"]])
+               for row in placement["entities"] if row["kind"] == "enemy"}
+    catalog = extend_catalog(args.catalog, package, pin, args, texts, enemies)
+    _require(not any(row["namespace"] == "world.text" and row["id"] == disclosure["id"]
+                     for row in catalog["texts"]), "approach disclosure catalog collision")
+    catalog["texts"].append(disclosure)
     return encoded(catalog)
 
 
@@ -419,6 +424,16 @@ def prepare_approach(args):
         **{key: prior[key] for key in ("static", "enemies", "gold")},
         **{key: f"inputs/battle34/{leaf}" for key, leaf in transports.items()},
     })
+    previous = copy_candidate(base, output)
+    target = output / "inputs/battle34"
+    target.mkdir()
+    for key, leaf in transports.items():
+        source = args.approach if key == "battleScenes" else relative_file(args.encounter, leaf)
+        shutil.copyfile(source, target / leaf)
+    return write_candidate(output, package, catalog, programs, previous)
+
+
+def copy_candidate(base, output):
     output.mkdir(parents=True)
     previous = 0
     for source in base.rglob("*"):
@@ -431,11 +446,10 @@ def prepare_approach(args):
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(relative_file(base, relative.as_posix()), target)
-    target = output / "inputs/battle34"
-    target.mkdir()
-    for key, leaf in transports.items():
-        source = args.approach if key == "battleScenes" else relative_file(args.encounter, leaf)
-        shutil.copyfile(source, target / leaf)
+    return previous
+
+
+def write_candidate(output, package, catalog, programs, previous):
     (output / "world.zh-CN.json").write_bytes(catalog)
     with (output / "world.json").open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(package, stream, ensure_ascii=False, separators=(",", ":"))
@@ -446,10 +460,56 @@ def prepare_approach(args):
                 catalogBytes=len(catalog))
 
 
+def prepare_outcome(args):
+    """Extend the retained Nazca approach using its admitted transport and media."""
+    base = args.outcome.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent,
+                          args.corpus.resolve().parent, args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    _require(all(package["provenance"][key] == value for key, value in pin.items())
+             and package["encounters"][-1]["placement"] == "inputs/battle34/placement.json",
+             "expected pinned Nazca approach candidate")
+    world = package["world"]
+    (battlefield,) = [row for row in world["maps"] if row["id"] == "map-55"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[55], battles=[34], unavailableBattles=[], unavailablePrograms=[],
+                     outcomeBattles=[34], outcomeEgressMap={"34": 31}, paidRetreatBattles=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [])
+    for name in ("beforebattle", "afterbattle"):
+        compiler.register_file(f"disasm/data/battles/entries/battle34/cs_{name}.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    (route,) = compile_routes(compiler, selection, args.upstream)[55]
+    outcome = route.pop("outcome")
+    _require(battlefield["battle"] == route, "expected unchanged Battle34 entry without outcome")
+    battlefield["battle"]["outcome"] = outcome
+    programs = include_approach_programs(compiler, world, [outcome], set())
+    include_sources(package, args.upstream, compiler.sources)
+    # The F76 branch adds 2927–2931. Both paths reset the cursor to 2932.
+    orb = compiler.equates["ITEM_SKY_ORB"]
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(2911, 2934), {("name.item", orb)}))
+    _require(len(catalog) <= 512 * 1024, "outcome catalog reader budget")
+    icons = {row["resource"] for row in prepared_family(args.library, "icons", pin)}
+    _require(all(f"identity-icon.item.{orb}.{state}" in icons for state in ("normal", "selected")),
+             "missing prepared Sky Orb icon pair")
+    previous = copy_candidate(base, output)
+    # Every mounted scene admits the same carry identity, including earlier battles on revisit.
+    scenes = {row["battleScenes"] for row in package["encounters"]} | {"main-scenes.json"}
+    for scene in scenes:
+        relative_file(output, scene)
+    bind_field_item_icons(world["presentation"], args.library, output, scenes, {orb})
+    return write_candidate(output, package, catalog, programs, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "library", "encounter", "output"):
+    for name in ("upstream", "library", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--encounter", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--donor", type=Path, help="admitted Battle33 scene used to mount Battle34")
     mode.add_argument(
@@ -458,13 +518,22 @@ def main():
     mode.add_argument(
         "--approach", type=Path, help="existing Battle34 scene for the Nazca approach"
     )
+    mode.add_argument("--outcome", type=Path, help="admitted Nazca approach candidate directory")
     parser.add_argument("--canonical", type=Path)
     parser.add_argument("--controlled-start", type=Path)
     for name in ("base", "catalog", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     approach_inputs = (args.base, args.catalog, args.corpus, args.names)
-    if args.approach:
+    if args.outcome:
+        if not all((args.canonical, args.corpus, args.names)) or any(
+            (args.base, args.catalog, args.encounter, args.controlled_start)
+        ):
+            parser.error("--outcome takes --canonical, --corpus and --names")
+        result = prepare_outcome(args)
+    elif not args.encounter:
+        parser.error("this preparation requires --encounter")
+    elif args.approach:
         if not (args.canonical and all(approach_inputs)) or args.controlled_start:
             parser.error("--approach requires --canonical, --base, --catalog, --corpus and --names")
         result = prepare_approach(args)

@@ -1029,8 +1029,7 @@ events and ordered battle routes retain their predecessor definitions. The Map75
 eastern scroll returns to Map74 using the current population and Y coordinate.
 The two remaining unadmitted Map75 exits give a reversible disclosure at their
 original triggers. Map55 retains the source guards on the later boarding and
-post-voyage calls. Those calls and the Battle34 outcome route remain outside this
-admission boundary.
+post-voyage calls. The victory extension below consumes this approach candidate.
 
 The two map layouts, areas and blocksets agree with the registered canonical and
 prepared inputs. Map55 also binds the prepared 16-color palette and the five-slot
@@ -1071,8 +1070,53 @@ completed. It passed on a targeted rerun after using the real completion boundar
 
 **Unknown** here are natural preceding travel, the other three Map55 entrances
 through actual input, already-seen and already-completed battle entry, native
-before presentation and audio delivery, Battle34 victory and return, Orb, boarding,
+before presentation and audio delivery, natural Battle34 victory, boarding,
 voyage, Dojo, Roft, and save continuity. Formal selection is unchanged.
+
+### Battle34 victory, Sky Orb and Map55 return
+
+**Confirmed** with the paired private candidate, `PrivateExplorationReader` and the
+managed session. With F434, F484 and F76 held, ordinary Map75 movement admitted
+Battle34. At battle input, the existing `DebugWinBattle` command supplied the
+controlled victory to `BattleOutcome.Begin`. The route captured the first active
+member's position and facing before the scene moved Bowie.
+
+- The source after program played Cameela, Geshp and Zynk through texts 2911–2933.
+  All 23 reached waits resolved from the paired Chinese catalog, including their
+  name operands. Managed presentation selected the Cameela/Geshp portraits,
+  Object3, Caravan and the Orb, the indexed Map55 tint and flicker, and the death
+  action's sound command 116 at TimerB 189.
+- After showing entity 131 at (7,10), the scene hid it and called
+  `ReceiveMandatoryItem(113)`. At the receipt wait Bowie had one Sky Orb in his
+  pack. The item name resolved from the catalog. F434 was still held, F534 was
+  clear, and the stored return position differed from the scene actor's position.
+- One acknowledgement resumed the source follow commands and return program.
+  The wrapper cleared F434 and set F534. The fresh Map55 entry set its own F80.
+  Membership, other inventory words, F76, F484 and F999 retained their values.
+  The rebuilt field restored the base palette, released the scene palette and
+  placed the visible player at the saved position and facing. Ordinary West moved
+  one tile. A separate completed-entry variant with F534 held returned without
+  awarding a missing Orb.
+
+From the configured checkout, run
+`python -m sf2tool.remake_battle34_content --outcome <approach-candidate> --upstream <pinned-source> --canonical <registered-map-import> --library <prepared-library> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
+Select its world, paired catalog, opening inputs and main scene for the locked
+Release engine test filter `FullyQualifiedName~Battle34ContentTests.NazcaVictory`.
+The producer attaches seven source programs to Map55's existing battle route and
+binds the prepared item icon pair in the field and retained battle scenes. The
+candidate is 449,504,793 bytes, including a 103,294,039-byte world and
+282,603-byte catalog. Net growth over the approach is 188,348 bytes.
+
+The first run returned `overlay-unavailable` on the catalog. The static item
+table held 113, but the private item selector and field preparation omitted
+mandatory receipts from their pickup dependencies. The completed-entry
+variant passed in that run. After binding the instruction in both selectors,
+the first-victory test reached Map55 and exposed an incorrect expected flag
+set. The source Map55 entry sets F80. The targeted rerun passed with that
+entry effect included. Natural battle victory, native rendering and audio,
+boarding at (7,7), Map37, voyage, crash and save continuity remain **Unknown**
+at this boundary. The formal selection and the three later Map55 calls retain
+their existing scope.
 
 ## Resource and observation plan
 

@@ -116,6 +116,7 @@ internal static class PrivateFieldPreparation
             .Where(row => row.ItemWord.HasValue).Select(row => (byte)(row.ItemWord!.Value & 127)).ToHashSet();
         pickupIds.UnionWith((world?.Programs.Values ?? []).SelectMany(program => program.Instructions).OfType<TryAddActorItem>().Select(row => row.Item));
         pickupIds.UnionWith((world?.Programs.Values ?? []).SelectMany(program => program.Instructions).OfType<TryAddPartyItem>().Select(row => row.Item));
+        pickupIds.UnionWith((world?.Programs.Values ?? []).SelectMany(program => program.Instructions).OfType<ReceiveMandatoryItem>().Select(row => row.Item));
         pickupIds.UnionWith((world?.Programs.Values ?? []).SelectMany(program => program.Instructions).OfType<OpenShop>()
             .SelectMany(shop => shop.Definition.Stock));
         var eventItems = (world?.Maps.Values ?? []).SelectMany(map =>
