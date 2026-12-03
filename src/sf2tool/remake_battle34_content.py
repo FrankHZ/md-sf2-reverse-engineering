@@ -1,4 +1,4 @@
-"""Mount prepared Battle34 scenes, battlefield, approach, or victory return."""
+"""Mount prepared Battle34 content through the first Nazca ship visit."""
 
 import argparse
 import base64
@@ -287,7 +287,7 @@ def prepared_map_indices(maps, tilesets, colors):
     return dict(indices=base64.b64encode(indices).decode("ascii"), colors=colors)
 
 
-def mount_approach_field(library, canonical, world, maps, programs, scene, pin):
+def mount_field_maps(library, canonical, world, maps, pin):
     prepared = prepared_family(library, "maps", pin)
     by_id = {row["id"]: row for row in prepared["maps"]}
     definitions = {row["id"]: row for row in canonical["maps"]}
@@ -310,12 +310,17 @@ def mount_approach_field(library, canonical, world, maps, programs, scene, pin):
         palette = prepared["palettes"][str(row["palette"])]
         map_row["basePalette"] = dict(color2=palette[2], color3=palette[3])
         music = [area["defaultMusic"] for area in row["areas"]]
-        _require(music == [34 if number == 55 else 1], "approach source music profile")
+        _require(music == [{37: 35, 55: 34, 75: 1}[number]], "Nazca source music profile")
         visual = dict(map=map_row["id"], music=[dict(field=cue, battle=cue) for cue in music],
                       atlas=installed_png(directory, row["atlas"]), scale=1, blocks=blocks)
         if number == 55:
             visual["scenePalette"] = prepared_map_indices(directory, row["tilesets"], palette)
         presentation["maps"].append(visual)
+
+
+def mount_approach_field(library, canonical, world, maps, programs, scene, pin):
+    mount_field_maps(library, canonical, world, maps, pin)
+    presentation = world["presentation"]
     _require(any(row["command"] == 34 and row["timerB"] == 0xBD
                  and row["cue"] == "MUSIC_BATTLE_THEME_1" for row in presentation["audio"]),
              "approach requires the prepared battle theme pair")
@@ -460,9 +465,7 @@ def write_candidate(output, package, catalog, programs, previous):
                 catalogBytes=len(catalog))
 
 
-def prepare_outcome(args):
-    """Extend the retained Nazca approach using its admitted transport and media."""
-    base = args.outcome.resolve(strict=True)
+def nazca_predecessor(args, base):
     output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
                           args.canonical.resolve().parent,
                           args.corpus.resolve().parent, args.names.resolve().parent)
@@ -472,7 +475,14 @@ def prepare_outcome(args):
                romSha256=ACCEPTED_ROM_SHA256)
     _require(all(package["provenance"][key] == value for key, value in pin.items())
              and package["encounters"][-1]["placement"] == "inputs/battle34/placement.json",
-             "expected pinned Nazca approach candidate")
+             "expected pinned Battle34 candidate")
+    return output, canonical, package, pin
+
+
+def prepare_outcome(args):
+    """Extend the retained Nazca approach using its admitted transport and media."""
+    base = args.outcome.resolve(strict=True)
+    output, canonical, package, pin = nazca_predecessor(args, base)
     world = package["world"]
     (battlefield,) = [row for row in world["maps"] if row["id"] == "map-55"]
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
@@ -505,6 +515,49 @@ def prepare_outcome(args):
     return write_candidate(output, package, catalog, programs, previous)
 
 
+def prepare_boarding(args):
+    """Replace the guarded boarding frontier and mount the first ship setup."""
+    base = args.boarding.resolve(strict=True)
+    output, canonical, package, pin = nazca_predecessor(args, base)
+    world = package["world"]
+    maps = {row["id"]: row for row in world["maps"]}
+    _require("map-37" not in maps and maps["map-55"]["battle"].get("outcome"),
+             "boarding requires the Nazca victory return")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[37, 55], eventMaps=[37], searchMaps=[], itemEventMaps=[], battles=[],
+                     unavailablePrograms=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [37, 55])
+    (ship,) = compile_maps(compiler, canonical, selection, {}, only_maps=[37])
+    (entry,) = [row for row in maps["map-55"]["events"] if row["kind"] == "source-zone"
+                and (row["x"], row["y"]) == (7, 7)]
+    compiler.compile("Map55_ZoneEvent0")
+    boarding = compiler.programs["cs_5E27C"]
+    (frontier,) = [row for row in world["programs"] if row["id"] == boarding["id"]]
+    _require(frontier["instructions"] == [compiler.native("cs_5E27C", boarding["source"])],
+             "expected the unmounted Map55 boarding call")
+    world["programs"].remove(frontier)
+    programs = include_approach_programs(compiler, world, [entry, ship], set())
+    world["maps"].append(ship)
+    mount_field_maps(args.library, canonical, world, [ship], pin)
+    include_sources(package, args.upstream, compiler.sources)
+
+    # The first ship's explicit member quotes, NPC lines and shared random default.
+    texts, names = set(), set()
+    for program in programs:
+        for op in program["instructions"]:
+            if op["op"] == "show-text" and "text" in op:
+                texts.add(op["text"])
+            if op["op"] == "random-text-cursor":
+                texts.update(range(op["first"], op["first"] + op["count"]))
+            if "displayMemberName" in op:
+                names.add(("name.ally", op["displayMemberName"]))
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     sorted(texts), names))
+    _require(len(catalog) <= 512 * 1024, "boarding catalog reader budget")
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "output"):
@@ -519,18 +572,19 @@ def main():
         "--approach", type=Path, help="existing Battle34 scene for the Nazca approach"
     )
     mode.add_argument("--outcome", type=Path, help="admitted Nazca approach candidate directory")
+    mode.add_argument("--boarding", type=Path, help="admitted Nazca victory candidate directory")
     parser.add_argument("--canonical", type=Path)
     parser.add_argument("--controlled-start", type=Path)
     for name in ("base", "catalog", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     approach_inputs = (args.base, args.catalog, args.corpus, args.names)
-    if args.outcome:
+    if args.outcome or args.boarding:
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
-            parser.error("--outcome takes --canonical, --corpus and --names")
-        result = prepare_outcome(args)
+            parser.error("--outcome and --boarding take --canonical, --corpus and --names")
+        result = prepare_outcome(args) if args.outcome else prepare_boarding(args)
     elif not args.encounter:
         parser.error("this preparation requires --encounter")
     elif args.approach:

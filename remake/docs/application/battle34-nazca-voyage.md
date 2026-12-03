@@ -19,6 +19,9 @@ The accepted Moun mechanisms and bounded chapter implementation can be reused. I
 native/display observations do not block an independent Nazca mechanism or controlled content
 check. Actual chapter composition requires compatible inputs, not a naturally produced Moun save.
 
+The private managed chapter currently reaches the [first ship visit and ordinary return](#first-nazca-ship-visit-and-ordinary-return).
+The next ship capability is the Sky Orb's cockpit Item Use callback.
+
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
 Map37, Map55's initializer and usable Map75 control. The product must retain inventory,
@@ -1114,9 +1117,49 @@ variant passed in that run. After binding the instruction in both selectors,
 the first-victory test reached Map55 and exposed an incorrect expected flag
 set. The source Map55 entry sets F80. The targeted rerun passed with that
 entry effect included. Natural battle victory, native rendering and audio,
-boarding at (7,7), Map37, voyage, crash and save continuity remain **Unknown**
-at this boundary. The formal selection and the three later Map55 calls retain
-their existing scope.
+and save continuity remain **Unknown**. The boarding extension below consumes
+this victory candidate.
+
+### First Nazca ship visit and ordinary return
+
+**Confirmed** in the managed opening/world reader and GameSession from a controlled
+Map55 field start with F534 held, F999 clear and the Sky Orb in Bowie's pack.
+Ordinary movement reached (7,7) and invoked the source zone handler. Bowie, Peter,
+FOLLOWER_B (Astral under F70) and the F76 Zynk follower ran their boarding actions
+in sequence. The three followers first completed the full-size refresh in
+`eas_Init`. Each actor refreshed at sizes 22, 20, 18, 16, 14 and 12. A reduced
+size was visible in the managed state during travel. Each blank-sprite refresh
+occurred at (7,7) with motion stopped and the warp still pending issuance.
+
+- After the final wait, the session rebuilt Map37 at (29,8) facing Left, selected
+  its first setup and shrine music, and accepted field input on the exit tile.
+  The player and 31 declared crew/NPC slots had no ordinary followers. Peter
+  occupied his fixed position. Unjoined Sarah remained at (63,63) with her alias
+  and idle action. Astral and Caravan retained aliases 128/129 to slots 30/31.
+  The F836 initializer placed living Zynk at (8,10) facing Right. His joined
+  and active flags stayed clear. F76 selects his earlier boarding actions.
+- In the same visit the player walked down the entrance stair to (17,11).
+  Ordinary Talk selected Peter. His active-member quote 3530 resolved through
+  the paired Chinese catalog and acknowledgement returned control.
+- Walking back up the stair and onto (29,8) rebuilt Map55 at (7,7) facing Up.
+  One ordinary South step reached (7,8). The carried actors, inventory words,
+  Sky Orb 113 and story flags survived the round trip.
+
+Run `python -m sf2tool.remake_battle34_content --boarding <victory-candidate> --upstream <pinned-source> --canonical <registered-map-import> --library <prepared-library> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
+Select its world, catalog, opening inputs and main scene for the locked Release
+engine filter `FullyQualifiedName~Battle34ContentTests.NazcaBoarding`.
+The producer replaces the guarded `cs_5E27C` frontier and binds the source
+boarding, exit, first initializer and Talk programs, the prepared ship atlas,
+area and blocks, and four additional catalog rows (3756–3759). The inherited
+catalog supplied the member names and other reached lines. The candidate totals 449,610,691
+bytes, including a 103,399,664-byte world and a 282,876-byte catalog. Net growth
+over the victory candidate is 105,898 bytes.
+
+**Planned** chapter content includes cockpit Item Use (`cs_5FB6A`), ship chest
+Search, the voyage and crash scenes, the F999 setup, the later Map55 calls
+(`cs_5E320` and `cs_5E346`), and Dojo. **Unknown** for this visit are the
+remaining crew/state variants in actual play, native presentation, natural
+campaign inheritance and save continuity.
 
 ## Resource and observation plan
 
