@@ -1,8 +1,10 @@
 # The road to the Ancient Shrine
 
 **Confirmed:** From a local start on Map66, a southward step onto Y28 selects Battle39,
-plays its opening and reaches the first action menu. A separate standalone session exercises
-the Hydra's physical hit through Bowie's next menu. The selected campaign ends at Battle31.
+plays its opening and reaches the first action menu. Controlled victory restores walking on
+Map66. Paid EGRESS and leader defeat return the party to its recorded Roft refuge. A separate
+standalone session exercises the Hydra's physical hit through Bowie's next menu. The selected
+campaign ends at Battle31.
 [Managed entry](../../tests/Sf2.Remake.Engine.Tests/Battle39EntryTests.cs) ·
 [Standalone encounter](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md)
@@ -128,12 +130,89 @@ message, physical hit, HP change, result acknowledgement and end of scene occur 
 The remaining turns settle and Bowie's next Confirm opens ActionChoice.
 [Managed actions](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs)
 
-**Unknown:** Continuous travel from Geshp's return to Y28, natural victory, the Battle39
-outcome and Force Sword route, native presentation,
-save/cold continuation and release readiness beyond Battle31. Enemy use or drops of the two
-carried items also remain outside the observed action.
+**Unknown:** Continuous travel from Geshp's return to Y28, natural victory, natural action
+drops or enemy item use, native presentation, previous-chapter save inheritance, save/cold
+continuation and release readiness beyond Battle31. The Force Sword route on Maps41/42,
+Map28 and Battle40 remain open.
 [Geshp return](battle38-geshp.md#geshps-aftermath-and-return-to-map66) ·
 [Original outcomes and Force Sword route](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
+
+## Battle39 settlement and walking control
+
+**Confirmed:** The paired world reader admits a local start at Map66 (25,27) with F538,
+the seen opening F489 and the Roft visit F910 held. F439 and F539 start clear. Stepping south
+arms F439 and selects Battle39. The party carries 61 gold, a prior drop bit (14), one Evil
+Ring in Deals and item 0 in the depot. Active members are Bowie and Peter, with members
+22 and 24 in reserve. Each observation starts a separate session.
+[Managed outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle39OutcomeTests.cs)
+
+Bowie moves east from (8,9) and selects Stay at (9,9). On his next turn he steps west and back
+east to face right on that tile. One `DebugWinBattle` enters the ordinary victory path.
+The after hook is `ms-empty`. The tail rejoins member 0, clears F439 and sets F539 in that order,
+then runs the field return without dialogue. Map66 restores the first active member's actual
+position plus (17,20) and facing, placing Bowie at (26,29) facing right. An ordinary south
+step reaches (26,30). F489, other story flags, joined and active lists, equipment, custody,
+gold and the recorded refuge retain their pre-victory values.
+[Original outcome, drops and return](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
+
+EGRESS level 1 spends 8 MP at confirmation. Bowie's cast message reveals and is acknowledged
+before the return. F439 clears with F539 still clear. The party keeps its gold, recovers MP and
+walks west from the recorded Roft church at (21,27), facing right, to (20,27). On the separate
+defeat route, Bowie enters with 12 HP. Ordinary turns take him to zero, text 363 plays and
+the party recovers at the same church with Bowie at full HP and 30 of its 61 gold. It takes
+the same west step. Both returns preserve F489, membership, equipment and item custody.
+[Retreat policy counterexamples](../../tests/Sf2.Remake.Engine.Tests/BattleRetreatTests.cs)
+
+The campaign action-drop table binds Evil Bishop 130 to Evil Ring 25 and once bit 15, and
+Minotaur 136 to Holy Thunder 18 and once bit 16. Neither the debug victory nor its empty
+after grants either item. The standalone encounter still admits its controlled start with
+unknown drop custody. Natural Hydra defeat and actual item acquisition remain **Unknown**.
+[Source drop conditions](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#two-conditional-drops-and-actual-inventory)
+
+### Reproduce the outcome
+
+Use the private pins below and the same registered `$fullText` as world entry. Set `$entry`
+to the retained Battle39 Y28 candidate and `$bundle` to the Battle39 standalone. Select a
+fresh `$candidate` under ignored worktree scratch. Allow 1.5 GiB for two candidate copies
+and build files, 2 GiB per SDK process tree and at least 4 GiB free.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked sf2 rom verify
+uv run --locked python -m sf2tool.remake_battle39_content --outcome $entry `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+```
+
+For readback after relocation, set `$candidate` and `$bundle` to their current directories.
+From `remake/`, use the locked Release build of the engine tests and its artifact directory.
+
+```powershell
+$env:SF2_PRIVATE_BATTLE39_OUTCOME = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE39_ROOT = (Resolve-Path -LiteralPath $bundle).Path
+$env:SF2_PRIVATE_BATTLE39_OPENING_INPUTS = Join-Path $env:SF2_PRIVATE_BATTLE39_OUTCOME 'opening-inputs'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+foreach ($case in 'Battle39OutcomeTests', 'ShrineRosterCarriesPlacedItemsAndBindsTheMap66Battlefield',
+    'ReturnFailureRetainsPaymentClosureAndSelectedUnlockChange') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Failed $case" }
+}
+```
+
+The candidate has 233 files totaling 510,651,964 bytes, a net increase of 497 bytes.
+231 files compare byte-for-byte equal to the predecessor, including every battle input and all
+media. The world (104,501,445 bytes) differs only in the new Battle39 outcome on Map66. It
+reuses the existing programs. The catalog (309,244 bytes) adds only the two item names.
+
+The initial three tests stopped at `controlled-initialization` because their local party
+omitted the predecessor's new-battle policy. Carrying the policy through entry exposed two
+fixture assumptions. Map entry restored a 1/80 HP Bowie to 80, and intervening battle turns
+left Bowie facing down after his eastward Stay. The defeat case now enters with a 12 HP
+maximum and observes zero HP before recovery. The victory case establishes a right-facing
+return through ordinary movement on Bowie's next turn.
 
 ## Reproduce with private inputs
 

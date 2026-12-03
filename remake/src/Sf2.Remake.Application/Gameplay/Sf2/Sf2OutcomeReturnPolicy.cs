@@ -9,9 +9,9 @@ namespace Sf2.Remake.Application.Gameplay.Sf2;
 internal class Sf2OutcomeReturnPolicy : IOutcomeReturnPolicy
 {
     public virtual string Identity => "sf2-outcome-return";
-    // GetEgressPositionForBattle disarms the Geshp encounter on either exit to a refuge.
+    // GetEgressPositionForBattle disarms Geshp and the Ancient Shrine approach on refuge returns.
     public virtual bool ClearUnlockOnEgress(StoryState story) =>
-        story.EnteringBattle!.Encounter == "battle-38" || OutcomeReturnRules.Completed(story);
+        story.EnteringBattle!.Encounter is "battle-38" or "battle-39" || OutcomeReturnRules.Completed(story);
 
     public OutcomeStart Start(ScenarioDefinition definition, EngineBattleState battle, StoryState story,
         BattleOutcomeKind kind, BattleStartInput party)
