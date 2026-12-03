@@ -44,14 +44,21 @@ result messages. From (32,22) he reaches (29,23) and trips region 3. Slots 141, 
 appear. A Purple Worm occupies (29,21), so slot 142 remains dormant. All four appearance
 deliveries complete and Bowie opens the next action menu. The engine advances its own RNG.
 
-**Confirmed:** Another legal approach exposes a playability limit. With the same start and first
-four destinations as the session test, end turn five at (31,22), then move to (28,23) and Stay.
-The active Chaos Wizard (slot 129) carries its Great Rod and BLAZE 4. Its decision fails with
-`source-action-categories` at `actor.loadout`. The private reader binds BLAZE 4. The
-[ordinary AI loadout predicate](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs)
-admits BLAZE through rank 3. General Battle35 play requires resolving this predicate and
-exercising the active caster. Later retry of slot 142, all five free starts, completed re-entry
-and an ordinary win remain **Unknown** for the real encounter.
+**Confirmed:** From the same start and first four destinations, Bowie ends turn five at (31,22),
+then moves to (28,23) and waits. With region 0 active, the Chaos Wizard (slot 129) evaluates
+its BLAZE 4 book. No attack reaches Bowie on that turn. The wizard chooses him as its movement
+target and moves from (22,24) to (22,23) with full MP. The session completes the movement
+presentation, commits the wizard's turn and accepts Bowie's next Confirm at the action menu.
+This route previously stopped at `source-action-categories` in enemy loadout admission.
+After that check admitted BLAZE 4, the enemy effect check still rejected it with
+`attack-spell-definition`. Both checks now admit rank 4 with the existing single-target fire effect.
+
+With a reachable target, the [enemy spell session cases](../../tests/Sf2.Remake.Engine.Tests/EnemySpellDecisionTests.cs)
+exercise the same decision and effect consumers on an authored field. With 10 MP the caster
+uses BLAZE 4 and pays 10 MP. With 7 MP it uses BLAZE 2 and pays 6 MP. Each spell damages the
+target, completes its result message and returns player control. A cast on the private map,
+later retry of slot 142, all five free starts, completed re-entry and an ordinary win remain
+**Unknown** for this Battle35 run.
 
 ### Reproduce the standalone check
 
@@ -79,7 +86,8 @@ $env:SF2_PRIVATE_BATTLE35_OPENING_INPUTS = (Resolve-Path -LiteralPath "$dojoCand
 With the [locked SDK environment](../development-and-verification.md#locked-net-workflow)
 and a Release build, from `remake/` run
 `& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore --no-build -c Release --filter FullyQualifiedName~Battle35ContentTests`.
-Both private cases must execute. The six-file bundle measured 7,335,132 bytes, including the
+The three private cases must execute. To run the authored casting cases, select
+`FullyQualifiedName~EnemySpellDecisionTests.EnemyWithBlazeFour`. The six-file bundle measured 7,335,132 bytes, including the
 7,239,062-byte scene and 83,503-byte battlefield. Keep it paired with the opening static, enemy
 and gold inputs for independent review and subsequent world composition.
 
@@ -187,8 +195,8 @@ Recheck ownership before shared map, scene, outcome, reader or program changes.
 | `remake/tests/Sf2.Remake.Engine.Tests/RoftFlowTests.cs` and `Battle35EntryTests.cs` (new candidates); existing `HiddenSpawnTests.cs`/`HiddenSpawnSessionTests.cs` in that directory | Small actual engine behavior assertions; reuse hidden-spawn assertions. Real producer/reader/session runs are verification, not programs needing their own tests. |
 | Conditional only: `remake/src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/RepeatEnemySelection.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs` | Completed-entry sampling correction only after reachable pre-state and acceptance scope are resolved. No speculative save/schema rewrite. |
 
-Reuse the accepted Nazca mechanisms and Shaman MP drain. The unresolved BLAZE 4 decision belongs
-to the shared battle AI owner. The chapter producer owns local world routes and program bindings.
+Reuse the accepted Nazca mechanisms, Shaman MP drain and enemy spell decisions.
+The chapter producer owns local world routes and program bindings.
 Formal selection and publication belong to main-gate.
 
 ## Minimum future acceptance

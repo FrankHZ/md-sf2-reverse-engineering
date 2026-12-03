@@ -96,6 +96,41 @@ public sealed class EnemySpellDecisionTests
     }
 
     [Theory]
+    [InlineData(10, 4, 10)]
+    [InlineData(7, 2, 6)]
+    public void EnemyWithBlazeFourCastsTheHighestAffordableRankAndReturnsControl(byte mp, byte rank, byte cost)
+    {
+        var session = Start("enemy-spells", document =>
+        {
+            var mage = document["actors"]![1]!;
+            mage["maxMp"] = 10;
+            document["start"]!["actors"]![1]!["mp"] = mp;
+            foreach (var (level, price, power, radius) in new[] { (2, 6, 10, 1), (3, 10, 15, 1), (4, 10, 40, 0) })
+            {
+                var spell = document["spells"]![0]!.DeepClone();
+                spell["level"] = level;
+                spell["mpCost"] = price;
+                spell["effect"]!["power"] = power;
+                spell["effect"]!["radius"] = radius;
+                document["spells"]!.AsArray().Add(spell);
+                mage["spells"]!.AsArray().Add(new JsonObject { ["id"] = "blaze", ["level"] = level });
+            }
+        });
+        var hp = session.Current.Battle.GetActor(Scout).Hp;
+        var action = FinishMovement(session, Stay(session));
+        var scene = session.Current.BattleScene!;
+        Assert.Equal(Mage, scene.Actor);
+        Assert.Equal(new SpellRef("blaze", rank), scene.AttackSpell!.Spell);
+        Assert.Equal(Scout, Assert.Single(scene.AttackTargets));
+        var completed = FinishBattleScenes(session, action);
+        Assert.Contains(completed.Observations, e => e.Actor == Mage && e.Kind == "scene-step-completed" && e.Detail == "ResultMessage");
+        Assert.Equal(mp - cost, session.Current.Battle.GetActor(Mage).Mp);
+        Assert.True(session.Current.Battle.GetActor(Scout).Hp < hp);
+        Assert.True(session.Current.HasBattleControl);
+        Assert.Equal(Scout, session.Current.Selection!.Actor);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void EnhancedEnemyScoresRawResistedPowerAndExecutesEnhancedResistedDamage(bool confused)

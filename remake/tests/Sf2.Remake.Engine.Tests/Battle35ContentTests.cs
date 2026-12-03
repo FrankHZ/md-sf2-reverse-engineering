@@ -97,17 +97,7 @@ public sealed class Battle35ContentTests
         MapPosition[] route = [new(43, 12), new(43, 17), new(40, 20), new(35, 21), new(32, 22), new(29, 23)];
         foreach (var destination in route)
         {
-            var range = session.QueryBattleMovementRange()!;
-            Assert.Contains(destination, range.Destinations);
-            var path = BattleMovement.Preview(session.Current.Battle, range.Actor, destination).Path;
-            for (int i = 1; i < path.Count; i++)
-            {
-                var from = path[i - 1]; var to = path[i];
-                var direction = to.Y > from.Y ? ExplorationDirection.South : to.Y < from.Y ? ExplorationDirection.North :
-                    to.X > from.X ? ExplorationDirection.East : ExplorationDirection.West;
-                FinishMovement(session, Accept(session, new Move(direction)));
-            }
-            var result = HiddenSpawnSessionTests.Settle(session, Stay(session));
+            var result = MoveAndStay(session, destination);
             events.AddRange(result.Observations);
             Assert.True(session.Current.HasBattleControl);
         }
@@ -126,6 +116,46 @@ public sealed class Battle35ContentTests
         Assert.Contains(events, e => e.Kind == "scene-step-completed" && e.Detail == "ResultMessage");
         Assert.Contains(events, e => e.Kind == "scene-ended");
         Assert.Contains(events, e => e.Kind == "action-committed");
+        Assert.True(session.Current.HasBattleControl);
+        Accept(session, new Confirm());
+        Assert.Equal(BattleSelectionStage.ActionChoice, session.Current.Selection!.Stage);
+    }
+
+    private static SessionResult MoveAndStay(GameSession session, MapPosition destination)
+    {
+        var range = session.QueryBattleMovementRange()!;
+        Assert.Contains(destination, range.Destinations);
+        var path = BattleMovement.Preview(session.Current.Battle, range.Actor, destination).Path;
+        for (int i = 1; i < path.Count; i++)
+        {
+            var from = path[i - 1]; var to = path[i];
+            var direction = to.Y > from.Y ? ExplorationDirection.South : to.Y < from.Y ? ExplorationDirection.North :
+                to.X > from.X ? ExplorationDirection.East : ExplorationDirection.West;
+            FinishMovement(session, Accept(session, new Move(direction)));
+        }
+        return HiddenSpawnSessionTests.Settle(session, Stay(session));
+    }
+
+    [PrivateInputFact(Bundle, Opening)]
+    public void ChaosWizardPursuesBowieAndReturnsControlAfterRegionZeroActivates()
+    {
+        var started = Open();
+        var session = started.Session;
+        HiddenSpawnSessionTests.Settle(session, started.Result);
+        var wizard = Assert.Single(session.Current.Battle.Actors, a => a.Deployment.SourceEnemy == 74);
+        Assert.Contains(new SpellRef("blaze", 4), wizard.Spells);
+        foreach (var destination in new MapPosition[] { new(43, 12), new(43, 17), new(40, 20), new(35, 21), new(31, 22) })
+            MoveAndStay(session, destination);
+        var result = MoveAndStay(session, new(28, 23));
+        Assert.True(session.Current.Battle.Regions!.Flags[0]);
+        Assert.Contains(result.Observations, e => e.Actor == wizard.Actor && e.Kind == "ai-move-target" && e.Target == new ActorRef("ally-0"));
+        var movement = Assert.Single(result.Observations, e => e.Actor == wizard.Actor && e.Kind == "battle-movement-finished");
+        Assert.Equal(new MapPosition(22, 24), movement.From);
+        Assert.Equal(new MapPosition(22, 23), movement.To);
+        Assert.Contains(result.Observations, e => e.Actor == wizard.Actor && e.Kind == "action-committed" && e.Sequence > movement.Sequence);
+        var settled = session.Current.Battle.GetActor(wizard.Actor);
+        Assert.Equal(movement.To, settled.Position);
+        Assert.Equal(wizard.Mp, settled.Mp);
         Assert.True(session.Current.HasBattleControl);
         Accept(session, new Confirm());
         Assert.Equal(BattleSelectionStage.ActionChoice, session.Current.Selection!.Stage);
