@@ -2,8 +2,9 @@ using Godot;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
 
-// FLAME_BREATH v1/v3 share particles and the finite scene clock. No gameplay authority.
-internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool casterOnRight, bool targetIsAlly, bool reducedFlash, int variation = 3)
+// Learned FLAME and Kiwi's converted Attack share particles and the finite scene clock.
+internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool casterOnRight, bool targetIsAlly,
+    bool reducedFlash, int variation, int? enemySprite)
 {
     internal static readonly string[] Resources = Enumerable.Range(0, 6).Select(i => $"kiwi-flame/frame-{i}").ToArray();
     internal double Duration => (323.0 + 2 * variation) / 60;
@@ -13,6 +14,16 @@ internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool
     {
         if (age < 0 || age >= Duration) yield break;
         int clock = (int)(age * 60);
+        bool enemyBreath = !casterOnRight && variation is 1 or 2;
+        // graphic_FlameBreathParticle selects the mirrored mouth by battle sprite.
+        // Coordinates below are relative to the VDP origin (128, 128).
+        Vector2 origin = enemyBreath ? enemySprite switch
+        {
+            14 => new(82, 108), // Cerberus, including Hell Hound
+            19 => new(95, 86),  // Hydra
+            26 => new(80, 88),  // Wyvern
+            _ => new(84, 76),   // Dragon / default mirrored entry
+        } : new(156, 94);
         // A state6 successor walks angle64..128..64 by4. Modern four-tick
         // emission stops before the285-update hold expires; every particle drains.
         for (int spawn = 280; spawn >= 0; spawn -= 4)
@@ -21,21 +32,13 @@ internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool
             if (tick < 0 || tick >= 42 + 2 * variation) continue;
             int state = tick + 2, wave = spawn / 4 % 32;
             int angle = 64 + 4 * (wave <= 16 ? wave : 32 - wave);
-            double radians = angle * Math.PI / 128;
+            double radians = (angle + (enemyBreath ? 128 : 0)) * Math.PI / 128;
             // sub_179C has -sin in its high word (Y), cos in its low word (X).
             // The modern trigonometric approximation retains the3px speed and fan.
-            var position = new Vector2(156 + (float)(3 * Math.Cos(radians) * tick),
-                94 - (float)(3 * Math.Sin(radians) * tick));
+            var position = origin + new Vector2((float)(3 * Math.Cos(radians) * tick),
+                -(float)(3 * Math.Sin(radians) * tick));
             int frame = state < 5 ? 0 : Math.Min(5, state / 5);
-            if (!casterOnRight) position.X = 256 - position.X - frames(frame).Size.X;
-            // Source Wyvern mouth is (208,216) minus the VDP origin (128,128).
-            // Rank 1 is the ordinary Wyvern cast; retain the existing ally v3 origin.
-            if (variation == 1 && !casterOnRight)
-            {
-                double mirrored = (angle + 128) * Math.PI / 128;
-                position = new(80 + (float)(3 * Math.Cos(mirrored) * tick),
-                    88 - (float)(3 * Math.Sin(mirrored) * tick));
-            }
+            if (!casterOnRight && !enemyBreath) position.X = 256 - position.X - frames(frame).Size.X;
             yield return new(frame, position, !reducedFlash && (state & 4) != 0);
         }
     }

@@ -175,7 +175,7 @@ public sealed class Battle27EnemyActionsTests
         Assert.Equal("target-range", Assert.Throws<BattleRuleException>(() =>
             rule.RequireTarget(battle, Caster, new(4, 2), Flame, Target)).Code);
         var spell = battle.Definition.AttackSpells[Flame.Spell!.Value];
-        Assert.Throws<BattleRuleException>(() => (spell with { Spell = new("flame", 2) }).RequireSupported(true));
+        Assert.Throws<BattleRuleException>(() => (spell with { Spell = new("flame", 3) }).RequireSupported(true));
         Assert.Throws<BattleRuleException>(() => (spell with { MpCost = 1 }).RequireSupported(true));
         Assert.False(EnemySpellDecision.AllyAttackFamily(spell.Spell));
         var caster = battle.GetActor(Caster);

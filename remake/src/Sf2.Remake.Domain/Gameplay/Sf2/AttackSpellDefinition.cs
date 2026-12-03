@@ -41,7 +41,7 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             ("neptun", 1 or 2, AttackSpellElement.Ice) when !enemy => (2, 1),
             ("atlas", 1, AttackSpellElement.Neutral) when !enemy => (2, 1),
             ("atlas", 2, AttackSpellElement.Neutral) when !enemy => (3, 1),
-            ("flame", 1, AttackSpellElement.Fire) when MpCost == 0 => (1, 0),
+            ("flame", 1 or 2, AttackSpellElement.Fire) when MpCost == 0 => (1, 0),
             ("aqua", 1 or 2, AttackSpellElement.Ice) when MpCost == 0 => (3, 0),
             ("blaze", >= 1 and <= 3, AttackSpellElement.Fire) => (2, 1),
             ("blaze", 4, AttackSpellElement.Fire) => (2, 0),

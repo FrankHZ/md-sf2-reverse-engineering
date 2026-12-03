@@ -48,12 +48,13 @@ internal sealed partial class AttackSpellView : Node2D
     internal void Present(BattleSceneState scene, Func<int, BattleSceneRaster>? breath = null)
     { _scene = scene; _breath = breath; _elapsed = 0; Show(); QueueRedraw(); }
 
-    internal void PrepareAttackSpell(BattleSceneState scene, Func<int, BattleSceneRaster> frames, bool targetIsAlly, bool reducedFlash)
+    internal void PrepareAttackSpell(BattleSceneState scene, Func<int, BattleSceneRaster> frames, bool targetIsAlly, bool reducedFlash,
+        int? enemySprite)
     {
         _scene = scene;
-        if (scene.IsFlameBreath && scene.AttackAnimationSelector is 12 or 76)
+        if (scene.IsFlameBreath && scene.AttackAnimationSelector is 12 or 44 or 76)
             _kiwi = new(frames, scene.DisplayedAlly == scene.Actor, targetIsAlly, reducedFlash,
-                (scene.AttackAnimationSelector.Value >> 5) + 1);
+                (scene.AttackAnimationSelector.Value >> 5) + 1, enemySprite);
         else if (scene.AttackAnimationSelector is 22 or 54)
             _aqua = new(frames, targetIsAlly, reducedFlash, scene.AttackSpell!.Spell.Level);
         else if (scene.AttackAnimationSelector is 7 or 39 or 71 or 103)
