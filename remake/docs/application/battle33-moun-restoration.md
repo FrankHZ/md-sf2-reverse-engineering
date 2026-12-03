@@ -919,6 +919,64 @@ display/input failure. Initialize compatible test state before the run; do not a
 rules to manufacture success. Natural full play, physical input, hardware sound and formal package
 selection are separate claims. Do not add a screenshot, language, viewport or save matrix.
 
+### Frayja join-name catalog dependency
+
+**Confirmed:** the admitted Moun catalog omitted `name.class/19`, although its registered
+name authority contains the unique `VICR` translation and the catalog already contains
+`name.ally/22`. A controlled native observation of text446 retained
+`missing-name-translation` after the window became readable, including its subsequent
+`MusicWait`. This does not identify the unrecorded failing window of the older warm-02 run.
+
+`remake_battle33_content.include_names` now includes that class operand alongside Moun's
+enemy names, and ordinary `compose` calls it. The focused reproduction calls this same
+function with the admitted catalog, registered name authority and no additional enemy keys,
+then writes `encoded(catalog)` to a fresh ignored destination. Structural comparison must
+show exactly one added `name.class/19` row, unchanged inherited rows/envelope/source pin,
+and unchanged input bytes. The observed catalog grows from278,595 to278,649 bytes and
+from223 to224 names. This does not regenerate world geometry or media, nor select a package.
+
+For the actual consumer, retain the matching existing world/private inputs and set only
+`SF2_DISPLAY_CATALOG` to the new absolute catalog. Use the existing
+`--private-campaign-start` controlled-exploration-start v1 interface: Map74 `(3,24)`, facing
+South, speed32, Bowie joined/active, flags
+`0,32,80,82,83,399,433,527,530,531,532,700,811`, and text settings `(2,0,0)`.
+Frayja, victory and restored population are not preset. Use zh-CN settings and ordinary
+South, then observe the actual published window and submit reading inputs only when ready.
+Stop at the first battle player-control boundary; send no battle action. Do not print
+dialogue or names: compare actual displayed names against the selected catalog in memory
+and retain only boolean results and window/wait/locale scalars.
+
+**Confirmed, limited native result:** the corrected catalog traversed the real catalog
+reader and span/name consumer in the reused Debug product
+`b55b56cdb72ee91cbe9cbe6ae02102bed8d76f59`, Godot module
+`e210cb48-7340-4428-8131-5588fe4c7b78`. This is not a native rebuild of the newer producer
+checkout. In observation-02, both translated names occurred in the actual readable text446;
+two readable `MusicWait` samples at the same token, with advancing revisions, retained
+zh-CN and no fallback. The window was open, stationary and fully revealed. The same session
+reached actor `ally-22`, round1, queue13, `Movement` / `PlayerInput`, with battle control and
+no motion. No battle command was sent. Independent display-window object identity is not
+exposed by the protocol.
+
+**Unknown / not accepted as ordinary unskipped progression:** observation-02 also exposed
+an active `EntrySkip`, despite the caller sending only South and zero story confirmations.
+The skip's initiating input was not captured. This run does not prove ordinary unskipped
+continuation. Main-gate accepts this name repair using its actual text446 span/name evidence
+together with the accepted #2640 ordinary before-to-control handoff evidence; the repair
+changes no progression contract. No renderer, reader, input interface or fallback rule was changed to
+hide this boundary. The retained first observation reached control but failed a caller's
+extra150ms persistence requirement; the second uses successive real same-wait observations
+instead of imposing a wall-clock duration on the window. Both original receipts remain.
+
+The two focused launches lasted14.903s and14.784s. Observation-02's native Job peak was
+1,722,417,152 bytes; its stdout/stderr/engine logs contained no errors or warnings. Both
+roots were deliberately stopped at their observation boundary, with forced exit1 and
+clean Job0/closed handles, not natural Quit success. Old catalog/authority, start bytes,
+deployed DLLs, tracked sidecars and live import cache were preserved. No import, SDK build,
+battle round, save/cold chain or formal package selection was performed. The combined
+evidence accepts this name dependency without another native run or a skip investigation;
+the initiating skip input remains Unknown, and the other remaining exploration cases retain
+their existing acceptance boundary.
+
 ### Caller and process safeguards inherited from Battle32
 
 Review the task caller against current APIs before its focused launch: published real view
