@@ -775,6 +775,40 @@ aggregate was rerun. The clean committed planner and exact hosted adapter check 
 gates. No candidate, native instance, chapter resources, physical input or C2–C5 acceptance is
 claimed by C1.
 
+### C2 current physical-profile boundary
+
+**Confirmed:** the exact Cameela source prowess tuple
+`CRITICAL125_1IN4|DOUBLE_1IN4|COUNTER_1IN4` now binds to one named
+`PhysicalCriticalRule` with critical denominator4, bonus shift2, double denominator4 and
+counter denominator4. The private constructor, combat algorithms and other profiles are
+unchanged. The AGI high bit still creates a separate turn-order entry; it is not the physical
+action's double-attack roll. An enemy's equipped Iron Ball retains ordinary enemy attack
+binding without applying the ally equipment curse lifecycle.
+
+`Battle34ContentTests` assembles project-authored definitions through the existing
+`PrivateBattleScenarioReader.Assemble` binding and `GameSession`. Its five cases exercise
+quarter critical damage, the AGI extra-entry variant, armed/unarmed enemy attack and double
+rolls, and ordinary player attack/counter/AI presentation acknowledgements followed by
+renewed battle control. The small arena, actor resources, weapon strength and prose are
+authored; this is neither the original Battle34 map nor authenticated private file admission.
+The two existing narrow Zalbard-critical and ally-curse behaviors remain passing.
+
+Reproduce after a locked Release build with
+`dotnet test remake/tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj -c Release --no-build --no-restore --filter FullyQualifiedName~Battle34ContentTests`.
+The first local selection completed six passes and one fixture failure: it read Selection
+before consuming the initial AI presentation. The corrected consumer explicitly completes
+the actual `SessionStarted.Result` through existing scene commands; only that failed node
+was rerun and passed. No production input or combat rule was changed to fix the fixture.
+
+**Unknown / planned:** complete C2 encounter34 transport and scene admission, the
+Cameela48/0 and Dragonewt12/1 prepared visual bindings, actual region3/formation consumption,
+and all subsequent chapter, audio and native acceptance. The registered prepared library
+contains the relevant visual metadata, while the inspected accepted predecessor has no
+Battle34 placement/scene/terrain transport. This slice creates no producer, pin, transport,
+scene asset bundle or candidate, does not relabel a Battle33 donor, and does not open a
+Battle34 encounter in the private reader. Those dependencies remain the next C2 work;
+the physical-profile result alone does not complete C2 or the chapter.
+
 ## Resource and observation plan
 
 Phase A only read bounded text/source and canonical metadata, with scratch capped at2 MiB and
