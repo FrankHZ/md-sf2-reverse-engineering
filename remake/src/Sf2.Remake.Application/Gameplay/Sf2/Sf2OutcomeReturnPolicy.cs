@@ -9,6 +9,10 @@ namespace Sf2.Remake.Application.Gameplay.Sf2;
 internal class Sf2OutcomeReturnPolicy : IOutcomeReturnPolicy
 {
     public virtual string Identity => "sf2-outcome-return";
+    // GetEgressPositionForBattle disarms the Geshp encounter on either exit to a refuge.
+    public virtual bool ClearUnlockOnEgress(StoryState story) =>
+        story.EnteringBattle!.Encounter == "battle-38" || OutcomeReturnRules.Completed(story);
+
     public OutcomeStart Start(ScenarioDefinition definition, EngineBattleState battle, StoryState story,
         BattleOutcomeKind kind, BattleStartInput party)
     {
@@ -57,7 +61,7 @@ internal class Sf2OutcomeReturnPolicy : IOutcomeReturnPolicy
             : egress!;
         if (kind == BattleOutcomeKind.Defeat && route.CompletedDefeatMap is { } handoff)
             destination = destination with { Map = handoff };
-        bool skip = kind == BattleOutcomeKind.Victory && selected.CompletedFlag is { } flag && story.Flags.Contains(flag);
+        bool skip = kind == BattleOutcomeKind.Victory && OutcomeReturnRules.Completed(story);
         return new(kind == BattleOutcomeKind.Victory ? skip ? null : route.AfterProgram : route.DefeatProgram,
             destination, projected,
             kind == BattleOutcomeKind.Victory ? Heal(definition, party, all: false, sourceEntry: true) : party, resetRaft);
@@ -99,7 +103,7 @@ internal class Sf2OutcomeReturnPolicy : IOutcomeReturnPolicy
                 DefeatGold(party.Gold ?? throw new BattleRuleException("unspecified-gold", "party.gold", true)));
         }
         return new(party, Heal(definition, party, all: false, sourceEntry: true), victory ? route.JoinMember : null,
-            victory || route.CompletedDefeatMap is not null || selected.CompletedFlag is { } completed && story.Flags.Contains(completed),
+            victory || route.CompletedDefeatMap is not null || ClearUnlockOnEgress(story),
             victory || route.CompletedDefeatMap is not null, route.ReturnProgram);
     }
     protected virtual uint DefeatGold(uint current) => current / 2;

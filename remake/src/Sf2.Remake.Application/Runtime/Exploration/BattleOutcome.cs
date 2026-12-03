@@ -61,8 +61,8 @@ internal static class BattleOutcome
         {
             var route = current.Story.EnteringBattle ?? throw new BattleRuleException("outcome-route", "battle.retreat", true);
             var battle = current.Battle;
-            if (route.CompletedFlag is { } completed && current.Story.Flags.Contains(completed) &&
-                route.UnlockedFlag is { } unlocked && current.Story.Flags.Contains(unlocked))
+            if (route.UnlockedFlag is { } unlocked && current.Story.Flags.Contains(unlocked) &&
+                OutcomeReturnRules.ClearUnlockOnEgress(rules.OutcomeReturn, current.Story))
                 current = ProgramRunner.Commit(current, current.Active,
                     current.Story.Copy(null, flags: ProgramRunner.Flags(current.Story, unlocked, false)),
                     observations, "battle-unlock-cleared", unlocked.ToString(System.Globalization.CultureInfo.InvariantCulture));

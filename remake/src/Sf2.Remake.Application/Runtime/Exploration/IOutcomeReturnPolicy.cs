@@ -13,6 +13,8 @@ internal sealed record OutcomeFinish(BattleStartInput Recovered, BattleStartInpu
 internal interface IOutcomeReturnPolicy
 {
     string Identity { get; }
+    // Retreat publishes the unlock change before resolving the destination, even on a failed return.
+    bool ClearUnlockOnEgress(StoryState story) => OutcomeReturnRules.Completed(story);
     OutcomeStart Start(ScenarioDefinition definition, EngineBattleState battle, StoryState story,
         BattleOutcomeKind kind, BattleStartInput party);
     OutcomeFinish Finish(ScenarioDefinition definition, StoryState story, BattleStartInput party);
@@ -24,6 +26,12 @@ internal interface IOutcomeReturnPolicy
 
 internal static class OutcomeReturnRules
 {
+    internal static bool Completed(StoryState story) =>
+        story.EnteringBattle!.CompletedFlag is { } flag && story.Flags.Contains(flag);
+
+    internal static bool ClearUnlockOnEgress(IOutcomeReturnPolicy rule, StoryState story) =>
+        BattleProgressionRules.Invoke(rule.Identity, "retreat-unlock", () => rule.ClearUnlockOnEgress(story));
+
     internal static OutcomeStart Start(IOutcomeReturnPolicy rule, ScenarioDefinition definition,
         EngineBattleState battle, StoryState story, BattleOutcomeKind kind, BattleStartInput party) =>
         BattleProgressionRules.Invoke(rule.Identity, "outcome-start", () =>
