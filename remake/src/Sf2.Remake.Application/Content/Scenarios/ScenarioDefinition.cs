@@ -9,6 +9,8 @@ using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Content.Scenarios;
 
+public sealed record BattlefieldPresentation(ExplorationMapDefinition Map, ExplorationVisuals Visuals);
+
 public sealed class ScenarioDefinition
 {
     internal ScenarioDefinition(string package, IEnumerable<BattleDefinition> encounters, PrivateBattleDefinitions? privateDefinitions = null, ExplorationDefinition? exploration = null,
@@ -33,6 +35,7 @@ public sealed class ScenarioDefinition
     internal IReadOnlyDictionary<string, StoryProgram> Programs => Exploration?.Programs ?? BattleStory!.Programs;
     public IReadOnlyDictionary<int, string> Texts => Exploration?.Texts ?? BattleStory!.Texts;
     public ExplorationDefinition? Exploration { get; }
+    public BattlefieldPresentation? Battlefield { get; internal init; }
     public BattleSceneDefinition? BattleScenes { get; }
     public IReadOnlyDictionary<string, BattleStartInput> EncounterStarts { get; }
     public IReadOnlyDictionary<string, BattleSceneDefinition> EncounterScenes { get; }

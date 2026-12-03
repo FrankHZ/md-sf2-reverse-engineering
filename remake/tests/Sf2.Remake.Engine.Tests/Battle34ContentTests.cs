@@ -65,6 +65,45 @@ public sealed class Battle34ContentTests
 
     [PrivateInputFact("SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN",
         "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
+        "SF2_PRIVATE_CONTROLLED_START", "SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_PRIVATE_BATTLEFIELD_CONTENT")]
+    public void ActualBattle34BattlefieldPresentationPreservesControlledBattle()
+    {
+        string Input(string key) => Environment.GetEnvironmentVariable("SF2_PRIVATE_" + key)!;
+        var reader = new PrivateBattleScenarioReader(Input("BATTLE01_DATA"), Input("BATTLE01_SCENE"),
+            Input("BATTLE01_TERRAIN"), Input("STATIC_DATA"), Input("ENEMY_DATA"), Input("ENEMY_GOLD"),
+            Input("CONTROLLED_START"), Input("BATTLE_SCENE_CONTENT"), Input("BATTLEFIELD_CONTENT"));
+        var outcome = GameSession.Start(reader);
+        Assert.True(outcome is SessionStarted, outcome.ToString());
+        var started = Assert.IsType<SessionStarted>(outcome);
+        var session = started.Session;
+        Assert.Null(session.Definition.Exploration);
+        Assert.Empty(session.Definition.PrivateDefinitions!.Allies);
+        var presentation = Assert.IsType<BattlefieldPresentation>(session.Definition.Battlefield);
+        var battle = session.Current.Battle;
+        Assert.Equal("battle-34", battle.Definition.Encounter);
+        var region = Assert.IsType<BattleMapRegion>(battle.Definition.SourceMapRegion);
+        Assert.Equal(new MapId("map-55"), region.Map);
+        Assert.Equal(new MapPosition(0, 0), region.Origin);
+        Assert.Equal((32, 32), (battle.Definition.Width, battle.Definition.Height));
+        Assert.Equal(region.Map, presentation.Map.Map);
+        Assert.Equal(new OriginalMapTraversalArea(0, 0, 31, 31), Assert.Single(presentation.Map.Traversal.ActiveAreas));
+        Assert.Equal(new MapOverlayOffset(0, 0), Assert.Single(presentation.Map.OverlayOffsets));
+        Assert.Equal(70, presentation.Visuals.Maps[region.Map].Blocks.Count);
+        Assert.Equal(new[] { 0, 44 }, presentation.Visuals.Portraits.Keys.Order());
+        Assert.Equal(new[] { 0, 88, 89, 90, 112, 127, 137, 147, 156 }, presentation.Visuals.Sprites.Keys.Order());
+        var player = Assert.Single(battle.Actors, actor => actor.IsAlly);
+        Assert.Equal(Player, player.Actor);
+        Assert.Null(player.Definition.Growth);
+        Assert.Equal(100, player.Defense);
+        Assert.Equal(185, player.SourceLoadout!.Items[0]);
+        Assert.Equal(17, battle.Actors.Count(actor => !actor.IsAlly));
+        FinishBattleScenes(session, started.Result);
+        Assert.True(session.Current.HasBattleControl);
+        Assert.Equal(Player, session.Current.Selection!.Actor);
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN",
+        "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD",
         "SF2_PRIVATE_CONTROLLED_START", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
     public void ActualBattle34ScenesPresentAnOrdinaryAttackAndReturnControl()
     {

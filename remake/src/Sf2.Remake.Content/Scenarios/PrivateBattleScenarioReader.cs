@@ -11,7 +11,8 @@ using static Sf2.Remake.Content.Scenarios.ScenarioJson;
 namespace Sf2.Remake.Content.Scenarios;
 
 public sealed class PrivateBattleScenarioReader(string placementPath, string scenePath, string terrainPath,
-    string staticPath, string enemyPath, string goldPath, string controlledStartPath, string? battleSceneContentPath = null) : IScenarioSource
+    string staticPath, string enemyPath, string goldPath, string controlledStartPath, string? battleSceneContentPath = null,
+    string? battlefieldContentPath = null) : IScenarioSource
 {
     public ScenarioReadResult Read() => Read([]);
 
@@ -28,11 +29,20 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             var start = ControlledBattleStartReader.Read(controlledStartPath);
             var definitions = PrivateBattleDefinitionReader.Read(staticPath, enemyPath, goldPath, encounter, start, fieldItems: fieldItems);
             var accepted = Assemble(definitions, start);
-            if (battleSceneContentPath is null) return accepted;
+            if (battleSceneContentPath is null)
+            {
+                Require(battlefieldContentPath is null, "battlefield-scenes-required", "battlefield");
+                return accepted;
+            }
             var scenes = BattleSceneContentReader.Read(battleSceneContentPath, definitions, start.Allies.Select(ally => ally.Id),
                 PrivateBattleDefinitionReader.SceneMembers(staticPath));
-            return new ScenarioReadAccepted(new(accepted.Definition.Package, accepted.Definition.Encounters.Values,
-                definitions, battleScenes: scenes), accepted.Start);
+            var battlefield = battlefieldContentPath is null ? null : PrivateBattlefieldReader.Read(
+                battlefieldContentPath, accepted.Definition.Encounters[scenes.Encounter], scenes);
+            return accepted with
+            {
+                Definition = new(accepted.Definition.Package, accepted.Definition.Encounters.Values,
+                    definitions, battleScenes: scenes) { Battlefield = battlefield },
+            };
         }
         catch (AdmissionIssue issue) { return new ScenarioReadRejected(issue.Failure); }
         catch (PrivateBattleEncounterReader.EncounterReadException issue)

@@ -162,7 +162,7 @@ internal sealed partial class BattleMapViewport : Control
         _movement = null; _movementElapsed = _movementProgress = 0; _movementDelivered = false;
         ReleaseTextures();
         _builds++;
-        _visuals = content.Exploration?.Visuals;
+        _visuals = content.Exploration is { } world ? world.Visuals : content.Battlefield?.Visuals;
         _sceneContent = content.ScenesFor(definition);
         _board.Theme = _markerTheme ??= StoryTheme.Create();
         _hd = graphicsMode == "hd";
@@ -234,8 +234,10 @@ internal sealed partial class BattleMapViewport : Control
     {
         var definition = battle.Definition;
         var region = _region!;
-        if (content.Exploration is not { } exploration || _visuals is null ||
-            !exploration.Maps.TryGetValue(region.Map, out var map) || !_visuals.Maps.TryGetValue(region.Map, out var visual))
+        var map = content.Exploration is { } world
+            ? world.Maps.GetValueOrDefault(region.Map)
+            : content.Battlefield?.Map;
+        if (map?.Map != region.Map || _visuals is null || !_visuals.Maps.TryGetValue(region.Map, out var visual))
             throw new InvalidOperationException("battlefield-map-resource-unavailable");
         if (region.Origin.X + definition.Width > 64 || region.Origin.Y + definition.Height > 64)
             throw new InvalidOperationException("battlefield-map-region-bounds");
