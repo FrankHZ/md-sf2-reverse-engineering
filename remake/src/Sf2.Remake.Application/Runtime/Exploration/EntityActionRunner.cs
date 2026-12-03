@@ -93,10 +93,10 @@ internal static class EntityActionRunner
                     case SetActionSprite sprite: entity = entity with { Sprite = sprite.Sprite }; break;
                     case EntitySound sound: sounds.Add(sound.Command); break;
                     case MoveEntityRelative relative:
-                        int x = motion.X + relative.X * 384, y = motion.Y + relative.Y * 384;
-                        if (x is < 0 or > 24192 || y is < 0 or > 24192)
-                            throw new BattleRuleException("entity-motion-boundary", "entity.actions", true);
-                        motion = EntityMotion.Start(motion, (short)x, (short)y,
+                        // esc04 adds to the current position in word coordinates, including off-map destinations.
+                        short x = unchecked((short)(motion.X + relative.X * 384));
+                        short y = unchecked((short)(motion.Y + relative.Y * 384));
+                        motion = EntityMotion.Start(motion, x, y,
                             entities.Values.Where(other => other.Slot != entity.Slot).Select(other => other.Motion));
                         if (motion is null) { next--; motion = entity.Motion; yield = true; }
                         else { waitingForMotion = relative.Wait; yield = relative.Wait; }
