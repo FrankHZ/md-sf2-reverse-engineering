@@ -140,21 +140,19 @@ class OriginalPrograms:
     def native(self, opcode: str, source: str) -> dict[str, Any]:
         return {"op": "native-call", "symbol": opcode, "source": source}
 
-    def population(self) -> dict[str, Any]:
+    def population(self, *, overworld: bool = False) -> dict[str, Any]:
         followers = []
-        for row in self.source_operations(
-            "disasm/data/scripting/entity/followers.asm", "table_Followers"
-        ):
-            if row["opcode"] != "follower":
-                continue
-            flag, character, sprite, _ = map(self.number, _tokens(row["operandText"]))
-            followers.append(
-                {
-                    "flag": flag,
-                    "character": character,
-                    "sprite": character if character < 30 else sprite,
-                }
-            )
+        tables = ["table_Followers"]
+        if overworld:
+            tables.insert(0, "table_OverworldFollowers")
+        for table in tables:
+            for row in self.source_operations("disasm/data/scripting/entity/followers.asm", table):
+                if row["opcode"] == "follower":
+                    flag, character, sprite, _ = map(self.number, _tokens(row["operandText"]))
+                    followers.append({
+                        "flag": flag, "character": character,
+                        "sprite": character if character < 30 else sprite,
+                    })
         return {
             "allyCount": self.equates["COMBATANT_ALLIES_NUMBER"],
             "nonAllyStart": 128,

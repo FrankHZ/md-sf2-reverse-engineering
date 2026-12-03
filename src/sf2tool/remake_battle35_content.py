@@ -1,4 +1,4 @@
-"""Prepare the standalone first Battle35 encounter, scene and Map76 battlefield."""
+"""Prepare first Battle35 standalone or bind its opening to the Nazca overworld."""
 
 import argparse
 import json
@@ -7,17 +7,30 @@ import subprocess
 from pathlib import Path
 
 from sf2tool.h2.battle_ai import _equates
+from sf2tool.paths import repo_path
 from sf2tool.remake_asset_build import (
     ACCEPTED_ROM_SHA256,
     ACCEPTED_UPSTREAM_COMMIT,
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
-from sf2tool.remake_battle33_content import encoded, mount_scene
-from sf2tool.remake_battle34_content import fresh_output, prepare_battlefield
+from sf2tool.remake_battle33_content import encoded, mount_scene, prepared_family
+from sf2tool.remake_battle34_content import (
+    copy_candidate,
+    extend_catalog,
+    fresh_output,
+    include_approach_programs,
+    nazca_predecessor,
+    prepare_battlefield,
+    prepared_map_indices,
+    write_candidate,
+)
 from sf2tool.remake_battle_scene_content import battle_scene_backdrops
-from sf2tool.remake_exploration_battles import prepare_encounter
+from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
+from sf2tool.remake_exploration_content import map_compiler
+from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
-from sf2tool.remake_promotion_appearances import read_json
+from sf2tool.remake_private_package import include_sources, relative_file
+from sf2tool.remake_promotion_appearances import installed_png, mount_walking, read_json
 
 
 def prepare(*, upstream, rom, library, donor, canonical, controlled_start, output):
@@ -58,11 +71,135 @@ def prepare(*, upstream, rom, library, donor, canonical, controlled_start, outpu
                 battlefield=field)
 
 
+def entry_programs(canonical, upstream, world):
+    maps = {row["id"]: row for row in world["maps"]}
+    events = maps["map-75"]["events"]
+    _require("map-76" not in maps and maps["map-75"]["onLoad"]["program"] == "ms-map75-initfunction"
+             and any(event.get("map") == "map-45" for event in events),
+             "expected post-crash Nazca and Dojo predecessor")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[int(key[4:]) for key in maps if key.startswith("map-")] + [76],
+                     eventMaps=[76], searchMaps=[], battles=[35], unavailableBattles=[],
+                     unavailablePrograms=[], outcomeBattles=[], paidRetreatBattles=[])
+    compiler = map_compiler(canonical, upstream, selection, [76])
+    compiler.register_file("disasm/data/battles/entries/battle35/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    for source in selection["additionalProgramSources"]:
+        compiler.raw[source["symbol"]] = dict(id=source["symbol"], path=source["path"])
+    routes = compile_routes(compiler, selection, upstream)
+    nazca, roft = compile_maps(compiler, canonical, selection, routes, only_maps=[75, 76])
+
+    (west,) = [event for event in nazca["events"] if event.get("map") == "map-76"]
+    (index,) = [i for i, event in enumerate(events)
+                if event.get("program", {}).get("program") == "map-75-warp-5"]
+    _require(events[index]["kind"] == "warp-program" and west["loadMode"] == "scroll"
+             and all(events[index][key] == west[key]
+                     for key in ("x", "y", "marker", "requiredFlag", "requiredValue")),
+             "expected Nazca west scroll disclosure")
+    events[index] = west
+    world["maps"].append(roft)
+    # Map38 and Map77 remain reader-visible unavailable exits.
+    frontiers = {row["program"]["program"] for row in roft["events"]
+                 if row["kind"] == "warp-frontier"}
+    _require(frontiers == {"map-76-warp-0", "map-76-warp-1"}, "unexpected Roft region frontier")
+    programs = include_approach_programs(compiler, world, [roft], frontiers)
+    return compiler, roft, programs
+
+
+def mount_entry_field(library, world, roft, programs, field, scene, pin):
+    _require(field["encounter"] == scene["encounter"] == "battle-35"
+             and all(field["map"][key] == roft[key] for key in ("id", "layout", "areas")),
+             "standalone battlefield differs from Map76")
+    prepared = prepared_family(library, "maps", pin)
+    row = next(row for row in prepared["maps"] if row["id"] == 76)
+    palette = prepared["palettes"][str(row["palette"])]
+    music = [area["defaultMusic"] for area in row["areas"]]
+    _require(music == [1], "Map76 main theme")
+    (visual,) = field["presentation"]["maps"]
+    roft["basePalette"] = dict(color2=palette[2], color3=palette[3])
+    presentation = world["presentation"]
+    presentation["maps"].append(dict(
+        visual, music=[dict(field=cue, battle=cue) for cue in music],
+        scenePalette=prepared_map_indices(library / "maps", row["tilesets"], palette),
+    ))
+
+    sprites = {actor["sprite"] for group in ("allies", "enemies", "neutrals")
+               for actor in scene["fieldDeath"].get(group, [])}
+    sprites.update(actor["sprite"] for program in programs for op in program["instructions"]
+                   if op["op"] == "scene-entities" for actor in op["entities"])
+    walking = prepared_family(library, "walking", pin)["sprites"]
+    mounted = {row["sprite"] for row in presentation["sprites"]}
+    mount_walking(library / "walking", world, walking, sorted(sprites - mounted))
+    portraits = {walking[sprite]["portrait"] for sprite in sprites} - {None}
+    missing = portraits - {row["portrait"] for row in presentation["portraits"]}
+    rows = [row for row in prepared_family(library, "portraits", pin) if row["portrait"] in missing]
+    _require({row["portrait"] for row in rows} == missing, "missing Battle35 portrait")
+    presentation["portraits"].extend(
+        dict(row, raster=installed_png(library / "portraits", row["raster"])) for row in rows
+    )
+
+
+def prepare_entry(args):
+    base = args.base.resolve(strict=True)
+    bundle = args.world_entry.resolve(strict=True)
+    output, canonical, package, pin = nazca_predecessor(args, base, bundle)
+    world = package["world"]
+    prior = package["encounters"][-1]
+    transports = {key: relative_file(bundle, path) for key, path in (
+        ("placement", "encounter/placement.json"), ("scene", "encounter/scene.json"),
+        ("terrain", "encounter/terrain.bin"), ("battleScenes", "scenes/battle-scenes.json"),
+    )}
+    placement = read_json(transports["placement"])
+    transport = read_json(transports["scene"])
+    _require(placement["battle"] == transport["battle"] == dict(id=35, code="TO_ROFT")
+             and transport["map"]["id"] == 76 and all(
+                 doc["provenance"]["commit"] == pin["commit"] for doc in (placement, transport)
+             ), "expected admitted Battle35 transport")
+    compiler, roft, programs = entry_programs(canonical, args.upstream, world)
+    mount_entry_field(args.library, world, roft, programs,
+                      read_json(relative_file(bundle, "field/battlefield.json")),
+                      read_json(transports["battleScenes"]), pin)
+    include_sources(package, args.upstream, compiler.sources)
+    enemies = {("name.enemy", compiler.number("ENEMY_" + row["identityExpression"]))
+               for row in placement["entities"] if row["kind"] == "enemy"}
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(2934, 2946), enemies))
+    _require(len(catalog) <= 512 * 1024, "Battle35 catalog reader budget")
+    package["encounters"].append({
+        **{key: prior[key] for key in ("static", "enemies", "gold")},
+        **{key: f"inputs/battle35/{source.name}" for key, source in transports.items()},
+    })
+    previous = copy_candidate(base, output)
+    target = output / "inputs/battle35"
+    target.mkdir()
+    for source in transports.values():
+        shutil.copyfile(source, target / source.name)
+    return write_candidate(output, package, catalog, programs, previous) | {"battle": 35}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "rom", "library", "donor", "canonical", "controlled-start", "output"):
+    for name in ("upstream", "library", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    print(json.dumps(prepare(**vars(parser.parse_args())), indent=2))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--world-entry", type=Path, help="prepared standalone Battle35 bundle")
+    mode.add_argument("--rom", type=Path, help="prepare the standalone bundle")
+    for name in ("donor", "controlled-start", "base", "corpus", "names"):
+        parser.add_argument("--" + name, type=Path)
+    args = parser.parse_args()
+    world_inputs = (args.base, args.corpus, args.names)
+    if args.world_entry:
+        if not all(world_inputs) or args.donor or args.controlled_start:
+            parser.error("--world-entry requires --base, --corpus and --names")
+        result = prepare_entry(args)
+    else:
+        if not args.donor or not args.controlled_start or any(world_inputs):
+            parser.error("--rom requires --donor and --controlled-start")
+        result = prepare(
+            upstream=args.upstream, rom=args.rom, library=args.library, donor=args.donor,
+            canonical=args.canonical, controlled_start=args.controlled_start, output=args.output,
+        )
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
