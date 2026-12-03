@@ -619,11 +619,53 @@ retain their original failure evidence for independent review.
 The adapter uses the same finite projection, one indexed texture updated in place, and existing
 presentation/resource observations. Ordinary sprite preparation was extracted into
 `ExplorationPresentation.Sprites.cs`; preheat, sprite-ready preparation and drawing all accept
-the composite. Local Release engine compilation passed. Actual adapter compilation remains an
-exact-head hosted gate: this slice has no verified local Godot package lease. Godot/native was
-not run. Actual rendered geometry, palette/camera completion and ordinary native input/Quit,
-original253/251 resource bindings, chapter helper lowering and the complete voyage remain
-**Unknown** or subsequent C1/C2 work; managed checks do not close the M3 adapter observation.
+the composite. Engine behavior and actual adapter compilation are accepted with #2641.
+
+**Confirmed — finite actual adapter observation.** The existing imported product at
+`b55b56cdb72ee91cbe9cbe6ae02102bed8d76f59`, Godot4.7.2 and live module
+`e210cb48-7340-4428-8131-5588fe4c7b78` consumed a self-authored v8 package through
+`--authored-package`. The documentation checkout was
+`9f4aae7ec7b9f8407de9fe016b75c4df9ea99338`; it was not rebuilt into that module.
+The five deployed product files matched before and after observation. No build, import,
+original resource read or capture was needed.
+
+Reproduction uses the `NazcaShipPresentationTests`4×3 indexed resource and eighteen2×3
+rectangles, three small self-authored fields, and the existing owned non-console launch and
+DebugPortHost interfaces. Start in an ordinary published field with a matching camera draw;
+`field interact` invokes the canonical population alias128 callback. Declare the composite,
+set layer24 and low1 palette, wait180 services, FadeOut→scene-map→FadeIn and wait180,
+restore the base bank, wait32 then120, replace with low1 again, wait120, and queue an ordinary
+Rebuild to a destination onLoad. Poll existing `observe state`; do not add an observer or
+replace actual draw readiness with a dispatch reply. A normal `field right` after arrival
+checks the next ordinary consumer. Inputs use the fixture's authored positions/colors, not
+the original ship layout, map or palette. The source scene has no battle/asset binding.
+
+In the accepted run, actual DrawShip samples had eighteen parts at slot47/entity128/sprite253.
+Each sample's camera session, revision, observation sequence and simulation tick matched its
+current state. At scale4, the2×3 parts drew8×12 rectangles; all eighteen positions matched
+group0's Y−24 and group1's X−24 relative to the observed actor/camera origin. Odd/even samples
+showed18/9 visible parts and the second group's `hiddenByParity` changed accordingly.
+Palette slots2/3 began at equal0x444, then diverged in the actual texture selector, including
+0x666/0x222. The scene-map retained the actor and live bank. Explicit restoration produced
+0x444/0x444 in matching draws before the later low1 request. The queued Rebuild reached the
+destination onLoad with the old composite and special bank released; ordinary control returned,
+then one Move changed player X1152→1536 at Y768 and settled. These coordinates are logical
+fixed-point state; the draw samples separately record pixel coordinates.
+
+The accepted observation lasted15.011 seconds with peak owned Job310,026,240 bytes and no
+stderr. It ended by the requested protected stop: the live root was terminated and reaped,
+Job0/held-signaled/cleanup-clean verified. This is not a natural Quit result. Earlier bounded
+attempts retain an unavailable action before full draw readiness, one engine exit0 before
+publishing a session (cause **Unknown**), and an unavailable action from the authored event's
+noncanonical alias; correcting the fixture to entity128 enabled the ordinary trigger. No
+product change was made to obtain the observation.
+
+This confirms finite composite draw/state, indexed palette progression, scene retention and
+usable ordinary return through the actual adapter. It does not prove every pixel, physical
+focus/key-down/up, hardware frame/DMA timing, natural Quit, original253/251 resource bindings,
+Battle34 transport/scene admission, Orb, save inheritance, or the complete voyage/crash.
+Those remain **Unknown** or subsequent C1/C2 work; this self-authored input is not a substitute
+for the missing real chapter resources or a formal selection change.
 
 Current ownership: `Game/Exploration/NazcaShipProjection.cs` and the presentation's main,
 Sprites and Palette partials; Application scenario definitions and existing ProgramRunner,
