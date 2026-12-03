@@ -1,7 +1,9 @@
-"""Bind Battle34 close-up or independent battlefield presentation from prepared resources."""
+"""Mount prepared Battle34 scenes, independent battlefield, or the Nazca approach."""
 
 import argparse
+import base64
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -13,10 +15,13 @@ from sf2tool.remake_asset_build import (
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene, prepared_family
-from sf2tool.remake_exploration_content import checked_canonical
-from sf2tool.remake_localization import _require
-from sf2tool.remake_private_package import relative_file
+from sf2tool.remake_exploration_battles import compile_routes
+from sf2tool.remake_exploration_content import checked_canonical, map_compiler
+from sf2tool.remake_exploration_maps import compile_maps
+from sf2tool.remake_localization import _jsonl, _require, _world_row
+from sf2tool.remake_private_package import include_sources, relative_file
 from sf2tool.remake_promotion_appearances import installed_png, mount_walking, read_json
+from sf2tool.texture_extract import decode_md_4bpp_tile
 
 
 def fresh_output(path, *inputs):
@@ -153,6 +158,294 @@ def prepare_battlefield(args):
                 portraits=sorted(portraits), source=pin)
 
 
+def approach_maps(canonical, upstream, world):
+    prior = {row["id"]: row for row in world["maps"]}
+    _require({"map-31", "map-39", "map-74"} <= prior.keys()
+             and not {"map-55", "map-75"} & prior.keys(), "expected Moun predecessor maps")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(
+        maps=[int(key[4:]) for key in prior if key.startswith("map-")] + [55, 75],
+        eventMaps=[55, 75], searchMaps=[], battles=[34], unavailableBattles=[],
+        unavailablePrograms=[], outcomeBattles=[], paidRetreatBattles=[],
+    )
+    compiler = map_compiler(canonical, upstream, selection, [55, 75])
+    compiler.register_file("disasm/data/battles/entries/battle34/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    for source in selection["additionalProgramSources"]:
+        compiler.raw[source["symbol"]] = dict(id=source["symbol"], path=source["path"])
+
+    # Keep the source F534/F999 guards while leaving their subsequent voyage calls
+    # unadmitted. Map55 before uses neither path.
+    later = ("cs_5E27C", "cs_5E320", "cs_5E346")
+    for symbol in later:
+        source = "disasm/" + compiler.raw[symbol]["path"]
+        compiler.sources.add(source)
+        compiler.frontier(symbol, f"{source}:{symbol}")
+
+    routes = compile_routes(compiler, selection, upstream)
+    (route,) = routes[55]
+    _require(route["encounter"] == "battle-34" and route.get("outcome") is None
+             and (route["unlockedFlag"], route["introFlag"], route["completedFlag"])
+             == (434, 484, 534), "expected first Battle34 entry route")
+    rebuilt, battlefield, west = compile_maps(
+        compiler, canonical, selection, routes, only_maps=[74, 55, 75]
+    )
+    (outbound,) = [row for row in rebuilt["events"] if row.get("map") == "map-75"]
+    (returning,) = [row for row in west["events"] if row.get("map") == "map-74"]
+    _require(
+        all(row["kind"] == "warp" and row["loadMode"] == "scroll"
+            and (row["x"], row["y"], row["position"], row["facing"])
+            == (trigger, None, {"x": x, "y": None}, facing)
+            for row, trigger, x, facing in ((outbound, 0, 62, 2), (returning, 63, 1, 0))),
+        "expected reversible source scroll rows",
+    )
+    doors = [row for row in west["events"] if row.get("map") == "map-55"]
+    _require(len(doors) == 4 and all(
+        row["kind"] == "warp" and row["loadMode"] == "rebuild"
+        and row["position"] == {"x": 30, "y": 30} and row["facing"] == 1 for row in doors
+    ), "expected four ordinary Map55 approach entrances")
+    events = prior["map-74"]["events"]
+    (ordinal,) = [index for index, event in enumerate(events)
+                  if event.get("program", {}).get("program") == "map-74-warp-7"]
+    _require(events[ordinal]["kind"] == "warp-program"
+             and (events[ordinal]["x"], events[ordinal]["y"]) == (0, None),
+             "expected accepted western disclosure before replacement")
+    events[ordinal] = outbound
+
+    disclosure = 60011
+    localized = "本章节尚未开放前方道路。{N}你可以沿原路返回。{W1}"
+    _require(all(row["id"] != disclosure for row in world["texts"]), "disclosure text collision")
+    boundaries = [row for row in west["events"] if row["kind"] == "warp-frontier"]
+    _require({row["program"]["program"] for row in boundaries}
+             == {"map-75-warp-4", "map-75-warp-5"}, "expected unadmitted western exits")
+    for row in boundaries:
+        row["kind"] = "warp-program"
+        symbol = row["program"]["program"]
+        compiler.programs[symbol].update(
+            source=f"authored/{symbol}", entitiesRunning=False,
+            instructions=[
+                dict(op="show-text", mode="single", speaker=None, text=disclosure,
+                     explicitWindows=True, waitForAcknowledgement=False),
+                dict(op="close-text"), dict(op="end"),
+            ],
+        )
+    world["texts"].append(dict(
+        id=disclosure, text="This road is unavailable in this chapter.{N}You can turn back.{W1}",
+    ))
+    maps = [battlefield, west]
+    world["maps"].extend(maps)
+    return compiler, maps, {symbol.lower().replace("_", "-") for symbol in later}, {
+        "namespace": "world.text", "id": disclosure, "text": localized,
+    }
+
+
+def include_approach_programs(compiler, world, maps, later):
+    existing = {row["id"]: row for row in world["programs"]}
+    compiled = {row["id"]: row for row in compiler.programs.values()}
+    reached = set()
+
+    def visit(value):
+        if isinstance(value, dict):
+            program = value.get("program")
+            if isinstance(program, str) and program not in reached:
+                reached.add(program)
+                _require(program in existing or program in compiled, "missing program: " + program)
+                row = existing.get(program, compiled.get(program))
+                if program in existing and program in compiled:
+                    _require(row["instructions"] == compiled[program]["instructions"],
+                             "approach changed a shared program: " + program)
+                if program not in later:
+                    _require(all(op["op"] != "native-call" for op in row["instructions"]),
+                             "unimplemented approach program: " + program)
+                    visit(row["instructions"])
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(maps)
+    added = [row for key, row in compiled.items() if key in reached and key not in existing]
+    world["programs"].extend(added)
+    return added
+
+
+def prepared_map_indices(maps, tilesets, colors):
+    """Arrange already prepared tile indices in the existing five-slot scene atlas."""
+    _require(len(tilesets) == 5 and len(colors) == 16, "prepared scene palette layout")
+    indices = bytearray(128 * 320)
+    for bank, index in enumerate(tilesets):
+        if index == 255:
+            continue
+        tiles = relative_file(maps, f"tileset-{index}.4bpp").read_bytes()
+        _require(len(tiles) == 4096, "prepared scene tileset size")
+        for tile in range(128):
+            pixels = decode_md_4bpp_tile(tiles[tile * 32 : tile * 32 + 32])
+            for y in range(8):
+                start = (bank * 64 + tile // 16 * 8 + y) * 128 + tile % 16 * 8
+                indices[start : start + 8] = pixels[y * 8 : y * 8 + 8]
+    return dict(indices=base64.b64encode(indices).decode("ascii"), colors=colors)
+
+
+def mount_approach_field(library, canonical, world, maps, programs, scene, pin):
+    prepared = prepared_family(library, "maps", pin)
+    by_id = {row["id"]: row for row in prepared["maps"]}
+    definitions = {row["id"]: row for row in canonical["maps"]}
+    blocksets = {row["id"]: row["blocks"] for row in canonical["resources"]["blocksets"]}
+    areas = {row["id"]: row["records"] for row in canonical["resources"]["areaTables"]}
+    directory = library / "maps"
+    presentation = world["presentation"]
+    for map_row in maps:
+        number = int(map_row["id"][4:])
+        row = by_id[number]
+        refs = definitions[number]["references"]
+        blocks = blocksets[refs["blockset"]]
+        _require((row["blocks"], row["layout"]) ==
+                 (refs["blockset"] + ".json", refs["layout"] + ".json")
+                 and row["areas"] == areas[refs["areaTable"]]
+                 and read_json(relative_file(directory, row["layout"])) ==
+                 [word for line in map_row["layout"] for word in line]
+                 and read_json(relative_file(directory, row["blocks"])) == blocks,
+                 "prepared approach map differs from canonical input")
+        palette = prepared["palettes"][str(row["palette"])]
+        map_row["basePalette"] = dict(color2=palette[2], color3=palette[3])
+        music = [area["defaultMusic"] for area in row["areas"]]
+        _require(music == [34 if number == 55 else 1], "approach source music profile")
+        visual = dict(map=map_row["id"], music=[dict(field=cue, battle=cue) for cue in music],
+                      atlas=installed_png(directory, row["atlas"]), scale=1, blocks=blocks)
+        if number == 55:
+            visual["scenePalette"] = prepared_map_indices(directory, row["tilesets"], palette)
+        presentation["maps"].append(visual)
+    _require(any(row["command"] == 34 and row["timerB"] == 0xBD
+                 and row["cue"] == "MUSIC_BATTLE_THEME_1" for row in presentation["audio"]),
+             "approach requires the prepared battle theme pair")
+
+    field = scene["fieldDeath"]
+    sprites = {
+        row["sprite"] for key in ("allies", "enemies", "neutrals") for row in field.get(key, [])
+    } | {
+        entity["sprite"]
+        for program in programs for op in program["instructions"] if op["op"] == "scene-entities"
+        for entity in op["entities"]
+    }
+    walking = prepared_family(library, "walking", pin)["sprites"]
+    mounted = {row["sprite"]: row for row in presentation["sprites"]}
+    mount_walking(library / "walking", world, walking, sorted(sprites - mounted.keys()))
+    mounted = {row["sprite"]: row for row in presentation["sprites"]}
+    _require((mounted[156]["portrait"], mounted[159]["portrait"]) == (44, 45),
+             "approach scene portrait selectors")
+    portraits = {44, 45} - {row["portrait"] for row in presentation["portraits"]}
+    rows = [row for row in prepared_family(library, "portraits", pin)
+            if row["portrait"] in portraits]
+    _require({row["portrait"] for row in rows} == portraits, "missing approach scene portrait")
+    presentation["portraits"].extend(
+        dict(row, raster=installed_png(library / "portraits", row["raster"])) for row in rows
+    )
+
+
+def approach_catalog(args, package, pin, compiler, programs, placement, disclosure):
+    catalog = read_json(args.catalog)
+    _require(catalog["package"] == package["package"] and catalog["source"] == pin
+             and catalog["locale"] == "zh-CN", "paired approach catalog identity")
+    intro = [row for row in programs if row["id"] in ("bbcs-34", "cs-4d38e", "cs-4d3c6")]
+    intro_ops = [op for row in intro for op in row["instructions"]]
+    texts = range(2895, 2895 + sum(op["op"] == "show-text" for op in intro_ops))
+    _require(
+        [op["text"] for op in intro_ops if op["op"] == "text-cursor"] == [2895]
+        and texts.stop == 2911, "expected complete Battle34 before text cursor",
+    )
+    originals = {row["id"]: row["text"] for row in package["world"]["texts"] if row["id"] in texts}
+    known = {row["id"] for row in catalog["texts"] if row["namespace"] == "world.text"}
+    candidates = {}
+    with args.corpus.open(encoding="utf-8") as stream:
+        for line in stream:
+            row = json.loads(line)
+            if row["id"] in texts:
+                _require(row["id"] not in candidates, "duplicate approach dialogue row")
+                candidates[row["id"]] = row
+                if len(candidates) == len(texts):
+                    break
+    for text in texts:
+        _require(candidates[text]["source"] == originals[text], "approach dialogue/source mismatch")
+        if text not in known:
+            catalog["texts"].append(_world_row(candidates, text))
+    _require(disclosure["id"] not in known, "approach disclosure catalog collision")
+    catalog["texts"].append(disclosure)
+    enemies = {compiler.equates["ENEMY_" + row["identityExpression"]]
+               for row in placement["entities"] if row["kind"] == "enemy"}
+    names = _jsonl(args.names, lambda row: (row["namespace"], row["index"]))
+    keys = {(row["namespace"], row["index"]) for row in catalog["names"]}
+    for enemy in sorted(enemies):
+        key = ("name.enemy", enemy)
+        if key not in keys:
+            text = names[key]["translation"]
+            _require(isinstance(text, str) and 0 < len(text.strip()) <= 128,
+                     "approach enemy name authority")
+            catalog["names"].append(dict(namespace=key[0], index=enemy, text=text))
+    return encoded(catalog)
+
+
+def prepare_approach(args):
+    base = args.base.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.encounter.resolve(), args.approach.parent.resolve())
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = {key: package["provenance"][key] for key in ("repository", "commit", "romSha256")}
+    prior = package["encounters"][-1]
+    _require(pin["commit"] == canonical["upstream"]["commit"]
+             and pin["romSha256"] == canonical["romSha256"]
+             and len(package["encounters"]) == 33
+             and prior["placement"] == "inputs/battle33/placement.json",
+             "expected accepted Moun encounter predecessor")
+    placement = read_json(relative_file(args.encounter, "placement.json"))
+    transport = read_json(relative_file(args.encounter, "scene.json"))
+    _require(0 < args.approach.stat().st_size <= 8 * 1024**2, "Battle34 scene reader budget")
+    scene = read_json(args.approach)
+    _require(placement["battle"] == transport["battle"] == dict(id=34, code="VERSUS_CAMEELA")
+             and transport["map"]["id"] == 55 and scene["encounter"] == "battle-34",
+             "expected admitted Battle34 transport and scene")
+
+    world = package["world"]
+    compiler, maps, later, disclosure = approach_maps(canonical, args.upstream, world)
+    programs = include_approach_programs(compiler, world, maps, later)
+    mount_approach_field(args.library, canonical, world, maps, programs, scene, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = approach_catalog(args, package, pin, compiler, programs, placement, disclosure)
+    _require(len(catalog) <= 512 * 1024, "approach catalog reader budget")
+    transports = dict(placement="placement.json", scene="scene.json", terrain="terrain.bin",
+                      battleScenes="battle-scenes.json")
+    package["encounters"].append({
+        **{key: prior[key] for key in ("static", "enemies", "gold")},
+        **{key: f"inputs/battle34/{leaf}" for key, leaf in transports.items()},
+    })
+    output.mkdir(parents=True)
+    previous = 0
+    for source in base.rglob("*"):
+        if not source.is_file():
+            continue
+        previous += source.stat().st_size
+        relative = source.relative_to(base)
+        if relative.as_posix() in ("world.json", "world.zh-CN.json"):
+            continue
+        target = output / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(relative_file(base, relative.as_posix()), target)
+    target = output / "inputs/battle34"
+    target.mkdir()
+    for key, leaf in transports.items():
+        source = args.approach if key == "battleScenes" else relative_file(args.encounter, leaf)
+        shutil.copyfile(source, target / leaf)
+    (output / "world.zh-CN.json").write_bytes(catalog)
+    with (output / "world.json").open("x", encoding="utf-8", newline="\n") as stream:
+        json.dump(package, stream, ensure_ascii=False, separators=(",", ":"))
+    total = sum(path.stat().st_size for path in output.rglob("*") if path.is_file())
+    _require(total - previous <= 16 * 1024**2, "approach candidate growth budget exceeded")
+    return dict(battle=34, newPrograms=len(programs), candidateBytes=total,
+                growthBytes=total - previous, worldBytes=(output / "world.json").stat().st_size,
+                catalogBytes=len(catalog))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "encounter", "output"):
@@ -162,16 +455,28 @@ def main():
     mode.add_argument(
         "--battle-scenes", type=Path, help="existing Battle34 scene for battlefield preparation"
     )
+    mode.add_argument(
+        "--approach", type=Path, help="existing Battle34 scene for the Nazca approach"
+    )
     parser.add_argument("--canonical", type=Path)
     parser.add_argument("--controlled-start", type=Path)
+    for name in ("base", "catalog", "corpus", "names"):
+        parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
-    if args.battle_scenes:
+    approach_inputs = (args.base, args.catalog, args.corpus, args.names)
+    if args.approach:
+        if not (args.canonical and all(approach_inputs)) or args.controlled_start:
+            parser.error("--approach requires --canonical, --base, --catalog, --corpus and --names")
+        result = prepare_approach(args)
+    elif any(approach_inputs):
+        parser.error("--base, --catalog, --corpus and --names require --approach")
+    elif args.battle_scenes:
         if not args.canonical or not args.controlled_start:
             parser.error("--battle-scenes requires --canonical and --controlled-start")
         result = prepare_battlefield(args)
     else:
         if args.canonical or args.controlled_start:
-            parser.error("--canonical and --controlled-start require --battle-scenes")
+            parser.error("--canonical or --controlled-start requires a compatible preparation mode")
         result = prepare(args)
     print(json.dumps(result, indent=2))
 

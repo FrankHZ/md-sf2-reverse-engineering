@@ -1,6 +1,7 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
@@ -8,16 +9,123 @@ using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.TestSupport;
 using Xunit;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
+using static Sf2.Remake.Engine.Tests.MitulaReturnTests;
 
 namespace Sf2.Remake.Engine.Tests;
 
-// Authored prowess cases and a separately selected, authenticated private encounter.
-// Scene consumption is selected separately and does not require a chapter package.
+// Authored prowess, independent Battle34 admission, and the assembled field approach.
 public sealed class Battle34ContentTests
 {
     private static readonly ActorRef Player = new("ally-0"), Enemy = new("enemy-0");
     private const string Ordinary = "CRITICAL125_1IN16|DOUBLE_1IN32|COUNTER_1IN32";
     private const string Cameela = "CRITICAL125_1IN4|DOUBLE_1IN4|COUNTER_1IN4";
+    private static readonly Lazy<ExplorationReadAccepted> Approach = new(ReadSelected);
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_DISPLAY_CATALOG")]
+    public void NazcaApproachScrollsWestAndReturnsWithOrdinaryFieldControl()
+    {
+        var session = StartApproach(74, new(1, 25), 2, [0, 7, 32, 39, 67, 74, 76, 434, 532, 533, 836]);
+        var start = session.Current.Exploration!;
+        var entities = start.AllEntities.Select(entity => (entity.Slot, entity.Sprite, entity.Follower?.LeaderSlot));
+        var party = start.Party.Actors.Select(actor => actor.Actor);
+        Assert.Contains(start.AllEntities, entity => entity.Follower is not null);
+
+        Accept(session, new Move(ExplorationDirection.West)); Complete(session);
+        var west = session.Current.Exploration!;
+        Assert.Equal(new MapId("map-75"), west.Map);
+        Assert.Equal(new MapPosition(62, 25), west.PlayerEntity.Position);
+        Assert.Equal((byte)2, west.PlayerEntity.Motion.Facing);
+        Assert.Equal(entities, west.AllEntities.Select(entity => (entity.Slot, entity.Sprite, entity.Follower?.LeaderSlot)));
+        Assert.Equal(party, west.Party.Actors.Select(actor => actor.Actor));
+        Assert.True(session.Current.CanWaitAtInput);
+
+        Accept(session, new Move(ExplorationDirection.East)); Complete(session);
+        var east = session.Current.Exploration!;
+        Assert.Equal(new MapId("map-74"), east.Map);
+        Assert.Equal(new MapPosition(1, 25), east.PlayerEntity.Position);
+        Assert.Equal((byte)0, east.PlayerEntity.Motion.Facing);
+        Assert.Equal(entities, east.AllEntities.Select(entity => (entity.Slot, entity.Sprite, entity.Follower?.LeaderSlot)));
+        Assert.Contains(434, session.Current.Story.Flags);
+        Accept(session, new Move(ExplorationDirection.East)); Complete(session);
+        Assert.Equal(new MapPosition(2, 25), session.Current.Exploration!.PlayerEntity.Position);
+        Assert.True(session.Current.CanWaitAtInput);
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_DISPLAY_CATALOG")]
+    public void NazcaEntrancePlaysTheFirstBeforeSceneAndAcceptsAnOrdinaryBattleAction()
+    {
+        var session = StartApproach(75, new(48, 16), 2, [0, 7, 32, 39, 67, 74, 76, 434, 532, 533, 836]);
+        var world = session.Definition.Exploration!;
+        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(
+            PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG")), session.Definition);
+        Assert.Null(catalog.Error);
+        Assert.DoesNotContain(484, session.Current.Story.Flags);
+        Assert.DoesNotContain(534, session.Current.Story.Flags);
+        Accept(session, new Move(ExplorationDirection.West));
+
+        for (int text = 2895; text <= 2910; text++)
+        {
+            // Tint and flicker use the indexed Map55 terrain and the normal presentation handshake.
+            if (text is 2905 or 2907)
+            {
+                Complete(session, until: current => current.Story.Wait is ScenePaletteWait { LogicalDone: true });
+                var fade = Assert.IsType<ScenePaletteWait>(session.Current.Story.Wait);
+                Assert.Equal(text == 2905 ? [-1, -2] : new[] { -1, 0 },
+                    Assert.IsType<FadeScenePalette>(fade.Operation).Offsets);
+                Assert.Same(world.Visuals!.Maps[new("map-55")].ScenePalette,
+                    session.Current.Story.Display!.Scene!.Resource);
+                Accept(session, new CompletePresentation(fade.Token, PresentationCueKind.ScenePalette));
+            }
+            Complete(session, until: current => current.Story.Wait is FieldTextWait wait && wait.Text == text);
+            Assert.Equal(new MapId("map-55"), session.Current.Exploration!.Map);
+            Assert.DoesNotContain(484, session.Current.Story.Flags);
+            var wait = Assert.IsType<FieldTextWait>(session.Current.Story.Wait);
+            var display = catalog.Catalog!.Resolve(wait, world, reflow: true);
+            Assert.Equal("zh-CN", display.EffectiveLocale);
+            Assert.Null(display.Reason);
+            if (text == 2895)
+                Assert.Equal("MUSIC_BATTLE_THEME_1", session.Current.Story.Music?.Cue);
+            if (text is 2895 or 2898)
+                Assert.Equal(text == 2895 ? 44 : 45,
+                    Assert.IsType<OpenPortraitWindow>(session.Current.Story.PortraitWindow).Portrait);
+        }
+        Complete(session, until: current => current.HasBattleControl && current.StopReason == SessionStopReason.PlayerInput);
+        var battle = session.Current.Battle;
+        Assert.Equal("battle-34", battle.Definition.Encounter);
+        Assert.Equal((32, 32), (battle.Definition.Width, battle.Definition.Height));
+        Assert.Equal(17, battle.Actors.Count(actor => !actor.IsAlly && actor.Hp > 0 && actor.Position is not null));
+        Assert.Equal(new[] { "ally-0", "ally-7" }, battle.Actors.Where(actor => actor.IsAlly && actor.Position is not null)
+            .Select(actor => actor.Actor.Value).Order());
+        Assert.Contains(434, session.Current.Story.Flags);
+        Assert.Contains(484, session.Current.Story.Flags);
+        Assert.DoesNotContain(534, session.Current.Story.Flags);
+        Assert.DoesNotContain(26, session.Current.Story.Flags);
+        Assert.DoesNotContain(58, session.Current.Story.Flags);
+        Assert.Equal(BattleSelectionStage.Movement, session.Current.Selection!.Stage);
+
+        var action = Stay(session);
+        Assert.Contains(action.Observations, observation => observation.Kind == "action-committed");
+    }
+
+    private static GameSession StartApproach(int id, MapPosition position, byte facing, int[] flags)
+    {
+        var admitted = Approach.Value;
+        var map = admitted.Definition.Exploration!.Maps[new($"map-{id}")];
+        var palette = map.BasePalette!;
+        var start = new ExplorationStartInput(map.Map, new("entity-0"), position, facing, 32, flags,
+            admitted.Start.Party, display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
+            textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-31"));
+        var outcome = GameSession.Start(admitted.Definition, start);
+        Assert.True(outcome is SessionStarted, (outcome as SessionStartFailed)?.Failure.ToString());
+        var started = Assert.IsType<SessionStarted>(outcome);
+        Assert.Null(started.Result.Failure);
+        Complete(started.Session);
+        return started.Session;
+    }
 
     [PrivateInputFact("SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN",
         "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_CONTROLLED_START")]
