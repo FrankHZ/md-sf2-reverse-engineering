@@ -1,4 +1,4 @@
-"""Prepare Battle36 and its western approach from Roft."""
+"""Prepare Battle36, its western approach from Roft and its field return."""
 
 import argparse
 import json
@@ -99,6 +99,17 @@ def dry_stone_frontier(compiler, canonical):
                 requiredFlag=None, requiredValue=True, program=dict(program=target, instruction=0))
 
 
+def battle_compiler(upstream, canonical, selection, event_maps, *, outcome=False):
+    compiler = map_compiler(canonical, upstream, selection, event_maps)
+    compiler.register_file("disasm/data/battles/entries/battle36/cs_beforebattle.asm")
+    if outcome:
+        compiler.register_file("disasm/data/battles/entries/battle36/cs_afterbattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    for source in selection["additionalProgramSources"]:
+        compiler.raw[source["symbol"]] = dict(id=source["symbol"], path=source["path"])
+    return compiler
+
+
 def entry_programs(upstream, canonical, world):
     maps = {row["id"]: row for row in world["maps"]}
     roft, battlefield = maps["map-76"], maps["map-53"]
@@ -108,11 +119,7 @@ def entry_programs(upstream, canonical, world):
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
     selection.update(maps=[53, 76, 77], eventMaps=[77], battles=[36], unavailableBattles=[37],
                      itemEventMaps=[], searchMaps=[], unavailablePrograms=[], outcomeBattles=[])
-    compiler = map_compiler(canonical, upstream, selection, [77])
-    compiler.register_file("disasm/data/battles/entries/battle36/cs_beforebattle.asm")
-    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
-    for source in selection["additionalProgramSources"]:
-        compiler.raw[source["symbol"]] = dict(id=source["symbol"], path=source["path"])
+    compiler = battle_compiler(upstream, canonical, selection, [77])
     routes = compile_routes(compiler, selection, upstream)
     prism, east, west = compile_maps(compiler, canonical, selection, routes)
     scrolls = open_warps(roft, east, "map-77")
@@ -208,23 +215,61 @@ def prepare_entry(args):
     return write_candidate(output, package, catalog, programs, previous) | {"battle": 36}
 
 
+def prepare_outcome(args):
+    base = args.outcome.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(),
+                          args.canonical.resolve().parent, args.corpus.resolve().parent,
+                          args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = {key: package["provenance"][key] for key in ("repository", "commit", "romSha256")}
+    _require(pin["repository"] == ACCEPTED_UPSTREAM_REPOSITORY
+             and pin["commit"] == canonical["upstream"]["commit"]
+             and pin["romSha256"] == canonical["romSha256"]
+             and package["encounters"][-1]["placement"] == "inputs/battle36/placement.json",
+             "expected pinned Battle36 world-entry candidate")
+    world = package["world"]
+    (field,) = [row for row in world["maps"] if row["id"] == "map-53"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[53], battles=[36], unavailableBattles=[], unavailablePrograms=[],
+                     outcomeBattles=[36], outcomeEgressMap={"36": 45}, paidRetreatBattles=[36])
+    compiler = battle_compiler(args.upstream, canonical, selection, [], outcome=True)
+    (route,) = compile_routes(compiler, selection, args.upstream)[53]
+    outcome = route.pop("outcome")
+    _require(field["battle"] == route, "expected unchanged Battle36 entry without outcome")
+    field["battle"]["outcome"] = outcome
+    programs = include_approach_programs(compiler, world, [outcome], set())
+    include_sources(package, args.upstream, compiler.sources)
+    sword = ("name.item", compiler.number("ITEM_BATTLE_SWORD"))
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(2953, 2956), {sword}))
+    _require(len(catalog) <= 512 * 1024, "outcome catalog reader budget")
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous) | {"battle": 36}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "library", "canonical", "output"):
+    for name in ("upstream", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--rom", type=Path, help="prepare the standalone encounter")
     mode.add_argument("--world-entry", type=Path, help="compose the admitted standalone bundle")
-    for name in ("donor", "controlled-start", "base", "corpus", "names"):
+    mode.add_argument("--outcome", type=Path, help="extend the admitted world-entry candidate")
+    for name in ("library", "donor", "controlled-start", "base", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     entry_inputs = (args.base, args.corpus, args.names)
     if args.world_entry:
-        if not all(entry_inputs) or args.donor or args.controlled_start:
-            parser.error("--world-entry requires --base, --corpus and --names")
+        if not args.library or not all(entry_inputs) or args.donor or args.controlled_start:
+            parser.error("--world-entry requires --library, --base, --corpus and --names")
         result = prepare_entry(args)
+    elif args.outcome:
+        if not args.corpus or not args.names or any((args.donor, args.controlled_start, args.base)):
+            parser.error("--outcome requires --corpus and --names")
+        result = prepare_outcome(args)
     else:
-        if not args.donor or not args.controlled_start or any(entry_inputs):
-            parser.error("--rom requires --donor and --controlled-start")
+        if not all((args.library, args.donor, args.controlled_start)) or any(entry_inputs):
+            parser.error("--rom requires --library, --donor and --controlled-start")
         result = prepare(args)
     print(json.dumps(result, indent=2))

@@ -6,13 +6,15 @@
 from [Roft](battle35-roft-return.md) under the [campaign agreement](remaining-campaign-risk-baseline.md).
 Chapter rigor is **High**. Overworld entry, the before-battle program, ordinary combat, outcome
 routing and the usable field return each depend on different state. The private world now connects the
-west road from Roft through Map77 to both Battle36 entrances. A controlled session plays the complete opening and reaches the first
-ordinary battle action menu. The standalone encounter also supports a multi-target Prism laser
-through its acknowledgements and return to ordinary input.
+west road from Roft through Map77 to both Battle36 entrances. A controlled session plays the
+complete opening and reaches the first ordinary battle action menu. The standalone encounter
+supports a multi-target Prism laser through both acknowledgements. The private outcome candidate
+plays Geshp's scene after a debug-triggered victory, restores walking on Map53 and supports
+paid EGRESS to the recorded Roft church.
 
-The next chapter milestone covers Battle36 outcomes, paid retreat or defeat at their respective
-destinations, and usable Galam control. Natural victory, inherited saves, cold Continue, native
-projection and audio remain **Unknown** here. Formal package selection belongs to integration.
+The next chapter milestone is the road onward to Galam and usable town control. Natural
+victory, natural Battle Sword acquisition, ordinary defeat, Angel Wing retreat, inherited saves,
+cold Continue, native projection and audio remain **Unknown** here. Formal package selection belongs to integration.
 The [entry evidence](../../../docs/research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md)
 and [outcome and Galam evidence](../../../docs/research/chapters/moun-nazca-grans/battle36-outcomes-and-galam-return.md)
 own the original routes.
@@ -125,10 +127,9 @@ item row retains its occupied position (43,42), left facing and item selector at
 The Dwarven Village and southern regional exits also retain their frontier rows. Map53's north
 and south exits bind back to Map77 (57,32) and (57,35), both facing down. Map53 already had a
 null setup and an on-load program ending immediately in the Roft predecessor. The producer
-preserves that binding and the Nazca shootdown resources. Ordinary field arrival on Map53,
-walking either return, Battle37 and the Dry Stone branch remain **Unknown** in this candidate.
-The session observations cover managed opening delivery. Hardware timing, native visuals and
-audio, suspended F88 entry and any outcome remain **Unknown**.
+preserves that binding and the Nazca shootdown resources. The outcome candidate below exercises
+ordinary field arrival on Map53. Walking either exit from that return, Battle37, the Dry Stone
+branch, hardware timing, native visuals and audio, and suspended F88 entry remain **Unknown**.
 
 ## Reproduce the world entry
 
@@ -168,4 +169,74 @@ All three private cases passed with zero skips. The first test build reported CS
 unsigned gold assertion, and the first producer lint check found two overlong lines. Both passed
 after correction. An initial offline adapter restore rejected the installation's three runtime
 package archives with NU1403. The task-local feed from the locked NuGet archives then restored
-and compiled the same adapter. Keep the candidate for independent review and the outcome slice.
+and compiled the same adapter. The outcome producer reads this world-entry candidate.
+
+## Battle36 victory and paid retreat
+
+**Confirmed:** The [outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle36OutcomeTests.cs)
+enter from Map77 (57,35) with an ordinary step north. The controlled party has active Bowie
+and Peter, following Zynk, a recorded Roft refuge, and F399, F486 and F910 held. Bowie's
+80 HP and 100 defense allow him to finish a turn on the battlefield.
+
+| Player path | Observed result |
+| --- | --- |
+| First victory with F536 clear | Bowie moves west from (19,5) to (18,5) and chooses Stay. At the next player input, one `DebugWinBattle` starts the normal victory program. The complete Geshp scene plays. The return restores the first active ally's pre-scene position (18,5) and facing on Map53. The display reaches its base palette and East reaches (19,5). |
+| Victory on completed admission | Starting with F436 and F536 held admits the battle and clears F436. Victory enters the return program directly, displays no dialogue and leaves F536 held. Ordinary movement works on Map53. |
+| Paid EGRESS | Bowie casts EGRESS 1 and spends 8 MP before field recovery. Reveal and acknowledgement complete the retreat text. The current refuge selects Map38 (21,27) facing right. West reaches (20,27) with F536 clear. |
+
+**Confirmed:** The first victory runs `abcs_battle36` and `cs_4D9F0`. On Map53, Bowie stands at
+(11,20), Peter at (10,19), Astral at (12,19), Geshp at (11,23) and the Caravan at (11,19).
+F76 places Zynk at (63,62). Geshp's mosaic-out, fade-in and mosaic-in precede his jump and
+five-tick wait. His left/right action runs during the 120-tick wait. Lines 2953–2955 resolve
+through the paired Chinese catalog with speaker 128 and no name diagnostics. Geshp faces down
+for the first two lines and up while addressing the active leader on the third. After his last
+mosaic-out the Caravan follows Bowie at offset (−24,0). Peter and Astral follow the Caravan
+at (0,−24) and (0,24). F436 clears and F536 is set. Membership, carried items, gold, refuge
+and the separate flags F486, F76, F26, F58, F437 and F537 retain their values.
+
+**Confirmed:** The campaign reader binds the Executioner's equipped Battle Sword to the action
+drop row (battle 36, combatant 128 / enemy-0, item 66, once flag 25). The debug victory adds no
+item and preserves the once flags, Deals and depot. The standalone reader still admits its
+controlled start with unspecified drop custody. Natural kill, receipt and full-pack routing for
+this sword remain **Unknown**. [Original outcome and drop evidence](../../../docs/research/chapters/moun-nazca-grans/battle36-outcomes-and-galam-return.md)
+
+## Reproduce the outcome cases
+
+Set `$entry` to the retained world-entry candidate with its six opening inputs. Use the same
+pinned upstream, canonical map import and full-text localization authority as the world entry.
+Choose a fresh output under this worktree's ignored `local/`. Budget one 489 MB candidate write,
+including the 104 MB world, and 2 GiB for the reader.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked python -m sf2tool.remake_battle36_content --outcome $entry --upstream $pinnedSource `
+    --canonical $canonicalMapImport --corpus "$locale/source.jsonl" --names "$locale/names.zh-CN.jsonl" `
+    --output $candidate
+$env:SF2_PRIVATE_BATTLE36_OUTCOME = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE36_ROOT = (Resolve-Path -LiteralPath $bundle).Path
+$env:SF2_PRIVATE_BATTLE36_OPENING_INPUTS = (Resolve-Path -LiteralPath "$entry/opening-inputs").Path
+```
+
+After the locked Release build, run from `remake/` using the configured SDK.
+
+```powershell
+$filter = 'FullyQualifiedName~Battle36OutcomeTests|FullyQualifiedName~SourceRosterBindsOrdersLaserDirectionsAndSwampBattlefield'
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore --no-build -c Release --filter $filter
+```
+
+All four selected cases passed with zero skips. The candidate totals 488,345,714 bytes
+across 221 files, a 13,451-byte increase. Direct
+comparison found 219 byte-identical files. World changes comprise the after-scene provenance,
+the Map53 battle outcome and two reachable programs. All 73 maps and 36 encounters
+remain available. The catalog adds three dialogue rows and the name of item 66. The inherited
+presentation, transport, shared return and defeat programs, and Map77 frontiers compare equal.
+
+The initial victory fixture used opening-party defenses and reached the ordinary defeat program
+before the next eligible victory input. The initial retreat fixture omitted F910 and Roft's
+first-visit script moved Bowie to (14,28) after church arrival. The corrected cases use the
+local party and visited-town state above. The producer lint correction wrapped two lines.
+The Release test build required handling the optional reserve-party list (CS8602).
+The normal verification run passed 143 Python cases, design traceability, the research index
+and ROM identity before failing at the absent default upstream checkout. The toolchain check
+requires a worktree-local checkout. Its targeted rerun passed with a task-owned copy of the
+pinned source.
