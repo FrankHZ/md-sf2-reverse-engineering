@@ -1,11 +1,94 @@
 # Geshp and the hidden rocks on Map66
 
-**Standard rigor.** This chapter admits an independent Battle38 from a declared local force.
-Its acceptance boundary is ordinary battle input after a region-triggered Burst Rock explosion,
-with separate action checks for Geshp and the White Dragon. The selected campaign still ends
-at Battle31. The Battle37 return, Map66 walking zone, Geshp opening and outcome have separate
-callers. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
+**Standard rigor.** The Battle37 outcome world supplies the field, party definitions and paired
+catalog for the Map77 south scroll and the Map66 admission to Geshp's opening and first action
+menu. An independent encounter covers the first Burst Rock explosion, Geshp and the White Dragon.
+The formal campaign selection ends at Battle31. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
 [Map66 admission research](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md)
+
+## Map77 south scroll and the Geshp opening
+
+**Confirmed:** A managed session starts at (31,62) on Map77 with F537 held. South crosses
+the marked Y63 edge and arrives at Map66 (31,1) facing Down. North crosses Y0
+and returns to Map77 (31,62) facing Up. The next North reaches (31,61). Both scrolls carry
+the physical slots, aliases and follower links, including Zynk. The party, inventory,
+gold, flags and Roft church refuge survive both transfers. The Map77 battle route and Dry Stone
+frontier retain their predecessor definitions. [Managed entry cases](../../tests/Sf2.Remake.Engine.Tests/Battle38EntryTests.cs)
+
+**Confirmed:** A second local start places the party at Map66 (30,8), on the drawbridge side
+of Galam. South steps onto the marked (30,9). With F537 held and F538 clear, the zone sets
+F438 and requests the current map. Its battle scan visits 2, 3, 4, 6 and 38 in source order.
+The earlier unlocks are clear here. The first four routes and the Y28/default zone definitions
+match the Battle37 outcome world. The scroll and zone were exercised from separate starts.
+[Original route and scan](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md) ·
+[Northern Grans and the Galam approaches](pre-voyage-optional-locations.md#southern-shrine-and-excluded-connections)
+
+The scene loads Map66 with its overworld followers. At line 3003 Bowie stands at (14,11),
+Peter at (13,10), the F65 Caravan at (14,10), and Astral at (15,10). The F76 branch
+places Zynk at (63,63). Geshp starts at (13,23). The camera moves from (9,6) to (9,19)
+at speed setting 48, and Geshp moves to (13,21). All nine lines 3003–3011
+resolve in the paired zh-CN catalog. Geshp speaks as entity 128, Astral as entity 31,
+and line 3008 resolves LEADER to Bowie. [Pinned opening](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/battles/entries/battle38/cs_beforebattle.asm)
+
+Battle Theme 1 selects command 34, Timer B BD. With quake amplitude 4, the opening requests
+Bolt Spell and a four-pulse white flash (30 logical ticks), then Battlefield Death and a
+seven-pulse white flash (56 logical ticks for source operand 50). The sound waits carry source
+names. The finite command 119 recording uses CB under the requested BD through the existing
+selector. Command 116 resolves to BD. After both acknowledgements the program clears the
+quake and finishes. F488 is clear at battle initialization and held at first control.
+An ordinary Confirm opens ActionChoice. The world start supplies members 0 and 7 active,
+22 and 24 in reserve, their HP/MP and equipment, 60 gold, item custody and the Roft refuge.
+Zynk's F26/F58 stay clear. [Finite sound selection](../godot/audio.md#explicit-finite-defaults)
+
+With F537 clear, or with F537 and F538 both held, the same zone leaves F438 clear and accepts
+the next field step to (30,10). With F537 and F488 held and F538 clear, the step admits Battle38,
+skips all nine lines and reaches the first action menu. **Unknown:** Continuous traversal from
+Lemon's return through Galam, the Geshp outcome and subsequent route, natural victory, save/cold
+continuation, native presentation and hardware timing.
+
+### Reproduce world entry
+
+Use the registered source, canonical map, retail-v1 library and full-text localization root.
+Set `$battle37World` to the retained Battle37 **outcome** candidate with its paired catalog
+and opening inputs. Set `$battle38` to the admitted standalone package. Select a fresh
+`$candidate` under this worktree's ignored `local/`. Budget 2 GiB for task files and each
+producer or reader process tree, with at least 3 GiB free. The producer copies the predecessor
+once, rewrites the world and catalog, and copies four encounter files from the standalone.
+The world reader uses the field party supplied at session start.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked sf2 rom verify
+uv run --locked python -m sf2tool.remake_battle38_content --world-entry $battle38 `
+    --base $battle37World --upstream $pinnedSource --canonical $canonicalMapImport `
+    --library "$env:SF2_PRODUCT_ASSET_ROOT/runtime/retail-v1" `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" --output $candidate
+$env:SF2_PRIVATE_BATTLE38_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE37_WORLD = $env:SF2_PRIVATE_BATTLE38_WORLD
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+# From remake/, after the locked Release build, use its artifact location.
+$project = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+foreach ($filter in 'Battle38EntryTests','SouthernWarpAndZonePlayTheRedBaronOpeningBeforeFirstControl') {
+    & $env:DOTNET_BIN test $project --no-build --no-restore -c Release --artifacts-path $artifacts `
+        --filter "FullyQualifiedName~$filter"
+    if ($LASTEXITCODE) { throw "Test failed for $filter" }
+}
+```
+
+The candidate contains 229 files and occupies 503,130,314 bytes, a net increase of
+7,408,258 bytes. The rewritten world occupies 104,375,765 bytes and the catalog 306,988.
+Direct comparison found 223 byte-identical inherited files and four additions identical to
+their standalone inputs. The two new programs have 17 and 59 instructions. Field sprites
+95, 96, 115 and 129, nine catalog lines and five enemy names were added.
+
+The first producer attempt revealed that an earlier flag-switched Map66 exit expands to two
+runtime rows. The north scroll resolves its original row 9 by its frontier identifier
+at runtime index 10. The first managed run passed the scrolls, the zone guards and the
+seen-opening case. The opening observation expected a numeric sound operand and stopped at
+the named Bolt Spell wait. After checking the named resource and finite selection, that case
+passed through the final flash and first menu. The seen-opening case with the shared custody
+and walking-resource assertions and the neighboring Red Baron opening also passed.
 
 ## Standalone encounter
 
@@ -66,9 +149,8 @@ damage and next player input. [Spell rows](https://github.com/ShiningForceCentra
 [Elements](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/spells/spellelements.asm) ·
 [Effect dispatch](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/castspell.asm)
 
-**Unknown:** Travel from the returned Battle37 force, ordinary Map66 admission and opening,
-the Geshp aftermath, natural victory, save/cold continuation, native presentation and original
-animation/audio timing. The party, vitals and seeds below are controlled starts.
+The standalone party, vitals and seeds below are controlled starts. Its 220-HP Bowie belongs
+to the rock encounter check. The world-entry cases use the field party.
 
 ## Reproduce with registered inputs
 
