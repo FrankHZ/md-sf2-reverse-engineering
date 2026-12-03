@@ -253,15 +253,20 @@ internal static class MapTransfer
     }
 
     internal static ExplorationState Build(ExplorationMapDefinition map, EntityRef player, MapPosition position,
-        byte facing, ushort speed, BattleStartInput party, IReadOnlyList<int> flags, IReadOnlyList<int>? layoutFlags = null, bool sourcePlacement = false)
+        byte facing, ushort speed, BattleStartInput party, IReadOnlyList<int> flags, IReadOnlyList<int>? layoutFlags = null,
+        bool sourcePlacement = false, bool allowFirstAreaFallback = false)
     {
         map = map.SelectSetup(flags);
         var layout = FieldLayout.Load(map, layoutFlags ?? flags);
-        if (!map.Traversal.IsWithinActiveArea(position) || (!sourcePlacement && OriginalMapTraversal.IsBlocked(layout, position)))
+        var area = map.Traversal.SelectActiveArea(position);
+        if ((area is null && !allowFirstAreaFallback) || (!sourcePlacement && OriginalMapTraversal.IsBlocked(layout, position)))
             throw new BattleRuleException("map-entry-position", "map.position");
+        // MapPosition already bounds the source coordinates. LoadMap uses area 1 at the table terminator.
+        ExplorationState LoadRoof(ExplorationState world) => map.LayoutEvents is null ? world :
+            MapEventDispatcher.RoofOnLoad(world, world.PlayerEntity, map.OverlayOffsets[(area?.OneBasedRecordOrdinal ?? 1) - 1]);
         if (map.Population is { } population)
         {
-            return MapEventDispatcher.RoofOnLoad(SceneEntities.Build(map, layout, player, position, facing,
+            return LoadRoof(SceneEntities.Build(map, layout, player, position, facing,
                 speed, party, flags, population, map.Entities));
         }
         var entities = map.Entities.Select((entity, index) => (entity, index)).Where(row => row.entity.Entity != player)
@@ -280,7 +285,7 @@ internal static class MapTransfer
             party.Actors.Single(actor => actor.Actor == caravan.PlayerAppearance.Actor).Hp == 0
                 ? caravan.PlayerAppearance.DefeatedSprite : caravan.PlayerAppearance.Sprite : null)
             { Origin = new PlayerEntityOrigin() });
-        return MapEventDispatcher.RoofOnLoad(new(map, layout, player, entities, party));
+        return LoadRoof(new(map, layout, player, entities, party));
     }
 
     internal static ExplorationState LoadScene(ScenarioDefinition definition, SessionSnapshot current, LoadSceneMap load)
@@ -386,6 +391,7 @@ internal static class MapTransfer
     {
         var world = current.Exploration ?? throw new BattleRuleException("map-transfer-mode", "map", true);
         bool riding = world.TravelMode == FieldTravelMode.Raft && mode == MapLoadMode.Rebuild;
+        bool scriptedLoad = sourcePlacement && mode == MapLoadMode.Rebuild;
         if (!riding) CaravanRuntime.RequireOrdinaryMapOperation(world);
         if (!definition.Exploration!.Maps.TryGetValue(map, out var target))
             throw new BattleRuleException("missing-map", "map");
@@ -426,7 +432,7 @@ internal static class MapTransfer
                 ? OutcomeReturnRules.Heal(rules.OutcomeReturn, definition, world.Party, all: false, sourceEntry: true)
                 : world.Party;
             next = Build(target, world.Player, position, facing, world.PlayerEntity.Motion.XSpeed, party, current.Story.Flags, flags,
-                sourcePlacement || riding);
+                sourcePlacement: sourcePlacement || riding, allowFirstAreaFallback: scriptedLoad);
             if (riding)
                 next = next.WithTravelMode(FieldTravelMode.Raft);
             next = RaftRuntime.Declare(next, flags, continuation.Raft);
@@ -440,7 +446,7 @@ internal static class MapTransfer
             continuation: continuation.EnteringBattle is null ? ProgramContinuation.MapLoaded : continuation.Continuation,
             returnAnchor: continuation.EnteringBattle is null ? new(world.Map, world.PlayerEntity.Position, world.PlayerEntity.Motion.Facing) : null,
             clearMapMusicPending: true);
-        story = ExplorationTextRunner.Initialize(next, story);
+        story = ExplorationTextRunner.Initialize(next, story, allowFirstAreaFallback: scriptedLoad);
         if (story.Display is not null && mode == MapLoadMode.Rebuild)
         {
             if (target.BasePalette is not { Valid: true })

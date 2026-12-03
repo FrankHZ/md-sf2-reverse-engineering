@@ -13,6 +13,55 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class MapTransferPolicyTests
 {
     [Theory]
+    [InlineData(63, 63, 0, 4, 21)]
+    [InlineData(26, 30, 1, 20, 21)]
+    public void QueuedPlacementKeepsItsCoordinatesAndLoadsTheAreaBeforeTheInitializerMovesThePlayer(
+        int x, int y, int expectedArea, int viewX, int viewY)
+    {
+        var document = Document("scene-music-context");
+        var start = document["start"]!;
+        start["display"]!["current"] = start["display"]!["base"]!.DeepClone();
+        start["display"]!["visibility"] = "base-restored";
+        var target = document["world"]!["maps"]![1]!;
+        target["onLoad"] = JsonNode.Parse("""{"program":"place-player","instruction":0}""");
+        target["layoutEvents"] = JsonNode.Parse("""{"doors":[],"flags":[],"roofs":[]}""");
+        var programs = document["world"]!["programs"]!.AsArray();
+        programs[0]!["instructions"] = JsonNode.Parse($$"""
+            [{"op":"queue-warp","map":"yard-map","position":{"x":{{x}},"y":{{y}}},"facing":0},{"op":"end"}]
+            """);
+        int landingX = expectedArea == 0 ? 6 : 21;
+        programs.Add(JsonNode.Parse($$"""
+            {"id":"place-player","instructions":[{"op":"wait-ticks","ticks":1},
+             {"op":"position","entity":"traveler","position":{"x":{{landingX}},"y":12},"facing":0},{"op":"end"}]}
+            """));
+        var started = Assert.IsType<SessionStarted>(GameSession.Start(Reader(document)));
+        Assert.Null(started.Result.Failure);
+        var session = started.Session;
+        MitulaReturnTests.Complete(session, until: state => state.Exploration!.Map == new MapId("yard-map")
+            && state.Story.Wait is TickWait);
+        var world = session.Current.Exploration!;
+        Assert.Equal(new MapPosition(x, y), world.PlayerEntity.Position);
+        var view = session.Current.Story.LogicalView!;
+        Assert.Equal(world.Definition.ViewAreas[expectedArea], view.Area);
+        Assert.Equal((viewX * 384, viewY * 384), (view.BX.Position, view.BY.Position));
+
+        MitulaReturnTests.Complete(session);
+        Assert.Equal(new MapPosition(landingX, 12), session.Current.Exploration!.PlayerEntity.Position);
+        Accept(session, new Move(ExplorationDirection.East));
+        MitulaReturnTests.Complete(session);
+        Assert.Equal(new MapPosition(landingX + 1, 12), session.Current.Exploration!.PlayerEntity.Position);
+    }
+
+    [Fact]
+    public void ControlledFieldStartStillRequiresAContainingArea()
+    {
+        var document = Document("scene-music-context");
+        document["start"]!["position"] = JsonNode.Parse("""{"x":63,"y":63}""");
+        var failed = Assert.IsType<SessionStartFailed>(GameSession.Start(Reader(document)));
+        Assert.Equal("map-entry-position", failed.Failure.Code);
+    }
+
+    [Theory]
     [InlineData(1, true)]
     [InlineData(4, false)]
     public void SceneLoadChecksTheNewAreasRoofAtTheRetainedPlayer(int playerX, bool inside)

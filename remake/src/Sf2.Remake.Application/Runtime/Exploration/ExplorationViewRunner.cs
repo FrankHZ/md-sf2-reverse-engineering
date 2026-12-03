@@ -6,12 +6,13 @@ namespace Sf2.Remake.Application.Runtime.Exploration;
 
 internal static class ExplorationViewRunner
 {
-    internal static LogicalView Initialize(ExplorationState world)
+    internal static LogicalView Initialize(ExplorationState world, bool allowFirstAreaFallback = false)
     {
         var player = world.PlayerEntity;
         var area = world.Definition.ViewAreas.FirstOrDefault(area =>
             player.Motion.X >= area.MinX * 384 && player.Motion.X <= area.MaxX * 384 &&
             player.Motion.Y >= area.MinY * 384 && player.Motion.Y <= area.MaxY * 384)
+            ?? (allowFirstAreaFallback ? world.Definition.ViewAreas.FirstOrDefault() : null)
             ?? throw new BattleRuleException("field-view-area", "map.view", true);
         Validate(area);
         // Source LoadMap clamps in this order and quantizes the origin to eight pixels.

@@ -21,8 +21,8 @@ check. Actual chapter composition requires compatible inputs, not a naturally pr
 
 The accepted private managed chapter reaches the [first ship visit](#first-nazca-ship-visit-and-ordinary-return)
 and supplies [prepared sprite 253](#prepared-nazca-ship-for-voyage-content).
-The [cockpit candidate](#sky-orb-cockpit-use-and-map59-handoff) plays the departure up to
-its original warp request. The transfer to Map59 is blocked at destination admission.
+The [cockpit candidate](#sky-orb-cockpit-use-and-map59-handoff) plays the departure and
+enters the original transfer to Map59. Map59's shootdown initializer is the next frontier.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1232,20 +1232,26 @@ Its live bank uses the prepared indexed ship. The bank reaches the script target
 32 services and the ship reaches layer 24. On the return to Map37, the rebuilt setup
 places Astral at (9,12) and Peter at (10,12). The second exterior sets the ship to
 layer 24 and moves it west. Both horizontal scroll registers reach −12 before the
-last 120-service wait. The following ordinary simulation input returns the queued
-Map59 (63,63) Right request on Map75 with `map-entry-position` and an empty
-`Story.Warp`. Neither WarpOut nor WarpLoad has started.
+last 120-service wait. The source warp and script return enter `WarpOut` with
+`Story.Warp` set to Map59 (63,63) Right, rebuild, source placement. The check stops at
+`WarpLoad` while Map75 is still displayed. The party and flags match their cockpit
+values and the player has no field control. The candidate retains Map59's default
+initializer as a native frontier. Its five shootdown scenes, F999 aftermath and Dojo
+remain outside the playable boundary.
 
-**Confirmed blocker.** `ProgramRunner` passes `sourcePlacement: true` to
-`MapTransfer.Validate`. Its preview calls `MapTransfer.Build`, which always requires
-the position to lie inside a declared area. Map59 has a 64×64 layout and a single
-area (0,0)–(26,37). The same preview subsequently initializes the logical view, whose
-area selection also requires a containing area. In the pinned source,
+Map59 has a 64×64 layout and a single area (0,0)–(26,37). At the pinned source,
 `code/common/maps/mapload.asm:LoadMap` scans the area records. At the terminator
-(`@loc_8`) it reloads the first area's bounds and calls `LoadMapArea` at
-`@loc_14`. Its camera clamp preserves the entity's script position. The retained
-failing test requires the actual WarpOut/WarpLoad handoff. The Map59 initializer,
-its five shootdown scenes, F999 aftermath and Dojo remain beyond that test.
+(`@loc_8`) it reloads the first area's bounds and calls `LoadMapArea` at `@loc_14`.
+Its camera clamp preserves the entity's script position. The remake uses this first
+area for a script-requested rebuild when the placement lies outside every area.
+`MapPosition` enforces the layout bounds. The selected area supplies the roof offset
+and logical view while the initializer receives the original player coordinates.
+
+An authored session in `MapTransferPolicyTests` finishes a transfer with (63,63)
+outside both areas and observes its first view at (4,21) in map cells. Placing the
+player at (26,30) selects the containing second area and a view at (20,21). Each
+initializer then positions the player inside its area and an ordinary East step
+succeeds. Ordinary start, door and raft admission retain their existing bounds.
 
 From the configured worktree, run
 `python -m sf2tool.remake_battle34_content --departure <ship-resource-candidate> --upstream <pinned-source> --canonical <registered-map-import> --library <prepared-library> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
@@ -1261,9 +1267,17 @@ The first controlled start requested a black display and failed
 `field-display-not-visible` before Use. Starting from the settled visible cockpit
 resolved that caller error. The first composition pilot omitted the existing Map60
 from the destination set and exposed an extra southern exit frontier. Compiling
-against the mounted maps preserves that source exit. In the corrected candidate,
-two of the three tests pass. The outstanding failure is
-`CockpitDepartureFliesBothExteriorsAndHandsOffTheOriginalMap59Warp`.
+against the mounted maps preserves that source exit.
+
+On `aebe70abbd847b72ffb3a6ca0826be4471185f2f`, two cockpit tests passed and
+`CockpitDepartureFliesBothExteriorsAndHandsOffTheOriginalMap59Warp` failed.
+The transfer preview rejected (63,63) with `map-entry-position`, leaving only
+`Story.ScriptWarp` on Map75. The placement correction passed this same test with
+the same private candidate and its original WarpOut/WarpLoad assertions. The locked
+Release filter also passed `MapTransferPolicyTests`, `RaftTravelTests`,
+`OrdinaryWarpPublishesOriginOnlyAfterItsDestinationIsAdmitted` and
+`ScriptedPlacementCanLandOnBlockedLayoutButOrdinaryEntryAndAreaBoundsStayStrict`
+(26 cases including the private departure).
 
 ## Resource and observation plan
 
