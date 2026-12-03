@@ -95,8 +95,8 @@ def project_area(area):
                 view=view, overlay={axis: front[axis] - rear[axis] for axis in ("x", "y")})
 
 
-def prepare_battlefield(args):
-    """Mount only the selected Battle34 crop and referenced walking resources."""
+def prepare_battlefield(args, *, battle=34, code="VERSUS_CAMEELA", map_id=55):
+    """Mount only the selected battle crop and referenced walking resources."""
     upstream = args.upstream.resolve(strict=True)
     library = args.library.resolve(strict=True)
     encounter = args.encounter.resolve(strict=True)
@@ -108,29 +108,28 @@ def prepare_battlefield(args):
     transport = read_json(relative_file(encounter, "scene.json"))
     crop = transport["map"]
     start = read_json(args.controlled_start)
-    _require(transport["battle"] == dict(id=34, code="VERSUS_CAMEELA") and crop["id"] == 55
+    _require(transport["battle"] == dict(id=battle, code=code) and crop["id"] == map_id
              and transport["provenance"]["commit"] == pin["commit"]
-             and start["formatVersion"] == 1 and start["battle"] == 34 and start["allies"],
-             "selected Battle34 start and Map55 crop")
+             and start["formatVersion"] == 1 and start["battle"] == battle and start["allies"],
+             "selected controlled start and battle crop")
     _require(0 < scene_path.stat().st_size <= 8 * 1024**2, "selected scene reader budget")
     scenes = read_json(scene_path)
-    _require(scenes["version"] == 1 and scenes["encounter"] == "battle-34",
-             "selected Battle34 scene content")
+    _require(scenes["version"] == 1 and scenes["encounter"] == f"battle-{battle}",
+             "selected battle scene content")
     field = scenes["fieldDeath"]
     ally_sprites = {row["character"]: row["sprite"] for row in field["allies"]}
     sprites = ({ally_sprites[row["id"]] for row in start["allies"]}
                | {row["sprite"] for row in field["enemies"]}
                | {row["sprite"] for row in field.get("neutrals", [])})
 
-    source = next(row for row in canonical["maps"] if row["id"] == 55)
+    source = next(row for row in canonical["maps"] if row["id"] == map_id)
     refs = source["references"]
     resources = canonical["resources"]
     layout = next(row for row in resources["layouts"] if row["id"] == refs["layout"])
     blocks = next(row["blocks"] for row in resources["blocksets"] if row["id"] == refs["blockset"])
-    areas = next(
-        row["records"] for row in resources["areaTables"] if row["id"] == refs["areaTable"]
-    )
-    prepared = next(row for row in prepared_family(library, "maps", pin)["maps"] if row["id"] == 55)
+    areas = next(a["records"] for a in resources["areaTables"] if a["id"] == refs["areaTable"])
+    maps_index = prepared_family(library, "maps", pin)["maps"]
+    prepared = next(row for row in maps_index if row["id"] == map_id)
     maps = library / "maps"
     words = layout["words"]
     _require(layout["width"] == layout["height"] == 64 and len(words) == 4096
@@ -139,16 +138,17 @@ def prepare_battlefield(args):
              and prepared["areas"] == areas
              and read_json(relative_file(maps, prepared["layout"])) == words
              and read_json(relative_file(maps, prepared["blocks"])) == blocks,
-             "prepared Map55 layout, areas and blocks differ from canonical input")
+             "prepared map layout, areas and blocks differ from canonical input")
     geometry = [project_area(area) for area in areas]
     _require(any(area["minX"] <= crop["x"] <= crop["x"] + crop["width"] - 1 <= area["maxX"]
                  and area["minY"] <= crop["y"] <= crop["y"] + crop["height"] - 1 <= area["maxY"]
-                 for area in geometry), "source battle crop outside Map55 area")
+                 for area in geometry), "source battle crop outside map area")
 
     map_row = dict(
-        id="map-55", layout=[words[i : i + 64] for i in range(0, len(words), 64)], areas=geometry
+        id=f"map-{map_id}", layout=[words[i : i + 64] for i in range(0, len(words), 64)],
+        areas=geometry
     )
-    document = dict(version=1, encounter="battle-34", map=map_row, presentation=dict(
+    document = dict(version=1, encounter=f"battle-{battle}", map=map_row, presentation=dict(
         maps=[dict(
             map=map_row["id"], atlas=installed_png(maps, prepared["atlas"]), scale=1, blocks=blocks
         )],
@@ -165,10 +165,10 @@ def prepare_battlefield(args):
              "prepared walking portrait is unavailable")
 
     data = encoded(document)
-    _require(len(data) <= 2 * 1024**2, "Battle34 battlefield reader budget exceeded")
+    _require(len(data) <= 2 * 1024**2, "battlefield reader budget exceeded")
     output.mkdir(parents=True)
     (output / "battlefield.json").write_bytes(data)
-    return dict(battle=34, map=55, battlefieldBytes=len(data), walking=sorted(sprites),
+    return dict(battle=battle, map=map_id, battlefieldBytes=len(data), walking=sorted(sprites),
                 portraits=sorted(portraits), source=pin)
 
 

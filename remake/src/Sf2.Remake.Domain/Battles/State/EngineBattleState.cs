@@ -51,6 +51,7 @@ public sealed class PhysicalCriticalRule
     public static PhysicalCriticalRule Cameela { get; } = new(4, 2, doubleChanceDenominator: 4, counterChanceDenominator: 4);
     public static PhysicalCriticalRule Poison { get; } = new(4, 0, inflictsPoison: true);
     public static PhysicalCriticalRule PoisonWithFrequentCounter { get; } = new(4, 0, counterChanceDenominator: 16, inflictsPoison: true);
+    public static PhysicalCriticalRule PoisonWithFrequentDoubleAndCounter { get; } = new(4, 0, doubleChanceDenominator: 16, counterChanceDenominator: 16, inflictsPoison: true);
     public static PhysicalCriticalRule Stun { get; } = new(4, 0, inflictsStun: true);
     public static PhysicalCriticalRule MagicDrain { get; } = new(4, 0, drainsMp: true);
     public bool DrainsMp { get; }
