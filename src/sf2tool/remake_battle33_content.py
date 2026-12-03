@@ -176,18 +176,23 @@ def prepared_enemy_sequence(index, rows):
                                              weapon=None) for f, t, x, y in frames])
 
 
-def mount_scene(library, donor, placement, transport, compiler, pin):
-    _require(donor["encounter"] == "battle-32" and "fieldDeath" in donor,
-             "accepted Battle32 scene donor")
-    _require(placement["battle"] == dict(id=33, code="INSIDE_MOUN")
-             and placement["counts"] == dict(allies=12, enemies=16, aiRegions=1, aiPoints=1)
-             and transport["battle"] == placement["battle"], "complete Battle33 transport")
+def mount_scene(library, donor, placement, transport, upstream, equates, pin, *, battle=33):
+    """Mount the two admitted successors without compiling a chapter or decoding media."""
+    code, counts = {
+        33: ("INSIDE_MOUN", dict(allies=12, enemies=16, aiRegions=1, aiPoints=1)),
+        34: ("VERSUS_CAMEELA", dict(allies=12, enemies=17, aiRegions=6, aiPoints=1)),
+    }[battle]
+    _require(donor["encounter"] == f"battle-{battle - 1}" and "fieldDeath" in donor,
+             "accepted predecessor scene donor")
+    _require(placement["battle"] == dict(id=battle, code=code)
+             and placement["counts"] == counts
+             and transport["battle"] == placement["battle"], "complete selected transport")
     bodies = prepared_family(library, "bodies", pin)
     species = read_json(relative_file(library, "bodies/enemy-species.json"))
     animations = read_json(relative_file(library, "bodies/enemy-animations.json"))
     codes = sorted({row["identityExpression"] for row in placement["entities"]
                     if row["kind"] == "enemy"})
-    indices = {code: compiler.number("ENEMY_" + code) for code in codes}
+    indices = {code: equates["ENEMY_" + code] for code in codes}
     selected = {tuple(species[index]) for index in indices.values()}
     actors = [row for row in donor["actors"] if row["side"] == "ally"]
     for sprite, palette in sorted(selected):
@@ -206,22 +211,20 @@ def mount_scene(library, donor, placement, transport, compiler, pin):
                            frames=frames, weaponFrames=[], idleTicks=row["idleTicks"],
                            sequences=dict(attack=attack, idle=attack, cast=attack, dodge=dodge)))
     terrain = prepared_family(library, "terrain", pin)
-    background = compiler.number("BATTLEBACKGROUND_" +
-                                 transport["scene"]["customBackgroundExpression"])
-    _require(0 <= background < len(terrain["background"]), "Moun fixed scene background")
+    background = equates["BATTLEBACKGROUND_" + transport["scene"]["customBackgroundExpression"]]
+    _require(0 <= background < len(terrain["background"]), "selected fixed scene background")
     for kind in ("background", "ground"):
         key = kind + str(background)
         donor["rasters"][key] = installed_png(library / "terrain", terrain[kind][background])
         donor[kind] = key
     path = "disasm/data/stats/enemies/enemymapsprites.asm"
-    compiler.sources.add(path)
-    sprites = _arguments((compiler.upstream / path).read_text(encoding="utf-8"), "mapsprite")
+    sprites = _arguments((upstream / path).read_text(encoding="utf-8"), "mapsprite")
     donor["fieldDeath"]["enemies"] = [dict(
-        code=code, sprite=compiler.number("MAPSPRITE_" + sprites[index])
+        code=code, sprite=equates["MAPSPRITE_" + sprites[index]]
     ) for code, index in indices.items()]
     donor["fieldDeath"].pop("neutrals", None)
     donor.pop("terrainScenes", None)
-    donor.update(encounter="battle-33", actors=actors)
+    donor.update(encounter=f"battle-{battle}", actors=actors)
     return donor, indices.values()
 
 
@@ -259,7 +262,10 @@ def compose(args):
     donor = load_json(relative_file(args.base, prior["battleScenes"]))
     placement = load_json(relative_file(args.encounter, "placement.json"))
     transport = load_json(relative_file(args.encounter, "scene.json"))
-    scene, enemies = mount_scene(args.library, donor, placement, transport, compiler, pin)
+    compiler.sources.add("disasm/data/stats/enemies/enemymapsprites.asm")
+    scene, enemies = mount_scene(
+        args.library, donor, placement, transport, compiler.upstream, compiler.equates, pin
+    )
     scene_bytes = encoded(scene)
     _require(len(scene_bytes) <= 8 * 1024**2, "Moun scene reader budget exceeded")
     package["encounters"].append({

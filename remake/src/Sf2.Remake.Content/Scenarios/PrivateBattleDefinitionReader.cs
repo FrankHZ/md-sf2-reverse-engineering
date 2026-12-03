@@ -14,7 +14,7 @@ internal static class PrivateBattleDefinitionReader
     internal static PrivateBattleDefinitions Read(string staticPath, string enemyPath, string goldPath,
         BattleEncounterDefinition encounter, PrivateBattleStart start, IReadOnlyList<SourceAllyDefinition>? initialAllies = null,
         IReadOnlyList<byte>? growthSpells = null, IReadOnlyList<byte>? fieldItems = null, IReadOnlyList<byte>? repeatEnemies = null,
-        IReadOnlyList<byte>? growthClasses = null)
+        IReadOnlyList<byte>? growthClasses = null, bool sceneMembers = false)
     {
         var coreBytes = PrivateBattleEncounterReader.ReadInput(staticPath, StaticDigest, "static-data", maximumLength: 1048576);
         var enemyBytes = PrivateBattleEncounterReader.ReadInput(enemyPath, EnemyDigest, "enemy-data", maximumLength: 1048576);
@@ -22,6 +22,11 @@ internal static class PrivateBattleDefinitionReader
         using var enemy = JsonDocument.Parse(enemyBytes, new JsonDocumentOptions { MaxDepth = 32 });
         using var gold = JsonDocument.Parse(PrivateBattleEncounterReader.ReadInput(goldPath,
             "16607CA1AE0477BC22FE81BEA044B7711D8C1EA3A31F4A0064C0288C026AD3DF", "enemy-gold", maximumLength: 16384));
+        // Member-specific scene bodies require source identity, not additional participants.
+        // Controlled battle actors and their supplied values still come only from start.Allies.
+        if (sceneMembers)
+            initialAllies = Array(core.RootElement, "allies").Where(row => Number(row, "id", 0, 255) < 30)
+                .Select(row => Ally(core.RootElement, row)).ToArray();
         return Decode(core.RootElement, enemy.RootElement, gold.RootElement, encounter, start, initialAllies, growthSpells, fieldItems, repeatEnemies, growthClasses);
     }
 
@@ -109,25 +114,31 @@ internal static class PrivateBattleDefinitionReader
         {
             byte id = (byte)Number(row, "id", 0, 255);
             if (id >= 30 || !members.Contains($"ally-{id}")) continue;
-            Object(row, "ally", "id", "code", "displayName", "nameExpression", "startClass", "startLevel", "startItems");
-            var sourceClass = Class(FindCode(core, "classes", Text(row, "startClass")));
-            Require(growth.EnumerateArray().Count(g => Text(g, "actor") == "ally-" + id && Number(g, "classId", 0, 31) == sourceClass.Id) == 1,
+            var member = Ally(core, row);
+            Require(growth.EnumerateArray().Count(g => Text(g, "actor") == "ally-" + id && Number(g, "classId", 0, 31) == member.ClassId) == 1,
                 "initial-growth-required", "world.growth.ally-" + id);
-            var items = Array(row, "startItems").Select(item =>
-            {
-                Object(item, "startItem", "expression", "item", "equipped");
-                string code = Text(item, "item");
-                bool equipped = Boolean(item, "equipped");
-                Require(Text(item, "expression") == code + (equipped ? "|EQUIPPED" : ""), "initial-item-expression", "allies.startItems");
-                // InitializeAllyCombatantEntry zero-extends each source byte into a runtime word.
-                return (ushort)(Number(FindCode(core, "items", code), "id", 0, 127) | (equipped ? 128 : 0));
-            }).ToArray();
-            Require(items.Length == 4, "initial-item-slots", "allies.startItems");
-            result.Add(new(id, Text(row, "code"), Text(row, "displayName"), sourceClass.Id,
-                (byte)Number(row, "startLevel", 1, 40), System.Array.AsReadOnly(items)));
+            result.Add(member);
         }
         Require(result.Count == members.Count, "initial-growth-members", "world.growth");
         return result.AsReadOnly();
+    }
+
+    private static SourceAllyDefinition Ally(JsonElement core, JsonElement row)
+    {
+        Object(row, "ally", "id", "code", "displayName", "nameExpression", "startClass", "startLevel", "startItems");
+        var sourceClass = Class(FindCode(core, "classes", Text(row, "startClass")));
+        var items = Array(row, "startItems").Select(item =>
+        {
+            Object(item, "startItem", "expression", "item", "equipped");
+            string code = Text(item, "item");
+            bool equipped = Boolean(item, "equipped");
+            Require(Text(item, "expression") == code + (equipped ? "|EQUIPPED" : ""), "initial-item-expression", "allies.startItems");
+            // InitializeAllyCombatantEntry zero-extends each source byte into a runtime word.
+            return (ushort)(Number(FindCode(core, "items", code), "id", 0, 127) | (equipped ? 128 : 0));
+        }).ToArray();
+        Require(items.Length == 4, "initial-item-slots", "allies.startItems");
+        return new((byte)Number(row, "id", 0, 255), Text(row, "code"), Text(row, "displayName"), sourceClass.Id,
+            (byte)Number(row, "startLevel", 1, 40), System.Array.AsReadOnly(items));
     }
 
     private static IEnumerable<EncounterSource> Sources(JsonElement document)
