@@ -1,4 +1,4 @@
-"""Mount prepared Battle34 content and the Nazca voyage through the Prism volley."""
+"""Mount prepared Battle34 content and the Nazca voyage through the crash return."""
 
 import argparse
 import base64
@@ -17,11 +17,12 @@ from sf2tool.remake_asset_build import (
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene, prepared_family
+from sf2tool.remake_battle34_programs import CREW_SOURCE
 from sf2tool.remake_exploration_battles import compile_routes
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _jsonl, _require, _world_row
-from sf2tool.remake_nazca_scenes import mount_shootdown_actors
+from sf2tool.remake_nazca_scenes import crash_return_setup, mount_shootdown_actors
 from sf2tool.remake_private_package import (
     bind_field_item_icons,
     include_sources,
@@ -717,6 +718,19 @@ def prepare_shootdown_opening(args):
     return write_candidate(output, package, catalog, programs, previous)
 
 
+def mount_shootdown_scene(compiler, world, symbol, effects):
+    scene = compiler.programs[compiler.compile(symbol)]
+    (prior,) = [row for row in world["programs"] if row["id"] == scene["id"]]
+    _require(prior["instructions"] == [compiler.native(symbol, scene["source"])],
+             "expected the Map59 scene frontier: " + symbol)
+    for op in scene["instructions"]:
+        if op.get("kind") == "Sound" and op.get("resource") in effects:
+            # Keep the source command. The audio consumer selects its live TimerB variant.
+            op.update(soundCommand=compiler.number(op["resource"]), resource=None)
+    world["programs"][world["programs"].index(prior)] = scene
+    return include_approach_programs(compiler, world, [dict(program=scene["id"])], set())
+
+
 def prepare_prism_volley(args):
     """Replace the fourth Map59 call's frontier in the retained opening candidate."""
     base = args.prism_volley.resolve(strict=True)
@@ -726,21 +740,11 @@ def prepare_prism_volley(args):
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
     selection.update(maps=[53], unavailablePrograms=[])
     compiler = map_compiler(canonical, args.upstream, selection, [59])
-    symbol = "cs_5EDB8"
-    volley = compiler.programs[compiler.compile(symbol)]
-    (prior,) = [row for row in world["programs"] if row["id"] == volley["id"]]
-    _require(prior["instructions"] == [compiler.native(symbol, volley["source"])],
-             "expected the Map59 Prism firing frontier")
     effects = {
         "SFX_BATTLEFIELD_DEATH": args.death_audio,
         "SFX_PRISM_LASER_CUTSCENE_FIRING": args.firing_audio,
     }
-    for op in volley["instructions"]:
-        if op.get("kind") == "Sound" and op.get("resource") in effects:
-            # Keep the source command. The audio consumer selects its live TimerB variant.
-            op.update(soundCommand=compiler.number(op["resource"]), resource=None)
-    world["programs"][world["programs"].index(prior)] = volley
-    added = include_approach_programs(compiler, world, [dict(program=volley["id"])], set())
+    added = mount_shootdown_scene(compiler, world, "cs_5EDB8", effects)
     effect = compiler.number("MAPSPRITE_EFFECT5")
     walking = prepared_family(args.library, "walking", pin)["sprites"]
     mount_walking(args.library / "walking", world, walking, [effect])
@@ -775,6 +779,43 @@ def prepare_prism_volley(args):
     return write_candidate(output, package, catalog, added, previous)
 
 
+def prepare_crash(args):
+    """Mount the fifth scene. The returned ship's F999 setup remains unadmitted."""
+    base = args.crash.resolve(strict=True)
+    lightning = args.lightning_audio.resolve(strict=True)
+    output, canonical, package, pin = nazca_predecessor(args, base, lightning)
+    world = package["world"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[37, 75], populationMaps=[37], eventMaps=[], searchMaps=[],
+                     unavailablePrograms=["ms_map37_flag999_InitFunction"])
+    compiler = map_compiler(canonical, args.upstream, selection, [37, 59])
+    compiler.register_file(CREW_SOURCE)
+    death = compiler.number("SFX_BATTLEFIELD_DEATH")
+    volley = next(row for row in world["programs"] if row["id"] == "cs-5edb8")
+    _require(any(op.get("soundCommand") == death for op in volley["instructions"])
+             and any((row["command"], row["timerB"]) == (death, 0xCC)
+                     for row in world["presentation"]["audio"]),
+             "crash requires the mounted Prism volley and its death sound at TimerB $CC")
+    sound = "SFX_INTRO_LIGHTNING"
+    added = mount_shootdown_scene(compiler, world, "cs_5EF60", {sound, "SFX_BATTLEFIELD_DEATH"})
+    ship = next(row for row in world["maps"] if row["id"] == "map-37")
+    body = crash_return_setup(compiler, canonical, selection, ship)
+    added.extend(include_approach_programs(compiler, world, [body], {body["onLoad"]["program"]}))
+    ship["setups"] = [body]
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3739, 3756), {("name.ally", 0), ("name.ally", 26)}))
+    _require(len(catalog) <= 512 * 1024, "crash catalog reader budget")
+    command = compiler.number(sound)
+    asset = read_json(relative_file(lightning, "candidate.json"))["asset"]
+    _require((asset["command"], asset["timerB"], asset["cue"]) ==
+             (command, 0xCC, sound + "_TIMER_CC"),
+             "expected prepared intro lightning at TimerB $CC")
+    previous = copy_candidate(base, output)
+    mount_prepared_audio(lightning, command, output, world["presentation"])
+    return write_candidate(output, package, catalog, added, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "output"):
@@ -794,6 +835,8 @@ def main():
     mode.add_argument("--departure", type=Path, help="admitted ship-resource candidate")
     mode.add_argument("--shootdown-opening", type=Path, help="admitted cockpit departure candidate")
     mode.add_argument("--prism-volley", type=Path, help="admitted shootdown opening candidate")
+    mode.add_argument("--crash", type=Path, help="admitted Prism volley candidate")
+    parser.add_argument("--lightning-audio", type=Path, help="prepared intro lightning 118/CC")
     parser.add_argument("--death-audio", type=Path, help="prepared battlefield death 116/CC")
     parser.add_argument("--firing-audio", type=Path, help="prepared Prism firing 111/CC")
     parser.add_argument("--canonical", type=Path)
@@ -802,6 +845,8 @@ def main():
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     approach_inputs = (args.base, args.catalog, args.corpus, args.names)
+    if bool(args.crash) != bool(args.lightning_audio):
+        parser.error("--crash and --lightning-audio must be supplied together")
     if args.prism_volley and not args.death_audio:
         parser.error("--prism-volley requires --death-audio")
     if not args.prism_volley and (args.death_audio or args.firing_audio):
@@ -811,12 +856,14 @@ def main():
             parser.error("--ship-resource takes only --upstream, --library and --output")
         result = prepare_ship_resource(args)
     elif (args.outcome or args.boarding or args.departure
-          or args.shootdown_opening or args.prism_volley):
+          or args.shootdown_opening or args.prism_volley or args.crash):
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
             parser.error("this candidate extension takes --canonical, --corpus and --names")
-        if args.prism_volley:
+        if args.crash:
+            result = prepare_crash(args)
+        elif args.prism_volley:
             result = prepare_prism_volley(args)
         elif args.shootdown_opening:
             result = prepare_shootdown_opening(args)

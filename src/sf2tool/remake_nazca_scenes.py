@@ -1,14 +1,30 @@
-"""Bind the prepared characters declared by the opening Nazca shootdown scenes."""
+"""Prepare the Nazca shootdown cast and the crash return's selected setup."""
 
 import struct
 
 from sf2tool.remake_battle33_content import prepared_family
 from sf2tool.remake_battle_scene_content import compose, special_battle_sprite_frames
+from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
 from sf2tool.remake_opening_scene import raster
 from sf2tool.remake_private_package import relative_file
 from sf2tool.remake_promotion_appearances import installed_png, mount_walking
 from sf2tool.texture_extract import md_palette_color
+
+
+def crash_return_setup(compiler, canonical, selection, ship):
+    """Load the alternate population, stopping at its original initializer entry."""
+    symbol = "ms_map37_flag999"
+    key = symbol.lower().replace("_", "-")
+    _require(ship["setup"]["variants"] == [dict(flag=999, setup=key)] and not ship.get("setups"),
+             "expected the unmounted F999 ship setup")
+    (post_crash,) = compile_maps(compiler, canonical, selection, {}, {37: symbol}, [37])
+    source = next(row for row in canonical["resources"]["setupDefinitions"] if row["id"] == symbol)
+    init = compiler.programs[source["references"]["initFunction"]]
+    frontier = dict(program=init["id"], instruction=0)
+    # Init stops before field control. Keep subsequent event/input dispatch closed as well.
+    return dict(id=key, entities=post_crash["entities"], population=post_crash["population"],
+                onLoad=frontier, input=frontier, events=[])
 
 
 def prepared_zeon(compiler, directory, record):
