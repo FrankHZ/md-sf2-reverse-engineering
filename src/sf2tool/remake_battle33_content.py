@@ -225,6 +225,20 @@ def mount_scene(library, donor, placement, transport, compiler, pin):
     return donor, indices.values()
 
 
+def include_names(catalog, authority, enemies):
+    """Preserve inherited names and include Moun enemy and Frayja join operands."""
+    names = _jsonl(authority, lambda row: (row["namespace"], row["index"]))
+    current = {(row["namespace"], row["index"]) for row in catalog["names"]}
+    # The ordinary join window binds Frayja's starting VICR class as well as his name.
+    _require(names[("name.class", 19)]["source"] == "VICR", "Frayja class name authority")
+    for key in [("name.enemy", index) for index in sorted(enemies)] + [("name.class", 19)]:
+        if key not in current:
+            target = names[key]["translation"]
+            _require(isinstance(target, str) and 0 < len(target.strip()) <= 128,
+                     "Moun name authority")
+            catalog["names"].append(dict(namespace=key[0], index=key[1], text=target))
+
+
 def compose(args):
     canonical = checked_canonical(args.canonical, args.upstream)
     package = load_json(relative_file(args.base, "world.json"))
@@ -264,15 +278,7 @@ def compose(args):
         if text not in known:
             _require(corpus[text]["source"] == originals[text], "Moun dialogue/source mismatch")
             catalog["texts"].append(_world_row(corpus, text))
-    names = _jsonl(args.names, lambda row: (row["namespace"], row["index"]))
-    current = {(row["namespace"], row["index"]) for row in catalog["names"]}
-    for index in sorted(enemies):
-        key = ("name.enemy", index)
-        if key not in current:
-            target = names[key]["translation"]
-            _require(isinstance(target, str) and 0 < len(target.strip()) <= 128,
-                     "Moun enemy name authority")
-            catalog["names"].append(dict(namespace=key[0], index=index, text=target))
+    include_names(catalog, args.names, enemies)
     metadata = len(encoded({k: v for k, v in world.items() if k != "presentation"}))
     delta = metadata - before + len(encoded(catalog)) - catalog_before
     _require(delta <= 192 * 1024, "Moun compact metadata budget exceeded")
