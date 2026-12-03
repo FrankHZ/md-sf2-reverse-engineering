@@ -19,6 +19,7 @@ does not complete the chapter. Preserve the predecessor's Map45 refuge and earli
 accepted refuges, the east return to Map75 and the town's ordinary exits. Stop at the
 Map77 boundary; Battle36 and later Grans content are outside this slice.
 
+The [Battle36 and Galam owner](battle36-prism-galam.md) continues the campaign from this boundary.
 The [Nazca and Dojo owner](battle34-nazca-voyage.md) supplies the accepted predecessor.
 The [role selection](../content/metadata/selection.json) still selects the Battle31 gameplay
 and display catalog. A natural Battle35 victory, save/cold Continue at Roft, native projection

@@ -154,6 +154,8 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
                 deployments.Where(d => d.Faction == BattleFaction.Enemy).ToDictionary(d => d.Actor, d => (byte)d.ProcessingOrder),
                 drops, drops.Select(drop => drop.ItemId).Distinct().Select(id => definitions.Items[id])
                     .Select(item => new EnemyDropItem(item.Id, item.DisplayName, item.ItemTypeExpression.Split('|').Contains("RARE")))),
+            prismLaser: encounter.Battle.Id == 36 ? new(deployments.ToDictionary(d => d.Actor,
+                d => new PrismCombatantBinding((byte)d.ProcessingOrder, Battle36LaserDirection(d.ProcessingOrder)))) : null,
             poison: encounter.Battle.Id >= 9, attackSpells: PrivateAttackSpellBindings.Spells(definitions), supportSpells: PrivateSupportSpellBindings.Spells(definitions),
             attackItems: PrivateBattleActionBindings.AttackItems(definitions),
             supportItems: PrivateBattleActionBindings.SupportItems(definitions));
@@ -165,6 +167,13 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         return new(new("private-encounter", [battle], definitions), inputStart);
     }
 
+
+    // table_LaserEnemyFacingForBattle_VersusPrismFlowers, indexed by source enemy slot.
+    // The laser uses this direction regardless of the actor's display facing.
+    private static byte? Battle36LaserDirection(int slot) => slot switch
+    {
+        129 => 3, 130 or 131 => 0, 132 or 134 or 136 => 1, 133 or 135 => 2, _ => null,
+    };
 
     private static BattleDeploymentDefinition Enemy(PrivateBattleDefinitions definitions, EncounterPlacement row,
         int order, SourceEnemyDefinition enemy)
@@ -222,7 +231,8 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             Order(row.Behavior.PrimaryOrderExpression), Order(row.Behavior.SecondaryOrderExpression),
             SwarmThreshold: commandset == 15 ? SwarmThreshold(definitions.Encounter.Battle.Id, order - 128) : null,
             KrakenPursuit: row.IdentityExpression is ("KRAKEN_HEAD" or "KRAKEN_ARM" or "KRAKEN_LEG"));
-        return new(definition, BattleFaction.Enemy, order, BattleControl.Automatic, new BattleStrategyRef("source-orders"),
+        string strategy = definitions.Encounter.Battle.Id == 36 && enemy.Id == 93 ? "prism-laser" : "source-orders";
+        return new(definition, BattleFaction.Enemy, order, BattleControl.Automatic, new BattleStrategyRef(strategy),
             new(row.Position.X, row.Position.Y), initialization) { SourceEnemy = enemy.Id };
     }
 
@@ -282,6 +292,9 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             "MOVE_TO" when index < 16 => (byte)(64 | index),
             "FOLLOW_ENEMY" when index < 32 => (byte)(128 | index),
             "FOLLOW_TARGET" when index < 30 => index,
+            // spriteset36 uses a numeric combatant operand, 144|0 (slot 144).
+            _ when byte.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out byte operand)
+                => (byte)(operand | index),
             _ => null,
         };
     }

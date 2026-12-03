@@ -353,6 +353,7 @@ internal static class BattleSceneContentReader
             "SHAMAN" => (43, 0), "MUD_MAN" => (7, 1), "NECROMANCER_0" => (39, 0),
             "BOW_RIDER" => (35, 0), "CHAOS_WIZARD" => (38, 1),
             "PURPLE_WORM" => (13, 2), "GRIFFIN" => (28, 0),
+            "EXECUTIONER" => (15, 1), "PRISM_FLOWER" => (49, 0),
             "CAMEELA" => (48, 0), "DRAGONEWT" => (12, 1),
             "BOW_MASTER" => (31, 2), "CERBERUS" => (14, 0), "PEGASUS_KNIGHT" => (27, 0), "JAR" => (27, 1),
             "LIZARDMAN" => (12, 0), "LESSER_DEMON" => (24, 1), "DARK_SNIPER" => (32, 1), "DARK_SOLDIER" => (5, 1),
