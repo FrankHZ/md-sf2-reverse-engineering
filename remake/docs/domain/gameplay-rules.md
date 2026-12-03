@@ -857,7 +857,7 @@ pass builder handles lethal final rock hits from a physical attack, damaging spe
 explosion. The scene delivers the original attack and receipts, then removes each exploder at
 its animation completion. Death accounting and return to control run once for the root turn.
 See [Burst Rock rules and managed acceptance](burst-rock-design.md) and the
-[authored encounter](../../content/authored/burst-rock.json). The engine does not yet implement this action.
+[authored encounter](../../content/authored/burst-rock.json).
 
 ## Finite Prism laser
 
