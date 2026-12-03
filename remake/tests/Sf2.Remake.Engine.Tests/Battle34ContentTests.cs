@@ -115,13 +115,14 @@ public sealed class Battle34ContentTests
         Assert.Contains(action.Observations, observation => observation.Kind == "action-committed");
     }
 
-    private static GameSession StartApproach(int id, MapPosition position, byte facing, int[]? flags = null)
+    private static GameSession StartApproach(int id, MapPosition position, byte facing, int[]? flags = null,
+        BattleStartInput? party = null)
     {
         var admitted = Approach.Value;
         var map = admitted.Definition.Exploration!.Maps[new($"map-{id}")];
         var palette = map.BasePalette!;
         var start = new ExplorationStartInput(map.Map, new("entity-0"), position, facing, 32, flags ?? ApproachFlags,
-            admitted.Start.Party, display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
+            party ?? admitted.Start.Party, display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
             textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-31"));
         var outcome = GameSession.Start(admitted.Definition, start);
         Assert.True(outcome is SessionStarted, (outcome as SessionStartFailed)?.Failure.ToString());
@@ -286,6 +287,115 @@ public sealed class Battle34ContentTests
         Assert.Equal(new MapId("map-55"), field.Map);
         Assert.Equal(player.Position, field.PlayerEntity.Position);
         Assert.All(field.Party.Actors, actor => Assert.DoesNotContain((ushort)113, actor.SourceLoadout!.Items));
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_DISPLAY_CATALOG")]
+    public void NazcaBoardingWaitsForTheFollowersThenRestoresCrewTalkAndTheOrdinaryExit()
+    {
+        var party = Approach.Value.Start.Party;
+        var bowie = party.Actors.Single(actor => actor.Actor == Player);
+        party = FieldInventory.Replace(party, [FieldInventory.WithLoadout(bowie, BattleInventory.Add(bowie.SourceLoadout!, 113))]);
+        int[] flags = [0, 7, 22, 24, 32, 39, 67, 70, 76, 80, 484, 532, 533, 534, 830, 833, 836];
+        var session = StartApproach(55, new(7, 10), 1, flags, party);
+        void Walk(ExplorationDirection direction, int steps = 1)
+        {
+            for (int i = 0; i < steps; i++)
+            {
+                Accept(session, new Move(direction));
+                Complete(session);
+            }
+        }
+        Walk(ExplorationDirection.North, 2);
+        Assert.Equal(new MapPosition(7, 8), session.Current.Exploration!.PlayerEntity.Position);
+        Accept(session, new Move(ExplorationDirection.North));
+        ObserveBoardingActors(session);
+        Complete(session);
+
+        var deck = session.Current.Exploration!;
+        Assert.Equal(new MapId("map-37"), deck.Map);
+        Assert.Equal(new MapPosition(29, 8), deck.PlayerEntity.Position);
+        Assert.Equal((byte)2, deck.PlayerEntity.Motion.Facing);
+        Assert.Equal("ms-map37", deck.Definition.Body.Setup!.Value);
+        Assert.Equal("MUSIC_SHRINE", session.Current.Story.Music?.Cue);
+        Assert.Equal(32, deck.AllEntities.Count);
+        Assert.All(deck.AllEntities, entity => Assert.Null(entity.Follower));
+        Assert.Equal(30, deck.Aliases[new("entity-128")]);
+        Assert.Equal(31, deck.Aliases[new("entity-129")]);
+        var peter = deck.Entities[new("entity-7")];
+        Assert.Equal(new MapPosition(17, 12), peter.Position);
+        Assert.Equal(7, deck.Aliases[peter.Entity]);
+        var sarah = deck.Entities[new("entity-1")];
+        Assert.Equal(1, deck.Aliases[sarah.Entity]);
+        Assert.Equal(new MapPosition(63, 63), sarah.Position);
+        Assert.True(sarah.IsScriptIdle);
+        var zynk = deck.Entities[new("entity-26")];
+        Assert.Equal(26, deck.Aliases[zynk.Entity]);
+        Assert.True(zynk.Visible);
+        Assert.Equal(new MapPosition(8, 10), zynk.Position);
+        Assert.Equal((byte)0, zynk.Motion.Facing);
+        Assert.DoesNotContain(26, session.Current.Story.Flags);
+        Assert.DoesNotContain(58, session.Current.Story.Flags);
+        Assert.Equal(party.Actors, deck.Party.Actors);
+
+        // The western steps descend the entrance stair to the crew deck.
+        Walk(ExplorationDirection.West, 12);
+        Walk(ExplorationDirection.South);
+        Assert.Equal(new MapPosition(17, 11), session.Current.Exploration!.PlayerEntity.Position);
+        Assert.Equal(peter.Entity, session.QueryExplorationInteraction());
+        Accept(session, new Interact(peter.Entity));
+        Complete(session, until: state => state.CanWaitForText);
+        var quote = Assert.IsType<FieldTextWait>(session.Current.Story.Wait);
+        Assert.Equal(3530, quote.Text);
+        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(
+            PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG")), session.Definition);
+        Assert.Null(catalog.Error);
+        var display = catalog.Catalog!.Resolve(quote, session.Definition.Exploration!, reflow: true);
+        Assert.Equal("zh-CN", display.EffectiveLocale);
+        Assert.Null(display.Reason);
+        Assert.Empty(display.NameDiagnostics ?? []);
+        Accept(session, new Acknowledge(quote.Token));
+        Complete(session);
+        Walk(ExplorationDirection.North);
+        Walk(ExplorationDirection.East, 12);
+        var returned = session.Current.Exploration!;
+        Assert.Equal(new MapId("map-55"), returned.Map);
+        Assert.Equal(new MapPosition(7, 7), returned.PlayerEntity.Position);
+        Assert.Equal((byte)1, returned.PlayerEntity.Motion.Facing);
+        Walk(ExplorationDirection.South);
+        Assert.Equal(new MapId("map-55"), session.Current.Exploration!.Map);
+        Assert.Equal(new MapPosition(7, 8), session.Current.Exploration.PlayerEntity.Position);
+        Assert.Equal(flags.Order(), session.Current.Story.Flags.Order());
+        Assert.Equal(party.Actors, session.Current.Exploration.Party.Actors);
+        Assert.Contains((ushort)113, session.Current.Exploration.Party.Actors.Single(a => a.Actor == Player).SourceLoadout!.Items);
+    }
+
+    private static void ObserveBoardingActors(GameSession session)
+    {
+        bool shrankDuringTravel = false;
+        foreach (int member in new[] { 0, 7, 31, 26 })
+        {
+            var subject = new EntityRef($"entity-{member}");
+            // Only the followers run eas_Init (including its full-size sprite refresh) first.
+            int[] sizes = member == 0 ? [22, 20, 18, 16, 14, 12] : [24, 22, 20, 18, 16, 14, 12];
+            foreach (int size in sizes)
+            {
+                Complete(session, until: state => state.Story.Wait is EntityWait { Completion: EntityWaitCompletion.ScriptIdle } wait
+                    && wait.Entity == subject && state.Exploration!.Entities[subject] is { WaitingForSprite: true } actor
+                    && actor.RenderSize == size);
+                var actor = session.Current.Exploration!.Entities[subject];
+                shrankDuringTravel |= size < 24 && actor.Motion.IsMoving;
+            }
+            Complete(session, until: state => state.Exploration!.Entities[subject] is { Sprite: 60, WaitingForSprite: true });
+            var field = session.Current.Exploration!;
+            Assert.Equal(new MapId("map-55"), field.Map);
+            Assert.Equal(subject, Assert.IsType<EntityWait>(session.Current.Story.Wait).Entity);
+            Assert.Equal(new MapPosition(7, 7), field.Entities[subject].Position);
+            Assert.False(field.Entities[subject].Motion.IsMoving);
+            Assert.Null(session.Current.Story.ScriptWarp);
+        }
+        Assert.True(shrankDuringTravel);
     }
 
     [PrivateInputFact("SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN",
