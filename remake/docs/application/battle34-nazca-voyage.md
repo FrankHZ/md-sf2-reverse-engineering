@@ -824,7 +824,7 @@ aggregate was rerun. The clean committed planner and exact hosted adapter check 
 gates. No candidate, native instance, chapter resources, physical input or C2–C5 acceptance is
 claimed by C1.
 
-### C2 current physical-profile boundary
+### C2 current physical-profile and independent encounter boundary
 
 **Confirmed:** the exact Cameela source prowess tuple
 `CRITICAL125_1IN4|DOUBLE_1IN4|COUNTER_1IN4` now binds to one named
@@ -834,8 +834,8 @@ unchanged. The AGI high bit still creates a separate turn-order entry; it is not
 action's double-attack roll. An enemy's equipped Iron Ball retains ordinary enemy attack
 binding without applying the ally equipment curse lifecycle.
 
-`Battle34ContentTests` assembles project-authored definitions through the existing
-`PrivateBattleScenarioReader.Assemble` binding and `GameSession`. Its five cases exercise
+The five authored cases in `Battle34ContentTests` assemble definitions through the existing
+`PrivateBattleScenarioReader.Assemble` binding and `GameSession`. They exercise
 quarter critical damage, the AGI extra-entry variant, armed/unarmed enemy attack and double
 rolls, and ordinary player attack/counter/AI presentation acknowledgements followed by
 renewed battle control. The small arena, actor resources, weapon strength and prose are
@@ -849,14 +849,52 @@ before consuming the initial AI presentation. The corrected consumer explicitly 
 the actual `SessionStarted.Result` through existing scene commands; only that failed node
 was rerun and passed. No production input or combat rule was changed to fix the fixture.
 
-**Unknown / planned:** complete C2 encounter34 transport and scene admission, the
-Cameela48/0 and Dragonewt12/1 prepared visual bindings, actual region3/formation consumption,
-and all subsequent chapter, audio and native acceptance. The registered prepared library
-contains the relevant visual metadata, while the inspected accepted predecessor has no
-Battle34 placement/scene/terrain transport. This slice creates no producer, pin, transport,
-scene asset bundle or candidate, does not relabel a Battle33 donor, and does not open a
-Battle34 encounter in the private reader. Those dependencies remain the next C2 work;
-the physical-profile result alone does not complete C2 or the chapter.
+**Confirmed:** independent Battle34 private file admission now reuses
+`remake_exploration_battles.prepare_encounter` and the existing
+`PrivateBattleEncounterReader` pin table. The unchanged preparation checks the registered
+USA ROM identity, upstream commit `c834c652b6862bc5679fd7f69a38a7093206efc6`, and selected
+source files against that Git object before producing ignored private transport. Placement
+uses `data/battles/spritesets/spriteset34.asm`, ROM `[0x1B5BCC,0x1B5D76)` (426 bytes);
+compressed terrain uses `data/battles/entries/battle34/terrain.bin`,
+`[0x1B002E,0x1B0214)` (486 bytes). The pin retains the checkout source's actual bytes,
+including its line endings, and the generated placement/scene digests. It does not substitute
+an unverified export, alter the canonical inputs, or rebuild a world/media package.
+
+`ActualBattle34ControlledStartAdmitsItsRosterAndReturnsControlAfterAnOrdinaryTurn` starts
+the real `PrivateBattleScenarioReader` through `GameSession.Start`, using those three files
+and the existing authenticated static/enemy/gold inputs. It consumes the 32-by-32 Map55
+battle, 12 formation templates and 17 live placed enemies, six regions (including region3's
+three effective vertices) and one AI point. Cameela's admitted source identity92 uses the
+quarter-critical profile and two turn records. The one-member controlled party completes
+ordinary Confirm → Stay → Confirm, actual enemy/scene processing, and reaches its next
+round's player control alive at the same position. Formation and region data are admitted;
+this check does not claim that region3 was activated by a player crossing.
+
+Reproduce in an isolated checkout after loading its private-input configuration:
+
+```powershell
+python -B -X utf8 -m sf2tool.remake_exploration_battles --battle 34 `
+  --upstream $upstream --rom $rom --output $newIgnoredEncounterDirectory
+```
+
+Use a new ignored output directory. Select the resulting `placement.json`, `scene.json`
+and `terrain.bin` through the existing `SF2_PRIVATE_BATTLE01_DATA`,
+`SF2_PRIVATE_BATTLE01_SCENE`, and `SF2_PRIVATE_BATTLE01_TERRAIN` variables (the names are
+legacy shared selectors). Supply `SF2_PRIVATE_STATIC_DATA`, `SF2_PRIVATE_ENEMY_DATA`,
+`SF2_PRIVATE_ENEMY_GOLD`, and `SF2_PRIVATE_CONTROLLED_START`. The exercised start is v1,
+battle34, controlled-skip/already-refreshed-and-equipped/roster-only, Normal, seeds123/456,
+one Bowie/class0/level30 with HP80, MP16, ATT65, DEF55, AGI100, MOV6, status0, empty
+item/spell slots and missing-candidate word0. These are explicit legal controlled values,
+not a claim about natural growth, recruitment, or preceding campaign continuity. Run the
+filtered `Battle34ContentTests` command above after a locked Release build. The actual
+private case and all five retained authored cases passed; the build had no warnings/errors.
+
+**Unknown / planned:** paired battle-scene visual resources, Cameela48/0 and Dragonewt12/1
+bindings, actual region-crossing behavior beyond the tested initialization/ordinary turn,
+and subsequent exploration, before/after, audio and native acceptance. `scene.json` here
+is encounter metadata, not `battle-scenes.json` renderer resources. No predecessor save,
+full victory, formal selection or release was exercised. Independent battle admission does
+not complete the whole C2 resource bundle or the chapter.
 
 ## Resource and observation plan
 
