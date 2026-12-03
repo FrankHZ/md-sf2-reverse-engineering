@@ -1,4 +1,4 @@
-"""Prepare first Battle35 standalone or bind its opening to the Nazca overworld."""
+"""Prepare Battle35 standalone, its overworld entry, or its field return."""
 
 import argparse
 import json
@@ -26,7 +26,7 @@ from sf2tool.remake_battle34_content import (
 )
 from sf2tool.remake_battle_scene_content import battle_scene_backdrops
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
-from sf2tool.remake_exploration_content import map_compiler
+from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
 from sf2tool.remake_private_package import include_sources, relative_file
@@ -71,6 +71,15 @@ def prepare(*, upstream, rom, library, donor, canonical, controlled_start, outpu
                 battlefield=field)
 
 
+def battle_compiler(canonical, upstream, selection, event_maps):
+    compiler = map_compiler(canonical, upstream, selection, event_maps)
+    compiler.register_file("disasm/data/battles/entries/battle35/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    for source in selection["additionalProgramSources"]:
+        compiler.raw[source["symbol"]] = dict(id=source["symbol"], path=source["path"])
+    return compiler
+
+
 def entry_programs(canonical, upstream, world):
     maps = {row["id"]: row for row in world["maps"]}
     events = maps["map-75"]["events"]
@@ -81,11 +90,7 @@ def entry_programs(canonical, upstream, world):
     selection.update(maps=[int(key[4:]) for key in maps if key.startswith("map-")] + [76],
                      eventMaps=[76], searchMaps=[], battles=[35], unavailableBattles=[],
                      unavailablePrograms=[], outcomeBattles=[], paidRetreatBattles=[])
-    compiler = map_compiler(canonical, upstream, selection, [76])
-    compiler.register_file("disasm/data/battles/entries/battle35/cs_beforebattle.asm")
-    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
-    for source in selection["additionalProgramSources"]:
-        compiler.raw[source["symbol"]] = dict(id=source["symbol"], path=source["path"])
+    compiler = battle_compiler(canonical, upstream, selection, [76])
     routes = compile_routes(compiler, selection, upstream)
     nazca, roft = compile_maps(compiler, canonical, selection, routes, only_maps=[75, 76])
 
@@ -177,24 +182,58 @@ def prepare_entry(args):
     return write_candidate(output, package, catalog, programs, previous) | {"battle": 35}
 
 
+def prepare_outcome(args):
+    base = args.outcome.resolve(strict=True)
+    output = fresh_output(args.output, base, args.canonical.resolve().parent,
+                          args.upstream.resolve())
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = package["provenance"]
+    _require(pin["repository"] == ACCEPTED_UPSTREAM_REPOSITORY
+             and pin["commit"] == canonical["upstream"]["commit"]
+             and pin["romSha256"] == canonical["romSha256"]
+             and package["encounters"][-1]["placement"] == "inputs/battle35/placement.json",
+             "expected pinned Battle35 world-entry candidate")
+    world = package["world"]
+    (field,) = [row for row in world["maps"] if row["id"] == "map-76"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[76], battles=[35], unavailableBattles=[], unavailablePrograms=[],
+                     outcomeBattles=[35], outcomeEgressMap={"35": 45}, paidRetreatBattles=[35])
+    compiler = battle_compiler(canonical, args.upstream, selection, [])
+    (route,) = compile_routes(compiler, selection, args.upstream)[76]
+    outcome = route.pop("outcome")
+    _require(field["battle"] == route, "expected unchanged Battle35 entry without outcome")
+    field["battle"]["outcome"] = outcome
+    programs = include_approach_programs(compiler, world, [outcome], set())
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = relative_file(base, "world.zh-CN.json").read_bytes()
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous) | {"battle": 35}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "library", "canonical", "output"):
+    for name in ("upstream", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--world-entry", type=Path, help="prepared standalone Battle35 bundle")
+    mode.add_argument("--outcome", type=Path, help="admitted Battle35 world-entry candidate")
     mode.add_argument("--rom", type=Path, help="prepare the standalone bundle")
-    for name in ("donor", "controlled-start", "base", "corpus", "names"):
+    for name in ("library", "donor", "controlled-start", "base", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     world_inputs = (args.base, args.corpus, args.names)
-    if args.world_entry:
-        if not all(world_inputs) or args.donor or args.controlled_start:
-            parser.error("--world-entry requires --base, --corpus and --names")
+    if args.outcome:
+        if any((*world_inputs, args.library, args.donor, args.controlled_start)):
+            parser.error("--outcome consumes only the entry candidate, --upstream and --canonical")
+        result = prepare_outcome(args)
+    elif args.world_entry:
+        if not all((*world_inputs, args.library)) or args.donor or args.controlled_start:
+            parser.error("--world-entry requires --library, --base, --corpus and --names")
         result = prepare_entry(args)
     else:
-        if not args.donor or not args.controlled_start or any(world_inputs):
-            parser.error("--rom requires --donor and --controlled-start")
+        if not args.library or not args.donor or not args.controlled_start or any(world_inputs):
+            parser.error("--rom requires --library, --donor and --controlled-start")
         result = prepare(
             upstream=args.upstream, rom=args.rom, library=args.library, donor=args.donor,
             canonical=args.canonical, controlled_start=args.controlled_start, output=args.output,

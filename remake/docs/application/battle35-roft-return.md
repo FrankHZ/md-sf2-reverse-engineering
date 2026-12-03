@@ -5,9 +5,10 @@
 [Issue #2613](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2613) owns this
 chapter under [the remaining campaign](remaining-campaign-risk-baseline.md). Chapter rigor is
 **High** because scroll and fresh admission, conditional scenes, temporary followers, recruitment,
-hidden enemies and saved refuges have different lifetimes. The private candidate connects a controlled post-crash
-Map75 field start to the first ordinary Battle35 input. The standalone encounter also supports
-the bounded combat cases below.
+hidden enemies and saved refuges have different lifetimes. The private candidate connects a controlled
+post-crash Map75 field start to the first ordinary Battle35 input. Separate sessions exercise
+victory return on Map76 and paid EGRESS to the current refuge. The standalone encounter also
+supports the bounded combat cases below.
 
 The core outcome starts at the actually accepted post-crash Map75 return from
 [#2604](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2604): ordinary west
@@ -19,7 +20,7 @@ Map77 boundary; Battle36 and later Grans content are outside this slice.
 
 The [Nazca and Dojo owner](battle34-nazca-voyage.md) supplies the accepted predecessor.
 The [role selection](../content/metadata/selection.json) still selects the Battle31 gameplay
-and display catalog. Battle35 victory, Roft exploration, save/cold Continue, native projection
+and display catalog. A natural Battle35 victory, Roft exploration, save/cold Continue, native projection
 and continuous play from a real predecessor save remain **Unknown**.
 
 ## Standalone Battle35
@@ -141,6 +142,56 @@ the same locked package source restored and built successfully. Normal verificat
 Its final toolchain check rejected the external pinned source path. Running that check
 directly on a worktree-local checkout of the same commit passed.
 
+## Battle35 victory and paid EGRESS
+
+**Confirmed:** The [outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle35OutcomeTests.cs)
+load the paired private world and catalog. Each starts at Map76 (62,17) with the intro flag
+485 held, completion flag 535 clear, living Bowie and Peter active, and Zynk following.
+A normal step west onto the zone enters Battle35. These are local field starts.
+
+In the victory session Bowie moves one tile west of his formation position and ends his turn.
+At ordinary player input, one `DebugWinBattle` dispatch starts the normal victory program.
+The empty after hook and common join/flag tail return the party to Map76 at the first active
+member's actual battle position plus (16,12), with his battle facing. Flag 435 clears, 535
+sets and 485 stays set. The active and joined lists, Zynk's follower flag, refuge, carried
+items, depot, Deals and drop flags survive. The party receives no Heat Axe. One step east
+onto the marked zone keeps field control with 435 clear.
+
+Two independent sessions select EGRESS level 1 in Bowie's normal battle menu, target Bowie,
+and pay 8 MP before recovery. The retreat message carries the casting actor, spell and level.
+Revealing and acknowledging it continues through the effect and map return. The current
+Dojo refuge yields Map45 (12,25) facing up. A current Moun refuge yields Map31 (20,8)
+facing up. In both cases 535 stays clear and South moves one tile. The
+[original retreat](../../../docs/research/chapters/moun-nazca-grans/battle35-outcomes-and-roft-return.md#selected-text-identity-and-ordered-tokens)
+requests text 274. The product uses `BattleRetreatState` and its spell payment, with
+`battle.retreat-spell` in the view. The sessions exercised reveal and acknowledgement.
+
+**Confirmed:** The [private campaign reader](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
+binds enemy 5 to combatant 133 with item 40 (Heat Axe) and drop-once bit 13. The initial
+campaign definition returned a null `ItemDrops`. An unconditional binding then rejected
+the standalone controlled start with `drop-custody-unknown` because its inventory custody
+is unspecified. The campaign binding consumes the carried custody at ordinary battle entry.
+Both the actual campaign definition check and the existing standalone admission case pass.
+Standalone action drops, a kill awarding the item, natural leader termination, an HP0 first
+member, defeat and Angel Wing return remain **Unknown** for these Battle35 sessions.
+
+### Reproduce the outcome cases
+
+Use the retained world-entry candidate, its opening inputs, the pinned disassembly and
+canonical map import. Supply a fresh directory under the worktree's ignored task directory.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run python -m sf2tool.remake_battle35_content --outcome $worldEntryCandidate `
+    --upstream $pinnedSource --canonical $canonicalMapImport --output $outcomeCandidate
+$env:SF2_PRIVATE_BATTLE35_OUTCOME = (Resolve-Path -LiteralPath $outcomeCandidate).Path
+```
+
+After a [locked Release build](../development-and-verification.md#locked-net-workflow), run
+`& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-build --no-restore -c Release --filter FullyQualifiedName~Battle35OutcomeTests`
+from `remake/`. For a standalone compatibility check use the standalone inputs above and
+select `FullyQualifiedName~PreparedRoftEncounterBindsInitialRosterEquipmentFieldAndTerrainScenes`.
+
 ## Evidence and actual consumer matrix
 
 The original owners pin USA retail input identity and
@@ -168,7 +219,7 @@ to [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramR
 | Map76 default zone: clear535 sets435 and writes CURRENT reload. Later scan selects35 with wildcard trigger, crop16,12/48×32. | `OriginalPrograms` emits `request-current-map` → reader → `RequestCurrentMap` → `SourceRandomBattleRunner.Consume` → `BattleEntry`. | **Confirmed:** stepping on the Map76 zone enters the admitted battle under clear535 and retains field input under held535. The unmatched CURRENT case remains conditional below. |
 | Battle35 before/start:485 gates the opening independently; spriteset12/18/4/1,13 starting enemies and5 hidden. | `prepare_encounter`/`compile_routes`/`scene_entities` → private encounter and scene readers → `BattleEntry`, `SceneEntities`, `ProgramRunner`. | **Confirmed:** the complete world before/load/start and the independent485 guard reach ordinary battle selection. Shaman uses the accepted physical MP-drain rule. |
 | Region3 admits hidden141–145 at five distinct starts; occupancy can refuse/reset later. | Spriteset placement/region content → `BattleActivationRules`/`BattleSpawnRules` → `BattleRoundContinuation`. | **Confirmed:** hidden spawn, region checked state, occupancy retry and presentation continuation have consumers and behavior tests. The standalone session triggered region 3, completed four appearances and preserved one occupied start. Completed re-entry has a separate upgrade sampling gap below. |
-| Victory: empty after, common JoinForce0, clear435/set535; first active member position plus crop seeds fresh76. Defeat/Egress/Wing read actual refuge. | `compile_routes` outcome/drop content → `Sf2OutcomeReturnPolicy` → `ProgramRunner`/`MapTransfer.Rebuild`. | **Confirmed:** common outcome and return consumers exist. Bind35, enemy5 Heat Axe/drop13 and the inherited refuge set. Do not replace victory coordinates with the opening or church point. Battle35 has no fixed Roft retreat override. |
+| Victory: empty after, common JoinForce0, clear435/set535; first active member position plus crop seeds fresh76. Defeat/Egress/Wing read actual refuge. | `compile_routes` → `Sf2OutcomeReturnPolicy` → `ProgramRunner`/`MapTransfer.Rebuild`. Action drops come from `PrivateBattleScenarioReader`. | **Confirmed:** controlled victory restores the moved first member's position and facing. Paid EGRESS reads both tested refuges. Campaign enemy5 has the Heat Axe/drop13 binding. |
 | Map76(8,47) → fresh38(14,30)/Up; eight CURRENT interior warps, exit to76(8,48)/Down; shops13/28, chests190/191 and church38(21,27)/Right. | Map event/search/church-savepoint selections and service lowering → reader → service waits, `FieldEgress`, `Sf2OutcomeReturnPolicy`, `SettledFieldSnapshot`. | **Confirmed:** generic services, search and save/refuge consumers exist. **Unknown:** local complete bindings and usable Save/cold Continue. Visiting or opening church is not Record; preserve the saved refuge until its actual writer. Town entry does not require35 victory. |
 | Map38 init/greeting, Petro zone(12,6), Zynk zone(12,8); join26, clear76 and three follows. | Local source callbacks → `OriginalPrograms`/`scene_operation` → reader → `ProgramRunner`, `MapPartyMembership`, `FollowerMotion`. | **Confirmed:** waiting `setDest`, newEntity, animation, camera, shiver, join and follow have consumers. Source follow now includes the Bowie high-byte HP guard. Complete local resources, call order, final control and persistence remain **Unknown**; do not reopen the old native setDest/services gaps. |
 
@@ -233,13 +284,13 @@ remain separate changes. Test the end of the scene and next ordinary action, not
 
 ## Candidate ownership and dependency order
 
-Future chapter work consumes the Battle35 world-entry candidate and its Dojo return.
+Roft town work consumes the Battle35 outcome candidate and its inherited Dojo return.
 Recheck ownership before shared map, scene, outcome, reader or program changes.
 
 | Candidate paths | Responsibility and dependency |
 | --- | --- |
 | `src/sf2tool/remake_battle35_content.py`; only if needed `src/sf2tool/remake_battle35_programs.py` (new) | Chapter composition and finite caller bindings under #2613, after #2604's accepted return. Configure local event/search/church selections here before changing generic map/services code. |
-| `src/sf2tool/remake_exploration_battles.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs` | Standalone admission, source identity and species are bound. Chapter outcome binding remains open. Shared with preceding chapter content; acquire serial ownership. Keep canonical private inputs immutable. |
+| `src/sf2tool/remake_exploration_battles.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs` | Standalone admission, source identity, species and the campaign outcome route are bound. These owners are shared with preceding chapters. Acquire serial ownership for changes. |
 | `src/sf2tool/remake_exploration_programs.py`; `src/sf2tool/remake_exploration_scene.py`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs` | Only the local caller closures above that existing chapter expressions cannot carry. Any necessary `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs` change requires a separate shared-path handoff. Do not grant these paths wholesale. |
 | `remake/tests/Sf2.Remake.Engine.Tests/RoftFlowTests.cs` (candidate) and the existing `Battle35EntryTests.cs`; existing `HiddenSpawnTests.cs`/`HiddenSpawnSessionTests.cs` in that directory | Small actual engine behavior assertions; reuse hidden-spawn assertions. Real producer/reader/session runs are verification, not programs needing their own tests. |
 | Conditional only: `remake/src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/RepeatEnemySelection.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs` | Completed-entry sampling correction only after reachable pre-state and acceptance scope are resolved. No speculative save/schema rewrite. |
@@ -252,7 +303,7 @@ Formal selection and publication belong to main-gate.
 
 | Boundary | Smallest useful evidence, not yet run |
 | --- | --- |
-| Hidden units and outcomes | Region3 trigger with free starts yields five arrivals; an occupant at26,21 blocks141 while the other four appear, then allows retry. Preserve checked-region state, activation0201 and maximum-HP lifetime. Exercise leader termination, first-active victory coordinates, fresh76, and real refuge on defeat/paid Egress/Wing. Bind enemy5 Heat Axe/drop13 independently of victory. |
+| Hidden units and outcomes | Region3 trigger with free starts yields five arrivals; an occupant at26,21 blocks141 while the other four appear, then allows retry. Preserve checked-region state, activation0201 and maximum-HP lifetime. Natural leader termination and Battle35 defeat/Wing returns remain open. |
 | Roft caller closure | Full init/greeting/Petro/Zynk through real lowered programs; both recruit branches, active capacity12, dead Zynk, already joined, fresh versus CURRENT and final ordinary control. Check services13/28, both chests including full-inventory rollback, church Record and unchanged old refuge for ordinary Save. |
 | Persistence | Product save plus actual codec/readers for field and necessary battle state, resources, joined/active/following, working layout and refuge. Validate the next action after restore. No arbitrary mid-scene saving is introduced. |
 | Small product E2E | From #2604's accepted compatible return, ordinary75→76/zone, full35 opening, hidden appearance and legal victory to controllable fresh76; independent38 entry through required scenes/services, Save → new-process Continue → ordinary next action and usable exit. Controlled starts remain labeled controlled. Session coverage handles the branch matrix; native observation is reserved for actual adapter/input/save risks. |
@@ -270,5 +321,10 @@ standalone bundle. One pilot within the 458–470 MB estimate wrote 458,116,050 
 216 files, including the entire 104,099,511-byte world and 295,809-byte catalog. Net growth
 was 7,410,503 bytes. The world adds one map, one encounter, eight programs and walking
 sprites 91, 113 and 128. The paired catalog adds twelve dialogue rows and five enemy names.
-Existing portraits and audio cover the opening. Future outcome and town work should budget
-the complete candidate write separately from incremental resources and build artifacts.
+Existing portraits and audio cover the opening.
+
+Outcome composition writes one 458,116,429-byte candidate. All 216 relative paths match
+the entry candidate. Direct byte comparison found the other 215 files identical, including
+the catalog, transport and scenes. The 104,099,890-byte world adds 379 bytes for the single
+Map76 battle outcome. The existing shared programs and media cover the return. Budget the
+complete candidate write separately from incremental resources and build artifacts for town work.
