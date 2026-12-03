@@ -332,10 +332,9 @@ public sealed class NazcaShootdownContentTests
         Complete(session, until: s => s.Story.Display!.Special is { Return: false } && s.Story.Wait is TickWait { Remaining: 120 });
         Assert.Equal(0, session.Current.Exploration.Quake);
         Complete(session, until: s => s.Story.Wait is TickWait { Remaining: 1 });
-        ushort[] crashPalette = [0, 0xC40, 0xE84, 0x026, 0x06A, 0x2AE, 0x042, 0x0C4,
-            0, 0x222, 0x666, 0xAAA, 0x20E, 0x6CE, 0x4E8, 0xEEE];
+        var crashPalette = Assert.Single(world.Programs["csub-5f14c"].Instructions.OfType<ReplaceSpecialPalette>());
         var restored = session.Current.Story.Display.Special!;
-        Assert.Equal(crashPalette, restored.ColorsAt(session.Current.Story.SimulationTick));
+        Assert.Equal(crashPalette.Colors, restored.ColorsAt(session.Current.Story.SimulationTick));
         Assert.Empty(session.Current.Story.Flags.Intersect([999, 436, 440, 442, 443]));
         Assert.Equal(new MapId("map-31"), session.Current.Story.EgressMap);
         var tail = Send(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
