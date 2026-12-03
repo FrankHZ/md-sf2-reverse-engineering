@@ -22,7 +22,9 @@ check. Actual chapter composition requires compatible inputs, not a naturally pr
 The accepted private managed chapter reaches the [first ship visit](#first-nazca-ship-visit-and-ordinary-return)
 and supplies [prepared sprite 253](#prepared-nazca-ship-for-voyage-content).
 The [cockpit candidate](#sky-orb-cockpit-use-and-map59-handoff) plays the departure and
-enters the original transfer to Map59. Map59's shootdown initializer is the next frontier.
+enters the original transfer to Map59. The [first-visit candidate](#map59-first-visit-through-the-prism-firing-handoff)
+plays the audience with Zeon, the Prism deployment and the ship cutaways. It reaches
+the fourth scene's firing call with control still in the initializer.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1278,6 +1280,64 @@ Release filter also passed `MapTransferPolicyTests`, `RaftTravelTests`,
 `OrdinaryWarpPublishesOriginOnlyAfterItsDestinationIsAdmitted` and
 `ScriptedPlacementCanLandOnBlockedLayoutButOrdinaryEntryAndAreaBoundsStayStrict`
 (26 cases including the private departure).
+
+### Map59 first visit through the Prism firing handoff
+
+**Confirmed.** The private reader and GameSession consumed the F999-clear branch of
+`ms_map59_InitFunction` from the pinned Map59 `mapsetups/s6_initfunction.asm`.
+The controlled Map75 entry jumps to the mounted cockpit program's final source warp
+and script return. WarpLoad carries (63,63) Right with source placement. The candidate
+uses the existing Map59 on-load route. F67, F70 and F76 supply the Peter, Astral and
+Zynk follower selectors. The party carries the Orb and Zynk has yet to join.
+
+| Source scene | Managed observations |
+| --- | --- |
+| `cs_5EB44` | On Map59, music 10/$C1 precedes the six-service-period half fade. The terrain bank is bound and the final actor color offset is −2. Zeon at (13,4) has the transparency flag, sprite 251, portrait 46 and speech selector 117. Geshp uses portrait 45. The mosaic-out and mosaic-in requests target Geshp and Odd Eye respectively. Odd Eye reaches (13,8) and uses portrait 41. All lines 3699–3722 resolve in the paired catalog. |
+| `cs_5EBFC` | On Map53, music 34/$BD accompanies the Executioner and the Prism position. At 3723 the flower is moving east at speed 4 toward (12,16). By 3728 it occupies that tile. Geshp appears by mosaic, walks to (17,14) and becomes the camera target. All six lines 3723–3728 resolve. |
+| `cs_5ED06` | The scene alternates Map73 → Map53 → Map73. The two ship views each use 40/$C5, ship 253 at (5,5) in physical slot 47, layer 24 and horizontal plane-B autoscroll −16. The first palette request uses the existing indexed resource, starts with its copy colors and reaches the target after 32 services. The intervening Prism view uses 34/$BD with a fresh deployment. All eight lines 3729–3736 resolve. |
+
+After line 3736 and the final wait, ordinary advance returns from the third scene and
+reports `UnsupportedCapability / program-opcode` at
+`map59/mapsetups/s6_initfunction.asm:cs_5EDB8:cs_5EDB8`. At this boundary the player
+has no field input, EgressMap is still Map31 and F999/436/440/442/443 are clear.
+The initializer retains the fourth and fifth calls followed by the original flag
+and Map45 egress writes. Both `cs_5EDB8` and `cs_5EF60` have named native frontiers.
+The F999/F443 return visit retains the C1 `nazca-future-zeon-entry` frontier for
+`cs_5EB26`. The firing volley, crash, later Map37/55 and Dojo visit remain future work.
+**Unknown** for this prefix are natural campaign inheritance, native rendering and audio playback.
+
+From the configured worktree, run
+`python -m sf2tool.remake_battle34_content --shootdown-opening <departure-candidate> --upstream <pinned-source> --canonical <registered-map-import> --library <prepared-library> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
+Select the output's world, paired catalog, opening inputs and main scenes for the
+locked Release filter `FullyQualifiedName~NazcaShootdownContentTests`.
+
+The candidate totals 450,004,736 bytes across 70 maps and 34 encounters, up 294,003
+bytes over departure. The world is 103,789,180 bytes and the catalog is 287,405 bytes.
+The 208 other files compare byte for byte. The world adds 12 programs and replaces
+the one Map59 initializer frontier. Map53 uses its prepared atlas, layout and blocks.
+Map45 supplies the statically required egress target with its source map and existing
+compiler setup/input frontiers. Its services and approach remain unadmitted.
+The sole addition to earlier map visuals is Map59's indexed terrain for the half fade.
+All 40,960 indices and 16 palette words match the registered map inputs. Map73 uses
+its existing exploration definition. No extra audio or names were required.
+
+The new walking and special bindings are 92, 157, 160 and 251, with portraits 41
+and 46. For 251, use the prepared walking family's `zeon.4bpp` and palette words.
+At the upstream pin, `specialspritesanims.asm` supplies the four 3×3 pieces of
+each frame in order `table_2786C`, `table_2784C`. All 4,608 RGBA pixels in the
+two frames matched the prepared tile nibbles and palette, with slot zero transparent.
+All three directions use that sheet. `table_MapspriteDialogueProperties` supplies
+Zeon's portrait and speech selector.
+
+The private test first failed reader admission at `missing-map / program.egressMap`
+because the dormant tail references Map45. The real target and its map visual resolve
+that reference. A nonzero controlled entry instruction then failed start admission.
+A one-instruction caller now enters at zero and jumps to the real source warp.
+The first half fade exposed `scene-palette-resource / map.scenePalette` on Map59,
+resolved by binding its prepared terrain indices. The first deployment assertion
+expected the flower to have completed its asynchronous movement at 3723. Checking
+its in-flight destination there and its settled tile at 3728 passed on the same
+candidate. The focused run reached only the declared fourth-scene frontier.
 
 ## Resource and observation plan
 

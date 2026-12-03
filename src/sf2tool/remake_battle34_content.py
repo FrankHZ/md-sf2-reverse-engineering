@@ -1,4 +1,4 @@
-"""Mount prepared Battle34 content and the Nazca ship visit and departure."""
+"""Mount prepared Battle34 content and the Nazca voyage through the opening shootdown scenes."""
 
 import argparse
 import base64
@@ -20,6 +20,7 @@ from sf2tool.remake_exploration_battles import compile_routes
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _jsonl, _require, _world_row
+from sf2tool.remake_nazca_scenes import mount_shootdown_actors
 from sf2tool.remake_private_package import bind_field_item_icons, include_sources, relative_file
 from sf2tool.remake_promotion_appearances import installed_png, mount_walking, read_json
 from sf2tool.texture_extract import decode_md_4bpp_tile
@@ -311,7 +312,8 @@ def mount_field_maps(library, canonical, world, maps, pin):
         palette = prepared["palettes"][str(row["palette"])]
         map_row["basePalette"] = dict(color2=palette[2], color3=palette[3])
         music = [area["defaultMusic"] for area in row["areas"]]
-        _require(music == [{37: 35, 55: 34, 59: 36, 75: 1}[number]], "Nazca source music profile")
+        _require(music == {37: [35], 45: [33, 33], 53: [33], 55: [34], 59: [36], 75: [1]}[number],
+                 "Nazca source music profile")
         visual = dict(map=map_row["id"], music=[dict(field=cue, battle=cue) for cue in music],
                       atlas=installed_png(directory, row["atlas"]), scale=1, blocks=blocks)
         if number == 55:
@@ -662,6 +664,53 @@ def prepare_departure(args):
     return write_candidate(output, package, catalog, programs, previous)
 
 
+def prepare_shootdown_opening(args):
+    """Run Map59's original first-visit initializer up to the Prism firing scene."""
+    base = args.shootdown_opening.resolve(strict=True)
+    output, canonical, package, pin = nazca_predecessor(args, base)
+    world = package["world"]
+    maps = {row["id"]: row for row in world["maps"]}
+    init = "ms_map59_InitFunction"
+    later = ["cs_5EDB8", "cs_5EF60"]
+    _require(not {"map-45", "map-53"} & maps.keys() and "map-73" in maps
+             and maps["map-59"]["onLoad"] == dict(program="ms-map59-initfunction", instruction=0),
+             "expected the departure candidate Map59 transfer")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[int(key[4:]) for key in maps if key.startswith("map-")] + [45, 53],
+                     eventMaps=[], searchMaps=[], battles=[], unavailablePrograms=later)
+    compiler = map_compiler(canonical, args.upstream, selection, [37, 59])
+    # Reader validation resolves the original post-volley EgressMap even on this prefix.
+    dojo, prism = compile_maps(compiler, canonical, selection, {}, only_maps=[45, 53])
+    init_row = compiler.programs[compiler.compile(init)]
+    (prior,) = [row for row in world["programs"] if row["id"] == init_row["id"]]
+    _require(prior["instructions"] == [compiler.native(init, init_row["source"])],
+             "expected the unadmitted Map59 initializer")
+    calls = [op["target"] for op in init_row["instructions"] if op["op"] == "call"]
+    frontiers = {compiler.programs[symbol]["id"] for symbol in later}
+    frontiers.update(("map-45-setup", "map-45-input"))
+    frontiers.update(event["program"]["program"] for event in prism["events"]
+                     if event["kind"] == "warp-frontier")
+    programs = include_approach_programs(compiler, world, [dojo, prism, calls], frontiers)
+    # Keep the entire source initializer, including its conditional future-entry native call.
+    world["programs"][world["programs"].index(prior)] = init_row
+    world["maps"].extend([dojo, prism])
+    mount_field_maps(args.library, canonical, world, [dojo, prism], pin)
+    # fadeInFromBlackHalf uses all four banks on the existing Map59 terrain.
+    prepared = prepared_family(args.library, "maps", pin)
+    chamber = next(row for row in prepared["maps"] if row["id"] == 59)
+    visual = next(row for row in world["presentation"]["maps"] if row["map"] == "map-59")
+    visual["scenePalette"] = prepared_map_indices(
+        args.library / "maps", chamber["tilesets"], prepared["palettes"][str(chamber["palette"])]
+    )
+    mount_shootdown_actors(compiler, args.library, world, programs, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3699, 3737), {("name.ally", 0), ("name.ally", 7)}))
+    _require(len(catalog) <= 512 * 1024, "shootdown catalog reader budget")
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "output"):
@@ -679,6 +728,7 @@ def main():
     mode.add_argument("--boarding", type=Path, help="admitted Nazca victory candidate directory")
     mode.add_argument("--ship-resource", type=Path, help="admitted first-boarding candidate")
     mode.add_argument("--departure", type=Path, help="admitted ship-resource candidate")
+    mode.add_argument("--shootdown-opening", type=Path, help="admitted cockpit departure candidate")
     parser.add_argument("--canonical", type=Path)
     parser.add_argument("--controlled-start", type=Path)
     for name in ("base", "catalog", "corpus", "names"):
@@ -689,12 +739,14 @@ def main():
         if any((*approach_inputs, args.canonical, args.encounter, args.controlled_start)):
             parser.error("--ship-resource takes only --upstream, --library and --output")
         result = prepare_ship_resource(args)
-    elif args.outcome or args.boarding or args.departure:
+    elif args.outcome or args.boarding or args.departure or args.shootdown_opening:
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
             parser.error("this candidate extension takes --canonical, --corpus and --names")
-        if args.departure:
+        if args.shootdown_opening:
+            result = prepare_shootdown_opening(args)
+        elif args.departure:
             result = prepare_departure(args)
         else:
             result = prepare_outcome(args) if args.outcome else prepare_boarding(args)
