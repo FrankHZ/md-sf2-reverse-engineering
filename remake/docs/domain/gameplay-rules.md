@@ -850,6 +850,11 @@ activation/standby work; an authored Stay policy does not imitate that source ca
 start with explicitly empty region state. `HiddenSpawnTests` and `HiddenSpawnSessionTests` exercise
 these rules and their ordinary scene/return consumers, including state retained after later failure.
 
+## Burst Rock
+
+The [Burst Rock design](burst-rock-design.md) specifies the automatic turn, reactive explosions
+and their shared scene settlement. The engine does not yet implement this action.
+
 ## Finite Prism laser
 
 `PrismLaserDefinition` binds each actor to an explicit source combatant slot (allies 0–29,
