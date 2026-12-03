@@ -1,4 +1,4 @@
-"""Prepare Battle35 standalone, its overworld entry, or its field return."""
+"""Prepare Battle35, its overworld routes and the Roft town visit."""
 
 import argparse
 import json
@@ -29,7 +29,7 @@ from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
-from sf2tool.remake_private_package import include_sources, relative_file
+from sf2tool.remake_private_package import include_sources, mount_prepared_audio, relative_file
 from sf2tool.remake_promotion_appearances import installed_png, mount_walking, read_json
 
 
@@ -132,6 +132,11 @@ def mount_entry_field(library, world, roft, programs, field, scene, pin):
                for actor in scene["fieldDeath"].get(group, [])}
     sprites.update(actor["sprite"] for program in programs for op in program["instructions"]
                    if op["op"] == "scene-entities" for actor in op["entities"])
+    mount_actors(library, world, sprites, pin)
+
+
+def mount_actors(library, world, sprites, pin):
+    presentation = world["presentation"]
     walking = prepared_family(library, "walking", pin)["sprites"]
     mounted = {row["sprite"] for row in presentation["sprites"]}
     mount_walking(library / "walking", world, walking, sorted(sprites - mounted))
@@ -211,6 +216,100 @@ def prepare_outcome(args):
     return write_candidate(output, package, catalog, programs, previous) | {"battle": 35}
 
 
+def roft_programs(canonical, upstream, world):
+    maps = {row["id"]: row for row in world["maps"]}
+    field = maps["map-76"]
+    _require("map-38" not in maps and field["battle"].get("outcome"),
+             "expected Battle35 outcome and unopened Roft")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[38, 76], eventMaps=[38], searchMaps=[38], itemEventMaps=[38],
+                     churchSavepointMaps=[38], battles=[], unavailablePrograms=[])
+    compiler = map_compiler(canonical, upstream, selection, [38])
+    for source in selection["additionalProgramSources"]:
+        compiler.raw[source["symbol"]] = dict(id=source["symbol"], path=source["path"])
+    town, region = compile_maps(compiler, canonical, selection, {}, only_maps=[38, 76])
+    (entrance,) = [event for event in region["events"] if event.get("map") == "map-38"]
+    events = field["events"]
+    (index,) = [i for i, event in enumerate(events)
+                if event.get("program", {}).get("program") == "map-76-warp-0"]
+    selector = ("x", "y", "marker", "requiredFlag", "requiredValue")
+    _require(events[index]["kind"] == "warp-frontier"
+             and all(events[index][key] == entrance[key] for key in selector),
+             "expected Roft entrance frontier")
+    events[index] = entrance
+    world["maps"].append(town)
+    programs = include_approach_programs(compiler, world, [town], set())
+    return compiler, town, programs
+
+
+def mount_roft_field(library, canonical, world, town, pin):
+    prepared = prepared_family(library, "maps", pin)
+    row = next(row for row in prepared["maps"] if row["id"] == 38)
+    refs = next(row["references"] for row in canonical["maps"] if row["id"] == 38)
+    resources = canonical["resources"]
+    areas = next(r["records"] for r in resources["areaTables"] if r["id"] == refs["areaTable"])
+    blocks = next(r["blocks"] for r in resources["blocksets"] if r["id"] == refs["blockset"])
+    directory = library / "maps"
+    _require(row["areas"] == areas and row["blocks"] == refs["blockset"] + ".json"
+             and row["layout"] == refs["layout"] + ".json"
+             and read_json(relative_file(directory, row["blocks"])) == blocks
+             and read_json(relative_file(directory, row["layout"])) ==
+             [word for line in town["layout"] for word in line], "prepared Roft map differs")
+    palette = prepared["palettes"][str(row["palette"])]
+    town["basePalette"] = dict(color2=palette[2], color3=palette[3])
+    music = [area["defaultMusic"] for area in areas]
+    _require(music == [8, 8, 8, 8], "Roft town music")
+    world["presentation"]["maps"].append(dict(
+        # PlayMapMusic substitutes Battle Theme 3 for Town in battle context.
+        map=town["id"], music=[dict(field=cue, battle=33) for cue in music],
+        atlas=installed_png(directory, row["atlas"]), scale=1, blocks=blocks,
+    ))
+    sprites = {entity["sprite"] for entity in town["entities"]}
+    sprites.update(row["sprite"] for row in town["population"]["allySprites"]
+                   if row["character"] == 26)
+    mount_actors(library, world, sprites, pin)
+
+
+def prepare_roft(args):
+    base = args.roft.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent, args.corpus.resolve().parent,
+                          args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = {key: package["provenance"][key] for key in ("repository", "commit", "romSha256")}
+    _require(pin["repository"] == ACCEPTED_UPSTREAM_REPOSITORY
+             and pin["commit"] == canonical["upstream"]["commit"]
+             and pin["romSha256"] == canonical["romSha256"]
+             and package["encounters"][-1]["placement"] == "inputs/battle35/placement.json",
+             "expected pinned Battle35 outcome candidate")
+    world = package["world"]
+    compiler, town, programs = roft_programs(canonical, args.upstream, world)
+    mount_roft_field(args.library, canonical, world, town, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    descriptions = {text for row in town["search"]["descriptions"] for text in row["texts"]}
+    texts = sorted(descriptions | set(range(2132, 2176)) | {446})
+    names = {("name.ally", 0), ("name.ally", 26), ("name.class", compiler.number("CLASS_RBT"))}
+    names.update(("name.item", row["itemWord"]) for row in town["search"]["chests"])
+    names.update(("name.item", item) for program in programs for op in program["instructions"]
+                 if op["op"] == "shop" for item in op["stock"])
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     texts, names))
+    _require(len(catalog) <= 512 * 1024, "Roft catalog reader budget")
+    command = compiler.number("MUSIC_SAD_THEME_3")
+    directory = args.library / "music" / str(command)
+    asset = read_json(relative_file(directory, "candidate.json"))["asset"]
+    _require((asset["cue"], asset["command"], asset["timerB"]) ==
+             ("MUSIC_SAD_THEME_3", command, 0xC0),
+             "expected prepared Petro scene music")
+    previous = copy_candidate(base, output)
+    mount_prepared_audio(directory, command, output, world["presentation"])
+    # The prepared Petro music alone occupies 21.7 MiB.
+    result = write_candidate(output, package, catalog, programs, previous,
+                             growth_budget=24 * 1024**2)
+    return result | {"battle": 35, "map": 38}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "canonical", "output"):
@@ -218,12 +317,19 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--world-entry", type=Path, help="prepared standalone Battle35 bundle")
     mode.add_argument("--outcome", type=Path, help="admitted Battle35 world-entry candidate")
+    mode.add_argument("--roft", type=Path, help="admitted Battle35 outcome candidate")
     mode.add_argument("--rom", type=Path, help="prepare the standalone bundle")
     for name in ("library", "donor", "controlled-start", "base", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     world_inputs = (args.base, args.corpus, args.names)
-    if args.outcome:
+    if args.roft:
+        if not all((args.library, args.corpus, args.names)) or any(
+            (args.base, args.donor, args.controlled_start)
+        ):
+            parser.error("--roft requires --library, --corpus and --names")
+        result = prepare_roft(args)
+    elif args.outcome:
         if any((*world_inputs, args.library, args.donor, args.controlled_start)):
             parser.error("--outcome consumes only the entry candidate, --upstream and --canonical")
         result = prepare_outcome(args)
