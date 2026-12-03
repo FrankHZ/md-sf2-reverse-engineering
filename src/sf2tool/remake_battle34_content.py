@@ -1,10 +1,11 @@
-"""Mount prepared Battle34 content and the Nazca voyage through the opening shootdown scenes."""
+"""Mount prepared Battle34 content and the Nazca voyage through the Prism volley."""
 
 import argparse
 import base64
 import json
 import shutil
 import subprocess
+import wave
 from pathlib import Path
 
 from sf2tool.h2.battle_ai import _equates
@@ -21,7 +22,12 @@ from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _jsonl, _require, _world_row
 from sf2tool.remake_nazca_scenes import mount_shootdown_actors
-from sf2tool.remake_private_package import bind_field_item_icons, include_sources, relative_file
+from sf2tool.remake_private_package import (
+    bind_field_item_icons,
+    include_sources,
+    mount_prepared_audio,
+    relative_file,
+)
 from sf2tool.remake_promotion_appearances import installed_png, mount_walking, read_json
 from sf2tool.texture_extract import decode_md_4bpp_tile
 
@@ -478,10 +484,10 @@ def read_nazca_candidate(base):
     return package, pin
 
 
-def nazca_predecessor(args, base):
+def nazca_predecessor(args, base, *inputs):
     output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
                           args.canonical.resolve().parent,
-                          args.corpus.resolve().parent, args.names.resolve().parent)
+                          args.corpus.resolve().parent, args.names.resolve().parent, *inputs)
     canonical = checked_canonical(args.canonical, args.upstream)
     package, pin = read_nazca_candidate(base)
     return output, canonical, package, pin
@@ -711,6 +717,64 @@ def prepare_shootdown_opening(args):
     return write_candidate(output, package, catalog, programs, previous)
 
 
+def prepare_prism_volley(args):
+    """Replace the fourth Map59 call's frontier in the retained opening candidate."""
+    base = args.prism_volley.resolve(strict=True)
+    audio_inputs = [p.resolve(strict=True) for p in (args.death_audio, args.firing_audio) if p]
+    output, canonical, package, pin = nazca_predecessor(args, base, *audio_inputs)
+    world = package["world"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[53], unavailablePrograms=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [59])
+    symbol = "cs_5EDB8"
+    volley = compiler.programs[compiler.compile(symbol)]
+    (prior,) = [row for row in world["programs"] if row["id"] == volley["id"]]
+    _require(prior["instructions"] == [compiler.native(symbol, volley["source"])],
+             "expected the Map59 Prism firing frontier")
+    effects = {
+        "SFX_BATTLEFIELD_DEATH": args.death_audio,
+        "SFX_PRISM_LASER_CUTSCENE_FIRING": args.firing_audio,
+    }
+    for op in volley["instructions"]:
+        if op.get("kind") == "Sound" and op.get("resource") in effects:
+            # Keep the source command. The audio consumer selects its live TimerB variant.
+            op.update(soundCommand=compiler.number(op["resource"]), resource=None)
+    world["programs"][world["programs"].index(prior)] = volley
+    added = include_approach_programs(compiler, world, [dict(program=volley["id"])], set())
+    effect = compiler.number("MAPSPRITE_EFFECT5")
+    walking = prepared_family(args.library, "walking", pin)["sprites"]
+    mount_walking(args.library / "walking", world, walking, [effect])
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3737, 3739), set()))
+    _require(len(catalog) <= 512 * 1024, "volley catalog reader budget")
+    previous = copy_candidate(base, output)
+    for name, directory in effects.items():
+        command = compiler.number(name)
+        cue = name + "_TIMER_CC"
+        audio = world["presentation"]["audio"]
+        inline = next((row for row in audio if (row["command"], row["timerB"], row["cue"]) ==
+                       (command, 0xCC, cue) and "pcm16" in row), None)
+        if directory is None:
+            _require(inline is not None, "missing prepared Prism volley sound: " + name)
+            continue
+        asset = read_json(relative_file(directory, "candidate.json"))["asset"]
+        _require((asset["command"], asset["timerB"], asset["cue"]) == (command, 0xCC, cue),
+                 "expected prepared Prism volley sound: " + name)
+        if inline is None:
+            mount_prepared_audio(directory, command, output, world["presentation"])
+        else:
+            # Keep the inline PCM and its default binding when the capture is already admitted.
+            wav_path = relative_file(directory, f"command-{command:02x}-timer-cc.wav")
+            with wave.open(str(wav_path)) as wav:
+                _require((wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) ==
+                         (inline["sampleRate"], inline["channels"], 2)
+                         and wav.readframes(wav.getnframes()) ==
+                         base64.b64decode(inline["pcm16"], validate=True),
+                         "prepared volley audio differs from retained PCM: " + name)
+    return write_candidate(output, package, catalog, added, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "output"):
@@ -729,22 +793,32 @@ def main():
     mode.add_argument("--ship-resource", type=Path, help="admitted first-boarding candidate")
     mode.add_argument("--departure", type=Path, help="admitted ship-resource candidate")
     mode.add_argument("--shootdown-opening", type=Path, help="admitted cockpit departure candidate")
+    mode.add_argument("--prism-volley", type=Path, help="admitted shootdown opening candidate")
+    parser.add_argument("--death-audio", type=Path, help="prepared battlefield death 116/CC")
+    parser.add_argument("--firing-audio", type=Path, help="prepared Prism firing 111/CC")
     parser.add_argument("--canonical", type=Path)
     parser.add_argument("--controlled-start", type=Path)
     for name in ("base", "catalog", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     approach_inputs = (args.base, args.catalog, args.corpus, args.names)
+    if args.prism_volley and not args.death_audio:
+        parser.error("--prism-volley requires --death-audio")
+    if not args.prism_volley and (args.death_audio or args.firing_audio):
+        parser.error("--death-audio and --firing-audio require --prism-volley")
     if args.ship_resource:
         if any((*approach_inputs, args.canonical, args.encounter, args.controlled_start)):
             parser.error("--ship-resource takes only --upstream, --library and --output")
         result = prepare_ship_resource(args)
-    elif args.outcome or args.boarding or args.departure or args.shootdown_opening:
+    elif (args.outcome or args.boarding or args.departure
+          or args.shootdown_opening or args.prism_volley):
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
             parser.error("this candidate extension takes --canonical, --corpus and --names")
-        if args.shootdown_opening:
+        if args.prism_volley:
+            result = prepare_prism_volley(args)
+        elif args.shootdown_opening:
             result = prepare_shootdown_opening(args)
         elif args.departure:
             result = prepare_departure(args)
