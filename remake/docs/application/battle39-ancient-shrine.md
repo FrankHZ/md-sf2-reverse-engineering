@@ -3,8 +3,9 @@
 **Confirmed:** From a local start on Map66, a southward step onto Y28 selects Battle39,
 plays its opening and reaches the first action menu. Controlled victory restores walking on
 Map66. Paid EGRESS and leader defeat return the party to its recorded Roft refuge. A separate
-standalone session exercises the Hydra's physical hit through Bowie's next menu. The selected
-campaign ends at Battle31.
+standalone session exercises the Hydra's physical hit through Bowie's next menu. From local
+field starts the party can now enter the shrine, take the Force Sword, open Devil's Head,
+recruit Lemon and resume walking. The selected campaign ends at Battle31.
 [Managed entry](../../tests/Sf2.Remake.Engine.Tests/Battle39EntryTests.cs) ·
 [Standalone encounter](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md)
@@ -132,8 +133,7 @@ The remaining turns settle and Bowie's next Confirm opens ActionChoice.
 
 **Unknown:** Continuous travel from Geshp's return to Y28, natural victory, natural action
 drops or enemy item use, native presentation, previous-chapter save inheritance, save/cold
-continuation and release readiness beyond Battle31. The Force Sword route on Maps41/42,
-Map28 and Battle40 remain open.
+continuation and release readiness beyond Battle31. Map28 exploration and Battle40 remain open.
 [Geshp return](battle38-geshp.md#geshps-aftermath-and-return-to-map66) ·
 [Original outcomes and Force Sword route](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
 
@@ -213,6 +213,90 @@ fixture assumptions. Map entry restored a 1/80 HP Bowie to 80, and intervening b
 left Bowie facing down after his eastward Stay. The defeat case now enters with a 12 HP
 maximum and observes zero HP before recovery. The victory case establishes a right-facing
 return through ordinary movement on Bowie's next turn.
+
+## The Force Sword and Devil's Head
+
+**Confirmed:** A managed party walks north from Map66 (33,44) to the shrine exterior on Map41.
+It walks through the door at (23,4) into Map42 at (7,14), returns at (23,5) facing south and
+takes the next step. The other Map66 entrance at (35,28) depends on the block underfoot.
+With F508 clear the westward step lands on that tile. With F508 held, the original layout
+copy supplies the warp marker and the same step reaches Map41 (6,14) facing up. Both warp
+rows have unconditional selectors. The exit at (6,7) still leads to the Map28 frontier.
+[Original map and event conditions](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map-connections-and-complete-local-data)
+
+On Map42 a local start at (19,20) steps south with F999 held and F901 clear. The four
+attraction lines and scripted movement lead to (26,19). The live copy opens (26,18) before
+the caller writes F901. Stepping onto that tile uses CURRENT and places Bowie at (39,8)
+facing up. He walks to (39,3). Shortcut investigation describes the embedded sword. Menu
+Search removes it from the rock and the mandatory-item service places one unequipped item
+67 in the recipient's pack. At its acknowledgement prompt F902 is still clear. Two further
+lines play before F902 is written and walking resumes. Repeat Search gives lines 424 and
+434. A separate extraction at the same target succeeds with F999 and F901 both clear.
+
+The working layout records three distinct changes. Attraction copies the passage tile.
+Extraction copies the sword tile before receipt and the 7×6 entrance after acknowledgement.
+A fresh load applies the two entrance and passage copies for F901 and only the sword tile
+for F902. The changed chest block at (4,3) distinguishes those entrance layouts.
+[Managed route and layout comparisons](../../tests/Sf2.Remake.Engine.Tests/ForceSwordRouteTests.cs)
+
+Bowie gives the received sword to Peter. A local head approach carries that party with
+F902 and F539 clear. From (6,8) facing up, shortcut investigation gives line 3511 and
+menu Search finds the sword in the joined force and gives 3512. Using Peter's actual slot
+plays the two-stage opening. F930 is set when Lemon speaks his first line. The paired
+Chinese catalog renders 3513–3521, the join message 446 with Lemon's NAME and RDBN CLASS,
+and 3522. Joining sets F28 and F60 with room in the active force. Its counted list includes
+the new joined member before the active-bit write. F71 is clear during 3522 and held after
+the scene. The party takes a westward step with the sword still in Peter's pack, leaves
+for Map66 and reenters with the open layout and one Lemon. Wrong facing leaves the head
+closed. A previously joined Lemon skips the conversation and the F71 write. An F930-only
+reentry also restores the open layout while F28 and F71 stay clear.
+[Opening and recruitment order](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map41-opening-and-lemon-recruitment)
+
+At the actual sound waits the managed selector binds battlefield death (116) to Timer B
+`BD` under both Intro (9/`C4`, prepared default) and Shrine (35/`BD`, exact match).
+Under Witch (10/`C1`) the eight door rumbles select 93/`C1` and the two blasts select
+the available 114/`CB`. The join selects 19/`C0`. The mandatory receipt exposes its
+result and acknowledgement through the field item service. Item music 27/`C4` is present
+in the predecessor. This run observed no separate item-music request.
+
+**Unknown:** Continuous travel from a previous chapter or a natural Battle39 victory,
+save/cold inheritance, native playback and audiovisual timing. Map28 and Battle40 begin
+the next content boundary.
+
+### Reproduce the Force Sword route
+
+Use the registered pins below and the Battle39 outcome candidate as `$outcome`. Provide
+a fresh ignored `$candidate` and the registered localization directory `$fullText`. Allow
+1.5 GiB for two candidate copies and build inputs, with at least 4 GiB free. The producer
+compares the mounted event and program bodies and reuses their prepared map art and audio.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked sf2 rom verify
+uv run --locked python -m sf2tool.remake_battle39_content --force-sword $outcome `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+```
+
+From `remake/`, use the locked Release build of the engine tests. After relocation,
+set the single bundle variable to the new candidate directory.
+
+```powershell
+$env:SF2_PRIVATE_FORCE_SWORD_ROUTE = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+    --artifacts-path $artifacts --filter 'FullyQualifiedName~ForceSwordRouteTests'
+```
+
+The 233 files total 510,675,937 bytes, up 23,973 from the outcome. The world is
+104,523,315 bytes. It adds the Map41 item event, seven reachable programs and the two
+s5 item table provenance entries. Three scene frontiers and the Map41 joined-inventory
+lookup gain executable bodies. All 73 maps retain their prepared layouts and population.
+The 311,347-byte catalog adds 19 scene/description rows and four names (class 31 and
+items 44, 67, 84). The other 231 files compare byte-for-byte equal. All encounter and
+presentation members are preserved.
 
 ## Reproduce with private inputs
 
