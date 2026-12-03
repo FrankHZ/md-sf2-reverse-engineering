@@ -3,18 +3,62 @@ using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
+using Sf2.Remake.TestSupport;
 using Xunit;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
 
 namespace Sf2.Remake.Engine.Tests;
 
-// A small authored battle consumes the real private-definition binding. It is not
-// the Battle34 placement, terrain, scene asset bundle or private file admission.
+// Authored prowess cases and a separately selected, authenticated private encounter.
+// Neither boundary requires a chapter package or renderer resource bundle.
 public sealed class Battle34ContentTests
 {
     private static readonly ActorRef Player = new("ally-0"), Enemy = new("enemy-0");
     private const string Ordinary = "CRITICAL125_1IN16|DOUBLE_1IN32|COUNTER_1IN32";
     private const string Cameela = "CRITICAL125_1IN4|DOUBLE_1IN4|COUNTER_1IN4";
+
+    [PrivateInputFact("SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN",
+        "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA", "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_CONTROLLED_START")]
+    public void ActualBattle34ControlledStartAdmitsItsRosterAndReturnsControlAfterAnOrdinaryTurn()
+    {
+        // Select prepare_encounter --battle 34 outputs and a one-member controlled-start v1.
+        // This is independent battle entry, not the chapter's before/after or natural growth.
+        var started = Assert.IsType<SessionStarted>(GameSession.Start(PrivateBattleScenarioTests.Selected()));
+        var session = started.Session;
+        var source = session.Definition.PrivateDefinitions!.Encounter;
+        Assert.Equal(new EncounterIdentity(34, "VERSUS_CAMEELA"), source.Battle);
+        Assert.Equal((byte)55, source.Area.MapId);
+        Assert.Equal(32, session.Current.Battle.Definition.Width);
+        Assert.Equal(32, session.Current.Battle.Definition.Height);
+        Assert.Equal(12, source.AllyCount);
+        Assert.Equal(17, source.EnemyCount);
+        Assert.Equal(6, source.Regions.Count);
+        Assert.Equal(3, source.Regions.Single(region => region.Id == 3).Vertices.Count);
+        Assert.Single(source.AiPoints);
+        FinishBattleScenes(session, started.Result);
+        var battle = session.Current.Battle;
+        var leader = battle.GetActor(Enemy);
+        Assert.Equal((byte)92, leader.Deployment.SourceEnemy);
+        Assert.Equal(4, leader.Definition.Physical!.Critical.ChanceDenominator);
+        Assert.Equal(2, battle.TurnOrder.Count(turn => turn.Actor == Enemy));
+        Assert.Equal(17, battle.Actors.Count(actor => actor.Faction == BattleFaction.Enemy));
+        Assert.All(battle.Actors.Where(actor => actor.Faction == BattleFaction.Enemy), actor =>
+        {
+            Assert.True(actor.Hp > 0);
+            Assert.NotNull(actor.Position);
+        });
+        Assert.True(session.Current.HasBattleControl);
+        var actor = session.Current.Selection!.Actor;
+        var origin = battle.GetActor(actor).Position;
+        var round = battle.Round;
+        var completed = FinishBattleScenes(session, Stay(session));
+        Assert.Contains(completed.Observations, observation => observation.Kind == "action-committed");
+        Assert.True(session.Current.HasBattleControl);
+        Assert.Equal(actor, session.Current.Selection!.Actor);
+        Assert.Equal(origin, session.Current.Battle.GetActor(actor).Position);
+        Assert.True(session.Current.Battle.Round > round);
+        Assert.True(session.Current.Battle.GetActor(actor).Hp > 0);
+    }
 
     private static ScenarioReadAccepted Authored(bool extraTurn = true, bool armed = true)
     {
