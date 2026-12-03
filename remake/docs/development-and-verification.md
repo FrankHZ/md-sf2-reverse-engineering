@@ -320,24 +320,37 @@ private/generated inputs, tools, `.godot/`, `bin/`, `obj/`, exports, and receipt
 
 ### Minimum sufficient feature acceptance
 
-Use rule tests for meaningful state/flag/resource boundaries, a bounded real reader/session check
-when content composition changes, and small native E2E checks for the new adapter connection and
-return to ordinary input. Reuse unchanged evidence. Do not repeat the same combinations at all three
-levels, or expand a chapter into enemy × language × viewport × flag native scenarios by default.
-Choose those additional dimensions only for an affected behavior or an observed failure.
+Main-gate and the dispatcher define the ticket's changed behavior and minimum checks before a
+worker starts. Ordinary chapter work uses **Standard** rigor: a small actual-engine behavior check,
+the real reader when composition changes, and a short running-adapter observation only where a new
+display/input binding or observed defect requires it. Reuse existing results. A coupled release or
+data-loss risk can justify High rigor for that named boundary, not for every chapter dependency.
 
-Prefer one short consumer chain over separate launches for each assertion. Persistence legitimately
-needs a new process: product Save → terminate → cold Continue → next ordinary action. Chain battle
-and field saves when both changed; a managed roundtrip does not replace this specific product claim.
-Long source scenes may need a longer bounded run, but do not justify replaying the surrounding
-campaign or repeating unchanged town/service coverage.
+Validate exploration and battle independently with compatible, project-authored controlled starts.
+Supply the party, levels, equipment, resources, flags, position and retained state needed for that
+check through existing fixture/start APIs. They need not come from a real predecessor save or a
+naturally played campaign. Keep production rules intact and distinguish initialized state from
+actions actually observed. Do not require an exploration check to win a battle, a battle check to
+replay town entry, or either to reproduce a fixed full-route command/RNG trace. An after-scene may
+start at its accepted outcome boundary; when the changed outcome transition is itself under test,
+use a short controlled battle that exercises that transition.
 
-Check the actual observation API signatures, legal input owner, release barrier and exit route before
-launch. Stop on the first observation failure and retain the failed check separately from successful
-gameplay observations. Repeated driver repairs require narrowing or replacing the method, not
-automatic use of another launch allowance. Retain completed suite failures and rerun only affected
-nodes after correction unless changed dependencies require more. This does not waive applicable
-planner/CI gates or turn a missing required observation into a pass.
+Verify persistence, cross-chapter inheritance and cold startup only when the ticket changes that
+contract or diagnoses a concrete failure there. Select one representative affected save/restore
+case; require a new process for a product cold-start claim, not for every unchanged codec consumer.
+An unchanged battle-save/field-save chain is not a default chapter gate. Natural end-to-end play,
+full victories, all branches and enemy × language × viewport matrices are separate milestone work,
+not automatically inherited implementation requirements. A remaining untested dimension does not
+block the agreed slice merely because an older plan listed it.
+
+Use the actual observation API and record the small received state that explains a failed assertion.
+Correct routine callers/fixtures and rerun only the affected segment within the ticket's delegated
+execution authority; no fresh approval is needed for each same-outcome correction. Stop on a real
+product failure or unsafe process state, and narrow repeated uninformative observations instead of
+replaying the entire chapter. Retain completed failures and do not label missing evidence as passed.
+This policy replaces older chapter-specific mandatory native chains, exact inherited-save demands
+and agent-imposed per-attempt permission gates. Applicable planner/CI and private-input protections
+remain in force; runtime or test requirements are not waived simply to hide a product defect.
 
 ### Collection cost
 

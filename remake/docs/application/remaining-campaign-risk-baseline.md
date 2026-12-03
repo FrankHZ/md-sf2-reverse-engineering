@@ -12,8 +12,12 @@ Mitula and optional Taya to real rain-state visits, then Frayja's active castle 
 following, Battle31 and a controllable/saveable return. Map2's reversible southern stop and
 Tristan's existing southern limit remain; Map78/Battle32, Jaro, formal Frayja recruitment and
 Moun are excluded. Controlled native and current-format cold Continue evidence do not establish
-natural full-campaign travel. Rigor remains **High** across encounter initialization, staged
-dialogue, conditional populations, resources and persistence.
+natural full-campaign travel. Current implementation rigor is **Standard**: main-gate and the
+dispatcher split coherent exploration, battle and specifically changed transition outcomes before
+dispatch. Separate controlled starts avoid making every chapter depend on a real inherited save,
+full victory or multi-process campaign replay. Use the
+[minimum feature acceptance](../development-and-verification.md#minimum-sufficient-feature-acceptance)
+policy; reserve High rigor for a named coupled release or material persistence risk.
 Town services, three cave chests, CURRENT transitions and changed-visit cold Continue are accepted
 within the [Tristan owner](tristan-first-visit-and-caves.md#phase-b-candidate-and-acceptance).
 Battle29 has bounded ordinary leader-defeat, battle/field cold Continue and large-viewport
@@ -48,6 +52,12 @@ retains the earlier assessment; the chapter owners record the consumed repairs a
 The chapter owners track optional branches and human acceptance separately from progression.
 
 ## Starting a chapter slice
+
+The route and risk tables describe the product, not a mandatory uninterrupted validation journey.
+Main-gate and the dispatcher turn them into exploration, battle or changed-interface tickets with
+explicit exclusions and small acceptance checks. Initialize each ticket's needed legal state
+directly; authentic inherited data, a real prior save and full previous victories are optional
+evidence, not dependencies of ordinary implementation. Workers do not add those gates themselves.
 
 Use the [chapter implementation checks](../../../docs/operations/github-project-governance.md#design-driven-remake-issues)
 against the current [role selection](../content/metadata/selection.json). Name the ordinary
