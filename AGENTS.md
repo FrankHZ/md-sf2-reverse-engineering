@@ -42,6 +42,13 @@ Use [ADR 0018](./docs/decisions/0018-astra-role-routing-trial.md#current-routing
 completion intake, recovery and independent integration. Keep same-outcome corrections with the
 executor. Delegate only bounded independent subtasks when authorized.
 
+In this project, a user request to "派发 worker" explicitly requests a new, sidebar-visible
+independent Codex chat for a new formal mainline slice. Main-gate uses `create_thread` and
+confirms dispatch from its returned creation receipt. In-thread subagents only handle separately
+authorized supporting work; they do not substitute for that execution chat. If independent chat
+creation fails, report the actual failure. Corrections for the same slice continue in its original
+execution chat.
+
 Default to worker-initiated completion intake: after dispatch, main-gate does independent work or
 ends its turn; do not keep it alive with repeated waits or status reads. The user authorizes assigned
 workers to report readiness, failure, blockers or needed decisions to the designated main-gate chat.
