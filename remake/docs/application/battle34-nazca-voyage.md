@@ -26,7 +26,9 @@ enters the original transfer to Map59. The [first-visit candidate](#map59-first-
 plays the audience with Zeon, the Prism deployment and the ship cutaways. The
 [Prism volley candidate](#prism-volley-and-fifth-scene-handoff) continues through five rounds
 of firing on Map53. The [crash candidate](#ship-crash-and-return-to-the-alternate-map37-setup)
-plays the fifth scene and returns to Map37 (8,12) Down, where the F999 initializer is the next frontier.
+plays the fifth scene and returns to Map37 (8,12) Down. The [post-crash candidate](#post-crash-ship-and-nazca-overworld-return)
+restores cabin control, admits Astral's departure and returns to ordinary movement on Map75.
+The scene load's F999 terrain copies still fail their managed comparison.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1447,13 +1449,12 @@ The executed instruction locations show the fifth scene posting the original war
 returning to its caller, then F999, EgressMap 45 and flags 436/440/442/443 being set in
 source order. Before that return the flags are clear and EgressMap is 31. The load wait
 still shows Map75. Servicing it publishes the Map37 transfer with the leader at (8,12)
-Down and Astral at the alternate setup's (16,12). The session stops at instruction zero
+Down and Astral at the alternate setup's (16,12). The crash-only candidate stops at instruction zero
 of `ms_map37_flag999_InitFunction` with `UnsupportedCapability / program-opcode`
 and field input locked. Party actors and carried Orb match the controlled entry.
 The alternate declaration supplies its own entity list and population. Its initializer
 and input both point to the named frontier. The ordinary setup remains available for the
-earlier cabin scene. The successor owns the alternate callbacks, `cs_5FABC` with music
-32, and the subsequent Map55 return.
+earlier cabin scene. The post-crash candidate below extends this input.
 
 The retained volley candidate already supplies every sprite, portrait and the 116/$CC
 recording. Its 118 rows select $C2 and $BD. One 1,400-frame capture of command 118
@@ -1490,8 +1491,71 @@ the jump. Sampling from Peter's pre-jump Y observes the motion. The initial cand
 hit `map-setup / ms-map37-flag999` during warp validation on Map75. The source-backed
 alternate population and explicit initializer frontier allow the transfer itself to run.
 
-**Unknown:** Native rendering and audible playback, natural campaign continuity, post-crash
-field control, the later Zeon branch and Map45 services.
+**Unknown:** Native rendering and audible playback, natural campaign continuity, the later
+Zeon branch and Map45 services.
+
+### Post-crash ship and Nazca overworld return
+
+**Confirmed:** The private crash extension completes the F999 Map37 initializer. The five-scene
+session enters at (8,12) Down, initializes the crew and runs `cs_5FABC`. The scene retains
+the working map during its reload at (6,6). Peter speaks 3359–3363 through the paired zh-CN
+catalog. F256 stays clear through his last line. On return, Peter is at (10,12) Left,
+Bowie is at (8,12) Up, and an ordinary east step reaches (9,12). The crew and carried Orb
+match the controlled departure. [Original post-crash behavior](../../../docs/research/chapters/moun-nazca-grans/post-crash-ship-and-nazca-overworld-return.md)
+
+The script requests `MUSIC_STOP` as ordinary music 32/C8. Its ten source channels terminate
+immediately. The remake supplies one zero stereo frame in the existing PCM schema and leaves
+logical duration unspecified. The reader admits the resource, and the session selects it
+and continues through the fade and dialogue. This representation records no original audio
+or hardware duration. [Music command inventory](../content/music-command-inventory.md#silent-slots-and-the-modern-encounter-cue)
+
+The alternate Talk table continues at `byte_5F9D6` after its first entry. The candidate
+binds the continuation against the canonical records, with the source callbacks for Zynk,
+Astral, Caravan, Peter and the shared four-line random default. Ordinary Talk with Astral
+plays 3365–3369, moves actor 128 toward (18,10), then hides the physical actor and removes
+its alias. F257 is clear during the last movement and set on return. Peter's next Talk
+selects 3370. The two interactions preserve party actors and the Orb.
+
+A separate post-victory start holds F256/F534/F999 with F257/F434 clear. A normal east
+step from the entrance stair (28,9) reaches (29,8) and posts Map55 (7,7) Up. The original
+Map55 initializer calls `cs_5E320` and `cs_5E346`. On Map75 the ce_5E33E player starts
+at (12,19) Down. The source overworld population recreates Caravan, Peter, Astral
+(FOLLOWER_B) and Zynk when F65/67/70/76 are held. The scene requests Main Theme,
+and Astral speaks 3371–3372 in zh-CN. Bowie ends at (10,19) Right and can walk west
+to (9,19). Fresh entry clears F256. The late flags, party actors, Orb and EgressMap 45
+survive. The exit uses the existing battle admission and shared ship item/zone bindings.
+
+**Confirmed:** The overworld scene-load comparison fails on the first F999 copy.
+Map75 declares both source 4×5 copies. At (13,17) the session retains base word 22 where
+the source block at (57,59) contains 162. The ordinary branch of `MapTransfer.LoadScene`
+installs the base layout. This prevents acceptance of the changed terrain on this candidate.
+
+To reproduce from the crash candidate and the pinned inputs above, run:
+
+```powershell
+python -m sf2tool.remake_battle34_content --post-crash $crashCandidate `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $preparedLibrary `
+    --corpus $sourceCorpus --names $nameAuthority --output $freshPostCrashCandidate
+```
+
+Select its `world.json`, `world.zh-CN.json`, `main-scenes.json` and six `opening-inputs`
+under the same private test environment used for the crash. From `remake/` after locked
+restore, run the following managed checks:
+
+```powershell
+dotnet test tests/Sf2.Remake.Engine.Tests --no-restore -c Release `
+    --filter 'FullyQualifiedName~NazcaShootdownContentTests|FullyQualifiedName~NazcaPostCrashContentTests'
+```
+
+The candidate is 450,645,164 bytes in 212 files, up 18,153 bytes. Direct comparison found
+210 byte-identical files. The world and catalog carry the changes, including 14 new text
+rows. The existing catalog covers 3756–3759 and the required names.
+The focused runs preserve an initial nullable test compilation error, a rejected fixture
+on blocked (28,8) and a first return with the three indoor followers. The corrected stair
+start and Map75 population binding reach the terrain comparison above.
+
+**Unknown:** Natural campaign travel, native display/audio, hardware timing, Search/chest
+behavior on this visit, Dojo services, Sheela and cold continuation.
 
 ## Resource and observation plan
 
