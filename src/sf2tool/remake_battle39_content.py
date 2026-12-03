@@ -1,4 +1,4 @@
-"""Prepare the Ancient Shrine encounter, world entry and outcome."""
+"""Prepare the Ancient Shrine encounter and the field route through Devil's Head."""
 
 import argparse
 import json
@@ -26,6 +26,7 @@ from sf2tool.remake_battle35_content import mount_actors
 from sf2tool.remake_battle_scene_content import battle_scene_backdrops
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
+from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
 from sf2tool.remake_private_package import include_sources, relative_file
 from sf2tool.remake_promotion_appearances import read_json
@@ -182,6 +183,83 @@ def prepare_outcome(args):
                            growth_budget=1024**2) | {"battle": 39}
 
 
+def shrine_programs(canonical, upstream, world):
+    maps = {row["id"]: row for row in world["maps"]}
+    (battle,) = [r for r in maps["map-66"]["battles"] if r["encounter"] == "battle-39"]
+    _require(battle.get("outcome"), "expected Battle39 outcome predecessor")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[41, 42, 66], eventMaps=[41, 42], searchMaps=[41, 42],
+                     itemEventMaps=[41, 42], unavailablePrograms=[])
+    compiler = map_compiler(canonical, upstream, selection, [41, 42])
+    head, shrine = compile_maps(compiler, canonical, selection, {}, only_maps=[41, 42])
+    (use,) = [e for e in head["events"] if e["kind"] == "use-item"]
+    for row in (head, shrine):
+        prior = maps[row["id"]]
+        _require(all(prior[k] == row[k] for k in ("onLoad", "input", "search"))
+                 and prior["events"] == [e for e in row["events"] if e != use],
+                 "expected the mounted shrine maps without the head item event")
+    maps[head["id"]]["events"] = head["events"]
+
+    mounted = {row["id"]: row for row in world["programs"]}
+    for symbol in ("cs_5F4AE", "cs_5FE9A", "cs_5FF06"):
+        body = compiler.programs[symbol]
+        prior = mounted[body["id"]]
+        _require(prior["source"] == body["source"] and prior["instructions"] ==
+                 [compiler.native(symbol, body["source"])], "expected shrine frontier: " + symbol)
+        prior.update(body)
+
+    # Older paired worlds retain the lookup, comparison and branch as three native ops.
+    # Accept a freshly built predecessor whose description already uses joined inventory.
+    body = compiler.programs["Map41_DescFunc0"]
+    prior = mounted[body["id"]]
+    ops = body["instructions"]
+    native = [compiler.native(op, f"{body['source']}[{i}]")
+              for i, op in enumerate(("jsr", "cmpi.w", "bne.s"), 3)]
+    _require(ops[1]["op"] == "branch-has-item" and prior in
+             (body, {**body, "instructions": [ops[0], *native, *ops[2:]]}),
+             "unexpected Devil's Head inventory description")
+    prior.update(body)
+    route_maps = (maps[head["id"]], maps[shrine["id"]])
+    programs = include_approach_programs(compiler, world, list(route_maps), {"map-41-warp-4"})
+    return compiler, programs, route_maps
+
+
+def prepare_force_sword(args):
+    base = args.force_sword.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent, args.corpus.resolve().parent,
+                          args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    encounter = package["encounters"][-1]
+    _require(all(package["provenance"][k] == v for k, v in pin.items())
+             and encounter["placement"] == "inputs/battle39/placement.json",
+             "expected pinned Battle39 candidate")
+    world = package["world"]
+    compiler, programs, maps = shrine_programs(canonical, args.upstream, world)
+    lemon = compiler.number("ALLY_LEMON")
+    static = read_json(relative_file(base, encounter["static"]))
+    (member,) = [a for a in static["allies"] if a["id"] == lemon]
+    (job,) = [c for c in static["classes"] if c["code"] == member["startClass"]]
+    sprites = {e["sprite"] for e in maps[0]["population"]["allySprites"] if e["character"] == lemon}
+    mount_actors(args.library, world, sprites | {compiler.number("MAPSPRITE_OBJECT3")}, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    names = {("name.ally", lemon), ("name.class", job["id"]),
+             ("name.item", compiler.number("ITEM_FORCE_SWORD"))}
+    names.update(("name.item", item["itemWord"]) for row in maps
+                 for table in ("chests", "otherItems") for item in row["search"][table]
+                 if item["itemWord"] is not None)
+    texts = [412, 423, 424, 434, 446, *range(3334, 3341), *range(3511, 3523)]
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     texts, names))
+    _require(len(catalog) <= 512 * 1024, "Force Sword catalog reader budget")
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous,
+                           growth_budget=2 * 1024**2) | {"battle": 39}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "canonical", "output"):
@@ -190,6 +268,7 @@ if __name__ == "__main__":
     mode.add_argument("--rom", type=Path, help="prepare the standalone encounter")
     mode.add_argument("--world-entry", type=Path, help="mount the retained standalone encounter")
     mode.add_argument("--outcome", type=Path, help="extend the retained world-entry candidate")
+    mode.add_argument("--force-sword", type=Path, help="extend the retained Battle39 outcome")
     for name in ("donor", "controlled-start", "base", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
@@ -199,10 +278,10 @@ if __name__ == "__main__":
         if not all(entry_inputs) or any(standalone_inputs):
             parser.error("--world-entry requires --base, --corpus and --names")
         result = prepare_entry(args)
-    elif args.outcome:
+    elif args.outcome or args.force_sword:
         if not args.corpus or not args.names or any((*standalone_inputs, args.base)):
-            parser.error("--outcome requires --corpus and --names")
-        result = prepare_outcome(args)
+            parser.error("the selected route requires --corpus and --names")
+        result = prepare_force_sword(args) if args.force_sword else prepare_outcome(args)
     else:
         if not all(standalone_inputs) or any(entry_inputs):
             parser.error("--rom requires --donor and --controlled-start")

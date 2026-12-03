@@ -75,6 +75,16 @@ def inventory_operation(compiler, relative, op, args, registers, rows, index):
     # Other chapters call these services with different operands and continuations.
     # They retain their existing boundaries until their callers are admitted.
     map_path = "disasm/data/maps/entries/"
+    if (relative == map_path + "map42/mapsetups/scripts.asm"
+            and op == "jmp" and args == ["ReceiveMandatoryItem"]):
+        if (index != len(rows) or [(r["opcode"], _tokens(r["operandText"])) for r in rows] != [
+            ("move.w", ["#ITEM_FORCE_SWORD", "d0"]), ("moveq", ["#1", "d1"]),
+            ("jmp", ["ReceiveMandatoryItem"]),
+        ]):
+            raise ValueError("unsupported Force Sword mandatory receive tail")
+        compiler.sources.update(("disasm/code/common/stats/iteminventory.asm",
+                                 "disasm/code/common/stats/itemstats.asm"))
+        return [{"op": "receive-mandatory-item", "item": registers["d0"]}, {"op": "end"}], index
     arm = relative == map_path + "map31/mapsetups/s4_descriptions.asm"
     if arm and op == "jsr" and args == ["MoveEntityOutOfMap"]:
         if (registers.get("d0") != 137
@@ -131,6 +141,7 @@ def inventory_operation(compiler, relative, op, args, registers, rows, index):
         map_path + "map09/mapsetups/s2_entityevents.asm",
         map_path + "map22/mapsetups/s5_itemevents.asm",
         map_path + "map30/mapsetups/s2_entityevents.asm",
+        map_path + "map41/mapsetups/s4_descriptions.asm",
         map_path + "map72/mapsetups/s3_zoneevents.asm",
     ):
         return None
