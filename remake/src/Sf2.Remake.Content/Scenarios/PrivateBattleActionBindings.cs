@@ -196,8 +196,9 @@ internal static class PrivateBattleActionBindings
         // Bare placement items can be carried without enabling their use or equip effects.
         var inert = definitions.Items.Values.Where(item => item is
             { Id: 7, Code: "FAIRY_TEAR" } or { Id: 9, Code: "POWER_WATER" } or { Id: 16, Code: "SHINING_BALL" } or
-            { Id: 17, Code: "BLIZZARD" } or { Id: 19, Code: "POWER_RING" } or { Id: 20, Code: "PROTECT_RING" } or
-            { Id: 24, Code: "BLACK_RING" } or { Id: 123, Code: "MITHRIL" })
+            { Id: 17, Code: "BLIZZARD" } or { Id: 18, Code: "HOLY_THUNDER" } or
+            { Id: 19, Code: "POWER_RING" } or { Id: 20, Code: "PROTECT_RING" } or
+            { Id: 24, Code: "BLACK_RING" } or { Id: 25, Code: "EVIL_RING" } or { Id: 123, Code: "MITHRIL" })
             .Select(item => item.Id).ToArray();
         if (!items.Any(word => weapons.Any(w => w.ItemId == (word & 127)) || word < 127 && inert.Contains((byte)word))) return null;
         return new(attack, weapons, allowChanges: false, inertItems: inert);
@@ -229,6 +230,7 @@ internal static class PrivateBattleActionBindings
             "CRITICAL_SILENCE|DOUBLE_1IN32|COUNTER_1IN16" => PhysicalCriticalRule.OozeSilence,
             "CRITICAL_SILENCE|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.SilenceWithRareDoubleAndCounter,
             "CRITICAL125_1IN4|DOUBLE_1IN8|COUNTER_1IN16" => PhysicalCriticalRule.MasterMonk,
+            "CRITICAL150_1IN32|DOUBLE_1IN8|COUNTER_1IN8" => PhysicalCriticalRule.Hydra,
             "CRITICAL125_1IN4|DOUBLE_1IN8|COUNTER_1IN8" => PhysicalCriticalRule.Geshp,
             "CRITICAL125_1IN4|DOUBLE_1IN8|COUNTER_1IN4" => PhysicalCriticalRule.Zalbard,
             "CRITICAL125_1IN4|DOUBLE_1IN4|COUNTER_1IN4" => PhysicalCriticalRule.Cameela,
