@@ -1,4 +1,4 @@
-# Campaign flags from New Game through the Red Baron opening
+# Campaign flags from New Game through the Battle37 field return
 
 **Standard rigor.** This index follows important state from its writer to the next chapter that
 reads it. It covers the connected route, named optional branches and guards at the edge of
@@ -8,9 +8,9 @@ names the observed caller and start conditions.
 The [selected gameplay and Chinese catalog](../application/battle31-pacalon-return.md#formal-selected-pair)
 reach the rain-state Pacalon return after Battle31. Accepted private chapters continue through
 Jaro's conversion, Moun's restoration, the Sky Orb voyage, the Dojo, Roft and the Prism Flowers.
-The [late-campaign table](campaign-flags-late-campaign.md) ends at Battle37's Map77 admission
-and opening. The [feature trace](../capability-status.md#campaign-feature-trace) identifies which
-segments have native observations. Natural continuous play across the chapters is **Unknown**.
+The [late-campaign table](campaign-flags-late-campaign.md) follows Battle37 through Lemon's
+departure and the return to walking on Map77. The [feature trace](../capability-status.md#campaign-feature-trace)
+identifies which segments have native observations. Natural continuous play across the chapters is **Unknown**.
 The [base selection](../../content/private/pre-voyage-opening.json) and the linked chapter
 producers define the inputs for each segment.
 
@@ -37,7 +37,7 @@ identifies a source-supported interpretation without independent reproduction at
 | F429–431, F479–481, F529–531, F724, F801, F811, F820, F840–841 | [Mitula, rain-state returns and the Pacalon offer](campaign-flags-late-campaign.md#mitula-and-the-rain-return). |
 | F386, F432–433, F482–483, F532–533, F830–836 | [Jaro, Frayja and the restored Moun population](campaign-flags-late-campaign.md#jaro-and-moun). |
 | F434, F484, F534, F836, F999, F436/F440/F442/F443 | [Sky Orb, crash writes and Dojo](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). |
-| F435–437, F485–487, F535–537, F910–911, F921 | [Roft, Zynk and the Battle36/37 scans](campaign-flags-late-campaign.md#roft-and-the-galam-road). |
+| F435–437, F485–487, F535–537, F910–911, F921 | [Roft, Zynk and the Battle36–37 returns](campaign-flags-late-campaign.md#roft-and-the-galam-road). |
 | F438–439, F538–539, F543, F982 | [Later guards](#later-guards-at-the-boundary). |
 | F701–703, F705–709, F710–724, F725–732, F798–799 | [New Granseal, eastern Parmecia, the raft and Taros](campaign-flags-parmecia.md). F701/F702 have later consumers on the [north page](campaign-flags-north.md#new-granseal-and-the-north-road). |
 | F751, F762, F774, F776–781, F783–787 | [Caravan, Elric and Creed](campaign-flags-creed.md). F762 and F785 also have [mine consumers](campaign-flags-north.md#mine-and-cannon). |
@@ -118,7 +118,7 @@ entry rule above. A cold-save witness applies to the named scene, path and suppo
 | F64 raft, F65 Caravan | Polca's mayor sets F64 with the first berth. The Taros victory scene grants F65. F64 admits raft declaration at matching berth, influences certain retreat resets and guards field Wing. F65 controls overworld Caravan and related placement/narrative consumers. Ownership, vehicle location, walking/riding mode and physical actor/control are separate. Both ownership flags survive ordinary fresh entry. | [Raft](../application/polca-first-raft.md), [Caravan](../application/caravan-travel.md) and [Item/Depot/Relief](../application/caravan-services-design.md) bind separate state. Save/Continue preserves both ownership and admitted berth/depot data. An older battle payload can explicitly lack a berth while retaining F64. |
 | F66 Sarah/Chester, F67 Peter, F68 Oddler, F69 Fairy, F70 later Astral | These select follower rows on fresh population. F66 covers two rows and is cleared by Jaha's zone caller. F67 starts after Peter's audience. Polca sets F68. Creed's departure sets F69, then clears F68. Mine recovery clears F69. The New Granseal return sets F805, then F70. B can be rebound by multiple selected rows. Physical follow instructions can precede the flag writes or survive changes to them on a current visit. | [Source follower iteration](../../../docs/research/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md), [Creed scene restore](../application/creed-recruitment.md#persistence-and-continuation) and [Astral current/fresh return](../application/new-granseal-return.md#current-fresh-and-cold-state). |
 | F72 Kazin, F73 Slade, F74 Astral/King/Minister, F75 Luke, F77 old man, F83 King/Minister, F84 Rohde | The earlier temporary role can exist with membership clear. House clears F72 after joining Kazin. Battle05 after clears F73 after joining Slade. Battle07 intro clears F83. First after installs the royal train with F74. Captain clears F74. Polca's departure clears F75 before Luke's separate field join. Shrine after clears F77. Hassan's choice sets F84. Taros clears it. North Cliff later joins Rohde. Several roles share logical aliases. | [Grans writers](campaign-flags-grans.md), [Parmecia writers](campaign-flags-parmecia.md) and [cliff join](campaign-flags-north.md#north-cliff-and-north-cave). Actual actors and relationships use the loaded scene. The save owner validates which scene can be reconstructed from flags and which requires its recorded state. |
-| F71 Lemon, F76 Zynk, F82 Frayja | The [shared population table](../../../docs/research/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md) allocates later followers. The Pacalon castle offer sets F82 before Frayja joins at Moun. Zynk follows under F76 from Moun until his Roft join. The two formal joins use F22/F54 and F26/F58 respectively. | [Offer and Moun opening](campaign-flags-late-campaign.md#jaro-and-moun) · [Roft's two recruitment paths](campaign-flags-late-campaign.md#roft-and-the-galam-road). Lemon's later story remains outside accepted Battle37 entry. |
+| F71 Lemon, F76 Zynk, F82 Frayja | The [shared population table](../../../docs/research/chapters/southern-travel-creed/desktop-kingdom-first-arrival.md) allocates later followers. The Pacalon castle offer sets F82 before Frayja joins at Moun. Zynk follows under F76 from Moun until his Roft join. The two formal joins use F22/F54 and F26/F58 respectively. | [Offer and Moun opening](campaign-flags-late-campaign.md#jaro-and-moun) · [Roft's two recruitment paths](campaign-flags-late-campaign.md#roft-and-the-galam-road). In the [Battle37 outcome](../application/battle37-red-baron.md#lemons-departure-and-return-to-map77), Lemon departs with F28, F60 and F71 still clear. |
 
 ## Battle admission, introduction and completion
 
@@ -204,5 +204,5 @@ Map0 scan reads F429. [Original bridge and outcomes](../../../docs/research/chap
 
 | ID | Later use on an earlier map |
 | --- | --- |
-| F438/F439, F537–539 | Map66's Y9/10 callback uses F537 set and F538 clear to arm F438. Its Y28 callback uses F538 set and F539 clear to arm F439. These are original alternate branches. Accepted Red Baron entry ends before the first victory write to F537. [Map66 conditions](../../../docs/research/chapters/grans-opening/battle02-to-battle03-content-route.md) · [Battle37 boundary](../application/battle37-red-baron.md). |
+| F438/F439, F537–539 | Map66's Y9/10 callback uses F537 set and F538 clear to arm F438. Its Y28 callback uses F538 set and F539 clear to arm F439. The controlled Battle37 victory sets F537. Its managed observation ends after the next step on Map77. The subsequent Map66 triggers have source evidence only. [Map66 conditions](../../../docs/research/chapters/grans-opening/battle02-to-battle03-content-route.md) · [Battle37 return](../application/battle37-red-baron.md#lemons-departure-and-return-to-map77). |
 | F543, F982, F999 | F543 can override Grans setup rows and F982 can reset the castle route. F999 can substitute Map59 for Map58. Its accepted later writer and crash-site layout consumers are in the [Nazca table](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). The opening observations use the earlier state. [Castle selectors](../../../docs/research/chapters/grans-opening/battle01-to-battle02-content-route.md) · [Map58 return](../../../docs/research/chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md). |

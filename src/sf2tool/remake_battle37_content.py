@@ -1,4 +1,4 @@
-"""Prepare the Red Baron encounter or mount it on the western Galam road."""
+"""Prepare the Red Baron encounter, its western Galam entry and Lemon aftermath."""
 
 import argparse
 import json
@@ -66,6 +66,21 @@ def prepare(args):
                 battlefield=field)
 
 
+def western_road_route(upstream, canonical, *, outcome=False):
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[77], battles=[37], unavailableBattles=[], unavailablePrograms=[],
+                     outcomeBattles=[37] if outcome else [])
+    if outcome:
+        selection.update(outcomeEgressMap={"37": 45}, paidRetreatBattles=[37])
+    compiler = map_compiler(canonical, upstream, selection, [])
+    compiler.register_file("disasm/data/battles/entries/battle37/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    if outcome:
+        compiler.register_file("disasm/data/battles/entries/battle37/cs_afterbattle.asm")
+    (route,) = compile_routes(compiler, selection, upstream)[77]
+    return compiler, route
+
+
 def open_western_road(upstream, canonical, world, field):
     maps = {row["id"]: row for row in world["maps"]}
     west = maps["map-77"]
@@ -75,13 +90,7 @@ def open_western_road(upstream, canonical, world, field):
              and all(west[key] == value for key, value in field["map"].items())
              and all(visual[key] == value for key, value in standalone_visual.items()),
              "expected Battle36 return and admitted Map77 battlefield")
-    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
-    selection.update(maps=[77], battles=[37], unavailableBattles=[], unavailablePrograms=[],
-                     outcomeBattles=[])
-    compiler = map_compiler(canonical, upstream, selection, [])
-    compiler.register_file("disasm/data/battles/entries/battle37/cs_beforebattle.asm")
-    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
-    (route,) = compile_routes(compiler, selection, upstream)[77]
+    compiler, route = western_road_route(upstream, canonical)
     frontier = {key: route[key] for key in ("encounter", "unlockedFlag", "completedFlag")}
     _require(west["battle"] == dict(frontier, unavailable=True),
              "expected unopened Red Baron route")
@@ -140,6 +149,40 @@ def prepare_entry(args):
     return write_candidate(output, package, catalog, programs, previous) | {"battle": 37}
 
 
+def prepare_outcome(args):
+    base = args.outcome.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent, args.corpus.resolve().parent,
+                          args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = {key: package["provenance"][key] for key in ("repository", "commit", "romSha256")}
+    _require(pin["repository"] == ACCEPTED_UPSTREAM_REPOSITORY
+             and pin["commit"] == canonical["upstream"]["commit"]
+             and pin["romSha256"] == canonical["romSha256"]
+             and package["encounters"][-1]["placement"] == "inputs/battle37/placement.json",
+             "expected pinned Battle37 world-entry candidate")
+    world = package["world"]
+    (field,) = [row for row in world["maps"] if row["id"] == "map-77"]
+    compiler, route = western_road_route(args.upstream, canonical, outcome=True)
+    outcome = route.pop("outcome")
+    _require(field["battle"] == route, "expected unchanged Battle37 entry without outcome")
+    field["battle"]["outcome"] = outcome
+    programs = include_approach_programs(compiler, world, [outcome], set())
+    # The scene declares an ally selector. Its walking sprite and portrait come from
+    # the ally appearance table, just as they do when the session allocates Lemon.
+    lemon = compiler.number("ALLY_LEMON")
+    lemon_sprite = next(row["sprite"] for row in compiler.initial_ally_sprites()
+                        if row["character"] == lemon)
+    mount_actors(args.library, world, {lemon_sprite}, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(2972, 3003), {("name.ally", lemon), ("name.ally", 0)}))
+    _require(len(catalog) <= 512 * 1024, "Battle37 catalog reader budget")
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous) | {"battle": 37}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "canonical", "output"):
@@ -147,6 +190,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--rom", type=Path, help="prepare the standalone encounter")
     mode.add_argument("--world-entry", type=Path, help="mount the retained standalone encounter")
+    mode.add_argument("--outcome", type=Path, help="extend the retained world-entry candidate")
     for name in ("donor", "controlled-start", "base", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
@@ -156,6 +200,10 @@ if __name__ == "__main__":
         if not all(entry_inputs) or any(standalone_inputs):
             parser.error("--world-entry requires --base, --corpus and --names")
         result = prepare_entry(args)
+    elif args.outcome:
+        if not args.corpus or not args.names or any((*standalone_inputs, args.base)):
+            parser.error("--outcome requires --corpus and --names")
+        result = prepare_outcome(args)
     else:
         if not all(standalone_inputs) or any(entry_inputs):
             parser.error("--rom requires --donor and --controlled-start")

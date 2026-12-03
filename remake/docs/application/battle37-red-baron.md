@@ -1,10 +1,98 @@
 # Battle37 and the Red Baron
 
+## Lemon's departure and return to Map77
+
+This **Standard** slice extends the accepted Battle37 entry. After winning, the player sees
+Astral unmask Lemon, watches him leave, then regains control on the Galam road. The acceptance
+boundary is the next ordinary field step. The outcome depends on the admitted encounter, the
+overworld population, the paired Chinese catalog and the common battle return policy.
+[Issue #2615](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2615) ·
+[Original outcome and scene](../../../docs/research/chapters/moun-nazca-grans/battle37-outcomes-and-lemon-aftermath.md)
+
+**Confirmed:** The private reader opens the world-entry package extended with the after scene.
+The first-victory case starts on Map77 with F487 held, the Prism Flowers defeated, the Roft
+visit complete and Roft recorded as the church. Bowie uses the admitted controlled 80 HP and
+100 defense. The South step enters Battle37. Bowie moves west and chooses Stay. At the next
+eligible player input, one `DebugWinBattle` starts the ordinary victory program. The session
+retains the first active member's actual position and facing for the return.
+[Private outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle37OutcomeTests.cs)
+
+The overworld profile for `ce_4DD8C` supplies the F65 Caravan and the F76 follower Zynk.
+During setup, Caravan stands at (37,59), Astral at (34,57) and Zynk at (63,62).
+Ally 28 uses walking sprite 57. Lemon starts at (35,59) with animation stopped and the left
+pose selected. The session advances all 31 lines from 2972 through 3002, including the
+speakerless mask removal, with the source speakers and zh-CN display text. Each NAME 28
+binding resolves to Lemon and the closing LEADER binding resolves to Bowie. The session
+observes Astral's two jump waits, Peter and Lemon shivering, Lemon's 60-tick white flash,
+his recovery and facing changes, the 5- and 120-tick waits, and his jump. Lemon reaches
+(35,61), then finishes his last three southward tiles before Astral speaks again.
+[Pinned after scene](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/battles/entries/battle37/cs_afterbattle.asm)
+
+The first private run with the corrected scene assertions stopped with
+`entity-motion-boundary` during the final departure. A separate authored session reproduced
+the same error when its ferryman stepped past the northern edge. The source
+`esc04_moveToRelativeDest` adds scaled deltas to word coordinates. The runner now uses that
+calculation and keeps the existing obstruction and wait handling. At line 2998 Lemon's
+physical coordinates are (35 × 384, 64 × 384) with travel complete. The authored ferryman
+finishes at y = −384, executes the following action and releases control. At the same map
+edge a northward player input is blocked and a southward step succeeds.
+[Relative action case](../../tests/Sf2.Remake.Engine.Tests/RelativeEntityActionTests.cs) ·
+[Entity script source](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/scripting/entity/entityscriptengine_2.asm)
+
+| Session outcome | Observed return |
+| --- | --- |
+| First victory | The after-join selects Bowie (member 0). F437 clears, F537 sets and F487 remains held. The joined and active lists, carried equipment, item custody, gold and church remain intact. Bowie recovers to full HP and MP. F28, F60 and F71 remain clear. Lemon leaves the population and Zynk resumes following. Red Baron's equipped Dark Sword yields no party award. Map77 restores the moved first member at the battle position plus (16,32), with the battle facing. West moves one tile. |
+| Victory with F537 held | The after dialogue is skipped. The return runs the join-0 tail and restores field control with the same party and custody checks. West moves one tile. |
+| EGRESS 1 | Bowie spends 8 MP. The session reveals and acknowledges his spell retreat message. F537 stays clear. Roft's recorded church returns him to Map38 (21,27) facing Right. West reaches (20,27). |
+
+**Unknown:** Natural carry from Battle36, a full manual victory, native pixels and audio,
+save continuation, and Lemon's later recruitment. Formal package selection belongs to integration.
+The producer keeps the preceding route's Map45 fallback for an unspecified church. The
+EGRESS observation covers the live Map38 register on a visited Roft.
+
+### Reproduce the outcome
+
+Use the pins and registered inputs under [world entry](#reproduce-world-entry).
+Set `$entry` to the complete accepted Battle37 world-entry candidate, including its
+`opening-inputs` directory and `main-scenes.json`. Select a fresh ignored output.
+The producer and private reader each run under the 2 GiB process-tree limit. Run private
+test classes in separate invocations when they each read the full world.
+
+```powershell
+. ./local/private-inputs.ps1
+$outcome = Join-Path $scratch 'candidate-final'
+uv run --locked python -m sf2tool.remake_battle37_content --outcome $entry `
+    --upstream $pinnedSource --canonical $canonicalMapImport `
+    --library "$env:SF2_PRODUCT_ASSET_ROOT/runtime/retail-v1" `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" --output $outcome
+$env:SF2_PRIVATE_BATTLE37_OUTCOME = (Resolve-Path -LiteralPath $outcome).Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+# From remake/, after a locked Release build in $artifacts
+$project = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+& $env:DOTNET_BIN test $project --no-build --no-restore -c Release --artifacts-path $artifacts `
+    --filter 'FullyQualifiedName~Battle37OutcomeTests|FullyQualifiedName~RelativeEntityActionTests'
+```
+
+Direct comparison found 225 files totaling 495,722,056 bytes, up 29,469 bytes. Of these,
+223 are byte-identical to the entry candidate. The world adds the after-scene source,
+the Map77 outcome, and two programs of 17 and 223 instructions. The catalog adds 31 lines.
+The required names, sprite and portrait are already present. All 73 maps, 37 encounter
+bindings, previous programs, media and frontier rows otherwise compare equal. All three
+private Battle37 cases, the authored edge case, two adjacent absolute-wait cases and the
+Battle36 completed-return case passed with zero skips.
+
+The initial fixture omitted F910 and triggered Roft's first-visit scene at (14,28).
+Two initial assertions used the ordinary facing code for the lying pose and treated an
+unused alias as a physical actor. The corrected checks read the orientation bits and
+the allocated population. After fixing the runner, a test tried to express y64 as a
+bounded map tile. Reading the actor's physical motion confirmed arrival beyond the layout.
+
 ## From the Prism Flowers field to the Red Baron
 
 This **Standard** slice connects the Battle36 return world to the admitted Battle37 encounter.
 The player can leave Map53, watch Geshp introduce the Red Baron on Map77, and open the first
-battle action menu. The next campaign milestone is the result and Lemon aftermath.
+battle action menu.
 [Issue #2615](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2615) ·
 [Battle36 field return](battle36-prism-galam.md)
 
@@ -36,9 +124,8 @@ clear. Entering Map77 through the same Map53 warp consumes F437 on that scan, sk
 dialogue and reaches the same first command with eighteen living enemies. F536 is
 independent of this admission. [Private world cases](../../tests/Sf2.Remake.Engine.Tests/Battle37EntryTests.cs)
 
-**Unknown:** A natural playthrough from the previous battle, native presentation, save
-continuation, victory and the Lemon aftermath. This observation starts from controlled
-field state. Formal package selection belongs to integration.
+**Unknown:** A natural playthrough from the previous battle, native presentation and save
+continuation. The entry observation starts from controlled field state.
 
 ### Reproduce world entry
 
@@ -135,8 +222,8 @@ physical attack. Bowie has 72 HP at the action message and 68 at the result mess
 receive acknowledgement and the action commits. Region 1 has activated and Minotaur 139 has its
 primary activation bit. Control returns to Bowie and Confirm opens the action menu.
 
-**Unknown:** An actual Battle37 FLAME 2 cast or Dark Sword DESOUL use, natural victory and drops,
-native pixels and audio, outcome and Lemon scenes, and save continuation.
+**Unknown:** An actual Battle37 FLAME 2 cast or Dark Sword DESOUL use, natural victory and
+action-side drops, native pixels and audio, and save continuation.
 The [outcome research](../../../docs/research/chapters/moun-nazca-grans/battle37-outcomes-and-lemon-aftermath.md)
 owns the original return. Formal world-package selection remains with integration.
 
