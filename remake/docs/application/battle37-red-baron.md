@@ -1,12 +1,93 @@
 # Battle37 and the Red Baron
 
+## From the Prism Flowers field to the Red Baron
+
+This **Standard** slice connects the Battle36 return world to the admitted Battle37 encounter.
+The player can leave Map53, watch Geshp introduce the Red Baron on Map77, and open the first
+battle action menu. The next campaign milestone is the result and Lemon aftermath.
+[Issue #2615](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2615) ·
+[Battle36 field return](battle36-prism-galam.md)
+
+**Confirmed:** In the private world session, Bowie starts at (10,30) on Map53. One South input
+crosses the y31 exit and puts him on Map77 at (57,35) facing Down. F437 is still clear.
+The next South input reaches (57,36). With F537 clear, the zone sets F437 and requests the
+current map. The reload selects Battle37 and consumes the request. These coordinates give
+a short playable route through the source markers. The selected source table also has a
+separate northern exit. [Map53 exits](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map53/6-warp-events.asm) ·
+[Map77 zone](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map77/mapsetups/s3_zoneevents.asm)
+
+**Confirmed:** The scene allocates the overworld followers. With F65 and F76 held, Caravan
+occupies FOLLOWER_A at (56,36), Bowie stands at (55,36), Peter at (56,37), Astral at
+(56,35), and unjoined Zynk at (63,62). Geshp uses scene entity 128 and Red Baron uses 129.
+The session advances all sixteen lines, 2956–2971, with their speakers and paired zh-CN
+text. On the final line the leader resolves to Bowie. The logical camera visits (50,33),
+(40,44), (30,54), (40,44) and (50,33). Geshp mosaics out, reappears at (45,47) and later
+mosaics out again. Red Baron completes two successive jump waits. Bowie nods before battle
+initialization. [Opening source](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/battles/entries/battle37/cs_beforebattle.asm) ·
+[Population rules](../../../docs/research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md)
+
+**Confirmed:** F487 stays clear through the before program and battle load, then is set as
+the existing start hook runs. Battle slot 128 now holds Red Baron, enemy 94. The encounter
+initializes eighteen living enemies. Bowie and Peter take the two active ally positions.
+The controlled team's joined members keep their HP, MP and carried equipment, including the
+two reserves. The party retains 60 gold, depot contents and the Roft church egress map.
+Confirm opens the action menu. A second local start holds F437, F487 and F537 with F536
+clear. Entering Map77 through the same Map53 warp consumes F437 on that scan, skips the
+dialogue and reaches the same first command with eighteen living enemies. F536 is
+independent of this admission. [Private world cases](../../tests/Sf2.Remake.Engine.Tests/Battle37EntryTests.cs)
+
+**Unknown:** A natural playthrough from the previous battle, native presentation, save
+continuation, victory and the Lemon aftermath. This observation starts from controlled
+field state. Formal package selection belongs to integration.
+
+### Reproduce world entry
+
+Use the registered pinned source, canonical map import, retail-v1 library and full-text
+localization directory. Set `$battle36World` to the retained Battle36 **outcome** candidate
+and `$battle37` to the retained standalone directory described below. Use a fresh output
+under the current worktree's ignored `local/`. The producer copies the predecessor once,
+rewrites its 104 MB world and adds about 7.35 MB. Allow 2 GiB for task files with at least
+3 GiB free before starting. Run the producer and each private reader within a 2 GiB process
+tree limit. The largest measured private reader used 1.35 GB.
+
+```powershell
+. ./local/private-inputs.ps1
+$candidate = Join-Path $scratch 'world-entry'
+uv run --locked python -m sf2tool.remake_battle37_content --world-entry $battle37 `
+    --base $battle36World --upstream $pinnedSource --canonical $canonicalMapImport `
+    --library "$env:SF2_PRODUCT_ASSET_ROOT/runtime/retail-v1" `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" --output $candidate
+$env:SF2_PRIVATE_BATTLE37_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+# From remake/, after the locked Release build, use its artifacts directory.
+$project = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+& $env:DOTNET_BIN test $project --no-build --no-restore -c Release --artifacts-path $artifacts `
+    --filter 'FullyQualifiedName~Battle37EntryTests'
+```
+
+The candidate has 225 files and occupies 495,692,587 bytes. Direct comparison with the
+predecessor found 219 identical inherited files. The four added Battle37 placement, scene
+transport, terrain and battle presentation files match the standalone bytes. Within the world,
+the Map77 battle route, two before programs, their source provenance, three walking sprites
+(93, 148 and 158) and one encounter binding account for the changes. All 73 maps retain
+their layout and events, including both Map53 return rows, the Map77 zone and Dry Stone
+frontier. The paired catalog adds sixteen texts and four enemy names. Both Battle37 cases
+and the individual Battle35 and Battle36 opening neighbors passed locally with zero skips.
+Public CI skips these cases without private inputs.
+
+The first candidate reached line 2956 with Bowie at (56,36). Its scene omitted the F65
+overworld follower prefix, so the unset FOLLOWER_A alias moved Bowie. Selecting the
+existing overworld population for `ce_4DB74` restored Caravan's slot. The second candidate
+passed both the position check and the complete opening. [Scene population selector](../../../src/sf2tool/remake_exploration_scene.py)
+
 ## Standalone battle admission
 
 This slice of [Issue #2615](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2615)
 uses **Standard** rigor. The encounter joins three pinned transports, prepared scene and field
 resources, shared definitions and one controlled party. Acceptance ends when ordinary movement
 draws a real enemy action, the player acknowledges its result and can open the next action menu.
-The next milestone is ordinary Map77 entry into Battle37. The [Battle36 chapter](battle36-prism-galam.md) owns the preceding road and field return.
+The [Battle36 chapter](battle36-prism-galam.md) owns the preceding road and field return.
 The [battle control contract](../../../docs/design/contracts/battle/battle-control-lifecycle.md)
 owns the handoff between player and enemy actions.
 
@@ -55,7 +136,7 @@ receive acknowledgement and the action commits. Region 1 has activated and Minot
 primary activation bit. Control returns to Bowie and Confirm opens the action menu.
 
 **Unknown:** An actual Battle37 FLAME 2 cast or Dark Sword DESOUL use, natural victory and drops,
-native pixels and audio, ordinary world entry, outcome and Lemon scenes, and save continuation.
+native pixels and audio, outcome and Lemon scenes, and save continuation.
 The [outcome research](../../../docs/research/chapters/moun-nazca-grans/battle37-outcomes-and-lemon-aftermath.md)
 owns the original return. Formal world-package selection remains with integration.
 
