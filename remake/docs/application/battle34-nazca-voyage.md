@@ -23,8 +23,9 @@ The accepted private managed chapter reaches the [first ship visit](#first-nazca
 and supplies [prepared sprite 253](#prepared-nazca-ship-for-voyage-content).
 The [cockpit candidate](#sky-orb-cockpit-use-and-map59-handoff) plays the departure and
 enters the original transfer to Map59. The [first-visit candidate](#map59-first-visit-through-the-prism-firing-handoff)
-plays the audience with Zeon, the Prism deployment and the ship cutaways. It reaches
-the fourth scene's firing call with control still in the initializer.
+plays the audience with Zeon, the Prism deployment and the ship cutaways. The
+[Prism volley candidate](#prism-volley-and-fifth-scene-handoff) continues through five rounds
+of firing on Map53. The Map59 initializer then reaches the fifth scene's explicit frontier.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1296,20 +1297,20 @@ Zynk follower selectors. The party carries the Orb and Zynk has yet to join.
 | `cs_5EBFC` | On Map53, music 34/$BD accompanies the Executioner and the Prism position. At 3723 the flower is moving east at speed 4 toward (12,16). By 3728 it occupies that tile. Geshp appears by mosaic, walks to (17,14) and becomes the camera target. All six lines 3723–3728 resolve. |
 | `cs_5ED06` | The scene alternates Map73 → Map53 → Map73. The two ship views each use 40/$C5, ship 253 at (5,5) in physical slot 47, layer 24 and horizontal plane-B autoscroll −16. The first palette request uses the existing indexed resource, starts with its copy colors and reaches the target after 32 services. The intervening Prism view uses 34/$BD with a fresh deployment. All eight lines 3729–3736 resolve. |
 
-After line 3736 and the final wait, ordinary advance returns from the third scene and
+In the opening-only candidate, after line 3736 and the final wait, ordinary advance returns from the third scene and
 reports `UnsupportedCapability / program-opcode` at
 `map59/mapsetups/s6_initfunction.asm:cs_5EDB8:cs_5EDB8`. At this boundary the player
 has no field input, EgressMap is still Map31 and F999/436/440/442/443 are clear.
 The initializer retains the fourth and fifth calls followed by the original flag
 and Map45 egress writes. Both `cs_5EDB8` and `cs_5EF60` have named native frontiers.
 The F999/F443 return visit retains the C1 `nazca-future-zeon-entry` frontier for
-`cs_5EB26`. The firing volley, crash, later Map37/55 and Dojo visit remain future work.
+`cs_5EB26`. The volley extension below consumes the fourth call.
 **Unknown** for this prefix are natural campaign inheritance, native rendering and audio playback.
 
 From the configured worktree, run
 `python -m sf2tool.remake_battle34_content --shootdown-opening <departure-candidate> --upstream <pinned-source> --canonical <registered-map-import> --library <prepared-library> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
-Select the output's world, paired catalog, opening inputs and main scenes for the
-locked Release filter `FullyQualifiedName~NazcaShootdownContentTests`.
+Use this output as the input to the volley extension. The current locked Release filter
+`FullyQualifiedName~NazcaShootdownContentTests` consumes the extended world and paired catalog.
 
 The candidate totals 450,004,736 bytes across 70 maps and 34 encounters, up 294,003
 bytes over departure. The world is 103,789,180 bytes and the catalog is 287,405 bytes.
@@ -1338,6 +1339,94 @@ resolved by binding its prepared terrain indices. The first deployment assertion
 expected the flower to have completed its asynchronous movement at 3723. Checking
 its in-flight destination there and its settled tile at 3728 passed on the same
 candidate. The focused run reached only the declared fourth-scene frontier.
+
+### Prism volley and fifth-scene handoff
+
+**Confirmed:** From the cockpit's final source warp, the private reader and GameSession
+run the first three scenes, then enter `cs_5EDB8` on Map53 with music 5/$CC. The
+`ce_5F28E` actors include eight EFFECT5 beams (sprite 186, entities 133–140).
+Geshp delivers lines 3737 and 3738 at (16,18) and (17,18). Both resolve through the
+paired zh-CN catalog with portrait 45 and without fallback. Each of five rounds requests
+116 followed by 111. The production audio selector resolves each live command against
+the current music TimerB. Each primary beam starts at its source position and requests
+the eight-tick white pulse. The fifth round reuses 139/140. While waiting for 140 the
+session observes it moving up-right from (13,15) toward (23,5). At release it is idle
+and stationary at (23,5). The control read then records the initializer entering
+`cs_5EF60`, which returns `UnsupportedCapability / program-opcode` at its named native
+frontier. Field input stays locked, EgressMap remains Map31 and F999/436/440/442/443 are clear.
+
+**Confirmed:** The final candidate is 450,135,819 bytes across 211 files (+131,083 bytes).
+Direct comparison with the opening candidate found one changed program in its original
+slot, one prepared walking binding, one extra audio binding and two new catalog lines.
+All five initializer calls, their tail, other programs, maps, prior media, encounters and
+catalog names compare equal. The world is 103,817,312 bytes, the catalog is 287,540 bytes,
+and 208 other predecessor files are byte-identical. The only new file is the 102,816-byte
+116/$CC WAV.
+
+#### Retail audio observations
+
+The registered US ROM and pinned BizHawk 2.11.1/Genplus-gx supplied both 1,400-frame
+captures under exclusive installation ownership. `music_header(rom, 5)[3]` is $CC.
+The driver consumed each command, reached all-inactive and completed its 60-frame tail.
+Both exports returned zero, passed the PCM onset/quiet-tail checks and retained their
+source WAV, crop receipt and driver boundaries. The installation inventory matched after
+each run. PCM is 44,100 Hz stereo signed 16-bit. Interval ends below are exclusive.
+
+| Command at TimerB $CC | Dispatch frame | All-inactive frame | Tail frame | PCM interval | Frames used |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 111 Prism firing | 243 | 297 | 357 | [179621, 221372) | 41,751 |
+| 116 battlefield death | 243 | 279 | 339 | [179509, 205202) | 25,693 |
+
+The first composition failed with `conflicting audio binding 111`. A WAV filename search
+had missed the predecessor's inline 111/$CC recording. Direct comparison with the new
+capture matched every PCM byte. The producer retains that recording and its existing
+default binding, checks the capture when supplied, and mounts 116/$CC through the existing
+prepared-audio owner. The other TimerB variants of 116 retain their exact previous rows.
+
+#### Private reproduction
+
+Load the worktree's private-input configuration in the launching shell. Verify the ROM with
+`python -m sf2tool rom verify` and follow the [serial BizHawk launch procedure](../../../docs/operations/local-private-inputs.md#bizhawk-direct-launch-state).
+Reuse the reviewed prepared directories when available. To reproduce a missing recording,
+use the existing capture in a configured project Python process with a fresh output path
+under an existing worktree-local task directory. Supply the selected command, source symbol
+and output directory as the three arguments to this snippet.
+
+```python
+import os
+import sys
+from pathlib import Path
+from sf2tool.remake_retail_audio import capture, music_header
+
+command, symbol, destination = sys.argv[1:]
+rom_path = Path(os.environ["SF2_SHARED_INPUT_ROOT"]) / "roms/sf2-us.bin"
+rom = rom_path.read_bytes()
+timer = music_header(rom, 5)[3]
+assert timer == 0xCC
+capture(rom_path, rom, Path(destination).resolve(), int(command), f"{symbol}_TIMER_{timer:02X}", context=5)
+```
+
+Use `116 SFX_BATTLEFIELD_DEATH` for the missing death variant. The optional independent
+firing comparison uses `111 SFX_PRISM_LASER_CUTSCENE_FIRING`. Each capture owns a fresh
+worktree-local `retail-audio-<command>-*` scratch directory until review.
+
+```powershell
+python -m sf2tool.remake_battle34_content --prism-volley $openingCandidate `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $preparedLibrary `
+    --corpus $sourceCorpus --names $nameAuthority --death-audio $prepared116 `
+    --firing-audio $prepared111 --output $freshVolleyCandidate
+```
+
+The firing argument can be omitted when reusing the opening candidate's verified inline
+recording. Select the final world, catalog, main scene and six opening inputs for
+`FullyQualifiedName~NazcaShootdownContentTests` in the locked Release engine test project.
+The initial offline restore rejected the unmapped package source (NU1100). A task-local
+NuGet configuration selecting the 15 original offline packages resolved it. The test passed
+with one executed case and zero skips.
+
+**Unknown:** Native rendering, audible playback and natural campaign continuity. The
+fifth scene, crash sequence, later Zeon branch, Map45 services and post-crash control await
+their own content and observations.
 
 ## Resource and observation plan
 
