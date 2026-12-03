@@ -176,11 +176,13 @@ def prepared_enemy_sequence(index, rows):
                                              weapon=None) for f, t, x, y in frames])
 
 
-def mount_scene(library, donor, placement, transport, upstream, equates, pin, *, battle=33):
-    """Mount the two admitted successors without compiling a chapter or decoding media."""
+def mount_scene(library, donor, placement, transport, upstream, equates, pin, *, battle=33,
+                terrain_backgrounds=()):
+    """Mount the selected successor without compiling a chapter or decoding media."""
     code, counts = {
         33: ("INSIDE_MOUN", dict(allies=12, enemies=16, aiRegions=1, aiPoints=1)),
         34: ("VERSUS_CAMEELA", dict(allies=12, enemies=17, aiRegions=6, aiPoints=1)),
+        35: ("TO_ROFT", dict(allies=12, enemies=18, aiRegions=4, aiPoints=1)),
     }[battle]
     _require(donor["encounter"] == f"battle-{battle - 1}" and "fieldDeath" in donor,
              "accepted predecessor scene donor")
@@ -212,18 +214,28 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
                            sequences=dict(attack=attack, idle=attack, cast=attack, dodge=dodge)))
     terrain = prepared_family(library, "terrain", pin)
     background = equates["BATTLEBACKGROUND_" + transport["scene"]["customBackgroundExpression"]]
-    _require(0 <= background < len(terrain["background"]), "selected fixed scene background")
+    if terrain_backgrounds:
+        _require(background == 255 and len(terrain_backgrounds) == 16, "overworld scene selector")
+        background = 0
+        donor["terrainScenes"] = [
+            dict(terrain=i, background=f"background{index}", ground=f"ground{index}")
+            for i, index in enumerate(terrain_backgrounds)
+        ]
+    else:
+        donor.pop("terrainScenes", None)
     for kind in ("background", "ground"):
-        key = kind + str(background)
-        donor["rasters"][key] = installed_png(library / "terrain", terrain[kind][background])
-        donor[kind] = key
+        for index in sorted({background, *terrain_backgrounds}):
+            _require(0 <= index < len(terrain[kind]), "selected scene backdrop")
+            donor["rasters"][f"{kind}{index}"] = installed_png(
+                library / "terrain", terrain[kind][index]
+            )
+        donor[kind] = f"{kind}{background}"
     path = "disasm/data/stats/enemies/enemymapsprites.asm"
     sprites = _arguments((upstream / path).read_text(encoding="utf-8"), "mapsprite")
     donor["fieldDeath"]["enemies"] = [dict(
         code=code, sprite=equates["MAPSPRITE_" + sprites[index]]
     ) for code, index in indices.items()]
     donor["fieldDeath"].pop("neutrals", None)
-    donor.pop("terrainScenes", None)
     donor.update(encounter=f"battle-{battle}", actors=actors)
     return donor, indices.values()
 

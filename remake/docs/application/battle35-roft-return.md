@@ -3,10 +3,10 @@
 ## Agreement and accepted boundary
 
 [Issue #2613](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2613) owns this
-chapter under [the remaining campaign](remaining-campaign-risk-baseline.md). This is a
-**Stage A preflight, not implementation or publication acceptance**. Rigor is **High**:
-scroll versus fresh admission, conditional scenes, temporary followers, recruitment,
-hidden enemies and saved refuges have different lifetimes and coupled consumers.
+chapter under [the remaining campaign](remaining-campaign-risk-baseline.md). Chapter rigor is
+**High** because scroll and fresh admission, conditional scenes, temporary followers, recruitment,
+hidden enemies and saved refuges have different lifetimes. The current remake slice covers first
+Battle35 from an independent controlled start through ordinary battle input.
 
 The core outcome starts at the actually accepted post-crash Map75 return from
 [#2604](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2604): ordinary west
@@ -16,28 +16,86 @@ does not complete the chapter. Preserve the predecessor's Map45 refuge and earli
 accepted refuges, the east return to Map75 and the town's ordinary exits. Stop at the
 Map77 boundary; Battle36 and later Grans content are outside this slice.
 
-The static review base is `7dd27ab65a698fb4a4b59bedcf879f992eb065cb`, tree
-`17af4d2840d5c2a24a5519ceb4891ae504d99165`. At that base the
-[role selection](../content/metadata/selection.json) remains `media/gameplay/battle31-v1`
-paired with `media/display-catalog/campaign-zh-cn-battle31-v1`. The
-[Battle32 candidate](battle32-jaro-moun-approach.md) is accepted within its own bounds
-but unpublished. Full Moun and #2604's actual return are implementation prerequisites;
-neither an unmerged design nor a prepared candidate supplies an accepted playable entry.
-[#2611](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2611) is not used as
-accepted product evidence here. Necessary capabilities must reach accepted `main`
-before this chapter consumes them. This preflight grants no implementation or runtime budget.
+The [Nazca and Dojo owner](battle34-nazca-voyage.md) supplies the accepted predecessor.
+The [role selection](../content/metadata/selection.json) still selects the Battle31 gameplay
+and display catalog. Natural travel from Map75, the full before/start sequence, victory, Roft
+exploration, save/cold Continue and native projection for Battle35 remain **Unknown**.
 
-**Confirmed** below means an accepted original-game source finding or a directly inspected
-current code shape, as stated. It does not mean new runtime reproduction. **Inferred** marks
-proposed reuse or estimates. **Unknown** includes natural reach, actual resources and complete
-reader/session/native results for this chapter. Historical compiler observations remain evidence
-of their original revision; their native-emission lists are not a current implementation backlog.
+## Standalone Battle35
+
+**Confirmed:** The [producer](../../../src/sf2tool/remake_battle35_content.py) reads the
+authenticated USA ROM, pinned disassembly, canonical map import and registered retail resources.
+It uses the predecessor's Battle34 scene for compatible ally bodies, weapons and shared effects.
+Placement, terrain, enemy bodies and animations, field walking sprites and scenery come from
+Battle35's selected records. The OVERWORLD selector binds 16 terrain codes to prepared
+ground/background pairs.
+
+The [consumer cases](../../tests/Sf2.Remake.Engine.Tests/Battle35ContentTests.cs) exercise
+`PrivateBattleScenarioReader` and `GameSession`. One pre-refreshed Bowie with an equipped Short
+Sword starts at the first formation position (45,8). The reader admits 12 ally positions,
+13 deployed enemies, five dormant Mud Men, four regions, point (23,25), and the Map76 crop
+at (16,12) of size 48×32. All eight enemy species resolve their frames. Bow Rider, Chaos Wizard,
+Purple Worm and Griffin supply the four new body/palette bindings. Shaman, Dragonewt, Mist Demon
+and Mud Man use existing bindings. In controlled combat comparisons Purple Worm's prowess
+poisoned a surviving target, permitted a second strike and produced an incoming-strike counter.
+
+**Confirmed:** Bowie walks and waits while the session delivers enemy attacks and accepts their
+result messages. From (32,22) he reaches (29,23) and trips region 3. Slots 141, 143, 144 and 145
+appear. A Purple Worm occupies (29,21), so slot 142 remains dormant. All four appearance
+deliveries complete and Bowie opens the next action menu. The engine advances its own RNG.
+
+**Confirmed:** From the same start and first four destinations, Bowie ends turn five at (31,22),
+then moves to (28,23) and waits. With region 0 active, the Chaos Wizard (slot 129) evaluates
+its BLAZE 4 book. No attack reaches Bowie on that turn. The wizard chooses him as its movement
+target and moves from (22,24) to (22,23) with full MP. The session completes the movement
+presentation, commits the wizard's turn and accepts Bowie's next Confirm at the action menu.
+This route previously stopped at `source-action-categories` in enemy loadout admission.
+After that check admitted BLAZE 4, the enemy effect check still rejected it with
+`attack-spell-definition`. Both checks now admit rank 4 with the existing single-target fire effect.
+
+With a reachable target, the [enemy spell session cases](../../tests/Sf2.Remake.Engine.Tests/EnemySpellDecisionTests.cs)
+exercise the same decision and effect consumers on an authored field. With 10 MP the caster
+uses BLAZE 4 and pays 10 MP. With 7 MP it uses BLAZE 2 and pays 6 MP. Each spell damages the
+target, completes its result message and returns player control. A cast on the private map,
+later retry of slot 142, all five free starts, completed re-entry and an ordinary win remain
+**Unknown** for this Battle35 run.
+
+### Reproduce the standalone check
+
+Supply the registered ROM, pinned disassembly, canonical map import, retained Battle34 scene-action
+controlled start and Dojo candidate. Use fresh paths under the worktree's ignored task directory
+for `$start35` and `$bundle`. The Battle34 controlled start supplies the tested Bowie's policy,
+equipment, refreshed stats and two initial seeds.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run sf2 rom verify
+$start = Get-Content -Raw -LiteralPath $battle34ControlledStart | ConvertFrom-Json
+$start.battle = 35
+$start.id = 'private-local-battle35-roft-v1'
+$start.evidenceOwner = 'battle35-roft-return'
+$start.bridgeBoundary = 'First Battle35, one pre-refreshed Bowie at the assigned formation slot.'
+$start | ConvertTo-Json -Depth 15 | Set-Content -Encoding utf8 -LiteralPath $start35
+uv run python -m sf2tool.remake_battle35_content --upstream $pinnedSource --rom $rom `
+    --library "$env:SF2_PRODUCT_ASSET_ROOT/runtime/retail-v1" --canonical $canonicalMapImport `
+    --donor "$dojoCandidate/inputs/battle34/battle-scenes.json" --controlled-start $start35 --output $bundle
+$env:SF2_PRIVATE_BATTLE35_ROOT = (Resolve-Path -LiteralPath $bundle).Path
+$env:SF2_PRIVATE_BATTLE35_OPENING_INPUTS = (Resolve-Path -LiteralPath "$dojoCandidate/opening-inputs").Path
+```
+
+With the [locked SDK environment](../development-and-verification.md#locked-net-workflow)
+and a Release build, from `remake/` run
+`& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore --no-build -c Release --filter FullyQualifiedName~Battle35ContentTests`.
+The three private cases must execute. To run the authored casting cases, select
+`FullyQualifiedName~EnemySpellDecisionTests.EnemyWithBlazeFour`. The six-file bundle measured 7,335,132 bytes, including the
+7,239,062-byte scene and 83,503-byte battlefield. Keep it paired with the opening static, enemy
+and gold inputs for independent review and subsequent world composition.
 
 ## Evidence and actual consumer matrix
 
 The original owners pin USA retail input identity and
 [SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`](https://github.com/ShiningForceCentral/SF2DISASM/tree/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm).
-Their commands and fixtures remain the reproduction authority; this preflight did not rerun them:
+Their commands and fixtures own the original-game observations used by the remake.
 
 - [Admission](../../../docs/research/chapters/moun-nazca-grans/nazca-to-roft-and-battle35-admission.md): Map75/76, CURRENT request and independent Map38 entry.
 - [Opening](../../../docs/research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md): before/start wrappers, population and complete spriteset35.
@@ -57,9 +115,9 @@ to [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramR
 | Source and ordinary trigger | Producer → reader/runtime consumer | Current reuse and real gap |
 | --- | --- | --- |
 | Map75 west row: x0 → Map76 x62, retained Y. Scroll skips setup/init and battle scan. | `compile_maps` scroll event → exploration reader → `MapTransfer.Scroll`. | **Confirmed:** retained scroll has a consumer; map preparation adds the overworld Caravan prefix. **Unknown:** actual post-crash approach, resource closure and ordinary reverse travel. Consume #2604's accepted Map75 state; do not substitute a fresh warp. |
-| Map76 default zone: clear535 sets435 and writes CURRENT reload. Later scan selects35 with wildcard trigger, crop16,12/48×32. | `OriginalPrograms` emits `request-current-map` → reader → `RequestCurrentMap` → `SourceRandomBattleRunner.Consume` → `BattleEntry`. | **Confirmed:** typed request and wildcard selection exist. `SUPPORTED_ENCOUNTERS` admits only2–32/44 and `PrivateBattleEncounterReader` has no35 pin. The request consumer directly selects a battle; it does not carry original X0/Y/stale-facing operands or a no-battle CURRENT fallback. See the conditional boundary below. |
-| Battle35 before/start:485 gates the opening independently; spriteset12/18/4/1,13 starting enemies and5 hidden. | `prepare_encounter`/`compile_routes`/`scene_entities` → private encounter and scene readers → `BattleEntry`, `SceneEntities`, `ProgramRunner`. | **Confirmed:** cameraSpeed is now typed. Selection/header/code/pin/terrain/routes still need35 binding. Of this battle's eight species, `BattleSceneContentReader.Body` admits only MIST_DEMON; seven other mappings need content admission. Shaman's physical MP drain depends on accepted #2610. Scene population still omits the F65 prefix; see caller closure below. |
-| Region3 admits hidden141–145 at five distinct starts; occupancy can refuse/reset later. | Spriteset placement/region content → `BattleActivationRules`/`BattleSpawnRules` → `BattleRoundContinuation`. | **Confirmed:** hidden spawn, region checked state, occupancy retry and presentation continuation have consumers and behavior tests. **Inferred:** first-battle content should reuse them. Real35 reader/session coverage is **Unknown**. Completed re-entry has a separate upgrade sampling gap below. |
+| Map76 default zone: clear535 sets435 and writes CURRENT reload. Later scan selects35 with wildcard trigger, crop16,12/48×32. | `OriginalPrograms` emits `request-current-map` → reader → `RequestCurrentMap` → `SourceRandomBattleRunner.Consume` → `BattleEntry`. | **Confirmed:** typed request and wildcard selection exist. `PrivateBattleEncounterReader` admits the pinned Battle35 transport. Natural Map76 entry still needs the world route. The request consumer directly selects a battle; it does not carry original X0/Y/stale-facing operands or a no-battle CURRENT fallback. See the conditional boundary below. |
+| Battle35 before/start:485 gates the opening independently; spriteset12/18/4/1,13 starting enemies and5 hidden. | `prepare_encounter`/`compile_routes`/`scene_entities` → private encounter and scene readers → `BattleEntry`, `SceneEntities`, `ProgramRunner`. | **Confirmed:** cameraSpeed is now typed. The standalone producer, readers and session consume the complete formation, field and scene. World and script binding remain open. Shaman uses the accepted physical MP-drain rule. Scene population still omits the F65 prefix; see caller closure below. |
+| Region3 admits hidden141–145 at five distinct starts; occupancy can refuse/reset later. | Spriteset placement/region content → `BattleActivationRules`/`BattleSpawnRules` → `BattleRoundContinuation`. | **Confirmed:** hidden spawn, region checked state, occupancy retry and presentation continuation have consumers and behavior tests. The standalone session triggered region 3, completed four appearances and preserved one occupied start. Completed re-entry has a separate upgrade sampling gap below. |
 | Victory: empty after, common JoinForce0, clear435/set535; first active member position plus crop seeds fresh76. Defeat/Egress/Wing read actual refuge. | `compile_routes` outcome/drop content → `Sf2OutcomeReturnPolicy` → `ProgramRunner`/`MapTransfer.Rebuild`. | **Confirmed:** common outcome and return consumers exist. Bind35, enemy5 Heat Axe/drop13 and the inherited refuge set. Do not replace victory coordinates with the opening or church point. Battle35 has no fixed Roft retreat override. |
 | Map76(8,47) → fresh38(14,30)/Up; eight CURRENT interior warps, exit to76(8,48)/Down; shops13/28, chests190/191 and church38(21,27)/Right. | Map event/search/church-savepoint selections and service lowering → reader → service waits, `FieldEgress`, `Sf2OutcomeReturnPolicy`, `SettledFieldSnapshot`. | **Confirmed:** generic services, search and save/refuge consumers exist. **Unknown:** local complete bindings and usable Save/cold Continue. Visiting or opening church is not Record; preserve the saved refuge until its actual writer. Town entry does not require35 victory. |
 | Map38 init/greeting, Petro zone(12,6), Zynk zone(12,8); join26, clear76 and three follows. | Local source callbacks → `OriginalPrograms`/`scene_operation` → reader → `ProgramRunner`, `MapPartyMembership`, `FollowerMotion`. | **Confirmed:** waiting `setDest`, newEntity, animation, camera, shiver, join and follow have consumers. Source follow now includes the Bowie high-byte HP guard. Complete local resources, call order, final control and persistence remain **Unknown**; do not reopen the old native setDest/services gaps. |
@@ -126,39 +184,20 @@ remain separate changes. Test the end of the scene and next ordinary action, not
 
 ## Candidate ownership and dependency order
 
-Only this document is authorized for the current Stage A change. The following paths are candidates
-for a later explicit dispatch, not current write grants. Recheck live owners and accepted `main`
-before editing. Serialize shared paths; consume accepted mechanisms rather than copying unmerged work.
+Future chapter work consumes the standalone battle and the accepted Nazca/Dojo return.
+Recheck ownership before shared map, scene, outcome, reader or program changes.
 
 | Candidate paths | Responsibility and dependency |
 | --- | --- |
-| `src/sf2tool/remake_battle35_content.py` (new); only if needed `src/sf2tool/remake_battle35_programs.py` (new) | Chapter composition and finite caller bindings under #2613, after #2604's accepted return. Configure local event/search/church selections here before changing generic map/services code. |
-| `src/sf2tool/remake_exploration_battles.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs` | Exact35 admission, source identity, scene species and outcome binding. Shared with preceding chapter content; acquire serial ownership. Keep canonical private inputs immutable. |
+| `src/sf2tool/remake_battle35_content.py`; only if needed `src/sf2tool/remake_battle35_programs.py` (new) | Chapter composition and finite caller bindings under #2613, after #2604's accepted return. Configure local event/search/church selections here before changing generic map/services code. |
+| `src/sf2tool/remake_exploration_battles.py`; `remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs`; `remake/src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs` | Standalone admission, source identity and species are bound. Chapter outcome binding remains open. Shared with preceding chapter content; acquire serial ownership. Keep canonical private inputs immutable. |
 | `src/sf2tool/remake_exploration_programs.py`; `src/sf2tool/remake_exploration_scene.py`; `remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs`; `remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs` | Only the local caller closures above that existing chapter expressions cannot carry. Any necessary `remake/src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs` change requires a separate shared-path handoff. Do not grant these paths wholesale. |
 | `remake/tests/Sf2.Remake.Engine.Tests/RoftFlowTests.cs` and `Battle35EntryTests.cs` (new candidates); existing `HiddenSpawnTests.cs`/`HiddenSpawnSessionTests.cs` in that directory | Small actual engine behavior assertions; reuse hidden-spawn assertions. Real producer/reader/session runs are verification, not programs needing their own tests. |
 | Conditional only: `remake/src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs`; `remake/src/Sf2.Remake.Domain/Gameplay/Sf2/RepeatEnemySelection.cs`; `remake/src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs` | Completed-entry sampling correction only after reachable pre-state and acceptance scope are resolved. No speculative save/schema rewrite. |
 
-[#2610](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2610) supplies the proposed
-Shaman physical MP-drain capability. Its limited observation acceptance does not make its unmerged
-implementation part of this base or establish complete Moun. Preserve its original failed observations.
-
-Nazca M1 [#2622](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2622),
-M2 [#2623](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2623),
-M3 [#2624](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2624) and
-M4 [#2625](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2625) are predecessor
-mechanism dependencies and competing candidate owners, not accepted capabilities at this base.
-Roft's local stream does not itself require a mandatory prize selector, nonblocking absolute-action
-extension, composite ship projection or ship-crew default Talk. Do not implement them again here.
-All four share StoryProgram/exploration reader; M1/M3/M4 share ProgramRunner, and M3 shares scene
-production. Recheck their final path sets before a serial handoff. General mechanism corrections
-belong under [#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369) only after
-deduplication if existing expression cannot close the caller. Reuse hidden-spawn capability under
-[#1370](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1370); do not create a parallel system.
-
-Formal metadata selection, catalog publication and shared indexes remain main-gate responsibilities
-outside this document's write grant. Scratch is task-owned under `local/issue2613-preflight/`,
-limited to 256 KiB total and 128 KiB per evidence file. Main-gate consumes it and clears it after
-independent acceptance. Original authors' scratch and frozen candidates remain untouched.
+Reuse the accepted Nazca mechanisms, Shaman MP drain and enemy spell decisions.
+The chapter producer owns local world routes and program bindings.
+Formal selection and publication belong to main-gate.
 
 ## Minimum future acceptance
 
@@ -176,44 +215,11 @@ input, projection and errors; no gameplay screenshots. Preserve
 [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577), ObjectDB warnings and
 all completed failures in their owners. This chapter cannot silently repair or erase them.
 
-## Resource estimate and stopping rules
+## Resource planning for chapter composition
 
-No resource package or world was parsed, copied, built or extracted for this preflight.
-**Inferred**, assuming existing music and most textures are reusable: the new scope is two 64×64
-maps, one encounter with 18 enemies, four regions and one point, and finite town/battle programs. Initial sizing
-allowances for a future pilot are at most 512 KiB compact metadata and 2–16 MiB encoded image
-contribution. These are planning estimates, not measurements or authorized run limits. New audio
-requirements and actual selected resources remain **Unknown**; inventory existing resources first.
-
-Let W34 be the finally accepted predecessor world size, P34 its complete package size and S35
-the new battle-scene output. All are **Unknown** here. Each candidate may rewrite the complete
-W34+delta-world, S35 and catalog even when chapter net growth is small. Two retained complete
-candidates cost `2 * (P34 + delta-package)` logical bytes, plus temporary world/scene files and
-build/import state. Account for those separately; do not copy frozen predecessor outputs or assume
-a third full package. No historical lane budget transfers to this task.
-
-The [Battle32 measurement](battle32-jaro-moun-approach.md#measured-candidate-and-reproduction)
-is calibration only: world 102,855,261 B, complete pair 434,337,763 B, scene 7,176,391 B;
-no-copy recomposition 4.927s with actual Python peak 315,658,240 B. Those are not #2604 or Roft
-measurements. Preparation is O(world + scene + copied asset bytes) in total work; JSON materialization
-is O(world + scene) memory, with interpreter overhead. Source script size does not bound package cost.
-Use one bounded preparation pilot after authorization to set cumulative storage, memory, elapsed
-time and native limits. Replan if new audio is needed, estimates are exceeded, reader limits change,
-or completed-entry correction expands the semantic scope. No downloads, environments or acquisition
-are authorized by these estimates.
-
-## Stage A verification and handoff
-
-This change is documentation-only. Direct checks cover UTF-8, local links/anchors, exact single-file
-scope, private boundary and whitespace. On the clean committed head run the existing planner
-(`sf2 verify plan --base origin/main --head HEAD`) using the authorized existing maintenance Python
-with this lane's source; load the existing private configuration in that same process, then isolate
-TEMP/UV cache to task scratch and disable bytecode writes. No sync or environment creation is needed.
-Keep exact commands/results and commit/tree/base in the Draft PR handoff rather than accumulating
-commit history here. Dispatcher owns exact-head CI follow-up; untriggered CI stays unverified.
-
-Original-source reproductions, compiler execution, real chapter reader/session tests, planner-selected
-executable suites, SDK, Godot, H3, resources, natural travel and Save/cold Continue have not been
-run by this Stage A review. No gameplay acceptance is implied by direct document checks or a
-docs-only planner. Freeze the Draft after those authorized checks and report once to the dispatcher;
-main-gate independently reviews, integrates and decides subsequent scope, resources and publication.
+The retained Dojo predecessor measures 450,705,547 bytes across 212 files. Standalone battle
+preparation reads the canonical map and selected resources and writes one small bundle.
+Full chapter composition also rewrites the predecessor world and catalog. Budget complete
+candidate sizes, temporary files and build state separately from the measured standalone bundle.
+The future world integration still needs a pilot for map and program bytes, audio, peak memory
+and cumulative storage before building a candidate.

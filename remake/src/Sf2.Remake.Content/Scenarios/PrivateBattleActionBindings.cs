@@ -232,6 +232,7 @@ internal static class PrivateBattleActionBindings
             "CRITICAL_SILENCE|DOUBLE_1IN16|COUNTER_1IN16" => PhysicalCriticalRule.Silence,
             "CRITICAL_POISON|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.Poison,
             "CRITICAL_POISON|DOUBLE_1IN32|COUNTER_1IN16" => PhysicalCriticalRule.PoisonWithFrequentCounter,
+            "CRITICAL_POISON|DOUBLE_1IN16|COUNTER_1IN16" => PhysicalCriticalRule.PoisonWithFrequentDoubleAndCounter,
             "CRITICAL_STUN|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.Stun,
             "CRITICAL_SLEEP|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.Sleep,
             "CRITICAL_MAGIC_DRAIN|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.MagicDrain,
