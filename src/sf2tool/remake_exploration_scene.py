@@ -220,6 +220,7 @@ def scene_palette_operation(compiler, op, args):
         "fadeInFromBlackHalf": (15, 14),
         "fadeOutToBlackHalf": (15, 15),
         "tintMap": (1, 9),
+        "flickerOnce": (1, 10),
     }
     if op in fades:
         banks, setting = fades[op]
@@ -297,7 +298,13 @@ def scene_entities(compiler, relative: str, symbol: str) -> dict[str, Any]:
             raise ValueError("source cutscene entity record")
         values = _tokens(row["operandText"])
         ex, ey, ef, sprite = map(compiler.number, values[:4])
-        if sprite >= compiler.equates["MAPSPRITES_SPECIALS_START"] and sprite not in (
+        nazca = (relative, symbol, sprite) in (
+            ("disasm/data/maps/entries/map37/mapsetups/scripts.asm", "ce_5FDD4", 253),
+            ("disasm/data/maps/entries/map59/mapsetups/s6_initfunction.asm", "ce_5F19E", 251),
+            ("disasm/data/maps/entries/map59/mapsetups/s6_initfunction.asm", "ce_5F1BE", 253),
+            ("disasm/data/maps/entries/map59/mapsetups/s6_initfunction.asm", "ce_5F1CE", 253),
+        )
+        if sprite >= compiler.equates["MAPSPRITES_SPECIALS_START"] and not nazca and sprite not in (
             compiler.equates["MAPSPRITE_KRAKEN_HEAD"],
             compiler.equates["MAPSPRITE_TAROS"],
         ):

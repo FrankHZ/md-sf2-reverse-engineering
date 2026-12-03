@@ -44,6 +44,78 @@ def cyclic_entry_actions(compiler, text, symbol, path):
 def action_stream(self, symbol: str) -> list[dict[str, Any]]:
     if symbol in self.actions:
         return self.actions[symbol]
+    if symbol in ("eas_5FFC4", "eas_5FFC8"):
+        path = "disasm/data/maps/entries/map45/mapsetups/s1_entities.asm"
+        if self.raw.get(symbol, {}).get("path") != path.removeprefix("disasm/"):
+            raise ValueError("Dojo shared action owner is not registered")
+        head = self.source_operations(path, "eas_5FFC4")
+        tail = self.source_operations(path, "word_60020")
+        if [(r["opcode"], _tokens(r["operandText"])) for r in head] != [("ac_wait", ["16"])] or [
+            (r["opcode"], _tokens(r["operandText"])) for r in tail
+        ] != [("ac_branch", []), ("dc.w", ["(eas_5FFC8-word_60020) & $FFFF"])]:
+            raise ValueError("Dojo shared action entry or backward branch changed")
+        rows = self.source_operations(path, "eas_5FFC8") + self.source_operations(
+            path, "byte_60000"
+        )
+        expected = [
+            "ac_accelFactors",
+            "ac_setSpeed",
+            "ac_acceleration",
+            "ac_deceleration",
+            "ac_entityObstructable",
+            "ac_motion",
+            "ac_setFacing",
+            "ac_updateSprite",
+            "ac_moveRel",
+            "ac_wait",
+            "ac_moveRel",
+            "ac_setFacing",
+            "ac_updateSprite",
+            "ac_wait",
+            "ac_setFacing",
+            "ac_updateSprite",
+            "ac_moveRel",
+            "ac_wait",
+            "ac_moveRel",
+            "ac_setFacing",
+            "ac_updateSprite",
+            "ac_wait",
+        ]
+        operands = [
+            "0,0",
+            "20,20",
+            "OFF,OFF",
+            "OFF,OFF",
+            "ON",
+            "OFF",
+            "DOWN",
+            "",
+            "0,-1",
+            "8",
+            "0,0",
+            "RIGHT",
+            "",
+            "8",
+            "UP",
+            "",
+            "0,1",
+            "8",
+            "0,0",
+            "RIGHT",
+            "",
+            "8",
+        ]
+        if [(r["opcode"], _tokens(r["operandText"])) for r in rows] != [
+            (opcode, _tokens(args)) for opcode, args in zip(expected, operands, strict=True)
+        ]:
+            raise ValueError("Dojo shared action body changed")
+        result = compile_action(self, "ac_wait", ["16"], path) if symbol == "eas_5FFC4" else []
+        loop = len(result)
+        for row in rows:
+            result.extend(compile_action(self, row["opcode"], _tokens(row["operandText"]), path))
+        result.append({"op": "jump", "instruction": loop})
+        self.actions[symbol] = result
+        return result
     if symbol == "eas_Walking":
         path = "disasm/data/scripting/entity/eas_main.asm"
         text = (self.upstream / path).read_text(encoding="utf-8")
@@ -195,8 +267,13 @@ def compile_action(self, op: str, args: list[str], source: str) -> list[dict[str
     if op == "ac_moveRel":
         return [{"op": "move", "x": self.number(args[0]), "y": self.number(args[1]), "wait": False}]
     if op == "ac_moveAbs":
-        return [{"op": "destination", "position": {
-            "x": self.number(args[0]), "y": self.number(args[1])}, "wait": False}]
+        return [
+            {
+                "op": "destination",
+                "position": {"x": self.number(args[0]), "y": self.number(args[1])},
+                "wait": False,
+            }
+        ]
     if op in ("ac_setSpeed", "ac_accelFactors"):
         return [
             {

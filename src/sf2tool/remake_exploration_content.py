@@ -164,7 +164,7 @@ def map_compiler(canonical, upstream, selection, event_maps):
         for path in sorted(folder.glob("*.asm")):
             if path.name.startswith(
                 ("s2_entityevents", "s3_zoneevents", "s6_initfunction", "scripts", "pointertable")
-            ):
+            ) or (selected == 45 and path.name == "s1_entities.asm"):
                 compiler.register_file(path.relative_to(upstream).as_posix())
     for symbol in selection.get("unavailablePrograms", []):
         source = "disasm/" + compiler.raw[symbol]["path"]

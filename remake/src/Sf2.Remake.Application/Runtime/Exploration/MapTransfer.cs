@@ -445,7 +445,8 @@ internal static class MapTransfer
         {
             if (target.BasePalette is not { Valid: true })
                 throw new BattleRuleException("warp-palette-binding", "map.basePalette", true);
-            story = story.Copy(story.Cursor, display: story.Display with { Base = target.BasePalette, Colors = null, Special = null });
+            story = story.Copy(story.Cursor, display: story.Display with
+                { Base = target.BasePalette, Colors = null, Scene = null, Special = null });
         }
         if (story.Display is { Visibility: FullFadeVisibility.Black } && definition.Exploration.Visuals is { Audio.Count: > 0 })
             story = story.Copy(story.Cursor, mapMusicReturnDepth: story.Cursor is null ? -1 : story.Callers.Count);

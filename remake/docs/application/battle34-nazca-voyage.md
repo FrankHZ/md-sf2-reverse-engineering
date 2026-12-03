@@ -707,7 +707,7 @@ Native crew obstruction and Talk remain chapter risks, without a separate proces
 
 | Order | Concrete composition and acceptance dependency |
 | --- | --- |
-| C1 finite lowering | New `src/sf2tool/remake_battle34_programs.py` owns selected local labels, mandatory call, palette/layer helpers, NOP loop, flicker, Orb name/callback and default-Talk binding. Reuse existing instructions. `remake_exploration_programs.py` is999 lines at the inspected base: extract the touched responsibility instead of adding net growth. Preserve Dojo shared-action fallthrough/loop in `remake_exploration_actions.py`; register its s1 owner. Complete all reachable programs with no native refusal or truncated action before mounting a candidate. |
+| C1 finite lowering | The existing `remake_battle34_programs.py` owns named local init branches, mandatory tail call, Orb callback and ship palette/layer/scroll procedures. Scene lowering admits the named special sprites and bank1/period6 flicker; action lowering preserves both Dojo entries and their shared backward loop. The main compiler and reader are unchanged. The finite managed boundary below is implemented; chapter composition still requires predicate-closed programs and real resource/caller admission. |
 | C2 encounter and resources | New `src/sf2tool/remake_battle34_content.py`; finite34 registration in `remake_exploration_battles.py`; `PrivateBattleEncounterReader.cs`, `PrivateBattleActionBindings.cs`, `BattleSceneContentReader.cs`; selected existing scene producer helpers only as needed. Consume accepted B2 and B3; add Cameela tuple/species and Dragonewt, retain33 Shaman/Mud Man. Reuse scene/media families and exact source audio pairs. |
 | C3 full map/callback surface |37 default/999,45 full visit,55 init/boarding,75 copied layouts and scroll, scene53/59/73. On59 admit only the itinerary through the five scenes under its actual predicates; no late battle/ending capability claim. Consume Moun's real player save and F76/F836/434 state. Preserve74 eastern return and all previous maps/profiles/anchors. Register45 church and new field-Egress map capability. |
 | C4 text, guidance, boundary | Resolve every reached text/token/name/portrait, including mandatory214/215, crew default3756..3759 and Dojo2081..2112/4170 as actually called. Use matching English/Chinese catalog with `world.text` namespace. `PrivatePostVoyageGuidance.cs`, `Game/Localization/GameText.Guidance.cs`, both PO files and `objective-guidance.md` need serialized ownership. Put the reversible Roft stop on75's source west-scroll event, with ordinary movement back available. |
@@ -718,6 +718,62 @@ are cutaway resources in this itinerary, not new free-exploration destinations. 
 capabilities and unsupported future boundaries explicitly; do not open all maps merely to
 silence transfer validation. A change to this player outcome or a genuine shared-path conflict
 returns to main-gate before implementation, while independent mechanisms may proceed.
+
+### C1 current finite closure and managed return boundary
+
+**Confirmed:** the bounded existing `OriginalPrograms` audit at the registered
+`c834c652b6862bc5679fd7f69a38a7093206efc6` pin completed 57 program roots and two Dojo action
+entries. Its roots cover Battle34 before/after, Map37 first/alternate init and Talk/item
+callbacks, boarding/departure, the five Map59 itinerary scenes, and Dojo entry/action calls.
+The two action entries emit 24 and 23 operations, respectively: the first wait16 occurs once,
+then both share the complete two-half cycle and backward jump. A direct normalized comparison
+matches those actions to the authored behavior input. Source-shape rejection remains strict;
+no generic register or branch interpreter was added.
+
+The result is predicate-closed for the early itinerary, not all Map59 states. Map59 with
+F999 clear calls the five scenes before writing its flags/refuge. With F999 held, F443 clear
+returns; F443 held retains an explicit `nazca-future-zeon-entry` unsupported operation.
+That future branch is neither removed nor made reachable by an invented early flag write.
+The audit's other roots have no emitted native operation; this is not evidence of natural
+arrival, resource availability, complete original presentation, or an assembled chapter.
+
+`NazcaProgramClosureTests` uses project-authored prose, rectangles, positions and small audio
+buffers through the real authored reader and `GameSession`. Its 19 small cases cover init
+branch/flag behavior, the held-item Orb caller's item/position/facing/possession guards and
+advice/departure returns, mandatory receipt acknowledgement before continuation, both Dojo
+cycles with blocked-movement retry, cross-scene-map actor/special-bank retention, named loop
+waits, queued arrival/onLoad, and subsequent ordinary input. The settled arrival consumer
+uses the existing opening provenance/music/refuge bindings, writes the real codec, restores
+unchanged bytes into a new session, compares recaptured bytes, then moves. It adds no save
+field, alternate serializer, media binding or original map fixture.
+
+The after-scene consumer exposed a real return defect: a completed bank1 `[-1,0]` flicker
+retained its map-bound `Display.Scene` through the existing outcome tail
+`FadeOut → battle-return-map → FadeIn`, rejecting ordinary field input. Rebuild now releases
+that old Scene together with its old map palette binding. Preserve, scroll, scene-map special
+bank retention, ordinary display admission and fade ordering are unchanged. The test uses
+the actual `ReturnBattleMap` operation with an authored return anchor, waits for the mandatory
+item's acknowledgement, checks the target Base/onLoad and Scene release, then moves. It does
+not add an absent source scene-map or terminal EndScene to conceal the failure. This proves
+the controlled return seam, not actual Battle34 victory or its full after-scene content.
+
+Audio commands, SoundWait and PreviousMusic keep their existing semantics and TimerB identity.
+The small authored audio case exercises distinct 116/CC, 111/CC and 118/CC bindings; it does
+not replace them with BD, nor replace command32 with SoundCut. **Unknown:** the real initial
+context of command93, command32's silent-slot resource binding, original audio preparation
+and listening results. These remain C2 resource dependencies, not a reason to omit commands.
+
+Reproduce the finite source audit with the existing compiler over the named before/after,
+Map37/45/55/59 setup/script roots and required registered text-source dependencies only;
+do not read a world, ROM or media for this check. Managed reproduction after a locked Release
+build is `dotnet test remake/tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj -c Release --no-build --no-restore --filter FullyQualifiedName~NazcaProgramClosureTests`.
+The retained local run first completed 11 pass / 8 fail; seven fixture corrections passed
+the targeted rerun, and the real return defect remained red until the Rebuild fix. The final
+return node and three adjacent existing full-fade/queued-bank cases passed. Initial raw-string
+compilation, fixture binding/map-ID, membership and Ruff failures remain retained; no completed
+aggregate was rerun. The clean committed planner and exact hosted adapter check remain separate
+gates. No candidate, native instance, chapter resources, physical input or C2–C5 acceptance is
+claimed by C1.
 
 ## Resource and observation plan
 
