@@ -26,11 +26,11 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
                 return new ScenarioReadRejected(new(SessionFailureKind.ContentError, "private-encounter", failed.Diagnostic.Field, failed.Diagnostic.Message));
             var encounter = ((BattleEncounterReadAccepted)result).Definition;
             var start = ControlledBattleStartReader.Read(controlledStartPath);
-            var definitions = PrivateBattleDefinitionReader.Read(staticPath, enemyPath, goldPath, encounter, start,
-                fieldItems: fieldItems, sceneMembers: battleSceneContentPath is not null);
+            var definitions = PrivateBattleDefinitionReader.Read(staticPath, enemyPath, goldPath, encounter, start, fieldItems: fieldItems);
             var accepted = Assemble(definitions, start);
             if (battleSceneContentPath is null) return accepted;
-            var scenes = BattleSceneContentReader.Read(battleSceneContentPath, definitions, start.Allies.Select(ally => ally.Id));
+            var scenes = BattleSceneContentReader.Read(battleSceneContentPath, definitions, start.Allies.Select(ally => ally.Id),
+                PrivateBattleDefinitionReader.SceneMembers(staticPath));
             return new ScenarioReadAccepted(new(accepted.Definition.Package, accepted.Definition.Encounters.Values,
                 definitions, battleScenes: scenes), accepted.Start);
         }

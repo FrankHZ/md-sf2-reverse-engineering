@@ -18,7 +18,8 @@ internal static class BattleSceneContentReader
             "scene-" + prefix.TrimEnd('/'), "battleScenes.rasters");
     }
 
-    internal static BattleSceneDefinition Read(string path, PrivateBattleDefinitions definitions, IEnumerable<byte>? controlledMembers = null)
+    internal static BattleSceneDefinition Read(string path, PrivateBattleDefinitions definitions, IEnumerable<byte>? controlledMembers = null,
+        IReadOnlyList<SourceAllyDefinition>? memberIdentities = null)
     {
         Require(Path.IsPathFullyQualified(path), "scene-content-selection", "battleScenes");
         byte[] bytes;
@@ -90,6 +91,8 @@ internal static class BattleSceneContentReader
         var equipment = new Dictionary<(BattleClassRule Class, int Item), BattleSceneActorVisual>();
         var allyAppearances = new Dictionary<(ActorRef Actor, BattleClassRule Class, int Item), BattleSceneActorVisual>();
         var enemyBodies = new Dictionary<(int, int), BattleSceneActorVisual>();
+        IReadOnlyDictionary<byte, SourceAllyDefinition> sourceAllies = memberIdentities is null
+            ? definitions.Allies : memberIdentities.ToDictionary(member => member.Id);
         foreach (var row in Array(root, "actors"))
         {
             ObjectOptional(row, "sceneActor", ["side", "sprite", "palette", "item", "frames", "weaponFrames", "sequences", "idleTicks"], "members", "classId");
@@ -151,7 +154,7 @@ internal static class BattleSceneContentReader
                 {
                     var members = Array(row, "members").Select(value =>
                     {
-                        Require(value.TryGetByte(out byte id) && definitions.Allies.TryGetValue(id, out var member) &&
+                        Require(value.TryGetByte(out byte id) && sourceAllies.TryGetValue(id, out var member) &&
                             Sf2ClassRules.SourceClass(kind) is { } classId &&
                             (member.ClassId == classId || Sf2ClassRules.PromotionDestination(member.ClassId, classId) == kind &&
                                 definitions.Classes.ContainsKey(classId)),

@@ -28,6 +28,7 @@ public sealed class Battle34ContentTests
         var started = Assert.IsType<SessionStarted>(GameSession.Start(PrivateBattleScenarioTests.Selected()));
         var session = started.Session;
         var source = session.Definition.PrivateDefinitions!.Encounter;
+        Assert.Empty(session.Definition.PrivateDefinitions.Allies);
         Assert.Equal(new EncounterIdentity(34, "VERSUS_CAMEELA"), source.Battle);
         Assert.Equal((byte)55, source.Area.MapId);
         Assert.Equal(32, session.Current.Battle.Definition.Width);
@@ -75,6 +76,8 @@ public sealed class Battle34ContentTests
         Assert.True(outcome is SessionStarted, outcome.ToString());
         var started = Assert.IsType<SessionStarted>(outcome);
         var session = started.Session;
+        // Artwork identities must not become opening/growth inputs for controlled actors.
+        Assert.Empty(session.Definition.PrivateDefinitions!.Allies);
         var scenes = session.Definition.ScenesFor(session.Current.Battle.Definition)!;
         Assert.Equal("battle-34", scenes.Encounter);
         Assert.Equal(17, scenes.Enemies.Count);

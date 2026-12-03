@@ -907,12 +907,15 @@ python -B -X utf8 -m sf2tool.remake_battle34_content `
 ```
 
 Select that output with `SF2_PRIVATE_BATTLE_SCENE_CONTENT` as the eighth input to the actual
-`PrivateBattleScenarioReader`. The scene-selected reader also loads static member identities
-from the already authenticated static file, using the same parser as `OpeningAllies`.
-Opening growth checks remain in place; those identities do not add controlled participants
-or replace their supplied stats/equipment. Non-scene and chapter call paths keep their
-existing selection. The initial actual scene read failed `scene-ally-member` because the
-independent reader previously supplied no member identities; the failed results are retained.
+`PrivateBattleScenarioReader`. Scene validation receives static member identities from the
+already authenticated static file, using the same parser as `OpeningAllies`. Those identities
+remain local to `BattleSceneContentReader`; returned gameplay `PrivateBattleDefinitions.Allies`
+stays unchanged. Otherwise an attached controlled-world encounter could make opening/growth
+logic apply source initial prowess to controlled members. The scene and no-scene consumers
+check that this gameplay collection remains empty. Opening growth checks remain in place;
+non-scene and chapter call paths keep their existing selection. The initial actual scene read
+failed `scene-ally-member` because the independent reader previously supplied no member
+identities; the failed results are retained.
 
 `ActualBattle34ScenesPresentAnOrdinaryAttackAndReturnControl` passes with the same one-Bowie
 controlled start above, except DEF100, explicit EXP/kills/defeats0 and equipped Short Sword57
