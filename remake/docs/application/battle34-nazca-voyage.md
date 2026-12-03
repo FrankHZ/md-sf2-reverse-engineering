@@ -28,7 +28,9 @@ plays the audience with Zeon, the Prism deployment and the ship cutaways. The
 of firing on Map53. The [crash candidate](#ship-crash-and-return-to-the-alternate-map37-setup)
 plays the fifth scene and returns to Map37 (8,12) Down. The [post-crash candidate](#post-crash-ship-and-nazca-overworld-return)
 restores cabin control, admits Astral's departure and returns to ordinary movement on Map75.
-Both F999 terrain copies are present on the playable overworld.
+Both F999 terrain copies are present on the playable overworld. The
+[Dojo candidate](#dojo-refuge-and-sheela-recruitment) opens Map45 from that overworld.
+Its church records the new refuge, and the optional Sheela scene returns the player to field control.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1559,8 +1561,89 @@ population binding exposed the layout mismatch, the same return test passed with
 consumer fix. Twelve existing roof, battle-scene area/crop and negative-reload cases
 passed alongside it, with zero skips.
 
-**Unknown:** Natural campaign travel, native display/audio, hardware timing, Search/chest
-behavior on this visit, Dojo services, Sheela and cold continuation.
+**Unknown:** Natural campaign travel, native display/audio, hardware timing and ship chest
+behavior on this visit. The successor below owns Dojo services, Sheela and the refuge save.
+
+### Dojo refuge and Sheela recruitment
+
+**Confirmed:** The managed session walks west from Map75 (3,27) onto the (2,27) entrance.
+Map45 loads at (13,43) Up with Peter, Astral, Zynk, Sheela and the eight residents.
+The three exterior rows at Y44, X4 and X27 target Map75 (2,27) Down.
+The south exit and the western exit near the training pool both return control, and an east
+step on Map75 reaches (3,27). Inside the Dojo a normal stair step from (21,24) reaches
+(22,23) and transfers to (15,52) Left. Stepping away and back returns to (22,23) Left.
+Both transfers retain the working layout, slot identities and a live temporary flag.
+The separate Map75 west-edge disclosure towards Roft remains in place.
+[Original Dojo source and tables](../../../docs/research/chapters/moun-nazca-grans/dojo-exploration-and-sheela-recruitment.md)
+
+Ordinary Talk with resident 129 reaches 2079 and returns input. Both training residents
+move under their mounted local programs. Search grants Mithril (123) at (26,42),
+Vigor Ball (122) at (5,19) and Brave Apple (15) at (22,26). The selected recipient carries
+the item and F189, F186 or F187 is set respectively. Searching the well at (21,33)
+delivers 428 and 4170. Each search accepts acknowledgement and returns field input.
+
+Talking to priest 131 from (12,25) Up delivers 2081 and 2082 before the Church menu.
+Accepting Record and publishing its bytes changes the previous Map31 refuge to Map45 and
+sets F399. The production codec reads those same bytes into a new session at (12,25) Up.
+Both training residents rebind their original actions at the saved cursors with their motion
+and wait state intact. The player steps south, and both residents continue moving. A separate
+controlled walking start on Map75 carries the restored party, flags and refuge. Bowie's
+ordinary EGRESS pays the spell cost and returns to the Map45 church anchor with a usable
+next step.
+
+The original Record run returned `field-visit-action-pending` even after 180 field ticks
+and outstanding sprite acknowledgements. The snapshot consumer now recognizes a resident's
+initial timed round trip with two opposite relative moves, equal waits and a stop after each
+leg. It restores the existing motion, timer and cursor from the visit record. Capture and
+restore use the same action check. The focused rerun passed the Record case together with
+four existing snapshot cases for wandering, patrolling, turning, sprite requests and busy
+input. [Field visit binding](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldVisitBindings.cs)
+
+With F25 clear, the ordinary north step from (6,18) crosses the Y17 marker and runs
+`cs_600CE`. All lines 2083–2124 and the intervening join announcement 446 reach the
+managed text window in order. The session resolves the source speakers, continued/single
+windows and English and zh-CN spans, including Sheela's name and carried class 20 (MMNK).
+Sheela moves in pose 217 and returns to her walking sprite 54. The source installs
+`eas_Transparent` without waiting and immediately replaces it with her next movement.
+No serviced wait exposed the transparency bit in this run. Whether the original displays a
+blink at that seam remains **Unknown**.
+
+Recruitment sets F25 and F57, preserves Sheela's carried actor including HP and inventory,
+and attaches her temporarily to Bowie at offset (−24,−24). The same session walks out to
+Map75, where fresh population restores Caravan, Peter, Astral and Zynk as ordinary followers.
+Reentry moves Sheela off map. A held-F25 start crossing Y17 receives no recruitment message
+and can immediately step back.
+
+Run the Dojo extension with the pinned inputs used above and a fresh worktree-local destination.
+
+```powershell
+python -m sf2tool.remake_battle34_content --dojo $postCrashCandidate `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $preparedLibrary `
+    --corpus $sourceCorpus --names $nameAuthority --output $freshDojoCandidate
+```
+
+Select the resulting world, paired catalog, main scenes and six opening inputs as in the
+post-crash recipe. After the locked Release build, the private cases run with
+`dotnet test tests/Sf2.Remake.Engine.Tests --no-build --no-restore -c Release --filter FullyQualifiedName~DojoContentTests`
+from `remake/`. Supply `SF2_REQUIRE_PRIVATE_TESTS=1`.
+[Dojo session cases](../../tests/Sf2.Remake.Engine.Tests/DojoContentTests.cs)
+
+A direct comparison found 210 of 212 files byte-identical. The candidate grew by 60,383
+bytes to 450,705,547 bytes. The world keeps all 70 map identities, 34 encounters and earlier
+refuge bindings. It changes the Dojo setup and one Map75 event. Its 13 newly reached programs
+contain 373 instructions. The Map45 setup/input frontier programs from the physical-map
+predecessor have no reference from the new visit. Walking resources 184, 185 and 217 are new.
+The paired catalog adds 49 rows and reuses the existing ally, class and item names. Both
+map areas use the existing theme 33. The prepared portraits, icons, atlas and audio are
+inherited.
+
+The first six-case run passed entry/exit, both CURRENT passages and Search. Its resident
+Talk assertions looked for an explicit speaker in a raw text window. The Talk caller retains
+the selected entity. Its recruitment assertion also expected a visible transparency interval
+between consecutive script installations. Correcting these observations exposed the Record
+failure above. The six private cases passed across the original and affected reruns.
+**Unknown:** Natural end-to-end campaign travel, optional branch coverage, native display,
+audio, held input and DPI, plus Roft, Battle35 and public release.
 
 ## Resource and observation plan
 
