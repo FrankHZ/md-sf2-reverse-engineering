@@ -852,13 +852,13 @@ these rules and their ordinary scene/return consumers, including state retained 
 
 ## Finite Prism laser
 
-`PrismLaserDefinition` binds each actor to an explicit source combatant slot (allies0–29,
-enemies128–159) and each Flower to a cardinal direction0right/1up/2left/3down. Processing order,
-actor name and display facing do not select the ray. `PrismLaserDecision` implements the admitted
-kind93 branch under ordinary enemy automatic control and unconditional15/15 activation. Existing
-sleep turn handling prevents a sleeping actor from executing. The MUDDLE 1 counter preserves
-the ray decision and uses shared after-turn recovery. Other actor status/control and non15/standby
-configurations remain Unsupported.
+`PrismLaserDefinition` binds each actor to an explicit source combatant slot (allies 0–29,
+enemies 128–159). Slots must agree with any supplied initialization slot map. Each flower has a
+fixed ray direction (0 right, 1 up, 2 left, 3 down) independent of display facing.
+`PrismLaserDecision` runs the kind 93 decision under ordinary automatic enemy control.
+An initialized flower requires STARTING deployment, unconditional 15/15 regions and a non-SWARM
+commandset. It can fire with bit 0 clear. Sleep skips the action and MUDDLE 1 uses the shared
+after-turn recovery. Conditional flower activation, standby and special control remain unsupported.
 
 **Confirmed static source:** SF2DISASM pin `c834c652b6862bc5679fd7f69a38a7093206efc6`,
 `code/gameflow/battle/ai/startaicontrol.asm` (`StartAiControl`, `ProcessLineAttackerAi`),
@@ -876,8 +876,16 @@ Preparation uses current occupancy from both factions, sorts by explicit source 
 whether the old focus remains eligible. Walls, terrain, ordinary range and rendered crop do not stop
 the ray. Eligible overlap is explicitly rejected instead of approximating source overwrite semantics.
 The MUDDLE 1 counter is admitted on living occupants. Edge origins, signed-high/malformed HP,
-unknown activation words, other target statuses and special kinds remain closed. The authored binding declares ordinary initial activation word0; a missing
-binding is not an inferred original state.
+unknown activation words, other target statuses and special kinds remain closed.
+
+With normal initialization, the laser reads each enemy's declared priority nibble as installed by
+`BattleInitializationRules`. Ordinary occupants can carry the primary (OR 1) or secondary (OR 3)
+activation written by `BattleActivationRules`. Neutral bit 3 still excludes an occupant. The laser
+preserves these words through decision and damage. The authored encounter without initialization
+continues to start with word 0. Before an initialized flower checks its ray, it clears the shared
+region-tested mask and preserves all triggered region flags. After either Stay or a shot, the
+next round can check the allies' current positions and activate a previously missed region.
+[Activation and first-turn dispatch](../../../docs/research/chapters/moun-nazca-grans/battle36-activation-and-first-turn-dispatch.md#the-later-ai-reset-is-a-different-boundary)
 
 Each ordinary target receives base16 minus two main-stream `RNG(3)` results, with minimum1 before
 HP clamp. The same range is used twice and the stream continues in sorted order; thinking RNG is
@@ -893,6 +901,16 @@ means **unknown**, while a context containing an ally retains ordinary scene cre
 replaces prior credit even with zero targets. Ally deaths increment their own defeats; enemy deaths
 and leader sweeps remove without kills, EXP, gold or invented drops. Unknown credit still rejects
 before death publication. Ordinary physical and healing validators keep their own target rules.
+
+`PrismLaserInitializationTests` uses an authored encounter and a fresh controlled battle start.
+Movement onto and off the ray exercises automatic turns, ordered HP writes, acknowledgement and
+return to player input with initialized priorities and regional activation. With the flower as the
+only AI that clears the mask, both decisions let the next round activate a newly entered region
+while an earlier flag stays set after the player leaves it. To reproduce from
+`remake/` after locked restore, run
+`& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore --filter FullyQualifiedName~PrismLaserInitializationTests`
+with the [configured SDK](../development-and-verification.md#locked-net-workflow). Private Battle36
+encounter admission and its scenes are separate integration work.
 
 `PrismLaserTests` and `PrismLaserSessionTests` exercise the rule and actual automatic/scene/field
 consumers, including empty reconstruction, changed IDs/order, stale completion and retry after a
