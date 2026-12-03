@@ -1,4 +1,4 @@
-"""Mount prepared Battle34 content, the first ship visit and its voyage resource."""
+"""Mount prepared Battle34 content and the Nazca ship visit and departure."""
 
 import argparse
 import base64
@@ -311,7 +311,7 @@ def mount_field_maps(library, canonical, world, maps, pin):
         palette = prepared["palettes"][str(row["palette"])]
         map_row["basePalette"] = dict(color2=palette[2], color3=palette[3])
         music = [area["defaultMusic"] for area in row["areas"]]
-        _require(music == [{37: 35, 55: 34, 75: 1}[number]], "Nazca source music profile")
+        _require(music == [{37: 35, 55: 34, 59: 36, 75: 1}[number]], "Nazca source music profile")
         visual = dict(map=map_row["id"], music=[dict(field=cue, battle=cue) for cue in music],
                       atlas=installed_png(directory, row["atlas"]), scale=1, blocks=blocks)
         if number == 55:
@@ -621,6 +621,47 @@ def prepare_ship_resource(args):
     return write_candidate(output, package, catalog, [], previous)
 
 
+def prepare_departure(args):
+    """Attach cockpit Item Use and its complete scene up to the Map59 handoff."""
+    base = args.departure.resolve(strict=True)
+    output, canonical, package, pin = nazca_predecessor(args, base)
+    world = package["world"]
+    maps = {row["id"]: row for row in world["maps"]}
+    _require("map-59" not in maps and "map-75" in maps
+             and any(row["sprite"] == 253 and row.get("composite")
+                     for row in world["presentation"]["sprites"]),
+             "departure requires the prepared Nazca ship candidate")
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    init = "ms_map59_InitFunction"
+    selection.update(maps=[int(key[4:]) for key in maps if key.startswith("map-")] + [59],
+                     eventMaps=[37, 59], itemEventMaps=[37],
+                     searchMaps=[], battles=[], unavailablePrograms=[init])
+    compiler = map_compiler(canonical, args.upstream, selection, [37, 59])
+    ship, target = compile_maps(compiler, canonical, selection, {}, only_maps=[37, 59])
+    (use,) = [row for row in ship["events"] if row["kind"] == "use-item"]
+    _require([row for row in ship["events"] if row != use] == maps["map-37"]["events"],
+             "cockpit item event requires unchanged first-visit events")
+    maps["map-37"]["events"] = ship["events"]
+    programs = include_approach_programs(
+        compiler, world, [use, target], {compiler.programs[init]["id"]}
+    )
+    world["maps"].append(target)
+    mount_field_maps(args.library, canonical, world, [target], pin)
+    include_sources(package, args.upstream, compiler.sources)
+
+    # The callback selects three explicit lines; cs_5FB6A opens its own sequential cursor.
+    scene = compiler.programs["cs_5FB6A"]["instructions"]
+    (first,) = [op["text"] for op in scene if op["op"] == "text-cursor"]
+    count = sum(op["op"] == "show-text" for op in scene)
+    texts = [op["text"] for op in compiler.programs["Map37_ItemEvent0"]["instructions"]
+             if op["op"] == "text-cursor"] + list(range(first, first + count))
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     texts, {("name.item", use["item"]), ("name.ally", 0)}))
+    _require(len(catalog) <= 512 * 1024, "departure catalog reader budget")
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "output"):
@@ -637,6 +678,7 @@ def main():
     mode.add_argument("--outcome", type=Path, help="admitted Nazca approach candidate directory")
     mode.add_argument("--boarding", type=Path, help="admitted Nazca victory candidate directory")
     mode.add_argument("--ship-resource", type=Path, help="admitted first-boarding candidate")
+    mode.add_argument("--departure", type=Path, help="admitted ship-resource candidate")
     parser.add_argument("--canonical", type=Path)
     parser.add_argument("--controlled-start", type=Path)
     for name in ("base", "catalog", "corpus", "names"):
@@ -647,12 +689,15 @@ def main():
         if any((*approach_inputs, args.canonical, args.encounter, args.controlled_start)):
             parser.error("--ship-resource takes only --upstream, --library and --output")
         result = prepare_ship_resource(args)
-    elif args.outcome or args.boarding:
+    elif args.outcome or args.boarding or args.departure:
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
-            parser.error("--outcome and --boarding take --canonical, --corpus and --names")
-        result = prepare_outcome(args) if args.outcome else prepare_boarding(args)
+            parser.error("this candidate extension takes --canonical, --corpus and --names")
+        if args.departure:
+            result = prepare_departure(args)
+        else:
+            result = prepare_outcome(args) if args.outcome else prepare_boarding(args)
     elif not args.encounter:
         parser.error("this preparation requires --encounter")
     elif args.approach:

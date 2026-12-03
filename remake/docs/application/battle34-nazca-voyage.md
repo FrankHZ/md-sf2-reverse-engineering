@@ -19,9 +19,10 @@ The accepted Moun mechanisms and bounded chapter implementation can be reused. I
 native/display observations do not block an independent Nazca mechanism or controlled content
 check. Actual chapter composition requires compatible inputs, not a naturally produced Moun save.
 
-The private managed chapter currently reaches the [first ship visit and ordinary return](#first-nazca-ship-visit-and-ordinary-return).
-The [prepared sprite 253](#prepared-nazca-ship-for-voyage-content) is available to voyage
-content. The next player-facing ship capability is the Sky Orb's cockpit Item Use callback.
+The accepted private managed chapter reaches the [first ship visit](#first-nazca-ship-visit-and-ordinary-return)
+and supplies [prepared sprite 253](#prepared-nazca-ship-for-voyage-content).
+The [cockpit candidate](#sky-orb-cockpit-use-and-map59-handoff) plays the departure up to
+its original warp request. The transfer to Map59 is blocked at destination admission.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1156,8 +1157,7 @@ catalog supplied the member names and other reached lines. The candidate totals 
 bytes, including a 103,399,664-byte world and a 282,876-byte catalog. Net growth
 over the victory candidate is 105,898 bytes.
 
-**Planned** chapter content includes cockpit Item Use (`cs_5FB6A`), ship chest
-Search, the voyage and crash scenes, the F999 setup, the later Map55 calls
+**Planned** chapter content includes ship chest Search, the crash scenes, the F999 setup, the later Map55 calls
 (`cs_5E320` and `cs_5E346`), and Dojo. **Unknown** for this visit are the
 remaining crew/state variants in actual play, native presentation, natural
 campaign inheritance and save continuity.
@@ -1209,7 +1209,61 @@ and the shadow left. The shadow was visible only on odd service parity. Transpar
 slot 0 and opaque shadow slot 8 shared a black base word and responded independently to
 the controlled palette change. A scene load of Map75 retained the ship and live bank.
 Ordinary Map55 rebuild released both, then a South step moved the player from (7,7) to
-(7,8). Natural cockpit activation, voyage, shootdown and post-crash return remain planned.
+(7,8). The cockpit candidate below consumes this resource in the two source exteriors.
+
+### Sky Orb cockpit use and Map59 handoff
+
+**Confirmed.** From a local Map37 field start at (8,11) Left, Bowie's ordinary
+`FieldUseItem` dispatches the source callback for his held Sky Orb (113). With F836
+clear, 3373 and Astral's portrait line 3374 resolve through the paired Chinese catalog.
+Both windows close, the caller returns, and an East step reaches (9,11) with the same
+carried party and flags. Use from (9,11) has no effect. An unowned 113 submitted at the
+cockpit fails with `field-stale-item`. The item table retains its F999-clear predicate.
+
+With F836 and F76 held, F999 clear, Peter joined and Zynk still outside the force,
+3375 starts `cs_5FB6A`. All eleven lines 3377–3387 resolve through the same catalog.
+The camera moves to (11,6), Zynk reaches (16,10), and the quake rises from 1 to 3.
+The two rumble requests around CUT_OUT use command 93 with the deck's TimerB $BD in
+the production cue selector. The shrine music request selects 40/$C5. These are
+managed requests and asset selections. Playback was outside this check.
+
+On the first Map75 exterior, logical 128 selects physical 47, sprite 253 at (45,17).
+Its live bank uses the prepared indexed ship. The bank reaches the script target after
+32 services and the ship reaches layer 24. On the return to Map37, the rebuilt setup
+places Astral at (9,12) and Peter at (10,12). The second exterior sets the ship to
+layer 24 and moves it west. Both horizontal scroll registers reach −12 before the
+last 120-service wait. The following ordinary simulation input returns the queued
+Map59 (63,63) Right request on Map75 with `map-entry-position` and an empty
+`Story.Warp`. Neither WarpOut nor WarpLoad has started.
+
+**Confirmed blocker.** `ProgramRunner` passes `sourcePlacement: true` to
+`MapTransfer.Validate`. Its preview calls `MapTransfer.Build`, which always requires
+the position to lie inside a declared area. Map59 has a 64×64 layout and a single
+area (0,0)–(26,37). The same preview subsequently initializes the logical view, whose
+area selection also requires a containing area. In the pinned source,
+`code/common/maps/mapload.asm:LoadMap` scans the area records. At the terminator
+(`@loc_8`) it reloads the first area's bounds and calls `LoadMapArea` at
+`@loc_14`. Its camera clamp preserves the entity's script position. The retained
+failing test requires the actual WarpOut/WarpLoad handoff. The Map59 initializer,
+its five shootdown scenes, F999 aftermath and Dojo remain beyond that test.
+
+From the configured worktree, run
+`python -m sf2tool.remake_battle34_content --departure <ship-resource-candidate> --upstream <pinned-source> --canonical <registered-map-import> --library <prepared-library> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
+Select its `world.json`, `world.zh-CN.json`, `opening-inputs` and `main-scenes.json`
+for the locked Release filter `FullyQualifiedName~NazcaDepartureContentTests`.
+The candidate has 68 maps, 34 encounters and 14 additional programs. Its only new
+native frontier is `ms-map59-initfunction`. The scene retains its final
+`queue-warp` and `end-map-script`. The world is 103,498,436 bytes and the catalog
+284,146 bytes. All 208 other files match the predecessor. Total size is
+449,710,733 bytes, a net increase of 84,892.
+
+The first controlled start requested a black display and failed
+`field-display-not-visible` before Use. Starting from the settled visible cockpit
+resolved that caller error. The first composition pilot omitted the existing Map60
+from the destination set and exposed an extra southern exit frontier. Compiling
+against the mounted maps preserves that source exit. In the corrected candidate,
+two of the three tests pass. The outstanding failure is
+`CockpitDepartureFliesBothExteriorsAndHandsOffTheOriginalMap59Warp`.
 
 ## Resource and observation plan
 
