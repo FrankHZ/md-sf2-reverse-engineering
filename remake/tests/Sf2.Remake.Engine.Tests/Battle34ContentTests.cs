@@ -115,12 +115,12 @@ public sealed class Battle34ContentTests
         Assert.Contains(action.Observations, observation => observation.Kind == "action-committed");
     }
 
-    private static GameSession StartApproach(int id, MapPosition position, byte facing)
+    private static GameSession StartApproach(int id, MapPosition position, byte facing, int[]? flags = null)
     {
         var admitted = Approach.Value;
         var map = admitted.Definition.Exploration!.Maps[new($"map-{id}")];
         var palette = map.BasePalette!;
-        var start = new ExplorationStartInput(map.Map, new("entity-0"), position, facing, 32, ApproachFlags,
+        var start = new ExplorationStartInput(map.Map, new("entity-0"), position, facing, 32, flags ?? ApproachFlags,
             admitted.Start.Party, display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
             textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-31"));
         var outcome = GameSession.Start(admitted.Definition, start);
@@ -129,6 +129,163 @@ public sealed class Battle34ContentTests
         Assert.Null(started.Result.Failure);
         Complete(started.Session);
         return started.Session;
+    }
+
+    private static GameSession EnterSeenBattle(bool completed)
+    {
+        int[] flags = [.. ApproachFlags, 484, .. completed ? new[] { 534 } : []];
+        var session = StartApproach(75, new(48, 16), 2, flags);
+        Accept(session, new Move(ExplorationDirection.West));
+        Complete(session, until: state => state.CanDebugWinBattle);
+        Assert.Equal("battle-34", session.Current.Battle.Definition.Encounter);
+        return session;
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_DISPLAY_CATALOG")]
+    public void NazcaVictoryPresentsTheSkyOrbThenReturnsToTheFirstActiveMemberPosition()
+    {
+        var session = EnterSeenBattle(completed: false);
+        var entry = session.Current;
+        var first = entry.Battle.GetActor(Player);
+        var anchor = new FieldReturnAnchor(new("map-55"), first.Position!, first.Facing);
+        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(
+            PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG")), session.Definition);
+        Assert.Null(catalog.Error);
+        Assert.Contains(434, entry.Story.Flags);
+        Assert.Contains(484, entry.Story.Flags);
+        Assert.Contains(76, entry.Story.Flags);
+        Assert.DoesNotContain(999, entry.Story.Flags);
+        Accept(session, new DebugWinBattle());
+        Assert.Equal(anchor, session.Current.Story.OutcomeReturn);
+        var before = session.Current.Exploration!.Party;
+        Assert.All(before.Actors, actor => Assert.DoesNotContain((ushort)113, actor.SourceLoadout!.Items));
+
+        PlayCameelaAfter(session, catalog.Catalog!);
+        Complete(session, until: state => state.Story.Wait is MandatoryItemWait);
+        var pending = session.Current;
+        var receipt = Assert.IsType<MandatoryItemWait>(pending.Story.Wait);
+        Assert.Equal(MandatoryItemPhase.Result, receipt.Phase);
+        Assert.True(receipt.Received);
+        Assert.Equal(Player, receipt.Member);
+        Assert.Equal(new StoryItemReceipt(0, 113), pending.Story.ItemReceipt);
+        var item = session.Definition.FieldPreparation!.Items[receipt.Item];
+        var name = catalog.Catalog!.ResolveName("name.item", item.ItemId, item.Name);
+        Assert.Equal("zh-CN", name.EffectiveLocale);
+        Assert.Null(name.Reason);
+        var field = pending.Exploration!;
+        Assert.False(field.AllEntities.Single(entity => entity.Sprite == 172).Visible);
+        Assert.Single(field.Party.Actors.Single(actor => actor.Actor == Player).SourceLoadout!.Items,
+            word => word == 113);
+        Assert.NotEqual(anchor.Position, field.PlayerEntity.Position);
+        Assert.Equal(anchor, pending.Story.OutcomeReturn);
+        Assert.Contains(434, pending.Story.Flags);
+        Assert.DoesNotContain(534, pending.Story.Flags);
+        Assert.False(pending.CanWaitAtInput);
+
+        Accept(session, new Acknowledge(receipt.Token));
+        Complete(session);
+        var returned = session.Current.Exploration!;
+        Assert.Equal(anchor, new(returned.Map, returned.PlayerEntity.Position, returned.PlayerEntity.Motion.Facing));
+        Assert.True(returned.PlayerEntity.Visible);
+        Assert.Equal(FullFadeVisibility.BaseRestored, session.Current.Story.Display!.Visibility);
+        Assert.Null(session.Current.Story.Display.Scene);
+        Assert.Null(session.Current.Story.EnteringBattle);
+        // A rebuild applies the source Map55 entry flag 80 in addition to the outcome tail.
+        Assert.Equal(entry.Story.Flags.Where(flag => flag != 434).Union([80, 534]).Order(),
+            session.Current.Story.Flags.Order());
+        Assert.Equal(before.Actors.Select(actor => actor.Actor), returned.Party.Actors.Select(actor => actor.Actor));
+        foreach (var actor in before.Actors)
+        {
+            var expected = actor.SourceLoadout!.Items.ToArray();
+            if (actor.Actor == Player) expected[Array.IndexOf(expected, (ushort)127)] = 113;
+            Assert.Equal(expected, returned.Party.Actors.Single(row => row.Actor == actor.Actor).SourceLoadout!.Items);
+        }
+        Accept(session, new Move(ExplorationDirection.West)); Complete(session);
+        Assert.Equal(new MapPosition(anchor.Position.X - 1, anchor.Position.Y), session.Current.Exploration!.PlayerEntity.Position);
+        Assert.Equal(anchor.Map, session.Current.Exploration.Map);
+        Assert.True(session.Current.CanWaitAtInput);
+    }
+
+    private static void PlayCameelaAfter(GameSession session, DisplayCatalog catalog)
+    {
+        var world = session.Definition.Exploration!;
+        // F76 takes the Zynk lines before both paths resume at text cursor 2932.
+        for (int id = 2911; id <= 2933; id++)
+        {
+            if (id is 2916 or 2917 or 2924)
+            {
+                Complete(session, until: state => state.Story.Wait is ScenePaletteWait { LogicalDone: true });
+                var fade = Assert.IsType<ScenePaletteWait>(session.Current.Story.Wait);
+                Assert.Equal(id == 2924 ? [-1, 0] : new[] { -1, -2 },
+                    Assert.IsType<FadeScenePalette>(fade.Operation).Offsets);
+                Assert.Same(world.Visuals!.Maps[new("map-55")].ScenePalette, session.Current.Story.Display!.Scene!.Resource);
+                Accept(session, new CompletePresentation(fade.Token, PresentationCueKind.ScenePalette));
+            }
+            if (id == 2920) ObserveCameelaDeathSound(session);
+            Complete(session, until: state => state.Story.Wait is FieldTextWait text && text.Text == id);
+            var current = session.Current;
+            var text = Assert.IsType<FieldTextWait>(current.Story.Wait);
+            var display = catalog.Resolve(text, world, reflow: true);
+            Assert.Equal("zh-CN", display.EffectiveLocale);
+            Assert.Null(display.Reason);
+            Assert.Empty(display.NameDiagnostics ?? []);
+            if (id is 2911 or 2916)
+                Assert.Equal(id == 2911 ? 44 : 45,
+                    Assert.IsType<OpenPortraitWindow>(current.Story.PortraitWindow).Portrait);
+            var scene = current.Exploration!;
+            if (id == 2913)
+            {
+                var orb = scene.Entities[new("entity-131")];
+                Assert.True(orb.Visible);
+                Assert.Equal(new MapPosition(7, 10), orb.Position);
+                Assert.Equal(172, orb.Sprite);
+                Assert.Equal(62, scene.Entities[new("entity-130")].Sprite);
+                Assert.Null(current.Story.ItemReceipt);
+            }
+            if (id == 2917) Assert.Equal(180, scene.Entities[new("entity-128")].Sprite);
+        }
+    }
+
+    private static void ObserveCameelaDeathSound(GameSession session)
+    {
+        Complete(session, until: state => state.Exploration!.Entities[new("entity-128")].Actions?.Actions
+            .OfType<EntitySound>().Any() == true);
+        for (int tick = 0; tick < 300; tick++)
+        {
+            var current = session.Current;
+            var sprite = current.Exploration!.AllEntities.FirstOrDefault(entity =>
+                entity.WaitingForSprite && entity.SpriteReady != entity.SpriteRequest);
+            var result = Accept(session, sprite is null ? new AdvanceSimulation(current.Story.Wait?.Token) :
+                new EntitySpriteReady(sprite.Slot, sprite.SpriteRequest));
+            var sound = result.Observations.FirstOrDefault(row => row.Kind == "entity-sound");
+            if (sound is null) continue;
+            Assert.Equal("116", sound.Detail);
+            var audio = session.Definition.Exploration!.Visuals!.Audio;
+            var cue = ExplorationAudio.SelectCue(audio, 116, audio[current.Story.Music!.Cue].TimerB);
+            Assert.Equal((116, 0xBD), (audio[cue].Command, audio[cue].TimerB));
+            return;
+        }
+        Assert.Fail("Cameela's entity action did not deliver its battlefield death sound.");
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void NazcaVictoryWithCompletionHeldReturnsWithoutAnotherAward()
+    {
+        var session = EnterSeenBattle(completed: true);
+        var player = session.Current.Battle.GetActor(Player);
+        Accept(session, new DebugWinBattle());
+        Complete(session);
+        Assert.Contains(534, session.Current.Story.Flags);
+        Assert.DoesNotContain(434, session.Current.Story.Flags);
+        Assert.Null(session.Current.Story.ItemReceipt);
+        var field = session.Current.Exploration!;
+        Assert.Equal(new MapId("map-55"), field.Map);
+        Assert.Equal(player.Position, field.PlayerEntity.Position);
+        Assert.All(field.Party.Actors, actor => Assert.DoesNotContain((ushort)113, actor.SourceLoadout!.Items));
     }
 
     [PrivateInputFact("SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE", "SF2_PRIVATE_BATTLE01_TERRAIN",
