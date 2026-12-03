@@ -183,6 +183,7 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
         33: ("INSIDE_MOUN", dict(allies=12, enemies=16, aiRegions=1, aiPoints=1)),
         34: ("VERSUS_CAMEELA", dict(allies=12, enemies=17, aiRegions=6, aiPoints=1)),
         35: ("TO_ROFT", dict(allies=12, enemies=18, aiRegions=4, aiPoints=1)),
+        36: ("VERSUS_PRISM_FLOWERS", dict(allies=12, enemies=20, aiRegions=3, aiPoints=1)),
     }[battle]
     _require(donor["encounter"] == f"battle-{battle - 1}" and "fieldDeath" in donor,
              "accepted predecessor scene donor")
