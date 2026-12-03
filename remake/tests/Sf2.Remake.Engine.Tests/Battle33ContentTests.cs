@@ -21,6 +21,166 @@ public sealed class Battle33ContentTests
     private static readonly Lazy<ExplorationReadAccepted> Selected = new(ReadSelected);
     private static readonly int[] ArrivalFlags = [..Battle32ContentTests.Flags, 532];
 
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void TownSecondEntranceAndBottomExitReturnOrdinaryFieldControl()
+    {
+        var session = Field(74, new(5,25), ArrivalFlags, 2);
+        Complete(session);
+        Assert.DoesNotContain(433, session.Current.Story.Flags);
+        Accept(session, new Move(ExplorationDirection.West)); Complete(session);
+        Assert.Equal(new MapId("map-31"), session.Current.Exploration!.Map);
+        Assert.Equal(new MapPosition(30,37), session.Current.Exploration.PlayerEntity.Position);
+        Assert.Equal((byte)1, session.Current.Exploration.PlayerEntity.Motion.Facing);
+        Accept(session, new Move(ExplorationDirection.South)); Complete(session);
+        Assert.Equal(new MapId("map-74"), session.Current.Exploration!.Map);
+        Assert.Equal(new MapPosition(5,25), session.Current.Exploration.PlayerEntity.Position);
+        Assert.Equal((byte)3, session.Current.Exploration.PlayerEntity.Motion.Facing);
+        Accept(session, new Move(ExplorationDirection.East)); Complete(session);
+        Assert.Equal(new MapPosition(6,25), session.Current.Exploration!.PlayerEntity.Position);
+        Assert.True(session.Current.CanWaitAtInput);
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_DISPLAY_CATALOG")]
+    public void TownGyanRecruitmentRestoresPopulationAndZynkFollowsWithoutJoining()
+    {
+        int[] members = [0,1,2,3,4,5,6,7,9,10,22];
+        int[] flags = [..ArrivalFlags.Where(flag => flag >= 62 && flag != 82),
+            ..members, ..members.Select(member => member + 32), 67,74,533,833];
+        var session = Field(39, new(17,7), flags, 0); Complete(session);
+        Assert.DoesNotContain(830, session.Current.Story.Flags);
+        Assert.DoesNotContain(24, session.Current.Story.Flags);
+        Accept(session, new Move(ExplorationDirection.East));
+        Complete(session, until: current => current.Story.Wait is FieldTextWait { Text: 446 });
+        var wait = Assert.IsType<FieldTextWait>(session.Current.Story.Wait);
+        Assert.Contains(wait.DisplayNames!, name => name.Member == 24 && name.ClassId == 15);
+        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(
+            PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG")), session.Definition);
+        Assert.Null(catalog.Error);
+        var display = catalog.Catalog!.Resolve(wait, session.Definition.Exploration!, reflow: true);
+        Assert.Equal("zh-CN", display.EffectiveLocale); Assert.Null(display.Reason);
+        Complete(session);
+        Assert.Contains(24, session.Current.Story.Flags); Assert.Contains(56, session.Current.Story.Flags);
+        Assert.Contains(830, session.Current.Story.Flags);
+        Assert.Equal(12, MapPartyMembership.Rebuild(session.Current.Story.Flags,
+            session.Definition.Exploration!.PartyFlags!).Active.Count);
+        var joinedFlags = session.Current.Story.Flags.ToArray();
+        var joinedParty = session.Current.Exploration!.Party;
+        var surface = Field(31, new(30,37), joinedFlags, party: joinedParty); Complete(surface);
+        Assert.Equal("ms-map31-flag830", surface.Current.Exploration!.Definition.Body.Setup!.Value);
+        Assert.Contains(surface.Current.Exploration.AllEntities, entity => entity.Entity == new EntityRef("entity-136"));
+        Accept(surface, new Move(ExplorationDirection.North)); Complete(surface);
+        Assert.Equal(new MapPosition(30,36), surface.Current.Exploration!.PlayerEntity.Position);
+
+        // Legal local return consumes the resulting flags/party through the real map init.
+        var zynk = Field(39, new(4,13), joinedFlags, 1, joinedParty); Complete(zynk);
+        Assert.Equal(new MapPosition(4,12), zynk.Current.Exploration!.Entities[new("entity-26")].Position);
+        Accept(zynk, new Interact(new("entity-26"))); Complete(zynk);
+        Assert.Contains(76, zynk.Current.Story.Flags); Assert.Contains(836, zynk.Current.Story.Flags);
+        Assert.DoesNotContain(26, zynk.Current.Story.Flags); Assert.DoesNotContain(58, zynk.Current.Story.Flags);
+        Assert.NotNull(zynk.Current.Exploration!.Entities[new("entity-26")].Follower);
+        Accept(zynk, new Move(ExplorationDirection.South)); Complete(zynk);
+        Assert.Equal(new MapPosition(4,14), zynk.Current.Exploration!.PlayerEntity.Position);
+        Assert.True(zynk.Current.CanWaitAtInput);
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void TownRestoredShopsOfferTheirRealStockAndPurchaseReturnsControl()
+    {
+        int[] flags = [..ArrivalFlags,22,54,533,833,830];
+        foreach (var (entity, x, y, stock) in new[] {
+            (129,27,16,new byte[] {63,64,78,79,38,39,49,50,91,92,28,29}),
+            (138,26,16,new byte[] {0,1,2,3,5,4}) })
+        {
+            var initial = Selected.Value.Start.Party;
+            var session = Field(31, new(x,y), flags, 1, initial.WithResources(initial.Actors, 100));
+            Complete(session);
+            Accept(session, new Interact(new($"entity-{entity}")));
+            Complete(session, until: current => current.Story.Wait is ShopWait);
+            var shop = ShopServiceTests.Wait(session);
+            Assert.Equal(stock, shop.Definition.Stock);
+            if (entity == 138)
+            {
+                var gold = session.Current.Exploration!.Party.Gold!.Value;
+                var before = FieldInventory.Loadout(session.QueryPartyDetails()!.Members
+                    .Single(row => row.Carried.Actor == new ActorRef("ally-0"))).Items.ToArray();
+                ShopServiceTests.Buy(session, 0, new("ally-0"));
+                var price = ShopServiceTests.Wait(session).Offer!.Price;
+                ShopServiceTests.Pay(session);
+                Assert.Equal(gold - price, session.Current.Exploration!.Party.Gold);
+                var after = FieldInventory.Loadout(session.QueryPartyDetails()!.Members
+                    .Single(row => row.Carried.Actor == new ActorRef("ally-0"))).Items;
+                Assert.Equal(before.Count(item => item == 0) + 1, after.Count(item => item == 0));
+                ShopServiceTests.Continue(session);
+            }
+            for (int i=0; i<4 && session.Current.Story.Wait is ShopWait menu; i++)
+                Accept(session, new BackShop(menu.Token));
+            Complete(session);
+            Accept(session, new Move(ExplorationDirection.South)); Complete(session);
+            Assert.Equal(new MapPosition(x,y+1), session.Current.Exploration!.PlayerEntity.Position);
+            Assert.True(session.Current.CanWaitAtInput);
+        }
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void TownPainterPictureAndIndependentArmSearchReturnControl()
+    {
+        int[] flags = [..ArrivalFlags,22,54,67,74,533,833,830];
+        var painter = Field(31, new(29,7), flags, 1); Complete(painter);
+        Accept(painter, new Interact(new("entity-136")));
+        Complete(painter, until: current => current.Story.Wait is ChoiceWait);
+        var choice = Assert.IsType<ChoiceWait>(painter.Current.Story.Wait);
+        Accept(painter, new ChoiceHeldInput(choice.Token, false));
+        Accept(painter, new AdvanceSimulation(choice.Token, 5));
+        Accept(painter, new ChooseDialogue(choice.Token, true)); Complete(painter);
+        Assert.Contains(832, painter.Current.Story.Flags);
+        Assert.True(painter.Current.CanWaitAtInput);
+        var picture = Field(31, new(29,6), painter.Current.Story.Flags.ToArray(), 1,
+            painter.Current.Exploration!.Party); Complete(picture);
+        Accept(picture, new Search(true));
+        Complete(picture, until: current => current.Story.Wait is TickWait);
+        var portrait = Assert.IsType<OpenPortraitWindow>(picture.Current.Story.PortraitWindow);
+        Assert.Equal(52, portrait.Portrait); Assert.Equal(128, portrait.Flags);
+        Complete(picture);
+        Accept(picture, new Move(ExplorationDirection.South)); Complete(picture);
+        Assert.Equal(new MapPosition(29,7), picture.Current.Exploration!.PlayerEntity.Position);
+
+        var arm = Field(31, new(5,3), flags, 1); Complete(arm);
+        Assert.DoesNotContain(832, arm.Current.Story.Flags);
+        Assert.DoesNotContain(834, arm.Current.Story.Flags);
+        Accept(arm, new Move(ExplorationDirection.North)); Complete(arm);
+        Assert.Contains(834, arm.Current.Story.Flags); Assert.DoesNotContain(835, arm.Current.Story.Flags);
+        Assert.Equal(new MapPosition(8,3), arm.Current.Exploration!.Entities[new("entity-137")].Position);
+        // Keep this live visit: re-entering the town runs its ordinary reveal reset.
+        var search = arm;
+        Accept(search, new Move(ExplorationDirection.South)); Complete(search);
+        Accept(search, new Move(ExplorationDirection.East)); Complete(search);
+        Accept(search, new Move(ExplorationDirection.East)); Complete(search);
+        Assert.Equal(new MapPosition(7,3), search.Current.Exploration!.PlayerEntity.Position);
+        Accept(search, new Search(true));
+        Complete(search, until: current => current.Story.Wait is ChoiceWait);
+        choice = Assert.IsType<ChoiceWait>(search.Current.Story.Wait);
+        Accept(search, new ChoiceHeldInput(choice.Token, false));
+        Accept(search, new AdvanceSimulation(choice.Token, 5));
+        Accept(search, new ChooseDialogue(choice.Token, true));
+        Complete(search, until: current => current.Story.Wait is FieldTextWait { Text: 213 });
+        Assert.Equal((byte)117, search.Current.Story.ItemReceipt!.Item);
+        Assert.DoesNotContain(835, search.Current.Story.Flags);
+        Complete(search); Assert.Contains(835, search.Current.Story.Flags);
+        Assert.Contains(search.Current.Exploration!.Party.Actors,
+            actor => actor.SourceLoadout?.Items.Contains((ushort)117) == true);
+        Accept(search, new Move(ExplorationDirection.West)); Complete(search);
+        Assert.Equal(new MapPosition(6,3), search.Current.Exploration!.PlayerEntity.Position);
+        Assert.True(search.Current.CanWaitAtInput);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

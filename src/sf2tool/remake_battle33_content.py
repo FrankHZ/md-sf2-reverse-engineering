@@ -226,12 +226,15 @@ def mount_scene(library, donor, placement, transport, compiler, pin):
 
 
 def include_names(catalog, authority, enemies):
-    """Preserve inherited names and include Moun enemy and Frayja join operands."""
+    """Preserve inherited names and include Moun enemy and recruitment operands."""
     names = _jsonl(authority, lambda row: (row["namespace"], row["index"]))
     current = {(row["namespace"], row["index"]) for row in catalog["names"]}
-    # The ordinary join window binds Frayja's starting VICR class as well as his name.
+    # Ordinary join windows bind the starting class as well as the member name.
     _require(names[("name.class", 19)]["source"] == "VICR", "Frayja class name authority")
-    for key in [("name.enemy", index) for index in sorted(enemies)] + [("name.class", 19)]:
+    _require(names[("name.class", 15)]["source"] == "GLDT", "Gyan class name authority")
+    for key in [("name.enemy", index) for index in sorted(enemies)] + [
+        ("name.class", 19), ("name.class", 15)
+    ]:
         if key not in current:
             target = names[key]["translation"]
             _require(isinstance(target, str) and 0 < len(target.strip()) <= 128,

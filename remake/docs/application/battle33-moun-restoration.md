@@ -977,6 +977,51 @@ evidence accepts this name dependency without another native run or a skip inves
 the initiating skip input remains Unknown, and the other remaining exploration cases retain
 their existing acceptance boundary.
 
+### Second entrance and restored-town managed consumers
+
+**Confirmed (managed, controlled local starts):** the four `Battle33ContentTests.Town*`
+behaviors consume the admitted Moun world through `OpeningNewGameReader` and real
+`GameSession` commands. They reuse the accepted first entrance, battle/after, church,
+staircase and persistence evidence rather than replaying those outcomes. Independent
+local starts are explicit; they do not claim one naturally inherited campaign route.
+
+| Actual composition | Checked result and next input |
+| --- | --- |
+| Second entrance | F433 clear; from Map74 `(5,25)` ordinary West enters the `(4,25)` door and arrives at Map31 `(30,37)` Up. South reaches the bottom exit, returning to Map74 `(5,25)` Down; East continues to `(6,25)`. |
+| Gyan and population | From Map39 `(17,7)`, East enters the actual zone with F830 clear and eleven active members. Actual text446 binds member24/class15 and resolves its span in zh-CN without fallback. The scene produces joined24, active56 and830. A legal subsequent surface initialization with those actual flags/party selects the restored population, including painter136, and accepts North. |
+| Zynk | A local Map39 return uses the resulting flags/party and real init, placing26 at `(4,12)`. Ordinary interaction from `(4,13)` sets76/836 and installs following, without joined26/active58; South resumes exploration. |
+| Shops | Restored Map31 entity129 and138 open the actual weapon12/item27 stock lists. A controlled100-gold party buys one item0 through the ordinary shop offer/payment commands; gold and inventory change by the offer. Both services exit and accept the next South step. |
+| Painter and Picture | The real entity136 conversation accepts Yes, sets832 and returns control. A local view of the resulting town uses ordinary Search at the picture, opens portrait52/flags128, closes it and accepts South. |
+| Arm | An independent restored-town start without832/834/835 walks North from `(5,3)` to reveal137 and set834. In the same visit, South/East/East reaches `(7,3)`; menu Search and Yes award117, with835 still clear at receipt213 and set only after completion. West then resumes exploration. |
+
+The ordinary join text also needs Gyan's starting GLDT name. `include_names`, called by
+the real B33 composer, now selects the registered unique `name.class/15` authority entry
+as well as VICR19. Calling that function on the retained #2646 catalog and writing with
+the existing encoder produces one independent paired catalog: 278,649→278,703 bytes,
+224→225 names, only class15 added. Structural comparison preserves VICR, every inherited
+row, package/source identity and original input bytes. The actual Gyan wait carries its
+own display-name binding into `DisplayCatalogReader` / `DisplayCatalog.Resolve(wait, world,
+reflow: true)`; no synthetic span or binding substitutes for it.
+
+Reproduce using registered private inputs pointing to the admitted Moun pair, with
+`SF2_DISPLAY_CATALOG` selecting that fresh catalog. Restore the existing engine test
+project in locked mode to task-local artifacts, then run the filter
+`FullyQualifiedName~Battle33ContentTests.Town`. The bounded observation used fifteen
+existing offline archives (37,127,159 bytes), current Release product/test assemblies and
+no SDK installation or download. Each failing node was rechecked independently: Gyan
+passed in the initial four-node run, entrance/shops in the three-node correction, and
+painter/Picture/Arm in its final one-node check. No already-passed chapter suite was rerun.
+
+Retained failures are the initial offline source-mapping rejection, invalid local starts
+`Map74(4,24)` / `Map31(4,2)`, a zero-gold purchase fixture, and the Arm fixture's intervening
+map reload. The latter correctly invokes the existing834 reset while835 is clear; the
+final check preserves the visit and walks normally instead. No runtime rule was weakened.
+All owned process families ended with clean Job0; the largest observed family peak was
+1,316,163,584 bytes. The task held about 245 MB including its feed, 176.9 MB extracted cache
+and 30.7 MB build output. Original candidates, #2646 catalog and native caches remain
+unchanged. These results do not establish native town rendering, physical input, battle,
+save/cold, natural full travel or formal package selection.
+
 ### Caller and process safeguards inherited from Battle32
 
 Review the task caller against current APIs before its focused launch: published real view
