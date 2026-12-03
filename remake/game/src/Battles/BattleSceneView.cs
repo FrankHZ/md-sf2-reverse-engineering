@@ -174,7 +174,7 @@ internal sealed partial class BattleSceneView : Control
             if (_debuff.Active && state.Phase is BattleScenePhase.Reward or BattleScenePhase.End) _debuff.Reset();
             var preparedResources = state.AttackAnimationSelector switch
             {
-                12 when state.IsFlameBreath => KiwiBreathEffect.Resources,
+                12 or 44 when state.IsFlameBreath => KiwiBreathEffect.Resources,
                 76 when state.IsMonsterBreath => KiwiBreathEffect.Resources,
                 22 or 54 => AquaEffect.ResourcesFor(state.AttackSpell!.Spell.Level),
                 1 => AttackSpellView.BlazeResources,
@@ -294,7 +294,7 @@ internal sealed partial class BattleSceneView : Control
                     if (_preparedAttackSpell)
                     {
                         _attackSpellStart = _frames.Take(Math.Max(0, animation.Trigger - 1 - skippedFrames)).Sum(frame => frame.Ticks) / 60.0;
-                        _attackSpell.PrepareAttackSpell(state, Frames(preparedResources!), target.IsAlly, _settings.ReducedFlash);
+                        _attackSpell.PrepareAttackSpell(state, Frames(preparedResources!), target.IsAlly, _settings.ReducedFlash, _enemyVisual?.Sprite);
                     }
                     BeginSummon(state, _frames.Take(Math.Max(0, animation.Trigger - 1 - skippedFrames)).Sum(frame => frame.Ticks) / 60.0);
                     if (PreparedDesoul(state))
@@ -568,7 +568,7 @@ internal sealed partial class BattleSceneView : Control
                 _blastSoundPlayed = true;
                 _audio?.PlayBattleEffect(114);
             }
-            if (!_castSoundPlayed && state.AttackAnimationSelector is not (12 or 22 or 54 or 76) && _elapsed >= _attackSpellStart)
+            if (!_castSoundPlayed && state.AttackAnimationSelector is not (12 or 22 or 44 or 54 or 76) && _elapsed >= _attackSpellStart)
             {
                 _castSoundPlayed = true;
                 _audio?.PlayBattleEffect(77);

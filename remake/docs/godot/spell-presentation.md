@@ -75,7 +75,7 @@ selector `NONE`; battle actions can override the table (e.g., `PRISM_LASER`).
 ## Graphics variants
 
 Prepared `BLAZE 1–4`, `FREEZE 1–4`, `BOLT 1–4`, `BLAST 1–4`, `DESOUL 1–2`, `DETOX 1–4`, `DEBUFF`,
-`DAO`, `APOLLO`, `NEPTUN`, `ATLAS`, `AQUA 1–2`, `KIWI 1–4`, and allied/enemy `HEALING_FAIRY` raster
+`DAO`, `APOLLO`, `NEPTUN`, `ATLAS`, `AQUA 1–2`, `FLAME 1–2`, `KIWI 1–4`, and allied/enemy `HEALING_FAIRY` raster
 groups select a **complete** optional 4× HD frame group atomically at the Original draw extents.
 Any missing HD member falls back wholly to that group's Original art; partial Original groups fail
 explicitly at admission/presentation; an absent optional group retains the explicit modern/legacy
@@ -135,7 +135,9 @@ All **89 retail rank records across 44 families** (static table completeness ≠
 | --- | --- | --- | --- |
 | SPOIT 1 | ABSORB v1 | **Original mechanism bound** for Misty Knuckles 30, Indra Staff 92, Supply Staff 96, Demon Rod 101 Item Use (warp 89 + 4 red pulses, Item gesture, MP drain/capped gain). | [ABSORB playback](#absorb-family-playback-2309) · [#2268](../domain/equipment-use-repair-design.md#whole-game-equipment-agreement-2268). No learned/enemy admission; natural custody **Unknown**. |
 | HEALIN 1–3 | HEALING_FAIRY v1–v3 in table, NONE for consumable Use | **Original assets bound** for private Herb/Seed/Drop item gesture (no fairy) and Holy Lance equipment Use (selector 4, Item gesture + light fairy). | [Medical Herb scenes](battle-scenes.md#medical-herb-scenes) · [Equipment recovery](#equipment-recovery-playback-2291). |
-| FLAME 1–3 | FLAME_BREATH v1–v3 | **Unavailable** for enemy spell rows (Kiwi's converted Attack uses separate rules/assets). | [#1818] first enemy caller & [#1369] rule admission. |
+| FLAME 1 | FLAME_BREATH v1 (12) | **Original assets bound** for the learned enemy cast. Controlled native Battle27 verified the Wyvern breath message, animation, reaction and return to Movement. | [Battle27 acceptance](../application/battle27-tristan-approach.md) |
+| FLAME 2 | FLAME_BREATH v2 (44) | The managed enemy turn carries selector 44. The compiled adapter binds the six breath frames and cue 92. | [Learned enemy breath](#learned-enemy-flame-breath). Native Hell Hound playback **Unknown**. |
+| FLAME 3 | FLAME_BREATH v3 (76) | **Unavailable** for learned enemy casts. | [#1369] |
 | SNOW 1–3 | SNOW_BREATH v2–v4 | **Unavailable** for enemy spell rows (FREEZE is a separate Magic path). | [#1818] & [#1369]. |
 | DEMON 1–2 | DEMON_BREATH v1–v2 | **Unavailable** for enemy spell rows. | [#1818] & [#1369]. |
 | POWER 1, GUARD 1, SPEED 1, IDATEN 1, HEALTH 1, HANNY 1, BRAVE 1 | NONE for each | **Modern delivery** in Field/Caravan (outside battle close-up). Ordinary Water/Milk/Chicken Use remain **Unknown** with rule tests. | [Permanent growth items](../domain/permanent-growth-items-design.md) · [#1818]. |
@@ -166,7 +168,7 @@ shared enemy AURA recovery-cursor seam.
 
 - **Accepted modern choices:** EGRESS/Angel Wing, authored AURA, and authored Prism Laser keep their
   modern presentation; original art/mechanism bindings never claim hardware timing or human approval.
-- **Future admission:** Enemy `FLAME`/`SNOW`/`DEMON`, `B_ROCK`, `THUNDR` (Holy Thunder), `SHINE`,
+- **Future admission:** Enemy `FLAME 3`/`SNOW`/`DEMON`, `B_ROCK`, `THUNDR` (Holy Thunder), `SHINE`,
   `ODDEYE`, and private `PRISM_LASER` remain unavailable under [#1818], [#1369], or [#1370]; each
   campaign/rule owner must include a bounded presentation slice at first caller admission.
 - **Evidence limits:** `G_TEAR 1` has no known retail caller; natural learning/acquisition/reach and
@@ -347,6 +349,17 @@ distinct rank-2 VDP `$EEE`-masked palette) for `Kraken Head 87` (Battle16) and `
 (Battle23; `Willard 90` has no spell). Plays deterministic 9-tick emissions over a 228-tick hold
 draining within `307/60 s` with cue `104` (PSG tone3, no generic cast `77`); Reduced Flash suppresses
 rapid flipping.
+
+#### Learned enemy FLAME breath
+
+The learned cast displays the localized breath message and plays the actor's casting sequence.
+Selectors 12 and 44 use the six `kiwi-flame` frames. On the left, the source selects the mouth by
+battle sprite. Hell Hound uses Cerberus body 14 and starts at (82,108) in the adapter's scene
+coordinates. Wyvern uses body 26 and starts at (80,88). Variation 2 uses the existing four-tick
+emission cadence, cue 92 and a 327/60 s modern playback window. An incomplete Original group raises
+the existing binding error. An absent group retains the ordinary attack-spell placeholder.
+The managed rank-2 action and adapter build are verified. Native pixels, sound and hardware timing
+are **Unknown**. [Battle37 scope and reproduction](../application/battle37-red-baron.md)
 
 #### Kiwi converted Attack playback #2316
 
