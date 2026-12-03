@@ -959,9 +959,10 @@ exposed by the protocol.
 
 **Unknown / not accepted as ordinary unskipped progression:** observation-02 also exposed
 an active `EntrySkip`, despite the caller sending only South and zero story confirmations.
-The skip's initiating input was not captured. Its display/name evidence stands, but the
-ordinary unskipped continuation requirement remains unverified; do not silently count this
-as that acceptance. No renderer, reader, input interface or fallback rule was changed to
+The skip's initiating input was not captured. This run does not prove ordinary unskipped
+continuation. Main-gate accepts this name repair using its actual text446 span/name evidence
+together with the accepted #2640 ordinary before-to-control handoff evidence; the repair
+changes no progression contract. No renderer, reader, input interface or fallback rule was changed to
 hide this boundary. The retained first observation reached control but failed a caller's
 extra150ms persistence requirement; the second uses successive real same-wait observations
 instead of imposing a wall-clock duration on the window. Both original receipts remain.
@@ -971,9 +972,10 @@ The two focused launches lasted14.903s and14.784s. Observation-02's native Job p
 roots were deliberately stopped at their observation boundary, with forced exit1 and
 clean Job0/closed handles, not natural Quit success. Old catalog/authority, start bytes,
 deployed DLLs, tracked sidecars and live import cache were preserved. No import, SDK build,
-battle round, save/cold chain or formal package selection was performed. Further ordinary
-input acceptance needs the initiating skip input identified or an unskipped short run;
-the other remaining exploration cases retain their existing acceptance boundary.
+battle round, save/cold chain or formal package selection was performed. The combined
+evidence accepts this name dependency without another native run or a skip investigation;
+the initiating skip input remains Unknown, and the other remaining exploration cases retain
+their existing acceptance boundary.
 
 ### Caller and process safeguards inherited from Battle32
 
