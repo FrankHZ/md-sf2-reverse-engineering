@@ -331,7 +331,9 @@ def scene_entities(compiler, relative: str, symbol: str) -> dict[str, Any]:
         "op": "scene-entities",
         "position": {"x": x, "y": y},
         "facing": facing,
-        "population": compiler.population(),
+        "population": compiler.population(overworld=(relative, symbol) == (
+            "disasm/data/battles/entries/battle35/cs_beforebattle.asm", "ce_4D832"
+        )),
         "entities": entities,
     }
 

@@ -70,13 +70,6 @@ def compile_maps(
         )
         if row["opcode"] == "dc.b"
     }
-    caravan_rows = []
-    for row in compiler.source_operations(
-        "disasm/data/scripting/entity/followers.asm", "table_OverworldFollowers"
-    ):
-        if row["opcode"] == "follower":
-            flag, character, sprite, _ = map(compiler.number, _tokens(row["operandText"]))
-            caravan_rows.append({"flag": flag, "character": character, "sprite": sprite})
     maps = []
     for selected in only_maps or selection["maps"]:
         row = map_rows[selected]
@@ -210,7 +203,8 @@ def compile_maps(
             switched_events.append(event)
         events = switched_events
         population = (
-            compiler.population() if route is None and "outcomeEgressMap" in selection else None
+            compiler.population(overworld=selected in overworld)
+            if route is None and "outcomeEgressMap" in selection else None
         )
         layout_events = None
         full_setup = selected in selection.get("eventMaps", [])
@@ -260,11 +254,9 @@ def compile_maps(
                     if source_record["kind"] == "sequenced"
                     else action_stream(compiler, args[4])
                 )
-            population = compiler.population()
+            population = compiler.population(overworld=selected in overworld)
             if selected in (compiler.equates["MAP_TACTICAL_BASE"], 37):
                 population["followers"] = []
-        if population is not None and selected in overworld:
-            population["followers"] = caravan_rows + population["followers"]
         if full_setup and setup is not None:
             if selected in selection.get("itemEventMaps", []):
                 events.extend(item_events(compiler, folder, setup, resources))
