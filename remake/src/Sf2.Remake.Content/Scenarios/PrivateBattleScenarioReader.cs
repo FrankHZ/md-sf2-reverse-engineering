@@ -125,6 +125,8 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             30 => [new(30, 143, 123, 27)],
             25 => [new(25, 133, 0, 22), new(25, 142, 0, 23)],
             24 => [new(24, 135, 17, 9), new(24, 133, 0, 20), new(24, 140, 0, 21)],
+            // Campaign entry carries drop custody. The standalone Battle35 start leaves it unknown.
+            35 when campaign => [new(35, 133, 40, 13)],
             _ => [],
         };
         var battle = new BattleDefinition(encounterId, new("map" + encounter.Area.MapId.ToString(CultureInfo.InvariantCulture)),
