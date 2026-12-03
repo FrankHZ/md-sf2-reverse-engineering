@@ -20,8 +20,9 @@ public sealed class PrismLaserDefinition
                 (d.Faction == BattleFaction.Ally ? binding.Slot < 30 : binding.Slot is >= 128 and <= 159) &&
                 d.Definition.MaxHp is > 0 and < 32768 &&
                 (binding.Direction is null ? d.AiStrategy?.Value != "prism-laser" :
-                    binding.Direction <= 3 && d.Faction == BattleFaction.Enemy && d.Control == BattleControl.Automatic &&
-                    d.AiStrategy?.Value == "prism-laser" && d.Initialization is null)) &&
+                    binding.Direction <= 3 && d.AiStrategy?.Value == "prism-laser" && PrismLaserDecision.AdmitsDeployment(d))) &&
+            (battle.Initialization is null || battle.Initialization.SourceCombatants.All(row =>
+                Combatants.TryGetValue(row.Value, out var binding) && binding.Slot == row.Key)) &&
             (battle.LeaderCleanup is null || battle.LeaderCleanup.Enemies.All(a =>
                 Combatants[a].Slot == battle.LeaderCleanup.EnemySlots[a]));
         if (!valid) throw new BattleRuleException("prism-definition", "encounter.prismLaser", true);
@@ -34,11 +35,13 @@ public sealed record PrismLaserShot(MapPosition Origin, byte Direction, ActorRef
 internal sealed class PrismLaserDecision : IBattleDecisionRule
 {
     public string Identity => "sf2-prism-laser";
+    internal static bool AdmitsDeployment(BattleDeploymentDefinition deployment) =>
+        deployment.Faction == BattleFaction.Enemy && deployment.Control == BattleControl.Automatic &&
+        deployment.Initialization is null or { EnemyBaseAiWord: not null, SpawnMode: 0, PrimaryRegion: 15, SecondaryRegion: 15, AiCommandset: < 15 };
+
     public void RequireDeployment(BattleDeploymentDefinition deployment)
     {
-        // Selected authored binding declares ordinary enemy control and unconditional 15/15.
-        // Non15 activation/standby, swarm and special control remain closed.
-        if (deployment.Faction != BattleFaction.Enemy || deployment.Control != BattleControl.Automatic || deployment.Initialization is not null)
+        if (!AdmitsDeployment(deployment))
             throw new BattleRuleException("prism-control", "placements.initialization", true);
     }
     public void RequireStart(BattleDeploymentDefinition deployment, BattleActorStartInput input) { }
@@ -53,6 +56,7 @@ internal sealed class PrismLaserDecision : IBattleDecisionRule
 
 internal sealed class PrismLaser : IBattleActionRule
 {
+    private const ushort Neutral = 1 << 3;
     public string Identity => "sf2-prism-laser";
     public BattleActionKind Kind => BattleActionKind.PrismLaser;
     public IReadOnlyList<BattleActionOffer> QueryActions(EngineBattleState battle, ActorRef actor) => [];
@@ -79,11 +83,23 @@ internal sealed class PrismLaser : IBattleActionRule
         if (!binding.Combatants.TryGetValue(actor, out var source) || source.Direction is null || flower.IsAlly ||
             flower.Control != BattleControl.Automatic || flower.Hp == 0 || (flower.Status & ~MuddleRules.CounterMask) != 0 ||
             flower.Position is not { X: > 0 and < 47, Y: > 0 and < 47 } ||
-            flower.ActivationWord is not { } word || (word & ~1) != 0 ||
+            !AdmitsActivation(flower, occupant: false) ||
             battle.StartPolicy is { AllyAutoBattle: true } or { OpponentControl: true })
             throw new BattleRuleException("prism-actor-state", "actor", true);
         return flower;
     }
+
+    private static bool AdmitsActivation(BattleActorState unit, bool occupant)
+    {
+        if (unit.ActivationWord is not { } word) return false;
+        var enemyBase = unit.IsAlly ? null : unit.Deployment.Initialization?.EnemyBaseAiWord;
+        int priority = enemyBase.GetValueOrDefault() & 0xF000;
+        int activeWord = occupant ? word & ~Neutral : word;
+        // Region activation ORs 1 (primary) or 3 (secondary) into an enemy's priority word.
+        return activeWord == priority || activeWord == (priority | 1) ||
+            occupant && enemyBase.HasValue && activeWord == (priority | 3);
+    }
+
     internal static IReadOnlyList<BattleActorState> Targets(EngineBattleState battle, ActorRef actor, bool alliesOnly)
     {
         var flower = RequireActor(battle, actor);
@@ -92,9 +108,10 @@ internal sealed class PrismLaser : IBattleActionRule
         foreach (var unit in battle.Actors)
         {
             if (unit.Hp == 0 || unit.Position is not { X: >= 0 and < 48, Y: >= 0 and < 48 } position) continue;
-            if (unit.Hp > unit.MaxHp || unit.MaxHp >= 32768 || (unit.Status & ~MuddleRules.CounterMask) != 0 || unit.ActivationWord is not { } word || (word & ~9) != 0)
+            if (unit.Hp > unit.MaxHp || unit.MaxHp >= 32768 || (unit.Status & ~MuddleRules.CounterMask) != 0 ||
+                !AdmitsActivation(unit, occupant: true))
                 throw new BattleRuleException("prism-target-state", "actors", true);
-            if ((word & 8) != 0) continue;
+            if ((unit.ActivationWord & Neutral) != 0) continue;
             // Source overwrites overlapping squares. This bounded admission rejects
             // that ambiguous authored state explicitly, including cross-faction overlap.
             if (!occupants.TryAdd(position, unit)) throw new BattleRuleException("prism-overlap", "actors.position", true);
