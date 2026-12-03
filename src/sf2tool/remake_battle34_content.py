@@ -23,7 +23,11 @@ from sf2tool.remake_exploration_battles import compile_routes
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _jsonl, _require, _world_row
-from sf2tool.remake_nazca_scenes import crash_return_setup, mount_shootdown_actors, post_crash_programs
+from sf2tool.remake_nazca_scenes import (
+    crash_return_setup,
+    mount_shootdown_actors,
+    post_crash_programs,
+)
 from sf2tool.remake_private_package import (
     bind_field_item_icons,
     include_sources,

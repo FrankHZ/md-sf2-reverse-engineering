@@ -45,8 +45,9 @@ def post_crash_programs(compiler, canonical, selection, world):
     table = symbol + "_EntityEvents"
     records = next(row["records"] for row in canonical["resources"]["entityEventHandlers"]
                    if row["id"] == table)
-    tail = compiler.source_operations("disasm/data/maps/entries/map37/mapsetups/s2_entityevents_999.asm",
-                                      "byte_5F9D6")
+    tail = compiler.source_operations(
+        "disasm/data/maps/entries/map37/mapsetups/s2_entityevents_999.asm", "byte_5F9D6"
+    )
     _require(zynk["entity"] == "entity-" + str(records[0]["entity"])
              and zynk["entityFlags"] == records[0]["flags"], "expected the leading Zynk callback")
     callbacks = []
@@ -54,12 +55,15 @@ def post_crash_programs(compiler, canonical, selection, world):
         args = _tokens(row["operandText"])
         default = record["kind"] == "default"
         handler, base = args[-1].split("-")
-        _require(base == table and row["opcode"] == ("msDefaultEntityEvent" if default else "msEntityEvent")
-                 and (default or (compiler.number(args[0]), compiler.number(args[1]))
-                      == (record["entity"], record["flags"])), "unexpected post-crash crew callback")
+        opcode = "msDefaultEntityEvent" if default else "msEntityEvent"
+        _require(base == table and row["opcode"] == opcode and
+                 (default or tuple(map(compiler.number, args[:2])) ==
+                  (record["entity"], record["flags"])), "unexpected post-crash crew callback")
         program = compiler.programs[compiler.compile(handler)]
-        callbacks.append(dict(zynk, entity=None if default else compiler.entity(args[0]),
-                              entityFlags=record["flags"], program=dict(program=program["id"], instruction=0)))
+        callbacks.append(dict(
+            zynk, entity=None if default else compiler.entity(args[0]),
+            entityFlags=record["flags"], program=dict(program=program["id"], instruction=0),
+        ))
     start = events.index(zynk) + 1
     events[start:start] = callbacks
     _require([e for e in events if e["kind"] != "interact"] ==
@@ -79,7 +83,8 @@ def post_crash_programs(compiler, canonical, selection, world):
     # ce_5E33E runs after mapLoad 75. InitializeMapEntities uses this overworld's
     # follower table (including its F65 Caravan prefix) before the empty fixed list.
     overworld = next(row for row in world["maps"] if row["id"] == "map-75")
-    (arrival,) = [op for op in compiler.programs["cs_5E320"]["instructions"] if op["op"] == "scene-entities"]
+    scene = compiler.programs["cs_5E320"]["instructions"]
+    (arrival,) = [op for op in scene if op["op"] == "scene-entities"]
     arrival["population"] = overworld["population"]
     return [body["onLoad"], zynk, *callbacks, dict(program="ms-map55-initfunction")]
 

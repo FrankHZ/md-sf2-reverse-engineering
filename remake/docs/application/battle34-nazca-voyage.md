@@ -28,7 +28,7 @@ plays the audience with Zeon, the Prism deployment and the ship cutaways. The
 of firing on Map53. The [crash candidate](#ship-crash-and-return-to-the-alternate-map37-setup)
 plays the fifth scene and returns to Map37 (8,12) Down. The [post-crash candidate](#post-crash-ship-and-nazca-overworld-return)
 restores cabin control, admits Astral's departure and returns to ordinary movement on Map75.
-The scene load's F999 terrain copies still fail their managed comparison.
+Both F999 terrain copies are present on the playable overworld.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1525,10 +1525,12 @@ and Astral speaks 3371–3372 in zh-CN. Bowie ends at (10,19) Right and can walk
 to (9,19). Fresh entry clears F256. The late flags, party actors, Orb and EgressMap 45
 survive. The exit uses the existing battle admission and shared ship item/zone bindings.
 
-**Confirmed:** The overworld scene-load comparison fails on the first F999 copy.
-Map75 declares both source 4×5 copies. At (13,17) the session retains base word 22 where
-the source block at (57,59) contains 162. The ordinary branch of `MapTransfer.LoadScene`
-installs the base layout. This prevents acceptance of the changed terrain on this candidate.
+**Confirmed:** The first overworld scene-load comparison found base word 22 at (13,17)
+where the source block at (57,59) contains 162. Both 4×5 copies were already in the map.
+Ordinary positive scene loads now obtain the layout from `FieldLayout.Load`, which applies
+held-flag copies and restores opened chests. The actual return matches all 40 destination
+words after control resumes. Battle loads still apply their region copy after overlays.
+Negative reloads retain the working layout. [Map transfer](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs)
 
 To reproduce from the crash candidate and the pinned inputs above, run:
 
@@ -1551,8 +1553,11 @@ The candidate is 450,645,164 bytes in 212 files, up 18,153 bytes. Direct compari
 210 byte-identical files. The world and catalog carry the changes, including 14 new text
 rows. The existing catalog covers 3756–3759 and the required names.
 The focused runs preserve an initial nullable test compilation error, a rejected fixture
-on blocked (28,8) and a first return with the three indoor followers. The corrected stair
-start and Map75 population binding reach the terrain comparison above.
+on blocked (28,8) and a first return with the three indoor followers. The five-scene
+arrival and Astral interaction passed. After the corrected stair start and Map75
+population binding exposed the layout mismatch, the same return test passed with the
+consumer fix. Twelve existing roof, battle-scene area/crop and negative-reload cases
+passed alongside it, with zero skips.
 
 **Unknown:** Natural campaign travel, native display/audio, hardware timing, Search/chest
 behavior on this visit, Dojo services, Sheela and cold continuation.
