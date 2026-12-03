@@ -219,7 +219,8 @@ public sealed partial class GameRoot : Node
 
         InitializeWindowSupport();
         StartDebugPort();
-        if (options.TryGetValue("--private-battle-start", out string? controlledStart)) BeginSource(PrivateBattle(controlledStart));
+        if (options.TryGetValue("--private-battle-start", out string? controlledStart))
+            BeginSource(PrivateBattle(controlledStart, System.Environment.GetEnvironmentVariable("SF2_PRIVATE_BATTLEFIELD_CONTENT")));
         else if (options.TryGetValue("--private-exploration-start", out string? explorationStart))
             BeginSource(new PrivateExplorationReader(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), explorationStart,
                 PrivateBattle(Selected("SF2_PRIVATE_CONTROLLED_START"))));
@@ -238,10 +239,10 @@ public sealed partial class GameRoot : Node
     }
 
     private static string Selected(string name) => System.Environment.GetEnvironmentVariable(name) ?? "";
-    private static PrivateBattleScenarioReader PrivateBattle(string selectedStart) => new(
+    private static PrivateBattleScenarioReader PrivateBattle(string selectedStart, string? battlefieldContentPath = null) => new(
         Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
         Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"), selectedStart,
-        System.Environment.GetEnvironmentVariable("SF2_PRIVATE_BATTLE_SCENE_CONTENT"));
+        System.Environment.GetEnvironmentVariable("SF2_PRIVATE_BATTLE_SCENE_CONTENT"), battlefieldContentPath);
 
     private void ShowEntry()
     {

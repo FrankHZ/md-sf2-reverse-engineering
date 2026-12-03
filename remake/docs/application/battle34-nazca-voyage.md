@@ -929,7 +929,7 @@ remain recorded: unspecified EXP blocked an action; the lower-defense lone parti
 reached the unsupported standalone leader-defeat program; an xUnit assertion spelling failed
 the analyzer. Only affected nodes were rerun after correction, without changing combat rules.
 
-### C2 native independent start
+### C2 native startup failure before Map55 binding
 
 **Confirmed:** the native `--private-battle-start` for Battle34 reaches a logical battle state
 and fails to mount its battlefield. The protected Windows Godot 4.7.2 Mono run used the
@@ -959,21 +959,66 @@ The reader binds the close-up scene while leaving `ScenarioDefinition.Exploratio
 The encounter declares a Map55 source region.
 The battlefield viewport builds that region
 from the exploration map and its visual resources before the adapter can route ordinary input.
-`SF2_PRIVATE_EXPLORATION_CONTENT` is consumed by the other launch routes. Setting it on
-`--private-battle-start` cannot supply the missing binding. The next product slice needs
-a supported controlled-start composition that supplies the compatible Map55 definition and
-visuals to this Battle34 session. After that admission, observe ordinary movement, an actual
-physical close-up with bound NAZCA background and ground, message acknowledgement, and
-the next usable battle input.
+`SF2_PRIVATE_EXPLORATION_CONTENT` is consumed by the other launch routes. Selecting it on
+`--private-battle-start` could not supply the missing Map55 binding at that product head.
 [Host selector](../../game/src/GameRoot.cs) ·
 [Independent reader](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs) ·
 [Battlefield viewport](../../game/src/Battles/BattleMapViewport.cs)
 
-**Unknown:** the native Battle34 action, scene bindings and return to usable input after
-battlefield admission, region-crossing beyond the managed approach, before/after sequences,
-audio, and subsequent exploration. Victory, predecessor save inheritance, cold continuation
-and formal selection remain outside this observation. `scene.json` is encounter metadata.
-`battle-scenes.json` is its paired close-up resource document.
+### C2 independent battlefield presentation
+
+**Confirmed:** the standalone reader accepts a version-1 `battlefield.json` for the selected
+encounter. The adapter selects it through `SF2_PRIVATE_BATTLEFIELD_CONTENT` on
+`--private-battle-start`. The sidecar binds a single map definition and its visuals. The
+reader preserves the admitted start and its private definitions, and the resulting session
+has no exploration definition or opening/growth inputs. The battlefield viewport continues
+to take its map and visuals from the world when an exploration definition is present.
+
+The 41,044-byte Battle34 sidecar uses canonical Map55 layout and area data compared directly
+with the registered prepared Map55 layout, areas and 70-block bank. The original atlas is
+128×320. The shared source plane has zero overlay offset. The sidecar carries walking
+sprites 0, 88, 89, 90, 112, 127, 137, 147 and 156 for the selected roster and preserves the
+two referenced portraits 0 and 44. Existing prepared files supply these resources. The
+producer emits one fresh sidecar while reading encounter metadata from `scene.json` and the
+paired close-up resources from `battle-scenes.json`.
+
+```powershell
+python -B -X utf8 -m sf2tool.remake_battle34_content `
+  --upstream $upstream --library $preparedRetailLibrary --canonical $canonicalMapImport `
+  --encounter $battle34EncounterDirectory --battle-scenes $battle34Scene `
+  --controlled-start $battle34ControlledStart --output $newIgnoredBattlefieldDirectory
+$env:SF2_PRIVATE_BATTLEFIELD_CONTENT = Join-Path $newIgnoredBattlefieldDirectory 'battlefield.json'
+```
+
+After a locked Debug build, the filtered `Battle34ContentTests.ActualBattle34` nodes passed
+with the retained inputs and this sidecar. The new node exercises the real reader and
+session start, including the original 32×32 crop, controlled Bowie and 17 enemy deployments.
+The existing scene-only and encounter-only nodes passed. The shared geometry extraction
+also passed `SceneReplacementWaitsForEveryPhysicalSpriteAndCameraAndGestureUseTheNewAlias`.
+
+**Confirmed:** the protected Windows Godot 4.7.2 Mono run on the updated Debug adapter
+matched held PID 16328 and `hello` MVID `692a5c65-101d-41b1-9104-b7e5d5d434c6`.
+It reused the already imported project described above with this slice's Debug assemblies.
+With the original eight inputs plus the sidecar, the native `observe terrain` reply showed
+the Map55 crop at (0,0), the 70-block visual, a populated background draw pass and visible
+walking textures for Bowie and the enemies. It used English, Original graphics and Dummy
+audio.
+
+From (28,29), move to (28,23) and Stay, then move to (25,20) and Stay, settling each step
+against the published movement range. The movement inputs were Up six, then Up three
+and Left three in the second round. In round 2, Bow Master (`enemy-5`) attacked Bowie.
+`observe scene` reported visible `physical-first` with control suspended, Bowie's
+`equipment/ally0-palette0/frame0` and Short Sword `equipment/weapon57/frame1`, enemy
+`enemy31-palette2/frame0`, and textured `background23` and `ground23`. Confirm consumed
+the observed ActionMessage and ResultMessage tokens 349 and 381. The scene passed through
+End, then the same session published the board and `hasBattleControl: true` at revision
+141, round 3. Bowie had 79 HP at (25,20). The next ordinary Confirm opened ActionChoice
+at revision 142. The run stopped at that boundary after about 12.5 seconds. Forced cleanup
+recorded root exit 1 with zero Job members remaining and empty stderr.
+
+**Unknown:** broader native action coverage, pixel and audio fidelity, held input and
+physical focus behavior, natural Quit, before/after sequences, chapter exploration,
+victory, predecessor inheritance, cold continuation and formal selection.
 
 ## Resource and observation plan
 
