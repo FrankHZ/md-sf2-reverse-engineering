@@ -2,6 +2,7 @@
 
 import struct
 
+from sf2tool.h2.battle_global_data import _tokens
 from sf2tool.remake_battle33_content import prepared_family
 from sf2tool.remake_battle_scene_content import compose, special_battle_sprite_frames
 from sf2tool.remake_exploration_maps import compile_maps
@@ -25,6 +26,67 @@ def crash_return_setup(compiler, canonical, selection, ship):
     # Init stops before field control. Keep subsequent event/input dispatch closed as well.
     return dict(id=key, entities=post_crash["entities"], population=post_crash["population"],
                 onLoad=frontier, input=frontier, events=[])
+
+
+def post_crash_programs(compiler, canonical, selection, world):
+    """Complete the F999 setup and the two scene calls in the mounted Map55 initializer."""
+    ship = next(row for row in world["maps"] if row["id"] == "map-37")
+    (body,) = ship["setups"]
+    symbol = "ms_map37_flag999"
+    (selected,) = compile_maps(compiler, canonical, selection, {}, {37: symbol}, [37])
+    _require(body["id"] == symbol.replace("_", "-") and body["input"] == body["onLoad"]
+             and not body["events"] and all(body[k] == selected[k] for k in
+                                            ("entities", "population", "onLoad")),
+             "expected the post-crash ship population and initializer frontier")
+    # The table continues at an inline address label after Zynk. Use the same compiled
+    # interaction format, retaining the full canonical row order and handler flags.
+    events = selected["events"]
+    (zynk,) = [row for row in events if row["kind"] == "interact"]
+    table = symbol + "_EntityEvents"
+    records = next(row["records"] for row in canonical["resources"]["entityEventHandlers"]
+                   if row["id"] == table)
+    tail = compiler.source_operations(
+        "disasm/data/maps/entries/map37/mapsetups/s2_entityevents_999.asm", "byte_5F9D6"
+    )
+    _require(zynk["entity"] == "entity-" + str(records[0]["entity"])
+             and zynk["entityFlags"] == records[0]["flags"], "expected the leading Zynk callback")
+    callbacks = []
+    for row, record in zip(tail, records[1:], strict=True):
+        args = _tokens(row["operandText"])
+        default = record["kind"] == "default"
+        handler, base = args[-1].split("-")
+        opcode = "msDefaultEntityEvent" if default else "msEntityEvent"
+        _require(base == table and row["opcode"] == opcode and
+                 (default or tuple(map(compiler.number, args[:2])) ==
+                  (record["entity"], record["flags"])), "unexpected post-crash crew callback")
+        program = compiler.programs[compiler.compile(handler)]
+        callbacks.append(dict(
+            zynk, entity=None if default else compiler.entity(args[0]),
+            entityFlags=record["flags"], program=dict(program=program["id"], instruction=0),
+        ))
+    start = events.index(zynk) + 1
+    events[start:start] = callbacks
+    _require([e for e in events if e["kind"] != "interact"] ==
+             [e for e in ship["events"] if e["kind"] != "interact"],
+             "expected shared ship exit, item and zone events")
+    body.update(input=selected["input"], events=events)
+
+    # Each of these roots was deliberately closed in the predecessor. Keep the existing
+    # Map55 initializer and battle route, and replace only the reached native frontiers.
+    for name in ("ms_map37_flag999_InitFunction", "cs_5E320", "cs_5E346"):
+        program = compiler.programs[compiler.compile(name)]
+        prior = next(row for row in world["programs"] if row["id"] == program["id"])
+        _require(prior["instructions"] == [compiler.native(name, program["source"])],
+                 "expected post-crash frontier: " + name)
+        world["programs"].remove(prior)
+    compiler.compile("ms_map55_InitFunction")
+    # ce_5E33E runs after mapLoad 75. InitializeMapEntities uses this overworld's
+    # follower table (including its F65 Caravan prefix) before the empty fixed list.
+    overworld = next(row for row in world["maps"] if row["id"] == "map-75")
+    scene = compiler.programs["cs_5E320"]["instructions"]
+    (arrival,) = [op for op in scene if op["op"] == "scene-entities"]
+    arrival["population"] = overworld["population"]
+    return [body["onLoad"], zynk, *callbacks, dict(program="ms-map55-initfunction")]
 
 
 def prepared_zeon(compiler, directory, record):

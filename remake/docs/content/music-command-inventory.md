@@ -78,7 +78,8 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
 | Decimal IDs | Pinned source meaning | Preparation and consumer |
 | --- | --- | --- |
 | 0 | `MUSIC_NOTHING` · ignored command outside the 64 pointer slots | No clip. `SessionAudio.Play(int)` skips 0. [Sound source][sound] · [Adapter][adapter] |
-| 29, 30, 31, 32 | Four slots select silent bank-0 target `Music_32`. Slot 32 is named `MUSIC_STOP`. | Inapplicable in retail preparation. Both selected packages omit clips. The adapter's explicit SoundCut and SoundFade operations have separate delivery rules. [Sound source][sound] · [Fade and cut](../godot/audio.md#sound-fade-request-and-effect-lifetime) |
+| 29–31 | Aliases of silent bank-0 target `Music_32` | Both selected packages omit clips. [Sound source][sound] |
+| 32 | `MUSIC_STOP` · silent bank-0 target `Music_32`, Timer B C8. All ten pointers select the same channel end. | Both selected packages omit clips. The private Nazca candidate represents the target with one generated zero PCM16 stereo frame at 44.1 kHz, without a loop or modern end step. The Map37 script selects it through ordinary music playback. [Post-crash ship](../application/battle34-nazca-voyage.md#post-crash-ship-and-nazca-overworld-return) · [Sound source][sound] |
 | 42–64 inclusive | All 23 slots select silent bank-1 target `Music_64` | Inapplicable in retail preparation. Both selected packages omit clips. [Sound source][sound] |
 | 109 | `SFX_BOOST` · SFX command outside the music bank | Both worlds carry the accepted **modern** 240 ms encounter notification, finite C2. The base CSV's prepared row refers to the authored clip. Native entry reports actual start/Finished and pulse completion, including ReducedFlash. Original waveform coverage remains **Unknown**. [Encounter notification][encounter] |
 

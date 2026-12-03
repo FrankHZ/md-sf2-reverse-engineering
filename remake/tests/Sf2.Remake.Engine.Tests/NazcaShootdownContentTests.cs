@@ -162,7 +162,7 @@ public sealed class NazcaShootdownContentTests
         PlayVolleys(session, visuals);
         PlayCrash(session, catalog.Catalog!, world);
         Assert.Equal(party.Actors, session.Current.Exploration!.Party.Actors);
-        Assert.Equal(flags.Concat([999, 436, 440, 442, 443]).Order(), session.Current.Story.Flags.Order());
+        Assert.Equal(flags.Concat([999, 436, 440, 442, 443, 256]).Order(), session.Current.Story.Flags.Order());
     }
 
     private static void PlayVolleys(GameSession session, ExplorationVisuals visuals)
@@ -357,16 +357,31 @@ public sealed class NazcaShootdownContentTests
         Assert.Equal(new MapId("map-75"), session.Current.Exploration.Map);
         Assert.False(session.Current.CanWaitAtInput);
         var returned = Send(session, new AdvanceSimulation(session.Current.Story.Wait!.Token, 2));
-        Assert.Equal(SessionFailureKind.UnsupportedCapability, returned.Failure?.Kind);
-        Assert.Equal("program-opcode", returned.Failure!.Code);
-        Assert.EndsWith("map37/mapsetups/s6_initfunction_999.asm:ms_map37_flag999_InitFunction:ms_map37_flag999_InitFunction",
-            returned.Failure.Field);
+        Assert.Null(returned.Failure);
         Assert.Contains(returned.Observations, o => o.Kind == "map-transferred" && o.Detail == deck.Value);
         Assert.Equal(deck, returned.Snapshot.Exploration!.Map);
         Assert.Equal((new MapPosition(8, 12), 3), (returned.Snapshot.Exploration.PlayerEntity.Position,
             (int)returned.Snapshot.Exploration.PlayerEntity.Motion.Facing));
         Assert.Equal(new MapPosition(16, 12), Actor(128).Position);
-        Assert.Equal(new ProgramLocation("ms-map37-flag999-initfunction", 0), returned.Snapshot.Story.Cursor);
         Assert.False(returned.Snapshot.CanWaitAtInput);
+        var stop = Cue(PresentationCueKind.Sound);
+        Assert.Equal("MUSIC_STOP", stop.Cue.Resource);
+        var music = session.Current.Story.Music!;
+        var silent = visuals.Audio[music.Cue];
+        Assert.Equal(("MUSIC_STOP", 32, 0xC8), (music.Cue, silent.Command, silent.TimerB));
+        Assert.Null(music.EndStep);
+        Finish(stop);
+        for (int id = 3359; id <= 3363; id++)
+        {
+            NazcaPostCrashContentTests.ReadLine(session, catalog, id, Actor(7).Entity);
+            Assert.DoesNotContain(256, session.Current.Story.Flags);
+        }
+        Complete(session);
+        Assert.Contains(256, session.Current.Story.Flags);
+        Assert.Equal((new MapPosition(10, 12), 2), (Actor(7).Position, (int)Actor(7).Motion.Facing));
+        Assert.Equal((new MapPosition(8, 12), 1), (Actor(0).Position, (int)Actor(0).Motion.Facing));
+        Accept(session, new Move(ExplorationDirection.East));
+        Complete(session);
+        Assert.Equal(new MapPosition(9, 12), Actor(0).Position);
     }
 }

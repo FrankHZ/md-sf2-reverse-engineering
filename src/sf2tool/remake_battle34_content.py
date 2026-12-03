@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import hashlib
 import json
 import shutil
 import subprocess
@@ -22,7 +23,11 @@ from sf2tool.remake_exploration_battles import compile_routes
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _jsonl, _require, _world_row
-from sf2tool.remake_nazca_scenes import crash_return_setup, mount_shootdown_actors
+from sf2tool.remake_nazca_scenes import (
+    crash_return_setup,
+    mount_shootdown_actors,
+    post_crash_programs,
+)
 from sf2tool.remake_private_package import (
     bind_field_item_icons,
     include_sources,
@@ -816,6 +821,37 @@ def prepare_crash(args):
     return write_candidate(output, package, catalog, added, previous)
 
 
+def prepare_post_crash(args):
+    """Restore the crashed ship's field events and return to the Nazca overworld."""
+    base = args.post_crash.resolve(strict=True)
+    output, canonical, package, pin = nazca_predecessor(args, base)
+    world = package["world"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[37, 55, 59, 75], eventMaps=[37], itemEventMaps=[37],
+                     searchMaps=[], unavailablePrograms=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [37, 55])
+    compiler.register_file(CREW_SOURCE)
+    roots = post_crash_programs(compiler, canonical, selection, world)
+    added = include_approach_programs(compiler, world, roots, set())
+
+    # Music_32 points all ten channels at channel_end. Represent that silent target
+    # as the smallest valid PCM resource while preserving a normal music request.
+    compiler.sources.add("disasm/data/sound/musicbank0/music32.asm")
+    pcm = bytes(4)
+    world["presentation"]["audio"].append(dict(
+        cue="MUSIC_STOP", command=compiler.number("MUSIC_STOP"), timerB=0xC8,
+        sampleRate=44100, channels=2, sampleFrames=1, loopBegin=None, loopEnd=None,
+        pcm16=base64.b64encode(pcm).decode("ascii"), sha256=hashlib.sha256(pcm).hexdigest().upper(),
+    ))
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     [*range(3359, 3373), *range(3756, 3760)],
+                                     {("name.ally", 0), ("name.ally", 26)}))
+    _require(len(catalog) <= 512 * 1024, "post-crash catalog reader budget")
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, added, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "output"):
@@ -836,6 +872,7 @@ def main():
     mode.add_argument("--shootdown-opening", type=Path, help="admitted cockpit departure candidate")
     mode.add_argument("--prism-volley", type=Path, help="admitted shootdown opening candidate")
     mode.add_argument("--crash", type=Path, help="admitted Prism volley candidate")
+    mode.add_argument("--post-crash", type=Path, help="admitted Nazca crash candidate")
     parser.add_argument("--lightning-audio", type=Path, help="prepared intro lightning 118/CC")
     parser.add_argument("--death-audio", type=Path, help="prepared battlefield death 116/CC")
     parser.add_argument("--firing-audio", type=Path, help="prepared Prism firing 111/CC")
@@ -856,12 +893,14 @@ def main():
             parser.error("--ship-resource takes only --upstream, --library and --output")
         result = prepare_ship_resource(args)
     elif (args.outcome or args.boarding or args.departure
-          or args.shootdown_opening or args.prism_volley or args.crash):
+          or args.shootdown_opening or args.prism_volley or args.crash or args.post_crash):
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
             parser.error("this candidate extension takes --canonical, --corpus and --names")
-        if args.crash:
+        if args.post_crash:
+            result = prepare_post_crash(args)
+        elif args.crash:
             result = prepare_crash(args)
         elif args.prism_volley:
             result = prepare_prism_volley(args)

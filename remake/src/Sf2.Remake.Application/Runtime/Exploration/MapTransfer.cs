@@ -295,7 +295,7 @@ internal static class MapTransfer
         if (!definition.Exploration!.Maps.TryGetValue(load.Map, out var map)) throw new BattleRuleException("missing-map", "scene.map");
         // csc48 changes the displayed layout/view; entity allocation, map init and battle selection
         // are separate calls. Keep the running program, party, physical entities and append order intact here.
-        var layout = map.Layout;
+        WorkingMapLayout layout;
         if (current.Story.Continuation is ProgramContinuation.BeforeBattleFinished or ProgramContinuation.VictoryProgramFinished &&
             current.Story.EnteringBattle is { } route && definition.Encounters.TryGetValue(route.Encounter, out var battle) &&
             battle.SourceMapRegion is { } region && region.Map == load.Map)
@@ -310,6 +310,10 @@ internal static class MapTransfer
                 map = map.WithBattleSceneArea(load.Camera, battle.Width, battle.Height);
             if (region.Origin.X != 0 || region.Origin.Y != 0)
                 map = map.WithBattleSceneCopy(new(field, layout, battle.Width, battle.Height));
+        }
+        else
+        {
+            layout = FieldLayout.Load(map, current.Story.Flags);
         }
         var next = new ExplorationState(map, layout, world.Player, world.AllEntities, world.Party, world.SpriteSize,
             world.Aliases, population: world.Population, quake: world.Quake, currentEntities: world.CurrentEntities, populationSource: world.PopulationSource);
