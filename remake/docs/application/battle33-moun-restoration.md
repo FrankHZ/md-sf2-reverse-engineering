@@ -7,9 +7,12 @@
 
 ## Agreement and Phase A decision
 
-**High:** opening Moun couples a forced party replacement, a new physical attack effect,
-two population profiles, optional persistent interactions and saved return destinations.
-The Phase A preflight defines the chapter boundary; its static findings are not natural-play
+**Standard:** validate exploration/display and battle content as separate bounded outcomes,
+reusing accepted mechanisms and managed results. Controlled initial parties, flags and retained
+state do not need a real Battle32 save. Only a changed transition or persistence contract needs
+its own focused check. The [current feature acceptance policy](../development-and-verification.md#minimum-sufficient-feature-acceptance)
+supersedes the earlier full-route/native-chain prerequisites. The Phase A preflight defines the
+product boundary; its static findings are not natural-play
 evidence or permission to select a package. B1 implements forced-party participation. B2 implements
 physical MP drain through actual action admission and scene continuation; its controlled native
 observation has the limited acceptance recorded below. Chapter composition and managed consumption now have the bounded acceptance below; natural
@@ -368,7 +371,8 @@ planner, probe or report generator.
 Stage the content in this order: accepted prerequisites → finite helper lowering with no
 remaining native-call → Map31/39 full profiles and services → encounter33 and scene/species →
 all dialogue/catalog/portrait bindings → real entrance substitutions and guidance → actual
-reader/session closure → the few necessary native chains. Do not open a route while its
+reader/session checks and only the affected adapter observations. This is a dependency guide,
+not a requirement to replay all stages for each fix. Do not open a route while its
 required consumer is still Unsupported. Keep older packages' guidance at their own boundaries.
 
 ### B3 explicit-portrait consumer boundary
@@ -879,54 +883,45 @@ for the distinction between chapter growth, full rewrites, logical copies and ph
 | One complete package | Approximately443–447 MB; proposed465 MiB ceiling. Count preserved members as well as changed ones. |
 | Two retained fresh candidates | Approximately886–894 MB logical; proposed930 MiB logical ceiling, separately from per-package limit. Reusing immutable files may reduce unique bytes but does not change logical accounting or prove allocated-space savings. |
 | Producer / lane | Proposed60 seconds /1 GiB producer peak; lane with two candidates, isolated dependencies/builds and evidence ≤2 GiB, free disk ≥3 GiB. One pilot then one committed fresh output and direct member/byte comparison, no third candidate by default. |
-| Native / evidence | Three successful processes plus one bounded correction reserve proposed; ≤1,000 seconds cumulative launch-to-exit, ≤3 GiB process-family peak, external evidence ≤16 MiB, each receipt ≤1 MiB. Failures consume these totals. |
+| Native / evidence | Select a short observation of the changed adapter seam from a controlled start. The earlier three-process/1,000-second proposal is not an implementation gate. Use existing process protection and practical task-level storage; adjust agent estimates within the delegated ticket. |
 
 The Phase A read budget was one existing world/catalog parse, canonical metadata and bounded
 source reads, no media decode; a supplemental canonical-only init-root check did not reread the
 world. Python peak was not sampled and remains **Unknown**. Only scalar receipts are retained
 under the assigned task's2 MiB total /128 KiB individual limits. Later acquisition, a larger
-candidate, a missing asset or repeated caller failures triggers replan before another run.
+candidate or missing necessary asset calls for proportional reassessment. These historical agent
+estimates do not require a new permission for each small dependency, path, fixture or caller repair.
 
 ## Minimum sufficient acceptance for implementation
 
 ### Small behavior and actual content consumers
 
-1. Forced-party and MP-drain rules above, using actual state/action admission/reaction delivery, plus
-   unaffected ordinary Caravan deployment, ordinary physical damage and normal joining.
-2. Final `OpeningNewGameReader`, `DisplayCatalogReader` and actual text/name `Resolve` with the
-   complete four-role input selection. Cover all reachable new rows, instructions, species and
-   scene frames; require accepted/no fallback. Do this before spending native budget.
-3. Actual `GameSession` for both entrances, clear/set433, held483/533, full before/after,
-   lawful leader/exhaustion/poison/defeat outcomes, real EGRESS/Wing payment, old and new church
-   returns, source143 overwrite/clear and codec restoration. Verify saved stable data and the
-   next ordinary action through real codecs, without replacing native cold consumers below.
-4. Both31/39 profiles and first operations; Gyan under/full capacity and already joined;
-   Zynk follow/revisit and flag76/836 distinction; both stairs; shops and church returns;
-   painter No-loop/Yes/revisit/picture; Arm reveal/full/retry/award/reload; ground Search and
-   outgoing scans/disclosures. Keep NPC motion and collision active. Do not write tests of
-   validation helpers or create a new scripted-test platform.
-5. Before native victory is required to reach the after scene, establish one finite legal
-   ordinary-input route against the intended controlled state in the actual session. Use
-   actual movement costs, occupancy and enabled targets, not Manhattan distance or a forced
-   boss kill. A failed route is evidence, not permission to edit HP/seeds/save or search seeds.
+Main-gate and the dispatcher agree these slices before assigning remaining work. Reuse the
+specific accepted results above rather than rerunning their entire prerequisites.
 
-### Three necessary native chains, not a presentation matrix
-
-| Chain / proposed launch ceiling | Unique risk and acceptance |
+| Outcome | Minimum remaining implementation acceptance |
 | --- | --- |
-|1. Entry and battle save /240s | Ordinary74→31, full before including forced replacement/name and gate, actual fresh party/field-to-battle handoff, relevant new actor presentation and one triggered physical MP drain (damage → both MP changes → message → normal input; no duplicate strike, SPOIT cast or spell cost), then product battle Save & Quit at a legal stable boundary. Use one planned branch; other source/capacity cases remain finite consumers. |
-|2. Cold battle, victory and town save /360s | Original product file → newly published battle session, named stable projection and next lawful action; tested legal victory/full after; actual underground Gyan/Zynk progression, restored F830 surface and ordinary Church Save & Quit. Precompute lawful navigation/scene duration; if this chain cannot fit, revise scope of observation before launching. |
-|3. Cold field, optional visual seam and return /220s | Original product field file → published field/first input; the explicit picture52/right/close and one Arm presentation/return if their new adapter seam requires it; then a real Moun return to74 and retained western disclosure/back. Save byte preservation and ordinary Quit. Optional state differences use existing lawful controlled inputs, never mutate the produced save. |
+| Exploration and display | Start locally in the needed Map74/31/39 setup. Check any entrance or newly reachable interaction without an accepted actual consumer, including affected Frayja, painter/Arm, Gyan/Zynk, stairs, services and population/return behavior. Each case needs its changed result and next ordinary input, not a preceding victory or a natural recruitment history. Reuse already accepted cases. Diagnose the observed before-dialogue locale failure with the exact wait/text/display projection; fix the identified consumer or observation mismatch and observe that short display seam. Chinese fallback is not waived. |
+| Battle33 content | Reuse the accepted encounter/region/Mud Man, ordinary victory/after and MP-drain behavior evidence. Use a separate compatible controlled battle start for any specifically missing rule or scene binding, with ordinary actions and return to battle input. Do not replay the104-turn route, town entry or full-party campaign to verify a local battle behavior. |
+| Changed transition or persistence | No new blanket inheritance/compatibility gate. Reuse the accepted ordinary entry, victory return, paid EGRESS, church and codec/cold results. If a repair changes one of those contracts, check that affected boundary directly; an unchanged real Battle32 carry or product cold chain is not a prerequisite. |
 
-The remaining180s is a proposed correction reserve inside the same1,000s ceiling, not automatic
-retry authorization. If the optional visual preconditions cannot coexist naturally in chain3,
-decide which seam needs a separate observation before dispatch rather than forcing flags during
-the run. Avoid repeating old resolution/language/Shop/Church matrices. Source-only branches,
-hardware sound, physical input and natural full play remain named limitations.
+<a id="three-necessary-native-chains-not-a-presentation-matrix"></a>
+
+### Focused native observations
+
+The old anchor remains for existing links. The three chained launches and the later
+warm-victory/cold-field substitute are **not required for implementation acceptance**. They must
+not hold up exploration or battle work, nor require a real predecessor publication. Their completed
+results and failures remain evidence; unexecuted stages are not an automatic work queue.
+
+Use a short controlled native observation only for a changed adapter seam or a concrete unresolved
+display/input failure. Initialize compatible test state before the run; do not alter production
+rules to manufacture success. Natural full play, physical input, hardware sound and formal package
+selection are separate claims. Do not add a screenshot, language, viewport or save matrix.
 
 ### Caller and process safeguards inherited from Battle32
 
-Review the **whole** task caller against current APIs before first launch: published real view
+Review the task caller against current APIs before its focused launch: published real view
 and host session identity (not provisional attach), nullable observation shape, instantaneous
 session/revision/selected actor, field fixed units384 versus battle tile units, movement-finished
 and PlayerInput readiness rather than preview equality, and the exact expected speaker/portrait
@@ -934,18 +929,18 @@ window per source segment. A deliberate absent portrait must reject residual tex
 because every segment was assumed to have a face. Observe action completion and queue advance;
 an Automatic flag or movement-start token alone is insufficient.
 
-Preflight asynchronous save-slot/confirmation selection and ordinary Quit. Each cold consumer
-reads the preceding unmodified product file into a new session, compares explicitly listed
-stable values, and performs the next operation. Do not call that projection full carry,
-progression or population equality; actual codec consumers own the additional claims.
+When save/startup is the changed behavior, use actual save-slot/confirmation interfaces and
+compare the specifically affected stable values after restore. This does not require surrounding
+exploration or battle to share a naturally inherited save. Keep controlled setup, codec results
+and running-adapter claims distinct.
 
 Reuse the existing bounded launcher: assign the suspended child to its task Job and arm
 deadline protection **before** process discovery, Unicode decoding or hello. Diagnostic failure
 must not defeat cleanup. Bound and filter process queries by held task identities. Record real
 renderer/assembly identities, stderr, actual exits, family peak and launch-to-exit time separately
-from `receipt.passed`; reserve shutdown time. After two caller failures, stop and review remaining
-phases together. Freeze scratch corrections and run final applicable CI together, rather than
-turning every assertion correction into another launch or full suite.
+from `receipt.passed`; reserve shutdown time. Record the received failure state before assertions.
+Consolidate repeated caller defects and correct them within the ticket; rerun only the affected
+segment. Routine repairs do not require individual permission or a fresh whole-chapter attempt.
 
 Battle32's six unsuccessful native attempts, nine-launch budget, successful product chains and
 named stable-projection limits remain in its owner. Its ObjectDB warnings, the original
@@ -962,12 +957,13 @@ the ordered damage/MP/message/final state, real next menu/Back/Movement and susp
 with actual Godot error recovery. The original full native plan, including ordinary Quit/exit0,
 remains incomplete; real sprite animation is also unverified. All five failed runs (including
 the fifth exit1) and the exact process-budget uncertainty remain retained, without relabeling
-any receipt as passed. Integration still requires final required CI and independent main-gate review.
+any receipt as passed. This historical observation limit does not reopen the accepted mechanism
+or impose its old full native plan on Moun's remaining slices.
 Main-gate consumes task scratch, external receipts and the previous/current Debug
 assembly inventory, and owns cleanup of import-generated UID files and other runtime outputs.
 Neither prerequisite composes Battle33 or changes the selected package.
 
-Main-gate owns B2 integration and any revised native authorization, followed by the full Moun
-closure and its precise writer/path allocation. Asset availability,
-final output sizes and the actual legal victory/navigation route must be established by their
-finite consumers before native launch. Phase A does not claim these future gates passed.
+Moun composition and the bounded managed victory/return/codec behavior above are accepted.
+The remaining implementation work follows the exploration/display and battle slices in the
+current acceptance table. Main-gate and the dispatcher own that ticket scope; workers resolve
+routine implementation and verification details within it. Formal selection remains separate.

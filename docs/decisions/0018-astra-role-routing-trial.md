@@ -23,7 +23,7 @@ cross-Issue planning and independent integration; Issues and repository owners h
 | Responsibility | Default model / reasoning |
 | --- | --- |
 | Main-gate | `gpt-6.2-astra` / `high` |
-| User-authorized dispatcher: Issue preparation, dispatch, preliminary investigation and monitoring | `gpt-6.2-sol` / `xhigh` |
+| User-authorized dispatcher: preliminary investigation, Issue preparation and complete initial dispatch | `gpt-6.2-sol` / `xhigh` |
 | Bounded design, implementation, research, documentation and audit workers | `gpt-6.2-sol` / `high` |
 | Large redesign or cross-layer architectural refactoring | `gpt-6.2-astra` / `high` |
 
@@ -33,8 +33,11 @@ fail on Sol. An audit that only inspects existing architecture, or bounded imple
 an accepted design, retains the Sol default. An explicit user selection takes precedence.
 
 The dispatcher follows the [mainline stub and mechanism Issue division](../operations/github-project-governance.md#mainline-stubs-and-the-dispatcher).
-Its persistent goal includes necessary mechanism-ticket creation and eligible worker dispatch,
-not only monitoring. It does not replace main-gate's independent acceptance or merge authority.
+Its persistent goal includes necessary mechanism-ticket creation and complete, investigated worker
+assignments. After execution starts, it does not add requirements or coach implementation; it routes
+only an unresolved delivery blocker or a frozen reviewable delivery to main-gate. Completion/required-CI
+intake follows governance, without intermediate progress forwarding. Main-gate follows the same
+stable-dispatch boundary and retains independent acceptance and merge authority.
 
 If a running Sol slice grows into substantial redesign or architectural refactoring, continue the
 same task with Astra at a safe boundary. Preserve its checkout, code, decisions, completed checks

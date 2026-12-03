@@ -78,9 +78,10 @@ for a concrete credible regression, preferably using information from necessary 
    distinguish revisable estimates from explicit user budgets and physical resource limits.
    Splitting slices or replacing a task does not erase prior work or reset actual limits. Use the existing
    [scale-planning owner](./bounded-inspection-and-review.md#plan-before-scaling) for estimates.
-3. **Prove the method before expansion.** Where cost or diagnostic value is uncertain, run the
-   smallest representative pilot covering the difficult boundary, a failure and insufficient
-   evidence. Check whether its output changes the intended decision, diagnoses failures and can
+3. **Prove a materially expanded method.** For costly acquisition or a new verification method,
+   use a representative pilot of its difficult boundary and diagnostic behavior. Ordinary local
+   checks and small caller corrections need no separate pilot ceremony. Check whether the output
+   changes the intended decision, diagnoses failures and can
    be rerun affordably after an implementation change. Main-gate records a continue, narrow,
    replace or stop decision before expanding; a successful happy path alone is insufficient.
 4. **Reassess cumulative value.** At slice review, compare the product/research result with total
@@ -270,11 +271,13 @@ change that result. Choose representative cases with a causal link to the change
 
 For covered prerequisites such as leveling or traversal, use a compatible predecessor or a
 [legal controlled start](../../remake/docs/verification/debug-port.md#preparing-a-progression-start)
-and exercise the changed behavior through ordinary input. Use the campaign flag owner and verify
-party, resources and position as part of that start. Label controlled preparation and its actual
-observed boundary. Use a targeted natural route when reachability itself changes or is uncertain.
-Where persistence is affected, exercise the current applicable Save and cold Continue route with
-disposable slots and check the restored behavior.
+and exercise the changed behavior through ordinary input. Exploration and battle may use separate
+authored initial parties, flags, resources and positions; neither requires a real save or inherited
+state from the previous chapter. Label that preparation. Use a short transition check when the
+transition itself changes. Require a product Save/cold Continue only for an explicitly affected
+persistence or startup contract, not as a default chapter gate. The
+[feature acceptance owner](../../remake/docs/development-and-verification.md#minimum-sufficient-feature-acceptance)
+controls verification scope over older chapter recipes.
 
 Where similar inputs can preserve or transfer player control, check the cases that distinguish those outcomes. For example, an event tile that returns immediately should preserve a held direction; a scene that takes control should consume it. For a timing claim, observe the named transition (such as step completion to the next step) with a short input sequence. Reuse existing evidence for unchanged behavior. Record a newly requested feel or timing target as a product decision and retain the scope of earlier observations.
 
@@ -318,10 +321,11 @@ ordinary entry, intended playable return, predecessor, source owners and unresol
 It authorizes bounded preflight when dispatched, not implementation, resource acquisition or
 opening the next frontier. Refine it into an executable scope before assigning a writer.
 
-The user-authorized dispatcher owns Issue preparation and dispatch, simple preliminary
-investigation, worker coordination and long-running activity/CI monitoring. Its standing goal
-must explicitly include creating necessary mechanism child Issues and dispatching eligible work;
-monitoring alone is not progress. Main-gate retains independent PR review, acceptance, merge,
+The user-authorized dispatcher owns preliminary investigation, Issue preparation and the complete
+initial dispatch. Its standing goal includes necessary mechanism child Issues and ready-to-execute
+work, not continuous supervision of an active executor. It may collect completion events and track
+required CI to route a frozen PR; this does not authorize implementation coaching or progress queries.
+Main-gate retains independent PR review, acceptance, merge,
 publication, cleanup and material scope/resource decisions. The dispatcher does not review its
 own preparations as accepted contracts or bypass missing required checks.
 
@@ -335,16 +339,53 @@ chapter Issue instead of creating a second implementation ticket there. Reuse ac
 an Epic or speculative future need does not authorize a broad platform or all deferred capabilities.
 
 The dispatcher may create and dispatch bounded mechanism children within the approved campaign
-outcome without another human confirmation. Declare exact paths, accepted dependencies, budgets,
-isolated checkout and stopping condition first. Shared writer/resource conflicts, unaccepted
-design choices or changed acceptance boundaries return to main-gate. Parallelize genuinely
+outcome without another human confirmation. Main-gate and the dispatcher settle each ticket's
+player outcome, included and excluded behavior, dependencies and minimum acceptance before handing
+it to a worker. Group a coherent behavior rather than making one ticket per opcode, assertion or
+run. Workers choose implementation details within that agreement; they do not expand the outcome,
+add a defensive verification matrix or redefine completion. Declare owned paths and the isolated
+checkout. Shared writer conflicts, changed product contracts or changed acceptance boundaries
+return to main-gate. Parallelize genuinely
 independent mechanisms and content preflight; serialize shared paths and consume accepted main.
 Keep same-outcome corrections with their executor. A new independent outcome gets its own worker.
 
-Workers report frozen delivery, failure or needed decisions to the named dispatcher, with the
-human reporting authorization and destination in the dispatch. The dispatcher checks delivery
-completeness and sends main-gate a concise actionable review or decision request. Urgent safety or
-data-loss risks may go directly to main-gate. Use completion events, compact cursor-based waits
+Before the worker starts, settle one complete Issue packet: outcome and non-goals, known inputs and
+dependencies, owned paths and shared owners, minimum acceptance, routine correction authority and
+the delivery boundary. If an unresolved question determines implementation or acceptance, finish
+that investigation first or assign an explicitly investigation-only task. Do not start implementation
+with a partial packet and send the remaining requirements as they are discovered.
+
+Once execution starts, both main-gate and dispatcher leave the agreed packet stable. Do not send
+additional acceptance cases, budgets, path restrictions, implementation suggestions or status prompts
+mid-slice. Record nonblocking ideas for review or the next ticket. The executor owns local choices
+and same-outcome corrections. On an executor-reported blocker, main-gate resolves any scope decision
+and sends one consolidated answer through the designated route; do not separately coach from two
+chats. A new user requirement, an actual shared-writer conflict or a credible safety/data-loss risk
+may require an interruption. Identify that reason, preserve completed work and replace the affected
+packet once before resuming; ordinary planning incompleteness is not an emergency.
+
+Routine execution is delegated with the ticket. Workers may reuse or obtain the small exact locked
+dependencies needed for its checks, correct task-local paths, fixtures, accounting and callers, and
+rerun the affected check without a fresh approval for each package, file or attempt. The dispatcher
+resolves nonconflicting path handoffs within the agreed outcome. Agent estimates for per-command
+seconds, receipt sizes or attempt counts are planning aids, not independent stop/approval gates;
+adjust them together within practical host capacity and report material actual use at handoff.
+Explicit user limits, canonical-input protection, shared-installation ownership and existing
+bounded process cleanup still apply. Escalate a material resource risk, a shared-path conflict or
+an outcome change. Preserve completed failures, but do not manufacture repeated permissions or
+new verification tooling merely to satisfy an agent-created micro-budget. After repeated caller
+failures, consolidate and repair the local method before the next focused check; do not replay the
+whole chapter to rediscover the same boundary.
+
+Workers report frozen delivery or a blocker they cannot resolve within the agreed authority to the
+named dispatcher, with the human reporting authorization and destination in the dispatch. Routine
+failed attempts stay with the executor until correction or delivery. The dispatcher sends main-gate
+only (1) a PR/delivery blocker needing a decision, with evidence and the proposed resolution, or
+(2) a frozen delivery ready for independent review, with its exact head, scope and decisive checks.
+Required CI pending at review readiness is stated once; its terminal result may complete that handoff.
+Do not forward preliminary findings, individual passing checks, intermediate CI states or repeated
+unchanged reports. Urgent safety or data-loss risks may go directly to main-gate.
+Use completion events, compact cursor-based waits
 and proportionate CI checks; do not repeatedly read full chats, poll unchanged state, repeat gates
 or forward routine progress. Main-gate remains event-driven rather than a second monitoring loop.
 Record current Issue/worker/PR dependencies in existing handoffs, not another tracking framework.
@@ -361,14 +402,15 @@ otherwise main-gate; urgent safety/data-loss risks may go directly to main-gate.
 orchestrator's request to reply. Link stable rules and relevant results. The core instruction is:
 
 > Work on #NNN following the current lane runbook and repository rules; stop at the declared
-> stopping condition. On a frozen, reviewable delivery, failure, blocker or needed decision, send
+> stopping condition. On a frozen, reviewable delivery or a blocker outside your delegated authority, send
 > one concise report to the designated intake <dispatcher or main-gate thread ID, host ID> using the user's reporting authorization
 > <source chat/message>. Include the Issue/PR, exact head, decisive result, material limits and
 > writer/process state; link the detailed handoff. Keep ordinary progress in your own chat.
 > Main-gate will not remain in a wait loop. Do not merge your own delivery.
 
-For routine continuation, send the current objective, changed ownership or base, remaining failures
-and stopping condition. Link the existing handoff for completed work.
+For continuation after a blocked or completed slice, send one consolidated objective, any changed
+ownership or base, remaining failures and stopping condition. Link the existing handoff. This is
+not permission to add instructions while an executor is already implementing the agreed slice.
 
 Record the returned task identity in the Issue's current handoff. Queued creation is pending, not a
 running executor; report execution started only after the task's read-only ownership check confirms it.
@@ -387,11 +429,15 @@ The executor:
 4. Delivers a committed, pushed Draft PR at the declared handoff. Use `Fixes #NNN` when merge
    satisfies the whole Issue. Otherwise use `Refs #NNN` and keep the unmet criteria open.
 
+An explicitly investigation-only assignment may instead deliver its agreed frozen findings and
+decision packet; it does not need a PR merely to satisfy this implementation handoff format.
+
 At completion, freeze the Draft PR and record the Issue/PR handoff. The final answer identifies
 the Issue and PR, exact head, decisive checks and CI, completed failures, material limits and
 stopped writer/process state. Send a concise notification linking that handoff to the designated
-intake (dispatcher when enabled, otherwise main-gate). Also report a concrete failure, blocker, ownership conflict or needed decision when it
-arises; do not send periodic progress or repeat an unchanged report.
+intake (dispatcher when enabled, otherwise main-gate). Report an unresolved blocker, ownership
+conflict or needed decision when it arises; correct routine failures locally and include them in the
+delivery. Do not send periodic progress or repeat an unchanged report.
 
 Include every owned external run directory, including failed attempts, and mark it released after
 acceptance or retained for a named consumer with a release condition. Report no external outputs
@@ -412,7 +458,7 @@ For Antigravity Desktop audits and user-selected documentation execution, use th
 
 #### Completion Intake
 
-Development/debug dispatches name the save predecessor or E2E scenario to start from, alongside
+Development/debug dispatches name the compatible controlled start or, when needed, save predecessor, alongside
 the configured content and acceptance boundary. Use the [debug development entry](../../remake/docs/verification/debug-port.md#development-default),
 silent and in the background by default; use `--foreground` for visual/input review and enable
 audio explicitly only when listening or device behavior is needed. Background launch uses
