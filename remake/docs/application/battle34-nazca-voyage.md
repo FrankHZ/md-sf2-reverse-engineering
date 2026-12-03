@@ -25,7 +25,8 @@ The [cockpit candidate](#sky-orb-cockpit-use-and-map59-handoff) plays the depart
 enters the original transfer to Map59. The [first-visit candidate](#map59-first-visit-through-the-prism-firing-handoff)
 plays the audience with Zeon, the Prism deployment and the ship cutaways. The
 [Prism volley candidate](#prism-volley-and-fifth-scene-handoff) continues through five rounds
-of firing on Map53. The Map59 initializer then reaches the fifth scene's explicit frontier.
+of firing on Map53. The [crash candidate](#ship-crash-and-return-to-the-alternate-map37-setup)
+plays the fifth scene and returns to Map37 (8,12) Down, where the F999 initializer is the next frontier.
 
 The player outcome is ordinary Map74 → Map75 → Map55/Battle34, a complete victory/Orb award,
 boarding, exact cockpit Item Use, the complete voyage and five shootdown scenes, alternate
@@ -1424,9 +1425,73 @@ The initial offline restore rejected the unmapped package source (NU1100). A tas
 NuGet configuration selecting the 15 original offline packages resolved it. The test passed
 with one executed case and zero skips.
 
-**Unknown:** Native rendering, audible playback and natural campaign continuity. The
-fifth scene, crash sequence, later Zeon branch, Map45 services and post-crash control await
-their own content and observations.
+### Ship crash and return to the alternate Map37 setup
+
+**Confirmed:** The private reader and GameSession run from the cockpit warp through
+all five calls of `ms_map59_InitFunction`. In `cs_5EF60` the crew loads on Map37.
+Astral shivers at (9,12), Peter stands at (10,12) and Zynk at (10,11). All 17 lines
+3739–3755 select paired zh-CN text with the source speaker and resolved names. On
+3750 Zynk speaks while Astral's portrait remains open from the preceding continued line.
+The seven impacts request 116/$CC, full white pulses and the following quake waits.
+Peter's movement and jump, Astral's advance and shiver, and the cabin scroll from
+−8 to −24 run before the exterior cut.
+
+On Map75 sprite 253 moves from (25,19) toward (13,19) under the tracked camera at
+layer 24. After the 150-tick wait and SoundFade, the layer decreases to zero and
+the lightning request resolves to 118/$CC under music 5. The session flashes white,
+finishes the ship action and copies all 20 layout words from (56,59) to (12,17).
+Two 120-tick waits bracket `csub_5F14C`. At the end of the second wait the 16 live
+colors equal the pinned `palette_NazcaShip`.
+
+The executed instruction locations show the fifth scene posting the original warp and
+returning to its caller, then F999, EgressMap 45 and flags 436/440/442/443 being set in
+source order. Before that return the flags are clear and EgressMap is 31. The load wait
+still shows Map75. Servicing it publishes the Map37 transfer with the leader at (8,12)
+Down and Astral at the alternate setup's (16,12). The session stops at instruction zero
+of `ms_map37_flag999_InitFunction` with `UnsupportedCapability / program-opcode`
+and field input locked. Party actors and carried Orb match the controlled entry.
+The alternate declaration supplies its own entity list and population. Its initializer
+and input both point to the named frontier. The ordinary setup remains available for the
+earlier cabin scene. The successor owns the alternate callbacks, `cs_5FABC` with music
+32, and the subsequent Map55 return.
+
+The retained volley candidate already supplies every sprite, portrait and the 116/$CC
+recording. Its 118 rows select $C2 and $BD. One 1,400-frame capture of command 118
+under music 5 used the registered US ROM and the serial BizHawk procedure above.
+Dispatch occurred at frame 243, all-inactive at 389, tail and PASS at 449. Native exit
+was zero and the installation inventory matched. The reviewed stereo PCM interval
+[179509, 289305) produced 109,796 frames and a 439,228-byte WAV.
+
+Direct comparison with the volley candidate found 209 byte-identical files. The
+world replaces the fifth frontier, adds its five helpers and the alternate initializer
+frontier, binds the F999 population, appends one audio row and records the alternate
+entity source. The catalog adds only lines 3739–3755. The lightning WAV is the only
+new file. Total size is 450,627,011 bytes in 212 files, up 491,192 bytes.
+
+For private reproduction, select the volley candidate and its pinned inputs. Reuse the
+reviewed lightning directory. If missing, use the capture snippet above with
+`118 SFX_INTRO_LIGHTNING` and a fresh private output directory.
+
+```powershell
+python -m sf2tool.remake_battle34_content --crash $volleyCandidate `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $preparedLibrary `
+    --corpus $sourceCorpus --names $nameAuthority --lightning-audio $prepared118 --output $freshCrashCandidate
+```
+
+Use the resulting world, zh-CN catalog, main scene and six opening inputs with
+`dotnet test tests/Sf2.Remake.Engine.Tests --no-restore -c Release --filter FullyQualifiedName~NazcaShootdownContentTests`
+from the configured remake directory after locked restore. The focused Release run
+passed one case with zero skips. An initial compilation exposed incompatible numeric
+tuple types in the flash assertion. A portrait check expected Zynk's portrait on
+3750, and a palette check expected the prepared sprite's initial colors after the
+crash. The source selects the continued window and the named crash palette respectively.
+A jump check that compared sub-tile motion against a moving tile coordinate missed
+the jump. Sampling from Peter's pre-jump Y observes the motion. The initial candidate
+hit `map-setup / ms-map37-flag999` during warp validation on Map75. The source-backed
+alternate population and explicit initializer frontier allow the transfer itself to run.
+
+**Unknown:** Native rendering and audible playback, natural campaign continuity, post-crash
+field control, the later Zeon branch and Map45 services.
 
 ## Resource and observation plan
 

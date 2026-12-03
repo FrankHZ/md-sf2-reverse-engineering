@@ -17,7 +17,7 @@ public sealed class NazcaShootdownContentTests
     [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
         "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
         "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_DISPLAY_CATALOG")]
-    public void FirstArrivalPlaysTheAudienceDeploymentShipCutawaysAndFivePrismVolleys()
+    public void FirstArrivalPlaysTheShootdownAndReturnsToThePostCrashShip()
     {
         var admitted = ReadSelected();
         var world = admitted.Definition.Exploration!;
@@ -160,6 +160,9 @@ public sealed class NazcaShootdownContentTests
         Lines(3738, 3738);
         Assert.Equal(new MapPosition(17, 18), Actor(129).Position);
         PlayVolleys(session, visuals);
+        PlayCrash(session, catalog.Catalog!, world);
+        Assert.Equal(party.Actors, session.Current.Exploration!.Party.Actors);
+        Assert.Equal(flags.Concat([999, 436, 440, 442, 443]).Order(), session.Current.Story.Flags.Order());
     }
 
     private static void PlayVolleys(GameSession session, ExplorationVisuals visuals)
@@ -206,13 +209,164 @@ public sealed class NazcaShootdownContentTests
         var release = Assert.Single(boundary.Observations, row => row.EntityWaitRelease is not null).EntityWaitRelease!;
         Assert.Equal((last, true, false), (release.Subject, release.IsScriptIdle, release.Moving));
         Assert.Equal(new MapPosition(23, 5), boundary.Snapshot.Exploration!.Entities[last].Position);
-        Assert.Equal(SessionFailureKind.UnsupportedCapability, boundary.Failure?.Kind);
-        Assert.Equal("program-opcode", boundary.Failure!.Code);
-        Assert.EndsWith("map59/mapsetups/s6_initfunction.asm:cs_5EF60:cs_5EF60", boundary.Failure.Field);
+        Assert.Null(boundary.Failure);
         Assert.Contains(boundary.ProgramControlReads!, read =>
             read.Source.Program == "ms-map59-initfunction" && read.Cursor?.Program == "cs-5ef60");
         Assert.False(boundary.Snapshot.CanWaitAtInput);
         Assert.Empty(boundary.Snapshot.Story.Flags.Intersect([999, 436, 440, 442, 443]));
         Assert.Equal(new MapId("map-31"), boundary.Snapshot.Story.EgressMap);
+    }
+
+    private static void PlayCrash(GameSession session, DisplayCatalog catalog, ExplorationDefinition world)
+    {
+        var visuals = world.Visuals!;
+        var deck = new MapId("map-37");
+        ExplorationEntity Actor(int id) => session.Current.Exploration!.Entities[new($"entity-{id}")];
+        PresentationWait Cue(PresentationCueKind kind)
+        {
+            Complete(session, until: s => s.Story.Wait is PresentationWait);
+            var wait = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+            Assert.Equal(kind, wait.Cue.Kind);
+            return wait;
+        }
+        void Finish(PresentationWait wait) => Accept(session, new CompletePresentation(wait.Token, wait.Cue.Kind));
+        void Sound(int command)
+        {
+            var sound = Cue(PresentationCueKind.Sound);
+            Assert.Equal(command, sound.Cue.SoundCommand);
+            var music = visuals.Audio[session.Current.Story.Music!.Cue];
+            var asset = visuals.Audio[ExplorationAudio.SelectCue(visuals.Audio, sound.Cue.SoundCommand!.Value, music.TimerB)];
+            Assert.Equal((5, 0xCC, command, 0xCC), (music.Command, music.TimerB, asset.Command, asset.TimerB));
+            Finish(sound);
+        }
+        void Flash(int quake, int ticks)
+        {
+            var flash = Cue(PresentationCueKind.FlashWhite);
+            Assert.Equal(quake, (int)session.Current.Exploration!.Quake);
+            Assert.Equal(ticks, flash.Cue.DurationTicks);
+            Finish(flash);
+        }
+        void Shiver()
+        {
+            var wait = Cue(PresentationCueKind.Gesture);
+            Assert.Equal(("shiver", Actor(128).Entity), (wait.Cue.Resource, wait.Cue.Entity));
+            Finish(wait);
+        }
+        void Hit()
+        {
+            Sound(116);
+            Flash(3, 24);
+            Complete(session, until: s => s.Story.Wait is TickWait { Remaining: 10 });
+            Assert.Equal(1, session.Current.Exploration!.Quake);
+        }
+        int line = 3739;
+        void Speak(params int[] speakers)
+        {
+            foreach (int speaker in speakers)
+            {
+                Complete(session, until: s => s.Story.Wait is FieldTextWait text && text.Text == line);
+                var wait = Assert.IsType<FieldTextWait>(session.Current.Story.Wait);
+                var window = Assert.IsType<OpenTextWindow>(session.Current.Story.TextWindow);
+                Assert.Equal(new EntityRef($"entity-{speaker}"), window.Speaker);
+                // Astral's continued line leaves his portrait open across Zynk's reply.
+                var portraitActor = Actor(line == 3750 ? 128 : speaker);
+                Assert.Equal(visuals.Sprites[portraitActor.Sprite!.Value].Portrait,
+                    Assert.IsType<OpenPortraitWindow>(session.Current.Story.PortraitWindow).Portrait);
+                var display = catalog.Resolve(wait, world, reflow: true);
+                Assert.Equal("zh-CN", display.EffectiveLocale);
+                Assert.Null(display.Reason);
+                Assert.Empty(display.NameDiagnostics ?? []);
+                line++;
+            }
+        }
+
+        Shiver();
+        Assert.Equal(deck, session.Current.Exploration!.Map);
+        Assert.Equal(-8, session.Current.Story.LogicalView!.Area.AutoscrollBX);
+        Assert.Equal((new MapPosition(9, 12), new MapPosition(10, 12), new MapPosition(10, 11)),
+            (Actor(128).Position, Actor(7).Position, Actor(26).Position));
+        Speak(128, 7, 128, 26, 128);
+        Hit();
+        Complete(session, until: s => s.Story.Wait is EntityWait wait && wait.Entity == Actor(7).Entity &&
+            Actor(7).Motion.IsMoving);
+        Speak(7, 26, 26);
+        Hit();
+        Hit();
+        Speak(26, 26);
+        Shiver();
+        Assert.Equal(new MapPosition(10, 12), Actor(128).Position);
+        Speak(128, 26);
+        Hit();
+        Hit();
+        int peterY = Actor(7).Motion.Y;
+        Complete(session, until: s => s.Story.Wait is EntityWait wait && wait.Entity == Actor(7).Entity &&
+            Actor(7).Motion.Y < peterY);
+        Speak(7, 7, 128, 26);
+        Hit();
+        Speak(26);
+        Hit();
+        Complete(session, until: s => s.Story.LogicalView!.Area.AutoscrollBX == -24);
+        Assert.Equal(3, session.Current.Exploration.Quake);
+
+        Complete(session, until: s => s.Story.Wait is TickWait { Remaining: 150 });
+        var ship = Actor(128);
+        Assert.Equal(new MapId("map-75"), session.Current.Exploration.Map);
+        Assert.Equal((253, 24, 13 * 384), (ship.Sprite, (int)ship.Motion.Layer, (int)ship.Motion.XDestination));
+        Assert.InRange((int)ship.Motion.X, 13 * 384 + 1, 25 * 384 - 1);
+        Assert.Equal(ship.Slot, session.Current.Story.LogicalView!.TargetSlot);
+        var before = session.Current.Exploration.Layout;
+        Assert.True(session.Current.Story.Display!.Special!.Return);
+        Finish(Cue(PresentationCueKind.SoundFade));
+        Sound(118);
+        Assert.Equal(0, Actor(128).Motion.Layer);
+        Flash(1, 64);
+        Complete(session, until: s => s.Story.Wait is TickWait { Remaining: 120 });
+        Assert.True(Actor(128).IsScriptIdle);
+        Assert.False(Actor(128).Motion.IsMoving);
+        Assert.Equal(new MapPosition(13, 19), Actor(128).Position);
+        var copied = session.Current.Exploration.Layout;
+        for (int y = 0; y < 5; y++)
+            for (int x = 0; x < 4; x++)
+                Assert.Equal(before[56 + x, 59 + y], copied[12 + x, 17 + y]);
+        Assert.NotEqual(before.Words, copied.Words);
+        Complete(session, until: s => s.Story.Display!.Special is { Return: false } && s.Story.Wait is TickWait { Remaining: 120 });
+        Assert.Equal(0, session.Current.Exploration.Quake);
+        Complete(session, until: s => s.Story.Wait is TickWait { Remaining: 1 });
+        var crashPalette = Assert.Single(world.Programs["csub-5f14c"].Instructions.OfType<ReplaceSpecialPalette>());
+        var restored = session.Current.Story.Display.Special!;
+        Assert.Equal(crashPalette.Colors, restored.ColorsAt(session.Current.Story.SimulationTick));
+        Assert.Empty(session.Current.Story.Flags.Intersect([999, 436, 440, 442, 443]));
+        Assert.Equal(new MapId("map-31"), session.Current.Story.EgressMap);
+        var tail = Send(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        Assert.Null(tail.Failure);
+        // Resolve the PCs actually executed in this service against the mounted source programs.
+        var executed = tail.Observations.Where(o => o.Kind == "program-instruction" && o.Program.HasValue)
+            .Select(o => o.Program!.Value)
+            .Select(pc => world.Programs[pc.Program].Instructions[pc.Instruction]).ToArray();
+        Assert.Equal<StoryInstruction>([
+            new QueueMapWarp(deck, new(8, 12), 3), new EndProgram(SourceMapScript: true),
+            new WriteFlag(999, true), new SetEgressMap(new("map-45")), new WriteFlag(436, true),
+            new WriteFlag(440, true), new WriteFlag(442, true), new WriteFlag(443, true), new EndProgram()
+        ], executed);
+        Assert.Contains(tail.ProgramControlReads!, read =>
+            read.Source.Program == "cs-5ef60" && read.Cursor?.Program == "ms-map59-initfunction");
+        Assert.Equal(new OrdinaryWarp(deck, new(8, 12), 3, MapLoadMode.Rebuild, SourcePlacement: true),
+            session.Current.Story.Warp);
+        Assert.Equal(new MapId("map-45"), session.Current.Story.EgressMap);
+        Complete(session, until: s => s.Story.Wait is WarpLoadWait);
+        Assert.Equal(new MapId("map-75"), session.Current.Exploration.Map);
+        Assert.False(session.Current.CanWaitAtInput);
+        var returned = Send(session, new AdvanceSimulation(session.Current.Story.Wait!.Token, 2));
+        Assert.Equal(SessionFailureKind.UnsupportedCapability, returned.Failure?.Kind);
+        Assert.Equal("program-opcode", returned.Failure!.Code);
+        Assert.EndsWith("map37/mapsetups/s6_initfunction_999.asm:ms_map37_flag999_InitFunction:ms_map37_flag999_InitFunction",
+            returned.Failure.Field);
+        Assert.Contains(returned.Observations, o => o.Kind == "map-transferred" && o.Detail == deck.Value);
+        Assert.Equal(deck, returned.Snapshot.Exploration!.Map);
+        Assert.Equal((new MapPosition(8, 12), 3), (returned.Snapshot.Exploration.PlayerEntity.Position,
+            (int)returned.Snapshot.Exploration.PlayerEntity.Motion.Facing));
+        Assert.Equal(new MapPosition(16, 12), Actor(128).Position);
+        Assert.Equal(new ProgramLocation("ms-map37-flag999-initfunction", 0), returned.Snapshot.Story.Cursor);
+        Assert.False(returned.Snapshot.CanWaitAtInput);
     }
 }
