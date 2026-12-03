@@ -12,10 +12,7 @@ internal static class BattleSpawnRules
         var init = definition.Initialization!;
         if (!definition.Deployments.Any(d => d.Initialization?.SpawnMode is 2 or 3)) return;
         Require(init.EnemyCount is >= 1 and <= 32, "spawn-enemy-bound");
-        Require(init.SourceCombatants.Count == definition.Deployments.Count &&
-            init.SourceCombatants.Values.Distinct().Count() == definition.Deployments.Count &&
-            init.SourceCombatants.All(row => definition.Deployments.Any(d => d.Actor == row.Value &&
-                (d.Faction == BattleFaction.Ally ? row.Key is >= 0 and < 30 : row.Key is >= 128 and < 160))), "spawn-source-slots");
+        RequireSourceSlots(definition);
         foreach (var d in definition.Deployments.Where(d => d.Faction == BattleFaction.Enemy))
         {
             if (d.Initialization!.SpawnMode == 0) continue;
@@ -26,6 +23,12 @@ internal static class BattleSpawnRules
             _ = BattleInitializationRules.EnemyAttack(d.Definition.Attack, start.NewBattle?.Difficulty ?? 0);
         }
     }
+
+    internal static void RequireSourceSlots(BattleDefinition definition) =>
+        Require(definition.Initialization is { } init && init.SourceCombatants.Count == definition.Deployments.Count &&
+            init.SourceCombatants.Values.Distinct().Count() == definition.Deployments.Count &&
+            init.SourceCombatants.All(row => definition.Deployments.Any(d => d.Actor == row.Value &&
+                (d.Faction == BattleFaction.Ally ? row.Key is >= 0 and < 30 : row.Key is >= 128 and < 160))), "spawn-source-slots");
 
     internal static BattleSpawnBatch Populate(EngineBattleState before)
     {

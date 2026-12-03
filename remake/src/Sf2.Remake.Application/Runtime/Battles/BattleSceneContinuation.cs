@@ -14,8 +14,8 @@ public sealed class BattleSceneState
 {
     internal BattleSceneState(BattleActionResolution? action, BattleScenePhase phase, int reactionIndex,
         WaitToken token, IReadOnlyList<BattleSceneOffset>? motion = null, IReadOnlyList<BattleGrowthNotice>? growth = null, int noticeIndex = 0,
-        HealingSceneCursor? healing = null, BattleDeathBatch? deaths = null, int fieldStep = 0, SleepTurnNotice? sleepTurn = null, FieldDeathTurn? fieldDeath = null, PoisonTurnNotice? poisonTurn = null, CounterExpiryNotice? counterExpiry = null, StunTurnNotice? stunTurn = null, EquipmentRecoveryNotice? equipmentRecovery = null)
-    { EquipmentRecovery = equipmentRecovery; StunTurn = stunTurn; CounterExpiry = counterExpiry; PoisonTurn = poisonTurn; FieldDeath = fieldDeath; Deaths = deaths ?? BattleDeathBatch.Empty; FieldStep = fieldStep; _action = action; SleepTurn = sleepTurn; Phase = phase; ReactionIndex = reactionIndex; Token = token; Motion = motion ?? []; Growth = growth ?? []; NoticeIndex = noticeIndex; Healing = healing; }
+        HealingSceneCursor? healing = null, BattleDeathBatch? deaths = null, int fieldStep = 0, SleepTurnNotice? sleepTurn = null, FieldDeathTurn? fieldDeath = null, PoisonTurnNotice? poisonTurn = null, CounterExpiryNotice? counterExpiry = null, StunTurnNotice? stunTurn = null, EquipmentRecoveryNotice? equipmentRecovery = null, int passIndex = -1)
+    { PassIndex = passIndex; EquipmentRecovery = equipmentRecovery; StunTurn = stunTurn; CounterExpiry = counterExpiry; PoisonTurn = poisonTurn; FieldDeath = fieldDeath; Deaths = deaths ?? BattleDeathBatch.Empty; FieldStep = fieldStep; _action = action; SleepTurn = sleepTurn; Phase = phase; ReactionIndex = reactionIndex; Token = token; Motion = motion ?? []; Growth = growth ?? []; NoticeIndex = noticeIndex; Healing = healing; }
     private readonly BattleActionResolution? _action;
     internal EquipmentRecoveryNotice? EquipmentRecovery { get; }
     public int? EquipmentRecoveryText => EquipmentRecovery?.Recovery.Text;
@@ -42,13 +42,19 @@ public sealed class BattleSceneState
     public int FieldDelay => Phase == BattleScenePhase.FieldSpin ? 3 : Phase == BattleScenePhase.FieldExit ? 8 : 10;
     internal BattleActionResolution Action => _action ?? throw new InvalidOperationException("This continuation has no battle action.");
     internal int ReactionIndex { get; }
-    internal BattleReaction Reaction => Action.Reactions[ReactionIndex];
+    internal int PassIndex { get; }
+    internal BurstRockPass? Explosion => PassIndex < 0 ? null : Action.Explosions[PassIndex];
+    public bool HasExplosions => _action?.Explosions.Count > 0;
+    public bool IsBurstRock => Explosion is not null;
+    public Sf2.Remake.Domain.Maps.MapPosition? ExplosionOrigin => Explosion?.Origin;
+    internal IReadOnlyList<BattleReaction> CurrentReactions => Explosion?.Hits ?? Action.Reactions;
+    internal BattleReaction Reaction => CurrentReactions[ReactionIndex];
     public BattleScenePhase Phase { get; }
     public WaitToken Token { get; }
     public PrismLaserShot? Laser => _action?.Laser;
-    public bool HasReaction => _action is not null && ReactionIndex < Action.Reactions.Count;
+    public bool HasReaction => _action is not null && ReactionIndex < CurrentReactions.Count;
     public ActorRef? ReactionTarget => HasReaction ? Reaction.Target : null;
-    public ActorRef Actor => EquipmentRecovery?.Actor ?? FieldDeath?.Actor ?? StunTurn?.Actor ?? PoisonTurn?.Actor ?? SleepTurn?.Actor ?? CounterExpiry?.Actor ?? (!HasReaction ? Action.Actor : Reaction.Actor);
+    public ActorRef Actor => EquipmentRecovery?.Actor ?? FieldDeath?.Actor ?? StunTurn?.Actor ?? PoisonTurn?.Actor ?? SleepTurn?.Actor ?? CounterExpiry?.Actor ?? Explosion?.Actor ?? (!HasReaction ? Action.Actor : Reaction.Actor);
     public ActorRef? Target => EquipmentRecovery?.Actor ?? FieldDeath?.Actor ?? StunTurn?.Actor ?? PoisonTurn?.Actor ?? SleepTurn?.Actor ??
         CounterExpiry?.Actor ?? ReactionTarget ?? _action?.Inaction?.Target;
     public bool IsInstantDeath => HasReaction && Reaction.Kind == BattleReactionKind.InstantDeath;
@@ -58,17 +64,17 @@ public sealed class BattleSceneState
     public string ActionKind => EquipmentRecovery is not null ? "equipment-recovery" : IsFieldDeath ? "field-death" : StunTurn is not null ? "stun-turn" : IsPoisonTurn ? "poison-turn" : Phase == BattleScenePhase.SlowExpiredMessage ? "slow-turn" : Phase == BattleScenePhase.AttackExpiredMessage ? "attack-turn" : Phase == BattleScenePhase.BoostExpiredMessage ? "boost-turn" : Phase == BattleScenePhase.MuddleTurnMessage ? "muddle-turn" : IsSilenceTurn ? "silence-turn" : IsSleepTurn ? "sleep-turn" : IsSilencedCast ? "silenced-cast" :
         MuddleActionMessage is not null ? "muddle-inaction" :
         _action?.Inaction is { } stopped ? (stopped.DueToCurse ? "curse-inaction" : "stun-inaction") :
-        Laser is not null ? "prism-laser" : Reaction.Action;
+        IsBurstRock ? "burst-rock" : Laser is not null ? "prism-laser" : Reaction.Action;
     public string ReactionKind => IsFieldDeath ? "Removal" : IsAfterTurnNotice ? "Status" : !HasReaction ? "None" : Reaction.Kind.ToString();
     public bool ShowsStunCure => Phase == BattleScenePhase.CureStunMessage ||
         Phase == BattleScenePhase.ResultMessage && HasReaction && (Reaction.ClearedStatus & PoisonCureRules.PoisonAndStun) == PoisonCureRules.Stun;
     public bool ShowsCurseCure => Phase == BattleScenePhase.CureCurseMessage ||
         Phase == BattleScenePhase.ResultMessage && HasReaction && Reaction.ClearedStatus == CurseRules.Mask;
-    public bool UsesAttackItem => _action?.AttackItemSlot is not null;
-    public AttackItemDefinition? AttackItem => _action?.AttackItem;
-    public SupportItemDefinition? EquipmentItem => _action is { AttackItem: null, EquipmentUse: { } use }
+    public bool UsesAttackItem => !IsBurstRock && _action?.AttackItemSlot is not null;
+    public AttackItemDefinition? AttackItem => IsBurstRock ? null : _action?.AttackItem;
+    public SupportItemDefinition? EquipmentItem => !IsBurstRock && _action is { AttackItem: null, EquipmentUse: { } use }
         ? Action.Prepared.Definition.SupportItems.GetValueOrDefault(use.ItemId) : null;
-    public EquipmentWear Wear => _action?.EquipmentUse?.Wear ?? EquipmentWear.None;
+    public EquipmentWear Wear => IsBurstRock ? EquipmentWear.None : _action?.EquipmentUse?.Wear ?? EquipmentWear.None;
     public bool RaisesAttack => SupportSpell?.Spell.Value == "attack";
     public bool IsPhysicalMpDrain => HasReaction && Reaction.Action == "physical-mp-drain";
     public bool AbsorbsMp => SupportSpell?.AbsorbsMp == true || IsPhysicalMpDrain;
@@ -82,7 +88,7 @@ public sealed class BattleSceneState
     public HealingSpellDefinition? Spell => _action?.Spell;
     // Visual effect only: Item remains the action and never pays Magic cost.
     public HealingSpellDefinition? RecoveryEffect => Spell ?? Item?.EquipmentEffect;
-    public Sf2.Remake.Domain.Gameplay.Sf2.AttackSpellDefinition? AttackSpell => _action?.AttackSpell;
+    public Sf2.Remake.Domain.Gameplay.Sf2.AttackSpellDefinition? AttackSpell => IsBurstRock ? null : _action?.AttackSpell;
     public Sf2.Remake.Domain.Gameplay.Sf2.SupportSpellDefinition? SupportSpell => _action?.SupportSpell;
     // The action caller overrides the spell table for non-equipment consumables.
     public byte? AttackAnimationSelector => AttackItem is not null && _action?.EquipmentUse is null
@@ -120,14 +126,22 @@ public sealed class BattleSceneState
         BattleScenePhase.Reaction or BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage or
         BattleScenePhase.SleepMessage or BattleScenePhase.StunMessage or BattleScenePhase.PoisonMessage or
         BattleScenePhase.SilenceMessage ? Reaction.Target : Action.Actor;
-    public ActorRef? DisplayedAlly => IsAfterTurnNotice || IsFieldDeath ? null : OwnSideAttack
+    private ActorRef? BurstDisplayed => Phase switch
+    {
+        BattleScenePhase.Initialize or BattleScenePhase.ActionMessage or BattleScenePhase.ActionAnimation => Actor,
+        BattleScenePhase.TargetEnter or BattleScenePhase.Reaction or BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage => ReactionTarget,
+        BattleScenePhase.Reward or BattleScenePhase.RewardMessage or BattleScenePhase.GrowthMessage => RewardActor,
+        _ => null,
+    };
+    private ActorRef? BurstSide(bool ally) => BurstDisplayed is { } unit && Action.Prepared.GetActor(unit).IsAlly == ally ? unit : null;
+    public ActorRef? DisplayedAlly => IsAfterTurnNotice || IsFieldDeath ? null : IsBurstRock ? BurstSide(true) : OwnSideAttack
         ? Action.Prepared.GetActor(OffensiveDisplayed).IsAlly ? OffensiveDisplayed : null : Laser is not null
         ? HasReaction && LaserTargetsVisible && Action.Prepared.GetActor(Reaction.Target).IsAlly ? Reaction.Target : null : Item is not null || Spell is not null || FriendlySupport
         ? Action.Prepared.GetActor(RecoveryDisplayed).IsAlly ? RecoveryDisplayed : null
         : Action.Prepared.GetActor(Actor).IsAlly ? Actor : PhysicalDefender;
     private bool LaserTargetsVisible => Phase is BattleScenePhase.TargetEnter or BattleScenePhase.Reaction or
         BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage;
-    public ActorRef? DisplayedEnemy => IsAfterTurnNotice || IsFieldDeath ? null : OwnSideAttack
+    public ActorRef? DisplayedEnemy => IsAfterTurnNotice || IsFieldDeath ? null : IsBurstRock ? BurstSide(false) : OwnSideAttack
         ? !Action.Prepared.GetActor(OffensiveDisplayed).IsAlly ? OffensiveDisplayed : null : Item is not null || Spell is not null || FriendlySupport
         ? !Action.Prepared.GetActor(RecoveryDisplayed).IsAlly ? RecoveryDisplayed : null
         : Laser is not null ? HasReaction && LaserTargetsVisible && !Action.Prepared.GetActor(Reaction.Target).IsAlly ? Reaction.Target : Action.Actor
@@ -136,7 +150,7 @@ public sealed class BattleSceneState
     public bool IsCutoff => HasReaction && Reaction.CutoffDamage is not null;
     public bool Critical => HasReaction && Reaction.Critical;
     public bool SpecialPhysicalAnimation => HasReaction && Reaction.SpecialAnimation;
-    public int HpChange => !HasReaction ? 0 : Reaction.HpAfter - Reaction.HpBefore;
+    public int HpChange => !HasReaction ? 0 : Reaction.PlaybackHp - Reaction.HpBefore;
     public int MpChange => !HasReaction ? 0 : Reaction.MpAfter - Reaction.MpBefore;
     public int Amount => EquipmentRecovery is { Recovery: var recovery } ? recovery.After - recovery.Before : IsPoisonTurn ? 2 : !HasReaction ? 0 : Reaction.Amount;
     public bool TargetDefeated => HasReaction && Reaction.HpAfter == 0;
@@ -186,6 +200,7 @@ internal static class BattleSceneContinuation
         var recoveryEffect = action.Spell ?? action.Item?.EquipmentEffect;
         bool authoredAura = recoveryEffect?.IsAura == true && sceneContent is null && action.Prepared.GetActor(action.Actor).IsAlly;
         var scene = new BattleSceneState(action, BattleScenePhase.Initialize, 0, new(sequence),
+            passIndex: action.Reactions.Count == 0 && action.Explosions.Count > 0 ? 0 : -1,
             healing: recoveryEffect is { CuresPoison: false } && action.Silenced is null && !authoredAura
                 ? HealingSceneCursor.Create(action, sceneContent, current.Story) : null);
         return Result(current, action.Prepared.With(deathCredit: new(action.Laser is null ? action.FirstAlly : null)), scene, revision, sequence, observations);
@@ -257,6 +272,7 @@ internal static class BattleSceneContinuation
         long sequence = current.ObservationSequence, revision = checked(current.Revision + 1);
         List<SessionObservation> observations = [new(++sequence, revision, "scene-step-completed", scene.Actor, Detail: scene.Phase.ToString())];
         int index = scene.ReactionIndex;
+        int passIndex = scene.PassIndex;
         var deaths = scene.Deaths;
         int fieldStep = scene.FieldStep;
         BattleScenePhase next;
@@ -290,6 +306,13 @@ internal static class BattleSceneContinuation
                 if (scene.IsSilencedCast) observations.Add(new(++sequence, revision, "silenced-cast", scene.Actor));
                 break;
             case BattleScenePhase.SilencedCastMessage: next = BattleScenePhase.End; break;
+            case BattleScenePhase.ActionAnimation when scene.Explosion is { } pass:
+                var exploder = battle.GetActor(pass.Actor);
+                battle = pass.RemoveActor(battle);
+                deaths = deaths.Append(exploder, battle.GetActor(pass.Actor));
+                observations.Add(new(++sequence, revision, "hp", pass.Actor, exploder.Hp, 0));
+                if (scene.HasReaction) { next = BattleScenePhase.TargetEnter; break; }
+                goto case BattleScenePhase.EquipmentWearMessage;
             case BattleScenePhase.ActionAnimation:
                 if (scene.Laser is not null)
                 { next = scene.HasReaction ? BattleScenePhase.TargetEnter : BattleScenePhase.End; break; }
@@ -341,12 +364,12 @@ internal static class BattleSceneContinuation
             case BattleScenePhase.CureCurseMessage:
                 if (scene.SupportSpell?.ChangesStats == true && !scene.RaisesAttack && scene.Reaction.Kind == BattleReactionKind.Status)
                 { next = BattleScenePhase.SupportDefenseMessage; break; }
-                if (scene.AttackSpell is not null || scene.SupportSpell is not null)
+                if (scene.IsBurstRock || scene.AttackSpell is not null || scene.SupportSpell is not null)
                 {
                     if (scene.TargetDefeated) { next = BattleScenePhase.DeathMessage; break; }
                     goto case BattleScenePhase.ItemReceivedMessage;
                 }
-                if (scene.SequencesRecoveryTargets && index + 1 < scene.Action.Reactions.Count)
+                if (scene.SequencesRecoveryTargets && index + 1 < scene.CurrentReactions.Count)
                 { index++; next = BattleScenePhase.TargetExit; break; }
                 if (scene.RecoveryEffect is not null) { next = BattleScenePhase.MakeIdle; break; }
                 if (scene.Reaction.InflictedStun is not null) { next = BattleScenePhase.StunMessage; break; }
@@ -392,18 +415,25 @@ internal static class BattleSceneContinuation
             case BattleScenePhase.ItemDroppedMessage: next = BattleScenePhase.ItemReceivedMessage; break;
             case BattleScenePhase.SupportDefenseMessage:
             case BattleScenePhase.ItemReceivedMessage:
-                if (index + 1 < scene.Action.Reactions.Count)
+                if (index + 1 < scene.CurrentReactions.Count)
                 {
                     index++;
                     next = scene.EquipmentItem is not null && scene.FriendlySupport ? BattleScenePhase.TargetExit :
-                        scene.Action.Reactions[index].Kind is BattleReactionKind.CurseRecoil or BattleReactionKind.Resource ||
-                        scene.Laser is not null || scene.AttackSpell is not null || scene.SupportSpell is not null
+                        scene.CurrentReactions[index].Kind is BattleReactionKind.CurseRecoil or BattleReactionKind.Resource ||
+                        scene.Laser is not null || scene.IsBurstRock || scene.AttackSpell is not null || scene.SupportSpell is not null
                             ? BattleScenePhase.TargetEnter : BattleScenePhase.ActionMessage;
                     break;
                 }
                 if (scene.Wear != EquipmentWear.None) { next = BattleScenePhase.EquipmentWearMessage; break; }
                 goto case BattleScenePhase.EquipmentWearMessage;
             case BattleScenePhase.EquipmentWearMessage:
+                if (passIndex + 1 < scene.Action.Explosions.Count)
+                {
+                    passIndex++;
+                    index = 0;
+                    next = BattleScenePhase.ActionMessage;
+                    break;
+                }
                 if (scene.Action.Reward is not null)
                 {
                     var reward = scene.Action.CreditReward(battle, rules.Progression);
@@ -443,7 +473,9 @@ internal static class BattleSceneContinuation
                 return BattleAdvancer.Advance(committed, observations, rules);
             default: throw new InvalidOperationException("Unknown battle scene phase.");
         }
-        observations.Add(new(++sequence, revision, "scene-step-started", (scene.Laser is not null || !scene.HasReaction ? scene.Action.Actor : scene.Action.Reactions[index].Actor), Detail: next.ToString()));
+        var nextActor = passIndex >= 0 ? scene.Action.Explosions[passIndex].Actor :
+            scene.Laser is not null || !scene.HasReaction ? scene.Action.Actor : scene.CurrentReactions[index].Actor;
+        observations.Add(new(++sequence, revision, "scene-step-started", nextActor, Detail: next.ToString()));
         var healing = scene.Healing;
         if (healing is not null && index != scene.ReactionIndex && scene.IsAura)
         {
@@ -462,7 +494,7 @@ internal static class BattleSceneContinuation
             battle = battle.With(mainSeed: seed);
             foreach (var effect in effects) observations.Add(Observe(effect, ++sequence, revision));
         }
-        return Result(current, battle, new(scene.Action, next, index, new(sequence), motion, growthNotices, noticeIndex, healing, deaths, fieldStep), revision, sequence, observations);
+        return Result(current, battle, new(scene.Action, next, index, new(sequence), motion, growthNotices, noticeIndex, healing, deaths, fieldStep, passIndex: passIndex), revision, sequence, observations);
 
     }
 

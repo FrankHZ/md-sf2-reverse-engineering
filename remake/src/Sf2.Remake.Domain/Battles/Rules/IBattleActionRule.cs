@@ -86,6 +86,8 @@ internal static class BattleActionRules
             var prepared = (SilenceRules.Suppress(battle, actor, destination, action, admission)
                 ?? rule.Prepare(battle, actor, destination, action, target, progression, side)) with { Side = side };
             prepared.Validate(battle, actor, destination, action, target, admission, side);
+            if (prepared.Explosions.Count > 0)
+                BattleOutcomeSelection.RequireContinuing(battle, prepared.Reactions, prepared.Explosions);
             if (prepared.Reward is { } reward)
                 BattleProgressionRules.Preflight(progression, prepared.Prepared.GetActor(reward.Actor), reward.Amount,
                     prepared.Prepared.MainSeed, battle.Definition.Poison);

@@ -1,3 +1,5 @@
+using Sf2.Remake.Domain.Gameplay.Sf2;
+
 namespace Sf2.Remake.Domain.Battles;
 
 internal interface IBattleOutcomeRule
@@ -10,10 +12,16 @@ internal interface IBattleOutcomeRule
 internal static class BattleOutcomeSelection
 {
     // Damage actions share terminal admission before publishing movement, RNG or cost.
-    internal static void RequireContinuing(EngineBattleState battle, IReadOnlyList<BattleReaction> reactions)
+    internal static void RequireContinuing(EngineBattleState battle, IReadOnlyList<BattleReaction> reactions,
+        IReadOnlyList<BurstRockPass>? passes = null)
     {
         if (battle.Definition.Outcome is not null) return;
         var dead = reactions.Where(r => r.HpAfter == 0).Select(r => r.Target).ToHashSet();
+        foreach (var pass in passes ?? [])
+        {
+            dead.Add(pass.Actor);
+            dead.UnionWith(pass.Hits.Where(hit => hit.HpAfter == 0).Select(hit => hit.Target));
+        }
         foreach (var unit in battle.Actors.Where(a => a.Hp > 0 && dead.Contains(a.Actor)))
         {
             if (unit.Definition.Physical?.Leader == true)

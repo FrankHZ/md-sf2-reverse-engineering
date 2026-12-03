@@ -171,18 +171,21 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
             counterRequested |= second.CounterRolled;
         }
         var counterRange = BattleEquipment.Physical(target)!;
-        bool counterPerformed = opposing && actorHp > 0 && targetHp > 0 && counterRequested && !counterRange.CannotCounter && (target.Status & 0xC1) == 0 &&
+        bool counterPerformed = opposing && actorHp > 0 && targetHp > 0 && counterRequested && !BurstRock.IsRock(target) && !counterRange.CannotCounter && (target.Status & 0xC1) == 0 &&
             !(current.Definition.TarosEffectiveness?.IsTaros(actor) ?? false) &&
             BattleRange.Contains(target.Position!, destination, counterRange.MinimumRange, counterRange.MaximumRange);
         if (counterPerformed) _ = Hit("physical-counter", counter: true);
         // No third/double-counter dispatch exists. A surviving counter still consumes its own
         // double/counter draws, whose toggles cannot schedule another strike.
 
-        BattleOutcomeSelection.RequireContinuing(current, reactions);
+        var pending = BurstRockResolution.Pending(reactions);
+        var passes = pending is null ? [] : BurstRockResolution.Build(PreparedState(current.Gold), reactions,
+            pending, counterPerformed, ref seed, effects);
+        BattleOutcomeSelection.RequireContinuing(current, reactions, passes);
         foreach (var reaction in reactions) BattleOffense.RequireDeathAccounting(current, reaction);
         var recipient = actor.IsAlly ? actor : target.IsAlly && counterPerformed ? target : null;
         BattleActionReward? reward = null;
-        if (recipient is not null && BattleOffense.Survives(recipient, reactions))
+        if (recipient is not null && BurstRockResolution.Survives(recipient, reactions, passes))
         {
             var award = BattleProgressionRules.Award(progression, inventory.With(mainSeed: seed),
                 inventory.GetActor(recipient.Actor), BattleActionKind.Physical, reactions.AsReadOnly());
@@ -191,7 +194,7 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
             reward = new(recipient.Actor, award.Amount);
         }
         uint? gold = current.Gold;
-        foreach (var reaction in reactions.Where(r => BattleOffense.PaysGold(current, r)))
+        foreach (var reaction in reactions.Where(r => BattleOffense.PaysGold(current, r) && (passes.Count == 0 || reward is not null)))
         {
             var casualty = current.GetActor(reaction.Target);
             gold = BattleProgressionRules.Invoke(progression.Identity, "gold", () => progression.Gold(
@@ -199,7 +202,7 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
             effects.Add(new("gold", reaction.Actor, current.Gold, gold));
         }
         return new(PreparedState(gold), actorRef, destination, reactions.AsReadOnly(), reward,
-            effects.AsReadOnly(), []);
+            effects.AsReadOnly(), []) { Explosions = passes };
 
         EngineBattleState PreparedState(uint? goldAfter) =>
             inventory.With(actors: inventory.Actors.Select(a => a.Actor == actorRef
@@ -231,7 +234,8 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
                 ineffective: !counter && ineffective, silenceCritical: profile.Critical.InflictsSilence, poisonCritical: profile.Critical.InflictsPoison,
                 stunCritical: profile.Critical.InflictsStun, archerBonus: archerBonus,
                 gisarme: BattleEquipment.EquippedWeaponItem(attacker) == 109,
-                immuneToDesoul: (defender.Definition.Resistance >> 14 & 3) == 3, drainCritical: profile.Critical.DrainsMp);
+                immuneToDesoul: (defender.Definition.Resistance >> 14 & 3) == 3, drainCritical: profile.Critical.DrainsMp,
+                rockTarget: BurstRock.IsRock(defender));
             int impactIndex = reactions.Count;
             reactions.Add(new(attacker.Actor, defender.Actor, kind,
                 strike.Dodged ? BattleReactionKind.Dodge : strike.Ineffective ? BattleReactionKind.Ineffective : BattleReactionKind.Damage,
@@ -289,7 +293,9 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
                 defender.Actor, strike.Hp == 0);
             inventory = dropped.Battle; seed = inventory.MainSeed;
             effects.AddRange(dropped.Effects);
-            reactions[impactIndex] = reactions[impactIndex] with { Receipt = dropped.Receipt };
+            var impact = reactions[impactIndex];
+            reactions[impactIndex] = impact with { Receipt = dropped.Receipt,
+                DeferredRemoval = BurstRockResolution.Registers(defender, impact, kind == "physical-first") };
             return (twice, response);
         }
 
@@ -328,6 +334,18 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
             battle = action.ApplyPoison(battle, reaction);
             battle = action.ApplyStun(battle, reaction);
             deaths = deaths.Append(before, battle.GetActor(reaction.Target));
+        }
+        foreach (var pass in action.Explosions)
+        {
+            var actorBefore = battle.GetActor(pass.Actor);
+            battle = pass.RemoveActor(battle);
+            deaths = deaths.Append(actorBefore, battle.GetActor(pass.Actor));
+            foreach (var hit in pass.Hits)
+            {
+                var victim = battle.GetActor(hit.Target);
+                battle = action.ApplyReaction(battle, hit);
+                deaths = deaths.Append(victim, battle.GetActor(hit.Target));
+            }
         }
         var reward = action.ApplyReward(battle, progression);
         var cleaned = deaths.Clean(reward.Battle, action.FirstAlly, progression);

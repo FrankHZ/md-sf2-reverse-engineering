@@ -1,23 +1,17 @@
 # Burst Rock turns and reactive explosions
 
-**Design decision for [#2679](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2679).**
-Build the entire action, including any reactive explosions, during `BattleActionRules.Prepare`.
-Play it as one scene with a single return to battle control. High rigor applies because target
-order decides which rock can explode, construction consumes RNG, and playback decides when a
-casualty becomes visible to death processing. One implementation slice should deliver the authored
-mechanism and its adapter path. [Battle38](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2616)
-will consume it through its own encounter and presentation bindings.
+**Confirmed:** The authored `burst-rock` encounter delivers an active explosion, reactive passes
+after physical and damaging-spell hits, and a single return to battle control through
+`GameSession`. Preparation computes the complete chain before the first scene wait. Target order
+determines the pending rock, each animation completion commits one self-removal, and the root
+actor owns final settlement. These coupled boundaries retain the High rigor agreement.
+[Design decision](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2679) ·
+[Authored encounter](../../content/authored/burst-rock.json) ·
+[Session behaviors](../../tests/Sf2.Remake.Engine.Tests/BurstRockSessionTests.cs)
 
-**Confirmed:** At accepted remake commit `3a9b5664`, `source-orders` can run standby and MOVE1.
-The session can prepare a physical attack, damaging spell or Prism laser and play ordered
-reactions. Each prepared resolution has one root actor and destination. Its scene advances a
-reaction index, pays rewards and ends. There is no kind-32 decision, Burst Rock action, or
-reactive pass. Prism already demonstrates stationary automatic action delivery, both-side
-damage and known-absent first-ally credit. Its directional ray and its one animation cannot
-express a change of exploding actor. [AI](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceEnemyAi.cs) ·
-[Action admission](../../src/Sf2.Remake.Domain/Battles/Rules/IBattleActionRule.cs) ·
-[Resolution](../../src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs) ·
-[Scene](../../src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs)
+The compiled adapter projects each exploder and victim in full and compact presentation.
+[Battle38](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2616) owns the private
+encounter, asset bindings and observation of the running adapter.
 
 ## Source behavior the engine must preserve
 
@@ -208,28 +202,18 @@ and all committed HP, inventory, RNG and deaths intact. [Scene view](../../game/
 
 ## Implementation ownership
 
-Dispatch one writer from accepted main. Preparation and scene delivery share the logical/playback
-HP contract. Splitting them into independently released behaviors would expose a lethal-hit path
-that either removes a pending rock early or hands off before it explodes. Paths below are relative
-to `remake/`. New files are named at their intended owner.
-
-| Location | Implementation responsibility |
+| Owner | Responsibility |
 | --- | --- |
-| `src/Sf2.Remake.Content/Scenarios/AuthoredScenarioPackageReader.cs` | Read the optional enemy kind into the existing placement. Use `AuthoredBattleInitializationReader` for slots and controlled start words. |
-| `src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs` and `Battles/Rules/BattleSpawnRules.cs` under the same Domain project | Add the action kind. Factor the existing slot-map check so initialized rock encounters can use it independently of hidden spawn mode. Invoke the shared check for rock encounters when the session binds its definitions. |
-| `src/Sf2.Remake.Domain/Gameplay/Sf2/SourceEnemyAi.cs` and new sibling `BurstRock.cs` | Extract the unrestricted MOVE1 tail from `SourceEnemyAi` for use by ordinary pursuit and rock fallback. Keep standby and other commandsets intact. New file owns the kind predicate, decision, target selection/order and automatic action rule. Bind the action in `src/Sf2.Remake.Application/Runtime/SessionRules.cs`. |
-| `src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs`, new sibling `BattleAutomaticAction.cs` and `Gameplay/Sf2/BurstRockResolution.cs` in Domain | Move the existing automatic decision record and its validator together. Add the pass representation and deferred playback operand. The new SF2 owner prepares and validates the chain, using only construction-local HP. Keep scope/identity, resource and RNG validation at `BattleActionRules.Prepare` in `Battles/Rules/IBattleActionRule.cs`. |
-| `src/Sf2.Remake.Domain/Gameplay/Sf2/{PhysicalStrikeRules,Sf2PhysicalAction,Sf2AttackSpellAction}.cs` and `Battles/Rules/IBattleOutcomeRule.cs` in Domain | Feed the common damage/registration seam and the full casualty set to admission. Move final award/gold gating past chain construction in these producers. Validate the root prefix and pass draws in their own ranges. The scalar `Sf2PhysicalAction.Resolve` uses the same prepared removals/hits when folding a result without a scene. |
-| `src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs` | Own the two indices, active-segment projection, removal edge, receipt/award transitions and one call to End. Reuse `BattleMovementContinuation`, `BattleSceneRules.Reaction`, `BattleDeathBatch`, `BattleActionCommitter` and `BattleFieldDeathContinuation` at the edges above. |
-| `game/src/Battles/BattleSceneView.cs`, `BattleSceneView.Compact.cs` and new sibling `BattleSceneView.BurstRock.cs` | Keep pass-specific visual setup, delivery and teardown in the new partial. Wire the existing full/compact paths and localization through `game/src/Localization/GameText.Keys.cs` and `game/localization/{en,zh_CN}.po`. Reuse existing target/result text. |
-| `tests/Sf2.Remake.Engine.Tests/BurstRockSessionTests.cs` (new) and `content/authored/burst-rock.json` (new) | One small project-authored encounter shared by managed acceptance and the authored view. Vary legal controlled starting inputs in the behavior tests. Update this design's implementation status and the gameplay navigation on acceptance. |
+| [Authored reader](../../src/Sf2.Remake.Content/Scenarios/AuthoredScenarioPackageReader.cs) and [spawn rules](../../src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs) | Read the optional enemy kind and check the encounter's source-slot map. |
+| [Source orders](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceEnemyAi.cs), [Burst Rock](../../src/Sf2.Remake.Domain/Gameplay/Sf2/BurstRock.cs) and [decision validation](../../src/Sf2.Remake.Domain/Battles/Rules/BattleAutomaticAction.cs) | Enter the kind-32 decision after the active guard, select the ring, and share ordinary MOVE1. |
+| [Pass construction](../../src/Sf2.Remake.Domain/Gameplay/Sf2/BurstRockResolution.cs) and [action resolution](../../src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs) | Register the final lethal hit, build and validate passes against construction HP, and distinguish logical and playback HP. |
+| [Physical action](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2PhysicalAction.cs) and [damaging spells](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2AttackSpellAction.cs) | Finish root follow-ups, drops and wear before chain construction. Gate the root contributions on final survival. |
+| [Scene continuation](../../src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs) and [authored view](../../game/src/Battles/BattleSceneView.BurstRock.cs) | Project the current pass and target, remove at animation completion, deliver results, and publish one ordered death batch with the root turn. |
 
 ## Managed acceptance and Battle38 handoff
 
-Run each behavior through the authored package reader, `GameSession` and ordinary commands.
-Use supplied start HP, positions, queue conditions and seed inputs. Observe the draws at their
-consumer, current HP/batch at each wait, and the next accepted command or outcome. The examples
-below can share actors and definitions.
+The session tests use one authored package with controlled HP, placement, agility and seed inputs.
+They observe the draws at their consumer, HP and batch at each wait, and the next input or outcome.
 
 | Controlled case | Distinguishing observation |
 | --- | --- |
@@ -238,11 +222,11 @@ below can share actors and definitions.
 | A player's first physical hit kills a rock with a bound Herb drop and room in the attacker's pack. Its blast kills a nearby enemy. | The root damage/death and drop receipt precede the explosion. Skip rock-target variance. The rock retains its actual HP at that first playback hit, then drops to zero at self-removal. A surviving attacker earns EXP/gold only for the original hit and kill. Field accounting uses first-ally credit for both enemy deaths. With the original attacker at lethal blast HP, the End gate suppresses the award and gold even after an earned drop. |
 | Player casts an admitted damaging area spell on an ordinary enemy and multiple wounded rocks. Deliberately vary processing order from source slots. | Pay MP once. Deal damage in source order with the single rock HP pass. Only the lethal final rock re-enters. Complete its message, animation, result and death waits. A leader/gate casualty settles only after the full batch. |
 
-Run `uv run sf2 verify engine` and `uv run sf2 verify adapter` for that implementation.
-A small Domain check can supply inherited COUNTER power (9 against a rock) without constructing
-an impossible natural turn. Preserve applicable physical/spell, move and field-death behavior.
-The design itself uses document scope, links, UTF-8, private-boundary and committed planner/CI
-checks. It does not advance the playable campaign boundary.
+`uv run sf2 verify engine` runs these cases. A supplied Domain COUNTER context also exercises
+power 9 through successive passes and a second occupant at the center. The Godot build uses
+`uv run sf2 verify adapter`. Full presentation uses a project-authored explosion cue and
+compact presentation keeps the board visible. Native timing and natural COUNTER reach remain
+**Unknown**.
 
 The next Battle38 content assignment supplies its real formation, hidden activation and remaining
 enemy/loadout, map, scene and native asset bindings. It can then observe the actual adapter's

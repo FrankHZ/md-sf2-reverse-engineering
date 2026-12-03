@@ -8,189 +8,12 @@ internal sealed record BattleReaction(ActorRef Actor, ActorRef Target, string Ac
     BattleReactionKind Kind, ushort HpBefore, ushort HpAfter, byte MpBefore, byte MpAfter,
     bool Critical = false, int Amount = 0, ushort? StatusWrite = null, ushort? InflictedSleep = null,
     BattleItemReceipt? Receipt = null, ushort? InflictedSilence = null, ushort? InflictedPoison = null, ushort? InflictedStun = null,
-    ushort ClearedStatus = 0, bool SpecialAnimation = false, int? CutoffDamage = null);
+    ushort ClearedStatus = 0, bool SpecialAnimation = false, int? CutoffDamage = null, bool DeferredRemoval = false)
+{
+    internal ushort PlaybackHp => DeferredRemoval ? HpBefore : HpAfter;
+}
 internal sealed record BattleActionReward(ActorRef Actor, int Amount);
 internal sealed record PhysicalInaction(ActorRef Target, bool DueToCurse);
-internal sealed record BattleAutomaticAction(EngineBattleState Battle, IReadOnlyList<BattleEffect> Effects,
-    MapPosition Destination, IReadOnlyList<MapPosition> Path, ActorRef? Target = null, bool QueueOnly = false, BattleActionRef? ChosenAction = null)
-{
-    internal WeightedMovementGrid? MovementGrid { get; init; }
-    internal OffensiveTargetSide Side { get; init; }
-    internal bool Guarded { get; init; }
-
-    internal void Validate(EngineBattleState before, ActorRef actorRef)
-    {
-        static void Require(bool valid)
-        { if (!valid) throw new InvalidOperationException("Invalid automatic decision."); }
-        var actor = before.GetActor(actorRef);
-        bool temporary = BattleControlRules.UsesTemporaryAllyAi(actor);
-        Require(Side == (Target is null ? OffensiveTargetSide.Opponents : BattleOffense.AutomaticSide(actor)));
-        bool protectedCenter = Side == OffensiveTargetSide.OwnSide && Target is { } center &&
-            BattleOffense.IsProtected(before, actor, center);
-        bool selfGuard = Side == OffensiveTargetSide.OwnSide && !protectedCenter && Target == actorRef;
-        if (Side == OffensiveTargetSide.OwnSide)
-            Require(Target is { } ownTarget && BattleOffense.OwnTarget(before, actor, ownTarget));
-        if (Guarded)
-            Require(Side == OffensiveTargetSide.OwnSide && !QueueOnly && Path.Count == 1 && Destination == actor.Position);
-        bool itemAttack = false, healingItem = false;
-        bool enemyRain = !actor.IsAlly && actor.Control == BattleControl.Automatic &&
-            actor.Definition.ClassRule == BattleClassRule.Ordinary && actor.Deployment.SourceEnemy is not null;
-        if ((temporary || enemyRain) && !QueueOnly && Target is not null &&
-            ChosenAction is { Kind: BattleActionKind.Item, Spell: null, ItemSlot: { } itemSlot })
-        {
-            itemAttack = temporary && itemSlot == EnemySpellDecision.AllyAttackItemSlot(before.Definition, actor);
-            healingItem = Target == actorRef && itemSlot == EnemySpellDecision.AllyRainSlot(before.Definition, actor);
-        }
-        Require(itemAttack || healingItem || ChosenAction is null || ChosenAction == new BattleActionRef(BattleActionKind.PrismLaser) ||
-            ChosenAction is { } sword && TarosEffectiveness.IsSwordUse(actor, sword) && Target is not null && !QueueOnly ||
-            ChosenAction is { Kind: BattleActionKind.AttackSpell or BattleActionKind.Healing or BattleActionKind.SupportSpell, Spell: not null, ItemSlot: null } &&
-                Target is not null && !QueueOnly);
-        bool firesLaser = ChosenAction?.Kind == BattleActionKind.PrismLaser;
-        bool initializedFlowerStay = ChosenAction is null && Target is null &&
-            actor.Deployment.Initialization is not null && actor.AiStrategy?.Value == "prism-laser";
-        if (firesLaser || initializedFlowerStay)
-        {
-            Require(firesLaser == Target.HasValue && Path.Count == 1 && Destination == actor.Position && !QueueOnly &&
-                PrismLaser.Targets(before, actorRef, alliesOnly: true).FirstOrDefault()?.Actor == Target);
-            if (actor.Deployment.Initialization is null)
-                Require(ReferenceEquals(Battle, before) && Effects.Count == 0);
-            else
-                Require(before.Regions is { } prior && Battle.Regions?.Tested == 0 &&
-                    Battle.Actors.SequenceEqual(before.Actors) && Effects is [var cleared] &&
-                    cleared == new BattleEffect("regions-tested-cleared", actorRef, prior.Tested, 0));
-        }
-        Require(ReferenceEquals(Battle.Definition, before.Definition) &&
-            Battle.Round == before.Round && Battle.Cursor == before.Cursor && Battle.Gold == before.Gold &&
-            ReferenceEquals(Battle.ItemCustody, before.ItemCustody) && Equals(Battle.DeathCredit, before.DeathCredit) &&
-            ReferenceEquals(Battle.StartPolicy, before.StartPolicy) && ReferenceEquals(Battle.Visuals, before.Visuals) && Battle.Queue.SequenceEqual(before.Queue) &&
-            Battle.Actors.Count == before.Actors.Count &&
-            (actor.Control == BattleControl.Automatic || temporary) &&
-            actor.Hp > 0 && actor.Position is not null);
-        Require(before.Regions is null ? Battle.Regions is null : Battle.Regions is { } regions &&
-            regions.Flags.SequenceEqual(before.Regions.Flags) && (regions.Tested == before.Regions.Tested || regions.Tested == 0));
-        for (int index = 0; index < before.Actors.Count; index++)
-        {
-            var old = before.Actors[index]; var candidate = Battle.Actors[index];
-            Require(ReferenceEquals(candidate.Deployment, old.Deployment) && candidate.Hp == old.Hp && candidate.Initialized == old.Initialized &&
-                candidate.Mp == old.Mp && candidate.Exp == old.Exp && candidate.Position == old.Position && candidate.Facing == old.Facing &&
-                candidate.Kills == old.Kills && candidate.Defeats == old.Defeats && candidate.Attack == old.Attack &&
-                candidate.Status == old.Status && candidate.LastRefreshBits == old.LastRefreshBits && candidate.UsesInitialStats == old.UsesInitialStats && Equals(candidate.Progress, old.Progress) &&
-                ReferenceEquals(candidate.SourceLoadout, old.SourceLoadout));
-            if (old.Actor != actorRef)
-                Require(candidate.LastTarget == old.LastTarget && candidate.AiMemory == old.AiMemory &&
-                    candidate.ActivationWord == old.ActivationWord && candidate.PrimaryOrder == old.PrimaryOrder &&
-                    candidate.SecondaryOrder == old.SecondaryOrder);
-            else if (candidate.LastTarget != old.LastTarget)
-                Require(!Guarded && Target is not null && candidate.LastTarget == (ChosenAction?.ItemSlot is not null ? actorRef : Target));
-            if (old.Actor == actorRef && (candidate.PrimaryOrder != old.PrimaryOrder || candidate.SecondaryOrder != old.SecondaryOrder))
-            {
-                Require(old.PrimaryOrder is not null and not 255 && (old.PrimaryOrder.Value & 64) == 0 &&
-                    before.Definition.Initialization is { } initialization &&
-                    initialization.SourceCombatants.TryGetValue(old.PrimaryOrder.Value, out var followed) &&
-                    before.GetActor(followed).Hp == 0 && candidate.PrimaryOrder == old.SecondaryOrder && candidate.SecondaryOrder == 255);
-            }
-        }
-        Require(Path.Count > 0 && Path[0] == actor.Position && Path[^1] == Destination &&
-            before.Definition.Contains(Destination));
-        int cost = 0;
-        for (int index = 1; index < Path.Count; index++)
-        {
-            var position = Path[index];
-            Require(before.Definition.Contains(position) && BattleRange.Contains(Path[index - 1], position, 1, 1));
-            int step = BattleTerrainRules.MovementCost(before.Definition.Terrain[position.Y * 48 + position.X], actor.Definition.Mover);
-            Require(step > 0); cost += step;
-            // Physical routes block living opponents; no-target source movement owns its occupancy policy.
-            if (Target is not null)
-                Require(!before.Actors.Any(unit => unit.Hp > 0 && unit.Faction != actor.Faction &&
-                    unit.Position == position));
-        }
-        if (cost > actor.Move * 2)
-        {
-            // The source descending-cost walker can retain an earlier direction bit and
-            // travel farther than the destination's propagated cost. Admit that exact path.
-            // Reuse only the decision's obstruction footprint. Terrain costs, origin
-            // and MOV always come from the authoritative battle.
-            var grid = MovementGrid is null ? BattleMovement.Grid(before, actorRef) :
-                BattleTerrainRules.MovementGrid(before.Definition.Terrain, actor.Position!, actor.Definition.Mover,
-                    actor.Move, Enumerable.Range(0, MovementGrid.MovableGrid.Count)
-                        .Where(index => MovementGrid.CostAtOffset(index) is null)
-                        .Select(index => new MapPosition(index % 48, index / 48)));
-            Require(grid.CostAt(Destination) is { } destinationCost && destinationCost <= actor.Move * 2 &&
-                Path.SequenceEqual(BattleMovement.Route(actor.Position!, BattleMovement.MoveString(grid, actor.Position!,
-                    Destination, before.Definition.Width, before.Definition.Height))));
-        }
-        Require(!before.Actors.Any(unit => unit.Actor != actorRef && unit.Hp > 0 && unit.Position == Destination));
-        if (Target is { } target)
-            Require(before.Actors.Any(unit => unit.Actor == target && unit.Hp > 0 && unit.Position is not null &&
-                BattleOffense.Matches(actor, unit,
-                    ChosenAction?.Kind == BattleActionKind.Healing || healingItem ? OffensiveTargetSide.OwnSide : Side)));
-        uint seed = before.ThinkingSeed;
-        uint main = before.MainSeed;
-        bool hasPhysical = false, hasItem = false, hasSpell = false, mainCategory = false;
-        ushort? thinkingCategory = null;
-        BattleEffect? selfRoll = null;
-        foreach (var effect in Effects)
-        {
-            Require(!string.IsNullOrWhiteSpace(effect.Kind) && effect.Actor == actorRef &&
-                (effect.Target is null || before.Actors.Any(unit => unit.Actor == effect.Target)));
-            if (effect.Kind is "ai-candidate" or "ai-item-candidate" or "ai-spell-candidate")
-            {
-                Require(selfRoll is null && !mainCategory && thinkingCategory is null);
-                hasPhysical |= effect.Kind == "ai-candidate";
-                hasItem |= effect.Kind == "ai-item-candidate";
-                hasSpell |= effect.Kind == "ai-spell-candidate";
-            }
-            if (effect.Kind == "ai-attack-unselected")
-            {
-                // An ordered command can finish an ATTACK without a target and advance to
-                // another one. Preserve the seeds and close only this attempt's category.
-                Require(!actor.IsAlly && MuddleRules.Confused(actor.Status) && selfRoll is null &&
-                    (hasPhysical || hasItem || hasSpell) && (hasItem && hasSpell) == thinkingCategory.HasValue &&
-                    effect == new BattleEffect("ai-attack-unselected", actorRef));
-                hasPhysical = hasItem = hasSpell = mainCategory = false;
-                thinkingCategory = null;
-                continue;
-            }
-            if (effect.Kind == "rng-muddle-self-guard")
-            {
-                Require(selfGuard && selfRoll is null && effect == BattleOffense.GuardRoll(actorRef, main));
-                selfRoll = effect;
-                main = checked((uint)effect.After!.Value);
-                continue;
-            }
-            if (effect.Kind == "rng-ai-attack-category")
-            {
-                var category = BattleRandom.NextMain(main, 6);
-                Require(selfRoll is null && hasItem != hasSpell && !mainCategory && thinkingCategory is null &&
-                    effect.RandomRange == category.Range && effect.Target is null &&
-                    effect.Before == main && effect.After == category.After && effect.RandomValue == category.Value);
-                mainCategory = true;
-                main = category.After; continue;
-            }
-            if (effect.RandomRange is null)
-            { Require(effect.RandomValue is null && !effect.Kind.StartsWith("rng-", StringComparison.Ordinal)); continue; }
-            if (effect.Kind == "thinking-ai-attack-category")
-            {
-                Require(selfRoll is null && temporary && hasItem && hasSpell && thinkingCategory is null &&
-                    !mainCategory && effect.RandomRange == 2 && effect.Target is null && effect.RandomValue.HasValue);
-                thinkingCategory = effect.RandomValue;
-            }
-            else Require(selfRoll is null && !mainCategory && thinkingCategory is null &&
-                effect.Kind == "thinking-rng" && effect.RandomRange <= byte.MaxValue);
-            var draw = BattleRandom.NextThinkingWord((ushort)(seed >> 16), (byte)effect.RandomRange!.Value);
-            uint after = ((uint)draw.After << 16) | (seed & 65535);
-            Require(effect.Before == seed && effect.After == after && effect.RandomValue == draw.Value);
-            seed = after;
-        }
-        Require(selfGuard == (selfRoll is not null) && Guarded == (protectedCenter || selfRoll?.RandomValue == 1));
-        Require((hasItem && hasSpell) == thinkingCategory.HasValue &&
-            (thinkingCategory is null || Target is null ||
-                (thinkingCategory == 1 ? itemAttack : ChosenAction is { Kind: BattleActionKind.AttackSpell })) &&
-            Battle.ThinkingSeed == seed && Battle.MainSeed == main);
-        if (QueueOnly) Require(ReferenceEquals(Battle, before) && Path.Count == 1 && Target is null);
-    }
-}
-
 // Construction and replay are separate source boundaries. Prepared state contains movement,
 // construction RNG, gold and inventory; reactions and giveExp have not run yet.
 internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorRef Actor,
@@ -199,6 +22,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
     HealingItemDefinition? Item = null, HealingSpellDefinition? Spell = null, RetreatPayment? Retreat = null, PrismLaserShot? Laser = null, AttackSpellDefinition? AttackSpell = null, SupportSpellDefinition? SupportSpell = null, SilencedCast? Silenced = null, int? AttackItemSlot = null, ushort? CasterCostStatus = null,
     AttackItemDefinition? AttackItem = null, EquipmentItemUse? EquipmentUse = null)
 {
+    internal IReadOnlyList<BurstRockPass> Explosions { get; init; } = [];
     internal PhysicalInaction? Inaction { get; init; }
     internal int? MuddleMessage { get; init; }
     internal OffensiveTargetSide Side { get; init; }
@@ -215,6 +39,9 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             (admission.Item?.EquipmentEffect is not null ? admission.Item.ItemId : (byte?)null);
         Require(EquipmentUse?.ItemId == wornItem && (EquipmentUse is null || action.Kind == BattleActionKind.Item));
         Require(AttackItem == admission.AttackItem && (AttackItem is null || action.Kind == BattleActionKind.Item));
+        if (action.Kind != BattleActionKind.BurstRock && (Silenced is not null || Inaction is not null ||
+            action.Kind != BattleActionKind.Physical && AttackSpell is null))
+            Require(Explosions.Count == 0 && Reactions.All(hit => !hit.DeferredRemoval));
         if (Silenced is { } blocked)
         {
             Require(SilenceRules.Present(before.GetActor(actor).Status) && blocked.Action == action &&
@@ -237,6 +64,13 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
         Require(usesDamageEffect == (AttackSpell is not null));
         switch (action.Kind)
         {
+            case BattleActionKind.BurstRock when action == new BattleActionRef(BattleActionKind.BurstRock) && target is null:
+                Require(BurstRock.IsRock(before.GetActor(actor)) && destination == before.GetActor(actor).Position &&
+                    Reactions.Count == 0 && Reward is null && Spell is null && Item is null && CompletionEffects.Count == 0);
+                ValidateState(before, actor, destination);
+                Require(BurstRockResolution.Validate(this, before, 0, active: true) == ConstructionEffects.Count);
+                ValidateRandom(before, effect => effect.Kind == "rng-burst-variance");
+                break;
             case BattleActionKind.PrismLaser when action == new BattleActionRef(BattleActionKind.PrismLaser):
                 ValidateState(before, actor, destination);
                 PrismLaser.Validate(this, before, actor, destination, target);
@@ -327,7 +161,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
     {
         // A stationary laser has no movement-range/occupancy-grid operation. Its
         // own ray admission also permits departed/off-crop targets.
-        if (Laser is null) BattleMovement.RequireStop(before, actor, destination);
+        if (Laser is null && !(Reactions.Count == 0 && Explosions.Count > 0)) BattleMovement.RequireStop(before, actor, destination);
         else Require(destination == before.GetActor(actor).Position);
         Require(Actor == actor && Destination == destination &&
             Equals(Prepared.DeathCredit, before.DeathCredit) && ReferenceEquals(Prepared.Definition, before.Definition) && Prepared.ThinkingSeed == before.ThinkingSeed &&
@@ -448,7 +282,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 (defender.Definition.Resistance >> 14 & 3) != 3);
             Require(reaction.Kind != BattleReactionKind.Ineffective || !reversed && ineffective);
             Require(reversed || !ineffective || reaction.Kind != BattleReactionKind.Damage);
-            Require(!reversed || (target.Status & 0xC1) == 0 &&
+            Require(!reversed || !BurstRock.IsRock(target) && (target.Status & 0xC1) == 0 &&
                 !(before.Definition.TarosEffectiveness?.IsTaros(actor) ?? false));
             Require(reaction.StatusWrite is null || reaction.Kind == BattleReactionKind.Damage && reaction.StatusWrite == status);
             Require(reaction.InflictedSleep is null || profile.Critical.InflictsSleep && reaction.Kind is BattleReactionKind.Damage or BattleReactionKind.Ineffective &&
@@ -481,6 +315,8 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             while (cursor < ConstructionEffects.Count && ConstructionEffects[cursor] != facts[^1]) cursor++;
             Require(cursor < ConstructionEffects.Count);
             var impact = ConstructionEffects.Skip(impactStart).Take(cursor++ - impactStart).ToArray();
+            if (BurstRock.IsRock(defender))
+                Require(!impact.Any(e => e.Kind is "rng-spread-1" or "rng-spread-2"));
             if (reaction.CutoffDamage is not null)
             {
                 var critical = impact.SingleOrDefault(effect => effect.Kind == "rng-critical");
@@ -567,16 +403,18 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             ConstructionEffects.Count(effect => effect.Kind == "rng-curse-recoil") == recoilDraws &&
             ConstructionEffects.Count(effect => effect.Kind == "rng-mp-absorb") == drainDraws);
         foreach (var reaction in Reactions) BattleOffense.RequireDeathAccounting(before, reaction);
-        var goldKill = Reactions.SingleOrDefault(r => BattleOffense.PaysGold(before, r));
+        BurstRockResolution.Validate(this, before, cursor);
+        var recipient = actor.IsAlly ? actor : target.IsAlly && counter ? target : null;
+        bool survives = recipient is not null && BurstRockResolution.Survives(recipient, Reactions, Explosions);
+        var goldKill = Reactions.SingleOrDefault(r => BattleOffense.PaysGold(before, r) && (Explosions.Count == 0 || survives));
         if (goldKill is not null && before.Gold is null)
             throw new BattleRuleException("unspecified-gold", "battle.gold", true);
         Require(goldKill is not null ? Prepared.Gold is not null : Prepared.Gold == before.Gold);
-        var recipient = actor.IsAlly ? actor : target.IsAlly && counter ? target : null;
-        ValidateReward(before, recipient is not null && BattleOffense.Survives(recipient, Reactions) ? recipient.Actor : null);
+        ValidateReward(before, survives ? recipient!.Actor : null);
         ValidateState(before, actorRef, destination, allowGold: goldKill is not null, inventory: inventory);
         if (goldKill is not null) facts.Add(new("gold", goldKill.Actor, before.Gold, Prepared.Gold));
         Require(ConstructionEffects.Where(effect => !effect.Kind.StartsWith("rng-", StringComparison.Ordinal)).SequenceEqual(facts));
-        ValidateRandom(before, effect => !effect.Kind.StartsWith("rng-", StringComparison.Ordinal) ||
+        ValidateRandom(before, effect => effect.Kind == "rng-burst-variance" || !effect.Kind.StartsWith("rng-", StringComparison.Ordinal) ||
             (effect.Actor == actorRef || effect.Actor == targetRef) &&
             (effect.Target is null || (self || effect.Target != effect.Actor) &&
                 (effect.Target == actorRef || effect.Target == targetRef)));
@@ -682,7 +520,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
     {
         var targets = Sf2AttackSpellAction.ResolveTargets(before, actor, destination, spell, center, Side);
         var caster = before.GetActor(actor);
-        bool earnsExp = caster.IsAlly && BattleOffense.Survives(caster, Reactions);
+        bool earnsExp = caster.IsAlly && BurstRockResolution.Survives(caster, Reactions, Explosions);
         Require(Spell is null && Item is null && AttackSpell == spell && CompletionEffects.Count == 0 &&
             Reactions.Count == targets.Count && Reactions.Count > 0 &&
             (earnsExp ? Reward is { Actor: var recipient } && recipient == actor : Reward is null));
@@ -699,7 +537,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 reaction.StatusWrite == target.Status && reaction.InflictedSleep is null && reaction.InflictedSilence is null &&
                 reaction.InflictedPoison is null && reaction.InflictedStun is null);
             bool blocked = ineffective && taros!.IsTaros(target);
-            int drawCount = spell.IsInstantDeath || blocked ? 1 : 3;
+            int drawCount = spell.IsInstantDeath || blocked || BurstRock.IsRock(target) ? 1 : 3;
             var draws = ConstructionEffects.Skip(cursor).Take(drawCount).ToArray();
             Require(draws.Length == drawCount && draws.All(e => e.Actor == actor && e.Target == target.Actor));
             if (spell.IsInstantDeath)
@@ -739,9 +577,10 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             var paid = BattleEquipment.RemoveItem(holder, slot);
             inventory = inventory.With(actors: inventory.Actors.Select(unit => unit.Actor == actor ? paid : unit));
         }
+        cursor = BurstRockResolution.Validate(this, before, cursor);
         Require(ConstructionEffects.Skip(cursor).All(e => e.Actor == actor &&
             (e.Kind is "rng-exp-plus" or "rng-exp-minus" or "spell-exp-contribution" or "gold")));
-        bool paysGold = Reactions.Any(r => BattleOffense.PaysGold(before, r));
+        bool paysGold = (Explosions.Count == 0 || earnsExp) && Reactions.Any(r => BattleOffense.PaysGold(before, r));
         Require(paysGold || Prepared.Gold == before.Gold);
         ValidateState(before, actor, destination, allowGold: paysGold, inventory: inventory);
         ValidateReward(before, earnsExp ? actor : null);
@@ -821,13 +660,14 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
 
     private BattleActorState ApplyTargetReaction(BattleActorState target, BattleReaction reaction)
     {
+        if (reaction.Action == "burst-rock") return target.With(hp: reaction.PlaybackHp);
         var pack = Spell?.CuresPoison == true && CurseRules.Present(reaction.ClearedStatus) && target.SourceLoadout is { } worn
             ? BattleEquipment.RemoveCurse(target.Definition, worn) : null;
         byte? attack = pack is null ? null : BattleEquipment.Attack(target.Definition, target.Progress,
             pack, reaction.StatusWrite ?? target.Status);
         // The caster cost was already applied, including for a self-targeted cure.
         byte mp = Spell is null && AttackSpell is null && SupportSpell is null ? reaction.MpAfter : target.Mp;
-        return target.With(hp: reaction.HpAfter, mp: mp, attack: attack,
+        return target.With(hp: reaction.PlaybackHp, mp: mp, attack: attack,
             status: reaction.StatusWrite, sourceLoadout: pack, refreshStats: true);
     }
 

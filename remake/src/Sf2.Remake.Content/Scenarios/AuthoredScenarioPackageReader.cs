@@ -343,7 +343,7 @@ public sealed class AuthoredScenarioPackageReader : IScenarioSource
             foreach (var placement in Array(encounter, "placements"))
             {
                 ObjectOptional(placement, "placement", ["actor", "faction", "processingOrder", "control", "aiStrategy", "x", "y"],
-                    "initialization", "controlPolicy");
+                    "initialization", "controlPolicy", "sourceEnemy");
                 var actorRef = new ActorRef(Id(placement, "actor"));
                 Require(actors.ContainsKey(actorRef), "missing-actor", "placements.actor");
                 var actor = actors[actorRef];
@@ -373,6 +373,11 @@ public sealed class AuthoredScenarioPackageReader : IScenarioSource
                 bool sourceControl = placement.TryGetProperty("controlPolicy", out _);
                 if (sourceControl) Require(Text(placement, "controlPolicy") == "source-ally-activation", "control-policy", "placements.controlPolicy", true);
                 var deployment = new BattleDeploymentDefinition(actor, faction, order, control, aiStrategy, position, initialization, sourceControl);
+                if (placement.TryGetProperty("sourceEnemy", out _))
+                {
+                    Require(faction == BattleFaction.Enemy, "source-enemy-faction", "placements.sourceEnemy");
+                    deployment = deployment with { SourceEnemy = (byte)Number(placement, "sourceEnemy", 0, 255) };
+                }
                 BattleTurnFlow.ValidateDeployment(deployment);
                 placements.Add(deployment);
             }

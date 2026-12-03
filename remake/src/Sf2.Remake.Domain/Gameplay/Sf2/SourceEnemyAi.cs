@@ -85,6 +85,9 @@ internal sealed class SourceEnemyAi : IBattleDecisionRule
                 BattleMovement.Route(actor.Position, decision.MoveString)) { MovementGrid = decision.Grid };
         }
 
+        if (BurstRock.IsRock(actor))
+            return BurstRock.Decide(prepared, actor, effects);
+
         // GetAiCommandset reads the dedicated combatant byte; the activation filler nibble
         // happens to match it in Battle01 but is zero in Battle02.
         int commandset = source.AiCommandset;
@@ -95,11 +98,7 @@ internal sealed class SourceEnemyAi : IBattleDecisionRule
         // The packed book must agree with the admitted spell actions.
         if (!BattleEquipment.OrdinaryAiLoadout(actor.Definition, actor.SourceLoadout, allowHerb: true, allowEarlySpells: true))
             throw new BattleRuleException("source-action-categories", "actor.loadout", true);
-        var targets = current.Actors.Where(unit => unit.Hp > 0 && unit.Position is not null && unit.Faction != actor.Faction)
-            .OrderBy(unit => unit.ProcessingOrder).ToArray();
-        // Ordered commands use the same opposing-occupancy contract as ordinary attack/pursuit.
-        if (targets.Any(unit => unit.ActivationWord is null || (unit.ActivationWord.Value & 8) != 0))
-            throw new BattleRuleException("source-occupancy-word", "actors.activationWord", true);
+        var targets = PursuitCandidates(current, actor);
         // StartAiControl promotes a dead follow target before every commandset,
         // including set6, which has no move-order command of its own.
         if (primary != 255 && (primary & 64) == 0)
@@ -120,8 +119,6 @@ internal sealed class SourceEnemyAi : IBattleDecisionRule
             return ordered with { Effects = Array.AsReadOnly<BattleEffect>([.. effects, .. ordered.Effects]) };
         }
         if (commandset == 7) effects.Add(new("ai-command-move-order1", actorRef, After: -1));
-        var legal = BattleMovement.Grid(prepared, actorRef);
-        bool Occupied(MapPosition position) => current.Actors.Any(unit => unit.Hp > 0 && unit.Position == position);
         if (commandset == 0 && (Healing() ?? Support()) is { } treatment) return treatment;
         var search = EnemySpellDecision.Attack(prepared, actorRef, physical, actions);
         if (search.Choice is { } attack)
@@ -133,19 +130,7 @@ internal sealed class SourceEnemyAi : IBattleDecisionRule
         if (commandset != 0 && (Healing() ?? Support()) is { } fallback) return fallback;
         if (commandset == 8)
             return new(prepared, Array.AsReadOnly<BattleEffect>([.. effects, new("ai-stay", actorRef)]), actor.Position!, [actor.Position!]);
-        targets = BattleOffense.PursuitTargets(prepared, actor, targets);
-        if (targets.Length == 0)
-            return new(prepared, Array.AsReadOnly<BattleEffect>([.. effects, new("ai-stay", actorRef)]), actor.Position!, [actor.Position!]);
-        var costs = Costs();
-        var scores = WeightedMovement.Build(costs, actor.Position.Y * 48 + actor.Position.X, 128);
-        var pursuit = AiMovementRules.PursueOrdered(source.KrakenPursuit ? KrakenApproachCosts(current) : costs, scores, legal, actor.Position, targets,
-            PhysicalTargetRules.Table(actor.Definition.Mover), Occupied, current.Definition.Width, current.Definition.Height);
-        var targetRef = targets[pursuit.TargetIndex].Actor;
-        effects.Add(new("ai-move-target", actorRef, pursuit.TargetCosts[pursuit.TargetIndex], pursuit.Cost, Target: targetRef));
-        effects.Add(new(pursuit.Destination == actor.Position ? "ai-move-stay" : "ai-move", actorRef, Target: targetRef));
-        effects.Add(new("ai-command-move1", actorRef, After: 0));
-        BattleMovement.RequireStop(prepared, actorRef, pursuit.Destination, legal);
-        return new(prepared, effects.AsReadOnly(), pursuit.Destination, BattleMovement.Route(actor.Position, pursuit.MoveString));
+        return MoveOne(prepared, actor, targets, effects);
 
         BattleAutomaticAction? Healing() => Attempt("ai-command-heal1", MuddleRules.Confused(actor.Status) ? null : EnemySpellDecision.Heal(prepared, actorRef, actions));
         BattleAutomaticAction? Support() => Attempt("ai-command-support", MuddleRules.Confused(actor.Status) ? null : EnemySupportDecision.Resolve(prepared, actorRef, actions));
@@ -157,6 +142,38 @@ internal sealed class SourceEnemyAi : IBattleDecisionRule
 
         sbyte[] Costs() => current.Definition.Terrain.Select(tile => BattleTerrainRules.MovementCost(tile, actor.Definition.Mover)).ToArray();
         uint Image(ushort seed) => ((uint)seed << 16) | (current.ThinkingSeed & 65535);
+    }
+
+    internal static BattleActorState[] PursuitCandidates(EngineBattleState current, BattleActorState actor)
+    {
+        var targets = current.Actors.Where(unit => unit.Hp > 0 && unit.Position is not null && unit.Faction != actor.Faction)
+            .OrderBy(unit => unit.ProcessingOrder).ToArray();
+        // Ordered commands use the same opposing-occupancy contract as ordinary attack/pursuit.
+        if (targets.Any(unit => unit.ActivationWord is null || (unit.ActivationWord.Value & 8) != 0))
+            throw new BattleRuleException("source-occupancy-word", "actors.activationWord", true);
+        return targets;
+    }
+
+    internal static BattleAutomaticAction MoveOne(EngineBattleState prepared, BattleActorState actor,
+        BattleActorState[] targets, List<BattleEffect> effects)
+    {
+        var actorRef = actor.Actor;
+        var position = actor.Position!;
+        var legal = BattleMovement.Grid(prepared, actorRef);
+        bool Occupied(MapPosition tile) => prepared.Actors.Any(unit => unit.Hp > 0 && unit.Position == tile);
+        targets = BattleOffense.PursuitTargets(prepared, actor, targets);
+        if (targets.Length == 0)
+            return new(prepared, Array.AsReadOnly<BattleEffect>([.. effects, new("ai-stay", actorRef)]), position, [position]);
+        var costs = prepared.Definition.Terrain.Select(tile => BattleTerrainRules.MovementCost(tile, actor.Definition.Mover)).ToArray();
+        var scores = WeightedMovement.Build(costs, position.Y * 48 + position.X, 128);
+        var pursuit = AiMovementRules.PursueOrdered(actor.Deployment.Initialization!.KrakenPursuit ? KrakenApproachCosts(prepared) : costs, scores, legal, position, targets,
+            PhysicalTargetRules.Table(actor.Definition.Mover), Occupied, prepared.Definition.Width, prepared.Definition.Height);
+        var targetRef = targets[pursuit.TargetIndex].Actor;
+        effects.Add(new("ai-move-target", actorRef, pursuit.TargetCosts[pursuit.TargetIndex], pursuit.Cost, Target: targetRef));
+        effects.Add(new(pursuit.Destination == position ? "ai-move-stay" : "ai-move", actorRef, Target: targetRef));
+        effects.Add(new("ai-command-move1", actorRef, After: 0));
+        BattleMovement.RequireStop(prepared, actorRef, pursuit.Destination, legal);
+        return new(prepared, effects.AsReadOnly(), pursuit.Destination, BattleMovement.Route(position, pursuit.MoveString));
     }
 }
 

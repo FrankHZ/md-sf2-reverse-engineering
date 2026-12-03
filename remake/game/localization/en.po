@@ -1343,6 +1343,9 @@ msgid "battle.scene.item"
 msgstr "{0} uses {1}."
 
 #. Project-authored functional battle feedback; typed operands, not source script translation.
+msgid "battle.scene.burst-rock"
+msgstr "{0} explodes!"
+
 msgid "battle.scene.prism"
 msgstr "{0} fires a prism laser."
 
