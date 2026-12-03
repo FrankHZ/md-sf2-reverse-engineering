@@ -1,4 +1,4 @@
-"""Mount prepared Battle34 content and the Nazca voyage through the crash return."""
+"""Mount prepared Battle34 content and the Nazca voyage through the Dojo refuge."""
 
 import argparse
 import base64
@@ -873,6 +873,7 @@ def main():
     mode.add_argument("--prism-volley", type=Path, help="admitted shootdown opening candidate")
     mode.add_argument("--crash", type=Path, help="admitted Prism volley candidate")
     mode.add_argument("--post-crash", type=Path, help="admitted Nazca crash candidate")
+    mode.add_argument("--dojo", type=Path, help="admitted post-crash overworld candidate")
     parser.add_argument("--lightning-audio", type=Path, help="prepared intro lightning 118/CC")
     parser.add_argument("--death-audio", type=Path, help="prepared battlefield death 116/CC")
     parser.add_argument("--firing-audio", type=Path, help="prepared Prism firing 111/CC")
@@ -892,13 +893,17 @@ def main():
         if any((*approach_inputs, args.canonical, args.encounter, args.controlled_start)):
             parser.error("--ship-resource takes only --upstream, --library and --output")
         result = prepare_ship_resource(args)
-    elif (args.outcome or args.boarding or args.departure
-          or args.shootdown_opening or args.prism_volley or args.crash or args.post_crash):
+    elif (args.outcome or args.boarding or args.departure or args.shootdown_opening
+          or args.prism_volley or args.crash or args.post_crash or args.dojo):
         if not all((args.canonical, args.corpus, args.names)) or any(
             (args.base, args.catalog, args.encounter, args.controlled_start)
         ):
             parser.error("this candidate extension takes --canonical, --corpus and --names")
-        if args.post_crash:
+        if args.dojo:
+            from sf2tool.remake_dojo_content import prepare_dojo
+
+            result = prepare_dojo(args)
+        elif args.post_crash:
             result = prepare_post_crash(args)
         elif args.crash:
             result = prepare_crash(args)

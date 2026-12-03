@@ -127,6 +127,14 @@ internal sealed class FieldVisitBindings(ExplorationDefinition content)
             actions[end] is not JumpEntityAction { Instruction: >= 0 } jump || jump.Instruction >= end) return false;
         int loop = jump.Instruction;
         var cycle = actions.Skip(loop).Take(end - loop).ToArray();
+        if (actor is { Origin: ResidentEntityOrigin, ActionSource: InitialEntityActions, WaitingForMotion: false } &&
+            actions.Take(loop).All(action => action is WaitEntityTicks) && IsTimedRoundTrip(cycle))
+        {
+            // These moves run during their timer. A blocked stop can also retry while still moving.
+            return !actor.Motion.IsMoving || cursor > loop &&
+                (actions[cursor] is WaitEntityTimer && actions[cursor - 1] is MoveEntityRelative ||
+                 actions[cursor] is MoveEntityRelative { X: 0, Y: 0 });
+        }
         if (!(cycle is [RandomWalkEntity, WaitEntityTicks] || IsClosedPatrol(cycle) || IsFacingCycle(cycle))) return false;
         if (actor.WaitingForMotion || actor.Motion.IsMoving)
             return actor.WaitingForMotion && cursor > loop &&
@@ -134,6 +142,31 @@ internal sealed class FieldVisitBindings(ExplorationDefinition content)
         // Prefix work with story or presentation effects must have completed.
         return cursor >= loop || actions.Take(loop).All(action => action is
             WaitEntityTicks or SetEntitySpeed or SetEntityAcceleration or ChangeEntityFlags or FaceEntity);
+    }
+
+    private static bool IsTimedRoundTrip(ReadOnlySpan<EntityAction> cycle)
+    {
+        // Local setup precedes both legs. Between them the resident only turns, refreshes or waits.
+        while (cycle is [SetEntitySpeed or SetEntityAcceleration or ChangeEntityFlags or SetEntityAnimationCounter, ..])
+            cycle = cycle[1..];
+        MoveEntityRelative? outbound = null;
+        byte duration = 0;
+        int legs = 0;
+        while (!cycle.IsEmpty)
+        {
+            if (cycle[0] is FaceEntity or RefreshEntitySprite or WaitEntityTimer)
+            {
+                cycle = cycle[1..];
+                continue;
+            }
+            if (cycle is not [MoveEntityRelative { Wait: false } move, WaitEntityTimer { Ticks: > 0 and <= 127 } wait,
+                MoveEntityRelative { Wait: false, X: 0, Y: 0 }, ..] || move is { X: 0, Y: 0 }) return false;
+            if (++legs == 1) { outbound = move; duration = wait.Ticks; }
+            else if (legs != 2 || move.X != -outbound!.X || move.Y != -outbound.Y || wait.Ticks != duration)
+                return false;
+            cycle = cycle[3..];
+        }
+        return legs == 2;
     }
 
     private static bool IsFacingCycle(IReadOnlyList<EntityAction> cycle)
