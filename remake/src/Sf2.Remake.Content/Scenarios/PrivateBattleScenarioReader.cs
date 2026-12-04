@@ -14,6 +14,9 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
     string staticPath, string enemyPath, string goldPath, string controlledStartPath, string? battleSceneContentPath = null,
     string? battlefieldContentPath = null) : IScenarioSource
 {
+    private static readonly BattleRegionProgramRow[] OddEyeRegions =
+        [new(0, 387, "rbcs-battle40-1"), new(1, 388, "rbcs-battle40-2")];
+
     public ScenarioReadResult Read() => Read([]);
 
     internal ScenarioReadResult Read(IReadOnlyList<byte> fieldItems)
@@ -41,7 +44,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             return accepted with
             {
                 Definition = new(accepted.Definition.Package, accepted.Definition.Encounters.Values,
-                    definitions, battleScenes: scenes) { Battlefield = battlefield },
+                    definitions, battleScenes: scenes, battleStory: accepted.Definition.BattleStory) { Battlefield = battlefield },
             };
         }
         catch (AdmissionIssue issue) { return new ScenarioReadRejected(issue.Failure); }
@@ -62,7 +65,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         var encounter = definitions.Encounter;
         Require(start.Battle == encounter.Battle.Id, "controlled-encounter", "start.battle");
         // The pinned table_BattleRegionCutscenes has entries only for To Moun and Odd Eye.
-        Require(encounter.Battle.Id != 40 && (encounter.Battle.Id != 32 || campaign), "region-program-table", "encounter.regionProgram", true);
+        Require(campaign ? encounter.Battle.Id != 40 : encounter.Battle.Id != 32, "region-program-table", "encounter.regionProgram", true);
         Require(encounter.AllyCount <= 30 && encounter.EnemyCount <= 32, "roster-capacity", "encounter.placements");
         var deployments = new List<BattleDeploymentDefinition>(); var actorInputs = new List<BattleActorStartInput>();
         var formation = encounter.Placements.Where(row => row.Kind == EncounterEntityKind.Ally)
@@ -132,14 +135,20 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             39 when campaign => [new(39, 130, 25, 15), new(39, 136, 18, 16)],
             _ => [],
         };
+        BattleRegionProgramRow[] regionPrograms = encounter.Battle.Id switch
+        {
+            32 => PrivateBattle32Bindings.Regions,
+            40 => OddEyeRegions,
+            _ => [],
+        };
         var battle = new BattleDefinition(encounterId, new("map" + encounter.Area.MapId.ToString(CultureInfo.InvariantCulture)),
             encounter.Area.Width, encounter.Area.Height, terrain, deployments, healing, new BattleRewardDefinition(encounter.Scene.HalfExperience),
-            initialization: new(regions, encounter.Battle.Id == 32 ? BattleRegionProgram.Authored : BattleRegionProgram.None,
+            initialization: new(regions, regionPrograms.Length > 0 ? BattleRegionProgram.Authored : BattleRegionProgram.None,
                 formation,
                 encounter.AiPoints.Select(point => new MapPosition(point.X, point.Y)),
                 deployments.ToDictionary(row => row.ProcessingOrder, row => row.Actor), encounter.EnemyCount,
                 // GetMoveOrderPosition reads the first two bytes of spriteset19 after the empty point table.
-                regionPrograms: encounter.Battle.Id == 32 ? PrivateBattle32Bindings.Regions : null,
+                regionPrograms: regionPrograms,
                 pointAfterTable: encounter.Battle.Id == 18 ? new(12, 15) : null),
             healingItems: PrivateBattleActionBindings.HealingItems(definitions),
             sourceMapRegion: new(new("map-" + encounter.Area.MapId.ToString(CultureInfo.InvariantCulture)),
@@ -167,7 +176,14 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         // Product content is assembled before its ordinary before-battle program has run.
         // The actual battle entry still validates the routed policy through BattleTurnFlow.
         if (!campaign) BattleTurnFlow.ValidateStart(battle, inputStart);
-        return new(new("private-encounter", [battle], definitions), inputStart);
+        // Standalone Odd Eye can reach either map-change request. Keep each source frontier
+        // executable as an unsupported instruction until its world program is mounted.
+        var story = encounter.Battle.Id == 40 ? new BattleStoryDefinition(OddEyeRegions.Select(row =>
+        {
+            string source = $"disasm/data/battles/entries/battle40/cs_regiontriggered_{row.Region + 1}.asm:rbcs_battle40_{row.Region + 1}";
+            return new StoryProgram(row.Program, [new UnsupportedInstruction(row.Program, source)], source);
+        }), new Dictionary<int, string>()) : null;
+        return new(new("private-encounter", [battle], definitions, battleStory: story), inputStart);
     }
 
 
@@ -189,7 +205,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             _ => throw Unsupported("spawn-expression", "placements.spawn"),
         };
         Require(row.ItemExpression is "NOTHING" or "MITHRIL|UNUSED_ITEM_DROP" or "MEDICAL_HERB|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_RING|EQUIPPED|UNUSED_ITEM_DROP" ||
-            row.ItemExpression is ("MEDICAL_HERB|USABLE_BY_AI" or "FAIRY_TEAR|USABLE_BY_AI" or "PROTECT_RING|EQUIPPED|UNUSED_ITEM_DROP" or "BLACK_RING|EQUIPPED|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_WATER" or "SHINING_BALL|USABLE_BY_AI|UNUSED_ITEM_DROP" or "BLIZZARD|USABLE_BY_AI|UNUSED_ITEM_DROP" or
+            row.ItemExpression is ("MEDICAL_HERB|USABLE_BY_AI" or "FAIRY_TEAR|USABLE_BY_AI" or "FAIRY_TEAR|USABLE_BY_AI|UNUSED_ITEM_DROP" or "PROTECT_RING|EQUIPPED|UNUSED_ITEM_DROP" or "BLACK_RING|EQUIPPED|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_WATER" or "SHINING_BALL|USABLE_BY_AI|UNUSED_ITEM_DROP" or "BLIZZARD|USABLE_BY_AI|UNUSED_ITEM_DROP" or
                 "EVIL_RING|EQUIPPED|USABLE_BY_AI|UNUSED_ITEM_DROP" or "HOLY_THUNDER|USABLE_BY_AI|UNUSED_ITEM_DROP"),
             "placement-item-refresh", "placements.item", true);
         byte commandset = row.AiCommandsetExpression switch

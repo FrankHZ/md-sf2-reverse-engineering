@@ -47,6 +47,9 @@ public sealed class PhysicalCriticalRule
     public static PhysicalCriticalRule SilenceWithRareDoubleAndCounter { get; } = new(4, 0, inflictsSilence: true);
     public static PhysicalCriticalRule OozeSilence { get; } = new(4, 0, counterChanceDenominator: 16, inflictsSilence: true);
     public static PhysicalCriticalRule MasterMonk { get; } = new(4, 2, doubleChanceDenominator: 8, counterChanceDenominator: 16);
+    public static PhysicalCriticalRule OddEye { get; } = new(4, 0, inflictsSleep: true, doubleChanceDenominator: 8, counterChanceDenominator: 4);
+    public static PhysicalCriticalRule ChaosWarrior { get; } = new(4, 0, inflictsStun: true, doubleChanceDenominator: 16, counterChanceDenominator: 16);
+    public static PhysicalCriticalRule Demon { get; } = new(4, 0, drainsMp: true, counterChanceDenominator: 16);
     public static PhysicalCriticalRule Hydra { get; } = new(32, 1, doubleChanceDenominator: 8, counterChanceDenominator: 8);
     public static PhysicalCriticalRule Geshp { get; } = new(4, 2, doubleChanceDenominator: 8, counterChanceDenominator: 8);
     public static PhysicalCriticalRule Zalbard { get; } = new(4, 2, doubleChanceDenominator: 8, counterChanceDenominator: 4);

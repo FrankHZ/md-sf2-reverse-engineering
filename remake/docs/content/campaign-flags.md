@@ -40,6 +40,7 @@ identifies a source-supported interpretation without independent reproduction at
 | F434, F484, F534, F836, F999, F436/F440/F442/F443 | [Sky Orb, crash writes and Dojo](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). |
 | F435–437, F485–487, F535–537, F910–911, F921 | [Roft, Zynk and the Battle36–37 returns](campaign-flags-late-campaign.md#roft-and-the-galam-road). |
 | F438–439, F488–489, F538–539, F543, F982 | [Later guards](#later-guards-at-the-boundary). |
+| F387/F388, F90/F91 | [Odd Eye region triggers and pending terrain scenes](campaign-flags-late-campaign.md#odd-eye). |
 | F901, F902, F930, F28/F60/F71, F100 | [Shrine attraction, sword custody, Lemon and the labyrinth layout](campaign-flags-late-campaign.md#the-force-sword-and-devils-head). |
 | F701–703, F705–709, F710–724, F725–732, F798–799 | [New Granseal, eastern Parmecia, the raft and Taros](campaign-flags-parmecia.md). F701/F702 have later consumers on the [north page](campaign-flags-north.md#new-granseal-and-the-north-road). |
 | F751, F762, F774, F776–781, F783–787 | [Caravan, Elric and Creed](campaign-flags-creed.md). F762 and F785 also have [mine consumers](campaign-flags-north.md#mine-and-cannon). |

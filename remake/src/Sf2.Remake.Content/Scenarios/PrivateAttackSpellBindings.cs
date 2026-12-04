@@ -41,6 +41,7 @@ internal static class PrivateAttackSpellBindings
                     ("BLAST", 2) => (14, 5, 8, 2, 1, AttackSpellElement.Wind),
                     ("BLAST", 3) => (14, 8, 12, 2, 1, AttackSpellElement.Wind),
                     ("BLAST", 4) => (14, 8, 30, 2, 0, AttackSpellElement.Wind),
+                    ("ODDEYE", 1) => (43, 0, 20, 3, 1, AttackSpellElement.Lightning),
                     ("SNOW", 1) => (18, 0, 20, 1, 0, AttackSpellElement.Ice),
                     ("FLAME", 1) => (17, 0, 16, 1, 0, AttackSpellElement.Fire),
                     ("FLAME", 2) => (17, 0, 24, 1, 0, AttackSpellElement.Fire),
@@ -61,7 +62,7 @@ internal static class PrivateAttackSpellBindings
             if (expected is not { } row) continue;
             Require(source.BaseId == row.Id && source.MpCost == row.Mp && source.Power == row.Power &&
                 source.MinimumRange == 1 && source.MaximumRange == row.Range && source.Radius == row.Radius &&
-                source.PropertiesExpression == (source.Code is "AQUA" or "KIWI" or "FLAME" or "SNOW" ? "TYPE_ATTACK" : "TYPE_ATTACK|AFFECTEDBYSILENCE"),
+                source.PropertiesExpression == (source.Code is "AQUA" or "KIWI" or "FLAME" or "SNOW" or "ODDEYE" ? "TYPE_ATTACK" : "TYPE_ATTACK|AFFECTEDBYSILENCE"),
                 "source-attack-spell", "spells", true);
             byte? animation = null;
             if (source.Code is "DESOUL" or "DAO" or "APOLLO" or "NEPTUN" or "ATLAS")
@@ -100,6 +101,11 @@ internal static class PrivateAttackSpellBindings
                 Require(source.AnimationExpression == (source.Level == 1 ? "FLAME_BREATH" : "FLAME_BREATH|VARIATION2"),
                     "source-attack-animation", "spells.animation", true);
                 animation = (byte)(12 | (source.Level - 1) << 5);
+            }
+            if (source.Code == "ODDEYE")
+            {
+                Require(source.AnimationExpression == "ODD_EYE_BEAM", "source-attack-animation", "spells.animation", true);
+                animation = 31;
             }
             if (source.Code == "SNOW")
             {

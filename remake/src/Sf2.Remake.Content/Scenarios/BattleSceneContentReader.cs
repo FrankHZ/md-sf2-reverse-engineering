@@ -206,7 +206,8 @@ internal static class BattleSceneContentReader
         Require(new[] {244, 263, 266, 267, 268, 269, 270, 271, 273, 275, 298, 284, 285, 286, 287, 288, 290, 291, 292, 293, 393}
             .All(texts.ContainsKey), "scene-required-text", "battleScenes.texts");
         var names = Strings(root, "memberNames");
-        if (definitions.Enemies.Values.Any(enemy => enemy.ProwessExpression == "CRITICAL_SLEEP|DOUBLE_1IN32|COUNTER_1IN32"))
+        if (definitions.Enemies.Values.Any(enemy => enemy.ProwessExpression is
+            "CRITICAL_SLEEP|DOUBLE_1IN32|COUNTER_1IN32" or "CRITICAL_SLEEP|DOUBLE_1IN8|COUNTER_1IN4"))
             Require(new[] { 306, 338, 354 }.All(texts.ContainsKey), "scene-sleep-text", "battleScenes.texts");
         Require(names.Length >= 3, "scene-member-names", "battleScenes.memberNames");
         HealingSceneVisual? healing = null;
@@ -354,6 +355,8 @@ internal static class BattleSceneContentReader
             "BOW_RIDER" => (35, 0), "CHAOS_WIZARD" => (38, 1),
             "PURPLE_WORM" => (13, 2), "GRIFFIN" => (28, 0),
             "EXECUTIONER" => (15, 1), "PRISM_FLOWER" => (49, 0),
+            "DEMON_MASTER" => (39, 1),
+            "ODD_EYE" => (52, 0), "CHAOS_WARRIOR" => (20, 0), "DEMON" => (29, 1),
             "GESHP" => (51, 0), "DARK_GUNNER" => (34, 2), "WHITE_DRAGON" => (30, 1),
             "CYCLOPS" => (17, 0), "BURST_ROCK" => (18, 0), "HYDRA" => (19, 0),
             "RED_BARON" => (50, 0), "EVIL_BISHOP" => (42, 2),

@@ -324,6 +324,16 @@ Content replacements; actor growth/equipment replacements preserve resistance. T
 native inputs and resource limits. The [early enemy decision slice](#finite-early-enemy-spell-decisions)
 adds BLAZE1/HEAL1 and records its own enemy selection boundary.
 
+### Odd Eye
+
+The bound enemy spell ODDEYE 1 costs zero MP, targets a center one to three tiles away and
+affects opponents within Manhattan radius one. Its TYPE_ATTACK property allows casting while
+silenced. The Bolt effect uses a 1/8 critical roll per recipient. The ordinary attack-spell
+action applies enhanced power and lightning resistance, orders recipients and delivers each
+result. In a controlled encounter the two allies took 25 and 12 damage. The beam selector
+is 31. Native message 320 and beam playback remain open.
+[Bound spell and session](../application/battle40-odd-eye.md#odd-eyes-beam)
+
 ### High-rank elemental Magic
 
 [Issue #2162](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2162) uses Standard rigor
