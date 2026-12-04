@@ -179,7 +179,9 @@ The chamber carries six ordered descriptions, empty chest and other-item tables,
 and the returning default item handler. These visits retain the party records,
 joined and active lists, Force Sword, gold, item custody and Map56 refuge.
 Stepping onto (19,52) stops at `Map20_21F_ZoneEvent0` before the kiss question.
-The kiss choice, picture, credits and later ending flow remain open. Native
+The [ending-kiss design](ending-kiss-design.md) takes the next implementation
+through refusal and resumed walking, or acceptance, the picture and return to
+the `PlayEndingCredits` entry. Credits and later ending flow remain open. Native
 presentation and cold continuation for this chapter remain **Unknown**.
 
 ## Reproduce with the paired private world
