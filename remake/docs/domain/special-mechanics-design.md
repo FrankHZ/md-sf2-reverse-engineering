@@ -67,7 +67,7 @@ The following static code reads and accepted implementation owners control over 
 | Jaro | **Authored finite composition implemented.** Region programs share StoryState and ProgramRunner; two logical actors retain resources while a visual alias is copied. Explicit source control consumes live bit2 and physical-only ally commandset6. The [authored victory suffix](gameplay-rules.md#authored-jaro-victory-recruitment) now joins, clears AI, leaves active membership and returns usable field control. Private Battle32/Moun remains unbound. |
 | Prism Flowers | **Bounded authored implementation.** The [finite laser owner](gameplay-rules.md#finite-prism-laser) implements chosen automatic action, live source-ordered hits, known-no-ally accounting and real authored delivery. Private Battle36, non15 activation, special/edge/debug inputs and original audio/visual timing remain gaps. |
 | Fairy Woods | **Authored spawn lifecycle implemented; private trial state/content gap.** Modes2/3 use finite dormant state, source integer regions and staged round appearances. Private Battle44, trial counter/snapshot/record lifecycle remain unbound. |
-| EGRESS / Angel Wing / Battle0 caller | **Selected Battle02 retreat implemented; wider caller gap**, not missing ordinary defeat. [State types](../../src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs) now admit the finite Retreat action/result alongside ordinary actions and Victory/Defeat; [return policy](../../src/Sf2.Remake.Application/Runtime/Exploration/IOutcomeReturnPolicy.cs) requires a field anchor. No session-end destination or suspend gameplay exists. |
+| EGRESS / Angel Wing / Battle0 caller | Battle02 implements paid retreat through the [field return policy](../../src/Sf2.Remake.Application/Runtime/Exploration/IOutcomeReturnPolicy.cs). The [selected Battle00 caller design](../application/battle00-terminal-design.md) specifies the pending connected entry, paid exit and terminal host. |
 | Raft / Caravan | **Standalone authored Caravan implemented; raft/full-map travel unsupported.** The [session owner](../application/session-and-programs.md#caravan-boarding-travel-and-landing) covers finite mode1 control and typed events2/4 with live entities and current lists. Acquisition/services/persistence remain separate. |
 
 Accepted merge evidence for the related ledger corrections is
@@ -331,8 +331,7 @@ and the shared paid retreat continuation. Wing stays an ordinary Item selection,
 neither MP nor EGRESS, removes the selected live slot before item feedback and retains that paid
 inventory through return/healing/walking retry. See the [current Wing agreement](../capability-status.md#battle02-angel-wing-implementation-agreement)
 and [source/payment owner](../application/session-and-programs.md#paid-retreat-and-field-return).
-The following extension sketch remains the wider-map/terminal-caller design; it grants no all-map,
-Battle0, save/suspend or acquisition support.
+The following sketch covers ordinary paid retreat. The [Battle00 application design](../application/battle00-terminal-design.md) owns the selected EndGame caller and terminal transition.
 
 **Confirmed static sources:** [Egress/Angel Wing control contract](../../../docs/design/contracts/battle/battle-functions-control-flow.md#egress-and-angel-wing),
 [actual admission/payment/caller](../../../docs/research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md#outcomes-escape-and-the-actual-reset-return)
@@ -347,15 +346,12 @@ CastSpell effect processing; do not import an unproven Silence gate from spell m
 | Content/action | Add a finite retreat spell/item definition and action offer to the existing semantic action pipeline, retaining selection/target/payment distinctions. Do not reinterpret every non-HEAL spell as retreat. Query and confirmation use the same live prerequisite rules. |
 | Domain | Extend finite action preparation with a `PreparedRetreat` result carrying exactly MP cost or selected item consumption, no ordinary damage/award. Validation prohibits unrelated mutations/RNG. Add Retreat as a distinct battle exit result, never as Defeat or an overloaded zero. |
 | Application | After successful confirmation, commit payment once, run retreat text/effect/close waits, update repeat/unlocked state, resolve live egress and dispatch the caller return. Bypass ordinary scene construction, defeated-hook/after-turn suffix, defeat HP/gold and victory new completion/aftermath. Keep the retreat stage in `ActiveBattle` until return admission succeeds. |
-| Return/caller | Extend `IOutcomeReturnPolicy`'s finite result with destination alternatives, separating outcome costs from the caller's destination. Existing field return remains one alternative; Battle0 needs a session-end alternative. Never force a dummy map anchor for a non-field caller. |
+| Return/caller | Ordinary retreat uses the field return policy. EndGame consumes the same paid prefix at its own [return continuation](../application/battle00-terminal-design.md#resolving-an-actual-return). |
 | Godot | Project enabled/disabled retreat choice, self target, paid cost, text/effect completion and return/end state. Do not unload the battle immediately when a menu option is selected. |
 
 ```csharp
-// Illustrative finite alternatives at existing action/return boundaries.
+// Illustrative finite action preparation.
 PreparedRetreat PrepareRetreat(EngineBattleState current, ActorRef actor, BattleActionRef action);
-abstract record BattleReturnDestination;
-record ReturnToField(FieldReturnAnchor Anchor, ProgramLocation Program) : BattleReturnDestination;
-record EndSession(SessionEndReason Reason) : BattleReturnDestination;
 ```
 
 Reuse current return programs/map load/field readiness only after the retreat-specific prefix.
@@ -366,14 +362,7 @@ live context and may reset raft state; a first slice must declare its admitted f
 retain explicit Unsupported for unimplemented branches. Payment/close/return failures retain the
 already-paid prefix and pending continuation, never refund or pay again on duplicate input.
 
-Battle0 is a caller policy: EndGame consumes every actual victory, defeat or admitted retreat return,
-ignoring computed map parameters. Zeon has no leader sweep there. Suspend refusal leaves battle
-control; it is neither successful retreat nor a reset. **Proposed modern recommendation:** publish
-a terminal session reason after actual outcome/retreat services complete, dispose battle projection,
-and offer an explicit return to the application title/new-session entry. Do not emulate CPU stack,
-interrupt reset or silently save. Exact title interaction and whether unsaved progress is discarded
-require product acceptance; post-reset original menu/storage behavior remains **Unknown**. No
-finished-state publication may precede a still-pending service. Ordinary suspend/save stays separate.
+EndGame ignores the computed return parameters for every actual Battle0 outcome. The [terminal design](../application/battle00-terminal-design.md) selects Return to title and Quit after the services finish. The player's choice releases the in-memory journey. The completion record and numbered saves retain their existing owners. Original post-reset menu and storage behavior remains **Unknown**.
 
 Counterexamples: cancel/no target/insufficient MP, stale selection or completion, actor asleep,
 slot changed before confirmation, successful payment followed by delivery failure, completed flag
@@ -479,7 +468,7 @@ Battle suspend, wider acquisition/services and original natural reach/timing rem
 
 
 Selected Battle02 EGRESS and Angel Wing use the finite payment/continuation and current agreements
-linked above; other-map bindings and terminal callers remain proposed. The remaining sequence is
+linked above. The [Battle00 terminal caller](../application/battle00-terminal-design.md) has a selected implementation design. The remaining sequence is
 advice, not a ticket queue or a claim that every later binding is ready. No
 unmerged work is a dependency. PR692's UI files remain separately owned; future semantic menu work
 must consume its accepted state or coordinate shared paths before writing. Do not make that layout
@@ -499,7 +488,7 @@ proposal an architectural prerequisite for any rule.
 | Caravan party/depot/item/purge | Joined/active flags and slots exist; member selection/relief, 64-slot depot, exchange and service continuation absent. [Service contract](../../../docs/design/contracts/party/service-interactions.md#caravan-source-boundary), [custody](../../../docs/design/synthesis/themes/progression-and-economy.md#custody-storage-and-active-membership). | After one inventory receipt/store rule, implement one service result. Boarding is not required to design the transaction, but natural C-menu availability needs separate field binding. Preserve twelve-member ordinary guard and leader/curse refusals. |
 | Church raise/cure/promote, shop and Mithril | Bounded Church Raise/Cure and shared Save are implemented; finite Galam F663 Buy/Sell is implemented; promotion, wider shops and Mithril remain separate capability gaps. [Services](../../../docs/design/contracts/party/service-interactions.md), [promotion](../../../docs/design/synthesis/themes/progression-and-economy.md#church-recovery-promotion-and-saving), [Mithril orders](../../../docs/design/synthesis/themes/progression-and-economy.md#mithril-orders-placement-readiness-and-collection). | Reuse gold, loadout, class refresh and typed waits; add paid selection/cancel/commit for one service at a time. Promotion needs class/item eligibility and post-change resources; Mithril needs order/readiness/collection state and RNG, not just a shop stock row. |
 | Save/load/suspend | **Implemented bounded opening two-slot Save/Continue**, including failure/recovery and fresh-process reload; battle suspend and wider durable records remain Unsupported. [Save contract](../../../docs/design/contracts/system/save-system.md). An in-session return or RAM record alone still does not prove storage. | Separate High-rigor acceptance for versioned state, write failure/recovery and real reload. Needed for durable records/resume, not first retreat or in-session transport. Battle0 refusal remains possible without implementing suspend. |
-| Battle0 terminal caller | New finite session-end destination and adopted UX decision. [Special exits](#special-exits-payment-battle-return-and-session-end). | After ordinary retreat/return distinction. Full hidden encounter also needs its combat/content families; terminal routing alone cannot admit the full battle or assert new-game-plus. |
+| Battle0 terminal caller | [Selected caller and host design](../application/battle00-terminal-design.md). | Joins the accepted WitchEnd request and independent Battle00 body. Connected entry, outcomes and same-process title return await implementation. |
 
 ## Recommended first implementation: retreat and playable retry
 
@@ -587,7 +576,7 @@ work for this first slice.
 | Decision | Recommendation / impact | What can proceed without it |
 | --- | --- | --- |
 | Fairy Woods score semantics | Prefer explicit deterministic result snapshot; acknowledge logical-work scoring rather than real-time speed and source callback score. Requires product acceptance of the deviation and exact tick/start/stop policy. | Spawn/reset/region design and ordinary in-session result storage boundaries. |
-| Battle0 modern endpoint | Terminal session with explicit title/new-session transition, no hardware reset or implicit save. UX and unsaved-state handling require acceptance; original post-reset retention stays Unknown. | Ordinary retreat and finite outcome/caller separation. |
+| Battle0 modern endpoint | [Terminal choice and startup lifetime](../application/battle00-terminal-design.md#same-process-title-and-storage) specify when the finished in-memory session is released. | Existing title, Continue, New Game and profile storage. |
 | Jaro malformed retained alias / ordinary capacity | Reject unsupported invalid aliases with preserved prefix; retain the named source over-capacity operation rather than silently normalize it. Any broader safety/deviation policy must be explicit. | Two-actor conversion, live control and normal valid alias/queue cases. |
 | First retreat presentation | Reuse available accepted semantic consumers/resources; any authored substitute needs a declared presentation boundary. No UI/art decision is selected by this design. | Action/payment/return rules and candidate path review. |
 
