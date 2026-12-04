@@ -1,5 +1,46 @@
 # Battle43 at Zeon's gate
 
+## From Galam's victory to Zeon's first action
+
+**Confirmed:** In the managed session, after the first controlled victory over Galam, Bowie returns to his
+saved battle position on Map59. F442 is clear. F443, F542 and F999 are held. The
+default initializer calls `cs_5EB26`. Its helper `csub_5EB34` clears BASE before
+the script queues Map59 (13,34) facing up. CURRENT is already black on this return.
+The equal palette pair retains the music and skips the automatic field reveal.
+The queued warp selects Battle43. The empty before hook, battle load and empty start
+hook run in order. The start hook sets F493. At movement input Confirm opens
+ActionChoice with all 16 enemies initialized. The party keeps its joined and active
+members, Peter's Force Sword, 61 gold, depot, deals, drop bit 18 and tower refuge.
+[Galam session](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs) ·
+[Original return](../../../docs/research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#return-loop-and-conditional-battle43-handoff)
+
+With F493 already held, a local stairway entry skips both empty hooks, keeps F443
+and reaches the same menu. With F543 held instead, the session publishes
+`battle-selected` for 43 and clears F443. Battle layout installation then refuses
+`map-setup / ms-map59-flag543`, before F493 or player input. The initial implementation
+refused that setup during Move preflight, before either admission effect. Battle
+selection now precedes field setup. With both unlocks held, Galam still wins the scan.
+[Entry cases](../../tests/Sf2.Remake.Engine.Tests/Battle43EntryTests.cs) ·
+[Precedence case](../../tests/Sf2.Remake.Engine.Tests/Battle42EntryTests.cs)
+
+**Confirmed:** In the pinned source the helper clears 32 longwords starting at
+`PALETTE_1_BASE`. The managed instruction writes the two base colors used in
+ExplorationLoop's comparison. An authored session preserves a visible CURRENT pair
+and reloads the map's own base on the next rebuild. The battle load uses its bound
+field and encounter presentation. **Unknown:** physical 64-color output, native
+timing, neutral visibility and the rendered handoff.
+[Display state](../../src/Sf2.Remake.Application/Runtime/Exploration/ScenePaletteRunner.cs) ·
+[Battle viewport](../../game/src/Battles/BattleMapViewport.cs)
+
+The first authored palette check used a white start, outside the reader's accepted
+black and base-restored start states. The corrected case starts with two visible,
+restored colors. After the clear both current colors survive and the next map rebuild
+restores the pair. On the actual Galam return the original unconditional field fade-in
+also ran after the base and current colors matched. The outcome return now skips that
+reveal. The ordinary F443-clear repeat still reveals Map59 and restores walking.
+
+## Standalone combat
+
 **Confirmed:** Bowie starts at (13,16) on Map59. He moves north and chooses Stay twice.
 At (13,14) Demon Master (slot 138) spends 12 MP on FREEZE 4 and reduces Bowie from 220
 to 159 HP. Horseman (131) then hits him for 7. After both action and result messages,
@@ -60,12 +101,56 @@ production definition for Arch Demon (141) casts BOLT 3 through ordinary AI, spe
 20 MP and damages both allies two tiles apart. Both results precede the next ally's
 action menu. The spell has power 25, range 1–3 and radius 2. [Session cases](../../tests/Sf2.Remake.Engine.Tests/Battle43ContentTests.cs)
 
-**Unknown:** The connected transfer into Battle43, its opening, natural victory, ending,
-save continuation and native presentation remain open. The private laser renderer retains
+**Unknown:** Natural victory, the ending, save continuation and native presentation
+remain open. The private laser renderer retains
 `prism-private-presentation-unsupported`. Original DEMON message 276 and its graphics/audio
-remain open. Galam's first world victory still stops at `nazca-future-zeon-entry`. Formal
+remain open. The connected session stops at the first ordinary action menu. Formal
 selection ends at Battle31, and `MounEntrySkip` retains its separate scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md) · [Galam's return](battle42-galam.md#galams-outcome-and-the-map59-return)
+
+## Reproduce the connected entry
+
+Use Galam's [outcome candidate](battle42-galam.md#reproduce-the-outcome-candidate)
+as `$base` and the six-file standalone below as `$bundle`. Use the same pinned source,
+canonical map and prepared library. Set `$fullText` to the registered locale directory
+and `$scratch` to a fresh directory under the worktree's ignored `local/`.
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle43_content --base $base --world-entry $bundle `
+    --upstream $pinnedSource --canonical $canonical --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Zeon world preparation failed' }
+```
+
+The 251 files total 580,781,732 bytes. All 245 inherited files outside the world
+and catalog match byte for byte. The four added encounter members match the standalone.
+The world retains Map59, sprite 251, and the 36/CD and 7/CA music. It adds walking
+sprites 101, 102 and 119. The catalog adds enemy names 37, 38, 55, 98 and 102.
+Deep comparison preserves the five Nazca calls, Galam's outcome, all other routes,
+setups, sources, text and resource bindings.
+
+From `remake/`, use the locked Release build and its `$artifacts` directory. Run the
+world cases in the groups below to bound memory.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_BATTLE43_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE42_OUTCOME = $env:SF2_PRIVATE_BATTLE43_WORLD
+$env:SF2_PRIVATE_BATTLE42_WORLD = $env:SF2_PRIVATE_BATTLE43_WORLD
+foreach ($filter in 'FullyQualifiedName~Battle43EntryTests|FullyQualifiedName~GalamsAftermathSettles',
+    'FullyQualifiedName~HeldCompletionSkipsTheSceneAndReturnsOrdinaryMap59Control',
+    'FullyQualifiedName~CompletedGalamWinsThisAdmissionOverZeon') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Zeon world check failed for $filter" }
+}
+```
 
 ## Reproduce the standalone
 

@@ -58,6 +58,14 @@ public sealed record SceneEndWait(WaitToken Token) : ProgramWait(Token);
 
 internal static class ScenePaletteRunner
 {
+    internal static ExplorationDisplay ClearBase(SessionSnapshot current)
+    {
+        if (current.Exploration is null || current.Story.Display is not { } display)
+            throw new BattleRuleException("base-palette-context", "story.display", true);
+        // Only the base pair used by ExplorationLoop changes. CURRENT still drives the display.
+        return display with { Base = new(0, 0) };
+    }
+
     internal static NazcaShipVisual SpecialResource(ScenarioDefinition definition, SessionSnapshot current, EntityRef entity)
     {
         if (!current.Exploration!.TryResolveEntity(entity, out var actor) || actor.Sprite != 253 ||

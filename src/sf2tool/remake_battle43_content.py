@@ -1,4 +1,4 @@
-"""Prepare the standalone Battle43 encounter and Map59 field."""
+"""Prepare the standalone Battle43 field or mount its encounter in Galam's world."""
 
 import argparse
 import json
@@ -7,11 +7,27 @@ import subprocess
 from pathlib import Path
 
 from sf2tool.h2.battle_ai import _equates
-from sf2tool.remake_asset_build import ACCEPTED_ROM_SHA256, ACCEPTED_UPSTREAM_COMMIT
+from sf2tool.remake_asset_build import (
+    ACCEPTED_ROM_SHA256,
+    ACCEPTED_UPSTREAM_COMMIT,
+    ACCEPTED_UPSTREAM_REPOSITORY,
+)
 from sf2tool.remake_battle33_content import encoded, mount_scene
-from sf2tool.remake_battle34_content import fresh_output, prepare_battlefield
-from sf2tool.remake_exploration_battles import prepare_encounter
+from sf2tool.remake_battle34_content import (
+    copy_candidate,
+    extend_catalog,
+    fresh_output,
+    include_approach_programs,
+    prepare_battlefield,
+    write_candidate,
+)
+from sf2tool.remake_battle34_programs import ARRIVAL, admit_zeon_return
+from sf2tool.remake_battle35_content import mount_actors
+from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
+from sf2tool.remake_exploration_content import checked_canonical
+from sf2tool.remake_exploration_programs import OriginalPrograms
 from sf2tool.remake_localization import _require
+from sf2tool.remake_private_package import include_sources, relative_file
 from sf2tool.remake_promotion_appearances import read_json
 
 
@@ -61,8 +77,97 @@ def prepare(args):
                 battlefield=field)
 
 
+def prepare_entry(args):
+    base = args.base.resolve(strict=True)
+    bundle = args.world_entry.resolve(strict=True)
+    output = fresh_output(
+        args.output, base, bundle, args.upstream.resolve(), args.library.resolve(),
+        args.canonical.resolve().parent, args.corpus.resolve().parent, args.names.resolve().parent,
+    )
+    compiler = OriginalPrograms(checked_canonical(args.canonical, args.upstream), args.upstream,
+                                scene_maps=[59])
+    compiler.register_file(ARRIVAL)
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    package = read_json(relative_file(base, "world.json"))
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    world = package["world"]
+    (gate,) = [m for m in world["maps"] if m["id"] == "map-59"]
+    galam, frontier = gate["battles"]
+    prior = package["encounters"][-1]
+    _require(all(package["provenance"][k] == v for k, v in pin.items())
+             and prior["placement"] == "inputs/battle42/placement.json"
+             and galam["outcome"]["after"]["program"] == "abcs-battle42",
+             "expected the pinned Galam aftermath world")
+    (route,) = compile_routes(compiler, {"battles": [43]}, args.upstream)[59]
+    _require(frontier == dict(encounter=route["encounter"], unlockedFlag=route["unlockedFlag"],
+                              completedFlag=route["completedFlag"], unavailable=True),
+             "expected the unavailable Zeon route after Galam")
+    gate["battles"][1] = route
+    (initializer,) = [p for p in world["programs"] if p["id"] == "ms-map59-initfunction"]
+    call = admit_zeon_return(compiler, initializer)
+    programs = include_approach_programs(compiler, world, [call, route], set())
+
+    inputs = {key: relative_file(bundle, path) for key, path in (
+        ("placement", "encounter/placement.json"), ("scene", "encounter/scene.json"),
+        ("terrain", "encounter/terrain.bin"), ("battleScenes", "scenes/battle-scenes.json"),
+    )}
+    placement = read_json(inputs["placement"])
+    transport = read_json(inputs["scene"])
+    scenes = read_json(inputs["battleScenes"])
+    field = read_json(relative_file(bundle, "field/battlefield.json"))
+    _require(placement["battle"] == transport["battle"] == dict(id=43, code="VERSUS_ZEON")
+             and transport["map"]["id"] == 59 and scenes["encounter"] == field["encounter"]
+             == route["encounter"] and all(gate[k] == v for k, v in field["map"].items())
+             and all(doc["provenance"][k] == pin[k] for doc in (placement, transport)
+                     for k in ("repository", "commit")), "expected the paired Zeon battlefield")
+    sprites = {actor["sprite"] for group in ("allies", "enemies", "neutrals")
+               for actor in scenes["fieldDeath"][group]}
+
+    # The special Zeon sheet is already mounted by the Nazca chapter.
+    def zeon(document):
+        (row,) = [r for r in document["presentation"]["sprites"] if r["sprite"] == 251]
+        return row
+
+    _require(zeon(world) == zeon(field), "Zeon special sprite differs from the paired field")
+    mount_actors(args.library, world, sprites - {251}, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    names = {("name.enemy", compiler.number("ENEMY_" + row["identityExpression"]))
+             for row in placement["entities"] if row["kind"] == "enemy"}
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     (), names))
+    package["encounters"].append({
+        **{key: prior[key] for key in ("static", "enemies", "gold")},
+        **{key: f"inputs/battle43/{path.name}" for key, path in inputs.items()},
+    })
+    previous = copy_candidate(base, output)
+    target = output / "inputs/battle43"
+    target.mkdir()
+    for source in inputs.values():
+        shutil.copyfile(source, target / source.name)
+    return write_candidate(output, package, catalog, programs, previous) | {"battle": 43, "map": 59}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "rom", "library", "canonical", "donor", "controlled-start", "output"):
+    for name in ("upstream", "library", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    print(json.dumps(prepare(parser.parse_args()), indent=2))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--rom", type=Path, help="prepare standalone Battle43")
+    mode.add_argument("--base", type=Path, help="extend the paired Galam aftermath")
+    for name in ("donor", "controlled-start", "world-entry", "corpus", "names"):
+        parser.add_argument("--" + name, type=Path)
+    args = parser.parse_args()
+    if args.rom:
+        if not (args.donor and args.controlled_start) or any(
+            (args.world_entry, args.corpus, args.names)
+        ):
+            parser.error("--rom takes --donor and --controlled-start")
+        result = prepare(args)
+    else:
+        if not (args.world_entry and args.corpus and args.names) or any(
+            (args.donor, args.controlled_start)
+        ):
+            parser.error("--base takes --world-entry, --corpus and --names")
+        result = prepare_entry(args)
+    print(json.dumps(result, indent=2))

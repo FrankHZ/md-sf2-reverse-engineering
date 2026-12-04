@@ -258,6 +258,8 @@ internal static class ProgramRunner
                                 { Message = $"{rules.SourceStory.Identity}: {source.GetType().Name} at {cursor.Program}:{cursor.Instruction}; {failed.Failure.Message}" } });
                         }
                         break;
+                    case ClearBasePalette:
+                        story = story.Copy(story.Cursor, display: ScenePaletteRunner.ClearBase(current)); break;
                     case ReplaceSpecialPalette special:
                         story = ScenePaletteRunner.ReplaceSpecial(definition, current, special.Entity, special.Colors, special.Return); break;
                     case RestoreSpecialPalette restoreSpecial:
@@ -585,6 +587,12 @@ internal static class ProgramRunner
                         break;
                     case PresentCue { Kind: PresentationCueKind.SoundWait } when story.TextSettings is not null:
                         story = current.Story.Copy(cursor, ExplorationMusicRunner.Begin(current, token));
+                        break;
+                    // ExplorationLoop reveals after setup only if the base and current pair differ.
+                    case PresentCue { Kind: PresentationCueKind.FadeIn, Resource: "black", FullBlack: null }
+                        when story.Continuation == ProgramContinuation.OutcomeMapLoaded && cursor.Program == "source-outcome-return" &&
+                        cursor.Instruction > 0 && program.Instructions[cursor.Instruction - 1] is ReturnBattleMap &&
+                        story.Display is { } returnedDisplay && returnedDisplay.Base == returnedDisplay.Current:
                         break;
                     case PresentCue cue:
                         if (current.Story.Display is { Colors: { } colors } colored &&
