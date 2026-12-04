@@ -213,6 +213,7 @@ public sealed partial class ExplorationSessionView
             hint = _dialogueView.ActiveHint.Text, logicalText = current?.Story.LogicalText, logicalView = current?.Story.LogicalView,
             music = current?.Story.Music, musicWait = current?.Story.Wait as MusicWait,
             windowFixPending = current?.Story.WindowFixPending,
+            endingCredits = new { draw = _creditsView?.Draw, mount = _creditsView?.Mount, removal = _creditsView?.Removal },
             endingKiss = new { draw = _kissView?.DrawFacts, mount = _kissView?.MountFacts, field = _presentation?.KissFieldDraw },
             nod = current?.Story.Wait as NodWait, nodProjection = _presentation?.NodProjection,
             entityWait = current?.Story.Wait as EntityWait,

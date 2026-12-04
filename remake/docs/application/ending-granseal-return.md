@@ -202,13 +202,11 @@ The Godot window submitted a blank texture, partial fills and all 12,288 texels
 on the same resource. The pass-48 request dimmed terrain, actors and frame
 while the picture palette stayed intact. Terrain reached black during the next
 hold. The final hold brought all three groups to black. Removal detached the
-window and texture, leaving a black period-5 field. The actual map script
-returned to the zone, which called `PlayEndingCredits` and stopped at its
-unsupported first instruction. The session retained Ending and the zone's
+window and texture, leaving a black period-5 field. In the kiss-only package the map script
+returns to the zone and calls its explicit `PlayEndingCredits:0` frontier. The session retained Ending and the zone's
 credits-call continuation. Walking, confirming and opening the field menu
 were unavailable during the reveal. The scheduled end of this local run was
-an operator stop. Credits playback, original timing, natural victory and cold
-continuation remain **Unknown**. [Window and source boundary](ending-kiss-design.md#the-private-picture-and-its-field-projection)
+an operator stop. Original timing, natural victory and cold continuation remain **Unknown**. [Window and source boundary](ending-kiss-design.md#the-private-picture-and-its-field-projection)
 
 The native readback sampled these submitted draws on one 128×96 texture.
 Tint values are linear modulation arguments encoded as RGB hex. The picture
@@ -223,9 +221,10 @@ column compares all sixteen uploaded palette slots with the installed palette.
 | 459 | 64 | 12,288 | 000000 / 6d6d6d | Original slots |
 | 1330 | 64 | 12,288 | 000000 / 000000 | All zero |
 
-The [ending credits design](ending-credits-design.md) specifies the next implementation.
-The staff roll and joined-member portraits run together until both finish, then the chamber
-caller enters `PlayIntroOrEndCutscene(-1)`.
+**Confirmed:** In the extended private package the staff roll and joined-member portraits
+run together after picture removal. When both finish the field remains black, credits return
+and the zone calls `PlayIntroOrEndCutscene(-1)`. The finale body is the next boundary.
+[Credits readback and reproduction](ending-credits-design.md#verified-remake-boundary)
 
 ## Reproduce with the paired private world
 

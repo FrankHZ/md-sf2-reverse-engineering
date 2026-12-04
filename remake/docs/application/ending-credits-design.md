@@ -2,12 +2,12 @@
 
 After the chamber picture closes, the player sees a staff roll over portraits of the joined Force.
 The two advance independently. After both finish, the screen fades to black and the chamber zone
-calls `PlayIntroOrEndCutscene(-1)`. That entry is the stopping point for the **next implementation**.
-The accepted game currently stops at `PlayEndingCredits:0`.
+calls `PlayIntroOrEndCutscene(-1)`. The extended world stops at that unsupported entry.
+The kiss-only predecessor retains its `PlayEndingCredits:0` frontier.
 [Bedside visit](ending-granseal-return.md#the-bedside-choice-and-picture) · [Issue #2748](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2748)
 
-Use High rigor for the crossing between a returning story program, two concurrent display activities
-and an actual view. Ship the whole credits service in one slice. Application owns its time, RNG and
+This High-rigor boundary covers a returning story program, two concurrent display activities
+and an actual view. Application owns its time, RNG and
 return condition. Godot owns the first submitted draw and removal of its view. A movie or music-end
 callback could show the retail roll but could neither select live members nor consume their draws.
 
@@ -203,26 +203,64 @@ battle. Ordinary field control and Town music never resume on this Yes path.
 [Zone caller](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map20/mapsetups/s3_zoneevents_543.asm) ·
 [Finale receiver](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/scripting/map/cs_introendroutine.asm)
 
-## Implementation ownership
+## Verified remake boundary
 
-Reserve these paths together for one future writer. Paths in the table are relative to the stated
-directory. The four status documents change only on implementation evidence.
+**Confirmed:** The private candidate contains 253 files / 624,044,670 bytes. Only `world.json`
+changed, by 14,104 bytes. All 76 maps, 43 encounters, the catalog, opening inputs, rasters and
+recordings match the predecessor. A comparison expanded every pinned staff directive, including
+embedded numeric bytes and repeated zeros, and matched all 1,481 bytes against ROM and wire
+data. An independent per-nibble reconstruction matched all 8,192 font indices and all 16 palette
+words. The producer verifies the retained zone and its terminal call before extending them.
+[Producer](../../../src/sf2tool/remake_ending_credits.py) · [Program linker](../../src/Sf2.Remake.Content/Scenarios/ExplorationProgramLinker.cs)
 
-| Directory | Owned files and responsibility |
-| --- | --- |
-| `src/sf2tool/` | Add `remake_ending_credits.py` for preparation, source-checked caller extension and provenance. Wire `--credits` in `remake_ending_content.py`. Reuse its input selection, the kiss compiler, candidate copier/writer, Stack and 4bpp routines. Keep the 976-line general compiler unchanged. |
-| `remake/src/Sf2.Remake.Application/Content/Scenarios/` | Add `EndingCreditsDefinition.cs` for the immutable bindings/records. Add the optional visuals field in `ExplorationDefinition.cs` and the typed instruction and delivery kind in `StoryProgram.cs`. |
-| `remake/src/Sf2.Remake.Content/Scenarios/` | `ExplorationAssetReader.cs` delegates credits parsing to new `EndingCreditsReader.cs`. Extract the existing `Link` responsibility from the 989-line `ExplorationContentReader.cs` to `ExplorationProgramLinker.cs`, preserving map/target checks and terminal-call semantics. Add the opcode and exclude it from generic `present` delivery. Link both authored and private definitions through this path. |
-| `remake/src/Sf2.Remake.Application/Runtime/Exploration/` | New `EndingCreditsRunner.cs` owns the wait, roster, scrolling state, RNG and completion. Reuse the public color offset in `ScenePaletteRunner.cs`. `ProgramRunner.cs` only enters the wait and selects stop reason. `ExplorationDispatcher.cs` binds command, service and receipt. |
-| `remake/game/src/Exploration/` | New `EndingCreditsView.cs` owns Control, draws and actual edges. Wire mount/reset, input and chrome in `ExplorationSessionView.cs`, tick eligibility in `ExplorationSessionView.Clock.cs`, and compact submitted draw/removal facts in `ExplorationSessionView.Observation.cs`. Draw through the field canvas without enlarging the map renderer. |
-| `remake/content/authored/`, `remake/tests/Sf2.Remake.Engine.Tests/` | `ending-credits.json` and `EndingCreditsTests.cs` own the small public world and its reader→session cases plus the opt-in private case. Reuse the chamber harness for ordinary input/delivery. Keep the existing kiss-only fixture and its old frontier valid. |
-| `remake/docs/` | Update `application/ending-granseal-return.md`, `application/ending-credits-design.md`, `application/remaining-campaign-risk-baseline.md`, `capability-status.md`, `content/campaign-flags.md` and `content/campaign-flags-late-campaign.md` for reached behavior and the new boundary. |
+The authored reader/session cases cover staff finishing first and portraits finishing first. On
+reuse, the seventeenth record clears the first line's paired rows. A fallen reserve uses his
+carried promoted class. The ordinary main-seed draws are adjacent on each portrait load.
+Malformed bindings fail admission and an empty group fails before the first draw.
+[Behavior cases](../../tests/Sf2.Remake.Engine.Tests/EndingCreditsTests.cs)
 
-Count physical lines of each changed handwritten source before handoff. Keep all below 1,000.
-The producer extension and linker extraction leave room for the changed responsibilities without
-splitting the instruction switch into numbered parts.
+**Confirmed:** One silent, background native visit started on Map20 at (19,53), stepped
+north and confirmed the default Yes. With zh-CN selected, the native dialogue projection
+reported `displayLocale=zh-CN` for text 4014 (revision 1873) and its choice (2062).
+At entry (1837), during credits (5416) and at the finale stop (20341), it reported
+`displayLocale=en` with no active text. Staff glyphs came from the prepared credits data.
 
-## Acceptance and budget for that slice
+Debug-port `hello` identified PID 36372 and adapter MVID
+`4fac941a-e0bb-4716-b182-dca6d9299349`. This instance submitted the following logical
+draws. X and Y are logical pixels.
+
+| Submitted milestone | Tick / revision | Readback |
+| --- | --- | --- |
+| Credits mount after picture removal | 3750 / 5409 | Black, empty rows, no portrait, new atlas |
+| First staff line | 3801 / 5512 | Row 28, column 2, first glyph at (16,219), foreground V=5 |
+| First portrait fading in | 3917 / 5746 | Member 0, 48×64 crop, (182,96), bank offset −6 |
+| Same portrait and atlas | 3927 / 5766 | (177,96), offset −4 after five more even services |
+| Portrait loop finished | 5950 / 9828 | Member 28 black, staff record cursor 68, 63 glyph submissions |
+| Final hold | 11112 / 20152 | Staff at FF, cursor 222, V=3537, global offset −7 |
+| Final black draw and removal | 11205 / 20338 | Fresh removal token, detached Control and textures |
+| Caller resumed | 11205 / 20341 | `playintroorendcutscene-end:0`, caller `map20-21f-zoneevent0:9` |
+
+The nine joined members included seven reserves. The ordinary music generation stayed 2150.
+Audio reported one 41/C6 start and its finite finish. During the roll, Up, Confirm and Menu
+returned `action-unavailable`. The native stderr was empty. The stopped session reported the
+expected `program-opcode` at the signed −1 call. The operator stopped the owned process after
+readback. Original frame phase, natural victory, the finale body and cold continuation remain
+**Unknown**. Formal selection remains Battle31 with the existing Moun EntrySkip qualification.
+
+**Confirmed:** The final Debug rebuild followed native shutdown. Its adapter PE metadata gives
+MVID `8e558e3a-cc09-4270-b978-f4d517800a5a`. The intervening product edit changed base64
+admission in `EndingCreditsReader` and gave malformed input a named failure. On the retained
+world, the earlier and final decoding APIs produced identical bytes for `staff` (1,481) and
+`fontIndices` (8,192). The final managed reader/session cases passed on that world.
+[Credits reader](../../src/Sf2.Remake.Content/Scenarios/EndingCreditsReader.cs)
+
+**Inferred:** The earlier native draw, input and removal evidence applies to playback of this
+same admitted payload with the final sources. The 465 mirrored C# and project files match the
+final checkout. Only `EndingCreditsReader.cs` carries a source timestamp later than the first
+Debug build. **Unknown:** native draw and input behavior on the exact final Debug binary.
+The rebuild overwrote the earlier adapter, precluding a direct comparison of the two binaries.
+
+## Reproduction and resource budget
 
 1. **Authored reader → GameSession.** Use an invented fixed-cell pattern, short staff and small
    color-distinguishable portrait rasters. Enter via a caller with a continuation. Exercise a
@@ -253,8 +291,8 @@ splitting the instruction switch into numbered parts.
    even-service positions, a cleared blank or changed row, the final black hold, resource removal
    and the finale stop with its caller. Observe the actual crop/atlas/scroll facts, continuing
    41/C6 without a replacement command, unavailable input and errors. Bound receipts to milestones
-   and the expected unsupported diagnostic. Use state/input/draw/error readback only. Formal
-   Battle31, Moun EntrySkip, original timing, natural victory and cold continuation remain open.
+   and the expected unsupported diagnostic. Use state/input/draw/error readback only. Keep formal
+   Battle31 selection and the qualified Moun EntrySkip observation separate from this local visit.
    [Debug port](../verification/debug-port.md#wire-contract-version-2)
 
 The retained input is 253 files / 624,030,566 bytes, including a 105,222,973-byte world. New data

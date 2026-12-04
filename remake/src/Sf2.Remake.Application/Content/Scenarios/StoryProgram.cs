@@ -6,12 +6,13 @@ namespace Sf2.Remake.Application.Content.Scenarios;
 public readonly record struct EntityRef(string Value);
 public readonly record struct ProgramLocation(string Program, int Instruction);
 public enum TextDisplayMode { Continued, Single }
-public enum PresentationCueKind { FadeIn, FadeOut, FlashWhite, RestorePalette, CameraPosition, CameraEntity, Sound, Gesture, EntityEffect, CameraWait, SoundFade, BattleLoad, SoundWait, PreviousMusic, SoundCut, ScenePalette, EndingKiss }
+public enum PresentationCueKind { FadeIn, FadeOut, FlashWhite, RestorePalette, CameraPosition, CameraEntity, Sound, Gesture, EntityEffect, CameraWait, SoundFade, BattleLoad, SoundWait, PreviousMusic, SoundCut, ScenePalette, EndingKiss, EndingCredits }
 public enum MapLoadMode { Rebuild, Preserve, ScrollHorizontal, ScrollVertical }
 
 public sealed record RaftBerth(MapId Map, MapPosition Position);
 public sealed record ParkRaft(RaftBerth Berth) : StoryInstruction;
 public abstract record StoryInstruction;
+public sealed record PlayEndingCredits : StoryInstruction;
 public sealed record PlayEndingKiss : StoryInstruction;
 public abstract record SourceStoryInstruction : StoryInstruction;
 public sealed record ConvertBattleActor(int EnemySlot, int AllySlot) : StoryInstruction;

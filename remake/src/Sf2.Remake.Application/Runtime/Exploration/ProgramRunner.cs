@@ -593,6 +593,8 @@ internal static class ProgramRunner
                         cursor.Instruction > 0 && program.Instructions[cursor.Instruction - 1] is ReturnBattleMap &&
                         story.Display is { } returnedDisplay && returnedDisplay.Base == returnedDisplay.Current:
                         break;
+                    case PlayEndingCredits:
+                        story = EndingCreditsRunner.Begin(current.Story, token); break;
                     case PlayEndingKiss:
                         story = current.Story.Copy(cursor, new EndingKissWait(token, EndingKissPhase.AwaitMount, 0)); break;
                     case PresentCue cue:
@@ -914,6 +916,7 @@ internal static class ProgramRunner
         observations.Add(new(sequence, revision, kind, Detail: detail, Program: program));
         var reason = story.Wait switch
         {
+            EndingCreditsWait { Running: false } => SessionStopReason.PresentationWait,
             EndingKissWait { Phase: not EndingKissPhase.Running } => SessionStopReason.PresentationWait,
             SceneEndWait or ScenePaletteWait { LogicalDone: true } or FullFadeWait { LogicalDone: true } or FieldTextWait { LogicalDone: true } or NodWait { LogicalDone: true } or MusicWait { LogicalDone: true } => SessionStopReason.PresentationWait,
             ChoiceWait { Work.Automatic: true } => SessionStopReason.SimulationWait,

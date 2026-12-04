@@ -1,0 +1,604 @@
+{
+  "formatVersion": 8,
+  "package": "ending-credits",
+  "battle": {
+    "formatVersion": 7,
+    "package": "practice-yard",
+    "profile": "public-authored",
+    "ruleProfile": "sf2-semantic-subset-v1",
+    "start": {
+      "encounter": "yard-watch",
+      "initialVitals": "authored-controlled",
+      "mainSeed": 305402420,
+      "thinkingSeed": 3203334210,
+      "gold": 0,
+      "actors": [
+        {
+          "actor": "ally-0",
+          "hp": 95,
+          "mp": 20,
+          "exp": 0,
+          "kills": 0,
+          "defeats": 0,
+          "status": "none",
+          "positionOverride": null,
+          "initialization": {"initialized": true, "activationWord": 0}
+        },
+        {
+          "actor": "guard-a",
+          "hp": 0,
+          "mp": 0,
+          "exp": 0,
+          "kills": 0,
+          "defeats": 0,
+          "status": "none",
+          "positionOverride": null,
+          "initialization": {"initialized": true, "activationWord": 0}
+        },
+        {
+          "actor": "dummy-a",
+          "hp": 15,
+          "mp": 0,
+          "exp": 0,
+          "kills": 0,
+          "defeats": 0,
+          "status": "none",
+          "positionOverride": null,
+          "initialization": {"initialized": true, "activationWord": 0}
+        },
+        {
+          "actor": "visitor",
+          "hp": 9,
+          "mp": 0,
+          "exp": 0,
+          "kills": 0,
+          "defeats": 0,
+          "status": "none",
+          "positionOverride": null,
+          "initialization": {"initialized": true, "activationWord": 0}
+        }
+      ]
+    },
+    "terrains": [
+      {
+        "id": "yard-ground",
+        "legend": {
+          "#": {
+            "surface": "barrier",
+            "protection": "none"
+          },
+          "g": {
+            "surface": "open",
+            "protection": "light"
+          },
+          "b": {
+            "surface": "brush",
+            "protection": "heavy"
+          }
+        },
+        "rows": [
+          "############",
+          "gggggggggggg",
+          "gggggggggggg",
+          "ggggbbgggggg",
+          "ggggbbgggggg",
+          "gggggggggggg",
+          "gggggggggggg",
+          "gggggggggggg",
+          "############"
+        ]
+      }
+    ],
+    "maps": [
+      {
+        "id": "yard-map",
+        "terrain": "yard-ground"
+      }
+    ],
+    "spells": [
+      {
+        "id": "mend",
+        "level": 1,
+        "mpCost": 3,
+        "minimumRange": 0,
+        "maximumRange": 1,
+        "effect": {
+          "kind": "heal",
+          "adjustedPower": 15,
+          "fullRecovery": false
+        }
+      }
+    ],
+    "actors": [
+      {
+        "id": "ally-0",
+        "classRule": "unpromoted-priest",
+        "level": 1,
+        "maxHp": 100,
+        "maxMp": 20,
+        "attack": 11,
+        "defense": 6,
+        "agility": 12,
+        "extraRoundAction": false,
+        "move": 5,
+        "items": [],
+        "spells": [
+          {
+            "id": "mend",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "id": "guard-a",
+        "classRule": "unpromoted-swordsman",
+        "level": 1,
+        "maxHp": 12,
+        "maxMp": 0,
+        "attack": 11,
+        "defense": 6,
+        "agility": 3,
+        "extraRoundAction": false,
+        "move": 5,
+        "items": [],
+        "spells": []
+      },
+      {
+        "id": "dummy-a",
+        "classRule": "ordinary",
+        "level": 1,
+        "maxHp": 15,
+        "maxMp": 0,
+        "attack": 11,
+        "defense": 6,
+        "agility": 7,
+        "extraRoundAction": false,
+        "move": 5,
+        "items": [],
+        "spells": []
+      },
+      {
+        "id": "visitor",
+        "classRule": "unpromoted-swordsman",
+        "level": 1,
+        "maxHp": 12,
+        "maxMp": 0,
+        "attack": 11,
+        "defense": 6,
+        "agility": 3,
+        "extraRoundAction": false,
+        "move": 5,
+        "items": [],
+        "spells": []
+      }
+    ],
+    "encounters": [
+      {
+        "id": "yard-watch",
+        "map": "yard-map",
+        "placements": [
+          {
+            "actor": "guard-a",
+            "x": 3,
+            "y": 5,
+            "faction": "ally",
+            "processingOrder": 9,
+            "control": "player",
+            "aiStrategy": null,
+            "initialization": {
+              "allyPartyMember": 1,
+              "baseAiWord": null,
+              "spawnMode": 0,
+              "primaryRegion": 0,
+              "secondaryRegion": 0,
+              "filler": 0,
+              "commandset": 0,
+              "primaryOrder": 0,
+              "secondaryOrder": 0
+            }
+          },
+          {
+            "actor": "visitor",
+            "x": 4,
+            "y": 5,
+            "faction": "ally",
+            "processingOrder": 5,
+            "control": "player",
+            "aiStrategy": null,
+            "initialization": {
+              "allyPartyMember": 2,
+              "baseAiWord": null,
+              "spawnMode": 0,
+              "primaryRegion": 0,
+              "secondaryRegion": 0,
+              "filler": 0,
+              "commandset": 0,
+              "primaryOrder": 0,
+              "secondaryOrder": 0
+            }
+          },
+          {
+            "actor": "ally-0",
+            "x": 3,
+            "y": 3,
+            "faction": "ally",
+            "processingOrder": 7,
+            "control": "player",
+            "aiStrategy": null,
+            "initialization": {
+              "allyPartyMember": 0,
+              "baseAiWord": null,
+              "spawnMode": 0,
+              "primaryRegion": 0,
+              "secondaryRegion": 0,
+              "filler": 0,
+              "commandset": 0,
+              "primaryOrder": 0,
+              "secondaryOrder": 0
+            }
+          },
+          {
+            "actor": "dummy-a",
+            "x": 8,
+            "y": 5,
+            "faction": "enemy",
+            "processingOrder": 129,
+            "control": "automatic",
+            "aiStrategy": "stay",
+            "initialization": {
+              "baseAiWord": 0,
+              "spawnMode": 0,
+              "primaryRegion": 15,
+              "secondaryRegion": 15,
+              "filler": 0,
+              "commandset": 0,
+              "primaryOrder": 0,
+              "secondaryOrder": 0
+            }
+          }
+        ],
+        "initialization": {
+          "regionProgram": "none",
+          "regions": [],
+          "enemyCount": 1,
+          "sourceCombatants": [
+            {
+              "slot": 1,
+              "actor": "guard-a"
+            },
+            {
+              "slot": 2,
+              "actor": "visitor"
+            },
+            {
+              "slot": 0,
+              "actor": "ally-0"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "world": {
+    "maps": [
+      {
+        "id": "room",
+        "layout": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        "areas": [
+          {
+            "minX": 0,
+            "minY": 0,
+            "maxX": 30,
+            "maxY": 30,
+            "view": {
+              "foregroundX": 0,
+              "foregroundY": 32,
+              "backgroundX": 0,
+              "backgroundY": 0,
+              "parallaxAX": 256,
+              "parallaxAY": 256,
+              "parallaxBX": 256,
+              "parallaxBY": 256,
+              "autoscrollAX": 0,
+              "autoscrollAY": 0,
+              "autoscrollBX": 0,
+              "autoscrollBY": 0,
+              "layer": 0
+            }
+          }
+        ],
+        "entities": [],
+        "events": [],
+        "onLoad": null,
+        "battle": null,
+        "setup": null,
+        "basePalette": {
+          "color2": 546,
+          "color3": 1092
+        },
+        "population": {
+          "allyCount": 30,
+          "nonAllyStart": 128,
+          "playerSprite": 0,
+          "followers": []
+        }
+      }
+    ],
+    "programs": [
+      {
+        "id": "caller",
+        "instructions": [
+          {
+            "op": "call",
+            "target": {
+              "program": "credits",
+              "instruction": 0
+            }
+          },
+          {
+            "op": "call",
+            "target": {
+              "program": "finale",
+              "instruction": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "credits",
+        "instructions": [
+          {
+            "op": "play-ending-credits"
+          },
+          {
+            "op": "end"
+          }
+        ]
+      },
+      {
+        "id": "finale",
+        "instructions": [
+          {
+            "op": "native-call",
+            "symbol": "PlayIntroOrEndCutscene(-1)",
+            "source": "authored-finale"
+          }
+        ]
+      }
+    ],
+    "texts": [],
+    "presentation": {
+      "maps": [
+        {
+          "map": "room",
+          "atlas": {
+            "width": 128,
+            "height": 320,
+            "format": "png",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAIAAAAFACAYAAAB0oXTLAAAC+ElEQVR4nO3SIQEAIBDAwI9DACLQvxLEQOzE+YnN2ufSNb8DMAAGwAAYAANgAAyAATAABsAAGAADYAAMgAEwAAbAABgAA2AADIABMAAGwAAYAANgAAyAATAABsAAGAADYAAMgAEwAAbAAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4h7Kd28utsiJhQAAAABJRU5ErkJggg==",
+            "sha256": "72AF865187F31A7A992F8B305E071E5657AC4DE97F68A91F1A0FD32574F80A6C"
+          },
+          "scale": 1,
+          "blocks": [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          ]
+        }
+      ],
+      "sprites": [
+        {
+          "sprite": 0,
+          "portrait": null,
+          "speech": 0,
+          "directions": [
+            {
+              "width": 48,
+              "height": 24,
+              "format": "png",
+              "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAQ0lEQVR4nO3PMQ0AIADAMDShBeUYAhEcDcmO/d3Ya56fGxrQgAY0oAENaEADGtCABjSgAQ1oQAMa0IAGNKABDWjAaxed8ogX4oO7XQAAAABJRU5ErkJggg==",
+              "sha256": "E4529155F7B7B04BB563715EAF94D10EBC3EA576309F3CB6F0AC04735ED2464B"
+            },
+            {
+              "width": 48,
+              "height": 24,
+              "format": "png",
+              "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAQ0lEQVR4nO3PMQ0AIADAMDShBeUYAhEcDcmO/d3Ya56fGxrQgAY0oAENaEADGtCABjSgAQ1oQAMa0IAGNKABDWjAaxed8ogX4oO7XQAAAABJRU5ErkJggg==",
+              "sha256": "E4529155F7B7B04BB563715EAF94D10EBC3EA576309F3CB6F0AC04735ED2464B"
+            },
+            {
+              "width": 48,
+              "height": 24,
+              "format": "png",
+              "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAQ0lEQVR4nO3PMQ0AIADAMDShBeUYAhEcDcmO/d3Ya56fGxrQgAY0oAENaEADGtCABjSgAQ1oQAMa0IAGNKABDWjAaxed8ogX4oO7XQAAAABJRU5ErkJggg==",
+              "sha256": "E4529155F7B7B04BB563715EAF94D10EBC3EA576309F3CB6F0AC04735ED2464B"
+            }
+          ]
+        }
+      ],
+      "portraits": [
+        {
+          "portrait": 0,
+          "raster": {
+            "width": 64,
+            "height": 64,
+            "format": "png",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA4ElEQVR4nO3QoRVCUQwE0V9EJIIyKIRCKIRCKARBVyEvPms3YsSciFW51/13XVWKdu9Re/SdkvtlfwAAAAAAAAAAnAC3U4p271F79J2SOwD2BwAAAAAAALACPE4p2r1H7dF3Su4A2B8AAAAAAADACvA8pWj3HrVH3ym5A2B/AAAAAAAAACvA65Si3XvUHn2n5A6A/QEAAAAAAACsAO9TinbvUXv0nZI7APYHAAAAAAAAsAJ8TinavUft0XdK7gDYHwAAAAAAAMAK8D2laPcetUffKbkDYH8AAAAAAAAAH8AffjjD0k7MLQwAAAAASUVORK5CYII=",
+            "sha256": "d22c71fd1706c443fbfc0af4ff4cdb756abdb66c9d39834d94d21c84819fea5c"
+          }
+        },
+        {
+          "portrait": 1,
+          "raster": {
+            "width": 64,
+            "height": 64,
+            "format": "png",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA4UlEQVR4nO3QMRVCUQwE0S8iJUJQgAKEIAQhCKHAVchLn203xRRzUmyVez1+11WlaPcetUffKblf9gcAAAAAAAAAwAlwO6Vo9x61R98puQNgfwAAAAAAAAArwP2Uot171B59p+QOgP0BAAAAAAAArADPU4p271F79J2SOwD2BwAAAAAAALACvE4p2r1H7dF3Su4A2B8AAAAAAADACvA+pWj3HrVH3ym5A2B/AAAAAAAAACvA55Si3XvUHn2n5A6A/QEAAAAAAACsAN9TinbvUXv0nZI7APYHAAAAAAAA8AH8AYckI/+EsgqWAAAAAElFTkSuQmCC",
+            "sha256": "434e359fe2b62130329fc0484aa3d711a18f3f6b63e273957a9b906b0264dec4"
+          }
+        },
+        {
+          "portrait": 2,
+          "raster": {
+            "width": 64,
+            "height": 64,
+            "format": "png",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA4ElEQVR4nO3QoRVCUQwE0V9EJIVQCGUgKIRCKARBVyEvPms3YsSciFW51/N3XVWKdu9Re/SdkvtlfwAAAAAAAAAAnAC3U4p271F79J2SOwD2BwAAAAAAALAC3E8p2r1H7dF3Su4A2B8AAAAAAADACvA4pWj3HrVH3ym5A2B/AAAAAAAAACvA65Si3XvUHn2n5A6A/QEAAAAAAACsAO9TinbvUXv0nZI7APYHAAAAAAAAsAJ8TinavUft0XdK7gDYHwAAAAAAAMAK8D2laPcetUffKbkDYH8AAAAAAAAAH8AfkBCEHUheorEAAAAASUVORK5CYII=",
+            "sha256": "5d7fa8ae931f40f4d0fdf8f0fda9ac69be05d00b54055809f7cb2bf1f49037a1"
+          }
+        },
+        {
+          "portrait": 3,
+          "raster": {
+            "width": 64,
+            "height": 64,
+            "format": "png",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA4ElEQVR4nO3QoRVCUQwE0V9EJIVQCIVQCIoqKARBVyEvPms3YsSciFW51/t3XVWKdu9Re/SdkvtlfwAAAAAAAAAAnAC3U4p271F79J2SOwD2BwAAAAAAALAC3E8p2r1H7dF3Su4A2B8AAAAAAADACvA4pWj3HrVH3ym5A2B/AAAAAAAAACvA85Si3XvUHn2n5A6A/QEAAAAAAACsAK9TinbvUXv0nZI7APYHAAAAAAAAsAJ8TinavUft0XdK7gDYHwAAAAAAAMAK8D2laPcetUffKbkDYH8AAAAAAAAAH8AfmPzkO1QnktMAAAAASUVORK5CYII=",
+            "sha256": "b6ffaccaf8338123ac7e761df6f463ba752be9f5324c2a8219a4ceee4a55af3c"
+          }
+        }
+      ],
+      "endingCredits": {
+        "staff": "AkEgQgADQgADQgADQgADQgADQgADQgADQgADQgADQgADQgADQgADQgADQgADQgADQgAAAUEAAUEAAUEAAUEAAUEA/w==",
+        "fontIndices": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAEAAAAAAAAAAAEAAAAAAAAAAAEAAAAAAAAAAAEAAAAAAAAAAAEAAAAAAAAAAAEBAAAAAAAAAAABAAAAAAAAAAABAAAAAAAAAAABAAAAAAAAAAABAAAAAAAAAAABAAAAAAAAAAABAAAAAAAAAAABAQAAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAICAAAAAAAAAAACAAAAAAAAAAACAAAAAAAAAAACAAAAAAAAAAACAAAAAAAAAAACAAAAAAAAAAACAAAAAAAAAAACAgAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "fontColors": [0, 14, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "memberPortraits": [0, 1, 2],
+        "classPortraits": [
+          {
+            "classId": 12,
+            "portrait": 3
+          }
+        ]
+      }
+    },
+    "partyFlags": {
+      "memberCount": 3,
+      "joinedStart": 0,
+      "activeStart": 32,
+      "capacity": 2
+    },
+    "growth": [
+      {
+        "actor": "ally-0",
+        "classId": 4,
+        "stats": [
+          {
+            "start": 100,
+            "projected": 100,
+            "curve": []
+          },
+          {
+            "start": 20,
+            "projected": 20,
+            "curve": []
+          },
+          {
+            "start": 11,
+            "projected": 11,
+            "curve": []
+          },
+          {
+            "start": 6,
+            "projected": 6,
+            "curve": []
+          },
+          {
+            "start": 12,
+            "projected": 12,
+            "curve": []
+          }
+        ],
+        "spells": []
+      },
+      {
+        "actor": "guard-a",
+        "classId": 0,
+        "stats": [
+          {
+            "start": 12,
+            "projected": 12,
+            "curve": []
+          },
+          {
+            "start": 0,
+            "projected": 0,
+            "curve": []
+          },
+          {
+            "start": 11,
+            "projected": 11,
+            "curve": []
+          },
+          {
+            "start": 6,
+            "projected": 6,
+            "curve": []
+          },
+          {
+            "start": 3,
+            "projected": 3,
+            "curve": []
+          }
+        ],
+        "spells": []
+      }
+    ]
+  },
+  "start": {
+    "map": "room",
+    "player": "entity-0",
+    "position": {
+      "x": 4,
+      "y": 5
+    },
+    "facing": 1,
+    "speed": 96,
+    "flags": [0, 1, 32],
+    "display": {
+      "period": 5,
+      "base": {
+        "color2": 0,
+        "color3": 0
+      },
+      "current": {
+        "color2": 0,
+        "color3": 0
+      },
+      "visibility": "black"
+    },
+    "program": {
+      "program": "caller",
+      "instruction": 0
+    }
+  }
+}
