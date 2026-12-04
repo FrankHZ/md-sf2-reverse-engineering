@@ -1,4 +1,5 @@
 using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.GodotAdapter.Entry;
 using Sf2.Remake.GodotAdapter.Localization;
 using Sf2.Remake.GodotAdapter.Persistence;
 
@@ -17,20 +18,22 @@ public sealed partial class GameRoot
         ResolveEndingCompletion(inspect: false);
     }
 
+    internal static CompletionResult ResolveCompletionRecord(string? seed, string? output, StartupSelection selection, bool inspect)
+    {
+        if (seed is not null || output is not null || !selection.HasProfile) return CompletionResult.NoDestination;
+        try
+        {
+            var store = new EndingCompletionStore(selection["SF2_SAVE_ROOT"], selection["SF2_SAVE_NAMESPACE"], selection.StorageBoundary);
+            return inspect ? store.Read() : store.RecordCompletion();
+        }
+        catch (ArgumentException) { return CompletionResult.Unavailable; }
+    }
+
     private void ResolveEndingCompletion(bool inspect)
     {
         if (_session?.Current is not { Story.Ending.Phase: EndingPhase.Completion, Story.Wait: EndingServiceWait wait } current ||
             _endingWrite != (current.SessionId, wait.Token)) return;
-        var result = CompletionResult.NoDestination;
-        if (_seedFile is null && _outputFile is null)
-        {
-            try
-            {
-                var store = new EndingCompletionStore(Selected("SF2_SAVE_ROOT"), Selected("SF2_SAVE_NAMESPACE"), Entry.PackagedStartup.StorageBoundary);
-                result = inspect ? store.Read() : store.RecordCompletion();
-            }
-            catch (ArgumentException) { result = CompletionResult.Unavailable; }
-        }
+        var result = ResolveCompletionRecord(_seedFile, _outputFile, _startup, inspect);
         if (_exploration?.DeliverCompletion(current.SessionId, current.Revision, wait.Token, result) != true) return;
         if (result == CompletionResult.Confirmed)
         {

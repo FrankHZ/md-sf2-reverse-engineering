@@ -121,7 +121,7 @@ public sealed partial class GameRoot
         if (_outputFile is not null) return new(_outputFile, validate);
         if (SeedOnly) throw new ArgumentException("save-seed-read-only");
         return new(Selected("SF2_SAVE_ROOT"), Selected("SF2_SAVE_NAMESPACE"),
-            Entry.PackagedStartup.StorageBoundary, validate);
+            _startup.StorageBoundary, validate);
     }
 
     private Task<bool> CheckContinueDefault()
@@ -219,7 +219,7 @@ public sealed partial class GameRoot
     {
         if (_entryLoading) return;
         RemoveSavePanel();
-        if (_session is not null) GameText.Bind(_session.Definition, System.Environment.GetEnvironmentVariable("SF2_DISPLAY_CATALOG"));
+        if (_session is not null) GameText.Bind(_session.Definition, Selected("SF2_DISPLAY_CATALOG"));
         if (_entry is not null) { _entry.Show(); _entry.ReturnFromSetup(); }
         if (_battleSaveCaller) { _battleSaveCaller = false; _battle?.ReturnFromBattleSave(); }
         ReturnToSystemMenu();
@@ -245,6 +245,7 @@ public sealed partial class GameRoot
     private void QuitFromMenu() { CloseSavePanel(); RequestQuit(); }
     private static string Explain(string code) => code switch
     {
+        "bonus-battle-suspend" => GameText.Get("bonus.no-suspend"),
         "save-record-changed" => GameText.Get("save.error.changed"),
         "save-seed-read-only" => GameText.Get("save.error.read-only"),
         "save-seed-missing" => GameText.Get("save.error.seed-missing"),
@@ -275,9 +276,12 @@ public sealed partial class GameRoot
         _ => GameText.Get("save.error.other"),
     };
 
+    private bool BonusSuspendRefused => _session?.Current.ForbidsBattleSuspend == true;
+
     private void ShowSave()
     {
         if (_session is null || _slots is not null) return;
+        if (BonusSuspendRefused) return;
         if (_systemMenu is not null) ShowSettledSave();
         else RequestFieldEntry(() => ShowSettledSave());
     }
@@ -287,6 +291,7 @@ public sealed partial class GameRoot
         if (_session is null || _entry is not null || _systemMenu is not null || _settings is not null ||
             _slots is not null || _nameEntry is not null || _windowRecovery is not null || _windowQuit is not null ||
             _battle?.CanOpenBattleQuit != true) return;
+        if (BonusSuspendRefused) return;
         _battleSaveCaller = true;
         ShowSettledSave();
     }
@@ -431,7 +436,7 @@ public sealed partial class GameRoot
                 if (_session is null) GameText.ClearWorld();
                 SaveError(read is ScenarioReadRejected rejected ? rejected.Failure.Code : "save-content-required"); return;
             }
-            GameText.Bind(admitted.Definition, System.Environment.GetEnvironmentVariable("SF2_DISPLAY_CATALOG"));
+            GameText.Bind(admitted.Definition, Selected("SF2_DISPLAY_CATALOG"));
             if (loadSeed)
             {
                 var seed = await LoadEntry(() => LocalSaveStore.ReadSeed(_seedFile!));
@@ -552,6 +557,11 @@ public sealed partial class GameRoot
     { SettingsNotification(what); }
     private void RequestQuit()
     {
+        if (_bonusTerminal is { } terminal && _session?.Current.SessionId == terminal.Session)
+        {
+            terminal.Quit();
+            return;
+        }
         if (_entryLoading)
         {
             _entryQuitRequested = true;

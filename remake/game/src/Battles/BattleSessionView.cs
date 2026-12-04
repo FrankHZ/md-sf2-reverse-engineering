@@ -208,7 +208,7 @@ public sealed partial class BattleSessionView : Control
         {
             _scene.Configure(session, _input, Audio); _retreat.Configure(session, _input.Settings);
             _give.Configure(session, _input.Settings); _discard.Configure(session, _input.Settings); _search.Configure(session, _input.Settings); _appearance.Configure(session, _map, _input.Settings);
-            _story.Configure(session, _map, _input);
+            _story.Configure(session, _map, _input, Audio);
         }
         if (!ReferenceEquals(_mapDefinition, result.Snapshot.Battle.Definition) ||
             !ReferenceEquals(_mapScenes, session.ActiveBattleScenes))
@@ -309,7 +309,7 @@ public sealed partial class BattleSessionView : Control
         { if (_discard.Acknowledge(action) is { } ack) Send(ack); return true; }
         if (_session?.Current.BattleGive is not null)
         { if (_give.Acknowledge(action) is { } ack) Send(ack); return true; }
-        if (_session?.Current.BattleRound is { Program: true })
+        if (_session is { } owner && SessionPresentationOwner.BattleStory(owner.Current))
         {
             if (!direct && action == GameAction.Cancel && _story.CanRequestSkip)
             {
@@ -599,7 +599,8 @@ public sealed partial class BattleSessionView : Control
         {
             pacing = ObservePacing(),
             origin = _session?.Definition.Origin, sessionId = current?.SessionId, storyFlags = current?.Story.Flags,
-            rules = _session?.Rules.Identity, battleChoices = choices, healingChoices = choices,
+            caller = current?.Story.EnteringBattle?.ResetAfterBonus is null ? null : "ResetAfterBonus",
+            outcome = current?.BattleResult?.ToString(), rules = _session?.Rules.Identity, battleChoices = choices, healingChoices = choices,
             scene = _scene.Observe(), retreat = _retreat.Observe(), appearance = _appearance.Observe(), story = _session is null ? null : _story.Observe(), observationSequence = current?.ObservationSequence,
             inspection = _inspection.Observe(), inspectionRelease = _inspectionRelease, inspectionEntryPending = _inspectionAfterReturn is not null,
             menu = _menu.Observe(_decision), movement = _map.ObserveMovement(),

@@ -155,6 +155,7 @@ public sealed partial class GameRoot : Node
         PumpDebugPort();
         ProcessOpening();
         ProcessEndingCompletion();
+        ProcessBonusTerminal();
         RefreshPartyName();
         if (_menuButton is not null)
         {
@@ -166,6 +167,7 @@ public sealed partial class GameRoot : Node
     public override void _Ready()
     {
         PackagedStartup.Configure();
+        _startup = new();
         _hostUi = UI.PresentationCanvas.Mount(this, "HostUi", UI.PresentationCanvas.Host);
         GetWindow().FocusExited += HostFocusLost;
         GetWindow().DpiChanged += InvalidateMenuGestures;
@@ -221,7 +223,7 @@ public sealed partial class GameRoot : Node
         InitializeWindowSupport();
         StartDebugPort();
         if (options.TryGetValue("--private-battle-start", out string? controlledStart))
-            BeginSource(PrivateBattle(controlledStart, System.Environment.GetEnvironmentVariable("SF2_PRIVATE_BATTLEFIELD_CONTENT")));
+            BeginSource(PrivateBattle(controlledStart, Optional("SF2_PRIVATE_BATTLEFIELD_CONTENT")));
         else if (options.TryGetValue("--private-exploration-start", out string? explorationStart))
             BeginSource(new PrivateExplorationReader(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), explorationStart,
                 PrivateBattle(Selected("SF2_PRIVATE_CONTROLLED_START"))));
@@ -229,7 +231,7 @@ public sealed partial class GameRoot : Node
             BeginSource(PrivateExplorationReader.CampaignStart(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), campaignStart,
                 Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
                 Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"),
-                System.Environment.GetEnvironmentVariable("SF2_PRIVATE_BATTLE_SCENE_CONTENT")));
+                Optional("SF2_PRIVATE_BATTLE_SCENE_CONTENT")));
         else if (options.TryGetValue("--authored-package", out string? authored)) BeginSource(new AuthoredScenarioPackageReader(authored));
         else
         {
@@ -239,16 +241,20 @@ public sealed partial class GameRoot : Node
         }
     }
 
-    private static string Selected(string name) => System.Environment.GetEnvironmentVariable(name) ?? "";
-    private static PrivateBattleScenarioReader PrivateBattle(string selectedStart, string? battlefieldContentPath = null) => new(
+    private StartupSelection _startup = null!;
+    private string Selected(string name) => _startup[name];
+    private string? Optional(string name) => Selected(name) is { Length: > 0 } path ? path : null;
+    private PrivateBattleScenarioReader PrivateBattle(string selectedStart, string? battlefieldContentPath = null) => new(
         Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
         Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"), selectedStart,
-        System.Environment.GetEnvironmentVariable("SF2_PRIVATE_BATTLE_SCENE_CONTENT"), battlefieldContentPath);
+        Optional("SF2_PRIVATE_BATTLE_SCENE_CONTENT"), battlefieldContentPath);
 
-    private void ShowEntry()
+    private void ShowEntry() => ShowEntry(null);
+
+    private void ShowEntry(EntryPresentationAssets? prepared)
     {
         if (_entry is not null) return;
-        var entry = new SessionEntryView { Name = "SessionEntryView", Replacement = _session is not null,
+        var entry = new SessionEntryView { Name = "SessionEntryView", Selection = _startup, Prepared = prepared, Replacement = _session is not null,
             NewGame = BeginNewGame, Cancel = CloseEntry, Quit = RequestQuit, Settings = ShowSettings,
             CheckContinueDefault = SeedOnly || _input is null ? null : CheckContinueDefault };
         entry.Continue = () => ShowContinue(loadSeed: SeedOnly, witch: entry.HasContinueDialogue ? entry : null);
@@ -328,7 +334,7 @@ public sealed partial class GameRoot : Node
         bool restoring = false, bool settledField = false, Func<Task<Persistence.SlotWrite>>? recover = null,
         SessionEntryView? witch = null)
     {
-        GameText.Bind(started.Session.Definition, System.Environment.GetEnvironmentVariable("SF2_DISPLAY_CATALOG"));
+        GameText.Bind(started.Session.Definition, Selected("SF2_DISPLAY_CATALOG"));
         SessionAudio? candidateAudio = preparedAudio;
         if (candidateAudio is null && started.Session.Definition.Exploration is { } candidateDefinition)
         {
@@ -538,7 +544,7 @@ public sealed partial class GameRoot : Node
         _hostUi.AddChild(_systemMenu); ApplyHostPause();
         // Opening/closing a host modal over read-only inspection cannot publish a revision.
         // Explicit Save still captures current music in ShowSettledSave.
-        if (_fieldEntryFailure is null && _battle?.Inspecting != true) _fieldEntryFailure = ObserveSaveMusic();
+        if (_fieldEntryFailure is null && _battle?.Inspecting != true && !BonusSuspendRefused) _fieldEntryFailure = ObserveSaveMusic();
         RefreshSystemMenuLabels(); DisarmInput();
     }
     private void RefreshSystemMenuLabels()

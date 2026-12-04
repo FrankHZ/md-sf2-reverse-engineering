@@ -17,7 +17,7 @@ internal static class DebugBattleVictory
         // Remove the opposition without resolving damage, consuming RNG or posting battle rewards.
         battle = battle.With(actors: battle.Actors.Select(actor => actor.IsAlly ? actor : actor.With(hp: 0)));
         var story = current.Story;
-        if (story.EnteringBattle?.Outcome is null)
+        if (story.EnteringBattle?.Outcome is null && story.EnteringBattle?.ResetAfterBonus is null)
         {
             current = ProgramRunner.Commit(current, new ActiveBattle(battle, null, Outcome: BattleOutcomeKind.Victory),
                 story, observations, "debug-battle-victory");

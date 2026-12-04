@@ -17,6 +17,8 @@ internal sealed partial class BattleStoryView : Control
     private GameInput _input = null!;
     private double _revealed;
     private Rect2 _subject;
+    private Audio.SessionAudio? _audio;
+    private ColorRect _black = null!;
     private GameSession _session = null!;
     private BattleMapViewport _map = null!;
     private ProgramWait? _wait;
@@ -30,6 +32,8 @@ internal sealed partial class BattleStoryView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore;
+        _black = new ColorRect { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        AddChild(_black); _black.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _panel = new StoryDialoguePanel { Name = "DialoguePanel" };
         AddChild(_panel); _panel.Choices.Hide(); _text.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
         Hide();
@@ -49,7 +53,7 @@ internal sealed partial class BattleStoryView : Control
 
     private void Hint()
     {
-        string hint = _wait is DialogueWait
+        string hint = _wait is DialogueWait || _wait is FieldTextWait && _session.Current.CanWaitForText
             ? GameText.Get(Revealed ? _panel.MoreBelow ? "field.more" : "story.continue" : "field.reveal",
                 _input.CompactHint(GameAction.Confirm)) : GameText.Get("story.in-progress");
         if (_session.Current.Story.SegmentSkip is not null) hint = GameText.Get("story.skipping-segment");
@@ -60,11 +64,11 @@ internal sealed partial class BattleStoryView : Control
         _panel.SetHint(hint);
     }
     private bool Revealed => _text.VisibleCharacters < 0 || _text.VisibleCharacters >= _text.GetTotalCharacterCount();
-    internal void Configure(GameSession session, BattleMapViewport map, GameInput input)
+    internal void Configure(GameSession session, BattleMapViewport map, GameInput input, Audio.SessionAudio? audio)
     {
         Unsubscribe(); ReleasePortrait(); _wait = null; _subject = default;
         _effectiveLocale = "en"; _fallbackReason = null;
-        _session = session; _map = map; _input = input;
+        _audio = audio; _session = session; _map = map; _input = input;
         Subscribe();
     }
     private void Subscribe()
@@ -89,16 +93,23 @@ internal sealed partial class BattleStoryView : Control
     internal void Present()
     {
         var current = _session.Current;
-        if (current.BattleRound is not { Program: true }) { Hide(); _panel.Present(false, false, false, default, "", false); _wait = null; return; }
+        if (!SessionPresentationOwner.BattleStory(current)) { Hide(); _panel.Present(false, false, false, default, "", false); _wait = null; return; }
         Show(); Subscribe();
         if (_wait?.Token != current.Story.Wait?.Token)
         { _mountedFrame = Engine.GetProcessFrames(); _delivered = false; _revealed = 0; _panel.ResetReading();
             _text.VisibleCharacters = _input.Settings.TextMode == "instant" ? -1 : 0; }
         _wait = current.Story.Wait;
+        _black.Visible = current.Story.EnteringBattle?.ResetAfterBonus is not null &&
+            _wait is PresentationWait { Cue.Kind: PresentationCueKind.FadeOut or PresentationCueKind.BattleLoad };
         _effectiveLocale = "en"; _fallbackReason = null;
         if (_wait is DialogueWait dialogue && _session.Definition.Exploration is not null)
         {
             var display = GameText.Dialogue(dialogue, _session);
+            _text.Text = display.Text; _effectiveLocale = display.EffectiveLocale; _fallbackReason = display.Reason;
+        }
+        else if (_wait is FieldTextWait field && _session.Definition.Exploration is { } world)
+        {
+            var display = GameText.Field(field, world);
             _text.Text = display.Text; _effectiveLocale = display.EffectiveLocale; _fallbackReason = display.Reason;
         }
         else
@@ -128,7 +139,7 @@ internal sealed partial class BattleStoryView : Control
         }
         else ReleasePortrait();
         bool open = _wait is DialogueWait || current.Story.TextWindow is OpenTextWindow || portrait is not null;
-        _panel.Present(_wait is DialogueWait, _portrait is not null, ((portrait?.Flags ?? 0) & 0x80) != 0,
+        _panel.Present(_wait is DialogueWait or FieldTextWait, _portrait is not null, ((portrait?.Flags ?? 0) & 0x80) != 0,
             _subject, "", open);
         Hint();
     }
@@ -136,6 +147,18 @@ internal sealed partial class BattleStoryView : Control
     internal SessionCommand? Consume()
     {
         if (!DeliveryReady) return null;
+        if (_wait is FieldTextWait field)
+        {
+            if (!field.Revealed && Revealed && _text.IsVisibleInTree()) return new CompleteTextReveal(field.Token);
+            return field.LogicalDone || _session.Current.CanWaitForText ? null : new AdvanceSimulation(field.Token);
+        }
+        if (_wait is TextCloseWait close) return new AdvanceSimulation(close.Token);
+        if (_wait is PresentationWait { Cue.Kind: PresentationCueKind.Sound } sound &&
+            _session.Current.Story.ReturningFromBonus)
+        {
+            if (_audio?.MusicCue != sound.Cue.Resource) return null;
+            _delivered = true; return new CompletePresentation(sound.Token, sound.Cue.Kind);
+        }
         if (_wait is PresentationWait camera && _map.CameraSettled)
         { _delivered = true; return new CompletePresentation(camera.Token, camera.Cue.Kind); }
         if (_wait is TickWait ticks) return new AdvanceSimulation(ticks.Token);
@@ -144,12 +167,19 @@ internal sealed partial class BattleStoryView : Control
     }
     internal SessionCommand? Acknowledge(GameAction action)
     {
+        if (DeliveryReady && action == GameAction.Confirm && _wait is FieldTextWait field && _text.IsVisibleInTree())
+        {
+            if (!Revealed) { _text.VisibleCharacters = -1; return null; }
+            if (!field.Revealed) return new CompleteTextReveal(field.Token);
+            if (_panel.ReadMore() || !_session.Current.CanWaitForText) return null;
+            return new Acknowledge(field.Token);
+        }
         if (!DeliveryReady || action != GameAction.Confirm || _wait is not DialogueWait dialogue || !_text.IsVisibleInTree()) return null;
         if (!Revealed) { _revealed = _text.GetTotalCharacterCount(); _text.VisibleCharacters = (int)_revealed; Hint(); return null; }
         if (_panel.ReadMore()) return null;
         _delivered = true; return new Acknowledge(dialogue.Token);
     }
-    internal object Observe() => new { active = _session.Current.BattleRound is { Program: true },
+    internal object Observe() => new { active = SessionPresentationOwner.BattleStory(_session.Current),
         cursor = _session.Current.Story.Cursor, callers = _session.Current.Story.Callers, token = _wait?.Token.Value,
         kind = _wait?.GetType().Name, text = _text.Text, visible = _text.IsVisibleInTree(),
         effectiveLocale = _effectiveLocale, fallbackReason = _fallbackReason,

@@ -149,7 +149,7 @@ internal sealed partial class BattleInspectionView : Control
             {
                 _pointer.Suspend();
                 if (_optionIndex == 2) { RequestSpeed?.Invoke(); return; }
-                if (_optionIndex == 3) { RequestQuit?.Invoke(); return; }
+                if (_optionIndex == 3) { if (!_session!.Current.ForbidsBattleSuspend) RequestQuit?.Invoke(); return; }
                 _page = _optionIndex == 1 ? "Map" : "Members"; _knownIndex = 0; _memberPage.Reset();
             }
         }
@@ -311,7 +311,7 @@ internal sealed partial class BattleInspectionView : Control
         {
             message = GameText.Get("battle.inspect.cursor-help", a, c);
         }
-        if (_page == "Options") _options.Present(_input, _optionIndex, available: _optionsError is null ? null : [false, false, false, false]);
+        if (_page == "Options") _options.Present(_input, _optionIndex, _session!.Current.ForbidsBattleSuspend, available: _optionsError is null ? null : [false, false, false, false]);
         _hint.Text = message;
         _back.Text = (_page == "Full" ? $"{a}/{c}/{b}" : b)
             + " · " + GameText.Get(_page == "Cursor" ? "battle.inspect.return-movement" : "battle.back");

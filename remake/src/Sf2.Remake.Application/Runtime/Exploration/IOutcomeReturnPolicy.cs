@@ -112,7 +112,10 @@ internal static class OutcomeReturnRules
             Require(!healing || canRecover || b == a);
             ushort cleared = 0xC0 | SilenceRules.Mask | BattleStatCounters.Mask;
             if (sourceEntry) cleared |= MuddleRules.Mask;
-            Require(b.Status == a.Status || (canRecover && b.Status == (a.Status & ~cleared)));
+            var actorDefinition = deployment.ResolveClass(a.Progress?.ClassId).Definition;
+            var refreshedStatus = canRecover ? BattleEquipment.RefreshCurse(actorDefinition,
+                a.SourceLoadout ?? a.Progress?.SourceLoadout ?? actorDefinition.SourceLoadout, (ushort)(a.Status & ~cleared)) : a.Status;
+            Require(b.Status == a.Status || (canRecover && b.Status == refreshedStatus));
             var carried = b with { Hp = a.Hp, Mp = a.Mp, Status = a.Status };
             Require(carried == a || (canRecover && carried == a.RefreshStats()));
             Require(deployment.Faction == BattleFaction.Ally || b == a);

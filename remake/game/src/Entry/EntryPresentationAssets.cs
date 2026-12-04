@@ -24,10 +24,12 @@ internal sealed class EntryPresentationAssets : IDisposable
         return display with { Text = SourceTextLayout.EntryLines(display.Text, display.EffectiveLocale) };
     }
 
-    internal EntryPresentationAssets()
+    internal EntryPresentationAssets(StartupSelection selection, bool requireCatalog = false)
     {
-        Content = EntryPresentationReader.Read(System.Environment.GetEnvironmentVariable("SF2_PRIVATE_ENTRY_CONTENT") ?? "");
-        var display = GameText.EntryCatalog(Content, System.Environment.GetEnvironmentVariable("SF2_ENTRY_DISPLAY_CATALOG"));
+        Content = EntryPresentationReader.Read(selection["SF2_PRIVATE_ENTRY_CONTENT"]);
+        var display = GameText.EntryCatalog(Content, selection["SF2_ENTRY_DISPLAY_CATALOG"]);
+        if (requireCatalog && display.Catalog is null)
+            throw new ArgumentException(display.Error ?? "entry-catalog-unavailable");
         _display = display.Catalog; _displayError = display.Error;
         try
         {

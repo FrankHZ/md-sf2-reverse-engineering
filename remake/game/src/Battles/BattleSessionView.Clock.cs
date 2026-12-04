@@ -41,11 +41,12 @@ public sealed partial class BattleSessionView
     private int _maxPacingSteps;
     private bool OwnsPacing => _session is { } session && SessionPresentationOwner.IsBattle(session.Current) && IsVisibleInTree();
     private bool PacingReady => OwnsPacing && _startupFailure is null && CanProcess() &&
-        _session!.Current.StopReason is not (SessionStopReason.Unsupported or SessionStopReason.Faulted);
+        _session!.Current.StopReason is not (SessionStopReason.Unsupported or SessionStopReason.Faulted or SessionStopReason.BattleEnded);
     private bool ReadingBoundary => _session!.Current is { } current &&
         (current.BattleSearch is not null || current.BattleGive is not null || current.BattleDiscard is not null ||
          current.BattleRetreat is { Phase: BattleRetreatPhase.Text } ||
          current.BattleRound is { Program: true } && current.Story.Wait is DialogueWait ||
+         current.Story.ReturningFromBonus && current.CanWaitForText ||
          current.BattleScene is not null && _scene.WaitingForInput);
     internal bool CanAccelerate => PacingReady && !BlocksDialogueSkipInput && !_inputSuspended && GetWindow().HasFocus() && !_inspection.Active && !_inspectionRelease &&
         _inspectionAfterReturn is null && !ReadingBoundary;
@@ -169,7 +170,7 @@ public sealed partial class BattleSessionView
     private SessionCommand? ConsumePacing()
     {
         var current = _session!.Current;
-        if (current.BattleRound is { Program: true }) return _story.Consume();
+        if (SessionPresentationOwner.BattleStory(current)) return _story.Consume();
         if (current.BattleRound is not null) return _appearance.Consume(PacingStep);
         if (current.BattleRetreat is not null) return _retreat.Consume(PacingStep);
         if (current.BattleMovement is not null) return _map.ConsumeMovement(PacingStep, _input.Settings.ReducedFlash);

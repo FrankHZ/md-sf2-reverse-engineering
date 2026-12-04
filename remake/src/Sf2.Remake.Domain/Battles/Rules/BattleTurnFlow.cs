@@ -16,7 +16,8 @@ internal static class BattleTurnFlow
             if (RetainedEnemySlot.Skips(definition, start, deployment))
                 return start.RetainedEnemy143!.Rebuild(deployment, freshPhysical: true);
             var input = inputs[deployment.Actor];
-            ushort status = deployment.Faction == BattleFaction.Ally
+            ushort status = deployment.Faction == BattleFaction.Ally && (start.NewBattle?.RefreshCarriedParty != true ||
+                BattleInitializationRules.Recoverable(deployment, input.Hp))
                 ? BattleEquipment.RefreshCurse(deployment.Definition,
                     input.SourceLoadout ?? input.Progress?.SourceLoadout ?? deployment.Definition.SourceLoadout, input.Status)
                 : input.Status;

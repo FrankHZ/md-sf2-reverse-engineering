@@ -12,7 +12,7 @@ internal static class BattleEntry
         ExplorationMapDefinition map, SessionRules rules, MapPosition? position = null) =>
         map.Battles.FirstOrDefault(route => route.MatchesPosition(position) && Selects(definition, story, route, rules));
     internal static bool Selects(ScenarioDefinition definition, StoryState story, ExplorationBattleRoute? route,
-        SessionRules rules) => route is not null &&
+        SessionRules rules) => route is not null && route.ResetAfterBonus is null &&
         (route.UnlockedFlag is null || story.Flags.Contains(route.UnlockedFlag.Value)) &&
         (route.CompletedFlag is null || !story.Flags.Contains(route.CompletedFlag.Value) || EnterCompleted(definition, rules));
 
@@ -31,7 +31,7 @@ internal static class BattleEntry
         {
             foreach (var route in current.Exploration?.Definition.Battles ?? [])
             {
-                if (!route.MatchesPosition(current.Exploration!.PlayerEntity.Position)) continue;
+                if (route.ResetAfterBonus is not null || !route.MatchesPosition(current.Exploration!.PlayerEntity.Position)) continue;
                 if (route.UnlockedFlag is { } unlocked && !story.Flags.Contains(unlocked)) continue;
                 if (route.CompletedFlag is { } completed && story.Flags.Contains(completed))
                 {
@@ -108,6 +108,7 @@ internal static class BattleEntry
             active = partyLists.Active.Select(member => members.TryGetValue(member, out var actor) ? actor :
                 throw new BattleRuleException("party-member-definition", "entry.party", true)).ToArray();
         }
+        bool bonus = selected.ResetAfterBonus is not null;
         bool retainEnemy = encounter.Encounter == "battle-32" && story.Flags.Contains(23);
         var enemyCarry = world.Party.RetainedEnemy143;
         if (retainEnemy)
@@ -116,6 +117,7 @@ internal static class BattleEntry
         if (definition.EncounterStarts.TryGetValue(selected.Encounter, out var defaults))
         {
             var carried = world.Party.Actors.ToDictionary(input => input.Actor);
+            if (bonus) BonusBattleEntry.RequireParty(definition, world.Party, encounter);
             var starts = defaults.Actors.ToDictionary(input => input.Actor);
             actors = encounter.Deployments.Select(deployment =>
             {
@@ -129,13 +131,19 @@ internal static class BattleEntry
         }
         var input = new BattleStartInput(selected.Encounter, actors, main,
             world.Party.ThinkingSeed, world.Party.Gold,
-            world.Party.NewBattle is { } policy ? policy with { SkipIntro = false, BeforeBattleRouted = true } : null, active, world.Party.ItemCustody,
+            world.Party.NewBattle is { } policy ? policy with { SkipIntro = false, BeforeBattleRouted = true,
+                RefreshCarriedParty = bonus, AlreadyRefreshedAllies = !bonus && policy.AlreadyRefreshedAllies,
+                RosterOnly = !bonus && policy.RosterOnly } : null, active, world.Party.ItemCustody,
             storyFlags: story.Flags,
             deathCredit: world.Party.DeathCredit ?? (encounter.Poison ? new BattleDeathCredit(null) : null), retainedEnemy143: enemyCarry);
         // Validate and compute the whole initialization before publishing its flags or actor state.
         var battle = BattleTurnFlow.Start(encounter, input);
         var flags = input.NewBattle is null ? story.Flags : story.Flags.Where(flag => flag is < 90 or > 105).ToArray();
         battle = BattleMapLayout.Install(battle, BattleMapLayout.Select(definition, encounter), flags);
+        if (bonus)
+            return ProgramRunner.Commit(current, new ActiveBattle(battle, null),
+                story.Copy(selected.LoadProgram, flags: flags, partyLists: partyLists,
+                    continuation: ProgramContinuation.BattleLoadFinished), observations, "battle-initialized");
         // Capture after the before-program's entity work, at the validated mode switch.
         // Source population returns through InitExploration's established speed reset.
         var retained = world.Party.Actors.Where(actor => !encounter.Deployments.Any(row => row.Actor == actor.Actor)).ToArray();

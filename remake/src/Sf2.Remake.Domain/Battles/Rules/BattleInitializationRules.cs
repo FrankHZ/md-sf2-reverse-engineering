@@ -29,7 +29,8 @@ internal static class BattleInitializationRules
         else
             Require(!policy.SkipIntro && policy.BeforeBattleRouted && string.IsNullOrEmpty(policy.BridgeBoundary),
                 "new-game-battle-route", "start.newBattle");
-        Require((policy.SkipIntro || policy.BeforeBattleRouted) && policy.AlreadyRefreshedAllies && policy.RosterOnly,
+        Require((policy.SkipIntro || policy.BeforeBattleRouted) && (policy.RefreshCarriedParty ? policy.BeforeBattleRouted && !policy.AlreadyRefreshedAllies && !policy.RosterOnly :
+                policy.AlreadyRefreshedAllies && policy.RosterOnly),
             "new-battle-policy", "start.newBattle", true);
         Require(policy.Difficulty == 0, "difficulty", "start.newBattle.difficulty", true);
         Require(!policy.AllyAutoBattle && !policy.OpponentControl,
@@ -60,11 +61,15 @@ internal static class BattleInitializationRules
             bool ally = definition.Deployments.Any(row => row.Actor == input.Actor && row.Faction == BattleFaction.Ally);
             bool sleepingCasualty = ally && input.Hp == 0 && (input.Status & ~0xC0) == 0;
             bool muddledCarry = ally && MuddleRules.Present(input.Status) && SilenceRules.SupportedInBattle(input.Status);
-            Require((input.Status & ~7) == 0 || sleepingCasualty || muddledCarry,
+            Require((input.Status & ~7) == 0 || sleepingCasualty || muddledCarry ||
+                policy.RefreshCarriedParty && ally && SilenceRules.SupportedInBattle(input.Status),
                 "new-battle-status-refresh", "start.actors.status", true);
             Require(input.PositionOverride is null, "initialization-placement-override", "start.actors.positionOverride", true);
         }
     }
+
+    internal static bool Recoverable(BattleDeploymentDefinition row, ushort hp) =>
+        hp > 0 || row.Initialization?.AllyPartyMember is 7 or 28;
 
     internal static IEnumerable<BattleDeploymentDefinition> Deployments(BattleDefinition definition, BattleStartInput start)
     {
@@ -77,11 +82,18 @@ internal static class BattleInitializationRules
         }
         Require(formation is not null && active.Count <= formation.Count, "ally-formation", "start.activeAllies", true);
         var inputs = start.Actors.ToDictionary(actor => actor.Actor);
-        var positions = active.Where(actor => inputs[actor].Hp > 0 ||
-                definition.Deployments.Single(row => row.Actor == actor).Initialization?.AllyPartyMember is 7 or 28)
+        var positions = active.Where(actor => Recoverable(definition.Deployments.Single(row => row.Actor == actor), inputs[actor].Hp))
             .Select((actor, index) => (actor, position: formation![index])).ToDictionary(row => row.actor, row => row.position);
         return definition.Deployments.Select(deployment => positions.TryGetValue(deployment.Actor, out var position)
             ? deployment with { Position = position } : deployment);
+    }
+
+    internal static BattleActorState RecoverAlly(BattleActorState actor)
+    {
+        if (!actor.IsAlly || !Recoverable(actor.Deployment, actor.Hp)) return actor;
+        return actor.With(hp: actor.MaxHp, mp: actor.MaxMp, status: (ushort)(actor.Status & 7),
+            attack: BattleEquipment.Attack(actor.Definition, actor.Progress is null ? null : actor.Progress with { CurrentStats = null },
+                actor.SourceLoadout, 0), refreshStats: true);
     }
 
     internal static EngineBattleState Initialize(EngineBattleState before, BattleStartInput start)
@@ -98,7 +110,14 @@ internal static class BattleInitializationRules
                     sourceLoadout: carried ?? new([127, 127, 127, 127], [63, 63, 63, 63]),
                     activationWord: (ushort)(actor.Deployment.Initialization.SpawnMode << 8));
             }
-            bool heal = !actor.IsAlly || actor.Hp > 0 || actor.Deployment.Initialization?.AllyPartyMember is 7 or 28;
+            if (policy.RefreshCarriedParty && actor.IsAlly)
+            {
+                var refreshed = RecoverAlly(actor);
+                return refreshed.With(clearPosition: !Recoverable(actor.Deployment, actor.Hp) ||
+                    start.ActiveAllies is { } active && !active.Contains(actor.Actor),
+                    position: actor.Deployment.Position);
+            }
+            bool heal = !actor.IsAlly || Recoverable(actor.Deployment, actor.Hp);
             bool placed = !actor.IsAlly || (heal && (start.ActiveAllies is null || start.ActiveAllies.Contains(actor.Actor)));
             var progress = actor.Progress;
             if (heal && progress?.CurrentStats is not null) progress = progress with { CurrentStats = null };

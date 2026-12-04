@@ -42,7 +42,7 @@ public sealed partial class GameRoot
                 if (_session is null) GameText.ClearWorld();
                 NewGameError(read is ScenarioReadRejected rejected ? rejected.Failure.Code : "new-game-content-required"); return;
             }
-            GameText.Bind(admitted.Definition, System.Environment.GetEnvironmentVariable("SF2_DISPLAY_CATALOG"));
+            GameText.Bind(admitted.Definition, Selected("SF2_DISPLAY_CATALOG"));
             var store = Store(admitted.Definition);
             await ShowHistory(store, admitted.Definition, "new-game-slots", GameText.Get("new.slots"), ChooseNewSlot, CancelNewGame);
         }
@@ -94,7 +94,7 @@ public sealed partial class GameRoot
                 var source = new OpeningNewGameReader(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"),
                     Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
                     Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"),
-                    _newMainSeed.Value, _newThinkingSeed!.Value, System.Environment.GetEnvironmentVariable("SF2_PRIVATE_BATTLE_SCENE_CONTENT"));
+                    _newMainSeed.Value, _newThinkingSeed!.Value, Optional("SF2_PRIVATE_BATTLE_SCENE_CONTENT"));
                 var name = new NewGameOptions(_nameDraft);
                 var initializedSource = new EntrySource(() => MeasureEntryRead(source.Read));
                 _preparedNewGame = await LoadEntry(() => _entryPreparation.Exclusive(() =>

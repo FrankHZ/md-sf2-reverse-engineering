@@ -39,6 +39,7 @@ internal static class ProgramRunner
                     current = ExplorationMusicRunner.FinishMapInitialization(definition.Exploration!, current, observations);
                 if (current.Story.Cursor is not { } cursor)
                 {
+                    if (current.Story.ReturningFromBonus) return Finish(BonusBattleContinuation.Finish(definition, current, observations));
                     if (current.Story.Continuation == ProgramContinuation.DefeatedProgramFinished)
                     {
                         current = DialogueSegmentSkip.Stop(current, observations, "defeated-program-finished");
@@ -523,7 +524,7 @@ internal static class ProgramRunner
                         int nextTextCursor = text.TextId is null ? checked(current.Story.TextCursor + 1) : current.Story.TextCursor;
                         if (!definition.Texts.ContainsKey(selectedText))
                             throw new BattleRuleException("missing-dialogue-text", "program.text", true);
-                        if (text.ExplicitWindows && current.Story.TextSettings is not null)
+                        if ((text.ExplicitWindows || current.Story.ReturningFromBonus) && current.Story.TextSettings is not null)
                         {
                             story = ExplorationTextRunner.Begin(definition.Exploration!, current, text, token, definition);
                             break;
@@ -597,7 +598,7 @@ internal static class ProgramRunner
                         story = EndingWitchRunner.Begin(current, operation.Operation, token, definition.Exploration!.Visuals!.EndingWitch!);
                         break;
                     case RequestBonusBattle bonus:
-                        return Finish(EndingWitchRunner.RequestBonus(current, bonus, token, observations));
+                        return Finish(EndingWitchRunner.RequestBonus(definition, rules, current, bonus, token, observations));
                     case PlayEndingCredits:
                         story = EndingCreditsRunner.Begin(current.Story, token); break;
                     case PlayEndingKiss:

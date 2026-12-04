@@ -147,7 +147,7 @@ internal static class EndingWitchRunner
             0x700 + 30 * index, 0x31c, 5, 3);
     }
 
-    internal static SessionResult RequestBonus(SessionSnapshot current, RequestBonusBattle row, WaitToken token,
+    internal static SessionResult RequestBonus(ScenarioDefinition definition, SessionRules rules, SessionSnapshot current, RequestBonusBattle row, WaitToken token,
         List<SessionObservation> observations)
     {
         if (current.Story.Ending?.Phase != Removed || row != new RequestBonusBattle(63, 0, 12, 32, 36))
@@ -163,6 +163,6 @@ internal static class EndingWitchRunner
         var story = current.Story.Copy(current.Story.Cursor, request, flags: flags, clearEnding: true,
             clearEventCaller: true, clearWarp: true, clearScriptWarp: true, stepCounter: 0, battleRequest: false);
         current = ProgramRunner.Commit(current, new ActiveExploration(retired), story, observations, "bonus-battle-requested");
-        return ProgramRunner.Failure(current, observations, new BattleRuleException("bonus-battle-execution", "battle.0", true));
+        return BonusBattleEntry.Consume(definition, current, observations, rules);
     }
 }

@@ -683,6 +683,13 @@ internal static class ExplorationDispatcher
     {
         if (current.Story.Ending is { Mounted: true }) return EndingWitchRunner.Service(definition, current, observations, false);
         if (!musicServiced) current = ExplorationMusicRunner.BeforeService(current, observations);
+        if (current.Story.ReturningFromBonus)
+        {
+            var stopped = current.Story;
+            return ProgramRunner.Commit(current, current.Active, stopped.Copy(stopped.Cursor, stopped.Wait,
+                logicalText: ExplorationTextRunner.ServiceWindow(stopped.LogicalText),
+                simulationTick: checked(stopped.SimulationTick + 1)), observations, kind, detail);
+        }
         bool enabled = entityEnabled ?? current.Story.EntityServices ?? (current.Story.Wait is not TextCloseWait { CallerReturn: true } &&
             (current.Story.Cursor is not { } cursor || definition.Exploration!.Programs[cursor.Program].EntitiesRunning));
         var tick = enabled ? EntityActionRunner.Tick(current.Exploration!, storyFlags: current.Story.Flags, inBattle: current.Story.EnteringBattle is not null) : null;
@@ -697,11 +704,12 @@ internal static class ExplorationDispatcher
     private static SessionSnapshot PollFieldText(ScenarioDefinition definition, SessionSnapshot current, List<SessionObservation> observations, bool accepting)
     {
         var wait = (FieldTextWait)current.Story.Wait!;
-        var party = current.Exploration!.Party;
-        var draw = BattleRandom.NextMain(party.MainSeed, 256);
+        var party = current.Exploration?.Party;
+        var draw = BattleRandom.NextMain(party?.MainSeed ?? current.Battle.MainSeed, 256);
         string kind = wait.Wait2 ? "w2" : "w1";
-        current = ProgramRunner.Commit(current, new ActiveExploration(current.Exploration.WithParty(
-            party.WithSeeds(draw.After, party.ThinkingSeed))), current.Story,
+        current = ProgramRunner.Commit(current, party is null ? ((ActiveBattle)current.Active) with
+            { Battle = current.Battle.With(mainSeed: draw.After) } :
+            new ActiveExploration(current.Exploration!.WithParty(party.WithSeeds(draw.After, party.ThinkingSeed))), current.Story,
             observations, "rng-text-" + kind);
         observations[^1] = observations[^1] with { Before = draw.Before, After = draw.After, RandomRange = draw.Range, RandomValue = draw.Value };
         var window = current.Story.LogicalText!;
@@ -719,11 +727,11 @@ internal static class ExplorationDispatcher
     private static SessionSnapshot CopyTextSeed(SessionSnapshot current, StoryState story, byte value,
         List<SessionObservation> observations)
     {
-        var world = current.Exploration!;
-        var party = world.Party;
-        uint thinking = ((uint)value << 24) | (party.ThinkingSeed & 0x00FFFFFFu);
-        current = ProgramRunner.Commit(current, new ActiveExploration(world.WithParty(
-            party.WithSeeds(party.MainSeed, thinking))),
+        var party = current.Exploration?.Party;
+        uint thinking = ((uint)value << 24) | ((party?.ThinkingSeed ?? current.Battle.ThinkingSeed) & 0x00FFFFFFu);
+        current = ProgramRunner.Commit(current, party is null ? ((ActiveBattle)current.Active) with
+            { Battle = current.Battle.With(thinkingSeed: thinking) } :
+            new ActiveExploration(current.Exploration!.WithParty(party.WithSeeds(party.MainSeed, thinking))),
             story.Copy(story.Cursor, story.Wait, randomSeedCopy: value), observations, "text-seed-copy");
         observations[^1] = observations[^1] with { After = value };
         return current;

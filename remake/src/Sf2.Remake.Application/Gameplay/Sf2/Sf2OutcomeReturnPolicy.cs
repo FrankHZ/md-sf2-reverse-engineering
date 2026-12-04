@@ -28,12 +28,7 @@ internal class Sf2OutcomeReturnPolicy : IOutcomeReturnPolicy
             if (story.Flags.Contains(64))
             {
                 // GetSavepointForMap consults the raft reset table using the selected town.
-                resetRaft = egress.Map.Value switch
-                {
-                    "map-9" => new(new("map-69"), new(28, 55)),
-                    "map-13" or "map-10" => new(new("map-72"), new(43, 48)),
-                    _ => new(new("map-69"), new(42, 15)),
-                };
+                resetRaft = ResetRaft(egress.Map);
             }
         }
         if (kind == BattleOutcomeKind.Retreat)
@@ -66,6 +61,13 @@ internal class Sf2OutcomeReturnPolicy : IOutcomeReturnPolicy
             destination, projected,
             kind == BattleOutcomeKind.Victory ? Heal(definition, party, all: false, sourceEntry: true) : party, resetRaft);
     }
+
+    internal static RaftBerth ResetRaft(MapId town) => town.Value switch
+    {
+        "map-9" => new(new("map-69"), new(28, 55)),
+        "map-13" or "map-10" => new(new("map-72"), new(43, 48)),
+        _ => new(new("map-69"), new(42, 15)),
+    };
 
     private static FieldReturnAnchor EgressDestination(ScenarioDefinition definition, StoryState story,
         ExplorationOutcomeRoute route, BattleOutcomeKind kind)
@@ -110,7 +112,7 @@ internal class Sf2OutcomeReturnPolicy : IOutcomeReturnPolicy
 
     public virtual bool CanRecover(BattleDeploymentDefinition deployment, BattleActorStartInput actor, bool all) =>
         deployment.Faction == BattleFaction.Ally &&
-        (all || actor.Hp > 0 || deployment.Initialization?.AllyPartyMember is 7 or 28);
+        (all || BattleInitializationRules.Recoverable(deployment, actor.Hp));
 
     public BattleStartInput Heal(ScenarioDefinition definition, BattleStartInput party, bool all, bool sourceEntry)
     {

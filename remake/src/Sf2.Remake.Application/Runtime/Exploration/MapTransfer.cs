@@ -253,10 +253,17 @@ internal static class MapTransfer
         return ProgramRunner.Commit(current, current.Active, current.Story.Copy(null, clearWarp: true), observations, "warp-visible");
     }
 
+    private static void RequireField(ExplorationMapDefinition map)
+    {
+        if (map.Battles.Any(route => route.ResetAfterBonus is not null))
+            throw new BattleRuleException("board-only-map", "map", true);
+    }
+
     internal static ExplorationState Build(ExplorationMapDefinition map, EntityRef player, MapPosition position,
         byte facing, ushort speed, BattleStartInput party, IReadOnlyList<int> flags, IReadOnlyList<int>? layoutFlags = null,
         bool sourcePlacement = false, bool allowFirstAreaFallback = false)
     {
+        RequireField(map);
         map = map.SelectSetup(flags);
         var layout = FieldLayout.Load(map, layoutFlags ?? flags);
         var area = map.Traversal.SelectActiveArea(position);
@@ -400,6 +407,7 @@ internal static class MapTransfer
         if (!riding) CaravanRuntime.RequireOrdinaryMapOperation(world);
         if (!definition.Exploration!.Maps.TryGetValue(map, out var target))
             throw new BattleRuleException("missing-map", "map");
+        RequireField(target);
         // MainLoop selects BattleLoop before ExplorationLoop. The before-battle script owns
         // its map load and entity replacement; retain the actual field scene until those calls.
         if (checkBattle && world.Party.NewBattle is not null && BattleEntry.First(definition, current.Story, target, rules, position) is { } battle)

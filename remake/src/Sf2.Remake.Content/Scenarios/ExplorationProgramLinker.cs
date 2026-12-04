@@ -39,6 +39,14 @@ internal static class ExplorationProgramLinker
             foreach (var route in map.Battles)
             {
                 Target(route.BeforeProgram); Target(route.StartProgram); Target(route.LoadProgram);
+                if (route.ResetAfterBonus is { } bonus)
+                {
+                    Target(bonus.After); Target(bonus.Defeated); Target(bonus.Defeat);
+                    Require(route.BeforeProgram == new ProgramLocation("ms-empty", 0) && route.StartProgram == route.BeforeProgram &&
+                        bonus.Defeated == route.BeforeProgram && bonus.After == new ProgramLocation("abcs-battle00", 0) &&
+                        bonus.Defeat == new ProgramLocation("source-ordinary-defeat", 0) &&
+                        route.LoadProgram == new ProgramLocation("source-battle-load", 0), "bonus-hooks", "map.battle");
+                }
                 if (route.Outcome is not { } outcome) continue;
                 Target(outcome.AfterProgram); Target(outcome.DefeatedProgram); Target(outcome.DefeatProgram); Target(outcome.ReturnProgram);
                 Require(definition.Maps.ContainsKey(outcome.EgressMap), "missing-map", "map.battle.outcome.egress");

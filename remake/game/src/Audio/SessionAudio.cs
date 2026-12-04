@@ -75,6 +75,7 @@ internal sealed partial class SessionAudio : IDisposable
     internal int Starts { get; private set; }
     internal int Stops { get; private set; }
     internal int Completions { get; private set; }
+    private (Guid, WaitToken)? _bonusCue;
     internal string? MusicCue { get; private set; }
     internal bool MusicFinished { get; private set; }
     internal bool MusicPlaying => _music.Playing;
@@ -252,9 +253,18 @@ internal sealed partial class SessionAudio : IDisposable
                         ? selected.OneBasedRecordOrdinal - 1 : throw new InvalidOperationException("battle-music-area-binding");
                 if (area < 0 || area >= visual.Music.Count) throw new InvalidOperationException("battle-music-area-binding");
                 var context = (map, area, true);
-                if (_context == context) return;
-                Play(visual.Music[area].Battle);
-                _context = context;
+                if (_context != context)
+                {
+                    Play(visual.Music[area].Battle);
+                    _context = context;
+                }
+                if (current.Story.ReturningFromBonus && current.Story.Wait is PresentationWait
+                    { Cue: { Kind: PresentationCueKind.Sound, Resource: { } cue } } request &&
+                    current.Story.Music is { } requested && requested.Generation == request.Token.Value &&
+                    requested.Cue == cue && _bonusCue != (current.SessionId, request.Token))
+                {
+                    Play(cue); BindMusic(requested.Generation, cue); _bonusCue = (current.SessionId, request.Token);
+                }
             }
         }
         catch (InvalidOperationException error) { Error = error.Message; }

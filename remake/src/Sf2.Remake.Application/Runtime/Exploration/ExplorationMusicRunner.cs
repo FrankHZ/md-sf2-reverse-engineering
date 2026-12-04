@@ -6,6 +6,10 @@ namespace Sf2.Remake.Application.Runtime.Exploration;
 // Accepted modern clock: a step is one admitted common service, not a hardware interval.
 internal static class ExplorationMusicRunner
 {
+    private static (Domain.Maps.MapId Map, int Area)? BoardContext(ActiveSessionState active, StoryState story) =>
+        active is ActiveBattle { Battle.Definition.SourceMapRegion: { } region } &&
+        story.EnteringBattle?.ResetAfterBonus is { } bonus ? (region.Map, bonus.BoardArea) : null;
+
     private static int Area(SessionSnapshot current) =>
         ExplorationViewContext.Require(current.Exploration!, current.Story.LogicalView).Area;
 
@@ -79,10 +83,12 @@ internal static class ExplorationMusicRunner
             throw new BattleRuleException("music-helper-interference", "program.music", true);
         if (cue is null || definition.Visuals is not { } visuals || !visuals.Audio.TryGetValue(cue, out var audio) || audio.Command >= 65)
             return current.Story.Music;
-        int area = Area(current);
+        var board = BoardContext(current.Active, current.Story);
+        var selectedMap = board?.Map ?? current.Exploration!.Map;
+        int area = board?.Area ?? Area(current);
         var old = current.Story.Music;
         bool battle = current.Story.SelectsBattleMusic;
-        if (old is { HistoryBound: true } && old.Map == current.Exploration!.Map && old.Area == area && old.Battle == battle)
+        if (old is { HistoryBound: true } && old.Map == selectedMap && old.Area == area && old.Battle == battle)
         {
             if (old.Cue == cue) return old;
             return new(token.Value, cue, Array.AsReadOnly(new[] { old.Cue }.Concat(old.Previous).Take(9).ToArray()),
@@ -94,16 +100,16 @@ internal static class ExplorationMusicRunner
             // This request establishes only the current cue; a later replacement can bind
             // finite progress and a known previous cue again.
             return new(token.Value, cue, Array.AsReadOnly(System.Array.Empty<string>()),
-                current.Exploration!.Map, area, null, Battle: battle);
+                selectedMap, area, null, Battle: battle);
         // The ordinary map music selection is typed content, also consumed by SessionAudio.
         string? previous = null;
-        if (!current.Story.MapMusicPending && definition.Visuals!.Maps.TryGetValue(current.Exploration!.Map, out var map) && area < map.Music.Count)
+        if (!current.Story.MapMusicPending && definition.Visuals!.Maps.TryGetValue(selectedMap, out var map) && area < map.Music.Count)
         {
             int command = current.Story.SelectsBattleMusic ? map.Music[area].Battle : map.Music[area].Field;
             previous = definition.Visuals.Audio.FirstOrDefault(pair => pair.Value.Command == command).Key;
         }
         return new(token.Value, cue, Array.AsReadOnly(previous is null || previous == cue ? [] : new[] { previous }),
-            current.Exploration!.Map, area, audio.ModernEndStep, Battle: battle);
+            selectedMap, area, audio.ModernEndStep, Battle: battle);
     }
 
     // SessionAudio selects map/area/battle music at these context changes. Its older stack
@@ -111,6 +117,8 @@ internal static class ExplorationMusicRunner
     internal static StoryState InvalidateContext(ActiveSessionState active, StoryState story)
     {
         if (story.Music is not { HistoryBound: true } music) return story;
+        if (BoardContext(active, story) is { } board && music.Battle && music.Map == board.Map && music.Area == board.Area)
+            return story;
         bool carry = story.MapMusicPending && story.Wait is not MusicWait;
         if (active is ActiveExploration exploration && music.Battle == story.SelectsBattleMusic &&
             (music.Map == exploration.World.Map || carry))
@@ -137,7 +145,8 @@ internal static class ExplorationMusicRunner
 
     private static void ValidateContext(SessionSnapshot current, MusicProgress music)
     {
-        if (!music.HistoryBound || music.Map != current.Exploration!.Map || music.Area != Area(current) ||
+        var board = BoardContext(current.Active, current.Story);
+        if (!music.HistoryBound || music.Map != (board?.Map ?? current.Exploration!.Map) || music.Area != (board?.Area ?? Area(current)) ||
             music.Battle != (current.Story.SelectsBattleMusic))
             throw new BattleRuleException("music-context-replaced", "story.music", true);
     }
