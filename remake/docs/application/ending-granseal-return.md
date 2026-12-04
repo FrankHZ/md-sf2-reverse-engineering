@@ -223,6 +223,10 @@ column compares all sixteen uploaded palette slots with the installed palette.
 | 459 | 64 | 12,288 | 000000 / 6d6d6d | Original slots |
 | 1330 | 64 | 12,288 | 000000 / 000000 | All zero |
 
+The [ending credits design](ending-credits-design.md) specifies the next implementation.
+The staff roll and joined-member portraits run together until both finish, then the chamber
+caller enters `PlayIntroOrEndCutscene(-1)`.
+
 ## Reproduce with the paired private world
 
 Use the [Battle43 aftermath candidate](battle43-zeon.md#reproduce-the-ending-admission-candidate)
