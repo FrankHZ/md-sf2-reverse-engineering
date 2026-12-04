@@ -117,7 +117,8 @@ def bind_battlefield(bundle, programs, map_row):
     path = relative_file(bundle, "field/battlefield.json")
     field = read_json(path)
     _require(field["encounter"] == "battle-40" and field["map"]["id"] == map_row["id"] == "map-54"
-             and field["map"]["layout"] == map_row["layout"], "expected the paired Odd Eye battlefield")
+             and field["map"]["layout"] == map_row["layout"],
+             "expected the paired Odd Eye battlefield")
     field["map"]["layoutEvents"] = map_row["layoutEvents"]
     field["battleStory"] = dict(programs=programs, texts=[])
     data = encoded(field)
@@ -138,29 +139,31 @@ def prepare_regions(args):
     _require(package["provenance"]["commit"] == ACCEPTED_UPSTREAM_COMMIT and
              package["encounters"][-1]["placement"] == "inputs/battle40/placement.json",
              "expected the accepted Odd Eye opening")
-    for member, source in (("placement.json", "encounter/placement.json"), ("scene.json", "encounter/scene.json"),
-                           ("terrain.bin", "encounter/terrain.bin"), ("battle-scenes.json", "scenes/battle-scenes.json")):
-        _require(filecmp.cmp(relative_file(world_root, "inputs/battle40/" + member),
-                             relative_file(standalone, source), shallow=False), "mismatched predecessor pair")
+    for source in ("encounter/placement.json", "encounter/scene.json", "encounter/terrain.bin",
+                   "scenes/battle-scenes.json"):
+        member = relative_file(world_root, "inputs/battle40/" + Path(source).name)
+        _require(filecmp.cmp(member, relative_file(standalone, source), shallow=False),
+                 "mismatched predecessor pair")
     world = package["world"]
     for row in programs:
         (prior,) = [p for p in world["programs"] if p["id"] == row["id"]]
+        symbol = row["source"].rsplit(":", 1)[1]
         _require(prior["source"] == row["source"] and
-                 prior["instructions"] == [compiler.native(row["source"].split(":")[-1], row["source"])],
+                 prior["instructions"] == [compiler.native(symbol, row["source"])],
                  "expected source-labelled region frontier")
         prior.update(row)
     include_sources(package, args.upstream, compiler.sources)
     (field,) = [m for m in world["maps"] if m["id"] == "map-54"]
     candidate = output / "candidate"
     previous = copy_candidate(world_root, candidate)
-    receipt = write_candidate(candidate, package, relative_file(world_root, "world.zh-CN.json").read_bytes(),
-                              programs, previous)
+    catalog = relative_file(world_root, "world.zh-CN.json").read_bytes()
+    receipt = write_candidate(candidate, package, catalog, programs, previous)
     receipt["replacedPrograms"] = receipt.pop("newPrograms")
     bundle = output / "standalone"
     shutil.copytree(standalone, bundle)
     size = bind_battlefield(bundle, programs, field)
-    return receipt | dict(battle=40, battlefieldBytes=size,
-                          standaloneBytes=sum(p.stat().st_size for p in bundle.rglob("*") if p.is_file()))
+    total = sum(p.stat().st_size for p in bundle.rglob("*") if p.is_file())
+    return receipt | dict(battle=40, battlefieldBytes=size, standaloneBytes=total)
 
 
 def prepare_entry(args):
@@ -218,7 +221,7 @@ if __name__ == "__main__":
     for name in ("upstream", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--regions", type=Path, help="update the retained opening and standalone pair")
+    mode.add_argument("--regions", type=Path, help="update the retained Battle40 pair")
     mode.add_argument("--rom", type=Path, help="prepare the standalone encounter")
     mode.add_argument("--world-entry", type=Path, help="mount the retained encounter")
     for name in ("donor", "controlled-start", "base", "corpus", "names", "library"):
