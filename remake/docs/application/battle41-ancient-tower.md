@@ -6,7 +6,8 @@ stairs, Creed's first conversation, repeat services and the zone that arms Battl
 The player can leave the service, record a save and resume walking. From a local tower
 stair, an armed party meets Reaper and reaches the first action menu. A separate standalone
 start returns control after a Demon hits Bowie. Controlled Battle41 victories restore walking
-on Map56. Paid EGRESS returns the party to its current church at the tower or Roft. The formally selected
+on Map56. Paid EGRESS returns the party to its current church at the tower or Roft. From a local
+Map56 start the party can also enter Map60, use its stairs and return to Creed's floor. The formally selected
 package ends at Battle31. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
 [Original map, scripts and admission](../../../docs/research/chapters/final-confrontations-ending/ancient-tower-ascent-creed-and-battle41-admission.md)
 
@@ -33,8 +34,8 @@ managed logical view coordinates. [View runner](../../src/Sf2.Remake.Application
 
 Direct comparison covers all fourteen authored warp rows, including the paired side
 stairs and both columns of each central stair. Twelve use CURRENT and preserve the
-visit. The Y49 exit rebuilds Map54. Attempting the Y5 exit gives unavailable feedback
-for the Map60 stairway. Acknowledgement returns control on Map56.
+visit. The Y49 exit rebuilds Map54. The exploration-only predecessor stops at the Y5
+exit. The [stairway candidate](#the-map60-stairway) connects it to Map60.
 
 ## Conversation, Record and the encounter guard
 
@@ -46,8 +47,7 @@ for the Map60 stairway. Acknowledgement returns control on Map56.
 | Approach the marked (43,40) from (43,39) | After Talk the zone arms F441 and latches F904 without repeating dialogue. On a zone-first visit it runs 3604–3610 before setting F903, F441 and F904 and returning to walking. The zone skips Church. Held F904 leaves missing F441 and F903 clear. |
 | With only F441 of the three Creed flags held, move south from (42,40) | The CURRENT warp targets (15,24). The connected candidate selects Battle41. The earlier exploration-only package reports `battle-entry-unavailable` here. |
 
-The north exit still gives unavailable feedback for Map60. **Unknown** for this visit
-are continuous travel from Battle40 victory, inherited saves, cold Continue and native
+**Unknown** for this visit are continuous travel from Battle40 victory, inherited saves, cold Continue and native
 presentation. [Tower exploration cases](../../tests/Sf2.Remake.Engine.Tests/AncientTowerExplorationTests.cs) ·
 [Late campaign flags](../content/campaign-flags-late-campaign.md#ancient-tower)
 
@@ -74,7 +74,7 @@ through Record.
 | South from (43,40) with F441 and F491 | The (16,24) destination admits Battle41 and reaches its first menu without dialogue. A completed repeat with F541 also held selects the same battle, preserves F541 and consumes F441. |
 | South from (43,40) with F441 clear | The party lands at (16,24) and can walk south to (16,25). |
 
-Natural victory, travel to Map60, predecessor-save inheritance, cold Continue and native
+Natural victory, predecessor-save inheritance, cold Continue and native
 opening presentation remain **Unknown**. [World entry cases](../../tests/Sf2.Remake.Engine.Tests/Battle41EntryTests.cs)
 
 ## Victory and church return
@@ -109,8 +109,41 @@ Ending Bowie's turn at (16,25) reached `ai-move-path` before another player
 input. That combat path remains unresolved. The repeat return's southern
 neighbor (16,27) is blocked in the field layout. The eastward steps above
 exercise walking on legal tiles. Natural full victory, natural drop delivery,
-Battle41-specific defeat and Wing, the Map60 stairway, inherited saves, cold
+Battle41-specific defeat and Wing, inherited saves, cold
 Continue and native outcome presentation remain **Unknown**.
+
+## The Map60 stairway
+
+**Confirmed** with the paired private reader and ordinary movement in managed sessions.
+At Map56 (16,6), a north step onto the Y5 marker brings Bowie, Peter and Lemon to Map60
+(57,24) facing up. South reaches (57,25). The next south step crosses the Y26 marker
+and returns to Map56 (15,6) facing down. Creed is back at (42,39) facing up, and Bowie
+can walk south to (15,7). Both fresh entries preserve the joined and active lists,
+Peter's Force Sword, 61 gold and the tower refuge. The north crossing clears visit flag
+F257 and keeps the persistent flags. A separate Creed visit on this candidate reaches Record.
+
+| Ordinary movement from a local Map60 start | Result |
+| --- | --- |
+| From (62,9), south onto (62,10), then north onto (14,1) | The first stair lands at (14,2) facing down. The return lands one column west of the start at (61,9) facing up. North reaches (61,8). |
+| From (1,8), north onto (1,7), then south onto (1,30) | The background-floor stairs land at (1,29) facing up and (1,8) facing down. South reaches (1,9). Both floor visits retain F257 and the party. |
+| From (4,53), west with F999 clear | (3,53) is ordinary floor. Bowie steps onto it and back east. |
+| From (4,53), west with F999 held | (3,53) now sends Bowie to (39,26) facing left. West descends diagonally to (38,27) facing down-left. East re-enters (39,26) and the exact stair wins before the wildcard Y26 exit. Bowie arrives at (3,53) facing right and walks east. |
+
+Fresh Map60 entry was exercised with F999 both clear and held. The two destination
+rectangles at (12,52) and (1,52) contain the base words when clear and the words from
+(12,57), 4×4, and (1,57), 4×3, when held. All 28 destination words were checked.
+The exact CURRENT round trip keeps the working layout, F257, F999 and the party.
+[Session cases](../../tests/Sf2.Remake.Engine.Tests/AncientTowerStairwayTests.cs)
+
+Direct comparison with the pinned source accounts for all 23 Map60 warp rows. There
+are 24 runtime events because the Map58 request has two flag branches. The clear
+branch still targets 58, the held branch still reaches `map-60-switched-58`, and
+the Map57 exit remains in place. The only new Map60 transfer is source row 22,
+runtime event 23. Event 22 still takes (53,17) to (47,19) on the current map.
+The seven areas, twenty CURRENT rows, setup and prepared presentation are inherited.
+**Unknown** at this boundary are continuous traversal from a natural Battle41 victory,
+native stairway presentation, inherited saves and final-chapter play in the 57/58/59
+receivers through Battle42/43. [Original rows, copies and receivers](../../../docs/research/chapters/final-confrontations-ending/battle41-outcomes-and-ancient-tower-stairway.md#all23-warps-and-direct-receiving-interfaces)
 
 ## Reaper's attack
 
@@ -327,5 +360,45 @@ foreach ($case in @('Battle41OutcomeTests',
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
     if ($LASTEXITCODE) { throw "Battle41 readback failed for $case" }
+}
+```
+
+## Prepare and read the stairway candidate
+
+Use the complete Battle41 outcome candidate as `$base`, with its own opening inputs
+and sibling producer receipt. Select the pinned SF2DISASM checkout and registered
+canonical map import as above. From the worktree root run
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle41_content --stairway $base `
+    --upstream $pinnedSource --canonical $canonical --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Stairway preparation failed' }
+```
+
+Keep the whole candidate and its sibling receipt together for the Battle42/43 receiver
+work. The 241 files total 525,946,313 bytes. All 240 files outside `world.json`,
+including the 317,722-byte catalog, compare byte-for-byte with the outcome package.
+The 104,814,956-byte world replaces the two frontier events, removes their two
+single-native programs and records the two warp source files. Direct comparison
+preserves the remaining world data, including all 76 maps and 41 encounter bindings.
+
+For portable readback, relocate the pair and point `$candidate` at its new directory
+with the original producer output path unavailable. From `remake/`, use the locked
+Release Engine.Tests build and run the private cases separately
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_ANCIENT_TOWER_STAIRWAY = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_ANCIENT_TOWER = $env:SF2_PRIVATE_ANCIENT_TOWER_STAIRWAY
+foreach ($case in @('AncientTowerStairwayTests',
+    'AncientTowerExplorationTests.TalkTurnsTheActorsAndOffersChurchWhileOnlyRecordChangesTheRefuge')) {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Stairway readback failed for $case" }
 }
 ```
