@@ -171,7 +171,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
                     .Select(item => new EnemyDropItem(item.Id, item.DisplayName, item.ItemTypeExpression.Split('|').Contains("RARE")))),
             prismLaser: encounter.Battle.Id is 0 or 36 or 43 ? new(deployments.ToDictionary(d => d.Actor,
                 d => new PrismCombatantBinding((byte)d.ProcessingOrder, LaserDirection(encounter.Battle.Id, d.ProcessingOrder)))) : null,
-            poison: encounter.Battle.Id >= 9, attackSpells: PrivateAttackSpellBindings.Spells(definitions), supportSpells: PrivateSupportSpellBindings.Spells(definitions),
+            poison: encounter.Battle.Id >= 9 || campaign && encounter.Battle.Id == 0, attackSpells: PrivateAttackSpellBindings.Spells(definitions), supportSpells: PrivateSupportSpellBindings.Spells(definitions),
             attackItems: PrivateBattleActionBindings.AttackItems(definitions),
             supportItems: PrivateBattleActionBindings.SupportItems(definitions));
         var inputStart = new BattleStartInput(encounterId, actorInputs, start.MainSeed, start.ThinkingSeed, start.Gold, start.Policy,

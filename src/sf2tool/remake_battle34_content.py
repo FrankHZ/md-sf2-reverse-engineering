@@ -337,7 +337,7 @@ def mount_field_maps(library, canonical, world, maps, pin):
         music = [area["defaultMusic"] for area in row["areas"]]
         _require(music == {
             28: [34], 37: [35], 45: [33, 33], 53: [33], 54: [34], 55: [34],
-            56: [33, 34, 34], 59: [36], 75: [1],
+            56: [33, 34, 34], 59: [36], 63: [35, 35, 35], 75: [1],
         }[number], "Nazca source music profile")
         visual = dict(map=map_row["id"], music=[dict(field=cue, battle=cue) for cue in music],
                       atlas=installed_png(directory, row["atlas"]), scale=1, blocks=blocks)

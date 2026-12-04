@@ -93,6 +93,14 @@ internal static class ExplorationContentReader
             Require(!row.TryGetProperty("battles", out _) || row.GetProperty("battle").ValueKind == JsonValueKind.Null && routes.Length > 0,
                 "battle-route-authority", "map.battles");
             Require(routes.Select(route => route.Encounter).Distinct().Count() == routes.Length, "duplicate-route", "map.battles");
+            for (int i = 0; i < routes.Length; i++)
+                if (routes[i].ResetAfterBonus is { } bonus)
+                {
+                    var origin = battle.Definition.Encounters[routes[i].Encounter].SourceMapRegion!.Origin;
+                    var area = geometry.Traversal.SelectActiveArea(origin);
+                    Require(area is not null && routes.Length == 1, "bonus-board-area", "map.battle");
+                    routes[i] = routes[i] with { ResetAfterBonus = bonus with { BoardArea = area!.OneBasedRecordOrdinal - 1 } };
+                }
             ExplorationBattleRoute? encounter = routes.FirstOrDefault();
             MapSetupRoute? setupRoute = null;
             var setup = row.GetProperty("setup");
@@ -170,6 +178,8 @@ internal static class ExplorationContentReader
         ObjectOptional(start, "exploration-start", ["map", "player", "position", "facing", "speed", "flags"],
             "textSettings", "display", "mapPalettes", "program", "entityPhases");
         var selectedMap = new MapId(Id(start, "map"));
+        Require(!maps.Any(map => map.Map == selectedMap && map.Battles.Any(route => route.ResetAfterBonus is not null)),
+            "board-only-map", "start.map", true);
         Require(definition.Maps.ContainsKey(selectedMap), "missing-map", "start.map");
         var entityPhases = start.TryGetProperty("entityPhases", out _) ? Array(start, "entityPhases").Select(phase =>
         {
@@ -196,12 +206,12 @@ internal static class ExplorationContentReader
         var encounters = (world.TryGetProperty("growth", out var growth)
             ? authored ? BattleGrowthReader.BindAuthored(growth, battle.Definition) : BattleGrowthReader.Bind(growth, battle.Definition)
             : battle.Definition.Encounters.Values).ToArray();
-        foreach (var route in maps.SelectMany(map => map.Battles).Where(route => route.Outcome is not null))
+        foreach (var route in maps.SelectMany(map => map.Battles).Where(route => route.Outcome is not null || route.ResetAfterBonus is not null))
         {
             Require(authored ? provenance is null && battle.Definition.PrivateDefinitions is null :
                 battle.Definition.PrivateDefinitions is not null,
                 "outcome-source", "map.battle.outcome", true);
-            Require(route.Outcome!.DefeatedScene || definition.Programs[route.Outcome.DefeatedProgram.Program].Instructions.All(instruction => instruction is EndProgram or ReturnProgram),
+            Require(route.Outcome?.DefeatedScene == true || definition.Programs[(route.Outcome?.DefeatedProgram ?? route.ResetAfterBonus!.Defeated).Program].Instructions.All(instruction => instruction is EndProgram or ReturnProgram),
                 "defeated-program", "map.battle.outcome.defeated", true);
             int index = System.Array.FindIndex(encounters, encounter => encounter.Encounter == route.Encounter);
             var encounter = encounters[index];
@@ -214,17 +224,18 @@ internal static class ExplorationContentReader
             {
                 Require(encounter.LeaderCleanup is not null || encounter.Deployments.All(row => row.Faction != BattleFaction.Enemy || row.Definition.Physical?.Leader != true),
                     "outcome-enemy-leader", "map.battle.outcome", true);
-                Require(partyFlags is not null && route.Outcome.JoinMember < partyFlags.MemberCount,
+                Require(partyFlags is not null && route.Outcome!.JoinMember < partyFlags.MemberCount,
                     "outcome-join-member", "map.battle.outcome.joinMember");
-                var egress = definition.Maps[route.Outcome.EgressMap];
+                var egress = definition.Maps[route.Outcome!.EgressMap];
                 Require(egress.Traversal.IsWithinActiveArea(route.Outcome.EgressPosition) &&
                     !OriginalMapTraversal.IsBlocked(egress.Layout, route.Outcome.EgressPosition),
                     "outcome-egress", "map.battle.outcome.egress");
             }
-            var outcome = new BattleOutcomeDefinition(leader!.Actor, encounter.LeaderCleanup?.Gate ?? firstEnemy!.Actor, route.Outcome.DeathPositions);
+            var outcome = new BattleOutcomeDefinition(leader!.Actor, encounter.LeaderCleanup?.Gate ?? firstEnemy!.Actor, route.Outcome?.DeathPositions);
             var source = battle.Definition.PrivateDefinitions;
-            Require(!route.Outcome.PaidRetreat || source is not null, "private-retreat-definition", "map.battle.outcome.paidRetreat");
-            encounters[index] = route.Outcome.PaidRetreat
+            bool paid = route.ResetAfterBonus is not null || route.Outcome!.PaidRetreat;
+            Require(!paid || source is not null, "private-retreat-definition", "map.battle.outcome.paidRetreat");
+            encounters[index] = paid
                 ? encounter.WithOutcome(outcome, PrivateBattleActionBindings.RetreatSpells(source!), PrivateBattleActionBindings.RetreatItems(source!))
                 : encounter.WithOutcome(outcome);
         }
@@ -334,7 +345,7 @@ internal static class ExplorationContentReader
                 TriggerY: route.TryGetProperty("triggerY", out _) ? Number(route, "triggerY", 0, 63) : null, Unavailable: true);
         }
         ObjectOptional(route, "battle-route", ["encounter", "unlockedFlag", "completedFlag", "introFlag", "before", "start"],
-            "load", "outcome", "triggerX", "triggerY", "repeatUpgradeLevel");
+            "load", "outcome", "resetAfterBonus", "triggerX", "triggerY", "repeatUpgradeLevel");
         string encounter = Id(route, "encounter");
         Require(battle.Definition.Encounters.ContainsKey(encounter), "missing-encounter", "map.battle");
         int? completed = NullableNumber(route, "completedFlag", 65535);
@@ -359,7 +370,36 @@ internal static class ExplorationContentReader
                 "battle-19" => 29,
                 "battle-21" => 31,
                 _ => null,
-            }));
+            }), ResetAfterBonus: route.TryGetProperty("resetAfterBonus", out var bonus) ? ReadBonus(route, bonus, map, battle) : null);
+    }
+
+    private static ResetAfterBonusRoute ReadBonus(JsonElement route, JsonElement bonus, MapId map, ScenarioReadAccepted battle)
+    {
+        Object(bonus, "resetAfterBonus", "after", "defeated", "defeat", "joinMember", "paidRetreat", "savepoints");
+        Require(battle.Definition.PrivateDefinitions is not null && map.Value == "map-63" &&
+            Id(route, "encounter") == "battle-0" && !route.TryGetProperty("outcome", out _) &&
+            !route.TryGetProperty("triggerX", out _) && !route.TryGetProperty("triggerY", out _) &&
+            Number(route, "unlockedFlag", 0, 65535) == 400 && Number(route, "completedFlag", 0, 65535) == 500 &&
+            Number(route, "introFlag", 0, 65535) == 450 && Boolean(bonus, "paidRetreat"),
+            "bonus-route", "map.battle.resetAfterBonus");
+        var encounter = battle.Definition.Encounters["battle-0"];
+        Require(battle.Definition.EncounterStarts.ContainsKey(encounter.Encounter) &&
+            battle.Definition.ScenesFor(encounter.Encounter)?.FieldDeath is not null,
+            "bonus-encounter-inputs", "map.battle.resetAfterBonus");
+        Require(encounter.SourceMapRegion is { Map.Value: "map-63", Origin: { X: 0, Y: 12 } } &&
+            encounter.Width == 32 && encounter.Height == 36 && encounter.Initialization?.EnemyCount == 12,
+            "bonus-region", "map.battle.resetAfterBonus");
+        ProgramLocation Hook(string key) => Location(bonus.GetProperty(key)) ??
+            throw new BattleRuleException("bonus-program", "map.battle." + key);
+        var anchors = new Dictionary<MapId, FieldReturnAnchor>();
+        foreach (var row in Array(bonus, "savepoints"))
+        {
+            Object(row, "savepoint", "map", "position", "facing");
+            var town = new MapId(Id(row, "map"));
+            Require(anchors.TryAdd(town, new(town, Position(row.GetProperty("position")), (byte)Number(row, "facing", 0, 3))),
+                "duplicate-savepoint", "map.battle.resetAfterBonus");
+        }
+        return new(Hook("after"), Hook("defeated"), Hook("defeat"), Number(bonus, "joinMember", 0, 0), anchors.AsReadOnly());
     }
 
     private static ExplorationOutcomeRoute ReadOutcome(JsonElement row, MapId battleMap)

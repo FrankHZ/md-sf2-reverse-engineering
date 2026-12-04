@@ -150,11 +150,17 @@ public sealed record ExplorationEvent(ExplorationEventKind Kind, int? X, int? Y,
 public sealed record ExplorationBattleRoute(string Encounter, int? UnlockedFlag, int? CompletedFlag,
     int? IntroFlag, ProgramLocation? BeforeProgram, ProgramLocation? StartProgram, ProgramLocation? LoadProgram = null,
     ExplorationOutcomeRoute? Outcome = null, int? TriggerX = null, int? TriggerY = null, bool Unavailable = false,
-    byte? RepeatUpgradeLevel = null)
+    byte? RepeatUpgradeLevel = null, ResetAfterBonusRoute? ResetAfterBonus = null)
 {
     public bool MatchesPosition(MapPosition? position) =>
         (TriggerX is null || TriggerX == position?.X) && (TriggerY is null || TriggerY == position?.Y);
 }
+public sealed record ResetAfterBonusRoute(ProgramLocation After, ProgramLocation Defeated, ProgramLocation Defeat,
+    int JoinMember, IReadOnlyDictionary<MapId, Runtime.Exploration.FieldReturnAnchor> Savepoints)
+{
+    public int BoardArea { get; internal init; }
+}
+
 public sealed record ExplorationOutcomeRoute(ProgramLocation AfterProgram, int JoinMember,
     ProgramLocation DefeatedProgram, ProgramLocation DefeatProgram, ProgramLocation ReturnProgram, MapId BattleMap, byte VictoryFacing,
     MapId EgressMap, MapPosition EgressPosition, byte EgressFacing, MapPosition? BattleOrigin = null, bool PaidRetreat = false, MapId? CompletedDefeatMap = null,

@@ -141,6 +141,7 @@ public sealed class SessionSnapshot
     public ActiveSessionState Active { get; }
     public StoryState Story { get; }
     public SessionMode Mode => Active is ActiveBattle ? SessionMode.Battle : SessionMode.Exploration;
+    public bool ForbidsBattleSuspend => Active is ActiveBattle { Battle.Definition.Encounter: "battle-0" };
     public BattleOutcomeKind? BattleResult => (Active as ActiveBattle)?.Outcome;
     public bool HasBattleControl => Story.DefeatedScene is not { CompletedWorld: null } && BattleResult is null && Mode == SessionMode.Battle && Story.Cursor is null && Story.Wait is null && BattleScene is null && BattleMovement is null && BattleRetreat is null && BattleRound is null && BattleGive is null && BattleDiscard is null && BattleSearch is null;
     public bool CanDebugWinBattle => HasBattleControl && StopReason == SessionStopReason.PlayerInput &&
@@ -184,7 +185,8 @@ public sealed class SessionSnapshot
         Story.Continuation == ProgramContinuation.FieldInput && Story.EnteringBattle is null &&
         Story.EventCaller is null && Story.TextWindow is ClosedTextWindow &&
         !field.World.PlayerEntity.Busy && !field.World.PlayerEntity.WaitingForSprite;
-    public bool CanWaitForText => Active is ActiveExploration field && StopReason == SessionStopReason.PresentationWait &&
+    public bool CanWaitForText => Story.ReturningFromBonus && StopReason == SessionStopReason.PresentationWait &&
+        Story.Wait is FieldTextWait { Phase: FieldTextPhase.Input, Revealed: true } || Active is ActiveExploration field && StopReason == SessionStopReason.PresentationWait &&
         Story.Cursor is not null && Story.Wait is (DialogueWait { InputFirstEntityService: not null } or W1TextWait { AtInput: true, Revealed: true } or FieldTextWait { Phase: FieldTextPhase.Input, Revealed: true }) &&
         (Story.PortraitWindow is ClosedPortraitWindow || Story.Wait is FieldTextWait && ExplorationPortraitRunner.Admitted(Story)) && Story.TextWindow is OpenTextWindow &&
         (Story is { Continuation: ProgramContinuation.FieldInput, EnteringBattle: null } ||

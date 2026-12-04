@@ -93,6 +93,8 @@ internal static class ExplorationTextRunner
 
     internal static void ValidateContext(SessionSnapshot current)
     {
+        if (current.Active is ActiveBattle && current.Story is { ReturningFromBonus: true,
+            TextSettings: not null, LogicalText: not null, PortraitWindow: ClosedPortraitWindow }) return;
         if (current.Story is { Ending.Mounted: true, Continuation: ProgramContinuation.Ending,
             TextSettings: not null, LogicalText: not null, PortraitWindow: ClosedPortraitWindow }) return;
         if (current.Story is not { TextSettings: not null, LogicalText: not null, LogicalView: not null } ||
@@ -113,7 +115,7 @@ internal static class ExplorationTextRunner
         // Raw DisplayText and explicit source FF lookup-skip can have no speaker. A failed event lookup or
         // an explicitly supplied invalid speaker must still fail ordinary validation.
         bool speakerless = !text.UseEventSpeaker && text.Speaker is null &&
-            (current.Story.Ending is { Mounted: true } || text.Narration || !text.WaitForAcknowledgement || text.SpeakerFlags == 255);
+            (current.Story.ReturningFromBonus || current.Story.Ending is { Mounted: true } || text.Narration || !text.WaitForAcknowledgement || text.SpeakerFlags == 255);
         if (!speakerless && (speaker is not { } actor || !current.Exploration!.TryResolveEntity(actor, out var entity) || entity.Sprite is not { } sprite ||
             definition.Visuals is not { } visuals || !visuals.Sprites.TryGetValue(sprite, out var visual) ||
             visual.Portrait is not null && current.Story.PortraitWindow is not OpenPortraitWindow { Work: not null }))

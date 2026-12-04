@@ -13,6 +13,8 @@ internal static class BattleSave
     {
         // Menu eligibility can validate the live adapter observation without publishing it.
         // Actual capture still requires a committed observation on the authoritative session.
+        if (current.ForbidsBattleSuspend)
+            return new(current.SessionId, current.Revision, null, "bonus-battle-suspend");
         if (observedMusic is not null)
         {
             var observed = BattleMusicObservation.Submit(definition, current, rules, observedMusic);
@@ -33,6 +35,7 @@ internal static class BattleSave
     internal static BattleSaveCapture Capture(ScenarioDefinition definition, SessionSnapshot current, SessionRules rules, Guid session, long revision)
     {
         if (current.SessionId != session || current.Revision != revision) return new(null, "save-stale-revision");
+        if (current.ForbidsBattleSuspend) return new(null, "bonus-battle-suspend");
         try
         {
             var data = CaptureValues(definition, current, rules);

@@ -5,6 +5,15 @@ internal static partial class GameText
 {
     private static readonly Dictionary<string, int> Arguments = new()
     {
+        ["bonus.finished"] = 1,
+        ["bonus.victory"] = 0,
+        ["bonus.defeat"] = 0,
+        ["bonus.retreat"] = 0,
+        ["bonus.preparing"] = 0,
+        ["bonus.title"] = 0,
+        ["bonus.unavailable"] = 1,
+        ["bonus.quit-refused"] = 0,
+        ["bonus.no-suspend"] = 0,
         ["settings.reset-all"] = 1,
         ["settings.reset-page"] = 1,
         ["settings.reset-all-detail"] = 0,

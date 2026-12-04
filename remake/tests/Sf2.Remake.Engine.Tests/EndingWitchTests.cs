@@ -23,7 +23,7 @@ public sealed class EndingWitchTests
         var before = session.Current;
         var story = before.Story.Copy(new("endgame", 10), flags: [88, 500],
             ending: new(3, EndingPhase.Removed), continuation: ProgramContinuation.Ending);
-        var result = EndingWitchRunner.RequestBonus(before.WithStory(story), new(63, 0, 12, 32, 36), new(4), []);
+        var result = EndingWitchRunner.RequestBonus(session.Definition, session.Rules, before.WithStory(story), new(63, 0, 12, 32, 36), new(4), []);
         Assert.Equal(SessionStopReason.Unsupported, result.StopReason);
         Assert.Equal(new BonusBattleRequested(new(4), 63, 0, 0, 12, 32, 36, true, BonusReturn.ResetAfterBonus),
             result.Snapshot.Story.Wait);

@@ -13,6 +13,7 @@ public sealed record NewBattleStartPolicy(string Declaration, string EvidenceOwn
     bool AllyAutoBattle, bool OpponentControl, ushort? MissingCandidateAllyWord)
 {
     public BattleStartOrigin Origin { get; init; }
+    internal bool RefreshCarriedParty { get; init; }
     // Produced only by the common map/battle sequencer after the before-battle route returns.
     public bool BeforeBattleRouted { get; internal init; }
 }

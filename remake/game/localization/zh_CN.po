@@ -4081,7 +4081,34 @@ msgid "completion.uncertain"
 msgstr "写入结果尚未确认，请检查通关记录。"
 
 msgid "completion.nodestination"
-msgstr "此会话使用指定的存档文件，没有可写入通关记录的档案。"
+msgstr "本次游戏没有可写入通关记录的编号档案。"
 
 msgid "ending.bonus-frontier"
 msgstr "额外战斗尚未开放。"
+
+msgid "bonus.finished"
+msgstr "{0}返回标题画面将结束本次旅程。你可以继续读取之前的存档。"
+
+msgid "bonus.victory"
+msgstr "战斗胜利！"
+
+msgid "bonus.defeat"
+msgstr "队伍战败了。"
+
+msgid "bonus.retreat"
+msgstr "队伍已撤离战场。"
+
+msgid "bonus.preparing"
+msgstr "正在准备标题画面……"
+
+msgid "bonus.title"
+msgstr "返回标题画面"
+
+msgid "bonus.unavailable"
+msgstr "无法返回标题画面。{0}"
+
+msgid "bonus.no-suspend"
+msgstr "本场战斗无法中断存档。"
+
+msgid "bonus.quit-refused"
+msgstr "退出（无法中断存档）"

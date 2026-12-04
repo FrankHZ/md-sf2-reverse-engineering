@@ -289,7 +289,7 @@ public sealed class GameSession
         bool programActive = !searchActive && !discardActive && !giveActive && !roundActive && !retreatActive && !sceneActive && !movementActive && !current.HasBattleControl;
         if (envelope.Command is WaitAtInput && (!programActive || current.Exploration is null))
             return BattleCommandDispatcher.Reject(current, "field-input-unavailable", "command");
-        if (envelope.Command is WaitForText && (!programActive || current.Exploration is null))
+        if (envelope.Command is WaitForText && (!programActive || current.Exploration is null && !current.Story.ReturningFromBonus))
             return BattleCommandDispatcher.Reject(current, "text-input-unavailable", "command");
         if (!programActive && !retreatActive && envelope.Command is AdvanceSimulation tick &&
             (tick.Ticks != 1 || (current.BattleScene is { Healing: not null } healingScene

@@ -26,6 +26,8 @@ internal static class BattleOutcome
                     new ActiveBattle(current.Battle, null, Outcome: kind), current.Story, SessionStopReason.BattleEnded);
                 return new(ended, result.Observations, ended.StopReason);
             }
+            if (current.Story.EnteringBattle?.ResetAfterBonus is not null)
+                return BonusBattleContinuation.Begin(definition, current, kind, observations, rules);
             var route = current.Story.EnteringBattle?.Outcome ?? throw new BattleRuleException("outcome-route", "battle.outcome", true);
             var battle = current.Battle;
             var party = new BattleStartInput(battle.Definition.Encounter,
@@ -60,6 +62,8 @@ internal static class BattleOutcome
         try
         {
             var route = current.Story.EnteringBattle ?? throw new BattleRuleException("outcome-route", "battle.retreat", true);
+            if (route.ResetAfterBonus is not null)
+                return BonusBattleContinuation.Begin(definition, current, BattleOutcomeKind.Retreat, observations, rules);
             var battle = current.Battle;
             if (route.UnlockedFlag is { } unlocked && current.Story.Flags.Contains(unlocked) &&
                 OutcomeReturnRules.ClearUnlockOnEgress(rules.OutcomeReturn, current.Story))

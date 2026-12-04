@@ -4081,7 +4081,34 @@ msgid "completion.uncertain"
 msgstr "Publication is uncertain. Inspect the completion record."
 
 msgid "completion.nodestination"
-msgstr "This explicit-file session has no completion profile."
+msgstr "This session has no numbered profile for the completion record."
 
 msgid "ending.bonus-frontier"
 msgstr "The bonus battle is unavailable."
+
+msgid "bonus.finished"
+msgstr "{0} Return to title to discard this finished journey. Your saved games remain available."
+
+msgid "bonus.victory"
+msgstr "Victory!"
+
+msgid "bonus.defeat"
+msgstr "The force was defeated."
+
+msgid "bonus.retreat"
+msgstr "The force retreated."
+
+msgid "bonus.preparing"
+msgstr "Preparing the title screen…"
+
+msgid "bonus.title"
+msgstr "Return to title"
+
+msgid "bonus.unavailable"
+msgstr "Cannot return to title. {0}"
+
+msgid "bonus.no-suspend"
+msgstr "This battle cannot be suspended."
+
+msgid "bonus.quit-refused"
+msgstr "Quit (cannot suspend)"

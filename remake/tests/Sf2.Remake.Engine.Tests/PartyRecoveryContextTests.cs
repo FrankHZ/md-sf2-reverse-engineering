@@ -39,6 +39,31 @@ public sealed class PartyRecoveryContextTests
         }
     }
 
+    [Theory]
+    [InlineData(1, 0, false)]
+    [InlineData(1, 1, true)]
+    [InlineData(7, 0, true)]
+    [InlineData(28, 0, true)]
+    public void BoardRecoveryRetainsOrdinaryCasualtiesAndRefreshesEligibleMembers(int member, ushort hp, bool recovers)
+    {
+        var session = Start("shop-supplies");
+        var row = session.Definition.Encounters.Values.Single().Deployments.First(d => d.Faction == BattleFaction.Ally);
+        row = row with { Initialization = new(null, 0, 0, 0, 0, AllyPartyMember: member) };
+        var stats = row.Definition;
+        var progress = new BattleActorProgress(stats.Level, stats.MaxHp, stats.MaxMp, stats.Attack, stats.Defense,
+            stats.Agility, stats.Spells, stats.SourceLoadout) { CurrentStats = new(17, 21, 3) };
+        var before = new BattleActorState(row, hp, 0, 8, null, 2, 1, status: 0xC2, progress: progress);
+        var after = BattleInitializationRules.RecoverAlly(before);
+        if (!recovers) { Assert.Same(before, after); return; }
+        Assert.Equal(stats.MaxHp, after.Hp);
+        Assert.Equal(stats.MaxMp, after.Mp);
+        Assert.Equal(2, after.Status);
+        Assert.Null(after.Progress!.CurrentStats);
+        Assert.Equal(before.Exp, after.Exp);
+        Assert.Equal(before.Kills, after.Kills);
+        Assert.Equal(before.SourceLoadout, after.SourceLoadout);
+    }
+
     private static (GameSession Session, List<SessionObservation> Facts) Enter(bool reset, bool changed)
     {
         var session = Start("shop-supplies", d =>

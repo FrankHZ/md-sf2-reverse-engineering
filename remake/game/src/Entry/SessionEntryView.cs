@@ -13,6 +13,8 @@ public sealed partial class SessionEntryView : Control
     internal Func<Task<bool>>? CheckContinueDefault { get; init; }
     internal bool CanOpenSettings => _page == -2 && !Reading && !_setup && !_activated && !CheckingSaves && Revealed;
     internal bool HasContinueDialogue => _assets?.Content.Dialogue.ContainsKey("225") == true;
+    internal StartupSelection Selection { private get; init; } = null!;
+    internal EntryPresentationAssets? Prepared { private get; set; }
     internal bool Replacement { get; init; }
     private EntryPresentationAssets? _assets;
     private EntryBackdrop _backdrop = null!;
@@ -78,7 +80,8 @@ public sealed partial class SessionEntryView : Control
         string operation = "load title/Witch presentation (SF2_PRIVATE_ENTRY_CONTENT)";
         try
         {
-            _assets = new EntryPresentationAssets();
+            _assets = Prepared ?? new EntryPresentationAssets(Selection);
+            Prepared = null;
             operation = "attach entry audio";
             _assets.AttachAudio(this);
             // Host pause owns audio explicitly; disabling entry gestures must not pause BGM.
