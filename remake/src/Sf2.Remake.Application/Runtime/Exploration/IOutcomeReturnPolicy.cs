@@ -113,7 +113,8 @@ internal static class OutcomeReturnRules
             ushort cleared = 0xC0 | SilenceRules.Mask | BattleStatCounters.Mask;
             if (sourceEntry) cleared |= MuddleRules.Mask;
             Require(b.Status == a.Status || (canRecover && b.Status == (a.Status & ~cleared)));
-            Require(b with { Hp = a.Hp, Mp = a.Mp, Status = a.Status } == a);
+            var carried = b with { Hp = a.Hp, Mp = a.Mp, Status = a.Status };
+            Require(carried == a || (canRecover && carried == a.RefreshStats()));
             Require(deployment.Faction == BattleFaction.Ally || b == a);
             Require(b.Hp <= (a.Progress?.MaxHp ?? deployment.Definition.MaxHp) &&
                 b.Mp <= (a.Progress?.MaxMp ?? deployment.Definition.MaxMp));

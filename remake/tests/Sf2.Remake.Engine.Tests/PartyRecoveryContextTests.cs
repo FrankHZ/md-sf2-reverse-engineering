@@ -112,7 +112,13 @@ public sealed class PartyRecoveryContextTests
         var encounter = original.WithDeployments(original.Deployments.Select(row => row.Actor.Value == "guard-a"
             ? row with { Initialization = new(null, 0, 0, 0, 0, AllyPartyMember: member) } : row));
         var definition = new ScenarioDefinition("selected-recovery", [encounter]);
-        var party = Context(admitted, admitted.Actors.Select(a => a with { Hp = 0, Mp = 0, Status = 0x3C2 }));
+        var guard = encounter.Deployments.Single(d => d.Actor.Value == "guard-a").Definition;
+        var progress = new BattleActorProgress(guard.Level, guard.MaxHp, guard.MaxMp, guard.Attack,
+            guard.Defense, 100, guard.Spells, guard.SourceLoadout) { CurrentStats = new(null, 102, null) };
+        var party = Context(admitted, admitted.Actors.Select(a => a with
+        {
+            Hp = 0, Mp = 0, Status = 0x3C2, Progress = a.Actor == guard.Actor ? progress : a.Progress,
+        }));
         var source = OutcomeReturnRules.Heal(new Sf2OutcomeReturnPolicy(), definition, party, false);
         Assert.Equal(party.Actors, source.Actors); // Neither identity is source-immortal.
         var selected = OutcomeReturnRules.Heal(new SelectedMemberRecovery(member), definition, party, false);
@@ -122,7 +128,8 @@ public sealed class PartyRecoveryContextTests
             var after = selected.Actors.Single(a => a.Actor == before.Actor);
             var actor = encounter.Deployments.Single(d => d.Actor == before.Actor).Definition;
             Assert.Equal(before.Actor.Value == "guard-a"
-                ? before with { Hp = actor.MaxHp, Mp = actor.MaxMp, Status = 2 } : before, after);
+                ? before with { Hp = actor.MaxHp, Mp = actor.MaxMp, Status = 2, Progress = progress with { CurrentStats = null } }
+                : before, after);
         }
     }
 
@@ -209,11 +216,19 @@ public sealed class PartyRecoveryContextTests
     [InlineData("gold")] [InlineData("main-seed")] [InlineData("thinking-seed")] [InlineData("custody")]
     [InlineData("accounting")] [InlineData("poison")] [InlineData("ineligible-hp")] [InlineData("ineligible-mp")]
     [InlineData("over-max-hp")] [InlineData("over-max-mp")]
+    [InlineData("current-agility")] [InlineData("base-agility")] [InlineData("ineligible-refresh")]
     public void SelectedRecoveryPolicyCannotPublishUnownedContextChanges(string field)
     {
         var session = Start("shop-supplies"); var current = session.Current; var world = current.Exploration!;
+        var first = world.Party.Actors[0];
+        var actor = session.Definition.Encounters.Values.Single().Deployments.Single(d => d.Actor == first.Actor).Definition;
+        var progress = new BattleActorProgress(actor.Level, actor.MaxHp, actor.MaxMp, actor.Attack,
+            actor.Defense, 100, actor.Spells, actor.SourceLoadout) { CurrentStats = new(null, 102, null) };
         var party = Context(world.Party, world.Party.Actors.Select(a => a with
-            { Status = 2, Hp = field.StartsWith("ineligible-") ? (ushort)0 : a.Hp }));
+        {
+            Status = 2, Hp = field.StartsWith("ineligible-") ? (ushort)0 : a.Hp,
+            Progress = a.Actor == first.Actor ? progress : a.Progress,
+        }));
         var exploration = session.Definition.Exploration!;
         var program = new StoryProgram("reset-policy", [new ResetPartyBattleStats(LivingOnly: true), new EndProgram()]);
         var definition = new ScenarioDefinition("policy", session.Definition.Encounters.Values,
@@ -244,6 +259,9 @@ public sealed class PartyRecoveryContextTests
             var healed = _source.Heal(definition, party, all, sourceEntry);
             var actors = healed.Actors.Select((a, index) => index != 0 ? a : field switch
             {
+                "current-agility" => a with { Progress = a.Progress! with { CurrentStats = new(null, 101, null) } },
+                "base-agility" => a with { Progress = a.Progress! with { Agility = 99 } },
+                "ineligible-refresh" => a.RefreshStats(),
                 "accounting" => a with { Kills = 999 },
                 "poison" => a with { Status = 0 },
                 "ineligible-hp" => a with { Hp = 1 },
