@@ -140,9 +140,12 @@ def prepare_battlefield(args, *, battle=34, code="VERSUS_CAMEELA", map_id=55):
              and read_json(relative_file(maps, prepared["blocks"])) == blocks,
              "prepared map layout, areas and blocks differ from canonical input")
     geometry = [project_area(area) for area in areas]
-    _require(any(area["minX"] <= crop["x"] <= crop["x"] + crop["width"] - 1 <= area["maxX"]
-                 and area["minY"] <= crop["y"] <= crop["y"] + crop["height"] - 1 <= area["maxY"]
-                 for area in geometry), "source battle crop outside map area")
+    x, y = crop["x"], crop["y"]
+    _require(0 <= x < x + crop["width"] <= layout["width"]
+             and 0 <= y < y + crop["height"] <= layout["height"],
+             "source battle crop outside layout")
+    _require(any(area["minX"] <= x <= area["maxX"] and area["minY"] <= y <= area["maxY"]
+                 for area in geometry), "no source map area at battle origin")
 
     map_row = dict(
         id=f"map-{map_id}", layout=[words[i : i + 64] for i in range(0, len(words), 64)],

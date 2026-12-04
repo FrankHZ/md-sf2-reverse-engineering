@@ -37,8 +37,10 @@ internal static class PrivateBattlefieldReader
         Require(battle.SourceMapRegion?.Map == id, "battlefield-map", "battlefield.map.id");
         var geometry = ExplorationMapGeometryReader.Read(row);
         var origin = battle.SourceMapRegion!.Origin;
-        var corner = new MapPosition(origin.X + battle.Width - 1, origin.Y + battle.Height - 1);
-        Require(geometry.Traversal.SelectActiveArea(origin)?.Area.Contains(corner) == true,
+        var layout = row.GetProperty("layout");
+        Require(origin.Y + battle.Height <= layout.GetArrayLength() && origin.X + battle.Width <= layout[0].GetArrayLength(),
+            "battlefield-map-layout", "battlefield.map.layout");
+        Require(geometry.Traversal.SelectActiveArea(origin) is not null,
             "battlefield-map-area", "battlefield.map.areas");
 
         var presentation = root.GetProperty("presentation");
