@@ -109,7 +109,7 @@ public static class DialogueSegmentSkip
             W1TextWait { AtInput: true } text when current.CanWaitForText => new Acknowledge(text.Token),
             FieldTextWait { LogicalDone: true, Revealed: false } text => new CompleteTextReveal(text.Token),
             FieldTextWait { LogicalDone: true } text when current.CanWaitForText => new Acknowledge(text.Token),
-            FieldTextWait { LogicalDone: false } or ViewWait or TextCloseWait or PortraitMovementWait or
+            FieldTextWait { LogicalDone: false } or ViewWait or TextCloseWait or PortraitMovementWait or PortraitPoseWait or
                 TickWait or EntityWait { PendingMove: null } or PhysicalEntityWait or PositionFlashWait or
                 EntityEventFacingWait or ZoneArrivalWait => new AdvanceSimulation(wait.Token),
             null when current.Story.Cursor is not null => new AdvanceSimulation(),

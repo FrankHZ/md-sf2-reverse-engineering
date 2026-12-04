@@ -347,6 +347,16 @@ def scene_entities(compiler, relative: str, symbol: str) -> dict[str, Any]:
 
 
 def graphics_helper(compiler, symbol):
+    if symbol == "csub_6269C":
+        path = "disasm/data/maps/entries/map59/mapsetups/s6_initfunction_543.asm"
+        rows = compiler.source_operations(path, symbol)
+        if [(r["opcode"], _tokens(r["operandText"])) for r in rows] != [
+            ("moveq", ["#1", "d0"]),
+            ("jsr", ["j_ClosePortraitEyes"]),
+            ("rts", []),
+        ]:
+            raise ValueError("ending portrait pose helper changed")
+        return [{"op": "hold-closed-portrait-pose"}]
     if symbol == "sub_5D73E":
         path = "disasm/data/maps/entries/map31/mapsetups/scripts.asm"
         compiler.sources.update((path, "disasm/code/common/menus/portraitwindow.asm"))

@@ -1058,6 +1058,44 @@ Run `uv run sf2 verify adapter` when the Godot adapter changes, and use
 `--field`, `--campaign-field`, `--entry`, `--opening-act`) on canonical four-role media selections
 when live 1920×1080 host/projection inspection is needed.
 
+### Fixed portrait pose
+
+From `remake/`, select
+`FullyQualifiedName~PortraitPoseTests|FullyQualifiedName~NodServicesLiveEntitiesThenWindowAndPortraitWithoutOverwritingPollCopy`
+in the locked engine test build. The authored dialogue checks the registered
+window before and after the one-service wait, repeated open, text acknowledgement,
+counter and RNG behavior, normal reopening, stale input and dialogue skip.
+The nod case exercises automatic eye and mouth service. Both use the immutable
+portrait state consumed by the field view.
+[Pose cases](../../tests/Sf2.Remake.Engine.Tests/PortraitPoseTests.cs)
+
+To inspect the lowering from the repository root, set `$pinnedSource` to
+SF2DISASM at `c834c652b6862bc5679fd7f69a38a7093206efc6` and `$canonical` to
+the registered canonical map import. The compiler reads both inputs in place.
+
+```powershell
+. ./local/private-inputs.ps1
+@'
+import json, sys
+from pathlib import Path
+from sf2tool.remake_exploration_programs import OriginalPrograms
+from sf2tool.remake_exploration_scene import graphics_helper
+
+compiler = OriginalPrograms(json.loads(Path(sys.argv[1]).read_bytes()), Path(sys.argv[2]))
+source = "disasm/data/maps/entries/map59/mapsetups/s6_initfunction_543.asm"
+compiler.register_file(source)
+print(source, "csub_6269C", graphics_helper(compiler, "csub_6269C"))
+scene = compiler.programs[compiler.compile("cs_615E6")]
+pose = {"op": "hold-closed-portrait-pose"}
+index = scene["instructions"].index(pose)
+print(scene["source"], index, scene["instructions"][index-1:index+2])
+'@ | uv run --locked python -X utf8 - $canonical $pinnedSource
+```
+
+The exact helper yields one typed instruction. In `cs_615E6` it sits at
+zero-based index 991 between two right-side requests for entity 132.
+[Battle43 ending boundary](../application/battle43-zeon.md#eliss-portrait-during-the-examination)
+
 ### Opening Search and receipts
 
 Owning contracts: [Opening New Game Admission](../content/profiles-and-trust.md#opening-new-game-admission)

@@ -623,6 +623,7 @@ internal static class ExplorationContentReader
                 return new OpenPortrait(row.GetProperty("entity").ValueKind == JsonValueKind.Null ? null : new EntityRef(Id(row, "entity")),
                     (byte)Number(row, "flags", 0, 255), row.TryGetProperty("useEventSpeaker", out _) && Boolean(row, "useEventSpeaker"));
             case "close-portrait": Object(row, opcode, "op"); return new ClosePortrait();
+            case "hold-closed-portrait-pose": Object(row, opcode, "op"); return new HoldClosedPortraitPose();
             case "wait-text-input": Object(row, opcode, "op"); return new WaitForTextInput();
             case "close-text": Object(row, opcode, "op"); return new CloseText();
             case "wait-view": Object(row, opcode, "op"); return new WaitForView();
