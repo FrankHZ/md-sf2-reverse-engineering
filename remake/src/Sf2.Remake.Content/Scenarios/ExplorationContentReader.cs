@@ -383,6 +383,9 @@ internal static class ExplorationContentReader
             Number(route, "introFlag", 0, 65535) == 450 && Boolean(bonus, "paidRetreat"),
             "bonus-route", "map.battle.resetAfterBonus");
         var encounter = battle.Definition.Encounters["battle-0"];
+        Require(battle.Definition.EncounterStarts.ContainsKey(encounter.Encounter) &&
+            battle.Definition.ScenesFor(encounter.Encounter)?.FieldDeath is not null,
+            "bonus-encounter-inputs", "map.battle.resetAfterBonus");
         Require(encounter.SourceMapRegion is { Map.Value: "map-63", Origin: { X: 0, Y: 12 } } &&
             encounter.Width == 32 && encounter.Height == 36 && encounter.Initialization?.EnemyCount == 12,
             "bonus-region", "map.battle.resetAfterBonus");
