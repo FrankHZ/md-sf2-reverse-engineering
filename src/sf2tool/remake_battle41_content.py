@@ -1,4 +1,4 @@
-"""Prepare the Ancient Tower visit, standalone Battle41, connected entry or outcome."""
+"""Prepare the Ancient Tower visit, Battle41, its outcome or the connected stairway."""
 
 import argparse
 import json
@@ -204,6 +204,55 @@ def prepare_outcome(args):
                            growth_budget=1024**2) | {"battle": 41, "map": 56}
 
 
+def prepare_stairway(args):
+    base = args.stairway.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(),
+                          args.canonical.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    world = package["world"]
+    maps = {row["id"]: row for row in world["maps"]}
+    tower, stairway = maps["map-56"], maps["map-60"]
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    _require(all(package["provenance"][key] == value for key, value in pin.items())
+             and package["encounters"][-1]["placement"] == "inputs/battle41/placement.json"
+             and tower["battle"]["encounter"] == "battle-41" and tower["battle"].get("outcome"),
+             "expected the pinned Battle41 outcome")
+
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[56, 60], unavailablePrograms=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [])
+    exterior, interior = compile_maps(compiler, canonical, selection, {})
+    _require(open_warps(tower, exterior, "map-60") == 1, "expected the tower's north stair")
+
+    # The inherited flag-switched Map58 exit expands one source row before the return.
+    (return_index,) = [i for i, row in enumerate(stairway["events"])
+                       if row.get("program") == dict(program="map-60-warp-22", instruction=0)]
+    previous = stairway["events"][return_index]
+    (landing,) = [row for row in interior["events"] if row.get("map") == "map-56"]
+    trigger_fields = ("x", "y", "marker", "requiredFlag", "requiredValue")
+    _require(previous["kind"] == "warp-frontier"
+             and all(previous[key] == landing[key] for key in trigger_fields),
+             "expected the matching stairway return frontier")
+    stairway["events"][return_index] = landing
+
+    for number, index in ((56, 1), (60, 22)):
+        symbol = f"map-{number}-warp-{index}"
+        source = f"Map{number}s6_WarpEvents[{index}]"
+        (obsolete,) = [p for p in world["programs"] if p["id"] == symbol]
+        _require(obsolete["source"] == source
+                 and obsolete["instructions"] == [compiler.native(symbol, source)],
+                 "expected a single native frontier for " + source)
+        world["programs"].remove(obsolete)
+        compiler.sources.add(f"disasm/data/maps/entries/map{number}/6-warp-events.asm")
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = relative_file(base, "world.zh-CN.json").read_bytes()
+    size = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, [], size,
+                           growth_budget=1024**2) | {"battle": 41, "map": 60}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "canonical", "output"):
@@ -212,11 +261,17 @@ if __name__ == "__main__":
     mode.add_argument("--base", type=Path, help="extend the Odd Eye outcome or Ancient Tower visit")
     mode.add_argument("--rom", type=Path, help="prepare standalone Battle41")
     mode.add_argument("--outcome", type=Path, help="extend the retained Battle41 world entry")
+    mode.add_argument("--stairway", type=Path, help="open the stairs from the Battle41 outcome")
     for name in ("library", "donor", "controlled-start", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     parser.add_argument("--world-entry", type=Path, help="admit standalone Battle41 into --base")
     args = parser.parse_args()
-    if args.outcome:
+    if args.stairway:
+        if any((args.library, args.donor, args.controlled_start, args.world_entry,
+                args.corpus, args.names)):
+            parser.error("--stairway takes only the upstream, canonical and output paths")
+        result = prepare_stairway(args)
+    elif args.outcome:
         if not (args.corpus and args.names) or any(
             (args.library, args.donor, args.controlled_start, args.world_entry)
         ):
