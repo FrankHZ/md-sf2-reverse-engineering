@@ -154,11 +154,12 @@ public sealed partial class GameRoot : Node
     {
         PumpDebugPort();
         ProcessOpening();
+        ProcessEndingCompletion();
         RefreshPartyName();
         if (_menuButton is not null)
         {
             _menuButton.Visible = _entry is null && _settings is null && _slots is null && _nameEntry is null && _systemMenu is null && _windowRecovery is null;
-            _menuButton.Disabled = _exploration?.PartyMenuOpen == true;
+            _menuButton.Disabled = _exploration?.PartyMenuOpen == true || _session?.Current.Story.Ending is not null;
         }
     }
 

@@ -18,7 +18,7 @@ public sealed partial class ExplorationSessionView
     internal bool CanAccelerate => _session is { } session && IsVisibleInTree() && CanProcess() && GetWindow().HasFocus() &&
         !MenuEntryPending && !PartyMenuOpen && !_handedOff && !_battleHandoffPending && PresentationFailure is null &&
         session.Current.StopReason is not (SessionStopReason.Unsupported or SessionStopReason.Faulted) &&
-        session.Current.Story is { EntrySkip: null, SegmentSkip: null } && !SessionPresentationOwner.IsBattle(session.Current) &&
+        session.Current.Story is { Ending: null, EntrySkip: null, SegmentSkip: null } && !SessionPresentationOwner.IsBattle(session.Current) &&
         !session.Current.CanWaitForText && !session.Current.CanWaitForChoice &&
         session.Current.Story.Wait is not (EndingCreditsWait or DialogueWait or W1TextWait or
             FieldSearchWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait or ChoiceWait { Work: null } or ChoiceWait { Work.Automatic: false }) &&
@@ -53,6 +53,7 @@ public sealed partial class ExplorationSessionView
         current.NeedsFieldWindowService || (current.Story.Wait switch
         {
             FieldSearchWait or SceneEndWait => false,
+            EndingServiceWait => current.Story.Ending!.Running,
             EndingCreditsWait credits => credits.Running,
             EndingKissWait kiss => kiss.Phase == EndingKissPhase.Running,
             ScenePaletteWait palette => !palette.LogicalDone,

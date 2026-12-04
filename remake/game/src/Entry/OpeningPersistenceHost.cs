@@ -94,6 +94,7 @@ public sealed partial class GameRoot
                 if (!System.IO.Path.IsPathRooted(relative) && parts[0] != ".." &&
                     (parts[0].Equals(space, StringComparison.OrdinalIgnoreCase) || parts.Length >= 2 &&
                         (parts[1].Equals("sf2-opening", StringComparison.OrdinalIgnoreCase) ||
+                         parts[1].Equals("sf2-completion", StringComparison.OrdinalIgnoreCase) ||
                          parts[1].Equals("sf2-preferences", StringComparison.OrdinalIgnoreCase))))
                     throw new ArgumentException();
             }

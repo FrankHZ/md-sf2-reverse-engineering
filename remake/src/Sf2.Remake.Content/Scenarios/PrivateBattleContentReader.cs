@@ -114,14 +114,21 @@ internal sealed class PrivateBattleContentReader(string placementPath, string sc
             return OpeningPartyInitialization.Initialize(deployment, ally.StartingLevel, ref seed);
         }).ToArray();
         var old = admitted.Start;
+        var palette = admitted.Definition.Exploration.Maps[old.Map].BasePalette!;
+        var display = new ExplorationDisplay(3, palette, palette, FullFadeVisibility.BaseRestored);
         ActorRef[] active = [new("ally-0")];
         var policy = old.Party.NewBattle!;
         if (controlledBoundary is not null)
         {
             var layout = admitted.Definition.Exploration.PartyFlags;
             Require(layout is not null, "party-layout", "world.partyFlags");
-            Require(old.EntryProgram is null && old.EntityPhases.Count == 0 && old.Display is null,
+            bool mapLoad = old.EntryProgram is null && old.Display is null;
+            bool farewell = old.EntryProgram is { Instruction: 0 } entry &&
+                old.Display is { Visibility: FullFadeVisibility.Black } black && black.Current.Black && black.Base == palette &&
+                admitted.Definition.Exploration.Programs[entry.Program].Instructions[0] is EndingInstruction { Operation: EndingOperation.EnterFarewell };
+            Require(old.EntityPhases.Count == 0 && (mapLoad || farewell),
                 "campaign-start-map-load", "start");
+            if (farewell) display = old.Display!;
             var lists = MapPartyMembership.Rebuild(old.Flags, layout!);
             active = lists.Active.Select(member => new ActorRef($"ally-{member}")).ToArray();
             Require(lists.Active.Contains(0) && active.Length <= layout!.Capacity &&
@@ -133,15 +140,12 @@ internal sealed class PrivateBattleContentReader(string placementPath, string sc
         }
         var party = new BattleStartInput(old.Party.Encounter, actors, seed, thinkingSeed, 0, policy,
             active, new([], new Dictionary<byte, byte>()));
-        var palette = admitted.Definition.Exploration.Maps[old.Map].BasePalette!;
-        // Source systeminit/gameintro restore period3; current colors start at the admitted map base.
-        var display = new ExplorationDisplay(3, palette, palette, FullFadeVisibility.BaseRestored);
         var product = Persistence.OpeningLoadoutBindings.Bind(admitted.Definition,
             controlledBoundary is null ? old.Map : new("map-3"));
         // witchMenuAction_New sets CURRENT_MAP and EGRESS_MAP to GAMESTART_MAP after
         // InitializeGameSettings and before its initial SaveGame/MainLoop entry.
         return new(product, new(old.Map, old.Player, old.Position, old.Facing, old.Speed, old.Flags,
-            party, display: display, textSettings: old.TextSettings, stepCounter: 0, egressMap: old.Map));
+            party, entryProgram: controlledBoundary is null ? null : old.EntryProgram, display: display, textSettings: old.TextSettings, stepCounter: 0, egressMap: old.Map));
     }
 
     // Restore admission uses only immutable source baselines; it never draws initial growth.

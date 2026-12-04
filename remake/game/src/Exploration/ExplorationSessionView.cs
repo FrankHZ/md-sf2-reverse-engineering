@@ -151,6 +151,7 @@ public sealed partial class ExplorationSessionView : Control
         GetViewport().SizeChanged -= RefreshViewport;
         GetWindow().FocusExited -= SuspendPhysicalClock;
         VisibilityChanged -= SuspendClock;
+        DetachEnding(); _endingWhite = _endingRemoval = null;
         _creditsView?.Reset();
         _kissView?.Reset();
         _presentation?.Dispose();
@@ -218,6 +219,7 @@ public sealed partial class ExplorationSessionView : Control
         _releaseBattle = releaseBattle;
         _battleMounted = releaseBattle is not null;
         _suspendEntryBattle = suspendEntryBattle;
+        DetachEnding(); _endingWhite = _endingRemoval = null;
         _creditsView?.Reset();
         _kissView?.Reset();
         _presentation = new(this, session.Definition.Exploration!, input.Settings, () =>
@@ -257,7 +259,7 @@ public sealed partial class ExplorationSessionView : Control
         }
         if (_partyStatus.Open)
         { _partyStatus.Present(_session, _input); PresentFieldMenu(); _tickTime = 0; return; }
-        PresentFieldMenu();
+        if (!EndingOwnsView) PresentFieldMenu();
         if (_fieldMenuActive) { _tickTime = 0; return; }
         if (FinishEntryHandoff()) return;
         if (_handedOff || _session.Current.StopReason is SessionStopReason.Unsupported or SessionStopReason.Faulted) return;
@@ -287,6 +289,7 @@ public sealed partial class ExplorationSessionView : Control
                 if (_authoredDraws.TryGetValue(entity.Slot, out var draw) && draw.Request == entity.SpriteRequest &&
                     draw.Sprite == entity.Sprite && draw.Size == entity.RenderSize)
                     Send(new EntitySpriteReady(entity.Slot, entity.SpriteRequest));
+        if (UpdateEnding()) return;
         if (_creditsView?.Update(_session.Current, _session.Definition.Exploration!.Visuals) is { } creditsReceipt)
         {
             Send(creditsReceipt);
@@ -299,7 +302,7 @@ public sealed partial class ExplorationSessionView : Control
             _tickTime = 0;
             return;
         }
-        if (_presentation is { } presentation)
+        if (!EndingOwnsView && _presentation is { } presentation)
         {
             var beforePresentation = _session.Current.Story.Wait?.Token;
             foreach (var completion in presentation.Update(gameplayDelta, _session.Current))
@@ -372,6 +375,7 @@ public sealed partial class ExplorationSessionView : Control
         bool direction = action is GameAction.Up or GameAction.Right or GameAction.Down or GameAction.Left;
         if (!direction) _movementHold.Clear(_input);
         if (action != GameAction.Wait) CancelFieldWait();
+        if (EndingOwnsView && action is not (GameAction.Confirm or GameAction.Wait)) return false;
         if (_handedOff || !IsVisibleInTree() || _session is null || SessionPresentationOwner.IsBattle(_session.Current) || PresentationFailure is not null) return false;
         var current = _session.Current;
         if (current.Story.Wait is EndingCreditsWait || BlocksDialogueSkipInput) return false;
@@ -500,10 +504,14 @@ public sealed partial class ExplorationSessionView : Control
 
     private void SpeakRevealedCharacters(int before, int after)
     {
-        if (_session?.Current is not { Exploration: { } world, Story.TextWindow: OpenTextWindow { Speaker: { } speaker } } ||
+        if (_session?.Current is not { Story.TextWindow: OpenTextWindow } current) return;
+        int speech;
+        if (current.Story.Ending?.Speech is { } endingSpeech) speech = endingSpeech;
+        else if (current is not { Exploration: { } world, Story.TextWindow: OpenTextWindow { Speaker: { } speaker } } ||
             !world.TryResolveEntity(speaker, out var entity) || entity.Sprite is not { } sprite ||
             _session.Definition.Exploration!.Visuals is not { } visuals ||
             !visuals.Sprites.TryGetValue(sprite, out var visual)) return;
+        else speech = visual.Speech;
         // Source HandleDialogueTypewriting alternates non-space speech and resets at spaces.
         // Modern instant/reveal-all input deliberately skips incremental typewriting sounds.
         foreach (var character in _dialogue.Text.EnumerateRunes().Where(value => value.Value is not ('\r' or '\n'))
@@ -511,7 +519,7 @@ public sealed partial class ExplorationSessionView : Control
         {
             if (System.Text.Rune.IsWhiteSpace(character)) { _speechSoundToggle = false; continue; }
             _speechSoundToggle = !_speechSoundToggle;
-            if (_speechSoundToggle) _audio?.PlayEffect(visual.Speech);
+            if (_speechSoundToggle) _audio?.PlayEffect(speech);
         }
     }
 
@@ -524,7 +532,7 @@ public sealed partial class ExplorationSessionView : Control
         var submitted = _session.Submit(new(current.SessionId, revision ?? current.Revision, null, command));
         if (recoverable && submitted.Failure is not null && ReferenceEquals(current, submitted.Snapshot)) return submitted;
         _result = submitted;
-        _presentation?.ObserveTransition(current, submitted);
+        if (!EndingOwnsView) _presentation?.ObserveTransition(current, submitted);
         ObserveDialogueSkipEnd(current, submitted.Snapshot);
         bool loadedMap = submitted.Observations.Any(row => row.Kind == "map-transferred" || row.Kind == "program-instruction" && row.Detail == "LoadSceneMap");
         if (loadedMap || current.Exploration?.Map != submitted.Snapshot.Exploration?.Map)
@@ -586,7 +594,7 @@ public sealed partial class ExplorationSessionView : Control
         InvalidateMenuPointers();
         // Size signals still arrive while a menu owns the clock. Reframe before
         // arranging overlays and drawing, without servicing the paused session.
-        if (!_handedOff && !_battleHandoffPending && !_battleMounted &&
+        if (!EndingOwnsView && !_handedOff && !_battleHandoffPending && !_battleMounted &&
             WorldViewport.ViewportSize != GetViewportRect().Size)
             _presentation?.UpdateCamera(0, _session.Current, reframe: true);
         Present(layoutOnly: true);
@@ -595,6 +603,7 @@ public sealed partial class ExplorationSessionView : Control
     private void Present(bool layoutOnly = false)
     {
         if (_session is null) return;
+        if (EndingOwnsView) { PresentEnding(); return; }
         RefreshChoicePointer();
         if (!layoutOnly && _battleMounted && _session.Current.Story.IsBattleEntryScene)
         { _suspendEntryBattle?.Invoke(); _battleMounted = false; }
@@ -618,6 +627,7 @@ public sealed partial class ExplorationSessionView : Control
 
     public override void _Draw()
     {
+        if (EndingOwnsView) { DrawRect(new(Vector2.Zero, Size), Colors.Black); return; }
         if (_lastWorld is not { } world) return;
         _presentation?.ObserveResources(HasConnections(ResourceDrawSignal) && ObservationCapture.Find(this)?.IsAccepting() != false);
         _presentation?.ObserveCamera(_legacyCamera || HasConnections(ResourceDrawSignal) || HasConnections(FactsSignal));

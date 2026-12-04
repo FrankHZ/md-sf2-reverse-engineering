@@ -64,11 +64,14 @@ internal static class ExplorationProgramLinker
             bool stopsInCallee = last is CallProgram callAtBoundary &&
                 definition.Programs.TryGetValue(callAtBoundary.Target.Program, out var targetProgram) &&
                 callAtBoundary.Target.Instruction == 0 && targetProgram.Instructions[0] is UnsupportedInstruction;
-            Require(last is EndProgram or EndScene or ReturnProgram or JumpProgram or UnsupportedInstruction || stopsInCallee,
+            Require(last is RequestBonusBattle or EndProgram or EndScene or ReturnProgram or JumpProgram or UnsupportedInstruction || stopsInCallee,
                 "unresolved-program-fallthrough", "program.instructions");
             foreach (var instruction in program.Instructions)
                 switch (instruction)
                 {
+                    case EndingInstruction or RequestBonusBattle:
+                        Require(definition.Visuals?.EndingWitch is not null, "missing-ending-witch", "presentation.endingWitch");
+                        break;
                     case PlayEndingCredits:
                         Require(definition.Visuals?.EndingCredits is not null, "missing-ending-credits", "presentation.endingCredits");
                         break;

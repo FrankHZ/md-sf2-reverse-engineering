@@ -593,6 +593,11 @@ internal static class ProgramRunner
                         cursor.Instruction > 0 && program.Instructions[cursor.Instruction - 1] is ReturnBattleMap &&
                         story.Display is { } returnedDisplay && returnedDisplay.Base == returnedDisplay.Current:
                         break;
+                    case EndingInstruction operation:
+                        story = EndingWitchRunner.Begin(current, operation.Operation, token, definition.Exploration!.Visuals!.EndingWitch!);
+                        break;
+                    case RequestBonusBattle bonus:
+                        return Finish(EndingWitchRunner.RequestBonus(current, bonus, token, observations));
                     case PlayEndingCredits:
                         story = EndingCreditsRunner.Begin(current.Story, token); break;
                     case PlayEndingKiss:
@@ -917,6 +922,7 @@ internal static class ProgramRunner
         observations.Add(new(sequence, revision, kind, Detail: detail, Program: program));
         var reason = story.Wait switch
         {
+            EndingServiceWait when story.Ending is { Running: false } => SessionStopReason.PresentationWait,
             EndingCreditsWait { Running: false } => SessionStopReason.PresentationWait,
             EndingKissWait { Phase: not EndingKissPhase.Running } => SessionStopReason.PresentationWait,
             SceneEndWait or ScenePaletteWait { LogicalDone: true } or FullFadeWait { LogicalDone: true } or FieldTextWait { LogicalDone: true } or NodWait { LogicalDone: true } or MusicWait { LogicalDone: true } => SessionStopReason.PresentationWait,

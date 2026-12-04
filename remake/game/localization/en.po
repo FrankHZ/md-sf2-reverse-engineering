@@ -4064,3 +4064,24 @@ msgstr "Next: Speak with the residents sheltering here."
 
 msgid "guidance.moun-services-boundary"
 msgstr "You can visit the shops and priest, explore Moun, or return to the eastern road. The western route remains closed in this chapter."
+
+msgid "completion.missing"
+msgstr "The completion record is absent. Retry to create it."
+
+msgid "completion.writefailed"
+msgstr "The completion record could not be written."
+
+msgid "completion.invalid"
+msgstr "The completion record has an invalid format."
+
+msgid "completion.unavailable"
+msgstr "The completion record could not be read."
+
+msgid "completion.uncertain"
+msgstr "Publication is uncertain. Inspect the completion record."
+
+msgid "completion.nodestination"
+msgstr "This explicit-file session has no completion profile."
+
+msgid "ending.bonus-frontier"
+msgstr "The bonus battle is unavailable."

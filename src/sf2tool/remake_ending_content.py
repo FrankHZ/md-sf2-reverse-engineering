@@ -270,6 +270,7 @@ if __name__ == "__main__":
     from sf2tool.remake_ending_credits import prepare_credits
     from sf2tool.remake_ending_finale import prepare_finale
     from sf2tool.remake_ending_kiss import prepare_kiss
+    from sf2tool.remake_ending_witch import prepare_witch
 
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
@@ -285,11 +286,13 @@ if __name__ == "__main__":
                        help="extend the retained picture through credits and return")
     modes.add_argument("--finale", dest="produce", action="store_const", const=prepare_finale,
                        help="extend the returned credits through the castle finale")
+    modes.add_argument("--witch", dest="produce", action="store_const", const=prepare_witch,
+                       help="extend the castle farewell through the bonus battle request")
     parser.add_argument("--rom", type=Path, help="registered USA retail ROM for the ending visuals")
     parser.set_defaults(produce=prepare)
     for name in ("base", "upstream", "library", "canonical", "corpus", "names", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
-    if args.produce in (prepare_kiss, prepare_credits) and not args.rom:
+    if args.produce in (prepare_kiss, prepare_credits, prepare_witch) and not args.rom:
         parser.error("the selected ending service requires --rom")
     print(json.dumps(args.produce(args), indent=2))

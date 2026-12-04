@@ -33,12 +33,7 @@ internal static class ExplorationTextRunner
     {
         if (story.TextSettings is null) return story;
         var view = story.LogicalView is { } currentView ? ExplorationViewRunner.Tick(world, currentView, story.TextSettings) : null;
-        var window = story.LogicalText;
-        if (window is { Open: true })
-        {
-            bool moving = window.AnimationCounter < window.AnimationLength;
-            window = window with { Moving = moving, AnimationCounter = moving ? window.AnimationCounter + 1 : window.AnimationCounter };
-        }
+        var window = ServiceWindow(story.LogicalText);
         story = ExplorationChoiceRunner.Windows(story.Copy(story.Cursor, story.Wait, logicalText: window, logicalView: view));
         story = ExplorationPortraitRunner.Windows(story);
         bool present = window is { Open: true } || story.PortraitWindow is OpenPortraitWindow { Work: not null } ||
@@ -54,6 +49,16 @@ internal static class ExplorationTextRunner
         story = ExplorationChoiceRunner.FixPosition(story);
         story = ExplorationPortraitRunner.FixPosition(story);
         return story.Copy(story.Cursor, story.Wait, windowFixPending: false);
+    }
+
+    internal static LogicalTextWindow? ServiceWindow(LogicalTextWindow? window)
+    {
+        if (window is { Open: true })
+        {
+            bool moving = window.AnimationCounter < window.AnimationLength;
+            window = window with { Moving = moving, AnimationCounter = moving ? window.AnimationCounter + 1 : window.AnimationCounter };
+        }
+        return window;
     }
 
     internal static bool WindowsMoving(StoryState story) => story.LogicalText is { Open: true, Moving: true } ||
@@ -88,6 +93,8 @@ internal static class ExplorationTextRunner
 
     internal static void ValidateContext(SessionSnapshot current)
     {
+        if (current.Story is { Ending.Mounted: true, Continuation: ProgramContinuation.Ending,
+            TextSettings: not null, LogicalText: not null, PortraitWindow: ClosedPortraitWindow }) return;
         if (current.Story is not { TextSettings: not null, LogicalText: not null, LogicalView: not null } ||
             !(current.Story is { Continuation: ProgramContinuation.FieldInput, EnteringBattle: null } ||
                 MapInitialization(current.Story) || BeforeBattle(current.Story) || BattleReturn(current.Story)) ||
@@ -106,7 +113,7 @@ internal static class ExplorationTextRunner
         // Raw DisplayText and explicit source FF lookup-skip can have no speaker. A failed event lookup or
         // an explicitly supplied invalid speaker must still fail ordinary validation.
         bool speakerless = !text.UseEventSpeaker && text.Speaker is null &&
-            (text.Narration || !text.WaitForAcknowledgement || text.SpeakerFlags == 255);
+            (current.Story.Ending is { Mounted: true } || text.Narration || !text.WaitForAcknowledgement || text.SpeakerFlags == 255);
         if (!speakerless && (speaker is not { } actor || !current.Exploration!.TryResolveEntity(actor, out var entity) || entity.Sprite is not { } sprite ||
             definition.Visuals is not { } visuals || !visuals.Sprites.TryGetValue(sprite, out var visual) ||
             visual.Portrait is not null && current.Story.PortraitWindow is not OpenPortraitWindow { Work: not null }))
