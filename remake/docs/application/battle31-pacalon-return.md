@@ -37,11 +37,12 @@ general AI, player-slot or maintenance changes belong to this slice.
 
 [Issue #2595](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2595) follows the
 [Battle29 publication mechanism](battle29-mitula-exterior.md#formal-selected-pair). The
-[tracked selection](../content/metadata/selection.json) pairs `media/gameplay/battle31-v1` with
+accepted Battle31 revision paired `media/gameplay/battle31-v1` with
 `media/display-catalog/campaign-zh-cn-battle31-v1`; opening `hd-v1` and entry `witch-v1` retain
-their existing versions. The prepared canonical pair is a publication candidate until main-gate
-independently accepts and merges the selection change. Preparation does not switch accepted
-`main`, an already running host, a pinned launcher or an installed Windows package.
+their existing versions. This section records that revision's selection, original save readback
+and earlier Battle29 rollback. The [ending publication](campaign-ending-publication.md) owns
+the successor selector, its Battle31 rollback and the cross-pair save check. Main-gate merge
+activates the successor for consumers of the tracked selection.
 
 The pair includes the accepted rain-return/Skreech, Battle30/Mitula/optional Taya and
 Battle31/Frayja implementations (#2579, #2585 and #2587). Their conditional populations, offers,
