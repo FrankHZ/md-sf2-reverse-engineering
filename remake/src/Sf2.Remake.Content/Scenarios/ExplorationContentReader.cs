@@ -574,6 +574,14 @@ internal static class ExplorationContentReader
                 Object(row, opcode, "op", "flag", "whenSet", "target");
                 return new BranchFlag(Number(row, "flag", 0, 65535), Boolean(row, "whenSet"), RequiredLocation(row.GetProperty("target")));
             case "set-flag": Object(row, opcode, "op", "flag", "value"); return new WriteFlag(Number(row, "flag", 0, 65535), Boolean(row, "value"));
+            case "activate-entity-updates":
+                Object(row, opcode, "op"); return new ActivateEntityUpdates();
+            case "wait-physical-motion":
+                Object(row, opcode, "op", "slot"); return new WaitForPhysicalMotion(Number(row, "slot", 0, 62));
+            case "branch-physical-facing":
+                Object(row, opcode, "op", "slot", "facing", "whenEqual", "target");
+                return new BranchPhysicalFacing(Number(row, "slot", 0, 62), (byte)Number(row, "facing", 0, 3),
+                    Boolean(row, "whenEqual"), RequiredLocation(row.GetProperty("target")));
             case "branch-interaction-facing":
                 Object(row, opcode, "op", "facing", "whenEqual", "target");
                 return new BranchInteractionFacing((byte)Number(row, "facing", 0, 3), Boolean(row, "whenEqual"), RequiredLocation(row.GetProperty("target")));
@@ -910,6 +918,7 @@ internal static class ExplorationContentReader
                     case BranchAlive branch: Target(branch.Target); break;
                     case BranchFlag branch: Target(branch.Target); break;
                     case BranchInteractionFacing branch: Target(branch.Target); break;
+                    case BranchPhysicalFacing branch: Target(branch.Target); break;
                     case ChooseYesNo choice: Target(choice.NoTarget); break;
                     case BranchEntityCoordinates branch: Target(branch.Target); break;
                     case CallProgram call: Target(call.Target); break;

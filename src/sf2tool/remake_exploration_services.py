@@ -9,6 +9,35 @@ from sf2tool.h2.battle_global_data import _arguments, _tokens
 from sf2tool.remake_exploration_scene import sound_operation
 
 
+def labyrinth_zone(compiler, relative, symbol, rows):
+    if (relative, symbol) != (
+        "disasm/data/maps/entries/map28/mapsetups/s3_zoneevents.asm", "Map28_DefaultZoneEvent"
+    ):
+        return None
+    prefix = [
+        ("trap", "#VINT_FUNCTIONS"), ("dc.w", "VINTS_ACTIVATE"), ("dc.l", "VInt_UpdateEntities"),
+        ("clr.w", "d0"), ("jsr", "WaitForEntityToStopMoving"),
+        ("tst.b", "((ENTITY_FACING-$1000000)).w"), ("bne.s", "byte_5F38E"),
+    ]
+    def operations(body):
+        return [(r["opcode"], r["operandText"]) for r in body]
+
+    if operations(rows) != [
+        *prefix, ("script", "cs_5F3A2"), ("bra.s", "return_5F394")
+    ] or operations(compiler.source_operations(relative, "byte_5F38E")) != [
+        ("script", "cs_5F3C4")
+    ] or operations(compiler.source_operations(relative, "return_5F394")) != [("rts", "")]:
+        raise ValueError("unexpected labyrinth physical-slot callback")
+    target = compiler.compile(rows[len(prefix) - 1]["operandText"])
+    # The existing script, bra and fallthrough lowering retains both scene calls and the rts.
+    return [
+        {"op": "activate-entity-updates"},
+        {"op": "wait-physical-motion", "slot": 0},
+        {"op": "branch-physical-facing", "slot": 0, "facing": 0, "whenEqual": False,
+         "target": {"program": target.lower().replace("_", "-"), "instruction": 0}},
+    ], len(prefix)
+
+
 def shop_service(compiler: Any, index: int) -> dict[str, Any]:
     """Resolve the selected ordinary inventory in source order."""
     path = "disasm/data/stats/items/shopinventories.asm"

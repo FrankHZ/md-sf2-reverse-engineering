@@ -4,7 +4,8 @@ using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Runtime.Exploration;
 
-public sealed record PhysicalEntityWait(WaitToken Token, int Slot) : ProgramWait(Token);
+public sealed record PhysicalEntityWait(WaitToken Token, int Slot,
+    EntityWaitCompletion Completion = EntityWaitCompletion.ScriptIdle) : ProgramWait(Token);
 
 internal static class CaravanRuntime
 {

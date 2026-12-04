@@ -55,6 +55,7 @@ internal static class MapTransfer
                     case TryAddPartyItem add: Check(add.FullTarget); break;
                     case BranchFlag branch: Check(branch.Target); break;
                     case BranchInteractionFacing branch: Check(branch.Target); break;
+                    case BranchPhysicalFacing branch: Check(branch.Target); break;
                     case BranchEntityCoordinates branch: Check(branch.Target); break;
                 }
         }

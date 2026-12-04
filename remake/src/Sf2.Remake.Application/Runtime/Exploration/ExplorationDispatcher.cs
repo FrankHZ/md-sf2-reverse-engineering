@@ -480,17 +480,11 @@ internal static class ExplorationDispatcher
                         else if (story.Wait is TickWait timer)
                             story = timer.Remaining <= 1 ? FinishWait(story) : story.Copy(story.Cursor, timer with { Remaining = timer.Remaining - 1 });
                         else if (story.Wait is PhysicalEntityWait physical && active is ActiveExploration physicalWorld &&
-                            CaravanRuntime.Physical(physicalWorld.World, physical.Slot).IsScriptIdle)
+                            Completed(CaravanRuntime.Physical(physicalWorld.World, physical.Slot), physical.Completion))
                             story = FinishWait(story);
                         else if (story.Wait is EntityWait entityWait && active is ActiveExploration explored &&
                             explored.World.TryResolveEntity(entityWait.Entity, out var awaitedEntity) &&
-                            (entityWait.Completion switch
-                            {
-                                EntityWaitCompletion.ScriptIdle => awaitedEntity.IsScriptIdle,
-                                // WaitForEntityToStopMoving compares X/Y with XDEST/YDEST.
-                                EntityWaitCompletion.MotionStopped => !awaitedEntity.Motion.IsMoving,
-                                _ => !awaitedEntity.Busy,
-                            }))
+                            Completed(awaitedEntity, entityWait.Completion))
                         {
                             releasedEntityWait = new(entityWait.Token, entityWait.Entity, entityWait.Completion,
                                 awaitedEntity.IsScriptIdle, awaitedEntity.Busy, awaitedEntity.Motion.IsMoving,
@@ -542,7 +536,14 @@ internal static class ExplorationDispatcher
         if (preview.Outcome.Event is { Kind: ExplorationEventKind.Warp } warp)
         {
             if (warp.Unavailable is { } unavailable)
+            {
+                // OpenDoor precedes the warp lookup. Keep its working-layout copy even
+                // when the new marker leads to a frontier and travel stops on this side.
+                if (preview.Outcome.DoorOpened)
+                    current = ProgramRunner.Commit(current, new ActiveExploration(world.WithLayout(preview.World.Layout)),
+                        current.Story, observations, "door-opened");
                 return FieldSearch.Feedback(current, new(FieldSearchKind.Unavailable, [], Message: unavailable), prior: observations);
+            }
             if (warp.LoadMode == MapLoadMode.Rebuild && warp.DestinationMap is { } target &&
                 definition.Exploration!.Maps[target].Battles.Any(candidate => candidate.Unavailable) &&
                 BattleEntry.First(definition, current.Story, definition.Exploration.Maps[target], rules,
@@ -665,6 +666,13 @@ internal static class ExplorationDispatcher
             simulationTick: checked(current.Story.SimulationTick + 1)), observations, "text-w1-wait");
         return ProgramRunner.Commit(current, current.Active, current.Story, observations, "text-w1-input", accepting ? "accept" : "none");
     }
+
+    private static bool Completed(ExplorationEntity entity, EntityWaitCompletion completion) => completion switch
+    {
+        EntityWaitCompletion.ScriptIdle => entity.IsScriptIdle,
+        EntityWaitCompletion.MotionStopped => !entity.Motion.IsMoving,
+        _ => !entity.Busy,
+    };
 
     private static StoryState FinishWait(StoryState story)
     {

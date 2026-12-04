@@ -19,6 +19,7 @@ from sf2tool.remake_battle34_content import (
     extend_catalog,
     fresh_output,
     include_approach_programs,
+    mount_field_maps,
     prepare_battlefield,
     write_candidate,
 )
@@ -260,6 +261,49 @@ def prepare_force_sword(args):
                            growth_budget=2 * 1024**2) | {"battle": 39}
 
 
+def prepare_labyrinth(args):
+    base = args.labyrinth.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    world = package["world"]
+    maps = {row["id"]: row for row in world["maps"]}
+    head = maps["map-41"]
+    _require(all(package["provenance"][k] == v for k, v in pin.items())
+             and "map-28" not in maps and any(e["kind"] == "use-item" for e in head["events"])
+             and package["encounters"][-1]["placement"] == "inputs/battle39/placement.json",
+             "expected the retained Force Sword route")
+
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[28, 41], eventMaps=[28], searchMaps=[28], itemEventMaps=[],
+                     battles=[], unavailablePrograms=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [28])
+    labyrinth, exterior = compile_maps(compiler, canonical, selection, {}, only_maps=[28, 41])
+    (entrance,) = [e for e in exterior["events"] if e.get("map") == "map-28"]
+    frontier = "map-41-warp-4"
+    (index,) = [i for i, e in enumerate(head["events"])
+                if e.get("program", {}).get("program") == frontier]
+    prior = head["events"][index]
+    _require(prior["kind"] == "warp-frontier" and all(prior[key] == entrance[key] for key in
+             ("x", "y", "marker", "requiredFlag", "requiredValue")), "expected the Map41 exit")
+    head["events"][index] = entrance
+    (obsolete,) = [p for p in world["programs"] if p["id"] == frontier]
+    _require(obsolete["instructions"] == [compiler.native(frontier, obsolete["source"])],
+             "expected the unmounted labyrinth entrance")
+    world["programs"].remove(obsolete)
+    programs = include_approach_programs(compiler, world, [labyrinth], {"map-28-warp-0"})
+    world["maps"].append(labyrinth)
+    mount_field_maps(args.library, canonical, world, [labyrinth], pin)
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = relative_file(base, "world.zh-CN.json").read_bytes()
+    previous = copy_candidate(base, output)
+    return write_candidate(output, package, catalog, programs, previous,
+                           growth_budget=2 * 1024**2) | {"battle": 39}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "canonical", "output"):
@@ -269,12 +313,17 @@ if __name__ == "__main__":
     mode.add_argument("--world-entry", type=Path, help="mount the retained standalone encounter")
     mode.add_argument("--outcome", type=Path, help="extend the retained world-entry candidate")
     mode.add_argument("--force-sword", type=Path, help="extend the retained Battle39 outcome")
+    mode.add_argument("--labyrinth", type=Path, help="mount Map28 on the Force Sword route")
     for name in ("donor", "controlled-start", "base", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     standalone_inputs = (args.donor, args.controlled_start)
     entry_inputs = (args.base, args.corpus, args.names)
-    if args.world_entry:
+    if args.labyrinth:
+        if any((*standalone_inputs, *entry_inputs)):
+            parser.error("--labyrinth needs only its predecessor and the shared required options")
+        result = prepare_labyrinth(args)
+    elif args.world_entry:
         if not all(entry_inputs) or any(standalone_inputs):
             parser.error("--world-entry requires --base, --corpus and --names")
         result = prepare_entry(args)

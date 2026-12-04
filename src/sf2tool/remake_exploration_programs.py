@@ -195,6 +195,9 @@ class OriginalPrograms:
         self.programs[symbol]["entitiesRunning"] = not any(
             row["opcode"] in ("chkFlg", "txt", "script", "rts") for row in rows
         )
+        if prefix := services.labyrinth_zone(self, relative, symbol, rows):
+            instructions, index = prefix
+            result.extend(instructions)
         while index < len(rows):
             row = rows[index]
             op, args = row["opcode"], _tokens(row["operandText"])

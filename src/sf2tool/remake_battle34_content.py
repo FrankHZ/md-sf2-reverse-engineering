@@ -324,8 +324,9 @@ def mount_field_maps(library, canonical, world, maps, pin):
         palette = prepared["palettes"][str(row["palette"])]
         map_row["basePalette"] = dict(color2=palette[2], color3=palette[3])
         music = [area["defaultMusic"] for area in row["areas"]]
-        _require(music == {37: [35], 45: [33, 33], 53: [33], 55: [34], 59: [36], 75: [1]}[number],
-                 "Nazca source music profile")
+        _require(music == {
+            28: [34], 37: [35], 45: [33, 33], 53: [33], 55: [34], 59: [36], 75: [1],
+        }[number], "Nazca source music profile")
         visual = dict(map=map_row["id"], music=[dict(field=cue, battle=cue) for cue in music],
                       atlas=installed_png(directory, row["atlas"]), scale=1, blocks=blocks)
         if number == 55:
