@@ -197,6 +197,32 @@ source/private admission, staged writes/cost, mixed lifecycle and queue boundari
 through ordinary inputs in English/Chinese. Private binding, original natural timing/reach and
 full Battle07 story connection remain separate; Sarah’s SLOW 1/2 and Karna’s BOOST 1 use the ordinary Magic command and ordered per-target stat changes. MUDDLE and additional buff ranks remain outside this boundary. [SLOW and BOOST rules](support-spell-status-design.md)
 
+## Devil Griffin's learned FLAME 3
+
+**Confirmed** in pinned SF2DISASM. Species 54 has enhanced spell power and learns FLAME 3
+(spell 17, packed byte 145). Rank 3 costs 0 MP, has power 34, and hits one opponent at
+range 1. Its FIRE element selects fire resistance. Its `TYPE_ATTACK` properties allow the
+breath under silence. In `castspell.asm`, `spellEffect_FlameBreath` takes the common damage
+path with a 1-in-16 critical roll.
+[Enemy definition](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/enemies/enemydefs.asm) ·
+[Spell rows](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/spells/spelldefs.asm) ·
+[Elements](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/spells/spellelements.asm) ·
+[Damage branch](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/castspell.asm)
+
+**Confirmed** in two managed `enemy-spells` sessions. The authored reader supplies the yard
+and its ordinary enemy orders. Content binds the three FLAME rows before session start.
+After the player chooses Stay, the AI moves into range and chooses the learned rank 3.
+Enhanced power raises 34 to 42. With the same controlled rolls, the unresisted hit deals
+35 damage. With silence on the caster and major fire resistance on the target, it deals 18.
+Both casts keep the caster at zero MP, deliver the breath and damage messages, and return
+control for the player's next Confirm. The controlled yard covers the spell mechanism.
+Its private Battle42 caller and native audiovisual playback remain **Unknown**.
+[Engine cases](../../tests/Sf2.Remake.Engine.Tests/EnemyFlameThreeTests.cs) ·
+[Learned breath presentation](../godot/spell-presentation.md#learned-enemy-flame-breath)
+
+To reproduce from `remake/` with the [locked SDK](../development-and-verification.md#locked-net-workflow),
+run `& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --filter FullyQualifiedName~EnemyFlameThreeTests`.
+
 ## Chaos Dragon's SNOW 2
 
 **Confirmed** in SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`. Under

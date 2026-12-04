@@ -46,6 +46,7 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             ("snow", 1, AttackSpellElement.Ice) when MpCost == 0 && Power == 20 => (1, 0),
             ("snow", 2, AttackSpellElement.Ice) when MpCost == 0 && Power == 28 => (1, 0),
             ("flame", 1 or 2, AttackSpellElement.Fire) when MpCost == 0 => (1, 0),
+            ("flame", 3, AttackSpellElement.Fire) when MpCost == 0 && Power == 34 => (1, 0),
             ("aqua", 1 or 2, AttackSpellElement.Ice) when MpCost == 0 => (3, 0),
             ("blaze", >= 1 and <= 3, AttackSpellElement.Fire) => (2, 1),
             ("blaze", 4, AttackSpellElement.Fire) => (2, 0),

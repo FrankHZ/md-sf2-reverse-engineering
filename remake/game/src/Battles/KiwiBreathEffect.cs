@@ -4,7 +4,7 @@ namespace Sf2.Remake.GodotAdapter.Battles;
 
 // Learned FLAME and Kiwi's converted Attack share particles and the finite scene clock.
 internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool casterOnRight, bool targetIsAlly,
-    bool reducedFlash, int variation, int? enemySprite)
+    bool reducedFlash, int variation, int? enemySprite, bool isMonsterBreath)
 {
     internal static readonly string[] Resources = Enumerable.Range(0, 6).Select(i => $"kiwi-flame/frame-{i}").ToArray();
     internal double Duration => (323.0 + 2 * variation) / 60;
@@ -14,7 +14,7 @@ internal sealed class KiwiBreathEffect(Func<int, BattleSceneRaster> frames, bool
     {
         if (age < 0 || age >= Duration) yield break;
         int clock = (int)(age * 60);
-        bool enemyBreath = !casterOnRight && variation is 1 or 2;
+        bool enemyBreath = !casterOnRight && !isMonsterBreath;
         // graphic_FlameBreathParticle selects the mirrored mouth by battle sprite.
         // Coordinates below are relative to the VDP origin (128, 128).
         Vector2 origin = enemyBreath ? enemySprite switch
