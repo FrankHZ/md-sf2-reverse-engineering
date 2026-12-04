@@ -113,18 +113,31 @@ owns the tower start and turn. Capture with `GameSession.CaptureBattleSave` or
 Decode with `OpeningSaveJson.ReadRecord`, restore with `SaveRecordRestore.Restore` and
 `RuleCompositions.Sf2()`, and recapture using the same slot, sequence and timestamp.
 
-The retained review directory holds the direct consumer, its two inputs per run (role bindings
-and explicit save directory), unchanged records and Job logs. Run these from the worktree
-to repeat the checks on the issued records. The runner uses the locked SDK selection and a
-serial 2 GiB Job. Each label names a fresh log.
+Main-gate retains the issued records, role bindings and matching reader binary and source
+as a compatibility bundle for future releases. The remaining worker scratch is released
+after independent acceptance. Set `$reviewBundle` to the absolute directory supplied by
+main-gate. From the current checkout root, run the following block inside the operator's
+existing 2 GiB Windows Job so its child processes inherit the limit. The three reader
+processes run in sequence. Both restore runs open the same retained records.
 
 ```powershell
-. ./local/issue2766-campaign-ending-publication/env.ps1
-$reader = Join-Path $task 'artifacts/bin/Reader/release/Sf2.Remake.Engine.Tests.dll'
-& $python "$task/pair.py" audit
-& $python "$task/sdk.py" review-old $reader restore "$task/battle31-bindings.json" "$task/records"
-& $python "$task/sdk.py" review-ending $reader restore "$task/ending-bindings.json" "$task/records"
-& $python "$task/sdk.py" review-turn $reader late "$task/ending-bindings.json" "$task/records"
+. ./local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+if (-not [IO.Path]::IsPathFullyQualified($env:DOTNET_BIN) -or
+    -not [IO.Path]::IsPathFullyQualified($env:DOTNET_CLI_HOME)) {
+    throw 'Select the absolute SDK executable and shared CLI home in the checkout configuration.'
+}
+$reader = Join-Path $reviewBundle 'binary/Sf2.Remake.Engine.Tests.dll'
+$records = Join-Path $reviewBundle 'records'
+$battle31 = Join-Path $reviewBundle 'battle31-bindings.json'
+$ending = Join-Path $reviewBundle 'ending-bindings.json'
+
+& $env:DOTNET_BIN $reader restore $battle31 $records
+if ($LASTEXITCODE) { throw 'Battle31 baseline restore failed.' }
+& $env:DOTNET_BIN $reader restore $ending $records
+if ($LASTEXITCODE) { throw 'Ending-pair restore failed.' }
+& $env:DOTNET_BIN $reader late $ending $records
+if ($LASTEXITCODE) { throw 'Battle41 next input failed.' }
 ```
 
 The console consumer references Release Domain, Application and Content and compiles the tracked
