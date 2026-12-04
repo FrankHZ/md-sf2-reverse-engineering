@@ -542,7 +542,9 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 reaction.HpBefore == target.Hp && reaction.MpBefore == target.Mp && reaction.MpAfter == target.Mp &&
                 reaction.StatusWrite == target.Status && !reaction.HasPhysicalAilment);
             bool blocked = ineffective && taros!.IsTaros(target);
-            int drawCount = spell.IsInstantDeath || blocked || BurstRock.IsRock(target) ? 1 : 3;
+            int criticalDraws = spell.CriticalRange == 0 ? 0 : 1;
+            int varianceDraws = blocked || BurstRock.IsRock(target) ? 0 : 2;
+            int drawCount = spell.IsInstantDeath ? 1 : criticalDraws + varianceDraws;
             var draws = ConstructionEffects.Skip(cursor).Take(drawCount).ToArray();
             Require(draws.Length == drawCount && draws.All(e => e.Actor == actor && e.Target == target.Actor));
             if (spell.IsInstantDeath)
@@ -558,12 +560,14 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 Require(reaction.Kind == (blocked ? BattleReactionKind.Ineffective : BattleReactionKind.Damage) &&
                     (blocked ? reaction.Amount == 0 && !reaction.Critical : reaction.Amount >= 1) &&
                     reaction.HpAfter == Math.Max(0, target.Hp - reaction.Amount) &&
-                    draws[0].Kind == "rng-spell-critical" && draws[0].RandomRange == spell.CriticalRange &&
-                    draws.Skip(1).All(e => e.Kind == "rng-spell-variance"));
+                    (criticalDraws == 0 || draws[0].Kind == "rng-spell-critical" && draws[0].RandomRange == spell.CriticalRange) &&
+                    reaction.Critical == (!blocked && criticalDraws != 0 && draws[0].RandomValue == 0) &&
+                    draws.Skip(criticalDraws).All(e => e.Kind == "rng-spell-variance"));
             }
             BattleOffense.RequireDeathAccounting(before, reaction);
             cursor += drawCount;
-            var dropped = EnemyItemDropRules.Prepare(inventory.With(mainSeed: checked((uint)draws[^1].After!.Value)),
+            uint seed = draws.Length == 0 ? inventory.MainSeed : checked((uint)draws[^1].After!.Value);
+            var dropped = EnemyItemDropRules.Prepare(inventory.With(mainSeed: seed),
                 actor, target.Actor, reaction.HpAfter == 0);
             Require(reaction.Receipt == dropped.Receipt && ConstructionEffects.Skip(cursor).Take(dropped.Effects.Count).SequenceEqual(dropped.Effects));
             cursor += dropped.Effects.Count; inventory = dropped.Battle;

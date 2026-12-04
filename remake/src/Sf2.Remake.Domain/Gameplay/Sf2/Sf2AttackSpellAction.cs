@@ -188,7 +188,7 @@ internal sealed class Sf2AttackSpellAction : IBattleActionRule
             if (spell.DividesPower) power /= targets.Count;
             int quarter = power / 4;
             int damage = ResistedDamage(target, spell, power);
-            bool critical = Roll(spell.CriticalRange, "spell-critical", target.Actor) == 0;
+            bool critical = spell.CriticalRange != 0 && Roll(spell.CriticalRange, "spell-critical", target.Actor) == 0;
             if (ineffective && taros!.IsTaros(target))
                 return new(actorRef, target.Actor, reactionAction, BattleReactionKind.Ineffective,
                     target.Hp, target.Hp, target.Mp, target.Mp, false, 0, target.Status);

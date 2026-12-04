@@ -41,6 +41,8 @@ internal static class PrivateAttackSpellBindings
                     ("BLAST", 2) => (14, 5, 8, 2, 1, AttackSpellElement.Wind),
                     ("BLAST", 3) => (14, 8, 12, 2, 1, AttackSpellElement.Wind),
                     ("BLAST", 4) => (14, 8, 30, 2, 0, AttackSpellElement.Wind),
+                    ("DEMON", 1) => (19, 0, 34, 2, 1, AttackSpellElement.Neutral),
+                    ("DEMON", 2) => (19, 0, 38, 3, 2, AttackSpellElement.Neutral),
                     ("ODDEYE", 1) => (43, 0, 20, 3, 1, AttackSpellElement.Lightning),
                     ("SNOW", 1) => (18, 0, 20, 1, 0, AttackSpellElement.Ice),
                     ("SNOW", 2) => (18, 0, 28, 1, 0, AttackSpellElement.Ice),
@@ -64,7 +66,7 @@ internal static class PrivateAttackSpellBindings
             if (expected is not { } row) continue;
             Require(source.BaseId == row.Id && source.MpCost == row.Mp && source.Power == row.Power &&
                 source.MinimumRange == 1 && source.MaximumRange == row.Range && source.Radius == row.Radius &&
-                source.PropertiesExpression == (source.Code is "AQUA" or "KIWI" or "FLAME" or "SNOW" or "ODDEYE" ? "TYPE_ATTACK" : "TYPE_ATTACK|AFFECTEDBYSILENCE"),
+                source.PropertiesExpression == (source.Code is "AQUA" or "KIWI" or "FLAME" or "SNOW" or "ODDEYE" or "DEMON" ? "TYPE_ATTACK" : "TYPE_ATTACK|AFFECTEDBYSILENCE"),
                 "source-attack-spell", "spells", true);
             byte? animation = null;
             if (source.Code is "DESOUL" or "DAO" or "APOLLO" or "NEPTUN" or "ATLAS")
@@ -92,11 +94,12 @@ internal static class PrivateAttackSpellBindings
                     "source-attack-animation", "spells.animation", true);
                 animation = (byte)((family == "BLAZE" ? 1 : 7) | source.Level << 5);
             }
-            if (source.Code == "AQUA")
+            if (source.Code is "AQUA" or "DEMON")
             {
-                Require(source.AnimationExpression == (source.Level == 1 ? "BUBBLE_BREATH" : "BUBBLE_BREATH|VARIATION2"),
+                string family = source.Code == "DEMON" ? "DEMON_BREATH" : "BUBBLE_BREATH";
+                Require(source.AnimationExpression == (source.Level == 1 ? family : $"{family}|VARIATION2"),
                     "source-attack-animation", "spells.animation", true);
-                animation = (byte)(22 | (source.Level - 1) << 5);
+                animation = (byte)((source.Code == "DEMON" ? 11 : 22) | (source.Level - 1) << 5);
             }
             if (source.Code == "FLAME")
             {
