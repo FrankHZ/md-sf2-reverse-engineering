@@ -134,8 +134,9 @@ and the next Confirm opens ActionChoice. The four region flags are still clear.
 A separate start walks three tiles north to (15,32). At the next round check the dispatcher
 selects region 0, sets F387 and stops at the unsupported `rbcs_battle40_1` body with F388
 clear. The second source row binds region 1 and F388 to `rbcs_battle40_2`. Both rows
-remain mounted in the composed world. Running their layout changes in active battle
-requires a battle-owned working layout.
+remain mounted in the composed world. The [battle working layout design](battle-map-layout-design.md)
+defines how both scenes will change the live board, survive waits and continue combat.
+Active-battle execution and rendering of those copies are pending.
 [Original regions and dispatcher](../../../docs/research/chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md) ·
 [Chapter flags](../content/campaign-flags-late-campaign.md#odd-eye)
 
