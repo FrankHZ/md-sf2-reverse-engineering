@@ -121,6 +121,20 @@ internal static class ExplorationDispatcher
                         return Reject(current, "stale-or-wrong-wait", "wait");
                     current = ProgramRunner.Commit(current, current.Active, FinishWait(current.Story), observations, skippedDelivery ? "text-acknowledgement-skipped" : "presentation-acknowledged");
                     break;
+                case SubmitEndingDraw drawn:
+                    if (current.Story.Wait is not EndingServiceWait barrier || barrier.Token != drawn.Wait ||
+                        current.Story.Ending is not { AwaitDraw: true } ending || ending.Phase != drawn.Phase)
+                        return Reject(current, "stale-ending-draw", "wait");
+                    current = ProgramRunner.Commit(current, current.Active, EndingWitchRunner.Drawn(current.Story,
+                        new(current.ObservationSequence + 1)), observations, "ending-draw-submitted");
+                    break;
+                case DeliverEndingCompletion delivery:
+                    if (current.Story.Wait is not EndingServiceWait write || write.Token != delivery.Wait ||
+                        current.Story.Ending?.Phase != EndingPhase.Completion || delivery.Result == CompletionResult.Pending)
+                        return Reject(current, "stale-ending-completion", "wait");
+                    current = ProgramRunner.Commit(current, current.Active, EndingWitchRunner.CompletionDelivered(current.Story,
+                        delivery.Result), observations, "ending-completion", delivery.Result.ToString());
+                    break;
                 case InterruptTextDelay interrupt:
                     if (current.Story.Wait is not FieldTextWait { Phase: FieldTextPhase.TextPause } delay ||
                         delay.Token != interrupt.Wait || delay.AutomaticDelay || !(delay.InterruptibleDelay || interrupt.FromReadingConfirm))
@@ -299,6 +313,8 @@ internal static class ExplorationDispatcher
                     if (current.Story.Wait is null && current.Story.Continuation is
                             ProgramContinuation.VictoryProgramFinished or ProgramContinuation.DefeatProgramFinished)
                         return ProgramRunner.Run(definition, current, observations, rules);
+                    if (current.Story.Wait is EndingServiceWait && current.Story.Ending is { Running: false })
+                        return Reject(current, "ending-awaiting-delivery", "wait");
                     if (current.Story.Wait is EndingCreditsWait { Running: false })
                         return Reject(current, "credits-awaiting-presentation", "wait");
                     if (current.Story.Wait is EndingKissWait { Phase: not EndingKissPhase.Running })
@@ -318,6 +334,13 @@ internal static class ExplorationDispatcher
                         current.Story.Cursor is null && current.Story.Wait is null;
                     for (int tick = 0; tick < advance.Ticks; tick++)
                     {
+                        if (current.Story.Wait is EndingServiceWait endingStep)
+                        {
+                            current = EndingWitchRunner.Tick(definition, current, observations);
+                            if (current.Story.Wait?.Token != endingStep.Token)
+                                return ProgramRunner.Run(definition, current, observations, rules);
+                            continue;
+                        }
                         if (current.Story.Wait is EndingCreditsWait creditsStep)
                         {
                             current = EndingCreditsRunner.Tick(definition, current, creditsStep, observations);
@@ -400,6 +423,13 @@ internal static class ExplorationDispatcher
                         {
                             var token = current.Story.Wait.Token;
                             current = current.WithStory(ExplorationTextRunner.BeforeService(current.Story));
+                            if (current.Story.Ending is { Mounted: true })
+                            {
+                                current = EndingWitchRunner.Service(definition, current, observations, true);
+                                if (current.Story.Wait?.Token != token) return ProgramRunner.Run(definition, current, observations, rules);
+                                if (current.Story.Wait is FieldTextWait { LogicalDone: true }) return ProgramRunner.Result(current, observations);
+                                continue;
+                            }
                             current = Service(definition, current, observations, "text-mandatory-service");
                             var returningScript = current.Story.Wait is ViewWait { ScriptReturn: true, FinalService: true };
                             var returnSource = current.Story.Cursor;
@@ -651,6 +681,7 @@ internal static class ExplorationDispatcher
     internal static SessionSnapshot Service(ScenarioDefinition definition, SessionSnapshot current,
         List<SessionObservation> observations, string kind, bool musicServiced = false, bool? entityEnabled = null, string? detail = null)
     {
+        if (current.Story.Ending is { Mounted: true }) return EndingWitchRunner.Service(definition, current, observations, false);
         if (!musicServiced) current = ExplorationMusicRunner.BeforeService(current, observations);
         bool enabled = entityEnabled ?? current.Story.EntityServices ?? (current.Story.Wait is not TextCloseWait { CallerReturn: true } &&
             (current.Story.Cursor is not { } cursor || definition.Exploration!.Programs[cursor.Program].EntitiesRunning));

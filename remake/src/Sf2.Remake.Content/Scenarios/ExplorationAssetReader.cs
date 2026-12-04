@@ -71,7 +71,7 @@ internal static class ExplorationAssetReader
     internal static ExplorationVisuals Read(JsonElement row, string? worldDirectory = null)
     {
         ObjectOptional(row, "presentation", ["maps", "sprites", "portraits"], "audio", "churchMenu", "fieldMenu", "identityIcons", "itemMenu", "shopMenu",
-            "hdIdentityIcons", "hdChurchMenu", "hdFieldMenu", "hdItemMenu", "hdShopMenu", "endingKiss", "endingCredits");
+            "hdIdentityIcons", "hdChurchMenu", "hdFieldMenu", "hdItemMenu", "hdShopMenu", "endingKiss", "endingCredits", "endingWitch");
         var maps = new Dictionary<MapId, ExplorationMapVisual>();
         foreach (var map in Array(row, "maps"))
         {
@@ -197,7 +197,7 @@ internal static class ExplorationAssetReader
             IdentityIconReader.ReadHd(row, "hdChurchMenu", churchMenu),
             IdentityIconReader.ReadHd(row, "hdFieldMenu", fieldMenu),
             IdentityIconReader.ReadHd(row, "hdItemMenu", itemMenu),
-            IdentityIconReader.ReadHd(row, "hdShopMenu", shopMenu), KissPicture(row), EndingCreditsReader.Read(row, portraits));
+            IdentityIconReader.ReadHd(row, "hdShopMenu", shopMenu), KissPicture(row), EndingCreditsReader.Read(row, portraits), EndingWitchReader.Read(row));
     }
 
     internal static IReadOnlyList<ExplorationRaster>? OptionalFrames(JsonElement owner, string field, int count, int width, int height)

@@ -125,7 +125,7 @@ public sealed record OpenPortraitWindow(int Portrait, byte Flags, PortraitWork? 
 public sealed record FieldReturnAnchor(MapId Map, MapPosition Position, byte Facing);
 internal sealed record FieldPlayerBinding(EntityRef Player, ushort Speed, IReadOnlyList<BattleActorStartInput>? RetainedAllies = null,
     RetainedEnemySlot? RetainedEnemy143 = null);
-public enum ProgramContinuation { FieldInput, MapLoaded, BeforeBattleFinished, BattleLoadFinished, BattleStartFinished, VictoryProgramFinished, DefeatProgramFinished, OutcomeMapLoaded, DefeatedProgramFinished }
+public enum ProgramContinuation { FieldInput, MapLoaded, BeforeBattleFinished, BattleLoadFinished, BattleStartFinished, VictoryProgramFinished, DefeatProgramFinished, OutcomeMapLoaded, DefeatedProgramFinished, Ending }
 
 public sealed class StoryState
 {
@@ -141,8 +141,9 @@ public sealed class StoryState
         bool battleRequest = false, MapId? egressMap = null, FieldPlayerBinding? fieldPlayer = null, BattleEntrySkipState? entrySkip = null, FieldReturnAnchor? saveAnchor = null,
         IReadOnlyDictionary<string, string>? names = null, Battles.DefeatedProgramState? defeatedScene = null, RaftBerth? raft = null, StoryItemReceipt? itemReceipt = null, byte? dialogueItem = null,
         int? mapMusicReturnDepth = null, DialogueSegmentSkipState? segmentSkip = null, Battles.BattleEntryProgramState? entryScene = null,
-        int? removedPartyMember = null)
+        int? removedPartyMember = null, EndingWitchState? ending = null)
     {
+        Ending = ending;
         RemovedPartyMember = removedPartyMember;
         DialogueItem = dialogueItem;
         ItemReceipt = itemReceipt;
@@ -224,6 +225,7 @@ public sealed class StoryState
     public StoryItemReceipt? ItemReceipt { get; }
     // Finite csc51 result, reset by every forced-participation instruction; not durable save state.
     public int? RemovedPartyMember { get; }
+    public EndingWitchState? Ending { get; }
     internal StoryState Copy(ProgramLocation? cursor, ProgramWait? wait = null,
         IEnumerable<int>? flags = null, IEnumerable<ProgramLocation>? callers = null, int? textCursor = null,
         ProgramContinuation? continuation = null, ExplorationBattleRoute? enteringBattle = null,
@@ -240,7 +242,7 @@ public sealed class StoryState
         int? mapMusicReturnDepth = null, bool clearMapMusicPending = false,
         DialogueSegmentSkipState? segmentSkip = null, bool clearSegmentSkip = false,
         Battles.BattleEntryProgramState? entryScene = null, bool clearEntryScene = false, bool clearLogicalView = false,
-        int? removedPartyMember = null, bool clearRemovedPartyMember = false) =>
+        int? removedPartyMember = null, bool clearRemovedPartyMember = false, EndingWitchState? ending = null, bool clearEnding = false) =>
         new(flags ?? Flags, cursor, callers ?? Callers, wait, textCursor ?? TextCursor,
             continuation ?? Continuation, clearEnteringBattle ? null : enteringBattle ?? EnteringBattle, returnAnchor ?? ReturnAnchor,
             textWindow ?? TextWindow, simulationTick ?? SimulationTick, partyLists ?? PartyLists, null,
@@ -254,7 +256,7 @@ public sealed class StoryState
             clearEnteringBattle ? null : fieldPlayer ?? FieldPlayer, clearEntrySkip ? null : entrySkip ?? EntrySkip, saveAnchor ?? SaveAnchor, names ?? Names, clearDefeatedScene ? null : defeatedScene ?? DefeatedScene, raft ?? Raft, clearItemReceipt ? null : itemReceipt ?? ItemReceipt, dialogueItem ?? DialogueItem,
             clearMapMusicPending ? null : mapMusicReturnDepth ?? MapMusicReturnDepth,
             clearSegmentSkip ? null : segmentSkip ?? SegmentSkip, clearEntryScene ? null : entryScene ?? EntryScene,
-            clearRemovedPartyMember ? null : removedPartyMember ?? RemovedPartyMember);
+            clearRemovedPartyMember ? null : removedPartyMember ?? RemovedPartyMember, clearEnding ? null : ending ?? Ending);
 }
 
 public sealed record ExplorationEntity(EntityRef Entity, EntityMotionState Motion, bool Visible,

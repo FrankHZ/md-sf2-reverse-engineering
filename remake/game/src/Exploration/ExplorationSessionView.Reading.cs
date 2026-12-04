@@ -52,6 +52,11 @@ public sealed partial class ExplorationSessionView
             return true;
         }
         var wait = _session!.Current.Story.Wait!;
+        if (_session.Current.Story.Ending is not null)
+        {
+            if (revealed && _session.Current.CanWaitForText) Send(new Acknowledge(wait.Token));
+            return true;
+        }
         if (wait is DialogueWait)
         {
             return Send(new Acknowledge(wait.Token)).Failure is null;

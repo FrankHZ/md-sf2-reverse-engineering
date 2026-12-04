@@ -6,7 +6,7 @@ public sealed partial class GameRoot
 
     private void RequestFieldEntry(Action ready)
     {
-        if (_exploration?.MenuEntryPending == true) return;
+        if (_session?.Current.Story.Ending is not null || _exploration?.MenuEntryPending == true) return;
         _fieldEntryFailure = null;
         if (_exploration?.BeginMenuEntry(error =>
         {

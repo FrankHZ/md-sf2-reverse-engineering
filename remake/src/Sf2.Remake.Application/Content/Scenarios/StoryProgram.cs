@@ -12,6 +12,10 @@ public enum MapLoadMode { Rebuild, Preserve, ScrollHorizontal, ScrollVertical }
 public sealed record RaftBerth(MapId Map, MapPosition Position);
 public sealed record ParkRaft(RaftBerth Berth) : StoryInstruction;
 public abstract record StoryInstruction;
+public enum EndingOperation { EnterFarewell, LeaveOldWitch, RecordCompletion, RevealRestoredWitch,
+    PlayJewels, HoldJewels, RemoveScreen }
+public sealed record EndingInstruction(EndingOperation Operation) : StoryInstruction;
+public sealed record RequestBonusBattle(int Map, int X, int Y, int Width, int Height) : StoryInstruction;
 public sealed record PlayEndingCredits : StoryInstruction;
 public sealed record PlayEndingKiss : StoryInstruction;
 public abstract record SourceStoryInstruction : StoryInstruction;

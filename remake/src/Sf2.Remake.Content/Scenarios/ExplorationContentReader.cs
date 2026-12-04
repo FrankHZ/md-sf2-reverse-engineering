@@ -650,6 +650,14 @@ internal static class ExplorationContentReader
             case "copy-layout":
                 Object(row, opcode, "op", "copy");
                 return new CopyMapLayout(ReadCopy(row.GetProperty("copy")));
+            case "enter-farewell": Object(row, opcode, "op"); return new EndingInstruction(EndingOperation.EnterFarewell);
+            case "leave-old-witch": Object(row, opcode, "op"); return new EndingInstruction(EndingOperation.LeaveOldWitch);
+            case "record-completion": Object(row, opcode, "op"); return new EndingInstruction(EndingOperation.RecordCompletion);
+            case "reveal-restored-witch": Object(row, opcode, "op"); return new EndingInstruction(EndingOperation.RevealRestoredWitch);
+            case "play-ending-jewels": Object(row, opcode, "op"); return new EndingInstruction(EndingOperation.PlayJewels);
+            case "hold-ending-jewels": Object(row, opcode, "op"); return new EndingInstruction(EndingOperation.HoldJewels);
+            case "remove-ending-screen": Object(row, opcode, "op"); return new EndingInstruction(EndingOperation.RemoveScreen);
+            case "request-bonus-battle": return EndingWitchReader.Bonus(row);
             case "play-ending-credits":
                 Object(row, opcode, "op"); return new PlayEndingCredits();
             case "play-ending-kiss":

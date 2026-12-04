@@ -1,6 +1,6 @@
 # The castle finale and the WitchEnd entry
 
-**Confirmed:** In the relocated private world, a north step from the bedside and the default
+**Confirmed:** In the relocated #2753 castle candidate, a north step from the bedside and the default
 Yes play the kiss picture and all 222 staff records. Removing the black credits view returns
 to the zone. Bowie and Elis greet the court, their companions enter, and two rounds of
 farewell jumps lead into the final black fade. The map script and its wrapper both return.
@@ -37,14 +37,15 @@ turn is skipped. Both private visits preserve joined and active lists, flags, ac
 and accounting, carried items, gold, depot, deals and Map56 refuge.
 [Field runner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs) · [Authored placement](../../content/authored/ending-finale.json)
 
-**Unknown:** WitchEnd’s body, completion storage, reset, bonus battle, formal selection
-beyond Battle31 and continuous save/cold delivery. The Moun EntrySkip qualification
+**Unknown:** The castle candidate alone does not establish WitchEnd’s body or completion storage. Reset, bonus combat,
+formal selection beyond Battle31 and continuous save/cold delivery remain open. The Moun EntrySkip qualification
 still applies. Native credits observations and the inference across its final Debug rebuild
 retain their original scope. This castle observation is managed. Original VInt register
 state, frame timing and native castle presentation remain open.
 [Credits evidence](ending-credits-design.md#verified-remake-boundary) · [Campaign agreement](remaining-campaign-risk-baseline.md)
 
-The [WitchEnd continuation design](ending-witch-design.md) starts at this black-screen refusal and specifies the completion write and the handoff to Battle 00.
+The [successor visit](ending-witch-design.md#verified-remake-boundary) follows this tail jump through the farewell,
+the independent completion record and the terminal Battle 00 request.
 
 ## Reproduction
 

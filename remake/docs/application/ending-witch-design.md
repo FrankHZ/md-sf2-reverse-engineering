@@ -1,6 +1,6 @@
 # The witch’s farewell and the bonus-battle handoff
 
-The next playable slice begins on the black screen after the castle farewell. The old witch explains what the
+The private candidate begins the witch’s farewell on the black screen after the castle procession. The old witch explains what the
 player has done for her. White light reveals her restored form. She thanks the leader by name. Two falling
 jewels lead into the final jewel picture. The picture holds through the music fade and the full ending delay
 before the player acknowledges the bonus notice. The implementation stops with an identified Battle 00 request.
@@ -11,11 +11,12 @@ lose the name, or overwrite a save. Give the story one continuation, the adapter
 the host one write-once profile record. The following contracts and acceptance apply to one implementation
 packet under [#2620](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2620).
 
-**Confirmed:** Accepted #2753 reaches `witchend:0` with Piano selected, black, an empty call stack and ordinary
+**Confirmed:** The retained #2753 castle predecessor reaches `witchend:0` with Piano selected, black, an empty call stack and ordinary
 input unavailable. The relocated candidate passed the managed reader/session checks. Its WitchEnd body is a
 native refusal. The earlier credits draw/input/removal was observed on the pre-rebuild adapter. **Inferred:**
 that credits observation applies to the final valid payload. **Unknown:** exact-final-binary native credits
-behavior, native castle delivery, playable WitchEnd, durable remake completion, bonus combat and reset. Formal
+behavior, native castle delivery, bonus combat and reset. The [verified remake boundary](#verified-remake-boundary)
+records WitchEnd and completion storage in the successor. Formal
 selection is Battle31 and the Moun EntrySkip qualification still applies.
 [Castle finale](ending-castle-finale.md) · [Credits evidence](ending-credits-design.md#verified-remake-boundary)
 · [Campaign agreement](remaining-campaign-risk-baseline.md)
@@ -332,3 +333,67 @@ run. Pin the registered SDK and shared CLI home under the
 external profile under the operator run root. Main-gate clears released scratch and external runs after
 acceptance and owns any selected candidate retention. This design run uses no external run or SDK/native
 process.
+
+## Verified remake boundary
+
+**Confirmed:** The relocated candidate contains 254 files and occupies 652,485,365 bytes, a 40,513-byte
+increase. A direct comparison preserved 252 files byte for byte, all 76 maps, 43 additional encounters,
+canonical text, prior source records and unrelated programs. The world replaces the WitchEnd refusal, adds
+EndGame, two previously unregistered source paths and the indexed material. All nine tile, layout and palette
+members matched the registered UI or ROM span. The catalog adds only 238, 239 and 465. The relocated world
+loads with its own opening inputs, main scenes and catalog. Preparation took 1.70 seconds. Its Job
+reported only the Python launcher’s peak. A bounded read-only replay in the interpreter, including world
+serialization and catalog comparison, peaked at 283,811,840 Job bytes. It created no duplicate candidate.
+The passing connected managed run peaked at 1,608,638,464 Job bytes.
+[Producer](../../../src/sf2tool/remake_ending_witch.py) · [Reader](../../src/Sf2.Remake.Content/Scenarios/EndingWitchReader.cs)
+
+| Consumer | Observed result |
+| --- | --- |
+| Connected GameSession | A north step at the bedside and Yes reached the kiss, full credits, castle returns and the black tail jump with an empty stack and Piano 17/C9. Both forms delivered their text and D2 waits. The translated 239 retained the live name Nova. White held at EndGame instruction zero until confirmed storage delivery. |
+| Jewels and Battle 00 | The restored foreground fell 90 pixels while the banks faded separately. Seven patch deliveries, four services each, the second bank reveal and a driver fade preceded the 10,800-service hold. Movement at 10,799 retained the picture. The next service began 465. Its W1 and final black draw released the typed map 63, battle 0 request for (0,12,32,36) with ResetAfterBonus. The session stopped with an empty field, retained actors, gold, item custody and refuge. F400 remained set on the connected visit. An authored case with F500 and F88 retained both and cleared F400. |
+| Godot projection | Final Debug adapter module `cfb62a0c-8dcb-470a-b7d7-13f6bf31662d`, PID 39944, session `c6c3f975-e47f-4a01-99e6-7b00073626aa`. A controlled black Map20 entry submitted the old witch with zh-CN 238 and changed the mouth patch. Up was refused. Both offsets reached +7 on the submitted old-form white draw. The restored B and visible A submitted zh-CN 239. At foreground V −5 the two offsets were −7/0. Patch 0 submitted on the jewels with A cleared, V −90 and offsets 0/−7. The silent background visit took 44.6 seconds and peaked at 2,195,963,904 Job bytes. The adapter reported no audio failure and native stderr was empty. |
+| Speech and localized name | The controlled program entry selected Castle music with requested timer D2. The actual command 72 voice used CB and command 70 used D2. The managed castle caller carried Piano, whose C9 resolves both voices to the registered CB defaults. The initial native name check compared against English. A focused read through 239 on the same module (PID 38204) confirmed member 0 and the catalog’s localized name in the displayed span. |
+| Independent profile | The first white crossing created the v1 record in an isolated external namespace. A fresh instance of the actual Debug store after host release returned Confirmed. A second create-only request preserved bytes and modification time. Neighboring slot bytes remained identical. A sibling duplicate-key marker returned Invalid and retained its bytes. Authored behavior cases kept corrupt and uncertain results at the white instruction and refused a stale token. |
+
+**Unknown:** Natural campaign completion, native castle playback, the long jewel hold and final removal in
+Godot, original hardware persistence, Battle 00 execution and reset. The predecessor’s managed castle and
+inference about its final credits binary retain their stated scope. Formal selection remains Battle31.
+[Connected and branch cases](../../tests/Sf2.Remake.Engine.Tests/EndingWitchTests.cs) · [Store](../../game/src/Persistence/EndingCompletionStore.cs)
+
+### Reproduce the private visit
+
+Use the retained castle candidate as `$base`, its registered USA ROM, canonical import, pinned upstream and
+the two registered full-text files. Select `runtime/retail-v1` as the library. Run in the assigned checkout,
+with a fresh worktree-local output. After moving it, the production path must be absent.
+
+```powershell
+. ./local/private-inputs.ps1
+$library = Join-Path $env:SF2_PRODUCT_ASSET_ROOT 'runtime/retail-v1'
+uv run --locked python -m sf2tool.remake_ending_content --witch --base $base --rom $registeredRom `
+    --upstream $pinnedSource --canonical $canonical --library $library --corpus "$fullText/source.jsonl" `
+    --names "$fullText/names.zh-CN.jsonl" --output "$scratch/produced" > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'WitchEnd preparation failed' }
+Rename-Item -LiteralPath "$scratch/produced" -NewName relocated
+$env:SF2_PRIVATE_ENDING_WITCH_WORLD = (Resolve-Path -LiteralPath "$scratch/relocated").Path
+```
+
+From `remake/`, run the connected case in the locked SDK environment.
+
+```powershell
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore -c Release `
+    --filter FullyQualifiedName~BedsideYesReturnsThroughCastleAndWitchToBonusRequest
+```
+
+The full-world controlled reader checks can each run in a separate
+2 GiB Job. An earlier combined reader case held two admitted worlds and exhausted its budget.
+
+For the native entry, use the protected background desktop and debug wire with a 1920×1080 client, Dummy
+audio, incremental zh-CN text and an isolated ordinary profile. A 1280×720 launch remained below the supported
+client size and mounted no session. Supply the candidate’s opening inputs, scene and catalog. The controlled
+campaign start selects Map20, player entity 0 at (19,53), facing 1, speed 32, flags 0/32/80/543/982, text
+settings 2/0/0 and the whole WitchEnd program at instruction zero. Display period is 3, BASE is the map’s
+palette and CURRENT is black. Ordinary campaign map starts still enter with their base palette. A black
+special screen requires its admitted entry operation and matching base palette. The other program and entity
+phase restrictions remain with the controlled reader. Stop the visit at the first submitted jewel patch.
+[Debug wire](../verification/debug-port.md#wire-contract-version-2) · [Campaign reader](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleContentReader.cs)

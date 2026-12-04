@@ -4064,3 +4064,24 @@ msgstr "接下来：与在此避难的镇民交谈。"
 
 msgid "guidance.moun-services-boundary"
 msgstr "你可以使用商店与神父的服务、探索镇内，或返回东方道路。本章节尚未开放西方道路。"
+
+msgid "completion.missing"
+msgstr "未找到通关记录。可重试创建。"
+
+msgid "completion.writefailed"
+msgstr "无法写入通关记录。"
+
+msgid "completion.invalid"
+msgstr "通关记录格式无效。"
+
+msgid "completion.unavailable"
+msgstr "无法读取通关记录。"
+
+msgid "completion.uncertain"
+msgstr "写入结果尚未确认，请检查通关记录。"
+
+msgid "completion.nodestination"
+msgstr "此会话使用指定的存档文件，没有可写入通关记录的档案。"
+
+msgid "ending.bonus-frontier"
+msgstr "额外战斗尚未开放。"
