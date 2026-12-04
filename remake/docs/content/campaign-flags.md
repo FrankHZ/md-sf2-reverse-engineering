@@ -5,8 +5,9 @@ reads it. It covers the connected route, named optional branches and guards at t
 accepted implementation. The original columns trace the pinned US baseline. The remake evidence
 names the observed caller and start conditions.
 
-The [selected gameplay and Chinese catalog](../application/battle31-pacalon-return.md#formal-selected-pair)
-reach the rain-state Pacalon return after Battle31. Accepted private chapters continue through
+The [ending gameplay and Chinese catalog](../application/campaign-ending-publication.md) pair the
+accepted chapters through the Witch farewell and Battle00 terminal. The accepted parent selects
+Battle31 until independent integration. Beyond the rain-state Pacalon return the chapters cover
 Jaro's conversion, Moun's restoration, the Sky Orb voyage, the Dojo, Roft and the Prism Flowers.
 The [late-campaign table](campaign-flags-late-campaign.md) follows Battle37 through Lemon's
 departure, the Map77/66 scroll, Geshp's aftermath, the Y28 step into Battle39 and its controlled returns to Map66 and Roft. Separate field starts cover sword custody, the opening of Devil's Head and Lemon joining the force. Map28 entry preserves the sword and followers. Both door steps preserve F100. The northern marker reaches the Map54 scan for F440 and the Battle40 opening latch F490. F387 and F388 each select one region scene. Victory clears F440, sets F540 and rebuilds Map54 from held F387/F388. Paid EGRESS preserves F440 before first completion. On Map56, Talk sets F903 and offers Church. Entering the (43,40) zone can then set F441 and F904. Successful Record selects the Map56 refuge. Standalone Battle41 admits its roster and returns player control. In the connected world, the Y24 stair destination reads F441. Reaper's five lines and the normal battle load precede F491 and the first action menu. A seen, completed repeat consumes F441 on entry. Controlled victory clears F441, sets F541 and restores walking on Map56. Unfinished paid EGRESS preserves F441 and returns to the selected church on Map56 or Map38. The party can enter Map60 and return. Fresh entry reads F999 for both layout copies. CURRENT retains the working layout and temporary flags.

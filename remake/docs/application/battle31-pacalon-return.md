@@ -37,11 +37,12 @@ general AI, player-slot or maintenance changes belong to this slice.
 
 [Issue #2595](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2595) follows the
 [Battle29 publication mechanism](battle29-mitula-exterior.md#formal-selected-pair). The
-[tracked selection](../content/metadata/selection.json) pairs `media/gameplay/battle31-v1` with
+accepted Battle31 revision paired `media/gameplay/battle31-v1` with
 `media/display-catalog/campaign-zh-cn-battle31-v1`; opening `hd-v1` and entry `witch-v1` retain
-their existing versions. The prepared canonical pair is a publication candidate until main-gate
-independently accepts and merges the selection change. Preparation does not switch accepted
-`main`, an already running host, a pinned launcher or an installed Windows package.
+their existing versions. This section records that revision's selection, original save readback
+and earlier Battle29 rollback. The [ending publication](campaign-ending-publication.md) owns
+the successor selector, its Battle31 rollback and the cross-pair save check. Main-gate merge
+activates the successor for consumers of the tracked selection.
 
 The pair includes the accepted rain-return/Skreech, Battle30/Mitula/optional Taya and
 Battle31/Frayja implementations (#2579, #2585 and #2587). Their conditional populations, offers,
@@ -106,12 +107,12 @@ unchanged copy of native entry's product battle publication; slot3 is native vic
 publication. Do not substitute controlled synthesized saves. The retained task readback harness
 and receipt supply exact local operands without publishing private content.
 
-Rollback changes both roles to `battle29-v1` / `campaign-zh-cn-battle29-v1` and restores or
-regenerates that pair's matching metadata. Those retained inputs do not support saves in the new
-shrine/Battle30–31 or rain-state areas; use a compatible earlier save. New canonical revisions
-are retained publication inputs pending main-gate acceptance, not disposable task scratch.
-Original rain/Battle30/Battle31 candidates, native slots and failures remain available for
-independent review and the next slice; this preparation authorizes no cleanup.
+Rolling back the Battle31 release requires both Battle29 roles, their matching metadata and a save
+from before the shrine/Battle30–31 and rain-state areas. At the #2595 handoff, main-gate
+retained the Battle31 revisions, candidates, native slots and failures for their named consumers.
+The #2766 inventory found the old native slot directory absent. The
+[ending publication](campaign-ending-publication.md#battle31-records-across-the-pair) identifies
+its fresh controlled records and the rollback from the ending pair to Battle31.
 
 ## B implementation and verification
 
