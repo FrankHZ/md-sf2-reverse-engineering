@@ -9,7 +9,7 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class PrivateBattlefieldReader
 {
-    internal static BattlefieldPresentation Read(string path, BattleDefinition battle, BattleSceneDefinition scenes)
+    internal static (BattlefieldPresentation Field, BattleStoryDefinition? Story) Read(string path, BattleDefinition battle, BattleSceneDefinition scenes)
     {
         Require(Path.IsPathFullyQualified(path), "battlefield-content-selection", "battlefield");
         byte[] bytes;
@@ -28,11 +28,11 @@ internal static class PrivateBattlefieldReader
 
         using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
         var root = document.RootElement;
-        Object(root, "battlefield", "version", "encounter", "map", "presentation");
+        ObjectOptional(root, "battlefield", "battleStory", "version", "encounter", "map", "presentation");
         _ = Number(root, "version", 1, 1);
         Require(Id(root, "encounter") == battle.Encounter, "battlefield-encounter", "battlefield.encounter");
         var row = root.GetProperty("map");
-        Object(row, "battlefield.map", "id", "layout", "areas");
+        ObjectOptional(row, "battlefield.map", "layoutEvents", "id", "layout", "areas");
         var id = new MapId(Id(row, "id"));
         Require(battle.SourceMapRegion?.Map == id, "battlefield-map", "battlefield.map.id");
         var geometry = ExplorationMapGeometryReader.Read(row);
@@ -60,7 +60,9 @@ internal static class PrivateBattlefieldReader
         Require((field!.Neutrals ?? []).All(neutral => visuals.Sprites.ContainsKey(neutral.Sprite)),
             "battlefield-neutral-visual", "battlefield.presentation.sprites");
 
-        return new(new(id, geometry.Layout, geometry.Traversal, [], [],
-            overlays: geometry.Overlays, viewAreas: geometry.Views), visuals);
+        var story = root.TryGetProperty("battleStory", out _) ? BattleStoryReader.Read(root, [battle]) : null;
+        return (new(new(id, geometry.Layout, geometry.Traversal, [], [],
+            layoutEvents: row.TryGetProperty("layoutEvents", out var events) ? ExplorationContentReader.ReadLayoutEvents(events) : null,
+            overlays: geometry.Overlays, viewAreas: geometry.Views), visuals), story);
     }
 }

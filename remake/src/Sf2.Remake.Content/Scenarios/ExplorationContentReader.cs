@@ -425,7 +425,7 @@ internal static class ExplorationContentReader
         return new(source.X, source.Y, destination.X, destination.Y, width, height);
     }
 
-    private static ExplorationLayoutEvents ReadLayoutEvents(JsonElement row)
+    internal static ExplorationLayoutEvents ReadLayoutEvents(JsonElement row)
     {
         Object(row, "layoutEvents", "doors", "flags", "roofs");
         var doors = Array(row, "doors").Select(door =>

@@ -134,7 +134,8 @@ internal static class BattleEntry
             deathCredit: world.Party.DeathCredit ?? (encounter.Poison ? new BattleDeathCredit(null) : null), retainedEnemy143: enemyCarry);
         // Validate and compute the whole initialization before publishing its flags or actor state.
         var battle = BattleTurnFlow.Start(encounter, input);
-        var flags = input.NewBattle is null ? story.Flags : story.Flags.Where(flag => flag is < 90 or > 105);
+        var flags = input.NewBattle is null ? story.Flags : story.Flags.Where(flag => flag is < 90 or > 105).ToArray();
+        battle = BattleMapLayout.Install(battle, BattleMapLayout.Select(definition, encounter), flags);
         // Capture after the before-program's entity work, at the validated mode switch.
         // Source population returns through InitExploration's established speed reset.
         var retained = world.Party.Actors.Where(actor => !encounter.Deployments.Any(row => row.Actor == actor.Actor)).ToArray();

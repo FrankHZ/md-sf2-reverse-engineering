@@ -3,6 +3,7 @@
 **Confirmed:** From a controlled start at the northern labyrinth door, one step opens the
 door and selects Battle40 on Map54. After Odd Eye's ultimatum the player can open the first
 action menu. A separate standalone start returns control to Bowie after a White Dragon attacks.
+Both region programs now change the working Map54 board and return player control.
 The formal campaign selection ends at Battle31.
 [Managed opening](../../tests/Sf2.Remake.Engine.Tests/Battle40EntryTests.cs) ·
 [Standalone combat](../../tests/Sf2.Remake.Engine.Tests/Battle40ContentTests.cs) ·
@@ -40,7 +41,7 @@ joined roster and Peter's sword retained.
 With F490 already held, the player reaches the menu without the opening dialogue. In the
 same case F540 consumes F440 during selection and the current admission still succeeds.
 With F88 held the ordinary entry reports `suspended-battle-entry`. Both region dispatch
-targets remain source-labelled unsupported operations. **Unknown:** Natural victory and
+targets bind the compiled source programs. **Unknown:** Natural victory and
 outcome, continuous traversal from the earlier chapters, save inheritance, native beam
 presentation and original audiovisual timing.
 
@@ -61,8 +62,8 @@ uv run --locked python -m sf2tool.remake_battle40_content --world-entry $bundle 
     --output $candidate > "$scratch/producer.json"
 ```
 
-The 237 files total 518,328,809 bytes, a net increase of 7,606,397 bytes. The rewritten
-world is 104,711,860 bytes and the catalog is 314,238. Only those two predecessor files
+With the region bodies included, the 237 files total 518,335,240 bytes. The rewritten
+world is 104,718,291 bytes and the catalog is 314,238. Only those two predecessor files
 change. The four added encounter members match the standalone byte-for-byte. Battle39 and
 its outcomes remain mounted. Map28's northern warp is replaced, Map54 gains its visual
 and indexed palette, and sprites 98, 116 and 139 join the inherited field sprites. The catalog
@@ -131,14 +132,69 @@ He chooses Stay again in round 2. White Dragon 147's action message precedes its
 physical strike. Bowie goes from 220 to 215 HP. Result acknowledgement closes the scene
 and the next Confirm opens ActionChoice. The four region flags are still clear.
 
-A separate start walks three tiles north to (15,32). At the next round check the dispatcher
-selects region 0, sets F387 and stops at the unsupported `rbcs_battle40_1` body with F388
-clear. The second source row binds region 1 and F388 to `rbcs_battle40_2`. Both rows
-remain mounted in the composed world. The [battle working layout design](battle-map-layout-design.md)
-defines how both scenes will change the live board, survive waits and continue combat.
-Active-battle execution and rendering of those copies are pending.
-[Original regions and dispatcher](../../../docs/research/chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md) ·
-[Chapter flags](../content/campaign-flags-late-campaign.md#odd-eye)
+### Region scenes and live drawing
+
+**Confirmed:** After three steps north to (15,32) and Stay, the round dispatcher sets F387 and
+pans toward (10,17) at speed 48. The first copy replaces (15,21) from working (11,11) before
+the five-tick wait. All 25 copies run in order and F388 stays clear. After the scene Bowie can
+open the action menu in round 2. The connected case enters through the northern door with F490
+and F387 held. A separate controlled battle start uses that party and the world's programs,
+places Bowie at (15,23) and reaches the second polygon. F388 precedes the camera wait for
+(13,8). Its 21 copies start at (19,10) and finish at (13,14), then play reaches Movement
+and ActionChoice. Each case checks all 4,096 final words. Combat movement and land effect
+continue to use their own terrain.
+[Standalone region](../../tests/Sf2.Remake.Engine.Tests/Battle40ContentTests.cs) ·
+[Connected region](../../tests/Sf2.Remake.Engine.Tests/Battle40EntryTests.cs) ·
+[Original regions and dispatcher](../../../docs/research/chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md)
+
+A bounded native run uses the actual standalone Map54, original graphics and three north
+inputs followed by Confirm and Stay. At the camera wait the four mounted layers still show
+the entry layout. The first copy removes block 34's nine low-priority tiles from the
+transparent foreground. The ordinary observation can distinguish this write by the draw total.
+
+| Boundary | Foreground low tile draws | Rear low tile draws | High tile draws | Draw sequence per layer | Board builds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Camera wait, F387 held | 9,189 | 7,956 | 0 | 1 | 1 |
+| First copy, tick wait | 9,180 | 7,956 | 0 | 2 | 1 |
+| Movement and ActionChoice | 8,964 | 7,956 | 0 | 26 | 1 |
+
+The first rear and foreground samples stay at blocks 73 and 3. The game log and stderr
+contain no runtime errors. Early focused-window setup reached the minimum-size recovery
+screen. Bounded pause/resume then exposed a lost story camera target. The corrected view
+retains that target across refresh and releases it on control return. The owned process
+was stopped after ActionChoice. **Unknown:** Natural reach of the second polygon, battle
+settlement, native beam playback and original audiovisual timing.
+[Battle working layout](battle-map-layout-design.md) · [Native debug commands](../verification/debug-port.md#wire-contract-version-2)
+
+### Reproduce the updated pair and read it after relocation
+
+Select the retained opening candidate as `$priorWorld` and the earlier standalone directory as
+`$priorBattle`. Use a fresh worktree-local output. The producer checks both source labels,
+compiles the two scripts, replaces the corresponding world entries and installs the same
+programs and ordered Map54 layout events in the standalone member. The existing catalog
+and encounter resources carry over. Allow 520 MB for the world, 8 MB for the standalone
+and up to 4 GiB overall for SDK, import, observation and working copies.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked python -m sf2tool.remake_battle40_content --regions $priorWorld --base $priorBattle `
+    --canonical $canonicalMapImport --upstream $pinnedSource --output $pair > "$scratch/producer.json"
+```
+
+From `remake/`, select the relocated pair and a locked Release build. The standalone reader
+takes its shared definitions from the paired world. The second case uses the connected
+held-F490 entry and a controlled start for region 1.
+
+```powershell
+$env:SF2_PRIVATE_BATTLE40_WORLD = (Resolve-Path "$pair/candidate").Path
+$env:SF2_PRIVATE_BATTLE40_ROOT = (Resolve-Path "$pair/standalone").Path
+$env:SF2_PRIVATE_BATTLE40_OPENING_INPUTS = (Resolve-Path "$pair/candidate/opening-inputs").Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$filter = 'FullyQualifiedName~Battle40ContentTests|FullyQualifiedName~CompletedAndSeenStillEntersWithoutRepeatingTheOpening'
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-restore --no-build `
+    --artifacts-path $artifacts --filter $filter
+```
 
 ## Odd Eye's beam
 
@@ -190,8 +246,8 @@ uv run --locked python -m sf2tool.remake_exploration_battles --battle 40 --upstr
     --rom $rom --output "$scratch/transport-check"
 ```
 
-The six files occupy 7,530,626 bytes with the Windows controlled start (1,099 bytes).
-The battle scenes occupy 7,449,696 bytes and the battlefield occupies 68,091. The placement,
+The six files occupy 7,537,878 bytes with the Windows controlled start (1,099 bytes).
+The battle scenes occupy 7,449,696 bytes and the battlefield occupies 75,343. The placement,
 scene and compressed terrain compare byte-for-byte with the independent transport run.
 Retain the six-file directory and producer receipt together for the later world mount.
 

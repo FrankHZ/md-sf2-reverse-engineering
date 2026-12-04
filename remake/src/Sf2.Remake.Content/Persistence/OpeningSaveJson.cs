@@ -28,7 +28,7 @@ public static class OpeningSaveJson
                     if (sparseStats) property.ShouldSerialize = (_, value) => value is not null;
                     property.IsRequired = !(sparseStats ||
                         info.Type == typeof(BattleSaveWire.Actor) && property.Name == "lastRefreshCounters" ||
-                        info.Type == typeof(BattleSaveWire.Data) && property.Name == "hasClassTerms" ||
+                        info.Type == typeof(BattleSaveWire.Data) && property.Name is "hasClassTerms" or "layoutWords" ||
                         info.Type == typeof(SavedAlly) && property.Name is "baseMove" or "currentStats" ||
                         info.Type == typeof(BattleSaveWire.Progress) && property.Name is "classId" or "baseMove" or "currentStats" ||
                         info.Type == typeof(BattleSaveWire.Custody) && property.Name == "depot" ||
@@ -109,7 +109,7 @@ public static class OpeningSaveJson
                 new NewGameRecord(opening.FormatVersion, opening.Slot, opening.Sequence, opening.SavedAt, opening.Data), Options),
             FieldSnapshotRecord snapshot when snapshot.FormatVersion == FieldSnapshotRecord.CurrentVersion =>
                 JsonSerializer.SerializeToUtf8Bytes(FieldSnapshotWire.Encode(snapshot), SnapshotOptions),
-            BattleSaveRecord battle when battle.FormatVersion is 2 or 4 or 5 => JsonSerializer.SerializeToUtf8Bytes(BattleSaveWire.Encode(battle), BattleOptions),
+            BattleSaveRecord battle when battle.FormatVersion is 2 or 4 or 5 or 7 => JsonSerializer.SerializeToUtf8Bytes(BattleSaveWire.Encode(battle), BattleOptions),
             _ => throw new SaveFormatException("save-version"),
         };
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new Envelope(Convert.ToBase64String(payload),
@@ -138,14 +138,16 @@ public static class OpeningSaveJson
             var format = SingleMember(root, "formatVersion");
             if (format.ValueKind != JsonValueKind.Number || !format.TryGetInt32(out int version))
                 throw new SaveFormatException("save-version");
-            if (version is not (1 or 2 or 4 or 5 or FieldSnapshotRecord.CurrentVersion)) throw new SaveFormatException("save-version");
+            if (version is not (1 or 2 or 4 or 5 or 7 or FieldSnapshotRecord.CurrentVersion)) throw new SaveFormatException("save-version");
             if (version == 1) RequireNewGamePayload(root);
             // An unsupported battle kind is also an unavailable reader, never a corrupt older save.
-            if (version is 2 or 4 or 5)
+            if (version is 2 or 4 or 5 or 7)
             {
                 var kind = SingleMember(root, "kind");
                 if (kind.ValueKind != JsonValueKind.String || kind.GetString() != "battle-player-input")
                     throw new SaveFormatException("save-kind");
+                if (version != 7 && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
+                    data.TryGetProperty("layoutWords", out _)) throw new SaveFormatException("save-battle-layout");
             }
             SaveRecord record = version switch
             {

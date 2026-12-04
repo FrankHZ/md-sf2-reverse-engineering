@@ -61,9 +61,18 @@ internal static class BattleSave
             progress?.ClassId is { } id && starting[actor].Definition.Growth?.ClassId != id;
         bool changedClass = battle.Actors.Any(row => row.IsAlly && Changed(row.Actor, row.Progress)) ||
             (current.Story.FieldPlayer?.RetainedAllies?.Any(row => Changed(row.Actor, row.Progress)) ?? false);
+        var live = battle.Layout;
+        IReadOnlyList<ushort>? words = null;
+        var map = BattleMapLayout.Select(definition, battle.Definition);
+        if ((map is null) != (live is null) || live is { BlankBlockZero: true }) Fail("layout");
+        if (live is not null)
+        {
+            var loaded = BattleMapLayout.Install(battle, map, current.Story.Flags).Layout!;
+            if (!live.Words.SequenceEqual(loaded.Words)) words = live.Words;
+        }
         return new(compatibility, current.Story.FieldPlayer?.RetainedEnemy143 is not null ? 3 : replaced ? 2 : 1,
             route, BattleContinuationValues.Capture(battle), BattleSaveStory.Capture(current.Story),
-            replaced ? selectedIds.Select(id => id!.Value).ToArray() : null) { HasClassTerms = changedClass };
+            replaced ? selectedIds.Select(id => id!.Value).ToArray() : null) { HasClassTerms = changedClass, LayoutWords = words };
     }
 
     internal static void RequireStable(SessionSnapshot current, SessionRules rules)

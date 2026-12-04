@@ -19,20 +19,18 @@ separate 48×48 combat terrain array. **Unknown:** Equality between the template
 and animated results, natural region reach and original audiovisual timing.
 [Original dispatcher, sequences and load rules](../../../docs/research/chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md#dispatcher-flags-and-interruption)
 
-**Confirmed:** The accepted connected opening restores all 319 temporary words
-before LoadBattle. Standalone movement reaches region 0 and its unsupported
-body. Both source programs lower to typed instructions. The world and standalone
-program tables still bind stops. The round whitelist rejects
-`CopyMapLayout` and its field arm requires exploration and replaces the active
-mode. Standalone also lacks the field text settings consumed by `SetCameraSpeed`.
-[Accepted play and reproduction](battle40-odd-eye.md) · [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
+**Confirmed:** The connected opening restores all 319 temporary words before LoadBattle.
+The world and standalone now mount both compiled region programs. A three-step approach
+on the standalone board reaches the first camera and copy waits. A controlled placement
+with F387 held reaches the second body from the connected program table. Both return
+ordinary input. [Play and reproduction](battle40-odd-eye.md#region-scenes-and-live-drawing)
 
 `ActiveBattle` is reconstructed by selection, movement, action, retreat and round
 continuations. Adding an operand there would require forwarding it at each site.
 `StoryState.Copy` survives those replacements but also survives field exit.
 `EngineBattleState.With` already carries battle operands through those transitions
-and through a temporarily suspended battle. Add a read-only nullable layout there
-and retain its reference by default in `With`. The existing immutable word-copy
+and through a temporarily suspended battle. The read-only nullable layout lives there.
+`With` retains its reference by default. The existing immutable word-copy
 operation supplies the only script mutation required. [Session union](../../src/Sf2.Remake.Application/Runtime/SessionContract.cs) ·
 [Story copy](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationState.cs) · [Battle state](../../src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs) · [WorkingMapLayout](../../src/Sf2.Remake.Domain/Maps/WorkingMapLayout.cs)
 
@@ -111,15 +109,15 @@ with `OriginalPrograms`. Replace the named frontier bodies at
 `rbcs-battle40-1` and `rbcs-battle40-2` after checking their source labels.
 Keep the row order region 0/F387 then region 1/F388. Mount the same compiled
 instructions in standalone's `BattleStoryDefinition`. Its battlefield member
-currently carries geometry and visuals alone. Add the two programs and Map54's
-ordered layout events there, using the existing instruction and event readers.
+carries geometry, visuals, the two compiled programs and Map54's ordered layout
+events through the existing instruction and event readers.
 Earlier bundles keep their recorded frontier. Leave the Map56 warp, outcome
 and unrelated package members at their accepted boundaries.
 
 | Directory | Files for this slice |
 | --- | --- |
 | `src/sf2tool/` | `remake_battle40_content.py` owns both preparation routes and the update of the retained pair to fresh output. |
-| `remake/src/Sf2.Remake.Content/Scenarios/` | `PrivateBattlefieldReader.cs`, `PrivateBattleScenarioReader.cs`, `BattleStoryReader.cs`, `ExplorationContentReader.cs` and `BattleSearchReader.cs`. Return the optional standalone story alongside the existing presentation to its sole caller. Admit program source metadata and validate both targets. The world reader needs only to expose its existing layout-event parser. |
+| `remake/src/Sf2.Remake.Content/Scenarios/` | `PrivateBattlefieldReader.cs`, `PrivateBattleScenarioReader.cs`, `BattleStoryReader.cs`, `ExplorationContentReader.cs` and `BattleSearchReader.cs`. Return the optional standalone story alongside the existing presentation to its sole caller. Admit program source metadata and validate both targets. Both readers use the same layout-event parser. |
 | `remake/src/Sf2.Remake.Domain/Battles/` | `State/EngineBattleState.cs` carries the layout. `Rules/BattleSearch.cs` carries the bound open word. |
 | `remake/src/Sf2.Remake.Application/Runtime/` | `GameSession.cs`, `Battles/BattleAdvancer.cs`, `Exploration/BattleEntry.cs`, `Battles/BattleRoundContinuation.cs`, `Exploration/ProgramRunner.cs`, `Battles/BattleSearchContinuation.cs`, `Exploration/FieldSearch.cs`. Extract shared battle map selection, load/crop, roof and copy handling to new `Battles/BattleMapLayout.cs`. The runner delegates its battle arm here. |
 | `remake/game/src/` | `Battles/BattleMapViewport.cs`, `Battles/BattlefieldTerrain.cs`, `Battles/BattleSessionView.cs` (live resource errors), `Maps/WorldViewportLayout.cs` (story pan speed). `BattleStoryView` already delivers the waits. |
@@ -156,8 +154,7 @@ The source compiler already lowers the required operations.
    a first-copy wait and the final words of each body. For row 1 use a legal
    controlled placement in its polygon with F387 held. Follow the real dispatcher
    through to the next player input. Keep the full opening result from #2692.
-4. **Visible projection.** The adapter has its own flag-based refresh today.
-   Using ordinary input and bounded clock grants, read `observe state` and
+4. **Visible projection.** Using ordinary input and bounded clock grants, read `observe state` and
    `observe terrain` at the camera wait, after a copy and at control return.
    Verify a discriminating drawn block/priority sample, stable build count,
    layer redraw and host/process errors. If Map54's changes are indistinguishable
@@ -170,6 +167,11 @@ Run `uv run sf2 verify engine` and `uv run sf2 verify adapter` in the
 implementation slice, plus the named private consumer and the bounded native
 observation. Use the committed planner for other affected content gates.
 
-**Inferred:** The existing dispatcher, immutable copy and wait receipts suffice
-for both scenes with this state and projection change. Natural victory, long
-campaign save inheritance and original frame timing remain **Unknown**.
+**Confirmed:** The managed cases exercise both original region bodies, both ordered reload
+templates, a nonzero crop, chest retention and wire Continue after an incremental change.
+The actual Map54 native run distinguishes its first copy by nine removed low-priority
+foreground tile draws and reaches the next action menu with one board build.
+[Map54 readback](battle40-odd-eye.md#region-scenes-and-live-drawing) ·
+[Settled save](battle-save-and-continue.md)
+
+**Unknown:** Natural victory, long campaign save inheritance and original frame timing.

@@ -19,12 +19,13 @@ internal static class BattleStoryReader
         var programs = new Dictionary<string, StoryProgram>();
         foreach (var row in Array(input, "programs"))
         {
-            Object(row, "program", "id", "instructions");
+            ObjectOptional(row, "program", ["id", "instructions"], "source", "entitiesRunning");
             var instructions = Array(row, "instructions").Select(ExplorationContentReader.ReadInstruction).ToArray();
             Require(instructions.Length is > 0 and <= 4096 && instructions[^1] is EndProgram or ReturnProgram or JumpProgram or UnsupportedInstruction,
                 "program-length-or-fallthrough", "battleStory.programs");
             string id = Id(row, "id");
-            Require(programs.TryAdd(id, new(id, instructions, entitiesRunning: false)), "duplicate-program", "battleStory.programs");
+            Require(programs.TryAdd(id, new(id, instructions, row.TryGetProperty("source", out _) ? Text(row, "source") : null,
+                row.TryGetProperty("entitiesRunning", out _) && Boolean(row, "entitiesRunning"))), "duplicate-program", "battleStory.programs");
         }
         var texts = new Dictionary<int, string>();
         foreach (var row in Array(input, "texts"))

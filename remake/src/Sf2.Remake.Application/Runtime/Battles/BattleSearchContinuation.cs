@@ -43,6 +43,8 @@ internal static class BattleSearchContinuation
             }
         }
         bool claimed = !opened && result.Kind is not (BattleSearchKind.Full or BattleSearchKind.Occupied);
+        if (claimed && result.Battle.Layout is { } layout && chest.OpenWord is { } word)
+            result = result with { Battle = result.Battle.With(layout: FieldSearch.SetChest(layout, chest.Position, word)) };
         var story = claimed ? current.Story.Copy(null, flags: current.Story.Flags.Append(chest.Flag).Order().ToArray()) : current.Story;
         long revision = current.Revision + 1, sequence = current.ObservationSequence;
         List<SessionObservation> observations = [];

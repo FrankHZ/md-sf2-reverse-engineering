@@ -369,9 +369,10 @@ public sealed class EngineBattleState
     internal EngineBattleState(BattleDefinition definition, IEnumerable<BattleActorState> actors,
         uint mainSeed, uint thinkingSeed, int round, IEnumerable<TurnOrderEntry<ActorRef>> queue, int cursor, uint? gold,
         NewBattleStartPolicy? startPolicy = null, BattleRegionState? regions = null, ActorRef? firstAlly = null,
-        BattleItemCustody? itemCustody = null, BattleDeathCredit? deathCredit = null, BattleVisualState? visuals = null)
+        BattleItemCustody? itemCustody = null, BattleDeathCredit? deathCredit = null, BattleVisualState? visuals = null,
+        WorkingMapLayout? layout = null)
     {
-        Visuals = visuals; Definition = definition; Actors = Array.AsReadOnly(actors.ToArray());
+        Layout = layout; Visuals = visuals; Definition = definition; Actors = Array.AsReadOnly(actors.ToArray());
         MainSeed = mainSeed; ThinkingSeed = thinkingSeed; Round = round;
         Queue = Array.AsReadOnly(queue.ToArray()); Cursor = cursor;
         Gold = gold; StartPolicy = startPolicy; Regions = regions; DeathCredit = deathCredit ?? (firstAlly is { } ally ? new(ally) : null); ItemCustody = itemCustody;
@@ -389,6 +390,7 @@ public sealed class EngineBattleState
     // Source BATTLESCENE_FIRST_ALLY survives turns without a scene. No start default.
     public ActorRef? FirstAlly => DeathCredit?.Ally;
     public BattleDeathCredit? DeathCredit { get; }
+    public WorkingMapLayout? Layout { get; }
     public BattleVisualState? Visuals { get; }
     public IEnumerable<(ActorRef? Actor, byte AlteredAgility)> TurnOrder => Queue.Select(entry => (entry.Actor, entry.AlteredAgility));
     internal IReadOnlyList<TurnOrderEntry<ActorRef>> Queue { get; }
@@ -396,10 +398,11 @@ public sealed class EngineBattleState
     internal EngineBattleState With(IEnumerable<BattleActorState>? actors = null, uint? mainSeed = null,
         int? round = null, IEnumerable<TurnOrderEntry<ActorRef>>? queue = null, int? cursor = null, uint? gold = null,
         uint? thinkingSeed = null, BattleRegionState? regions = null, ActorRef? firstAlly = null,
-        BattleItemCustody? itemCustody = null, BattleDeathCredit? deathCredit = null, BattleVisualState? visuals = null) =>
+        BattleItemCustody? itemCustody = null, BattleDeathCredit? deathCredit = null, BattleVisualState? visuals = null,
+        WorkingMapLayout? layout = null) =>
         new(Definition, actors ?? Actors, mainSeed ?? MainSeed, thinkingSeed ?? ThinkingSeed,
             round ?? Round, queue ?? Queue, cursor ?? Cursor, gold ?? Gold, StartPolicy, regions ?? Regions, firstAlly ?? FirstAlly,
-            itemCustody ?? ItemCustody, deathCredit ?? (firstAlly is { } ally ? new(ally) : DeathCredit), visuals ?? Visuals);
+            itemCustody ?? ItemCustody, deathCredit ?? (firstAlly is { } ally ? new(ally) : DeathCredit), visuals ?? Visuals, layout ?? Layout);
 }
 
 internal sealed class BattleRuleException(string code, string field, bool unsupported = false)

@@ -143,7 +143,7 @@ internal static class FieldSearch
             if (flags.Contains(chest.Flag)) layout = SetChest(layout, chest.Position, search!.OpenChest);
         return layout;
     }
-    private static WorkingMapLayout SetChest(WorkingMapLayout layout, MapPosition position, ushort word)
+    internal static WorkingMapLayout SetChest(WorkingMapLayout layout, MapPosition position, ushort word)
     {
         var words = layout.Words.ToArray(); words[position.Y * 64 + position.X] = word;
         return layout.WithWords(words);

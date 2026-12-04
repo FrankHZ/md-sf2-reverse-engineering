@@ -3,7 +3,7 @@ using Sf2.Remake.Domain.Maps;
 namespace Sf2.Remake.Domain.Battles;
 
 // Coordinates are battle-local; the receipt is the same durable story flag used by field chests.
-public sealed record BattleChest(MapPosition Position, int Flag, byte? ItemId, string? ItemName, uint? Gold);
+public sealed record BattleChest(MapPosition Position, int Flag, byte? ItemId, string? ItemName, uint? Gold, ushort? OpenWord = null);
 public sealed class BattleSearchDefinition
 {
     internal BattleSearchDefinition(IEnumerable<BattleChest> chests) => Chests = Array.AsReadOnly(chests.ToArray());

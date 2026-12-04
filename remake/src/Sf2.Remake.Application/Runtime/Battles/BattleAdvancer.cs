@@ -18,12 +18,14 @@ internal static class BattleAdvancer
     internal static SessionResult Start(BattleDefinition definition, BattleStartInput start) =>
         Start(definition, start, Gameplay.RuleCompositions.Sf2().Bind([definition], start.Actors));
 
-    internal static SessionResult Start(BattleDefinition definition, BattleStartInput start, SessionRules rules)
+    internal static SessionResult Start(BattleDefinition definition, BattleStartInput start, SessionRules rules,
+        Content.Scenarios.ExplorationMapDefinition? map = null)
     {
         foreach (var deployment in definition.Deployments)
             if (start.Actors.FirstOrDefault(input => input.Actor == deployment.Actor) is { } input)
                 rules.RequireStart(deployment, input);
         var battle = BattleTurnFlow.Start(definition, start);
+        battle = BattleMapLayout.Install(battle, map, start.StoryFlags);
         List<SessionObservation> observations = [];
         if (start.NewBattle is not null) observations.Add(new(1, 0, "new-battle-initialized"));
         var result = Advance(new(Guid.NewGuid(), 0, observations.Count, new ActiveBattle(battle, null),

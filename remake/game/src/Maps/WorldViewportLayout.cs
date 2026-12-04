@@ -69,9 +69,9 @@ internal sealed class WorldViewportLayout
     private static float Axis(float desired, float low, float size, float extent) =>
         size <= extent ? low + (size - extent) / 2 : Mathf.Clamp(desired, low, low + size - extent);
 
-    internal void Advance(double delta, bool immediate = false)
+    internal void Advance(double delta, bool immediate = false, ushort? storySpeed = null)
     {
-        Origin = immediate ? _target : Origin.MoveToward(_target, (float)(Math.Min(delta, 0.05) * 180));
+        Origin = immediate ? _target : Origin.MoveToward(_target, (float)(Math.Min(delta, 0.05) * (storySpeed is > 0 ? storySpeed.Value * 60.0 / 16 : 180)));
         // Integral output pixels retain nearest sampling while panning.
         Origin = (Origin * PixelScale).Round() / PixelScale;
     }

@@ -581,19 +581,20 @@ changes that outline; cancellation removes it. The connected regions have no sep
 foreground offset and no high-priority tiles; the affected exploration paths retain their existing
 foreground behavior. Fixed plane offsets are supported; unconsumed plane motion fails explicitly.
 
-When the selected area has a zero overlay offset, both priority passes use the encounter origin
-as the source of battle cell (0,0), including areas whose layer type marks the main plane as
-foreground. Only that shared layout is mounted. The two tile passes remain below and above the
-actor sprites respectively. This maps the visible terrain and tactical positions to the same
-board cells. See [shared-plane crop verification](../verification/battles.md#shared-plane-encounter-crop).
+The battle owns a 64×64 working layout. Entry loads the selected map's flags and chests,
+copies the encounter crop to working (0,0), then applies any matching load-time roof for
+the placed leader in a separate foreground. Main-plane sampling uses those local cells at
+both priorities. Observations retain geographic source coordinates through the crop origin.
+A separate plane samples its packed area start with the admitted parallax, target-follow or
+wrapped rear motion. The actor and camera use the original encounter bounds.
 
-For separate packed planes, the main plane samples the encounter crop and the other plane samples
-its own area start at battle cell zero. Rear-plane parallax uses the camera relative to that cell.
-At board construction, a separate foreground can use the load-time roof rule already shared with
-exploration. It matches the initial combatant-zero position in packed foreground coordinates and
-applies the first matching mutation to the foreground layout used for drawing. See the
-[castle projection observation](../verification/battles.md#castle-battle-projection) for the
-Continue route, source anchors and a parallax control.
+On a new layout reference all mounted passes prepare resources and redraw. Animated tiles
+and HD neighborhood selection use the current words. The same board nodes and textures
+survive scene copies, Search and return to control. Map54's first cut removes nine low
+foreground tile draws with the rear plane unchanged. A restored battle builds directly
+from the restored layout. [Map54 drawing observation](../application/battle40-odd-eye.md#region-scenes-and-live-drawing) ·
+[Castle projection](../verification/battles.md#castle-battle-projection) ·
+[Shared-plane crop](../verification/battles.md#shared-plane-encounter-crop)
 
 Private missing map/region/block resources fail through the existing adapter error UI. A failed
 hidden BattleLoad retains its wait and cannot report completion. Private startup requires a

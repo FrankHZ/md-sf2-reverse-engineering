@@ -36,6 +36,30 @@ public sealed class BattleSearchTests
     }
 
     [Fact]
+    public void OpeningChestUpdatesOnlyItsWordOnTheCurrentBattleLayout()
+    {
+        var session = Start("battle-search");
+        Accept(session, new Confirm());
+        var current = session.Current;
+        var chest = session.QueryBattleChoices().Search! with { OpenWord = 0x1C17 };
+        var old = current.Battle;
+        var words = new ushort[4096];
+        words[63] = 0xC015;
+        var edited = new WorkingMapLayout(words).ApplyBlockCopy(new(63, 0, 0, 0, 1, 1));
+        var battle = new EngineBattleState(old.Definition.WithSearch(new([chest])), old.Actors, old.MainSeed,
+            old.ThinkingSeed, old.Round, old.Queue, old.Cursor, old.Gold, itemCustody: old.ItemCustody, layout: edited);
+        var active = (ActiveBattle)current.Active;
+        var snapshot = new SessionSnapshot(current.SessionId, current.Revision, current.ObservationSequence,
+            active with { Battle = battle }, current.Story, current.StopReason);
+        var opened = BattleSearchContinuation.Begin(snapshot, session.Rules);
+        Assert.Null(opened.Failure);
+        Assert.Contains(chest.Flag, opened.Snapshot.Story.Flags);
+        Assert.Equal((ushort)0x1C17, opened.Snapshot.Battle.Layout![chest.Position.X, chest.Position.Y]);
+        Assert.Equal((ushort)0xC015, opened.Snapshot.Battle.Layout[0, 0]);
+        Assert.Equal((ushort)0, edited[chest.Position.X, chest.Position.Y]);
+    }
+
+    [Fact]
     public void CancelAndWrongFacingDoNotGrantAndDeliveredMovementChoosesNewChest()
     {
         var session = Start("battle-search"); var initial = session.Current;

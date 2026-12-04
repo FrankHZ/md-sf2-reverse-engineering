@@ -153,7 +153,8 @@ public sealed class GameSession
         {
             definition.BattleStory?.RequireStart(encounter, start);
             rules = rules.Bind(definition.Encounters.Values, start.Actors);
-            var result = ContinueStory(definition, BattleAdvancer.Start(encounter, start, rules), rules);
+            var result = ContinueStory(definition, BattleAdvancer.Start(encounter, start, rules,
+                BattleMapLayout.Select(definition, encounter)), rules);
             if (encounter.Poison && result.Failure is null) result = BattleOutcome.Begin(definition, result, rules);
             return new SessionStarted(new GameSession(definition, result.Snapshot, rules), result);
         }

@@ -13,14 +13,14 @@ internal sealed partial class BattlefieldTerrain : Node2D
     private ExplorationMapDefinition _map = null!;
     private ExplorationMapVisual _visual = null!;
     private BattleMapRegion _region = null!;
-    private WorkingMapLayout _originalLayout = null!;
+    private bool _mainPlane;
     private bool _hd;
     private WorkingMapLayout _layout = null!;
     private MapBlockTextures _textures = null!;
     private Vector2I _sourceOrigin;
     private int _width, _height, _cellSize;
     private bool _high, _overlay, _followsTarget;
-    private readonly HashSet<(int X, int Y)> _openChests = [];
+    private IReadOnlyList<int> _flags = [];
     internal Vector2 CameraShift { get; set; }
     private Rect2I? _verticalRear;
     private Vector2 _camera;
@@ -36,10 +36,10 @@ internal sealed partial class BattlefieldTerrain : Node2D
     private object? _first, _firstContext;
 
     internal void Configure(ExplorationMapDefinition map, ExplorationMapVisual visual, BattleMapRegion region, WorkingMapLayout layout,
-        MapBlockTextures textures, int width, int height, int cellSize, Vector2I sourceOrigin, bool overlay, bool high, bool followsTarget,
+        MapBlockTextures textures, int width, int height, int cellSize, Vector2I sourceOrigin, bool mainPlane, bool overlay, bool high, bool followsTarget,
         bool hd, Rect2I? verticalRear = null)
     {
-        _map = map; _visual = visual; _region = region; _originalLayout = _layout = layout; _textures = textures;
+        _map = map; _visual = visual; _region = region; _mainPlane = mainPlane; _layout = layout; _textures = textures;
         _width = width; _height = height; _cellSize = cellSize;
         _sourceOrigin = sourceOrigin; _overlay = overlay; _high = high; _followsTarget = followsTarget;
         _verticalRear = verticalRear;
@@ -124,21 +124,7 @@ internal sealed partial class BattlefieldTerrain : Node2D
         QueueRedraw();
     }
 
-    internal void PresentChests(IReadOnlyList<int> flags)
-    {
-        if (_map.Search is not { } search) return;
-        bool changed = false;
-        foreach (var chest in search.Chests)
-        {
-            var cell = (chest.Position.X, chest.Position.Y);
-            changed |= flags.Contains(chest.Flag) ? _openChests.Add(cell) : _openChests.Remove(cell);
-        }
-        if (!changed) return;
-        var words = _originalLayout.Words.ToArray();
-        foreach (var (x, y) in _openChests) words[y * 64 + x] = search.OpenChest;
-        _layout = _originalLayout.WithWords(words);
-        QueueRedraw();
-    }
+    internal void PresentChestFlags(IReadOnlyList<int> flags) => _flags = flags;
 
     internal void Follow(MapPosition target)
     {
@@ -212,7 +198,8 @@ internal sealed partial class BattlefieldTerrain : Node2D
             draws++;
             if (first is null || contextual && firstContext is null)
             {
-                var sample = new { sourceX, sourceY, block, tile, word, phase = _phase, texture = texture.GetInstanceId().ToString(),
+                var sample = new { sourceX = sourceX + (_mainPlane ? _region.Origin.X : 0),
+                    sourceY = sourceY + (_mainPlane ? _region.Origin.Y : 0), block, tile, word, phase = _phase, texture = texture.GetInstanceId().ToString(),
                     pixels = texture.GetWidth(), contextual, source = BattleMapViewport.Rectangle(source),
                     rect = BattleMapViewport.Rectangle(destination) };
                 first ??= sample;
@@ -224,8 +211,8 @@ internal sealed partial class BattlefieldTerrain : Node2D
     internal object Observe() => new
     {
         name = Name.ToString(), map = _map.Map.Value, origin = _region.Origin,
-        openedChests = _openChests.Select(cell => new { cell.X, cell.Y, block = _map.Search!.OpenChest & 0x3FF }),
-        width = _width, height = _height, offsetX = _sourceOrigin.X - _region.Origin.X, offsetY = _sourceOrigin.Y - _region.Origin.Y,
+        openedChests = (_map.Search?.Chests ?? []).Where(c => _flags.Contains(c.Flag)).Select(c => new { c.Position.X, c.Position.Y, block = _map.Search!.OpenChest & 0x3FF }),
+        width = _width, height = _height, offsetX = _mainPlane ? 0 : _sourceOrigin.X - _region.Origin.X, offsetY = _mainPlane ? 0 : _sourceOrigin.Y - _region.Origin.Y,
         positionX = Position.X, positionY = Position.Y, target = _followsTarget ? _target : null, overlay = _overlay, highPriority = _high, z = ZIndex, draws = _draws + _animatedDraws, drawSequence = _drawSequence, first = _first ?? _animatedFirst, firstContext = _firstContext ?? _animatedContext,
         animatedFirst = _animatedFirst, animatedDraws = _animatedDraws, phase = _phase,
         visualMap = _visual.Map.Value, atlasWidth = _visual.Atlas.Width, atlasHeight = _visual.Atlas.Height,

@@ -120,6 +120,15 @@ explicit class terms for v4 and timed counters for v5. Continue checks the insta
 and exact roster before publishing the saved actor partition and retained allies. Return routes and
 the battle's optional prior field `SaveAnchor` remain part of the current battle contract.
 
+A settled map-backed battle compares all 4,096 live words with a fresh layout built from
+the saved map, flags, crop and placed leader. Equal words keep the existing writer. When they
+differ, battle v7 stores the unsigned word array and an explicit class-terms flag. Continue
+installs these words directly and returns the saved queued actor to Movement. A region wait
+is busy. V7 rejects a missing map, bad word count or out-of-range word. Older wire versions
+exclude the layout field. The connected region test reads a legacy record, applies a live
+copy, writes and reads v7, then compares the next Stay in detached and uninterrupted sessions.
+[Region save case](../../tests/Sf2.Remake.Engine.Tests/BattleSaveRegionTests.cs)
+
 ## Continuing across historical opening rosters
 
 **Historical through [the pre-retirement tree](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/43ada325c14b860cb10aa219e4d6179986b36f44).**
@@ -428,7 +437,7 @@ checksum after changing the version or adding the unknown member. The bundle ret
 ### Future shape protection and binary rollback
 
 The Creed and regional-format comparisons below are historical. Current early dispatch accepts
-v1 `new-game`, v6 settled field and v2/v4/v5 battle. Retired regional v1 tags and v3 versions
+v1 `new-game`, v6 settled field and v2/v4/v5/v7 battle. Retired regional v1 tags and v3 versions
 report `save-version`. The bootstrap requires names and depot. Removed regional keys report
 `save-shape` through strict binding. Both diagnostics protect the primary even with a valid
 backup. An unsupported backup also blocks ordinary slot writes.
@@ -442,7 +451,7 @@ admission or lifecycle repair is included; #1716 remains separate. Main-gate own
 `OpeningSaveJson.Write`/`WriteRecord` now emit **field version3 whenever `FieldScene` is populated**,
 including when the caller supplies an in-memory v1 record. V3 has the same field header/order and
 typed data as v1, with `formatVersion: 3`; no battle `kind` is added. The pre-cutover reader accepts field v1/v3 and battle v2/v4/v5. The current reader also
-accepts [field v6](opening-session-lifecycle.md#reader-and-writer-cutover). Previously accepted Creed scene-bearing v1 files still restore
+accepts battle v7 with live layout words and [field v6](opening-session-lifecycle.md#reader-and-writer-cutover). Previously accepted Creed scene-bearing v1 files still restore
 normally without rewriting. Scene-free outside/mine writes remain v1 and omit `fieldScene` through
 `WhenWritingNull`; an explicit null is a constructed input, not their normal writer output.
 

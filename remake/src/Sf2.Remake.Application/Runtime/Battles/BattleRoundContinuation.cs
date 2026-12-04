@@ -6,13 +6,14 @@ namespace Sf2.Remake.Application.Runtime.Battles;
 
 // The reset list is already committed. Cursor counts actual appearances delivered;
 // a completed cursor retains that prefix if subsequent queue generation fails.
-public sealed class BattleRoundState
+public sealed record BattleRoundState
 {
     internal BattleRoundState(IReadOnlyList<ActorRef> appearances, int cursor, WaitToken token, bool program = false)
     { Appearances = appearances; Cursor = cursor; Token = token; Program = program; }
     public IReadOnlyList<ActorRef> Appearances { get; }
     public int Cursor { get; }
     public bool Program { get; }
+    public ushort? CameraSpeed { get; internal init; }
     public WaitToken Token { get; }
     public ActorRef? Actor => Cursor < Appearances.Count ? Appearances[Cursor] : null;
     public PresentationCueKind CompletionKind => PresentationCueKind.EntityEffect;
@@ -47,6 +48,8 @@ internal static class BattleRoundContinuation
 
     internal static SessionResult ResumeProgram(SessionSnapshot current, List<SessionObservation> observations, SessionRules rules)
     {
+        current = new(current.SessionId, current.Revision, current.ObservationSequence, current.Active,
+            current.Story.Copy(null, clearCameraEntity: true, clearCameraTarget: true), current.StopReason);
         var populated = Populate(current, observations);
         return populated.Failure is not null || populated.Snapshot.BattleRound is not null ? populated
             : BattleAdvancer.Advance(populated.Snapshot, observations, rules);
