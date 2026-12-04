@@ -267,6 +267,8 @@ def prepare_chamber(args):
 
 
 if __name__ == "__main__":
+    from sf2tool.remake_ending_kiss import prepare_kiss
+
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--epilogue", dest="produce", action="store_const", const=prepare_epilogue,
@@ -275,8 +277,13 @@ if __name__ == "__main__":
                        help="extend the retained castle invitation")
     modes.add_argument("--chamber", dest="produce", action="store_const", const=prepare_chamber,
                        help="extend the retained council world")
+    modes.add_argument("--kiss", dest="produce", action="store_const", const=prepare_kiss,
+                       help="extend the retained chamber through its kiss picture")
+    parser.add_argument("--rom", type=Path, help="registered USA retail ROM for the kiss picture")
     parser.set_defaults(produce=prepare)
     for name in ("base", "upstream", "library", "canonical", "corpus", "names", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
+    if args.produce is prepare_kiss and not args.rom:
+        parser.error("--kiss requires --rom")
     print(json.dumps(args.produce(args), indent=2))

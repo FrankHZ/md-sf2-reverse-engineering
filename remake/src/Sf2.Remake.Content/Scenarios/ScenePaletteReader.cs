@@ -7,11 +7,12 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class ScenePaletteReader
 {
-    private static IReadOnlyList<ushort> Colors(JsonElement row, string name)
+    internal static IReadOnlyList<ushort> Colors(JsonElement row, string name)
     {
         var colors = Array(row, name).Select(value =>
         {
-            Require(value.TryGetUInt16(out ushort color) && PaletteColorTransition.Valid(color), "palette-word", name);
+            ushort color = 0;
+            Require(value.ValueKind == JsonValueKind.Number && value.TryGetUInt16(out color) && PaletteColorTransition.Valid(color), "palette-word", name);
             return color;
         }).ToArray();
         Require(colors.Length == 16, "scene-palette-color-count", name);

@@ -350,6 +350,10 @@ class OriginalPrograms:
             ]:
                 speaker, event_speaker = saved_speaker
                 narration = False
+            elif kiss_op := services.kiss_service(self, relative, symbol, op, args, source):
+                result.append(kiss_op)
+                if op == "jsr":  # Credits is the terminal admitted call in this callback.
+                    return symbol
             elif castle_op := services.castle_service(relative, op, args):
                 result.append(castle_op)
             elif field_write := services.callback_register(self, op, args, registers, rows, index):
@@ -381,13 +385,7 @@ class OriginalPrograms:
                 result.extend(portrait_operations(self, speaker, event_speaker, source))
             elif op == "jsr" and args == ["j_ClosePortraitWindow"]:
                 result.append({"op": "close-portrait"})
-            elif (
-                op == "clr.w"
-                and args == ["((CURRENT_SPEECH_SFX-$1000000)).w"]
-                and index >= 2
-                and rows[index - 2]["operandText"]
-                == "((CURRENT_SPEECH_SFX-$1000000)).w,((SPEECH_SFX_COPY-$1000000)).w"
-            ):
+            elif services.clears_speech(relative, symbol, op, args, rows, index):
                 speaker = None
                 event_speaker = False
                 narration = True
@@ -631,14 +629,8 @@ class OriginalPrograms:
                 result.append({"op": "remove-pending-death", "sourceSlot": source_slot})
             elif op == "hideText":
                 result.extend([{"op": "close-portrait"}, {"op": "close-text"}])
-            elif op in ("startEntity", "stopEntity"):
-                result.append(
-                    {
-                        "op": "entity-animation",
-                        "entity": self.entity(args[0]),
-                        "counter": 0 if op == "startEntity" else 255,
-                    }
-                )
+            elif op in ("startEntity", "stopEntity", "setFacing"):
+                result.append(services.guarded_field_write(self, op, args))
             elif op == "move.b" and args[1:] == ["((RAFT_MAP-$1000000)).w"]:
                 result.append(raft_placement(self, args, rows[index : index + 2]))
                 index += 2
@@ -902,15 +894,6 @@ class OriginalPrograms:
                 result.append({"op": "add-follower", "entity": self.entity(args[0])})
             elif op == "csWait":
                 result.append({"op": "wait-ticks", "ticks": self.number(args[0])})
-            elif op == "setFacing":
-                result.append(
-                    {
-                        "op": "face",
-                        "entity": self.entity(args[0]),
-                        "facing": self.number(args[1]),
-                        "refreshSprite": True,
-                    }
-                )
             elif op == "setPriority":
                 result.append(
                     {

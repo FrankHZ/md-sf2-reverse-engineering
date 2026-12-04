@@ -228,3 +228,46 @@ def menu_service(compiler, op, args, registers):
     else:
         return None
     return [result, {"op": "end"}] if op == "jmp" else [result]
+
+
+_CHAMBER_ZONE = "disasm/data/maps/entries/map20/mapsetups/s3_zoneevents_543.asm"
+
+
+def clears_speech(relative, symbol, op, args, rows, index):
+    if op != "clr.w" or args != ["((CURRENT_SPEECH_SFX-$1000000)).w"]:
+        return False
+    return ((relative, symbol) == (_CHAMBER_ZONE, "Map20_21F_ZoneEvent0")
+            or index >= 2 and rows[index - 2]["operandText"]
+            == "((CURRENT_SPEECH_SFX-$1000000)).w,((SPEECH_SFX_COPY-$1000000)).w")
+
+
+def guarded_field_write(compiler, op, args):
+    actor = compiler.number(args[0]) & 0xff
+    row = {"entity": compiler.entity(str(actor))}
+    if actor < 30:
+        row["aliveGuard"] = f"ally-{actor}"
+    if op == "setFacing":
+        return dict(row, op="face", facing=compiler.number(args[1]), refreshSprite=True)
+    return dict(row, op="entity-animation", counter=0 if op == "startEntity" else 255)
+
+
+def kiss_service(compiler, relative, symbol, op, args, source):
+    if relative == _CHAMBER_ZONE:
+        if symbol == "Map20_21F_ZoneEvent0":
+            if op == "sndCom" and args == ["SOUND_COMMAND_FADE_OUT"]:
+                return sound_operation(args[0])
+            if op == "jsr" and args == ["PlayEndingCredits"]:
+                compiler.sources.add("disasm/code/common/scripting/endcredits.asm")
+                target = compiler.frontier(args[0], source)
+                return {"op": "call", "target": {"program": target.lower(), "instruction": 0}}
+        elif symbol == "byte_632E0" and op == "sndCom":
+            if (args == ["SOUND_COMMAND_INIT_DRIVER"]
+                    and compiler.number(args[0]) == compiler.number("MUSIC_STOP")):
+                return sound_operation("MUSIC_STOP")
+            if args == ["MUSIC_TOWN"]:
+                return sound_operation(args[0])
+    if (relative == "disasm/data/maps/entries/map20/mapsetups/scripts_2.asm"
+            and symbol == "cs_EndingKiss" and op == "executeSubroutine"
+            and args == ["j_PlayEndingKissSequence"]):
+        return {"op": "play-ending-kiss"}
+    return None

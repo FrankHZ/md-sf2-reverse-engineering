@@ -12,7 +12,8 @@ and accept or decline Astral's invitation. The invited party enters Castle2F at
 (26,30) Up. From that local arrival the council candidate plays the audience,
 returns control in the same room and selects a different population on a later visit.
 From the post-council castle, Bowie can take the royal stairs, explore the chamber
-and return. The Minister gives two hints, and Elis responds in her sleep.
+and return. The Minister gives two hints, and Elis responds in her sleep. A local
+bedside visit reaches the [choice, picture and credits entry](#the-bedside-choice-and-picture).
 [Castle invitation](#granseal-residents-and-the-castle-invitation) · [Royal council](#the-royal-council) · [Chamber](#exploring-the-royal-chamber)
 
 ## What the player sees
@@ -178,13 +179,49 @@ The Map21 west-tower exit remains a frontier.
 The chamber carries six ordered descriptions, empty chest and other-item tables,
 and the returning default item handler. These visits retain the party records,
 joined and active lists, Force Sword, gold, item custody and Map56 refuge.
-Stepping onto (19,52) stops at `Map20_21F_ZoneEvent0` before the kiss question.
-The [ending-kiss design](ending-kiss-design.md) takes the next implementation
-through refusal and resumed walking, or Bowie's approach, the kiss picture
-and return to the `PlayEndingCredits` entry. Its approach design covers the
-[two writes conditional on Bowie's live HP](ending-kiss-design.md#live-hp-at-the-two-approach-writes).
-Credits and later ending flow remain open. Native
-presentation and cold continuation for this chapter remain **Unknown**.
+The retained chamber predecessor ends at `Map20_21F_ZoneEvent0`. The kiss
+candidate extends that callback. The Map21 exit remains a separate frontier.
+
+## The bedside choice and picture
+
+**Confirmed:** From a local F543 chamber start at (19,53) facing north, an
+ordinary step opens 4014 with no speaker or portrait. No and Cancel return
+through the zone, play the silent music command 32/C8 and restart Town 8/CB.
+Bowie can step south and cross the marker again. Both branches preserve F89,
+F983/F984 and the carried party. The authored cases exercise a held F89 with
+both hints clear. The relocated private package resolves 4014 in Chinese.
+[Managed cases](../../tests/Sf2.Remake.Engine.Tests/EndingKissTests.cs)
+
+Yes releases the camera, plays finite Ending 41/C6 and runs the approach.
+The facing refresh and animation-stop writes read Bowie's live HP. With HP
+zero the motion still starts and reaches the picture. The unguarded NPC alias
+and an older unguarded ally instruction both write their physical slot.
+[Actor operands and palette service](ending-kiss-design.md)
+
+The Godot window submitted a blank texture, partial fills and all 12,288 texels
+on the same resource. The pass-48 request dimmed terrain, actors and frame
+while the picture palette stayed intact. Terrain reached black during the next
+hold. The final hold brought all three groups to black. Removal detached the
+window and texture, leaving a black period-5 field. The actual map script
+returned to the zone, which called `PlayEndingCredits` and stopped at its
+unsupported first instruction. The session retained Ending and the zone's
+credits-call continuation. Walking, confirming and opening the field menu
+were unavailable during the reveal. The scheduled end of this local run was
+an operator stop. Credits playback, original timing, natural victory and cold
+continuation remain **Unknown**. [Window and source boundary](ending-kiss-design.md#the-private-picture-and-its-field-projection)
+
+The native readback sampled these submitted draws on one 128×96 texture.
+Tint values are linear modulation arguments encoded as RGB hex. The picture
+column compares all sixteen uploaded palette slots with the installed palette.
+
+| Elapsed step | Applied pass | Submitted texels | Terrain / actor tint | Picture |
+| ---: | ---: | ---: | --- | --- |
+| 0 (mount receipt) | 0 | 0 | White / white | Transparent |
+| 2 | 2 | 384 | White / white | Original slots |
+| 53 | 53 | 10,176 | dbdbdb / dbdbdb | Original slots |
+| 82 | 64 | 12,288 | 6d6d6d / 6d6d6d | Original slots |
+| 459 | 64 | 12,288 | 000000 / 6d6d6d | Original slots |
+| 1330 | 64 | 12,288 | 000000 / 000000 | All zero |
 
 ## Reproduce with the paired private world
 
@@ -367,3 +404,67 @@ to survive map initialization. The corrected case observes both facing changes
 and the retained physical residents. A structured comparison then caught missing
 promotion appearances in freshly compiled population metadata. The F543 setup now
 inherits Map20's admitted population policy, as its earlier setups do.
+
+### Reproduce the bedside visit
+
+Select the retained chamber candidate as `$base`. Use the same registered
+source, library, canonical import and full-text files as the chamber producer.
+Set `$registeredRom` to the registered US ROM. Prepare once in a fresh
+worktree-local scratch directory and relocate the result before readback.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked sf2 rom verify
+if ($LASTEXITCODE) { throw 'ROM identity' }
+$produced = Join-Path $scratch 'produced'
+uv run --locked python -m sf2tool.remake_ending_content --kiss --base $base --rom $registeredRom `
+    --upstream $pinnedSource --canonical $canonical --library $library --corpus "$fullText/source.jsonl" `
+    --names "$fullText/names.zh-CN.jsonl" --output $produced > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Kiss preparation failed' }
+Rename-Item -LiteralPath $produced -NewName candidate
+$candidate = (Resolve-Path -LiteralPath (Join-Path $scratch 'candidate')).Path
+```
+
+The 253-member candidate occupies 624,030,566 bytes, up 26,784,947 bytes.
+The sole new file is the 26,763,384-byte Ending WAV. Of the 252 inherited
+members, 250 compare byte for byte. The world (105,222,973 bytes) replaces
+one callback, adds four programs and three source paths, and binds the image
+and music. The catalog adds 4014. A structural comparison preserved all 76
+maps, 43 encounters, names, previous programs outside the callback, resources
+and opening inputs. A separate per-coordinate comparison checked every visible
+pixel against the decoded ROM tile nibbles, all 16 words against the ROM
+palette and all 64 positions against the pinned assembly table.
+
+From `remake/`, after the locked Release Engine.Tests build, run the new and
+neighboring cases in separate 2 GiB jobs. Each suite takes the opening inputs
+and catalog from inside its own bundle.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_ENDING_KISS_WORLD = $candidate
+$env:SF2_PRIVATE_GRANSEAL_CHAMBER_WORLD = $base
+foreach ($filter in 'FullyQualifiedName~EndingKissTests','FullyQualifiedName~GransealChamberTests') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Session failure in $filter" }
+}
+```
+
+For the native check, build the current Debug adapter and import its project.
+Set `SF2_PRIVATE_EXPLORATION_CONTENT` to the candidate's `world.json`,
+`SF2_PRIVATE_BATTLE_SCENE_CONTENT` to its `main-scenes.json`,
+`SF2_DISPLAY_CATALOG` to its `world.zh-CN.json` and the six opening input
+variables to their matching `opening-inputs/*.json` files. Use the registered
+Godot with the background, silent [debug launcher](../verification/debug-port.md#wire-contract-version-2)
+and a fresh external run directory. Select zh-CN in the run settings.
+The format-1 `--campaign-field` start has a declared local boundary, Map20,
+entity-0 at (19,53), facing 1, speed 32, flags 0/1/2/3/4/7/8/11/28/32/39/80/89/399/543/981/982,
+and text settings 2/0/0. Campaign initialization supplies the display and step
+counter. Use `field up`, `story right`, `story confirm`, then `field down`
+at restored input. Repeat `field up` and confirm the default Yes. Observe
+`endingKiss`, the caller, display and audio until window removal and the named
+credits stop. Earlier rejected starts identified a missing terminal-call link
+and two unsupported controlled-input overrides. Their successful correction
+kept the same candidate and ordinary zone entry.

@@ -10,6 +10,24 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class ExplorationAssetReader
 {
+    private static EndingKissPicture? KissPicture(JsonElement presentation)
+    {
+        if (!presentation.TryGetProperty("endingKiss", out var row)) return null;
+        Object(row, "endingKiss", "indices", "colors", "fillOrder");
+        var indices = new byte[EndingKissPicture.Width * EndingKissPicture.Height];
+        Require(Convert.TryFromBase64String(Text(row, "indices"), indices, out int count) &&
+            count == indices.Length && indices.All(i => i < 16),
+            "kiss-indices", "endingKiss.indices");
+        var order = Array(row, "fillOrder").Select(value =>
+        {
+            byte k = 0;
+            Require(value.ValueKind == JsonValueKind.Number && value.TryGetByte(out k) && k < 64, "kiss-fill-index", "endingKiss.fillOrder");
+            return k;
+        }).ToArray();
+        Require(order.Length == 64 && order.Distinct().Count() == 64, "kiss-fill-permutation", "endingKiss.fillOrder");
+        return new(indices, ScenePaletteReader.Colors(row, "colors"), order);
+    }
+
     private static NazcaShipVisual Composite(JsonElement row)
     {
         Object(row, "composite", "width", "height", "indices", "colors", "parts");
@@ -53,7 +71,7 @@ internal static class ExplorationAssetReader
     internal static ExplorationVisuals Read(JsonElement row, string? worldDirectory = null)
     {
         ObjectOptional(row, "presentation", ["maps", "sprites", "portraits"], "audio", "churchMenu", "fieldMenu", "identityIcons", "itemMenu", "shopMenu",
-            "hdIdentityIcons", "hdChurchMenu", "hdFieldMenu", "hdItemMenu", "hdShopMenu");
+            "hdIdentityIcons", "hdChurchMenu", "hdFieldMenu", "hdItemMenu", "hdShopMenu", "endingKiss");
         var maps = new Dictionary<MapId, ExplorationMapVisual>();
         foreach (var map in Array(row, "maps"))
         {
@@ -179,7 +197,7 @@ internal static class ExplorationAssetReader
             IdentityIconReader.ReadHd(row, "hdChurchMenu", churchMenu),
             IdentityIconReader.ReadHd(row, "hdFieldMenu", fieldMenu),
             IdentityIconReader.ReadHd(row, "hdItemMenu", itemMenu),
-            IdentityIconReader.ReadHd(row, "hdShopMenu", shopMenu));
+            IdentityIconReader.ReadHd(row, "hdShopMenu", shopMenu), KissPicture(row));
     }
 
     internal static IReadOnlyList<ExplorationRaster>? OptionalFrames(JsonElement owner, string field, int count, int width, int height)

@@ -163,6 +163,19 @@ internal static class ExplorationDispatcher
                     current = ExplorationMusicRunner.Finish(current, observations);
                     break;
                 case CompletePresentation completion:
+                    if (completion.Kind == PresentationCueKind.EndingKiss || current.Story.Wait is EndingKissWait)
+                    {
+                        if (skippedDelivery || completion.Kind != PresentationCueKind.EndingKiss ||
+                            current.Story.Wait is not EndingKissWait kiss || kiss.Token != completion.Wait ||
+                            kiss.Phase == EndingKissPhase.Running)
+                            return Reject(current, "stale-or-wrong-presentation", "presentation");
+                        bool mount = kiss.Phase == EndingKissPhase.AwaitMount;
+                        var delivered = mount ? current.Story.Copy(current.Story.Cursor,
+                            new EndingKissWait(new(current.ObservationSequence + 1), EndingKissPhase.Running, 0)) : FinishWait(current.Story);
+                        current = ProgramRunner.Commit(current, current.Active, delivered, observations,
+                            mount ? "ending-kiss-mounted" : "ending-kiss-removed");
+                        break;
+                    }
                     if (current.Story.Wait is ScenePaletteWait scenePalette)
                     {
                         if (scenePalette.Token != completion.Wait || completion.Kind != PresentationCueKind.ScenePalette || scenePalette.ActualDone || !scenePalette.LogicalDone)
@@ -274,6 +287,8 @@ internal static class ExplorationDispatcher
                     if (current.Story.Wait is null && current.Story.Continuation is
                             ProgramContinuation.VictoryProgramFinished or ProgramContinuation.DefeatProgramFinished)
                         return ProgramRunner.Run(definition, current, observations, rules);
+                    if (current.Story.Wait is EndingKissWait { Phase: not EndingKissPhase.Running })
+                        return Reject(current, "kiss-awaiting-presentation", "wait");
                     if (current.Story.Wait is NodWait { LogicalDone: true })
                         return Reject(current, "nod-awaiting-presentation", "wait");
                     if (current.Story.Wait is SceneEndWait or ScenePaletteWait { LogicalDone: true })
@@ -289,6 +304,12 @@ internal static class ExplorationDispatcher
                         current.Story.Cursor is null && current.Story.Wait is null;
                     for (int tick = 0; tick < advance.Ticks; tick++)
                     {
+                        if (current.Story.Wait is EndingKissWait kissStep)
+                        {
+                            current = EndingKissRunner.Tick(definition, current, kissStep, observations);
+                            if (current.Story.Wait?.Token != kissStep.Token) break;
+                            continue;
+                        }
                         if (current.Story.Wait is ScenePaletteWait)
                         {
                             current = ScenePaletteRunner.Tick(definition, current, observations);

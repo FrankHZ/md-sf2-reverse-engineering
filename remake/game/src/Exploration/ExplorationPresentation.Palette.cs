@@ -7,6 +7,9 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 
 internal sealed partial class ExplorationPresentation
 {
+    internal object? KissFieldDraw { get; private set; }
+    private EndingKissWait? _kiss;
+    private Color _terrainTint = Colors.White, _actorTint = Colors.White;
     private ScenePaletteState? _scenePalette;
     private IReadOnlyList<ushort>? _sceneTerrain;
     private WaitToken? _reducedPulse;
@@ -59,6 +62,10 @@ internal sealed partial class ExplorationPresentation
     private void SelectScenePalette(SessionSnapshot current)
     {
         var display = current.Story.Display;
+        if (_kiss is not null && display?.Visibility == FullFadeVisibility.Black) _owner.Modulate = Colors.Black;
+        _kiss = current.Story.Wait as EndingKissWait;
+        _terrainTint = _kiss is null ? Colors.White : EndingKissView.ColorWord(_kiss.TerrainTint);
+        _actorTint = _kiss is null ? Colors.White : EndingKissView.ColorWord(_kiss.ActorTint);
         _specialPalette = display?.Special;
         _specialTick = current.Story.SimulationTick;
         // Scene banks bake darkness into textures with white node modulation.

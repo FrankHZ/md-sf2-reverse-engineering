@@ -53,6 +53,7 @@ public sealed partial class ExplorationSessionView
         current.NeedsFieldWindowService || (current.Story.Wait switch
         {
             FieldSearchWait or SceneEndWait => false,
+            EndingKissWait kiss => kiss.Phase == EndingKissPhase.Running,
             ScenePaletteWait palette => !palette.LogicalDone,
             MusicWait music => !music.LogicalDone,
             PresentationWait { Cue.Kind: PresentationCueKind.Sound or PresentationCueKind.PreviousMusic or

@@ -47,8 +47,6 @@ internal static class ExplorationContentReader
             Require(programIds.Add(id), "duplicate-program", "program.id");
             var instructions = Array(row, "instructions").Select(instruction => ReadInstruction(instruction, battle.Definition.PrivateDefinitions)).ToArray();
             Require(instructions.Length is >= 1 and <= 65536, "program-length", "program.instructions");
-            Require(instructions[^1] is EndProgram or EndScene or ReturnProgram or JumpProgram or UnsupportedInstruction,
-                "unresolved-program-fallthrough", "program.instructions");
             string? source = row.TryGetProperty("source", out _) ? Text(row, "source") : null;
             // Earlier pre-voyage exports encoded both source commands as reloads.
             // In these pinned bodies the first map reload is csc36, subsequent ones are csc46.
@@ -652,10 +650,12 @@ internal static class ExplorationContentReader
             case "copy-layout":
                 Object(row, opcode, "op", "copy");
                 return new CopyMapLayout(ReadCopy(row.GetProperty("copy")));
+            case "play-ending-kiss":
+                Object(row, opcode, "op"); return new PlayEndingKiss();
             case "face":
-                ObjectOptional(row, opcode, "refreshSprite", "op", "entity", "facing");
+                ObjectOptional(row, opcode, ["op", "entity", "facing"], "refreshSprite", "aliveGuard");
                 return new SetEntityFacing(new(Id(row, "entity")), (byte)Number(row, "facing", 0, 7),
-                    row.TryGetProperty("refreshSprite", out _) && Boolean(row, "refreshSprite"));
+                    row.TryGetProperty("refreshSprite", out _) && Boolean(row, "refreshSprite"), AliveGuard(row));
             case "priority": Object(row, opcode, "op", "entity", "value"); return new SetEntityPriority(new(Id(row, "entity")), Boolean(row, "value"));
             case "entity-layer":
                 Object(row, opcode, "op", "entity", "layer");
@@ -667,8 +667,8 @@ internal static class ExplorationContentReader
                 Require(delta != 0, "special-layer-delta", "program.delta");
                 return new AdjustSpecialEntityLayer(new(Id(row, "entity")), delta);
             case "entity-animation":
-                Object(row, opcode, "op", "entity", "counter");
-                return new SetMapEntityAnimation(new(Id(row, "entity")), (byte)Number(row, "counter", 0, 255));
+                ObjectOptional(row, opcode, "aliveGuard", "op", "entity", "counter");
+                return new SetMapEntityAnimation(new(Id(row, "entity")), (byte)Number(row, "counter", 0, 255), AliveGuard(row));
             case "remove-shadow":
                 Object(row, opcode, "op", "entity");
                 return new RemoveEntityShadow(new(Id(row, "entity")));
@@ -777,7 +777,7 @@ internal static class ExplorationContentReader
             case "wait-ticks": Object(row, opcode, "op", "ticks"); return new WaitProgramTicks(Number(row, "ticks", 0, 65535));
             case "present":
                 ObjectOptional(row, opcode, ["op", "kind", "resource", "entity", "position"], "fullBlack", "durationTicks", "soundCommand");
-                Require(Enum.GetNames<PresentationCueKind>().Contains(Text(row, "kind")), "presentation-cue", "program.kind", true);
+                Require(Text(row, "kind") != nameof(PresentationCueKind.EndingKiss) && Enum.GetNames<PresentationCueKind>().Contains(Text(row, "kind")), "presentation-cue", "program.kind", true);
                 FullBlackFade? fullBlack = null;
                 int? soundCommand = row.TryGetProperty("soundCommand", out _) ? Number(row, "soundCommand", 65, 120) : null;
                 if (soundCommand is not null)
@@ -861,6 +861,15 @@ internal static class ExplorationContentReader
         return new(actions);
     }
 
+    private static ActorRef? AliveGuard(JsonElement row)
+    {
+        if (!row.TryGetProperty("aliveGuard", out _)) return null;
+        string id = Id(row, "aliveGuard");
+        Require(id.StartsWith("ally-", StringComparison.Ordinal) && int.TryParse(id.AsSpan(5), out int member) &&
+            member is >= 0 and < 30 && id == $"ally-{member}", "party-guard", "program.aliveGuard");
+        return new(id);
+    }
+
     private static void Link(ExplorationDefinition definition)
     {
         void Target(ProgramLocation? location)
@@ -910,9 +919,21 @@ internal static class ExplorationContentReader
             }
         }
         foreach (var program in definition.Programs.Values)
+        {
+            // A bounded caller may stop at a real call into an unsupported entry. It cannot
+            // fall through. Admitting the target later also requires supplying the caller tail.
+            var last = program.Instructions[^1];
+            bool stopsInCallee = last is CallProgram callAtBoundary &&
+                definition.Programs.TryGetValue(callAtBoundary.Target.Program, out var targetProgram) &&
+                callAtBoundary.Target.Instruction == 0 && targetProgram.Instructions[0] is UnsupportedInstruction;
+            Require(last is EndProgram or EndScene or ReturnProgram or JumpProgram or UnsupportedInstruction || stopsInCallee,
+                "unresolved-program-fallthrough", "program.instructions");
             foreach (var instruction in program.Instructions)
                 switch (instruction)
                 {
+                    case PlayEndingKiss:
+                        Require(definition.Visuals?.EndingKiss is not null, "missing-kiss-picture", "presentation.endingKiss");
+                        break;
                     case JumpProgram jump: Target(jump.Target); break;
                     case BranchHasItem branch: Target(branch.Target); break;
                     case BranchPackSpace branch: Target(branch.Target); break;
@@ -951,6 +972,7 @@ internal static class ExplorationContentReader
                             .Append(load.Population.PlayerSprite);
                         Require(sprites.All(sprite => sprite is null || visuals.Sprites.ContainsKey(sprite.Value)), "missing-sprite-visual", "presentation.sprites"); break;
                 }
+        }
     }
     internal static ProgramLocation RequiredLocation(JsonElement value) => Location(value) ?? throw new AdmissionIssue(
         new(Application.Runtime.SessionFailureKind.ContentError, "program-target-required", "program.target", "program target required"));

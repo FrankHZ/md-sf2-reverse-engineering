@@ -1,0 +1,582 @@
+{
+  "formatVersion": 8,
+  "package": "ending-kiss",
+  "battle": {
+    "formatVersion": 7,
+    "package": "practice-yard",
+    "profile": "public-authored",
+    "ruleProfile": "sf2-semantic-subset-v1",
+    "start": {
+      "encounter": "yard-watch",
+      "initialVitals": "authored-controlled",
+      "mainSeed": 305402420,
+      "thinkingSeed": 3203334210,
+      "gold": 0,
+      "actors": [
+        {
+          "actor": "ally-0",
+          "hp": 95,
+          "mp": 20,
+          "exp": 0,
+          "kills": 0,
+          "defeats": 0,
+          "status": "none",
+          "positionOverride": null
+        },
+        {
+          "actor": "guard-a",
+          "hp": 9,
+          "mp": 0,
+          "exp": 0,
+          "kills": 0,
+          "defeats": 0,
+          "status": "none",
+          "positionOverride": null
+        },
+        {
+          "actor": "dummy-a",
+          "hp": 15,
+          "mp": 0,
+          "exp": 0,
+          "kills": 0,
+          "defeats": 0,
+          "status": "none",
+          "positionOverride": null
+        }
+      ]
+    },
+    "terrains": [
+      {
+        "id": "yard-ground",
+        "legend": {
+          "#": {
+            "surface": "barrier",
+            "protection": "none"
+          },
+          "g": {
+            "surface": "open",
+            "protection": "light"
+          },
+          "b": {
+            "surface": "brush",
+            "protection": "heavy"
+          }
+        },
+        "rows": [
+          "############",
+          "gggggggggggg",
+          "gggggggggggg",
+          "ggggbbgggggg",
+          "ggggbbgggggg",
+          "gggggggggggg",
+          "gggggggggggg",
+          "gggggggggggg",
+          "############"
+        ]
+      }
+    ],
+    "maps": [
+      {
+        "id": "yard-map",
+        "terrain": "yard-ground"
+      }
+    ],
+    "spells": [
+      {
+        "id": "mend",
+        "level": 1,
+        "mpCost": 3,
+        "minimumRange": 0,
+        "maximumRange": 1,
+        "effect": {
+          "kind": "heal",
+          "adjustedPower": 15,
+          "fullRecovery": false
+        }
+      }
+    ],
+    "actors": [
+      {
+        "id": "ally-0",
+        "classRule": "unpromoted-priest",
+        "level": 1,
+        "maxHp": 100,
+        "maxMp": 20,
+        "attack": 11,
+        "defense": 6,
+        "agility": 12,
+        "extraRoundAction": false,
+        "move": 5,
+        "items": [],
+        "spells": [
+          {
+            "id": "mend",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "id": "guard-a",
+        "classRule": "ordinary",
+        "level": 1,
+        "maxHp": 12,
+        "maxMp": 0,
+        "attack": 11,
+        "defense": 6,
+        "agility": 3,
+        "extraRoundAction": false,
+        "move": 5,
+        "items": [],
+        "spells": []
+      },
+      {
+        "id": "dummy-a",
+        "classRule": "ordinary",
+        "level": 1,
+        "maxHp": 15,
+        "maxMp": 0,
+        "attack": 11,
+        "defense": 6,
+        "agility": 7,
+        "extraRoundAction": false,
+        "move": 5,
+        "items": [],
+        "spells": []
+      }
+    ],
+    "encounters": [
+      {
+        "id": "yard-watch",
+        "map": "yard-map",
+        "placements": [
+          {
+            "actor": "ally-0",
+            "x": 3,
+            "y": 3,
+            "faction": "ally",
+            "processingOrder": 7,
+            "control": "player",
+            "aiStrategy": null
+          },
+          {
+            "actor": "guard-a",
+            "x": 3,
+            "y": 5,
+            "faction": "ally",
+            "processingOrder": 9,
+            "control": "player",
+            "aiStrategy": null
+          },
+          {
+            "actor": "dummy-a",
+            "x": 8,
+            "y": 5,
+            "faction": "enemy",
+            "processingOrder": 129,
+            "control": "automatic",
+            "aiStrategy": "stay"
+          }
+        ]
+      }
+    ]
+  },
+  "world": {
+    "maps": [
+      {
+        "id": "room",
+        "layout": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        "areas": [
+          {
+            "minX": 0,
+            "minY": 0,
+            "maxX": 30,
+            "maxY": 30,
+            "view": {
+              "foregroundX": 0,
+              "foregroundY": 32,
+              "backgroundX": 0,
+              "backgroundY": 0,
+              "parallaxAX": 256,
+              "parallaxAY": 256,
+              "parallaxBX": 256,
+              "parallaxBY": 256,
+              "autoscrollAX": 0,
+              "autoscrollAY": 0,
+              "autoscrollBX": 0,
+              "autoscrollBY": 0,
+              "layer": 0
+            }
+          }
+        ],
+        "entities": [],
+        "events": [
+          {
+            "kind": "source-zone",
+            "x": 4,
+            "y": 4,
+            "program": {
+              "program": "question",
+              "instruction": 0
+            },
+            "marker": null,
+            "requiredFlag": null,
+            "requiredValue": true,
+            "actions": [
+              {
+                "op": "idle"
+              }
+            ]
+          }
+        ],
+        "onLoad": {
+          "program": "town",
+          "instruction": 0
+        },
+        "battle": null,
+        "setup": null,
+        "basePalette": {
+          "color2": 546,
+          "color3": 1092
+        },
+        "population": {
+          "allyCount": 30,
+          "nonAllyStart": 128,
+          "playerSprite": 0,
+          "followers": []
+        }
+      }
+    ],
+    "programs": [
+      {
+        "id": "town",
+        "instructions": [
+          {
+            "op": "present",
+            "kind": "Sound",
+            "resource": "MUSIC_TOWN",
+            "entity": null,
+            "position": null
+          },
+          {
+            "op": "end"
+          }
+        ]
+      },
+      {
+        "id": "question",
+        "instructions": [
+          {
+            "op": "present",
+            "kind": "SoundFade",
+            "resource": null,
+            "entity": null,
+            "position": null
+          },
+          {
+            "op": "speaker",
+            "entity": null
+          },
+          {
+            "op": "text-cursor",
+            "text": 4014
+          },
+          {
+            "op": "show-text",
+            "mode": "single",
+            "speaker": null,
+            "waitForAcknowledgement": false,
+            "explicitWindows": true,
+            "narration": true
+          },
+          {
+            "op": "prompt-yes-no",
+            "noTarget": {
+              "program": "declined",
+              "instruction": 0
+            }
+          },
+          {
+            "op": "call",
+            "target": {
+              "program": "approach",
+              "instruction": 0
+            },
+            "activateEntities": true
+          },
+          {
+            "op": "call",
+            "target": {
+              "program": "credits",
+              "instruction": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "declined",
+        "instructions": [
+          {
+            "op": "present",
+            "kind": "Sound",
+            "resource": "MUSIC_STOP",
+            "entity": null,
+            "position": null
+          },
+          {
+            "op": "present",
+            "kind": "Sound",
+            "resource": "MUSIC_TOWN",
+            "entity": null,
+            "position": null
+          },
+          {
+            "op": "end"
+          }
+        ]
+      },
+      {
+        "id": "approach",
+        "instructions": [
+          {
+            "op": "close-text"
+          },
+          {
+            "op": "camera-entity",
+            "entity": null
+          },
+          {
+            "op": "face",
+            "entity": "entity-0",
+            "facing": 0,
+            "refreshSprite": true,
+            "aliveGuard": "ally-0"
+          },
+          {
+            "op": "wait-ticks",
+            "ticks": 30
+          },
+          {
+            "op": "present",
+            "kind": "Sound",
+            "resource": "MUSIC_ENDING",
+            "entity": null,
+            "position": null
+          },
+          {
+            "op": "entity-animation",
+            "entity": "entity-0",
+            "counter": 255,
+            "aliveGuard": "ally-0"
+          },
+          {
+            "op": "wait-ticks",
+            "ticks": 5
+          },
+          {
+            "op": "motion",
+            "entity": "entity-0",
+            "wait": false,
+            "actions": [
+              {
+                "op": "move",
+                "x": 1,
+                "y": 0
+              },
+              {
+                "op": "idle"
+              }
+            ]
+          },
+          {
+            "op": "wait-ticks",
+            "ticks": 30
+          },
+          {
+            "op": "play-ending-kiss"
+          },
+          {
+            "op": "end-map-script"
+          }
+        ]
+      },
+      {
+        "id": "credits",
+        "instructions": [
+          {
+            "op": "native-call",
+            "symbol": "PlayEndingCredits",
+            "source": "authored-question"
+          }
+        ]
+      }
+    ],
+    "texts": [
+      {
+        "id": 4014,
+        "text": "Offer a kiss?"
+      }
+    ],
+    "presentation": {
+      "maps": [
+        {
+          "map": "room",
+          "atlas": {
+            "width": 128,
+            "height": 320,
+            "format": "png",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAIAAAAFACAYAAAB0oXTLAAAC+ElEQVR4nO3SIQEAIBDAwI9DACLQvxLEQOzE+YnN2ufSNb8DMAAGwAAYAANgAAyAATAABsAAGAADYAAMgAEwAAbAABgAA2AADIABMAAGwAAYAANgAAyAATAABsAAGAADYAAMgAEwAAbAAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4gwQZ4A4A8QZIM4AcQaIM0CcAeIMEGeAOAPEGSDOAHEGiDNAnAHiDBBngDgDxBkgzgBxBogzQJwB4h7Kd28utsiJhQAAAABJRU5ErkJggg==",
+            "sha256": "72AF865187F31A7A992F8B305E071E5657AC4DE97F68A91F1A0FD32574F80A6C"
+          },
+          "scale": 1,
+          "blocks": [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          ],
+          "music": [
+            {
+              "field": 8,
+              "battle": 8
+            }
+          ]
+        }
+      ],
+      "sprites": [
+        {
+          "sprite": 0,
+          "portrait": null,
+          "speech": 0,
+          "directions": [
+            {
+              "width": 48,
+              "height": 24,
+              "format": "png",
+              "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAQ0lEQVR4nO3PMQ0AIADAMDShBeUYAhEcDcmO/d3Ya56fGxrQgAY0oAENaEADGtCABjSgAQ1oQAMa0IAGNKABDWjAaxed8ogX4oO7XQAAAABJRU5ErkJggg==",
+              "sha256": "E4529155F7B7B04BB563715EAF94D10EBC3EA576309F3CB6F0AC04735ED2464B"
+            },
+            {
+              "width": 48,
+              "height": 24,
+              "format": "png",
+              "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAQ0lEQVR4nO3PMQ0AIADAMDShBeUYAhEcDcmO/d3Ya56fGxrQgAY0oAENaEADGtCABjSgAQ1oQAMa0IAGNKABDWjAaxed8ogX4oO7XQAAAABJRU5ErkJggg==",
+              "sha256": "E4529155F7B7B04BB563715EAF94D10EBC3EA576309F3CB6F0AC04735ED2464B"
+            },
+            {
+              "width": 48,
+              "height": 24,
+              "format": "png",
+              "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAQ0lEQVR4nO3PMQ0AIADAMDShBeUYAhEcDcmO/d3Ya56fGxrQgAY0oAENaEADGtCABjSgAQ1oQAMa0IAGNKABDWjAaxed8ogX4oO7XQAAAABJRU5ErkJggg==",
+              "sha256": "E4529155F7B7B04BB563715EAF94D10EBC3EA576309F3CB6F0AC04735ED2464B"
+            }
+          ]
+        }
+      ],
+      "portraits": [],
+      "audio": [
+        {
+          "cue": "MUSIC_TOWN",
+          "command": 8,
+          "timerB": 203,
+          "sampleRate": 8000,
+          "channels": 1,
+          "sampleFrames": 1,
+          "pcm16": "AAA=",
+          "sha256": "96A296D224F285C67BEE93C30F8A309157F0DAA35DC5B87E410B78630A09CFC7",
+          "loopBegin": 0,
+          "loopEnd": 1
+        },
+        {
+          "cue": "MUSIC_STOP",
+          "command": 32,
+          "timerB": 200,
+          "sampleRate": 8000,
+          "channels": 1,
+          "sampleFrames": 1,
+          "pcm16": "AAA=",
+          "sha256": "96A296D224F285C67BEE93C30F8A309157F0DAA35DC5B87E410B78630A09CFC7",
+          "loopBegin": null,
+          "loopEnd": null
+        },
+        {
+          "cue": "MUSIC_ENDING",
+          "command": 41,
+          "timerB": 198,
+          "sampleRate": 8000,
+          "channels": 1,
+          "sampleFrames": 1,
+          "pcm16": "AAA=",
+          "sha256": "96A296D224F285C67BEE93C30F8A309157F0DAA35DC5B87E410B78630A09CFC7",
+          "loopBegin": null,
+          "loopEnd": null
+        }
+      ],
+      "endingKiss": {
+        "indices": "AAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4DBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMECQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCg8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwAFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwgJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDAECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcIDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsAAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0CAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQ4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8EBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFCgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCwABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoPAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8ABQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBgsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwBAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCA0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4DBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMECQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCg8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwAFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwgJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDAECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcIDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsAAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0CAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQ4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8EBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFCgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCwABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoPAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8ABQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJCwwNDg8AAQIEBQYHCAkKCw0ODwABAgMEBgcICQoLDA0PAAECAwQFBgsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwODwABAgMEBQcICQoLDA0OAAECAwQFBgcJCgsMDQ4PAAIDBAUGBwgJDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwECAwQFBgcICgsMDQ4PAAEDBAUGBwgJCgwNDg8AAQIDBQYHCAkKCwwBAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBAUGBwgJCgsNDg8AAQIDBAYHCAkKCwwNDwABAgMEBQYICQoLDA0ODwQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUHCAkKCwwNDgABAgMEBQYHCQoLDA0ODwACAwQFBgcICQsMDQ4PAAECBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCAoLDA0ODwABAwQFBgcICQoMDQ4PAAECAwUGBwgJCgsMDg8AAQIDBAUKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoLDQ4PAAECAwQGBwgJCgsMDQ8AAQIDBAUGCAkKCwwNDg8BAgMEBQYHCA0ODwABAgMEBgcICQoLDA0PAAECAwQFBggJCgsMDQ4PAQIDBAUGBwgKCwwNDg8AAQMEBQYHCAkKDA0ODwABAgMFBgcICQoLDA4PAAECAwQFBwgJCgsMDQ4AAQIDBAUGBwkKCwwNDg8AAgMEBQYHCAkLDA0ODwABAgQFBgcICQoL",
+        "colors": [0, 2, 4, 6, 8, 10, 12, 14, 32, 64, 96, 128, 160, 192, 224, 3822],
+        "fillOrder": [7, 12, 17, 22, 27, 32, 37, 42, 47, 52, 57, 62, 3, 8, 13, 18, 23, 28, 33, 38, 43, 48, 53, 58, 63, 4, 9, 14, 19, 24, 29, 34, 39, 44, 49, 54, 59, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56, 61, 2]
+      }
+    },
+    "textFont": {
+      "asciiToSymbol": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      "advances": [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+    }
+  },
+  "start": {
+    "map": "room",
+    "player": "entity-0",
+    "position": {
+      "x": 4,
+      "y": 5
+    },
+    "facing": 1,
+    "speed": 96,
+    "flags": [89],
+    "textSettings": {
+      "messageSpeed": 3,
+      "mouthControl": 0,
+      "viewSpeed": 0
+    },
+    "display": {
+      "period": 1,
+      "base": {
+        "color2": 546,
+        "color3": 1092
+      },
+      "current": {
+        "color2": 546,
+        "color3": 1092
+      },
+      "visibility": "base-restored"
+    }
+  }
+}
