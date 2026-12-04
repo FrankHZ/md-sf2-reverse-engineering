@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Gameplay;
 using Sf2.Remake.Application.Runtime;
@@ -11,6 +12,34 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class DefeatedContextTests
 {
+    [Theory]
+    [InlineData(false, "defeated-source-slot")]
+    [InlineData(true, "defeated-context")]
+    public void RemovalRefusesUnboundSlotOrAfterContextAtTheCommittedCursor(bool after, string code)
+    {
+        var session = DefeatedQueueRemovalTests.Enter(change: doc =>
+        {
+            var instructions = doc["world"]!["programs"]![after ? 3 : 5]!["instructions"]!.AsArray();
+            instructions.Insert(0, JsonNode.Parse("""{"op":"set-flag","flag":777,"value":true}"""));
+            instructions.Insert(1, JsonNode.Parse(after
+                ? """{"op":"remove-pending-death","sourceSlot":128}"""
+                : """{"op":"remove-pending-death","sourceSlot":147}"""));
+        });
+        var result = EngineTestContent.Send(session, new DebugWinBattle());
+        if (after)
+        {
+            Assert.Null(result.Failure);
+            result = EngineTestContent.Send(session, new AdvanceSimulation(Assert.IsType<TickWait>(result.Snapshot.Story.Wait).Token));
+        }
+        Assert.Equal(code, result.Failure?.Code);
+        Assert.Equal(SessionStopReason.Unsupported, result.StopReason);
+        Assert.Contains(777, result.Snapshot.Story.Flags);
+        Assert.Equal(new ProgramLocation(after ? "after" : "empty", 1), result.Snapshot.Story.Cursor);
+        var pending = result.Snapshot.Story.DefeatedScene!;
+        Assert.Equal(after, pending.CompletedWorld is not null);
+        Assert.Equal(!after, pending.Deaths.Actors.Contains(new ActorRef("enemy")));
+    }
+
     [Theory]
     [InlineData("reset", false)]
     [InlineData("reset", true)]

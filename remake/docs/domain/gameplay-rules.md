@@ -1133,9 +1133,9 @@ An authored v8 encounter can bind `LeaderCleanupDefinition` through the
 [closed Content binding](../content/profiles-and-trust.md#authored-leader-cleanup-binding).
 It maps Bowie and each enemy source slot explicitly. Enemy128 is the defeated-hook gate;
 `Physical.Leader`, processing order and Taros enemy-definition88 are separate identities.
-`BattleOutcomeRules.DefeatedHook` requires living Bowie and zero-HP gate. Held completion skips
-only the empty defeated program, not the leader tail. Nonempty programs and private leader
-encounters remain Unsupported.
+`BattleOutcomeRules.DefeatedHook` requires living Bowie and a zero-HP gate. An admitted
+defeated program can [remove a pending field death](defeated-death-queue.md) before
+the leader sweep. Held completion skips the program and proceeds to the sweep.
 
 `BattleDeathBatch` retains action positive-to-zero deaths in reaction order, then appends every
 positive-HP enemy in source-slot order, including already-unplaced actors. Forced entries are

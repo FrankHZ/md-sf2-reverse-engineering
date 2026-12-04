@@ -14,6 +14,7 @@ public sealed record ParkRaft(RaftBerth Berth) : StoryInstruction;
 public abstract record StoryInstruction;
 public abstract record SourceStoryInstruction : StoryInstruction;
 public sealed record ConvertBattleActor(int EnemySlot, int AllySlot) : StoryInstruction;
+public sealed record RemovePendingDeath(int SourceSlot) : StoryInstruction;
 public sealed record JoinBattleForceAi(int AllySlot, ushort Value) : StoryInstruction;
 public sealed record EndProgram(bool SourceMapScript = false) : StoryInstruction;
 public sealed record JumpProgram(ProgramLocation Target) : StoryInstruction;

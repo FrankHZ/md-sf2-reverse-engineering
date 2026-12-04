@@ -11,6 +11,11 @@ internal sealed record BattleDeathBatch(IReadOnlyList<ActorRef> Actors, IReadOnl
         before.Hp > 0 && after.Hp == 0 && !Actors.Contains(after.Actor)
             ? new(Array.AsReadOnly<ActorRef>([.. Actors, after.Actor]), Forced) : this;
 
+    internal BattleDeathBatch Remove(ActorRef actor) => Actors.Contains(actor)
+        ? new(Array.AsReadOnly(Actors.Where(id => id != actor).ToArray()),
+            Forced is null ? null : Array.AsReadOnly(Forced.Where(id => id != actor).ToArray()))
+        : this;
+
     internal BattleDeathBatch AppendSurvivors(EngineBattleState battle)
     {
         if (battle.Definition.LeaderCleanup is not { } binding) return this;
