@@ -219,9 +219,15 @@ carried promoted class. The ordinary main-seed draws are adjacent on each portra
 Malformed bindings fail admission and an empty group fails before the first draw.
 [Behavior cases](../../tests/Sf2.Remake.Engine.Tests/EndingCreditsTests.cs)
 
-**Confirmed:** One silent, background zh-CN native visit started on Map20 at (19,53), stepped
-north and confirmed the default Yes. The running Debug module submitted the following logical
-draws in the same session. X and Y are logical pixels.
+**Confirmed:** One silent, background native visit started on Map20 at (19,53), stepped
+north and confirmed the default Yes. With zh-CN selected, the native dialogue projection
+reported `displayLocale=zh-CN` for text 4014 (revision 1873) and its choice (2062).
+At entry (1837), during credits (5416) and at the finale stop (20341), it reported
+`displayLocale=en` with no active text. Staff glyphs came from the prepared credits data.
+
+Debug-port `hello` identified PID 36372 and adapter MVID
+`4fac941a-e0bb-4716-b182-dca6d9299349`. This instance submitted the following logical
+draws. X and Y are logical pixels.
 
 | Submitted milestone | Tick / revision | Readback |
 | --- | --- | --- |
@@ -240,6 +246,19 @@ returned `action-unavailable`. The native stderr was empty. The stopped session 
 expected `program-opcode` at the signed −1 call. The operator stopped the owned process after
 readback. Original frame phase, natural victory, the finale body and cold continuation remain
 **Unknown**. Formal selection remains Battle31 with the existing Moun EntrySkip qualification.
+
+**Confirmed:** The final Debug rebuild followed native shutdown. Its adapter PE metadata gives
+MVID `8e558e3a-cc09-4270-b978-f4d517800a5a`. The intervening product edit changed base64
+admission in `EndingCreditsReader` and gave malformed input a named failure. On the retained
+world, the earlier and final decoding APIs produced identical bytes for `staff` (1,481) and
+`fontIndices` (8,192). The final managed reader/session cases passed on that world.
+[Credits reader](../../src/Sf2.Remake.Content/Scenarios/EndingCreditsReader.cs)
+
+**Inferred:** The earlier native draw, input and removal evidence applies to playback of this
+same admitted payload with the final sources. The 465 mirrored C# and project files match the
+final checkout. Only `EndingCreditsReader.cs` carries a source timestamp later than the first
+Debug build. **Unknown:** native draw and input behavior on the exact final Debug binary.
+The rebuild overwrote the earlier adapter, precluding a direct comparison of the two binaries.
 
 ## Reproduction and resource budget
 
