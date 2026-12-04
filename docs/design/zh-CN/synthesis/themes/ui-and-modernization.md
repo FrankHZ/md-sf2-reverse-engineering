@@ -7,10 +7,9 @@
 
 ## 1. 设计方向与当前可玩范围
 
-当前选用的私有战役包可玩到 **Battle29 胜利后的 Map0 北门**，也可向南返回 Tristan 洞窟。
-这里是目前的战役终点。各页面的验证记录和人工评审各有具体的覆盖范围。
-[战役能力一览（英文）](../../../../../remake/docs/capability-status.md#campaign-feature-trace) ·
-[正式选用的战役与语言包（英文）](../../../../../remake/docs/application/battle29-mitula-exterior.md#formal-selected-pair)
+当前已实现的章节、正式选用包与实际验收范围，以[战役能力一览（英文）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)
+及其章节链接为准。三者不能混为一个“可玩到哪里”的数字，本主题页不重复维护截止点。
+界面预览、人工评审和[文字引导（英文）](../../../../../remake/docs/godot/objective-guidance.md)另有各自的覆盖范围。
 
 ## 2. 玩家旅程中的核心界面与交互规则
 
@@ -28,7 +27,7 @@
 ### 探索界面、目标提示与拾取微光
 
 自由探索时，玩家可以留意周围环境，通过走动、交谈和搜索发现线索。**现代引导**默认开启。
-目标与下一步提示依据剧情已交代的信息，在渡海前后支持的区域显示，覆盖到当前选用包的北端终点。
+目标与下一步提示依据剧情已交代的信息，在已接通引导的区域显示；章节实装不自动代表引导已覆盖。
 地面微光帮助玩家发现可拾取物品。哪些物品会发光由每张地图分别判断，与当前目标无关。
 [探索（英文）](../../../../../remake/docs/godot/field-and-shop.md#exploration-controls) ·
 [目标与拾取指引（英文）](../../../../../remake/docs/godot/objective-guidance.md)
@@ -87,8 +86,13 @@
 各页面的实施状态和依据见[界面功能索引（英文）](../../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)。
 成员、整备、商店和车队的中央内容区仍待设计与实现（[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)）。
 相关桌面场景中的实体鼠标输入与混合 DPI 下的点击命中仍属**未知**（[#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)）。
-在一次受控观察中，使用 #2573 尚未正式选用的雨后候选包冷启动并读取 Map36 存档，退出时复现了原生崩溃。
-原因和修复结果仍属**未知**。[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
+已知退出崩溃的历史观察与当前处置见 [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)，
+不把某次候选包或进程状态作为本页的现行前置。
+
+有实质视觉取舍的改版先用一至两个生产代表页展示样式、几何和交互，经用户确认方向后再迁移同类页面。
+普通缺陷修复不增加重复确认。先核当前布局下的鼠标命中，再定中央工作区，随后接旅车图标与四法术详情；
+地图飘字可在共享文件和运行资源不冲突时独立推进。
+[评审与派发规则（英文）](../../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review)
 
 ## 5. 依据与边界（给维护者与协作者）
 

@@ -314,3 +314,58 @@ to their deployed controls. The reviewed layouts establish the design reference.
 owners record actual inputs, geometry and returns. For ordinary-game readability, physical
 devices and desktop focus, use the [short play route](ui-scene-review.md#short-play-route)
 and [human review](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1456).
+
+### Design changes and regression review
+
+Use the existing production `DesignPreview` and page presenters for layout proposals.
+For a change with a substantive visual or interaction choice, first show one or two representative
+pages with real controls, EN/zh-CN content, actual geometry and the relevant input/Back path.
+The user accepts the visual direction before migration across the remaining page family.
+Main-gate then freezes that family's scope and shared owners. A `design` label alone is not an
+approval requirement: routine defects and implementation of an already accepted direction use
+their existing acceptance without another visual approval.
+
+The preview currently fits a fixed 1920×1080 production viewport below its toolbar and transforms
+pointer input. Resizing that outer window does not establish native high-resolution layout or
+OS pointer accuracy. Review representative 1600×900, 1920×1080 and near-4K clients, recording the
+actual production viewport, fit and docking rectangle. Test 200% desktop DPI and physical picking
+in the native production host; do not infer them from semantic commands or a scaled preview image.
+Use both languages with admitted paired text and the fixed 36/29 roles, not the retired size toggle.
+
+Read visible control rectangles, clipping and text bounds from the running production views.
+Check the specific containment and separation rules of the page, including first layout, resize
+and return. Intentional nesting, tooltips and modal overlap are not generic overlap failures.
+Geometry and semantic input checks support human review; neither proves visual comfort or physical
+mouse delivery. Extend existing observation only for a concrete missing fact, not a second UI tree
+or general collision checker. Necessary local stills are allowed only for
+[dedicated production UI review](../development-and-verification.md#dedicated-ui-preview-visual-review);
+ordinary gameplay and research checks continue without screenshots or bulk frames.
+
+### Current UI work routing
+
+[#1616](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1616) tracks remaining UI work;
+this document owns the shared language. Reproduce
+[#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434) against the current centered
+docking layout before accepting later mouse-dependent changes. The bounded
+[preview improvement](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2716) supplies
+missing viewport/geometry and Caravan entry support where needed; it is not a gate for unrelated fixes.
+
+[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) owns the central content
+workspace within the existing centered docking area. Its accepted family layout feeds
+[#2501](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2501) Caravan icons and
+[#2410](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2410) four-spell details.
+The latter's required four-spell capacity does not wait for the separate casting-menu decision.
+Map feedback [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) may proceed
+independently when its battle view/document owners and native execution slot are free.
+Layered HP [#2369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2369) remains lower priority.
+Main-gate settles exact ownership before dispatch; one shared path has one writer.
+
+### Specification and evidence ownership
+
+Keep `remake/docs/godot/` focused on current interface behavior, layout rules, entry/return and
+navigation. Put repeatable checking procedures in `remake/docs/verification/`; put individual
+preview runs, clipping diagnostics, failed assertions and correction history in `remake/docs/evidence/`.
+Link those records from the specification and preserve old inbound anchors when moving them.
+Do not copy campaign endpoints into UI overviews: the capability trace and chapter owners distinguish
+implemented content, selected packages and actual observations. Guidance coverage is a separate
+claim owned by [objective guidance](objective-guidance.md), not implied by chapter completion.

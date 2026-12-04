@@ -268,6 +268,8 @@ retained state and ordinary Quit. [Stopped-battle method](../verification/battle
 
 <a id="main-back-and-movement-reselection"></a>
 
+<a id="main-back-and-movement-reselection"></a>
+
 ### Main Back
 
 The [Movement and Undo actions](#movement-preview-and-undo) own this return. **Confirmed, original

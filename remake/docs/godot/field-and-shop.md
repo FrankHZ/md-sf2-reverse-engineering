@@ -586,113 +586,19 @@ and [item-purpose observations](../evidence/field-program-verification-records.m
 
 ### Field guidance and shared footer (#2457)
 
-**High rigor.** Destinations, routes, return notices, scene status and stopped-scene details
-use 36. The Adventure title uses 36 and its binding uses 29. The same 29 applies to field
-operation instructions and the dialogue footer. Status in the dialogue footer reserves
-measured body space. Guidance measures wrapping with the resolved
-label font and size. Its existing corner order and exclusions use the resulting panel rectangle.
-The command row continues to own one pointer gesture.
+Destinations, routes, return notices and stopped-scene details use body36. Adventure uses
+body36 plus hint29 within one pointer gesture. Guidance measures actual font wrapping and
+uses the resulting rectangle for its existing corner exclusions; dialogue reserves separate
+body and hint space. Current methods live in [field verification](../verification/field-programs.md#objective-and-pickup-guidance).
 
-Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) and the
-[current four-role selection](../content/metadata/selection.json) with an unshown native Windows
-desktop and Dummy audio. Set `SF2_SAVE_ROOT` to a fresh external directory and
-`SF2_SAVE_NAMESPACE` to an `issue2457-*` namespace. Use the
-[host preference format](host-ui.md#reproduce-the-native-observations) with Modern Guidance. The `reading-field` case starts in English, cancels a draft locale
-change and publishes Simplified Chinese through Apply. The `reading-search` case accepts an
-installed Simplified Chinese preference or applies it before taking the school Search route.
-Set `SF2_HOST_UI_CASE` to the case and `SF2_HOST_UI_OUTPUT` to a fresh ignored receipt path.
-
-```powershell
-& $env:GODOT_BIN --path remake/game --audio-driver Dummy --max-fps 120 `
-  --script res://probes/engine_objective_guidance_observation.gd --log-file $godotLog `
-  -- --private-campaign-start $schoolStart
-```
-
-The school start uses the [ordinary school witness](objective-guidance.md#pickup-observation).
-Prepare a version 1 controlled field start at Map3, `entity-0`, (59,12), facing 2 and speed 32,
-with flags 0, 32, 601, 602, 603 and text settings `messageSpeed: 3`, `mouthControl: 0`,
-`viewSpeed: 0`. The observer opens the actual shortcut from the gap between its two labels.
-The report captures text, measured rectangles, actual client size and logical viewport.
-
-**Confirmed in the earlier dual-size native run.** On showed 36/36/29 for objective, Adventure title and binding.
-The first-frame objective and shortcut remained inside their respective frames. The English and
-Simplified Chinese castle objective and route each used three lines at 36. The shortcut accepted
-a gap click in the resized non-16:9 client. The objective cleared the open command rectangle.
-Member covered the footer and objective and Back restored ordinary field input. Cancel kept the
-preference bytes, Apply Off resolved 30/24/24, and Apply On with the language change restored
-36/36/29.
-
-| Actual client | First-frame logical viewport |
-| --- | --- |
-| 1920×1080 | 1920×1080 |
-| 1600×900 | 1920×1080 |
-| 3800×2100 | 3800×2100 |
-| 2560×1080 | 2560×1080 |
-
-The first field run measured the Chinese Search gesture at 29 and acquired the real F128 herb.
-Its paired-key sample missed the mounted result. The second run entered Host Menu through
-shared Escape. The third used the enabled Search row and recorded F128, item word 0 and a
-visible two-line Search result at 36. Its composite layout assertion stopped the probe before
-release.
-
-A diagnostic run recorded node paths and identities at activation and two consecutive layout
-frames. The failing assertion measured the hidden `BattleStory/DialoguePanel` returned by
-the host-wide lookup. The actual field observation showed a visible 36-unit Search body and
-a hidden context footer on all three samples. At a 1920×1080 viewport the panel was
-(240, 768), 1440×280. The reader at (264, 792), 1392×173 and the hint at (264, 981), 1392×43
-were contained and disjoint throughout. The same Search token survived release and a fresh
-Confirm returned input to the existing field with F128 still set. Ordinary Quit completed.
-The diagnostic retained the failed assertions. The corrected probe starts its dialogue lookup
-from the active exploration view and passed script parsing.
-
-The [authored battle return](battle-ui-composition.md#shared-feedback-reading-sizes-2457)
-mounted the 36-unit field notice beside the shortcut and above the 29-unit acceleration hint.
-All four labels had complete shaped glyph bounds. Fresh Left restored movement and dismissed the
-notice.
-
-**Unknown.** The corrected Search lookup still needs a native glyph fit and resolved hint-size
-measurement on the active panel. Yes/No, the stopped-scene panel, human reading comfort and
-physical input remain open. The field-chrome and settings-counter observers follow the applied
-role sizes in their checks. Their original full scenarios were outside this sample.
-
-The later [accepted school Search observation](../evidence/field-program-verification-records.md#field-reader-reading-size-observations-2457)
-measured glyph fit and the dismissal hint on the active field panel for that sample. The same
-record gives the separate authored choice and stopped-field results and their remaining limits.
+[Historical observation and preserved failures](../evidence/ui-preview-calibration-records.md#field-guidance-and-shared-footer-2457).
 
 ### Two-role typography observation (#2457)
 
-Build the locked Debug adapter and use an imported Godot project. Load the worktree input
-configuration, create a disposable external save directory per run, and set
-`SF2_SAVE_ROOT` and `SF2_SAVE_NAMESPACE` before launch. Use worker-local app data, TEMP and
-`SF2_FIELD_MENU_OUTPUT`. Start with defaults for the field case. For the Chinese cases, place
-`{"formatVersion":1,"language":"zh-CN","textMode":"instant","runInBackground":true}`
-in `<save-root>/<namespace>/sf2-preferences/input.json`. Select the current InputMap bindings.
+The fixed reading roles apply to the existing field/service controls. Native Settings owns
+[retired-preference compatibility](../verification/host.md#fixed-reading-preference-2457).
 
-```powershell
-$env:SF2_FIELD_UI_TYPE = '1'
-$env:SF2_FIELD_MENU_CASE = $caseName
-& $env:GODOT_BIN --headless --audio-driver Dummy --max-fps 120 --resolution 1920x1080 `
-  --path remake/game --script res://probes/engine_field_service_ui_observation.gd -- `
-  $caseOption $caseInput
-```
-
-| Case | Launch input | Observed boundary |
-| --- | --- | --- |
-| `field` | `--authored-package` with the [authored preparation variation](../verification/field-programs.md#field-preparation-input-and-transactions). Set `SF2_FIELD_UI_FULL=1` and replace `Practice Leaf` consistently with `Wide Practice Leaf with an Unusually Long Name for Inventory`. | Field member glyphs, accounting, four slots, full Give exchange, quote Back, equipment and Drop. Field command list resizes to 1600×900, 3800×2100 and back to 1920×1080. |
-
-Use the [controlled Map26 observation](../verification/field-programs.md#caravan-service-observation)
-for the Caravan portion of the shared probe. Its original results and failed first-open footer
-remain in the [Caravan reading record](../evidence/field-program-verification-records.md#caravan-preview-and-reading-records).
-
-**Confirmed in the earlier field observation.** The sample measured mounted 36/29 labels,
-including shaped character bounds and visible lines, separate choice scroll and footer regions,
-and input routed to actual row rectangles.
-
-**Unknown.** These headless Godot observations use actual control geometry and window dimensions.
-Human readability, physical desktop DPI and device feel remain open. For the Church and Shop parts of this typography observation, see the
-[service reading-size record](../evidence/field-program-verification-records.md#church-and-shop-reading-size-record-2457).
-The [native Settings witness](../verification/host.md#fixed-reading-preference-2457) now owns
-the retired preference, Cancel and ordinary Apply checks.
+[Historical observation and preserved failures](../evidence/ui-preview-calibration-records.md#two-role-typography-observation-2457).
 
 ### Reproduce four-slot capacity and accounting
 
