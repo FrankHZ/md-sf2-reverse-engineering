@@ -134,7 +134,7 @@ The remaining turns settle and Bowie's next Confirm opens ActionChoice.
 
 **Unknown:** Continuous travel from Geshp's return to Y28, natural victory, natural action
 drops or enemy item use, native presentation, previous-chapter save inheritance, save/cold
-continuation and release readiness beyond Battle31. The labyrinth has a separate field acceptance below. Battle40 admission remains open.
+continuation and release readiness beyond Battle31. Map28's northern exit remains the world-entry boundary.
 [Geshp return](battle38-geshp.md#geshps-aftermath-and-return-to-map66) ·
 [Original outcomes and Force Sword route](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
 
@@ -261,7 +261,7 @@ result and acknowledgement through the field item service. Item music 27/`C4` is
 in the predecessor. This run observed no separate item-music request.
 
 **Unknown:** Continuous travel from a previous chapter or a natural Battle39 victory,
-save/cold inheritance, native playback and audiovisual timing. The field evidence inside Map28 follows below. Battle40 admission remains open.
+save/cold inheritance, native playback and audiovisual timing. The labyrinth visit below ends at the Map54 field entrance.
 
 ### Reproduce the Force Sword route
 
@@ -326,7 +326,8 @@ marker. The player gets the unavailable-destination message for the exit to Map5
 dismiss it and walk away. The opened door lasts for this visit. A fresh load restores
 the door and applies the separate 4×6 copy from (33,8) to (10,16) if F100 is held.
 Opening the door preserves both a held and a clear F100. **Unknown:** A continuous maze
-solution, original-runtime timing, native playback, save inheritance and Battle40 admission.
+solution, original-runtime timing, native playback, save inheritance and world entry into Battle40. A separate controlled start
+loads Map54 and returns control after the White Dragon attacks. [Battle40](battle40-odd-eye.md)
 
 ### Reproduce the labyrinth
 

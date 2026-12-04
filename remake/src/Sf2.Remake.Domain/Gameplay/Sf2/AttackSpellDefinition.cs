@@ -13,7 +13,7 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
     internal bool DividesPower => Spell.Value is "dao" or "apollo" or "neptun" or "atlas";
     internal bool IsMonsterBreath => Spell.Value == "kiwi";
     internal ushort CriticalRange => Spell.Value switch
-    { "aqua" or "bolt" or "raijin" => 8, "kiwi" or "flame" or "neptun" => 16, _ => 32 };
+    { "aqua" or "bolt" or "raijin" or "oddeye" => 8, "kiwi" or "flame" or "neptun" => 16, _ => 32 };
 
     internal static bool InstantDeathSucceeds(BattleActorState target, int roll) =>
         roll >= 5 + (target.Definition.Resistance >> (int)AttackSpellElement.Status & 3);
@@ -41,6 +41,8 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             ("neptun", 1 or 2, AttackSpellElement.Ice) when !enemy => (2, 1),
             ("atlas", 1, AttackSpellElement.Neutral) when !enemy => (2, 1),
             ("atlas", 2, AttackSpellElement.Neutral) when !enemy => (3, 1),
+            ("oddeye", 1, AttackSpellElement.Lightning) when MpCost == 0 && Power == 20 &&
+                MinimumRange == 1 && MaximumRange == 3 && Radius == 1 => (3, 1),
             ("snow", 1, AttackSpellElement.Ice) when MpCost == 0 && Power == 20 => (1, 0),
             ("flame", 1 or 2, AttackSpellElement.Fire) when MpCost == 0 => (1, 0),
             ("aqua", 1 or 2, AttackSpellElement.Ice) when MpCost == 0 => (3, 0),
@@ -63,7 +65,7 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             MaximumRange > limits.Range || Radius > limits.Radius)
             throw new BattleRuleException("attack-spell-definition", "spells", true);
         if (enemy && Spell.Value != "bolt" && Radius != 0 &&
-            Spell is not ({ Value: "blaze" or "blast" or "freeze", Level: 2 or 3 }))
+            Spell is not ({ Value: "blaze" or "blast" or "freeze", Level: 2 or 3 } or { Value: "oddeye", Level: 1 }))
             throw new BattleRuleException("enemy-spell-radius", "spells.radius", true);
     }
 }
