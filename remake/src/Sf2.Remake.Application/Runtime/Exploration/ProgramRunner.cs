@@ -286,9 +286,7 @@ internal static class ProgramRunner
                         story = story.Copy(branch.Target); break;
                     case BranchFlag: break;
                     case BranchAlive branch:
-                        var ally = current.Exploration!.Party.Actors.FirstOrDefault(actor => actor.Actor == branch.Actor)
-                            ?? throw new BattleRuleException("missing-party-member", "branch.actor", true);
-                        if ((ally.Hp != 0) == branch.WhenAlive) story = story.Copy(branch.Target);
+                        if (Alive(current, branch.Actor, "branch.actor") == branch.WhenAlive) story = story.Copy(branch.Target);
                         break;
                     case NameDialogueItem nameItem:
                         story = story.Copy(story.Cursor, dialogueItem: nameItem.Item);
@@ -381,12 +379,7 @@ internal static class ProgramRunner
                         active = new ActiveExploration(followerWorld.WithFollower(FollowerMotion.Install(Entity(current, added.Entity), lastSlot, -24, 0)));
                         break;
                     case FollowEntity follow:
-                        if (follow.AliveGuard is { } guard)
-                        {
-                            var guardedActor = current.Exploration!.Party.Actors.FirstOrDefault(actor => actor.Actor == guard)
-                                ?? throw new BattleRuleException("missing-party-member", "follow.guard", true);
-                            if (guardedActor.Hp == 0) break;
-                        }
+                        if (!Alive(current, follow.AliveGuard, "follow.guard")) break;
                         int leaderSlot = Entity(current, follow.Leader).Slot;
                         active = new ActiveExploration(current.Exploration!.WithFollower(FollowerMotion.Install(Entity(current, follow.Entity), leaderSlot, follow.OffsetX, follow.OffsetY))); break;
                     case SetTextCursor text: story = story.Copy(story.Cursor, textCursor: text.Text); break;
@@ -600,6 +593,8 @@ internal static class ProgramRunner
                         cursor.Instruction > 0 && program.Instructions[cursor.Instruction - 1] is ReturnBattleMap &&
                         story.Display is { } returnedDisplay && returnedDisplay.Base == returnedDisplay.Current:
                         break;
+                    case PlayEndingKiss:
+                        story = current.Story.Copy(cursor, new EndingKissWait(token, EndingKissPhase.AwaitMount, 0)); break;
                     case PresentCue cue:
                         if (current.Story.Display is { Colors: { } colors } colored &&
                             (cue.Kind == PresentationCueKind.FlashWhite || MapTransfer.IsPalette(cue)))
@@ -682,6 +677,7 @@ internal static class ProgramRunner
                         active = new ActiveExploration(current.Exploration!.WithEntity(subject));
                         story = current.Story.Copy(cursor, new EntitySpriteWait(token, subject.Slot, subject.SpriteRequest)); break;
                     case SetEntityFacing facing:
+                        if (!Alive(current, facing.AliveGuard, "face.guard")) break;
                         var faced = Entity(current, facing.Entity);
                         faced = faced with { Motion = faced.Motion with { Facing = facing.Facing } };
                         if (facing.RefreshSprite)
@@ -705,6 +701,7 @@ internal static class ProgramRunner
                         active = EditEntity(current, change.Entity, entity => entity with
                             { Motion = entity.Motion with { Layer = unchecked((byte)(entity.Motion.Layer + change.Delta)) } }); break;
                     case SetMapEntityAnimation animation:
+                        if (!Alive(current, animation.AliveGuard, "entity-animation.guard")) break;
                         active = EditEntity(current, animation.Entity, entity => entity with
                             { Motion = entity.Motion with { AnimationCounter = animation.Counter } }); break;
                     case ReloadSceneMap reload:
@@ -917,6 +914,7 @@ internal static class ProgramRunner
         observations.Add(new(sequence, revision, kind, Detail: detail, Program: program));
         var reason = story.Wait switch
         {
+            EndingKissWait { Phase: not EndingKissPhase.Running } => SessionStopReason.PresentationWait,
             SceneEndWait or ScenePaletteWait { LogicalDone: true } or FullFadeWait { LogicalDone: true } or FieldTextWait { LogicalDone: true } or NodWait { LogicalDone: true } or MusicWait { LogicalDone: true } => SessionStopReason.PresentationWait,
             ChoiceWait { Work.Automatic: true } => SessionStopReason.SimulationWait,
             DialogueWait or W1TextWait or ChoiceWait or NameWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait or PresentationWait or EntitySpriteWait or EntitySetSpriteWait => SessionStopReason.PresentationWait,
@@ -925,6 +923,10 @@ internal static class ProgramRunner
         };
         return new(current.SessionId, revision, sequence, active, story, reason);
     }
+    private static bool Alive(SessionSnapshot current, ActorRef? guard, string field) =>
+        guard is null || (current.Exploration!.Party.Actors.FirstOrDefault(actor => actor.Actor == guard)?.Hp
+            ?? throw new BattleRuleException("missing-party-member", field, true)) != 0;
+
     internal static SessionSnapshot Stop(SessionSnapshot current, SessionStopReason reason) =>
         new(current.SessionId, current.Revision, current.ObservationSequence, current.Active, current.Story, reason);
     internal static SessionResult Result(SessionSnapshot current, List<SessionObservation> observations) =>

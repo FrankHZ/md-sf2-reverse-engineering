@@ -475,6 +475,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             // using its screen rectangle exposes packed rooms beyond this area.
             _screen = _viewport.ScreenAt(actorOrigin);
             var backdrop = SceneBackdrop ?? (world.Layout.BlankBlockZero ? Colors.Black : new Color(0.03f, 0.04f, 0.06f));
+            backdrop *= _terrainTint;
             // Scene palette changes belong inside the scene; its exterior stays black.
             var exterior = visual.ScenePalette is not null ? Colors.Black : backdrop;
             if (!prepare)
@@ -485,7 +486,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 {
                     var tile = new Rect2(((Vector2)room.Position * WorldViewportLayout.SourceCell - background) * _scale,
                         (Vector2)room.Size * WorldViewportLayout.CellSize).Intersection(_screen);
-                    if (tile.HasArea()) RenderingServer.CanvasItemAddRect(FieldCanvas, tile, SceneBackdrop ?? Colors.Black);
+                    if (tile.HasArea()) RenderingServer.CanvasItemAddRect(FieldCanvas, tile, (SceneBackdrop ?? Colors.Black) * _terrainTint);
                 }
             }
             var overlay = new MapOverlayOffset(0, 0);
@@ -605,7 +606,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 {
                     // Godot flips a negative-width texture rect around its unchanged position.
                     if (mirror) destination.Size = new(-destination.Size.X, destination.Size.Y);
-                    texture.DrawRect(FieldCanvas, destination, false);
+                    texture.DrawRect(FieldCanvas, destination, false, _actorTint);
                 }
                 if (highPriority == false)
                 {
@@ -719,6 +720,9 @@ internal sealed partial class ExplorationPresentation : IDisposable
                     revision = current.Revision, observationSequence = current.ObservationSequence,
                     simulationTick = story.SimulationTick, token = story.Wait?.Token.Value };
             }
+            if (_kiss is not null)
+                KissFieldDraw = new { token = _kiss.Token.Value, elapsed = _kiss.Elapsed,
+                    terrain = _terrainTint.ToHtml(false), actors = _actorTint.ToHtml(false), modulation = _owner.Modulate.ToHtml(false) };
             if (Streaming)
                 CaptureResources(world, current, backgroundDraw, foregroundDraw, backgroundHigh, foregroundHigh,
                     occlusionDraws!, drawnActors!, portraitIdentity, portraitExpected, portraitUse);
@@ -841,7 +845,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                         const bool clipUv = false;
                         texture.DrawRectRegion(FieldCanvas, covered,
                             ExplorationRasterImages.TextureRegion(new(tileOffset + (covered.Position - region.Position) / _scale, covered.Size / _scale), texture),
-                            clipUV: clipUv);
+                            modulate: _terrainTint, clipUV: clipUv);
                         if (_layoutRegion is { } requested && requested.HasPoint(new(sourceX, sourceY)))
                         {
                             if (_layoutUses!.Count >= LayoutUseLimit) _layoutOverflow = true;

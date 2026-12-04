@@ -1,11 +1,11 @@
 # The royal chamber choice and ending-kiss picture
 
-An ordinary north step from Map20 (19,53) onto (19,52) should let Bowie refuse,
-walk away and ask again, or accept, approach Elis and see the kiss picture.
-Acceptance ends when the picture window has been deleted, the map script has
-returned and its caller enters `PlayEndingCredits`. The [chamber candidate](ending-granseal-return.md#exploring-the-royal-chamber)
-currently stops before the question. This is the design for one implementation
-ticket under [#2620](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2620).
+An ordinary north step from Map20 (19,53) onto (19,52) offers Bowie a choice.
+He can refuse, walk away and ask again, or accept, approach Elis and see the
+kiss picture. The private Godot route reaches the deletion of the window and
+the caller's entry into `PlayEndingCredits`. The chapter records the managed
+branch cases, decoder comparison and native observations. [Chamber choice and
+readback](ending-granseal-return.md#the-bedside-choice-and-picture)
 
 High rigor applies to the handoff between the source compiler, GameSession,
 private content and the Godot field view. The scope ends before credits playback,
@@ -69,8 +69,8 @@ Bowie is member 0 at both approach sites. The Minister's `setFacing 128,DOWN`
 bypasses the HP lookup. [Source operands and guard](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/scripting/map/mapscriptengine_1.asm) ·
 [Approach and known engine gap](../../../docs/research/chapters/final-confrontations-ending/granseal-chamber-interactions-and-ending-kiss.md#complete-approach-script-and-motion-boundary)
 
-Today's field `face` and `entity-animation` instructions perform their writes
-unconditionally. Add an optional `aliveGuard` actor ID to each. In the source
+The field `face` and `entity-animation` instructions accept an optional
+`aliveGuard` actor ID to each. In the source
 compiler decode the first operand at the macro's width, then use the character
 byte for the entity reference and, only for 0–29, emit `"aliveGuard":"ally-N"`.
 For a word this byte is `operand & 0xff`. The existing `follow` reader uses
@@ -192,28 +192,27 @@ a hold abandons that delivery. Never restore a previous camera, palette or
 Town track as part of teardown. [Field canvas](../../game/src/UI/PresentationCanvas.cs) ·
 [Palette interpolation](../../src/Sf2.Remake.Application/Runtime/Exploration/PaletteColorTransition.cs)
 
-## Implementation ticket
+## Implementation owners
 
-Use one mechanisms worktree based on this accepted design. The following paths
-are relative to the repository root. Keep the current chamber owner and its
-adjacent routes available throughout the change.
+The [producer](../../../src/sf2tool/remake_ending_kiss.py) mounts the chamber
+program, indexed resource, finite music and translation. The
+[world reader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
+validates the picture binding and guard identities. A terminal call is legal
+only when its target begins with an unsupported instruction at entry zero.
+Extending the credits body therefore also requires binding its caller's tail.
 
-| Write owner | Concrete change |
-| --- | --- |
-| `src/sf2tool/remake_ending_content.py`, new sibling `remake_ending_kiss.py` | Add `--kiss` to the existing producer. Verify the #2742 predecessor’s exact frontier and pins, register the Map20 zone and `scripts_2.asm`, compile its reachable bodies, admit only the credits entry as native, add 4014 to the paired catalog and include source provenance. Prepare the indexed object with `compression.decode_stack_compressed` and `texture_extract.decode_md_4bpp_tile`. Use `mount_prepared_audio` for library `music/41` at pin `bae351a7`, writing `audio-29-c6/command-29-timer-c6.wav`. |
-| `src/sf2tool/remake_exploration_programs.py` and `remake_exploration_services.py` | At 993 lines, extract the scoped narration/speaker recognition into the services owner and extend it for the bare clear. Lower the source byte/word guard there for `setFacing` and `startEntity`/`stopEntity`. Keep direct prompt lowering. Bind the zone fade, suffix alias/Town, kiss service alias and credits call at their named sites. |
-| `remake/src/Sf2.Remake.Application/Content/Scenarios/{StoryProgram,ExplorationDefinition}.cs`, new sibling `EndingKissPicture.cs` | In `StoryProgram.cs`, add the instruction and `PresentationCueKind.EndingKiss`, and append `ActorRef? AliveGuard = null` to both field-write records. Bind the optional immutable indexed resource on `ExplorationVisuals`. |
-| `remake/src/Sf2.Remake.Content/Scenarios/{ExplorationAssetReader,ExplorationContentReader,ScenePaletteReader}.cs` | Decode the optional indexed object and reuse 16-word color validation. In the 967-line content reader admit the kiss opcode, check its binding in `Link`, and parse an optional canonical `ally-0` through `ally-29` on the two writes. Both authored v8 and private world loading reach this reader. |
-| `remake/src/Sf2.Remake.Application/Runtime/Exploration/{ProgramRunner,ExplorationDispatcher}.cs`, new sibling `EndingKissRunner.cs` | Define `EndingKissWait` with its entry, tick, palette-stage and release rules in `EndingKissRunner.cs`. Route the instruction, stop reason, simulation and receipt in the existing owners. In the 942-line `ProgramRunner`, share the existing party-HP lookup for the two guarded writes while preserving its caller-specific failure fields. |
-| `remake/game/src/Exploration/{ExplorationSessionView,ExplorationSessionView.Clock,ExplorationPresentation}.cs`, new sibling `EndingKissView.cs` | Own canvas drawing, one incrementally updated texture and the two delivery edges in the view. Route the running wait through `NeedsTicks`, apply terrain/actor tint in the field draw, and expose the drawn result through `ObservationFacts`. Keep the 976-line session view to mounting, lifecycle and projection hooks. If those exceed its headroom, move the existing observation methods intact to `ExplorationSessionView.Observation.cs`. Keep the 915-line presentation owner to draw hooks. |
-| `remake/tests/Sf2.Remake.Engine.Tests/EndingKissTests.cs`, `remake/content/authored/ending-kiss.json`, and this chapter's application docs | Carry the new candidate's chamber visit through its choice, reusing the existing chamber test actions. The retained predecessor still reproduces its named frontier. Use a project-authored asymmetric tile pattern, palette and permutation for the public case. Document what the actual consumers reach after verification. |
+The [Application service](../../src/Sf2.Remake.Application/Runtime/Exploration/EndingKissRunner.cs)
+owns the clock and palette targets. The [field window](../../game/src/Exploration/EndingKissView.cs)
+submits the image and acknowledges its mounting and removal. The
+[engine cases](../../tests/Sf2.Remake.Engine.Tests/EndingKissTests.cs) exercise
+the authored and private readers through ordinary input.
 
 ## Minimum acceptance and cost
 
-With the next ticket's producer in place, use the registered US ROM and the
+Use the registered US ROM and the
 [chamber recipe's source, library and text inputs](ending-granseal-return.md#reproduce-chamber-exploration).
-The new mode takes the retained chamber as its base and writes to a fresh
-task-local directory. Its proposed command is
+The producer takes the retained chamber as its base and writes to a fresh
+worktree-local directory.
 
 ```powershell
 uv run --locked python -m sf2tool.remake_ending_content --kiss --base $base --rom $registeredRom `

@@ -6,12 +6,13 @@ namespace Sf2.Remake.Application.Content.Scenarios;
 public readonly record struct EntityRef(string Value);
 public readonly record struct ProgramLocation(string Program, int Instruction);
 public enum TextDisplayMode { Continued, Single }
-public enum PresentationCueKind { FadeIn, FadeOut, FlashWhite, RestorePalette, CameraPosition, CameraEntity, Sound, Gesture, EntityEffect, CameraWait, SoundFade, BattleLoad, SoundWait, PreviousMusic, SoundCut, ScenePalette }
+public enum PresentationCueKind { FadeIn, FadeOut, FlashWhite, RestorePalette, CameraPosition, CameraEntity, Sound, Gesture, EntityEffect, CameraWait, SoundFade, BattleLoad, SoundWait, PreviousMusic, SoundCut, ScenePalette, EndingKiss }
 public enum MapLoadMode { Rebuild, Preserve, ScrollHorizontal, ScrollVertical }
 
 public sealed record RaftBerth(MapId Map, MapPosition Position);
 public sealed record ParkRaft(RaftBerth Berth) : StoryInstruction;
 public abstract record StoryInstruction;
+public sealed record PlayEndingKiss : StoryInstruction;
 public abstract record SourceStoryInstruction : StoryInstruction;
 public sealed record ConvertBattleActor(int EnemySlot, int AllySlot) : StoryInstruction;
 public sealed record RemovePendingDeath(int SourceSlot) : StoryInstruction;
@@ -69,7 +70,7 @@ public sealed record RestoreMessageSpeed : StoryInstruction;
 public sealed record SetCameraSpeed(ushort Speed) : StoryInstruction;
 public sealed record ClearCurrentEntities : StoryInstruction;
 public sealed record AddExplorationFollower(EntityRef Entity) : StoryInstruction;
-public sealed record SetEntityFacing(EntityRef Entity, byte Facing, bool RefreshSprite = false) : StoryInstruction;
+public sealed record SetEntityFacing(EntityRef Entity, byte Facing, bool RefreshSprite = false, ActorRef? AliveGuard = null) : StoryInstruction;
 public sealed record RemoveEntityShadow(EntityRef Entity) : StoryInstruction;
 public sealed record SetEntitySprite(EntityRef Entity, int Sprite, bool Ally = false) : StoryInstruction;
 public sealed record SetEntityDestination(EntityRef Entity, MapPosition Position, bool Wait) : StoryInstruction;
@@ -77,7 +78,7 @@ public sealed record CopyMapLayout(WorkingMapBlockCopy Copy) : StoryInstruction;
 public sealed record SetEntityPriority(EntityRef Entity, bool Value) : StoryInstruction;
 public sealed record SetEntityLayer(EntityRef Entity, byte Layer) : StoryInstruction;
 public sealed record AdjustSpecialEntityLayer(EntityRef Entity, int Delta) : StoryInstruction;
-public sealed record SetMapEntityAnimation(EntityRef Entity, byte Counter) : StoryInstruction;
+public sealed record SetMapEntityAnimation(EntityRef Entity, byte Counter, ActorRef? AliveGuard = null) : StoryInstruction;
 public sealed record AddMapEntity(EntityRef Entity, MapPosition Position, byte Facing, int Sprite,
     EntityActionProgram Actions) : StoryInstruction;
 public sealed record RestoreMemberResource(int Member, bool Hp) : StoryInstruction;
