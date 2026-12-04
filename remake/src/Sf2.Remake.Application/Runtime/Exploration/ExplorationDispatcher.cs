@@ -163,6 +163,18 @@ internal static class ExplorationDispatcher
                     current = ExplorationMusicRunner.Finish(current, observations);
                     break;
                 case CompletePresentation completion:
+                    if (completion.Kind == PresentationCueKind.EndingCredits || current.Story.Wait is EndingCreditsWait)
+                    {
+                        if (skippedDelivery || completion.Kind != PresentationCueKind.EndingCredits ||
+                            current.Story.Wait is not EndingCreditsWait credits || credits.Token != completion.Wait || credits.Running)
+                            return Reject(current, "stale-or-wrong-presentation", "presentation");
+                        bool mount = credits.Phase == EndingCreditsPhase.AwaitMount;
+                        var delivered = mount ? current.Story.Copy(current.Story.Cursor, credits with {
+                            Phase = EndingCreditsPhase.EntryFade, Token = new(current.ObservationSequence + 1) }) : FinishWait(current.Story);
+                        current = ProgramRunner.Commit(current, current.Active, delivered, observations,
+                            mount ? "ending-credits-mounted" : "ending-credits-removed");
+                        break;
+                    }
                     if (completion.Kind == PresentationCueKind.EndingKiss || current.Story.Wait is EndingKissWait)
                     {
                         if (skippedDelivery || completion.Kind != PresentationCueKind.EndingKiss ||
@@ -287,6 +299,8 @@ internal static class ExplorationDispatcher
                     if (current.Story.Wait is null && current.Story.Continuation is
                             ProgramContinuation.VictoryProgramFinished or ProgramContinuation.DefeatProgramFinished)
                         return ProgramRunner.Run(definition, current, observations, rules);
+                    if (current.Story.Wait is EndingCreditsWait { Running: false })
+                        return Reject(current, "credits-awaiting-presentation", "wait");
                     if (current.Story.Wait is EndingKissWait { Phase: not EndingKissPhase.Running })
                         return Reject(current, "kiss-awaiting-presentation", "wait");
                     if (current.Story.Wait is NodWait { LogicalDone: true })
@@ -304,6 +318,12 @@ internal static class ExplorationDispatcher
                         current.Story.Cursor is null && current.Story.Wait is null;
                     for (int tick = 0; tick < advance.Ticks; tick++)
                     {
+                        if (current.Story.Wait is EndingCreditsWait creditsStep)
+                        {
+                            current = EndingCreditsRunner.Tick(definition, current, creditsStep, observations);
+                            if (current.Story.Wait?.Token != creditsStep.Token) break;
+                            continue;
+                        }
                         if (current.Story.Wait is EndingKissWait kissStep)
                         {
                             current = EndingKissRunner.Tick(definition, current, kissStep, observations);

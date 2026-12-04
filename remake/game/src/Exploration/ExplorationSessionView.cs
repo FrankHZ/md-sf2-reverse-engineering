@@ -83,6 +83,7 @@ public sealed partial class ExplorationSessionView : Control
     private ulong _lastWaitFrame;
     private ExplorationState? _lastWorld;
     private ExplorationPresentation? _presentation;
+    private EndingCreditsWindow? _creditsView;
     private EndingKissWindow? _kissView;
     private sealed record AuthoredEntityDraw(int Slot, int? Sprite, float X, float Y, float Radius,
         ushort Size, bool Visible, long Request, ulong Frame);
@@ -106,6 +107,7 @@ public sealed partial class ExplorationSessionView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         var ui = UI.PresentationCanvas.Mount(this, "FieldUi", UI.PresentationCanvas.Field);
+        _creditsView = new(ui);
         _kissView = new EndingKissWindow(ui);
         _dialogueView = new ExplorationDialogueView { Name = "StoryDialogue" };
         _dialogueView.Panel.Choices.InvalidatePointer = _choicePointer.Cancel;
@@ -149,6 +151,7 @@ public sealed partial class ExplorationSessionView : Control
         GetViewport().SizeChanged -= RefreshViewport;
         GetWindow().FocusExited -= SuspendPhysicalClock;
         VisibilityChanged -= SuspendClock;
+        _creditsView?.Reset();
         _kissView?.Reset();
         _presentation?.Dispose();
     }
@@ -215,6 +218,7 @@ public sealed partial class ExplorationSessionView : Control
         _releaseBattle = releaseBattle;
         _battleMounted = releaseBattle is not null;
         _suspendEntryBattle = suspendEntryBattle;
+        _creditsView?.Reset();
         _kissView?.Reset();
         _presentation = new(this, session.Definition.Exploration!, input.Settings, () =>
         {
@@ -283,6 +287,12 @@ public sealed partial class ExplorationSessionView : Control
                 if (_authoredDraws.TryGetValue(entity.Slot, out var draw) && draw.Request == entity.SpriteRequest &&
                     draw.Sprite == entity.Sprite && draw.Size == entity.RenderSize)
                     Send(new EntitySpriteReady(entity.Slot, entity.SpriteRequest));
+        if (_creditsView?.Update(_session.Current, _session.Definition.Exploration!.Visuals) is { } creditsReceipt)
+        {
+            Send(creditsReceipt);
+            _tickTime = 0;
+            return;
+        }
         if (_kissView?.Update(_session.Current, _session.Definition.Exploration!.Visuals?.EndingKiss) is { } receipt)
         {
             Send(receipt);
@@ -364,7 +374,7 @@ public sealed partial class ExplorationSessionView : Control
         if (action != GameAction.Wait) CancelFieldWait();
         if (_handedOff || !IsVisibleInTree() || _session is null || SessionPresentationOwner.IsBattle(_session.Current) || PresentationFailure is not null) return false;
         var current = _session.Current;
-        if (BlocksDialogueSkipInput) return false;
+        if (current.Story.Wait is EndingCreditsWait || BlocksDialogueSkipInput) return false;
         if (current.Story.Wait is ChurchWait) { _church.Handle(action); return true; }
         if (current.Story.Wait is ShopWait) { _shop.Handle(action); return true; }
         if (current.Story.Wait is CaravanWait) { _caravan.Handle(action); return true; }
@@ -591,7 +601,7 @@ public sealed partial class ExplorationSessionView : Control
         if (!layoutOnly && _session.Current.CanWaitAtInput && _releaseBattle is not null)
         { _releaseBattle(); _releaseBattle = null; _battleMounted = false; }
         if (!_battleMounted) _lastWorld = _session.Current.Exploration ?? _lastWorld;
-        _dialogueView.Visible = PresentationFailure is null && !PartyMenuOpen && _session.Current.Story.Wait is not (EndingKissWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait);
+        _dialogueView.Visible = PresentationFailure is null && !PartyMenuOpen && _session.Current.Story.Wait is not (EndingKissWait or EndingCreditsWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait);
         PresentServices(layoutOnly);
         _dialogueView.ReturnNotice = _returnFeedback.Notice(_session.Current);
         if (PresentationFailure is not null) _partyStatus.Hide();
@@ -601,6 +611,7 @@ public sealed partial class ExplorationSessionView : Control
         _failurePanel.Visible = PresentationFailure is not null;
         _failureLabel.Text = PresentationFailure is { } failure
             ? $"The scene has stopped.\n{failure.Message} ({failure.Code})" : "";
+        if (_failurePanel.Visible) _creditsView?.Detach();
         if (_failurePanel.Visible) _failureHint.Text = $"{GameText.Get("system.entry")} → {GameText.Get("entry.quit-menu")}";
         QueueRedraw();
     }
@@ -610,7 +621,7 @@ public sealed partial class ExplorationSessionView : Control
         if (_lastWorld is not { } world) return;
         _presentation?.ObserveResources(HasConnections(ResourceDrawSignal) && ObservationCapture.Find(this)?.IsAccepting() != false);
         _presentation?.ObserveCamera(_legacyCamera || HasConnections(ResourceDrawSignal) || HasConnections(FactsSignal));
-        var pickups = _session!.Current.Story.Wait is not EndingKissWait && _input.Settings.ModernGuidance && CanProcess() && !PartyMenuOpen && !MenuEntryPending &&
+        var pickups = _session!.Current.Story.Wait is not (EndingKissWait or EndingCreditsWait) && _input.Settings.ModernGuidance && CanProcess() && !PartyMenuOpen && !MenuEntryPending &&
             !_battleMounted && !_handedOff && !_battleHandoffPending && PresentationFailure is null
             ? _session!.QueryUnclaimedFieldItems() : [];
         if (_presentation?.Draw(world, _session!.Current, pickups) == true)
