@@ -109,10 +109,10 @@ production definition for Arch Demon (141) casts BOLT 3 through ordinary AI, spe
 20 MP and damages both allies two tiles apart. Both results precede the next ally's
 action menu. The spell has power 25, range 1–3 and radius 2. [Session cases](../../tests/Sf2.Remake.Engine.Tests/Battle43ContentTests.cs)
 
-**Unknown:** Natural victory, the ending, save continuation and native presentation
+**Unknown:** Natural victory, save continuation and native presentation
 remain open. The private laser renderer retains
 `prism-private-presentation-unsupported`. Original DEMON message 276 and its graphics/audio
-remain open. The ending body begins beyond the managed return described below. Formal
+remain open. The [ending candidate](ending-granseal-return.md) starts at the managed return described below. Formal
 selection ends at Battle31, and `MounEntrySkip` retains its separate scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md) · [Galam's return](battle42-galam.md#galams-outcome-and-the-map59-return)
 
@@ -146,7 +146,7 @@ Ordinary 128 is now Effect3 at (63,63). Peter stands at (14,11), Lemon at
 (11,10) and Elis at (11,15). F493, party membership and active order, carried
 items including Peter's Force Sword, gold, depot, deals, once bits and the
 recorded tower refuge survive. The selected initializer checks F543 and calls
-`cs_615E6`. Instruction zero reports `program-opcode`, before text 3760
+`cs_615E6`. In this admission candidate instruction zero reports `program-opcode`, before text 3760
 or ordinary field input. The default Map59 initializer still serves Nazca.
 [Original return and population](../../../docs/research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md#return-parameters-and-ordinary-map59-reconstruction)
 
@@ -156,7 +156,7 @@ instruction, this time at the first active member's saved battle position and
 facing. In a separate unfinished battle, Bowie pays 8 MP for EGRESS 1. After
 the reveal and acknowledgement he returns to Map56 (42,38) facing down and
 walks east to (43,38), with F443 held and F543 clear. Natural victory, a
-Healing Rain award, the ending scene and credits remain **Unknown**.
+Healing Rain award and credits remain **Unknown**. The [ending owner](ending-granseal-return.md) covers the subsequent local Map59 start and the retained-stat return failure.
 [Outcome sessions](../../tests/Sf2.Remake.Engine.Tests/Battle43OutcomeTests.cs)
 
 ### Elis's portrait during the examination
@@ -171,7 +171,7 @@ entity 132's portrait on the right. Before text 3853, `csub_6269C` calls
 animation, allows one simulation service, then closes the eyes and mouth.
 Text advances with the portrait registered and its blink and mouth counters held.
 A normal close and open starts fresh counters and resumes blinking.
-The campaign candidate still stops at `cs_615E6:0`. Actual rendered and native
+The [ending candidate](ending-granseal-return.md) observes that pose at text 3853. Actual rendered and native
 presentation of the examination remain **Unknown**.
 [Reproduce the portrait service](../verification/field-programs.md#fixed-portrait-pose)
 
