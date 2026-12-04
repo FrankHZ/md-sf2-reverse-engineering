@@ -156,7 +156,7 @@ instruction, this time at the first active member's saved battle position and
 facing. In a separate unfinished battle, Bowie pays 8 MP for EGRESS 1. After
 the reveal and acknowledgement he returns to Map56 (42,38) facing down and
 walks east to (43,38), with F443 held and F543 clear. Natural victory, a
-Healing Rain award and credits remain **Unknown**. The [ending owner](ending-granseal-return.md) covers the subsequent local Map59 start and the retained-stat return failure.
+Healing Rain award and credits remain **Unknown**. The [ending owner](ending-granseal-return.md) covers the subsequent local Map59 start, party reset and walkable Granseal return.
 [Outcome sessions](../../tests/Sf2.Remake.Engine.Tests/Battle43OutcomeTests.cs)
 
 ### Elis's portrait during the examination

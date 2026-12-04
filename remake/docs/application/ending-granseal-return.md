@@ -1,10 +1,9 @@
 # Sealing Zeon and returning to Granseal
 
 **Confirmed:** From a local F543 Map59 start at (12,11) Up, the paired private reader
-and GameSession play the complete scene in source order. With ordinary carried stat
-records, Bowie returns to Map3 at (56,3) Down and walks south to (56,4).
-**Open acceptance issue:** a fallen ally carrying an explicit current-stat override
-reaches the two-year narration and stops at the common party reset before the warp.
+and GameSession play the complete scene in source order. Bowie carries Elis out of
+the tower. After the two-year narration the party returns to ordinary Granseal at
+(56,3) Down and accepts a south step to (56,4).
 [Session cases](../../tests/Sf2.Remake.Engine.Tests/EndingReturnTests.cs) ·
 [Zeon victory and the F543 admission](battle43-zeon.md#zeons-aftermath-and-ending-admission)
 
@@ -32,10 +31,10 @@ requests and mounted resources. Native playback and hardware timing remain **Unk
 The scenery load selects Map3 and retains the old slots. Reset zeroes the working
 layout and block zero. Reload keeps that layout through narration 3908 and the
 question at 3909, spoken by Woman 136 (sprite 195). The tail clears F384 and F385
-in order, resets all ally records and posts Map3 (56,3) Down. In the completed
-control, Bowie regains his live sprite, the fallen record recovers HP and MP, and
-temporary silence clears while poison survives. Party membership and order,
-equipment, EXP, kills, gold, depot/deals and the Map56 refuge survive.
+in order, resets the 30 ally records and posts Map3 (56,3) Down. Bowie regains his
+live sprite, his HP and MP refill, and reserve Lemon recovers his full HP. Party
+membership and active order, equipment, EXP, kills, gold, depot/deals and the Map56
+refuge survive.
 
 Ordinary rebuild installs the 15 Granseal declarations. Man 136 (sprite 194)
 starts at (23,27), Astral 138 at (42,9), and allies 1–4 appear among the townspeople.
@@ -43,7 +42,7 @@ An independent visible town start with F609, F506 and F543 selects the same F543
 population, returns from the empty initializer and accepts the same south step.
 F640 was clear in both cases. The existing ordinary map switch still uses F640.
 
-## Remaining return boundary
+## Recovery of a fallen reserve
 
 A controlled start can carry a fallen ordinary ally whose stored current AGI differs
 from fresh calculation. The long regression uses joined, reserve Sarah at zero HP
@@ -53,15 +52,25 @@ nonimmortal. The sealing scene has no equipment or growth service before its res
 [Field growth and refresh rules](../domain/permanent-growth-items-design.md) ·
 [Outcome eligibility](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OutcomeReturnPolicy.cs)
 
-**Confirmed:** In that start text 3909 finishes. At `cs-62658:28`,
-`ResetPartyBattleStats` recomputes the eligible record and clears
-`Progress.CurrentStats`. The common outcome validator compares the entire record
-after restoring only HP, MP and status to their previous values. This rejects
-the legitimate refresh as `battle-policy-failure` (`sf2-outcome-return: party-recovery`).
-The posted warp at instruction 29 is unreachable in this case. A one-field control, omitting only the current AGI override on the same fallen Sarah, passes both private cases including the ordered flag clears, reset, warp and south step. The regression
-retains the expected recovery and walking assertions for the policy correction.
+**Confirmed:** At `cs-62658:28`, the full-party reset restores Sarah's HP and MP,
+clears silence and preserves poison. Her base AGI stays 100 and the explicit
+current value clears. Instruction 29 posts the ordinary warp. For each eligible
+actor the validator accepts the original carried record or the existing
+`RefreshStats` normalization after its independent HP, MP and status checks.
+Permanent growth, equipment, accounting and all other carried fields still compare
+in full. A living-only reset preserves an ineligible actor's current override.
 [Recovery guard](../../src/Sf2.Remake.Application/Runtime/Exploration/IOutcomeReturnPolicy.cs) ·
+[Recovery behaviors](../../tests/Sf2.Remake.Engine.Tests/PartyRecoveryContextTests.cs)
+
+The original private regression at `eeb1ee3a` reached 3909 and reported
+`battle-policy-failure` (`sf2-outcome-return: party-recovery`) at the reset.
+Removing only the current override from that input allowed the warp. On the
+corrected validator, the original AGI 100/102 case completes the return on the
+same candidate. The recovery-policy cases reject an arbitrary current AGI, a
+changed base AGI and a refresh applied to an ineligible ally.
 [Stat refresh](../../src/Sf2.Remake.Domain/Battles/State/BattleStartInput.cs)
+
+## Granseal events and next boundary
 
 The selected F543 setup carries 27 ordered event declarations. Five external
 warps retain source-indexed frontiers (castle, west exit and three tunnel markers).
@@ -116,7 +125,8 @@ $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
 $env:SF2_PRIVATE_ENDING_WORLD = (Resolve-Path -LiteralPath $candidate).Path
 $env:SF2_PRIVATE_BATTLE43_WORLD = $env:SF2_PRIVATE_ENDING_WORLD
-foreach ($filter in 'FullyQualifiedName~EndingReturnTests',
+foreach ($filter in 'FullyQualifiedName~PartyRecoveryContextTests',
+                    'FullyQualifiedName~EndingReturnTests',
                     'FullyQualifiedName~SeenOpeningKeepsTheUnlockDuringOrdinaryZeonEntry') {
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter $filter
