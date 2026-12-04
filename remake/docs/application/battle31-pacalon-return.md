@@ -107,12 +107,12 @@ unchanged copy of native entry's product battle publication; slot3 is native vic
 publication. Do not substitute controlled synthesized saves. The retained task readback harness
 and receipt supply exact local operands without publishing private content.
 
-Rollback changes both roles to `battle29-v1` / `campaign-zh-cn-battle29-v1` and restores or
-regenerates that pair's matching metadata. Those retained inputs do not support saves in the new
-shrine/Battle30–31 or rain-state areas; use a compatible earlier save. New canonical revisions
-are retained publication inputs pending main-gate acceptance, not disposable task scratch.
-Original rain/Battle30/Battle31 candidates, native slots and failures remain available for
-independent review and the next slice; this preparation authorizes no cleanup.
+The Battle31 rollback restored both Battle29 roles and their matching metadata, using a save
+from before the shrine/Battle30–31 and rain-state areas. At the #2595 handoff, main-gate
+retained the Battle31 revisions, candidates, native slots and failures for their named consumers.
+The #2766 inventory found the old native slot directory absent. The
+[ending publication](campaign-ending-publication.md#battle31-records-across-the-pair) identifies
+its fresh controlled records and the rollback from the ending pair to Battle31.
 
 ## B implementation and verification
 
