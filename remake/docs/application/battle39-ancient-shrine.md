@@ -6,7 +6,8 @@ Map66. Paid EGRESS and leader defeat return the party to its recorded Roft refug
 standalone session exercises the Hydra's physical hit through Bowie's next menu. From local
 field starts the party can now enter the shrine, take the Force Sword, open Devil's Head,
 recruit Lemon and enter the labyrinth. Inside, the party can fall down either slope, open the
-northern door and return south to the exterior. The selected campaign ends at Battle31.
+northern door and return south to the exterior. From the north door a local party can enter
+Battle40 and reach its first menu. The selected campaign ends at Battle31.
 [Managed entry](../../tests/Sf2.Remake.Engine.Tests/Battle39EntryTests.cs) ·
 [Standalone encounter](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md)
@@ -261,7 +262,7 @@ result and acknowledgement through the field item service. Item music 27/`C4` is
 in the predecessor. This run observed no separate item-music request.
 
 **Unknown:** Continuous travel from a previous chapter or a natural Battle39 victory,
-save/cold inheritance, native playback and audiovisual timing. The labyrinth visit below ends at the Map54 field entrance.
+save/cold inheritance, native playback and audiovisual timing. The labyrinth and the Map54 entrance are described below.
 
 ### Reproduce the Force Sword route
 
@@ -322,12 +323,14 @@ to 6 on arrival while its script is still busy. The nonzero branch runs at that 
 
 Approaching either (15,15) or (16,15) from the south copies the same 2×2 door from
 (34,0) to (15,14). The new block under the attempted step carries the northern warp
-marker. The player gets the unavailable-destination message for the exit to Map54 (16,41) facing up, can
-dismiss it and walk away. The opened door lasts for this visit. A fresh load restores
+marker. On the labyrinth-only candidate the player can dismiss the unavailable-destination
+message and walk away. On the Odd Eye candidate this same input reaches the Map54 entrance
+at (16,41) facing up. F440 selects Battle40. With F440 clear, the player can walk south
+back to Map28. The opened door lasts for this visit. A fresh load restores
 the door and applies the separate 4×6 copy from (33,8) to (10,16) if F100 is held.
 Opening the door preserves both a held and a clear F100. **Unknown:** A continuous maze
-solution, original-runtime timing, native playback, save inheritance and world entry into Battle40. A separate controlled start
-loads Map54 and returns control after the White Dragon attacks. [Battle40](battle40-odd-eye.md)
+solution, original-runtime timing, native playback and save inheritance.
+[Battle40 opening and first menu](battle40-odd-eye.md#from-the-labyrinth-door-to-the-first-menu)
 
 ### Reproduce the labyrinth
 

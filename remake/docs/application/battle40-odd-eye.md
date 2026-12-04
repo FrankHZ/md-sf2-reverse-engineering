@@ -1,10 +1,96 @@
 # Battle40 against Odd Eye
 
-**Confirmed:** A standalone controlled start loads Map54 and returns control to Bowie after
-a White Dragon attacks. In a separate two-target encounter the bound Odd Eye casts ODDEYE 1.
-The connected field route ends at the northern Map28 exit. Battle31 remains the formal selection.
-[Managed cases](../../tests/Sf2.Remake.Engine.Tests/Battle40ContentTests.cs) ·
+**Confirmed:** From a controlled start at the northern labyrinth door, one step opens the
+door and selects Battle40 on Map54. After Odd Eye's ultimatum the player can open the first
+action menu. A separate standalone start returns control to Bowie after a White Dragon attacks.
+The formal campaign selection ends at Battle31.
+[Managed opening](../../tests/Sf2.Remake.Engine.Tests/Battle40EntryTests.cs) ·
+[Standalone combat](../../tests/Sf2.Remake.Engine.Tests/Battle40ContentTests.cs) ·
 [Labyrinth and Map54 exit](battle39-ancient-shrine.md#inside-devils-head)
+
+## From the labyrinth door to the first menu
+
+The controlled campaign reader starts the party at Map28 (16,16) facing up. Bowie and Peter
+are active, Lemon is in reserve and Peter carries the Force Sword. North opens the door and
+reaches the Y15 warp to Map54 (16,41) facing up. With F440 held, battle selection runs before
+ordinary field arrival. With F440 clear the party arrives at those coordinates and can walk
+south through Y42 to Map28 (16,16) facing down. The Y0 exit toward Map56 is a frontier.
+[Original admission and return](../../../docs/research/chapters/final-confrontations-ending/devils-head-labyrinth-and-battle40-admission.md#map54-admission-fallback-and-reentry-interface)
+
+With F490 clear, `bbcs_40` loads the field and populates the opening. Bowie, Peter, Lemon
+and follower 31 (Astral under F70) occupy their scripted positions. F76 supplies Zynk,
+whom the scene parks at (63,62). Aliases 128, 129 and 130 bind the scene Caravan (sprite 62),
+Odd Eye (160) and EFFECT3 (178). The 29 actual text windows, IDs 3036–3064, resolve in the
+paired Simplified Chinese catalog with their speaker and name bindings. Odd Eye uses portrait
+41. Lines 3051 and 3052 keep the window open for the ultimatum. At view speed 48 the camera
+reaches (11,2), then (11,31). The prepared sound commands use STOP (32, Timer B C8)
+and Battle Theme 3 (33, Timer B C0).
+[Original opening order and text](../../../docs/research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md#complete-opening-command-order)
+
+The opening backs up 319 layout words at (44,0) and replaces the visible rectangle from
+(32,0). Odd Eye requests a 32-tick white flash. The two tint/flicker pairs use Map54's
+indexed palette. EFFECT3's second action replaces its unwaited animation-speed action
+and clears autofacing. Its four passes and the following timed copies write 37 individual
+tiles. The scene restores all 319 words before line 3061. These changes belong to the
+opening's working layout. LoadBattle then reconstructs the encounter. F490 is still clear
+during load and set by start. The first ordinary Confirm opens ActionChoice, with the
+joined roster and Peter's sword retained.
+[Managed session cases](../../tests/Sf2.Remake.Engine.Tests/Battle40EntryTests.cs)
+
+With F490 already held, the player reaches the menu without the opening dialogue. In the
+same case F540 consumes F440 during selection and the current admission still succeeds.
+With F88 held the ordinary entry reports `suspended-battle-entry`. Both region dispatch
+targets remain source-labelled unsupported operations. **Unknown:** Natural victory and
+outcome, continuous traversal from the earlier chapters, save inheritance, native beam
+presentation and original audiovisual timing.
+
+### Reproduce world entry
+
+Use the registered upstream, canonical import and retail-v1 library specified below.
+Select the retained labyrinth candidate as `$maze`, the admitted standalone as `$bundle`
+and the registered full-text locale directory as `$fullText`. Set `$scratch` to an existing
+ignored task directory in this checkout. The producer creates a fresh candidate there and
+copies the four selected encounter files from the standalone bundle.
+
+```powershell
+. ./local/private-inputs.ps1
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle40_content --world-entry $bundle --base $maze `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+```
+
+The 237 files total 518,328,809 bytes, a net increase of 7,606,397 bytes. The rewritten
+world is 104,711,860 bytes and the catalog is 314,238. Only those two predecessor files
+change. The four added encounter members match the standalone byte-for-byte. Battle39 and
+its outcomes remain mounted. Map28's northern warp is replaced, Map54 gains its visual
+and indexed palette, and sprites 98, 116 and 139 join the inherited field sprites. The catalog
+adds 29 texts and four enemy names. All scratch, including the locked build, fits in 2 GiB
+of disk space. Use one SDK job at a time with a 2 GiB memory ceiling.
+
+From `remake/`, run the cases in separate processes against the locked Release build. The
+reader derives the starting display from the admitted field. The ordinary step starts the
+opening. To compare the inherited members directly, enumerate the labyrinth files by
+relative path, excluding `world.json` and `world.zh-CN.json`, and byte-compare each with
+the same candidate member. Compare `inputs/battle40/{placement.json,scene.json,terrain.bin}`
+with the bundle's `encounter/` files and `inputs/battle40/battle-scenes.json` with its
+`scenes/battle-scenes.json`.
+
+```powershell
+$env:SF2_PRIVATE_BATTLE40_WORLD = (Resolve-Path $candidate).Path
+$env:SF2_PRIVATE_DEVILS_HEAD_LABYRINTH = $env:SF2_PRIVATE_BATTLE40_WORLD
+$env:SF2_PRIVATE_BATTLE40_ROOT = (Resolve-Path $bundle).Path
+$env:SF2_PRIVATE_BATTLE40_OPENING_INPUTS = (Resolve-Path "$maze/opening-inputs").Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+foreach ($case in 'Battle40EntryTests', 'OddEyeRosterUsesTheMap54FieldOrdersAndSourceEquipment',
+    'TheOpenedHeadAdmitsTheSwordAndFollowersAndRestoresWalkingOutside') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Failed $case" }
+}
+```
 
 ## Battlefield and ordinary control
 
@@ -47,9 +133,9 @@ and the next Confirm opens ActionChoice. The four region flags are still clear.
 
 A separate start walks three tiles north to (15,32). At the next round check the dispatcher
 selects region 0, sets F387 and stops at the unsupported `rbcs_battle40_1` body with F388
-clear. The second source row binds region 1 and F388 to `rbcs_battle40_2`. The Map28 world
-connection, the 175-command opening, both terrain-change scenes, battle outcomes and
-save continuation remain open.
+clear. The second source row binds region 1 and F388 to `rbcs_battle40_2`. Both rows
+remain mounted in the composed world. Running their layout changes in active battle
+requires a battle-owned working layout.
 [Original regions and dispatcher](../../../docs/research/chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md) ·
 [Chapter flags](../content/campaign-flags-late-campaign.md#odd-eye)
 

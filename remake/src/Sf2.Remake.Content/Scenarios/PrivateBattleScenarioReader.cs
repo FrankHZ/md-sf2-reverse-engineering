@@ -65,7 +65,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         var encounter = definitions.Encounter;
         Require(start.Battle == encounter.Battle.Id, "controlled-encounter", "start.battle");
         // The pinned table_BattleRegionCutscenes has entries only for To Moun and Odd Eye.
-        Require(campaign ? encounter.Battle.Id != 40 : encounter.Battle.Id != 32, "region-program-table", "encounter.regionProgram", true);
+        Require(campaign || encounter.Battle.Id != 32, "region-program-table", "encounter.regionProgram", true);
         Require(encounter.AllyCount <= 30 && encounter.EnemyCount <= 32, "roster-capacity", "encounter.placements");
         var deployments = new List<BattleDeploymentDefinition>(); var actorInputs = new List<BattleActorStartInput>();
         var formation = encounter.Placements.Where(row => row.Kind == EncounterEntityKind.Ally)
@@ -176,9 +176,9 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         // Product content is assembled before its ordinary before-battle program has run.
         // The actual battle entry still validates the routed policy through BattleTurnFlow.
         if (!campaign) BattleTurnFlow.ValidateStart(battle, inputStart);
-        // Standalone Odd Eye can reach either map-change request. Keep each source frontier
-        // executable as an unsupported instruction until its world program is mounted.
-        var story = encounter.Battle.Id == 40 ? new BattleStoryDefinition(OddEyeRegions.Select(row =>
+        // Standalone has no exploration program table. Give both region requests their
+        // source-labelled stops here. Campaign dispatch resolves them in the mounted world.
+        var story = !campaign && encounter.Battle.Id == 40 ? new BattleStoryDefinition(OddEyeRegions.Select(row =>
         {
             string source = $"disasm/data/battles/entries/battle40/cs_regiontriggered_{row.Region + 1}.asm:rbcs_battle40_{row.Region + 1}";
             return new StoryProgram(row.Program, [new UnsupportedInstruction(row.Program, source)], source);
