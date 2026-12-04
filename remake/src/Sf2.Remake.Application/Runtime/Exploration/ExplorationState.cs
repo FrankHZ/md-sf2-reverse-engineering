@@ -33,6 +33,7 @@ public sealed record FieldTextWait(WaitToken Token, int Text, IReadOnlyList<Fiel
 public sealed record ViewWait(WaitToken Token, bool Recheck, bool FinalService = false, bool ScriptReturn = false) : ProgramWait(Token);
 public sealed record TextCloseWait(WaitToken Token, bool CallerReturn = false) : ProgramWait(Token);
 public sealed record PortraitMovementWait(WaitToken Token, bool Closing, bool CallerBoundary) : ProgramWait(Token);
+public sealed record PortraitPoseWait(WaitToken Token) : ProgramWait(Token);
 public sealed record LogicalTextWindow(bool Open = false, byte X = 2, byte Y = 0, int Row = 0,
     int AnimationLength = 0, int AnimationCounter = 0, bool Moving = false, int Indicator = 0, bool IndicatorVisible = false,
     int OriginY = 19, int DestinationY = 19)
@@ -116,7 +117,7 @@ public sealed record UnknownPortraitWindow(EntityRef? LegacySpeaker = null, byte
 public sealed record ClosedPortraitWindow : PortraitWindow;
 public sealed record PortraitWork(short Blink = 20, short Mouth = 6, bool EyesClosed = false, bool MouthOpen = false,
     bool Registered = false, int Movement = 0, bool Moving = true, bool Closing = false,
-    int OriginY = -10, int DestinationY = 1, int Length = 4)
+    int OriginY = -10, int DestinationY = 1, int Length = 4, bool AutomaticAnimation = true)
 {
     public int Y => OriginY + (DestinationY - OriginY) * Movement / Length;
 }

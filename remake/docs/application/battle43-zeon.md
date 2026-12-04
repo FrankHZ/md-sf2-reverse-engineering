@@ -159,6 +159,22 @@ walks east to (43,38), with F443 held and F543 clear. Natural victory, a
 Healing Rain award, the ending scene and credits remain **Unknown**.
 [Outcome sessions](../../tests/Sf2.Remake.Engine.Tests/Battle43OutcomeTests.cs)
 
+### Elis's portrait during the examination
+
+**Confirmed:** In the pinned Map59 source, the party's examination of Elis opens
+entity 132's portrait on the right. Before text 3853, `csub_6269C` calls
+`ClosePortraitEyes` with selection 1. The compiler lowers that call to
+`hold-closed-portrait-pose`. The next portrait request keeps the same open window.
+[Original examination](../../../docs/research/chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md#checking-bowie-and-elis-mitulas-explanation)
+
+**Confirmed:** In an authored field dialogue, the instruction pauses automatic
+animation, allows one simulation service, then closes the eyes and mouth.
+Text advances with the portrait registered and its blink and mouth counters held.
+A normal close and open starts fresh counters and resumes blinking.
+The campaign candidate still stops at `cs_615E6:0`. Actual rendered and native
+presentation of the examination remain **Unknown**.
+[Reproduce the portrait service](../verification/field-programs.md#fixed-portrait-pose)
+
 ### Reproduce the ending admission candidate
 
 Use the connected entry below as `$entry` and its source, canonical map,

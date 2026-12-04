@@ -52,6 +52,23 @@ internal static class ExplorationPortraitRunner
             observations, "portrait-window-moving", "close");
     }
 
+    internal static StoryState HoldClosedPose(SessionSnapshot current, WaitToken token)
+    {
+        var story = current.Story;
+        if (current.Exploration is null || !HasCaller(story) ||
+            story.PortraitWindow is not OpenPortraitWindow { Work: { Registered: true } work } portrait)
+            throw new BattleRuleException("field-portrait-context", "story.portrait", true);
+        return story.Copy(story.Cursor, new PortraitPoseWait(token),
+            portraitWindow: portrait with { Work = work with { AutomaticAnimation = false } });
+    }
+
+    internal static StoryState FinishClosedPose(StoryState story)
+    {
+        var portrait = (OpenPortraitWindow)story.PortraitWindow;
+        return story.Copy(ProgramRunner.Next(story.Cursor!.Value),
+            portraitWindow: portrait with { Work = portrait.Work! with { EyesClosed = true, MouthOpen = false } });
+    }
+
     internal static StoryState Windows(StoryState story)
     {
         if (story.PortraitWindow is not OpenPortraitWindow { Work: { } work } portrait) return story;
@@ -71,7 +88,7 @@ internal static class ExplorationPortraitRunner
     internal static SessionSnapshot Service(SessionSnapshot current, List<SessionObservation> observations)
     {
         if (current.Story.PortraitWindow is not OpenPortraitWindow { Work: { } work } portrait) return current;
-        if (work.Registered)
+        if (work.Registered && work.AutomaticAnimation)
         {
             work = work with { Blink = unchecked((short)(work.Blink - 1)) };
             if (work.Blink == 3) work = work with { EyesClosed = true };

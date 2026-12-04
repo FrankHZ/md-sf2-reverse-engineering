@@ -500,6 +500,8 @@ internal static class ProgramRunner
                         else if (portraitVisual.Portrait is { } portraitId)
                             story = story.Copy(story.Cursor, portraitWindow: new OpenPortraitWindow(portraitId, portrait.Flags));
                         break;
+                    case HoldClosedPortraitPose:
+                        story = ExplorationPortraitRunner.HoldClosedPose(current, token); break;
                     case ClosePortrait:
                         if (story.TextSettings is not null && ExplorationPortraitRunner.HasCaller(story))
                         {

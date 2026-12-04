@@ -348,6 +348,13 @@ internal static class ExplorationDispatcher
                             if (current.Story.Wait?.Token != portraitWait.Token) return ProgramRunner.Run(definition, current, observations, rules);
                             continue;
                         }
+                        if (current.Story.Wait is PortraitPoseWait)
+                        {
+                            current = Service(definition, current, observations, "portrait-pose-service");
+                            current = ProgramRunner.Commit(current, current.Active, ExplorationPortraitRunner.FinishClosedPose(current.Story),
+                                observations, "portrait-pose-held");
+                            return ProgramRunner.Run(definition, current, observations, rules);
+                        }
                         if (current.Story.Wait is FieldTextWait or ViewWait or TextCloseWait)
                         {
                             var token = current.Story.Wait.Token;
