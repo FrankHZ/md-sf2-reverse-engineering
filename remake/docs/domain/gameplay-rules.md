@@ -197,6 +197,42 @@ source/private admission, staged writes/cost, mixed lifecycle and queue boundari
 through ordinary inputs in English/Chinese. Private binding, original natural timing/reach and
 full Battle07 story connection remain separate; Sarah’s SLOW 1/2 and Karna’s BOOST 1 use the ordinary Magic command and ordered per-target stat changes. MUDDLE and additional buff ranks remain outside this boundary. [SLOW and BOOST rules](support-spell-status-design.md)
 
+## Galam and Zeon's Demon Breath
+
+**Confirmed** in pinned SF2DISASM. Galam (species 97) learns DEMON 1 and Zeon (98) learns
+DEMON 2. Both have enhanced spell power. The spell costs 0 MP and carries `TYPE_ATTACK`,
+so silence allows the cast. Its element is NEUTRAL. Each target receives the full enhanced
+power before its own resistance and variance adjustments. `spellEffect_DemonBreath` sets
+the critical chance to zero. `battlesceneScript_CalculateSpellDamage` then skips the critical draw entirely.
+[Enemy definitions](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/enemies/enemydefs.asm) ·
+[Spell definitions](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/spells/spelldefs.asm) ·
+[Spell elements](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/spells/spellelements.asm) ·
+[Critical constant and selectors](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/sf2enums.asm) ·
+[Cast dispatch](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/castspell.asm) ·
+[Damage calculation](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/calculatespelldamage.asm)
+
+| Learned rank | Packed byte | Base power | Enhanced power | Cast range | Radius | Selector | Yard damage, center / resistant edge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DEMON 1 | 19 | 34 | 42 | 1–2 | 1 | 11 | 41 / 20 |
+| DEMON 2 | 83 | 38 | 47 | 1–3 | 2 | 43 | 46 / 22 |
+
+**Confirmed** in two managed `enemy-spells` sessions using the source spell binder. After the
+player chooses Stay, the ordinary enemy moves one tile and casts from maximum range. Rank 2
+casts under silence. Each cast keeps the caster at zero MP, draws variance twice per target,
+and delivers the center and edge damage results in order. The edge target has major NEUTRAL
+resistance. The ally one tile beyond the radius keeps all 60 HP. After the acknowledgements
+the next Confirm opens the action menu.
+
+A separate `burst-rock` session gives the authored player mage DEMON 1. Its only spell target
+is the rock with the Herb. The 34-damage hit takes zero spell draws. The Herb changes hands
+before the first explosion draws from the pre-cast seed. Fuse, East and Far explode, the
+mage receives EXP, gold rises from 73 to 77 and the next Confirm opens the action menu.
+Reproduce these cases from `remake/` with the locked SDK and
+`& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --filter FullyQualifiedName~EnemyDemonBreathTests`.
+[Engine cases](../../tests/Sf2.Remake.Engine.Tests/EnemyDemonBreathTests.cs) ·
+[Locked SDK](../development-and-verification.md#locked-net-workflow) ·
+[Presentation boundary](../godot/spell-presentation.md#item-innate-and-special-rows)
+
 ## Devil Griffin's learned FLAME 3
 
 **Confirmed** in pinned SF2DISASM. Species 54 has enhanced spell power and learns FLAME 3

@@ -139,7 +139,7 @@ All **89 retail rank records across 44 families** (static table completeness ≠
 | FLAME 2 | FLAME_BREATH v2 (44) | The managed enemy turn carries selector 44. The compiled adapter binds the six breath frames and cue 92. | [Learned enemy breath](#learned-enemy-flame-breath). Native Hell Hound playback **Unknown**. |
 | FLAME 3 | FLAME_BREATH v3 (76) | The managed enemy cast carries selector 76. The compiled adapter uses the enemy mouth, six breath frames and cue 92. | [Learned enemy breath](#learned-enemy-flame-breath). Native Devil Griffin playback **Unknown**. |
 | SNOW 1–3 | SNOW_BREATH v2–v4 | **Unavailable** for enemy spell rows (FREEZE is a separate Magic path). | [#1818] & [#1369]. |
-| DEMON 1–2 | DEMON_BREATH v1–v2 | **Unavailable** for enemy spell rows. | [#1818] & [#1369]. |
+| DEMON 1–2 | DEMON_BREATH v1–v2 (11/43) | The managed enemy casts carry the source selectors through the generic attack-spell scene, ordered damage acknowledgements and next input. The Release adapter compiles. | Source message 276 and original breath graphics/audio await implementation. Private Battle42/43 playback is **Unknown**. [Demon Breath rules](../domain/gameplay-rules.md#galam-and-zeons-demon-breath) |
 | POWER 1, GUARD 1, SPEED 1, IDATEN 1, HEALTH 1, HANNY 1, BRAVE 1 | NONE for each | **Modern delivery** in Field/Caravan (outside battle close-up). Ordinary Water/Milk/Chicken Use remain **Unknown** with rule tests. | [Permanent growth items](../domain/permanent-growth-items-design.md) · [#1818]. |
 | B_ROCK 1 | BURST_ROCK_EXPLOSION v1 (also action override) | **Unavailable** in connected campaign. | [#1369], [#1818], [Special mechanics](../domain/special-mechanics-design.md). |
 | LASER 1 | NONE in table, PRISM_LASER by action override | **Modern presentation** (authored ray only; private Battle36 & original effects unadmitted). | [#1370], [#1818], [Authored laser](battle-scenes.md#authored-prism-laser). |
@@ -168,7 +168,7 @@ shared enemy AURA recovery-cursor seam.
 
 - **Accepted modern choices:** EGRESS/Angel Wing, authored AURA, and authored Prism Laser keep their
   modern presentation; original art/mechanism bindings never claim hardware timing or human approval.
-- **Future admission:** Enemy `SNOW`/`DEMON`, `B_ROCK`, `THUNDR` (Holy Thunder), `SHINE`,
+- **Future admission:** Enemy `SNOW`, `B_ROCK`, `THUNDR` (Holy Thunder), `SHINE`,
   `ODDEYE`, and private `PRISM_LASER` remain unavailable under [#1818], [#1369], or [#1370]; each
   campaign/rule owner must include a bounded presentation slice at first caller admission.
 - **Evidence limits:** `G_TEAR 1` has no known retail caller; natural learning/acquisition/reach and
