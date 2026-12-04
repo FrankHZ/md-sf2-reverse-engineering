@@ -44,6 +44,7 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             ("oddeye", 1, AttackSpellElement.Lightning) when MpCost == 0 && Power == 20 &&
                 MinimumRange == 1 && MaximumRange == 3 && Radius == 1 => (3, 1),
             ("snow", 1, AttackSpellElement.Ice) when MpCost == 0 && Power == 20 => (1, 0),
+            ("snow", 2, AttackSpellElement.Ice) when MpCost == 0 && Power == 28 => (1, 0),
             ("flame", 1 or 2, AttackSpellElement.Fire) when MpCost == 0 => (1, 0),
             ("aqua", 1 or 2, AttackSpellElement.Ice) when MpCost == 0 => (3, 0),
             ("blaze", >= 1 and <= 3, AttackSpellElement.Fire) => (2, 1),

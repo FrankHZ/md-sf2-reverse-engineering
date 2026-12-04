@@ -197,6 +197,23 @@ source/private admission, staged writes/cost, mixed lifecycle and queue boundari
 through ordinary inputs in English/Chinese. Private binding, original natural timing/reach and
 full Battle07 story connection remain separate; Sarah’s SLOW 1/2 and Karna’s BOOST 1 use the ordinary Magic command and ordered per-target stat changes. MUDDLE and additional buff ranks remain outside this boundary. [SLOW and BOOST rules](support-spell-status-design.md)
 
+## Chaos Dragon's SNOW 2
+
+**Confirmed** in SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`. Under
+`disasm/data/stats/`, `enemies/enemydefs.asm` assigns SNOW level 2 to species 53.
+`spells/spelldefs.asm` gives both admitted ranks zero MP cost, single-target range
+1 and `TYPE_ATTACK`. Rank 1 has power 20 and rank 2 has power 28. The ICE entry for
+key 18 in `spells/spellelements.asm` selects the target's ice resistance. Combining
+`SNOW_BREATH` with VARIATION2 or VARIATION3 in `sf2enums.asm` gives animation
+selectors 55 and 87 respectively.
+
+**Confirmed** in the authored spell yard using Battle41's source-bound slot 147 and
+its packed spell byte 82. The player chooses Stay. With silence held and zero MP,
+the Dragon's ordinary AI chooses SNOW 2 at distance one. Against the same controlled
+rolls, a neutral target loses 30 HP and a target with major ice resistance loses
+15 HP. The cast retains zero MP, the player acknowledges the damage result and the
+next Confirm opens the action menu. [Session and reproduction](../application/battle41-ancient-tower.md#standalone-battle41)
+
 ## Reaper's physical Muddle
 
 **Confirmed** in pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`. Reaper occupies
