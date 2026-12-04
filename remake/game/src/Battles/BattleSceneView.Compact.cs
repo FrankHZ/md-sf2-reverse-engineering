@@ -14,7 +14,7 @@ internal sealed partial class BattleSceneView
 
     private static bool IsTimedActionNotice(BattleSceneState state) => state.Phase is
         BattleScenePhase.SleepMessage or BattleScenePhase.SilenceMessage or
-        BattleScenePhase.PoisonMessage or BattleScenePhase.StunMessage;
+        BattleScenePhase.PoisonMessage or BattleScenePhase.StunMessage or BattleScenePhase.MuddleMessage;
 
     private void PresentCompact(BattleSceneState state)
     {
