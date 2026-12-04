@@ -346,6 +346,17 @@ def scene_entities(compiler, relative: str, symbol: str) -> dict[str, Any]:
     }
 
 
+def chamber_portrait_prefix(relative, symbol, rows):
+    if (relative, symbol) != ("disasm/data/maps/entries/map20/mapsetups/s2_entityevents_543.asm",
+                              "Map20_21F_EntityEvent1"):
+        return False
+    if [(r["opcode"], _tokens(r["operandText"])) for r in rows[:2]] != [
+        ("moveq", ["#1", "d0"]), ("jsr", ["j_ClosePortraitEyes"]),
+    ]:
+        raise ValueError("chamber portrait pose caller changed")
+    return True
+
+
 def graphics_helper(compiler, symbol):
     if symbol == "csub_6269C":
         path = "disasm/data/maps/entries/map59/mapsetups/s6_initfunction_543.asm"

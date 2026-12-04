@@ -17,6 +17,7 @@ from sf2tool.remake_exploration_items import inventory_operation
 from sf2tool.remake_exploration_joins import join_selector, join_service, music_input_return
 from sf2tool.remake_exploration_scene import (
     ally_sprites,
+    chamber_portrait_prefix,
     graphics_helper,
     portrait_operations,
     raft_placement,
@@ -198,6 +199,9 @@ class OriginalPrograms:
         if prefix := services.labyrinth_zone(self, relative, symbol, rows):
             instructions, index = prefix
             result.extend(instructions)
+        if chamber_portrait_prefix(relative, symbol, rows):
+            result.append({"op": "hold-closed-portrait-pose"})
+            index = 2
         while index < len(rows):
             row = rows[index]
             op, args = row["opcode"], _tokens(row["operandText"])
@@ -536,10 +540,7 @@ class OriginalPrograms:
                     }
                 )
             elif op == "txt":
-                text = services.raw_display_text()
-                if Path(relative).name.startswith("s4_descriptions"):
-                    # CheckArea starts DIALOGUE_NAME_INDEX_1 at Bowie for a field investigation.
-                    text["nameMember"] = registers.get("nameMember", 0)
+                text = services.callback_text(relative, speaker, registers)
                 result.extend(
                     [
                         {"op": "text-cursor", "text": self.number(args[0])},

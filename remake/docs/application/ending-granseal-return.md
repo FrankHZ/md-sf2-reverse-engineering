@@ -11,7 +11,9 @@ From separate ordinary town starts, Bowie can talk to residents, meet the west g
 and accept or decline Astral's invitation. The invited party enters Castle2F at
 (26,30) Up. From that local arrival the council candidate plays the audience,
 returns control in the same room and selects a different population on a later visit.
-[Castle invitation](#granseal-residents-and-the-castle-invitation) · [Royal council](#the-royal-council)
+From the post-council castle, Bowie can take the royal stairs, explore the chamber
+and return. The Minister gives two hints, and Elis responds in her sleep.
+[Castle invitation](#granseal-residents-and-the-castle-invitation) · [Royal council](#the-royal-council) · [Chamber](#exploring-the-royal-chamber)
 
 ## What the player sees
 
@@ -142,10 +144,43 @@ Kazin absent from the rebuilt cast. That initializer requests Town music and
 fades in from black to walking control. A separate clear-F981/clear-F982 start
 uses the 20 declarations and also takes its music/fade return. Both setups
 publish the source entity events (16 and 19 rows including defaults), returning
-zone, search descriptions and item tables. All seven exits, including the
-southern town exit and the Map20 stairs, remain explicit frontiers for these
-two setups. The chamber, kiss, credits, cold continuation and native presentation
-remain **Unknown** here.
+zone, search descriptions and item tables.
+
+## Exploring the royal chamber
+
+**Confirmed:** With F543, F981 and F982 held, an ordinary east step from Castle2F
+(22,4) reaches the royal stairs at (23,3). Bowie arrives on Map20 at (23,37)
+facing down. The F543 initializer places the Minister at (27,50) facing left,
+requests Town music and fades in from black. The six physical residents include
+Elis at (20,52), the Young Man, two Guards and the Maid. Walking back up from
+(23,38) returns Bowie to the castle stairs. He can walk away and re-enter. The
+south exit from Castle2F also returns control in Granseal at (29,2) with F640 clear.
+[Castle and chamber admission](../../../docs/research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md) · [Managed sessions](../../tests/Sf2.Remake.Engine.Tests/GransealChamberTests.cs)
+
+The (25,35) stairs take Bowie to (25,50) and back. CURRENT retains the residents
+and both hint flags. In the original `ExplorationLoop`, the current-map branch
+skips entity initialization and rejoins at `loc_25836` before the map initializer.
+In the session the second hint turns the Minister down, then the return crossing
+runs the held-F982 placement and turns him left again. Both ending Castle2F setups
+bind the six Map20 destinations and the wildcard town exit with its F640 switch.
+Map20 binds the six return rows and both CURRENT stair pairs in source order.
+The Map21 west-tower exit remains a frontier.
+[Source interactions and warp tables](../../../docs/research/chapters/final-confrontations-ending/granseal-chamber-interactions-and-ending-kiss.md)
+
+| Player input | Observed result |
+| --- | --- |
+| Talk to the Minister | With F982 clear he stands at (27,51) facing down and asks Bowie to find Astral (3942–3944). After the council he speaks about the kingdom and Elis (4010–4011). |
+| Step onto an X26 zone marker | With F982 held and F983 clear, the Minister addresses Bowie by name. Lines 4009–4011 finish before F983 is set. Crossing again or crossing with F982 clear allows walking without the hint. |
+| Step onto (27,52) | With F984 clear the Minister faces down and asks Bowie to kiss Elis (4012). F984 is set after the line. This also works with F981–983 clear. A repeat returns to input. |
+| Talk to Elis | Her interaction opens portrait 30. During 4015 the eyes and mouth hold closed with automatic animation off. The window closes and Bowie can walk again. |
+| Talk to the Maid or search the shelves | The Maid recognizes the leader in 4024–4025. Searching (17,36) returns the shelves investigation 427 with Bowie's name and the book description 4059. Both resolve in zh-CN and allow another step. |
+
+The chamber carries six ordered descriptions, empty chest and other-item tables,
+and the returning default item handler. These visits retain the party records,
+joined and active lists, Force Sword, gold, item custody and Map56 refuge.
+Stepping onto (19,52) stops at `Map20_21F_ZoneEvent0` before the kiss question.
+The kiss choice, picture, credits and later ending flow remain open. Native
+presentation and cold continuation for this chapter remain **Unknown**.
 
 ## Reproduce with the paired private world
 
@@ -278,3 +313,53 @@ foreach ($filter in 'FullyQualifiedName~GransealCouncilTests',
     if ($LASTEXITCODE) { throw "Session failure in $filter" }
 }
 ```
+
+### Reproduce chamber exploration
+
+Use the retained council candidate as `$base` and the registered inputs above.
+Produce into a fresh task directory, then rename the result before loading it.
+The paired reader takes its opening inputs from inside that relocated candidate.
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$produced = Join-Path $scratch 'produced'
+uv run --locked python -m sf2tool.remake_ending_content --chamber --base $base --upstream $pinnedSource `
+    --canonical $canonical --library $library --corpus "$fullText/source.jsonl" `
+    --names "$fullText/names.zh-CN.jsonl" --output $produced > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Chamber preparation failed' }
+Rename-Item -LiteralPath $produced -NewName candidate
+$candidate = (Resolve-Path -LiteralPath (Join-Path $scratch 'candidate')).Path
+```
+
+The 252 members total 597,245,619 bytes, a 24,976-byte increase. Comparing against
+the council base gives 250 identical files and two changed members. The world
+adds the F543 Map20 setup, 21 reachable programs and five source rows, and changes
+only the exit rows in the two ending Map19 setups. The catalog adds 13 translations.
+All 43 encounters, earlier setups, assets and opening inputs compare equal.
+
+From `remake/`, use the locked Release build and run each filter in a separate
+serial 2 GiB SDK job. The council case also reads the relocated chamber candidate.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_GRANSEAL_CHAMBER_WORLD = $candidate
+$env:SF2_PRIVATE_GRANSEAL_COUNCIL_WORLD = $candidate
+foreach ($filter in 'FullyQualifiedName~GransealChamberTests',
+                    'FullyQualifiedName~ReturningAndUninvitedVisitsUseTownMusicAndFadeStraightToInput',
+                    'FullyQualifiedName~ClosedPoseSurvivesTextAndRepeatedOpenUntilANewWindowStartsAnimating') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Session failure in $filter" }
+}
+```
+
+The first package inspection found raw text with no bound speaker. The entity
+lines now use the interaction caller, and the zone lines use the Minister selected
+by the source lookup. The first stair regression expected the second hint's facing
+to survive map initialization. The corrected case observes both facing changes
+and the retained physical residents. A structured comparison then caught missing
+promotion appearances in freshly compiled population metadata. The F543 setup now
+inherits Map20's admitted population policy, as its earlier setups do.
