@@ -301,6 +301,7 @@ def scene_entities(compiler, relative: str, symbol: str) -> dict[str, Any]:
         values = _tokens(row["operandText"])
         ex, ey, ef, sprite = map(compiler.number, values[:4])
         nazca = (relative, symbol, sprite) in (
+            ("disasm/data/battles/entries/battle42/cs_afterbattle.asm", "ce_4F328", 251),
             ("disasm/data/maps/entries/map37/mapsetups/scripts.asm", "ce_5FDD4", 253),
             ("disasm/data/maps/entries/map59/mapsetups/s6_initfunction.asm", "ce_5F19E", 251),
             ("disasm/data/maps/entries/map59/mapsetups/s6_initfunction.asm", "ce_5F1BE", 253),
