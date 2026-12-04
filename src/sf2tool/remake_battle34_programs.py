@@ -92,6 +92,23 @@ def _arrival(compiler, rows):
     ]
 
 
+def admit_zeon_return(compiler, initializer):
+    """Open the held-F443 arm of an already mounted Nazca initializer."""
+    _require(compiler.source_operations(ARRIVAL, "byte_5EB18"),
+             ["chkFlg 443", "beq.s return_5EB24", "script cs_5EB26"])
+    _require(compiler.source_operations(ARRIVAL, "cs_5EB26"),
+             ["executeSubroutine csub_5EB34", "warp MAP_ZEON_BATTLEFIELD,13,34,UP", "csc_end"])
+    ops = initializer["instructions"]
+    frontier = compiler.native("nazca-future-zeon-entry", ARRIVAL + ":byte_5EB18")
+    if ops[13:] != [
+        {"op": "branch-flag", "flag": 443, "whenSet": False,
+         "target": _location("ms_map59_InitFunction", 15)}, frontier, {"op": "end"},
+    ]:
+        raise ValueError("expected the held-F443 Map59 initializer frontier")
+    ops[14] = _call(compiler, "cs_5EB26", script=True)
+    return ops[14]
+
+
 def _orb(compiler, rows):
     from sf2tool.remake_exploration_services import raw_display_text
 
@@ -287,6 +304,11 @@ def helper(compiler, relative, symbol, rows):
         return _init(compiler, relative, symbol, rows)
     if (relative, symbol) == (ARRIVAL, "ms_map59_InitFunction"):
         return _arrival(compiler, rows)
+    if (relative, symbol) == (ARRIVAL, "csub_5EB34"):
+        _require(rows, ["lea (PALETTE_1_BASE).l,a0", "moveq #$1F,d7"])
+        _require(compiler.source_operations(relative, "loc_5EB3C"),
+                 ["clr.l (a0)+", "dbf d7,loc_5EB3C", "rts"])
+        return [{"op": "clear-base-palette"}, {"op": "end"}]
     if (relative, symbol) == (MAP + "s5_itemevents.asm", "Map37_ItemEvent0"):
         return _orb(compiler, rows)
     if (relative, symbol) == (

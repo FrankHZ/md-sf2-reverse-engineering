@@ -41,6 +41,8 @@ internal static class ScenePaletteReader
     }
     internal static StoryInstruction? Instruction(JsonElement row, string opcode)
     {
+        if (opcode == "clear-base-palette")
+        { Object(row, opcode, "op"); return new ClearBasePalette(); }
         if (opcode == "special-palette")
         {
             Object(row, opcode, "op", "entity", "colors", "return");

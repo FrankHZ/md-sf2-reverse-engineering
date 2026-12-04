@@ -19,9 +19,10 @@ public sealed class Battle42OutcomeTests
     private const string Bundle = "SF2_PRIVATE_BATTLE42_OUTCOME";
     private static readonly ActorRef Bowie = new("ally-0"), Peter = new("ally-7");
     private static readonly MapId Stairs = new("map-60"), Gate = new("map-59"), Church = new("map-56");
-    private static readonly Lazy<(ExplorationReadAccepted World, DisplayCatalog Catalog)> Candidate = new(() =>
+    private static readonly Lazy<(ExplorationReadAccepted World, DisplayCatalog Catalog)> Candidate = new(() => ReadWorld(Bundle));
+    internal static (ExplorationReadAccepted World, DisplayCatalog Catalog) ReadWorld(string variable)
     {
-        var root = PrivateInputFactAttribute.RequireInput(Bundle);
+        var root = PrivateInputFactAttribute.RequireInput(variable);
         string Input(string key) => Path.Combine(root, "opening-inputs", $"SF2_PRIVATE_{key}.json");
         var read = new OpeningNewGameReader(Path.Combine(root, "world.json"), Input("BATTLE01_DATA"),
             Input("BATTLE01_SCENE"), Input("BATTLE01_TERRAIN"), Input("STATIC_DATA"), Input("ENEMY_DATA"),
@@ -31,11 +32,10 @@ public sealed class Battle42OutcomeTests
         var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(Path.Combine(root, "world.zh-CN.json")), world.Definition);
         Assert.Null(catalog.Error);
         return (world, catalog.Catalog!);
-    });
+    }
 
-    private static GameSession Enter(bool completed = false)
+    internal static GameSession AtStairs(ExplorationReadAccepted world, params int[] entryFlags)
     {
-        var world = Candidate.Value.World;
         var map = world.Definition.Exploration!.Maps[Stairs];
         var carried = world.Start.Party;
         var members = carried.Actors.Select(a => a.Actor == Bowie
@@ -43,13 +43,19 @@ public sealed class Battle42OutcomeTests
             : a.Actor == Peter ? FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)) : a);
         var party = new BattleStartInput(carried.Encounter, members, carried.MainSeed, carried.ThinkingSeed, 61,
             carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
-        int[] flags = [0, 7, 28, 32, 39, 67, 70, 71, 76, 80, 399, 442, 491, 492, 541, 902, 903, 904, 910, 930, 999];
+        int[] flags = [0, 7, 28, 32, 39, 67, 70, 71, 76, 80, 399, 491, 492, 541, 902, 903, 904, 910, 930, 999, .. entryFlags];
         var start = new ExplorationStartInput(Stairs, new("entity-0"), new(8, 52), 1, 32,
-            completed ? [.. flags, 542] : flags, party,
+            flags, party,
             display: new(3, map.BasePalette!, map.BasePalette!, FullFadeVisibility.BaseRestored),
             textSettings: new(2, 0, 0), stepCounter: 0, egressMap: Church);
         var session = Assert.IsType<SessionStarted>(GameSession.Start(world.Definition, start)).Session;
         Complete(session);
+        return session;
+    }
+
+    private static GameSession Enter(bool completed = false, ExplorationReadAccepted? world = null)
+    {
+        var session = AtStairs(world ?? Candidate.Value.World, completed ? [442, 542] : [442]);
         Accept(session, new Move(North));
         Complete(session, until: s => s.CanDebugWinBattle);
         Assert.Equal("battle-42", session.Current.Battle.Definition.Encounter);
@@ -106,10 +112,11 @@ public sealed class Battle42OutcomeTests
                 Assert.Equal(map.Layout[12 + x, sourceY + y], actual[10 + x, 3 + y]);
     }
 
-    [PrivateInputFact(Bundle)]
-    public void GalamsAftermathSettlesTheMovedBattleAnchorBeforeZeonsMapInit()
+    [PrivateInputFact(Battle43EntryTests.Bundle)]
+    public void GalamsAftermathSettlesTheMovedBattleAnchorAndHandsControlToZeon()
     {
-        var session = Enter();
+        var world = Battle43EntryTests.Candidate.Value;
+        var session = Enter(world: world.World);
         ReachBowie(session);
         var from = session.Current.Battle.GetActor(Bowie).Position!;
         FinishMovement(session, Accept(session, new Move(North)));
@@ -126,7 +133,7 @@ public sealed class Battle42OutcomeTests
         var win = Accept(session, new DebugWinBattle());
         Assert.Contains(win.Observations, e => e.Kind == "outcome-program-started" && e.Detail == "Victory");
         Assert.Equal(anchor, session.Current.Story.OutcomeReturn);
-        ReadAftermath(session);
+        ReadAftermath(session, world.Catalog);
 
         Complete(session, until: s => s.Story.Wait is NodWait { Entity.Value: "entity-0" });
         var nod = (NodWait)session.Current.Story.Wait!;
@@ -144,16 +151,27 @@ public sealed class Battle42OutcomeTests
         CheckSettlement(session, before, first: true);
         var fade = Assert.IsType<FullFadeWait>(tail.Snapshot.Story.Wait);
         Accept(session, new AdvanceSimulation(fade.Token, 600));
-        var frontier = Send(session, new CompletePresentation(fade.Token, fade.Kind));
-        Assert.Equal("program-opcode", frontier.Failure?.Code);
-        Assert.Contains("nazca-future-zeon-entry", frontier.Failure!.Field);
-        Assert.Equal(new ProgramLocation("ms-map59-initfunction", 14), frontier.Snapshot.Story.Cursor);
-        var field = frontier.Snapshot.Exploration!;
-        Assert.Equal(anchor, new(field.Map, field.PlayerEntity.Position, field.PlayerEntity.Motion.Facing));
-        Assert.False(frontier.Snapshot.CanWaitAtInput);
+        var returned = Accept(session, new CompletePresentation(fade.Token, fade.Kind));
+        var clear = Assert.Single(returned.Observations, e => e.Detail == nameof(ClearBasePalette));
+        var warp = Assert.Single(returned.Observations, e => e.Detail == nameof(QueueMapWarp));
+        Assert.True(clear.Sequence < warp.Sequence);
+        Assert.Equal(new ProgramLocation("csub-5eb34", 0), clear.Program);
+        Assert.Equal(new ProgramLocation("cs-5eb26", 1), warp.Program);
+        Assert.Equal(anchor, returned.Snapshot.Story.ReturnAnchor);
+        Assert.Equal(new QueueMapWarp(Gate, new(13, 34), 1),
+            session.Definition.Programs[warp.Program!.Value.Program].Instructions[warp.Program.Value.Instruction]);
+        Assert.True(returned.Snapshot.Story.Display!.Base.Black);
+        Assert.Contains(returned.Observations, e => e.Kind == "field-map-music-retained");
+        Assert.DoesNotContain(returned.Observations, e => e.Kind == "full-fade-started");
+        Assert.Contains(returned.Observations, e => e.Kind == "battle-selected" && e.Detail == "battle-43");
+        Assert.Contains(returned.Observations, e => e.Program?.Program == "ms-empty");
+        Battle43EntryTests.FinishLoad(session, seen: false);
+        Assert.DoesNotContain(442, session.Current.Story.Flags);
+        Assert.Contains(542, session.Current.Story.Flags);
+        Battle43EntryTests.ConfirmFirstMenu(session);
     }
 
-    private static void ReadAftermath(GameSession s)
+    private static void ReadAftermath(GameSession s, DisplayCatalog catalog)
     {
         var visuals = s.Definition.Exploration!.Visuals!;
         ExplorationEntity Actor(int id) => s.Current.Exploration!.Entities[new($"entity-{id}")];
@@ -164,13 +182,13 @@ public sealed class Battle42OutcomeTests
             for (int i = 0; i < speakers.Length; i++)
             {
                 int id = first + i;
-                NazcaPostCrashContentTests.ReadLine(s, Candidate.Value.Catalog, id, new($"entity-{speakers[i]}"));
+                NazcaPostCrashContentTests.ReadLine(s, catalog, id, new($"entity-{speakers[i]}"));
                 if (id is 3120 or 3121 or 3125 or 3139 or 3145)
                 {
                     var wait = Assert.IsType<FieldTextWait>(s.Current.Story.Wait);
                     bool peter = id is 3120 or 3125;
                     Assert.Equal(peter ? 7 : 0, Assert.Single(wait.DisplayNames!).Member);
-                    var display = Candidate.Value.Catalog.Resolve(wait, s.Definition.Exploration!, reflow: true);
+                    var display = catalog.Resolve(wait, s.Definition.Exploration!, reflow: true);
                     Assert.Contains(peter ? "彼得" : "鲍伊", display.Text);
                 }
             }

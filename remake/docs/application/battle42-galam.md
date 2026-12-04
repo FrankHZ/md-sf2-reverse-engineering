@@ -61,16 +61,18 @@ Blue Shaman. Peter retains the Force Sword, and the party keeps its tower refuge
 gold, depot, deals and drop bit 18. A second local entry with F492 and F542 held
 clears F442 during admission, still selects Battle42 and reaches the menu with no
 opening dialogue. The live battle layout contains the 7×4 copy from (12,54) to (10,3).
-With F542 clear the destination retains the original words. With F442 clear and F443
-held, the same step reports `battle-entry-unavailable` for `battle-43` and leaves the
-party on the stairway. [Entry and guard cases](../../tests/Sf2.Remake.Engine.Tests/Battle42EntryTests.cs)
+With F542 clear the destination retains the original words. The Galam-only entry
+bundle reports unavailable Battle43 when F443 is the sole unlock. The connected
+Zeon candidate mounts that route at the same exit.
+[Entry and guard cases](../../tests/Sf2.Remake.Engine.Tests/Battle42EntryTests.cs) ·
+[Connected Zeon entry](battle43-zeon.md#from-galams-victory-to-zeons-first-action)
 
 Both managed starts read neutral Elis with completed flag 542. The menu snapshots
 contain the clear and held flag respectively. The adapter creates a neutral sprite
 from that definition and sets its visibility from the live flag in `Present`. That
 last step is supported by the [viewport source](../../game/src/Battles/BattleMapViewport.cs).
 **Unknown:** Native visibility, audio and presentation, uninterrupted travel from
-Battle41, natural Galam victory, playable Zeon and save inheritance remain open. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
+Battle41, natural Galam victory and save inheritance remain open. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md)
 
 ### Reproduce the paired world
@@ -153,10 +155,10 @@ clears F442 and sets F542 in order. F492 stays held and F493/F543 stay clear.
 Joined and active membership, the Force Sword, ally inventories, gold, depot,
 deals, drop bits and the tower refuge survive. Battle42 has no drop row and
 the controlled victory awards no Demon Rod. Map59
-rebuilds at the saved battle anchor. With F999 and F443 held its init reaches
-instruction 14 of `ms-map59-initfunction` and reports `program-opcode` for
-`nazca-future-zeon-entry`. The successor still owns the palette clear and the
-queued Map59 (13,34) transition into Zeon's encounter.
+rebuilds at the saved battle anchor. With F999 and F443 held the connected initializer
+clears the base palette and queues Map59 (13,34) facing up. Zeon's battle loads,
+its start hook sets F493 and Confirm opens the action menu.
+[Connected world and reproduction](battle43-zeon.md#reproduce-the-connected-entry) ·
 [Outcome and return contract](../../../docs/research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#return-loop-and-conditional-battle43-handoff)
 
 With F542 already held and F443 clear, repeat victory skips the 41 lines,
@@ -209,7 +211,8 @@ $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
 $env:SF2_PRIVATE_BATTLE42_OUTCOME = (Resolve-Path -LiteralPath $candidate).Path
 $env:SF2_PRIVATE_BATTLE42_WORLD = $env:SF2_PRIVATE_BATTLE42_OUTCOME
-foreach ($filter in 'FullyQualifiedName~Battle42OutcomeTests', 'FullyQualifiedName~Battle42EntryTests') {
+foreach ($filter in 'FullyQualifiedName~HeldCompletionSkipsTheScene|FullyQualifiedName~UnfinishedEgressPaysEightMpAndReturnsToTheTowerChurch',
+    'FullyQualifiedName~Battle42EntryTests') {
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter $filter
     if ($LASTEXITCODE) { throw "Battle42 session failed for $filter" }

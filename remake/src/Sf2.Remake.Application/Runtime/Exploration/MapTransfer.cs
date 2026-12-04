@@ -400,13 +400,13 @@ internal static class MapTransfer
         if (!riding) CaravanRuntime.RequireOrdinaryMapOperation(world);
         if (!definition.Exploration!.Maps.TryGetValue(map, out var target))
             throw new BattleRuleException("missing-map", "map");
-        target = target.SelectSetup(current.Story.Flags);
         // MainLoop selects BattleLoop before ExplorationLoop. The before-battle script owns
         // its map load and entity replacement; retain the actual field scene until those calls.
         if (checkBattle && world.Party.NewBattle is not null && BattleEntry.First(definition, current.Story, target, rules, position) is { } battle)
             return BattleEntry.Select(current, continuation.Copy(continuation.Cursor,
                 returnAnchor: new(world.Map, world.PlayerEntity.Position, world.PlayerEntity.Motion.Facing),
                 clearMapMusicPending: true), battle, observations);
+        target = target.SelectSetup(current.Story.Flags);
         ExplorationState next;
         var flags = current.Story.Flags;
         if (mode == MapLoadMode.Preserve)
