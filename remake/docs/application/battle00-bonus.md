@@ -34,6 +34,8 @@ The Battle43 scene supplies common presentation. The producer mounts the Battle0
 
 The formation, field, ordered actions and both next menus are exercised through the real reader and session. The eastern flower’s left direction is checked directly in the admitted definition. **Unknown:** the connected EndGame handoff, natural victory, aftermath, EGRESS or Wing terminal handling, suspend and reset/title behavior, save inheritance and native presentation. Original hardware completion persistence remains open. A local cold store read already confirms the independent remake completion record. [Behavior cases](../../tests/Sf2.Remake.Engine.Tests/Battle00ContentTests.cs) · [Completion store observation](ending-witch-design.md#verified-remake-boundary)
 
+The [connected caller design](battle00-terminal-design.md) selects how EndGame will enter this encounter with its live party, refuse Suspend at the battlefield menu, and finish victory, defeat or paid escape before offering Return to title and Quit. Its same-process startup experiment and disk checks belong to the implementation successor.
+
 ## Reproduce the standalone visit
 
 Use the registered USA ROM, pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`, canonical map import, the registered `runtime/retail-v1` library, the retained Battle43 standalone directory (`$donor`) and a fresh ignored worktree-local task directory (`$scratch`). The retained Battle00 start can be supplied verbatim. To reconstruct it from the neighbor, keep the Battle43 ally, seeds and policy and change the declaration as below.
