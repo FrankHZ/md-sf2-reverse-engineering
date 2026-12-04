@@ -127,7 +127,7 @@ public sealed class SourceEnemyAiTests
     private static readonly ActorRef Enemy = new("varied-source-enemy");
     internal static EngineBattleState State(BattleMover mover = BattleMover.Hovering, bool active = false,
         byte memory = 0, uint thinking = 0x12340042, byte commandset = 6, MapPosition? allyPosition = null,
-        bool blockSouth = true, bool peer = true, byte primaryRegion = 6, bool physicalDefinition = true)
+        bool blockSouth = true, bool peer = true, byte primaryRegion = 6, bool physicalDefinition = true, int size = 20)
     {
         var terrain = Enumerable.Repeat(new BattleTerrain(TerrainSurface.Open, TerrainProtection.None), 2304).ToArray();
         if (blockSouth) terrain[6 * 48 + 5] = new(TerrainSurface.Barrier, TerrainProtection.None);
@@ -148,7 +148,7 @@ public sealed class SourceEnemyAiTests
             var deployment = enemy with { Definition = definition, Position = new(6, 5), ProcessingOrder = 191 };
             deployments.Add(deployment); actors.Add(new(deployment, 16, 0, null, deployment.Position, null, null, activationWord: 0x2060));
         }
-        var battle = new BattleDefinition("another-encounter", new("other-map"), 20, 20, terrain, deployments, []);
+        var battle = new BattleDefinition("another-encounter", new("other-map"), size, size, terrain, deployments, []);
         var flags = new bool[16]; flags[6] = active;
         return new(battle, actors, 0xCAFE5678, thinking, 17, [], 0, null, regions: new(flags, 7));
     }
@@ -257,6 +257,23 @@ public sealed class SourceEnemyAiTests
         Assert.Equal(before.ThinkingSeed, after.Battle.ThinkingSeed); Assert.Equal(before.MainSeed, after.Battle.MainSeed);
         Assert.Equal((byte)0x24, after.Battle.GetActor(Enemy).AiMemory); Assert.Equal(before.GetActor(Enemy).LastTarget, after.Battle.GetActor(Enemy).LastTarget);
         Assert.Equal((ushort)0x2071, after.Battle.GetActor(Enemy).ActivationWord); Assert.True(after.Battle.Regions!.Flags[6]);
+    }
+
+    [Theory]
+    [InlineData(37, 128, 6)]
+    [InlineData(38, 255, 5)]
+    public void PursuitMovesAtTheReverseBudgetAndStaysOneTileBeyondIt(int targetX, int score, int stop)
+    {
+        // From (5,5), these open-terrain targets are 64 and 65 steps away.
+        // In the latter case the next tile toward the target still has a finite reverse cost.
+        var before = State(BattleMover.Regular, active: true, commandset: 7, blockSouth: false,
+            peer: false, allyPosition: new(targetX, 37), size: 48);
+        var action = SourceEnemyAi.Resolve(before, Enemy);
+        var target = Assert.Single(action.Effects, effect => effect.Kind == "ai-move-target");
+        Assert.Equal(new ActorRef("other-party"), target.Target);
+        Assert.Equal(score, target.Before);
+        Assert.Equal(new MapPosition(stop, stop), action.Destination);
+        Assert.Contains(action.Effects, effect => effect.Kind == "ai-command-move1" && effect.After == 0);
     }
 
     [Theory]

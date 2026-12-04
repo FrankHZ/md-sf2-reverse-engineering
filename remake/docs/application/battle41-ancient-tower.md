@@ -91,6 +91,7 @@ carries Peter's Force Sword, 61 gold, prior drop custody and the selected church
 
 | Player action | Result and next input |
 | --- | --- |
+| Bowie moves one tile north to (16,25) and chooses Stay | Demon Master slot 135 moves from (19,12) to (17,12). Slot 130 completes its action at (16,7). After enemy movement finishes, Peter can confirm his position and open the action menu. |
 | First victory | Bowie moves two tiles north and three east from (16,26), then chooses Stay. At the next player movement input, one `DebugWinBattle` runs the empty after program and join 0. The party returns to (19,24) with its first active member's battle facing and steps east to (20,24). F441 clears and F541 sets. |
 | Repeat with F541 held | Entry consumes F441. One controlled victory skips the after program, processes join 0 and returns the party to its first active member at (16,26). An east step reaches (17,26). |
 | EGRESS 1 with the tower refuge | Bowie spends 8 MP before the message reveal. Acknowledgement and effect completion return control at Map56 (42,38) facing down. An east step reaches (43,38). |
@@ -105,8 +106,18 @@ standalone roster still loads with its original start and unspecified custody.
 [Outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle41OutcomeTests.cs) ·
 [Standalone roster](../../tests/Sf2.Remake.Engine.Tests/Battle41ContentTests.cs)
 
-Ending Bowie's turn at (16,25) reached `ai-move-path` before another player
-input. That combat path remains unresolved. The repeat return's southern
+The original outcome candidate and the later Battle00 terminal candidate reproduce
+this north step with their own opening inputs and seeds 123/456. Before the fix,
+both stopped at `AiMovementRules.Approach` with `ai-move-path`. Slot 130
+(Demon Master, Mage MOV 6) follows slot 128 at (17,7) with commandset 9 and
+orders 128/255. After its earlier commands fail, MOVE2 scores both Bowie and
+Peter at 255 on the restricted grid and selects Bowie. On the unrestricted
+budget-128 grid built from Bowie, the mover and its four neighbors read `FFFF`.
+Its legal stop grid still has cost zero at (16,7). Slot 135 also scores Bowie
+at 255, but its reverse cost is 97 and its legal move costs four. Both candidates
+now reach Peter's menu through the ordinary turn. [Enemy pursuit rule](../domain/gameplay-rules.md#source-enemy-pursuit)
+
+The repeat return's southern
 neighbor (16,27) is blocked in the field layout. The eastward steps above
 exercise walking on legal tiles. Natural full victory, natural drop delivery,
 Battle41-specific defeat and Wing, inherited saves, cold
@@ -362,6 +373,12 @@ foreach ($case in @('Battle41OutcomeTests',
     if ($LASTEXITCODE) { throw "Battle41 readback failed for $case" }
 }
 ```
+
+To reproduce just the north-step turn, select the outcome candidate and then the
+composed terminal candidate as `SF2_PRIVATE_BATTLE41_OUTCOME`. Run the same
+test command above in a separate process for each, with
+`$case = 'Battle41OutcomeTests.StayingOneTileNorthReturnsPetersActionMenuAfterTheDemonMastersMove'`.
+The reader uses each candidate's own `opening-inputs` directory.
 
 ## Prepare and read the stairway candidate
 

@@ -1747,8 +1747,9 @@ HEAL1/SUPPORT fail, then MOVE1 succeeds with movement or origin Stay. `Gameplay/
 shared `BattleMovement.Walk`/`MoveString` retain the decreasing-cost route primitives used by movement
 and source pursuit/standby. The existing movement commit and action publisher apply
 the chosen destination once. MOVE1 draws no RNG and leaves last-target memory and resources unchanged;
-physical rewards are required only on the reached attack branch. High or incomplete target costs
-remain Unsupported, as does wider AI. Private region activation retains the bounded [private-entry contract](../content/profiles-and-trust.md#private-initialized-common-battle).
+physical rewards are required only on the reached attack branch. The authored
+`AttackThenApproachAi` profile requires a complete set of target costs in 0–127.
+Source enemies use the ordered pursuit rule below. Private region activation retains the bounded [private-entry contract](../content/profiles-and-trust.md#private-initialized-common-battle).
 Shared strike/reward functions remain the calculation owners. Semantic observations carry both actor and target for reversal. Dead combatants retain
 identity/HP/kill-and-defeat accounting but have no
 battlefield position; occupancy and presentation read that authoritative state.
@@ -1794,6 +1795,27 @@ existing placeholder colors without supplying gameplay properties.
 algorithm with logical row boundaries; the original flat-storage probe across a row seam is not
 reproduced. Private Content maps the selected raw terrain to these semantic surfaces while retaining
 the complete source encounter for later consumers.
+
+### Source enemy pursuit
+
+**Confirmed** in the pinned source. After target selection, `aiCommand_Move` clears
+temporary obstructions and builds a reverse cost grid from the target with budget 128.
+`BuildMoveString` starts at the mover with a preliminary budget of four. An unreached
+origin reads as `FFFF` (−1). Subtracting four clamps the stopping cost to zero.
+The first neighbor scan rejects negative cost words and compares finite costs against
+−2, so it emits only the `FF` terminator. The caller explicitly sets Stay and
+returns success. A reached origin supplies its finite cost to the ordinary descending
+walk, including cost 128 at the budget boundary.
+[Move-string builder](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlefield/buildmovestringfunctions.asm#L315-L536) ·
+[MOVE command](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/ai/command/move.asm#L282-L365)
+
+**Confirmed** in the remake. A target can score 255 on the restricted forward grid
+and still yield a finite reverse approach. A nonempty approach uses the legal grid
+and occupancy to choose a stop. An empty approach completes the action at the
+mover's origin. On open terrain a target 64 cost-two steps away produces movement,
+while moving it one more step away produces Stay even with a reached neighbor.
+[Engine cases](../../tests/Sf2.Remake.Engine.Tests/SourceEnemyAiTests.cs) ·
+[Battle41 session](../application/battle41-ancient-tower.md#victory-and-church-return)
 
 ### Movement, terrain and occupancy review
 
