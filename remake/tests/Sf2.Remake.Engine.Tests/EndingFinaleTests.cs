@@ -1,0 +1,265 @@
+using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Maps;
+using Sf2.Remake.TestSupport;
+using Xunit;
+using static Sf2.Remake.Engine.Tests.EngineTestContent;
+using static Sf2.Remake.Engine.Tests.MitulaReturnTests;
+
+namespace Sf2.Remake.Engine.Tests;
+
+public sealed class EndingFinaleTests
+{
+    private const string Bundle = "SF2_PRIVATE_ENDING_FINALE_WORLD";
+    private const string Wrapper = "playintroorendcutscene-end", Scene = "endcutscene", Zone = "map20-21f-zoneevent0";
+    private static readonly int[] Companions = [11, 2, 10, 3, 7];
+    private static EntityRef Id(int id) => new($"entity-{id}");
+    private static ExplorationEntity Actor(GameSession s, int id) => s.Current.Exploration!.Entities[Id(id)];
+    private static void At(GameSession s, int index) =>
+        Complete(s, until: state => state.Story.Cursor == new ProgramLocation(Scene, index));
+
+    [Theory]
+    [InlineData(95, false)]
+    [InlineData(0, false)]
+    [InlineData(0, true)]
+    public void PositionReadsLiveHpAfterFlashAndSubsequentMotionStillRuns(int hp, bool missingAlias)
+    {
+        var doc = Document("ending-finale");
+        doc["battle"]!["start"]!["actors"]![0]!["hp"] = hp;
+        if (missingAlias) doc["world"]!["programs"]![0]!["instructions"]![1]!["entity"] = "missing";
+        var world = Assert.IsType<ExplorationReadAccepted>(Reader(doc).Read());
+        var opened = Assert.IsType<SessionStarted>(GameSession.Start(world.Definition, world.Start));
+        Assert.Null(opened.Result.Failure);
+        var s = opened.Session;
+        Assert.IsType<PositionFlashWait>(s.Current.Story.Wait);
+        Assert.False(s.Current.Exploration!.PlayerEntity.Visible);
+        var before = s.Current.Exploration.PlayerEntity;
+        Complete(s, until: state => state.Story.Wait is TickWait);
+        var placed = s.Current.Exploration.PlayerEntity;
+        Assert.True(placed.Visible);
+        Assert.Equal(hp == 0 ? (before.Position, before.Motion.Facing) : (new MapPosition(3, 2), (byte)3),
+            (placed.Position, placed.Motion.Facing));
+        Complete(s, until: state => state.Story.Wait is EntityWait);
+        Assert.Equal(new ProgramEntityActions(new("arrival", 3)), s.Current.Exploration.PlayerEntity.ActionSource);
+        Complete(s, until: state => state.Story.Wait is TickWait);
+        Assert.Equal(new MapPosition(placed.Position.X, placed.Position.Y + 1), s.Current.Exploration.PlayerEntity.Position);
+        Complete(s);
+        var field = s.Current.Exploration;
+        Assert.Equal((new MapPosition(5, 4), (byte)1), (field.Entities[new("steward")].Position, field.Entities[new("steward")].Motion.Facing));
+        Assert.Equal((new MapPosition(1, 2), (byte)2), (field.PlayerEntity.Position, field.PlayerEntity.Motion.Facing));
+        Assert.Equal(hp, field.Party.Actors.Single(a => a.Actor.Value == "ally-0").Hp);
+    }
+
+    private static GameSession Visit(bool fallen)
+    {
+        var (world, catalog) = Battle42OutcomeTests.ReadWorld(Bundle);
+        var def = world.Definition.Exploration!;
+        Assert.Equal("zh-CN", catalog.Resolve(4014, def, [], reflow: true).EffectiveLocale);
+        var map = def.Maps[new("map-20")];
+        var carried = world.Start.Party;
+        var actors = carried.Actors.Select(a => a.Actor.Value switch
+        {
+            "ally-2" => a with { Progress = a.Progress! with { ClassId = 13, Level = 1 } },
+            "ally-11" when fallen => a with { Hp = 0 },
+            "ally-1" => FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)),
+            _ => a,
+        });
+        var party = new BattleStartInput(carried.Encounter, actors, carried.MainSeed, carried.ThinkingSeed,
+            61, carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
+        int[] flags = [0, 1, 2, 3, 4, 7, 8, 10, 11, 28, 32, 39, 67, 80, 89, 399, 543, 981, 982];
+        var start = new ExplorationStartInput(map.Map, Id(0), new(19, 53), 1, 32, flags, party,
+            entryProgram: fallen ? new(Wrapper, 0) : null,
+            display: new(3, map.BasePalette!, fallen ? new(0, 0) : map.BasePalette!,
+                fallen ? FullFadeVisibility.Black : FullFadeVisibility.BaseRestored),
+            textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-56"));
+        var opened = Assert.IsType<SessionStarted>(GameSession.Start(world.Definition, start));
+        Assert.Null(opened.Result.Failure);
+        return opened.Session;
+    }
+
+    private static void PlayBedsideAndCredits(GameSession s)
+    {
+        Complete(s);
+        Accept(s, new Move(ExplorationDirection.North));
+        Complete(s, until: state => state.Story.Wait is ChoiceWait);
+        Accept(s, new ChoiceHeldInput(s.Current.Story.Wait!.Token, false));
+        Complete(s, until: state => state.CanWaitForChoice);
+        Accept(s, new PollChoice(s.Current.Story.Wait!.Token, ChoiceInput.ConfirmC));
+        Complete(s, until: state => state.Story.Wait is EndingKissWait);
+        Accept(s, new CompletePresentation(s.Current.Story.Wait!.Token, PresentationCueKind.EndingKiss));
+        while (s.Current.Story.Wait is EndingKissWait { Phase: EndingKissPhase.Running } kiss)
+            Accept(s, new AdvanceSimulation(kiss.Token, 600));
+        Accept(s, new CompletePresentation(s.Current.Story.Wait!.Token, PresentationCueKind.EndingKiss));
+        var mount = Assert.IsType<EndingCreditsWait>(s.Current.Story.Wait);
+        Assert.Equal(EndingCreditsPhase.AwaitMount, mount.Phase);
+        Accept(s, new CompletePresentation(mount.Token, PresentationCueKind.EndingCredits));
+        while (s.Current.Story.Wait is EndingCreditsWait { Running: true } roll)
+            Accept(s, new AdvanceSimulation(roll.Token, 600));
+        var last = Assert.IsType<EndingCreditsWait>(s.Current.Story.Wait);
+        Assert.Equal((EndingCreditsPhase.AwaitRemoval, 222), (last.Phase, last.StaffCursor));
+        Accept(s, new CompletePresentation(last.Token, PresentationCueKind.EndingCredits));
+        Assert.Equal(new ProgramLocation(Zone, 9), Assert.Single(s.Current.Story.Callers));
+    }
+
+    private static void MountCastle(GameSession s)
+    {
+        var story = s.Current.Story;
+        Assert.IsType<PresentationWait>(story.Wait);
+        Assert.Equal(new ProgramLocation(Wrapper, 1), story.Cursor);
+        Assert.True(story.EntityServices);
+        Assert.Equal(FullFadeVisibility.Black, story.Display!.Visibility);
+        Assert.IsType<ClosedTextWindow>(story.TextWindow);
+        Assert.IsType<ClosedPortraitWindow>(story.PortraitWindow);
+        var piano = s.Definition.Exploration!.Visuals!.Audio[story.Music!.Cue];
+        Assert.Equal(("MUSIC_PIANO_THEME", 17, 201), (story.Music.Cue, piano.Command, piano.TimerB));
+        var previous = s.Current.Exploration!;
+        At(s, 2);
+        var view = s.Current.Story.LogicalView!;
+        Assert.Null(view.TargetSlot);
+        Assert.Equal((19 * 384, 33 * 384), (view.AX.Position, view.AY.Position));
+        Assert.Equal(previous.PlayerEntity.Position, s.Current.Exploration!.PlayerEntity.Position);
+        Assert.Equal(previous.PopulationSource, s.Current.Exploration.PopulationSource);
+
+        At(s, 3);
+        var field = s.Current.Exploration;
+        Assert.IsType<EntitySetSpriteWait>(s.Current.Story.Wait);
+        Assert.Equal(new ProgramPopulationSource(new(Scene, 3)), field.PopulationSource);
+        var declared = Assert.IsType<LoadSceneEntities>(s.Definition.Exploration.Programs[Scene].Instructions[3]);
+        var positions = new (int Id, int X, int Y, byte Facing)[]
+        {
+            (11,63,63,3), (2,63,63,3), (10,63,63,3), (3,63,63,3), (7,63,63,3),
+            (128,21,40,0), (129,21,39,0), (130,22,38,0), (131,63,63,3),
+        };
+        Assert.Equal(positions.Length, declared.Entities.Count);
+        Assert.Equal((new MapPosition(63, 63), (byte)3), (field.PlayerEntity.Position, field.PlayerEntity.Motion.Facing));
+        for (int i = 0; i < positions.Length; i++)
+        {
+            var (id, x, y, facing) = positions[i];
+            var row = declared.Entities[i];
+            Assert.Equal((Id(id), new MapPosition(x, y), facing), (row.Entity, row.Position, row.Facing));
+            var live = Actor(s, id);
+            Assert.Equal(live.Slot, field.Aliases[row.Entity]);
+            Assert.Equal((row.Position, facing), (live.Position, live.Motion.Facing));
+            int sprite = id < 30 ? declared.Population.AllySprites!.Single(a => a.Character == id)
+                .ForClass(field.Party.Actors.Single(a => a.Actor.Value == $"ally-{id}").Progress?.ClassId)
+                : new[] { 209, 203, 205, 204 }[i - 5];
+            Assert.Equal(sprite, live.Sprite);
+            if (id == 7)
+            {
+                Assert.IsType<FollowerEntityOrigin>(live.Origin);
+                Assert.Single(field.AllEntities, e => e.Entity == row.Entity);
+            }
+            else Assert.Equal(new ResidentEntityOrigin(i), live.Origin);
+        }
+        Assert.Equal(6, Actor(s, 2).Sprite); // Chester as a Paladin.
+        At(s, 11);
+        Assert.Equal(170, Actor(s, 11).Sprite);
+        foreach (int id in new[] { 0, 128, 129, 130, 131 }.Concat(Companions))
+        {
+            var motion = Actor(s, id).Motion;
+            int speed = Companions.Contains(id) ? 32 : 20;
+            Assert.Equal((speed, speed), ((int)motion.XSpeed, (int)motion.YSpeed));
+        }
+    }
+
+    private static void RetainsParty(SessionSnapshot before, SessionSnapshot after)
+    {
+        Assert.Equal(before.Story.Flags.Order(), after.Story.Flags.Order());
+        Assert.Equal(before.Story.PartyLists!.Joined, after.Story.PartyLists!.Joined);
+        Assert.Equal(before.Story.PartyLists.Active, after.Story.PartyLists.Active);
+        var party = before.Exploration!.Party;
+        var result = after.Exploration!.Party;
+        Assert.Equal(party.Actors, result.Actors);
+        Assert.Equal(party.Gold, result.Gold);
+        Assert.Equal(party.ItemCustody, result.ItemCustody);
+        Assert.Equal(new MapId("map-56"), after.Story.EgressMap);
+    }
+
+    private static void Installed(GameSession s, int actor, int instruction) =>
+        Assert.Equal(new ProgramEntityActions(new(Scene, instruction)), Actor(s, actor).ActionSource);
+
+    [PrivateInputFact(Bundle)]
+    public void BedsideYesPlaysCourtProcessionAndFarewellsThenTailJumpsToWitchEnd()
+    {
+        var s = Visit(false);
+        var before = s.Current;
+        PlayBedsideAndCredits(s);
+        MountCastle(s);
+        At(s, 15);
+        Assert.Equal(new MapPosition(27, 36), Actor(s, 0).Position);
+        foreach (var (index, actor) in new[] { (21, 128), (22, 129), (23, 0) })
+        {
+            At(s, index);
+            Assert.Equal(Id(actor), Assert.IsType<NodWait>(s.Current.Story.Wait).Entity);
+        }
+        At(s, 34);
+        Installed(s, 0, 33);
+        Installed(s, 131, 34);
+        Assert.Equal(Id(131), Assert.IsType<EntityWait>(s.Current.Story.Wait).Entity);
+        At(s, 39);
+        for (int i = 0; i < 3; i++) Installed(s, 128 + i, 37 + i);
+        Assert.Equal(Id(130), Assert.IsType<EntityWait>(s.Current.Story.Wait).Entity);
+        At(s, 64);
+        Installed(s, 0, 63);
+        Installed(s, 131, 64);
+        At(s, 72);
+        Assert.Equal(Id(130), Assert.IsType<EntityWait>(s.Current.Story.Wait).Entity);
+        long tick = 0;
+        for (int i = 0; i < Companions.Length; i++)
+        {
+            int motion = 75 + 3 * i;
+            At(s, motion + 1);
+            var live = Actor(s, Companions[i]);
+            Assert.Equal(new MapPosition(23, 37), live.Position);
+            Installed(s, Companions[i], motion);
+            if (i != 0) Assert.Equal(20, s.Current.Story.SimulationTick - tick);
+            tick = s.Current.Story.SimulationTick;
+        }
+        At(s, 103);
+        Assert.Equal(new MapPosition[] { new(21, 40), new(21, 39), new(21, 38), new(22, 38), new(23, 38) },
+            Companions.Select(id => Actor(s, id).Position));
+        At(s, 109);
+        for (int i = 0; i < Companions.Length; i++) Installed(s, Companions[i], 104 + i);
+        At(s, 113);
+        Assert.Equal(Id(0), Assert.IsType<NodWait>(s.Current.Story.Wait).Entity);
+        At(s, 119);
+        for (int i = 0; i < Companions.Length; i++) Installed(s, Companions[i], 114 + i);
+        var fade = Assert.IsType<FullFadeWait>(s.Current.Story.Wait);
+        Assert.Equal(PresentationCueKind.FadeOut, fade.Kind);
+        Assert.Equal(new ProgramLocation[] { new(Zone, 9), new(Wrapper, 3) }, s.Current.Story.Callers);
+        Assert.False(s.Current.CanWaitAtInput);
+        while (s.Current.Story.Wait is FullFadeWait { LogicalDone: false })
+            Accept(s, new AdvanceSimulation(fade.Token));
+        var stopped = Send(s, new CompletePresentation(fade.Token, fade.Kind));
+        Assert.Equal("program-opcode", stopped.Failure?.Code);
+        Assert.Contains("WitchEnd", stopped.Failure!.Field);
+        Assert.Equal(new ProgramLocation("witchend", 0), s.Current.Story.Cursor);
+        Assert.Empty(s.Current.Story.Callers);
+        Assert.Equal(FullFadeVisibility.Black, s.Current.Story.Display!.Visibility);
+        Assert.Equal("MUSIC_PIANO_THEME", s.Current.Story.Music!.Cue);
+        Assert.False(s.Current.CanWaitAtInput);
+        Assert.NotNull(Send(s, new Move(ExplorationDirection.South)).Failure);
+        RetainsParty(before, s.Current);
+    }
+
+    [PrivateInputFact(Bundle)]
+    public void FallenRohdeKeepsHisOldPlacementButStillReceivesTheProcessionStream()
+    {
+        var s = Visit(true);
+        var before = s.Current;
+        MountCastle(s);
+        At(s, 76);
+        Assert.Equal(new MapPosition(63, 63), Actor(s, 11).Position);
+        Installed(s, 11, 75);
+        At(s, 89);
+        var live = Actor(s, 11);
+        Assert.Equal(170, live.Sprite);
+        // His unguarded first step carries him beyond the 0..63 placement grid.
+        Assert.True(live.Motion.Y >= 64 * 384);
+        Assert.NotEqual((byte)0, live.Motion.Facing);
+        Assert.Equal(0, s.Current.Exploration!.Party.Actors.Single(a => a.Actor.Value == "ally-11").Hp);
+        RetainsParty(before, s.Current);
+    }
+}

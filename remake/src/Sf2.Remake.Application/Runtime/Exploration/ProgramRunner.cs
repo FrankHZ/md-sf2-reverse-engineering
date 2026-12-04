@@ -798,6 +798,7 @@ internal static class ProgramRunner
                         if (destination.Wait) story = current.Story.Copy(cursor, new EntityWait(token, destination.Entity, Completion: EntityWaitCompletion.MotionStopped));
                         break;
                     case SetEntityPosition position:
+                        if (!Alive(current, position.AliveGuard, "position.guard")) break;
                         active = EditEntity(current, position.Entity, entity => entity with
                         {
                             Motion = entity.Motion with

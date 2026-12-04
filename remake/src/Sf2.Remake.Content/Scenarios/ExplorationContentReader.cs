@@ -719,8 +719,9 @@ internal static class ExplorationContentReader
                 Object(row, opcode, "op", "entity");
                 return new FlashEntityPosition(new(Id(row, "entity")));
             case "position":
-                Object(row, opcode, "op", "entity", "position", "facing");
-                return new SetEntityPosition(new(Id(row, "entity")), Position(row.GetProperty("position")), (byte)Number(row, "facing", 0, 7));
+                ObjectOptional(row, opcode, "aliveGuard", "op", "entity", "position", "facing");
+                return new SetEntityPosition(new(Id(row, "entity")), Position(row.GetProperty("position")),
+                    (byte)Number(row, "facing", 0, 7), AliveGuard(row));
             case "hide": Object(row, opcode, "op", "entity", "removeAliases"); return new HideMapEntity(new(Id(row, "entity")), Boolean(row, "removeAliases"));
             case "remove-pending-death":
                 Object(row, opcode, "op", "sourceSlot"); return new RemovePendingDeath(Number(row, "sourceSlot", 128, 159));

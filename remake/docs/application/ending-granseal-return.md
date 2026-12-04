@@ -223,7 +223,10 @@ column compares all sixteen uploaded palette slots with the installed palette.
 
 **Confirmed:** In the extended private package the staff roll and joined-member portraits
 run together after picture removal. When both finish the field remains black, credits return
-and the zone calls `PlayIntroOrEndCutscene(-1)`. The finale body is the next boundary.
+and the zone calls `PlayIntroOrEndCutscene(-1)`. In the castle candidate the nonzero wrapper
+plays Piano, stages the wordless court and companion procession, and returns to the zone’s
+WitchEnd tail jump. The managed session stops at its first instruction with the field black.
+[Castle finale](ending-castle-finale.md) ·
 [Credits readback and reproduction](ending-credits-design.md#verified-remake-boundary)
 
 ## Reproduce with the paired private world

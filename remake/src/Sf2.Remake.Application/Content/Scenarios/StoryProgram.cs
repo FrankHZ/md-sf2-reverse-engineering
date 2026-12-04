@@ -92,7 +92,7 @@ public sealed record MoveEntityNextToPlayer(EntityRef Entity, byte Direction) : 
 public sealed record WaitForEntityMotion(EntityRef Entity) : StoryInstruction;
 public sealed record ApplyMapLayoutEvent(MapPosition Position, bool Roof) : StoryInstruction;
 public sealed record FlashEntityPosition(EntityRef Entity) : StoryInstruction;
-public sealed record SetEntityPosition(EntityRef Entity, MapPosition Position, byte Facing) : StoryInstruction;
+public sealed record SetEntityPosition(EntityRef Entity, MapPosition Position, byte Facing, ActorRef? AliveGuard = null) : StoryInstruction;
 public sealed record SetEntityVisibility(EntityRef Entity, bool Visible) : StoryInstruction;
 public sealed record HideMapEntity(EntityRef Entity, bool RemoveAliases) : StoryInstruction;
 public sealed record MoveEntityOffMap(EntityRef Entity) : StoryInstruction;

@@ -1,0 +1,129 @@
+# The castle finale and the WitchEnd entry
+
+**Confirmed:** In the relocated private world, a north step from the bedside and the default
+Yes play the kiss picture and all 222 staff records. Removing the black credits view returns
+to the zone. Bowie and Elis greet the court, their companions enter, and two rounds of
+farewell jumps lead into the final black fade. The map script and its wrapper both return.
+The zone tail-jumps to `witchend:0`, where the session reports the named unsupported
+`WitchEnd` operation with an empty caller stack and walking unavailable.
+[Reader and session cases](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs)
+
+## Source and managed behavior
+
+The pinned chamber zone supplies −1 to `PlayIntroOrEndCutscene`. The nonzero branch
+reinitializes window and field services, selects `MUSIC_PIANO_THEME`, runs `EndCutscene`
+and returns. The managed entry receives closed windows and black from credits, enables
+field entity updates and delivers music 17/C9. The 119 map commands lower to 121 typed
+instructions, including the explicit camera detachment and one-service wait for the scene
+map load. All actions run on the existing scene interpreter. The nine-row entity list
+follows the map script in the source. The finale contains no dialogue.
+[Original setup and choreography](../../../docs/research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#finale-setup-and-entity-identities) · [Ending producer](../../../src/sf2tool/remake_ending_finale.py)
+
+| Observed boundary | Private reader and GameSession |
+| --- | --- |
+| Scene load | Map20, camera origin (19,33), both foreground axes at the requested origin and no target. The previous player position and population survive until the separate `ce_492CC` load. |
+| Population | Bowie at (63,63) Down. The five companion declarations use (63,63) Down. Astral (21,40), King (21,39) and Minister (22,38) face Right. Elis begins at (63,63) Down. Their four sprites are 209/203/205/204. F67 reuses Peter’s follower entity. The carried Paladin Chester uses sprite 6. Rohde retains ally identity 11 when his sprite becomes 170. |
+| Initialization | Bowie waits for the initial stream. Bowie, Astral, King, Minister and Elis run successive speed-20 streams. The five companions have speed 32 at fade-in. |
+| Greeting and procession | Bowie reaches (27,36) before turning to the court. Astral, King and Bowie nod in order. Bowie’s descent overlaps Elis’s waited walk. Astral and King have jump streams when the script waits for Minister. Bowie and Elis later walk left together. The Minister jumps, walks up and turns toward the arriving group. |
+| Companion entrances | Rohde, Chester, Luke, Jaha and Peter start from (23,37) at 20-service intervals. Their paths put them at (21,40), (21,39), (21,38), (22,38) and (23,38). |
+| Farewell and return | The first five jumps install in companion order before Elis turns and Astral nods. After Bowie’s farewell nod the second five install in the same order. Fade-out starts with all five new streams installed. At its delivery the callers point to wrapper instruction 3 and zone instruction 9. The final `csc_end`, wrapper RTS and zone JMP leave the field black with Piano selected. |
+
+The compiled csc19 placement carries an optional ally HP guard. An HP0 ally skips both
+position and facing before entity alias resolution. csc17 flashes at the old position before
+falling through to this rule. NPC and unguarded authored placements still write both fields.
+In a bounded nonzero-wrapper visit, fallen Rohde keeps his spawn and sprite 170, receives
+the ordinary entrance stream and moves past the placement grid. The later guarded Right
+turn is skipped. Both private visits preserve joined and active lists, flags, actor resources
+and accounting, carried items, gold, depot, deals and Map56 refuge.
+[Field runner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs) · [Authored placement](../../content/authored/ending-finale.json)
+
+**Unknown:** WitchEnd’s body, completion storage, reset, bonus battle, formal selection
+beyond Battle31 and continuous save/cold delivery. The Moun EntrySkip qualification
+still applies. Native credits observations and the inference across its final Debug rebuild
+retain their original scope. This castle observation is managed. Original VInt register
+state, frame timing and native castle presentation remain open.
+[Credits evidence](ending-credits-design.md#verified-remake-boundary) · [Campaign agreement](remaining-campaign-risk-baseline.md)
+
+## Reproduction
+
+Use the retained credits candidate from #2750/#2751 as `$base`. Set `$upstream` to the
+registered SF2DISASM checkout at `c834c652b6862bc5679fd7f69a38a7093206efc6`.
+Use the registered canonical map import, retail-v1 library and full-text source directory.
+Preparation and readback use separate, serial 2 GiB Jobs. Select a fresh task-owned
+`$scratch` and keep the locked uv environment, temporary files, NuGet and SDK artifacts
+there. Load the checkout configuration in the invoking process before selecting these paths.
+
+```powershell
+. ./local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:UV_PROJECT_ENVIRONMENT = "$scratch/venv"
+$env:UV_CACHE_DIR = "$scratch/uv-cache"
+$env:TEMP = "$scratch/tmp"
+$env:TMP = $env:TEMP
+[void][IO.Directory]::CreateDirectory($env:TEMP)
+uv sync --locked
+uv run --locked sf2 rom verify
+if ($LASTEXITCODE) { throw 'ROM identity' }
+$produced = Join-Path $scratch 'produced'
+uv run --locked python -m sf2tool.remake_ending_content --finale --base $base `
+    --upstream $upstream --canonical $canonical --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $produced > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Finale preparation failed' }
+Rename-Item -LiteralPath $produced -NewName candidate
+$candidate = (Resolve-Path -LiteralPath "$scratch/candidate").Path
+if (Test-Path -LiteralPath $produced) { throw 'Original producer output still available' }
+```
+
+The source metadata for music/17 matched product-assets commit
+`bae351a75fe36d1675877ef6af36e4b0ba6cc317`. The existing 28,373,196-byte recording
+has loop bounds [4,256,210, 7,093,288). The WAV matched the registered file byte for
+byte. From the 253-member, 624,044,670-byte predecessor the candidate grew by
+28,400,182 bytes, within the 32 MiB allowance. The 254-member result occupies
+652,444,852 bytes. Its world is 105,264,063 bytes. All 252 other inherited files,
+including the 347,923-byte catalog, matched byte for byte. Structural comparison of
+the world found only the two caller/wrapper edits, two new programs, two source
+entries and the Piano binding. It covered all 76 maps and 43 encounters.
+
+From the locked `remake/` build root, run the affected package consumers. The local
+build used a task-owned mirror of the project sources and inputs, a scratch offline
+feed of matching locked packages and the registered SDK. The private
+reader opens each world's own six opening inputs, main scenes and paired catalog.
+
+```powershell
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:NUGET_PACKAGES = "$scratch/pkg"
+$env:NUGET_HTTP_CACHE_PATH = "$scratch/http"
+$env:NUGET_PLUGINS_CACHE_PATH = "$scratch/plugins"
+$env:NUGET_SCRATCH = "$scratch/nuget-scratch"
+$artifacts = "$scratch/artifacts"
+$engine = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+$adapter = 'game/Sf2.Remake.Godot.csproj'
+foreach ($project in $engine, $adapter) {
+    & $env:DOTNET_BIN restore $project --locked-mode --artifacts-path $artifacts `
+        --disable-parallel -p:NuGetAudit=false
+    if ($LASTEXITCODE) { throw "Restore failed for $project" }
+    & $env:DOTNET_BIN build $project -c Release --no-restore --artifacts-path $artifacts `
+        --disable-build-servers -m:1 -p:UseSharedCompilation=false
+    if ($LASTEXITCODE) { throw "Build failed for $project" }
+}
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_ENDING_FINALE_WORLD = $candidate
+$env:SF2_PRIVATE_ENDING_CREDITS_WORLD = $base
+foreach ($filter in 'FullyQualifiedName~EndingFinaleTests',
+                    'FullyQualifiedName~BedsideYesReturnsFromTheCompletePrivateRollToTheFinale',
+                    'FullyQualifiedName~FlashAtTheOldPositionFinishesBeforeTheActorIsRelocated',
+                    'FullyQualifiedName~ApproachReadsPartyHpBeforeResolvingTheFieldSlot') {
+    & $env:DOTNET_BIN test $engine -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Session failure in $filter" }
+}
+```
+
+Both locked Release builds succeeded with zero warnings and errors. All five finale cases, the two neighboring
+package/flash cases and four bedside HP-guard variations passed without skips. The old credits package still stops at
+the nonzero wrapper entry. The first offline restore lacked the Windows Desktop reference
+pack. Adding the matching package to the scratch feed completed locked restore. The first
+session run passed the ordinary finale and three authored cases. Its fallen case tried
+to construct a map tile from an out-of-grid motion coordinate. The corrected observation
+reads the live fixed-point Y and confirms the guarded facing and HP0 state.

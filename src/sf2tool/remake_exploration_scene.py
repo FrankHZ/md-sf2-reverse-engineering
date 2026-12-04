@@ -200,13 +200,16 @@ def scene_operation(compiler, op, args):
                 "position": {"x": compiler.number(args[0]), "y": compiler.number(args[1])},
             }
         ]
-    entity = compiler.entity(args[0])
+    actor = compiler.number(args[0]) & 0xFF
+    entity = compiler.entity(str(actor))
     position = {
         "op": "position",
         "entity": entity,
         "position": {"x": compiler.number(args[1]), "y": compiler.number(args[2])},
         "facing": compiler.number(args[3]),
     }
+    if actor < 30:
+        position["aliveGuard"] = f"ally-{actor}"
     # csc17 flashes at the old position, then branches to csc19.
     return (
         [{"op": "flash-entity-position", "entity": entity}, position]

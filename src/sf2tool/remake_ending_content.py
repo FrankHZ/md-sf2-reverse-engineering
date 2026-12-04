@@ -268,6 +268,7 @@ def prepare_chamber(args):
 
 if __name__ == "__main__":
     from sf2tool.remake_ending_credits import prepare_credits
+    from sf2tool.remake_ending_finale import prepare_finale
     from sf2tool.remake_ending_kiss import prepare_kiss
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -282,6 +283,8 @@ if __name__ == "__main__":
                        help="extend the retained chamber through its kiss picture")
     modes.add_argument("--credits", dest="produce", action="store_const", const=prepare_credits,
                        help="extend the retained picture through credits and return")
+    modes.add_argument("--finale", dest="produce", action="store_const", const=prepare_finale,
+                       help="extend the returned credits through the castle finale")
     parser.add_argument("--rom", type=Path, help="registered USA retail ROM for the ending visuals")
     parser.set_defaults(produce=prepare)
     for name in ("base", "upstream", "library", "canonical", "corpus", "names", "output"):
