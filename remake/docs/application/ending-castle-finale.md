@@ -44,6 +44,8 @@ retain their original scope. This castle observation is managed. Original VInt r
 state, frame timing and native castle presentation remain open.
 [Credits evidence](ending-credits-design.md#verified-remake-boundary) · [Campaign agreement](remaining-campaign-risk-baseline.md)
 
+The [WitchEnd continuation design](ending-witch-design.md) starts at this black-screen refusal and specifies the completion write and the handoff to Battle 00.
+
 ## Reproduction
 
 Use the retained credits candidate from #2750/#2751 as `$base`. Set `$upstream` to the
