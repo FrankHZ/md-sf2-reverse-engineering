@@ -27,8 +27,11 @@ def font_indices(rom):
     for glyph in range(64):
         for row in range(1, 15, 2):
             offset = (glyph * 16 + row) * 4
-            words.pack_into(ink, offset, words.unpack_from(ink, offset - 4)[0]
-                            & words.unpack_from(ink, offset + 4)[0])
+            words.pack_into(
+                ink,
+                offset,
+                words.unpack_from(ink, offset - 4)[0] & words.unpack_from(ink, offset + 4)[0],
+            )
     # Both MULU.W instructions truncate their input to a word, then write a long.
     for offset in range(0, 4092, 4):
         (value,) = words.unpack_from(ink, offset)
@@ -37,7 +40,7 @@ def font_indices(rom):
         (value,) = words.unpack_from(ink, offset)
         (shade,) = words.unpack_from(shadow, offset)
         words.pack_into(ink, offset, value | (shade & ~((value & 0x1111) * 15)))
-    return b"".join(bytes(decode_md_4bpp_tile(ink[i:i + 32])) for i in range(0, 4096, 32))
+    return b"".join(bytes(decode_md_4bpp_tile(ink[i : i + 32])) for i in range(0, 4096, 32))
 
 
 def prepare_credits(args):
@@ -45,48 +48,97 @@ def prepare_credits(args):
     rom = args.rom.read_bytes()
     _require(hashlib.sha256(rom).hexdigest().upper() == pin["romSha256"], "credits ROM identity")
     settings = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
-    compiler = OriginalPrograms(checked_canonical(args.canonical, args.upstream), args.upstream,
-                                settings["controlledEntitySpeed"], [20], tuple(settings["promotionClasses"]))
+    compiler = OriginalPrograms(
+        checked_canonical(args.canonical, args.upstream),
+        args.upstream,
+        settings["controlledEntitySpeed"],
+        [20],
+        tuple(settings["promotionClasses"]),
+    )
     folder = "disasm/data/maps/entries/map20/mapsetups/"
     zone = folder + "s3_zoneevents_543.asm"
     compiler.register_file(zone)
     compiler.register_file(folder + "scripts_2.asm")
     symbol = compiler.compile("Map20_21F_ZoneEvent0")
-    suffix = [(r["opcode"], r["operandText"]) for r in compiler.source_operations(zone, symbol)[-4:]]
-    _require(suffix == [("jsr", "PlayEndingCredits"), ("moveq", "#-1,d0"),
-                        ("jsr", "PlayIntroOrEndCutscene"), ("jmp", "(WitchEnd).w")], "credits caller")
+    suffix = [
+        (r["opcode"], r["operandText"]) for r in compiler.source_operations(zone, symbol)[-4:]
+    ]
+    _require(
+        suffix
+        == [
+            ("jsr", "PlayEndingCredits"),
+            ("moveq", "#-1,d0"),
+            ("jsr", "PlayIntroOrEndCutscene"),
+            ("jmp", "(WitchEnd).w"),
+        ],
+        "credits caller",
+    )
     world = package["world"]
     existing = {p["id"]: p for p in world["programs"]}
     caller = existing[compiler.programs[symbol]["id"]]
     credits = existing["playendingcredits"]
-    _require(caller == compiler.programs[symbol] and credits == compiler.programs["PlayEndingCredits"]
-             and caller["instructions"][-1] == dict(op="call", target=dict(program=credits["id"], instruction=0))
-             and "endingKiss" in world["presentation"] and "endingCredits" not in world["presentation"],
-             "expected the retained kiss caller and credits frontier")
+    _require(
+        caller == compiler.programs[symbol]
+        and credits == compiler.programs["PlayEndingCredits"]
+        and caller["instructions"][-1]
+        == dict(op="call", target=dict(program=credits["id"], instruction=0))
+        and "endingKiss" in world["presentation"]
+        and "endingCredits" not in world["presentation"],
+        "expected the retained kiss caller and credits frontier",
+    )
     routine = "disasm/code/common/scripting/endcredits.asm"
     finale = "disasm/data/scripting/map/cs_introendroutine.asm"
     receiver = finale + ":PlayIntroOrEndCutscene"
-    frontier = dict(id="playintroorendcutscene-end", source=receiver, entitiesRunning=False,
-                    instructions=[compiler.native("PlayIntroOrEndCutscene(-1)", receiver)])
-    _require(frontier["id"] not in existing and compiler.source_operations(finale, "PlayIntroOrEndCutscene"),
-             "expected the finale entry")
-    credits.update(source=routine + ":PlayEndingCredits", entitiesRunning=False,
-                   instructions=[dict(op="play-ending-credits"), dict(op="end")])
-    caller["instructions"].append(dict(op="call", target=dict(program=frontier["id"], instruction=0)))
+    frontier = dict(
+        id="playintroorendcutscene-end",
+        source=receiver,
+        entitiesRunning=False,
+        instructions=[compiler.native("PlayIntroOrEndCutscene(-1)", receiver)],
+    )
+    _require(
+        frontier["id"] not in existing
+        and compiler.source_operations(finale, "PlayIntroOrEndCutscene"),
+        "expected the finale entry",
+    )
+    credits.update(
+        source=routine + ":PlayEndingCredits",
+        entitiesRunning=False,
+        instructions=[dict(op="play-ending-credits"), dict(op="end")],
+    )
+    caller["instructions"].append(
+        dict(op="call", target=dict(program=frontier["id"], instruction=0))
+    )
     world["programs"].append(frontier)
-    selectors = [("HERO", "BOWIE"), ("PHNX", "PETER"), ("WFBR", "GERHALT"), ("NINJ", "SLADE"), ("MNST", "KIWI")]
+    selectors = [
+        ("HERO", "BOWIE"),
+        ("PHNX", "PETER"),
+        ("WFBR", "GERHALT"),
+        ("NINJ", "SLADE"),
+        ("MNST", "KIWI"),
+    ]
     world["presentation"]["endingCredits"] = dict(
         staff=base64.b64encode(rom[0x4201E:0x425E7]).decode("ascii"),
         fontIndices=base64.b64encode(font_indices(rom)).decode("ascii"),
         fontColors=list(struct.unpack_from(">16H", rom, 0x309E)),
         memberPortraits=list(range(compiler.number("COMBATANT_ALLIES_NUMBER"))),
-        classPortraits=[dict(classId=compiler.number("CLASS_" + name),
-                             portrait=compiler.number("PORTRAIT_" + ally + "_PROMO")) for name, ally in selectors],
+        classPortraits=[
+            dict(
+                classId=compiler.number("CLASS_" + name),
+                portrait=compiler.number("PORTRAIT_" + ally + "_PROMO"),
+            )
+            for name, ally in selectors
+        ],
     )
-    compiler.sources.update({routine, "disasm/data/scripting/gamestaff.asm",
-                             "disasm/code/common/menus/getallyportrait.asm",
-                             "disasm/code/common/tech/incbins/s17_incbins_basetiles.asm"})
+    compiler.sources.update(
+        {
+            routine,
+            "disasm/data/scripting/gamestaff.asm",
+            "disasm/code/common/menus/getallyportrait.asm",
+            "disasm/code/common/tech/incbins/s17_incbins_basetiles.asm",
+        }
+    )
     include_sources(package, args.upstream, compiler.sources)
     catalog = relative_file(base, "world.zh-CN.json").read_bytes()
-    return write_candidate(output, package, catalog, [frontier], copy_candidate(base, output),
-                           growth_budget=32 * 1024) | {"battle": 43, "map": 20}
+    return write_candidate(
+        output, package, catalog, [frontier], copy_candidate(base, output), growth_budget=32 * 1024
+    ) | {"battle": 43, "map": 20}
