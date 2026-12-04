@@ -240,6 +240,7 @@ internal static class PrivateBattleActionBindings
             "CRITICAL_POISON|DOUBLE_1IN16|COUNTER_1IN16" => PhysicalCriticalRule.PoisonWithFrequentDoubleAndCounter,
             "CRITICAL_STUN|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.Stun,
             "CRITICAL_SLEEP|DOUBLE_1IN8|COUNTER_1IN4" => PhysicalCriticalRule.OddEye,
+            "CRITICAL_MUDDLE|DOUBLE_1IN16|COUNTER_1IN16" => PhysicalCriticalRule.Reaper,
             "CRITICAL_STUN|DOUBLE_1IN16|COUNTER_1IN16" => PhysicalCriticalRule.ChaosWarrior,
             "CRITICAL_MAGIC_DRAIN|DOUBLE_1IN32|COUNTER_1IN16" => PhysicalCriticalRule.Demon,
             "CRITICAL_SLEEP|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.Sleep,

@@ -49,6 +49,14 @@ continuous travel from Battle40 victory, inherited saves, cold Continue and nati
 presentation. [Session cases](../../tests/Sf2.Remake.Engine.Tests/AncientTowerExplorationTests.cs) ·
 [Late campaign flags](../content/campaign-flags-late-campaign.md#ancient-tower)
 
+## Reaper's attack
+
+**Confirmed** in a controlled authored encounter. After the player chooses Stay, a
+Reaper-profile hit deals damage, shows the confusion notice and writes MUDDLE 2.
+The surviving ally takes its confused turn and the player regains control. Battle41
+admission, including the separate SNOW2 binding, and native presentation remain open.
+[Physical rule, source and session evidence](../domain/gameplay-rules.md#reapers-physical-muddle)
+
 ## Prepare and read the paired candidate
 
 Use the retained [Odd Eye outcome](battle40-odd-eye.md#reproduce-the-outcome-candidate)

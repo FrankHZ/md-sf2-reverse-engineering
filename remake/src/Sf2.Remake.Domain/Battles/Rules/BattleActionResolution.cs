@@ -8,8 +8,11 @@ internal sealed record BattleReaction(ActorRef Actor, ActorRef Target, string Ac
     BattleReactionKind Kind, ushort HpBefore, ushort HpAfter, byte MpBefore, byte MpAfter,
     bool Critical = false, int Amount = 0, ushort? StatusWrite = null, ushort? InflictedSleep = null,
     BattleItemReceipt? Receipt = null, ushort? InflictedSilence = null, ushort? InflictedPoison = null, ushort? InflictedStun = null,
-    ushort ClearedStatus = 0, bool SpecialAnimation = false, int? CutoffDamage = null, bool DeferredRemoval = false)
+    ushort ClearedStatus = 0, bool SpecialAnimation = false, int? CutoffDamage = null, bool DeferredRemoval = false,
+    ushort? InflictedMuddle = null)
 {
+    internal bool HasPhysicalAilment => InflictedSleep.HasValue || InflictedSilence.HasValue ||
+        InflictedPoison.HasValue || InflictedStun.HasValue || InflictedMuddle.HasValue;
     internal ushort PlaybackHp => DeferredRemoval ? HpBefore : HpAfter;
 }
 internal sealed record BattleActionReward(ActorRef Actor, int Amount);
@@ -289,6 +292,9 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 reaction.HpAfter > 0 && !reaction.Critical &&
                 (reaction.Kind == BattleReactionKind.Ineffective ? reaction.StatusWrite is null : reaction.StatusWrite == status) &&
                 reaction.InflictedSleep == (ushort)(status | 0xC0));
+            Require(reaction.InflictedMuddle is null || profile.Critical.InflictsMuddle &&
+                reaction.Kind is BattleReactionKind.Damage or BattleReactionKind.Ineffective && reaction.HpAfter > 0 &&
+                !reaction.Critical && reaction.InflictedMuddle == (ushort)(status | MuddleRules.Mask));
             Require(reaction.InflictedStun is null || profile.Critical.InflictsStun &&
                 reaction.Kind is BattleReactionKind.Damage or BattleReactionKind.Ineffective && reaction.HpAfter > 0 &&
                 !reaction.Critical && reaction.InflictedStun == (ushort)(status | 1));
@@ -484,7 +490,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 reaction.Kind == BattleReactionKind.Recovery && !reaction.Critical && reaction.HpBefore == target.Hp &&
                 reaction.HpAfter >= target.Hp && reaction.HpAfter <= target.MaxHp &&
                 reaction.Amount == reaction.HpAfter - target.Hp && reaction.MpBefore == target.Mp && reaction.MpAfter == target.Mp &&
-                reaction.StatusWrite is null && reaction.ClearedStatus == 0 && reaction.InflictedSleep is null && reaction.InflictedSilence is null && reaction.InflictedPoison is null && reaction.InflictedStun is null);
+                reaction.StatusWrite is null && reaction.ClearedStatus == 0 && !reaction.HasPhysicalAilment);
         }
         // The source enemy HEAL level lookup can approve a cheaper packed key.
         // Its scripted MP reaction then clamps the actual selected cost at zero.
@@ -534,8 +540,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             Require(reaction.Actor == actor && reaction.Target == target.Actor &&
                 reaction.Action == (AttackItem is null ? "attack-spell" : "attack-item") &&
                 reaction.HpBefore == target.Hp && reaction.MpBefore == target.Mp && reaction.MpAfter == target.Mp &&
-                reaction.StatusWrite == target.Status && reaction.InflictedSleep is null && reaction.InflictedSilence is null &&
-                reaction.InflictedPoison is null && reaction.InflictedStun is null);
+                reaction.StatusWrite == target.Status && !reaction.HasPhysicalAilment);
             bool blocked = ineffective && taros!.IsTaros(target);
             int drawCount = spell.IsInstantDeath || blocked || BurstRock.IsRock(target) ? 1 : 3;
             var draws = ConstructionEffects.Skip(cursor).Take(drawCount).ToArray();
@@ -613,7 +618,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 reaction.HpBefore == target.Hp && reaction.HpAfter == target.Hp && reaction.MpBefore == target.Mp &&
                 reaction.MpAfter == target.Mp && !reaction.Critical && reaction.Amount == 0 &&
                 reaction.StatusWrite == reactionWord &&
-                reaction.InflictedSleep is null && reaction.InflictedSilence is null && reaction.InflictedPoison is null && reaction.InflictedStun is null);
+                !reaction.HasPhysicalAilment);
         }
         EngineBattleState? inventory = null;
         if (EquipmentUse is not null)
@@ -673,6 +678,10 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
 
     internal EngineBattleState ApplySleep(EngineBattleState current, BattleReaction reaction) =>
         reaction.InflictedSleep is not { } status ? current : current.With(actors: current.Actors.Select(actor =>
+            actor.Actor == reaction.Target ? actor.With(status: status, refreshStats: true) : actor));
+
+    internal EngineBattleState ApplyMuddle(EngineBattleState current, BattleReaction reaction) =>
+        reaction.InflictedMuddle is not { } status ? current : current.With(actors: current.Actors.Select(actor =>
             actor.Actor == reaction.Target ? actor.With(status: status, refreshStats: true) : actor));
 
     internal EngineBattleState ApplyStun(EngineBattleState current, BattleReaction reaction) =>

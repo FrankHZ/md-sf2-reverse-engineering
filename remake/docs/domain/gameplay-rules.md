@@ -197,6 +197,39 @@ source/private admission, staged writes/cost, mixed lifecycle and queue boundari
 through ordinary inputs in English/Chinese. Private binding, original natural timing/reach and
 full Battle07 story connection remain separate; Sarah’s SLOW 1/2 and Karna’s BOOST 1 use the ordinary Magic command and ordered per-target stat changes. MUDDLE and additional buff ranks remain outside this boundary. [SLOW and BOOST rules](support-spell-status-design.md)
 
+## Reaper's physical Muddle
+
+**Confirmed** in pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`. Reaper occupies
+enemy slot 128 in `disasm/data/battles/spritesets/spriteset41.asm`. Its row in
+`disasm/data/stats/enemies/enemydefs.asm` selects `CRITICAL_MUDDLE|DOUBLE_1IN16|COUNTER_1IN16`.
+Under `disasm/`, `data/stats/allies/classes/criticalhitdefs.asm` gives this setting a
+one-in-four critical roll and zero damage bonus. In `code/gameflow/battle/battleactions/`,
+`determinecriticalhit.asm` selects the ailment branch. In `attack.asm` a dodge skips
+damage and ailment, and a kill returns after damage. On a surviving hit, the ailment
+precedes curse recoil and the double/counter decision. In `inflictailment.asm`,
+`inflictAilment_Muddle` emits timed message 346 and queues a reaction with the target's
+status ORed with `0x08 | 0x30` (`sf2enums.asm`). The physical proc uses the critical
+roll alone. [Battle41 source roster](../../../docs/research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md)
+
+**Confirmed** in the remake's managed session. A source-bound Reaper profile hits a target
+with maximum spell status resistance for 5 ordinary damage. The damage result and confusion
+notice both show the prior status. Completing the notice writes `0x138` from either
+`0x100` or `0x118`, preserving silence and refreshing the confused turn count. The victim
+then targets its own side and rolls for Muddle recovery before the next manual input.
+A second strike and a counter can each inflict confusion. Dodge, failed critical and lethal
+impact skip the notice and write. Full and compact presentation use the target's name and
+the existing localized `battle.scene.muddle` text. [Engine cases](../../tests/Sf2.Remake.Engine.Tests/PhysicalMuddleTests.cs)
+
+From `remake/`, use the [locked SDK setup](../development-and-verification.md#locked-net-workflow)
+and set `$artifacts` to an ignored build directory in the current worktree.
+
+```powershell
+& $env:DOTNET_BIN restore tests/Sf2.Remake.Engine.Tests --locked-mode --artifacts-path $artifacts
+if ($LASTEXITCODE) { throw 'Locked restore failed' }
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-restore `
+    --artifacts-path $artifacts --filter 'FullyQualifiedName~PhysicalMuddleTests'
+```
+
 ## Finite early enemy spell decisions
 
 **Implemented bounded capability, Standard rigor:** activated source enemies can choose BLAZE1 and

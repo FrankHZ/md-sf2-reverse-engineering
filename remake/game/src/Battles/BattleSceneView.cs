@@ -627,6 +627,8 @@ internal sealed partial class BattleSceneView : Control
                 ? LocalizedMessage("battle.scene.mp-absorbed", ActorName(state.Actor), state.Amount)
                 : LocalizedMessage("battle.scene.mp-drained", ActorName(state.MpDrainTarget!.Value), state.Amount);
         if (state.Phase == BattleScenePhase.EquipmentWearMessage) return SemanticMessage(state)!;
+        if (state.Phase == BattleScenePhase.MuddleMessage)
+            return LocalizedMessage("battle.scene.muddle", ActorName(state.Target!.Value));
         if (state.Phase == BattleScenePhase.MuddleTurnMessage)
             return LocalizedMessage("battle.scene.muddle-expired", ActorName(state.Actor));
         if (state.Phase == BattleScenePhase.PhysicalInactionMessage && state.MuddleActionMessage is not null)
