@@ -175,8 +175,7 @@ internal sealed partial class BattleSceneView : Control
             if (_debuff.Active && state.Phase is BattleScenePhase.Reward or BattleScenePhase.End) _debuff.Reset();
             var preparedResources = state.AttackAnimationSelector switch
             {
-                12 or 44 when state.IsFlameBreath => KiwiBreathEffect.Resources,
-                76 when state.IsMonsterBreath => KiwiBreathEffect.Resources,
+                12 or 44 or 76 when state.IsFlameBreath => KiwiBreathEffect.Resources,
                 22 or 54 => AquaEffect.ResourcesFor(state.AttackSpell!.Spell.Level),
                 1 => AttackSpellView.BlazeResources,
                 33 => BlazeMeteorEffect.SmallResources,

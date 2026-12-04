@@ -54,7 +54,7 @@ internal sealed partial class AttackSpellView : Node2D
         _scene = scene;
         if (scene.IsFlameBreath && scene.AttackAnimationSelector is 12 or 44 or 76)
             _kiwi = new(frames, scene.DisplayedAlly == scene.Actor, targetIsAlly, reducedFlash,
-                (scene.AttackAnimationSelector.Value >> 5) + 1, enemySprite);
+                (scene.AttackAnimationSelector.Value >> 5) + 1, enemySprite, scene.IsMonsterBreath);
         else if (scene.AttackAnimationSelector is 22 or 54)
             _aqua = new(frames, targetIsAlly, reducedFlash, scene.AttackSpell!.Spell.Level);
         else if (scene.AttackAnimationSelector is 7 or 39 or 71 or 103)

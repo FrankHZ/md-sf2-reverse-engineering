@@ -75,7 +75,7 @@ selector `NONE`; battle actions can override the table (e.g., `PRISM_LASER`).
 ## Graphics variants
 
 Prepared `BLAZE 1–4`, `FREEZE 1–4`, `BOLT 1–4`, `BLAST 1–4`, `DESOUL 1–2`, `DETOX 1–4`, `DEBUFF`,
-`DAO`, `APOLLO`, `NEPTUN`, `ATLAS`, `AQUA 1–2`, `FLAME 1–2`, `KIWI 1–4`, and allied/enemy `HEALING_FAIRY` raster
+`DAO`, `APOLLO`, `NEPTUN`, `ATLAS`, `AQUA 1–2`, `FLAME 1–3`, `KIWI 1–4`, and allied/enemy `HEALING_FAIRY` raster
 groups select a **complete** optional 4× HD frame group atomically at the Original draw extents.
 Any missing HD member falls back wholly to that group's Original art; partial Original groups fail
 explicitly at admission/presentation; an absent optional group retains the explicit modern/legacy
@@ -137,7 +137,7 @@ All **89 retail rank records across 44 families** (static table completeness ≠
 | HEALIN 1–3 | HEALING_FAIRY v1–v3 in table, NONE for consumable Use | **Original assets bound** for private Herb/Seed/Drop item gesture (no fairy) and Holy Lance equipment Use (selector 4, Item gesture + light fairy). | [Medical Herb scenes](battle-scenes.md#medical-herb-scenes) · [Equipment recovery](#equipment-recovery-playback-2291). |
 | FLAME 1 | FLAME_BREATH v1 (12) | **Original assets bound** for the learned enemy cast. Controlled native Battle27 verified the Wyvern breath message, animation, reaction and return to Movement. | [Battle27 acceptance](../application/battle27-tristan-approach.md) |
 | FLAME 2 | FLAME_BREATH v2 (44) | The managed enemy turn carries selector 44. The compiled adapter binds the six breath frames and cue 92. | [Learned enemy breath](#learned-enemy-flame-breath). Native Hell Hound playback **Unknown**. |
-| FLAME 3 | FLAME_BREATH v3 (76) | **Unavailable** for learned enemy casts. | [#1369] |
+| FLAME 3 | FLAME_BREATH v3 (76) | The managed enemy cast carries selector 76. The compiled adapter uses the enemy mouth, six breath frames and cue 92. | [Learned enemy breath](#learned-enemy-flame-breath). Native Devil Griffin playback **Unknown**. |
 | SNOW 1–3 | SNOW_BREATH v2–v4 | **Unavailable** for enemy spell rows (FREEZE is a separate Magic path). | [#1818] & [#1369]. |
 | DEMON 1–2 | DEMON_BREATH v1–v2 | **Unavailable** for enemy spell rows. | [#1818] & [#1369]. |
 | POWER 1, GUARD 1, SPEED 1, IDATEN 1, HEALTH 1, HANNY 1, BRAVE 1 | NONE for each | **Modern delivery** in Field/Caravan (outside battle close-up). Ordinary Water/Milk/Chicken Use remain **Unknown** with rule tests. | [Permanent growth items](../domain/permanent-growth-items-design.md) · [#1818]. |
@@ -168,7 +168,7 @@ shared enemy AURA recovery-cursor seam.
 
 - **Accepted modern choices:** EGRESS/Angel Wing, authored AURA, and authored Prism Laser keep their
   modern presentation; original art/mechanism bindings never claim hardware timing or human approval.
-- **Future admission:** Enemy `FLAME 3`/`SNOW`/`DEMON`, `B_ROCK`, `THUNDR` (Holy Thunder), `SHINE`,
+- **Future admission:** Enemy `SNOW`/`DEMON`, `B_ROCK`, `THUNDR` (Holy Thunder), `SHINE`,
   `ODDEYE`, and private `PRISM_LASER` remain unavailable under [#1818], [#1369], or [#1370]; each
   campaign/rule owner must include a bounded presentation slice at first caller admission.
 - **Evidence limits:** `G_TEAR 1` has no known retail caller; natural learning/acquisition/reach and
@@ -352,14 +352,22 @@ rapid flipping.
 
 #### Learned enemy FLAME breath
 
-The learned cast displays the localized breath message and plays the actor's casting sequence.
-Selectors 12 and 44 use the six `kiwi-flame` frames. On the left, the source selects the mouth by
-battle sprite. Hell Hound uses Cerberus body 14 and starts at (82,108) in the adapter's scene
-coordinates. Wyvern uses body 26 and starts at (80,88). Variation 2 uses the existing four-tick
-emission cadence, cue 92 and a 327/60 s modern playback window. An incomplete Original group raises
-the existing binding error. An absent group retains the ordinary attack-spell placeholder.
-The managed rank-2 action and adapter build are verified. Native pixels, sound and hardware timing
-are **Unknown**. [Battle37 scope and reproduction](../application/battle37-red-baron.md)
+The learned cast uses the localized breath message. Selectors 12, 44 and 76 bind the same six
+`kiwi-flame` frames. In the pinned `graphic_FlameBreathParticle` table, the mirrored bit selects
+the enemy entries and the displayed enemy sprite selects the mouth. Relative to VDP origin
+(128,128), Cerberus body 14 starts at (82,108), Hydra 19 at (95,86) and Wyvern 26 at (80,88).
+Devil Griffin's body 28 uses the default (84,76). The ally origin is (156,94).
+[Source particle table](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlescenes/animation/update/flamebreath.asm) ·
+[Enemy sprite assignments](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/enemies/enemybattlesprites.asm)
+
+The compiled adapter uses the learned-cast identity and displayed side to select the enemy
+mouth. Variations 2 and 3 emit every four ticks with cue 92 and use modern playback windows
+of 327/60 s and 329/60 s respectively. An incomplete Original group raises the existing binding
+error. An absent group uses the ordinary attack-spell placeholder. Kiwi's converted Attack
+shares selector 76 and retains its displayed-side projection and two-tile fallback. Managed
+rank-2 and rank-3 actions reach the result acknowledgement. Native pixels, sound and hardware
+timing for those ranks remain **Unknown**.
+[Battle37 scope](../application/battle37-red-baron.md) · [FLAME 3 rules and cases](../domain/gameplay-rules.md#devil-griffins-learned-flame-3)
 
 #### Kiwi converted Attack playback #2316
 
