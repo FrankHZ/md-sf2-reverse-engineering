@@ -43,6 +43,7 @@ internal static class PrivateAttackSpellBindings
                     ("BLAST", 4) => (14, 8, 30, 2, 0, AttackSpellElement.Wind),
                     ("ODDEYE", 1) => (43, 0, 20, 3, 1, AttackSpellElement.Lightning),
                     ("SNOW", 1) => (18, 0, 20, 1, 0, AttackSpellElement.Ice),
+                    ("SNOW", 2) => (18, 0, 28, 1, 0, AttackSpellElement.Ice),
                     ("FLAME", 1) => (17, 0, 16, 1, 0, AttackSpellElement.Fire),
                     ("FLAME", 2) => (17, 0, 24, 1, 0, AttackSpellElement.Fire),
                     ("AQUA", 1) => (40, 0, 13, 3, 0, AttackSpellElement.Ice),
@@ -109,8 +110,9 @@ internal static class PrivateAttackSpellBindings
             }
             if (source.Code == "SNOW")
             {
-                Require(source.AnimationExpression == "SNOW_BREATH|VARIATION2", "source-attack-animation", "spells.animation", true);
-                animation = 55;
+                Require(source.AnimationExpression == $"SNOW_BREATH|VARIATION{source.Level + 1}",
+                    "source-attack-animation", "spells.animation", true);
+                animation = (byte)(23 | source.Level << 5);
             }
             if (source.Code == "KIWI")
             {

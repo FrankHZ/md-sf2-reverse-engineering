@@ -1,9 +1,10 @@
-# Ancient Tower and Creed's church
+# Ancient Tower, Creed's church and standalone Battle41
 
 **Confirmed** in the private candidate. From a controlled post-Odd Eye position on Map54,
 the party walks north into the Ancient Tower. Separate local visits cover the internal
 stairs, Creed's first conversation, repeat services and the zone that arms Battle41.
-The player can leave the service, record a save and resume walking. The formally selected
+The player can leave the service, record a save and resume walking. A separate controlled
+Battle41 start loads the tower exterior and returns control after a Demon hits Bowie. The formally selected
 package ends at Battle31. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
 [Original map, scripts and admission](../../../docs/research/chapters/final-confrontations-ending/ancient-tower-ascent-creed-and-battle41-admission.md)
 
@@ -43,8 +44,8 @@ for the Map60 stairway. Acknowledgement returns control on Map56.
 | Approach the marked (43,40) from (43,39) | After Talk the zone arms F441 and latches F904 without repeating dialogue. On a zone-first visit it runs 3604–3610 before setting F903, F441 and F904 and returning to walking. The zone skips Church. Held F904 leaves missing F441 and F903 clear. |
 | With only F441 of the three Creed flags held, move south from (42,40) | The CURRENT warp to Y24 reaches the explicit `battle-entry-unavailable` / `battle-41` boundary. The row has wildcard X, trigger Y24, unlock F441 and completion F541. |
 
-The candidate binds the encounter selector. Battle41's roster, opening and subsequent
-play, and the path into Map60, remain open. **Unknown** for this visit are natural
+The field candidate ends at the encounter selector. World entry, Battle41's opening and
+outcome, and the path into Map60 remain open. **Unknown** for this visit are natural
 continuous travel from Battle40 victory, inherited saves, cold Continue and native
 presentation. [Session cases](../../tests/Sf2.Remake.Engine.Tests/AncientTowerExplorationTests.cs) ·
 [Late campaign flags](../content/campaign-flags-late-campaign.md#ancient-tower)
@@ -53,9 +54,77 @@ presentation. [Session cases](../../tests/Sf2.Remake.Engine.Tests/AncientTowerEx
 
 **Confirmed** in a controlled authored encounter. After the player chooses Stay, a
 Reaper-profile hit deals damage, shows the confusion notice and writes MUDDLE 2.
-The surviving ally takes its confused turn and the player regains control. Battle41
-admission, including the separate SNOW2 binding, and native presentation remain open.
+The surviving ally takes its confused turn and the player regains control. The standalone
+reader binds this profile to slot 128. Native presentation remains **Unknown**.
 [Physical rule, source and session evidence](../domain/gameplay-rules.md#reapers-physical-muddle)
+
+## Standalone Battle41
+
+**Confirmed** in a managed session with one pre-refreshed Bowie. The reader admits
+`OUTSIDE_ANCIENT_TOWER` with the Map56 crop at (0,0), size 32×36, and the complete
+48×48 terrain table. It binds 12 formation positions, 20 starting enemies, five
+rectangular regions and the AI point (17,7). All regions start clear. The first 17
+enemies use region pair 15/15. Slots 145–147 use 0/4, 2/3 and 1/15 respectively.
+Slot 143 follows slot 144. Seven species have battle frames and field sprites. Reaper,
+Blue Shaman and Demon Master equip the Battle Sword, Holy Staff and Mystery Staff.
+Reaper's agility of 57 gives it one entry in the round. The tower exterior uses
+background and ground 7. [Source roster and activation](../../../docs/research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md)
+
+From (16,26), Bowie moves north twice, east three times and chooses Stay. Next he
+moves east three times, north twice and chooses Stay at (22,22). The Demon in slot
+144 lands a physical hit for 9 HP. After the action and result messages, Bowie has
+211 HP and Confirm opens his action menu. In the authored spell yard, the admitted
+Chaos Dragon casts SNOW 2 and returns control after the damage result.
+Natural victory, inherited saves and native Battle41 presentation
+remain **Unknown**. [Session cases](../../tests/Sf2.Remake.Engine.Tests/Battle41ContentTests.cs) ·
+[SNOW ranks and resistance](../domain/gameplay-rules.md#chaos-dragons-snow-2)
+
+### Prepare and read the standalone
+
+Use the retained Battle40 standalone as `$prior` and the Ancient Tower exploration
+candidate's `opening-inputs` directory as `$opening`. The session reads only its
+STATIC_DATA, ENEMY_DATA and ENEMY_GOLD documents. Select the pinned source, canonical
+map import and prepared library described below. Use a fresh absolute directory under
+this checkout's ignored `local/` for `$scratch`. From the repository root run
+
+```powershell
+. ./local/private-inputs.ps1
+$rom = Join-Path $env:SF2_SHARED_INPUT_ROOT 'roms/sf2-us.bin'
+uv run --locked sf2 rom verify --rom-path $rom
+if ($LASTEXITCODE) { throw 'Retail ROM verification failed' }
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$start = Get-Content -Raw -LiteralPath "$prior/start/controlled-start.json" | ConvertFrom-Json
+$start.id = 'private-local-battle41-ancient-tower-v1'
+$start.evidenceOwner = 'battle41-ancient-tower'
+$start.bridgeBoundary = 'Standalone Battle41 with pre-refreshed Bowie at source formation slot zero.'
+$start.battle = 41
+$start | ConvertTo-Json -Depth 15 | Set-Content -Encoding utf8 -LiteralPath "$scratch/start.json"
+$bundle = Join-Path $scratch 'standalone'
+uv run --locked python -m sf2tool.remake_battle41_content --upstream $pinnedSource --rom $rom `
+    --canonical $canonical --library $library --donor "$prior/scenes/battle-scenes.json" `
+    --controlled-start "$scratch/start.json" --output $bundle > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Battle41 preparation failed' }
+```
+
+The six files total 7,571,345 bytes with the 1,111-byte Windows start. The producer
+receipt pins the placement and scene exports. Encoding the header, all entity rows,
+regions and point using the pinned `sf2macros.asm` and `sf2enums.asm` reproduces
+ROM bytes `$1B66EE..$1B68B0` (end exclusive). The 318 compressed terrain bytes
+match the ROM range in the receipt. Keep the six-file directory and its sibling
+`producer.json` for the future world entry. For readback, point `$bundle` at the
+retained directory. This step uses the [locked Release build](../development-and-verification.md#locked-net-workflow)
+of Engine.Tests, with `$artifacts` set to its build root. From `remake/` run
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_BATTLE41_ROOT = (Resolve-Path -LiteralPath $bundle).Path
+$env:SF2_PRIVATE_BATTLE41_OPENING_INPUTS = (Resolve-Path -LiteralPath $opening).Path
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+    --artifacts-path $artifacts --filter 'FullyQualifiedName~Battle41ContentTests'
+if ($LASTEXITCODE) { throw 'Battle41 session readback failed' }
+```
 
 ## Prepare and read the paired candidate
 
