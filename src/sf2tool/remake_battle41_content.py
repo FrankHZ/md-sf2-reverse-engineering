@@ -1,4 +1,4 @@
-"""Prepare the Ancient Tower exploration visit or its standalone Battle41 encounter."""
+"""Prepare the Ancient Tower visit, standalone Battle41, or the connected encounter."""
 
 import argparse
 import json
@@ -106,22 +106,89 @@ def prepare_standalone(args):
                 battlefield=field)
 
 
+def prepare_entry(args):
+    base = args.base.resolve(strict=True)
+    bundle = args.world_entry.resolve(strict=True)
+    output = fresh_output(args.output, base, bundle, args.upstream.resolve(),
+                          args.library.resolve(), args.canonical.resolve().parent,
+                          args.corpus.resolve().parent, args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    world = package["world"]
+    (tower,) = [row for row in world["maps"] if row["id"] == "map-56"]
+    prior = package["encounters"][-1]
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    _require(all(package["provenance"][key] == value for key, value in pin.items())
+             and prior["placement"] == "inputs/battle40/placement.json"
+             and tower["battle"] == dict(encounter="battle-41", triggerY=24, unlockedFlag=441,
+                                         completedFlag=541, unavailable=True),
+             "expected the Ancient Tower visit with its unopened Y24 encounter")
+
+    inputs = {key: relative_file(bundle, path) for key, path in (
+        ("placement", "encounter/placement.json"), ("scene", "encounter/scene.json"),
+        ("terrain", "encounter/terrain.bin"), ("battleScenes", "scenes/battle-scenes.json"),
+    )}
+    placement = read_json(inputs["placement"])
+    transport = read_json(inputs["scene"])
+    scene = read_json(inputs["battleScenes"])
+    field = read_json(relative_file(bundle, "field/battlefield.json"))
+    _require(placement["battle"] == transport["battle"] == dict(id=41, code="OUTSIDE_ANCIENT_TOWER")
+             and transport["map"]["id"] == 56 and scene["encounter"] == field["encounter"]
+             == "battle-41" and all(tower[key] == value for key, value in field["map"].items())
+             and all(doc["provenance"][key] == pin[key] for doc in (placement, transport)
+                     for key in ("repository", "commit")), "expected paired tower battlefield")
+
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[56], battles=[41], unavailableBattles=[], unavailablePrograms=[],
+                     outcomeBattles=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [])
+    compiler.register_file("disasm/data/battles/entries/battle41/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    (route,) = compile_routes(compiler, selection, args.upstream)[56]
+    tower["battle"] = route
+    programs = include_approach_programs(compiler, world, [route], set())
+    sprites = {actor["sprite"] for group in ("allies", "enemies", "neutrals")
+               for actor in scene["fieldDeath"].get(group, [])}
+    sprites.update(actor["sprite"] for program in programs for op in program["instructions"]
+                   if op["op"] == "scene-entities" for actor in op["entities"])
+    mount_actors(args.library, world, sprites, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    enemies = {("name.enemy", compiler.number("ENEMY_" + row["identityExpression"]))
+               for row in placement["entities"] if row["kind"] == "enemy"}
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3083, 3088), enemies))
+    package["encounters"].append({
+        **{key: prior[key] for key in ("static", "enemies", "gold")},
+        **{key: f"inputs/battle41/{path.name}" for key, path in inputs.items()},
+    })
+    previous = copy_candidate(base, output)
+    target = output / "inputs/battle41"
+    target.mkdir()
+    for source in inputs.values():
+        shutil.copyfile(source, target / source.name)
+    return write_candidate(output, package, catalog, programs, previous) | {"battle": 41, "map": 56}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--base", type=Path, help="extend the Odd Eye exploration candidate")
+    mode.add_argument("--base", type=Path, help="extend the Odd Eye outcome or Ancient Tower visit")
     mode.add_argument("--rom", type=Path, help="prepare standalone Battle41")
     for name in ("donor", "controlled-start", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
+    parser.add_argument("--world-entry", type=Path, help="admit standalone Battle41 into --base")
     args = parser.parse_args()
     if args.rom:
-        if not (args.donor and args.controlled_start) or args.corpus or args.names:
+        if not (args.donor and args.controlled_start) or any(
+            (args.corpus, args.names, args.world_entry)
+        ):
             parser.error("--rom takes --donor and --controlled-start")
         result = prepare_standalone(args)
     else:
         if not (args.corpus and args.names) or args.donor or args.controlled_start:
             parser.error("--base takes --corpus and --names")
-        result = prepare(args)
+        result = prepare_entry(args) if args.world_entry else prepare(args)
     print(json.dumps(result, indent=2))
