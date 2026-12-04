@@ -107,7 +107,7 @@ unchanged copy of native entry's product battle publication; slot3 is native vic
 publication. Do not substitute controlled synthesized saves. The retained task readback harness
 and receipt supply exact local operands without publishing private content.
 
-The Battle31 rollback restored both Battle29 roles and their matching metadata, using a save
+Rolling back the Battle31 release requires both Battle29 roles, their matching metadata and a save
 from before the shrine/Battle30–31 and rain-state areas. At the #2595 handoff, main-gate
 retained the Battle31 revisions, candidates, native slots and failures for their named consumers.
 The #2766 inventory found the old native slot directory absent. The
