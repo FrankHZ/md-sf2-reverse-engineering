@@ -3,7 +3,8 @@
 **Confirmed:** From a controlled start at the northern labyrinth door, one step opens the
 door and selects Battle40 on Map54. After Odd Eye's ultimatum the player can open the first
 action menu. A separate standalone start returns control to Bowie after a White Dragon attacks.
-Both region programs now change the working Map54 board and return player control.
+Both region programs change the working Map54 board. After a controlled victory the party hears
+Odd Eye's farewell and can walk from the saved battle tile. Paid EGRESS returns the party to Roft.
 The formal campaign selection ends at Battle31.
 [Managed opening](../../tests/Sf2.Remake.Engine.Tests/Battle40EntryTests.cs) ·
 [Standalone combat](../../tests/Sf2.Remake.Engine.Tests/Battle40ContentTests.cs) ·
@@ -41,8 +42,7 @@ joined roster and Peter's sword retained.
 With F490 already held, the player reaches the menu without the opening dialogue. In the
 same case F540 consumes F440 during selection and the current admission still succeeds.
 With F88 held the ordinary entry reports `suspended-battle-entry`. Both region dispatch
-targets bind the compiled source programs. **Unknown:** Natural victory and
-outcome, continuous traversal from the earlier chapters, save inheritance, native beam
+targets bind the compiled source programs. **Unknown:** Natural victory, continuous traversal from the earlier chapters, save inheritance, native beam
 presentation and original audiovisual timing.
 
 ### Reproduce world entry
@@ -162,8 +162,8 @@ The first rear and foreground samples stay at blocks 73 and 3. The game log and 
 contain no runtime errors. Early focused-window setup reached the minimum-size recovery
 screen. Bounded pause/resume then exposed a lost story camera target. The corrected view
 retains that target across refresh and releases it on control return. The owned process
-was stopped after ActionChoice. **Unknown:** Natural reach of the second polygon, battle
-settlement, native beam playback and original audiovisual timing.
+was stopped after ActionChoice. **Unknown:** Natural reach of the second polygon, native battle
+settlement and beam playback and original audiovisual timing.
 [Battle working layout](battle-map-layout-design.md) · [Native debug commands](../verification/debug-port.md#wire-contract-version-2)
 
 ### Reproduce the updated pair and read it after relocation
@@ -195,6 +195,96 @@ $filter = 'FullyQualifiedName~Battle40ContentTests|FullyQualifiedName~CompletedA
 & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-restore --no-build `
     --artifacts-path $artifacts --filter $filter
 ```
+
+## Odd Eye's farewell and return to Map54
+
+**Confirmed:** In the connected candidate the party enters from the northern labyrinth door
+with F490 and F387 held. Peter carries the Force Sword and Lemon is already in reserve.
+Bowie moves north from (15,35) and chooses Stay. At the next player input one
+`DebugWinBattle` starts the ordinary victory program. It saves the first active member's
+battle position and facing with crop origin (0,0). The scene then places Bowie at (15,10)
+and Odd Eye at (15,8). [Managed outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle40OutcomeTests.cs)
+· [Original victory, aftermath and return](../../../docs/research/chapters/final-confrontations-ending/battle40-outcomes-and-odd-eye-aftermath.md)
+
+The scene backs up 11×29 words from (11,6) to (44,0) and copies 10×7 words from (0,52) to
+(13,10) with F388 clear. Sad Theme 1 resolves to command 16, Timer B D1. The 60-tick wait
+precedes line 3065. All 18 windows through 3082 resolve in the paired Chinese catalog
+with Odd Eye, Bowie, Peter, Lemon and Astral speaking in order. LEADER and NAME7 resolve
+to Bowie and Peter. Peter moves to (14,8). Odd Eye's first white flash requests 32
+ticks. The three OBJECT1 aliases use sprite 173 during the staggered moves and eight-tick
+waits. The effects disappear before the 124-tick flash. Odd Eye disappears, sound fades
+and the 120-tick wait precedes Sad Theme 3 (15/C0). The script finishes with Peter following
+Bowie, Astral following Peter and Lemon following Astral, each with offset (−24,0).
+[Original command order](../../../docs/research/chapters/final-confrontations-ending/battle40-outcomes-and-odd-eye-aftermath.md#complete-aftermath-population-and-layout)
+
+The return selects join member 0, clears F440 and sets F540. Joined and active lists,
+F490, region flags, gold, inventories, drop bits, Deals and depot survive. A fresh Map54
+population replaces the scene actors. The first victory rebuilds only the F387 rectangle
+and returns to the saved battle tile (15,34) with the saved facing. With F540 already held
+the scene is skipped and both held region flags apply their rectangles in order. Both
+returns accept an ordinary south step. The southern Map28 route remains available and
+the northern Map56 warp is the next frontier.
+
+EGRESS 1 consumes 8 MP before text reveal and acknowledgement. The party lands at the
+recorded Roft refuge (21,27) facing right and walks west. With F540 clear, F440 survives.
+On completed entry the Map54 scan already clears F440. A separate armed input at the
+retreat's close shows the return handler clearing F440 when F540 is held. The ordinary
+defeat route uses the shared refuge handler. Battle40 leader defeat was not replayed.
+
+| Campaign enemy slot | Actual held item | Action-side drop |
+| --- | --- | --- |
+| 142 · Evil Bishop | Fairy Tear (7), unequipped | Once bit 17. The item is consumable. |
+| 128 · Odd Eye | Counter Sword (68), equipped | Once bit 28. The item is rare and uses the existing special draw and Deals rules. |
+
+Victory leaves both bits clear and grants neither item. The standalone start still admits
+unknown drop custody. **Unknown:** Natural Battle40 victory and drop acquisition, native
+aftermath presentation and timing, continuous travel from earlier chapters and save
+inheritance. The formal selection remains Battle31.
+[Original drop predicates](../../../docs/research/chapters/final-confrontations-ending/battle40-outcomes-and-odd-eye-aftermath.md#two-conditional-inventory-transactions)
+
+### Reproduce the outcome candidate
+
+Use the [region-enabled pair](#reproduce-the-updated-pair-and-read-it-after-relocation)
+as `$pair`, the registered pinned source, canonical import, retail-v1 and full-text locale.
+Choose an empty destination under this checkout's ignored task directory. Budget about
+519 MB per candidate and 3 GiB overall with build, cache and a second working copy.
+
+```powershell
+. ./local/private-inputs.ps1
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle40_content --outcome "$pair/candidate" `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Battle40 preparation failed' }
+```
+
+The candidate has 237 files and occupies 518,362,437 bytes. The inherited 235 other
+members compare byte-for-byte. The world adds the after source, its two programs (17 and
+173 instructions) and Map54's outcome route. All other maps, existing programs, encounter
+inputs and presentation bindings compare equal. The catalog adds 18 lines and item name
+68. Retain the candidate and producer receipt for the next chapter.
+
+From `remake/`, select the relocated candidate, its own shared definitions and the
+predecessor standalone. Point `$artifacts` to the locked Release build.
+[Locked .NET workflow](../development-and-verification.md#locked-net-workflow)
+
+```powershell
+$env:SF2_PRIVATE_BATTLE40_OUTCOME = (Resolve-Path $candidate).Path
+$env:SF2_PRIVATE_BATTLE40_ROOT = (Resolve-Path "$pair/standalone").Path
+$env:SF2_PRIVATE_BATTLE40_OPENING_INPUTS = (Resolve-Path "$candidate/opening-inputs").Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$filter = 'FullyQualifiedName~Battle40OutcomeTests|FullyQualifiedName~OddEyeRosterUsesTheMap54FieldOrdersAndSourceEquipment'
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+    --artifacts-path $artifacts --filter $filter
+```
+
+The initial first-victory case tried to Stay on Peter's occupied tile east of Bowie.
+The repeat case expected an absent alias after fresh population allocation, which maps
+unused selectors to slot zero. The EGRESS start omitted Roft's F910 greeting latch and
+therefore set visit flag 258 on return. The cases above use the open northern tile, check
+the ordinary population's actual entities and supply the visited refuge.
 
 ## Odd Eye's beam
 
