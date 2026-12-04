@@ -24,12 +24,12 @@ internal static class ExplorationInteractionQuery
     internal static bool InReach(SessionSnapshot current, EntityRef target)
     {
         var world = current.Exploration!;
-        if (target == world.Player || !world.Entities.TryGetValue(target, out var entity) || !entity.Visible || entity.Follower is not null) return false;
+        if (target == world.Player || !world.Entities.TryGetValue(target, out var entity) || !entity.Visible || world.CurrentEntities.Contains(entity.Slot)) return false;
         var player = world.PlayerEntity;
         var offset = (player.Motion.Facing & 3) switch { 0 => (384, 0), 1 => (0, -384), 2 => (-384, 0), _ => (0, 384) };
         int x = player.Motion.X, y = player.Motion.Y;
         // GetActivatedEntity skips any consecutive desk/counter blocks, then scans
-        // physical entities within one tile (strictly), excluding installed followers.
+        // physical entities within one tile (strictly), excluding slots in the current exploration list.
         for (int cell = 0; cell < 64; cell++)
         {
             x += offset.Item1; y += offset.Item2;

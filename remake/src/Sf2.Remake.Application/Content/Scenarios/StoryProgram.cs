@@ -67,6 +67,7 @@ public sealed record SaveMessageSpeed : StoryInstruction;
 public sealed record SetMessageSpeed(byte Speed) : StoryInstruction;
 public sealed record RestoreMessageSpeed : StoryInstruction;
 public sealed record SetCameraSpeed(ushort Speed) : StoryInstruction;
+public sealed record ClearCurrentEntities : StoryInstruction;
 public sealed record AddExplorationFollower(EntityRef Entity) : StoryInstruction;
 public sealed record SetEntityFacing(EntityRef Entity, byte Facing, bool RefreshSprite = false) : StoryInstruction;
 public sealed record RemoveEntityShadow(EntityRef Entity) : StoryInstruction;

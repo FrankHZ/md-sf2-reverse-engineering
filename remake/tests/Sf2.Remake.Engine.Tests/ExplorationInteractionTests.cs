@@ -44,7 +44,7 @@ public sealed class ExplorationInteractionTests
         var before = session.Current;
         var world = before.Exploration!;
         var npc = world.Entities[new("ferryman")];
-        world = world.WithEntity(npc with { Follower = new(world.PlayerEntity.Slot, 0, 0) });
+        world = world.WithFollower(npc with { Follower = new(world.PlayerEntity.Slot, 0, 0) });
         var followed = new SessionSnapshot(before.SessionId, before.Revision, before.ObservationSequence,
             new ActiveExploration(world), before.Story, before.StopReason);
         Assert.Null(ExplorationInteractionQuery.Query(followed, session.Definition));

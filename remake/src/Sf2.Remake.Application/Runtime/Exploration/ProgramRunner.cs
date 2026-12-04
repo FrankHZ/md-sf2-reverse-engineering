@@ -373,6 +373,8 @@ internal static class ProgramRunner
                         if ((story.RemovedPartyMember is not null) == branch.WhenPresent)
                             story = story.Copy(branch.Target);
                         break;
+                    case ClearCurrentEntities:
+                        active = new ActiveExploration(current.Exploration!.WithoutCurrentEntities()); break;
                     case AddExplorationFollower added:
                         var followerWorld = current.Exploration!;
                         int lastSlot = followerWorld.CurrentEntities.LastOrDefault();

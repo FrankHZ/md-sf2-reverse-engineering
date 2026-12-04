@@ -162,7 +162,7 @@ def action_stream(self, symbol: str) -> list[dict[str, Any]]:
         path = "disasm/data/scripting/entity/eas_main.asm"
     self.sources.add(path)
     text = (self.upstream / path).read_text(encoding="utf-8")
-    if symbol == "eas_EvilGizmoCircle" or symbol.startswith(
+    if symbol in ("eas_EvilGizmoCircle", "eas_RotateRight") or symbol.startswith(
         ("eas_ClockwiseMove", "eas_CounterClockwiseMove")
     ):
         result = cyclic_entry_actions(self, text, symbol, path)

@@ -318,6 +318,8 @@ public sealed class ExplorationState
         AllEntities, Party, SpriteSize, Aliases, RoofState, Population, Quake, TravelMode, CurrentEntities,
         GraphicBindings.Where(pair => pair.Key != slot).Append(new(slot, new(resource, source))).ToDictionary(), PopulationSource);
     internal ExplorationState WithTravelMode(FieldTravelMode mode) => new(Definition, Layout, Player, AllEntities, Party, SpriteSize, Aliases, RoofState, Population, Quake, mode, CurrentEntities, GraphicBindings, PopulationSource);
+    internal ExplorationState WithoutCurrentEntities() => new(Definition, Layout, Player, AllEntities, Party,
+        SpriteSize, Aliases, RoofState, Population, Quake, TravelMode, [], GraphicBindings, PopulationSource);
     internal ExplorationState WithFollower(ExplorationEntity entity) => new(Definition, Layout, Player,
         AllEntities.Select(row => row.Slot == entity.Slot ? entity : row), Party, SpriteSize, Aliases, RoofState,
         Population, Quake, TravelMode, CurrentEntities.Contains(entity.Slot) ? CurrentEntities : CurrentEntities.Append(entity.Slot).ToArray(), GraphicBindings, PopulationSource);

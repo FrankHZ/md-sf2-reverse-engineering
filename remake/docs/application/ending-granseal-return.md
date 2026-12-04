@@ -9,8 +9,9 @@ the tower. After the two-year narration the party returns to ordinary Granseal a
 
 From separate ordinary town starts, Bowie can talk to residents, meet the west guard
 and accept or decline Astral's invitation. The invited party enters Castle2F at
-(26,30) Up. The royal council is the next scene.
-[Granseal residents and the castle invitation](#granseal-residents-and-the-castle-invitation)
+(26,30) Up. From that local arrival the council candidate plays the audience,
+returns control in the same room and selects a different population on a later visit.
+[Castle invitation](#granseal-residents-and-the-castle-invitation) · [Royal council](#the-royal-council)
 
 ## What the player sees
 
@@ -104,15 +105,47 @@ Ordinary transfer places Bowie on Castle2F, Map19 (26,30) facing up. The
 F543 initializer uses the 20 source declarations and the campaign's live party
 appearance mappings. In the observed party May was joined and visible. Sheela and
 Chaz were absent and hidden, with their entity aliases preserved. The Rohde
-helper installs NPC sprite 170. The call to `cs_62D0E` stops at instruction zero
+helper installs NPC sprite 170. In the retained invitation package `cs_62D0E` stops at instruction zero
 with F981 set and F982 clear. The party keeps its joined and active lists, carried
 items, gold, depot, deals and Map56 refuge.
 
-The council body, its subsequent F982 and exploration-list writes, the clear-F981
-and held-F982 music/fade paths, and castle interactions and exits are future work.
-The F982 setup has no mounted body. Native presentation, cold-save continuation,
-the bedroom, kiss, credits, completion storage and bonus encounter remain **Unknown**
-in this candidate. [Royal council source](../../../docs/research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md)
+## The royal council
+
+**Confirmed:** With F543/F981 held and F982 clear, a local Castle2F start at
+(26,30) Up plays the audience with the 20 F543 declarations. The camera follows
+Astral. At (29,23) his route triggers the roof service. The active roof retains the
+original 38×23 words at (2,32) and that rectangle is clear in the working layout.
+The camera settles at (24,5) before Astral introduces Bowie to the king.
+[Source sequence](../../../docs/research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md) · [Managed sessions](../../tests/Sf2.Remake.Engine.Tests/GransealCouncilTests.cs)
+
+With May present, all 43 text requests from 3967 through 4009 resolve in zh-CN
+with their scene speakers and party names. With F8 clear, Slade's 3985 leads
+directly to Higins at 3987. With F8 held, May speaks 3986 before the same
+continuation. As Sarah leaves, Chester turns left, up, right, down and left again
+under the source action's backward branch. His next script replaces the rotation.
+Sarah's physical slot is hidden and her alias removed by 3993. Kazin answers
+Chester at 3994 and 3996. By Chester's 3997 Kazin's slot is
+hidden and his alias is gone too.
+
+After Astral's final line, the initializer sets F982 and then clears the temporary
+list of exploration slots. Bowie still stands at (29,10) Up in the same F543
+population, facing Astral at (29,9). Ordinary Talk now dispatches Astral's F982
+callback and plays 4009. A south step takes Bowie to (29,11). The roof, surviving
+aliases and physical slots persist. The party keeps its joined and active lists,
+actor records including HP, MP and equipment, gold, depot/deals and Map56 refuge.
+A separate authored session exercises the slot rule with a live follow action
+and with a replacement motion. Hint and Interact agree in both states.
+[Slot-list behavior](../../tests/Sf2.Remake.Engine.Tests/FieldCurrentEntitiesTests.cs)
+
+A fresh visit with F982 and F981 held selects 18 declarations, with Sarah and
+Kazin absent from the rebuilt cast. That initializer requests Town music and
+fades in from black to walking control. A separate clear-F981/clear-F982 start
+uses the 20 declarations and also takes its music/fade return. Both setups
+publish the source entity events (16 and 19 rows including defaults), returning
+zone, search descriptions and item tables. All seven exits, including the
+southern town exit and the Map20 stairs, remain explicit frontiers for these
+two setups. The chamber, kiss, credits, cold continuation and native presentation
+remain **Unknown** here.
 
 ## Reproduce with the paired private world
 
@@ -172,7 +205,7 @@ foreach ($filter in 'FullyQualifiedName~PartyRecoveryContextTests',
 Use the retained sealing candidate above as `$base`, including its paired
 `opening-inputs`, and choose a fresh worktree-local `$scratch`. The producer
 reads the same registered sources, copies the package once and uses a 16 MiB
-growth limit. The resulting 252 files total 597,137,649 bytes (34,034 bytes
+growth limit. The retained #2738 package's 252 files total 597,137,649 bytes (34,034 bytes
 growth). Only the world and paired catalog change. The world replaces 16
 callback bodies, adds 15 programs and mounts one Map19 setup. The catalog adds
 3910–3941 and 4033–4034 and reuses the existing names and media.
@@ -202,5 +235,46 @@ foreach ($filter in 'FullyQualifiedName~GransealEpilogueTests',
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter $filter
     if ($LASTEXITCODE) { throw "Epilogue session failure in $filter" }
+}
+```
+
+### Reproduce the royal council
+
+Use the accepted invitation candidate as `$base`, with its own `opening-inputs`.
+Use the same registered source, library, canonical import, source text and names
+as above. Choose a fresh worktree-local `$scratch` and run from the repository root.
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_ending_content --council --base $base --upstream $pinnedSource `
+    --canonical $canonical --library $library --corpus "$fullText/source.jsonl" `
+    --names "$fullText/names.zh-CN.jsonl" --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Council preparation failed' }
+```
+
+From the retained invitation package, the resulting 252 files total 597,220,643
+bytes. The world and paired catalog change. The other 250 files compare byte for
+byte. The world adds 38 programs and replaces the council entry and three
+initializer continuations. The catalog adds 77 translations and reuses its
+existing names. The candidate carries all 43 encounters and earlier setup bodies.
+
+Use the locked Release build and task-local SDK paths described above. From
+`remake/` run the council and adjacent town readers in separate serial 2 GiB
+jobs. The town case uses the same council candidate.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_GRANSEAL_COUNCIL_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_GRANSEAL_EPILOGUE_WORLD = $env:SF2_PRIVATE_GRANSEAL_COUNCIL_WORLD
+foreach ($filter in 'FullyQualifiedName~GransealCouncilTests',
+                    'FullyQualifiedName~DecliningOrCancellingAstralPreservesTheInvitationAndTownControl',
+                    'FullyQualifiedName~FieldCurrentEntitiesTests') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Session failure in $filter" }
 }
 ```
