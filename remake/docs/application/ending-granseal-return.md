@@ -7,6 +7,11 @@ the tower. After the two-year narration the party returns to ordinary Granseal a
 [Session cases](../../tests/Sf2.Remake.Engine.Tests/EndingReturnTests.cs) ·
 [Zeon victory and the F543 admission](battle43-zeon.md#zeons-aftermath-and-ending-admission)
 
+From separate ordinary town starts, Bowie can talk to residents, meet the west guard
+and accept or decline Astral's invitation. The invited party enters Castle2F at
+(26,30) Up. The royal council is the next scene.
+[Granseal residents and the castle invitation](#granseal-residents-and-the-castle-invitation)
+
 ## What the player sees
 
 The eleven Map59 declarations include Peter, Lemon, Elis, Astral and Galam. Galam's
@@ -70,16 +75,44 @@ same candidate. The recovery-policy cases reject an arbitrary current AGI, a
 changed base AGI and a refresh applied to an ineligible ally.
 [Stat refresh](../../src/Sf2.Remake.Domain/Battles/State/BattleStartInput.cs)
 
-## Granseal events and next boundary
+## Granseal residents and the castle invitation
 
-The selected F543 setup carries 27 ordered event declarations. Five external
-warps retain source-indexed frontiers (castle, west exit and three tunnel markers).
-Four CURRENT warps retain their source destinations. Each of the fifteen resident
-routes and the X2 zone has its own named frontier. The entity and zone defaults
-return. The 17 search descriptions and chest/other-item tables compile from the
-F543 source. Resident interactions, X2, castle and bedroom, kiss, credits,
-completion storage and the bonus encounter remain beyond this return.
-[Granseal epilogue evidence](../../../docs/research/chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md)
+**Confirmed:** In the epilogue candidate, all fifteen F543 resident rows and the X2
+zone call their source programs. The 27 event declarations retain their order, including
+the returning defaults, four CURRENT warps and five external frontiers (Y1 castle,
+west exit and three tunnel markers). The setup carries its 17 search descriptions and
+chest/other-item tables. In ordinary Talk the woman at (4,10), worker at (10,23)
+and centaur at (45,18) address Bowie through their own entity callbacks. Their lines
+resolve the leader, Lemon and Chester respectively in zh-CN. Bowie can walk away.
+[Granseal epilogue evidence](../../../docs/research/chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md) ·
+[Managed sessions](../../tests/Sf2.Remake.Engine.Tests/GransealEpilogueTests.cs)
+
+Talking to Woman 135 plays 3915–3918. Bowie ends at (25,28) facing up. Man 136
+walks to (25,27) and faces right, and the woman faces left. She jumps twice.
+Bowie then faces the man and can hear his separate 3930–3931 conversation.
+A west step from (3,25) onto X2 brings Guard 137 to (1,25) facing Bowie.
+After 3912–3914 Bowie can step east. Both interactions preserve the story flags.
+
+Astral asks the player to visit the king in 3932–3933. No answers with 4034
+and returns walking control. Cancel also preserves an already held F981 and F89.
+Yes answers with 4033, sets F981 and starts the escort. Astral steps down.
+Bowie, Kazin, Sarah, Jaha and Chester gather in order at (42,10). Bowie, Kazin
+and Sarah follow Astral, Jaha follows Kazin, and Chester follows Sarah.
+Astral passes (41,14) and (35,17), reaching (29,1) before the queued warp.
+
+Ordinary transfer places Bowie on Castle2F, Map19 (26,30) facing up. The
+F543 initializer uses the 20 source declarations and the campaign's live party
+appearance mappings. In the observed party May was joined and visible. Sheela and
+Chaz were absent and hidden, with their entity aliases preserved. The Rohde
+helper installs NPC sprite 170. The call to `cs_62D0E` stops at instruction zero
+with F981 set and F982 clear. The party keeps its joined and active lists, carried
+items, gold, depot, deals and Map56 refuge.
+
+The council body, its subsequent F982 and exploration-list writes, the clear-F981
+and held-F982 music/fade paths, and castle interactions and exits are future work.
+The F982 setup has no mounted body. Native presentation, cold-save continuation,
+the bedroom, kiss, credits, completion storage and bonus encounter remain **Unknown**
+in this candidate. [Royal council source](../../../docs/research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md)
 
 ## Reproduce with the paired private world
 
@@ -103,7 +136,7 @@ uv run --locked python -m sf2tool.remake_ending_content --base $base --upstream 
 if ($LASTEXITCODE) { throw 'Ending candidate preparation failed' }
 ```
 
-The final 252 files total 597,103,615 bytes, up 16,301,472. Of the 251 inherited
+The sealing candidate's 252 files total 597,103,615 bytes, up 16,301,472. Of the 251 inherited
 relative paths, 249 compare byte for byte. Only `world.json` and `world.zh-CN.json`
 change. The sole added member is `audio-0e-cf/command-0e-timer-cf.wav`, identical
 to the registered file. The world replaces the ending frontier with 1,456
@@ -131,5 +164,43 @@ foreach ($filter in 'FullyQualifiedName~PartyRecoveryContextTests',
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter $filter
     if ($LASTEXITCODE) { throw "Private session failure in $filter" }
+}
+```
+
+### Reproduce the castle invitation
+
+Use the retained sealing candidate above as `$base`, including its paired
+`opening-inputs`, and choose a fresh worktree-local `$scratch`. The producer
+reads the same registered sources, copies the package once and uses a 16 MiB
+growth limit. The resulting 252 files total 597,137,649 bytes (34,034 bytes
+growth). Only the world and paired catalog change. The world replaces 16
+callback bodies, adds 15 programs and mounts one Map19 setup. The catalog adds
+3910–3941 and 4033–4034 and reuses the existing names and media.
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_ending_content --epilogue --base $base --upstream $pinnedSource `
+    --canonical $canonical --library $library --corpus "$fullText/source.jsonl" `
+    --names "$fullText/names.zh-CN.jsonl" --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Epilogue preparation failed' }
+```
+
+From `remake/` with the locked Release Engine.Tests build, run the local
+epilogue and its adjacent F609/F506/F543 town-selection case in separate
+serial 2 GiB jobs. Each case uses ordinary map setup and the paired reader.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_GRANSEAL_EPILOGUE_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_ENDING_WORLD = $env:SF2_PRIVATE_GRANSEAL_EPILOGUE_WORLD
+foreach ($filter in 'FullyQualifiedName~GransealEpilogueTests',
+                    'FullyQualifiedName~EndingSetupWinsOverBothEarlierGransealPopulations') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Epilogue session failure in $filter" }
 }
 ```

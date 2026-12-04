@@ -1,4 +1,4 @@
-"""Mount the Zeon sealing scene and its ordinary Granseal return in the paired world."""
+"""Mount the Zeon ending or extend its Granseal return through the castle invitation."""
 
 import argparse
 import json
@@ -26,8 +26,10 @@ from sf2tool.remake_localization import _require
 from sf2tool.remake_private_package import include_sources, mount_prepared_audio, relative_file
 from sf2tool.remake_promotion_appearances import read_json
 
+TOWN_CALLBACKS = (*(f"Map3_21F_EntityEvent{i}" for i in range(15)), "Map3_21F_ZoneEvent0")
 
-def prepare(args):
+
+def ending_inputs(args):
     base = args.base.resolve(strict=True)
     output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
                           args.canonical.resolve().parent, args.corpus.resolve().parent,
@@ -37,7 +39,12 @@ def prepare(args):
                romSha256=ACCEPTED_ROM_SHA256)
     _require(all(package["provenance"][k] == v for k, v in pin.items())
              and package["encounters"][-1]["placement"] == "inputs/battle43/placement.json",
-             "expected the pinned Zeon aftermath world")
+             "expected the pinned Battle43 world")
+    return base, output, package, pin
+
+
+def prepare(args):
+    base, output, package, pin = ending_inputs(args)
     world = package["world"]
     (town,) = [m for m in world["maps"] if m["id"] == "map-3"]
     (gate,) = [m for m in world["maps"] if m["id"] == "map-59"]
@@ -62,7 +69,7 @@ def prepare(args):
     # Each later conversation and the X2 zone keep their source callback. The two defaults
     # are real rts bodies. External warps remain bounded at their source table rows.
     later = set()
-    for symbol in [*(f"Map3_21F_EntityEvent{i}" for i in range(15)), "Map3_21F_ZoneEvent0"]:
+    for symbol in TOWN_CALLBACKS:
         source = "disasm/" + compiler.raw[symbol]["path"]
         compiler.frontier(symbol, f"{source}:{symbol}")
         later.add(compiler.programs[symbol]["id"])
@@ -94,8 +101,65 @@ def prepare(args):
                            growth_budget=24 * 1024**2) | {"battle": 43, "map": 3}
 
 
+def prepare_epilogue(args):
+    base, output, package, pin = ending_inputs(args)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    world = package["world"]
+    (town,) = [m for m in world["maps"] if m["id"] == "map-3"]
+    (ordinary,) = [s for s in town["setups"] if s["id"] == "ms-map3-flag543"]
+    (castle,) = [m for m in world["maps"] if m["id"] == "map-19"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[3, 19], eventMaps=[], populationMaps=[19], searchMaps=[19])
+    compiler = OriginalPrograms(canonical, args.upstream, selection["controlledEntitySpeed"],
+                                selection["maps"], tuple(selection["promotionClasses"]))
+    folder = "disasm/data/maps/entries/map03/mapsetups/"
+    for name in ("s2_entityevents_543.asm", "s3_zoneevents_543.asm", "scripts_2.asm"):
+        compiler.register_file(folder + name)
+    programs = {p["id"]: p for p in world["programs"]}
+    # Replace only the callback bodies. The retained event table owns order and warp scope.
+    for symbol in TOWN_CALLBACKS:
+        compiler.compile(symbol)
+        body = compiler.programs[symbol]
+        prior = programs[body["id"]]
+        _require(prior["instructions"] == [compiler.native(symbol, body["source"])],
+                 "expected the Granseal callback frontier: " + symbol)
+        prior.update(body)
+
+    scene = "disasm/data/maps/entries/map19/mapsetups/s6_initfunction_543.asm"
+    compiler.register_file(scene)
+    compiler.frontier("cs_62D0E", scene + ":cs_62D0E")
+    init = compiler.compile("ms_map19_flag543_InitFunction")
+    (source,) = compile_maps(compiler, canonical, selection, {}, only_maps=[19],
+                             selected_setups={19: "ms_map19_flag543"})
+    setup_id = "ms-map19-flag543"
+    _require(all(source[k] == castle[k] for k in ("layout", "areas", "setup", "entryFlags"))
+             and {"flag": 543, "setup": setup_id} in castle["setup"]["variants"]
+             and all(s["id"] != setup_id for s in castle["setups"]),
+             "expected the unmounted F543 castle on the shared layout")
+    arrival = dict(id=setup_id, entities=source["entities"], population=castle["population"],
+                   search=source["search"], input=source["input"], events=[],
+                   onLoad=dict(program=compiler.programs[init]["id"], instruction=0))
+    castle["setups"].append(arrival)
+    # The post-council list store and the other music/fade branches retain their native
+    # instructions. Include their target programs even past those explicit boundaries.
+    tails = [compiler.programs[s] for s in ("byte_62CCE", "byte_62CF2", "byte_62CFC")]
+    later = {p["id"] for p in tails} | {"cs-62d0e", arrival["input"]["program"]}
+    later.update(e["program"]["program"] for e in ordinary["events"]
+                 if e["kind"] == "warp-frontier")
+    added = include_approach_programs(compiler, world, [ordinary, arrival, *tails], later)
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     [*range(3910, 3942), 4033, 4034],
+                                     {("name.ally", i) for i in (0, 2, 28)}))
+    return write_candidate(output, package, catalog, added, copy_candidate(base, output)) | {
+        "battle": 43, "map": 19,
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--epilogue", action="store_true", help="extend the retained ending world")
     for name in ("base", "upstream", "library", "canonical", "corpus", "names", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    print(json.dumps(prepare(parser.parse_args()), indent=2))
+    args = parser.parse_args()
+    print(json.dumps((prepare_epilogue if args.epilogue else prepare)(args), indent=2))
