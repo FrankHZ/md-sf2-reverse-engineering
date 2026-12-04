@@ -5,7 +5,7 @@ using Sf2.Remake.Domain.Gameplay.Sf2;
 
 namespace Sf2.Remake.Application.Runtime.Battles;
 
-public enum BattleScenePhase { Initialize, ActionMessage, SpellCost, ActionAnimation, TargetExit, TargetEnter, Reaction, ResultMessage, MakeIdle, SpellStop, DeathMessage, ActorExit, ActorEnter, Reward, RewardMessage, GrowthMessage, GoldMessage, End, FieldSpin, FieldExit, FieldSettle, SleepMessage, SleepTurnMessage, PoisonDamageMessage, PoisonExhaustedMessage, PoisonFinalize, ItemDroppedMessage, ItemReceivedMessage, SilencedCastMessage, SilenceMessage, SilenceTurnMessage, PoisonMessage, StunMessage, StunTurnMessage, SlowExpiredMessage, BoostExpiredMessage, SupportDefenseMessage, AttackExpiredMessage, EquipmentWearMessage, CureStunMessage, PhysicalInactionMessage, CureCurseMessage, MuddleTurnMessage, EquipmentRecoveryMessage, MuddleMessage }
+public enum BattleScenePhase { Initialize, ActionMessage, SpellCost, ActionAnimation, TargetExit, TargetEnter, Reaction, ResultMessage, MakeIdle, SpellStop, DeathMessage, ActorExit, ActorEnter, Reward, RewardMessage, GrowthMessage, GoldMessage, End, FieldSpin, FieldExit, FieldSettle, SleepMessage, SleepTurnMessage, PoisonDamageMessage, PoisonExhaustedMessage, PoisonFinalize, ItemDroppedMessage, ItemReceivedMessage, SilencedCastMessage, SilenceMessage, SilenceTurnMessage, PoisonMessage, StunMessage, StunTurnMessage, SlowExpiredMessage, BoostExpiredMessage, SupportDefenseMessage, AttackExpiredMessage, EquipmentWearMessage, CureStunMessage, PhysicalInactionMessage, CureCurseMessage, MuddleTurnMessage, EquipmentRecoveryMessage, MuddleMessage, SlowAgilityMessage }
 public sealed record BattleSceneOffset(short X, short Y);
 public enum BattleGrowthNoticeKind { Level, MaxHp, MaxMp, Attack, Defense, Agility, Spell }
 public sealed record BattleGrowthNotice(BattleGrowthNoticeKind Kind, int Amount, SpellRef? Spell = null);
@@ -125,7 +125,8 @@ public sealed class BattleSceneState
     private ActorRef OffensiveDisplayed => HasReaction && Phase is BattleScenePhase.TargetEnter or
         BattleScenePhase.Reaction or BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage or
         BattleScenePhase.SleepMessage or BattleScenePhase.StunMessage or BattleScenePhase.PoisonMessage or
-        BattleScenePhase.SilenceMessage or BattleScenePhase.MuddleMessage ? Reaction.Target : Action.Actor;
+        BattleScenePhase.SilenceMessage or BattleScenePhase.MuddleMessage or BattleScenePhase.SlowAgilityMessage or
+        BattleScenePhase.SupportDefenseMessage ? Reaction.Target : Action.Actor;
     private ActorRef? BurstDisplayed => Phase switch
     {
         BattleScenePhase.Initialize or BattleScenePhase.ActionMessage or BattleScenePhase.ActionAnimation => Actor,
@@ -169,7 +170,7 @@ public sealed class BattleSceneState
         Phase == BattleScenePhase.ResultMessage && ReactionKind == "Damage" && !Critical && !IsCutoff &&
         ActionKind is "physical-first" or "physical-second" or "physical-counter";
     public bool RequiresAcknowledgement => Phase is BattleScenePhase.SilencedCastMessage or BattleScenePhase.PhysicalInactionMessage or
-        BattleScenePhase.ActionMessage or BattleScenePhase.ResultMessage or BattleScenePhase.CureStunMessage or BattleScenePhase.CureCurseMessage or BattleScenePhase.SupportDefenseMessage or BattleScenePhase.DeathMessage
+        BattleScenePhase.ActionMessage or BattleScenePhase.ResultMessage or BattleScenePhase.CureStunMessage or BattleScenePhase.CureCurseMessage or BattleScenePhase.SlowAgilityMessage or BattleScenePhase.SupportDefenseMessage or BattleScenePhase.DeathMessage
         or BattleScenePhase.RewardMessage or BattleScenePhase.GrowthMessage or BattleScenePhase.GoldMessage
         or BattleScenePhase.ItemDroppedMessage or BattleScenePhase.ItemReceivedMessage or BattleScenePhase.EquipmentWearMessage;
     public PresentationCueKind CompletionKind => Phase switch
@@ -372,11 +373,20 @@ internal static class BattleSceneContinuation
                 if (scene.SequencesRecoveryTargets && index + 1 < scene.CurrentReactions.Count)
                 { index++; next = BattleScenePhase.TargetExit; break; }
                 if (scene.RecoveryEffect is not null) { next = BattleScenePhase.MakeIdle; break; }
+                if (scene.Reaction.InflictedSlow is not null) { next = BattleScenePhase.SlowAgilityMessage; break; }
                 if (scene.Reaction.InflictedMuddle is not null) { next = BattleScenePhase.MuddleMessage; break; }
                 if (scene.Reaction.InflictedStun is not null) { next = BattleScenePhase.StunMessage; break; }
                 if (scene.Reaction.InflictedSleep is not null) { next = BattleScenePhase.SleepMessage; break; }
                 if (scene.Reaction.InflictedPoison is not null) { next = BattleScenePhase.PoisonMessage; break; }
                 if (scene.Reaction.InflictedSilence is not null) { next = BattleScenePhase.SilenceMessage; break; }
+                goto case BattleScenePhase.SleepMessage;
+            case BattleScenePhase.SlowAgilityMessage:
+                next = BattleScenePhase.SupportDefenseMessage;
+                break;
+            case BattleScenePhase.SupportDefenseMessage when scene.Reaction.InflictedSlow is not null:
+                ushort slowBefore = battle.GetActor(scene.Target!.Value).Status;
+                battle = scene.Action.ApplySlow(battle, scene.Reaction);
+                observations.Add(new(++sequence, revision, "slow-inflicted", scene.Target, slowBefore, battle.GetActor(scene.Target.Value).Status));
                 goto case BattleScenePhase.SleepMessage;
             case BattleScenePhase.MuddleMessage:
                 ushort muddleBefore = battle.GetActor(scene.Target!.Value).Status;

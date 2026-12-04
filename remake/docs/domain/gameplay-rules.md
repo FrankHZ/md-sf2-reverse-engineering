@@ -309,6 +309,44 @@ if ($LASTEXITCODE) { throw 'Locked restore failed' }
     --artifacts-path $artifacts --filter 'FullyQualifiedName~PhysicalMuddleTests'
 ```
 
+## Physical SLOW
+
+**Confirmed** from pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`.
+In `disasm/data/stats/enemies/enemydefs.asm`, Arch Demon (55) and Zeon Guard (38)
+share the SLOW critical and 1/16 counter. Their double chances are 1/32 and 1/16,
+respectively. The SLOW row in `data/stats/allies/classes/criticalhitdefs.asm` gives a
+1/4 chance and zero damage bonus. In `code/gameflow/battle/battleactions/`,
+`determinecriticalhit.asm` selects the ailment and `attack.asm` skips it on dodge
+or lethal damage. On a surviving hit, `inflictailment.asm:inflictAilment_Slow`
+calls `castspell.asm:battlesceneScript_DisplaySlowMessages`. It displays agility
+loss first, then defense loss, each equal to three eighths of its base operand
+rounded down. The agility operand includes the extra-action bit. The helper
+then ORs the original target status with `0x0C00` and queues its reaction.
+The ordinary critical draw also decides reapplication. Zeon Guard's actual
+Battle43 turn uses the line-attack handler. [Guard action](../../../docs/research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md)
+
+**Confirmed** in an authored remake encounter using the two Content-bound profiles.
+After Stay, the Arch Demon profile hits a target with maximum spell status resistance
+for 5 damage. The target keeps its prior status and attributes through the agility
+and defense notices. Acknowledging the defense notice refreshes both attributes and
+preserves the unrelated silence bit, including on reapplication. The physical
+damage estimate and turn-order calculation consume the refreshed values. Three
+target turns take the SLOW field through `0x0800`, `0x0400` and expiry. The target
+recovers its original agility and defense. Second strikes and counters use the same
+rule. A counter against a target with packed base agility 228 reports a loss of 85.
+Both scene layouts use the existing localized messages and acknowledgements.
+[Engine cases](../../tests/Sf2.Remake.Engine.Tests/PhysicalSlowTests.cs)
+
+From `remake/`, use the [locked SDK setup](../development-and-verification.md#locked-net-workflow)
+and select a task-local artifacts directory.
+
+```powershell
+& $env:DOTNET_BIN restore tests/Sf2.Remake.Engine.Tests --locked-mode --artifacts-path $artifacts
+if ($LASTEXITCODE) { throw 'Locked restore failed' }
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-restore `
+    --artifacts-path $artifacts --filter 'FullyQualifiedName~PhysicalSlowTests'
+```
+
 ## Finite early enemy spell decisions
 
 **Implemented bounded capability, Standard rigor:** activated source enemies can choose BLAZE1 and

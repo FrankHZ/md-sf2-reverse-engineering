@@ -5,7 +5,7 @@ namespace Sf2.Remake.Domain.Gameplay.Sf2;
 internal sealed record PhysicalRoll(string Purpose, ushort Range, uint Before, uint After, ushort Result);
 internal sealed record PhysicalStrike(bool Dodged, bool Critical, int DamageForRecoil, ushort Hp,
     uint Seed, IReadOnlyList<PhysicalRoll> Rolls, bool SleepInflicted = false, bool Ineffective = false, bool SilenceInflicted = false,
-    bool PoisonInflicted = false, bool StunInflicted = false, int? CutoffDamage = null, bool DrainsMp = false, bool MuddleInflicted = false)
+    bool PoisonInflicted = false, bool StunInflicted = false, int? CutoffDamage = null, bool DrainsMp = false, bool MuddleInflicted = false, bool SlowInflicted = false)
 {
     internal int Damage => Ineffective ? 0 : DamageForRecoil;
 }
@@ -35,11 +35,11 @@ internal static class PhysicalStrikeRules
         uint seed, ushort dodgeRange, ushort criticalRange, int criticalShift, bool counter = false,
         bool sleepCritical = false, bool sleepingDefender = false, bool ineffective = false,
         bool silenceCritical = false, bool poisonCritical = false, bool stunCritical = false, bool archerBonus = false, bool gisarme = false, bool immuneToDesoul = false, bool drainCritical = false, bool rockTarget = false,
-        bool muddleCritical = false)
+        bool muddleCritical = false, bool slowCritical = false)
     {
         var rolls = new List<PhysicalRoll>();
         bool dodged = !sleepingDefender && Roll(ref seed, rolls, "dodge", dodgeRange) == 0, critical = false;
-        bool sleep = false, silence = false, poison = false, stun = false, drain = false, muddle = false;
+        bool sleep = false, silence = false, poison = false, stun = false, drain = false, muddle = false, slow = false;
         int damage = 0;
         bool cutoff = false;
         int? cutoffDamage = null;
@@ -53,7 +53,8 @@ internal static class PhysicalStrikeRules
             stun = success && stunCritical;
             drain = success && drainCritical;
             muddle = success && muddleCritical;
-            critical = success && !sleep && !silence && !poison && !stun && !drain && !muddle;
+            slow = success && slowCritical;
+            critical = success && !sleep && !silence && !poison && !stun && !drain && !muddle && !slow;
             if (critical && criticalShift > 0) damage += damage >> criticalShift;
             cutoff = critical && gisarme && !immuneToDesoul;
             if (cutoff) critical = false;
@@ -75,6 +76,6 @@ internal static class PhysicalStrikeRules
         ushort remaining = ineffective ? hp : (ushort)Math.Max(0, hp - damage);
         return new(dodged, critical, damage, remaining, seed, rolls.AsReadOnly(), sleep && remaining > 0,
             !dodged && ineffective, silence && remaining > 0, poison && remaining > 0, stun && remaining > 0,
-            cutoffDamage, drain && remaining > 0, muddle && remaining > 0);
+            cutoffDamage, drain && remaining > 0, muddle && remaining > 0, slow && remaining > 0);
     }
 }

@@ -625,7 +625,8 @@ internal sealed partial class BattleSceneView : Control
             return _session.Current.Battle.GetActor(state.Actor).IsAlly
                 ? LocalizedMessage("battle.scene.mp-absorbed", ActorName(state.Actor), state.Amount)
                 : LocalizedMessage("battle.scene.mp-drained", ActorName(state.MpDrainTarget!.Value), state.Amount);
-        if (state.Phase == BattleScenePhase.EquipmentWearMessage) return SemanticMessage(state)!;
+        if (state.Phase is BattleScenePhase.EquipmentWearMessage or BattleScenePhase.SlowAgilityMessage or BattleScenePhase.SupportDefenseMessage)
+            return SemanticMessage(state)!;
         if (state.Phase == BattleScenePhase.MuddleMessage)
             return LocalizedMessage("battle.scene.muddle", ActorName(state.Target!.Value));
         if (state.Phase == BattleScenePhase.MuddleTurnMessage)
@@ -783,6 +784,7 @@ internal sealed partial class BattleSceneView : Control
                 LocalizedMessage("battle.scene.sleep", Target()),
             BattleScenePhase.ResultMessage when state.SupportSpell?.ChangesStats == true && state.ReactionKind == "Status" =>
                 LocalizedMessage(state.RaisesAttack ? "battle.scene.att-up" : state.FriendlySupport ? "battle.scene.agi-up" : "battle.scene.agi-down", Target(), state.SupportStatAmount),
+            BattleScenePhase.SlowAgilityMessage => LocalizedMessage("battle.scene.agi-down", Target(), state.SupportStatAmount),
             BattleScenePhase.SupportDefenseMessage =>
                 LocalizedMessage(state.FriendlySupport ? "battle.scene.def-up" : "battle.scene.def-down", Target(), state.SupportStatAmount),
             BattleScenePhase.SlowExpiredMessage => LocalizedMessage("battle.scene.slow-expired", Target()),

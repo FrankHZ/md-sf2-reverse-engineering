@@ -9,10 +9,10 @@ internal sealed record BattleReaction(ActorRef Actor, ActorRef Target, string Ac
     bool Critical = false, int Amount = 0, ushort? StatusWrite = null, ushort? InflictedSleep = null,
     BattleItemReceipt? Receipt = null, ushort? InflictedSilence = null, ushort? InflictedPoison = null, ushort? InflictedStun = null,
     ushort ClearedStatus = 0, bool SpecialAnimation = false, int? CutoffDamage = null, bool DeferredRemoval = false,
-    ushort? InflictedMuddle = null)
+    ushort? InflictedMuddle = null, ushort? InflictedSlow = null)
 {
     internal bool HasPhysicalAilment => InflictedSleep.HasValue || InflictedSilence.HasValue ||
-        InflictedPoison.HasValue || InflictedStun.HasValue || InflictedMuddle.HasValue;
+        InflictedPoison.HasValue || InflictedStun.HasValue || InflictedMuddle.HasValue || InflictedSlow.HasValue;
     internal ushort PlaybackHp => DeferredRemoval ? HpBefore : HpAfter;
 }
 internal sealed record BattleActionReward(ActorRef Actor, int Amount);
@@ -342,6 +342,10 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 Require(reaction.Kind == BattleReactionKind.Dodge ? critical is null :
                     critical is not null && critical.RandomRange == (reaction.SpecialAnimation ? 1 : profile.Critical.ChanceDenominator));
             }
+            bool slows = profile.Critical.InflictsSlow && reaction.Kind != BattleReactionKind.Dodge &&
+                reaction.HpAfter > 0 && impact.Any(e => e.Kind == "rng-critical" && e.RandomValue == 0);
+            Require(reaction.InflictedSlow == (slows ? (ushort)(status | BattleStatCounters.Slow) : null) &&
+                (!slows || !reaction.Critical));
             var recoilRolls = impact.Where(effect => effect.Kind == "rng-curse-recoil").ToArray();
             byte attackerMp = attacker.Mp, defenderMp = defender.Mp;
             var drainRolls = impact.Where(effect => effect.Kind == "rng-mp-absorb").ToArray();
@@ -682,6 +686,10 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
 
     internal EngineBattleState ApplySleep(EngineBattleState current, BattleReaction reaction) =>
         reaction.InflictedSleep is not { } status ? current : current.With(actors: current.Actors.Select(actor =>
+            actor.Actor == reaction.Target ? actor.With(status: status, refreshStats: true) : actor));
+
+    internal EngineBattleState ApplySlow(EngineBattleState current, BattleReaction reaction) =>
+        reaction.InflictedSlow is not { } status ? current : current.With(actors: current.Actors.Select(actor =>
             actor.Actor == reaction.Target ? actor.With(status: status, refreshStats: true) : actor));
 
     internal EngineBattleState ApplyMuddle(EngineBattleState current, BattleReaction reaction) =>
