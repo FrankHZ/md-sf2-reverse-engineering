@@ -41,6 +41,13 @@ reveal. The ordinary F443-clear repeat still reveals Map59 and restores walking.
 
 ## Standalone combat
 
+**Confirmed:** The pinned Zeon defeated program compiles to removal of source slot 128
+from the pending death batch and a script return. In an authored encounter a lethal
+attack keeps the zero-HP actor available to the after-program's Hide. A separate
+controlled victory reaches the same identity. The connected Battle43 after-program
+and Map59's F543 ending setup still await content admission.
+[Death-queue behavior and reproduction](../domain/defeated-death-queue.md)
+
 **Confirmed:** Bowie starts at (13,16) on Map59. He moves north and chooses Stay twice.
 At (13,14) Demon Master (slot 138) spends 12 MP on FREEZE 4 and reduces Bowie from 220
 to 159 HP. Horseman (131) then hits him for 7. After both action and result messages,

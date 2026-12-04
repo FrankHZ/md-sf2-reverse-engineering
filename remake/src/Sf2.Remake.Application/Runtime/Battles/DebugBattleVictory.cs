@@ -30,8 +30,10 @@ internal static class DebugBattleVictory
             // Required stage positions and character identities belong to encounter content.
             battle = BattleEndPositions.Apply(battle);
             var leader = battle.GetActor(battle.Definition.Outcome!.Leader);
+            var deaths = new BattleDeathBatch(Array.AsReadOnly(battle.Actors
+                .Where(actor => !actor.IsAlly && actor.Position is not null).Select(actor => actor.Actor).ToArray()));
             story = story.Copy(null, defeatedScene: new(battle, leader.Actor, leader.Position,
-                BattleDeathBatch.Empty, DebugVictory: true));
+                deaths, DebugVictory: true));
             current = ProgramRunner.Commit(current, new ActiveBattle(battle, null), story, observations, "debug-battle-victory");
             return BattleDefeatedProgram.Begin(definition, ProgramRunner.Result(current, observations), rules);
         }

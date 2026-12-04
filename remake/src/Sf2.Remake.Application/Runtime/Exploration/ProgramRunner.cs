@@ -182,6 +182,8 @@ internal static class ProgramRunner
                     case VehicleInstruction vehicle:
                         (active, story) = CaravanRuntime.Execute(definition, current, vehicle, cursor, story, token);
                         break;
+                    case RemovePendingDeath remove:
+                        story = story.Copy(story.Cursor, defeatedScene: BattleDefeatedProgram.RemoveDeath(story, remove.SourceSlot)); break;
                     case ConvertBattleActor convert:
                         current = BattleStoryOperations.Convert(current, convert, observations);
                         story = current.Story.Copy(Next(cursor)); active = current.Active; break;

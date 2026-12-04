@@ -20,7 +20,7 @@ internal static class BattleDefeatedProgram
     internal static void RequireStagingInstruction(StoryInstruction instruction)
     {
         if (instruction is not (EndProgram or ReturnProgram or JumpProgram or BranchFlag or
-            BranchEntityCoordinates or CallProgram or WriteFlag or SetTextCursor or ShowText or
+            BranchEntityCoordinates or CallProgram or WriteFlag or RemovePendingDeath or SetTextCursor or ShowText or
             SetDialogueSpeaker or OpenPortrait or ClosePortrait or WaitForTextInput or CloseText or
             ChooseYesNo or WaitProgramTicks or WaitForView or SetPlaneAutoscroll or SetPlanePosition or
             SetCameraSpeed or SetCameraTarget or SetCameraEntity or
@@ -30,6 +30,17 @@ internal static class BattleDefeatedProgram
             HideMapEntity or ApplyMapLayoutEvent or FlashEntityPosition or CopyMapLayout or
             SetEntityDestination or SetEntityPosition or StartEntityMotion or WaitForEntity or FollowEntity))
             throw new BattleRuleException("defeated-program-instruction", "program." + instruction.GetType().Name, true);
+    }
+
+    internal static DefeatedProgramState RemoveDeath(StoryState story, int slot)
+    {
+        if (story.Continuation != ProgramContinuation.DefeatedProgramFinished ||
+            story.DefeatedScene is not { CompletedWorld: null } pending)
+            throw new BattleRuleException("defeated-context", "program.removePendingDeath", true);
+        if (pending.Battle.Definition.LeaderCleanup is { } binding)
+            foreach (var (actor, sourceSlot) in binding.EnemySlots)
+                if (sourceSlot == slot) return pending with { Deaths = pending.Deaths.Remove(actor) };
+        throw new BattleRuleException("defeated-source-slot", "program.sourceSlot", true);
     }
 
     internal static SessionResult Begin(ScenarioDefinition definition, SessionResult result, SessionRules rules)
@@ -98,14 +109,15 @@ internal static class BattleDefeatedProgram
         var world = current.Exploration!;
         var battle = pending.Battle.With(mainSeed: world.Party.MainSeed, thinkingSeed: world.Party.ThinkingSeed);
         if (pending.DebugVictory)
-            battle = battle.With(actors: battle.Actors.Select(actor => actor.IsAlly ? actor : actor.With(clearPosition: true)));
+            battle = battle.With(actors: battle.Actors.Select(actor => pending.Deaths.Actors.Contains(actor.Actor)
+                ? actor.With(clearPosition: true) : actor));
         current = ProgramRunner.Commit(current, new ActiveBattle(battle, null),
             current.Story.Copy(null, continuation: ProgramContinuation.FieldInput,
                 defeatedScene: pending with { Battle = battle, CompletedWorld = world }), observations, "enemy-defeated-program-finished");
         if (pending.DebugVictory)
             return BattleOutcome.Begin(definition, ProgramRunner.Result(current, observations), rules);
         var committed = BattleActionCommitter.Publish(current, battle, pending.Actor, pending.Destination, [], observations,
-            rules, defeatedHookHandled: true, sceneEnded: true, deaths: pending.Deaths);
+            rules, defeatedHookHandled: true, sceneEnded: true, deaths: pending.Deaths.AppendSurvivors(battle));
         var result = BattleAdvancer.Advance(committed, observations, rules);
         return result.Failure is null ? BattleOutcome.Begin(definition, result, rules) : result;
     }

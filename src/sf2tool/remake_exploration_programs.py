@@ -619,6 +619,13 @@ class OriginalPrograms:
                 )
             elif op == "hide":
                 result.append({"op": "hide", "entity": self.entity(args[0]), "removeAliases": True})
+            elif (
+                op == "reviveAlly"
+                and len(args) == 1
+                and args[0].isdecimal()
+                and 128 <= (source_slot := int(args[0])) < 160
+            ):
+                result.append({"op": "remove-pending-death", "sourceSlot": source_slot})
             elif op == "hideText":
                 result.extend([{"op": "close-portrait"}, {"op": "close-text"}])
             elif op in ("startEntity", "stopEntity"):

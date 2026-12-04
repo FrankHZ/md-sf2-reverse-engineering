@@ -21,13 +21,16 @@ internal static class BattleActionCommitter
             battle = battle.With(actors: battle.Actors.Select(value =>
                 value.Actor == actor && value.Position is not null ? value.With(facing: 3) : value));
         bool hook = !defeatedHookHandled && BattleOutcomeSelection.DefeatedHook(rules.Outcome, battle);
+        var route = current.Story.EnteringBattle;
+        bool completed = route?.CompletedFlag is { } flag && current.Story.Flags.Contains(flag);
+        bool runProgram = hook && !completed && route?.Outcome is { DefeatedScene: true };
         deaths ??= BattleDeathBatch.Empty;
-        if (hook) deaths = deaths.AppendSurvivors(battle);
-        if (deaths.Actors.Count > 0 && (battle.DeathCredit is null ||
+        if (hook && !runProgram) deaths = deaths.AppendSurvivors(battle);
+        if (!runProgram && deaths.Actors.Count > 0 && (battle.DeathCredit is null ||
             battle.DeathCredit.Ally is { } first && !battle.GetActor(first).IsAlly))
             throw new BattleRuleException("death-first-ally-context", "battle.firstAlly", true);
         // Outcome must not run before the ordered removal is committed.
-        var outcome = deaths.Actors.Count == 0 ? BattleOutcomeSelection.Check(rules.Outcome, battle) : null;
+        var outcome = !runProgram && deaths.Actors.Count == 0 ? BattleOutcomeSelection.Check(rules.Outcome, battle) : null;
         long revision = checked(current.Revision + 1), sequence = current.ObservationSequence;
         var origin = current.Battle.GetActor(actor).Position;
         if (!defeatedHookHandled && !sceneEnded && origin != destination)
@@ -36,13 +39,11 @@ internal static class BattleActionCommitter
             observations.Add(new(++sequence, revision, effect.Kind, effect.Actor, effect.Before, effect.After,
                 RandomRange: effect.RandomRange, RandomValue: effect.RandomValue, Target: effect.Target));
         if (hook)
-            observations.Add(new(++sequence, revision, current.Story.EnteringBattle?.CompletedFlag is { } completed &&
-                current.Story.Flags.Contains(completed) ? "enemy-defeated-program-skipped" : current.Story.EnteringBattle?.Outcome is { DefeatedScene: true }
+            observations.Add(new(++sequence, revision, completed ? "enemy-defeated-program-skipped" : runProgram
                     ? "enemy-defeated-program-pending" : "enemy-defeated-program-none"));
         foreach (var effect in effects.Where(effect => effect.Kind is "death-cleanup" or "kills" or "defeats"))
             observations.Add(new(++sequence, revision, effect.Kind, effect.Actor, effect.Before, effect.After));
-        if (hook && current.Story.EnteringBattle?.Outcome is { DefeatedScene: true } &&
-            !(current.Story.EnteringBattle.CompletedFlag is { } seen && current.Story.Flags.Contains(seen)))
+        if (runProgram)
         {
             var pending = new DefeatedProgramState(battle, actor, destination, deaths);
             return new(current.SessionId, revision, sequence, new ActiveBattle(battle, null),

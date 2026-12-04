@@ -719,6 +719,8 @@ internal static class ExplorationContentReader
                 Object(row, opcode, "op", "entity", "position", "facing");
                 return new SetEntityPosition(new(Id(row, "entity")), Position(row.GetProperty("position")), (byte)Number(row, "facing", 0, 7));
             case "hide": Object(row, opcode, "op", "entity", "removeAliases"); return new HideMapEntity(new(Id(row, "entity")), Boolean(row, "removeAliases"));
+            case "remove-pending-death":
+                Object(row, opcode, "op", "sourceSlot"); return new RemovePendingDeath(Number(row, "sourceSlot", 128, 159));
             case "move-off-map": Object(row, opcode, "op", "entity"); return new MoveEntityOffMap(new(Id(row, "entity")));
             case "speaker": Object(row, opcode, "op", "entity"); return new SetDialogueSpeaker(row.GetProperty("entity").ValueKind == JsonValueKind.Null ? null : new EntityRef(Id(row, "entity")));
             case "camera-target": Object(row, opcode, "op", "position"); return new SetCameraTarget(Position(row.GetProperty("position")));
