@@ -235,7 +235,8 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
                 stunCritical: profile.Critical.InflictsStun, archerBonus: archerBonus,
                 gisarme: BattleEquipment.EquippedWeaponItem(attacker) == 109,
                 immuneToDesoul: (defender.Definition.Resistance >> 14 & 3) == 3, drainCritical: profile.Critical.DrainsMp,
-                rockTarget: BurstRock.IsRock(defender), muddleCritical: profile.Critical.InflictsMuddle);
+                rockTarget: BurstRock.IsRock(defender), muddleCritical: profile.Critical.InflictsMuddle,
+                slowCritical: profile.Critical.InflictsSlow);
             ushort? muddle = strike.MuddleInflicted ? (ushort)(status | MuddleRules.Mask) : null;
             if (muddle is { } word && !MuddleRules.CanTurn(current, defender, word))
                 throw new BattleRuleException("muddle-target-turn", "actors.control", true);
@@ -245,6 +246,7 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
                 hp, strike.Hp, defender.Mp, defender.Mp, strike.Critical && !strike.Ineffective, strike.Damage,
                 strike.Dodged || strike.Ineffective ? null : status,
                 strike.SleepInflicted ? (ushort)(status | 0xC0) : null,
+                InflictedSlow: strike.SlowInflicted ? (ushort)(status | BattleStatCounters.Slow) : null,
                 InflictedMuddle: muddle,
                 InflictedStun: strike.StunInflicted ? (ushort)(status | 1) : null,
                 InflictedPoison: strike.PoisonInflicted ? (ushort)(status | 2) : null,
@@ -338,6 +340,7 @@ internal sealed class Sf2PhysicalAction : IPhysicalActionRule
             battle = action.ApplyPoison(battle, reaction);
             battle = action.ApplyStun(battle, reaction);
             battle = action.ApplyMuddle(battle, reaction);
+            battle = action.ApplySlow(battle, reaction);
             deaths = deaths.Append(before, battle.GetActor(reaction.Target));
         }
         foreach (var pass in action.Explosions)

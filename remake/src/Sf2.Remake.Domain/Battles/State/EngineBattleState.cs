@@ -21,7 +21,7 @@ public sealed class PhysicalCriticalRule
 {
     private PhysicalCriticalRule(ushort chanceDenominator, int damageBonusShift, bool inflictsSleep = false,
         ushort doubleChanceDenominator = 32, ushort counterChanceDenominator = 32, bool inflictsSilence = false,
-        bool inflictsPoison = false, bool inflictsStun = false, bool drainsMp = false, bool inflictsMuddle = false)
+        bool inflictsPoison = false, bool inflictsStun = false, bool drainsMp = false, bool inflictsMuddle = false, bool inflictsSlow = false)
     {
         ChanceDenominator = chanceDenominator;
         DamageBonusShift = damageBonusShift;
@@ -33,6 +33,7 @@ public sealed class PhysicalCriticalRule
         InflictsStun = inflictsStun;
         DrainsMp = drainsMp;
         InflictsMuddle = inflictsMuddle;
+        InflictsSlow = inflictsSlow;
     }
     public static PhysicalCriticalRule OneIn32WithHalfBonus { get; } = new(32, 1);
     public static PhysicalCriticalRule OneIn16WithQuarterBonus { get; } = new(16, 2);
@@ -59,6 +60,8 @@ public sealed class PhysicalCriticalRule
     public static PhysicalCriticalRule SilenceWithRareDoubleAndCounter { get; } = new(4, 0, inflictsSilence: true);
     public static PhysicalCriticalRule OozeSilence { get; } = new(4, 0, counterChanceDenominator: 16, inflictsSilence: true);
     public static PhysicalCriticalRule MasterMonk { get; } = new(4, 2, doubleChanceDenominator: 8, counterChanceDenominator: 16);
+    public static PhysicalCriticalRule ArchDemon { get; } = new(4, 0, counterChanceDenominator: 16, inflictsSlow: true);
+    public static PhysicalCriticalRule ZeonGuard { get; } = new(4, 0, doubleChanceDenominator: 16, counterChanceDenominator: 16, inflictsSlow: true);
     public static PhysicalCriticalRule Reaper { get; } = new(4, 0, doubleChanceDenominator: 16, counterChanceDenominator: 16, inflictsMuddle: true);
     public static PhysicalCriticalRule EvilBeast { get; } = new(4, 0, inflictsSleep: true, doubleChanceDenominator: 16, counterChanceDenominator: 16);
     public static PhysicalCriticalRule Horseman { get; } = new(8, 1, doubleChanceDenominator: 16);
@@ -76,6 +79,7 @@ public sealed class PhysicalCriticalRule
     public static PhysicalCriticalRule MagicDrain { get; } = new(4, 0, drainsMp: true);
     public bool DrainsMp { get; }
     public bool InflictsMuddle { get; }
+    public bool InflictsSlow { get; }
     public bool InflictsStun { get; }
     public bool InflictsPoison { get; }
     public bool InflictsSilence { get; }
@@ -95,7 +99,7 @@ public sealed class PhysicalCriticalRule
             ? new((ushort)(32 >> (setting / 2)), (setting & 1) == 0 ? 1 : 2,
                 doubleChanceDenominator: twice, counterChanceDenominator: counter)
             : new(ChanceDenominator, DamageBonusShift, InflictsSleep, twice, counter,
-                InflictsSilence, InflictsPoison, InflictsStun, DrainsMp, InflictsMuddle);
+                InflictsSilence, InflictsPoison, InflictsStun, DrainsMp, InflictsMuddle, InflictsSlow);
     }
 
     private static int ChanceSetting(ushort denominator) => denominator switch
@@ -109,7 +113,7 @@ public sealed class PhysicalCriticalRule
         if (combined == 8) combined = 7;
         return new(ChanceDenominator, DamageBonusShift, InflictsSleep,
             (ushort)(32 >> (combined & 3)), (ushort)(32 >> ((combined >> 2) & 3)),
-            InflictsSilence, InflictsPoison, InflictsStun, DrainsMp, InflictsMuddle);
+            InflictsSilence, InflictsPoison, InflictsStun, DrainsMp, InflictsMuddle, InflictsSlow);
     }
 
     internal PhysicalCriticalRule IncreaseCritical(byte amount)
