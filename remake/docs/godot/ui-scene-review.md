@@ -87,82 +87,22 @@ stop. Sustained reading and untested physical devices remain **Unknown**.
 
 ### Fixed reading preview (#2457)
 
-Use the [production preview](../../game/probes/previews/README.md#run-from-the-repository-root)
-with the current registered entry bank and catalog for F1. The F8 long roster uses the
-[14-member authored variation](battle-ui-composition.md#reproduce-the-shared-roster). At an
-actual 1600×900 Windows client and 192 DPI, F10 mounted the 36-unit Settings action, 29-unit
-System instructions and 36/29 Settings labels. F5 and F8 mounted 36-unit names and 29-unit
-footers. The 64-character battle name showed two complete lines, and four 36-unit inventory
-rows fit their pack without overlapping. Back retired the Member page and returned to Movement.
-The first preview exited 1 because the launch omitted the entry selection. With the registered
-entry selected, F1 showed Start at 36 and Confirm opened the Witch body and hint at 36/29.
+Use the production preview with the current registered inputs and fixed 36/29 roles.
+Current native host methods remain in [host verification](../verification/host.md#native-system-menu-overflow-2457).
 
-**Earlier clipping.** The same native F10 sample mounted a visible System panel at
-(560, −241), 800×1562 in the 1920×1080 production viewport. Its 29-unit hint occupied
-(574, 1220), 772×89 on the first four renderer pre-draw samples and after layout settled.
-The System reading area expanded to 1380 units and its scroll bar was hidden. Settings and
-Back remained reachable in the observed route. The follow-up exited 1 on the five System
-containment checks. The point at which clipping began is **Unknown** because this launch
-has no exact geometry receipt from the earlier On build.
-
-**Confirmed correction.** An offline mount trace found vertical scrolling already set to Auto.
-The 29-unit hint wrapped into 32 lines at its initial width of one unit. Its temporary minimum
-raised the panel to 1562 units. After the hint rewrapped, the panel minimum fell to 182 while
-the manually sized panel stayed at 1562. System now uses the same centering container as
-Settings. The container lays out the panel again when the hint minimum falls.
-
-On native Windows at 192 DPI, the F10 panel stayed at (560, 80), 800×920 in a 1920×1080
-production viewport. The title, 692-unit reading region and 135-unit footer fit on the first
-render and after layout settled at 1600×900 and following the open-menu resize to 2560×1440.
-The observer read both complete refusal labels using the wheel and mapped directions.
-Each reason used six lines in Simplified Chinese and nine in English. Keyboard selection
-scrolled the current button into view. A click on a clipped part of Quit had no effect.
-A visible Settings click, Back and ordinary Quit followed the production route. All 39
-checks passed. Godot reported two ObjectDB instances at shutdown. Their identity is
-**Unknown**. [Native System Menu overflow method](../verification/host.md#native-system-menu-overflow-2457)
+[Historical observation and preserved failures](../evidence/ui-preview-calibration-records.md#fixed-reading-preview-2457).
 
 ### UI size calibration
 
-The archived demo compared Standard and Larger using U in the sampled build. These figures
-describe the practice scenarios in that production host. Geometry below uses Godot canvas units. The 1600×900 client
-fits 1920×1080 once. The two larger clients used native coordinates. Windows reported 192 DPI.
+The old Standard/Larger comparison is historical. Production now uses the fixed reading roles.
 
-| Page and actual client | Observed result |
-| --- | --- |
-| F2, Chinese, 1920×1080 | At both reading waits the panel stays at (240, 768), 1440×280. Body text changes from 30 to 36 and the continuation hint from 24 to 29. The hint rises 8 units to keep its bottom inset. Both sampled waits fit on one line. |
-| F4, English, 1920×1080 | The acting card stays 560 wide and grows from 168 to 195 high. Commands use 29px captions in the same four 80px rows. The reader stays below them at the same x-position. All three English binding lines fit at 26px. Hover over Magic moves the selection from Stay. |
-| F5, Chinese, 1600×900 | The sheet grows from 1712 to 1808 wide. The Practice Leaf reader gains 41 units of width and displays the full effect in two lines. The four slots, field accounting, Prepare and Close are visible. Toggling size keeps the first slot focused and mapped D-pad Down selects the second. |
-| F8, English 14-member roster, 1600×900 | A narrow selector wrapped its counter, pushing slot four past the inventory viewport in an initial candidate. Giving the selector more width and using 80px slot rows leaves the 38px long name on three lines. Slot four ends at y=798 inside the viewport ending at 808. Resizing to 1080p and returning to Standard retained slot focus. |
-| F10 → Settings, Chinese, 2560×1440 | The centered 960×920 panel keeps its bounds. The 36px category names raise the actual row height from 64 to 73. Clicking Display opens the language row at the larger size. Cancel returns focus to Display. Both footer actions fit. |
-
-The current [fixed reading preview](#fixed-reading-preview-2457) uses one layout.
-The four-slot capacity observation exercises full inventory, long item names and unavailable
-accounting in both languages. Long dialogue with portraits and choices, target clearance in
-connected battles, other service pages and sustained reading comfort remained outside the
-archived calibration sample.
+[Historical observation and preserved failures](../evidence/ui-preview-calibration-records.md#ui-size-calibration).
 
 ### F2 and F5 sample observation
 
-Use the [preview launcher](../../game/probes/previews/README.md#run-from-the-repository-root) with
-`--resolution 1600x900` and run `-- --dialogue-choice` or `-- --prepare`. Also enter each
-alternate from its default using the toolbar. For Chinese dialogue, set the authored display
-catalog as described in the launcher. Use ordinary keyboard or pointer input and read the
-mounted `ExplorationSessionView.ReadObservationJson` and native log.
+Use the existing F2 choice and F5 Prepare samples; their observed coverage is separate from physical-device comfort.
 
-- **Confirmed, F2.** The two reading waits delivered a `ChoiceWait` with the retained question.
-  Confirm on Yes set the authored result flag 10. Esc returned No with the flag unset in the same
-  field session. After either response, Up moved the player. The English and Chinese stills
-  showed separate question, choice and help regions and a clear focus marker. The first
-  choice observation failed with `presentation-unavailable` at the choice window's open
-  sound. The sample now supplies command 65 using the existing authored clip.
-- [Authored F5 Prepare observations](../evidence/field-program-verification-records.md#prepare-command-records).
-  In the combined preview, F6 opened a separate shop session. A purchase stayed in that session
-  across F5 Supplies and F7, and a repeated F5 reset to the original shop party.
-
-The reviewed toolbar keeps the English tab labels and the sample switch in separate controls.
-The final native runs reported no engine or adapter errors. F2 uses a portraitless authored
-speaker and F5 uses text-only commands. See the connected routes for portraits, command
-art and field recovery. Ordinary desktop and physical-device comfort remain **Unknown**.
+[Historical observation and preserved failures](../evidence/ui-preview-calibration-records.md#f2-and-f5-sample-observation).
 
 ### Numbered saves and native window recovery
 

@@ -8,11 +8,10 @@ a way back before committing, and lets them adjust the pace of play.
 
 ## 1. Design Direction and Current Playable Scope
 
-The selected private campaign reaches the **Map0 north gate after Battle29**, with a route south
-back into the Tristan caves. This is the current campaign boundary. Page-level evidence and human
-review have their own coverage.
-[Campaign trace](../../../../remake/docs/capability-status.md#campaign-feature-trace) ·
-[Selected campaign and language pair](../../../../remake/docs/application/battle29-mitula-exterior.md#formal-selected-pair)
+Use the [campaign trace](../../../../remake/docs/capability-status.md#campaign-feature-trace) and its chapter links
+for implemented routes, the formally selected package and actual acceptance. These are different
+boundaries; this theme does not maintain another campaign endpoint. UI previews, human review and
+[text guidance](../../../../remake/docs/godot/objective-guidance.md) each have their own coverage.
 
 ## 2. Core Screens Along the Player's Journey
 
@@ -34,8 +33,9 @@ in-game Load share slot history, with return paths that restore their own caller
 
 Free exploration leaves room to see the world and find things by walking, talking, and using
 Search. **Modern guidance** is on by default. Short goal and next-step text follows disclosed
-progress through supported areas before and after the voyage, up to the selected northern
-boundary. Pickup glints help players notice items. Each map determines which glints are eligible
+progress through areas with implemented guidance before and after the voyage. Chapter
+implementation alone does not establish guidance coverage. Pickup glints help players notice items.
+Each map determines which glints are eligible
 independently of the current objective.
 [Exploration](../../../../remake/docs/godot/field-and-shop.md#exploration-controls) ·
 [Objective and pickup guidance](../../../../remake/docs/godot/objective-guidance.md)
@@ -105,9 +105,16 @@ for implementation status and evidence by page. The central content area for Mem
 Shop, and Caravan is pending design and implementation ([#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)).
 Physical pointer delivery and mixed-DPI picking remain **Unknown** at the affected desktop
 boundary ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)).
-A controlled cold Continue on Map36 with the unselected #2573 post-rain candidate
-reproduced a native crash on Quit. Its cause and resolution remain **Unknown**.
-[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
+The historical Quit failure and its current disposition belong to
+[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577), rather than a candidate
+or process snapshot in this overview.
+
+For substantive visual choices, review one or two production pages with real style, geometry and
+interaction; obtain the user's direction before migrating the page family. Routine defects do not
+need another approval. Check pointer delivery in the current layout, then settle the central
+workspace before Caravan icons and four-spell details. Map feedback can proceed independently
+when shared files and execution resources are free.
+[Review and dispatch rules](../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review)
 
 ## 5. Basis, Boundaries, and Contributor Links
 

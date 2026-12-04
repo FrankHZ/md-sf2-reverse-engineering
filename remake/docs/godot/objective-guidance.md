@@ -1,7 +1,9 @@
 # Optional campaign text guidance
 
-Modern guidance covers the objective and next step from ordinary New Game through the current
-Mitula Shrine north-gate boundary, and marks eligible unclaimed field items. Both aids use the
+Modern guidance supplies objectives and next steps for the admitted chapter rules below and marks
+eligible unclaimed field items. Content implementation and formal package selection do not imply
+guidance coverage. [#2557](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2557) tracks
+the remaining chapter gaps against this owner. Both aids use the
 applied preference in [Settings → Gameplay aids](host-ui.md#gameplay-aids). Shared reading,
 focus and composition rules live in the [UI design language](ui-design-language.md).
 See [current checks](../verification/field-programs.md#objective-and-pickup-guidance) and

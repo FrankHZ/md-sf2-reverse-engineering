@@ -5,6 +5,18 @@ The toolbar selects the entry, reset and review preferences. The game owns all m
 dialogue, choices, transactions and their return paths. Enter / A confirms. Esc, B or a
 right-click returns when the current game page admits Cancel. L switches Chinese and English.
 
+## Review role and current limits
+
+Use these production samples for the
+[two-stage design review](../../../docs/godot/ui-design-language.md#design-changes-and-regression-review).
+L already switches UI language; script text still needs its admitted paired catalog.
+The internal viewport is currently fixed at 1920×1080. Outer-window resize exercises its fit,
+not the native large-client docking or OS/DPI pointer path. Use the ordinary Main host for those
+checks. [#2716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2716) tracks explicit
+production viewport sizes, bounded geometry checks and a stable Caravan entry; these are planned,
+not capabilities supplied by this README. The legacy Caravan recipe below remains a recorded route
+until its replacement has an actual production consumer.
+
 ## Scene ownership
 
 Use the [scene review](../../../docs/godot/ui-scene-review.md#scenes-in-the-playable-demo) for
