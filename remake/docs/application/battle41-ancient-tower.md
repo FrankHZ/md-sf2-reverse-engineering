@@ -1,10 +1,11 @@
-# Ancient Tower, Creed's church and standalone Battle41
+# Ancient Tower, Creed's church and Battle41
 
 **Confirmed** in the private candidate. From a controlled post-Odd Eye position on Map54,
 the party walks north into the Ancient Tower. Separate local visits cover the internal
 stairs, Creed's first conversation, repeat services and the zone that arms Battle41.
-The player can leave the service, record a save and resume walking. A separate controlled
-Battle41 start loads the tower exterior and returns control after a Demon hits Bowie. The formally selected
+The player can leave the service, record a save and resume walking. From a local tower
+stair, an armed party meets Reaper and reaches the first action menu. A separate standalone
+start returns control after a Demon hits Bowie. The formally selected
 package ends at Battle31. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
 [Original map, scripts and admission](../../../docs/research/chapters/final-confrontations-ending/ancient-tower-ascent-creed-and-battle41-admission.md)
 
@@ -42,13 +43,38 @@ for the Map60 stairway. Acknowledgement returns control on Map56.
 | Reach Creed's service offer | F903 is set. Both 3611 and 3612 resolve in Chinese with Creed as the event speaker. Leaving Church returns walking control with F441 and F904 clear and the Roft refuge still selected. A second Talk begins with 3611. |
 | Request Record on the repeat visit | Roft remains selected while publication is pending. Successful publication through the field save codec selects Map56. The decoded record lands at (42,38) facing down. The player can immediately step east. |
 | Approach the marked (43,40) from (43,39) | After Talk the zone arms F441 and latches F904 without repeating dialogue. On a zone-first visit it runs 3604–3610 before setting F903, F441 and F904 and returning to walking. The zone skips Church. Held F904 leaves missing F441 and F903 clear. |
-| With only F441 of the three Creed flags held, move south from (42,40) | The CURRENT warp to Y24 reaches the explicit `battle-entry-unavailable` / `battle-41` boundary. The row has wildcard X, trigger Y24, unlock F441 and completion F541. |
+| With only F441 of the three Creed flags held, move south from (42,40) | The CURRENT warp targets (15,24). The connected candidate selects Battle41. The earlier exploration-only package reports `battle-entry-unavailable` here. |
 
-The field candidate ends at the encounter selector. World entry, Battle41's opening and
-outcome, and the path into Map60 remain open. **Unknown** for this visit are natural
-continuous travel from Battle40 victory, inherited saves, cold Continue and native
-presentation. [Session cases](../../tests/Sf2.Remake.Engine.Tests/AncientTowerExplorationTests.cs) ·
+The north exit still gives unavailable feedback for Map60. **Unknown** for this visit
+are continuous travel from Battle40 victory, inherited saves, cold Continue and native
+presentation. [Tower exploration cases](../../tests/Sf2.Remake.Engine.Tests/AncientTowerExplorationTests.cs) ·
 [Late campaign flags](../content/campaign-flags-late-campaign.md#ancient-tower)
+
+## From the tower stair to the first action menu
+
+**Confirmed** in the pinned source. The CURRENT stairs at (42,41) and (43,41) target
+(15,24) and (16,24) respectively. The Map56 row matches Y24 at any X when F441 is
+held. F541 consumes F441 on that selection. F491 independently guards the before
+and start hooks. The before program loads Map56 and the source scene population.
+The start wrapper sets F491 before dispatching the empty start. [Original opening and guard order](../../../docs/research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md)
+
+**Confirmed** in managed sessions reading the connected world and its Chinese catalog.
+The local starts supply Bowie and Peter as active, Lemon as joined, a Force Sword in
+Peter's pack, 61 gold and Map56 as the church refuge. The tests supply F441 independently
+of F903 and F904. A separate Church session on this same candidate obtains the refuge
+through Record.
+
+| Ordinary input or opening cue | Observed session state |
+| --- | --- |
+| South from (42,40), armed and unseen | The Y24 destination selects Battle41 before the exploration landing is installed. The scene places Bowie at (17,24), Peter at (16,24), FOLLOWER_B at (15,24), Lemon at (14,24) and the F76 follower Zynk at (13,24), all facing right. Reaper uses sprite 99 at (16,6) facing down. |
+| Line 3083 | The camera is at (12,21) and battle theme 3 is selected. All five FieldTextWaits 3083–3087 resolve in zh-CN without fallback. All use speaker 128 with flags 0. The window modes are single, single, continued, continued and single. The portrait window stays closed and sprite 99 selects speech 74. |
+| Between lines 3083 and 3085 | Bowie faces up. The session waits for the scrolling camera and reaches (12,4) by 3084. Reaper moves south while the script waits on Reaper's own slot. At 3085 he stands at (16,8) facing down. |
+| Finish 3087, then Confirm at movement input | F491 stays clear through the before scene and into the battle load. At first control F491 is set, F441 remains held and F541 is clear. Confirm opens ActionChoice. Joined and active members, follower flags, carried items, gold and the refuge survive entry. |
+| South from (43,40) with F441 and F491 | The (16,24) destination admits Battle41 and reaches its first menu without dialogue. A completed repeat with F541 also held selects the same battle, preserves F541 and consumes F441. |
+| South from (43,40) with F441 clear | The party lands at (16,24) and can walk south to (16,25). |
+
+The Battle41 outcome, natural victory, travel to Map60, predecessor-save inheritance,
+cold Continue and native opening presentation remain **Unknown**. [World entry cases](../../tests/Sf2.Remake.Engine.Tests/Battle41EntryTests.cs)
 
 ## Reaper's attack
 
@@ -110,8 +136,8 @@ The six files total 7,571,345 bytes with the 1,111-byte Windows start. The produ
 receipt pins the placement and scene exports. Encoding the header, all entity rows,
 regions and point using the pinned `sf2macros.asm` and `sf2enums.asm` reproduces
 ROM bytes `$1B66EE..$1B68B0` (end exclusive). The 318 compressed terrain bytes
-match the ROM range in the receipt. Keep the six-file directory and its sibling
-`producer.json` for the future world entry. For readback, point `$bundle` at the
+match the ROM range in the receipt. The six-file directory and its sibling
+`producer.json` supply the encounter used by the connected world. For readback, point `$bundle` at the
 retained directory. This step uses the [locked Release build](../development-and-verification.md#locked-net-workflow)
 of Engine.Tests, with `$artifacts` set to its build root. From `remake/` run
 
@@ -159,7 +185,7 @@ instructions. The sole new native call belongs to the Y5 frontier. Music uses th
 existing 33/C0 and 34/BD bindings, and Creed uses the existing portrait 37. The
 catalog adds exactly the nine reached lines. [Producer](../../../src/sf2tool/remake_battle41_content.py)
 
-Keep the candidate and its producer receipt together for the next chapter. For
+Keep the exploration-only candidate and its producer receipt together for world entry. For
 readback, `$candidate` can point to a relocated copy of the whole directory. From
 `remake/`, use the [locked Release build](../development-and-verification.md#locked-net-workflow)
 of Engine.Tests with `$artifacts` pointing to its build root.
@@ -172,4 +198,51 @@ $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
 & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
     --artifacts-path $artifacts --filter 'FullyQualifiedName~AncientTowerExplorationTests'
 if ($LASTEXITCODE) { throw 'Ancient Tower session readback failed' }
+```
+
+## Prepare and read Battle41 world entry
+
+Use the exploration-only tower candidate as `$base` and the standalone directory as
+`$bundle`. Select the same pinned source, canonical import, prepared library and locale
+as above. From the worktree root, choose a fresh ignored `$scratch` and run
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle41_content --base $base --world-entry $bundle `
+    --upstream $pinnedSource --canonical $canonical --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Battle41 world entry preparation failed' }
+```
+
+The 241 files total 525,945,893 bytes, a net gain of 7,525,586 bytes. The 235 inherited
+files outside world/catalog compare byte-for-byte with the base. The four new encounter
+members match the standalone placement, scene, terrain and battle scenes. All 40 earlier
+encounters and their outcomes, Map56 layout, entry flags, Church, fourteen warps and
+the Map60 frontier compare equal. The world adds the Map56 route's before/start/load
+bindings, two new programs with 44 top-level instructions, one source and walking
+sprites 99 and 117. The Chinese catalog adds the five lines and three missing names
+(35, 53, 85). All seven species names match the registered names.
+
+Keep the complete candidate and its sibling receipt for Battle41 outcome work.
+To read a relocated pair, set `$candidate` to its new directory. From `remake/`,
+use the locked Release build above. Run the three consumers separately.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_BATTLE41_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_ANCIENT_TOWER = $env:SF2_PRIVATE_BATTLE41_WORLD
+$env:SF2_PRIVATE_BATTLE41_ROOT = (Resolve-Path -LiteralPath $bundle).Path
+$env:SF2_PRIVATE_BATTLE41_OPENING_INPUTS = Join-Path $candidate 'opening-inputs'
+foreach ($case in @('Battle41EntryTests',
+    'AncientTowerExplorationTests.TalkTurnsTheActorsAndOffersChurchWhileOnlyRecordChangesTheRefuge',
+    'Battle41ContentTests.TowerExteriorLoadsItsBoardRosterOrdersAndEquipment')) {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Battle41 readback failed for $case" }
+}
 ```
