@@ -82,6 +82,30 @@ public sealed class Battle41OutcomeTests
     }
 
     [PrivateInputFact(Bundle)]
+    public void StayingOneTileNorthReturnsPetersActionMenuAfterTheDemonMastersMove()
+    {
+        var session = Enter(Roft.Map);
+        ReachBowie(session);
+        var battle = session.Current.Battle;
+        var slots = battle.Definition.Initialization!.SourceCombatants;
+        var distant = slots[130];
+        var nearer = slots[135];
+        Assert.Equal(new MapPosition(16, 26), battle.GetActor(Bowie).Position);
+        FinishMovement(session, Accept(session, new Move(North)));
+        var turn = FinishBattleScenes(session, Stay(session));
+
+        Assert.Equal(new MapPosition(16, 25), turn.Snapshot.Battle.GetActor(Bowie).Position);
+        Assert.Contains(turn.Observations, e => e.Actor == nearer && e.Kind == "battle-movement-finished" &&
+            e.From == new MapPosition(19, 12) && e.To == new MapPosition(17, 12));
+        Assert.Contains(turn.Observations, e => e.Actor == distant && e.Kind == "ai-move-target" &&
+            e.Target == Bowie && e.Before == 255 && e.After == 0);
+        Assert.Contains(turn.Observations, e => e.Actor == distant && e.Kind == "action-committed");
+        Assert.Equal(new MapPosition(16, 7), turn.Snapshot.Battle.GetActor(distant).Position);
+        Assert.Equal(Peter, turn.Snapshot.Selection!.Actor);
+        Assert.Equal(BattleSelectionStage.ActionChoice, Accept(session, new Confirm()).Snapshot.Selection!.Stage);
+    }
+
+    [PrivateInputFact(Bundle)]
     public void TheEmptyAftermathReturnsThePartyToItsMovedBattlePosition()
     {
         var session = Enter(Roft.Map);

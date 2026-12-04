@@ -53,8 +53,11 @@ internal static class AiMovementRules
     {
         var target = targets[selected];
         var reverse = WeightedMovement.Build(rawCosts, target.Y * 48 + target.X, 128);
-        int startCost = reverse.CostAt(origin) ?? throw new BattleRuleException("ai-move-path", "ai.move.path", true);
-        var preliminary = BattleMovement.Walk(reverse, origin, Math.Max(0, startCost - 4), width, height);
+        // BuildMoveString at an unreached origin (0xFFFF) finds no direction:
+        // its signed neighbor threshold is -2. aiCommand_Move consumes the empty string as Stay.
+        (MapPosition Destination, IReadOnlyList<byte> MoveString) preliminary = reverse.CostAt(origin) is { } startCost
+            ? BattleMovement.Walk(reverse, origin, Math.Max(0, startCost - 4), width, height)
+            : (origin, [255]);
         var destination = preliminary.MoveString.Count == 1 ? origin :
             AttackPosition(legal, preliminary.Destination, 0, occupied) ??
             AttackPosition(legal, preliminary.Destination, 1, occupied) ?? origin;
