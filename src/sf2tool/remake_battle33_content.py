@@ -180,6 +180,7 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
                 terrain_backgrounds=()):
     """Mount the selected successor without compiling a chapter or decoding media."""
     code, counts = {
+        0: ("VERSUS_ALL_BOSSES", dict(allies=12, enemies=12, aiRegions=2, aiPoints=2)),
         33: ("INSIDE_MOUN", dict(allies=12, enemies=16, aiRegions=1, aiPoints=1)),
         34: ("VERSUS_CAMEELA", dict(allies=12, enemies=17, aiRegions=6, aiPoints=1)),
         35: ("TO_ROFT", dict(allies=12, enemies=18, aiRegions=4, aiPoints=1)),
@@ -192,7 +193,8 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
         42: ("VERSUS_GALAM", dict(allies=12, enemies=19, aiRegions=4, aiPoints=1)),
         43: ("VERSUS_ZEON", dict(allies=12, enemies=16, aiRegions=1, aiPoints=2)),
     }[battle]
-    _require(donor["encounter"] == f"battle-{battle - 1}" and "fieldDeath" in donor,
+    predecessor = 43 if battle == 0 else battle - 1
+    _require(donor["encounter"] == f"battle-{predecessor}" and "fieldDeath" in donor,
              "accepted predecessor scene donor")
     _require(placement["battle"] == dict(id=battle, code=code)
              and placement["counts"] == counts
@@ -239,7 +241,7 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
             )
         donor[kind] = f"{kind}{background}"
     donor.pop("enemyBackground", None)
-    if battle == 43:
+    if "ZEON" in indices:
         index = equates["BATTLEBACKGROUND_VERSUS_ZEON"]
         key = f"background{index}"
         donor["rasters"][key] = installed_png(library / "terrain", terrain["background"][index])
