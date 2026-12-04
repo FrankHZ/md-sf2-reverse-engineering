@@ -37,7 +37,7 @@ internal static class BattleSceneContentReader
         var root = document.RootElement;
         ObjectOptional(root, "battleScenes",
             ["version", "encounter", "background", "ground", "actors", "rasters", "texts", "memberNames", "healing", "fieldDeath"],
-            "terrainScenes", "hdRasters");
+            "terrainScenes", "hdRasters", "enemyBackground");
         _ = Number(root, "version", 1, 1);
         Require(Text(root, "encounter") == "battle-" + definitions.Encounter.Battle.Id, "scene-encounter", "battleScenes.encounter");
         var rasters = new Dictionary<string, ExplorationRaster>(StringComparer.Ordinal);
@@ -253,7 +253,8 @@ internal static class BattleSceneContentReader
             {
                 Object(row, "fieldEnemy", "code", "sprite");
                 string code = Text(row, "code");
-                int sprite = Number(row, "sprite", 0, code switch { "TAROS" => 255, "KRAKEN_HEAD" => 254, _ => 236 });
+                int sprite = Number(row, "sprite", 0, code switch { "TAROS" => 255, "KRAKEN_HEAD" => 254, "ZEON" => 251, _ => 236 });
+                if (code == "ZEON") Require(sprite == 251, "field-zeon-pose", "fieldDeath.enemies");
                 if (code == "TAROS") Require(sprite == 255, "field-taros-pose", "fieldDeath.enemies");
                 if (code == "KRAKEN_HEAD")
                     Require(sprite == 254 && Enumerable.Range(0, 2).All(frame =>
@@ -292,6 +293,16 @@ internal static class BattleSceneContentReader
             fieldDeath = new(new ReadOnlyDictionary<int, int>(allySprites), new ReadOnlyDictionary<ActorRef, int>(enemySprites),
                 System.Array.AsReadOnly(frames), System.Array.AsReadOnly(neutrals));
         }
+        BattleSceneEnemyBackground? enemyBackground = null;
+        if (root.TryGetProperty("enemyBackground", out var backdrop))
+        {
+            Object(backdrop, "enemyBackground", "enemy", "background");
+            byte id = (byte)Number(backdrop, "enemy", 0, 255);
+            string key = Text(backdrop, "background");
+            Require(roster.Any(row => row.Enemy.Id == id) && rasters.ContainsKey(key),
+                "scene-enemy-background", "battleScenes.enemyBackground");
+            enemyBackground = new(id, key);
+        }
         BattleSceneTerrainVisual[]? terrainScenes = null;
         if (root.TryGetProperty("terrainScenes", out _))
         {
@@ -313,7 +324,7 @@ internal static class BattleSceneContentReader
             System.Array.AsReadOnly(names), healing, fieldDeath, terrainScenes is null ? null : System.Array.AsReadOnly(terrainScenes),
             roster.ToDictionary(row => row.Actor, row => row.Enemy.DisplayName).AsReadOnly(), equipment.AsReadOnly(),
             roster.ToDictionary(row => row.Actor, row => row.Enemy.Id).AsReadOnly(), appearances.AsReadOnly(), allyAppearances.AsReadOnly(),
-            hdRasters);
+            hdRasters, enemyBackground);
     }
 
     private static IReadOnlyDictionary<string, ExplorationRaster>? ReadHdRasters(JsonElement root,
@@ -357,6 +368,7 @@ internal static class BattleSceneContentReader
             "EXECUTIONER" => (15, 1), "PRISM_FLOWER" => (49, 0),
             "DEMON_MASTER" => (39, 1),
             "GALAM" => (46, 0), "DEVIL_GRIFFIN" => (28, 1),
+            "ZEON" => (53, 0), "PYROHYDRA" => (19, 1), "ZEON_GUARD" => (49, 1), "ARCH_DEMON" => (29, 0),
             "EVIL_BEAST" => (21, 0), "HORSEMAN" => (35, 1),
             "ODD_EYE" => (52, 0), "CHAOS_WARRIOR" => (20, 0), "DEMON" => (29, 1),
             "REAPER" => (15, 0), "CHAOS_DRAGON" => (30, 0),

@@ -249,8 +249,8 @@ public static class BattleEquipment
         if (loadout is null) return false;
         if (!allowEarlySpells && (loadout.Spells.Any(spell => spell != 63) || definition.Spells.Count != 0)) return false;
         if (allowEarlySpells && definition.Spells.Any(spell => spell is not
-            ({ Value: "heal" or "blast" or "blaze" or "freeze", Level: >= 1 and <= 4 } or { Value: "aura" or "flame", Level: >= 1 and <= 3 } or
-             { Value: "aqua" or "bolt" or "boost" or "muddle" or "snow" or "demon", Level: 1 or 2 } or { Value: "dispel" or "attack" or "oddeye", Level: 1 }))) return false;
+            ({ Value: "heal" or "blast" or "blaze" or "freeze", Level: >= 1 and <= 4 } or { Value: "aura" or "flame" or "bolt", Level: >= 1 and <= 3 } or
+             { Value: "aqua" or "boost" or "muddle" or "snow" or "demon", Level: 1 or 2 } or { Value: "dispel" or "attack" or "oddeye", Level: 1 }))) return false;
         // Authored semantic books use an empty packed book. A nonempty source book
         // must agree with its decoded definitions; orphan packed spells cannot disappear.
         if (allowEarlySpells && loadout.Spells.Any(spell => spell != 63) &&

@@ -232,6 +232,7 @@ internal static class PrivateBattleActionBindings
             "CRITICAL_SILENCE|DOUBLE_1IN32|COUNTER_1IN32" => PhysicalCriticalRule.SilenceWithRareDoubleAndCounter,
             "CRITICAL125_1IN4|DOUBLE_1IN8|COUNTER_1IN16" => PhysicalCriticalRule.MasterMonk,
             "CRITICAL150_1IN32|DOUBLE_1IN8|COUNTER_1IN8" => PhysicalCriticalRule.Hydra,
+            "CRITICAL150_1IN8|DOUBLE_1IN8|COUNTER_1IN8" => PhysicalCriticalRule.Pyrohydra,
             "CRITICAL125_1IN4|DOUBLE_1IN8|COUNTER_1IN8" => PhysicalCriticalRule.Geshp,
             "CRITICAL125_1IN4|DOUBLE_1IN8|COUNTER_1IN4" => PhysicalCriticalRule.Zalbard,
             "CRITICAL125_1IN4|DOUBLE_1IN4|COUNTER_1IN4" => PhysicalCriticalRule.Cameela,

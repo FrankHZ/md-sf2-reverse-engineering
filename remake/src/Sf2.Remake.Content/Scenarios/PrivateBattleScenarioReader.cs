@@ -168,8 +168,8 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
                 deployments.Where(d => d.Faction == BattleFaction.Enemy).ToDictionary(d => d.Actor, d => (byte)d.ProcessingOrder),
                 drops, drops.Select(drop => drop.ItemId).Distinct().Select(id => definitions.Items[id])
                     .Select(item => new EnemyDropItem(item.Id, item.DisplayName, item.ItemTypeExpression.Split('|').Contains("RARE")))),
-            prismLaser: encounter.Battle.Id == 36 ? new(deployments.ToDictionary(d => d.Actor,
-                d => new PrismCombatantBinding((byte)d.ProcessingOrder, Battle36LaserDirection(d.ProcessingOrder)))) : null,
+            prismLaser: encounter.Battle.Id is 36 or 43 ? new(deployments.ToDictionary(d => d.Actor,
+                d => new PrismCombatantBinding((byte)d.ProcessingOrder, LaserDirection(encounter.Battle.Id, d.ProcessingOrder)))) : null,
             poison: encounter.Battle.Id >= 9, attackSpells: PrivateAttackSpellBindings.Spells(definitions), supportSpells: PrivateSupportSpellBindings.Spells(definitions),
             attackItems: PrivateBattleActionBindings.AttackItems(definitions),
             supportItems: PrivateBattleActionBindings.SupportItems(definitions));
@@ -188,11 +188,11 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
     }
 
 
-    // table_LaserEnemyFacingForBattle_VersusPrismFlowers, indexed by source enemy slot.
-    // The laser uses this direction regardless of the actor's display facing.
-    private static byte? Battle36LaserDirection(int slot) => slot switch
+    // The battle's source slot determines the laser direction independently of display facing.
+    private static byte? LaserDirection(int battle, int slot) => (battle, slot) switch
     {
-        129 => 3, 130 or 131 => 0, 132 or 134 or 136 => 1, 133 or 135 => 2, _ => null,
+        (36, 129) => 3, (36, 130 or 131) => 0, (36, 132 or 134 or 136) => 1,
+        (36, 133 or 135) => 2, (43, 132) => 0, (43, 135) => 2, _ => null,
     };
 
     private static BattleDeploymentDefinition Enemy(PrivateBattleDefinitions definitions, EncounterPlacement row,
@@ -207,7 +207,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         };
         Require(row.ItemExpression is "NOTHING" or "MITHRIL|UNUSED_ITEM_DROP" or "MEDICAL_HERB|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_RING|EQUIPPED|UNUSED_ITEM_DROP" ||
             row.ItemExpression is ("MEDICAL_HERB|USABLE_BY_AI" or "FAIRY_TEAR|USABLE_BY_AI" or "FAIRY_TEAR|USABLE_BY_AI|UNUSED_ITEM_DROP" or "PROTECT_RING|EQUIPPED|UNUSED_ITEM_DROP" or "BLACK_RING|EQUIPPED|USABLE_BY_AI|UNUSED_ITEM_DROP" or "POWER_WATER" or "SHINING_BALL|USABLE_BY_AI|UNUSED_ITEM_DROP" or "BLIZZARD|USABLE_BY_AI|UNUSED_ITEM_DROP" or
-                "EVIL_RING|EQUIPPED|USABLE_BY_AI|UNUSED_ITEM_DROP" or "HOLY_THUNDER|USABLE_BY_AI|UNUSED_ITEM_DROP"),
+                "HEALING_RAIN|USABLE_BY_AI|UNUSED_ITEM_DROP" or "EVIL_RING|EQUIPPED|USABLE_BY_AI|UNUSED_ITEM_DROP" or "HOLY_THUNDER|USABLE_BY_AI|UNUSED_ITEM_DROP"),
             "placement-item-refresh", "placements.item", true);
         byte commandset = row.AiCommandsetExpression switch
         {
@@ -252,7 +252,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             Order(row.Behavior.PrimaryOrderExpression), Order(row.Behavior.SecondaryOrderExpression),
             SwarmThreshold: commandset == 15 ? SwarmThreshold(definitions.Encounter.Battle.Id, order - 128) : null,
             KrakenPursuit: row.IdentityExpression is ("KRAKEN_HEAD" or "KRAKEN_ARM" or "KRAKEN_LEG"));
-        string strategy = definitions.Encounter.Battle.Id == 36 && enemy.Id == 93 ? "prism-laser" : "source-orders";
+        string strategy = (definitions.Encounter.Battle.Id, enemy.Id) is (36, 93) or (43, 38) ? "prism-laser" : "source-orders";
         return new(definition, BattleFaction.Enemy, order, BattleControl.Automatic, new BattleStrategyRef(strategy),
             new(row.Position.X, row.Position.Y), initialization) { SourceEnemy = enemy.Id };
     }

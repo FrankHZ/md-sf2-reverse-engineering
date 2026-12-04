@@ -63,6 +63,7 @@ internal sealed partial class BattleSceneView
             Group(actor.WeaponFrames);
         }
         Group([content.Background]); Group([content.Ground]);
+        if (content.EnemyBackground is { } special) Group([special.Background]);
         foreach (var terrain in (content.TerrainScenes ?? []).Distinct())
         {
             Group([terrain.Background]); Group([terrain.Ground]);

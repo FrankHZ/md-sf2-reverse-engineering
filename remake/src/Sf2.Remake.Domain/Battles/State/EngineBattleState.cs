@@ -69,6 +69,7 @@ public sealed class PhysicalCriticalRule
     public static PhysicalCriticalRule ChaosWarrior { get; } = new(4, 0, inflictsStun: true, doubleChanceDenominator: 16, counterChanceDenominator: 16);
     public static PhysicalCriticalRule Demon { get; } = new(4, 0, drainsMp: true, counterChanceDenominator: 16);
     public static PhysicalCriticalRule Hydra { get; } = new(32, 1, doubleChanceDenominator: 8, counterChanceDenominator: 8);
+    public static PhysicalCriticalRule Pyrohydra { get; } = new(8, 1, doubleChanceDenominator: 8, counterChanceDenominator: 8);
     public static PhysicalCriticalRule Geshp { get; } = new(4, 2, doubleChanceDenominator: 8, counterChanceDenominator: 8);
     public static PhysicalCriticalRule Zalbard { get; } = new(4, 2, doubleChanceDenominator: 8, counterChanceDenominator: 4);
     public static PhysicalCriticalRule Cameela { get; } = new(4, 2, doubleChanceDenominator: 4, counterChanceDenominator: 4);

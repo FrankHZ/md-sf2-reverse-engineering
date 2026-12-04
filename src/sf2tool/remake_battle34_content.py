@@ -22,11 +22,13 @@ from sf2tool.remake_battle34_programs import CREW_SOURCE
 from sf2tool.remake_exploration_battles import compile_routes
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
+from sf2tool.remake_exploration_programs import OriginalPrograms
 from sf2tool.remake_localization import _jsonl, _require, _world_row
 from sf2tool.remake_nazca_scenes import (
     crash_return_setup,
     mount_shootdown_actors,
     post_crash_programs,
+    prepared_zeon,
 )
 from sf2tool.remake_private_package import (
     bind_field_item_icons,
@@ -157,9 +159,15 @@ def prepare_battlefield(args, *, battle=34, code="VERSUS_CAMEELA", map_id=55):
         )],
         sprites=[], portraits=[],
     ))
-    walking = prepared_family(library, "walking", pin)["sprites"]
-    mount_walking(library / "walking", document, walking, sorted(sprites))
-    portraits = {walking[sprite]["portrait"] for sprite in sprites} - {None}
+    walking = prepared_family(library, "walking", pin)
+    directory = library / "walking"
+    mount_walking(directory, document, walking["sprites"], sorted(sprites - {251}))
+    if 251 in sprites:
+        compiler = OriginalPrograms(canonical, upstream)
+        document["presentation"]["sprites"].append(prepared_zeon(
+            compiler, directory, walking["special"]["data/graphics/specialsprites/zeon.bin"]
+        ))
+    portraits = {row["portrait"] for row in document["presentation"]["sprites"]} - {None}
     for portrait in prepared_family(library, "portraits", pin):
         if portrait["portrait"] in portraits:
             document["presentation"]["portraits"].append(

@@ -190,6 +190,7 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
         40: ("VERSUS_ODD_EYE", dict(allies=12, enemies=20, aiRegions=4, aiPoints=1)),
         41: ("OUTSIDE_ANCIENT_TOWER", dict(allies=12, enemies=20, aiRegions=5, aiPoints=1)),
         42: ("VERSUS_GALAM", dict(allies=12, enemies=19, aiRegions=4, aiPoints=1)),
+        43: ("VERSUS_ZEON", dict(allies=12, enemies=16, aiRegions=1, aiPoints=2)),
     }[battle]
     _require(donor["encounter"] == f"battle-{battle - 1}" and "fieldDeath" in donor,
              "accepted predecessor scene donor")
@@ -237,6 +238,12 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
                 library / "terrain", terrain[kind][index]
             )
         donor[kind] = f"{kind}{background}"
+    donor.pop("enemyBackground", None)
+    if battle == 43:
+        index = equates["BATTLEBACKGROUND_VERSUS_ZEON"]
+        key = f"background{index}"
+        donor["rasters"][key] = installed_png(library / "terrain", terrain["background"][index])
+        donor["enemyBackground"] = dict(enemy=indices["ZEON"], background=key)
     path = "disasm/data/stats/enemies/enemymapsprites.asm"
     sprites = _arguments((upstream / path).read_text(encoding="utf-8"), "mapsprite")
     donor["fieldDeath"]["enemies"] = [dict(

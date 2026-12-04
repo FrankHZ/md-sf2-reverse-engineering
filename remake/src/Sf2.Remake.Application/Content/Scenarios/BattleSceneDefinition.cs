@@ -15,6 +15,7 @@ public sealed record NeutralBattleSprite(int Sprite, int X, int Y, int Facing, i
 public sealed record FieldDeathVisual(IReadOnlyDictionary<int, int> AllySprites,
     IReadOnlyDictionary<ActorRef, int> EnemySprites, IReadOnlyList<string> ExitFrames, IReadOnlyList<NeutralBattleSprite>? Neutrals = null);
 public sealed record BattleSceneTerrainVisual(string Background, string Ground);
+public sealed record BattleSceneEnemyBackground(byte SourceEnemy, string Background);
 public sealed record EnemyAppearance(string Name, BattleSceneActorVisual Body, int MapSprite);
 public sealed record BattleSceneDefinition(string Encounter, string Background, string Ground,
     IReadOnlyDictionary<string, ExplorationRaster> Rasters,
@@ -26,8 +27,23 @@ public sealed record BattleSceneDefinition(string Encounter, string Background, 
     IReadOnlyDictionary<(BattleClassRule Class, int Item), BattleSceneActorVisual>? Equipment = null,
     IReadOnlyDictionary<ActorRef, byte>? EnemyNameIds = null, IReadOnlyDictionary<byte, EnemyAppearance>? Species = null,
     IReadOnlyDictionary<(ActorRef Actor, BattleClassRule Class, int Item), BattleSceneActorVisual>? AllyAppearances = null,
-    IReadOnlyDictionary<string, ExplorationRaster>? HdRasters = null)
+    IReadOnlyDictionary<string, ExplorationRaster>? HdRasters = null, BattleSceneEnemyBackground? EnemyBackground = null)
 {
+    public BattleSceneTerrainVisual SelectBackdrop(BattleActorState? ally, BattleActorState? enemy)
+    {
+        string background = Background, ground = Ground;
+        if (TerrainScenes is { } terrain)
+        {
+            var back = enemy?.Position ?? ally!.Position ?? ally.Deployment.Position;
+            var front = ally?.Position ?? back;
+            background = terrain[back.Y * 48 + back.X].Background;
+            ground = terrain[front.Y * 48 + front.X].Ground;
+        }
+        if (EnemyBackground is { } special && enemy?.Deployment.SourceEnemy == special.SourceEnemy)
+            background = special.Background;
+        return new(background, ground);
+    }
+
     public bool TryAllyVisual(BattleActorState actor, out BattleSceneActorVisual visual)
     {
         byte? weapon = BattleEquipment.EquippedWeaponItem(actor);
