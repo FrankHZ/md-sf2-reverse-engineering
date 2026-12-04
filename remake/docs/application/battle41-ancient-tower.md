@@ -5,7 +5,8 @@ the party walks north into the Ancient Tower. Separate local visits cover the in
 stairs, Creed's first conversation, repeat services and the zone that arms Battle41.
 The player can leave the service, record a save and resume walking. From a local tower
 stair, an armed party meets Reaper and reaches the first action menu. A separate standalone
-start returns control after a Demon hits Bowie. The formally selected
+start returns control after a Demon hits Bowie. Controlled Battle41 victories restore walking
+on Map56. Paid EGRESS returns the party to its current church at the tower or Roft. The formally selected
 package ends at Battle31. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
 [Original map, scripts and admission](../../../docs/research/chapters/final-confrontations-ending/ancient-tower-ascent-creed-and-battle41-admission.md)
 
@@ -73,8 +74,43 @@ through Record.
 | South from (43,40) with F441 and F491 | The (16,24) destination admits Battle41 and reaches its first menu without dialogue. A completed repeat with F541 also held selects the same battle, preserves F541 and consumes F441. |
 | South from (43,40) with F441 clear | The party lands at (16,24) and can walk south to (16,25). |
 
-The Battle41 outcome, natural victory, travel to Map60, predecessor-save inheritance,
-cold Continue and native opening presentation remain **Unknown**. [World entry cases](../../tests/Sf2.Remake.Engine.Tests/Battle41EntryTests.cs)
+Natural victory, travel to Map60, predecessor-save inheritance, cold Continue and native
+opening presentation remain **Unknown**. [World entry cases](../../tests/Sf2.Remake.Engine.Tests/Battle41EntryTests.cs)
+
+## Victory and church return
+
+**Confirmed** in the pinned source. The defeated and after hooks both select
+`ms_Empty`. Victory selects join member 0, clears F441 and sets F541. With a
+battle origin of (0,0), the first active member supplies the field return
+position and facing. The action-drop table lists one Battle41 row, source slot
+129, Holy Staff 97 and once bit 18. [Original outcome and drop evidence](../../../docs/research/chapters/final-confrontations-ending/battle41-outcomes-and-ancient-tower-stairway.md)
+
+**Confirmed** in separate managed sessions. Each starts on Map56 at (43,40)
+with F441 and F491 held and enters through the ordinary south stair. The party
+carries Peter's Force Sword, 61 gold, prior drop custody and the selected church.
+
+| Player action | Result and next input |
+| --- | --- |
+| First victory | Bowie moves two tiles north and three east from (16,26), then chooses Stay. At the next player movement input, one `DebugWinBattle` runs the empty after program and join 0. The party returns to (19,24) with its first active member's battle facing and steps east to (20,24). F441 clears and F541 sets. |
+| Repeat with F541 held | Entry consumes F441. One controlled victory skips the after program, processes join 0 and returns the party to its first active member at (16,26). An east step reaches (17,26). |
+| EGRESS 1 with the tower refuge | Bowie spends 8 MP before the message reveal. Acknowledgement and effect completion return control at Map56 (42,38) facing down. An east step reaches (43,38). |
+| EGRESS 1 with the Roft refuge | With the visited-Roft flag F910 held, the same spell and payment return the party to Map38 (21,27) facing right. A west step reaches (20,27). Both unfinished retreats retain F441 and leave F541 clear. |
+
+Both victories preserve F491, F903, F904, joined and active membership, ally
+inventories, gold, the current refuge, drop bits, Deals and depot contents.
+The campaign definition binds slot 129 to Blue Shaman carrying equipped item
+word 225. Rare Holy Staff 97 resolves through the paired Chinese catalog.
+The controlled victory grants no staff and leaves once bit 18 clear. The
+standalone roster still loads with its original start and unspecified custody.
+[Outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle41OutcomeTests.cs) ·
+[Standalone roster](../../tests/Sf2.Remake.Engine.Tests/Battle41ContentTests.cs)
+
+Ending Bowie's turn at (16,25) reached `ai-move-path` before another player
+input. That combat path remains unresolved. The repeat return's southern
+neighbor (16,27) is blocked in the field layout. The eastward steps above
+exercise walking on legal tiles. Natural full victory, natural drop delivery,
+Battle41-specific defeat and Wing, the Map60 stairway, inherited saves, cold
+Continue and native outcome presentation remain **Unknown**.
 
 ## Reaper's attack
 
@@ -240,6 +276,53 @@ $env:SF2_PRIVATE_BATTLE41_ROOT = (Resolve-Path -LiteralPath $bundle).Path
 $env:SF2_PRIVATE_BATTLE41_OPENING_INPUTS = Join-Path $candidate 'opening-inputs'
 foreach ($case in @('Battle41EntryTests',
     'AncientTowerExplorationTests.TalkTurnsTheActorsAndOffersChurchWhileOnlyRecordChangesTheRefuge',
+    'Battle41ContentTests.TowerExteriorLoadsItsBoardRosterOrdersAndEquipment')) {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Battle41 readback failed for $case" }
+}
+```
+
+## Prepare and read the Battle41 outcome
+
+Use the retained world-entry candidate as `$base` together with its sibling
+producer receipt. Select the same pinned source, canonical import and full-text
+locale as for world entry. From the worktree root, choose a fresh, absolute
+`$scratch` under this checkout's ignored `local/` and run
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle41_content --outcome $base `
+    --upstream $pinnedSource --canonical $canonical `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Battle41 outcome preparation failed' }
+```
+
+The 241 files total 525,946,329 bytes, a net increase of 436 bytes. Direct
+comparison of all 239 inherited files outside the world and catalog includes
+the opening inputs, media and Battle41 encounter transport. The 104,814,972-byte
+world differs only in Map56's added outcome. It reuses the empty hook, ordinary
+defeat and field return programs. The 317,722-byte catalog adds only the
+registered `name.item/97` row.
+
+Retain the complete candidate and sibling receipt for the Map60 stairway.
+For independent readback after migration, point `$candidate` at the relocated
+directory with the producer's candidate path unavailable. Use its own
+`opening-inputs` and point `$bundle` at the retained six-file standalone.
+From `remake/`, use the locked Release Engine.Tests build described above
+and run the connected sessions and standalone neighbor separately.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_BATTLE41_OUTCOME = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE41_ROOT = (Resolve-Path -LiteralPath $bundle).Path
+$env:SF2_PRIVATE_BATTLE41_OPENING_INPUTS = Join-Path $env:SF2_PRIVATE_BATTLE41_OUTCOME 'opening-inputs'
+foreach ($case in @('Battle41OutcomeTests',
     'Battle41ContentTests.TowerExteriorLoadsItsBoardRosterOrdersAndEquipment')) {
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
