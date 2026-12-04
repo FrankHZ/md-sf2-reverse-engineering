@@ -1,6 +1,7 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
+using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
@@ -168,7 +169,7 @@ public sealed class Battle40ContentTests
     }
 
     [PrivateInputFact(Bundle, Opening)]
-    public void EnteringTheFirstRegionStopsAtItsPendingTerrainScene()
+    public void EnteringTheFirstRegionAnimatesTheBoardAndReturnsPlayerControl()
     {
         var started = Open();
         var session = started.Session;
@@ -177,18 +178,44 @@ public sealed class Battle40ContentTests
             FinishMovement(session, Accept(session, new Move(ExplorationDirection.North)));
         Accept(session, new Confirm());
         Accept(session, new ChooseAction(SessionAction.Stay));
-        var result = Send(session, new Confirm());
-        for (int i = 0; i < 1000 && result.Failure is null; i++)
+        Accept(session, new Confirm());
+        MitulaReturnTests.Complete(session, until: s => s.Story.Wait is PresentationWait { Cue.Kind: PresentationCueKind.CameraWait });
+        CheckRegion(session, session.Definition.BattleStory!.Programs["rbcs-battle40-1"], 1);
+    }
+
+    internal static void CheckRegion(GameSession session, StoryProgram program, int index)
+    {
+        var camera = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        Assert.Equal(PresentationCueKind.CameraWait, camera.Cue.Kind);
+        Assert.Equal(48, (int)session.Current.BattleRound!.CameraSpeed!);
+        Assert.Equal(index == 1 ? new MapPosition(10, 17) : new(13, 8), session.Current.Story.CameraTarget);
+        Assert.Contains(386 + index, session.Current.Story.Flags);
+        if (index == 1) Assert.DoesNotContain(388, session.Current.Story.Flags);
+        var before = session.Current.Battle.Layout!;
+        var map = session.Definition.Exploration?.Maps[new("map-54")] ?? session.Definition.Battlefield!.Map;
+        var loadFlags = session.Current.Story.Flags.Where(f => f != 386 + index).ToArray();
+        Assert.Equal(FieldLayout.Load(map, loadFlags).Words, before.Words);
+        var copies = program.Instructions.OfType<CopyMapLayout>().Select(op => op.Copy).ToArray();
+        Assert.Equal(index == 1 ? 25 : 21, copies.Length);
+        Assert.Equal(index == 1 ? (15, 21) : (19, 10), (copies[0].DestinationX, copies[0].DestinationY));
+        Assert.Equal(index == 1 ? (19, 22) : (13, 14), (copies[^1].DestinationX, copies[^1].DestinationY));
+        Assert.Equal(copies.Length - 1, program.Instructions.OfType<WaitProgramTicks>().Count());
+        Assert.EndsWith($"/cs_regiontriggered_{index}.asm:rbcs_battle40_{index}", program.Source);
+        Accept(session, new CompletePresentation(camera.Token, camera.Cue.Kind));
+        var prefix = Assert.IsType<TickWait>(session.Current.Story.Wait);
+        Assert.Equal(5, prefix.Remaining);
+        var expected = before;
+        foreach (var copy in copies)
         {
-            var state = session.Current;
-            Assert.Null(state.Selection);
-            result = Send(session, state.BattleMovement is { } move ? new CompletePresentation(move.Token, move.CompletionKind) :
-                state.BattleScene is not null ? AttackSpellSessionTests.Next(state) : new AdvanceSimulation());
+            Assert.Equal((11, 11, 1, 1), (copy.SourceX, copy.SourceY, copy.Width, copy.Height));
+            expected = expected.ApplyBlockCopy(copy);
+            if (copy == copies[0]) Assert.Equal(expected.Words, session.Current.Battle.Layout!.Words);
         }
-        Assert.Equal(SessionFailureKind.UnsupportedCapability, result.Failure?.Kind);
-        Assert.Equal("rbcs-battle40-1", result.Snapshot.Story.Cursor?.Program);
-        Assert.Contains(387, result.Snapshot.Story.Flags);
-        Assert.DoesNotContain(388, result.Snapshot.Story.Flags);
+        MitulaReturnTests.Complete(session, until: s => s.Selection?.Stage == BattleSelectionStage.Movement);
+        Assert.Equal(expected.Words, session.Current.Battle.Layout!.Words);
+        Assert.Null(session.Current.Story.CameraTarget);
+        Accept(session, new Confirm());
+        Assert.Equal(BattleSelectionStage.ActionChoice, session.Current.Selection!.Stage);
     }
 
     [PrivateInputFact(Bundle, Opening)]

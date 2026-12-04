@@ -200,7 +200,7 @@ public sealed class Battle40EntryTests
     [PrivateInputFact(Bundle)]
     public void CompletedAndSeenStillEntersWithoutRepeatingTheOpening()
     {
-        var session = AtDoor(440, 490, 540);
+        var session = AtDoor(440, 490, 540, 387);
         OpenDoor(session);
         var lines = new List<(int Id, int? Speaker)>();
         FirstMenu(session, lines);
@@ -209,12 +209,28 @@ public sealed class Battle40EntryTests
         Assert.Contains(540, session.Current.Story.Flags);
         var rows = session.Current.Battle.Definition.Initialization!.RegionPrograms;
         Assert.Equal(new BattleRegionProgramRow[] { new(0, 387, "rbcs-battle40-1"), new(1, 388, "rbcs-battle40-2") }, rows);
+        var programs = session.Definition.Exploration!.Programs;
         foreach (var row in rows)
-        {
-            var program = session.Definition.Exploration!.Programs[row.Program];
-            var stop = Assert.IsType<UnsupportedInstruction>(Assert.Single(program.Instructions));
-            Assert.EndsWith($"/cs_regiontriggered_{row.Region + 1}.asm:rbcs_battle40_{row.Region + 1}", stop.Source);
-        }
+            Assert.EndsWith($"/cs_regiontriggered_{row.Region + 1}.asm:rbcs_battle40_{row.Region + 1}",
+                programs[row.Program].Source);
+
+        // Use the settled party and actual connected program table with a legal local
+        // placement at the south edge of the second polygon. The first scene is held.
+        var live = session.Current.Battle;
+        var actors = live.Actors.Where(a => a.Position is not null).ToArray();
+        var encounter = live.Definition.WithDeployments(actors.Select(a => a.Deployment));
+        var inputs = actors.Select(a => new BattleActorStartInput(a.Actor, a.Hp, a.Mp, a.Exp ?? 0,
+            a.Kills ?? 0, a.Defeats ?? 0, a.Status, a.Actor.Value == "ally-0" ? new(15, 23) : a.Position,
+            a.Progress, a.SourceLoadout, a.ActivationWord ?? 0, a.Initialized));
+        var content = new ScenarioDefinition(session.Definition.Package, [encounter], session.Definition.PrivateDefinitions,
+            session.Definition.Exploration, encounterScenes: session.Definition.EncounterScenes.Values);
+        var start = new BattleStartInput(encounter.Encounter, inputs, live.MainSeed, live.ThinkingSeed,
+            live.Gold ?? 0, storyFlags: session.Current.Story.Flags, itemCustody: live.ItemCustody, deathCredit: live.DeathCredit);
+        var opened = GameSession.Start(content, start);
+        Assert.True(opened is SessionStarted, opened.ToString());
+        var placed = ((SessionStarted)opened).Session;
+        Assert.Equal(new MapPosition(15, 23), placed.Current.Battle.GetActor(new("ally-0")).Position);
+        Battle40ContentTests.CheckRegion(placed, programs[rows[1].Program], 2);
     }
 
     [PrivateInputFact(Bundle)]

@@ -18,6 +18,7 @@ public sealed record BattleSaveData(SaveCompatibility Compatibility, int BattleR
     SavedBattleRoute Route, BattleContinuationData Battle, SavedBattleStory Story, IReadOnlyList<byte>? EnemyDefinitions = null)
 {
     public bool HasClassTerms { get; init; }
+    public IReadOnlyList<ushort>? LayoutWords { get; init; }
 }
 public sealed record BattleSaveLocation(string Encounter, int Round, string Actor);
 public sealed record BattleSaveAvailability(Guid SessionId, long Revision, BattleSaveLocation? Location, string? Error)

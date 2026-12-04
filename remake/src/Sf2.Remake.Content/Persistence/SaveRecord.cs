@@ -19,7 +19,7 @@ public sealed record FieldSnapshotRecord(int Slot, long Sequence, DateTimeOffset
     public const int CurrentVersion = 6;
 }
 public sealed record BattleSaveRecord(int Slot, long Sequence, DateTimeOffset SavedAt, BattleSaveData Data)
-    : SaveRecord(Data.Battle.Actors.Any(a => (a.Status & BattleStatCounters.Mask) != 0 || a.LastRefreshCounters.HasValue) ? 5 : Data.HasClassTerms ? 4 : 2, Slot, Sequence, SavedAt);
+    : SaveRecord(Data.LayoutWords is not null ? 7 : Data.Battle.Actors.Any(a => (a.Status & BattleStatCounters.Mask) != 0 || a.LastRefreshCounters.HasValue) ? 5 : Data.HasClassTerms ? 4 : 2, Slot, Sequence, SavedAt);
 
 public static class SaveRecordRestore
 {
@@ -27,7 +27,7 @@ public static class SaveRecordRestore
     {
         OpeningSaveRecord opening when opening.IsCurrent => GameSession.RestoreNewGame(definition, opening.Data, rules),
         FieldSnapshotRecord field when field.FormatVersion == FieldSnapshotRecord.CurrentVersion => GameSession.RestoreField(definition, field.Data, rules),
-        BattleSaveRecord battle when battle.FormatVersion is 2 or 4 or 5 => GameSession.RestoreBattle(definition, battle.Data, rules),
+        BattleSaveRecord battle when battle.FormatVersion is 2 or 4 or 5 or 7 => GameSession.RestoreBattle(definition, battle.Data, rules),
         _ => new SessionStartFailed(new(SessionFailureKind.ContentError, "save-version", "save", "Unsupported save version.")),
     };
 

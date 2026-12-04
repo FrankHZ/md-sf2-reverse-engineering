@@ -1,6 +1,7 @@
 """Prepare the Odd Eye encounter or mount its opening on the Devil's Head route."""
 
 import argparse
+import filecmp
 import json
 import shutil
 import subprocess
@@ -28,6 +29,7 @@ from sf2tool.remake_battle36_content import open_warps
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
+from sf2tool.remake_exploration_programs import OriginalPrograms
 from sf2tool.remake_localization import _require
 from sf2tool.remake_private_package import include_sources, relative_file
 from sf2tool.remake_promotion_appearances import read_json
@@ -61,6 +63,12 @@ def prepare(args):
                            output=output / "field"),
         battle=40, code="VERSUS_ODD_EYE", map_id=54,
     )
+    canonical = checked_canonical(args.canonical, args.upstream)
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[54], eventMaps=[54], searchMaps=[])
+    compiler = map_compiler(canonical, args.upstream, selection, [])
+    (map_row,) = compile_maps(compiler, canonical, selection, {}, only_maps=[54])
+    field["battlefieldBytes"] = bind_battlefield(output, region_programs(compiler), map_row)
     return dict(transport=transport, enemySpecies=sorted(enemies), sceneBytes=len(data),
                 battlefield=field)
 
@@ -83,19 +91,79 @@ def opening_route(canonical, upstream, world):
     world["programs"].remove(obsolete)
     world["maps"].append(field)
 
-    # The active-battle runner cannot yet apply the two layout animations. Keep the
-    # dispatch targets distinct from the map's flag-driven copies on ordinary load.
-    regions = []
+    regions = [{"program": row["id"]} for row in region_programs(compiler)]
+    programs = include_approach_programs(compiler, world, [field, *regions], {"map-54-warp-1"})
+    return compiler, field, programs
+
+
+def region_programs(compiler):
     compiler.sources.add("disasm/data/battles/cutscenes/regionactivatedcutscenes.asm")
-    for index in (1, 2):
-        path = f"{folder}/cs_regiontriggered_{index}.asm"
+    paths = [f"disasm/data/battles/entries/battle40/cs_regiontriggered_{i}.asm" for i in (1, 2)]
+    subprocess.run(["git", "diff", "--quiet", ACCEPTED_UPSTREAM_COMMIT, "--", *paths],
+                   cwd=compiler.upstream, check=True)
+    programs = []
+    for index, path in enumerate(paths, 1):
         symbol = f"rbcs_battle40_{index}"
         compiler.register_file(path)
-        program = compiler.frontier(symbol, path + ":" + symbol)
-        regions.append({"program": compiler.programs[program]["id"]})
-    later = {"map-54-warp-1", *(row["program"] for row in regions)}
-    programs = include_approach_programs(compiler, world, [field, *regions], later)
-    return compiler, field, programs
+        row = compiler.programs[compiler.compile(symbol)]
+        _require(row["source"] == f"{path}:{symbol}"
+                 and all(op["op"] != "native-call" for op in row["instructions"]),
+                 "incomplete Odd Eye region program")
+        programs.append(row)
+    return programs
+
+
+def bind_battlefield(bundle, programs, map_row):
+    path = relative_file(bundle, "field/battlefield.json")
+    field = read_json(path)
+    _require(field["encounter"] == "battle-40" and field["map"]["id"] == map_row["id"] == "map-54"
+             and field["map"]["layout"] == map_row["layout"],
+             "expected the paired Odd Eye battlefield")
+    field["map"]["layoutEvents"] = map_row["layoutEvents"]
+    field["battleStory"] = dict(programs=programs, texts=[])
+    data = encoded(field)
+    _require(len(data) <= 2 * 1024**2, "battlefield reader budget exceeded")
+    path.write_bytes(data)
+    return len(data)
+
+
+def prepare_regions(args):
+    world_root = args.regions.resolve(strict=True)
+    standalone = args.base.resolve(strict=True)
+    output = fresh_output(args.output, world_root, standalone, args.upstream.resolve(),
+                          args.canonical.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    compiler = OriginalPrograms(canonical, args.upstream)
+    programs = region_programs(compiler)
+    package = read_json(relative_file(world_root, "world.json"))
+    _require(package["provenance"]["commit"] == ACCEPTED_UPSTREAM_COMMIT and
+             package["encounters"][-1]["placement"] == "inputs/battle40/placement.json",
+             "expected the accepted Odd Eye opening")
+    for source in ("encounter/placement.json", "encounter/scene.json", "encounter/terrain.bin",
+                   "scenes/battle-scenes.json"):
+        member = relative_file(world_root, "inputs/battle40/" + Path(source).name)
+        _require(filecmp.cmp(member, relative_file(standalone, source), shallow=False),
+                 "mismatched predecessor pair")
+    world = package["world"]
+    for row in programs:
+        (prior,) = [p for p in world["programs"] if p["id"] == row["id"]]
+        symbol = row["source"].rsplit(":", 1)[1]
+        _require(prior["source"] == row["source"] and
+                 prior["instructions"] == [compiler.native(symbol, row["source"])],
+                 "expected source-labelled region frontier")
+        prior.update(row)
+    include_sources(package, args.upstream, compiler.sources)
+    (field,) = [m for m in world["maps"] if m["id"] == "map-54"]
+    candidate = output / "candidate"
+    previous = copy_candidate(world_root, candidate)
+    catalog = relative_file(world_root, "world.zh-CN.json").read_bytes()
+    receipt = write_candidate(candidate, package, catalog, programs, previous)
+    receipt["replacedPrograms"] = receipt.pop("newPrograms")
+    bundle = output / "standalone"
+    shutil.copytree(standalone, bundle)
+    size = bind_battlefield(bundle, programs, field)
+    total = sum(p.stat().st_size for p in bundle.rglob("*") if p.is_file())
+    return receipt | dict(battle=40, battlefieldBytes=size, standaloneBytes=total)
 
 
 def prepare_entry(args):
@@ -150,17 +218,24 @@ def prepare_entry(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "library", "canonical", "output"):
+    for name in ("upstream", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--regions", type=Path, help="update the retained Battle40 pair")
     mode.add_argument("--rom", type=Path, help="prepare the standalone encounter")
     mode.add_argument("--world-entry", type=Path, help="mount the retained encounter")
-    for name in ("donor", "controlled-start", "base", "corpus", "names"):
+    for name in ("donor", "controlled-start", "base", "corpus", "names", "library"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     standalone = (args.donor, args.controlled_start)
     entry = (args.base, args.corpus, args.names)
-    if args.world_entry:
+    if args.regions:
+        if not args.base:
+            parser.error("--regions requires --base pointing to the standalone bundle")
+        result = prepare_regions(args)
+    elif not args.library:
+        parser.error("initial preparation requires --library")
+    elif args.world_entry:
         if not all(entry) or any(standalone):
             parser.error("--world-entry requires --base, --corpus and --names")
         result = prepare_entry(args)

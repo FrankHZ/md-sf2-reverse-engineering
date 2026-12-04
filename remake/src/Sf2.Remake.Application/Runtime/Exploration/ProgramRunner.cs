@@ -151,7 +151,7 @@ internal static class ProgramRunner
                     (EndProgram or ReturnProgram or JumpProgram or BranchFlag or CallProgram { ActivateEntities: false } or WriteFlag or
                     SetTextCursor or ShowText { ExplicitWindows: false, UseEventSpeaker: false } or CloseText or
                     WaitProgramTicks or ConvertBattleActor or JoinBattleForceAi or SetEntityFacing { Facing: < 4 } or SetCameraEntity or SetCameraTarget or
-                    SetCameraSpeed or OpenPortrait { UseEventSpeaker: false, UseCurrentSpeaker: false } or ClosePortrait or
+                    SetCameraSpeed or CopyMapLayout or OpenPortrait { UseEventSpeaker: false, UseCurrentSpeaker: false } or ClosePortrait or
                     PresentCue { Kind: PresentationCueKind.CameraWait, FullBlack: null, Entity: null, Position: null, Resource: null, DurationTicks: null }))
                     throw new BattleRuleException("battle-program-instruction", "program." + instruction.GetType().Name, true);
                 // Only synchronous dispatch without input takeover may preserve the producing Move.
@@ -266,7 +266,7 @@ internal static class ProgramRunner
                         story = ScenePaletteRunner.Begin(definition, current, palette, token); break;
                     case EndScene:
                         story = ScenePaletteRunner.End(current, token); break;
-                    case EndProgram { SourceMapScript: true } when current.Story.TextSettings is not null:
+                    case EndProgram { SourceMapScript: true } when current.Story.TextSettings is not null && current.BattleRound is not { Program: true }:
                         if (current.Story.TextWindow is OpenTextWindow)
                         {
                             ExplorationTextRunner.ValidateContext(current);
@@ -413,6 +413,9 @@ internal static class ProgramRunner
                     case DialogueSegmentBoundary:
                         current = DialogueSegmentSkip.Stop(current, observations, "segment-boundary");
                         story = current.Story.Copy(Next(cursor));
+                        break;
+                    case SetCameraSpeed speed when active is ActiveBattle { Round: { Program: true } round } running:
+                        active = running with { Round = round with { CameraSpeed = speed.Speed } };
                         break;
                     case SetCameraSpeed speed:
                         if (story.TextSettings is null) throw new BattleRuleException("field-text-settings", "program.camera", true);
@@ -767,7 +770,8 @@ internal static class ProgramRunner
                         story = current.Story.Copy(cursor, new PositionFlashWait(token, flash.Entity, flashing.Visible));
                         break;
                     case CopyMapLayout copy:
-                        active = new ActiveExploration(current.Exploration!.WithLayout(current.Exploration.Layout.ApplyBlockCopy(copy.Copy)));
+                        active = active is ActiveBattle liveBattle ? BattleMapLayout.Copy(liveBattle, copy.Copy) :
+                            new ActiveExploration(current.Exploration!.WithLayout(current.Exploration.Layout.ApplyBlockCopy(copy.Copy)));
                         break;
                     case SetEntityDestination destination:
                         active = EditEntity(current, destination.Entity, entity =>

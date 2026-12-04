@@ -518,7 +518,12 @@ public sealed partial class BattleSessionView : Control
         _hud.SetHint(_hud.MoreBelow ? GameText.Get("battle.read-more", _input.CompactHint(GameAction.Confirm)) : _help);
         if (!_inspection.Active)
         {
-            _map.Present(projection, current, movementFocus, candidate);
+            try { _map.Present(projection, current, movementFocus, candidate); }
+            catch (InvalidOperationException resourceError)
+            {
+                FailStartup(new(SessionFailureKind.AdapterError, resourceError.Message, "battlefield", "Updated battlefield resources are unavailable."));
+                return;
+            }
             _map.PreviewAction(decision.Targeting && decision.SelectedAction is { Enabled: true }
                 ? _session.QueryBattleActionFootprint(candidate) : null, _input.Settings.ReducedFlash);
         }

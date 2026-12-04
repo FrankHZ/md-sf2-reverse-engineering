@@ -39,12 +39,12 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             }
             var scenes = BattleSceneContentReader.Read(battleSceneContentPath, definitions, start.Allies.Select(ally => ally.Id),
                 PrivateBattleDefinitionReader.SceneMembers(staticPath));
-            var battlefield = battlefieldContentPath is null ? null : PrivateBattlefieldReader.Read(
+            (BattlefieldPresentation Field, BattleStoryDefinition? Story)? mounted = battlefieldContentPath is null ? null : PrivateBattlefieldReader.Read(
                 battlefieldContentPath, accepted.Definition.Encounters[scenes.Encounter], scenes);
             return accepted with
             {
                 Definition = new(accepted.Definition.Package, accepted.Definition.Encounters.Values,
-                    definitions, battleScenes: scenes, battleStory: accepted.Definition.BattleStory) { Battlefield = battlefield },
+                    definitions, battleScenes: scenes, battleStory: mounted?.Story ?? accepted.Definition.BattleStory) { Battlefield = mounted?.Field },
             };
         }
         catch (AdmissionIssue issue) { return new ScenarioReadRejected(issue.Failure); }
@@ -176,8 +176,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
         // Product content is assembled before its ordinary before-battle program has run.
         // The actual battle entry still validates the routed policy through BattleTurnFlow.
         if (!campaign) BattleTurnFlow.ValidateStart(battle, inputStart);
-        // Standalone has no exploration program table. Give both region requests their
-        // source-labelled stops here. Campaign dispatch resolves them in the mounted world.
+        // Earlier standalone bundles retain their frontier when no compiled story is mounted.
         var story = !campaign && encounter.Battle.Id == 40 ? new BattleStoryDefinition(OddEyeRegions.Select(row =>
         {
             string source = $"disasm/data/battles/entries/battle40/cs_regiontriggered_{row.Region + 1}.asm:rbcs_battle40_{row.Region + 1}";

@@ -1,6 +1,8 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
+using Sf2.Remake.Domain.Maps;
+using Sf2.Remake.Application.Runtime.Battles;
 using static Sf2.Remake.Domain.Battles.BattleContinuationRestore;
 
 namespace Sf2.Remake.Application.Runtime.Persistence;
@@ -49,6 +51,14 @@ internal static class BattleRestore
             Story = data.Story with { Player = player with { RetainedAllies = player.RetainedAllies.Select(a =>
                 a with { Progress = RestoreClass(a.Actor, a.Progress) }).ToArray() } } };
         var battle = BattleContinuationRestore.Build(encounter!, data.Battle);
+        var map = BattleMapLayout.Select(definition, encounter!);
+        if (data.LayoutWords is { } words)
+        {
+            Require(map is not null && words.Count == WorkingMapLayout.WordCount, "layout");
+            BattleMapLayout.RequireArea(encounter!, map!);
+            battle = battle.With(layout: new WorkingMapLayout(words));
+        }
+        else battle = BattleMapLayout.Install(battle, map, data.Story.Flags);
         var story = BattleSaveStory.Build(definition, data, battle);
         BattleSaveStory.RequireMembership(definition, story, battle);
         _ = rules.Bind([battle.Definition]);

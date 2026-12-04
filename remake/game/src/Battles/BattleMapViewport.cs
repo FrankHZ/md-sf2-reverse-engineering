@@ -54,8 +54,8 @@ internal sealed partial class BattleMapViewport : Control
     private Vector2 _mapSize;
     private readonly MapBlockTextures _mapTextures = new();
     private readonly List<BattlefieldTerrain> _terrain = [];
-    private ExplorationMapDefinition? _packedTerrainMap;
-    private readonly HashSet<int> _packedLayoutFlags = [];
+    private WorkingMapLayout? _presentedLayout;
+    private ushort? _storyCameraSpeed;
     private BattleMapRegion? _region;
     private int _builds;
     private MapPosition? _inspectionFocus;
@@ -155,8 +155,7 @@ internal sealed partial class BattleMapViewport : Control
         foreach (Node child in _board.GetChildren()) { _board.RemoveChild(child); child.QueueFree(); }
         _chests.Clear(); _markers.Clear(); _sprites.Clear(); _spriteIds.Clear(); _terrain.Clear(); _focus = [];
         _neutrals.Clear();
-        _packedTerrainMap = null;
-        _packedLayoutFlags.Clear();
+        _presentedLayout = battle.Layout;
         _boardTime = 0;
         _specialSprite = null; _specialPoseTime = 0;
         _movement = null; _movementElapsed = _movementProgress = 0; _movementDelivered = false;
@@ -253,39 +252,30 @@ internal sealed partial class BattleMapViewport : Control
                 (view.Layer == 0 || followsTarget) && (view.ParallaxBX != 256 || view.ParallaxBY != 256) ||
                 !followsTarget && (view.AutoscrollBX != 0 || view.AutoscrollBY != 0))))
             throw new InvalidOperationException("battlefield-map-plane-motion-unsupported");
-        if (verticalRear is not null)
-            _packedTerrainMap = map;
+        var layout = battle.Layout ?? throw new InvalidOperationException("battlefield-layout-unavailable");
         // A shared plane uses the encounter crop for both priority passes.
         // Only separate planes use the layer type to assign the main and packed starts.
-        var main = new Vector2I(region.Origin.X, region.Origin.Y);
+        var main = Vector2I.Zero;
         bool separatePlanes = offset.X != 0 || offset.Y != 0;
         bool mainOnForeground = separatePlanes && view is { Layer: not 0 };
         var background = mainOnForeground ? new Vector2I(view!.BackgroundX, view.BackgroundY) : main;
         var foreground = mainOnForeground ? main : view is null
-            ? main + new Vector2I(offset.X, offset.Y)
+            ? new Vector2I(region.Origin.X + offset.X, region.Origin.Y + offset.Y)
             : new Vector2I(view.ForegroundX, view.ForegroundY);
 
-        var foregroundLayout = map.Layout;
-        if (separatePlanes && !mainOnForeground && view is not null && map.LayoutEvents is { } events &&
-            battle.Actors.FirstOrDefault(actor => actor.Deployment.Initialization?.AllyPartyMember == 0)?.Position is { } leader)
-        {
-            var roof = MapBlockCopyActionReducer.ActivateOnLoad(map.Layout, MapBlockCopyLifecycleState.Inactive,
-                new(false, false), (leader.X + foreground.X) * 384, (leader.Y + foreground.Y) * 384, events.Roofs);
-            foregroundLayout = roof?.Layout ?? map.Layout;
-        }
         foreach (bool high in new[] { false, true })
         {
-            Add(background, map.Layout, false, high);
-            if (separatePlanes) Add(foreground, foregroundLayout, true, high);
+            Add(background, false, high, !mainOnForeground);
+            if (separatePlanes) Add(foreground, true, high, mainOnForeground);
         }
-        void Add(Vector2I sourceOrigin, WorkingMapLayout layout, bool overlay, bool high)
+        void Add(Vector2I sourceOrigin, bool overlay, bool high, bool mainPlane)
         {
             var layer = new BattlefieldTerrain();
             bool rearPlane = separatePlanes && !overlay;
             try
             {
                 layer.Configure(map, visual, region, layout, _mapTextures, definition.Width, definition.Height,
-                    CellSize, sourceOrigin, overlay, high, rearPlane && followsTarget, hd, rearPlane ? verticalRear : null);
+                    CellSize, sourceOrigin, mainPlane, overlay, high, rearPlane && followsTarget, hd, rearPlane ? verticalRear : null);
             }
             catch { layer.Free(); throw; }
             if (rearPlane && view is not null)
@@ -351,21 +341,12 @@ internal sealed partial class BattleMapViewport : Control
     {
         foreach (var (neutral, sprite) in _neutrals)
             sprite.Visible = !current.Story.Flags.Contains(neutral.CompletedFlag);
-        if (_packedTerrainMap is { } map)
+        if (current.Battle.Layout is { } layout && layout != _presentedLayout)
         {
-            var flags = current.Story.Flags;
-            var relevant = (map.LayoutEvents?.Flags.Select(row => row.Flag) ?? [])
-                .Concat(map.Search?.Chests.Select(row => row.Flag) ?? []).Where(flags.Contains);
-            if (!_packedLayoutFlags.SetEquals(relevant))
-            {
-                _packedLayoutFlags.Clear();
-                _packedLayoutFlags.UnionWith(relevant);
-                var layout = FieldLayout.Load(map, flags);
-                foreach (var layer in _terrain) layer.PresentLayout(layout);
-            }
+            foreach (var layer in _terrain) layer.PresentLayout(layout);
+            _presentedLayout = layout;
         }
-        else if (current.Battle.Definition.Search is not null)
-            foreach (var layer in _terrain) layer.PresentChests(current.Story.Flags);
+        foreach (var layer in _terrain) layer.PresentChestFlags(current.Story.Flags);
         foreach (var chest in _chests)
         {
             bool opened = current.Story.Flags.Contains(chest.Key);
@@ -428,15 +409,16 @@ internal sealed partial class BattleMapViewport : Control
             targetMarker is not null && current.Selection?.Stage is BattleSelectionStage.TargetChoice or BattleSelectionStage.CommitReady
                 ? [targetMarker.Position] : current.Selection is { } selection ? [selection.Preview.Destination] : projection.Focus;
         ProjectMovement();
-        Frame();
+        if (current.BattleRound is not { Program: true } || !PresentStoryCamera(current)) Frame();
     }
 
-    internal void PresentStoryCamera(SessionSnapshot current)
+    internal bool PresentStoryCamera(SessionSnapshot current)
     {
         var position = current.Story.CameraEntitySlot is { } slot && current.Battle.Visuals is { } visuals &&
             visuals.Visuals.TryGetValue(slot, out var visual) ? visual.Position : current.Story.CameraTarget;
-        if (position is null) return;
-        _storyCamera = true; _focus = [position]; Frame(); QueueRedraw();
+        if (position is null) return false;
+        _storyCamera = true; _storyCameraSpeed = current.BattleRound?.CameraSpeed; _focus = [position]; Frame(); QueueRedraw();
+        return true;
     }
 
     internal CompletePresentation? ConsumeMovement(double delta, bool reduced)
@@ -565,7 +547,7 @@ internal sealed partial class BattleMapViewport : Control
             head.SetMeta("walkingFrame", SpecialPose);
         }
         Frame();
-        WorldViewport.Advance(delta);
+        WorldViewport.Advance(delta, storySpeed: _storyCamera ? _storyCameraSpeed : null);
         ApplyCamera(_region is null ? Vector2.Zero : new Vector2(_region.Origin.X, _region.Origin.Y) * 24);
     }
 

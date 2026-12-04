@@ -8,13 +8,14 @@ using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Content.Persistence;
 
-// Finite battle wire recipe shared by versions 2, 4 and 5. No runtime types, paths, computed properties or constructor defaults.
+// Finite battle wire recipe shared by versions 2, 4, 5 and 7. No runtime types, paths, computed properties or constructor defaults.
 internal static class BattleSaveWire
 {
     internal sealed record Record(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt, string Kind, Data Data);
     internal sealed record Data(SaveCompatibility Compatibility, int BattleRecipeRevision, SavedBattleRoute Route, Battle Battle, Story Story,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<byte>? EnemyDefinitions = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HasClassTerms = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? HasClassTerms = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ushort>? LayoutWords = null);
     internal sealed record Battle(string Encounter, IReadOnlyList<Actor> Actors, uint MainSeed, uint ThinkingSeed,
         int Round, IReadOnlyList<Turn> Queue, int Cursor, uint Gold, Options Options,
         Presence<SavedBattleRegions> Regions, Presence<Credit> DeathCredit, Custody Custody, Presence<Visuals> Visuals);
@@ -66,7 +67,7 @@ internal static class BattleSaveWire
     internal static Record Encode(BattleSaveRecord record) => new(record.FormatVersion, record.Slot, record.Sequence, record.SavedAt,
         "battle-player-input", new(record.Data.Compatibility, record.Data.BattleRecipeRevision, record.Data.Route,
             Encode(record.Data.Battle, record.Data.HasClassTerms), Encode(record.Data.Story, record.Data.HasClassTerms), record.Data.EnemyDefinitions,
-            record.FormatVersion == 5 ? record.Data.HasClassTerms : null));
+            record.FormatVersion is 5 or 7 ? record.Data.HasClassTerms : null, record.Data.LayoutWords));
     internal static BattleSaveRecord Decode(Record record)
     {
         if (record.Kind != "battle-player-input") throw new SaveFormatException("save-kind");
@@ -77,15 +78,18 @@ internal static class BattleSaveWire
         if (record.Data.Story.Player.RetainedAllies.Any(a => (a.Status & BattleStatCounters.Mask) != 0))
             throw new SaveFormatException("save-battle-retained-status");
         bool timed = record.Data.Battle.Actors.Any(a => (a.Status & BattleStatCounters.Mask) != 0 || a.LastRefreshCounters.HasValue);
-        if (timed != (record.FormatVersion == 5) || timed != record.Data.HasClassTerms.HasValue ||
+        if (record.FormatVersion != 7 && timed != (record.FormatVersion == 5) ||
+            (record.FormatVersion is 5 or 7) != record.Data.HasClassTerms.HasValue ||
             record.Data.Battle.Actors.Any(a => !BattleStatCounters.ValidSavedOperand(a.Status, a.LastRefreshCounters)))
             throw new SaveFormatException("save-battle-stat-counters");
+        if (record.FormatVersion == 7 && record.Data.LayoutWords?.Count != WorkingMapLayout.WordCount)
+            throw new SaveFormatException("save-battle-layout");
         bool classes = record.Data.HasClassTerms ?? (record.FormatVersion == 4);
         var terms = record.Data.Battle.Actors.Select(a => a.Progress).Concat(record.Data.Story.Player.RetainedAllies.Select(a => a.Progress));
         if (terms.Where(p => p.Present).Any(p => p.Value.ClassId.HasValue != classes))
             throw new SaveFormatException("save-battle-class");
         return new(record.Slot, record.Sequence, record.SavedAt, new(record.Data.Compatibility, record.Data.BattleRecipeRevision,
-            record.Data.Route, Decode(record.Data.Battle), Decode(record.Data.Story), record.Data.EnemyDefinitions) { HasClassTerms = classes });
+            record.Data.Route, Decode(record.Data.Battle), Decode(record.Data.Story), record.Data.EnemyDefinitions) { HasClassTerms = classes, LayoutWords = record.Data.LayoutWords });
     }
 
     private static Presence<T> Optional<T>(T? value) where T : struct => value.HasValue ? new(value.Value) : default;

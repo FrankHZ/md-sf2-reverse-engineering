@@ -23,7 +23,7 @@ internal static class BattleSearchReader
         Require(chest.ItemWord == item.Id, "shrine-chest-item", "map.search");
         var position = new MapPosition(chest.Position.X - region.Origin.X, chest.Position.Y - region.Origin.Y);
         Require(battle.Contains(position), "shrine-battle-chest-position", "map.search");
-        return battle.WithSearch(new([new(position, chest.Flag, item.Id, item.DisplayName, null)]));
+        return battle.WithSearch(new([new(position, chest.Flag, item.Id, item.DisplayName, null, map.Search!.OpenChest)]));
     }
 
     internal static BattleSearchDefinition? Read(JsonElement encounter, int width, int height,
