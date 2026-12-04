@@ -180,8 +180,10 @@ and the returning default item handler. These visits retain the party records,
 joined and active lists, Force Sword, gold, item custody and Map56 refuge.
 Stepping onto (19,52) stops at `Map20_21F_ZoneEvent0` before the kiss question.
 The [ending-kiss design](ending-kiss-design.md) takes the next implementation
-through refusal and resumed walking, or acceptance, the picture and return to
-the `PlayEndingCredits` entry. Credits and later ending flow remain open. Native
+through refusal and resumed walking, or Bowie's approach, the kiss picture
+and return to the `PlayEndingCredits` entry. Its approach design covers the
+[two writes conditional on Bowie's live HP](ending-kiss-design.md#live-hp-at-the-two-approach-writes).
+Credits and later ending flow remain open. Native
 presentation and cold continuation for this chapter remain **Unknown**.
 
 ## Reproduce with the paired private world

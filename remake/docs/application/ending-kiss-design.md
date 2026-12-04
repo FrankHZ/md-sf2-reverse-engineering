@@ -36,7 +36,7 @@ service serializes the fade here. Original $FD is queued asynchronously.
 | Result | Program and player control |
 | --- | --- |
 | No or Cancel | Branch to `byte_632E0`, play command 32 followed by Town (8), then `rts`. Let the ordinary zone return close its windows and finish arrival. The next free step works, and a fresh marker crossing can ask again. Preserve the current party, flags and room. |
-| Yes | Keep script ownership through `cs_EndingKiss`. Close text, release the camera target, face Bowie right, set speed 8/8 and wait 30 before playing Ending (41). Run the asynchronous up-right and two right moves with their 10/10/16 waits and waiting stop-motion scripts. Preserve the intervening 80/50 waits, animation stop, change to 4/4 and final wait 120. Facing and animation-stop keep their ally-HP guards. Let the motion runner determine positions when moves are interrupted. Then enter the picture service. |
+| Yes | Keep script ownership through `cs_EndingKiss`. Close text, release the camera target, request a right turn for Bowie, set speed 8/8 and wait 30 before playing Ending (41). Run the asynchronous up-right and two right moves with their 10/10/16 waits and waiting stop-motion scripts. Preserve the intervening 80/50 waits, animation-stop request, change to 4/4 and final wait 120. Let the motion runner determine positions when moves are interrupted. Then enter the picture service. |
 
 **Confirmed:** `SOUND_COMMAND_INIT_DRIVER` and `MUSIC_STOP` both equal $20.
 The 68k's same-music test and bounded stack update apply to this music command.
@@ -56,6 +56,40 @@ context rules. SessionAudio cancels the fade on replacement, applies normal
 shared-effect lifetime and starts Town at ordinary gain. `CutMusic` would leave
 the current identity in place and lose the silent history entry. On Yes, deliver
 41 once as finite PCM. Its natural finish gives the picture no completion signal.
+
+### Live HP at the two approach writes
+
+**Confirmed:** `csc23_setEntityFacing` reads the actor byte followed by a
+separate facing byte. `csc1C_stopEntityAnim` and its start counterpart
+`csc1B_startEntityAnim` read a big-endian actor word. Before resolving a field
+entity, all three call `AdjustScriptPointerByCharacterAliveStatus`. It tests
+bit 7 and the ally count on the low byte. For character IDs 0–29 it reads the
+party member's current HP. Zero skips the two operand bytes and the write.
+Bowie is member 0 at both approach sites. The Minister's `setFacing 128,DOWN`
+bypasses the HP lookup. [Source operands and guard](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/scripting/map/mapscriptengine_1.asm) ·
+[Approach and known engine gap](../../../docs/research/chapters/final-confrontations-ending/granseal-chamber-interactions-and-ending-kiss.md#complete-approach-script-and-motion-boundary)
+
+Today's field `face` and `entity-animation` instructions perform their writes
+unconditionally. Add an optional `aliveGuard` actor ID to each. In the source
+compiler decode the first operand at the macro's width, then use the character
+byte for the entity reference and, only for 0–29, emit `"aliveGuard":"ally-N"`.
+For a word this byte is `operand & 0xff`. The existing `follow` reader uses
+the high byte of its own operand. Keep that decoding specific to `follow`.
+Only the three named map macros emit this field. Older authored or private
+rows without it continue to execute as written.
+
+Read the field as a nullable `ActorRef` on `SetEntityFacing` and
+`SetMapEntityAnimation`. In their exploration runner cases look up that actor
+ID in `Exploration.Party.Actors` before resolving the target entity or alias,
+as `FollowEntity.AliveGuard` and `BranchAlive` do for their HP tests.
+An explicit guard whose party record is missing follows the
+existing `missing-party-member` failure. At HP zero advance to the next
+instruction without changing facing, requesting a sprite refresh/wait or
+writing the animation counter. Otherwise perform the existing operation.
+The source character selects the guard even when aliases change the target's
+physical slot. This keeps instruction addresses stable and the separate
+battle-facing dispatch intact. Camera, speed, motion, waits and the picture
+service execute at either HP value. The approach preserves the actor's HP.
 
 ## One picture service in Application
 
@@ -167,10 +201,10 @@ adjacent routes available throughout the change.
 | Write owner | Concrete change |
 | --- | --- |
 | `src/sf2tool/remake_ending_content.py`, new sibling `remake_ending_kiss.py` | Add `--kiss` to the existing producer. Verify the #2742 predecessor’s exact frontier and pins, register the Map20 zone and `scripts_2.asm`, compile its reachable bodies, admit only the credits entry as native, add 4014 to the paired catalog and include source provenance. Prepare the indexed object with `compression.decode_stack_compressed` and `texture_extract.decode_md_4bpp_tile`. Use `mount_prepared_audio` for library `music/41` at pin `bae351a7`, writing `audio-29-c6/command-29-timer-c6.wav`. |
-| `src/sf2tool/remake_exploration_programs.py` and `remake_exploration_services.py` | At 993 lines, move the existing scoped narration/speaker recognition into the services owner and extend it for this exact bare clear. Keep direct prompt lowering. Bind the zone fade, suffix alias/Town, kiss service alias and credits call at their named source sites. Preserve any unrelated unsupported native. |
-| `remake/src/Sf2.Remake.Application/Content/Scenarios/{StoryProgram,ExplorationDefinition}.cs`, new sibling `EndingKissPicture.cs` | Add the instruction, receipt kind and optional immutable indexed resource with bounded pixel/pass access. |
-| `remake/src/Sf2.Remake.Content/Scenarios/{ExplorationAssetReader,ExplorationContentReader,ScenePaletteReader}.cs` | Decode the optional object and reuse 16-word color validation. Give the 967-line content reader only the opcode and one binding check in `Link`. Both authored v8 and private world loading already reach this reader. |
-| `remake/src/Sf2.Remake.Application/Runtime/Exploration/{ProgramRunner,ExplorationDispatcher}.cs`, new sibling `EndingKissRunner.cs` | Keep the typed wait and its entry, tick, palette-stage and release rules together. Route the instruction, stop reason, simulation and receipt in the existing owners. `ProgramRunner` starts at 942 lines. Audio continues through the existing music runner and SessionAudio. |
+| `src/sf2tool/remake_exploration_programs.py` and `remake_exploration_services.py` | At 993 lines, extract the scoped narration/speaker recognition into the services owner and extend it for the bare clear. Lower the source byte/word guard there for `setFacing` and `startEntity`/`stopEntity`. Keep direct prompt lowering. Bind the zone fade, suffix alias/Town, kiss service alias and credits call at their named sites. |
+| `remake/src/Sf2.Remake.Application/Content/Scenarios/{StoryProgram,ExplorationDefinition}.cs`, new sibling `EndingKissPicture.cs` | In `StoryProgram.cs`, add the instruction and `PresentationCueKind.EndingKiss`, and append `ActorRef? AliveGuard = null` to both field-write records. Bind the optional immutable indexed resource on `ExplorationVisuals`. |
+| `remake/src/Sf2.Remake.Content/Scenarios/{ExplorationAssetReader,ExplorationContentReader,ScenePaletteReader}.cs` | Decode the optional indexed object and reuse 16-word color validation. In the 967-line content reader admit the kiss opcode, check its binding in `Link`, and parse an optional canonical `ally-0` through `ally-29` on the two writes. Both authored v8 and private world loading reach this reader. |
+| `remake/src/Sf2.Remake.Application/Runtime/Exploration/{ProgramRunner,ExplorationDispatcher}.cs`, new sibling `EndingKissRunner.cs` | Define `EndingKissWait` with its entry, tick, palette-stage and release rules in `EndingKissRunner.cs`. Route the instruction, stop reason, simulation and receipt in the existing owners. In the 942-line `ProgramRunner`, share the existing party-HP lookup for the two guarded writes while preserving its caller-specific failure fields. |
 | `remake/game/src/Exploration/{ExplorationSessionView,ExplorationSessionView.Clock,ExplorationPresentation}.cs`, new sibling `EndingKissView.cs` | Own canvas drawing, one incrementally updated texture and the two delivery edges in the view. Route the running wait through `NeedsTicks`, apply terrain/actor tint in the field draw, and expose the drawn result through `ObservationFacts`. Keep the 976-line session view to mounting, lifecycle and projection hooks. If those exceed its headroom, move the existing observation methods intact to `ExplorationSessionView.Observation.cs`. Keep the 915-line presentation owner to draw hooks. |
 | `remake/tests/Sf2.Remake.Engine.Tests/EndingKissTests.cs`, `remake/content/authored/ending-kiss.json`, and this chapter's application docs | Carry the new candidate's chamber visit through its choice, reusing the existing chamber test actions. The retained predecessor still reproduces its named frontier. Use a project-authored asymmetric tile pattern, palette and permutation for the public case. Document what the actual consumers reach after verification. |
 
@@ -201,11 +235,22 @@ filter with `SF2_REQUIRE_PRIVATE_TESTS=1` and the new case's
    removal and returned caller/credits entry. Reject a premature receipt and a
    replayed mount token. Drive the actual reader, reducers and clock. A fixture
    cursor jump or an immediate generic cue completion cannot establish return.
+   Exercise the approach with living and HP-zero Bowie from distinguishable
+   starting facing and animation values. Sample at each write before later
+   motion can change it. Living Bowie turns right, requests the facing sprite
+   refresh and stops animation at 255. At zero HP both writes and the refresh
+   wait are skipped. Observe subsequent motion installation, the picture and
+   the same credits entry with HP still zero. Through the same reader, run
+   unguarded NPC 128 in an aliased field slot with Bowie down and observe its
+   facing and animation writes. Include an older authored ally row without
+   `aliveGuard` to verify its unconditional behavior.
 2. Prepare **one** private candidate from the retained chamber and relocate it
    once before use. With its own opening inputs and zh-CN catalog, start in the
    F543 chamber one move from the marker. Decline, step away, re-enter and
    accept. Resolve 4014, the prepared indices/palette/permutation, 32/C8, 8/CB
-   and 41/C6 through the normal readers. Compare the private package delta
+   and 41/C6 through the normal readers. Check that the compiled approach
+   binds `ally-0` on both writes and the Minister's NPC facing carries no
+   guard. Compare the private package delta
    against its predecessor. Carry forward all other maps, party and encounters.
 3. Use the owned Godot install and current debug instance with the updated
    assembly and candidate. Rebuild/reload only as needed to mount that change.
