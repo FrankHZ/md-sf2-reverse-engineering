@@ -10,6 +10,9 @@ internal static class ExplorationPartyInstructionReader
     {
         switch (opcode)
         {
+            case "clear-current-entities":
+                Object(row, opcode, "op");
+                return new ClearCurrentEntities();
             case "force-party-participation":
                 Object(row, opcode, "op", "member");
                 return new ForcePartyParticipation(Number(row, "member", 0, 29));

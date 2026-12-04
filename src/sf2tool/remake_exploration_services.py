@@ -181,6 +181,19 @@ def callback_register(compiler, op, args, registers, rows, index):
     return None
 
 
+def castle_service(relative, op, args):
+    if relative != "disasm/data/maps/entries/map19/mapsetups/s6_initfunction_543.asm":
+        return None
+    if op == "move.b" and args == ["#-1", "((EXPLORATION_ENTITIES-$1000000)).w"]:
+        return {"op": "clear-current-entities"}
+    if op == "sndCom" and args == ["MUSIC_TOWN"]:
+        return sound_operation(args[0])
+    if op == "jsr" and args == ["(FadeInFromBlack).w"]:
+        return {"op": "present", "kind": "FadeIn", "resource": "black",
+                "entity": None, "position": None, "fullBlack": {"period": None}}
+    return None
+
+
 def menu_service(compiler, op, args, registers):
     if op not in ("jsr", "jmp"):
         return None

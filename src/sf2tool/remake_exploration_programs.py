@@ -346,6 +346,8 @@ class OriginalPrograms:
             ]:
                 speaker, event_speaker = saved_speaker
                 narration = False
+            elif castle_op := services.castle_service(relative, op, args):
+                result.append(castle_op)
             elif field_write := services.callback_register(self, op, args, registers, rows, index):
                 instructions, consumed = field_write
                 result.extend(instructions)

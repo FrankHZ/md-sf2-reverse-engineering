@@ -1,4 +1,4 @@
-"""Mount the Zeon ending or extend its Granseal return through the castle invitation."""
+"""Mount the Zeon ending and its Granseal town and castle continuations."""
 
 import argparse
 import json
@@ -140,8 +140,7 @@ def prepare_epilogue(args):
                    search=source["search"], input=source["input"], events=[],
                    onLoad=dict(program=compiler.programs[init]["id"], instruction=0))
     castle["setups"].append(arrival)
-    # The post-council list store and the other music/fade branches retain their native
-    # instructions. Include their target programs even past those explicit boundaries.
+    # Keep the initializer tails reachable in the package even past the council frontier.
     tails = [compiler.programs[s] for s in ("byte_62CCE", "byte_62CF2", "byte_62CFC")]
     later = {p["id"] for p in tails} | {"cs-62d0e", arrival["input"]["program"]}
     later.update(e["program"]["program"] for e in ordinary["events"]
@@ -156,10 +155,69 @@ def prepare_epilogue(args):
     }
 
 
+def prepare_council(args):
+    base, output, package, pin = ending_inputs(args)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    world = package["world"]
+    (castle,) = [m for m in world["maps"] if m["id"] == "map-19"]
+    (arrival,) = [s for s in castle["setups"] if s["id"] == "ms-map19-flag543"]
+    _require(all(s["id"] != "ms-map19-flag982" for s in castle["setups"]),
+             "expected the castle invitation predecessor")
+
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[19], eventMaps=[19], searchMaps=[19], itemEventMaps=[])
+    compiler = OriginalPrograms(canonical, args.upstream, selection["controlledEntitySpeed"],
+                                selection["maps"], tuple(selection["promotionClasses"]))
+    folder = "disasm/data/maps/entries/map19/mapsetups/"
+    for name in ("s6_initfunction_543.asm", "s2_entityevents_543.asm", "s2_entityevents_982.asm",
+                 "s3_zoneevents_543.asm"):
+        compiler.register_file(folder + name)
+    setups = []
+    for flag in (543, 982):
+        symbol = f"ms_map19_flag{flag}"
+        (source,) = compile_maps(compiler, canonical, selection, {}, only_maps=[19],
+                                 selected_setups={19: symbol})
+        _require(all(source[k] == castle[k] for k in
+                     ("layout", "layoutEvents", "entryFlags", "areas", "setup")),
+                 "expected the shared castle map and setup selector")
+        body = {k: source[k] for k in ("entities", "onLoad", "input", "events", "search")}
+        setups.append(dict(id=symbol.replace("_", "-"), population=castle["population"], **body))
+    carried = ("entities", "onLoad", "population", "search")
+    _require(all(setups[0][k] == arrival[k] for k in carried),
+             "expected the admitted council arrival population")
+    arrival.update(setups[0])
+    castle["setups"].append(setups[1])
+
+    existing = {p["id"]: p for p in world["programs"]}
+    council = compiler.programs["cs_62D0E"]
+    _require(existing[council["id"]]["instructions"] ==
+             [compiler.native("cs_62D0E", council["source"])],
+             "expected the royal council frontier")
+    for symbol in ("cs_62D0E", "byte_62CCE", "byte_62CF2", "byte_62CFC"):
+        body = compiler.programs[symbol]
+        existing[body["id"]].update(body)
+    later = {e["program"]["program"] for s in setups for e in s["events"]
+             if e["kind"] == "warp-frontier"}
+    added = include_approach_programs(compiler, world, setups, later)
+    include_sources(package, args.upstream, compiler.sources)
+    texts = [*range(3945, 4010), *range(4017, 4022), *range(4026, 4033)]
+    names = {("name.ally", i) for i in (0, 1, 2, 3, 4, 7, 10, 11, 28)}
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     texts, names))
+    return write_candidate(output, package, catalog, added, copy_candidate(base, output)) | {
+        "battle": 43, "map": 19,
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--epilogue", action="store_true", help="extend the retained ending world")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--epilogue", dest="produce", action="store_const", const=prepare_epilogue,
+                       help="extend the retained ending world")
+    modes.add_argument("--council", dest="produce", action="store_const", const=prepare_council,
+                       help="extend the retained castle invitation")
+    parser.set_defaults(produce=prepare)
     for name in ("base", "upstream", "library", "canonical", "corpus", "names", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps((prepare_epilogue if args.epilogue else prepare)(args), indent=2))
+    print(json.dumps(args.produce(args), indent=2))
