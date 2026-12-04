@@ -35,11 +35,89 @@ precede Bowie's selection. Region 3 stays clear and its Devil Griffin (132) and 
 facing down and lying left at (13,15). Her visual is separate from the 19 combatants.
 [Original activation and neutral lifetimes](../../../docs/research/chapters/final-confrontations-ending/battle42-activation-and-first-control.md)
 
-**Unknown:** World travel from Map60 or Map58 to Map59, the 61-command opening beginning
-at text 3088, repeat setup, natural victory, the aftermath, Zeon and save inheritance remain
-outside standalone acceptance. Native battle presentation and Demon Breath's original
-message 276, graphics and audio remain open. Formal selection ends at Battle31 and
-`MounEntrySkip` retains its own scope. [Campaign boundary](remaining-campaign-risk-baseline.md)
+## From the stairway to the first action
+
+**Confirmed:** In the paired private world a local party steps north from Map60 (8,52).
+The Y51 exit normally targets Map58. Held F999 selects Map59 (13,36) facing up. With
+F442 and F443 held, the scan selects Galam first. The party is still on the stairway
+when Battle42 takes control of the map load. Its before script sets the scene camera
+to (8,29). The ordinary Map59 initialization, its five Nazca scenes and its F543 setup
+retain their own entry points. [Session cases](../../tests/Sf2.Remake.Engine.Tests/Battle42EntryTests.cs)
+
+The party sees all 18 requests from 3088 through 3105 in Chinese. Peter moves forward
+in the dark. Astral uses FOLLOWER_B and Zynk takes his F76 position at (63,62).
+Bowie and Lemon jump, Galam restores full light from the half fade, and the camera
+moves to (8,13). Scene Galam is entity 128. Scene Elis is entity 129, lying left
+with animation stopped at (13,15). Galam's line 3095 resolves NAME 28 to 莱蒙.
+The speakers, translation and name resolve through the paired session and catalog.
+The managed opening requests MUSIC_WITCH (10, TimerB C1). When Galam starts quake
+3, the cue selector resolves SFX_INTRO_LIGHTNING (118) to its registered C2 binding
+under that music. A 30-tick white flash and a 20-tick wait precede the load.
+[Original opening](../../../docs/research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md)
+
+After the load the start wrapper sets F492. Confirm opens ActionChoice on the
+28×38 board with the complete roster. Combat slots 128 and 129 now hold Galam and
+Blue Shaman. Peter retains the Force Sword, and the party keeps its tower refuge,
+gold, depot, deals and drop bit 18. A second local entry with F492 and F542 held
+clears F442 during admission, still selects Battle42 and reaches the menu with no
+opening dialogue. The live battle layout contains the 7×4 copy from (12,54) to (10,3).
+With F542 clear the destination retains the original words. With F442 clear and F443
+held, the same step reports `battle-entry-unavailable` for `battle-43` and leaves the
+party on the stairway. [Entry and guard cases](../../tests/Sf2.Remake.Engine.Tests/Battle42EntryTests.cs)
+
+Both managed starts read neutral Elis with completed flag 542. The menu snapshots
+contain the clear and held flag respectively. The adapter creates a neutral sprite
+from that definition and sets its visibility from the live flag in `Present`. That
+last step is supported by the [viewport source](../../game/src/Battles/BattleMapViewport.cs).
+**Unknown:** Native visibility, audio and presentation, uninterrupted travel from
+Battle41, Battle42 victory and aftermath, playable Zeon, and save inheritance remain
+open. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
+[Campaign boundary](remaining-campaign-risk-baseline.md)
+
+### Reproduce the paired world
+
+Use the retained [stairway candidate](battle41-ancient-tower.md#the-map60-stairway)
+as `$base`, the six-file standalone below as `$bundle`, and the registered full-text
+locale directory as `$fullText`. Select the pinned source, canonical import and
+prepared library described below. Choose a fresh candidate directory under the
+checkout's ignored scratch. Budget one 534 MB candidate plus isolated build and
+cache space within 2 GiB.
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Force -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle42_content --base $base --world-entry $bundle `
+    --upstream $pinnedSource --canonical $canonical --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Battle42 world preparation failed' }
+```
+
+The candidate contains 245 files totaling 533,546,060 bytes. All 239 inherited files
+outside the world and catalog match byte for byte. The four new encounter files match
+the standalone placement, scene, terrain and battle presentation. The world reuses the
+Map59 map and existing load/start programs, adds the two before programs and mounts
+walking sprites 100, 118 and 130. The catalog adds 18 lines and the approved enemy
+names 36, 54, 66 and 97. Lemon's ally name is already present. The sole new pinned
+source is Battle42's before script. [World producer](../../../src/sf2tool/remake_battle42_content.py)
+
+From `remake/`, use the locked Release build described below. The existing stairway
+case checks the neighboring F999 marker and return on this same candidate.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_BATTLE42_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_ANCIENT_TOWER_STAIRWAY = $env:SF2_PRIVATE_BATTLE42_WORLD
+foreach ($filter in 'FullyQualifiedName~Battle42EntryTests',
+    'FullyQualifiedName~FlagCopyOpensTheMarkedStepAndTheExactReturnWinsOnRow26') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "World session failed for $filter" }
+}
+```
 
 ## Prepare and read the standalone
 

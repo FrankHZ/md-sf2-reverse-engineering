@@ -1,4 +1,4 @@
-"""Prepare the standalone Galam encounter from registered private inputs."""
+"""Prepare the standalone Galam encounter or connect it to the Ancient Tower stairway."""
 
 import argparse
 import json
@@ -7,11 +7,27 @@ import subprocess
 from pathlib import Path
 
 from sf2tool.h2.battle_ai import _equates
-from sf2tool.remake_asset_build import ACCEPTED_ROM_SHA256, ACCEPTED_UPSTREAM_COMMIT
+from sf2tool.paths import repo_path
+from sf2tool.remake_asset_build import (
+    ACCEPTED_ROM_SHA256,
+    ACCEPTED_UPSTREAM_COMMIT,
+    ACCEPTED_UPSTREAM_REPOSITORY,
+)
 from sf2tool.remake_battle33_content import encoded, mount_scene
-from sf2tool.remake_battle34_content import fresh_output, prepare_battlefield
-from sf2tool.remake_exploration_battles import prepare_encounter
+from sf2tool.remake_battle34_content import (
+    copy_candidate,
+    extend_catalog,
+    fresh_output,
+    include_approach_programs,
+    prepare_battlefield,
+    write_candidate,
+)
+from sf2tool.remake_battle35_content import mount_actors
+from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
+from sf2tool.remake_exploration_content import checked_canonical, map_compiler
+from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
+from sf2tool.remake_private_package import include_sources, relative_file
 from sf2tool.remake_promotion_appearances import read_json
 
 
@@ -58,8 +74,110 @@ def prepare(args):
                 battlefield=field)
 
 
+def open_galam_entry(canonical, upstream, world, stairs, gate):
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[58, 59, 60], battles=[42], unavailableBattles=[43],
+                     unavailablePrograms=[], outcomeBattles=[])
+    compiler = map_compiler(canonical, upstream, selection, [])
+    compiler.register_file("disasm/data/battles/entries/battle42/cs_beforebattle.asm")
+    compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
+    routes = compile_routes(compiler, selection, upstream)
+    (compiled,) = compile_maps(compiler, canonical, selection, routes, only_maps=[60])
+    # The inherited exit already contains the clear-F999 branch immediately after the frontier.
+    symbol = "map-60-switched-58"
+    (index,) = [i for i, row in enumerate(stairs["events"])
+                if row.get("program") == dict(program=symbol, instruction=0)]
+    (switched,) = [row for row in compiled["events"] if row.get("map") == "map-59"]
+    clear = stairs["events"][index + 1]
+    _require(clear == dict(switched, map="map-58", requiredValue=False)
+             and all(stairs["events"][index][k] == switched[k]
+                     for k in ("x", "y", "marker", "requiredFlag", "requiredValue")),
+             "expected the paired Map60 SwitchMap exit")
+    stairs["events"][index] = switched
+    (frontier,) = [row for row in world["programs"] if row["id"] == symbol]
+    _require(frontier["instructions"] == [compiler.native(symbol, "SwitchMap:58:999:59")],
+             "expected the unopened Map59 transfer")
+    world["programs"].remove(frontier)
+    _require(gate["battle"] is None and "battles" not in gate, "expected unopened Galam routes")
+    gate["battles"] = routes[59]
+    return compiler, include_approach_programs(compiler, world, gate["battles"], set())
+
+
+def prepare_entry(args):
+    base = args.base.resolve(strict=True)
+    bundle = args.world_entry.resolve(strict=True)
+    output = fresh_output(args.output, base, bundle, args.upstream.resolve(),
+                          args.library.resolve(), args.canonical.resolve().parent,
+                          args.corpus.resolve().parent, args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    world = package["world"]
+    maps = {row["id"]: row for row in world["maps"]}
+    gate = maps["map-59"]
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    prior = package["encounters"][-1]
+    _require(all(package["provenance"][k] == v for k, v in pin.items())
+             and prior["placement"] == "inputs/battle41/placement.json"
+             and any(row.get("map") == "map-60" for row in maps["map-56"]["events"]),
+             "expected the pinned Ancient Tower stairway")
+    inputs = {key: relative_file(bundle, path) for key, path in (
+        ("placement", "encounter/placement.json"), ("scene", "encounter/scene.json"),
+        ("terrain", "encounter/terrain.bin"), ("battleScenes", "scenes/battle-scenes.json"),
+    )}
+    placement = read_json(inputs["placement"])
+    transport = read_json(inputs["scene"])
+    scene = read_json(inputs["battleScenes"])
+    field = read_json(relative_file(bundle, "field/battlefield.json"))
+    _require(placement["battle"] == transport["battle"] == dict(id=42, code="VERSUS_GALAM")
+             and transport["map"]["id"] == 59 and scene["encounter"] == field["encounter"]
+             == "battle-42" and all(gate[key] == value for key, value in field["map"].items())
+             and all(doc["provenance"][key] == pin[key] for doc in (placement, transport)
+                     for key in ("repository", "commit")), "expected paired Galam battlefield")
+    compiler, programs = open_galam_entry(canonical, args.upstream, world, maps["map-60"], gate)
+    sprites = {actor["sprite"] for group in ("allies", "enemies", "neutrals")
+               for actor in scene["fieldDeath"][group]}
+    sprites.update(actor["sprite"] for program in programs for op in program["instructions"]
+                   if op["op"] == "scene-entities" for actor in op["entities"])
+    mount_actors(args.library, world, sprites, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    names = {("name.enemy", compiler.number("ENEMY_" + row["identityExpression"]))
+             for row in placement["entities"] if row["kind"] == "enemy"}
+    names.add(("name.ally", compiler.number("ALLY_LEMON")))
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3088, 3106), names))
+    package["encounters"].append({
+        **{key: prior[key] for key in ("static", "enemies", "gold")},
+        **{key: f"inputs/battle42/{path.name}" for key, path in inputs.items()},
+    })
+    previous = copy_candidate(base, output)
+    target = output / "inputs/battle42"
+    target.mkdir()
+    for source in inputs.values():
+        shutil.copyfile(source, target / source.name)
+    return write_candidate(output, package, catalog, programs, previous) | {"battle": 42, "map": 59}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("upstream", "rom", "library", "canonical", "donor", "controlled-start", "output"):
+    for name in ("upstream", "library", "canonical", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    print(json.dumps(prepare(parser.parse_args()), indent=2))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--rom", type=Path, help="prepare standalone Battle42")
+    mode.add_argument("--base", type=Path, help="extend the retained Ancient Tower stairway")
+    for name in ("donor", "controlled-start", "world-entry", "corpus", "names"):
+        parser.add_argument("--" + name, type=Path)
+    args = parser.parse_args()
+    if args.rom:
+        if not (args.donor and args.controlled_start) or any(
+            (args.world_entry, args.corpus, args.names)
+        ):
+            parser.error("--rom takes --donor and --controlled-start")
+        result = prepare(args)
+    else:
+        if not (args.world_entry and args.corpus and args.names) or any(
+            (args.donor, args.controlled_start)
+        ):
+            parser.error("--base takes --world-entry, --corpus and --names")
+        result = prepare_entry(args)
+    print(json.dumps(result, indent=2))
