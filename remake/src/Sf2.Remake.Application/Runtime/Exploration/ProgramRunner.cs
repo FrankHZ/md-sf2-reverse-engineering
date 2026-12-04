@@ -320,6 +320,17 @@ internal static class ProgramRunner
                         active = EditEntity(current, face.Entity, entity => entity with
                             { Motion = entity.Motion with { Facing = (byte)((talk.InteractionFacing + 2) & 3) } });
                         break;
+                    case ActivateEntityUpdates:
+                        story = story.Copy(story.Cursor, entityServices: true);
+                        break;
+                    case WaitForPhysicalMotion wait when current.Exploration is { } fieldWorld:
+                        if (CaravanRuntime.Physical(fieldWorld, wait.Slot).Motion.IsMoving)
+                            story = current.Story.Copy(cursor, new PhysicalEntityWait(token, wait.Slot, EntityWaitCompletion.MotionStopped));
+                        break;
+                    case BranchPhysicalFacing branch when current.Exploration is { } fieldWorld:
+                        var slotFacing = CaravanRuntime.Physical(fieldWorld, branch.Slot).Motion.Facing;
+                        if ((slotFacing == branch.Facing) == branch.WhenEqual) story = story.Copy(branch.Target);
+                        break;
                     case BranchInteractionFacing branch:
                         var interaction = current.Story.EntityEvent ?? throw new BattleRuleException("entity-event-context", "program.facing");
                         if ((interaction.InteractionFacing == branch.Facing) == branch.WhenEqual) story = story.Copy(branch.Target);

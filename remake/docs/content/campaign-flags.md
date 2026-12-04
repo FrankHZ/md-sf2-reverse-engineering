@@ -9,7 +9,7 @@ The [selected gameplay and Chinese catalog](../application/battle31-pacalon-retu
 reach the rain-state Pacalon return after Battle31. Accepted private chapters continue through
 Jaro's conversion, Moun's restoration, the Sky Orb voyage, the Dojo, Roft and the Prism Flowers.
 The [late-campaign table](campaign-flags-late-campaign.md) follows Battle37 through Lemon's
-departure, the Map77/66 scroll, Geshp's aftermath, the Y28 step into Battle39 and its controlled returns to Map66 and Roft. Separate field starts cover sword custody, the opening of Devil's Head and Lemon joining the force.
+departure, the Map77/66 scroll, Geshp's aftermath, the Y28 step into Battle39 and its controlled returns to Map66 and Roft. Separate field starts cover sword custody, the opening of Devil's Head and Lemon joining the force. Map28 entry preserves the sword and followers. Both door steps preserve F100.
 A [standalone session](../application/battle38-geshp.md#standalone-encounter) exercises the hidden rocks. The [feature trace](../capability-status.md#campaign-feature-trace)
 identifies which segments have native observations. Natural continuous play across the chapters is **Unknown**.
 The [base selection](../../content/private/pre-voyage-opening.json) and the linked chapter
@@ -40,7 +40,7 @@ identifies a source-supported interpretation without independent reproduction at
 | F434, F484, F534, F836, F999, F436/F440/F442/F443 | [Sky Orb, crash writes and Dojo](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). |
 | F435–437, F485–487, F535–537, F910–911, F921 | [Roft, Zynk and the Battle36–37 returns](campaign-flags-late-campaign.md#roft-and-the-galam-road). |
 | F438–439, F488–489, F538–539, F543, F982 | [Later guards](#later-guards-at-the-boundary). |
-| F901, F902, F930, F28/F60/F71 | [Shrine attraction, sword custody and Lemon](campaign-flags-late-campaign.md#the-force-sword-and-devils-head). |
+| F901, F902, F930, F28/F60/F71, F100 | [Shrine attraction, sword custody, Lemon and the labyrinth layout](campaign-flags-late-campaign.md#the-force-sword-and-devils-head). |
 | F701–703, F705–709, F710–724, F725–732, F798–799 | [New Granseal, eastern Parmecia, the raft and Taros](campaign-flags-parmecia.md). F701/F702 have later consumers on the [north page](campaign-flags-north.md#new-granseal-and-the-north-road). |
 | F751, F762, F774, F776–781, F783–787 | [Caravan, Elric and Creed](campaign-flags-creed.md). F762 and F785 also have [mine consumers](campaign-flags-north.md#mine-and-cannon). |
 | F750, F759–761, F800, F802–806, F810–811 | [Mine return, North Cliff, Ketto and Pacalon](campaign-flags-north.md). F802 is first written at [Creed](campaign-flags-creed.md#creed-choices-and-departure). |

@@ -5,7 +5,8 @@ plays its opening and reaches the first action menu. Controlled victory restores
 Map66. Paid EGRESS and leader defeat return the party to its recorded Roft refuge. A separate
 standalone session exercises the Hydra's physical hit through Bowie's next menu. From local
 field starts the party can now enter the shrine, take the Force Sword, open Devil's Head,
-recruit Lemon and resume walking. The selected campaign ends at Battle31.
+recruit Lemon and enter the labyrinth. Inside, the party can fall down either slope, open the
+northern door and return south to the exterior. The selected campaign ends at Battle31.
 [Managed entry](../../tests/Sf2.Remake.Engine.Tests/Battle39EntryTests.cs) ·
 [Standalone encounter](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md)
@@ -133,7 +134,7 @@ The remaining turns settle and Bowie's next Confirm opens ActionChoice.
 
 **Unknown:** Continuous travel from Geshp's return to Y28, natural victory, natural action
 drops or enemy item use, native presentation, previous-chapter save inheritance, save/cold
-continuation and release readiness beyond Battle31. Map28 exploration and Battle40 remain open.
+continuation and release readiness beyond Battle31. The labyrinth has a separate field acceptance below. Battle40 admission remains open.
 [Geshp return](battle38-geshp.md#geshps-aftermath-and-return-to-map66) ·
 [Original outcomes and Force Sword route](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
 
@@ -221,7 +222,7 @@ It walks through the door at (23,4) into Map42 at (7,14), returns at (23,5) faci
 takes the next step. The other Map66 entrance at (35,28) depends on the block underfoot.
 With F508 clear the westward step lands on that tile. With F508 held, the original layout
 copy supplies the warp marker and the same step reaches Map41 (6,14) facing up. Both warp
-rows have unconditional selectors. The exit at (6,7) still leads to the Map28 frontier.
+rows have unconditional selectors. The exit at (6,7) leads into the labyrinth on the extended candidate.
 [Original map and event conditions](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map-connections-and-complete-local-data)
 
 On Map42 a local start at (19,20) steps south with F999 held and F901 clear. The four
@@ -260,8 +261,7 @@ result and acknowledgement through the field item service. Item music 27/`C4` is
 in the predecessor. This run observed no separate item-music request.
 
 **Unknown:** Continuous travel from a previous chapter or a natural Battle39 victory,
-save/cold inheritance, native playback and audiovisual timing. Map28 and Battle40 begin
-the next content boundary.
+save/cold inheritance, native playback and audiovisual timing. The field evidence inside Map28 follows below. Battle40 admission remains open.
 
 ### Reproduce the Force Sword route
 
@@ -297,6 +297,75 @@ lookup gain executable bodies. All 73 maps retain their prepared layouts and pop
 The 311,347-byte catalog adds 19 scene/description rows and four names (class 31 and
 items 44, 67, 84). The other 231 files compare byte-for-byte equal. All encounter and
 presentation members are preserved.
+
+## Inside Devil's Head
+
+**Confirmed:** From a local start at the opened head, the party walks north onto (6,7)
+and enters Map28 at (16,30) facing up. Peter and Lemon follow Bowie under F67 and F71.
+The party moves west and takes the southern exit back to Map41 (6,8) facing down, then
+walks south again. The joined and active lists, story flags and the holder's received
+Force Sword survive the trip. [Managed labyrinth cases](../../tests/Sf2.Remake.Engine.Tests/DevilsHeadLabyrinthTests.cs)
+
+Two local starts exercise the actual working-layout zone markers. Walking east from
+(27,23) triggers the right-down fall. Walking west from (24,11) triggers the left-down
+fall. At callback entry physical slot 0 is still moving. The callback enables entity
+updates, waits for X and Y to reach their destinations, then reads the slot's live
+facing. Zero selects the right branch. A nonzero byte selects the left branch and its
+extra two-tick delay before the jump. Both scenes initialize Bowie by alias, wait for
+the jump, delay two ticks, request the falling sound, move diagonally one tile and wait
+two more ticks before returning control. In the managed sessions Bowie moves upward during
+the jump. The field selector binds sound 88 to Timer B `BD` under Battle Theme 1.
+Each landing accepts another step. An authored interaction separately puts alias 0 in
+slot 1, keeps the saved interaction facing at zero and changes physical slot 0's facing
+to 6 on arrival while its script is still busy. The nonzero branch runs at that point.
+[Original callback and scenes](../../../docs/research/chapters/final-confrontations-ending/devils-head-labyrinth-and-battle40-admission.md#default-zone-callback-and-the-two-direction-scripts)
+
+Approaching either (15,15) or (16,15) from the south copies the same 2×2 door from
+(34,0) to (15,14). The new block under the attempted step carries the northern warp
+marker. The player gets the unavailable-destination message for the exit to Map54 (16,41) facing up, can
+dismiss it and walk away. The opened door lasts for this visit. A fresh load restores
+the door and applies the separate 4×6 copy from (33,8) to (10,16) if F100 is held.
+Opening the door preserves both a held and a clear F100. **Unknown:** A continuous maze
+solution, original-runtime timing, native playback, save inheritance and Battle40 admission.
+
+### Reproduce the labyrinth
+
+Use the private pins below, the retained Force Sword candidate as `$forceSword` and a
+fresh `$candidate` in this worktree's ignored task directory. Create its parent
+`$scratch` first. Budget 3 GiB of scratch for two builds of the candidate, a local
+source checkout and locked build inputs. Run one SDK job at a time with a 2 GiB limit.
+
+```powershell
+. ./local/private-inputs.ps1
+uv run --locked sf2 rom verify
+uv run --locked python -m sf2tool.remake_battle39_content --labyrinth $forceSword `
+    --upstream $pinnedSource --canonical $canonicalMapImport --library $library `
+    --output $candidate > "$scratch/producer.json"
+```
+
+The 233 members total 510,722,412 bytes. Only the world changes, growing by 46,475
+bytes to 104,569,790. The maps gain Map28 and its prepared visual. Map41's entrance
+replaces its old frontier. Eight new programs cover the two branches, common return,
+map callbacks and northern frontier. The other maps, shared program bodies, encounters,
+catalog and media members match the predecessor.
+
+For relocated readback, set `$candidate` to its current directory. From `remake/`,
+use the locked Release build of Engine.Tests at `$artifacts`. Run the private reader
+classes in separate processes.
+
+```powershell
+$env:SF2_PRIVATE_DEVILS_HEAD_LABYRINTH = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_FORCE_SWORD_ROUTE = $env:SF2_PRIVATE_DEVILS_HEAD_LABYRINTH
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+foreach ($case in 'DevilsHeadLabyrinthTests', 'ThePartyCarriesTheExtractedSwordIntoTheHeadOpeningAndLemonsJoin',
+    'FinalListWaitObservesOnlyLastActorAndLogicalAliasDoesNotReplaceRawOne',
+    'UnavailableWarpDoesNotCommitFacingMotionFlagsOrRngAndCanBeDismissed') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Failed $case" }
+}
+```
 
 ## Reproduce with private inputs
 
