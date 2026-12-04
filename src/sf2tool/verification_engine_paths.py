@@ -47,6 +47,7 @@ REMAKE_PRODUCER_PATHS = frozenset(
         "src/sf2tool/remake_battle41_content.py",
         "src/sf2tool/remake_battle42_content.py",
         "src/sf2tool/remake_battle43_content.py",
+        "src/sf2tool/remake_battle00_content.py",
         "src/sf2tool/remake_ending_content.py",
         "src/sf2tool/remake_dojo_content.py",
         "src/sf2tool/remake_nazca_scenes.py",

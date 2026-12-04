@@ -20,7 +20,7 @@ from sf2tool.remake_asset_build import (
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
 
-SUPPORTED_ENCOUNTERS = tuple(range(2, 45))
+SUPPORTED_ENCOUNTERS = (0, *range(2, 45))
 
 
 def savepoints(compiler):
@@ -81,6 +81,7 @@ def prepare_encounter(upstream: Path, rom: bytes, battle: int, output: Path) -> 
     if (
         counts
         != {
+            0: [12, 12, 2, 2],
             2: [4, 6, 0, 1],
             3: [12, 6, 1, 0],
             4: [5, 8, 3, 1],
@@ -190,6 +191,7 @@ def prepare_encounter(upstream: Path, rom: bytes, battle: int, output: Path) -> 
         raise ValueError("selected spriteset record drift")
     provenance = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT)
     code = {
+        0: "VERSUS_ALL_BOSSES",
         2: "TO_YEEL",
         3: "TO_HAWEL_HOUSE",
         4: "AMBUSHED_BY_GALAM_SOLDIERS",
