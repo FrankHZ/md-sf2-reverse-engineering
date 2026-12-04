@@ -1,4 +1,4 @@
-"""Prepare the standalone Galam encounter or connect it to the Ancient Tower stairway."""
+"""Prepare the standalone Galam encounter, its world entry or its outcome."""
 
 import argparse
 import json
@@ -27,7 +27,7 @@ from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
-from sf2tool.remake_private_package import include_sources, relative_file
+from sf2tool.remake_private_package import include_sources, mount_prepared_audio, relative_file
 from sf2tool.remake_promotion_appearances import read_json
 
 
@@ -74,14 +74,21 @@ def prepare(args):
                 battlefield=field)
 
 
-def open_galam_entry(canonical, upstream, world, stairs, gate):
+def galam_routes(canonical, upstream, *, outcome=False):
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
     selection.update(maps=[58, 59, 60], battles=[42], unavailableBattles=[43],
                      unavailablePrograms=[], outcomeBattles=[])
     compiler = map_compiler(canonical, upstream, selection, [])
     compiler.register_file("disasm/data/battles/entries/battle42/cs_beforebattle.asm")
     compiler.register_file("disasm/code/common/scripting/map/ms_empty.asm")
-    routes = compile_routes(compiler, selection, upstream)
+    if outcome:
+        compiler.register_file("disasm/data/battles/entries/battle42/cs_afterbattle.asm")
+        selection.update(outcomeBattles=[42], outcomeEgressMap={"42": 56}, paidRetreatBattles=[42])
+    return compiler, selection, compile_routes(compiler, selection, upstream)
+
+
+def open_galam_entry(canonical, upstream, world, stairs, gate):
+    compiler, selection, routes = galam_routes(canonical, upstream)
     (compiled,) = compile_maps(compiler, canonical, selection, routes, only_maps=[60])
     # The inherited exit already contains the clear-F999 branch immediately after the frontier.
     symbol = "map-60-switched-58"
@@ -158,6 +165,45 @@ def prepare_entry(args):
     return write_candidate(output, package, catalog, programs, previous) | {"battle": 42, "map": 59}
 
 
+def prepare_outcome(args):
+    base = args.outcome.resolve(strict=True)
+    output = fresh_output(args.output, base, args.upstream.resolve(), args.library.resolve(),
+                          args.canonical.resolve().parent, args.corpus.resolve().parent,
+                          args.names.resolve().parent)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    package = read_json(relative_file(base, "world.json"))
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    _require(all(package["provenance"][k] == v for k, v in pin.items())
+             and package["encounters"][-1]["placement"] == "inputs/battle42/placement.json",
+             "expected the pinned Galam world entry")
+    world = package["world"]
+    (gate,) = [m for m in world["maps"] if m["id"] == "map-59"]
+    compiler, _, routes = galam_routes(canonical, args.upstream, outcome=True)
+    galam, zeon = routes[59]
+    outcome = galam.pop("outcome")
+    _require(gate["battles"] == [galam, zeon], "expected unchanged Map59 entry routes")
+    gate["battles"][0]["outcome"] = outcome
+    programs = include_approach_programs(compiler, world, [outcome], set())
+    sprites = {op["sprite"] for program in programs for op in program["instructions"]
+               if op["op"] == "sprite"}
+    mount_actors(args.library, world, sprites, pin)
+    include_sources(package, args.upstream, compiler.sources)
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     range(3106, 3147), {("name.ally", 0), ("name.ally", 7)}))
+    previous = copy_candidate(base, output)
+    for cue, timer in (("MUSIC_FINAL_BATTLE", 0xCD), ("MUSIC_ZEON_ATTACK", 0xCA)):
+        command = compiler.number(cue)
+        directory = args.library / "music" / str(command)
+        asset = read_json(relative_file(directory, "candidate.json"))["asset"]
+        _require((asset["cue"], asset["command"], asset["timerB"]) == (cue, command, timer),
+                 "expected prepared music: " + cue)
+        mount_prepared_audio(directory, command, output, world["presentation"])
+    # The two prepared WAVs occupy 37.7 MiB together.
+    return write_candidate(output, package, catalog, programs, previous,
+                           growth_budget=40 * 1024**2) | {"battle": 42, "map": 59}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("upstream", "library", "canonical", "output"):
@@ -165,6 +211,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--rom", type=Path, help="prepare standalone Battle42")
     mode.add_argument("--base", type=Path, help="extend the retained Ancient Tower stairway")
+    mode.add_argument("--outcome", type=Path, help="extend the retained Galam world entry")
     for name in ("donor", "controlled-start", "world-entry", "corpus", "names"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
@@ -174,6 +221,12 @@ if __name__ == "__main__":
         ):
             parser.error("--rom takes --donor and --controlled-start")
         result = prepare(args)
+    elif args.outcome:
+        if not (args.corpus and args.names) or any(
+            (args.world_entry, args.donor, args.controlled_start)
+        ):
+            parser.error("--outcome takes --corpus and --names")
+        result = prepare_outcome(args)
     else:
         if not (args.world_entry and args.corpus and args.names) or any(
             (args.donor, args.controlled_start)

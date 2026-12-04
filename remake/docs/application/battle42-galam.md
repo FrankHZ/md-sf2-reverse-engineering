@@ -70,8 +70,7 @@ contain the clear and held flag respectively. The adapter creates a neutral spri
 from that definition and sets its visibility from the live flag in `Present`. That
 last step is supported by the [viewport source](../../game/src/Battles/BattleMapViewport.cs).
 **Unknown:** Native visibility, audio and presentation, uninterrupted travel from
-Battle41, Battle42 victory and aftermath, playable Zeon, and save inheritance remain
-open. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
+Battle41, natural Galam victory, playable Zeon and save inheritance remain open. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md)
 
 ### Reproduce the paired world
@@ -116,6 +115,104 @@ foreach ($filter in 'FullyQualifiedName~Battle42EntryTests',
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter $filter
     if ($LASTEXITCODE) { throw "World session failed for $filter" }
+}
+```
+
+## Galam's outcome and the Map59 return
+
+**Confirmed:** With F999, F442 and F492 held and F443, F542 and F543 clear,
+the north stair admits the seen Battle42. Bowie moves north and chooses Stay.
+At the next player input a single `DebugWinBattle` starts normal victory.
+The game saves the first active member's battlefield position and facing.
+Here it saves Map59 (13,31) facing down before placing scene Bowie at (13,17)
+under a camera at (8,13).
+[Outcome sessions](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs)
+
+All 41 Chinese requests from 3106 through 3146 open with their scene speakers.
+Peter's name resolves to 彼得 and LEADER resolves to 鲍伊. Galam is scene 128,
+Elis is 129 and Zeon is 130. Blue Shaman occupies combat slot 129, and the
+battlefield's neutral Elis has its own binding. In the aftermath Elis wakes,
+changes to pose 216 and walks south. Four successive 7×4 copies from (12,39),
+(12,44), (12,49) and (12,54) open the ground at (10,3). The camera moves to
+(8,3) and the quake rises to 4. Zeon appears at (13,6) using the existing
+96×48 directional resource 251, portrait 46 and speech 117. The camera tracks
+Galam moving north as effect 178 before his mosaic. Two 30-tick white flash
+requests each precede a terrain palette tint. By the final exchange Elis has
+collapsed at (12,16) and the camera is at (8,12).
+[Original scene and operands](../../../docs/research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#complete-aftermath-in-narrative-order)
+
+Map59 selects `MUSIC_FINAL_BATTLE` (36, TimerB CD) on victory. During the
+rupture the three battlefield-death requests select 116/BD, Demon Breath
+selects 117/BD and lightning selects 118/C2. After the sound fade,
+`MUSIC_ZEON_ATTACK` selects 7/CA. The following lightning again selects
+118/C2. These are the managed selections against the mounted cues.
+[Music selection](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationMusicRunner.cs)
+
+After Bowie's last nod the scene sets F443. The normal tail rejoins member 0,
+clears F442 and sets F542 in order. F492 stays held and F493/F543 stay clear.
+Joined and active membership, the Force Sword, ally inventories, gold, depot,
+deals, drop bits and the tower refuge survive. Battle42 has no drop row and
+the controlled victory awards no Demon Rod. Map59
+rebuilds at the saved battle anchor. With F999 and F443 held its init reaches
+instruction 14 of `ms-map59-initfunction` and reports `program-opcode` for
+`nazca-future-zeon-entry`. The successor still owns the palette clear and the
+queued Map59 (13,34) transition into Zeon's encounter.
+[Outcome and return contract](../../../docs/research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#return-loop-and-conditional-battle43-handoff)
+
+With F542 already held and F443 clear, repeat victory skips the 41 lines,
+runs join 0 and leaves F443 clear. The F542 copy from (12,54) is present in
+battle and on the rebuilt field, where the next north step succeeds. From
+unfinished Battle42, Bowie can instead select EGRESS 1, target himself, pay
+8 MP, reveal the retreat message and acknowledge it. With the tower as the
+current church, the party returns to Map56 (42,38) facing down and steps east
+to (43,38). F442 and F492 stay held and F443/F542 stay clear.
+[Managed cases](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs)
+
+### Reproduce the outcome candidate
+
+Use the [connected world entry](#reproduce-the-paired-world) as `$entry` and
+a fresh ignored directory as `$scratch`. Allow 2 GiB for preparation and the
+serial SDK jobs. The final candidate has 247 files and 573,149,796 bytes,
+a growth of 39,603,736 bytes within the 40 MiB allowance. All 243 inherited
+files outside the world and catalog compare byte for byte. The two added WAVs
+match the prepared 7/CA and 36/CD files. The world adds the outcome, the two
+after programs (17 and 399 instructions), ordinary sprite 216 and both music
+bindings. The sole new pinned source is Battle42's after script. The catalog
+adds lines 3106–3146 and reuses the approved ally names.
+[World producer](../../../src/sf2tool/remake_battle42_content.py)
+
+The initial candidate omitted Elis's pose 216. All three sessions stopped in
+the reader with `missing-sprite-visual` for `program.sprite`. Mounting the
+prepared walking sprite admitted the world. The next first and repeat victories
+both stopped at `map-music-binding` for `story.music` before the after program.
+Map59's single area specifies `MUSIC_FINAL_BATTLE` and victory selects its
+field music. Mounting the registered 32,688,960-byte 36/CD WAV supplied that
+selection alongside the 6,868,516-byte 7/CA WAV.
+
+```powershell
+. ./local/private-inputs.ps1
+New-Item -ItemType Directory -Force -Path $scratch | Out-Null
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle42_content --outcome $entry `
+    --upstream $pinnedSource --canonical $canonical --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Battle42 outcome preparation failed' }
+```
+
+From `remake/`, run each private class in its own process after the locked
+Release build. Both readers use the candidate's own `opening-inputs` directory.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_BATTLE42_OUTCOME = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE42_WORLD = $env:SF2_PRIVATE_BATTLE42_OUTCOME
+foreach ($filter in 'FullyQualifiedName~Battle42OutcomeTests', 'FullyQualifiedName~Battle42EntryTests') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Battle42 session failed for $filter" }
 }
 ```
 
