@@ -356,6 +356,8 @@ internal static class BattleSceneContentReader
             "PURPLE_WORM" => (13, 2), "GRIFFIN" => (28, 0),
             "EXECUTIONER" => (15, 1), "PRISM_FLOWER" => (49, 0),
             "DEMON_MASTER" => (39, 1),
+            "GALAM" => (46, 0), "DEVIL_GRIFFIN" => (28, 1),
+            "EVIL_BEAST" => (21, 0), "HORSEMAN" => (35, 1),
             "ODD_EYE" => (52, 0), "CHAOS_WARRIOR" => (20, 0), "DEMON" => (29, 1),
             "REAPER" => (15, 0), "CHAOS_DRAGON" => (30, 0),
             "GESHP" => (51, 0), "DARK_GUNNER" => (34, 2), "WHITE_DRAGON" => (30, 1),

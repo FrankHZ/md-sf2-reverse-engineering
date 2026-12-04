@@ -39,8 +39,7 @@ internal static class BattleMapLayout
             throw new BattleRuleException("battlefield-map", "battle.layout");
         var origin = region.Origin;
         var area = map.Traversal.SelectActiveArea(origin);
-        if (origin.X < 0 || origin.Y < 0 || origin.X + battle.Width > 64 || origin.Y + battle.Height > 64 ||
-            area is null || !area.Area.Contains(new(origin.X + battle.Width - 1, origin.Y + battle.Height - 1)))
+        if (origin.X < 0 || origin.Y < 0 || origin.X + battle.Width > 64 || origin.Y + battle.Height > 64 || area is null)
             throw new BattleRuleException("battlefield-map-region-bounds", "battle.layout");
         return area;
     }

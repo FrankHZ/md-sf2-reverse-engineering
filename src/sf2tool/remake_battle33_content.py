@@ -189,6 +189,7 @@ def mount_scene(library, donor, placement, transport, upstream, equates, pin, *,
         39: ("TO_ANCIENT_SHRINE", dict(allies=12, enemies=14, aiRegions=0, aiPoints=1)),
         40: ("VERSUS_ODD_EYE", dict(allies=12, enemies=20, aiRegions=4, aiPoints=1)),
         41: ("OUTSIDE_ANCIENT_TOWER", dict(allies=12, enemies=20, aiRegions=5, aiPoints=1)),
+        42: ("VERSUS_GALAM", dict(allies=12, enemies=19, aiRegions=4, aiPoints=1)),
     }[battle]
     _require(donor["encounter"] == f"battle-{battle - 1}" and "fieldDeath" in donor,
              "accepted predecessor scene donor")
