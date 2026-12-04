@@ -264,14 +264,7 @@ internal sealed partial class BattleSceneView : Control
                 _allyVisual = null;
                 if (content.Encounter != battle.Definition.Encounter || (ally is not null && !content.TryAllyVisual(ally, out _allyVisual)) ||
                     (enemy is not null && !content.Enemies.TryGetValue(enemy.Actor, out _enemyVisual))) throw new InvalidOperationException("battle-scene-actor-unavailable");
-                string background = content.Background, ground = content.Ground;
-                if (content.TerrainScenes is { } terrain)
-                {
-                    var back = enemy?.Position ?? ally!.Position ?? ally.Deployment.Position;
-                    var front = ally?.Position ?? back;
-                    background = terrain[back.Y * 48 + back.X].Background;
-                    ground = terrain[front.Y * 48 + front.X].Ground;
-                }
+                var (background, ground) = content.SelectBackdrop(ally, enemy);
                 Bind(_background, background); Bind(_backgroundWrap, background); Bind(_ground, ground);
                 _allyFrame = _enemyFrame = 0;
                 byte? weapon = ally is null ? null : BattleEquipment.EquippedWeaponItem(ally);

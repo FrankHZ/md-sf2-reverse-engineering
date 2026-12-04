@@ -59,7 +59,8 @@ public sealed record AttackSpellDefinition(SpellRef Spell, byte MpCost, ushort P
             ("freeze", 4, AttackSpellElement.Ice) => (3, 0),
             ("bolt", 1, AttackSpellElement.Lightning) => (2, 1),
             ("bolt", 2, AttackSpellElement.Lightning) => (3, 2),
-            ("bolt", 3, AttackSpellElement.Lightning) when !enemy => (3, 2),
+            ("bolt", 3, AttackSpellElement.Lightning) when !enemy ||
+                (MpCost, Power, MinimumRange, MaximumRange, Radius) == (20, 25, 1, 3, 2) => (3, 2),
             ("bolt", 4, AttackSpellElement.Lightning) when !enemy => (3, 0),
             ("blast", >= 1 and <= 4, AttackSpellElement.Wind) => (2, 1),
             ("katon", >= 1 and <= 3, AttackSpellElement.Neutral) => (2, 1),
