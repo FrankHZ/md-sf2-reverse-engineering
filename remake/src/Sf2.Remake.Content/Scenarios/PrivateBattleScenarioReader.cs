@@ -135,6 +135,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             39 when campaign => [new(39, 130, 25, 15), new(39, 136, 18, 16)],
             40 when campaign => [new(40, 142, 7, 17), new(40, 128, 68, 28)],
             41 when campaign => [new(41, 129, 97, 18)],
+            43 when campaign => [new(43, 143, 8, 19)],
             _ => [],
         };
         BattleRegionProgramRow[] regionPrograms = encounter.Battle.Id switch

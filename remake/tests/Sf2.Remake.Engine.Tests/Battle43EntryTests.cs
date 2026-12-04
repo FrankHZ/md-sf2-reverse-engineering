@@ -36,7 +36,7 @@ public sealed class Battle43EntryTests
         Complete(session, until: s => s.CanDebugWinBattle);
     }
 
-    internal static void ConfirmFirstMenu(GameSession session)
+    internal static void ConfirmFirstMenu(GameSession session, bool completed = false)
     {
         var state = session.Current;
         var battle = state.Battle;
@@ -52,8 +52,8 @@ public sealed class Battle43EntryTests
         Assert.Equal(new MapId("map-56"), state.Story.EgressMap);
         var elis = Assert.Single(session.Definition.ScenesFor(battle.Definition)!.FieldDeath!.Neutrals!);
         Assert.Equal(new NeutralBattleSprite(204, 11, 15, 3, 543, LyingLeft: true), elis);
-        Assert.DoesNotContain(elis.CompletedFlag, state.Story.Flags);
-        Assert.Contains(443, state.Story.Flags);
+        Assert.Equal(completed, state.Story.Flags.Contains(elis.CompletedFlag));
+        Assert.Equal(!completed, state.Story.Flags.Contains(443));
         Assert.Contains(493, state.Story.Flags);
         Assert.Equal(BattleSelectionStage.Movement, state.Selection!.Stage);
         Accept(session, new Confirm());
@@ -73,18 +73,19 @@ public sealed class Battle43EntryTests
     }
 
     [PrivateInputFact(Bundle)]
-    public void CompletedZeonClearsHisUnlockBeforeTheUnboundCompletedLayout()
+    public void CompletedZeonInstallsTheFieldLayoutAndReachesTheFirstMenu()
     {
         var session = Battle42OutcomeTests.AtStairs(Candidate.Value.World, 443, 542, 543);
         var move = Accept(session, new Move(ExplorationDirection.North));
-        var entry = Send(session, new AdvanceSimulation(move.Snapshot.Story.Wait!.Token, 60));
-        Assert.Equal("map-setup", entry.Failure?.Code);
-        Assert.Equal("ms-map59-flag543", entry.Failure!.Field);
+        var entry = Accept(session, new AdvanceSimulation(move.Snapshot.Story.Wait!.Token, 60));
         Assert.Contains(entry.Observations, e => e.Kind == "battle-selected" && e.Detail == "battle-43");
         Assert.Equal("battle-43", session.Current.Story.EnteringBattle!.Encounter);
         Assert.DoesNotContain(443, session.Current.Story.Flags);
         Assert.Contains(543, session.Current.Story.Flags);
-        Assert.DoesNotContain(493, session.Current.Story.Flags);
+        FinishLoad(session, seen: false);
+        Battle43OutcomeTests.CheckLayout(session.Current.Battle.Layout!,
+            session.Definition.Exploration!.Maps[new("map-59")].Layout, 54);
+        ConfirmFirstMenu(session, completed: true);
     }
 
     [Fact]

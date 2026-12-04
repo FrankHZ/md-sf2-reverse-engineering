@@ -15,11 +15,10 @@ members, Peter's Force Sword, 61 gold, depot, deals, drop bit 18 and tower refug
 [Original return](../../../docs/research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#return-loop-and-conditional-battle43-handoff)
 
 With F493 already held, a local stairway entry skips both empty hooks, keeps F443
-and reaches the same menu. With F543 held instead, the session publishes
-`battle-selected` for 43 and clears F443. Battle layout installation then refuses
-`map-setup / ms-map59-flag543`, before F493 or player input. The initial implementation
-refused that setup during Move preflight, before either admission effect. Battle
-selection now precedes field setup. With both unlocks held, Galam still wins the scan.
+and reaches the same menu. With F543 held, the session selects 43 and consumes
+F443 before installing the completed setup's battle layout. With F542 held the
+7×4 rectangle at (10,3) comes from (12,54). The start sets F493 and Confirm opens
+ActionChoice. With both unlocks held, Galam still wins the scan.
 [Entry cases](../../tests/Sf2.Remake.Engine.Tests/Battle43EntryTests.cs) ·
 [Precedence case](../../tests/Sf2.Remake.Engine.Tests/Battle42EntryTests.cs)
 
@@ -44,8 +43,8 @@ reveal. The ordinary F443-clear repeat still reveals Map59 and restores walking.
 **Confirmed:** The pinned Zeon defeated program compiles to removal of source slot 128
 from the pending death batch and a script return. In an authored encounter a lethal
 attack keeps the zero-HP actor available to the after-program's Hide. A separate
-controlled victory reaches the same identity. The connected Battle43 after-program
-and Map59's F543 ending setup still await content admission.
+controlled victory reaches the same identity. The connected case below uses this
+instruction before Zeon's own after-program.
 [Death-queue behavior and reproduction](../domain/defeated-death-queue.md)
 
 **Confirmed:** Bowie starts at (13,16) on Map59. He moves north and chooses Stay twice.
@@ -78,7 +77,9 @@ at 200, giving agility 72 and two queue entries. His critical, double and counte
 are each 1/4. Pyrohydra's critical adds half damage, with critical, double and counter
 chances each 1/8. Blue Shaman equips Holy Staff (225) and starts with Healing Rain in
 the next slot. The placement's flagged Healing Rain enters the first empty slot as another
-bare item 8. This encounter has no drop row. [Enemy binding](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
+bare item 8. The campaign binds the drop to Battle43, slot 143, item 8 and once
+bit 19. Its four actual inventory words are 225, 8, 8 and 127. Standalone drop
+custody remains unknown. [Enemy binding](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
 
 With F543 clear the field binds neutral Elis (204) at (11,15), facing down and lying left.
 Zeon's special sprite uses both SAT poses from the prepared tiles and palette, on a
@@ -111,9 +112,104 @@ action menu. The spell has power 25, range 1–3 and radius 2. [Session cases](.
 **Unknown:** Natural victory, the ending, save continuation and native presentation
 remain open. The private laser renderer retains
 `prism-private-presentation-unsupported`. Original DEMON message 276 and its graphics/audio
-remain open. The connected session stops at the first ordinary action menu. Formal
+remain open. The ending body begins beyond the managed return described below. Formal
 selection ends at Battle31, and `MounEntrySkip` retains its separate scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md) · [Galam's return](battle42-galam.md#galams-outcome-and-the-map59-return)
+
+## Zeon's aftermath and ending admission
+
+**Confirmed:** From the local Map60 stair, Bowie enters Battle43, moves north and
+chooses Stay. One `DebugWinBattle` at the next player input runs `edcs_battle43`.
+The hook removes slot 128 from the pending deaths. Zeon has zero HP and keeps
+his position and sprite 251 for the after-program. The debug command grants no
+action rewards. The ordinary lethal-action witness is in the death-queue owner.
+[Managed outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle43OutcomeTests.cs) ·
+[Ordinary lethal action](../domain/defeated-death-queue.md)
+
+The camera reaches (8,2) and the sound fades. The after-program has no dialogue.
+Under music 36/CD the finite cue selector delivers eight rumble requests (93,
+default BD) and nineteen blast requests (114, CB). Each blast is followed by
+the managed 24-tick white-pulse presentation for source flash 20. After the
+fifth flash, Hide removes the battle alias for 128. After flashes 8, 11, 14
+and 17, the working layout at (10,3) contains the 7×4 words from (12,54),
+(12,49), (12,44) and (12,39), respectively. Quake rises to 3 and then 5.
+The three waits are 40, 120 and 40 ticks. White fade-out and fade-in bracket
+the last wait. These checks consume the waits and inspect all 28 words at
+each copy. Original audiovisual timing remains **Unknown**.
+[Source scene](../../../docs/research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md#complete-after43-and-retained-battle-identities)
+
+The script posts Map59 (12,11) facing up, stops the quake and clears follower
+flags 67, 70, 71 and 76. Join 0, clear F443 and set F543 follow in that order.
+The return rebuilds Map59 once, reapplies F542's (12,54) copy and selects
+`ms_map59_flag543`. All eleven fixed entities occupy their source positions.
+Ordinary 128 is now Effect3 at (63,63). Peter stands at (14,11), Lemon at
+(11,10) and Elis at (11,15). F493, party membership and active order, carried
+items including Peter's Force Sword, gold, depot, deals, once bits and the
+recorded tower refuge survive. The selected initializer checks F543 and calls
+`cs_615E6`. Instruction zero reports `program-opcode`, before text 3760
+or ordinary field input. The default Map59 initializer still serves Nazca.
+[Original return and population](../../../docs/research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md#return-parameters-and-ordinary-map59-reconstruction)
+
+On repeat victory with F543 held, the defeated and after programs are both
+skipped. The follower flags survive and the same initializer stops at the same
+instruction, this time at the first active member's saved battle position and
+facing. In a separate unfinished battle, Bowie pays 8 MP for EGRESS 1. After
+the reveal and acknowledgement he returns to Map56 (42,38) facing down and
+walks east to (43,38), with F443 held and F543 clear. Natural victory, a
+Healing Rain award, the ending scene and credits remain **Unknown**.
+[Outcome sessions](../../tests/Sf2.Remake.Engine.Tests/Battle43OutcomeTests.cs)
+
+### Reproduce the ending admission candidate
+
+Use the connected entry below as `$entry` and its source, canonical map,
+retail library and locale selections. Use a fresh task directory under the
+worktree's ignored `local/`, at least 4 GiB of free disk and one 2 GiB process
+tree at a time. Allow about 1.6 GB for the successor, one failed candidate if
+necessary and isolated tools. The producer's growth limit is 16 MiB.
+
+```powershell
+. ./local/private-inputs.ps1
+$candidate = Join-Path $scratch 'candidate'
+uv run --locked python -m sf2tool.remake_battle43_content --outcome $entry `
+    --upstream $pinnedSource --canonical $canonical --library $library `
+    --corpus "$fullText/source.jsonl" --names "$fullText/names.zh-CN.jsonl" `
+    --output $candidate > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Zeon outcome preparation failed' }
+```
+
+The 251 files total 580,802,143 bytes. Only the world grows, by 20,411 bytes.
+Deep comparison retains all 43 encounters, existing programs, maps, presentation
+resources and earlier provenance. Map59 gains the outcome on route 43 and its
+F543 setup with closed events and input. Six program definitions are
+added, including the ending and input frontiers. The newly recorded sources are
+the two Battle43 scripts and the F543 fixed-entity list. The catalog and the
+other 249 inherited files compare byte for byte. The eleven fixed entities use
+ten previously mounted sprite identities.
+[Producer](../../../src/sf2tool/remake_battle43_content.py)
+
+From `remake/`, use the locked Release test build. Select the retained Battle43
+standalone as `$bundle`. The standalone reads the successor's opening definitions
+in its own test process.
+
+```powershell
+. ../local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:SF2_PRIVATE_BATTLE43_WORLD = (Resolve-Path -LiteralPath $candidate).Path
+$env:SF2_PRIVATE_BATTLE43_ROOT = (Resolve-Path -LiteralPath $bundle).Path
+$env:SF2_PRIVATE_BATTLE43_OPENING_INPUTS = Join-Path $candidate 'opening-inputs'
+foreach ($filter in 'FullyQualifiedName~Battle43OutcomeTests|FullyQualifiedName~CompletedZeonInstalls|FullyQualifiedName~SeenOpeningKeepsTheUnlockDuringOrdinaryZeonEntry',
+    'FullyQualifiedName~Map59LoadsTheFullZeonFormationAndItsSelectedVisuals') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Battle43 outcome check failed for $filter" }
+}
+```
+
+The first settlement assertion expected the posted warp itself to set the
+source-placement bit. Its payload carries the destination, facing and rebuild
+mode. `ReturnBattleMap` selects source placement when it consumes that payload.
+The corrected case observes the posted warp and the rebuilt field separately.
 
 ## Reproduce the connected entry
 
@@ -150,7 +246,7 @@ $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
 $env:SF2_PRIVATE_BATTLE43_WORLD = (Resolve-Path -LiteralPath $candidate).Path
 $env:SF2_PRIVATE_BATTLE42_OUTCOME = $env:SF2_PRIVATE_BATTLE43_WORLD
 $env:SF2_PRIVATE_BATTLE42_WORLD = $env:SF2_PRIVATE_BATTLE43_WORLD
-foreach ($filter in 'FullyQualifiedName~Battle43EntryTests|FullyQualifiedName~GalamsAftermathSettles',
+foreach ($filter in 'FullyQualifiedName~SeenOpeningKeepsTheUnlockDuringOrdinaryZeonEntry|FullyQualifiedName~GalamsAftermathSettles',
     'FullyQualifiedName~HeldCompletionSkipsTheSceneAndReturnsOrdinaryMap59Control',
     'FullyQualifiedName~CompletedGalamWinsThisAdmissionOverZeon') {
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
