@@ -78,6 +78,18 @@ def raw_display_text():
     }
 
 
+def callback_text(relative, speaker, registers):
+    text = raw_display_text()
+    if relative == "disasm/data/maps/entries/map20/mapsetups/s2_entityevents_543.asm":
+        text["useEventSpeaker"] = True
+    elif relative == "disasm/data/maps/entries/map20/mapsetups/s3_zoneevents_543.asm":
+        text["speaker"] = speaker
+    elif relative.rsplit("/", 1)[-1].startswith("s4_descriptions"):
+        # CheckArea starts DIALOGUE_NAME_INDEX_1 at Bowie for a field investigation.
+        text["nameMember"] = registers.get("nameMember", 0)
+    return text
+
+
 def direct_prompt(compiler, relative, symbol, source, rows, index):
     """Keep admitted d0-returning callers separate from the F89-writing script macro."""
     def location(target):
@@ -182,9 +194,12 @@ def callback_register(compiler, op, args, registers, rows, index):
 
 
 def castle_service(relative, op, args):
-    if relative != "disasm/data/maps/entries/map19/mapsetups/s6_initfunction_543.asm":
+    council = "disasm/data/maps/entries/map19/mapsetups/s6_initfunction_543.asm"
+    chamber = "disasm/data/maps/entries/map20/mapsetups/s6_initfunction_543.asm"
+    if relative not in (council, chamber):
         return None
-    if op == "move.b" and args == ["#-1", "((EXPLORATION_ENTITIES-$1000000)).w"]:
+    if (relative == council and op == "move.b"
+            and args == ["#-1", "((EXPLORATION_ENTITIES-$1000000)).w"]):
         return {"op": "clear-current-entities"}
     if op == "sndCom" and args == ["MUSIC_TOWN"]:
         return sound_operation(args[0])

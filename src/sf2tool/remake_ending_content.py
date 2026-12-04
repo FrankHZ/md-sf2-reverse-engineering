@@ -209,6 +209,63 @@ def prepare_council(args):
     }
 
 
+def prepare_chamber(args):
+    base, output, package, pin = ending_inputs(args)
+    canonical = checked_canonical(args.canonical, args.upstream)
+    world = package["world"]
+    (castle,) = [m for m in world["maps"] if m["id"] == "map-19"]
+    (chamber,) = [m for m in world["maps"] if m["id"] == "map-20"]
+    selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
+    selection.update(maps=[3, 19, 20], eventMaps=[20], itemEventMaps=[], searchMaps=[20])
+    compiler = OriginalPrograms(canonical, args.upstream, selection["controlledEntitySpeed"],
+                                selection["maps"], tuple(selection["promotionClasses"]))
+    folder = "disasm/data/maps/entries/map20/mapsetups/"
+    for name in ("s2_entityevents_543.asm", "s3_zoneevents_543.asm", "s6_initfunction_543.asm"):
+        compiler.register_file(folder + name)
+    kiss = compiler.frontier(
+        "Map20_21F_ZoneEvent0", folder + "s3_zoneevents_543.asm:Map20_21F_ZoneEvent0"
+    )
+    castle_routes, source = compile_maps(
+        compiler, canonical, selection, {}, only_maps=[19, 20],
+        selected_setups={19: "ms_map19_flag982", 20: "ms_map20_flag543"},
+    )
+    setup_id = "ms-map20-flag543"
+    _require(
+        all(source[k] == chamber[k] for k in
+            ("layout", "layoutEvents", "entryFlags", "areas", "setup"))
+        and all(s["id"] != setup_id for s in chamber["setups"]),
+        "expected the unmounted F543 chamber on the shared castle layout",
+    )
+    body = {k: source[k] for k in ("entities", "onLoad", "input", "events", "search")}
+    setup = dict(id=setup_id, population=chamber["population"], **body)
+    chamber["setups"].append(setup)
+
+    # The shared warp table has no setup-specific callbacks. Only the two ending
+    # populations receive its newly admitted exits, before their original Talk/zone rows.
+    routes = castle_routes["events"]
+    for flag in (543, 982):
+        (visit,) = [s for s in castle["setups"] if s["id"] == f"ms-map19-flag{flag}"]
+        prior = [e for e in visit["events"] if e["kind"] == "warp-frontier"]
+        _require(prior == visit["events"][:len(prior)] and len(prior) == 7,
+                 "expected the council castle exit frontiers")
+        visit["events"][:len(prior)] = routes
+    later = {compiler.programs[kiss]["id"]}
+    later.update(e["program"]["program"] for e in [*routes, *setup["events"]]
+                 if e["kind"] == "warp-frontier")
+    added = include_approach_programs(compiler, world, [routes, setup], later)
+    compiler.sources.update({folder + "s5_itemevents_543.asm",
+                             "disasm/data/maps/entries/map19/6-warp-events.asm",
+                             "disasm/data/maps/entries/map20/6-warp-events.asm"})
+    include_sources(package, args.upstream, compiler.sources)
+    texts = [*range(3942, 3945), *range(4009, 4013), 4015, 4016, *range(4022, 4026),
+             424, 427, 430, *range(4055, 4061)]
+    catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
+                                     texts, {("name.ally", 0)}))
+    return write_candidate(output, package, catalog, added, copy_candidate(base, output)) | {
+        "battle": 43, "map": 20,
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
@@ -216,6 +273,8 @@ if __name__ == "__main__":
                        help="extend the retained ending world")
     modes.add_argument("--council", dest="produce", action="store_const", const=prepare_council,
                        help="extend the retained castle invitation")
+    modes.add_argument("--chamber", dest="produce", action="store_const", const=prepare_chamber,
+                       help="extend the retained council world")
     parser.set_defaults(produce=prepare)
     for name in ("base", "upstream", "library", "canonical", "corpus", "names", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
