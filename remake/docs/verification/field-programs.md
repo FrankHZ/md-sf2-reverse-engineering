@@ -904,6 +904,53 @@ For the bilingual check, load the Release adapter in a managed process, read the
 translation and recovery row with its registered argument count and compare the English
 translations to their recovery strings. Native typography remains **Unknown**.
 
+### Force Sword guidance
+
+Load the checkout’s private configuration. Use the registered absolute SDK and CLI home,
+the locked Release build, task-local NuGet, TEMP and artifact paths, and the two GiB
+Job launcher described under [late Galam guidance](#late-galam-guidance). Resolve the current
+four roles once. Point `$outcome` to the retained Battle39-outcome candidate after reading its
+RETENTION record. Its catalog lives beside its world. The selected pair uses the separate
+catalog binding. Both readers open the original files directly.
+
+```powershell
+# From the checkout root, with the locked task-local uv environment.
+uv run --locked --no-dev python -m sf2tool.remake_media_selection > "$task/bindings.json"
+$bindings = Get-Content -Raw "$task/bindings.json" | ConvertFrom-Json -AsHashtable
+foreach ($key in $bindings.Keys) { Set-Item "env:$key" $bindings[$key] }
+$env:SF2_PRIVATE_BATTLE39_OUTCOME = (Resolve-Path -LiteralPath $outcome).Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+# From remake/. Each sdk call starts the configured SDK in a separate serial Job.
+foreach ($case in @('ForceSwordGuidanceTests', 'PreviousShrineGuidanceTests',
+    'FieldGuidanceInventoryTests', 'SouthernCrossingAndDrawbridgeUseIndependentLocalApproaches',
+    'EarlierVisitsAndLaterProgressKeepSeparateObjectives', 'RoftVisitEndsTheInvitationAndLaterRetreatsDoNotReviveIt')) {
+    sdk test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+}
+```
+
+**Confirmed:** A local Y28 approach plays the fresh opening. Paid EGRESS returns the
+party to Roft with its known retry. Church service hides the aid and closing it restores the retry.
+A separate seen-opening retry uses controlled victory and receives the geographical shrine
+direction after the empty outcome. Another session starts
+at Map66 (33,44), enters the southern ruins, follows the light and chooses menu Search.
+Guidance hides during the mandatory receipt, updates after F902 and survives Give to Peter
+and a serialized field capture/restore. Ordinary walking takes that party back to the eastern
+inlet, through the opening and Lemon’s scene, out to the road and back through the open head
+to Map28 (16,30). Local counterexamples cover a fallen reserve, unjoined and depot-only custody,
+wrong facing, the independent F508 entrance and an F930 return without Lemon. The
+retained Battle39-outcome reader stops before the unavailable sword scripts.
+[Selected and predecessor sessions](../../tests/Sf2.Remake.Engine.Tests/ForceSwordGuidanceTests.cs)
+
+The public inventory case drops a held rare item into Deals and checks that both the absence
+rule and ambiguous-rule rejection use the live pack. Its initial build stopped at CS0246
+on a test command name. The replay uses the engine’s `FieldDrop` command.
+Build the Release adapter and PrivateAdmission and run the initialized `GameText.Valid`/PO
+comparison above. **Unknown:** Native readability, natural Battle39 completion and inherited
+chapter-to-chapter continuity. Maze navigation and later objectives remain future work.
+[Player-facing scope](../godot/objective-guidance.md#the-ancient-shrine-and-devils-head)
+
 ### Objective panel and preferences
 
 Use `SF2_HOST_UI_CASE=reading-field` with

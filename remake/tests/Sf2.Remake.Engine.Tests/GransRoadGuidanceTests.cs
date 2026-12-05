@@ -128,7 +128,10 @@ public sealed class GransRoadGuidanceTests
         var withoutDisclosure = StartAt(Selected.Value, 66, new(25, 27),
             [.. Grans.Where(flag => flag != 612), 538], egress: 38);
         Expect(withoutDisclosure, "follow-southern-road", "continue-across-grans");
-        foreach (int later in new[] { 489, 539, 901, 902, 930, 490, 541, 492, 543, 981, 984, 500 })
+        foreach (var (flag, goal) in new[] { (489, "return-to-hydra"), (539, "ancient-shrine-goal"),
+            (901, "follow-lit-passage"), (902, "locate-force-sword"), (930, "enter-head-passage") })
+            Expect(At(38, 21, 27, 910, 538, flag), goal, "roft-west-departure");
+        foreach (int later in new[] { 490, 541, 492, 543, 981, 984, 500 })
             Assert.Null(At(38, 21, 27, 910, 538, later).QueryFieldGuidance());
     }
 

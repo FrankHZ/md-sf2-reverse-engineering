@@ -168,7 +168,7 @@ public sealed class NazcaGuidanceTests
         foreach (var (flag, goal) in new[] { (486, "return-to-prism-flowers"), (536, "beyond-the-flowers"),
             (537, "follow-southern-road"), (921, "follow-grans-road") })
             Expect(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, flag], 1, 38), goal, "roft-west-departure");
-        Assert.Null(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, 489], 1, 38).QueryFieldGuidance());
+        Expect(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, 489], 1, 38), "return-to-hydra", "roft-west-departure");
     }
 
     private static void Step(GameSession session, ExplorationDirection direction)

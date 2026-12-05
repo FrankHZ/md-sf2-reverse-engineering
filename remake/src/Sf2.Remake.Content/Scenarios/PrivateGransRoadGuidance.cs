@@ -6,8 +6,7 @@ namespace Sf2.Remake.Content.Scenarios;
 internal static class PrivateGransRoadGuidance
 {
     // Battle39 and beyond, including the sword passage which can be reached without winning 39.
-    internal static readonly int[] LaterHistory = [439, 489, 539, 901, 902, 930, 490, 540,
-        903, 441, 904, 491, 541, 492, 542, 493, 543, 981, 982, 983, 984, 400, 450, 500];
+    internal static readonly int[] LaterHistory = [439, 489, 539, 901, 902, 930, .. PrivateForceSwordGuidance.LaterHistory];
 
     internal static bool Bind(ExplorationDefinition world, List<FieldGuidanceRule> rules)
     {
@@ -33,34 +32,35 @@ internal static class PrivateGransRoadGuidance
 
         bool dojo = Warp(45, 75) && Warp(75, 76, MapLoadMode.ScrollHorizontal);
         void Add(int map, int[] needs, int[] excludes, string goal, string destination, string next,
-            OriginalMapTraversalArea? area = null) =>
+            OriginalMapTraversalArea? area = null, int[]? cutoff = null, (byte, bool)? item = null) =>
             PrivateFieldGuidance.AddRules(rules, world.Maps[new($"map-{map}")], [700, 999, .. needs],
-                [.. LaterHistory, .. excludes], goal, destination, next, area, null);
+                [.. cutoff ?? LaterHistory, .. excludes], goal, destination, next, area, null, item);
 
         // North of the flowers the Roft road ends at the top entrance. South of the field
         // the lower entrance is reached from below. Leave the village island and far eastern
         // spur outside these road samples; neither connects to the main southern crossing.
         void Road(int[] needs, int[] excludes, string goal, string destination, string south,
-            string fieldExit, bool initial = false)
+            string fieldExit, bool initial = false, int[]? cutoff = null, (byte, bool)? item = null)
         {
-            int[] fromRoft = initial ? [535, .. needs] : needs;
+            void Leg(int map, string next, OriginalMapTraversalArea? area = null) =>
+                Add(map, initial && map is 38 or 76 or 45 or 75 ? [535, .. needs] : needs,
+                    excludes, goal, destination, next, area, cutoff, item);
             foreach (var area in world.Maps[new("map-38")].Traversal.ActiveAreas)
-                Add(38, fromRoft, excludes, goal, destination,
-                    area.Contains(new(14, 30)) ? "roft-west-departure" : "roft-room-return", area);
+                Leg(38, area.Contains(new(14, 30)) ? "roft-west-departure" : "roft-room-return", area);
             // The small enclosed patch at (30..34,38..42) has no road exit.
             foreach (var area in RoftRoad)
-                Add(76, fromRoft, excludes, goal, destination, "roft-west-crossing", area);
+                Leg(76, "roft-west-crossing", area);
             if (dojo)
             {
-                Add(45, fromRoft, excludes, goal, destination, "dojo-priest-or-west", new(0, 0, 31, 48));
-                Add(45, fromRoft, excludes, goal, destination, "dojo-inner-passage", new(0, 49, 17, 63));
-                Add(75, fromRoft, excludes, goal, destination, "continue-west", new(0, 13, 18, 33));
+                Leg(45, "dojo-priest-or-west", new(0, 0, 31, 48));
+                Leg(45, "dojo-inner-passage", new(0, 49, 17, 63));
+                Leg(75, "continue-west", new(0, 13, 18, 33));
             }
-            Add(77, needs, excludes, goal, destination, "flower-north-entrance", new(50, 17, 63, 33));
-            Add(77, needs, excludes, goal, destination, south, new(42, 34, 59, 43));
-            Add(77, needs, excludes, goal, destination, south, new(27, 44, 59, 50));
-            Add(77, needs, excludes, goal, destination, south, new(27, 51, 54, 63));
-            Add(53, needs, excludes, goal, destination, fieldExit);
+            Leg(77, "flower-north-entrance", new(50, 17, 63, 33));
+            Leg(77, south, new(42, 34, 59, 43));
+            Leg(77, south, new(27, 44, 59, 50));
+            Leg(77, south, new(27, 51, 54, 63));
+            Leg(53, fieldExit);
         }
 
         int[] afterFlowers = [536, 487, 537, 488, 538];
@@ -88,25 +88,26 @@ internal static class PrivateGransRoadGuidance
             !Zone(66, "map66-zoneevent0", 9)) return true;
 
         var galam = GalamPassage(world);
-        void SouthRoad(int[] needs, int[] excludes, string goal, string destination, string local)
+        void SouthRoad(int[] needs, int[] excludes, string goal, string destination, string? local,
+            int[]? cutoff = null, (byte, bool)? item = null)
         {
-            Road(needs, excludes, goal, destination, "galam-south-crossing", "flower-field-south");
+            Road(needs, excludes, goal, destination, "galam-south-crossing", "flower-field-south", cutoff: cutoff, item: item);
             var north = new OriginalMapTraversalArea(27, 0, 37, 5);
             void Boundary(int[] required, int[] forbidden) =>
-                Add(66, required, forbidden, "explore-galam-approach", "galam-road", "galam-north-approach", north);
+                Add(66, required, forbidden, "explore-galam-approach", "galam-road", "galam-north-approach", north, cutoff, item);
             if (galam.Count == 0) Boundary(needs, excludes);
             else
             {
                 Boundary(needs, [530, .. excludes]);
                 Boundary([530, .. needs], [611, .. excludes]);
-                Add(66, [530, 611, .. needs], excludes, goal, destination, "enter-galam-north", north);
+                Add(66, [530, 611, .. needs], excludes, goal, destination, "enter-galam-north", north, cutoff, item);
                 var required = Array.AsReadOnly<int>([700, 999, 530, 611, .. needs]);
-                var forbidden = Array.AsReadOnly<int>([.. LaterHistory, .. excludes]);
+                var forbidden = Array.AsReadOnly<int>([.. cutoff ?? LaterHistory, .. excludes]);
                 foreach (var (map, setup, area, route) in galam)
                     rules.Add(new(map, setup, required, forbidden, null, "guidance." + goal, null,
-                        "guidance." + destination, "guidance." + route, area));
+                        "guidance." + destination, "guidance." + route, area, item));
             }
-            Add(66, needs, excludes, goal, destination, local, new(19, 6, 37, 28));
+            if (local is not null) Add(66, needs, excludes, goal, destination, local, new(19, 6, 37, 28));
         }
         if (galam.Count == 0)
             SouthRoad([537], [488, 538], "follow-southern-road", "galam-road", "drawbridge-road");
@@ -117,8 +118,12 @@ internal static class PrivateGransRoadGuidance
         }
         SouthRoad([537, 488], [538], "return-to-geshp", "galam-road", "drawbridge-road");
 
-        if (!After(geshp, "abcs-battle38") || Battle(66, 39) is null ||
+        if (!After(geshp, "abcs-battle38") || Battle(66, 39) is not { } shrine ||
             !Zone(66, "map66-zoneevent2", 28)) return true;
+        if (After(shrine, "ms-empty") && PrivateForceSwordGuidance.Bind(world, rules,
+            (needs, excludes, goal, dest, item) =>
+                SouthRoad(needs, excludes, goal, dest, null, PrivateForceSwordGuidance.LaterHistory, item))) return true;
+
         // Kazin names the Ancient Shrine at Hawel's house. Geshp's farewell does not.
         SouthRoad([538, 4, 612], [], "ancient-shrine-goal", "ancient-shrine", "southern-shrine-road");
         SouthRoad([538], [612], "follow-southern-road", "galam-road", "continue-across-grans");

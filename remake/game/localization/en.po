@@ -4263,6 +4263,93 @@ msgstr "Next: Follow the road south from the drawbridge toward the Ancient Shrin
 msgid "guidance.continue-across-grans"
 msgstr "Next: From the drawbridge, follow the road south across Grans."
 
+msgid "guidance.southern-ruins"
+msgstr "Southern ruins"
+
+msgid "guidance.devils-head"
+msgstr "Devil’s Head"
+
+msgid "guidance.explore-ancient-shrine"
+msgstr "Explore the Ancient Shrine."
+
+msgid "guidance.explore-southern-ruins"
+msgstr "Explore the ruins in southern Grans."
+
+msgid "guidance.return-to-hydra"
+msgstr "Return to face the Hydra."
+
+msgid "guidance.hydra-road"
+msgstr "Next: South of Galam’s drawbridge, take the western path back to the battlefield."
+
+msgid "guidance.southern-ruins-road"
+msgstr "Next: Look for the ruins beyond the southern bend in the road. Approach the entrance from the south."
+
+msgid "guidance.inspect-closed-statue"
+msgstr "Next: Examine the stone head. To investigate the other ruins, return to the road and look farther south."
+
+msgid "guidance.enter-shrine-door"
+msgstr "Next: Cross the grounds and enter the doorway to the north."
+
+msgid "guidance.shrine-west-stairs"
+msgstr "Next: Take the stairs on the west side of the entrance hall."
+
+msgid "guidance.explore-shrine-aisle"
+msgstr "Next: From the stairs, explore the aisle leading south."
+
+msgid "guidance.follow-lit-passage"
+msgstr "Follow the passage revealed by the light."
+
+msgid "guidance.enter-lit-passage"
+msgstr "Next: Enter the opening at the north end of the eastern aisle."
+
+msgid "guidance.search-north-rock"
+msgstr "Next: Walk to the rock at the north end of the chamber, face it and choose Search."
+
+msgid "guidance.find-tower-door"
+msgstr "Find the tower door with the Force Sword."
+
+msgid "guidance.investigate-with-sword"
+msgstr "Investigate the stone head with the Force Sword."
+
+msgid "guidance.locate-force-sword"
+msgstr "Locate the Force Sword you took from the shrine."
+
+msgid "guidance.check-sword-custody"
+msgstr "Next: Check the Caravan depot for the Force Sword. Bring it to the statue in a party member’s pack."
+
+msgid "guidance.use-sword-at-head"
+msgstr "Next: Stand directly south of the statue, face north and use the Force Sword from its holder’s pack."
+
+msgid "guidance.approach-stone-head"
+msgstr "Next: South of Galam, follow the eastern path around the hills. Approach the stone head from the east."
+
+msgid "guidance.head-road-closed"
+msgstr "Next: The way to the stone head is closed here. You can still visit the ruins farther south."
+
+msgid "guidance.leave-shrine-grounds"
+msgstr "Next: Leave the grounds by the southern path to reach the road."
+
+msgid "guidance.leave-shrine-hall"
+msgstr "Next: Leave the entrance hall by the south door."
+
+msgid "guidance.return-shrine-stairs"
+msgstr "Next: Take the stairs at the north end of the western aisle back to the entrance hall."
+
+msgid "guidance.leave-rock-chamber"
+msgstr "Next: Leave the chamber by the southern passage."
+
+msgid "guidance.enter-head-passage"
+msgstr "Enter the passage through Devil’s Head."
+
+msgid "guidance.walk-through-head"
+msgstr "Next: Walk north through the opening in the statue."
+
+msgid "guidance.explore-open-head"
+msgstr "Explore the opening in the stone head."
+
+msgid "guidance.inspect-open-head"
+msgstr "Next: Approach the open statue from the south."
+
 msgid "completion.missing"
 msgstr "The completion record is absent. Retry to create it."
 

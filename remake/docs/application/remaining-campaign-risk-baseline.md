@@ -3,9 +3,9 @@
 The [remaining campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818)
 has accepted chapter content through the Witch farewell and Battle00 terminal. The
 [current publication](campaign-ending-publication.md) pairs the late Galam gameplay and Chinese catalog.
-[Modern guidance](../godot/objective-guidance.md#the-grans-road-from-roft) reaches the road
-toward the Ancient Shrine after Geshp's return on that pair. Objectives from the shrine
-approach battle through the ending and Battle00 remain open. The
+[Modern guidance](../godot/objective-guidance.md#the-ancient-shrine-and-devils-head) reaches
+the Force Sword, the opening of Devil’s Head and the ordinary Map28 landing on that pair.
+Objectives inside the labyrinth, in the tower, through the ending and in Battle00 remain open. The
 [Galam directions](../godot/objective-guidance.md#through-galam-to-the-drawbridge) cover the
 north gate, town, connected castle exits, drawbridge and return to either recorded church.
 The evidence follows individual chapters. From the south Map53 exit the party can reach

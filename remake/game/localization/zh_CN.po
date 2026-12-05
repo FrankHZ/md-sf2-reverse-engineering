@@ -4263,6 +4263,93 @@ msgstr "下一步：从吊桥沿路南下，前往古代神殿。"
 msgid "guidance.continue-across-grans"
 msgstr "下一步：从吊桥沿路向南，穿过格兰斯。"
 
+msgid "guidance.southern-ruins"
+msgstr "南部遗迹"
+
+msgid "guidance.devils-head"
+msgstr "恶魔之首"
+
+msgid "guidance.explore-ancient-shrine"
+msgstr "探索古代神殿。"
+
+msgid "guidance.explore-southern-ruins"
+msgstr "探索格兰斯南部的遗迹。"
+
+msgid "guidance.return-to-hydra"
+msgstr "回去迎战九头蛇。"
+
+msgid "guidance.hydra-road"
+msgstr "下一步：在加拉姆吊桥以南，沿西边的小路返回战场。"
+
+msgid "guidance.southern-ruins-road"
+msgstr "下一步：在大路南端的转弯处寻找遗迹，从南侧进入。"
+
+msgid "guidance.inspect-closed-statue"
+msgstr "下一步：调查石像的头部。要探索另一处遗迹，可以回到大路，继续往南。"
+
+msgid "guidance.enter-shrine-door"
+msgstr "下一步：穿过前庭，进入北面的门。"
+
+msgid "guidance.shrine-west-stairs"
+msgstr "下一步：走入口大厅西侧的楼梯。"
+
+msgid "guidance.explore-shrine-aisle"
+msgstr "下一步：从楼梯口沿走道向南探索。"
+
+msgid "guidance.follow-lit-passage"
+msgstr "探索光芒照出的通道。"
+
+msgid "guidance.enter-lit-passage"
+msgstr "下一步：进入东侧走道北端的入口。"
+
+msgid "guidance.search-north-rock"
+msgstr "下一步：走到石室北端的岩石前，面向岩石选择“搜索”。"
+
+msgid "guidance.find-tower-door"
+msgstr "带上神力之剑，寻找通往塔内的门。"
+
+msgid "guidance.investigate-with-sword"
+msgstr "带上神力之剑，调查石像的头部。"
+
+msgid "guidance.locate-force-sword"
+msgstr "找出之前从神殿取走的神力之剑。"
+
+msgid "guidance.check-sword-custody"
+msgstr "下一步：去马车仓库看看神力之剑是否在那里。让队员带上剑，再回到石像前。"
+
+msgid "guidance.use-sword-at-head"
+msgstr "下一步：站在紧贴石像的南侧，面朝北，从持剑队员的背包里使用神力之剑。"
+
+msgid "guidance.approach-stone-head"
+msgstr "下一步：在加拉姆以南沿东侧小路绕过山丘，从东面接近石像的头部。"
+
+msgid "guidance.head-road-closed"
+msgstr "下一步：这里通向石像头部的路还未开放。你仍可前往更南面的遗迹。"
+
+msgid "guidance.leave-shrine-grounds"
+msgstr "下一步：沿前庭南侧的小路回到大路。"
+
+msgid "guidance.leave-shrine-hall"
+msgstr "下一步：从南门离开入口大厅。"
+
+msgid "guidance.return-shrine-stairs"
+msgstr "下一步：走西侧走道北端的楼梯，返回入口大厅。"
+
+msgid "guidance.leave-rock-chamber"
+msgstr "下一步：沿南面的通道离开石室。"
+
+msgid "guidance.enter-head-passage"
+msgstr "进入恶魔之首打开的通道。"
+
+msgid "guidance.walk-through-head"
+msgstr "下一步：向北穿过石像上打开的入口。"
+
+msgid "guidance.explore-open-head"
+msgstr "调查石像头部打开的入口。"
+
+msgid "guidance.inspect-open-head"
+msgstr "下一步：从南侧走近已经打开的石像。"
+
 msgid "completion.missing"
 msgstr "未找到通关记录。可重试创建。"
 
