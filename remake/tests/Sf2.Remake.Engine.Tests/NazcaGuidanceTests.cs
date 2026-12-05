@@ -36,12 +36,6 @@ public sealed class NazcaGuidanceTests
             [.. field.Events, scroll], battle: field.Battle, setup: field.Setup);
         var nazca = new ExplorationMapDefinition(new("map-75"), field.Layout, field.Traversal, [],
             [new(ExplorationEventKind.Warp, 47, 16, null, null, new("map-55"), new(30, 30))]);
-        var underground = StartAt(Selected.Value, 39, new(4, 13), [.. Moun, 24, 484, 830, 534], 1, 31);
-        Expect(underground, "seek-ship-expert", "ask-ancient-soldier");
-        Accept(underground, new Interact(new("entity-26")));
-        Complete(underground);
-        Expect(underground, "board-nazca", "moun-upstairs");
-        Assert.DoesNotContain(26, underground.Current.Story.Flags);
         var site = new ExplorationMapDefinition(new("map-55"), field.Layout, field.Traversal, [], [],
             battle: new("battle-34", 434, 534, 484, null, null));
         var world = new ExplorationDefinition([.. basis.Maps.Values.Where(m => m.Map != road.Map), road, nazca, site],
@@ -72,6 +66,12 @@ public sealed class NazcaGuidanceTests
             "explore-nazca-site", "enter-nazca-site");
         Expect(StartAt(Selected.Value, 75, new(46, 19), [.. Moun, 434, 484], 3, 31),
             "return-to-nazca-fight", "enter-nazca-site");
+        var underground = StartAt(Selected.Value, 39, new(4, 13), [.. Moun, 24, 484, 830, 534], 1, 31);
+        Expect(underground, "seek-ship-expert", "ask-ancient-soldier");
+        Accept(underground, new Interact(new("entity-26")));
+        Complete(underground);
+        Expect(underground, "board-nazca", "moun-upstairs");
+        Assert.DoesNotContain(26, underground.Current.Story.Flags);
         var site = StartAt(Selected.Value, 55, new(7, 8), [.. Moun, 24, 484, 830, 534], 1, 31);
         Expect(site, "board-nazca", "board-northwest");
         Step(site, North);
