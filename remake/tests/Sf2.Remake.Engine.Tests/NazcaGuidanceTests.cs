@@ -145,9 +145,9 @@ public sealed class NazcaGuidanceTests
         {
             var road = StartAt(Selected.Value, 76, new(8, 48), [.. Crash, .. result], 1, 45);
             bool won = result.Length != 0;
-            Expect(road, won ? "visit-roft" : "follow-grans-road", won ? "enter-roft" : "follow-roft-road");
+            Expect(road, "follow-grans-road", won ? "roft-west-crossing" : "follow-roft-road");
             Step(road, North);
-            Expect(road, "explore-roft", "roft-services-exit");
+            Expect(road, won ? "follow-grans-road" : "explore-roft", won ? "roft-west-departure" : "roft-services-exit");
             Assert.Contains(910, road.Current.Story.Flags);
             if (won)
             {
@@ -155,19 +155,20 @@ public sealed class NazcaGuidanceTests
                 var save = road.CaptureFieldSnapshot(state.SessionId, state.Revision);
                 Assert.Null(save.Error);
                 road = Assert.IsType<SessionStarted>(GameSession.RestoreField(road.Definition, save.Data!, road.Rules)).Session;
-                Expect(road, "explore-roft", "roft-services-exit");
+                Expect(road, "follow-grans-road", "roft-west-departure");
             }
             Step(road, South);
             Step(road, South);
             Step(road, South);
             Assert.Equal(new MapId("map-76"), road.Current.Exploration!.Map);
-            if (won) Assert.Null(road.QueryFieldGuidance());
-            else Expect(road, "follow-grans-road", "follow-roft-road");
+            Expect(road, "follow-grans-road", won ? "roft-west-crossing" : "follow-roft-road");
         }
         var room = StartAt(Selected.Value, 38, new(32, 4), [.. Crash.Where(f => f != 76), 535, 910, 911, 26], 2, 38);
-        Expect(room, "explore-roft", "roft-room-return");
-        foreach (int later in new[] { 486, 536, 537, 921 })
-            Assert.Null(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910,later], 1, 38).QueryFieldGuidance());
+        Expect(room, "follow-grans-road", "roft-room-return");
+        foreach (var (flag, goal) in new[] { (486, "return-to-prism-flowers"), (536, "beyond-the-flowers"),
+            (537, "follow-southern-road"), (921, "follow-grans-road") })
+            Expect(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, flag], 1, 38), goal, "roft-west-departure");
+        Assert.Null(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, 489], 1, 38).QueryFieldGuidance());
     }
 
     private static void Step(GameSession session, ExplorationDirection direction)

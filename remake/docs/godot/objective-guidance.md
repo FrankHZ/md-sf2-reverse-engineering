@@ -16,10 +16,10 @@ This page owns the projection and disclosure at those boundaries. The campaign o
 supply playable routes and progress, and [#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578)
 and [#2024](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2024) track the aid families.
 
-The selected ending campaign has Modern objectives through Roft. The [Moun and Nazca
-disclosure table](#moun-nazca-and-roft) owns the High-rigor boundary for independent
-encounter, population and cockpit progress, disconnected travel and older content.
-Later Grans and ending objectives remain uncovered.
+The selected ending campaign has Modern objectives through Geshp's return and the road
+toward the Ancient Shrine. The [Moun and Nazca](#moun-nazca-and-roft) and
+[Grans road](#the-grans-road-from-roft) tables distinguish encounter disclosures, connected
+field locations and the boundaries of earlier content.
 
 ## UI, language and persistence
 
@@ -260,14 +260,30 @@ local maps and Battle33 programs exist. Older selections describe their own endp
 | Cabin before departure | With the ship expert, stand to the right of the cockpit, face left and use the carried Sky Orb from Item. Without his help, take the eastern exit and ask in Moun. | The cockpit callback reads item, tile, facing and F836. The exit remains available. Neither following F76 nor formal membership F26 substitutes for F836. No destination incident is disclosed. |
 | Cabin after F999 | Check on the crew or leave by the eastern exit. After Astral leaves, use that exit. | The alternate setup and post-crash return replace boarding and Item Use. Talking to Astral is optional. The exit runs the Map55 initializer and returns walking control on the western side of Map75. |
 | Crash site, Dojo and western road | Head west. The Dojo offers an optional priest stop. From its inner room take the passage outside first. Continue west after a retreat, or follow the road in the Roft region. | Requires the connected destinations and their programs. F999 separates the western crash site from the old Moun approach. Neither joining Sheela nor visiting the priest advances the route. F435/F485 can survive retreat. F535 supersedes the pending road objective. |
-| Completed road and Roft | Visit the settlement on the southwest road. In town, speak to residents, visit shops or priest, or leave by the south exit. From an interior room, return to the street first. | The town entrance works independently of F535. The greeting establishes the visit (F910), even before the road battle. Its completion retires the invitation to visit; town services and the ordinary exit remain available. Petro and either Zynk recruitment route are optional. |
-| Later Grans progress or a return after the Roft visit | Beyond this coverage the panel is hidden. | Battle36 intro/completion or later battle progress supersedes these rows even at an earlier refuge. The unlocks written by the crash itself still permit the post-crash goals. |
+| Roft and the western boundary | On the Roft-only selection, visit the settlement after F535. In town, visit residents, shops or priest, or leave by the south exit. Return to the street first from a side room. | Entry works even before F535. The greeting sets F910 and retires the old invitation. Petro and both Zynk recruitment routes are optional. When the western crossing and the flower field are admitted, the following table takes over after the road victory, including at an unvisited Roft. |
 
 The [Moun restoration](../application/battle33-moun-restoration.md),
 [Sky Orb and voyage](../application/battle34-nazca-voyage.md) and
 [Roft return](../application/battle35-roft-return.md) owners identify the source scripts,
 admitted encounters and local exits. **Unknown** at these boundaries are native panel readability
 and human comprehension.
+
+### The Grans road from Roft
+
+| Reached ordinary control | Objective and next step | Admission, disclosure and superseding progress |
+| --- | --- | --- |
+| Roft, its road and the western approaches | Visit the shops or priest if desired. Leave town south and take the western crossing northwest of Roft. From the Dojo, return to the grounds and follow the road west. | F535 hands off the Roft road. F910, F76 and F26 are independent. F436, F440, F442 and F443 can all be set by the crash. They disclose no opponent. The west scroll, both flower-field entrances and returns, and the Battle36 opening must exist. |
+| Flower-field entrances before victory | From the Roft side, turn south into the field. On the other side, enter from the south. Once the fight has been seen, return to the Prism Flowers. A visit to an unarmed field can use either exit. | The local entrance works independently of a Roft visit or Battle35 victory. F486 with the F436 encounter armed permits the retry. F536 ends it. A paid return to the Roft church keeps the known objective. The disconnected eastern spur and village island on Map77 have no outgoing road advice. |
+| Flower field after F536 and road beyond it | Cross the field and leave at its south end. Continue south from the lower landing. After meeting the Red Baron, a retry names him. | The first victory scene names the Red Baron. F487 records his own opening independently of F536. Only the Battle37 aftermath reveals his identity. These rows require the Battle36 outcome, the Map77 zone and the Battle37 opening. A selection ending at the flower field retains its local exits. |
+| Southern crossing after F537 | Follow the road southwest from the field and cross the southern edge. On the far side, explore the northern approach to Galam. The road back to the crossing runs north. From the separate drawbridge-side start, follow the road just south of the bridge. | Requires the Battle37 outcome, the paired Map77/66 scroll and the Battle38 zone and opening. The north gate targets the missing Map16 F530 setup. The drawbridge also lacks its F530 setup. F921 records Zynk leaving the party at the drawbridge and supplies no battle result. |
+| Geshp retry and the road after F538 | With F488 and F537, return to face Geshp. After the outcome, follow the road south. Name the Ancient Shrine when the party knows it from Kazin’s visit to Hawel’s house. | F438 is the encounter request. F488 records its opening. F538 completes it. The shrine direction requires the admitted Battle38 outcome and southern Y28 caller. F4 and F612 supply Kazin's earlier disclosure. Without it, the route remains geographical. The farewell itself gives no shrine instruction. |
+| Earlier refuges and later returns | From Roft or the Dojo, the current goal retains the local exit. Earlier refuges without a connected post-crash return, including Moun, have no road guidance. | Battle39 entry or victory, the sword passage, extraction or head opening, subsequent encounter progress, the ending and Battle00 retire these road objectives. None of these returns restarts Nazca. |
+
+The chapter owners document the actual [flower-field entrances and outcome](../application/battle36-prism-galam.md),
+[Red Baron opening and return](../application/battle37-red-baron.md),
+[Geshp crossing and aftermath](../application/battle38-geshp.md) and
+[southern shrine approach](../application/battle39-ancient-shrine.md).
+**Unknown:** Uninterrupted travel through late Galam from an inherited save, native readability and player comprehension.
 
 ## Pickup observation
 

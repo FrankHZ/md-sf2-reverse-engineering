@@ -348,7 +348,8 @@ internal static class PrivatePostVoyageGuidance
             world.Programs.ContainsKey("bbcs-33") && world.Programs.ContainsKey("abcs-battle33") &&
             world.Maps[new("map-74")].Events.Any(e => e.Kind == ExplorationEventKind.Warp &&
                 e.DestinationMap == new MapId("map-31") && e.Unavailable is null);
-        bool nazca = chapter && PrivateNazcaGuidance.Bind(world, rules);
+        bool grans = chapter && PrivateGransRoadGuidance.Bind(world, rules);
+        bool nazca = chapter && PrivateNazcaGuidance.Bind(world, rules, grans);
         foreach (int id in new[] { 2, 36, 78, 74, 70, 72, 15 })
         {
             if (!world.Maps.TryGetValue(new($"map-{id}"), out var map)) continue;
