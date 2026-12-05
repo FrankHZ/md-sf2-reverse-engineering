@@ -4233,6 +4233,24 @@ msgstr "Explore the northern approach to Galam."
 msgid "guidance.galam-north-approach"
 msgstr "Next: Galam’s north gate lies ahead. To return to the crossing, follow the road north."
 
+msgid "guidance.enter-galam-north"
+msgstr "Next: Follow the road south through Galam’s north gate."
+
+msgid "guidance.face-geshp"
+msgstr "Face Geshp on the road south of Galam."
+
+msgid "guidance.galam-upper-return"
+msgstr "Next: Take the stairs back inside the castle to reach the grounds."
+
+msgid "guidance.galam-cellar-stairs"
+msgstr "Next: Take the stairs in the northeast corner back to the kitchen."
+
+msgid "guidance.galam-prison-ladder"
+msgstr "Next: Follow the passage west and climb the ladder out of the prison."
+
+msgid "guidance.descend-to-drawbridge"
+msgstr "Next: Go down the western stairs to the drawbridge and cross to the south."
+
 msgid "guidance.drawbridge-road"
 msgstr "Next: Follow the road just south of Galam’s drawbridge."
 

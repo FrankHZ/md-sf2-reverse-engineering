@@ -5,8 +5,9 @@ has accepted chapter content through the Witch farewell and Battle00 terminal. T
 [current publication](campaign-ending-publication.md) pairs the late Galam gameplay and Chinese catalog.
 [Modern guidance](../godot/objective-guidance.md#the-grans-road-from-roft) reaches the road
 toward the Ancient Shrine after Geshp's return on that pair. Objectives from the shrine
-approach battle through the ending and Battle00 remain open. At Galam’s north gate the
-objective still says to explore. Directions through the town and drawbridge remain open.
+approach battle through the ending and Battle00 remain open. The
+[Galam directions](../godot/objective-guidance.md#through-galam-to-the-drawbridge) cover the
+north gate, town, connected castle exits, drawbridge and return to either recorded church.
 The evidence follows individual chapters. From the south Map53 exit the party can reach
 the Map77 zone and the Red Baron opening. In a separate managed
 session, Bowie moved and chose Stay before one `DebugWinBattle` started the normal victory

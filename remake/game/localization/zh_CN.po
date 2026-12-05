@@ -4233,6 +4233,24 @@ msgstr "探索加拉姆北门外的大路。"
 msgid "guidance.galam-north-approach"
 msgstr "下一步：前方是加拉姆北门。要回到来时的路口，请沿路向北走。"
 
+msgid "guidance.enter-galam-north"
+msgstr "下一步：沿路向南，从北门进入加拉姆。"
+
+msgid "guidance.face-geshp"
+msgstr "前往加拉姆以南的道路，迎战格什普。"
+
+msgid "guidance.galam-upper-return"
+msgstr "下一步：沿楼梯返回城堡内，再从那里回到庭院。"
+
+msgid "guidance.galam-cellar-stairs"
+msgstr "下一步：走东北角的楼梯，返回厨房。"
+
+msgid "guidance.galam-prison-ladder"
+msgstr "下一步：沿通道向西，爬上梯子离开地牢。"
+
+msgid "guidance.descend-to-drawbridge"
+msgstr "下一步：从西侧楼梯下到吊桥，再过桥向南走。"
+
 msgid "guidance.drawbridge-road"
 msgstr "下一步：沿加拉姆吊桥南面的道路前进。"
 

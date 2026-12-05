@@ -87,13 +87,34 @@ internal static class PrivateGransRoadGuidance
             !Warp(66, 77, MapLoadMode.ScrollVertical) || Battle(66, 38) is not { } geshp ||
             !Zone(66, "map66-zoneevent0", 9)) return true;
 
+        var galam = GalamPassage(world);
         void SouthRoad(int[] needs, int[] excludes, string goal, string destination, string local)
         {
             Road(needs, excludes, goal, destination, "galam-south-crossing", "flower-field-south");
-            Add(66, needs, excludes, "explore-galam-approach", "galam-road", "galam-north-approach", new(27, 0, 37, 5));
+            var north = new OriginalMapTraversalArea(27, 0, 37, 5);
+            void Boundary(int[] required, int[] forbidden) =>
+                Add(66, required, forbidden, "explore-galam-approach", "galam-road", "galam-north-approach", north);
+            if (galam.Count == 0) Boundary(needs, excludes);
+            else
+            {
+                Boundary(needs, [530, .. excludes]);
+                Boundary([530, .. needs], [611, .. excludes]);
+                Add(66, [530, 611, .. needs], excludes, goal, destination, "enter-galam-north", north);
+                var required = Array.AsReadOnly<int>([700, 999, 530, 611, .. needs]);
+                var forbidden = Array.AsReadOnly<int>([.. LaterHistory, .. excludes]);
+                foreach (var (map, setup, area, route) in galam)
+                    rules.Add(new(map, setup, required, forbidden, null, "guidance." + goal, null,
+                        "guidance." + destination, "guidance." + route, area));
+            }
             Add(66, needs, excludes, goal, destination, local, new(19, 6, 37, 28));
         }
-        SouthRoad([537], [488, 538], "follow-southern-road", "galam-road", "drawbridge-road");
+        if (galam.Count == 0)
+            SouthRoad([537], [488, 538], "follow-southern-road", "galam-road", "drawbridge-road");
+        else
+        {
+            SouthRoad([537], [920, 488, 538], "follow-southern-road", "galam-road", "drawbridge-road");
+            SouthRoad([537, 920], [488, 538], "face-geshp", "galam-road", "drawbridge-road");
+        }
         SouthRoad([537, 488], [538], "return-to-geshp", "galam-road", "drawbridge-road");
 
         if (!After(geshp, "abcs-battle38") || Battle(66, 39) is null ||
@@ -103,6 +124,86 @@ internal static class PrivateGransRoadGuidance
         SouthRoad([538], [612], "follow-southern-road", "galam-road", "continue-across-grans");
         SouthRoad([538, 612], [4], "follow-southern-road", "galam-road", "continue-across-grans");
         return true;
+    }
+
+    // Bind local directions to the selected visit itself. The predecessor declares the
+    // same flag selectors and base warps, but does not mount the three late bodies.
+    private static List<(MapId Map, MapSetupId Setup, OriginalMapTraversalArea Area, string Route)>
+        GalamPassage(ExplorationDefinition world)
+    {
+        var legs = new List<(MapId, MapSetupId, OriginalMapTraversalArea, string)>();
+        bool Ready(ProgramLocation? location) => location is { Instruction: 0 } p &&
+            world.Programs.TryGetValue(p.Program, out var program) && program.Instructions.All(i => i is not UnsupportedInstruction);
+        ExplorationSetupDefinition? Late(int n)
+        {
+            if (!world.Maps.TryGetValue(new($"map-{n}"), out var map)) return null;
+            var selected = map.SelectedSetup([530]);
+            if (selected?.Value != $"ms-map{n}-flag530" || !map.Setups.TryGetValue(selected, out var visit) ||
+                !Ready(visit.OnLoad)) return null;
+            return visit;
+        }
+        bool Calls(ProgramLocation? caller, string callee) => Ready(caller) &&
+            world.Programs[caller!.Value.Program].Instructions.OfType<CallProgram>()
+                .Any(call => call.Target.Program == callee && Ready(call.Target));
+        bool Branch(ProgramLocation? caller, int flag, bool whenSet) => Ready(caller) &&
+            world.Programs[caller!.Value.Program].Instructions.OfType<BranchFlag>()
+                .Any(branch => branch.Flag == flag && branch.WhenSet == whenSet && Ready(branch.Target));
+        static bool Exit(IReadOnlyList<ExplorationEvent> events, int? x, int y, int to, int dx, int dy,
+            MapLoadMode mode = MapLoadMode.Rebuild) =>
+            events.Any(e => e is { Kind: ExplorationEventKind.Warp, Unavailable: null, RequiredFlag: null } &&
+                e.LoadMode == mode && e.X == x && e.Y == y && e.DestinationMap == new MapId($"map-{to}") && e.Destination == new MapPosition(dx, dy));
+
+        var town = Late(16);
+        var bridge = Late(18);
+        if (town is null || bridge is null ||
+            !Exit(world.Maps[new("map-66")].Events, 32, 5, 16, 45, 1) ||
+            !Exit(town.Events, null, 31, 18, 9, 10) || !Exit(bridge.Events, null, 29, 66, 31, 9) ||
+            !Calls(bridge.OnLoad, "cs-612be") || !Branch(bridge.OnLoad, 920, true) ||
+            !world.Programs["cs-612be"].Instructions.OfType<LoadSceneMap>().Any(load =>
+                load.Map == new MapId("map-59") && world.Maps.ContainsKey(load.Map)) ||
+            !world.Programs["cs-612be"].Instructions.OfType<QueueMapWarp>().Any(w =>
+                w.Map == new MapId("map-18") && w.Position == new MapPosition(9, 10)) ||
+            !bridge.Events.Any(e => e is { Kind: ExplorationEventKind.SourceZone, Y: 22, Unavailable: null } &&
+                Branch(e.Program, 76, false) && Calls(e.Program, "cs-6143c"))) return legs;
+
+        void Town(OriginalMapTraversalArea area, string next) => legs.Add((new("map-16"), town.Id, area, next));
+        Town(new(0, 8, 53, 31), "south-galam-gate");
+        Town(new(22, 0, 38, 7), "south-galam-gate"); // Church and street.
+        Town(new(44, 0, 47, 7), "south-galam-gate"); // Between the two tower landings.
+        legs.Add((new("map-18"), bridge.Id, new(0, 0, 17, 29), "south-drawbridge"));
+        if (Exit(bridge.Events, 41, 55, 18, 2, 8, MapLoadMode.Preserve))
+            legs.Add((new("map-18"), bridge.Id, new(39, 52, 56, 62), "descend-to-drawbridge"));
+
+        if (Late(17) is not { } castle || !Exit(town.Events, 17, 14, 17, 11, 8)) return legs;
+        void Castle(OriginalMapTraversalArea area, string next) => legs.Add((new("map-17"), castle.Id, area, next));
+        if (Exit(castle.Events, 11, 9, 16, 17, 15))
+        {
+            Castle(new(7, 0, 15, 10), "castle-interior-exit");
+            if (Exit(town.Events, 21, 3, 17, 15, 1)) Town(new(13, 3, 21, 7), "galam-upper-return");
+        }
+        if (Exit(castle.Events, 5, 10, 16, 10, 16))
+        {
+            Castle(new(0, 0, 6, 10), "castle-interior-exit");
+            if (Exit(town.Events, 8, 5, 17, 2, 3)) Town(new(8, 5, 11, 7), "galam-upper-return");
+        }
+        if (Exit(castle.Events, 17, 3, 16, 23, 5))
+        {
+            Castle(new(16, 0, 25, 10), "leave-kitchen");
+            if (Exit(castle.Events, 35, 2, 17, 16, 9, MapLoadMode.Preserve))
+            {
+                Castle(new(26, 0, 37, 12), "galam-cellar-stairs");
+                if (Exit(castle.Events, 2, 24, 17, 32, 9, MapLoadMode.Preserve))
+                    Castle(new(0, 14, 31, 30), "galam-prison-ladder");
+            }
+        }
+        // Only the eastern tower landing connects to the ground door. The western
+        // staircase returns to a separate wall pocket with no demonstrated road exit.
+        if (Exit(castle.Events, 51, 31, 16, 49, 10))
+        {
+            Castle(new(50, 26, 55, 35), "castle-interior-exit");
+            if (Exit(town.Events, 51, 3, 17, 53, 29)) Town(new(48, 3, 51, 5), "galam-upper-return");
+        }
+        return legs;
     }
 
     private static readonly OriginalMapTraversalArea[] RoftRoad =
