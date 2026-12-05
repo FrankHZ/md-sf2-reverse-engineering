@@ -1,11 +1,11 @@
 # Late Galam town and drawbridge
 
 A party returning from the Red Baron can cross from Map77 to Map66, enter Galam through the
-north gate, leave town by the drawbridge and reach Geshp’s first battle menu on one private
-successor candidate. The formal gameplay and display selections still point to the ending pair.
-On that pair, South from Map66 (32,4) with F530 and F663 held stops at
-`UnsupportedCapability / map-setup / ms-map16-flag530`. Its existing southern Geshp approach
-starts independently. [Selected guidance](../godot/objective-guidance.md) ·
+north gate, leave town by the drawbridge and reach Geshp’s first battle menu on the
+[selected Galam gameplay and Chinese catalog](campaign-ending-publication.md). On the retained
+ending predecessor, South from Map66 (32,4) with F530 and F663 held stops at
+`UnsupportedCapability / map-setup / ms-map16-flag530`. The current north-gate objective
+still asks the player to explore the approach. [Selected guidance](../godot/objective-guidance.md) ·
 [Encounter and aftermath](battle38-geshp.md)
 
 ## Scope and source
@@ -41,10 +41,10 @@ advance the logical NPC index without consuming the next ordinary physical slot.
 [Entity allocation](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/scripting/map/mapfunctions.asm) ·
 [Exploration loop](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/exploration/explorationfunctions_2.asm)
 
-## Candidate and managed readback
+## Managed readback
 
-**Confirmed:** `OpeningNewGameReader` and `DisplayCatalogReader` read the relocated candidate with
-its own opening inputs, main scenes and zh-CN catalog. The [session cases](../../tests/Sf2.Remake.Engine.Tests/GalamReturnTests.cs)
+**Confirmed:** `OpeningNewGameReader` and `DisplayCatalogReader` admitted the candidate and the
+byte-identical canonical pair using the world’s own opening inputs, main scenes and paired zh-CN catalog. The [session cases](../../tests/Sf2.Remake.Engine.Tests/GalamReturnTests.cs)
 use controlled field starts. Each crossing on the connected route uses ordinary movement. F530,
 F663, F611, F999 and the Red Baron completion F537 remain held.
 
@@ -63,9 +63,10 @@ managed fade observations have different evidence boundaries. [Palette behavior 
 
 **Unknown:** Native palette banks and timing, inherited saves, natural whole-battle outcomes,
 travel from Roft without a controlled start and the other regional frontiers remain outside
-these observations. Formal selection and publication have separate owners.
+these observations. The [publication owner](campaign-ending-publication.md) gives the canonical
+readback, save compatibility and rollback procedure.
 
-## Reproduce and review
+## Reproduce the runtime candidate
 
 Use the retained composed Battle00 terminal candidate as `$base`, its paired opening data,
 the registered canonical map import as `$canonical`, and the pinned checkout as `$upstream`.
@@ -124,6 +125,5 @@ late setup exposed a second refusal at the special map actor. After that admissi
 connected audience ended at `full-fade-state/story.display` because warp-out rejected its active
 half-dark bank. The targeted replays cover both corrected boundaries. Local verification also
 corrected an early regression start missing prison wake-up F660 and a test operand that looked
-for the audio timer on music progress instead of the selected cue binding. The relocated candidate,
-producer receipt and private run results belong to independent main-gate review and subsequent
-publication review.
+for the audio timer on music progress instead of the selected cue binding. Main-gate retains the accepted candidate and its producer receipt
+as the source of the canonical byte comparison.
