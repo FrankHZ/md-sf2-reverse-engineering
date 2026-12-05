@@ -37,6 +37,41 @@ public sealed class ScenePaletteTests
             }
         });
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BaseCopyTakesTheCurrentPairAtTheInstruction(bool black)
+    {
+        var session = StartPalette("""{"op":"clear-base-palette"},{"op":"copy-current-to-base-palette"}""", black);
+        var display = session.Current.Story.Display!;
+        Assert.Equal(black ? new PalettePair(0, 0) : new(0x444, 0x444), display.Current);
+        Assert.Equal(display.Current, display.Base);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void WarpRejectsAnUncopiedOrChangedSceneAndAnOrdinarySceneExit(bool copy, bool scripted)
+    {
+        const string fade = """{"op":"scene-palette-fade","banks":15,"offsets":[-2],"period":1}""";
+        string operations = copy ? fade + """,{"op":"copy-current-to-base-palette"}""" : fade;
+        if (copy && scripted) operations += "," + fade; // CURRENT has changed since the copy.
+        var session = StartPalette(operations + """,{"op":"wait-ticks","ticks":1}""");
+        for (int i = 0; i < (copy && scripted ? 2 : 1); i++)
+        {
+            var wait = Assert.IsType<ScenePaletteWait>(session.Current.Story.Wait);
+            Accept(session, new AdvanceSimulation(wait.Token, wait.Duration));
+            Accept(session, new CompletePresentation(wait.Token, PresentationCueKind.ScenePalette));
+        }
+        var field = session.Current.Exploration!;
+        var dest = new ExplorationEvent(ExplorationEventKind.Warp, null, null, null, null,
+            field.Map, field.PlayerEntity.Position, 1, LoadMode: MapLoadMode.Rebuild);
+        var error = Assert.Throws<Sf2.Remake.Domain.Battles.BattleRuleException>(() =>
+            MapTransfer.BeginWarp(session.Definition, session.Current, dest, [], session.Rules, sourcePlacement: scripted));
+        Assert.Equal("full-fade-state", error.Code);
+    }
+
     [Fact]
     public void PulseChangesDistinctSlotsAndRestoresExactPriorBankAfterTenServices()
     {

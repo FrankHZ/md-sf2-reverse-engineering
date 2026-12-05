@@ -26,7 +26,7 @@ internal static class MapTransfer
         var admitted = Apply(definition, preview, warp.DestinationMap!, position, warp.Facing,
             warp.LoadMode, current.Story, [], rules, sourcePlacement);
         if (BattleEntry.First(definition, current.Story, definition.Exploration!.Maps[warp.DestinationMap!], rules, position) is not null) return;
-        ValidateDisplay(current.Story.Display);
+        ValidateWarpDisplay(current.Story.Display, sourcePlacement && warp.LoadMode == MapLoadMode.Rebuild);
         // A rebuild releases this bank; preserved visits must still admit their live bank.
         if (admitted.Story.Display?.Special is { } special && !special.Restored(admitted.Story.SimulationTick))
             throw new BattleRuleException("field-special-palette-active", "story.display", true);
@@ -74,6 +74,10 @@ internal static class MapTransfer
         }
         Check(start);
     }
+
+    private static void ValidateWarpDisplay(ExplorationDisplay? display, bool scriptedRebuild) =>
+        ValidateDisplay(scriptedRebuild && display?.Scene?.MatchesCopy(display) == true
+            ? display with { Scene = null } : display);
 
     internal static void ValidateDisplay(ExplorationDisplay? display)
     {
@@ -158,8 +162,11 @@ internal static class MapTransfer
     internal static SessionSnapshot BeginFade(SessionSnapshot current, StoryState story, PresentationCueKind kind,
         FullFadePurpose purpose, byte? temporaryPeriod, List<SessionObservation> observations, FullFadeColor color = FullFadeColor.Black)
     {
-        ValidateDisplay(purpose == FullFadePurpose.Script && story.Display?.Scene is not null
-            ? story.Display with { Scene = null } : story.Display);
+        if (purpose == FullFadePurpose.WarpOut)
+            ValidateWarpDisplay(story.Display, story.Warp is { SourcePlacement: true, Mode: MapLoadMode.Rebuild });
+        else
+            ValidateDisplay(purpose == FullFadePurpose.Script && story.Display?.Scene is not null
+                ? story.Display with { Scene = null } : story.Display);
         if (temporaryPeriod == 0) throw new BattleRuleException("full-fade-period", "program.period", true);
         var display = story.Display!;
         if (!Enum.IsDefined(color) || color == FullFadeColor.White && (purpose != FullFadePurpose.Script || temporaryPeriod is not null))

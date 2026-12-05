@@ -361,6 +361,20 @@ def chamber_portrait_prefix(relative, symbol, rows):
 
 
 def graphics_helper(compiler, symbol):
+    if symbol == "csub_61426":
+        path = "disasm/data/maps/entries/map18/mapsetups/s6_initfunction_530.asm"
+        head = compiler.source_operations(path, symbol)
+        loop = compiler.source_operations(path, "loc_61434")
+        if [(r["opcode"], _tokens(r["operandText"])) for r in head + loop] != [
+            ("lea", ["(PALETTE_1_CURRENT).l", "a0"]),
+            ("lea", ["(PALETTE_1_BASE).l", "a1"]),
+            ("moveq", ["#$F", "d0"]),
+            ("move.l", ["(a0)+", "(a1)+"]),
+            ("dbf", ["d0", "loc_61434"]),
+            ("rts", []),
+        ]:
+            raise ValueError("Galam palette copy changed")
+        return [{"op": "copy-current-to-base-palette"}]
     if symbol == "csub_6269C":
         path = "disasm/data/maps/entries/map59/mapsetups/s6_initfunction_543.asm"
         rows = compiler.source_operations(path, symbol)

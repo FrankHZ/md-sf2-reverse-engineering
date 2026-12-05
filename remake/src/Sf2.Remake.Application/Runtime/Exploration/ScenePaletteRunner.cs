@@ -36,10 +36,18 @@ public sealed record ScenePaletteState(ScenePaletteDefinition Resource, IReadOnl
         Math.Clamp((word & 14) + offset * 2, 0, 14) |
         Math.Clamp(((word >> 4) & 14) + offset * 2, 0, 14) << 4 |
         Math.Clamp(((word >> 8) & 14) + offset * 2, 0, 14) << 8);
+    internal IReadOnlyList<ushort>? CopiedTerrain { get; init; }
+    internal int CopiedActorOffset { get; init; }
+    internal PalettePair CurrentPair => new(Terrain[2], Terrain[3]);
+
+    internal bool MatchesCopy(ExplorationDisplay display) =>
+        CopiedTerrain is not null && Terrain.SequenceEqual(CopiedTerrain) && ActorOffset == CopiedActorOffset &&
+        display.Current == CurrentPair && display.Base == display.Current && display.Visibility == FullFadeVisibility.BaseRestored;
+
     internal ScenePaletteState Fade(int banks, int offset) => this with
     {
-        Terrain = Array.AsReadOnly(Resource.Base.Select(color => Offset(color, offset)).ToArray()),
-        ActorOffset = banks == 15 ? offset : ActorOffset,
+        Terrain = Array.AsReadOnly((CopiedTerrain ?? Resource.Base).Select(color => Offset(color, offset)).ToArray()),
+        ActorOffset = banks == 15 ? Math.Clamp(CopiedActorOffset + offset, -7, 7) : ActorOffset,
     };
 }
 
@@ -58,12 +66,15 @@ public sealed record SceneEndWait(WaitToken Token) : ProgramWait(Token);
 
 internal static class ScenePaletteRunner
 {
-    internal static ExplorationDisplay ClearBase(SessionSnapshot current)
+    internal static ExplorationDisplay SetBase(SessionSnapshot current, bool copyCurrent)
     {
         if (current.Exploration is null || current.Story.Display is not { } display)
             throw new BattleRuleException("base-palette-context", "story.display", true);
-        // Only the base pair used by ExplorationLoop changes. CURRENT still drives the display.
-        return display with { Base = new(0, 0) };
+        if (!copyCurrent) return display with { Base = new(0, 0) };
+        if (display.Scene is not { } scene) return display with { Base = display.Current };
+        // A scene fade owns the visible bank while the ordinary control pair can still be black.
+        return display with { Base = scene.CurrentPair, Current = scene.CurrentPair, Visibility = FullFadeVisibility.BaseRestored,
+            Scene = scene with { CopiedTerrain = scene.Terrain, CopiedActorOffset = scene.ActorOffset } };
     }
 
     internal static NazcaShipVisual SpecialResource(ScenarioDefinition definition, SessionSnapshot current, EntityRef entity)

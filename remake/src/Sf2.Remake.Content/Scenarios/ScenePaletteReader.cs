@@ -42,6 +42,8 @@ internal static class ScenePaletteReader
     }
     internal static StoryInstruction? Instruction(JsonElement row, string opcode)
     {
+        if (opcode == "copy-current-to-base-palette")
+        { Object(row, opcode, "op"); return new CopyCurrentToBasePalette(); }
         if (opcode == "clear-base-palette")
         { Object(row, opcode, "op"); return new ClearBasePalette(); }
         if (opcode == "special-palette")
