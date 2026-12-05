@@ -12,7 +12,7 @@ supports a multi-target Prism laser through both acknowledgements. The private o
 plays Geshp's scene after a debug-triggered victory, restores walking on Map53 and supports
 paid EGRESS to the recorded Roft church.
 
-The next chapter milestone is the road onward to Galam and usable town control. Natural
+The [late Galam candidate](galam-late-return.md) connects the post-Red-Baron south crossing to town, the drawbridge and Geshp’s first menu. Natural
 victory, natural Battle Sword acquisition, ordinary defeat, Angel Wing retreat, inherited saves,
 cold Continue, native projection and audio remain **Unknown** here. Formal package selection belongs to integration.
 The [entry evidence](../../../docs/research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md)

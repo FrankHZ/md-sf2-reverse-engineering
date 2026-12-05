@@ -261,8 +261,8 @@ internal static class ProgramRunner
                                 { Message = $"{rules.SourceStory.Identity}: {source.GetType().Name} at {cursor.Program}:{cursor.Instruction}; {failed.Failure.Message}" } });
                         }
                         break;
-                    case ClearBasePalette:
-                        story = story.Copy(story.Cursor, display: ScenePaletteRunner.ClearBase(current)); break;
+                    case ClearBasePalette or CopyCurrentToBasePalette:
+                        story = story.Copy(story.Cursor, display: ScenePaletteRunner.SetBase(current, instruction is CopyCurrentToBasePalette)); break;
                     case ReplaceSpecialPalette special:
                         story = ScenePaletteRunner.ReplaceSpecial(definition, current, special.Entity, special.Colors, special.Return); break;
                     case RestoreSpecialPalette restoreSpecial:

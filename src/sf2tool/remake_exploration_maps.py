@@ -90,6 +90,10 @@ def compile_maps(
                 sprite = entity["mapSprite"]
                 if (
                     sprite >= compiler.equates["MAPSPRITES_SPECIALS_START"]
+                    and not (
+                        setup["id"] == "ms_map18_flag530"
+                        and sprite == compiler.equates["MAPSPRITE_ZEON"]
+                    )
                     and sprite not in (
                         compiler.equates["MAPSPRITE_TAROS"],
                         compiler.equates["MAPSPRITE_EVIL_SPIRIT"],
