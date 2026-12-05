@@ -44,7 +44,7 @@ internal static class PrivatePostVoyageGuidance
             if (!Admits(target)) return;
             var later = Boundaries.Skip(Array.IndexOf(Boundaries, reached) + 1);
             int[] needs = [.. new[] { 700, reached }.Distinct(), .. required ?? []];
-            int[] excludes = [.. later, 431, 530, 531, 532, 999, .. forbidden ?? []];
+            int[] excludes = [.. later, 431, 530, 531, 532, 533, 534, 999, .. forbidden ?? []];
             foreach (int map in maps ?? TravelMaps)
             {
                 if (!world.Maps.TryGetValue(new($"map-{map}"), out var definition)) continue;
@@ -288,7 +288,7 @@ internal static class PrivatePostVoyageGuidance
         {
             if (!world.Maps.TryGetValue(new($"map-{id}"), out var map)) return;
             PrivateFieldGuidance.AddRules(rules, map, [700, 530, .. required ?? []],
-                [431, 531, 532, 999, .. forbidden ?? []], goal, destination, next, area, null);
+                [431, 531, 532, 533, 534, 999, .. forbidden ?? []], goal, destination, next, area, null);
         }
         if (AdmitsReturn(15))
         {
@@ -321,7 +321,7 @@ internal static class PrivatePostVoyageGuidance
             var map = world.Maps[new($"map-{id}")];
             void Add(int[] required, int[] forbidden, string goal, string next) =>
                 PrivateFieldGuidance.AddRules(rules, map, [700, 530, .. required],
-                    [532, 999, .. forbidden], goal, "pacalon", next, null, null);
+                    [532, 533, 534, 999, .. forbidden], goal, "pacalon", next, null, null);
             Add([], [431, 531, 811, 22], "hear-frayja-request", id == 2 ? "frayja-castle" : "frayja-talk");
             Add([431], [], "pacalon-encounter", id == 36 ? "leave-castle-south" : "pacalon-castle-return");
             bool approach = AdmitsMounApproach(world);
@@ -348,18 +348,25 @@ internal static class PrivatePostVoyageGuidance
             world.Programs.ContainsKey("bbcs-33") && world.Programs.ContainsKey("abcs-battle33") &&
             world.Maps[new("map-74")].Events.Any(e => e.Kind == ExplorationEventKind.Warp &&
                 e.DestinationMap == new MapId("map-31") && e.Unavailable is null);
+        bool nazca = chapter && PrivateNazcaGuidance.Bind(world, rules);
         foreach (int id in new[] { 2, 36, 78, 74, 70, 72, 15 })
         {
             if (!world.Maps.TryGetValue(new($"map-{id}"), out var map)) continue;
             string next = id switch { 2 => "pacalon-leave-south", 36 => "pacalon-castle-return",
                 78 => "rain-road-north", 74 => "moun-battle-road", 70 => "rain-return-north",
                 72 => "rain-return-east", _ => "tristan-return-south" };
-            PrivateFieldGuidance.AddRules(rules, map, [700,530,531,811], [431,532,999],
+            PrivateFieldGuidance.AddRules(rules, map, [700,530,531,811], [431,532,533,534,999],
                 "follow-frayja-road", "moun-approach", next, null, null);
-            PrivateFieldGuidance.AddRules(rules, map, [700,530,532], [999],
-                chapter ? "visit-moun" : "explore-moun-approach",
-                chapter ? "moun" : "moun-approach",
-                chapter ? id == 74 ? "enter-moun" : next : "moun-approach-boundary", null, null);
+            void Approach(int[] required, int[] forbidden) =>
+                PrivateFieldGuidance.AddRules(rules, map, [700,530,532, .. required], [999, .. forbidden],
+                    chapter ? "visit-moun" : "explore-moun-approach", chapter ? "moun" : "moun-approach",
+                    chapter ? id == 74 ? "enter-moun" : next : "moun-approach-boundary", null, null);
+            if (nazca)
+            {
+                Approach([], [533,534]);
+                Approach([533], [830,534]);
+            }
+            else Approach([], []);
         }
         if (!chapter) return;
         foreach (int id in new[] { 31, 39 })
@@ -369,9 +376,9 @@ internal static class PrivatePostVoyageGuidance
                 PrivateFieldGuidance.AddRules(rules, map, [700, .. required], [999, .. forbidden],
                     goal, "moun", next, null, null);
             Add([433], [], "free-moun", id == 31 ? "moun-square" : "moun-upstairs");
-            Add([], [433,533], "visit-moun", id == 31 ? "moun-square" : "moun-upstairs");
-            Add([533], [433,830], "explore-moun", id == 31 ? "moun-basement" : "moun-survivors");
-            Add([533,830], [433], "explore-moun", "moun-services-boundary");
+            Add([], nazca ? [433,533,534] : [433,533], "visit-moun", id == 31 ? "moun-square" : "moun-upstairs");
+            Add([533], nazca ? [433,830,534] : [433,830], "explore-moun", id == 31 ? "moun-basement" : "moun-survivors");
+            if (!nazca) Add([533,830], [433], "explore-moun", "moun-services-boundary");
         }
     }
 
@@ -381,7 +388,7 @@ internal static class PrivatePostVoyageGuidance
             !world.Programs.ContainsKey("abcs-battle30") || !world.Programs.ContainsKey("cs-5e772")) return;
         void Add(string next, OriginalMapTraversalArea area, int[]? required = null, int[]? forbidden = null) =>
             PrivateFieldGuidance.AddRules(rules, map, [700, .. required ?? []],
-                [430, 431, 531, 532, 999, .. forbidden ?? []], "explore-mitula-shrine", "mitula-shrine",
+                [430, 431, 531, 532, 533, 534, 999, .. forbidden ?? []], "explore-mitula-shrine", "mitula-shrine",
                 next, area, null);
         Add("shrine-side-rooms", new(0, 0, 23, 33));
         Add("shrine-lore-room", new(25, 0, 50, 20));

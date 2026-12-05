@@ -4065,6 +4065,123 @@ msgstr "接下来：与在此避难的镇民交谈。"
 msgid "guidance.moun-services-boundary"
 msgstr "你可以使用商店与神父的服务、探索镇内，或返回东方道路。本章节尚未开放西方道路。"
 
+msgid "guidance.nazca"
+msgstr "纳斯卡"
+
+msgid "guidance.travel-to-nazca"
+msgstr "向西前往纳斯卡。"
+
+msgid "guidance.cross-moun-west"
+msgstr "接下来：进入莫恩镇，穿过镇子，从西门出去。"
+
+msgid "guidance.follow-moun-west-road"
+msgstr "接下来：沿莫恩镇外的道路向西走。"
+
+msgid "guidance.leave-moun-west"
+msgstr "接下来：从莫恩镇的西门出镇，沿路向西走。"
+
+msgid "guidance.explore-nazca-site"
+msgstr "探访纳斯卡的古代遗址。"
+
+msgid "guidance.return-to-nazca-fight"
+msgstr "回到纳斯卡遗址，继续迎战那里的敌人。"
+
+msgid "guidance.enter-nazca-site"
+msgstr "接下来：沿路走到地上的巨幅图案，踏入遗址。"
+
+msgid "guidance.explore-site"
+msgstr "接下来：在遗址四周看看，沿边缘的小路可以回到大路上。"
+
+msgid "guidance.board-nazca"
+msgstr "登上纳斯卡飞船。"
+
+msgid "guidance.board-northwest"
+msgstr "接下来：走到地面图案的西北部，在那里登船。"
+
+msgid "guidance.seek-ship-expert"
+msgstr "找一位懂得驾驶飞船的人。"
+
+msgid "guidance.ask-below-moun"
+msgstr "接下来：去莫恩镇的地下避难所，打听飞船的事。"
+
+msgid "guidance.ask-ancient-soldier"
+msgstr "接下来：和地下避难所里的古代士兵交谈。"
+
+msgid "guidance.nazca-ship"
+msgstr "纳斯卡飞船"
+
+msgid "guidance.launch-nazca"
+msgstr "启动纳斯卡飞船。"
+
+msgid "guidance.use-orb-at-cockpit"
+msgstr "接下来：站在驾驶台右边，面向左侧。打开携带者的道具栏，选中天空宝珠，再选「使用」。"
+
+msgid "guidance.leave-ship-for-moun"
+msgstr "接下来：从右边的舱门下船，回莫恩镇的地下避难所打听。"
+
+msgid "guidance.explore-nazca-ship"
+msgstr "探索纳斯卡飞船。"
+
+msgid "guidance.explore-cabin"
+msgstr "接下来：和船员交谈，也可以从右边的舱门下船。"
+
+msgid "guidance.leave-crashed-ship"
+msgstr "离开坠毁的纳斯卡飞船。"
+
+msgid "guidance.check-crew-or-exit"
+msgstr "接下来：可以先看看船员们的情况，再从右边的舱门下船。"
+
+msgid "guidance.take-cabin-exit"
+msgstr "接下来：从右边的舱门下船，到外面与队伍会合。"
+
+msgid "guidance.western-road"
+msgstr "西边的大路"
+
+msgid "guidance.explore-crash-site"
+msgstr "探索飞船坠落处一带。"
+
+msgid "guidance.follow-grans-road"
+msgstr "沿西边的大路前进。"
+
+msgid "guidance.west-road-or-dojo"
+msgstr "接下来：从飞船坠落处向西走。途中可以去西南边的道场歇脚。"
+
+msgid "guidance.continue-west"
+msgstr "接下来：离开飞船坠落处，沿路向西走。"
+
+msgid "guidance.visit-dojo"
+msgstr "接下来：去飞船坠落处西南边的道场看看。"
+
+msgid "guidance.dojo-priest-or-west"
+msgstr "接下来：可以先去找神父。离开道场后，沿路向西走。"
+
+msgid "guidance.dojo-priest-or-exit"
+msgstr "接下来：可以去找神父，也可以走出道场，回到大路上。"
+
+msgid "guidance.dojo-inner-passage"
+msgstr "接下来：沿通道回到道场的院子。"
+
+msgid "guidance.follow-roft-road"
+msgstr "接下来：沿着大路穿过西边的原野。"
+
+msgid "guidance.roft"
+msgstr "罗夫特"
+
+msgid "guidance.visit-roft"
+msgstr "去西边大路上的村庄看看。"
+
+msgid "guidance.enter-roft"
+msgstr "接下来：进入这片原野西南方的村庄。"
+
+msgid "guidance.explore-roft"
+msgstr "探索罗夫特。"
+
+msgid "guidance.roft-services-exit"
+msgstr "接下来：可以与村民交谈、逛商店或去找神父；从南边的出口可以回到野外。"
+
+msgid "guidance.roft-room-return"
+msgstr "接下来：沿通道原路返回街上，再往南走就能出村。"
+
 msgid "completion.missing"
 msgstr "未找到通关记录。可重试创建。"
 

@@ -4065,6 +4065,123 @@ msgstr "Next: Speak with the residents sheltering here."
 msgid "guidance.moun-services-boundary"
 msgstr "You can visit the shops and priest, explore Moun, or return to the eastern road. The western route remains closed in this chapter."
 
+msgid "guidance.nazca"
+msgstr "Nazca"
+
+msgid "guidance.travel-to-nazca"
+msgstr "Travel west to Nazca."
+
+msgid "guidance.cross-moun-west"
+msgstr "Next: Enter Moun and cross town to the west gate."
+
+msgid "guidance.follow-moun-west-road"
+msgstr "Next: Follow the road west from Moun."
+
+msgid "guidance.leave-moun-west"
+msgstr "Next: Leave through Moun’s west gate and follow the road."
+
+msgid "guidance.explore-nazca-site"
+msgstr "Explore the ancient site in Nazca."
+
+msgid "guidance.return-to-nazca-fight"
+msgstr "Return to the fight at the Nazca site."
+
+msgid "guidance.enter-nazca-site"
+msgstr "Next: Follow the path to the great drawing on the ground and step onto it."
+
+msgid "guidance.explore-site"
+msgstr "Next: Look around the site. The paths at its edges lead back to the road."
+
+msgid "guidance.board-nazca"
+msgstr "Board the Nazca Ship."
+
+msgid "guidance.board-northwest"
+msgstr "Next: Walk to the boarding point in the northwest part of the drawing."
+
+msgid "guidance.seek-ship-expert"
+msgstr "Find someone who knows how to fly the ship."
+
+msgid "guidance.ask-below-moun"
+msgstr "Next: Go downstairs in Moun and ask about the ship."
+
+msgid "guidance.ask-ancient-soldier"
+msgstr "Next: Speak to the ancient soldier in the underground shelter."
+
+msgid "guidance.nazca-ship"
+msgstr "Nazca Ship"
+
+msgid "guidance.launch-nazca"
+msgstr "Start the Nazca Ship."
+
+msgid "guidance.use-orb-at-cockpit"
+msgstr "Next: Stand just right of the cockpit and face left. Select the Sky Orb in its carrier’s pack and choose Use."
+
+msgid "guidance.leave-ship-for-moun"
+msgstr "Next: Leave by the door on the right. Ask in the underground shelter in Moun."
+
+msgid "guidance.explore-nazca-ship"
+msgstr "Explore the Nazca Ship."
+
+msgid "guidance.explore-cabin"
+msgstr "Next: Speak to the crew or take the door on the right to go back outside."
+
+msgid "guidance.leave-crashed-ship"
+msgstr "Leave the damaged Nazca Ship."
+
+msgid "guidance.check-crew-or-exit"
+msgstr "Next: Check on the crew if you wish, then leave by the door on the right."
+
+msgid "guidance.take-cabin-exit"
+msgstr "Next: Leave by the door on the right to rejoin the party outside."
+
+msgid "guidance.western-road"
+msgstr "Western road"
+
+msgid "guidance.explore-crash-site"
+msgstr "Explore the area around the crash site."
+
+msgid "guidance.follow-grans-road"
+msgstr "Continue along the western road."
+
+msgid "guidance.west-road-or-dojo"
+msgstr "Next: Head west from the crash site. You can stop at the Dojo to the southwest along the way."
+
+msgid "guidance.continue-west"
+msgstr "Next: Leave the crash site and follow the road west."
+
+msgid "guidance.visit-dojo"
+msgstr "Next: Visit the Dojo southwest of the crash site."
+
+msgid "guidance.dojo-priest-or-west"
+msgstr "Next: Visit the priest if you wish. Leave the Dojo and follow the road west."
+
+msgid "guidance.dojo-priest-or-exit"
+msgstr "Next: Visit the priest or leave the grounds to return to the road."
+
+msgid "guidance.dojo-inner-passage"
+msgstr "Next: Take the passage back to the Dojo grounds."
+
+msgid "guidance.follow-roft-road"
+msgstr "Next: Follow the road through the region to the west."
+
+msgid "guidance.roft"
+msgstr "Roft"
+
+msgid "guidance.visit-roft"
+msgstr "Visit the settlement on the western road."
+
+msgid "guidance.enter-roft"
+msgstr "Next: Enter the village in the southwest of this region."
+
+msgid "guidance.explore-roft"
+msgstr "Explore Roft."
+
+msgid "guidance.roft-services-exit"
+msgstr "Next: Speak to the villagers, visit the shops or priest, or leave town by the southern exit."
+
+msgid "guidance.roft-room-return"
+msgstr "Next: Retrace the passage to the street. The town exit is to the south."
+
 msgid "completion.missing"
 msgstr "The completion record is absent. Retry to create it."
 
