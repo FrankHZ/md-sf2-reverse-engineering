@@ -16,14 +16,10 @@ This page owns the projection and disclosure at those boundaries. The campaign o
 supply playable routes and progress, and [#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578)
 and [#2024](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2024) track the aid families.
 
-The Moun extension is conditional on both local maps, the Battle33 route and its before/after
-programs, and an actual Map74 entrance. Older selections retain the Moun approach boundary.
-The chapter rule separates a pending encounter from the completed encounter and uses F830,
-not F833, for the residents' return. Local guidance leads downstairs before that return and
-then names shops, priest and the eastern return while retaining the western chapter boundary.
-Managed guidance cases and the actual Moun reader/entry/retreat/save consumers pass. Native
-panel observation remains pending; see the
-[chapter's consumer boundary](../application/battle33-moun-restoration.md#chapter-composition-input-boundary).
+The selected ending campaign has Modern objectives through Roft. The [Moun and Nazca
+disclosure table](#moun-nazca-and-roft) owns the High-rigor boundary for independent
+encounter, population and cockpit progress, disconnected travel and older content.
+Later Grans and ending objectives remain uncovered.
 
 ## UI, language and persistence
 
@@ -52,7 +48,7 @@ panel observation remains pending; see the
   [window recovery](host-ui.md#window-recovery). Return to ordinary field control requeries
   the current visit. Continue requeries after the restored field attaches using the currently
   applied preferences. A settled visit after boarding shows the cabin objective. Open-door
-  progress at the current north gate shows the playable endpoint and the southern return.
+  progress at the shrine gate shows the northern entrance or the southern return according to the admitted interior.
 - **Status & evidence.** Implemented. **Confirmed** at the named ordinary input, locale,
   menu, scene and Continue boundaries. **Unknown** at unobserved layouts and for player
   comprehension and physical-device readability. [Panel checks](../verification/field-programs.md#objective-panel-and-preferences) ·
@@ -223,8 +219,7 @@ selected campaign unless a scene owns the handoff.
 [#2558](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2558) covers the accepted
 [Battle27 road](../application/battle27-tristan-approach.md), [Battle28 bridge](../application/battle28-bridge.md),
 [Tristan and caves](../application/tristan-first-visit-and-caves.md) and
-[Battle29 exterior](../application/battle29-mitula-exterior.md). The formal selection pairs
-battle29-v1 and its Simplified Chinese catalog with the registered opening and entry roles.
+[Battle29 exterior](../application/battle29-mitula-exterior.md). Older Battle29 selections end at the exterior gate.
 These owners supply the accepted routes, story boundaries and return anchors.
 
 | Reached free-control boundary | Current goal and next action | Disclosure and return contract |
@@ -243,47 +238,36 @@ between arbitrary maps. Each phase expressly excludes later durable boundaries a
 alternatives are disjoint. Optional flags and visit counters appear only where they distinguish
 useful local advice. Map, warp, save and encounter admission stay with the campaign and persistence owners.
 
-### Rain-return and shrine candidates
+### Rain return and the Moun approach
 
-The unselected [return candidate](../application/battle30-mitula-shrine.md#rain-return-implementation-and-acceptance-2573)
-binds guidance only when the real F530 setup is present. With F700/F530 and without
-F431/531/532/debug999, Tristan offers its square while724 is held and820 clear, then local
-services. The caves use their five existing compartment routes. Pacalon offers town/castle services and explicitly excludes the outside
-route and Frayja journey. Existing town destination labels are reused. These controlled
-return inputs do not constitute a new naturally reached chapter. Older Battle29 packages
-retain the previous endpoint, including the Map0 north-gate stop. The separate Battle30 candidate
-uses Map1 capability and F530 to guide the northern entry, shrine exploration, lore and optional
-Taya, then the southern return. F841 replaces the recruitment target; F431/531/532/debug999
-exclude unsupported future progress. English and Chinese guidance change together without
-changing map or encounter admission. Managed rule checks and the native Tristan before/after-scene
-panel pass. All three native Save/cold Continue gameplay pairs pass; castle cold Quit
-fails under [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577).
-The rain prerequisite is accepted through #2579 but unselected; the original exit failure's
-cause remains **Unknown**. The [shrine owner](../application/battle30-mitula-shrine.md#shrine-implementation-and-verification-boundary-2566)
-records its separate bounded integration and minimum native chain. Neither implementation selects a new package.
-Shared panel callers, five-part specifications, preference behavior and historical coverage
-remain authoritative.
+F530 enables the admitted rain setups in Tristan and Pacalon. Tristan offers the square before
+the local scene and services afterwards. The caves retain their room-specific exits. With the
+shrine interior admitted, guidance covers its rooms, optional Taya and the south return.
+With Battle31 and the castle caller admitted, Frayja’s offer leads from the castle to the
+town encounter. On a completed Pacalon return, the Battle32 route and its programs open advice
+for the southern exit and the Moun road. F532 directs the party to Moun if the actual entrance,
+local maps and Battle33 programs exist. Older selections describe their own endpoint.
+[Rain return](../application/battle30-mitula-shrine.md) · [Pacalon](../application/battle31-pacalon-return.md) ·
+[Moun road](../application/battle32-jaro-moun-approach.md)
 
-The separate [Battle31 candidate](../application/battle31-pacalon-return.md) requires an executable
-Map2 battle route plus the actual Frayja callback and before program before replacing the old
-Pacalon endpoint. At F530, before431/531/811/join22, it directs the player to Frayja in the castle.
-F431 directs departure through the castle's southern exit even when531 is held; admission consumes
-that repeat unlock. F531, held811 with82 clear, or already joined22 uses town/castle services and
-discloses the southern limit. It never calls following recruitment, manufactures82, or advertises
-Battle32. Battle31 saves reuse the Pacalon location label. The six new modern guidance keys have
-English and Simplified Chinese entries; the source catalog adds45 dialogue and2 enemy-name rows.
+### Moun, Nazca and Roft
 
-The [Battle32 candidate](../application/battle32-jaro-moun-approach.md#b-implementation-and-verification-boundary)
-adds a separate content-gated route: Map78, an executable Battle32 route and its before/after
-programs must all be present. After the castle return, held811 with the earlier chapter flags
-offers the ordinary Pacalon south exit and Moun road; Map78/74 and reachable return maps query
-the same progress. F532 changes the objective to the real Moun entrance disclosure. Both Moun
-doors and the west Map75 edge display dismissible bilingual limits. Older packages keep their
-existing southern endpoint. Eleven new guidance keys and Map78/Battle32 save names are bound;
-small guidance behavior checks pass. The bounded native save/cold chains and one actual Chinese
-Moun disclosure pass with retained exit warnings. Main-gate accepted the implementation within
-the owner's bounded controlled-input evidence. The candidate remains unpublished; formal selection
-remains Battle31, so this does not extend the selected package's accepted guidance frontier.
+| Reached ordinary control | Objective and next step | Admission, disclosure and superseding progress |
+| --- | --- | --- |
+| Moun before restoration | With the town encounter pending, go to the square or upstairs. After victory, look for the survivors downstairs. | F433 admits the fight even on a completed repeat. F533 is victory, F833 removes the rock and F830 restores the population. On a Moun-only package, restored visits offer services, the eastern return and the real western boundary. |
+| Restored Moun and the approaches, before the voyage | Return upstairs from the underground rooms, leave through the west gate and follow the road into Nazca. From the eastern approach, cross town first. A retreat to a northern refuge keeps the appropriate return leg. | Requires the admitted western scroll, Nazca entrance and the Battle34 route and opening. The Gyan membership bit adds no condition. On the Nazca side, a held unlock points to the site; after its opening, a retry can name the fight. An unarmed site permits exploration. F434 or the intro alone never announces a victory, ship or Orb. |
+| Victory and return to the Nazca site | Return to the site and board in its northwest corner. In Moun, a party still seeking someone who knows the ship can look downstairs. | First victory awards the Sky Orb before F534. The hidden Orb sprite, follower and F534 alone never establish current custody. Boarding needs the real boarding program and ship visit. A held repeat unlock still selects the encounter on entry. |
+| Cabin before departure | With the ship expert, stand to the right of the cockpit, face left and use the carried Sky Orb from Item. Without his help, take the eastern exit and ask in Moun. | The cockpit callback reads item, tile, facing and F836. The exit remains available. Neither following F76 nor formal membership F26 substitutes for F836. No destination incident is disclosed. |
+| Cabin after F999 | Check on the crew or leave by the eastern exit. After Astral leaves, use that exit. | The alternate setup and post-crash return replace boarding and Item Use. Talking to Astral is optional. The exit runs the Map55 initializer and returns walking control on the western side of Map75. |
+| Crash site, Dojo and western road | Head west. The Dojo offers an optional priest stop. From its inner room take the passage outside first. Continue west after a retreat, or follow the road in the Roft region. | Requires the connected destinations and their programs. F999 separates the western crash site from the old Moun approach. Neither joining Sheela nor visiting the priest advances the route. F435/F485 can survive retreat. F535 supersedes the pending road objective. |
+| Completed road and Roft | Visit the settlement on the southwest road. In town, speak to residents, visit shops or priest, or leave by the south exit. From an interior room, return to the street first. | The town entrance works independently of F535. The greeting establishes the visit (F910), even before the road battle. Its completion retires the invitation to visit; town services and the ordinary exit remain available. Petro and either Zynk recruitment route are optional. |
+| Later Grans progress or a return after the Roft visit | Beyond this coverage the panel is hidden. | Battle36 intro/completion or later battle progress supersedes these rows even at an earlier refuge. The unlocks written by the crash itself still permit the post-crash goals. |
+
+The [Moun restoration](../application/battle33-moun-restoration.md),
+[Sky Orb and voyage](../application/battle34-nazca-voyage.md) and
+[Roft return](../application/battle35-roft-return.md) owners identify the source scripts,
+admitted encounters and local exits. **Unknown** at these boundaries are native panel readability
+and human comprehension.
 
 ## Pickup observation
 

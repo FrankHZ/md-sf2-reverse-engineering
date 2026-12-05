@@ -2,8 +2,9 @@
 
 The [remaining campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818)
 has accepted chapter content through the Witch farewell and Battle00 terminal. The
-[ending publication](campaign-ending-publication.md) prepares that content for four-role
-selection. Battle31 remains formal until main-gate merges the pair and matching metadata.
+[ending publication](campaign-ending-publication.md) supplies the selected ending gameplay and Chinese catalog roles.
+[Modern guidance](../godot/objective-guidance.md#moun-nazca-and-roft) reaches Roft on that pair.
+Later Grans and ending objectives remain open.
 The evidence follows individual chapters. From the south Map53 exit the party can reach
 the Map77 zone and the Red Baron opening. In a separate managed
 session, Bowie moved and chose Stay before one `DebugWinBattle` started the normal victory

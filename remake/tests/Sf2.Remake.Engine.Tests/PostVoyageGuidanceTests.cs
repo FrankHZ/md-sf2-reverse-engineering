@@ -249,6 +249,7 @@ public sealed class PostVoyageGuidanceTests
     [InlineData(31, new[] { 533,833 }, "moun-basement")]
     [InlineData(39, new[] { 533 }, "moun-survivors")]
     [InlineData(31, new[] { 533,830 }, "moun-services-boundary")]
+    [InlineData(39, new[] { 533,830,836 }, "moun-services-boundary")]
     public void MounChapterGuidanceUsesTheAdmittedRouteAndIndependentPopulationFlag(
         int map, int[] flags, string next)
     {

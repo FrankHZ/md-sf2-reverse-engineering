@@ -819,9 +819,23 @@ boundaries. Use `uv run sf2 verify engine` for affected behavior and `uv run sf2
 for a changed presenter. See the [locked workflow](../development-and-verification.md#locked-net-workflow). The public tests
 construct field visits. For the private Map7 v6 reader case, use the four-role resolver
 to set `SF2_PRIVATE_EXPLORATION_CONTENT` and the paired battle reader inputs.
-For catalog changes, compare keys and placeholder arity/indices across the two private
+For catalog changes, compare keys and placeholder arity/indices across the private
 rule bindings, `GameText.Guidance.cs` and both PO catalogs. Include `save.destination.yeel-field`
 and compare companion-name handling against the [name owner](../application/localization-design.md#fixed-names-in-modern-guidance).
+
+For the [Moun through Roft rules](../godot/objective-guidance.md#moun-nazca-and-roft), load the
+worktree configuration and export the four-role resolver’s
+`debug_environment(read_selection(), shared_root())` values to the test process, including
+`SF2_DISPLAY_CATALOG` for the paired Chinese catalog. After locked restore, run from `remake/`:
+
+```powershell
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj --no-restore --filter 'FullyQualifiedName~NazcaGuidanceTests|FullyQualifiedName~PostVoyageGuidanceTests.Moun'
+```
+
+Check the restored Moun exits, Nazca site and cockpit, crash-site and Dojo visits, and Roft's
+greeting, exit and restored visit. These sessions use controlled local starts. The authored
+Moun-only and unavailable-scroll cases run without private media. Build the actual adapter for
+registration or catalog changes.
 
 ### Objective panel and preferences
 
