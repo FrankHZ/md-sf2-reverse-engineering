@@ -19,7 +19,8 @@ internal static class FieldGuidanceQuery
             flag => flags.Contains(int.Parse(flag.Value, System.Globalization.CultureInfo.InvariantCulture)));
         var matches = content.Guidance.Where(rule => rule.Map == field.Map &&
             setup == rule.Setup && (rule.Area is null || rule.Area.Contains(field.PlayerEntity.Position)) &&
-            rule.Required.All(flags.Contains) && !rule.Forbidden.Any(flags.Contains)).ToArray();
+            rule.Required.All(flags.Contains) && !rule.Forbidden.Any(flags.Contains) &&
+            (rule.HeldItem is not { } item || (FieldItemEvents.Find(definition, current, item.Item) is not null) == item.Present)).ToArray();
         // Never resolve ambiguous or unsupported content by rule ordering.
         if (matches.Length != 1) return null;
         var rule = matches[0];

@@ -218,6 +218,10 @@ return through ordinary movement on Bowie's next turn.
 
 ## The Force Sword and Devil's Head
 
+On the selected Galam pair, [Modern guidance](../godot/objective-guidance.md#the-ancient-shrine-and-devils-head)
+follows the Battle39 approach, shrine passage, actual sword custody and open head through
+the ordinary Map28 landing. The next guidance boundary is inside the labyrinth.
+
 **Confirmed:** A managed party walks north from Map66 (33,44) to the shrine exterior on Map41.
 It walks through the door at (23,4) into Map42 at (7,14), returns at (23,5) facing south and
 takes the next step. The other Map66 entrance at (35,28) depends on the block underfoot.

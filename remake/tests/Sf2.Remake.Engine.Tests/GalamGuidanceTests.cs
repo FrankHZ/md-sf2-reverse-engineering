@@ -205,7 +205,10 @@ public sealed class GalamGuidanceTests
         Assert.Equal("ms-map16-flag663", earlierBody.Current.Exploration!.Definition.Body.Setup!.Value);
         Assert.Null(earlierBody.QueryFieldGuidance());
 
-        foreach (int later in new[] {439, 901, 930, 541, 983, 500})
+        Expect(At(16, 26, 30, 920, 538, 439), "ancient-shrine-goal", "south-galam-gate", "ancient-shrine");
+        Expect(At(16, 26, 30, 920, 538, 901), "follow-lit-passage", "south-galam-gate", "southern-ruins");
+        Expect(At(16, 26, 30, 920, 538, 930), "enter-head-passage", "south-galam-gate", "devils-head");
+        foreach (int later in new[] {541, 983, 500})
             Assert.Null(At(16, 26, 30, 920, 538, later).QueryFieldGuidance());
         var unknownShrine = StartAt(Selected.Value, 17, new(11, 8),
             [.. AfterBaron.Where(f => f != 4), 920, 488, 538]);

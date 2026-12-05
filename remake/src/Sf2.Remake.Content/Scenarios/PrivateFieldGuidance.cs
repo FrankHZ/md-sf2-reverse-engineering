@@ -106,7 +106,7 @@ internal static class PrivateFieldGuidance
 
     internal static void AddRules(List<FieldGuidanceRule> rules, ExplorationMapDefinition map,
         int[] required, int[] forbidden, string goal, string destination, string next,
-        OriginalMapTraversalArea? area, int? companion)
+        OriginalMapTraversalArea? area, int? companion, (byte Item, bool Present)? heldItem = null)
     {
         var setups = map.Setup is null ? new MapSetupId?[] { null } :
             new MapSetupId?[] { map.Setup.DefaultSetup }.Concat(map.Setups.Keys.Select(id => (MapSetupId?)id));
@@ -114,7 +114,7 @@ internal static class PrivateFieldGuidance
         var excludes = Array.AsReadOnly(forbidden);
         foreach (var setup in setups)
             rules.Add(new(map.Map, setup, needs, excludes, null, "guidance." + goal, companion,
-                "guidance." + destination, "guidance." + next, area));
+                "guidance." + destination, "guidance." + next, area, heldItem));
     }
 
     private static string TowerLeg(int map) => map switch

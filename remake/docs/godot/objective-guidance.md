@@ -16,8 +16,8 @@ This page owns the projection and disclosure at those boundaries. The campaign o
 supply playable routes and progress, and [#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578)
 and [#2024](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2024) track the aid families.
 
-The selected Galam campaign has Modern objectives through Geshp's return and the road
-toward the Ancient Shrine. The [Moun and Nazca](#moun-nazca-and-roft) and
+On the selected Galam pair, Modern objectives reach the
+[Force Sword and ordinary entry into Devil’s Head](#the-ancient-shrine-and-devils-head). The [Moun and Nazca](#moun-nazca-and-roft) and
 [Grans road](#the-grans-road-from-roft) tables distinguish encounter disclosures, connected
 field locations and the boundaries of earlier content.
 
@@ -107,7 +107,7 @@ field locations and the boundaries of earlier content.
 ## Ownership and disclosure
 
 `GameSession.QueryFieldGuidance` reads current session/revision/map, ordinary field phase, selected
-setup, existing flags and any content-specified physical area/follower. It returns one result or
+setup, existing flags and any content-specified area, follower or held item. It returns one result or
 no coverage. Matching rules must be unique. The query leaves the clock, RNG, resources, encounters,
 party, flags and saves intact. The projection and caller transitions are defined in the
 [panel specification](#objective-and-next-step-panel).
@@ -118,7 +118,9 @@ the existing admitted `MapSetupSelector`. Source maps without setup selectors ar
 Optional content areas distinguish packed home/school rooms and prison/tunnel/kitchen on the same
 map. A rule may name a companion, but neither a name placeholder nor a live follower is mandatory.
 F72 itself proves the completed Kazin guide disclosure after a return/load. Explicit follower
-requirements remain supported for content that actually needs them.
+requirements remain supported for content that actually needs them. A rule can require the
+presence or absence of one item. The query uses the field script’s joined-inventory lookup
+before deciding whether exactly one rule matches.
 
 The definition is immutable after admission and read-only to the UI. The save persists the
 underlying campaign state from which the query derives guidance.
@@ -298,11 +300,38 @@ late visits. Its northern approach remains the boundary. [Late visit](../applica
 | Detour inside the castle | Keep the current road goal. | In the prison, take the west ladder to the cellar. Use the northeast stairs to the kitchen, then return to the grounds. The throne room and treasury vestibule have doors to the grounds. Retrace the stairs from the upper rooms or east wall landing. The isolated west wall pocket has no demonstrated route to the town gate. |
 | Drawbridge audience completed, first battle opening still unseen | Face Geshp on the road south of Galam. | Cross the bridge and take its southern exit. From the upper room, descend the western stairs first. The audience names Geshp and gives him his orders. Its completed return sets F920. The bridge keeps the same route whether Zynk follows, leaves at Y22, has joined, or is absent. |
 | Geshp's battle opening seen (F488) | Return to face Geshp. | A paid return to Roft points out of Roft. A return to the recorded Galam church points to the southern gate. F910, F76/F921 and F26/F58 govern separate visits and party roles. |
-| Geshp defeated (F538) | Continue south, naming the Ancient Shrine only with F4 and F612. | Take the local exit back to the road south of the drawbridge. Battle39, sword, tower, ending and bonus progress retire these objectives. |
+| Geshp defeated (F538) | Continue south, naming the Ancient Shrine only with F4 and F612. | Take the local exit back to the road south of the drawbridge. The Battle39 opening hands off to the shrine rules below on the selected pair. |
 
 **Confirmed:** Repeated queries at ordinary control preserve the session snapshot. A v6 field
 record restores the Galam retry and local direction. Story, church and battle waits hide the aid.
 [Managed checks](../verification/field-programs.md#late-galam-guidance)
+
+### The Ancient Shrine and Devil’s Head
+
+This Standard extension follows the existing Galam and Roft roads. It binds the shrine
+attraction, menu Search and mandatory receipt, the head’s Search, opening and reentry programs,
+and their map connections. The Battle39-outcome pair still has the approach directions.
+Its shrine scripts stop at the earlier content boundary. [Chapter evidence](../application/battle39-ancient-shrine.md#the-force-sword-and-devils-head)
+
+| Reached state | Main objective | Local next step |
+| --- | --- | --- |
+| Geshp defeated, Battle39 opening unseen | Travel south. Kazin’s F4/F612 disclosure names the Ancient Shrine. | Follow the road south from the drawbridge. F439 alone supplies no opponent name. |
+| Hydra’s opening seen (F489), battle unfinished | Return to face the Hydra. | From the recorded refuge, follow its local exit. South of the drawbridge, the western path crosses the battlefield. |
+| Battle39 victory (F539) | Continue to the shrine if known, or explore the southern ruins. The victory has an empty after-program. | Approach the southern ruins from below, cross the grounds and enter the north door. The separate eastern approach leads to the statue when the F508 layout supplies its entrance. |
+| In the ruins before extraction | Investigate the shrine. After the light reveals a passage (F901), follow it. | In the entrance hall, take the west stairs. Explore the aisle south of the stairs. The revealed opening is in the eastern aisle. In the rock chamber face the rock and choose **Search**. At the closed statue, examine it and look for the other ruins farther south. |
+| Carrying the Force Sword | Seek the tower door after the extraction caller (F902). A carried sword also permits investigating the head before that disclosure. | Return from the chamber through the southern passage, then the western stairs and entrance hall. Approach the head from the east. Stand directly south of the statue, face north and use the sword from its holder’s pack. |
+| F902 held, sword absent from joined packs | Locate the Force Sword. | At the closed statue, check whether the sword is in the Caravan depot. Search in the shrine has already been exhausted. |
+| Head opened (F930), including reentry | Enter the open passage on the selected pair. | Walk north through the statue to enter Map28. This direction also applies with an empty pack and Lemon absent. |
+
+**Confirmed:** Ordinary field commands carry one party from the southern Map66 entrance through
+extraction, Give, current-format field capture/restore, opening, reentry and the Map28 landing.
+An independent local head visit uses an unequipped sword held by a fallen reserve with F539 and
+F902 clear. Lemon’s joined, active and follower flags have separate owners. Battle40 and later
+tower, ending and bonus progress suppress these rules. [Managed reproduction](../verification/field-programs.md#force-sword-guidance)
+
+The next guidance gap starts inside Map28 and extends through the tower, ending and Battle00.
+**Unknown:** Native readability, natural Battle39 victory and uninterrupted travel from a prior
+chapter save. The inherited Moun boundary remains with the [Grans road](#the-grans-road-from-roft).
 
 ## Pickup observation
 
