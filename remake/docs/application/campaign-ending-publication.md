@@ -1,169 +1,184 @@
-# Campaign ending and Battle00 publication
+# Campaign publication and rollback
 
-The [four-role selection](../content/metadata/selection.json) in this revision pairs the
-accepted connected campaign through the Battle00 terminal with its Chinese display catalog.
-The accepted parent `c256d92d` selects Battle31. Main-gate's independent acceptance and merge
-make this revision the formal selection for subsequent launches that resolve those roles.
-Existing processes, pinned launchers and installed Windows deliveries keep their own inputs.
-[Issue #2766](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2766)
+The [four-role selection](../content/metadata/selection.json) in this revision includes the
+late Galam town and castle, the drawbridge audience and the road to Geshp. Main-gate's
+independent acceptance and merge make the pair the default for subsequent launches.
+Running clients, pinned launchers and installed Windows deliveries keep their own inputs.
+[Late Galam chapter](galam-late-return.md) · [Publication issue](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2774)
 
-**High rigor.** The version decision couples gameplay, translated text, save compatibility and
-rollback. Acceptance requires exact member equality to the retained #2762 candidate accepted
-in [#2763](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2763), a closed four-role
-delivery, the exact public metadata projection, two Battle31 saves resumed on both pairs and
-one ordinary battle turn on the late canonical world. This uses the
-[Battle31 publication mechanism](battle31-pacalon-return.md#formal-selected-pair).
+**High rigor.** Gameplay, translated text, save compatibility and rollback share one
+acceptance decision. The runtime rules come from [#2773](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2773).
+Publication requires a byte-exact copy of its accepted successor, a closed delivery,
+the reviewed metadata projection and actual session readback on the selected inputs.
 
 ## Resolved content
 
-Resolve these directories relative to the configured `SF2_SHARED_INPUT_ROOT`. The registered
-`media` junction points to the canonical media directory. Both new revision directories and
-every directory beneath them are real. The readers and package input enumeration resolved all
-files inside these four canonical roles.
+Resolve each directory below from the configured `SF2_SHARED_INPUT_ROOT`. The registered
+`media` junction leads to the canonical media root. Both new revision directories and their
+subdirectories are real directories.
 
-| Role | Shared-relative directory | Reader inputs | Windows input files |
-| --- | --- | --- | ---: |
-| gameplay | `media/gameplay/campaign-ending-v1` | `world.json`, `main-scenes.json` and the six `opening-inputs/SF2_PRIVATE_*.json` Battle01 placement, scene, terrain, static, enemy and gold inputs | 256 |
-| opening | `media/opening/hd-v1` | `opening/opening.json` and its selected opening dependencies | 13 |
-| entry | `media/entry/witch-v1` | `entry.json` and `entry.zh-CN.json` | 14 |
-| display-catalog | `media/display-catalog/campaign-zh-cn-ending-v1` | `world.zh-CN.json`, passed separately to the catalog reader | 1 |
+| Role | Shared-relative directory | Debug reader inputs | Windows input files |
+| --- | --- | ---: | ---: |
+| gameplay | `media/gameplay/campaign-ending-galam-v1` | 8 | 256 |
+| display-catalog | `media/display-catalog/campaign-zh-cn-ending-galam-v1` | 1 | 1 |
+| opening | `media/opening/hd-v1` | 1 | 13 |
+| entry | `media/entry/witch-v1` | 2 | 14 |
 
-**Confirmed.** All 257 gameplay members and the one catalog match the retained candidate byte
-for byte (660,191,491 B). Of these, 164 regular files share their immutable Battle31
-predecessor's file identity after direct equality checks (220,053,607 B). The 34 changed
-members use 209,947,439 B and the 60 additions use 230,190,445 B. Their independent payload
-totals 440,137,884 B (419.75 MiB). The initial 400 MiB estimate was low because complete
-world, audio and battle scene files require independent storage. The total still fits the
-1 GiB additional allocation budget. All 258 destinations differ from the corresponding
-candidate file identities. Candidate and Battle31 member identities, sizes and modification
-times matched the pre-publication inventory.
+**Confirmed.** All 258 relative names and file contents match the retained successor
+(660,264,509 B). Only the root `world.zh-CN.json` belongs to the catalog role. Gameplay
+retains its 257th member, `fairy-woods-zh-CN.json`, outside the package mapping.
+The 256 inherited files share their verified immutable ending-predecessor identities.
+The independent copies of `world.json` (105,412,975 B) and `world.zh-CN.json` (352,692 B)
+account for 105,765,667 B of new payload within the 200 MiB canonical budget.
+All new files have identities distinct from the candidate. The predecessor's bytes, file
+identities and modification times matched the pre-publication check.
 
-All 12 Debug bindings and 284 Windows delivery keys resolve. The latter total 698,127,096 B
-including opening and entry. All 224 Battle31 delivery keys survive, with 60 additions.
-The historical `fairy-woods-zh-CN.json` is the one gameplay file outside the delivery mapping.
-The campaign binds the Battle31/41/43 scene sets, the embedded `endingKiss`, `endingCredits`
-and `endingWitch` presentations, and the placement, scene, terrain and battle artwork under
-`inputs/battle00/`. Map63 and `abcs-battle00` belong to that same world. Opening and entry
-retain the predecessor's bindings. The public, role-relative [media table](../content/metadata/current-media.tsv)
-has 3,217 rows. All existing bound context/variant/resource/recipe bindings survive.
-Six formerly unbound music commands gain gameplay consumers.
-
-**Confirmed.** On the engine accepted in [#2765](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2765),
-`OpeningNewGameReader` admits 77 maps and 45 encounters, including Battle01.
-`DisplayCatalogReader` admits 3,549 texts and 272 names with zero diagnostics.
-All 2,686 previous texts and 216 names retain their keyed values. The Battle31 baseline
-reader admits 61 maps and 32 encounters with zero catalog diagnostics.
+Removing the three late F530 setups, 34 programs and nine source records from the successor
+reproduces the predecessor world structurally, including its encounter transports and
+presentation. The catalog adds 43 world texts. All 12 Debug bindings and all 284 Windows
+input keys resolve inside the four canonical roles. The Windows inputs total 698,200,114 B.
+Regenerating the role-relative [media table](../content/metadata/current-media.tsv)
+reproduces all 3,217 rows byte for byte.
 
 ## Battle31 records across the pair
 
-**Confirmed by managed readback.** The historical #2583 native record directory was unavailable.
-The two disposable records here were issued with the current engine on the accepted Battle31
-pair. The earlier [native record provenance and readback](battle31-pacalon-return.md#formal-selected-pair)
-belong to #2595. This check used a separate explicit save destination.
+The two retained records originated in controlled Battle31 sessions. The historical native
+record directory was unavailable during their acquisition. The earlier issue owns the
+[record provenance and previous rollback](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/047ec9160208eb7e42ae43cd69b374bf1d614a75/remake/docs/application/campaign-ending-publication.md#battle31-records-across-the-pair).
 
-Start at the Map36 castle exit (20,30) Down, with Frayja following, F431 and the seen intro
-F481 held, and Map15 as refuge. Use the admitted party with allies 0, 1, 2 and 7 joined and
-active, 60 gold, depot item 0, deal 25 × 1 and once flag 14. Move South to enter Battle31.
-Observe the map's actual battle music and capture the Movement record. Restore that record
-on Battle31, apply one controlled victory and complete the normal return to rain-state Map2.
-The first field capture reported `field-visit-action-pending`. Deliver the pending sprite
-readiness and two ordinary simulation ticks before recording the settled visit.
+**Confirmed.** The current `OpeningNewGameReader` admitted 77 maps and 45 encounters on
+each pair. With the separately selected catalog, `DisplayCatalogReader` admitted 3,549 texts
+on ending and 3,592 on Galam, with 272 names and zero diagnostics on each. The direct
+consumer opened both retained primaries, restored each through `SaveRecordRestore` and
+recaptured it with its original envelope fields. All four serialized results matched their
+original wire bytes. The stored primaries also remained byte-identical after use.
 
-| Unchanged Battle31 store record | Readback on Battle31 and on the ending pair |
+| Retained record | Next ordinary input on both ending and Galam |
 | --- | --- |
-| Slot 1, v2 battle, 49,754 B | 15 living enemies, ally 7 at (20,3), Movement. Confirm → Stay → Confirm passes control to ally 1. |
-| Slot 3, v6 field, 23,234 B | Pacalon Map2 at (21,4), F531 held and F431 clear. South moves to (21,5) and returns ordinary input. |
+| Slot 1, v2 battle, 49,754 B | Battle31 Movement, 15 living enemies, ally 7 at (20,3). Confirm → Stay → Confirm hands control to ally 1. |
+| Slot 3, v6 field, 23,234 B | Pacalon Map2 at (21,4), F531 held and F431 clear. South reaches (21,5) and restores ordinary input. |
 
-Both restores retained party membership, custody, all 19 flags in each record, the church and
-the respective battle position or field visit. F82 remained held and F22/F54 clear. Recapturing
-each session before its next input with the original envelope fields reproduced every wire byte.
-Both stored primaries remained byte-identical after the two readbacks.
-
-**Confirmed by a separate canonical session.** From Map56 (43,40) with F441/F491 and the Roft
-refuge, the south stair admitted Battle41. Bowie moved north from (16,26) to (16,25), chose
-Stay and handed control to Peter, whose Confirm opened ActionChoice.
-[Battle41 move and return](battle41-ancient-tower.md)
+Both retained joined and active members 0, 1, 2 and 7, their carried state, the depot item,
+deal and once flag, all 19 flags and the Map15 refuge. On the Galam pair, all six
+[Galam sessions](../../tests/Sf2.Remake.Engine.Tests/GalamReturnTests.cs) and the
+[Geshp southern-step case](../../tests/Sf2.Remake.Engine.Tests/Battle38EntryTests.cs) passed
+with zero skips. The connected case walked from Map77 through the town and drawbridge to
+Battle38 ActionChoice. Separate cases exercised first and repeat bridge entry, Zynk's
+follower and membership flags, the castle return, residents, shops, Caravan and church Record.
 
 ## Reproducing the readback
 
-Load the checkout's private configuration in the same PowerShell process. Use its locked
-Python environment. From the isolated worktree, the read-only selection and inventory commands are
+Use an isolated checkout at the publication revision. Set `$task` to an absolute, fresh
+task directory directly below its `local/`, and `$compat` to main-gate's retained #2766
+compatibility bundle. The retained #2772 producer receipt and candidate are the independent
+byte-comparison inputs. Allow 650 MiB for publication and verification together. Keep TEMP,
+NuGet packages and caches, the locked uv environment, results and build outputs in the task
+directory. Load `./local/private-inputs.ps1` in the launching shell before setting those
+task-local paths. Use the configured absolute SDK and shared CLI home with
+`DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`. Run SDK and reader commands serially inside
+2 GiB Windows Jobs. [Locked SDK](../development-and-verification.md#locked-net-workflow)
+
+From the checkout root, compare the candidate recursively against the union of the gameplay
+and catalog directories, matching exact relative names and streaming each file to EOF.
+Check file identities against the candidate and predecessor separately. Run the direct
+selection and projection checks in the configured environment. Capture a fresh binding
+map for each selection so that the reader uses the current checkout's configured root.
 
 ```powershell
-. ./local/private-inputs.ps1
-uv run --locked --offline python -m sf2tool.remake_media_selection
-uv run --locked --offline python -m sf2tool.remake_media_metadata
-uv run --locked --offline python -m sf2tool.remake_media_metadata --public-check
+$base = '869eb0f7c555d7445b785e338fd9440af0f5bc45'
+git show "${base}:remake/docs/content/metadata/selection.json" > "$task/ending-selection.json"
+uv run --locked --no-dev python -m sf2tool.remake_media_selection --selection "$task/ending-selection.json" > "$task/ending-bindings.json"
+uv run --locked --no-dev python -m sf2tool.remake_media_selection > "$task/galam-bindings.json"
+uv run --locked --no-dev python -m sf2tool.remake_media_metadata
+uv run --locked --no-dev python -m sf2tool.remake_media_metadata --public-check
 ```
 
-For the file check, enumerate the retained candidate recursively. Compare each relative name
-and streamed contents against the gameplay role, directing only the root `world.zh-CN.json`
-to the catalog role. Enumerate `remake_windows_package.inputs(**package_arguments(roles, root))`
-on each pair. Resolve each source to a real file under its role. The public projection is
-`remake_media_metadata.project(root, roles, role_relative=True)`, compared directly with
-the tracked TSV bytes. The retained producer receipt identifies Map63 and the 258-member input.
+The two private test readers take a single directory. Set `SF2_GALAM_READBACK_VIEW` to
+`$task/readback` and run the following with the same locked Python. It resolves the actual
+selected package, then links only its required gameplay and catalog files into a temporary
+read-only view. The direct compatibility consumer uses the separate canonical role paths.
 
-For managed reproduction, use `debug_environment` on each selection. Pass its world, six
-Battle01 bindings, seeds 123/456 and main scene to `OpeningNewGameReader`. Pass the separate
-catalog bytes and the admitted definition to `DisplayCatalogReader.Read`. The controlled castle
-state uses the [Battle31 entry flags](../../tests/Sf2.Remake.Engine.Tests/Battle31ContentTests.cs)
-plus F481. The [Battle41 outcome consumer](../../tests/Sf2.Remake.Engine.Tests/Battle41OutcomeTests.cs)
-owns the tower start and turn. Capture with `GameSession.CaptureBattleSave` or
-`CaptureFieldSnapshot` and publish through the explicit-output `LocalSaveStore.Write`.
-Decode with `OpeningSaveJson.ReadRecord`, restore with `SaveRecordRestore.Restore` and
-`RuleCompositions.Sf2()`, and recapture using the same slot, sequence and timestamp.
+```python
+import os
+from pathlib import Path
+from sf2tool.remake_media_selection import package_arguments, read_selection, shared_root
+from sf2tool.remake_windows_package import inputs
 
-Main-gate retains the issued records, role bindings and matching reader binary and source
-as a compatibility bundle for future releases. The remaining worker scratch is released
-after independent acceptance. Set `$reviewBundle` to the absolute directory supplied by
-main-gate. From the current checkout root, run the following block inside the operator's
-existing 2 GiB Windows Job so its child processes inherit the limit. The three reader
-processes run in sequence. Both restore runs open the same retained records.
+roles, root = read_selection(), shared_root()
+game = (root / roles["gameplay"]).resolve(strict=True)
+catalog = (root / roles["display-catalog"] / "world.zh-CN.json").resolve(strict=True)
+view = Path(os.environ["SF2_GALAM_READBACK_VIEW"])
+view.mkdir()
+files = inputs(**package_arguments(roles, root))
+assert len(files) == 284
+members = 0
+for name, source in files.items():
+    source = source.resolve(strict=True)
+    if source.is_relative_to(game) or source == catalog:
+        target = view / name
+        target.parent.mkdir(exist_ok=True, parents=True)
+        os.link(source, target)
+        assert target.samefile(source)
+        members += 1
+assert members == 257
+```
+
+Use PowerShell 7 from the checkout root. Set `$nugetConfig` to the task-local NuGet configuration pointing at a feed
+of the original lock-matching engine test archives and the SDK's 8.0.27 targeting packs.
+Copy the #2766 reader source and lock into the task at the depth shown. With the current
+Release products in `$task/artifacts`, the retained project references those binaries and
+this checkout's tracked `LocalSaveStore.cs`. Its own build uses a separate artifacts root.
 
 ```powershell
-. ./local/private-inputs.ps1
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-if (-not [IO.Path]::IsPathFullyQualified($env:DOTNET_BIN) -or
-    -not [IO.Path]::IsPathFullyQualified($env:DOTNET_CLI_HOME)) {
-    throw 'Select the absolute SDK executable and shared CLI home in the checkout configuration.'
-}
-$reader = Join-Path $reviewBundle 'binary/Sf2.Remake.Engine.Tests.dll'
-$records = Join-Path $reviewBundle 'records'
-$battle31 = Join-Path $reviewBundle 'battle31-bindings.json'
-$ending = Join-Path $reviewBundle 'ending-bindings.json'
-
-& $env:DOTNET_BIN $reader restore $battle31 $records
-if ($LASTEXITCODE) { throw 'Battle31 baseline restore failed.' }
-& $env:DOTNET_BIN $reader restore $ending $records
-if ($LASTEXITCODE) { throw 'Ending-pair restore failed.' }
-& $env:DOTNET_BIN $reader late $ending $records
-if ($LASTEXITCODE) { throw 'Battle41 next input failed.' }
+$env:MSBUILDDISABLENODEREUSE = '1'
+Copy-Item -LiteralPath "$compat/reader" -Destination "$task/reader" -Recurse
+Push-Location remake
+try {
+    $tests = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+    $build = "$task/artifacts"
+    foreach ($project in @($tests, "$task/reader/Reader.csproj")) {
+        $out = if ($project -eq $tests) { $build } else { "$task/reader-build" }
+        & $env:DOTNET_BIN restore $project --locked-mode --configfile $nugetConfig --artifacts-path $out -p:NuGetAudit=false --disable-parallel -m:1
+        & $env:DOTNET_BIN build $project --no-restore -c Release --artifacts-path $out --disable-build-servers -m:1 -p:UseSharedCompilation=false
+    }
+    $reader = "$task/reader-build/bin/Reader/release/Sf2.Remake.Engine.Tests.dll"
+    foreach ($pair in @('ending', 'galam')) {
+        & $env:DOTNET_BIN $reader restore "$task/$pair-bindings.json" "$compat/records"
+    }
+    $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+    $env:SF2_PRIVATE_GALAM_WORLD = $env:SF2_GALAM_READBACK_VIEW
+    $env:SF2_PRIVATE_BATTLE38_WORLD = $env:SF2_GALAM_READBACK_VIEW
+    foreach ($case in @('GalamReturnTests', 'MarkedSouthernStepArmsGeshpAndPlaysTheOpeningBeforeFirstControl')) {
+        & $env:DOTNET_BIN test $tests --no-restore --no-build -c Release --artifacts-path $build --results-directory "$task/results" --filter "FullyQualifiedName~$case"
+    }
+} finally { Pop-Location }
 ```
-
-The console consumer references Release Domain, Application and Content and compiles the tracked
-store source. Its friend assembly name gives it the existing controlled party constructors.
-It executes those product APIs directly.
 
 ## Evidence limits
 
-The exact payload comparison carries forward the accepted chapter evidence. Managed castle
-finale coverage and the **Inferred** #2751 final-binary credits observation retain their
-original limits. The connected Battle00 tests cover the three managed outcomes. The prior
-native paid exit reached title and Continue on the unchanged save. The native Moun opening
-recorded an `EntrySkip` whose trigger is **Unknown**. Battle30's limited cold identity and
-observer failures, Battle31's failed third observer, and #2577's Map36 Quit access violation
-remain recorded. The cause of #2577, natural continuous completion, the full native ending
-sequence and inherited late-area save histories remain **Unknown**.
-[Credits](ending-credits-design.md#verified-remake-boundary) · [Castle](ending-castle-finale.md) ·
-[Bonus return](battle00-terminal-design.md#connected-verification) ·
+The existing objective still asks the player to explore the northern approach. Directions
+through the town and drawbridge are a subsequent guidance task.
+[Current objectives](../godot/objective-guidance.md#the-grans-road-from-roft)
+
+The castle finale has managed coverage. The #2751 final-binary credits observation remains
+**Inferred**. The native Moun opening recorded an `EntrySkip` with trigger **Unknown**.
+Battle30's limited cold identity and observer failures, Battle31's failed third observer
+and #2577's Map36 Quit access violation retain their original bounds. The cause of #2577,
+native Galam palette fidelity, natural continuous travel, the full native ending and
+inherited late-area save histories remain **Unknown**.
+[Castle](ending-castle-finale.md) · [Credits](ending-credits-design.md#verified-remake-boundary) ·
 [Moun](battle33-moun-restoration.md#frayja-join-name-catalog-dependency) ·
 [Map36 shutdown](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 
 ## Rollback
 
-Restore both role selections and `current-media.tsv` together from the accepted parent
-`c256d92d8e48c815752c5b9f5c9879b9d858224a`. This selects gameplay `battle31-v1` and catalog
-`campaign-zh-cn-battle31-v1` with their matching metadata. Repeat both metadata checks before
-launch, using a save within the Battle31 boundary. Later-area saves require the ending pair.
-Both new canonical revisions are retained publication inputs. Main-gate owns the acceptance
-decision and release of the separate worker scratch.
+Restore `selection.json` and `current-media.tsv` together from accepted
+`869eb0f7c555d7445b785e338fd9440af0f5bc45`. This reselects `campaign-ending-v1` and
+`campaign-zh-cn-ending-v1` with their matching role-relative table. Repeat the selection,
+private projection and public checks above, then run the retained-record restore on ending.
+Use a save within the predecessor's supported area. The earlier pair stops at the late
+Galam north gate. Both pairs remain available for future launches and rollback. Main-gate
+releases the task-local view, build, feed and diagnostics after independent acceptance.
