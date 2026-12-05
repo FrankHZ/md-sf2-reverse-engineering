@@ -28,8 +28,11 @@ is the affected page and its parent/return, with representative content and inpu
 mechanism migration, new gameplay and comprehensive visual coverage have separate scope.
 
 The [preview launcher](../../game/probes/previews/README.md#run-from-the-repository-root) mounts
-production `Main.tscn` in a fixed gameplay-size viewport below its toolbar. The paths below
-were checked against the [tab and sample selection](../../game/probes/previews/DesignPreview.cs),
+production `Main.tscn` in a selectable production canvas (`1600×900` fit, `1920×1080` default,
+`2560×1440`, or representative near-4K `3560×2089`) below its toolbar with explicit internal-size
+labeling; native `Main.tscn` retains ownership of OS DPI (`192`/200%), non-zero window origin and
+real OS mouse picking ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)).
+The paths below were checked against the [tab and sample selection](../../game/probes/previews/DesignPreview.cs),
 [authored inputs](../../game/probes/previews/DesignPreview.Samples.cs) and
 [host admission](../../game/src/Entry/PreviewHost.cs). A direct entry stages its named sample.
 Subsequent choices use the same controls as the game. Use the
@@ -58,6 +61,25 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 opened Settings. Switching to F5, F6 and F7 reached Member, Shop and Adventure in the same
 field session. F3 mounted the practice Church wait. The deeper choices in the table are mapped
 from production owners and the linked observations.
+
+**Confirmed, preview foundation and wide-canvas geometry baseline (#2716):**
+[`ui_preview_geometry_observation.gd`](../../game/probes/previews/ui_preview_geometry_observation.gd)
+verified Shop, Member/Prepare and Caravan (entered via registered campaign `selection.json` +
+[`caravan-map26-start.json`](../../game/probes/previews/caravan-map26-start.json)) across
+`1600×900` fit (`1920×1080` internal), `1920×1080` and `3560×2089` in Simplified Chinese and
+English (`22` preview samples, fixed `36`/`29` roles, zero glyph clip, live resize while open,
+dynamic preview pointer hit at `3560×2089`, nested Back focus preservation, real Shop Buy,
+Prepare Give persisting after close, and Caravan Join + Map26 return), alongside `native-main` on a
+`192` DPI Windows host at `1600×900`, `1920×1080` and `2560×1440` (`3` samples) and the existing
+`reading-relative-preview` regression (`50/50` checks). Two pre-existing wide-screen
+`MenuReservation` overlaps owned by [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
+were reproduced and recorded as explicit `layoutFindings` (promoted to hard failures under
+`--strict-layout`): at `3560×2089` in `DesignPreview`, `PreparePack` (`[2416, 112, 528×461]`)
+intersects centered `MenuReservation` (`[2548, 536.5, 160×80]`, intersection `160×36.5`) while
+unmigrated `FieldChoicePanel` pages (`ShopStock`, `CaravanRoot`) dock at the outer top-right edge
+`(2968, 112)`; at `2560×1440` in native `Main.tscn`, `CaravanRootPage` (`[1968, 112, 560×566]`)
+overlaps centered `MenuReservation` (`[2048, 212, 160×80]`). Real OS mouse picking on scaled
+desktops remains owned by [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434).
 
 ### Typography coverage (#2457)
 
@@ -360,7 +382,10 @@ requirements in the host specification.
 [Save access by caller](host-ui.md#access-by-caller)
 
 - **Central content area.** The central layout for Member, Prepare, Shop and Caravan is pending
-  design and implementation. [Shared placement rules](ui-design-language.md#relative-menu-placement-at-high-resolution-2457) ·
+  design and implementation; the `#2716` wide-canvas probe above reproduces current outer-edge
+  docking of `FieldChoicePanel` and the `MenuReservation` overlaps of `PreparePack` at `3560×2089`
+  and `CaravanRootPage` at `2560×1440` (use `--strict-layout` as the `#2551` clearance check).
+  [Shared placement rules](ui-design-language.md#relative-menu-placement-at-high-resolution-2457) ·
   [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
 - **Quit.** A controlled cold Continue on Map36 with the unselected #2573 post-rain candidate
   reproduced a native crash on Quit. Its cause and resolution remain **Unknown**.

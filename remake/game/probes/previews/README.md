@@ -9,13 +9,21 @@ right-click returns when the current game page admits Cancel. L switches Chinese
 
 Use these production samples for the
 [two-stage design review](../../../docs/godot/ui-design-language.md#design-changes-and-regression-review).
-L already switches UI language; script text still needs its admitted paired catalog.
-The internal viewport is currently fixed at 1920×1080. Outer-window resize exercises its fit,
-not the native large-client docking or OS/DPI pointer path. Use the ordinary Main host for those
-checks. [#2716](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2716) tracks explicit
-production viewport sizes, bounded geometry checks and a stable Caravan entry; these are planned,
-not capabilities supplied by this README. The legacy Caravan recipe below remains a recorded route
-until its replacement has an actual production consumer.
+L switches UI language between Simplified Chinese and English; script text still needs its
+admitted paired catalog.
+
+`DesignPreview` mounts `Main.tscn` inside `ProductionViewport` and switches its actual internal
+production canvas across `1600×900` fit (`1920×1080` internal `CanvasItems` logical canvas),
+`1920×1080` (default), `2560×1440`, and representative near-4K `3560×2089` via the toolbar
+`CanvasSize` selector or `-- --canvas WIDTHxHEIGHT`. Changing the canvas resizes the embedded
+`SubViewport` so `PresentationCanvas.MenuArea` and `SystemMenuEntry` follow production high-res
+centering, updates `PictureBounds` and `InputTransform`, and keeps the internal canvas size visible
+in the toolbar.
+
+Embedded canvas scaling and pointer translation do **not** replace native `Main.tscn` checks for
+OS DPI (`192`/200%), non-zero window origin, real OS mouse picking ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)),
+or native window recovery. Use the `native-main` probe mode or ordinary `Main.tscn` for those
+checks. Fixed `36`/`29` reading roles remain locked; do not reintroduce a third text-size toggle.
 
 ## Scene ownership
 
@@ -49,33 +57,87 @@ the eligible live host menu.
 Close an input-owning field page before opening it. The [preview gaps](../../../docs/godot/ui-scene-review.md#preview-gaps-and-targeted-follow-ups)
 cover remaining connected campaign variants.
 
-The production viewport keeps the 1920×1080 canvas and fits below the toolbar. The preview
-translates pointer input into that viewport. Main panels, menus, dialogue, tooltips and status
-cards use the shared gold art from [StoryTheme](../../src/UI/StoryTheme.cs). Each presenter
-keeps its own layout and content padding.
+The production viewport defaults to 1920×1080 and fits below the toolbar; selecting `1600×900`
+keeps the `1920×1080` internal `CanvasItems` canvas (matching native `1600×900` single-fit),
+while `2560×1440` and `3560×2089` resize `ProductionViewport` to those actual logical dimensions
+and recompute `PictureBounds` and pointer translation dynamically. Main panels, menus, dialogue,
+tooltips and status cards use the shared gold art from [StoryTheme](../../src/UI/StoryTheme.cs).
+Each presenter keeps its own layout and content padding.
 
 ## Run from the repository root
 
 Load the checkout's [registered local environment](../../../../docs/operations/local-private-inputs.md)
 and build the adapter in Debug using the [locked SDK workflow](../../../docs/development-and-verification.md#locked-net-workflow).
 Import the project once. Use isolated app-data and temp directories for the child process.
-For the F1 full lifecycle, select the registered entry, world, scene index and opening inputs
-using the [ordinary presentation resource route](../../../docs/content/presentation-assets.md#final-publication-and-ordinary-selection).
-The authored tabs use their own content and available resources.
+For the F1 full lifecycle and Caravan, the thin launcher
+[`launch_preview.py`](launch_preview.py) resolves the registered four-role media selection
+(`selection.json`) through `sf2tool.remake_media_selection` and isolates `APPDATA`/`LOCALAPPDATA`/`TEMP`
+automatically; pass `--authored-only` for public-authored tabs without private media.
+
+```powershell
+. ./local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+uv run --locked python remake/game/probes/previews/launch_preview.py --tab shop --canvas 3560x2089 --lang zh-CN
+```
+
+Direct Godot launch still works for any tab:
 
 ```powershell
 $project = (Resolve-Path -LiteralPath 'remake/game').Path
-& $env:GODOT_BIN --path $project res://probes/previews/DesignPreview.tscn
+& $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
 Pass `-- --dialogue`, `-- --church`, `-- --battle`, `-- --members`, `-- --shop`,
-`-- --field`, `-- --inspect` or `-- --system` for direct entry. `-- --dialogue-choice` and
-`-- --prepare` select the alternate samples directly. For localized F2 script text, set
+`-- --field`, `-- --caravan`, `-- --inspect` or `-- --system` for direct entry. `-- --dialogue-choice`
+and `-- --prepare` select the alternate samples directly. `-- --canvas WIDTHxHEIGHT` sets the
+initial production canvas (`1600x900`, `1920x1080`, `2560x1440`, `3560x2089`, or any positive
+dimensions), `-- --lang zh-CN|en` selects the initial UI language, and `-- --caravan-start <path>`
+overrides the tracked Map26 start. For localized F2 script text without private media, set
 `SF2_DISPLAY_CATALOG` to the absolute path of
 [`localization-pilot.zh-CN.json`](../../../content/authored/localization-pilot.zh-CN.json) in the
 launching process. L switches the UI language. F9 starts on Victory with `-- --results`. Select
 Defeat or Retreat directly with `-- --defeat` or `-- --retreat`. F1 uses one explicit save file in a
 fresh `user://design-preview` directory. The preview keeps preferences in memory. The public export excludes `probes/`.
+
+### Bounded geometry and workflow check
+
+Run [`ui_preview_geometry_observation.gd`](ui_preview_geometry_observation.gd) in a native Godot
+window (never `--headless` when verifying rendered text bounds and focus) to verify Shop, Member,
+Prepare and Caravan across `1600×900` fit, `1920×1080` and `3560×2089` in Simplified Chinese and
+English, including live resize while open, dynamic preview pointer hit, nested Back focus
+preservation, real Shop Buy / Prepare Give / Caravan Join, fixed `36`/`29` roles, glyph clipping,
+and viewport/Menu-reservation geometry:
+
+```powershell
+. ./local/private-inputs.ps1
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+uv run --locked python remake/game/probes/previews/launch_preview.py `
+  --script res://probes/previews/ui_preview_geometry_observation.gd `
+  --probe-mode preview `
+  --run-dir local/preview-check/run-preview `
+  --report local/preview-check/preview-geometry-report.json
+```
+
+No screenshots are captured by default. For dedicated production UI demo visual review only, add
+`--still-dir local/preview-check/stills` (strictly ignored worktree-local output; never commit or
+publish stills containing private media). Add `--strict-layout` to promote unmigrated wide-screen
+`MenuReservation` overlaps (tracked under [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551))
+from `layoutFindings` into hard exit-1 failures.
+
+To check real OS client size, DPI, non-zero window origin, `finalTransform` and centered `Menu`
+placement on native `Main.tscn` (keeping [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
+separate from `DesignPreview`'s embedded transform), run `native-main` mode with
+[`caravan-map26-start.json`](caravan-map26-start.json):
+
+```powershell
+$caravanStart = (Resolve-Path -LiteralPath 'remake/game/probes/previews/caravan-map26-start.json').Path
+uv run --locked python remake/game/probes/previews/launch_preview.py `
+  --script res://probes/previews/ui_preview_geometry_observation.gd `
+  --probe-mode native-main `
+  --run-dir local/preview-check/run-native-main `
+  --report local/preview-check/native-main-report.json `
+  -- --private-campaign-start $caravanStart
+```
 
 For direct checks, inspect the actual mounted `GameRoot`, field and battle views and their
 `ReadObservationJson` projections. The toolbar's and the game's panel style boxes use the
@@ -99,40 +161,30 @@ are recorded in the [calibration observations](../../../docs/godot/ui-scene-revi
 Use the [dedicated Main launch and reset recipe](../../../docs/godot/host-ui.md#dedicated-numbered-save-and-native-recovery-demo)
 for Witch Continue and field Save on page 2, slot protection and backup recovery, and window
 recovery while Save is open. The launch opens a native root window with a fresh disposable copy
-of numbered history. The F1–F10 sample canvas has a fixed internal client.
+of numbered history. The F1–F10 preview embeds `Main.tscn` in `ProductionViewport` and does not
+substitute for native window-recovery or OS-mouse checks.
 
 ## Caravan sample
 
-From the repository root, load the registered inputs and use the imported Debug adapter as above.
-Select the matched world, scene and opening inputs from the
-[registered #2177 package](../../../docs/content/asset-inventory.md#battle-raster-variant-binding-2177).
-The Map26 approach and reviewed catalog come from the registered #1870 bundle.
+Caravan now enters through the registered four-role campaign media selection
+(`selection.json`, via `PrivateExplorationReader.CampaignStart`) and the tracked controlled Map26
+start [`caravan-map26-start.json`](caravan-map26-start.json) — no manual `#2177`/`#1870` package
+stitching or external approach save is required. From the repository root, load the registered local
+environment and launch with `launch_preview.py`:
 
 ```powershell
 . ./local/private-inputs.ps1
-$package = Join-Path $env:SF2_SHARED_INPUT_ROOT 'derived/issue2177/pre-voyage-battle-v1'
-$caravan = Join-Path $env:SF2_SHARED_INPUT_ROOT 'handoffs/issue1870'
-$env:SF2_PRIVATE_EXPLORATION_CONTENT = Join-Path $package 'world.json'
-$env:SF2_PRIVATE_BATTLE_SCENE_CONTENT = Join-Path $package 'main-scenes.json'
-$env:SF2_PRIVATE_ENTRY_CONTENT = Join-Path $package 'entry/entry.json'
-foreach ($file in Get-ChildItem -LiteralPath "$package/opening-inputs" -Filter 'SF2_PRIVATE_*.json' -File) {
-    [Environment]::SetEnvironmentVariable($file.BaseName, $file.FullName, 'Process')
-}
-$env:SF2_DISPLAY_CATALOG = Join-Path $caravan 'catalog02/world.zh-CN.json'
-$env:SF2_CARAVAN_PREVIEW_SEED = Join-Path $caravan 'slots/service-en.json'
-
-$run = New-Item -ItemType Directory -Path ("local/preview-caravan-" + [Guid]::NewGuid().ToString('N'))
-$env:APPDATA = (New-Item -ItemType Directory -Path "$($run.FullName)/appdata").FullName
-$env:LOCALAPPDATA = (New-Item -ItemType Directory -Path "$($run.FullName)/localappdata").FullName
-$env:TEMP = (New-Item -ItemType Directory -Path "$($run.FullName)/temp").FullName
-$env:TMP = $env:TEMP
-$project = (Resolve-Path -LiteralPath 'remake/game').Path
-& $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --caravan
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+uv run --locked python remake/game/probes/previews/launch_preview.py --tab caravan --canvas 1920x1080 --lang zh-CN
 ```
 
-Use `service-zh-CN.json` for the corresponding Chinese name seed. Omit `-- --caravan` to enter via
-**F7 Field → Show Caravan**. Use Confirm to Talk to the NPC Bowie is facing.
-For representative subpage paths, see [Caravan pages](../../../docs/godot/ui-scene-review.md#caravan-service-pages).
-Press F7 again to reload the read-only approach. Each Caravan load uses a fresh preview save
-file, separate from F1. **Show Field** returns to the authored F7 sample. Switching from Caravan
-to F5 or F6 starts the authored supplies session.
+Omit `--tab caravan` to enter via **F7 Field → Show Caravan**, or pass `--canvas 3560x2089` to
+inspect wide-screen docking directly. Press Confirm to Talk to the faced Map26 Caravan NPC and
+advance the greeting into the real `CaravanServiceView`. For representative subpage paths, see
+[Caravan pages](../../../docs/godot/ui-scene-review.md#caravan-service-pages). Press F7 again to
+reload the read-only Map26 start. **Show Field** returns to the authored F7 sample. Switching from
+Caravan to F5 or F6 starts the authored supplies session.
+
+*Legacy seed fallback:* if the registered campaign role variables are not loaded, setting an
+absolute `SF2_CARAVAN_PREVIEW_SEED` still falls back to the older Continue-based seed path used
+by historical `#2177`/`#1870` archives.
