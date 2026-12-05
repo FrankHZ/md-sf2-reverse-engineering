@@ -208,3 +208,169 @@ public sealed class DevilsHeadLabyrinthTests
         Assert.Contains(101, session.Current.Story.Flags);
     }
 }
+
+public sealed class DevilsHeadRouteTests
+{
+    private static readonly ActorRef Peter = new("ally-7");
+    private static readonly MapId Maze = new("map-28"), Head = new("map-41"), Beyond = new("map-54"), Roft = new("map-38");
+    private static readonly Lazy<ExplorationReadAccepted> Selected = new(() =>
+    {
+        var world = ReadSelected();
+        var catalog = PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG");
+        Assert.Null(DisplayCatalogReader.Read(File.ReadAllBytes(catalog), world.Definition).Error);
+        return world;
+    });
+
+    // Controlled open-head approach matching the carried sword, joined Lemon and Roft refuge.
+    // The first north input loads the maze. Every later position comes from that same session.
+    private static GameSession Enter(params int[] flags)
+    {
+        var world = Selected.Value;
+        var basis = world.Start.Party;
+        var actors = basis.Actors.Select(a => a.Actor == Peter
+            ? FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)) : a);
+        var palette = world.Definition.Exploration!.Maps[Head].BasePalette!;
+        var start = new ExplorationStartInput(Head, new("entity-0"), new(6, 8), 1, 32,
+            [0, 7, 28, 32, 39, 60, 67, 70, 71, 80, 538, 539, 902, 910, 930, .. flags],
+            basis.WithResources(actors, basis.Gold), display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
+            textSettings: new(2, 0, 0), stepCounter: 0, egressMap: Roft);
+        var result = Assert.IsType<SessionStarted>(GameSession.Start(world.Definition, start));
+        Assert.Null(result.Result.Failure);
+        var s = result.Session;
+        Complete(s);
+        Walk(s, (North, 1));
+        At(s, Maze, 16, 30);
+        Assert.Equal(1, s.Current.Exploration!.PlayerEntity.Motion.Facing);
+        Assert.Contains(28, s.Current.Story.PartyLists!.Active);
+        Assert.Contains(s.QueryFieldActions(Peter).Items, item => item.Word == 67);
+        return s;
+    }
+
+    private static void Walk(GameSession s, params (ExplorationDirection Direction, int Steps)[] legs)
+    {
+        foreach (var (direction, steps) in legs)
+            for (int i = 0; i < steps; i++)
+            {
+                var before = s.Current.Exploration!;
+                Accept(s, new Move(direction));
+                Complete(s);
+                var after = s.Current.Exploration!;
+                Assert.True((before.Map, before.PlayerEntity.Position) != (after.Map, after.PlayerEntity.Position),
+                    $"Blocked heading {direction} at {before.PlayerEntity.Position} on layer {before.PlayerEntity.Motion.Layer}");
+            }
+    }
+
+    private static void At(GameSession s, MapId map, int x, int y, byte layer = 0)
+    {
+        var field = s.Current.Exploration!;
+        Assert.Equal((map, new MapPosition(x, y), layer), (field.Map, field.PlayerEntity.Position, field.PlayerEntity.Motion.Layer));
+        Assert.True(s.Current.CanWaitAtInput);
+    }
+
+    private static void Drop(GameSession s, ExplorationDirection direction, int x, int y)
+    {
+        Accept(s, new Move(direction));
+        Complete(s, until: st => st.Story.Wait is PresentationWait { Cue.Resource: "SFX_FALLING" });
+        Complete(s);
+        At(s, Maze, x, y);
+    }
+
+    private static void Open(GameSession s, int x)
+    {
+        At(s, Maze, x, 16);
+        Assert.Equal(0x400, s.Current.Exploration!.Layout[x, 15] & 0x3C00);
+        var step = Accept(s, new Move(North));
+        if (s.Current.Story.Wait is EntityWait { PendingMove: North } move)
+            step = Accept(s, new AdvanceSimulation(move.Token));
+        Assert.Contains(step.Observations, o => o.Kind == "door-opened");
+    }
+
+    [PrivateInputFact("SF2_DISPLAY_CATALOG")]
+    public void ClearLayoutCrossesBothLayersAndRecoversFromTheEasternFallBeforeBattle40()
+    {
+        var s = Enter(440);
+        var flags = s.Current.Story.Flags;
+        var roster = s.Current.Story.PartyLists!;
+        Walk(s, (North, 6), (East, 1), (North, 3), (West, 4));
+        Accept(s, new Move(North));
+        Complete(s);
+        At(s, Maze, 13, 21); // The western shortcut is closed on this visit.
+        Walk(s, (East, 4), (South, 3), (East, 8));
+        At(s, Maze, 25, 23, 2);
+
+        // Take the eastern lip instead of the north turn, then circle back to this junction.
+        Walk(s, (East, 2));
+        Drop(s, East, 29, 24);
+        Walk(s, (East, 1), (South, 5), (West, 5), (North, 5));
+        At(s, Maze, 25, 23, 2);
+
+        Walk(s, (North, 5), (East, 3), (North, 3), (West, 2), (North, 13), (West, 9));
+        At(s, Maze, 17, 2, 2);
+        Walk(s, (South, 6), (West, 1), (South, 4), (West, 2), (North, 7), (West, 6));
+        At(s, Maze, 8, 6);
+        Walk(s, (North, 4), (West, 3), (South, 9), (East, 2), (South, 3), (West, 3), (South, 7));
+        At(s, Maze, 4, 20, 2);
+        Walk(s, (South, 3));
+        At(s, Maze, 4, 23, 2);
+        Drop(s, West, 2, 24);
+        Walk(s, (West, 1), (North, 4), (East, 3));
+        At(s, Maze, 4, 20);
+        Walk(s, (East, 2), (South, 1), (East, 5), (North, 5),
+            (East, 1), (North, 3));
+        At(s, Maze, 12, 12, 2);
+        Drop(s, West, 10, 13);
+        Walk(s, (West, 1), (South, 5), (East, 6), (North, 1));
+
+        Assert.Equal(flags, s.Current.Story.Flags);
+        Assert.DoesNotContain(100, flags);
+        Assert.DoesNotContain(490, flags);
+        Assert.Equal(Roft, s.Current.Story.EgressMap);
+        Open(s, 15);
+        Complete(s, until: st => st.Story.Wait is FieldTextWait { Text: 3039 });
+        Assert.DoesNotContain(490, s.Current.Story.Flags);
+        // Deliver the four scene-palette presentations in the admitted opening.
+        for (int i = 0; i < 4; i++)
+        {
+            Complete(s, until: st => st.Story.Wait is ScenePaletteWait { LogicalDone: true });
+            Accept(s, new CompletePresentation(s.Current.Story.Wait!.Token, PresentationCueKind.ScenePalette));
+        }
+        Complete(s, until: st => st.HasBattleControl && st.StopReason == SessionStopReason.PlayerInput);
+        Assert.Equal("battle-40", s.Current.Battle.Definition.Encounter);
+        Assert.Contains(490, s.Current.Story.Flags);
+        Assert.DoesNotContain(540, s.Current.Story.Flags);
+        Assert.Contains((ushort)67, s.Current.Battle.GetActor(Peter).SourceLoadout!.Items);
+        Assert.Equal(roster.Joined, s.Current.Story.PartyLists!.Joined);
+        Assert.Equal(roster.Active, s.Current.Story.PartyLists.Active);
+        Accept(s, new Confirm());
+        Assert.Equal(BattleSelectionStage.ActionChoice, s.Current.Selection!.Stage);
+    }
+
+    [PrivateInputFact("SF2_DISPLAY_CATALOG")]
+    public void HeldLayoutUsesTheWesternPassageAndTheUnarmedDoorReturnsToTheOpenHead()
+    {
+        var s = Enter(100);
+        var flags = s.Current.Story.Flags;
+        Assert.Contains(100, flags);
+        Assert.DoesNotContain(440, flags);
+        Walk(s, (North, 6), (East, 1), (North, 3), (West, 4), (North, 4));
+        At(s, Maze, 13, 17);
+        Walk(s, (East, 3), (North, 1));
+        Open(s, 16);
+        Complete(s);
+        At(s, Beyond, 16, 41);
+        Walk(s, (South, 1));
+        At(s, Maze, 16, 16);
+        var layout = s.Current.Exploration!.Layout;
+        Assert.Equal(0x400, layout[16, 15] & 0x3C00);
+        Assert.Equal(layout[36, 9], layout[13, 17]);
+
+        // The southbound passage leads to a westward drop above the entry corridor.
+        Walk(s, (South, 3), (East, 3), (South, 7));
+        Drop(s, West, 17, 27);
+        Walk(s, (West, 1), (South, 4));
+        At(s, Head, 6, 8);
+        Assert.Equal(flags, s.Current.Story.Flags);
+        Assert.Equal(Roft, s.Current.Story.EgressMap);
+        Assert.Contains(s.QueryFieldActions(Peter).Items, item => item.Word == 67);
+    }
+}

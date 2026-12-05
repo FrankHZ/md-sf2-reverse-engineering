@@ -329,9 +329,28 @@ An independent local head visit uses an unequipped sword held by a fallen reserv
 F902 clear. Lemon’s joined, active and follower flags have separate owners. Battle40 and later
 tower, ending and bonus progress suppress these rules. [Managed reproduction](../verification/field-programs.md#force-sword-guidance)
 
-The next guidance gap starts inside Map28 and extends through the tower, ending and Battle00.
+Implemented directions end at the Map28 landing. The tower, ending and Battle00 remain later guidance work.
 **Unknown:** Native readability, natural Battle39 victory and uninterrupted travel from a prior
 chapter save. The inherited Moun boundary remains with the [Grans road](#the-grans-road-from-roft).
+
+### Inside Devil’s Head and the Battle40 return (planned)
+
+The first line states the party’s known objective. The second names one landmark or action
+in the current area. For either maze layout, “Look for the door on the north side of the
+labyrinth” gives the party a destination. The southern entrance is the way back outside.
+[Verified traversal on both layouts](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing)
+
+| Reached state | Proposed guidance |
+| --- | --- |
+| First visit, opening unseen | Seek the passage beyond the head. At the north door, suggest crossing the threshold only when the content admits Map54. The labyrinth-only predecessor offers the southern way back. F440 arms the encounter. The opening dialogue discloses the opponent. |
+| Unarmed visit beyond the door, before victory | Explore the area beyond the door. The southern exit leads back into the labyrinth. |
+| Known retry (F490 seen, F440 armed, F540 clear) | “Return to face Odd Eye.” At the recorded refuge, point to Roft’s western road or the southern gate in connected Galam. |
+| After victory (F540) | Retire the retry. Once walking resumes on Map54, point to the northern tower entrance when the route to Map56 is admitted. Map56 entry hands off to the tower chapter. |
+
+F387 and F388 change the battlefield terrain. Later tower, ending and bonus progress retire
+these directions. Show them at ordinary field control under the existing guidance preference.
+[Opening and return](../application/battle40-odd-eye.md#from-the-labyrinth-door-to-the-first-menu) ·
+[Tower entrance and refuge](../application/battle41-ancient-tower.md#entering-and-traversing-the-tower)
 
 ## Pickup observation
 
