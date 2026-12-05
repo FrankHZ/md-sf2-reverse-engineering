@@ -948,8 +948,49 @@ rule and ambiguous-rule rejection use the live pack. Its initial build stopped a
 on a test command name. The replay uses the engine’s `FieldDrop` command.
 Build the Release adapter and PrivateAdmission and run the initialized `GameText.Valid`/PO
 comparison above. **Unknown:** Native readability, natural Battle39 completion and inherited
-chapter-to-chapter continuity. Maze navigation and later objectives remain future work.
+chapter-to-chapter continuity. Maze guidance and later objectives remain future work.
 [Player-facing scope](../godot/objective-guidance.md#the-ancient-shrine-and-devils-head)
+
+### Devil’s Head through route
+
+Use the locked Release Engine.Tests build, the registered absolute SDK and shared CLI home
+with `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`. Keep artifacts, TEMP and NuGet paths in the
+ignored task directory. Use a separate serial 2 GiB Job for each SDK command. From the
+checkout root load the ignored configuration and task-local uv environment. Resolve the four
+roles in place. Set `$predecessor` to the retained labyrinth candidate after checking its
+RETENTION record. Its local catalog and unavailable northern destination are part of its
+historical input contract. [Publication and role mapping](../application/campaign-ending-publication.md#resolved-content)
+
+```powershell
+uv run --locked --no-dev python -m sf2tool.remake_media_selection > "$task/bindings.json"
+if ($LASTEXITCODE) { throw 'Selection failed' }
+$bindings = Get-Content -Raw -LiteralPath "$task/bindings.json" | ConvertFrom-Json -AsHashtable
+foreach ($key in $bindings.Keys) { Set-Item "env:$key" $bindings[$key] }
+$env:SF2_PRIVATE_DEVILS_HEAD_LABYRINTH = (Resolve-Path -LiteralPath $predecessor).Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+# From remake/, run each test command in its own bounded Job.
+$testArgs = @('test', 'tests/Sf2.Remake.Engine.Tests', '-c', 'Release', '--no-build', '--no-restore',
+    '--artifacts-path', $artifacts, '--results-directory', "$task/results", '--filter')
+& $env:DOTNET_BIN @testArgs 'FullyQualifiedName~DevilsHeadRouteTests'
+if ($LASTEXITCODE) { throw 'Selected route failed' }
+& $env:DOTNET_BIN @testArgs 'FullyQualifiedName~DevilsHeadLabyrinthTests'
+if ($LASTEXITCODE) { throw 'Labyrinth predecessor failed' }
+```
+
+**Confirmed:** On the selected pair the two cases walk in from Map41. The clear layout
+takes the long circuit, recovers from an eastern fall, crosses (4,20) on both layers
+and reaches Battle40 ActionChoice. The held layout uses the west passage. Its unarmed
+party enters Map54, returns through the freshly loaded maze and exits to Map41. On the
+labyrinth-only candidate the original local fall and door cases retain their earlier
+boundary. The falls return to layer 0 on the witnessed landings. The first route attempt
+expected layer 2 there. After correcting that expectation, the armed case reached the
+opening but its generic wait driver stopped at `scene-palette-awaiting-presentation`.
+Delivering the actual scene-palette completions reaches the menu. These managed cases
+start with a controlled carried party. Native readability, original hardware behavior
+and inherited continuous campaign play remain **Unknown**.
+[Exact inputs and waypoints](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing) ·
+[GameSession cases](../../tests/Sf2.Remake.Engine.Tests/DevilsHeadLabyrinthTests.cs)
 
 ### Objective panel and preferences
 

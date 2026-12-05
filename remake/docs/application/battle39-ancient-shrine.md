@@ -5,9 +5,9 @@ plays its opening and reaches the first action menu. Controlled victory restores
 Map66. Paid EGRESS and leader defeat return the party to its recorded Roft refuge. A separate
 standalone session exercises the Hydra's physical hit through Bowie's next menu. From local
 field starts the party can now enter the shrine, take the Force Sword, open Devil's Head,
-recruit Lemon and enter the labyrinth. Inside, the party can fall down either slope, open the
-northern door and return south to the exterior. From the north door a local party can enter
-Battle40 and reach its first menu. The selected campaign ends at Battle31.
+recruit Lemon and enter the labyrinth. From the south landing the party can cross either maze layout.
+The northern door admits Battle40 when armed. An unarmed party can walk back to the exterior.
+[Current campaign publication](campaign-ending-publication.md) ·
 [Managed entry](../../tests/Sf2.Remake.Engine.Tests/Battle39EntryTests.cs) ·
 [Standalone encounter](../../tests/Sf2.Remake.Engine.Tests/Battle39ContentTests.cs) ·
 [Campaign agreement](remaining-campaign-risk-baseline.md)
@@ -135,7 +135,8 @@ The remaining turns settle and Bowie's next Confirm opens ActionChoice.
 
 **Unknown:** Continuous travel from Geshp's return to Y28, natural victory, natural action
 drops or enemy item use, native presentation, previous-chapter save inheritance, save/cold
-continuation and release readiness beyond Battle31. Map28's northern exit remains the world-entry boundary.
+continuation beyond the tested records and full-campaign release readiness.
+[Current publication and save boundary](campaign-ending-publication.md) ·
 [Geshp return](battle38-geshp.md#geshps-aftermath-and-return-to-map66) ·
 [Original outcomes and Force Sword route](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
 
@@ -332,9 +333,60 @@ message and walk away. On the Odd Eye candidate this same input reaches the Map5
 at (16,41) facing up. F440 selects Battle40. With F440 clear, the player can walk south
 back to Map28. The opened door lasts for this visit. A fresh load restores
 the door and applies the separate 4×6 copy from (33,8) to (10,16) if F100 is held.
-Opening the door preserves both a held and a clear F100. **Unknown:** A continuous maze
-solution, original-runtime timing, native playback and save inheritance.
+Opening the door preserves both a held and a clear F100.
 [Battle40 opening and first menu](battle40-odd-eye.md#from-the-labyrinth-door-to-the-first-menu)
+
+### Crossing from the south landing
+
+**Confirmed:** On the [selected Galam pair](campaign-ending-publication.md), each session starts
+at the open head on Map41 (6,8) with Peter carrying the Force Sword, Lemon in the active force,
+and Roft recorded as refuge. North loads Map28 (16,30). All subsequent positions below follow
+from ordinary moves, entity updates and scene completions in that session. The shrine visit and
+Give have their own [session witness](#the-force-sword-and-devils-head).
+
+With F100 clear, walk north to the broad east–west passage at (16,24). Go east across the
+slope and turn north at the crossing (25,23). The western approach via (17,24) and (13,21)
+ends at a wall when moving north. The table follows the east route. Each count is a directional
+input. On a stair, a horizontal input can also change height.
+
+| Leg | Inputs from the previous endpoint | Settled endpoint |
+| --- | --- | --- |
+| South landing to east crossing | N6 E9 | (25,23), layer 2 |
+| Eastern ascent to north rim | N5 E3 N3 W2 N13 W9 | (17,2), layer 2 |
+| Across the upper passages | S6 W1 S4 W2 N7 W6 | (8,6), layer 0 |
+| Around the northwest bend to the western lip | N4 W3 S9 E2 S3 W3 S10 | (4,23), layer 2 |
+| First west fall | W1 | The marker at (3,23) drops the party to (2,24), layer 0. |
+| West side to the inner lip | W1 N4 E5 S1 E5 N5 E1 N3 | (12,12), layer 2 |
+| Second west fall and the door | W1, then W1 S5 E6 N1 | The fall lands at (10,13), layer 0. The last north step reaches (15,16) in front of the door. |
+
+At (25,23) three more steps east take the party over the lip at (28,23) and down
+to (29,24), layer 0. One step east, five south, five west and five north rejoin the
+same (25,23) crossing on layer 2. The witness takes this detour and then finishes the maze.
+At (4,20) the outbound party walks south on layer 2. After the first west fall it crosses
+the very same coordinates heading east on layer 0.
+
+With F100 held on entry, take N6 E1 N3 W4 from the south landing. At (13,21) walk north
+four steps through the copied passage, east three and north one to (16,16). Neither route
+requires a flag write inside the maze. From the clear route, north at (15,16) with F440
+held opens the door, plays the first Battle40 opening and leads through Confirm to ActionChoice.
+Peter retains item 67 and the joined and active rosters survive. From the held route, north
+at (16,16) with F440 clear opens the same door and lands at Map54 (16,41). South returns
+to Map28 (16,16), with the closed door and held-F100 passage rebuilt. To leave from there,
+go S3 E3 S7 and step west off the lip to (17,27). W1 S4 returns to Map41 (6,8), with the
+sword, refuge and flags intact. From the south landing itself the Y31 exit is one row below.
+[Route and reentry tests](../../tests/Sf2.Remake.Engine.Tests/DevilsHeadLabyrinthTests.cs)
+
+The pinned SF2DISASM movement source reads the selected plane in
+`ConvertMapPixelCoordinatesToOffset`. Arrival markers `0x2000` and `0x2400` select
+entity layers 2 and 0. Map28's secondary plane is stored 32 rows below the primary plane.
+The original step and flag tables own the copies, and `Map28_DefaultZoneEvent` reads
+physical slot 0 after arrival. The remake's `FieldLayout.Offset`, `MapEventDispatcher.Move`
+and `EntityMotion.Tick` consume the working layout, together with the two admitted fall scenes.
+The table records their GameSession result. **Unknown:** The uninterrupted route from an
+inherited earlier save, original hardware traversal and timing, and native readability.
+[Original callback, tables and transfers](../../../docs/research/chapters/final-confrontations-ending/devils-head-labyrinth-and-battle40-admission.md) ·
+[Original layer selection](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/scripting/entity/entityscriptengine_2.asm#L2176) ·
+[Selected-pair reproduction](../verification/field-programs.md#devils-head-through-route)
 
 ### Reproduce the labyrinth
 

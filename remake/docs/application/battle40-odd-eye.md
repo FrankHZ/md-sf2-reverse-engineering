@@ -5,18 +5,24 @@ door and selects Battle40 on Map54. After Odd Eye's ultimatum the player can ope
 action menu. A separate standalone start returns control to Bowie after a White Dragon attacks.
 Both region programs change the working Map54 board. After a controlled victory the party hears
 Odd Eye's farewell and can walk from the saved battle tile. Paid EGRESS returns the party to Roft.
-The formal campaign selection ends at Battle31.
+The [publication owner](campaign-ending-publication.md) identifies the current late Galam pair.
 [Managed opening](../../tests/Sf2.Remake.Engine.Tests/Battle40EntryTests.cs) ·
 [Standalone combat](../../tests/Sf2.Remake.Engine.Tests/Battle40ContentTests.cs) ·
 [Labyrinth and Map54 exit](battle39-ancient-shrine.md#inside-devils-head)
 
 ## From the labyrinth door to the first menu
 
-The controlled campaign reader starts the party at Map28 (16,16) facing up. Bowie and Peter
+On the selected pair the [south-landing witness](battle39-ancient-shrine.md#crossing-from-the-south-landing)
+reaches this door by ordinary movement on both layouts. Its armed party takes the western door
+tile, hears Peter identify Odd Eye at 3039 and reaches ActionChoice with F490 set and F540 clear.
+The [planned guidance](../godot/objective-guidance.md#inside-devils-head-and-the-battle40-return-planned)
+keeps the first approach geographical and uses the completed opening for a known retry.
+
+The earlier controlled campaign reader starts the party at Map28 (16,16) facing up. Bowie and Peter
 are active, Lemon is in reserve and Peter carries the Force Sword. North opens the door and
 reaches the Y15 warp to Map54 (16,41) facing up. With F440 held, battle selection runs before
 ordinary field arrival. With F440 clear the party arrives at those coordinates and can walk
-south through Y42 to Map28 (16,16) facing down. The Y0 exit toward Map56 is a frontier.
+south through Y42 to Map28 (16,16) facing down. That opening candidate stops at the Y0 exit toward Map56.
 [Original admission and return](../../../docs/research/chapters/final-confrontations-ending/devils-head-labyrinth-and-battle40-admission.md#map54-admission-fallback-and-reentry-interface)
 
 With F490 clear, `bbcs_40` loads the field and populates the opening. Bowie, Peter, Lemon
@@ -223,7 +229,7 @@ population replaces the scene actors. The first victory rebuilds only the F387 r
 and returns to the saved battle tile (15,34) with the saved facing. With F540 already held
 the scene is skipped and both held region flags apply their rectangles in order. Both
 returns accept an ordinary south step. The southern Map28 route remains available and
-the northern Map56 warp is the next frontier.
+the outcome candidate stops at the northern warp. The [tower entry](battle41-ancient-tower.md#entering-and-traversing-the-tower) subsequently admits Map56.
 
 EGRESS 1 consumes 8 MP before text reveal and acknowledgement. The party lands at the
 recorded Roft refuge (21,27) facing right and walks west. With F540 clear, F440 survives.
@@ -239,7 +245,7 @@ defeat route uses the shared refuge handler. Battle40 leader defeat was not repl
 Victory leaves both bits clear and grants neither item. The standalone start still admits
 unknown drop custody. **Unknown:** Natural Battle40 victory and drop acquisition, native
 aftermath presentation and timing, continuous travel from earlier chapters and save
-inheritance. The formal selection remains Battle31.
+inheritance. See the [current publication and save boundary](campaign-ending-publication.md).
 [Original drop predicates](../../../docs/research/chapters/final-confrontations-ending/battle40-outcomes-and-odd-eye-aftermath.md#two-conditional-inventory-transactions)
 
 ### Reproduce the outcome candidate

@@ -329,9 +329,43 @@ An independent local head visit uses an unequipped sword held by a fallen reserv
 F902 clear. Lemon’s joined, active and follower flags have separate owners. Battle40 and later
 tower, ending and bonus progress suppress these rules. [Managed reproduction](../verification/field-programs.md#force-sword-guidance)
 
-The next guidance gap starts inside Map28 and extends through the tower, ending and Battle00.
+Implemented directions end at the Map28 landing. The tower, ending and Battle00 remain later guidance work.
 **Unknown:** Native readability, natural Battle39 victory and uninterrupted travel from a prior
 chapter save. The inherited Moun boundary remains with the [Grans road](#the-grans-road-from-roft).
+
+### Inside Devil’s Head and the Battle40 return (planned)
+
+Extend the existing two field paragraphs on the admitted route. The objective describes what
+the party knows. The next step names one local turn, landing or exit. Bind each direction to
+the available door, warp and destination. On the labyrinth-only predecessor the door offers
+a dismissible frontier and the way south. Reserve the crossing into Map54 and the retry for
+content that admits those continuations. [Route and landmarks](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing)
+
+| Reached state | Proposed objective and local direction |
+| --- | --- |
+| First arrival, opening unseen | Find the passage beyond the head. From the south landing go six steps north to the east–west passage. With the western passage closed, go east across the slope and take the north turn before the eastern drop. With the western passage open, go one step east, take the north branch, turn west and follow the open passage north toward the door. Use the loaded F100 layout for this choice. |
+| Clear-layout circuit | At the eastern ascent, head north along the long corridor and turn west along the top. Turn south before the drop at the north rim. Follow the inner bends to the northwest passage, then go down its western side. Take the west drop at the end. From the lower path, head east to the inner ascent, take the second west drop, then turn south and follow the rising eastern passage to the door. Select the next turn from the chapter’s verified legs. |
+| Wrong eastern drop or return south | After the eastern fall, go east to the wall, south to the bottom, west across the slope and north to the earlier crossing. From the south landing, walk south to leave. From the door on return, follow the southern passage east, descend to the west drop and leave by the south entrance. Offer the return as a geographical option at the doorway. |
+| Door and first entry beyond | From either tile below the door, walk north. F440 arms the encounter. Until the opening discloses the opponent, say only to cross the threshold. With F440 clear and F540 clear, explore beyond the door or step south to the maze. On return, the fresh door can be opened again. |
+| Known unfinished encounter | With F490 seen, F440 armed and F540 clear, use “Return to face Odd Eye.” From a recorded Roft retreat, leave by the western road. From a connected Galam refuge, take the southern gate. Follow the existing road back to the head and resume the appropriate maze leg. Unarmed revisits keep geographical wording. |
+| After victory and at the tower | F540 ends the retry even if a new F440 request is present. From returned Map54 walking, head north toward the tower entrance, or go south to retrace the maze. The farewell urges the party onward. The admitted north exit supplies the geographical step. End this slice’s directions at Map56 entry. Creed’s talk (F903), the marked zone (F904/F441), the next opening (F491) and result (F541) belong to the tower. |
+
+Use the ordinary field query and its existing area and flag checks. At overlapping passages
+also match the player’s **current movement layer**. At (4,20) on the clear route the two
+correct next steps are south on layer 2 and east on layer 0. Precise hints at that crossing
+need this additional read-only discriminator. Keep other rules layer-agnostic. At unverified
+branches use a general destination or leave the panel hidden. Do not infer a visited route,
+last door, fall count or permanent maze completion. In particular, the two trigger tiles
+open one live copy. F387 and F388 change Map54 terrain. Neither advances a disclosure.
+
+Accept the future implementation in English and Chinese at the two south-entry layouts,
+the overlapping junction, a fall and recovery, both sides of the door, the recorded refuge
+and the post-victory north exit. Hide the panel during a callback, presentation, service
+or battle and requery at ordinary control, including reentry and Continue. Keep subsequent
+tower, ending and bonus progress from reviving the maze objective. The managed route and
+the chapter’s controlled victory and paid EGRESS establish the proposed wording boundaries.
+[Opening and return](../application/battle40-odd-eye.md#from-the-labyrinth-door-to-the-first-menu) ·
+[Tower entrance and refuge](../application/battle41-ancient-tower.md#entering-and-traversing-the-tower)
 
 ## Pickup observation
 
