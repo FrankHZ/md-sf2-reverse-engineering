@@ -12,7 +12,7 @@ internal static class PrivateNazcaGuidance
     private static readonly OriginalMapTraversalArea NazcaSiteRoad = new(42, 14, 63, 28);
     private static readonly OriginalMapTraversalArea CrashSiteRoad = new(0, 13, 18, 33);
 
-    internal static bool Bind(ExplorationDefinition world, List<FieldGuidanceRule> rules)
+    internal static bool Bind(ExplorationDefinition world, List<FieldGuidanceRule> rules, bool grans)
     {
         if (!HasWarp(world, 74, 75, MapLoadMode.ScrollHorizontal) || !HasWarp(world, 75, 55) ||
             !HasBattle(world, 55, "battle-34") || !HasProgram(world, "bbcs-34")) return false;
@@ -75,15 +75,15 @@ internal static class PrivateNazcaGuidance
         if (HasProgram(world, "cs-5fabc") && HasProgram(world, "cs-5e346") &&
             world.Maps[new("map-37")].Setups.Values.Any(s => s.Events.Any(e => e.Kind == ExplorationEventKind.Warp &&
                 e.DestinationMap == new MapId("map-55") && e.Unavailable is null)))
-            BindAfterCrash(world, rules);
+            BindAfterCrash(world, rules, grans);
         return true;
     }
 
-    private static void BindAfterCrash(ExplorationDefinition world, List<FieldGuidanceRule> rules)
+    private static void BindAfterCrash(ExplorationDefinition world, List<FieldGuidanceRule> rules, bool grans)
     {
         // F436/440/442/443 are armed by the crash itself. A reached later battle intro
         // or victory (including a retreat to an earlier refuge) retires this chapter.
-        int[] later = [486, 487, 488, 489, 490, 491, 492, 493, 536, 537, 538, 539, 540, 541, 542, 543, 921];
+        int[] later = [486, 487, 488, 536, 537, 538, 921, .. PrivateGransRoadGuidance.LaterHistory];
         void Add(int map, int[] required, int[] forbidden, string goal, string destination, string next,
             OriginalMapTraversalArea? area = null) =>
             PrivateFieldGuidance.AddRules(rules, world.Maps[new($"map-{map}")], [700, 999, .. required],
@@ -102,7 +102,7 @@ internal static class PrivateNazcaGuidance
         void Road(int map, string next, OriginalMapTraversalArea? area = null)
         {
             Add(map, [], [535], road ? "follow-grans-road" : "explore-crash-site", "western-road", next, area);
-            if (town) Add(map, [535], [910], "visit-roft", "roft", next, area);
+            if (town && !grans) Add(map, [535], [910], "visit-roft", "roft", next, area);
         }
         if (road)
             Road(75, dojo ? "west-road-or-dojo" : "continue-west", CrashSiteRoad);
@@ -116,10 +116,10 @@ internal static class PrivateNazcaGuidance
         if (!road) return;
         Add(76, [], [535], "follow-grans-road", "western-road", "follow-roft-road");
         if (!town) return;
-        Add(76, [535], [910], "visit-roft", "roft", "enter-roft");
+        if (!grans) Add(76, [535], [910], "visit-roft", "roft", "enter-roft");
         var roft = world.Maps[new("map-38")];
         foreach (var area in roft.Traversal.ActiveAreas)
-            Add(38, [], [], "explore-roft", "roft",
+            Add(38, [], grans ? [535] : [], "explore-roft", "roft",
                 area.Contains(new(14, 30)) ? "roft-services-exit" : "roft-room-return", area);
     }
 

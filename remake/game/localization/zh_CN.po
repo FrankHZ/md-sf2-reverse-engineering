@@ -4182,6 +4182,69 @@ msgstr "接下来：可以与村民交谈、逛商店或去找神父；从南边
 msgid "guidance.roft-room-return"
 msgstr "接下来：沿通道原路返回街上，再往南走就能出村。"
 
+msgid "guidance.roft-west-departure"
+msgstr "下一步：可以先逛商店或拜访神父。出南门后，沿大路向西北走。"
+
+msgid "guidance.roft-west-crossing"
+msgstr "下一步：沿罗夫特西北方的大路向西走，离开这一带。"
+
+msgid "guidance.flower-north-entrance"
+msgstr "下一步：沿大路向西，向南转入田野。"
+
+msgid "guidance.flower-south-entrance"
+msgstr "下一步：从田野南端向北进入。"
+
+msgid "guidance.flower-field-exits"
+msgstr "下一步：田野南北两端都有小路通往外面的大路。"
+
+msgid "guidance.return-to-prism-flowers"
+msgstr "返回棱镜花所在的战场。"
+
+msgid "guidance.prism-field"
+msgstr "棱镜花田"
+
+msgid "guidance.explore-flower-field"
+msgstr "探索花田。"
+
+msgid "guidance.beyond-the-flowers"
+msgstr "沿花田另一端的大路前进。"
+
+msgid "guidance.galam-road"
+msgstr "加拉姆的大路"
+
+msgid "guidance.beyond-flower-exit"
+msgstr "下一步：沿花田南面的道路前进。"
+
+msgid "guidance.flower-field-south"
+msgstr "下一步：穿过田野，从南端的路口出去。"
+
+msgid "guidance.return-to-red-baron"
+msgstr "回去迎战赤色男爵。"
+
+msgid "guidance.galam-south-crossing"
+msgstr "下一步：沿花田西南方的大路前进，从南边的路口离开。"
+
+msgid "guidance.follow-southern-road"
+msgstr "在格兰斯继续向南走。"
+
+msgid "guidance.explore-galam-approach"
+msgstr "探索加拉姆北门外的大路。"
+
+msgid "guidance.galam-north-approach"
+msgstr "下一步：前方是加拉姆北门。要回到来时的路口，请沿路向北走。"
+
+msgid "guidance.drawbridge-road"
+msgstr "下一步：沿加拉姆吊桥南面的道路前进。"
+
+msgid "guidance.return-to-geshp"
+msgstr "回去迎战格什普。"
+
+msgid "guidance.southern-shrine-road"
+msgstr "下一步：从吊桥沿路南下，前往古代神殿。"
+
+msgid "guidance.continue-across-grans"
+msgstr "下一步：从吊桥沿路向南，穿过格兰斯。"
+
 msgid "completion.missing"
 msgstr "未找到通关记录。可重试创建。"
 

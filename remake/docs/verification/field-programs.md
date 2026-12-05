@@ -837,6 +837,26 @@ greeting, exit and restored visit. These sessions use controlled local starts. T
 Moun-only and unavailable-scroll cases run without private media. Build the actual adapter for
 registration or catalog changes.
 
+For the [Grans road](../godot/objective-guidance.md#the-grans-road-from-roft), use the same
+selected world and catalog. Point `SF2_PRIVATE_ROFT_WORLD` to the retained
+[Roft town candidate](../application/battle35-roft-return.md#roft-on-foot) for its western
+boundary. After locked Release build, run the two filters separately from `remake/` with the
+same `--artifacts-path $artifacts` used for restore and build:
+
+```powershell
+foreach ($case in 'GransRoadGuidanceTests', 'NazcaGuidanceTests.RoftVisitEndsTheInvitationAndLaterRetreatsDoNotReviveIt') {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
+    if ($LASTEXITCODE) { throw "Failed $case" }
+}
+```
+
+The first filter uses local road starts for both flower-field entrances, paid EGRESS to
+Roft, the southern crossing and the drawbridge-side encounter. Supply completed Geshp
+history at the walking return and check the next south step. The second filter uses the
+town greeting, save/restore and ordinary south exit. Keep the exit at Galam and the
+drawbridge-side start separate when describing route coverage.
+
 ### Objective panel and preferences
 
 Use `SF2_HOST_UI_CASE=reading-field` with

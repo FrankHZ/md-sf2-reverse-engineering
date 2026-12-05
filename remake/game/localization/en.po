@@ -4182,6 +4182,69 @@ msgstr "Next: Speak to the villagers, visit the shops or priest, or leave town b
 msgid "guidance.roft-room-return"
 msgstr "Next: Retrace the passage to the street. The town exit is to the south."
 
+msgid "guidance.roft-west-departure"
+msgstr "Next: Visit the shops or priest if you wish. Leave by the south gate, then take the road northwest."
+
+msgid "guidance.roft-west-crossing"
+msgstr "Next: Follow the road northwest of Roft and leave the region to the west."
+
+msgid "guidance.flower-north-entrance"
+msgstr "Next: On the west road, turn south into the field."
+
+msgid "guidance.flower-south-entrance"
+msgstr "Next: Approach the field from below and enter through its south end."
+
+msgid "guidance.flower-field-exits"
+msgstr "Next: The paths at the north and south ends of the field lead back to the road."
+
+msgid "guidance.return-to-prism-flowers"
+msgstr "Return to the fight at the Prism Flowers."
+
+msgid "guidance.prism-field"
+msgstr "Prism Flowers"
+
+msgid "guidance.explore-flower-field"
+msgstr "Explore the flower field."
+
+msgid "guidance.beyond-the-flowers"
+msgstr "Follow the road beyond the flower field."
+
+msgid "guidance.galam-road"
+msgstr "Galam road"
+
+msgid "guidance.beyond-flower-exit"
+msgstr "Next: Take the road just south of the flower field."
+
+msgid "guidance.flower-field-south"
+msgstr "Next: Cross the field and leave through the opening at its south end."
+
+msgid "guidance.return-to-red-baron"
+msgstr "Return to face the Red Baron."
+
+msgid "guidance.galam-south-crossing"
+msgstr "Next: Follow the road southwest of the flower field to the southern crossing."
+
+msgid "guidance.follow-southern-road"
+msgstr "Continue south across Grans."
+
+msgid "guidance.explore-galam-approach"
+msgstr "Explore the northern approach to Galam."
+
+msgid "guidance.galam-north-approach"
+msgstr "Next: Galam’s north gate lies ahead. To return to the crossing, follow the road north."
+
+msgid "guidance.drawbridge-road"
+msgstr "Next: Follow the road just south of Galam’s drawbridge."
+
+msgid "guidance.return-to-geshp"
+msgstr "Return to face Geshp."
+
+msgid "guidance.southern-shrine-road"
+msgstr "Next: Follow the road south from the drawbridge toward the Ancient Shrine."
+
+msgid "guidance.continue-across-grans"
+msgstr "Next: From the drawbridge, follow the road south across Grans."
+
 msgid "completion.missing"
 msgstr "The completion record is absent. Retry to create it."
 
