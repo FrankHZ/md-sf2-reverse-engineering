@@ -840,22 +840,69 @@ registration or catalog changes.
 For the [Grans road](../godot/objective-guidance.md#the-grans-road-from-roft), use the same
 selected world and catalog. Point `SF2_PRIVATE_ROFT_WORLD` to the retained
 [Roft town candidate](../application/battle35-roft-return.md#roft-on-foot) for its western
-boundary. After locked Release build, run the two filters separately from `remake/` with the
-same `--artifacts-path $artifacts` used for restore and build:
+boundary. After locked Release build, run the selected Grans cases, the Roft-only reader and
+the adjacent Nazca case in separate processes. Use the same artifacts path as the build.
+The Grans cases cover both flower-field entrances, paid EGRESS to Roft, the southern crossing
+and the drawbridge-side encounter. The Nazca case covers the Roft greeting, restore and south exit.
 
 ```powershell
-foreach ($case in 'GransRoadGuidanceTests', 'NazcaGuidanceTests.RoftVisitEndsTheInvitationAndLaterRetreatsDoNotReviveIt') {
+foreach ($filter in @(
+    'FullyQualifiedName~GransRoadGuidanceTests&FullyQualifiedName!~EarlierRoftWorld',
+    'FullyQualifiedName~GransRoadGuidanceTests.EarlierRoftWorld',
+    'FullyQualifiedName~NazcaGuidanceTests.RoftVisitEndsTheInvitationAndLaterRetreatsDoNotReviveIt'
+)) {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter $filter
+    if ($LASTEXITCODE) { throw "Failed $filter" }
+}
+```
+
+### Late Galam guidance
+
+Load the checkout's private configuration. Resolve both pairs with the
+[publication commands](../application/campaign-ending-publication.md#reproducing-the-readback) and keep each
+binding map separate. For each SDK launch use the absolute configured SDK and shared CLI home,
+force `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false` and run serially in a 2 GiB Job. Use task-local
+uv, TEMP, NuGet and build paths. Restore Engine.Tests, the game adapter and PrivateAdmission
+in locked mode and build Release. The [isolated adapter build](../application/galam-late-return.md#reproduce-the-runtime-candidate)
+describes the Godot output-path override.
+
+From the checkout root, export the resolver outputs for the selected pair. The earlier pair
+reader takes the gameplay directory and separate catalog. Both readers open canonical inputs
+directly. Run the following three filters in separate processes from `remake/`.
+
+```powershell
+$galam = Get-Content -Raw "$task/galam-bindings.json" | ConvertFrom-Json -AsHashtable
+foreach ($key in $galam.Keys) { Set-Item "env:$key" $galam[$key] }
+$ending = Get-Content -Raw "$task/ending-bindings.json" | ConvertFrom-Json -AsHashtable
+$env:SF2_PREVIOUS_ENDING_GAMEPLAY = Split-Path $ending.SF2_PRIVATE_EXPLORATION_CONTENT
+$env:SF2_PREVIOUS_ENDING_CATALOG = $ending.SF2_DISPLAY_CATALOG
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+foreach ($case in @('GalamGuidanceTests', 'PreviousEndingGuidanceTests',
+    'SouthernCrossingAndDrawbridgeUseIndependentLocalApproaches')) {
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
     if ($LASTEXITCODE) { throw "Failed $case" }
 }
 ```
 
-The first filter uses local road starts for both flower-field entrances, paid EGRESS to
-Roft, the southern crossing and the drawbridge-side encounter. Supply completed Geshp
-history at the walking return and check the next south step. The second filter uses the
-town greeting, save/restore and ordinary south exit. Keep the exit at Galam and the
-drawbridge-side start separate when describing route coverage.
+**Confirmed:** One controlled Map77 start walks through town, waits through the audience and
+Zynk’s departure, then reaches Geshp's battle control. Local starts check held F920 with absent
+or joined/active Zynk, castle doors and stairs, church Record, v6 cold restore and later suppression.
+Two controlled Battle38 retries pay for EGRESS and land at the named church with the retry goal.
+The predecessor retains its approach hint and the south step returns `map-setup / ms-map16-flag530`.
+[Session cases](../../tests/Sf2.Remake.Engine.Tests/GalamGuidanceTests.cs)
+
+The first local checks exposed a blocked cellar start at (35,3) and an ineffective indoor field
+EGRESS. Approach the diagonal stair from (34,3) heading east and use paid battle retreat.
+The ladder's collision word initially suggested the north step would stop. Ordinary input from
+(2,25) reaches (32,9) because the field dispatcher processes its warp marker before collision.
+
+For the bilingual check, load the Release adapter in a managed process, read the initialized
+`GameText.Arguments` and `Recovery` dictionaries by reflection, and compare the complete
+`guidance.*` key set with the `msgid` rows in each PO. Apply `GameText.Valid` to every
+translation and recovery row with its registered argument count and compare the English
+translations to their recovery strings. Native typography remains **Unknown**.
 
 ### Objective panel and preferences
 

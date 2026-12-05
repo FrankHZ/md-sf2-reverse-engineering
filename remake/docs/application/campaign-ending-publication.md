@@ -159,9 +159,8 @@ try {
 
 ## Evidence limits
 
-The existing objective still asks the player to explore the northern approach. Directions
-through the town and drawbridge are a subsequent guidance task.
-[Current objectives](../godot/objective-guidance.md#the-grans-road-from-roft)
+The [Galam guidance owner](../godot/objective-guidance.md#through-galam-to-the-drawbridge)
+describes the local directions on this pair and the northern boundary on its predecessor.
 
 The castle finale has managed coverage. The #2751 final-binary credits observation remains
 **Inferred**. The native Moun opening recorded an `EntrySkip` with trigger **Unknown**.

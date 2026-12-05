@@ -4,8 +4,9 @@ A party returning from the Red Baron can cross from Map77 to Map66, enter Galam 
 north gate, leave town by the drawbridge and reach Geshp’s first battle menu on the
 [selected Galam gameplay and Chinese catalog](campaign-ending-publication.md). On the retained
 ending predecessor, South from Map66 (32,4) with F530 and F663 held stops at
-`UnsupportedCapability / map-setup / ms-map16-flag530`. The current north-gate objective
-still asks the player to explore the approach. [Selected guidance](../godot/objective-guidance.md) ·
+`UnsupportedCapability / map-setup / ms-map16-flag530`. Modern guidance leads the late party through town and
+across the drawbridge. The predecessor keeps its northern-approach objective.
+[Disclosure and local directions](../godot/objective-guidance.md#through-galam-to-the-drawbridge) ·
 [Encounter and aftermath](battle38-geshp.md)
 
 ## Scope and source

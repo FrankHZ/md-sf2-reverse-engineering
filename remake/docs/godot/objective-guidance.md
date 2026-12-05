@@ -16,7 +16,7 @@ This page owns the projection and disclosure at those boundaries. The campaign o
 supply playable routes and progress, and [#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578)
 and [#2024](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2024) track the aid families.
 
-The selected ending campaign has Modern objectives through Geshp's return and the road
+The selected Galam campaign has Modern objectives through Geshp's return and the road
 toward the Ancient Shrine. The [Moun and Nazca](#moun-nazca-and-roft) and
 [Grans road](#the-grans-road-from-roft) tables distinguish encounter disclosures, connected
 field locations and the boundaries of earlier content.
@@ -275,7 +275,7 @@ and human comprehension.
 | Roft, its road and the western approaches | Visit the shops or priest if desired. Leave town south and take the western crossing northwest of Roft. From the Dojo, return to the grounds and follow the road west. | F535 hands off the Roft road. F910, F76 and F26 are independent. F436, F440, F442 and F443 can all be set by the crash. They disclose no opponent. The west scroll, both flower-field entrances and returns, and the Battle36 opening must exist. |
 | Flower-field entrances before victory | From the Roft side, turn south into the field. On the other side, enter from the south. Once the fight has been seen, return to the Prism Flowers. A visit to an unarmed field can use either exit. | The local entrance works independently of a Roft visit or Battle35 victory. F486 with the F436 encounter armed permits the retry. F536 ends it. A paid return to the Roft church keeps the known objective. The disconnected eastern spur and village island on Map77 have no outgoing road advice. |
 | Flower field after F536 and road beyond it | Cross the field and leave at its south end. Continue south from the lower landing. After meeting the Red Baron, a retry names him. | The first victory scene names the Red Baron. F487 records his own opening independently of F536. Only the Battle37 aftermath reveals his identity. These rows require the Battle36 outcome, the Map77 zone and the Battle37 opening. A selection ending at the flower field retains its local exits. |
-| Southern crossing after F537 | Follow the road southwest from the field and cross the southern edge. On the far side, explore the northern approach to Galam. The road back to the crossing runs north. From the separate drawbridge-side start, follow the road just south of the bridge. | Requires the Battle37 outcome, the paired Map77/66 scroll and the Battle38 zone and opening. The [selected Galam visit](../application/galam-late-return.md) connects the north gate to Geshp through town and the drawbridge. The current objective still asks the player to explore the northern approach. Directions through the town and drawbridge remain open. F921 records Zynk leaving the party at the drawbridge and supplies no battle result. |
+| Southern crossing after F537 | Follow the road southwest to the crossing. On the Galam pair, enter the north gate and leave town through the southern gate. On the earlier ending pair, explore the northern approach or go back north. | The Battle37 outcome, paired scroll and Battle38 caller admit the road. Through-town directions also require the mounted late visits, the open drawbridge and its audience, departure and return routes. |
 | Geshp retry and the road after F538 | With F488 and F537, return to face Geshp. After the outcome, follow the road south. Name the Ancient Shrine when the party knows it from Kazin’s visit to Hawel’s house. | F438 is the encounter request. F488 records its opening. F538 completes it. The shrine direction requires the admitted Battle38 outcome and southern Y28 caller. F4 and F612 supply Kazin's earlier disclosure. Without it, the route remains geographical. The farewell itself gives no shrine instruction. |
 | Earlier refuges and later returns | From Roft or the Dojo, the current goal retains the local exit. Earlier refuges without a connected post-crash return, including Moun, have no road guidance. | Battle39 entry or victory, the sword passage, extraction or head opening, subsequent encounter progress, the ending and Battle00 retire these road objectives. None of these returns restarts Nazca. |
 
@@ -284,6 +284,25 @@ The chapter owners document the actual [flower-field entrances and outcome](../a
 [Geshp crossing and aftermath](../application/battle38-geshp.md) and
 [southern shrine approach](../application/battle39-ancient-shrine.md).
 **Unknown:** Uninterrupted travel through late Galam from an inherited save, native readability and player comprehension.
+
+### Through Galam to the drawbridge
+
+This extension uses Standard rigor. The town, castle and bridge share early map IDs. The content
+binding uses the F530 visit bodies and their actual programs and exits. F999 opens the north gate
+and F611 lowers the bridge. The previous ending pair declares the same selectors but lacks the
+late visits. Its northern approach remains the boundary. [Late visit](../application/galam-late-return.md)
+
+| What the player has learned | Current goal | Next step at free control |
+| --- | --- | --- |
+| Red Baron defeated, first approach | Continue south across Grans. | Enter Galam through the north gate. Leave the grounds, shops or church by the southern gate. |
+| Detour inside the castle | Keep the current road goal. | In the prison, take the west ladder to the cellar. Use the northeast stairs to the kitchen, then return to the grounds. The throne room and treasury vestibule have doors to the grounds. Retrace the stairs from the upper rooms or east wall landing. The isolated west wall pocket has no demonstrated route to the town gate. |
+| Drawbridge audience completed, first battle opening still unseen | Face Geshp on the road south of Galam. | Cross the bridge and take its southern exit. From the upper room, descend the western stairs first. The audience names Geshp and gives him his orders. Its completed return sets F920. The bridge keeps the same route whether Zynk follows, leaves at Y22, has joined, or is absent. |
+| Geshp's battle opening seen (F488) | Return to face Geshp. | A paid return to Roft points out of Roft. A return to the recorded Galam church points to the southern gate. F910, F76/F921 and F26/F58 govern separate visits and party roles. |
+| Geshp defeated (F538) | Continue south, naming the Ancient Shrine only with F4 and F612. | Take the local exit back to the road south of the drawbridge. Battle39, sword, tower, ending and bonus progress retire these objectives. |
+
+**Confirmed:** Repeated queries at ordinary control preserve the session snapshot. A v6 field
+record restores the Galam retry and local direction. Story, church and battle waits hide the aid.
+[Managed checks](../verification/field-programs.md#late-galam-guidance)
 
 ## Pickup observation
 

@@ -110,7 +110,7 @@ public sealed class GransRoadGuidanceTests
         var edge = At(77, 31, 62, 536, 537);
         Expect(edge, "follow-southern-road", "galam-south-crossing");
         Walk(edge, South, 66, 31, 1);
-        Expect(edge, "explore-galam-approach", "galam-north-approach");
+        Expect(edge, "follow-southern-road", "enter-galam-north");
         Walk(edge, North, 77, 31, 62);
         Expect(edge, "follow-southern-road", "galam-south-crossing");
 
