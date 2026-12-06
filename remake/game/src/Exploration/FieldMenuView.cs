@@ -80,8 +80,9 @@ internal sealed partial class FieldMenuView : Control
             if (input is not InputEventMouseButton entryButton) return;
             bool entry = Entry.IsVisibleInTree() && Entry.GetGlobalRect().HasPoint(mouse.Position);
             string? id = entry && entryButton.ButtonIndex == MouseButton.Left ? "entry" : null;
-            if (!_requiresRelease && _interaction.Pointer.Read(entryButton, id, entry ? Entry.GetGlobalRect() : default,
-                (_generation, Open, Entry.Visible)) == "entry")
+            string? clicked = _interaction.Pointer.Read(entryButton, id, id is not null ? Entry.GetGlobalRect() : default,
+                (_generation, Open, Entry.Visible));
+            if (!_requiresRelease && clicked == "entry")
                 _begin();
             return;
         }

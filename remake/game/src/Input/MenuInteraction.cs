@@ -16,11 +16,11 @@ internal sealed class MenuInteraction
 
     internal static int StepIndex(int current, int count, int delta, Func<int, bool>? canSelect = null)
     {
-        if (count <= 0) return current;
+        if (count <= 0 || delta == 0) return current;
         int next = current;
         for (int tried = 0; tried < count; tried++)
         {
-            next = (next + delta + count) % count;
+            next = ((next + delta) % count + count) % count;
             if (canSelect is null || canSelect(next)) return next;
         }
         return current;

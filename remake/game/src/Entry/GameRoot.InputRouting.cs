@@ -84,7 +84,7 @@ public sealed partial class GameRoot
             case InputLayer.Entry: RouteEntryInput(input); break;
             case InputLayer.SystemMenu: RouteSystemMenuInput(input); break;
             case InputLayer.Members: RouteMembersInput(input); break;
-            default: RouteGameplayInput(input); break;
+            case InputLayer.Gameplay: RouteGameplayInput(input); break;
         }
     }
 
