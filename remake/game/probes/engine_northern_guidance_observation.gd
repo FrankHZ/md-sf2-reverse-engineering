@@ -111,7 +111,7 @@ func save_from_shrine() -> bool:
     if not post_ok(post_slot_files().is_empty(), "start with a fresh numbered save directory"): return false
     if not await post_menu("Save"):
         var menu := find("SystemMenuView")
-        var reason := menu.find_child("ReasonSave", true, false) as Label if menu != null else null
+        var reason := menu.find_child("SystemMenuNotice", true, false) as Label if menu != null else null
         samples.append({"label":"save unavailable", "reason":reason.text if reason != null else null,
             "availability":observation(host, "ReadPersistenceObservationJson").get("availability")})
         return false

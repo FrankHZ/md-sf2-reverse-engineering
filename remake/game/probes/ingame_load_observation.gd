@@ -31,7 +31,7 @@ func run() -> void:
         if require(state().get("canWaitForText", false), "ordinary NPC Talk reaches text"):
             await key(KEY_F10)
             check((find("SystemLoad") as Button).disabled, "story text refuses Load")
-            check(not (find("ReasonLoad") as Label).text.is_empty(), "busy Load explains refusal")
+            check(not (find("SystemMenuNotice") as Label).text.is_empty(), "busy Load explains refusal")
             var paused := gameplay()
             sample("story-load-refused")
             await edge(KEY_ESCAPE, true)
@@ -169,7 +169,7 @@ func battle_load() -> void:
             if not story_checked:
                 await key(KEY_F10)
                 check((find("SystemLoad") as Button).disabled, "story dialogue refuses Load")
-                check(not (find("ReasonLoad") as Label).text.is_empty(), "busy Load explains refusal")
+                check(not (find("SystemMenuNotice") as Label).text.is_empty(), "busy Load explains refusal")
                 sample("story-load-refused")
                 await key(KEY_ESCAPE)
                 story_checked = true

@@ -164,7 +164,7 @@ func run() -> void:
             await frames(30)
             var before:=state()
             await key(KEY_F10)
-            var reason:=host.find_child("ReasonSave",true,false)
+            var reason:=host.find_child("SystemMenuNotice",true,false)
             check(reason!=null and "Cancel movement" in reason.text,"preview refusal explains cancel")
             check(state().revision==before.revision,"menu does not cancel preview")
             sample("nonzero-preview-refused")

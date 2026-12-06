@@ -476,10 +476,11 @@ func ui_projection() -> bool:
 func menu_save_sample(label: String) -> Dictionary:
     var s:=sample(label)
     var button: Button=host.find_child("SystemSave",true,false)
-    var reason: Label=host.find_child("ReasonSave",true,false)
+    var load_button: Button=host.find_child("SystemLoad",true,false)
+    var reason: Label=host.find_child("SystemMenuNotice",true,false)
     var persistence: Dictionary=JSON.parse_string(host.call("ReadPersistenceObservationJson"))
     var row: Dictionary=samples[-1]
-    row.saveEntry={"enabled":not button.disabled,"reason":reason.text,"strictAvailability":persistence.availability}
+    row.saveEntry={"enabled":not button.disabled,"loadEnabled":load_button != null and not load_button.disabled,"reason":reason.text if reason != null else "","strictAvailability":persistence.availability}
     return row.saveEntry
 
 func fresh_save_entry() -> bool:
@@ -500,7 +501,8 @@ func fresh_save_entry() -> bool:
     await act("cancel")
     if OS.get_environment("SF2_INSPECTION_SAVE_ENTRY")=="reproduce":
         return check(inspected.enabled,"Fresh inspection Menu must also offer existing host Save")
-    if not check(inspected.enabled and inspected.reason.is_empty(),"Fresh inspection Save offer is enabled with truthful eligibility"):return false
+    if not check(inspected.enabled and inspected.loadEnabled and not ("Save / Load" in inspected.reason) and not ("保存／读档" in inspected.reason),
+            "Fresh inspection Save offer is enabled with truthful eligibility"):return false
     # A second fresh ordinary entry verifies actual capture, not history bound by the comparison menu.
     root.remove_child(host);host.queue_free();await frames(2)
     host=load("res://Main.tscn").instantiate();root.add_child(host);await frames(4)

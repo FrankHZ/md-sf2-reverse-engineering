@@ -24,12 +24,13 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   contextual Back before a fresh base-level Menu press can enter. The pointer can cover eligible
   children directly. Party/preparation must close before host entry. Field motion uses the
   existing bounded menu-entry settlement.
-- **Regions & fields.** The 160×56 button uses 32-unit top and right insets inside the
-  [centered gameplay placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
+- **Regions & fields.** The minimum 180×72 button (growing horizontally when localized labels need
+  more width) uses 32-unit top and right insets inside the
+  [decoupled gameplay placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
   Its Control rect handles GUI input and excludes gameplay picking. The tooltip stays on the
   button and shows the installed binding, with the reason and recovery directions when pad entry
-  is unavailable. The Menu uses 1-unit vertical content margins in each button state so the
-  36-unit caption fits the 56-unit hit height. Cover retires field cues.
+  is unavailable. The Menu uses 8-unit vertical content margins in each button state so the
+  36-unit caption sits cleanly inside the 72-unit hit height. Cover retires field cues.
 - **Actions.** A complete pointer activation or admitted mapped press opens [System](#system-menu).
   A viewport or client-transform change expires the old press. Back during pending field
   settlement cancels that request. A child back-out consumes that input.
@@ -48,21 +49,28 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
 - **Callers / entry.** The persistent entry covers a live field or battle caller. Settings is
   selected on each new opening. Opening the pointer cover can retain a battle choice or story
   reader while denying commands whose underlying boundary is busy.
-- **Regions & fields.** Journey contains Save, Load and Settings. Session contains New Game and
-  Quit. Unavailable commands remain visible with their reasons. Long reasons and the pad
-  refusal use a bounded scroll region when they extend below the visible rows. The centered
-  panel reflows as labels wrap. The 36-unit title and 29-unit mapped footer stay outside the
-  scroll region.
-- **Actions.** Up/Down selects enabled rows. Left/Right and the wheel read long reasons. Confirm
-  or a completed pointer click invokes the enabled row inside the reading viewport.
+- **Regions & fields.** The centered panel widens to 960 logical units (matching Settings) and
+  fits its content vertically up to 920 logical units. The five actions sit cleanly at the top
+  (Save, Load and Settings separated by a subtle rule from New Game and Quit) without section
+  headings or interleaved reason paragraphs. Unavailable commands remain visibly disabled; when
+  one or more actions are unavailable or no controller Menu binding is free, a single deduplicated
+  36-unit notice block (`SystemMenuNotice`) explains why below the actions (sharing one line for
+  Save/Load and merging simultaneous Settings/New Game notices) and hides completely when all
+  actions are available and a controller Menu binding is free. Only genuinely long overflow activates the bounded scroll region. The
+  36-unit title and single-line centered 29-unit mapped footer stay outside the scroll region,
+  appending the scroll reading cue only when the scrollbar is visible.
+- **Actions.** Up/Down selects enabled rows. Left/Right and the wheel read long notices when the
+  scroll region overflows. Confirm or a completed pointer click invokes the enabled row inside the
+  reading viewport.
   [Save and Load](#access-by-caller) share the live save-offer gate. [Settings](#settings)
   requires an admitted Settings caller. New Game requires the live session to be waiting at
   input with Party closed. It opens [Session replacement](#session-replacement).
   [Quit](#quit) is available on the root. Cancel, right-click or Menu resumes the covered caller.
 - **States.** A covered command restores its originating row where its child specifies Back.
   Resume preserves pending phases and candidates and requires fresh input. Failed field entry
-  or save validation exposes the reason on both Save and Load. The offer is evaluated against
-  the current session. A paused picture or completed animation alone confers no eligibility.
+  or save validation exposes the deduplicated reason in `SystemMenuNotice` while disabling both
+  Save and Load. The offer is evaluated against the current session. A paused picture or completed
+  animation alone confers no eligibility.
 - **Status & evidence.** Implemented. **Confirmed** for bounded entry, refusal and return paths.
   See [native System Menu overflow](../verification/host.md#native-system-menu-overflow-2457),
   [host cases](../verification/host.md#finite-host-menu-cases) and

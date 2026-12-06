@@ -91,8 +91,8 @@ func sample(label: String) -> void:
     var row := {"label": label, "window": window(), "settings": settings(), "slots": slots(), "menu": selected_menu()}
     var s := state()
     if find("SystemMenuView") != null:
-        row.reasons = {}
-        for name_ in ["Save", "Settings", "NewGame"]: row.reasons[name_] = (find("Reason" + name_) as Label).text
+        var notice := find("SystemMenuNotice") as Label
+        row.notice = notice.text if notice != null else ""
     for k in ["sessionId", "revision", "map", "stage", "actor", "wait", "failure", "scene", "canWaitAtInput", "canWaitForText", "textId", "mainSeed", "thinkingSeed"]:
         if s.has(k): row[k] = s[k]
     row.controls = []
@@ -357,9 +357,11 @@ func story_flow() -> void:
     var initial := state()
     check(initial.get("wait") in ["FieldTextWait", "DialogueWait", "W1TextWait", "ChoiceWait"], "actual story reading boundary")
     await key(KEY_F10)
-    for name_ in ["Save", "Settings", "NewGame"]:
+    for name_ in ["Save", "Load", "Settings", "NewGame"]:
         check((find("System" + name_) as Button).disabled, "story prohibits " + name_)
-        check(not (find("Reason" + name_) as Label).text.is_empty(), "story explains " + name_)
+    var story_notice := find("SystemMenuNotice") as Label
+    check(story_notice != null and story_notice.is_visible_in_tree() and not story_notice.text.is_empty()
+        and ("\n" in story_notice.text), "story explains deduplicated Save/Load and Settings/NewGame refusals")
     var before := state(); await frames(20)
     check(state().revision == before.revision and state().wait == before.wait, "host freezes story reading")
     geometry("SystemMenuWindow"); sample("story-paused")
@@ -386,7 +388,7 @@ func run() -> void:
     if OS.get_environment("SF2_HOST_UI_STRESS") == "1":
         for path in ["res://localization/en.po", "res://localization/zh_CN.po"]:
             var catalog := load(path) as Translation
-            for key_ in ["system.settings-reason", "system.new-reason", "save.error.battle-selection", "host.setting-description-0", "host.help-text-1", "save.quit-dirty"]:
+            for key_ in ["system.settings-reason", "system.new-reason", "system.settings-new-reason", "save.error.battle-selection", "host.setting-description-0", "host.help-text-1", "save.quit-dirty"]:
                 catalog.add_message(key_, str(catalog.get_message(key_)).repeat(20))
             catalog.add_message("slot.record", str(catalog.get_message("slot.record")) + "\n" + "Long complete slot description · 完整的长存档说明。".repeat(30))
     host = load("res://Main.tscn").instantiate(); root.add_child(host); await frames()
@@ -696,7 +698,7 @@ func reading_settings(directory: String) -> void:
         and settings().get("focus") == initial.focus, "Supported client restores installed Settings focus")
     await reading_input("cancel")
     var save := find("SystemSave") as Button
-    var reason := find("ReasonSave") as Label
+    var reason := find("SystemMenuNotice") as Label
     check(save.disabled and reason.is_visible_in_tree() and reason.get_theme_font_size("font_size") == 36,
         "The controlled field's Save refusal remains readable body")
 
@@ -748,7 +750,7 @@ func system_preview_geometry(phase: String) -> bool:
     var client := DisplayServer.window_get_size(root.get_window_id())
     var viewport := panel.get_viewport_rect()
     var bar := reading.get_v_scroll_bar()
-    var fits := viewport.encloses(panel.get_global_rect()) and panel.size.y <= 920
+    var fits := viewport.encloses(panel.get_global_rect()) and is_equal_approx(panel.size.x, 960.0) and panel.size.y <= 920
     fits = fits and panel.get_global_rect().encloses(title.get_global_rect()) \
         and panel.get_global_rect().encloses(hint.get_global_rect()) \
         and title.is_visible_in_tree() and hint.is_visible_in_tree() \
@@ -783,34 +785,33 @@ func system_preview_controls(picture: Control, locale: String) -> void:
         if reading.scroll_vertical == 0: break
         await key(KEY_LEFT)
     check(reading.scroll_vertical == 0, locale + " Left returns to the first refusal")
-    for name_ in ["ReasonSave", "ReasonLoad"]:
-        var reason := find(name_) as Label
-        var before := reading.scroll_vertical
-        for attempt in 20:
-            if reason.get_global_rect().end.y <= clip.end.y or reading.scroll_vertical >= bar.max_value - bar.page: break
-            await system_preview_pointer(picture, clip.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
-        var bounds := reason.get_global_rect()
-        check(reason.is_visible_in_tree() and reason.get_line_count() >= 4 and reason.get_line_count() == reason.get_visible_line_count()
-            and reason.get_theme_font_size("font_size") == READING_NAV.BODY_SIZE and clip.grow(1).encloses(bounds),
-            locale + " reads every line of " + name_)
-        samples.append({"label":locale+"-"+name_,"lines":reason.get_line_count(),"bounds":rect(bounds),"scroll":reading.scroll_vertical})
-        if name_ == "ReasonLoad": check(reading.scroll_vertical > before, locale + " wheel reaches the lower refusal")
-    var quit_button := find("SystemQuit") as Button
-    var below := Rect2(Vector2(clip.position.x, clip.end.y), Vector2(clip.size.x, reading.get_viewport_rect().end.y - clip.end.y))
-    var clipped := quit_button.get_global_rect().intersection(below)
-    for attempt in 20:
-        if clipped.has_area() or reading.scroll_vertical >= bar.max_value - bar.page: break
+    var notice := find("SystemMenuNotice") as Label
+    var before := reading.scroll_vertical
+    for attempt in 30:
+        if notice.get_global_rect().end.y <= clip.end.y or reading.scroll_vertical >= bar.max_value - bar.page: break
         await system_preview_pointer(picture, clip.get_center(), MOUSE_BUTTON_WHEEL_DOWN)
-        clipped = quit_button.get_global_rect().intersection(below)
-    check(clipped.has_area(), locale + " finds an off-clip portion of the Quit button")
+    var bounds := notice.get_global_rect()
+    check(notice.is_visible_in_tree() and notice.get_line_count() >= 10 and notice.get_line_count() == notice.get_visible_line_count()
+        and notice.get_theme_font_size("font_size") == READING_NAV.BODY_SIZE and reading.scroll_vertical > before
+        and bounds.end.y <= clip.end.y + 1,
+        locale + " wheel scrolls through every line of deduplicated SystemMenuNotice")
+    samples.append({"label":locale+"-SystemMenuNotice","lines":notice.get_line_count(),"bounds":rect(bounds),"scroll":reading.scroll_vertical})
+    var settings_button := find("SystemSettings") as Button
+    var above := Rect2(Vector2(clip.position.x, 0.0), Vector2(clip.size.x, clip.position.y))
+    var clipped := settings_button.get_global_rect().intersection(above)
+    for attempt in 20:
+        if clipped.has_area() or reading.scroll_vertical <= 0: break
+        await system_preview_pointer(picture, clip.get_center(), MOUSE_BUTTON_WHEEL_UP)
+        clipped = settings_button.get_global_rect().intersection(above)
+    check(clipped.has_area(), locale + " finds an off-clip portion of the scrolled Settings button")
     if clipped.has_area():
         await system_preview_pointer(picture, clipped.get_center(), MOUSE_BUTTON_LEFT)
-        check(slots().is_empty() and selected_menu() == "Settings", locale + " clipped Quit does not pick")
+        check(find("SettingsView") == null and selected_menu() == "Settings", locale + " clipped Settings does not pick")
+    var quit_button := find("SystemQuit") as Button
     await key(KEY_UP)
     check(selected_menu() == "Quit" and clip.grow(1).encloses(quit_button.get_global_rect()),
         locale + " keyboard selection scrolls Quit into view")
     await key(KEY_DOWN)
-    var settings_button := find("SystemSettings") as Button
     check(selected_menu() == "Settings" and clip.grow(1).encloses(settings_button.get_global_rect()),
         locale + " keyboard selection scrolls Settings into view")
     await system_preview_pointer(picture, settings_button.get_global_rect().intersection(clip).get_center(), MOUSE_BUTTON_LEFT)
@@ -862,11 +863,11 @@ func relative_preview(demo: Node, picture: Control) -> void:
     check(find("SystemMenuView") != null, "F10 covers the returned field")
 
 func reading_system_preview() -> void:
-    # Extend the real authored field refusal with the locale's own copy.
+    # Extend the real authored field refusal with the locale's own copy so the deduplicated notice overflows 920px.
     for path in ["res://localization/en.po", "res://localization/zh_CN.po"]:
         var catalog := load(path) as Translation
         var copy := str(catalog.get_message("save.error.busy"))
-        catalog.add_message("save.error.busy", (copy + "\n").repeat(3).strip_edges())
+        catalog.add_message("save.error.busy", (copy + "\n").repeat(16).strip_edges())
     var demo: Node = load("res://probes/previews/DesignPreview.tscn").instantiate()
     var first := {"phase":"open-zh-first-draw","client":Vector2i(1600,900),"checked":false}
     var draw := func() -> void:

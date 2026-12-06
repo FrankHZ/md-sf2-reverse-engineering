@@ -436,6 +436,20 @@ func test_shop_preview() -> void:
                 check(preview_meta().sceneId == "system" and preview_meta().sample == "Default",
                     "FieldMenu -> System Menu synced toolbar state (%s / %s)" % [
                         str(preview_meta().sceneId), str(preview_meta().sample)])
+                var sm_host := demo.get_node("ProductionViewport/GameRoot")
+                var sm_window := sm_host.find_child("SystemMenuWindow", true, false) as Control
+                var sm_reading := sm_host.find_child("SystemMenuReading", true, false) as ScrollContainer
+                var sm_notice := sm_host.find_child("SystemMenuNotice", true, false) as Label
+                var sm_hint := sm_host.find_child("SystemMenuHint", true, false) as Label
+                check(sm_window != null and is_equal_approx(sm_window.size.x, 960.0) and sm_window.size.y < 760.0,
+                    "SystemMenuWindow uses 960px width and content-fitted height (got %s)" % str(sm_window.size if sm_window != null else Vector2.ZERO))
+                check(sm_reading != null and not sm_reading.get_v_scroll_bar().visible,
+                    "Normal System Menu fits without a scrollbar")
+                check(sm_hint != null and not ("\n" in sm_hint.text),
+                    "Normal System Menu footer stays a single line (%s)" % str(sm_hint.text if sm_hint != null else ""))
+                check(sm_notice != null and sm_notice.is_visible_in_tree() and sm_notice.get_line_count() <= 2,
+                    "Deduplicated preview Save/Load notice stays concise (%s)" % str(sm_notice.text if sm_notice != null else ""))
+                capture_still("system-menu-zh-1920x1080")
 
 
 func test_member_and_prepare_preview() -> void:
