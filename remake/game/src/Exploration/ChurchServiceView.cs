@@ -22,7 +22,7 @@ internal sealed partial class ChurchServiceView : Control
     private bool IsMenu => _wait?.Phase == ChurchPhase.Menu;
     private readonly List<Label> _rows = [];
     private readonly List<(string Label, ChurchCommand? Command)> _options = [];
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private GameSession _session = null!;
     private GameInput _input = null!;
     private Func<ChurchCommand, long, SessionResult> _submit = null!;
@@ -39,9 +39,9 @@ internal sealed partial class ChurchServiceView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Stop;
         var shade = new ColorRect { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
         shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade); AddChild(_panel);
-        _commandsList = new(_commands) { Name = "ServiceCommands", InvalidatePointer = _pointer.Cancel };
+        _commandsList = new(_commands) { Name = "ServiceCommands", InvalidatePointer = _interaction.Cancel };
         _panel.AddChild(_title); _panel.AddChild(_commandsList);
-        _panel.ItemRectChanged += _pointer.Cancel;
+        _panel.ItemRectChanged += _interaction.Cancel;
         _panel.AddChild(_note); _panel.AddChild(_hint);
         Hide();
     }
@@ -63,7 +63,7 @@ internal sealed partial class ChurchServiceView : Control
         if (_wait?.Token != wait.Token)
         {
             _revision = session.Current.Revision; _index = wait.Phase == ChurchPhase.Menu ? _serviceIndex : 0; _requiresRelease = true; _error = null;
-            _pointer.Suspend();
+            _interaction.Suspend();
         }
         if (_wait?.Token != wait.Token || _language != GameText.Language)
         {
@@ -148,7 +148,7 @@ internal sealed partial class ChurchServiceView : Control
             for (int i = 0; i < _rows.Count; i++)
             { _rows[i].Visible = !IsMenu && i < _options.Count; }
         }
-        _pointer.ReleaseIfNeutral(); if (!_input.GameplayHeld) _requiresRelease = false;
+        _interaction.ReleaseIfNeutral(); if (!_input.GameplayHeld) _requiresRelease = false;
         _commandsList.Visible = IsMenu;
         if (IsMenu)
         {
@@ -212,7 +212,7 @@ internal sealed partial class ChurchServiceView : Control
     }
     internal void Suspend()
     {
-        _requiresRelease = true; _pointer.Suspend();
+        _requiresRelease = true; _interaction.Suspend();
         foreach (var command in _commands) command.StopFocusEmphasis();
     }
     private void ConfigureAssets(IReadOnlyDictionary<string, ExplorationRaster>? rasters,
@@ -221,7 +221,7 @@ internal sealed partial class ChurchServiceView : Control
     private void Choose(ChurchCommand? command)
     {
         if (IsMenu) _serviceIndex = _index;
-        _requiresRelease = true; _pointer.Suspend();
+        _requiresRelease = true; _interaction.Suspend();
         if (command is null) { _error = GameText.Get("church.promotion"); Present(_session, _input, _submit); return; }
         _requiresRelease = true;
         var result = _submit(command, _revision);
@@ -230,7 +230,7 @@ internal sealed partial class ChurchServiceView : Control
     }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); _pointer.ResetHover(); if (_requiresRelease || _wait is null) return;
+        _interaction.ResetForAction(); if (_requiresRelease || _wait is null) return;
         if (action == GameAction.Cancel)
         {
             Choose(_wait.Phase == ChurchPhase.Members ? new CancelPromotion(_wait.Token) :
@@ -238,36 +238,29 @@ internal sealed partial class ChurchServiceView : Control
                 _wait.Phase == ChurchPhase.Result ? new ContinueChurch(_wait.Token) : _wait.Offer is { } offer
                 ? new AnswerChurch(_wait.Token, offer, false) : new LeaveChurch(_wait.Token)); return;
         }
-        if (action is GameAction.Up or GameAction.Down) Focus((_index + (action == GameAction.Up ? -1 : 1) + _options.Count) % _options.Count);
+        if (action is GameAction.Up or GameAction.Down) Focus(MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1));
         else if (action == GameAction.Confirm) Choose(_options[_index].Command);
         Present(_session, _input, _submit);
     }
     internal void HandlePointer(InputEvent input)
     {
-        if (_wait is null) return;
-        Vector2 position = ((InputEventMouse)input).Position;
-        int hit = IsMenu ? _commandsList.Hit(position).Index :
+        if (_wait is null || input is not InputEventMouse mouse) return;
+        Vector2 position = mouse.Position;
+        var commandHit = IsMenu ? _commandsList.Hit(position) : (-1, default);
+        int hit = IsMenu ? commandHit.Index :
             _rows.FindIndex(row => row.Visible && row.GetGlobalRect().HasPoint(position));
-        if (input is InputEventMouseMotion motion)
-        {
-            if (_pointer.Moved(motion) && hit >= 0 && !_requiresRelease) { Focus(hit); Present(_session, _input, _submit); }
-            return;
-        }
-        if (input is not InputEventMouseButton button) return;
-        if (_wait.Phase == ChurchPhase.Members && button.Pressed && button.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
-        {
-            Handle(button.ButtonIndex == MouseButton.WheelDown ? GameAction.Down : GameAction.Up); return;
-        }
-        bool back = button.ButtonIndex == MouseButton.Right;
-        string? id = back ? "back" : hit < 0 ? null : hit.ToString();
-        Rect2 rect = back ? GetGlobalRect() :
-            hit < 0 ? default : IsMenu ? _commandsList.Hit(position).Rect : _rows[hit].GetGlobalRect();
-        string? clicked = _pointer.Read(button, id, rect, (_wait.Token, _revision, IsMenu));
-        if (!_requiresRelease && clicked is not null)
-        {
-            if (clicked == "back") Handle(GameAction.Cancel);
-            else { Focus(int.Parse(clicked)); Choose(_options[_index].Command); }
-        }
+        Rect2 rowRect = hit < 0 ? default : IsMenu ? commandHit.Rect : _rows[hit].GetGlobalRect();
+        _interaction.HandleListPointer(
+            input,
+            hit,
+            rowRect,
+            GetGlobalRect(),
+            (_wait.Token, _revision, IsMenu),
+            _requiresRelease,
+            onHover: index => { if (index != _index) { Focus(index); Present(_session, _input, _submit); } },
+            onActivate: index => { Focus(index); Choose(_options[_index].Command); },
+            onBack: () => Handle(GameAction.Cancel),
+            onWheel: (_, step) => { if (_wait.Phase == ChurchPhase.Members) Handle(step > 0 ? GameAction.Down : GameAction.Up); });
     }
     private void Focus(int index)
     {

@@ -16,7 +16,7 @@ internal sealed partial class FieldMenuView : Control
     internal required Control Entry { get; init; }
     internal required Label EntryBinding { get; init; }
     internal required Label EntryTitle { get; init; }
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private GameInput _input = null!;
     private Action<int> _choose = null!;
     private Action _close = null!, _begin = null!;
@@ -33,9 +33,9 @@ internal sealed partial class FieldMenuView : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
         _shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_shade); AddChild(_menu);
-        Resized += _pointer.Cancel;
-        Entry.ItemRectChanged += _pointer.Cancel;
-        _menu.InvalidatePointer = _pointer.Cancel; HideMenu(); Entry.Hide();
+        Resized += _interaction.Cancel;
+        Entry.ItemRectChanged += _interaction.Cancel;
+        _menu.InvalidatePointer = _interaction.Cancel; HideMenu(); Entry.Hide();
     }
     internal void Begin() { _generation++; _menu.Show(); _shade.Show(); Entry.Hide(); Suspend(); }
     internal void HideMenu() { _generation++; _menu.Hide(); _shade.Hide(); Suspend(); }
@@ -52,7 +52,7 @@ internal sealed partial class FieldMenuView : Control
         Entry.Visible = entry && !Open && AssetError is null;
         EntryBinding.Text = input.GameplayCancelHint() + " ·";
         EntryTitle.Text = GameText.Get("field-menu.title");
-        _pointer.ReleaseIfNeutral(); if (!input.GameplayHeld) _requiresRelease = false;
+        _interaction.ReleaseIfNeutral(); if (!input.GameplayHeld) _requiresRelease = false;
         for (int i = 0; i < 4; i++) _available[i] = i == 3 ? search : i == 0 ? party : preparation;
         if (!Open) return;
         string key = new[] { "member", "magic", "item", "search" }[_index];
@@ -61,33 +61,43 @@ internal sealed partial class FieldMenuView : Control
         if (_menu.ReadingOverflow) hint += "\n" + GameText.Get("host.menu-reading", input.CompactHint(GameAction.Left), input.CompactHint(GameAction.Right));
         _menu.Present(input, _index, GameText.Get("field-menu.title"), reason, hint, _available);
     }
-    internal void Suspend() { _requiresRelease = true; _pointer.Suspend(); _menu.Suspend(); }
+    internal void Suspend() { _requiresRelease = true; _interaction.Suspend(); _menu.Suspend(); }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); _pointer.ResetHover(); if (_requiresRelease || !Open) return;
+        _interaction.ResetForAction(); if (_requiresRelease || !Open) return;
         if (action == GameAction.Cancel) { _close(); return; }
         if (action is GameAction.Left or GameAction.Right) { _menu.Wheel(action == GameAction.Left ? -192 : 192); return; }
-        if (action is GameAction.Up or GameAction.Down) _index = (_index + (action == GameAction.Up ? -1 : 1) + 4) % 4;
+        if (action is GameAction.Up or GameAction.Down) _index = MenuInteraction.StepIndex(_index, 4, action == GameAction.Up ? -1 : 1);
         else if (action == GameAction.Confirm)
         { if (_available[_index]) { Suspend(); _choose(_index); } }
     }
     internal void HandlePointer(InputEvent input)
     {
         if (input is not InputEventMouse mouse) return;
-        int hit = Open ? _menu.Hit(mouse.Position) : -1;
-        bool entry = Entry.IsVisibleInTree() && Entry.GetGlobalRect().HasPoint(mouse.Position);
-        if (input is InputEventMouseMotion motion)
-        { if (_pointer.Moved(motion) && !_requiresRelease && hit >= 0) _index = hit; return; }
-        if (input is not InputEventMouseButton button) return;
-        if (Open && button.Pressed && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
-        { _menu.Wheel(button.ButtonIndex == MouseButton.WheelUp ? -112 : 112); return; }
-        bool right = Open && button.ButtonIndex == MouseButton.Right;
-        string? id = right ? "back" : entry ? "entry" : hit >= 0 ? hit.ToString() : null;
-        Rect2 rect = right ? GetGlobalRect() : entry ? Entry.GetGlobalRect() : hit >= 0 ? _menu.RowRect(hit) : default;
-        string? clicked = _pointer.Read(button, id, rect, (_generation, Open, Entry.Visible));
-        if (_requiresRelease || clicked is null) return;
-        if (clicked == "entry") _begin(); else if (clicked == "back") _close();
-        else { _index = int.Parse(clicked); if (_available[_index]) { Suspend(); _choose(_index); } }
+        if (!Open)
+        {
+            if (input is InputEventMouseMotion motion) { _interaction.Pointer.Moved(motion); return; }
+            if (input is not InputEventMouseButton entryButton) return;
+            bool entry = Entry.IsVisibleInTree() && Entry.GetGlobalRect().HasPoint(mouse.Position);
+            string? id = entry && entryButton.ButtonIndex == MouseButton.Left ? "entry" : null;
+            string? clicked = _interaction.Pointer.Read(entryButton, id, id is not null ? Entry.GetGlobalRect() : default,
+                (_generation, Open, Entry.Visible));
+            if (!_requiresRelease && clicked == "entry")
+                _begin();
+            return;
+        }
+        int hit = _menu.Hit(mouse.Position);
+        _interaction.HandleListPointer(
+            input,
+            hit,
+            hit >= 0 ? _menu.RowRect(hit) : default,
+            GetGlobalRect(),
+            (_generation, Open, Entry.Visible),
+            _requiresRelease,
+            onHover: index => _index = index,
+            onActivate: index => { _index = index; if (_available[_index]) { Suspend(); _choose(_index); } },
+            onBack: _close,
+            onWheel: (_, step) => _menu.Wheel(step));
     }
     internal object Observe() => new { visible = Open && IsVisibleInTree(), index = _index, requiresRelease = _requiresRelease,
         readingOverflow = _menu.ReadingOverflow,

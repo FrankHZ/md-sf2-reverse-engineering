@@ -15,7 +15,7 @@ internal sealed partial class CaravanServiceView : Control
     private readonly FieldChoicePanel _page = new();
     private readonly FieldPackPanel _pack = new();
     private readonly IdentityIcons _icons = new();
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private readonly Dictionary<CaravanPhase, int> _focus = [];
     private readonly List<(string Text, CaravanCommand Command, PartyMemberDetails? Member, bool Available)> _options = [];
     private GameSession _session = null!;
@@ -39,7 +39,7 @@ internal sealed partial class CaravanServiceView : Control
         AddChild(shade);
         AddChild(_page);
         AddChild(_pack);
-        _page.InvalidatePointer = _pack.InvalidatePointer = _pointer.Cancel;
+        _page.InvalidatePointer = _pack.InvalidatePointer = _interaction.Cancel;
         Hide();
     }
 
@@ -70,7 +70,7 @@ internal sealed partial class CaravanServiceView : Control
             _index = _focus.GetValueOrDefault(wait.Phase);
             _release = true;
             _error = null;
-            _pointer.Suspend();
+            _interaction.Suspend();
         }
         if (changed || _language != GameText.Language)
         {
@@ -79,7 +79,7 @@ internal sealed partial class CaravanServiceView : Control
             Build(wait);
         }
 
-        _pointer.ReleaseIfNeutral();
+        _interaction.ReleaseIfNeutral();
         if (!input.GameplayHeld)
         {
             _release = false;
@@ -155,7 +155,7 @@ internal sealed partial class CaravanServiceView : Control
     internal void Suspend()
     {
         _release = true;
-        _pointer.Suspend();
+        _interaction.Suspend();
     }
 
     private CaravanCommand Back() => _wait!.Phase is CaravanPhase.Result or CaravanPhase.DepotResult or CaravanPhase.DepotLook or CaravanPhase.ItemResult ? new ContinueCaravan(_wait.Token) : new BackCaravan(_wait.Token);
@@ -164,7 +164,7 @@ internal sealed partial class CaravanServiceView : Control
     {
         _focus[_wait!.Phase] = _index;
         _release = true;
-        _pointer.Suspend();
+        _interaction.Suspend();
         var result = _submit(command, _revision);
         Present(_session, _input, _submit);
         if (result.Failure is not null)
@@ -183,8 +183,7 @@ internal sealed partial class CaravanServiceView : Control
 
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel();
-        _pointer.ResetHover();
+        _interaction.ResetForAction();
         if (_release || _wait is null)
         {
             return;
@@ -203,7 +202,7 @@ internal sealed partial class CaravanServiceView : Control
         }
         else if (_options.Count > 0 && action is GameAction.Up or GameAction.Down)
         {
-            _index = (_index + (action == GameAction.Up ? -1 : 1) + _options.Count) % _options.Count;
+            _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1);
         }
         else if (_options.Count > 0 && action == GameAction.Confirm)
         {
@@ -214,53 +213,23 @@ internal sealed partial class CaravanServiceView : Control
 
     internal void HandlePointer(InputEvent input)
     {
-        if (_wait is null || input is not InputEventMouse mouse)
-        {
-            return;
-        }
+        if (_wait is null || input is not InputEventMouse mouse) return;
         int hit = _page.Hit(mouse.Position);
-        if (input is InputEventMouseMotion motion)
-        {
-            if (_pointer.Moved(motion) && !_release && hit >= 0)
+        _interaction.HandleListPointer(
+            input,
+            hit,
+            hit >= 0 ? _page.RowRect(hit) : default,
+            GetGlobalRect(),
+            _wait.Token,
+            _release,
+            onHover: index => { if (index != _index) { _index = index; Present(_session, _input, _submit); } },
+            onActivate: index => { _index = index; Choose(_options[_index].Command); },
+            onBack: () => Choose(Back()),
+            onWheel: (pos, step) =>
             {
-                _index = hit;
-                Present(_session, _input, _submit);
-            }
-            return;
-        }
-        if (input is not InputEventMouseButton button)
-        {
-            return;
-        }
-        if (button.Pressed && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
-        {
-            int step = button.ButtonIndex == MouseButton.WheelUp ? -112 : 112;
-            if (_pack.Visible && _pack.GetGlobalRect().HasPoint(mouse.Position))
-            {
-                _pack.Wheel(step);
-            }
-            else
-            {
-                _page.Wheel(step);
-            }
-            return;
-        }
-        bool back = button.ButtonIndex == MouseButton.Right;
-        Rect2 rect = back ? GetGlobalRect() : hit < 0 ? default : _page.RowRect(hit);
-        string? clicked = _pointer.Read(button, back ? "back" : hit < 0 ? null : hit.ToString(), rect, _wait.Token);
-        if (_release || clicked is null)
-        {
-            return;
-        }
-        if (clicked == "back")
-        {
-            Choose(Back());
-        }
-        else
-        {
-            _index = int.Parse(clicked);
-            Choose(_options[_index].Command);
-        }
+                if (_pack.Visible && _pack.GetGlobalRect().HasPoint(pos)) _pack.Wheel(step);
+                else _page.Wheel(step);
+            });
     }
 
     protected override void Dispose(bool disposing)

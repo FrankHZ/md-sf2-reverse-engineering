@@ -24,7 +24,7 @@ internal sealed partial class MemberPageView : Control
     private readonly TextureRect _portrait = new() { Name = "MemberPortrait", ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest, MouseFilter = MouseFilterEnum.Ignore };
     private readonly MemberRosterView _roster;
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private readonly Label _prepare = Text("Prepare");
     internal Action? Primary { get; set; }
     internal Action? Refresh { get; set; }
@@ -94,7 +94,7 @@ internal sealed partial class MemberPageView : Control
         page.OffsetRight = -page.OffsetLeft;
         _selector.CustomMinimumSize = new(RosterWidth + 112, 52);
         Details.SetMemberSlotHeight(80);
-        _pointer.Suspend();
+        _interaction.Suspend();
         Resized += SuspendPointer;
     }
 
@@ -186,7 +186,7 @@ internal sealed partial class MemberPageView : Control
     }
 
     private MemberPageButton ButtonFor(ScrollContainer? clip, Action activate) =>
-        new(_pointer, clip, () => (Actor, Details.FocusPane, _roster.ScrollVertical, clip?.ScrollVertical), () =>
+        new(_interaction.Pointer, clip, () => (Actor, Details.FocusPane, _roster.ScrollVertical, clip?.ScrollVertical), () =>
         {
             if (_requiresRelease || !IsVisibleInTree() || !CanProcess() || !GetWindow().HasFocus()) return;
             activate();
@@ -216,7 +216,7 @@ internal sealed partial class MemberPageView : Control
 
     private void SuspendPointer()
     {
-        _pointer.Suspend();
+        _interaction.Suspend();
         _roster.ClearHover();
     }
 
@@ -230,7 +230,7 @@ internal sealed partial class MemberPageView : Control
 
     internal void PresentRoster(MemberRosterEntry[] entries, string title, GameInput input)
     {
-        _pointer.ReleaseIfNeutral();
+        _interaction.ReleaseIfNeutral();
         if (!input.GameplayHeld) _requiresRelease = false;
         var previous = _roster.Actor;
         Count = entries.Length;
@@ -273,7 +273,7 @@ internal sealed partial class MemberPageView : Control
     private void Select(int index)
     {
         if (Count == 0 || Index == index) return;
-        _pointer.Cancel();
+        _interaction.Cancel();
         _roster.Select(index);
         Details.ResetReading(keepItemSlot: Details.FocusPane == 2);
     }
@@ -299,7 +299,7 @@ internal sealed partial class MemberPageView : Control
 
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel();
+        _interaction.Cancel();
         _roster.ClearHover();
         if (_requiresRelease) return;
         switch (action)
@@ -321,24 +321,13 @@ internal sealed partial class MemberPageView : Control
     internal bool RoutePointer(InputEvent input)
     {
         if (_requiresRelease || !GetWindow().HasFocus() || !CanProcess()) { SuspendPointer(); return true; }
-        if (input is InputEventMouseMotion motion)
-        {
-            _pointer.Moved(motion);
-            if (motion.ButtonMask == 0) _roster.UpdateHover(motion.Position);
-            else _roster.ClearHover();
-        }
-        if (input is not InputEventMouseButton button) return false;
-        if (button.Pressed && button.ButtonMask.HasFlag(MouseButtonMask.Left | MouseButtonMask.Right)) SuspendPointer();
-        if (button.ButtonIndex == MouseButton.Right)
-        {
-            var bounds = GetGlobalRect();
-            if (_pointer.Read(button, bounds.HasPoint(button.Position) ? "back" : null, bounds, this) is not null)
-                RequestAction?.Invoke(GameAction.Cancel);
-            return true;
-        }
-        if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown) _roster.ClearHover();
-        if (button.ButtonIndex != MouseButton.Left) _pointer.Cancel();
-        return false;
+        return _interaction.RouteBrowsePointer(
+            input,
+            GetGlobalRect(),
+            this,
+            _roster.UpdateHover,
+            _roster.ClearHover,
+            () => RequestAction?.Invoke(GameAction.Cancel));
     }
 
     internal object Observe(bool visible, object? preparation = null, object? projection = null, SessionFailure? failure = null) => new { visible, index = Index, count = Count, requiresRelease = _requiresRelease,

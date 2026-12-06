@@ -24,7 +24,7 @@ public sealed partial class SessionEntryView : Control
     private Label _hint = null!;
     private ScrollContainer _actionScroll = null!;
     private readonly List<Button> _buttons = [];
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private GameInput? _input;
     private int _page = -1, _selection;
     private int _continueText;
@@ -65,7 +65,7 @@ public sealed partial class SessionEntryView : Control
         AddChild(_hint);
         string[] names = Replacement ? ["NewGame", "Settings"] : ["NewGame", "Continue", "Quit", "Settings"];
         string[] keys = Replacement ? ["entry.new", "ui.settings.entry"] : ["entry.new", "entry.continue", "entry.quit", "ui.settings.entry"];
-        _pointer.Suspend();
+        _interaction.Suspend();
         for (int index = 0; index < names.Length; index++)
         {
             int selected = index;
@@ -127,7 +127,7 @@ public sealed partial class SessionEntryView : Control
     internal void Setup(bool active)
     {
         _continueText = 0;
-        _pointer.Suspend();
+        _interaction.Suspend();
         _activated = active; _setup = active;
         foreach (var button in _buttons) button.Visible = !active;
         _dialogue.Visible = !active; _hint.Visible = !active;
@@ -136,7 +136,7 @@ public sealed partial class SessionEntryView : Control
     internal void ShowContinueFarewell(string leader, Action acknowledged)
     {
         _activated = _setup = false;
-        _pointer.Suspend();
+        _interaction.Suspend();
         _farewellAcknowledged = acknowledged;
         _continueText = 226;
         EntryMessage(_continueText, leader);
@@ -149,7 +149,7 @@ public sealed partial class SessionEntryView : Control
     }
     public override void _Process(double delta)
     {
-        _pointer.ReleaseIfNeutral();
+        _interaction.ReleaseIfNeutral();
         if (_input?.GameplayHeld == false) _latched = false;
         if (!IsVisibleInTree()) return;
         if (_continueDefault is { IsCompleted: true } check)
@@ -166,35 +166,23 @@ public sealed partial class SessionEntryView : Control
         _backdrop.Speaking = !Revealed;
         RefreshHint();
     }
-    internal void SuspendPointer() => _pointer.Suspend();
+    internal void SuspendPointer() => _interaction.Suspend();
     private void Hover(Vector2 position)
     {
-        var clip = _actionScroll.GetGlobalRect();
-        for (int i = 0; i < _buttons.Count; i++)
-        {
-            var button = _buttons[i];
-            if (!button.IsVisibleInTree() || button.Disabled) continue;
-            if (clip.Intersection(button.GetGlobalRect()).HasPoint(position)) { if (i != _selection) Select(i); return; }
-        }
+        int hit = MenuInteraction.HitButton(_buttons, position, _ => _actionScroll, button => !button.Disabled);
+        if (hit >= 0 && hit != _selection) Select(hit);
     }
-    internal bool HandlePointerCancel(InputEvent input)
-    {
-        if (input is InputEventMouseMotion { Device: >= 0 } motion)
-        {
-            if (!GetWindow().HasFocus()) { _pointer.Suspend(); return false; }
-            if (_pointer.Moved(motion) && _page == -2 && _input?.KeyboardMouseHints == true && motion.ButtonMask == 0)
-                Hover(motion.Position);
-            return false;
-        }
-        if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Right } button) return false;
-        if (!GetWindow().HasFocus()) { _pointer.Suspend(); return true; }
-        if (_pointer.Read(button, "back", GetGlobalRect(), (_page, _setup, _activated)) is not null)
-            Handle(GameAction.Cancel);
-        return true;
-    }
+    internal bool HandlePointerCancel(InputEvent input) => _interaction.RouteButtonOverlay(
+        input,
+        focused: GetWindow().HasFocus(),
+        canHover: _page == -2 && _input?.KeyboardMouseHints == true,
+        backBounds: GetGlobalRect(),
+        boundary: (_page, _setup, _activated),
+        onHover: Hover,
+        onBack: () => Handle(GameAction.Cancel));
     internal bool Handle(GameAction action, bool direct = false)
     {
-        _pointer.ResetHover();
+        _interaction.ResetForAction();
         if (direct && _input?.GameplayHeld == false) _latched = false;
         if (_latched || _activated) return false;
         if (_page == -1)
@@ -211,8 +199,8 @@ public sealed partial class SessionEntryView : Control
             else return false;
         }
         else if (CheckingSaves && action != GameAction.Cancel) return false;
-        else if (action == GameAction.Up) Select((_selection + _buttons.Count - 1) % _buttons.Count);
-        else if (action == GameAction.Down) Select((_selection + 1) % _buttons.Count);
+        else if (action is GameAction.Up or GameAction.Down)
+            Select(MenuInteraction.StepIndex(_selection, _buttons.Count, action == GameAction.Up ? -1 : 1));
         else if (action == GameAction.Cancel)
         {
             if (!Replacement && (_failed || _assetError is not null)) return false;
@@ -246,7 +234,7 @@ public sealed partial class SessionEntryView : Control
     }
     private void ShowMenu(bool startMusic = true)
     {
-        _pointer.Suspend();
+        _interaction.Suspend();
         _failure = null; _canRetry = false;
         _continueText = 0;
         _page = -2; _start.Hide(); _backdrop.Witch = true; _backdrop.Arrival = false;
@@ -325,7 +313,7 @@ public sealed partial class SessionEntryView : Control
         else if (index == 1)
         {
             if (!HasContinueDialogue) Continue?.Invoke();
-            else { _continueText = 225; _pointer.Suspend(); EntryMessage(_continueText); }
+            else { _continueText = 225; _interaction.Suspend(); EntryMessage(_continueText); }
         }
         else Quit?.Invoke();
         return true;

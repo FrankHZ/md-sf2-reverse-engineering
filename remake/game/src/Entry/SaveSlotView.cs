@@ -19,7 +19,7 @@ internal sealed partial class SaveSlotView : Control
     private ScrollContainer? _reading;
     private readonly List<Button> _buttons = [];
     private readonly List<Action> _actions = [];
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private int _selected;
     private bool _loading;
     private Action? _loadingBack;
@@ -64,7 +64,7 @@ internal sealed partial class SaveSlotView : Control
         _coverage = new Label { Name = "SlotCoverage", HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _column.AddChild(_coverage);
-        _pointer.Suspend();
+        _interaction.Suspend();
         Resized += ArrangeWindow; ArrangeWindow();
     }
 
@@ -96,7 +96,7 @@ internal sealed partial class SaveSlotView : Control
 
     internal void ShowChoices(string state, string message, params (string Label, Action Action)[] choices)
     {
-        _pointer.Suspend();
+        _interaction.Suspend();
         _loading = false; _loadingBack = null; State = state; _message.Text = message;
         _detail.Hide(); _detail.Text = "";
         _coverage.Text = string.Join("\n", new[] { GameText.Fallback("slot.", includeKey: true), GameText.Fallback("save.", includeKey: true),
@@ -128,7 +128,7 @@ internal sealed partial class SaveSlotView : Control
 
     internal bool Handle(GameAction action)
     {
-        _pointer.ResetHover();
+        _interaction.ResetForAction();
         if (_loading)
         {
             if (action != GameAction.Cancel || _loadingBack is null) return false;
@@ -138,41 +138,33 @@ internal sealed partial class SaveSlotView : Control
         if (_buttons.Count == 0) return false;
         if (action is GameAction.Left or GameAction.Right && _reading is not null)
             _reading.ScrollVertical += action == GameAction.Left ? -112 : 112;
-        else if (action == GameAction.Up) Select((_selected + _buttons.Count - 1) % _buttons.Count);
-        else if (action == GameAction.Down) Select((_selected + 1) % _buttons.Count);
+        else if (action is GameAction.Up or GameAction.Down)
+            Select(MenuInteraction.StepIndex(_selected, _buttons.Count, action == GameAction.Up ? -1 : 1));
         else if (action == GameAction.Confirm && _actions.Count > 0) _actions[_selected]();
         else return false;
         return true;
     }
-    internal void SuspendPointer() => _pointer.Suspend();
+    internal void SuspendPointer() => _interaction.Suspend();
+    public override void _Process(double delta)
+    {
+        if (!IsVisibleInTree() || !GetWindow().HasFocus()) { _interaction.Suspend(); return; }
+        _interaction.ReleaseIfNeutral();
+    }
     private void Hover(Vector2 position)
     {
-        for (int i = 0; i < _buttons.Count; i++)
-        {
-            var button = _buttons[i];
-            if (!button.IsVisibleInTree() || button.Disabled) continue;
-            var bounds = button.GetGlobalRect();
-            if (_reading is not null && _reading.IsAncestorOf(button))
-                bounds = bounds.Intersection(_reading.GetGlobalRect());
-            if (bounds.HasPoint(position)) { if (i != _selected) Select(i); return; }
-        }
+        int hit = MenuInteraction.HitButton(_buttons, position,
+            button => _reading is not null && _reading.IsAncestorOf(button) ? _reading : null,
+            button => !button.Disabled);
+        if (hit >= 0 && hit != _selected) Select(hit);
     }
-    internal bool HandlePointerCancel(InputEvent input)
-    {
-        if (input is InputEventMouseMotion { Device: >= 0 } motion)
-        {
-            if (!GetWindow().HasFocus()) { _pointer.Suspend(); return false; }
-            if (_pointer.Moved(motion) && Input?.KeyboardMouseHints == true && motion.ButtonMask == 0)
-                Hover(motion.Position);
-            return false;
-        }
-        if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Right } button)
-        { _pointer.ReleaseIfNeutral(); return false; }
-        if (!GetWindow().HasFocus()) { _pointer.Suspend(); return true; }
-        if (_pointer.Read(button, "back", GetGlobalRect(), (State, _loading)) is not null)
-            Handle(GameAction.Cancel);
-        return true;
-    }
+    internal bool HandlePointerCancel(InputEvent input) => _interaction.RouteButtonOverlay(
+        input,
+        focused: GetWindow().HasFocus(),
+        canHover: Input?.KeyboardMouseHints == true,
+        backBounds: GetGlobalRect(),
+        boundary: (State, _loading),
+        onHover: Hover,
+        onBack: () => Handle(GameAction.Cancel));
     internal void Select(int index)
     {
         _selected = index;

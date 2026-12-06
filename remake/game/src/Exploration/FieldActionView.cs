@@ -27,7 +27,7 @@ internal sealed partial class FieldActionView : Control
     private string? _givingItem;
     private object? _itemIconSource, _prepareIconSource;
     private readonly List<(Func<string> Label, Action Choose, bool Available)> _options = [];
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private GameSession _session = null!;
     private GameInput _input = null!;
     private Func<FieldCommand, long, SessionResult> _submit = null!;
@@ -53,7 +53,7 @@ internal sealed partial class FieldActionView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Stop;
         _shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_shade); AddChild(_page); AddChild(_pack);
         AddChild(_operations); AddChild(_prepare);
-        _pack.InvalidatePointer = _page.InvalidatePointer = _operations.InvalidatePointer = _prepare.InvalidatePointer = _pointer.Cancel;
+        _pack.InvalidatePointer = _page.InvalidatePointer = _operations.InvalidatePointer = _prepare.InvalidatePointer = _interaction.Cancel;
         Hide();
     }
 
@@ -295,7 +295,7 @@ internal sealed partial class FieldActionView : Control
     internal void Present()
     {
         if (!Open) return;
-        _pointer.ReleaseIfNeutral(); if (!_input.GameplayHeld) _requiresRelease = false;
+        _interaction.ReleaseIfNeutral(); if (!_input.GameplayHeld) _requiresRelease = false;
         var commands = CommandMenu;
         _operations.Visible = commands == _operations;
         _prepare.Visible = commands == _prepare;
@@ -338,10 +338,10 @@ internal sealed partial class FieldActionView : Control
         _pack.Visible = member is not null && _stage != "result";
         if (_pack.Visible) _pack.Present(member!, PartyStatusView.MemberName(member!, _session), _iconOwner, commands?.Position ?? _page.Position);
     }
-    internal void Suspend() { _requiresRelease = true; _pointer.Suspend(); _operations.Suspend(); _prepare.Suspend(); }
+    internal void Suspend() { _requiresRelease = true; _interaction.Suspend(); _operations.Suspend(); _prepare.Suspend(); }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); _pointer.ResetHover(); if (_requiresRelease) return;
+        _interaction.ResetForAction(); if (_requiresRelease) return;
         if (action is GameAction.Cancel or GameAction.Equipment) { Back(); return; }
         if (action is GameAction.Left or GameAction.Right)
         {
@@ -350,7 +350,7 @@ internal sealed partial class FieldActionView : Control
             else _page.Read(step);
             return;
         }
-        if (action is GameAction.Up or GameAction.Down) _index = (_index + (action == GameAction.Up ? -1 : 1) + _options.Count) % _options.Count;
+        if (action is GameAction.Up or GameAction.Down) _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1);
         else if (action == GameAction.Confirm) _options[_index].Choose();
         Present();
     }
@@ -360,24 +360,22 @@ internal sealed partial class FieldActionView : Control
         if (input is not InputEventMouse mouse) return;
         var commands = CommandMenu;
         int hit = commands?.Hit(mouse.Position) ?? _page.Hit(mouse.Position);
-        if (input is InputEventMouseMotion motion)
-        { if (_pointer.Moved(motion) && hit >= 0 && !_requiresRelease) { _index = hit; Present(); } return; }
-        if (input is not InputEventMouseButton button) return;
-        if (button.Pressed && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
-        {
-            _pointer.Cancel();
-            int step = button.ButtonIndex == MouseButton.WheelUp ? -112 : 112;
-            if (_pack.Visible && _pack.GetGlobalRect().HasPoint(mouse.Position)) _pack.Wheel(step);
-            else if (commands is null) _page.Wheel(mouse.Position, step);
-            else if (commands.GetGlobalRect().HasPoint(mouse.Position)) commands.Wheel(step);
-            return;
-        }
-        bool back = button.ButtonIndex == MouseButton.Right;
-        string? clicked = _pointer.Read(button, back ? "back" : hit < 0 ? null : hit.ToString(),
-            back ? GetGlobalRect() : hit < 0 ? default : commands?.RowRect(hit) ?? _page.RowRect(hit), _generation);
-        if (!_requiresRelease && clicked is not null)
-        { if (clicked == "back") Back(); else { _index = int.Parse(clicked); _options[_index].Choose(); } }
-        Present();
+        _interaction.HandleListPointer(
+            input,
+            hit,
+            hit >= 0 ? commands?.RowRect(hit) ?? _page.RowRect(hit) : default,
+            GetGlobalRect(),
+            _generation,
+            _requiresRelease,
+            onHover: index => { if (index != _index) { _index = index; Present(); } },
+            onActivate: index => { _index = index; _options[_index].Choose(); Present(); },
+            onBack: () => { Back(); Present(); },
+            onWheel: (pos, step) =>
+            {
+                if (_pack.Visible && _pack.GetGlobalRect().HasPoint(pos)) _pack.Wheel(step);
+                else if (commands is null) _page.Wheel(pos, step);
+                else if (commands.GetGlobalRect().HasPoint(pos)) commands.Wheel(step);
+            });
     }
     internal object Observe() => new { visible = IsVisibleInTree(), stage = _stage, index = _index, title = _titleText(),
         revision = _choices?.Revision, requiresRelease = _requiresRelease, failure = _assetFailure,
