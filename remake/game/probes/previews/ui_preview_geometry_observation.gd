@@ -511,6 +511,29 @@ func test_member_and_prepare_preview() -> void:
             if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
                 capture_still("member-%s-%s" % [lang, preset.id])
 
+    # #2786: Member roster stays click-to-select while highlighting the hovered portrait/row.
+    var mstate: Dictionary = state().partyStatus
+    if mstate.rows.size() > 1:
+        var row0_pt := dict_rect(mstate.rows[0].rect).get_center()
+        var row1_pt := dict_rect(mstate.rows[1].rect).get_center()
+        await move_preview_point(row1_pt, Vector2(1, 0))
+        var hovered_state: Dictionary = state().partyStatus
+        var row1_node := view.find_child("Member1", true, false) as Control
+        var hover_surf := row1_node.find_child("HoverSurface", true, false) as Control if row1_node != null else null
+        var portrait_hov := row1_node.find_child("PortraitHover", true, false) as Control if row1_node != null else null
+        check(int(hovered_state.index) == 0 and hovered_state.rows[1].hovered == true and hovered_state.rows[0].hovered == false
+            and hover_surf != null and hover_surf.visible and portrait_hov != null and portrait_hov.visible,
+            "Member roster highlights hovered portrait/row without changing selection")
+        await move_preview_point(Vector2(20, 20), Vector2(-10, -10))
+        var cleared_state: Dictionary = state().partyStatus
+        check(cleared_state.rows[1].hovered == false and hover_surf != null and not hover_surf.visible
+            and portrait_hov != null and not portrait_hov.visible,
+            "Member roster clears portrait hover highlight when pointer leaves")
+        await click_preview_point(row1_pt)
+        check(int(state().partyStatus.index) == 1, "Clicking hovered member portrait switches selection")
+        await click_preview_point(row0_pt)
+        check(int(state().partyStatus.index) == 0, "Clicking Member0 restores initial member selection")
+
     # Re-open Prepare -> Give (index 1) -> Slot 0 -> Target 1 (second member) -> Confirm
     await set_language("zh-CN")
     await switch_canvas(CANVASES[1])

@@ -151,7 +151,9 @@ deadzone directly switches the single gold selected state (including slow high-p
 motion and scaled high-resolution canvases); there is no split hover-only highlight. A stationary
 pointer, zero-relative cursor warp, or sub-threshold micro-jitter after menu open, transition, or
 keyboard/pad navigation leaves mapped focus in place. Browse-only member pages
-(`MemberPageButton`) remain click-to-select. Closing, relayout, hiding, loss of native
+(`MemberPageButton`) remain click-to-select and display a subtle hover highlight over hovered
+roster portraits and rows without switching the active member until clicked. Closing, relayout,
+hiding, loss of native
 focus and modal handoff cancel incomplete gestures and respect release barriers. The
 [name editor](presentation.md#destination-and-name) owns its fixed editing keys.
 
