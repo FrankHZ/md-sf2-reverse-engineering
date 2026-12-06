@@ -94,8 +94,9 @@ internal sealed partial class BattleSceneView
 
     private void ArrangeStatus(BattleSceneState state)
     {
-        var viewport = GetViewportRect();
-        var reservation = PresentationCanvas.MenuReservation(viewport);
+        var ui = PresentationCanvas.UiRect(this);
+        var area = PresentationCanvas.MenuArea(ui);
+        var reservation = PresentationCanvas.MenuReservation(ui);
         Vector2 ClearMenu(Vector2 position, Vector2 size) =>
             new(position.X, PresentationCanvas.ClearMenuTop(new(position, size), reservation));
 
@@ -103,16 +104,16 @@ internal sealed partial class BattleSceneView
         {
             bool recoveryTarget = (state.Spell is not null || state.Item is not null || state.FriendlySupport) && unit != state.Actor;
             bool ally = _session.Current.Battle.GetActor(unit).IsAlly;
-            float bottom = _messagePanel.IsVisibleInTree() ? _messagePanel.Position.Y : GetViewportRect().Size.Y - 32;
+            float bottom = _messagePanel.IsVisibleInTree() ? _messagePanel.Position.Y : ui.Size.Y - StoryTheme.GameplayInset;
             if (ally && !recoveryTarget)
-                return ClearMenu(new(viewport.End.X - StoryTheme.GameplayInset - size.X, StoryTheme.BelowMenu), size);
-            return new(StoryTheme.GameplayInset, ally ? StoryTheme.GameplayInset : MathF.Max(32, bottom - size.Y - 16));
+                return ClearMenu(new(area.End.X - StoryTheme.GameplayInset - size.X, area.Position.Y + StoryTheme.BelowMenu), size);
+            return new(area.Position.X + StoryTheme.GameplayInset, ally ? area.Position.Y + StoryTheme.GameplayInset : MathF.Max(StoryTheme.GameplayInset, bottom - size.Y - 16));
         }
         if (_actorCard.Actor is { } actor) _actorCard.Position = Compact
-            ? ClearMenu(new(viewport.End.X - StoryTheme.GameplayInset - _actorCard.RequestedSize.X, StoryTheme.BelowMenu), _actorCard.RequestedSize)
+            ? ClearMenu(new(area.End.X - StoryTheme.GameplayInset - _actorCard.RequestedSize.X, area.Position.Y + StoryTheme.BelowMenu), _actorCard.RequestedSize)
             : Place(actor, _actorCard.RequestedSize);
         if (_targetCard.Actor is { } target) _targetCard.Position = Compact
-            ? new(StoryTheme.GameplayInset, StoryTheme.GameplayInset)
+            ? new(area.Position.X + StoryTheme.GameplayInset, area.Position.Y + StoryTheme.GameplayInset)
             : Place(target, _targetCard.RequestedSize);
     }
 }

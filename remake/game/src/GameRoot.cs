@@ -85,7 +85,8 @@ public sealed partial class GameRoot : Node
         {
             if (input is InputEventMouse)
             {
-                if (settings.RoutePointer(input)) GetViewport().SetInputAsHandled();
+                if (UI.PresentationCanvas.WithUiInput(GetViewport().GetVisibleRect(), input, settings.RoutePointer))
+                    GetViewport().SetInputAsHandled();
                 return;
             }
             var mapped = _input?.Resolve(input, menuBack: true);
@@ -94,7 +95,11 @@ public sealed partial class GameRoot : Node
             return;
         }
         if (_systemMenu?.Visible == true && input is InputEventMouse)
-        { _systemMenu.HandlePointer(input); GetViewport().SetInputAsHandled(); return; }
+        {
+            UI.PresentationCanvas.WithUiInput(GetViewport().GetVisibleRect(), input, _systemMenu.HandlePointer);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_nameEntry is { } name)
         {
             // Track pad button/axis releases and wait state without routing actions to
@@ -109,17 +114,21 @@ public sealed partial class GameRoot : Node
         if (members is not null && input is InputEventMouse)
         {
             _input?.DisarmMovement();
-            if (members.RoutePointer(input)) GetViewport().SetInputAsHandled();
+            if (UI.PresentationCanvas.WithUiInput(GetViewport().GetVisibleRect(), input, members.RoutePointer))
+                GetViewport().SetInputAsHandled();
             return;
         }
-        if (input is InputEventMouse)
+        if (input is InputEventMouse mouseInput)
         {
-            if ((_slots?.HandlePointerCancel(input) ?? _entry?.HandlePointerCancel(input)) == true)
+            var rawViewport = GetViewport().GetVisibleRect();
+            if ((_slots is { } slots && UI.PresentationCanvas.WithUiInput(rawViewport, input, slots.HandlePointerCancel)) ||
+                (_slots is null && _entry is { } entryView && UI.PresentationCanvas.WithUiInput(rawViewport, input, entryView.HandlePointerCancel)))
             { GetViewport().SetInputAsHandled(); return; }
             if (_entry is not null || _slots is not null) return;
-            if (_menuButton is { } button && button.IsVisibleInTree() && button.GetGlobalRect().HasPoint(((InputEventMouse)input).Position)) return;
+            var uiPos = UI.PresentationCanvas.ToUiPoint(rawViewport, mouseInput.Position);
+            if (_menuButton is { } button && button.IsVisibleInTree() && button.GetGlobalRect().HasPoint(uiPos)) return;
             if (_exploration is { } field && GodotObject.IsInstanceValid(field) && field.IsVisibleInTree())
-                field.HandlePointer(input);
+                UI.PresentationCanvas.WithUiInput(rawViewport, input, field.HandlePointer);
             else if (_battle?.IsVisibleInTree() == true) _battle.HandlePointer(input);
             GetViewport().SetInputAsHandled();
             return;
@@ -450,7 +459,7 @@ public sealed partial class GameRoot : Node
             }
         }
         _menuButton = new Button { Name = "SystemMenuEntry", Text = GameText.Get("system.entry"),
-            Theme = UI.StoryTheme.CreateEntry(verticalPadding: 1), FocusMode = Control.FocusModeEnum.None };
+            Theme = UI.StoryTheme.CreateEntry(verticalPadding: 8), FocusMode = Control.FocusModeEnum.None };
         _menuButton.Pressed += ShowSystemMenu; _hostUi.AddChild(_menuButton);
         ArrangeMenuEntry();
         RefreshSystemMenuLabels();
@@ -499,7 +508,8 @@ public sealed partial class GameRoot : Node
     {
         if (_menuButton is not { } button) return;
         CancelMenuPress();
-        var bounds = UI.PresentationCanvas.MenuButtonRect(GetViewport().GetVisibleRect());
+        var bounds = UI.PresentationCanvas.MenuButtonRect(
+            UI.PresentationCanvas.UiRect(GetViewport()), button.GetCombinedMinimumSize());
         button.Position = bounds.Position;
         button.Size = bounds.Size;
     }
@@ -552,6 +562,7 @@ public sealed partial class GameRoot : Node
         if (_menuButton is not null)
         {
             _menuButton.Text = GameText.Get("system.entry");
+            ArrangeMenuEntry();
             RefreshPersistentMenuHint();
         }
         if (_systemMenu is null) return;

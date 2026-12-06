@@ -823,8 +823,8 @@ func preview_dock(panel: Dictionary, label: String) -> void:
     var viewport := host.get_viewport().get_visible_rect()
     var entry := find("SystemMenuEntry") as Control
     var box := Rect2(panel.x,panel.y,panel.width,panel.height)
-    check(viewport.size == Vector2(1920,1080) and entry.get_global_rect() == Rect2(1728,32,160,56)
-        and box.position == Vector2(1328,112) and viewport.grow(-32).encloses(box),
+    check(viewport.size == Vector2(1920,1080) and entry.get_global_rect() == Rect2(1708,32,180,72)
+        and box.position == Vector2(1328,128) and viewport.grow(-32).encloses(box),
         label+" retains the 1080p Menu and service anchors")
     samples.append({"label":label,"viewport":rect(viewport),"menu":rect(entry.get_global_rect()),"panel":rect(box)})
 

@@ -157,8 +157,9 @@ internal sealed partial class ExplorationDialogueView : Control
         ExplorationEntity? actor = speaker is { } id && world?.TryResolveEntity(id, out var speaking) == true ? speaking :
             current.Story.CameraEntitySlot is { } slot ? world?.AllEntities.FirstOrDefault(entity => entity.Slot == slot) : world?.PlayerEntity;
         if (actor is not null)
-            subject = new Rect2((new Vector2(actor.Motion.X / 16f, actor.Motion.Y / 16f) - viewport.Origin) * WorldViewportLayout.PixelScale,
-                Vector2.One * WorldViewportLayout.CellSize);
+            subject = PresentationCanvas.WorldRectToUi(GetViewportRect(), new Rect2(
+                (new Vector2(actor.Motion.X / 16f, actor.Motion.Y / 16f) - viewport.Origin) * WorldViewportLayout.PixelScale,
+                Vector2.One * WorldViewportLayout.CellSize));
         bool openWindow = current.Story.TextWindow is OpenTextWindow || current.Story.PortraitWindow is OpenPortraitWindow ||
             current.Story.Wait is DialogueWait or ChoiceWait or FieldSearchWait;
         Panel.Present(openWindow && current.Story.LogicalView?.HideWindows != true, portrait, (flags & 0x80) != 0, subject, "", openWindow);
@@ -209,7 +210,7 @@ internal sealed partial class ExplorationDialogueView : Control
             status = JoinNotices(status, GameText.Get("localization.fallback", bodyReason));
         _context.Text.Text = status;
         _operationHint.Text = hint;
-        _context.Arrange(GetViewportRect().Size);
+        _context.Arrange(PresentationCanvas.UiRect(this).Size);
         if (Panel.Visible || battleMounted && !BattleEntrySkip.Eligible(current)) _context.Hide();
         Panel.SetFooter(hint, status);
     }

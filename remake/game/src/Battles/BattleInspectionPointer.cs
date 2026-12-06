@@ -32,30 +32,33 @@ internal sealed partial class BattleInspectionView
         }
         ArrangeHover(_map.CellRect(_cursor));
     }
-    internal void ArrangeHover(Rect2 cell)
+    internal void ArrangeHover(Rect2 worldCell)
     {
         if (!Active || _page != "Cursor" || !_terrainPanel.IsVisibleInTree()) return;
         float margin = StoryTheme.GameplayInset, top = StoryTheme.BelowMenu;
-        var viewport = GetViewportRect();
-        float viewportWidth = viewport.Size.X;
+        var rawViewport = GetViewportRect();
+        var ui = PresentationCanvas.UiRect(rawViewport);
+        var area = PresentationCanvas.MenuArea(ui);
+        var cell = PresentationCanvas.WorldRectToUi(rawViewport, worldCell);
         if (_hover.Visible)
         {
-            _hover.Fit(viewportWidth - 2 * margin);
+            _hover.Fit(area.Size.X - 2 * margin);
             _hover.Size = _hover.RequestedSize;
             _hoverColumnWidth = _hover.Size.X;
         }
         float terrainOffset = _hover.Visible ? _hover.Size.Y + BattleTerrainPanel.CardGap : 0;
         float width = _hover.Visible ? Mathf.Max(_hover.Size.X, _terrainPanel.Size.X) : _terrainPanel.Size.X;
-        float right = viewportWidth - margin - Mathf.Max(_hoverColumnWidth, width);
+        float leftEdge = area.Position.X + margin;
+        float right = area.End.X - margin - Mathf.Max(_hoverColumnWidth, width);
         var occupied = new Vector2(width, terrainOffset + _terrainPanel.Size.Y);
         var protection = cell.Grow(16);
         // For an empty cell, try the last column first so the reading stays with the inspected area.
         bool preferLeft = !_hover.Visible && _hoverOnLeft;
-        float x = preferLeft ? margin : right;
-        float other = preferLeft ? right : margin;
+        float x = preferLeft ? leftEdge : right;
+        float other = preferLeft ? right : leftEdge;
         if (cell.HasArea() && new Rect2(new Vector2(x, top), occupied).Intersects(protection))
             (x, other) = (other, x);
-        var reservation = PresentationCanvas.MenuReservation(viewport);
+        var reservation = PresentationCanvas.MenuReservation(ui);
         var stack = new Rect2(new Vector2(x, top), occupied);
         if (stack.Intersects(reservation))
         {
@@ -68,7 +71,7 @@ internal sealed partial class BattleInspectionView
                     stack = alternate;
             }
         }
-        _hoverOnLeft = stack.Position.X == margin;
+        _hoverOnLeft = Mathf.IsEqualApprox(stack.Position.X, leftEdge);
         _hover.Position = stack.Position;
         _terrainPanel.Position = stack.Position + new Vector2(0, terrainOffset);
     }
@@ -85,7 +88,7 @@ internal sealed partial class BattleInspectionView
         {
             if (!_pointer.Moved(move)) return;
             bool rim = mouse.Position.Y < 8 || mouse.Position.Y >= GetViewportRect().Size.Y - 8;
-            TrackEdge(mouse.Position, (allowed || rim && GetGlobalRect().HasPoint(mouse.Position)) && move.ButtonMask == 0);
+            TrackEdge(mouse.Position, (allowed || rim && GetViewportRect().HasPoint(mouse.Position)) && move.ButtonMask == 0);
             if (allowed) { _cursor = cell; _pointerFocus = true; Project(); }
         }
         else if (mouse is InputEventMouseButton button)

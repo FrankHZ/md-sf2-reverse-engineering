@@ -91,7 +91,12 @@ public sealed partial class GameRoot
         var design = window.ContentScaleSize;
         var mode = _entry is not null || _session is null || window.Size.X < design.X || window.Size.Y < design.Y
             ? Window.ContentScaleModeEnum.CanvasItems : Window.ContentScaleModeEnum.Disabled;
-        if (window.ContentScaleMode != mode) window.ContentScaleMode = mode;
+        if (window.ContentScaleMode != mode)
+        {
+            window.ContentScaleMode = mode;
+            PresentationCanvas.SyncAll(this);
+            ArrangeMenuEntry();
+        }
     }
     private void RefreshWindowSupport()
     {
@@ -176,10 +181,11 @@ public sealed partial class GameRoot
     }
     private bool RouteWindowInput(InputEvent input)
     {
+        var rawViewport = GetViewport().GetVisibleRect();
         if (_windowQuit is not null)
         {
             // The existing SaveSlotView owns GUI clicks; no underlying modal receives keys.
-            if (_windowQuit.HandlePointerCancel(input)) GetViewport().SetInputAsHandled();
+            if (PresentationCanvas.WithUiInput(rawViewport, input, _windowQuit.HandlePointerCancel)) GetViewport().SetInputAsHandled();
             else if (input is not InputEventMouse)
             {
                 if (_input?.Resolve(input) is { } action) _windowQuit.Handle(action);
@@ -188,7 +194,7 @@ public sealed partial class GameRoot
             return true;
         }
         if (_windowRecovery is not { } recovery) return false;
-        if (input is InputEventMouse) recovery.HandlePointer(input);
+        if (input is InputEventMouse) PresentationCanvas.WithUiInput(rawViewport, input, recovery.HandlePointer);
         else if (_input?.Resolve(input) is { } action) recovery.Handle(action);
         GetViewport().SetInputAsHandled(); return true;
     }

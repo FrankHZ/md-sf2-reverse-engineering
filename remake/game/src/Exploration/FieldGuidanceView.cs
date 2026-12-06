@@ -31,17 +31,19 @@ internal sealed partial class FieldGuidanceView : Control
         ExplorationState? field, bool show, Rect2? commands)
     {
         _guidance = guidance;
-        var size = GetViewportRect().Size;
+        var ui = PresentationCanvas.UiRect(this);
+        var size = ui.Size;
         Visible = show && guidance is not null && field is not null && size.X >= 1920 && size.Y >= 1080;
         if (!Visible) return;
         _label.Text = Objective(session, guidance!);
         var player = field!.PlayerEntity;
-        _playerRect = new Rect2((new Vector2(player.Motion.X, player.Motion.Y) / 16 - viewport.Origin) * 4, new(96, 96));
+        _playerRect = PresentationCanvas.WorldRectToUi(GetViewportRect(), new Rect2(
+            (new Vector2(player.Motion.X, player.Motion.Y) / 16 - viewport.Origin) * 4, new(96, 96)));
         _commands = commands;
-        Arrange(size);
+        Arrange(ui);
     }
 
-    private void Arrange(Vector2 size)
+    private void Arrange(Rect2 ui)
     {
         var font = _label.GetThemeFont("font");
         int fontSize = _label.GetThemeFontSize("font_size");
@@ -51,8 +53,12 @@ internal sealed partial class FieldGuidanceView : Control
         _label.Position = new(16, 12); _label.Size = new(width, 0);
         _panel.Size = new(width + 32, _label.GetMinimumSize().Y + 24);
         // Keep the same preferred edge across root-menu toggles; avoid its actual arranged bounds.
-        var corners = new[] { new Vector2(32, 112), new Vector2(32, size.Y - _panel.Size.Y - 112),
-            new Vector2(size.X - _panel.Size.X - 32, 112), size - _panel.Size - new Vector2(32, 112) };
+        var area = PresentationCanvas.MenuArea(ui);
+        float margin = StoryTheme.GameplayInset, top = StoryTheme.BelowMenu;
+        var corners = new[] { new Vector2(area.Position.X + margin, area.Position.Y + top),
+            new Vector2(area.Position.X + margin, area.End.Y - _panel.Size.Y - top),
+            new Vector2(area.End.X - _panel.Size.X - margin, area.Position.Y + top),
+            new Vector2(area.End.X - _panel.Size.X - margin, area.End.Y - _panel.Size.Y - top) };
         foreach (var corner in corners)
         {
             var rect = new Rect2(corner, _panel.Size);

@@ -61,7 +61,7 @@ internal sealed partial class StoryDialoguePanel : Control
     internal void Arrange()
     {
         if (!IsVisibleInTree()) return;
-        var region = LayoutRegion ?? new Rect2(Vector2.Zero, GetViewportRect().Size);
+        var region = LayoutRegion ?? PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         Vector2 viewport = region.Size;
         float inset = LayoutRegion is null ? 32 : 0;
         float width = Mathf.Min(1440, viewport.X - inset * 2);

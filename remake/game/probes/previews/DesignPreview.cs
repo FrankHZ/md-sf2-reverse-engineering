@@ -233,9 +233,11 @@ public partial class DesignPreview : Control
     public string ReadPreviewObservationJson()
     {
         var viewport = _game.GetVisibleRect();
-        var menuArea = PresentationCanvas.MenuArea(viewport);
-        var menuButton = PresentationCanvas.MenuButtonRect(viewport);
-        var menuReservation = PresentationCanvas.MenuReservation(viewport);
+        float uiScale = PresentationCanvas.UiScale(viewport);
+        var uiViewport = PresentationCanvas.UiRect(viewport);
+        var menuArea = PresentationCanvas.MenuArea(uiViewport);
+        var menuButton = PresentationCanvas.MenuButtonRect(uiViewport);
+        var menuReservation = PresentationCanvas.MenuReservation(uiViewport);
         var window = GetWindow();
         static object Box(Rect2 r) => new { x = r.Position.X, y = r.Position.Y, width = r.Size.X, height = r.Size.Y };
         return JsonSerializer.Serialize(new
@@ -259,6 +261,8 @@ public partial class DesignPreview : Control
             windowPosition = new { x = window.Position.X, y = window.Position.Y },
             windowDpi = DisplayServer.ScreenGetDpi(window.CurrentScreen),
             internalViewport = Box(viewport),
+            uiScale,
+            uiViewport = Box(uiViewport),
             pictureBounds = Box(_pictureBounds),
             displayScale = _displayScale,
             menuArea = Box(menuArea),

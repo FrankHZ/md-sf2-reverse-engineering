@@ -52,8 +52,10 @@ func key(code: Key, pressed: bool) -> void:
     await frames(2)
 
 func inside(rect: Dictionary, label: String) -> void:
-    check(rect.x >= 31 and rect.y >= 31 and rect.x + rect.width <= view.get_viewport().get_visible_rect().size.x - 31
-        and rect.y + rect.height <= view.get_viewport().get_visible_rect().size.y - 31, label + " safe bounds")
+    var vp := view.get_viewport().get_visible_rect()
+    var ui_size := vp.size / ui_scale_for(vp)
+    check(rect.x >= 31 and rect.y >= 31 and rect.x + rect.width <= ui_size.x - 31
+        and rect.y + rect.height <= ui_size.y - 31, label + " safe bounds")
 
 func choices(page: Dictionary, label: String) -> void:
     inside(page.rect, label)
@@ -67,9 +69,11 @@ func choices(page: Dictionary, label: String) -> void:
 func commands(menu: Dictionary, label: String, centered := true) -> void:
     inside(menu.rect, label)
     var viewport := view.get_viewport().get_visible_rect()
-    var inset := (viewport.size - viewport.size.min(Vector2(1920,1080))) / 2 if centered else Vector2.ZERO
-    check(is_equal_approx(float(menu.rect.x), viewport.end.x - inset.x - 32 - float(menu.rect.width))
-        and is_equal_approx(float(menu.rect.y), viewport.position.y + inset.y + 112), label + " right service region")
+    var ui_size := viewport.size / ui_scale_for(viewport)
+    var area_w := minf(1920.0, ui_size.x) if centered else ui_size.x
+    var inset_x := (ui_size.x - area_w) / 2.0
+    check(is_equal_approx(float(menu.rect.x), ui_size.x - inset_x - 32.0 - float(menu.rect.width))
+        and is_equal_approx(float(menu.rect.y), 128.0), label + " right service region")
     var y: float = -1
     for row in menu.list.rows:
         check(row.rect.y > y and row.rect.height >= 80, label + " ordered tall rows")
@@ -349,37 +353,42 @@ func open_service(wait_type: String) -> bool:
     check(false, "ordinary caller reaches " + wait_type)
     return false
 
+func ui_scale_for(vp: Rect2) -> float:
+    return minf(vp.size.x / 1920.0, vp.size.y / 1080.0) if (vp.size.x > 1920.0 and vp.size.y > 1080.0) else 1.0
+
 func click_client_row(rect: Dictionary) -> void:
-    var client := root.get_final_transform() * point(rect)
+    var client := root.get_final_transform() * (point(rect) * ui_scale_for(root.get_visible_rect()))
     check(Rect2(Vector2.ZERO, root.size).has_point(client), "projected click is inside client")
     await click({"x":client.x,"y":client.y,"width":0,"height":0})
 
 func anchor_sample(label: String, caller: String) -> void:
     var viewport := root.get_visible_rect()
-    var inset := (viewport.size - viewport.size.min(Vector2(1920,1080))) / 2
-    var area := viewport.grow_individual(-inset.x, -inset.y, -inset.x, -inset.y)
+    var scale := ui_scale_for(viewport)
+    var ui_vp := Rect2(Vector2.ZERO, viewport.size / scale)
+    var area_w := minf(1920.0, ui_vp.size.x)
+    var area := Rect2((ui_vp.size.x - area_w) / 2.0, 0.0, area_w, ui_vp.size.y)
     var button := host.find_child("SystemMenuEntry",true,false) as Button
     var menu := button.get_global_rect()
-    var expected := Rect2(area.end.x-192,area.position.y+32,160,56)
+    var expected := Rect2(area.end.x-32.0-180.0,area.position.y+32.0,180.0,72.0)
     var id := root.get_window_id()
     var client := DisplayServer.window_get_size(id)
     var handle := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE,id)
     var current := state()
     var panel := Rect2()
-    check(handle != 0 and client == root.size and menu.is_equal_approx(expected), label + " native client and centered Menu")
+    check(handle != 0 and client == root.size and menu.is_equal_approx(expected), label + " native client and logical Menu")
     if caller == "adventure":
         var footer := view.find_child("ContextHint",true,false) as Control
         panel = footer.get_global_rect()
         var entry := view.find_child("FieldMenuShortcut",true,false) as Control
         check(entry.is_visible_in_tree() and panel.encloses(entry.get_global_rect())
             and is_equal_approx(panel.end.y,area.end.y-32)
-            and is_equal_approx(panel.get_center().x,viewport.get_center().x), label + " composite Adventure footer")
+            and is_equal_approx(panel.get_center().x,ui_vp.get_center().x), label + " composite Adventure footer")
     else:
         var list: Dictionary = current.shop.services if caller == "shop" else current.fieldMenu.menu
         commands(list, label)
         panel = Rect2(list.rect.x,list.rect.y,list.rect.width,list.rect.height)
     var world: Dictionary = current.worldGeometry
-    check(viewport.encloses(panel) and not panel.intersects(menu.grow_side(SIDE_BOTTOM,24))
+    check(ui_vp.grow(1.0).encloses(panel) and not panel.intersects(menu.grow_side(SIDE_BOTTOM,24))
         and world.cellSize == 96 and Vector2(world.cachedViewport.width,world.cachedViewport.height) == viewport.size,
         label + " clear panel and full world viewport")
     var runtime: Dictionary = JSON.parse_string(host.call("ReadEntryPreparationObservationJson"))
@@ -408,7 +417,7 @@ func held_menu_resize(client: Vector2i, caller: String) -> void:
     var button := host.get_node("HostUi/Content/SystemMenuEntry") as Button
     for pressed in [true,false]:
         if not pressed: await anchor_resize(client,caller)
-        var point := root.get_final_transform() * button.get_global_rect().get_center()
+        var point := root.get_final_transform() * (button.get_global_rect().get_center() * ui_scale_for(root.get_visible_rect()))
         var motion := InputEventMouseMotion.new()
         motion.position = point; motion.relative = Vector2(3,2)
         Input.parse_input_event(motion); await frames(2)
@@ -424,7 +433,7 @@ func relative_anchors() -> void:
         "Only the letterbox offset changes on the wider fitted client")
     var entry := view.find_child("FieldMenuShortcut",true,false) as Control
     var box := entry.get_global_rect()
-    var hit := root.get_final_transform() * box.get_center()
+    var hit := root.get_final_transform() * (box.get_center() * ui_scale_for(root.get_visible_rect()))
     await click({"x":hit.x,"y":hit.y,"width":0,"height":0})
     if not state().fieldMenu.visible:
         check(false,"Relocated Adventure footer opens its field root"); return

@@ -190,62 +190,70 @@ internal sealed partial class BattleInspectionView : Control
 
     internal void HandlePointer(InputEvent input)
     {
-        if (input is not InputEventMouse mouse) return;
-        if (mouse is InputEventMouseButton { ButtonIndex: MouseButton.Right } right)
+        if (input is not InputEventMouse rawMouse) return;
+        var rawViewport = GetViewportRect();
+        var uiPoint = PresentationCanvas.ToUiPoint(rawViewport, rawMouse.Position);
+        if (rawMouse is InputEventMouseButton { ButtonIndex: MouseButton.Right })
         {
             StopEdge();
-            if (_pointer.Read(right, "back", GetGlobalRect(), (_page, _snapshot!.SessionId, _snapshot.Revision)) is not null)
-                Handle(GameAction.Cancel);
+            PresentationCanvas.WithUiInput(rawViewport, input, uiInput =>
+            {
+                if (uiInput is InputEventMouseButton right &&
+                    _pointer.Read(right, "back", GetGlobalRect(), (_page, _snapshot!.SessionId, _snapshot.Revision)) is not null)
+                    Handle(GameAction.Cancel);
+            });
             return;
         }
-        var point = mouse.Position;
-        bool back = _back.IsVisibleInTree() && _back.GetGlobalRect().HasPoint(point);
-        if (_page == "Cursor" && !back && !CursorUiCovers(point) && !HostPointerCovered)
+        bool back = _back.IsVisibleInTree() && _back.GetGlobalRect().HasPoint(uiPoint);
+        if (_page == "Cursor" && !back && !CursorUiCovers(uiPoint) && !HostPointerCovered)
         {
-            BoardPointer(mouse);
+            BoardPointer(rawMouse);
             return;
         }
 
         if (_page == "Cursor") StopEdge();
-        if (mouse is InputEventMouseMotion motion)
+        PresentationCanvas.WithUiInput(rawViewport, input, uiInput =>
         {
-            if (!_pointer.Moved(motion) || _footer.GetGlobalRect().HasPoint(point)) return;
-            if (_page == "Options" && _options.Hit(point) is >= 0 and var option)
-            { _optionIndex = option; Project(); }
-            if (_page == "Map" && _overview.Hit(point) is >= 0 and var known)
-            { _knownIndex = known; Project(); }
-            return;
-        }
-        if (mouse is not InputEventMouseButton button) return;
-        StopEdge();
-        if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
-        {
-            _pointer.Cancel();
-            if (!button.Pressed) return;
-            int step = button.ButtonIndex == MouseButton.WheelUp ? -72 : 72;
-            if (_page == "Full") _details.Wheel(point, step);
-            return;
-        }
+            if (uiInput is InputEventMouseMotion motion)
+            {
+                if (!_pointer.Moved(motion) || _footer.GetGlobalRect().HasPoint(uiPoint)) return;
+                if (_page == "Options" && _options.Hit(uiPoint) is >= 0 and var option)
+                { _optionIndex = option; Project(); }
+                if (_page == "Map" && _overview.Hit(uiPoint) is >= 0 and var known)
+                { _knownIndex = known; Project(); }
+                return;
+            }
+            if (uiInput is not InputEventMouseButton button) return;
+            StopEdge();
+            if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+            {
+                _pointer.Cancel();
+                if (!button.Pressed) return;
+                int step = button.ButtonIndex == MouseButton.WheelUp ? -72 : 72;
+                if (_page == "Full") _details.Wheel(uiPoint, step);
+                return;
+            }
 
-        int index = -1;
-        string? id = back ? "back" : null;
-        Rect2 rect = back ? _back.GetGlobalRect() : default;
-        if (!back && button.ButtonIndex == MouseButton.Left && !_footer.GetGlobalRect().HasPoint(point))
-        {
-            if (_page == "Options" && _options.Hit(point) is >= 0 and var option)
-                { index = option; id = "option:" + option; rect = _options.HitRect(option); }
-            else if (_page == "Map" && _overview.Hit(point) is >= 0 and var known)
-                { index = known; id = "unit:" + known; rect = _overview.GetGlobalRect(); }
-        }
-        string? clicked = _pointer.Read(button, id, rect,
-            (_page, _snapshot!.SessionId, _snapshot.Revision));
-        if (clicked is null) return;
-        if (clicked == "back") Handle(GameAction.Cancel);
-        else if (_page == "Options") { _optionIndex = index; Handle(GameAction.Confirm); }
-        else if (_page == "Map")
-        {
-            _cursor = _snapshot.Units[index].Position; _page = "Cursor"; _pointerFocus = false; Project();
-        }
+            int index = -1;
+            string? id = back ? "back" : null;
+            Rect2 rect = back ? _back.GetGlobalRect() : default;
+            if (!back && button.ButtonIndex == MouseButton.Left && !_footer.GetGlobalRect().HasPoint(uiPoint))
+            {
+                if (_page == "Options" && _options.Hit(uiPoint) is >= 0 and var option)
+                    { index = option; id = "option:" + option; rect = _options.HitRect(option); }
+                else if (_page == "Map" && _overview.Hit(uiPoint) is >= 0 and var known)
+                    { index = known; id = "unit:" + known; rect = _overview.GetGlobalRect(); }
+            }
+            string? clicked = _pointer.Read(button, id, rect,
+                (_page, _snapshot!.SessionId, _snapshot.Revision));
+            if (clicked is null) return;
+            if (clicked == "back") Handle(GameAction.Cancel);
+            else if (_page == "Options") { _optionIndex = index; Handle(GameAction.Confirm); }
+            else if (_page == "Map")
+            {
+                _cursor = _snapshot.Units[index].Position; _page = "Cursor"; _pointerFocus = false; Project();
+            }
+        });
     }
 
     private static string UnitName(BattleInspectionMarker unit) => DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName);
@@ -261,8 +269,8 @@ internal sealed partial class BattleInspectionView : Control
             _input.Settings.ReducedFlash, enemy: at is { Ally: false });
         _pointer.ReleaseIfNeutral();
         _options.Visible = _page == "Options";
-        var viewport = GetViewportRect();
-        var size = viewport.Size;
+        var ui = PresentationCanvas.UiRect(this);
+        var size = ui.Size;
         _footer.Visible = _page != "Members";
         _details.Visible = _page == "Full"; _memberPage.Visible = _page == "Members"; _overview.Visible = _page == "Map";
         _terrainPanel.Visible = _page == "Cursor";
@@ -299,9 +307,9 @@ internal sealed partial class BattleInspectionView : Control
         else if (_page == "Map")
         {
             float inset = StoryTheme.GameplayInset;
-            var overview = new Rect2(viewport.Position + new Vector2(inset, StoryTheme.BelowMenu),
+            var overview = new Rect2(ui.Position + new Vector2(inset, StoryTheme.BelowMenu),
                 new Vector2(size.X - inset * 2, size.Y - 144 - StoryTheme.BelowMenu));
-            float top = PresentationCanvas.ClearMenuTop(overview, PresentationCanvas.MenuReservation(viewport));
+            float top = PresentationCanvas.ClearMenuTop(overview, PresentationCanvas.MenuReservation(ui));
             _overview.Position = new(overview.Position.X, top);
             _overview.Size = new(overview.Size.X, overview.End.Y - top);
             _overview.Present(_snapshot, _map.CameraCells, _knownIndex);
