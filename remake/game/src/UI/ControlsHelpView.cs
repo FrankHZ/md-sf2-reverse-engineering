@@ -121,6 +121,12 @@ internal sealed partial class ControlsHelpView : Control
     }
     private static string Text(string value) => (value.StartsWith("controls.", StringComparison.Ordinal) || value.StartsWith("host.", StringComparison.Ordinal)) ? GameText.Get(value) : value;
     private string Binding(Row row) => row.Meaning == "host.help-text-14" ? Input.GameplayCancelBindingsHint() : Input.Hint(row.Action);
+    internal void Hover(Vector2 position)
+    {
+        foreach (var button in _buttons)
+            if (button.FocusMode != FocusModeEnum.None && button.IsVisibleInTree() && button.GetGlobalRect().HasPoint(position))
+            { button.GrabFocus(); return; }
+    }
     internal void Handle(GameAction action)
     {
         if (action == GameAction.Cancel) Back();

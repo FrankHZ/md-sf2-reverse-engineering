@@ -371,6 +371,7 @@ public sealed partial class ExplorationSessionView : Control
     {
         if (MenuEntryPending) return false;
         _choicePointer.Cancel();
+        _choicePointer.ResetHover();
         if ((!direct && !GetWindow().HasFocus()) || !CanProcess()) { SuspendClock(); return false; }
         bool direction = action is GameAction.Up or GameAction.Right or GameAction.Down or GameAction.Left;
         if (!direction) _movementHold.Clear(_input);

@@ -5,13 +5,17 @@ namespace Sf2.Remake.GodotAdapter.Input;
 // A menu-local gesture, never a mapped Confirm. Owners supply the live control and boundary.
 internal sealed class MenuPointer
 {
+    internal const float HoverThreshold = 4f;
     private (string Id, Rect2 Rect, object Boundary, MouseButton Button)? _press;
     private readonly HashSet<MouseButton> _held = [];
     private bool _blocked;
     private Vector2? _position;
+    private Vector2? _hoverAnchor;
+    private bool _hoverActive;
 
     internal string? PressedId => _press?.Id;
     internal void Cancel() => _press = null;
+    internal void ResetHover() { _hoverActive = false; _hoverAnchor = null; }
     internal void ReleaseIfNeutral()
     {
         if (Godot.Input.IsMouseButtonPressed(MouseButton.Left) || Godot.Input.IsMouseButtonPressed(MouseButton.Right)) return;
@@ -20,15 +24,39 @@ internal sealed class MenuPointer
     internal void Suspend()
     {
         Cancel();
+        ResetHover();
         _blocked = _held.Count > 0 || Godot.Input.IsMouseButtonPressed(MouseButton.Left) || Godot.Input.IsMouseButtonPressed(MouseButton.Right);
     }
     internal bool Moved(InputEventMouseMotion motion)
     {
-        bool moved = motion.Relative.Length() >= 4 && _position != motion.Position;
-        _position = motion.Position;
         // Leaving the original control permanently cancels this gesture, even on re-entry.
         if (_press is { } press && !press.Rect.HasPoint(motion.Position)) Cancel();
-        return moved;
+        bool changed = _position != motion.Position;
+        _position = motion.Position;
+        if (!changed) return false;
+        if (motion.Relative == Vector2.Zero)
+        {
+            _hoverActive = false;
+            _hoverAnchor = motion.Position;
+            return false;
+        }
+        if (!_hoverActive)
+        {
+            if (motion.Relative.Length() >= HoverThreshold)
+            {
+                _hoverActive = true;
+                _hoverAnchor = motion.Position;
+                return true;
+            }
+            if (_hoverAnchor is not { } anchor)
+            {
+                _hoverAnchor = motion.Position - motion.Relative;
+                return false;
+            }
+            if ((motion.Position - anchor).Length() < HoverThreshold) return false;
+            _hoverActive = true;
+        }
+        return true;
     }
 
     internal string? Read(InputEventMouseButton button, string? id, Rect2 rect, object boundary)

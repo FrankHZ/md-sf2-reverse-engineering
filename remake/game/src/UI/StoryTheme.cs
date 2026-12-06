@@ -20,11 +20,11 @@ internal static class StoryTheme
     internal const int BelowMenu = GameplayInset + MenuHeight + MenuClearance;
     internal const int BodySize = 36, HintSize = 29;
     internal const string HintRole = "ReadingHint";
-    internal const string ActionNormal = "102c50", ActionHover = "204c76", ActionPressed = "354c64",
+    internal const string ActionNormal = "102c50", ActionPressed = "354c64",
         ActionDisabled = "142235";
     internal static readonly Color Selected = new("ffe19a");
     internal static readonly Color Unavailable = new("8e9bab");
-    internal static Theme CreateEntry(bool journey = false, bool groupedRows = false, int verticalPadding = 10)
+    internal static Theme CreateEntry(bool journey = false, bool groupedRows = false, int verticalPadding = 10, bool? hoverHighlight = null)
     {
         var theme = Create();
         theme.SetFontSize("font_size", "TooltipLabel", HintSize);
@@ -32,30 +32,34 @@ internal static class StoryTheme
         theme.SetTypeVariation("EntrySelectedButton", "Button");
         const string focusGold = "d9b76f";
         string edge = groupedRows ? "273e56" : "756345";
+        bool highlight = hoverHighlight ?? !journey;
         StyleBoxFlat Surface(string fill, string border, int width = 1)
         {
             var box = Box(fill, border, journey ? 40 : 14, verticalPadding, borderWidth: width);
             box.ContentMarginRight = journey ? 20 : 14;
             return box;
         }
-        theme.SetStylebox("normal", "Button", Surface(ActionNormal, edge));
-        theme.SetStylebox("hover", "Button", Surface("19395a", edge));
+        var normal = Surface(ActionNormal, edge);
+        theme.SetStylebox("normal", "Button", normal);
+        theme.SetStylebox("hover", "Button", highlight ? Surface("19395a", edge) : normal);
         var pressed = Surface("0a2039", edge);
         theme.SetStylebox("pressed", "Button", pressed);
         theme.SetStylebox("hover_pressed", "Button", pressed);
         theme.SetStylebox("disabled", "Button", Surface("152333", "46505a"));
         theme.SetStylebox("focus", "Button", Box("00000000", focusGold, borderWidth: 2));
         theme.SetColor("font_color", "Button", new("f4f5fc"));
-        theme.SetColor("font_hover_color", "Button", Colors.White);
+        theme.SetColor("font_hover_color", "Button", highlight ? Colors.White : new("f4f5fc"));
         theme.SetColor("font_pressed_color", "Button", Selected);
         theme.SetColor("font_hover_pressed_color", "Button", Selected);
         theme.SetColor("font_disabled_color", "Button", Unavailable);
-        theme.SetStylebox("normal", "EntrySelectedButton", Surface(ActionNormal, focusGold, 2));
-        theme.SetStylebox("hover", "EntrySelectedButton", Surface("19395a", focusGold, 2));
+        var selectedNormal = Surface(ActionNormal, focusGold, 2);
+        theme.SetStylebox("normal", "EntrySelectedButton", selectedNormal);
+        theme.SetStylebox("hover", "EntrySelectedButton", highlight ? Surface("19395a", focusGold, 2) : selectedNormal);
         var selectedPress = Surface("0a2039", focusGold, 2);
         theme.SetStylebox("pressed", "EntrySelectedButton", selectedPress);
         theme.SetStylebox("hover_pressed", "EntrySelectedButton", selectedPress);
         theme.SetColor("font_color", "EntrySelectedButton", Selected);
+        theme.SetColor("font_hover_color", "EntrySelectedButton", Selected);
         theme.SetStylebox("normal", "LineEdit", Box("081b35", "607d9f"));
         theme.SetStylebox("focus", "LineEdit", Focus());
         theme.SetColor("font_color", "LineEdit", Colors.White);

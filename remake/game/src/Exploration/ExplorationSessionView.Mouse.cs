@@ -19,6 +19,7 @@ public sealed partial class ExplorationSessionView
         if (_pointerChoice == token) return;
         _pointerChoice = token;
         _choicePointer.Cancel();
+        _choicePointer.ResetHover();
         _dialogueView.Panel.Choices.ResetFocus();
     }
 

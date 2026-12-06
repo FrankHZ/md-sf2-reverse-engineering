@@ -95,7 +95,7 @@ internal sealed partial class MemberPageView : Control
         _selector.CustomMinimumSize = new(RosterWidth + 112, 52);
         Details.SetMemberSlotHeight(80);
         _pointer.Suspend();
-        Resized += _pointer.Suspend;
+        Resized += SuspendPointer;
     }
 
     private HBoxContainer BuildBody()
@@ -202,16 +202,22 @@ internal sealed partial class MemberPageView : Control
 
     public override void _EnterTree()
     {
-        GetWindow().MouseExited += _pointer.Suspend;
+        GetWindow().MouseExited += SuspendPointer;
         GetWindow().FocusExited += Suspend;
     }
 
     public override void _ExitTree()
     {
-        GetWindow().MouseExited -= _pointer.Suspend;
+        GetWindow().MouseExited -= SuspendPointer;
         GetWindow().FocusExited -= Suspend;
         Suspend();
         _portrait.Texture = null;
+    }
+
+    private void SuspendPointer()
+    {
+        _pointer.Suspend();
+        _roster.ClearHover();
     }
 
     internal void Reset(int focusPane = 0)
@@ -287,13 +293,14 @@ internal sealed partial class MemberPageView : Control
     internal void Suspend()
     {
         _requiresRelease = true;
-        _pointer.Suspend();
+        SuspendPointer();
         if (IsInsideTree() && GetViewport().GuiGetFocusOwner() is { } focus && IsAncestorOf(focus)) focus.ReleaseFocus();
     }
 
     internal void Handle(GameAction action)
     {
         _pointer.Cancel();
+        _roster.ClearHover();
         if (_requiresRelease) return;
         switch (action)
         {
@@ -313,10 +320,15 @@ internal sealed partial class MemberPageView : Control
     // Root intercepts page-wide vetoes and right-click Back. Godot picks all left and wheel targets.
     internal bool RoutePointer(InputEvent input)
     {
-        if (_requiresRelease || !GetWindow().HasFocus() || !CanProcess()) { _pointer.Suspend(); return true; }
-        if (input is InputEventMouseMotion motion) _pointer.Moved(motion);
+        if (_requiresRelease || !GetWindow().HasFocus() || !CanProcess()) { SuspendPointer(); return true; }
+        if (input is InputEventMouseMotion motion)
+        {
+            _pointer.Moved(motion);
+            if (motion.ButtonMask == 0) _roster.UpdateHover(motion.Position);
+            else _roster.ClearHover();
+        }
         if (input is not InputEventMouseButton button) return false;
-        if (button.Pressed && button.ButtonMask.HasFlag(MouseButtonMask.Left | MouseButtonMask.Right)) _pointer.Suspend();
+        if (button.Pressed && button.ButtonMask.HasFlag(MouseButtonMask.Left | MouseButtonMask.Right)) SuspendPointer();
         if (button.ButtonIndex == MouseButton.Right)
         {
             var bounds = GetGlobalRect();
@@ -324,6 +336,7 @@ internal sealed partial class MemberPageView : Control
                 RequestAction?.Invoke(GameAction.Cancel);
             return true;
         }
+        if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown) _roster.ClearHover();
         if (button.ButtonIndex != MouseButton.Left) _pointer.Cancel();
         return false;
     }

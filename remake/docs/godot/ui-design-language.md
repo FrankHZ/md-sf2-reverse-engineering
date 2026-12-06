@@ -95,8 +95,8 @@ Earlier A/B measurements apply to their recorded builds before
 | Surface or state | Design baseline at native 1080p | Use and limit |
 | --- | --- | --- |
 | Reading panel | Shared double-gold frame with stepped corner accents and a near-opaque blue interior (`08275bf5`) | Square corners. The world may remain visible around it; terrain detail must not compete through the text. |
-| Standalone button | Deep blue `102c50`, a single 1px dark-gold edge `756345` and square corners. | Hover lifts the fill to `19395a`; press deepens it to `0a2039`. Selection and keyboard focus share one 2px `d9b76f` outline and the existing marker. Disabled uses `152333` with a 1px `46505a` edge and muted text. |
-| Grouped actions | System Menu, numbered slots, settings choices and preview tabs use a quiet blue edge inside the enclosing panel. | The current native row uses the same focus outline. Custom battle and service lists keep their shared frame and row feedback. |
+| Standalone button | Deep blue `102c50`, a single 1px dark-gold edge `756345` and square corners. | Standalone non-list triggers (for example the menu entry, inspection Back, opening skip, and name-entry buttons) lift the fill to `19395a` on hover and deepen it to `0a2039` on press. Selection and keyboard focus share one 2px `d9b76f` outline and the existing marker. Disabled uses `152333` with a 1px `46505a` edge and muted text. |
+| Grouped actions | System Menu, numbered slots, settings choices, help pagination, window recovery and preview tabs use a quiet blue edge inside the enclosing panel. | List and menu rows have no separate hover-only highlight (`hover` matches `normal` and selected states); moving the pointer directly updates the single gold selected state (`#2786`). Custom battle and service lists share the same unified selection rule. |
 | Selected and available | `ffe19a`, plus `›`/`▸`, outline or original selected raster | Exactly one current choice per input owner. Pointer hover is not command submission. |
 | Unavailable | `8e9bab`, explicit unavailable wording and actual reason | Focus may still mark an inspectable disabled option; never recolor it as available. Do not fade the whole panel and its explanation. |
 | Health, danger and error | Keep current HP/MP gauges and numeric values; explicit Low HP, Defeated or failure wording | Do not use gold for damage/error. Color supplements the existing text/icon meaning; no new palette or status authority. |
@@ -115,8 +115,9 @@ The [asset inventory](../content/presentation-assets.md#ordinary-menu-publicatio
 owns resource identity.
 
 An enclosing command panel groups the rows as a single surface. Its interior shows through
-idle rows, padding and gaps. Compact action rows use `204c76` on hover and `354c64`
-on press. An unavailable row keeps its muted caption and `142235` fill when focused or
+idle rows, padding and gaps. Compact action rows do not paint a separate hover-only fill;
+pointer motion updates the single gold selected state directly, while `354c64` marks an active
+press. An unavailable row keeps its muted caption and `142235` fill when focused or
 pointed at. Feedback fills the row's hit rectangle, and pressing ends on release or cancellation. Panel padding and gaps can shield the world without
 activating a row. See the [Battle Main](battle-ui-composition.md#vertical-battle-main-2090),
 [Church](field-and-shop.md#church-services), [Prepare](field-and-shop.md#prepare-commands)
@@ -144,8 +145,15 @@ When navigation skips such a row, keep its explanation visible.
 
 Move focus along the collection's visible axis. Update the marker, icon and detail together.
 On pointer-enabled controls, the icon and label form one action target. Use the installed
-`GameInput` mappings for hints and accept the caller's complete press/release gesture. A
-stationary pointer leaves mapped focus in place. Closing, relayout, hiding, loss of native
+`GameInput` mappings for hints and accept the caller's complete press/release gesture. Across list
+and command menus (`#2786`), gliding the pointer past a 4-logical-unit cumulative activation
+deadzone directly switches the single gold selected state (including slow high-polling-rate
+motion and scaled high-resolution canvases); there is no split hover-only highlight. A stationary
+pointer, zero-relative cursor warp, or sub-threshold micro-jitter after menu open, transition, or
+keyboard/pad navigation leaves mapped focus in place. Browse-only member pages
+(`MemberPageButton`) remain click-to-select and display a subtle hover highlight over hovered
+roster portraits and rows without switching the active member until clicked. Closing, relayout,
+hiding, loss of native
 focus and modal handoff cancel incomplete gestures and respect release barriers. The
 [name editor](presentation.md#destination-and-name) owns its fixed editing keys.
 

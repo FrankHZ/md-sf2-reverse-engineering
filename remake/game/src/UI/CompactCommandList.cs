@@ -84,7 +84,7 @@ internal sealed partial class CompactCommandList : Control
     {
         if (!_icons[index].Available) return StoryTheme.ActionDisabled;
         if (index != _hovered) return null;
-        return _pressed ? StoryTheme.ActionPressed : StoryTheme.ActionHover;
+        return _pressed ? StoryTheme.ActionPressed : null;
     }
 
     public override void _Draw()

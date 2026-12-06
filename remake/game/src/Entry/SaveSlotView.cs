@@ -118,8 +118,6 @@ internal sealed partial class SaveSlotView : Control
             int index = _buttons.Count;
             var button = new Button { Text = label, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 76), FocusMode = FocusModeEnum.None };
             button.Pressed += () => { if (_loading) { _loadingBack?.Invoke(); return; } Select(index); action(); };
-            button.GuiInput += input => { if (Input?.KeyboardMouseHints == true &&
-                input is InputEventMouseMotion { Device: >= 0 } motion && motion.Relative.Length() >= 4) Select(index); };
             button.TooltipText = Input is null ? "" : GameText.Get("slot.tooltip", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
             actions.AddChild(button); StoryTheme.EntryChoice(button); _buttons.Add(button); _actions.Add(action);
         }
@@ -130,6 +128,7 @@ internal sealed partial class SaveSlotView : Control
 
     internal bool Handle(GameAction action)
     {
+        _pointer.ResetHover();
         if (_loading)
         {
             if (action != GameAction.Cancel || _loadingBack is null) return false;
@@ -146,8 +145,27 @@ internal sealed partial class SaveSlotView : Control
         return true;
     }
     internal void SuspendPointer() => _pointer.Suspend();
+    private void Hover(Vector2 position)
+    {
+        for (int i = 0; i < _buttons.Count; i++)
+        {
+            var button = _buttons[i];
+            if (!button.IsVisibleInTree() || button.Disabled) continue;
+            var bounds = button.GetGlobalRect();
+            if (_reading is not null && _reading.IsAncestorOf(button))
+                bounds = bounds.Intersection(_reading.GetGlobalRect());
+            if (bounds.HasPoint(position)) { if (i != _selected) Select(i); return; }
+        }
+    }
     internal bool HandlePointerCancel(InputEvent input)
     {
+        if (input is InputEventMouseMotion { Device: >= 0 } motion)
+        {
+            if (!GetWindow().HasFocus()) { _pointer.Suspend(); return false; }
+            if (_pointer.Moved(motion) && Input?.KeyboardMouseHints == true && motion.ButtonMask == 0)
+                Hover(motion.Position);
+            return false;
+        }
         if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Right } button)
         { _pointer.ReleaseIfNeutral(); return false; }
         if (!GetWindow().HasFocus()) { _pointer.Suspend(); return true; }

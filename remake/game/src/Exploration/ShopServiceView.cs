@@ -185,7 +185,7 @@ internal sealed partial class ShopServiceView : Control
     }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); if (_release || _wait is null) return;
+        _pointer.Cancel(); _pointer.ResetHover(); if (_release || _wait is null) return;
         if (action == GameAction.Cancel) Choose(_wait.Phase == ShopPhase.Result ? new ContinueShop(_wait.Token) : new BackShop(_wait.Token));
         else if (action is GameAction.Left or GameAction.Right) { if (IsMenu) _services.Wheel(action == GameAction.Left ? -192 : 192); else _page.Wheel(action == GameAction.Left ? -192 : 192); if (_pack.Visible) _pack.Wheel(action == GameAction.Left ? -192 : 192); return; }
         else if (_options.Count == 0) return;

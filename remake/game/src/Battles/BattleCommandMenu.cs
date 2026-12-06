@@ -20,7 +20,7 @@ internal sealed partial class BattleCommandMenu : Control
     internal void AvoidSubject(Rect2 rectangle) => _layout.AvoidSubject(rectangle);
     internal void ReadDescription(GameAction direction) => _layout.ReadDescription(direction == GameAction.Left ? -80 : 80);
 
-    public override void _EnterTree() => GetWindow().MouseExited += CancelPointer;
+    public override void _EnterTree() => GetWindow().MouseExited += ExitPointer;
 
     public override void _Ready()
     {
@@ -42,7 +42,7 @@ internal sealed partial class BattleCommandMenu : Control
     internal UI.IdentityIcons Icons => _layout.Icons;
     internal void SuspendPointer(bool keyboard = false)
     {
-        if (keyboard) _pointer.Cancel();
+        if (keyboard) { _pointer.Cancel(); _pointer.ResetHover(); }
         else { _pointer.Suspend(); _layout.StopFocusEmphasis(); }
         _layout.ClearCommandPointer();
     }
@@ -50,6 +50,11 @@ internal sealed partial class BattleCommandMenu : Control
     {
         _pointer.Cancel();
         _layout.ClearCommandPointer();
+    }
+    private void ExitPointer()
+    {
+        CancelPointer();
+        _pointer.ResetHover();
     }
     public override void _Process(double delta)
     {
@@ -64,7 +69,7 @@ internal sealed partial class BattleCommandMenu : Control
     }
     public override void _ExitTree()
     {
-        GetWindow().MouseExited -= CancelPointer;
+        GetWindow().MouseExited -= ExitPointer;
         _layout.StopFocusEmphasis();
     }
 

@@ -21,7 +21,7 @@ internal sealed record MemberRosterEntry(ActorRef Actor, string Name, string Con
 // Local presentation state only. Callers decide membership and what opening a row can do.
 internal sealed partial class MemberRosterView : ScrollContainer
 {
-    private sealed record Row(MarginContainer Control, MemberPageButton Button, Label Marker, Label Text, TextureRect Image)
+    private sealed record Row(MarginContainer Control, MemberPageButton Button, Panel HoverSurface, Panel PortraitHover, Label Marker, Label Text, TextureRect Image)
     {
         private MemberPortrait? _portrait;
 
@@ -39,8 +39,11 @@ internal sealed partial class MemberRosterView : ScrollContainer
 
     private readonly VBoxContainer _column = new() { Name = "Members", SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly List<Row> _rows = [];
+    private readonly StyleBoxFlat _rowHoverStyle = CreateHoverStyle("19395a", "6c8fb8", 1);
+    private readonly StyleBoxFlat _portraitHoverStyle = CreateHoverStyle("ffffff20", "a8d1ff", 2);
     private MemberRosterEntry[] _entries = [];
     private bool _revealPending;
+    private int _hovered = -1;
     internal required Func<ScrollContainer, Action, MemberPageButton> ButtonFor { get; init; }
     internal required Action<int> FocusMember { get; init; }
     internal Action? BeforePortraitChange { get; set; }
@@ -55,12 +58,24 @@ internal sealed partial class MemberRosterView : ScrollContainer
         FocusMode = FocusModeEnum.None;
         MouseFilter = MouseFilterEnum.Stop;
         GetVScrollBar().FocusMode = FocusModeEnum.None;
+        GetVScrollBar().ValueChanged += _ => ClearHover();
         AddChild(_column);
     }
 
     public override void _ExitTree()
     {
+        ClearHover();
         foreach (var row in _rows) row.PresentPortrait(null, BeforePortraitChange);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _rowHoverStyle.Dispose();
+            _portraitHoverStyle.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     internal void Reset()
@@ -68,6 +83,7 @@ internal sealed partial class MemberRosterView : ScrollContainer
         _entries = [];
         Index = 0;
         _revealPending = false;
+        ClearHover();
         ScrollVertical = 0;
     }
 
@@ -103,6 +119,8 @@ internal sealed partial class MemberRosterView : ScrollContainer
             row.Text.Text = entry.Condition.Length == 0 ? entry.Name : entry.Name + " · " + entry.Condition;
         }
         ShowFocus();
+        if (_hovered >= entries.Length) _hovered = -1;
+        PaintHover();
         if (removed || index != previousIndex) Reveal();
     }
 
@@ -159,6 +177,55 @@ internal sealed partial class MemberRosterView : ScrollContainer
         }
     }
 
+    internal void UpdateHover(Vector2 position)
+    {
+        int next = -1;
+        if (IsVisibleInTree())
+        {
+            var clip = GetGlobalRect();
+            if (clip.HasPoint(position))
+            {
+                for (int i = 0; i < _entries.Length; i++)
+                {
+                    if (_rows[i].Control.IsVisibleInTree() &&
+                        clip.Intersection(_rows[i].Control.GetGlobalRect()).HasPoint(position))
+                    { next = i; break; }
+                }
+            }
+        }
+        SetHover(next);
+    }
+
+    internal void ClearHover() => SetHover(-1);
+
+    private void SetHover(int index)
+    {
+        if (index < 0 || index >= _entries.Length) index = -1;
+        if (_hovered == index) return;
+        _hovered = index;
+        PaintHover();
+    }
+
+    private void PaintHover()
+    {
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            bool hovered = i == _hovered && i < _entries.Length;
+            _rows[i].HoverSurface.Visible = hovered;
+            _rows[i].PortraitHover.Visible = hovered;
+        }
+    }
+
+    private static StyleBoxFlat CreateHoverStyle(string background, string border, int borderWidth) => new()
+    {
+        BgColor = new(background),
+        BorderColor = new(border),
+        BorderWidthLeft = borderWidth,
+        BorderWidthTop = borderWidth,
+        BorderWidthRight = borderWidth,
+        BorderWidthBottom = borderWidth,
+    };
+
     private void AddRow()
     {
         var row = new HBoxContainer { CustomMinimumSize = new(0, 72),
@@ -170,6 +237,10 @@ internal sealed partial class MemberRosterView : ScrollContainer
         var image = new TextureRect { CustomMinimumSize = new(48, 64), Visible = false,
             MouseFilter = MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest };
+        var portraitHover = new Panel { Name = "PortraitHover", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        portraitHover.AddThemeStyleboxOverride("panel", _portraitHoverStyle);
+        portraitHover.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        image.AddChild(portraitHover);
         var label = new Label { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill,
             VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         row.AddChild(marker); row.AddChild(image); row.AddChild(label);
@@ -178,16 +249,20 @@ internal sealed partial class MemberRosterView : ScrollContainer
         frame.Name = "Member" + index;
         frame.FocusMode = FocusModeEnum.All;
         frame.FocusEntered += () => FocusMember(index);
+        var hoverSurface = new Panel { Name = "HoverSurface", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        hoverSurface.AddThemeStyleboxOverride("panel", _rowHoverStyle);
+        frame.AddChild(hoverSurface);
+        frame.MoveChild(hoverSurface, 0);
         var button = ButtonFor(this, () => frame.GrabFocus());
         frame.AddChild(button);
         _column.AddChild(frame);
-        _rows.Add(new(frame, button, marker, label, image));
+        _rows.Add(new(frame, button, hoverSurface, portraitHover, marker, label, image));
     }
 
     internal IEnumerable<object> ObserveRows() => _entries.Select((entry, i) => new
     {
         actor = entry.Actor.Value, name = entry.Name, condition = entry.Condition, available = entry.Available,
-        focused = _rows[i].Marker.Text.Length != 0, portrait = _rows[i].Image.IsVisibleInTree(),
+        focused = _rows[i].Marker.Text.Length != 0, hovered = i == _hovered, portrait = _rows[i].Image.IsVisibleInTree(),
         text = _rows[i].Text.Text, lines = _rows[i].Text.GetLineCount(),
         rect = BattleMapViewport.Rectangle(_rows[i].Control.GetGlobalRect()),
     });

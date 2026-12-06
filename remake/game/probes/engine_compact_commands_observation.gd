@@ -399,8 +399,8 @@ func battle_case() -> bool:
     var hit := Vector2(item.rect.x+item.rect.width-4,item.rect.y+item.rect.height/2)
     var item_motion := InputEventMouseMotion.new(); item_motion.position = hit; item_motion.relative = Vector2(4,3)
     Input.parse_input_event(item_motion); await frames(3)
-    if not expect(state().menu.page == "Main" and state().menu.command == 2 and state().menu.layout.commands[2].surfaceColor == "204c76",
-            "Hover focuses and highlights the entire Item row"): return false
+    if not expect(state().menu.page == "Main" and state().menu.command == 2 and state().menu.layout.commands[2].selected and state().menu.layout.commands[2].surfaceColor == null,
+            "Hover selects the entire Item row directly without split hover-only highlight"): return false
     await mouse(hit,true)
     if not expect(state().menu.page == "Main" and state().menu.layout.commands[2].surfaceColor == "354c64",
             "Press highlights the captured row without opening a child"): return false
