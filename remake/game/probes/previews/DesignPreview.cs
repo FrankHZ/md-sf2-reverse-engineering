@@ -56,53 +56,10 @@ public partial class DesignPreview : Control
         new("3560x2089", new(3560, 2089), new(3560, 2089), "画布：3560×2089 近4K", "Canvas: 3560×2089 near-4K"),
     ];
 
-    private const string GransealShopPartyStart = """
-        {
-          "formatVersion": 1,
-          "controlledBoundary": "Dedicated DesignPreview Granseal Map3 real-asset party/shop/field start.",
-          "start": {
-            "map": "map-3",
-            "player": "entity-0",
-            "position": { "x": 8, "y": 20 },
-            "facing": 1,
-            "speed": 32,
-            "flags": [0, 1, 2, 32, 33, 34, 609],
-            "textSettings": { "messageSpeed": 3, "mouthControl": 0, "viewSpeed": 0 }
-          }
-        }
-        """;
-
-    private const string Map26ChurchStart = """
-        {
-          "formatVersion": 1,
-          "controlledBoundary": "Dedicated DesignPreview Map26 real-asset HQ Church start.",
-          "start": {
-            "map": "map-26",
-            "player": "entity-0",
-            "position": { "x": 4, "y": 36 },
-            "facing": 1,
-            "speed": 32,
-            "flags": [0, 1, 2, 7, 32, 33, 34, 212, 522, 776, 777, 778, 779, 780],
-            "textSettings": { "messageSpeed": 3, "mouthControl": 0, "viewSpeed": 0 }
-          }
-        }
-        """;
-
-    private const string Map19DialogueStart = """
-        {
-          "formatVersion": 1,
-          "controlledBoundary": "Dedicated DesignPreview Map19 real-asset castle portrait dialogue and Yes/No start.",
-          "start": {
-            "map": "map-19",
-            "player": "entity-0",
-            "position": { "x": 16, "y": 6 },
-            "facing": 1,
-            "speed": 32,
-            "flags": [0, 1, 2, 32, 33, 34, 605],
-            "textSettings": { "messageSpeed": 3, "mouthControl": 0, "viewSpeed": 0 }
-          }
-        }
-        """;
+    private static readonly int[] GransealFlags = [0, 1, 2, 32, 33, 34, 609];
+    private static readonly int[] Map26Flags = [0, 1, 2, 7, 32, 33, 34, 212, 522, 776, 777, 778, 779, 780];
+    private static readonly int[] Map19DialogueFlags = [0, 1, 2, 32, 33, 34, 605];
+    private static readonly int[] Battle01Flags = [0, 1, 2, 32, 33, 34, 401, 451];
 
     private readonly SubViewport _game = new()
     {
@@ -110,6 +67,7 @@ public partial class DesignPreview : Control
         Size = new(1920, 1080),
         RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
     };
+    private readonly PreviewAssetPreloader _assets = new();
     private TextureRect _picture = null!;
     private OptionButton _sceneSelect = null!, _canvasSize = null!;
     private Button _prevScene = null!, _nextScene = null!, _resetScene = null!, _motion = null!, _language = null!;
@@ -123,11 +81,14 @@ public partial class DesignPreview : Control
     private string _assetMode = "authored";
     private bool _authoredOnly;
     private bool _suppressSceneEvent;
+    private bool _sceneLoading;
+    private int _switchGeneration;
     private Tab _tab;
     private Sample _sample;
     private Outcome _outcome;
     private int _sceneIndex;
     private bool _menuOpen;
+    private bool _presentedPreloadReady;
     private string _presentedLanguage = "";
     private bool _presentedMotion;
     private Vector2I _targetClient = new(1920, 1080);
@@ -154,6 +115,12 @@ public partial class DesignPreview : Control
         _caravanStartPath = ArgValue(args, "--caravan-start");
         GameText.Initialize(_settings.Language);
         _save = NewSavePath();
+
+        // Preload campaign world/sprites/portraits/battle-scenes once on a background thread at startup
+        // so scene switches reuse the immutable ScenarioDefinition without UI-thread disk/JSON stalls.
+        if (UseCampaignAssets && !args.Contains("--authored-package"))
+            _assets.StartCampaignPreload(_caravanStartPath);
+
         AddChild(_game);
         _picture = Place(this, new TextureRect
         {
@@ -274,6 +241,9 @@ public partial class DesignPreview : Control
             tab = _tab.ToString(),
             sample = _sample.ToString(),
             assetMode = _assetMode,
+            campaignPreloadReady = _assets.CampaignReady,
+            campaignReadCount = _assets.CampaignReadCount,
+            sceneLoading = _sceneLoading,
             language = _settings.Language,
             reducedFlash = _settings.ReducedFlash,
             caravanMode = _caravanMode,
@@ -361,9 +331,14 @@ public partial class DesignPreview : Control
             ? Array.FindIndex(Scenes, s => s.Id == "system")
             : _sceneIndex;
         _sceneSelect.Select(Math.Clamp(shown, 0, Scenes.Length - 1));
+        string preloadStatus = _assets.CampaignLoading
+            ? T("（启动预加载中…）", " (preloading...)")
+            : _assets.CampaignReady
+                ? T("（正式素材已预加载缓存）", " (campaign assets cached)")
+                : "";
         _sceneSelect.TooltipText = T(
-            $"场景切换（当前素材：{(_assetMode == "campaign" ? "正式战役素材" : "占位/authored")}）。可用下拉菜单、‹/› 或 F1–F11 快速切换。",
-            $"Scene switcher (active assets: {_assetMode}). Use dropdown, ‹/›, or F1–F11.");
+            $"场景切换（当前素材：{(_assetMode == "campaign" ? "正式战役素材" : "占位/authored")}）{preloadStatus}。可用下拉菜单、‹/› 或 F1–F11 快速切换。",
+            $"Scene switcher (active assets: {_assetMode}){preloadStatus}. Use dropdown, ‹/›, or F1–F11.");
         _suppressSceneEvent = false;
     }
 
@@ -398,9 +373,10 @@ public partial class DesignPreview : Control
     {
         _presentedLanguage = _settings.Language;
         _presentedMotion = _settings.ReducedFlash;
+        _presentedPreloadReady = _assets.CampaignReady;
         _menuOpen = _host?.PreviewSystemOpen == true;
         PaintSceneSelector();
-        _resetScene.Text = T("重载", "Reset");
+        _resetScene.Text = _sceneLoading ? T("载入…", "Load…") : T("重载", "Reset");
         PaintCanvasSelector();
         _motion.Text = _settings.ReducedFlash ? T("动效：减弱", "Motion: low") : T("动效：开", "Motion: on");
         _language.Text = T("切换英文 / L", "中文 / L");
@@ -428,7 +404,7 @@ public partial class DesignPreview : Control
         SelectTab(spec.Tab, spec.Sample, forceReload);
     }
 
-    private void SelectTab(Tab tab, Sample? sample = null, bool forceReload = false)
+    private async void SelectTab(Tab tab, Sample? sample = null, bool forceReload = false)
     {
         if (_host?.PreviewLoading == true) return;
         var nextSample = sample ?? (tab == _tab ? _sample : Sample.Default);
@@ -442,29 +418,51 @@ public partial class DesignPreview : Control
         }
         bool reuse = !forceReload && tab != _tab && SharedFieldTab(_tab, _sample) && SharedFieldTab(tab, nextSample) &&
             _host?.PreviewFieldAvailable == true;
+        int generation = ++_switchGeneration;
         _tab = tab;
         _sample = nextSample;
         if (!reuse)
         {
+            (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError) resolved;
+            if (!TryResolveSceneSourceImmediate(tab, nextSample, _outcome, out resolved))
+            {
+                _sceneLoading = true;
+                PaintToolbar();
+                try
+                {
+                    resolved = await ResolveSceneSourceAsync(tab, nextSample, _outcome);
+                }
+                catch (Exception error)
+                {
+                    GD.PushWarning($"DesignPreview: scene load failed ({tab}/{nextSample}): {error.GetType().Name}: {error.Message}");
+                    if (generation == _switchGeneration && IsInstanceValid(this) && IsInsideTree())
+                    {
+                        _sceneLoading = false;
+                        PaintToolbar();
+                    }
+                    return;
+                }
+                if (generation != _switchGeneration || !IsInstanceValid(this) || !IsInsideTree()) return;
+            }
+            _sceneLoading = false;
+
             if (_host is not null)
             {
                 _settings = _host.PreviewSettings?.Draft() ?? _settings;
                 _game.RemoveChild(_host);
                 _host.QueueFree();
             }
-            (IScenarioSource? source, string assetMode, string caravanMode, string? legacySeed, string? caravanError) =
-                ResolveSceneSource(tab, _sample, _outcome);
-            _assetMode = assetMode;
-            _caravanMode = caravanMode;
+            _assetMode = resolved.AssetMode;
+            _caravanMode = resolved.CaravanMode;
 
             var host = Main.Instantiate<GameRoot>();
-            host.ConfigurePreview(source, _settings,
-                _sample == Sample.Caravan ? NewSavePath() : _save,
+            host.ConfigurePreview(resolved.Source, _settings,
+                nextSample == Sample.Caravan ? NewSavePath() : _save,
                 () => Callable.From(() => SelectScene(0)).CallDeferred());
             _host = host;
             _game.AddChild(host);
-            if (_sample == Sample.Caravan && source is null)
-                host.LoadCaravanPreview(legacySeed, caravanError);
+            if (nextSample == Sample.Caravan && resolved.Source is null)
+                host.LoadCaravanPreview(resolved.LegacySeed, resolved.CaravanError);
         }
         _host?.ResetPreviewEntryDriver();
         _entry = (tab, _sample) switch
@@ -472,12 +470,12 @@ public partial class DesignPreview : Control
             (Tab.Dialogue, Sample.DialogueChoice) => PreviewEntryMode.DialogueChoice,
             (Tab.Dialogue, _) when _assetMode == "campaign" => PreviewEntryMode.DialogueReading,
             (Tab.Church, _) when _assetMode == "campaign" => PreviewEntryMode.Church,
+            (Tab.Battle, _) when _assetMode == "campaign" => PreviewEntryMode.Battle,
             (Tab.Members, Sample.Preparation) => PreviewEntryMode.Prepare,
             (Tab.Members, _) => PreviewEntryMode.Party,
             (Tab.Shop, _) => PreviewEntryMode.Shop,
             (Tab.Field, Sample.Caravan) => PreviewEntryMode.Caravan,
             (Tab.Field, _) => PreviewEntryMode.FieldMenu,
-            (Tab.Battle, _) when _assetMode == "campaign" => PreviewEntryMode.Battle,
             (Tab.Inspect, _) => PreviewEntryMode.Inspection,
             (Tab.Results, _) => PreviewEntryMode.Outcome,
             (Tab.System, Sample.Settings) => PreviewEntryMode.Settings,
@@ -488,13 +486,68 @@ public partial class DesignPreview : Control
         PaintToolbar();
     }
 
-    private (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError)
-        ResolveSceneSource(Tab tab, Sample sample, Outcome outcome)
+    private bool TryResolveSceneSourceImmediate(
+        Tab tab, Sample sample, Outcome outcome,
+        out (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError) resolved)
     {
         if (sample == Sample.Caravan)
         {
-            var (caravanSource, mode, legacySeed, error) = GameRoot.ResolveCaravanPreview(_caravanStartPath);
-            return (caravanSource, caravanSource is not null ? "campaign" : "legacy", mode, legacySeed, error);
+            if (_assets.TryGetCaravanSceneImmediate(_caravanStartPath, out var ready))
+            {
+                IScenarioSource? src = ready.Result is null ? null : new CachedPreviewScenarioSource(ready.Result);
+                resolved = (src, src is not null ? "campaign" : "legacy", ready.Mode, ready.LegacySeed, ready.Error);
+                return true;
+            }
+            resolved = default;
+            return false;
+        }
+        if (tab == Tab.Witch)
+        {
+            resolved = (null, UseCampaignAssets ? "campaign" : "authored", "unused", null, null);
+            return true;
+        }
+
+        bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
+        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results)
+        {
+            ScenarioReadResult? cached = null;
+            bool ok = tab switch
+            {
+                Tab.Dialogue => _assets.TryGetCampaignSceneImmediate("map-19", 16, 6, 1, Map19DialogueFlags, out cached),
+                Tab.Church => _assets.TryGetCampaignSceneImmediate("map-26", 4, 36, 1, Map26Flags, out cached),
+                Tab.Battle or Tab.Inspect => _assets.TryGetCampaignSceneImmediate("map-57", 8, 18, 1, Battle01Flags, out cached),
+                Tab.Members or Tab.Shop or Tab.Field or Tab.System =>
+                    _assets.TryGetCampaignSceneImmediate("map-3", 8, 20, 1, GransealFlags, out cached),
+                _ => false,
+            };
+            if (ok && cached is not null)
+            {
+                resolved = (new CachedPreviewScenarioSource(cached), "campaign", "unused", null, null);
+                return true;
+            }
+            resolved = default;
+            return false;
+        }
+
+        string authoredKey = $"{tab}:{sample}:{outcome}:{(explicitAuthoredPackage ? ArgValue(OS.GetCmdlineUserArgs(), "--authored-package") : "")}";
+        if (Source(tab, sample, outcome) is { } authoredSource)
+        {
+            var cached = _assets.GetAuthoredScene(authoredKey, () => authoredSource);
+            resolved = (new CachedPreviewScenarioSource(cached), "authored", "unused", null, null);
+            return true;
+        }
+        resolved = (null, "authored", "unused", null, null);
+        return true;
+    }
+
+    private async Task<(IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError)>
+        ResolveSceneSourceAsync(Tab tab, Sample sample, Outcome outcome)
+    {
+        if (sample == Sample.Caravan)
+        {
+            var (result, mode, legacySeed, error) = await _assets.GetCaravanSceneAsync(_caravanStartPath);
+            IScenarioSource? source = result is null ? null : new CachedPreviewScenarioSource(result);
+            return (source, source is not null ? "campaign" : "legacy", mode, legacySeed, error);
         }
         if (tab == Tab.Witch)
             return (null, UseCampaignAssets ? "campaign" : "authored", "unused", null, null);
@@ -502,25 +555,33 @@ public partial class DesignPreview : Control
         bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
         if (UseCampaignAssets && !explicitAuthoredPackage)
         {
-            IScenarioSource? campaign = tab switch
+            Task<ScenarioReadResult?>? campaignTask = tab switch
             {
-                Tab.Dialogue => GameRoot.ResolveCampaignFieldStart("map19-dialogue", Map19DialogueStart),
-                Tab.Church => GameRoot.ResolveCampaignFieldStart("map26-church", Map26ChurchStart),
-                Tab.Battle or Tab.Inspect => GameRoot.ResolveCampaignBattle01(),
+                Tab.Dialogue => _assets.GetCampaignSceneAsync("map-19", 16, 6, 1, Map19DialogueFlags),
+                Tab.Church => _assets.GetCampaignSceneAsync("map-26", 4, 36, 1, Map26Flags),
+                Tab.Battle or Tab.Inspect => _assets.GetCampaignSceneAsync("map-57", 8, 18, 1, Battle01Flags),
                 Tab.Members or Tab.Shop or Tab.Field or Tab.System =>
-                    GameRoot.ResolveCampaignFieldStart("map3-granseal", GransealShopPartyStart),
+                    _assets.GetCampaignSceneAsync("map-3", 8, 20, 1, GransealFlags),
                 _ => null,
             };
-            if (campaign is not null)
-                return (campaign, "campaign", "unused", null, null);
+            if (campaignTask is not null && await campaignTask is { } campaignResult)
+                return (new CachedPreviewScenarioSource(campaignResult), "campaign", "unused", null, null);
         }
-        return (Source(tab, sample, outcome), "authored", "unused", null, null);
+
+        string authoredKey = $"{tab}:{sample}:{outcome}:{(explicitAuthoredPackage ? ArgValue(OS.GetCmdlineUserArgs(), "--authored-package") : "")}";
+        if (Source(tab, sample, outcome) is { } authoredSource)
+        {
+            var cached = _assets.GetAuthoredScene(authoredKey, () => authoredSource);
+            return (new CachedPreviewScenarioSource(cached), "authored", "unused", null, null);
+        }
+        return (null, "authored", "unused", null, null);
     }
 
     public override void _Process(double delta)
     {
         if (_host?.PreviewSettings is { } settings) _settings = settings;
         if (_presentedLanguage != _settings.Language || _presentedMotion != _settings.ReducedFlash ||
+            _presentedPreloadReady != _assets.CampaignReady ||
             _menuOpen != (_host?.PreviewSystemOpen == true)) PaintToolbar();
         if (_entry is { } entry && (_host?.AdvancePreviewMode(entry) == true || Time.GetTicksMsec() >= _entryDeadline))
             _entry = null;

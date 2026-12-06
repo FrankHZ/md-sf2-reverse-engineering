@@ -8,12 +8,15 @@ a right-click returns when the current game page admits Cancel. L switches Chine
 
 When the registered four-role campaign media selection (`selection.json`) is loaded — the default
 through [`launch_preview.py`](launch_preview.py), or direct launch with `SF2_SHARED_INPUT_ROOT` —
-preview scenes load **real campaign assets by default** (Title/Witch, Map19 castle portrait dialogue &
-Yes/No, Map26 HQ Church, Battle01 Granseal Tower & Inspect, Granseal Map3 Members / Prepare / Shop /
-Field / System / Settings, and Map26 Caravan). Service scenes (`Church`, `Prepare`, `Shop`, `Caravan`,
-`Settings`) auto-enter their production UI via ordinary gameplay actions (`Esc` returns cleanly to the
-caller/field). Pass `--authored-only` (or omit private media) to fall back to the public authored
-packages used by public checks and legacy authored probes.
+`DesignPreview` preloads the shared campaign world/sprite/portrait/battle-scene assets once on a
+background thread at startup and reuses that immutable `ScenarioDefinition` across all scene switches
+so switching never re-reads disk or stalls the UI. Preview scenes load **real campaign assets by
+default** (Title/Witch, Map19 castle portrait dialogue & Yes/No, Map26 HQ Church, Battle01 Granseal
+Tower & Inspect, Granseal Map3 Members / Prepare / Shop / Field / System / Settings, and Map26
+Caravan). Service scenes (`Church`, `Prepare`, `Shop`, `Caravan`, `Settings`) auto-enter their
+production UI via ordinary gameplay actions (`Esc` returns cleanly to the caller/field). Pass
+`--authored-only` (or omit private media) to fall back to the public authored packages used by
+public checks and legacy authored probes.
 
 ## Review role and current limits
 

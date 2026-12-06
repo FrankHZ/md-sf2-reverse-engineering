@@ -156,13 +156,21 @@ func wait_until(pred: Callable, label: String, max_frames: int = 360) -> bool:
 
 
 func refresh_nodes() -> bool:
-    if not await wait_until(func(): return demo.get_node_or_null("ProductionViewport/GameRoot") != null, "GameRoot mounted"):
+    if not await wait_until(func():
+        return not preview_meta().get("sceneLoading", false) and demo.get_node_or_null("ProductionViewport/GameRoot") != null,
+        "GameRoot mounted", 600):
+        return false
+    if not await wait_until(func():
+        if preview_meta().get("sceneLoading", false):
+            return false
+        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+        if g == null or not is_instance_valid(g):
+            return false
+        var found := g.find_child("ExplorationSessionView", true, false)
+        return found != null and is_instance_valid(found) and found.is_visible_in_tree(),
+        "ExplorationSessionView mounted", 600):
         return false
     host = demo.get_node("ProductionViewport/GameRoot")
-    if not await wait_until(func():
-        var found := host.find_child("ExplorationSessionView", true, false)
-        return found != null and found.is_visible_in_tree(), "ExplorationSessionView mounted", 600):
-        return false
     view = host.find_child("ExplorationSessionView", true, false)
     return true
 
@@ -551,10 +559,11 @@ func test_other_campaign_scenes() -> void:
     # Real Battle01 Granseal Tower (via map-57, auto-skips opening pan to Turn 1 Movement)
     demo.call("SelectSceneById", "battle")
     if await wait_until(func():
+        if preview_meta().get("sceneLoading", false): return false
         var g := demo.get_node_or_null("ProductionViewport/GameRoot")
-        if g == null: return false
+        if g == null or not is_instance_valid(g): return false
         var bv := g.find_child("BattleSessionView", true, false)
-        if bv == null or not bv.is_visible_in_tree(): return false
+        if bv == null or not is_instance_valid(bv) or not bv.is_visible_in_tree(): return false
         var bs: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
         return bs.get("menu", {}).get("visible", false), "Real Battle01 Turn 1 Movement ready", 720):
         await frames(8)
@@ -567,11 +576,16 @@ func test_other_campaign_scenes() -> void:
     # Settings auto-opened from System Menu
     demo.call("SelectSceneById", "settings")
     if await wait_until(func():
+        if preview_meta().get("sceneLoading", false): return false
         var g := demo.get_node_or_null("ProductionViewport/GameRoot")
-        if g == null: return false
+        if g == null or not is_instance_valid(g): return false
         var sv := g.find_child("SettingsView", true, false)
-        return sv != null and sv.is_visible_in_tree(), "Settings auto-opened", 480):
-        check(preview_meta().sceneId == "settings", "Settings scene reachable directly from dropdown")
+        return sv != null and is_instance_valid(sv) and sv.is_visible_in_tree(), "Settings auto-opened", 480):
+        var final_meta := preview_meta()
+        check(final_meta.sceneId == "settings", "Settings scene reachable directly from dropdown")
+        check(final_meta.campaignPreloadReady == true and int(final_meta.campaignReadCount) == 1,
+            "Campaign assets preloaded and read exactly once across all switches (ready=%s reads=%s)" % [
+                str(final_meta.campaignPreloadReady), str(final_meta.campaignReadCount)])
 
 
 func run_native_main_check() -> void:
