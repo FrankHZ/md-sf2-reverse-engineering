@@ -1,6 +1,7 @@
 """Launch DesignPreview or a bounded UI preview probe with the registered media selection."""
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -38,8 +39,19 @@ def dimensions(value: str) -> str:
     return value
 
 
+def canvas_dimensions(value: str) -> str:
+    dimensions(value)
+    width, height = (int(part) for part in value.split("x", 1))
+    if not (1600 <= width <= 7680 and 900 <= height <= 4320):
+        raise argparse.ArgumentTypeError("canvas dimensions must be within 1600x900..7680x4320")
+    return value
+
+
 def resolve_environment(args: argparse.Namespace, run_dir: Path) -> dict[str, str]:
     env = os.environ.copy()
+    # Keep previews and native-main geometry checks isolated from any operator save/preferences namespace.
+    env.pop("SF2_SAVE_ROOT", None)
+    env.pop("SF2_SAVE_NAMESPACE", None)
     if not args.authored_only and (
         args.selection or args.shared_root or env.get("SF2_SHARED_INPUT_ROOT")
     ):
@@ -70,6 +82,12 @@ def resolve_environment(args: argparse.Namespace, run_dir: Path) -> dict[str, st
         env["SF2_PREVIEW_STILL_DIR"] = str(args.still_dir.resolve())
     if args.probe_mode:
         env["SF2_UI_PREVIEW_MODE"] = args.probe_mode
+    elif (
+        not args.authored_only
+        and args.script
+        and args.script.replace("\\", "/").endswith("ui_preview_geometry_observation.gd")
+    ):
+        env.setdefault("SF2_UI_PREVIEW_MODE", "preview")
     if args.strict_layout:
         env["SF2_UI_PREVIEW_STRICT_LAYOUT"] = "1"
 
@@ -87,7 +105,24 @@ def resolve_environment(args: argparse.Namespace, run_dir: Path) -> dict[str, st
     return env
 
 
-def build_command(args: argparse.Namespace, godot_bin: str, log_file: Path) -> list[str]:
+def prepare_native_input_settings(args: argparse.Namespace, run_dir: Path) -> Path | None:
+    if args.probe_mode != "native-main" or "--input-settings" in args.extra_args:
+        return None
+    settings_path = run_dir / "input-settings.json"
+    if not args.dry_run:
+        payload: dict[str, object] = {"formatVersion": 1}
+        if args.lang:
+            payload["language"] = args.lang
+        settings_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return settings_path
+
+
+def build_command(
+    args: argparse.Namespace,
+    godot_bin: str,
+    log_file: Path,
+    input_settings: Path | None = None,
+) -> list[str]:
     command = [godot_bin, "--path", str(GAME_DIR)]
     if not args.audio:
         command += ["--audio-driver", "Dummy"]
@@ -115,6 +150,8 @@ def build_command(args: argparse.Namespace, godot_bin: str, log_file: Path) -> l
         user_args += ["--lang", args.lang]
     if args.caravan_start:
         user_args += ["--caravan-start", str(args.caravan_start.resolve())]
+    if input_settings is not None:
+        user_args += ["--input-settings", str(input_settings)]
     if args.extra_args:
         user_args.extend(args.extra_args)
     if user_args:
@@ -132,8 +169,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--canvas",
-        type=dimensions,
-        help="production canvas preset or WIDTHxHEIGHT (e.g. 1600x900, 1920x1080, 3560x2089)",
+        type=canvas_dimensions,
+        help="production canvas preset or WIDTHxHEIGHT within 1600x900..7680x4320 (e.g. 1600x900, 1920x1080, 3560x2089)",
     )
     parser.add_argument("--lang", choices=("zh-CN", "en"), help="initial preview UI language")
     parser.add_argument(
@@ -195,7 +232,8 @@ def main() -> int:
     )
     log_file = run_dir / "godot.log"
     env = resolve_environment(args, run_dir)
-    command = build_command(args, godot_bin, log_file)
+    input_settings = prepare_native_input_settings(args, run_dir)
+    command = build_command(args, godot_bin, log_file, input_settings=input_settings)
 
     if args.dry_run:
         print("RUN_DIR:", run_dir)

@@ -225,10 +225,9 @@ public sealed partial class GameRoot
             EnvOptional("SF2_PRIVATE_BATTLE_SCENE_CONTENT"));
 
     // When launched directly from Godot with SF2_SHARED_INPUT_ROOT set (and without --authored-only),
-    // populate missing role paths from the tracked selection.json so all preview scenes get real assets.
+    // populate any missing role paths from the tracked selection.json so all preview scenes get real assets.
     internal static void TryPopulateRegisteredSelectionFromSharedRoot()
     {
-        if (HasRegisteredCampaignRoles()) return;
         string? shared = System.Environment.GetEnvironmentVariable("SF2_SHARED_INPUT_ROOT");
         if (string.IsNullOrWhiteSpace(shared) || !Path.IsPathFullyQualified(shared) || !Directory.Exists(shared))
             return;
@@ -258,9 +257,10 @@ public sealed partial class GameRoot
             foreach (string role in OpeningInputRoles)
                 SetIfMissing(role, Path.Combine(gameplay, "opening-inputs", role + ".json"));
         }
-        catch (Exception)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or
+            KeyNotFoundException or InvalidOperationException or FormatException)
         {
-            // Keep explicit env/fallback resolution authoritative if selection.json is absent or unreadable.
+            GD.PushWarning($"DesignPreview: skipped selection.json fallback ({selectionPath}): {error.GetType().Name}: {error.Message}");
         }
     }
 
@@ -288,6 +288,15 @@ public sealed partial class GameRoot
         ShowContinue(loadSeed: true);
     }
 
+    internal bool PreviewSystemVisible => _systemMenu is { Visible: true };
+
+    internal bool TryReturnFromSettingsToSystemMenu()
+    {
+        if (_settings is null) return false;
+        CloseSettings();
+        return _systemMenu is { Visible: true };
+    }
+
     internal void ResetPreviewEntryDriver()
     {
         _previewFieldInteracted = false;
@@ -304,9 +313,9 @@ public sealed partial class GameRoot
         switch (mode)
         {
             case PreviewEntryMode.Party:
-                return AdvancePreviewEntry(PreviewEntry.Party);
+                return AdvanceFieldMenuCaller(openParty: true);
             case PreviewEntryMode.FieldMenu:
-                return AdvancePreviewEntry(PreviewEntry.FieldMenu);
+                return AdvanceFieldMenuCaller(openParty: false);
             case PreviewEntryMode.Battle:
                 if (_battle is null) return false;
                 if (_battle.StartupError is not null || _session.Current.Selection is not null) return true;
@@ -398,6 +407,28 @@ public sealed partial class GameRoot
             default:
                 return true;
         }
+    }
+
+    private bool AdvanceFieldMenuCaller(bool openParty)
+    {
+        if (_entry is not null || _settings is not null || _slots is not null || _systemMenu is not null) return true;
+        if (_exploration is not { } field || !field.IsVisibleInTree()) return true;
+        var wait = _session!.Current.Story.Wait;
+        if (wait is ShopWait or ChurchWait or CaravanWait)
+        {
+            field.HandleAction(GameAction.Cancel);
+            return false;
+        }
+        if (wait is FieldTextWait or DialogueWait or W1TextWait)
+        {
+            if (_previewConfirmedWait != wait.Token || _session.Current.Story.Typewriting || _session.Current.CanWaitForText)
+            {
+                _previewConfirmedWait = wait.Token;
+                field.HandleAction(GameAction.Confirm);
+            }
+            return false;
+        }
+        return field.OpenPreviewFieldMenu(openParty);
     }
 
     private bool AdvanceServiceCaller(PreviewEntryMode mode)

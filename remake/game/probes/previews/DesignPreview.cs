@@ -80,6 +80,7 @@ public partial class DesignPreview : Control
     private string _caravanMode = "unused";
     private string _assetMode = "authored";
     private bool _authoredOnly;
+    private bool _campaignAssetsAllowed;
     private bool _suppressSceneEvent;
     private bool _sceneLoading;
     private int _switchGeneration;
@@ -98,7 +99,7 @@ public partial class DesignPreview : Control
     private Transform2D _inputTransform = Transform2D.Identity;
     private static PackedScene Main => GD.Load<PackedScene>("res://Main.tscn");
     private string T(string zh, string en) => _settings.Language == "en" ? en : zh;
-    private bool UseCampaignAssets => !_authoredOnly && GameRoot.HasRegisteredCampaignRoles();
+    private bool UseCampaignAssets => _campaignAssetsAllowed && GameRoot.HasRegisteredCampaignRoles();
     private bool ToolbarPopupOpen =>
         _sceneSelect?.GetPopup().Visible == true || _canvasSize?.GetPopup().Visible == true;
 
@@ -106,8 +107,12 @@ public partial class DesignPreview : Control
     {
         GetWindow().Title = "SF2 · Production UI preview";
         var args = OS.GetCmdlineUserArgs();
+        bool scriptMode = OS.GetCmdlineArgs().Contains("--script");
+        bool explicitCampaign = args.Contains("--campaign-assets") ||
+            !string.IsNullOrWhiteSpace(System.Environment.GetEnvironmentVariable("SF2_UI_PREVIEW_MODE"));
         _authoredOnly = args.Contains("--authored-only");
-        if (!_authoredOnly && !args.Contains("--authored-package") && !OS.GetCmdlineArgs().Contains("--script"))
+        _campaignAssetsAllowed = !_authoredOnly && (!scriptMode || explicitCampaign);
+        if (_campaignAssetsAllowed && !args.Contains("--authored-package"))
             GameRoot.TryPopulateRegisteredSelectionFromSharedRoot();
 
         if (ArgValue(args, "--lang") is { } lang && lang is "en" or "zh-CN")
@@ -236,10 +241,12 @@ public partial class DesignPreview : Control
         return JsonSerializer.Serialize(new
         {
             embeddedPreview = true,
-            sceneId = Scenes[_sceneIndex].Id,
+            sceneId = Scenes[DisplayedSceneIndex()].Id,
+            underlyingSceneId = Scenes[_sceneIndex].Id,
             sceneCount = Scenes.Length,
             tab = _tab.ToString(),
             sample = _sample.ToString(),
+            systemMenuVisible = _host?.PreviewSystemVisible == true,
             assetMode = _assetMode,
             campaignPreloadReady = _assets.CampaignReady,
             campaignReadCount = _assets.CampaignReadCount,
@@ -283,23 +290,23 @@ public partial class DesignPreview : Control
 
         _prevScene = Place(toolbar, new Button { Name = "PrevScene", Text = "‹", FocusMode = FocusModeEnum.None }, new(16, 12, 48, 48));
         _prevScene.AddThemeFontSizeOverride("font_size", 24);
-        _prevScene.Pressed += () => SelectScene((_sceneIndex - 1 + Scenes.Length) % Scenes.Length);
+        _prevScene.Pressed += () => SelectScene((DisplayedSceneIndex() - 1 + Scenes.Length) % Scenes.Length);
 
         _sceneSelect = Place(toolbar, new OptionButton { Name = "SceneSelect", FocusMode = FocusModeEnum.None }, new(72, 12, 680, 48));
         _sceneSelect.AddThemeFontSizeOverride("font_size", 22);
         _sceneSelect.ItemSelected += index =>
         {
             if (!_suppressSceneEvent && index >= 0 && index < Scenes.Length)
-                SelectScene((int)index, forceReload: index == _sceneIndex);
+                SelectScene((int)index, forceReload: index == DisplayedSceneIndex());
         };
 
         _nextScene = Place(toolbar, new Button { Name = "NextScene", Text = "›", FocusMode = FocusModeEnum.None }, new(760, 12, 48, 48));
         _nextScene.AddThemeFontSizeOverride("font_size", 24);
-        _nextScene.Pressed += () => SelectScene((_sceneIndex + 1) % Scenes.Length);
+        _nextScene.Pressed += () => SelectScene((DisplayedSceneIndex() + 1) % Scenes.Length);
 
         _resetScene = Place(toolbar, new Button { Name = "ResetScene", FocusMode = FocusModeEnum.None }, new(820, 12, 112, 48));
         _resetScene.AddThemeFontSizeOverride("font_size", 20);
-        _resetScene.Pressed += () => SelectScene(_sceneIndex, forceReload: true);
+        _resetScene.Pressed += () => SelectScene(DisplayedSceneIndex(), forceReload: true);
 
         _canvasSize = Place(toolbar, new OptionButton { Name = "CanvasSize", FocusMode = FocusModeEnum.None }, new(956, 12, 440, 48));
         _canvasSize.AddThemeFontSizeOverride("font_size", 20);
@@ -316,6 +323,11 @@ public partial class DesignPreview : Control
         _language.Pressed += ToggleLanguage;
     }
 
+    private int SystemSceneIndex() => Array.FindIndex(Scenes, s => s.Id == "system");
+
+    private int DisplayedSceneIndex() =>
+        _host?.PreviewSystemVisible == true && Scenes[_sceneIndex].Id != "system" ? SystemSceneIndex() : _sceneIndex;
+
     private void PaintSceneSelector()
     {
         if (_sceneSelect is null) return;
@@ -327,10 +339,7 @@ public partial class DesignPreview : Control
             string key = spec.Shortcut is not null ? $"[{spec.Shortcut}] " : "";
             _sceneSelect.AddItem($"{i + 1}/{Scenes.Length} · {key}{T(spec.ZhLabel, spec.EnLabel)}");
         }
-        int shown = _menuOpen && _tab != Tab.System
-            ? Array.FindIndex(Scenes, s => s.Id == "system")
-            : _sceneIndex;
-        _sceneSelect.Select(Math.Clamp(shown, 0, Scenes.Length - 1));
+        _sceneSelect.Select(Math.Clamp(DisplayedSceneIndex(), 0, Scenes.Length - 1));
         string preloadStatus = _assets.CampaignLoading
             ? T("（启动预加载中…）", " (preloading...)")
             : _assets.CampaignReady
@@ -374,7 +383,7 @@ public partial class DesignPreview : Control
         _presentedLanguage = _settings.Language;
         _presentedMotion = _settings.ReducedFlash;
         _presentedPreloadReady = _assets.CampaignReady;
-        _menuOpen = _host?.PreviewSystemOpen == true;
+        _menuOpen = _host?.PreviewSystemVisible == true;
         PaintSceneSelector();
         _resetScene.Text = _sceneLoading ? T("载入…", "Load…") : T("重载", "Reset");
         PaintCanvasSelector();
@@ -398,39 +407,76 @@ public partial class DesignPreview : Control
 
     private void SelectScene(int index, bool forceReload = false)
     {
-        var spec = Scenes[Math.Clamp(index, 0, Scenes.Length - 1)];
-        _sceneIndex = Math.Clamp(index, 0, Scenes.Length - 1);
-        _outcome = spec.Outcome;
-        SelectTab(spec.Tab, spec.Sample, forceReload);
+        int clamped = Math.Clamp(index, 0, Scenes.Length - 1);
+        var spec = Scenes[clamped];
+        if (!forceReload && clamped == _sceneIndex && _host?.PreviewSystemVisible == true && spec.Id != "system")
+        {
+            _host.OpenPreviewSystemMenu();
+            PaintToolbar();
+            return;
+        }
+        SelectTab(spec.Tab, spec.Sample, forceReload, targetSceneIndex: clamped, outcomeOverride: spec.Outcome, allowSystemOverlay: false);
     }
 
-    private async void SelectTab(Tab tab, Sample? sample = null, bool forceReload = false)
+    private async void SelectTab(
+        Tab tab,
+        Sample? sample = null,
+        bool forceReload = false,
+        int? targetSceneIndex = null,
+        Outcome? outcomeOverride = null,
+        bool allowSystemOverlay = false)
     {
         if (_host?.PreviewLoading == true) return;
         var nextSample = sample ?? (tab == _tab ? _sample : Sample.Default);
-        int matched = Array.FindIndex(Scenes, s => s.Tab == tab && s.Sample == nextSample && (tab != Tab.Results || s.Outcome == _outcome));
-        if (matched >= 0) _sceneIndex = matched;
+        var nextOutcome = outcomeOverride ?? _outcome;
+        int matched = targetSceneIndex ?? Array.FindIndex(Scenes,
+            s => s.Tab == tab && s.Sample == nextSample && (tab != Tab.Results || s.Outcome == nextOutcome));
+        int nextSceneIndex = matched >= 0 ? matched : _sceneIndex;
 
-        if (!forceReload && tab == Tab.System && nextSample == Sample.Default && _host is { PreviewHasSession: true } existing)
+        if (!forceReload && tab == Tab.System && nextSample == Sample.Default && _host is { } existing)
         {
-            if (existing.OpenPreviewSystemMenu()) PaintToolbar();
-            return;
+            if (existing.TryReturnFromSettingsToSystemMenu())
+            {
+                _sceneLoading = false;
+                _entry = null;
+                if (_tab == Tab.System && _sample == Sample.Settings)
+                {
+                    _sample = Sample.Default;
+                    _sceneIndex = SystemSceneIndex();
+                }
+                PaintToolbar();
+                return;
+            }
+            if (allowSystemOverlay && existing.PreviewHasSession && existing.OpenPreviewSystemMenu())
+            {
+                PaintToolbar();
+                return;
+            }
+            if (!allowSystemOverlay && existing.PreviewSystemVisible)
+            {
+                _sceneLoading = false;
+                _tab = Tab.System;
+                _sample = Sample.Default;
+                _sceneIndex = nextSceneIndex;
+                _entry = null;
+                PaintToolbar();
+                return;
+            }
         }
-        bool reuse = !forceReload && tab != _tab && SharedFieldTab(_tab, _sample) && SharedFieldTab(tab, nextSample) &&
-            _host?.PreviewFieldAvailable == true;
+
+        bool reuse = !forceReload && !_sceneLoading && tab != _tab && SharedFieldTab(_tab, _sample) &&
+            SharedFieldTab(tab, nextSample) && _host?.PreviewFieldAvailable == true;
         int generation = ++_switchGeneration;
-        _tab = tab;
-        _sample = nextSample;
         if (!reuse)
         {
             (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError) resolved;
-            if (!TryResolveSceneSourceImmediate(tab, nextSample, _outcome, out resolved))
+            if (!TryResolveSceneSourceImmediate(tab, nextSample, nextOutcome, out resolved))
             {
                 _sceneLoading = true;
                 PaintToolbar();
                 try
                 {
-                    resolved = await ResolveSceneSourceAsync(tab, nextSample, _outcome);
+                    resolved = await ResolveSceneSourceAsync(tab, nextSample, nextOutcome);
                 }
                 catch (Exception error)
                 {
@@ -445,6 +491,10 @@ public partial class DesignPreview : Control
                 if (generation != _switchGeneration || !IsInstanceValid(this) || !IsInsideTree()) return;
             }
             _sceneLoading = false;
+            _tab = tab;
+            _sample = nextSample;
+            _outcome = nextOutcome;
+            _sceneIndex = nextSceneIndex;
 
             if (_host is not null)
             {
@@ -463,6 +513,14 @@ public partial class DesignPreview : Control
             _game.AddChild(host);
             if (nextSample == Sample.Caravan && resolved.Source is null)
                 host.LoadCaravanPreview(resolved.LegacySeed, resolved.CaravanError);
+        }
+        else
+        {
+            _sceneLoading = false;
+            _tab = tab;
+            _sample = nextSample;
+            _outcome = nextOutcome;
+            _sceneIndex = nextSceneIndex;
         }
         _host?.ResetPreviewEntryDriver();
         _entry = (tab, _sample) switch
@@ -580,11 +638,11 @@ public partial class DesignPreview : Control
     public override void _Process(double delta)
     {
         if (_host?.PreviewSettings is { } settings) _settings = settings;
-        if (_presentedLanguage != _settings.Language || _presentedMotion != _settings.ReducedFlash ||
-            _presentedPreloadReady != _assets.CampaignReady ||
-            _menuOpen != (_host?.PreviewSystemOpen == true)) PaintToolbar();
         if (_entry is { } entry && (_host?.AdvancePreviewMode(entry) == true || Time.GetTicksMsec() >= _entryDeadline))
             _entry = null;
+        if (_presentedLanguage != _settings.Language || _presentedMotion != _settings.ReducedFlash ||
+            _presentedPreloadReady != _assets.CampaignReady ||
+            _menuOpen != (_host?.PreviewSystemVisible == true)) PaintToolbar();
     }
 
     public override void _Input(InputEvent input)
@@ -593,7 +651,7 @@ public partial class DesignPreview : Control
         if (input is InputEventKey { Pressed: true, Echo: false, Keycode: >= Key.F1 and <= Key.F10 } shortcut)
         {
             var tab = (Tab)((int)shortcut.Keycode - (int)Key.F1);
-            SelectTab(tab, Sample.Default);
+            SelectTab(tab, Sample.Default, allowSystemOverlay: tab == Tab.System);
             GetViewport().SetInputAsHandled();
             return;
         }

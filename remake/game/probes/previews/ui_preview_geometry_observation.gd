@@ -372,14 +372,56 @@ func test_shop_preview() -> void:
         await press_key(KEY_ENTER, 6) # Confirm purchase
         await wait_until(func(): return int(state().gold) < gold_before, "Shop Buy decreased gold")
         var after_buy := state()
+        var gold_after_buy := int(after_buy.gold)
         var pack_after := actor_pack_count(after_buy, 0)
-        check(int(after_buy.gold) < gold_before and pack_after > pack_before,
-            "Real Shop Buy updated gold (%d->%d) and inventory (%d->%d)" % [gold_before, int(after_buy.gold), pack_before, pack_after])
-        # Acknowledge Result and exit Shop cleanly
+        check(gold_after_buy < gold_before and pack_after > pack_before,
+            "Real Shop Buy updated gold (%d->%d) and inventory (%d->%d)" % [gold_before, gold_after_buy, pack_before, pack_after])
+        # Acknowledge Result so Shop stays active in Stock/Menu, then test F10 overlay + Esc restore
         if shop_phase(after_buy) == SHOP_PHASE_RESULT:
             await press_key(KEY_ENTER, 6)
-        await press_key(KEY_ESCAPE, 6)
-        await press_key(KEY_ESCAPE, 6)
+        await press_key(KEY_F10, 6)
+        if await wait_until(func():
+            var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+            if g == null or not is_instance_valid(g): return false
+            var sm := g.find_child("SystemMenuView", true, false)
+            return sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(), "F10 System Menu overlay over Shop", 240):
+            var overlay_meta := preview_meta()
+            check(overlay_meta.sceneId == "system" and overlay_meta.underlyingSceneId == "shop",
+                "F10 overlay displays system while preserving underlying shop (%s / %s)" % [
+                    str(overlay_meta.sceneId), str(overlay_meta.underlyingSceneId)])
+            await press_key(KEY_ESCAPE, 6)
+            await wait_until(func(): return not preview_meta().get("systemMenuVisible", false), "Esc closes F10 overlay", 240)
+            check(preview_meta().sceneId == "shop",
+                "Esc restores Shop selector after closing F10 overlay (got: %s)" % str(preview_meta().sceneId))
+
+        # Shared-session switch directly from open Shop (with Granseal shopkeeper farewell) -> Members -> Field
+        var shop_host_id := host.get_instance_id()
+        demo.call("SelectSceneById", "members")
+        if await wait_until(func(): return state().get("partyStatus", {}).get("visible", false),
+            "Shop -> Members shared-session switch clears farewell and opens PartyStatus", 480):
+            var shared_members := state()
+            check(demo.get_node("ProductionViewport/GameRoot").get_instance_id() == shop_host_id,
+                "Shop -> Members reused the live GameRoot session")
+            check(int(shared_members.gold) == gold_after_buy and actor_pack_count(shared_members, 0) == pack_after,
+                "Shop purchase persisted in shared Members view (gold=%d/%d pack=%d/%d)" % [
+                    int(shared_members.gold), gold_after_buy, actor_pack_count(shared_members, 0), pack_after])
+            demo.call("SelectSceneById", "field")
+            if await wait_until(func(): return state().get("fieldMenu", {}).get("visible", false),
+                "Members -> Field shared-session switch opens FieldMenu", 360):
+                check(demo.get_node("ProductionViewport/GameRoot").get_instance_id() == shop_host_id,
+                    "Members -> Field reused the same live GameRoot session")
+            # Switching from PartyMenuOpen (FieldMenu / Members) -> 15/16 System Menu must show SystemMenuView
+            demo.call("SelectSceneById", "system")
+            if await wait_until(func():
+                if preview_meta().get("sceneLoading", false): return false
+                var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+                if g == null or not is_instance_valid(g): return false
+                var sm := g.find_child("SystemMenuView", true, false)
+                return sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
+                "FieldMenu -> System Menu opens visible SystemMenuView", 480):
+                check(preview_meta().sceneId == "system" and preview_meta().sample == "Default",
+                    "FieldMenu -> System Menu synced toolbar state (%s / %s)" % [
+                        str(preview_meta().sceneId), str(preview_meta().sample)])
 
 
 func test_member_and_prepare_preview() -> void:
@@ -573,7 +615,7 @@ func test_other_campaign_scenes() -> void:
             "Battle mounts real Battle01 Turn 1 cleanly (failure=%s)" % str(bstate.get("failure")))
         capture_still("battle01-zh-1920x1080")
 
-    # Settings auto-opened from System Menu
+    # Settings auto-opened from System Menu, then return via 15/16 System Menu (same path as ‹ / dropdown)
     demo.call("SelectSceneById", "settings")
     if await wait_until(func():
         if preview_meta().get("sceneLoading", false): return false
@@ -581,11 +623,23 @@ func test_other_campaign_scenes() -> void:
         if g == null or not is_instance_valid(g): return false
         var sv := g.find_child("SettingsView", true, false)
         return sv != null and is_instance_valid(sv) and sv.is_visible_in_tree(), "Settings auto-opened", 480):
-        var final_meta := preview_meta()
-        check(final_meta.sceneId == "settings", "Settings scene reachable directly from dropdown")
-        check(final_meta.campaignPreloadReady == true and int(final_meta.campaignReadCount) == 1,
-            "Campaign assets preloaded and read exactly once across all switches (ready=%s reads=%s)" % [
-                str(final_meta.campaignPreloadReady), str(final_meta.campaignReadCount)])
+        var settings_meta := preview_meta()
+        check(settings_meta.sceneId == "settings", "Settings scene reachable directly from dropdown")
+        demo.call("SelectSceneById", "system")
+        if await wait_until(func():
+            var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+            if g == null or not is_instance_valid(g): return false
+            var sv := g.find_child("SettingsView", true, false)
+            var sm := g.find_child("SystemMenuView", true, false)
+            return sv == null and sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
+            "Settings -> System Menu closes SettingsView and restores visible SystemMenuView", 240):
+            var final_meta := preview_meta()
+            check(final_meta.sceneId == "system" and final_meta.sample == "Default",
+                "Settings -> System Menu synced sceneId/sample (%s / %s)" % [
+                    str(final_meta.sceneId), str(final_meta.sample)])
+            check(final_meta.campaignPreloadReady == true and int(final_meta.campaignReadCount) == 1,
+                "Campaign assets preloaded and read exactly once across all switches (ready=%s reads=%s)" % [
+                    str(final_meta.campaignPreloadReady), str(final_meta.campaignReadCount)])
 
 
 func run_native_main_check() -> void:

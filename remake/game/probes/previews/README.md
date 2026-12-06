@@ -85,8 +85,10 @@ and build the adapter in Debug using the [locked SDK workflow](../../../docs/dev
 Import the project once. Use isolated app-data and temp directories for the child process.
 For the F1 full lifecycle and Caravan, the thin launcher
 [`launch_preview.py`](launch_preview.py) resolves the registered four-role media selection
-(`selection.json`) through `sf2tool.remake_media_selection` and isolates `APPDATA`/`LOCALAPPDATA`/`TEMP`
-automatically; pass `--authored-only` for public-authored tabs without private media.
+(`selection.json`) through `sf2tool.remake_media_selection`, isolates `APPDATA`/`LOCALAPPDATA`/`TEMP`,
+clears any inherited `SF2_SAVE_ROOT`/`SF2_SAVE_NAMESPACE` so previews never read operator saves or
+preferences, and passes a disposable read-only `--input-settings` in `native-main` mode; pass
+`--authored-only` for public-authored tabs without private media.
 
 ```powershell
 . ./local/private-inputs.ps1
@@ -104,10 +106,12 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --members`,
 `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
-`-- --authored-only` to force public authored packages when private media is configured. `-- --canvas WIDTHxHEIGHT` sets the
-initial production canvas (`1600x900`, `1920x1080`, `2560x1440`, `3560x2089`, or any positive
-dimensions), `-- --lang zh-CN|en` selects the initial UI language, and `-- --caravan-start <path>`
-overrides the tracked Map26 start. For localized F2 script text without private media, set
+`-- --authored-only` to force public authored packages when private media is configured (under
+`--script` probe runs, `DesignPreview` stays on synchronous public authored packages unless
+`-- --campaign-assets` or `SF2_UI_PREVIEW_MODE` opts into registered campaign preloading).
+`-- --canvas WIDTHxHEIGHT` sets the initial production canvas (`1600x900`, `1920x1080`, `2560x1440`,
+`3560x2089`, or any dimensions within `1600x900`–`7680x4320`), `-- --lang zh-CN|en` selects the
+initial UI language, and `-- --caravan-start <path>` overrides the tracked Map26 start. For localized F2 script text without private media, set
 `SF2_DISPLAY_CATALOG` to the absolute path of
 [`localization-pilot.zh-CN.json`](../../../content/authored/localization-pilot.zh-CN.json) in the
 launching process. L switches the UI language. F1 uses one explicit save file in a
