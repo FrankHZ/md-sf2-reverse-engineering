@@ -227,11 +227,12 @@ audio, fresh external app data and an isolated save root with an `issue2457-` na
 Set `SF2_HOST_UI_CASE=reading-system-overflow` and `SF2_HOST_UI_OUTPUT` to the receipt. Pass
 `--script res://probes/host_ui_observation.gd -- --system` to open the production F10 sample.
 
-The observer extends the authored field's Save and Load refusal with three copies of its
-own translated text. It reads the first renderer pre-draw and settled geometry at 1600×900,
+The observer extends the authored field's Save and Load refusal with sixteen copies of its
+own translated text so the deduplicated `SystemMenuNotice` overflows the 920-unit panel cap.
+It reads the first renderer pre-draw and settled geometry at 1600×900 (960-unit panel width),
 then repeats the measurement after resizing the open menu to 2560×1440. It checks both
-languages, measures complete refusal rows after mapped scrolling and wheel input, and checks
-the clipped Quit rectangle against an actual pointer click. Keyboard selection must scroll
+languages, measures complete refusal lines after mapped scrolling and wheel input, and checks
+an off-clip scrolled Settings button against an actual pointer click. Keyboard selection must scroll
 the selected button into view. A click inside the reading viewport opens Settings. Back
 restores System and ordinary Quit leaves the active session for the preview's title.
 Read the explicit native client, DPI, geometry and shutdown log alongside the receipt.

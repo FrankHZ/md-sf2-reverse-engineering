@@ -91,8 +91,8 @@ func sample(label: String) -> void:
     var row := {"label": label, "window": window(), "settings": settings(), "slots": slots(), "menu": selected_menu()}
     var s := state()
     if find("SystemMenuView") != null:
-        row.reasons = {}
-        for name_ in ["Save", "Settings", "NewGame"]: row.reasons[name_] = (find("Reason" + name_) as Label).text
+        var notice := find("SystemMenuNotice") as Label
+        row.notice = notice.text if notice != null else ""
     for k in ["sessionId", "revision", "map", "stage", "actor", "wait", "failure", "scene", "canWaitAtInput", "canWaitForText", "textId", "mainSeed", "thinkingSeed"]:
         if s.has(k): row[k] = s[k]
     row.controls = []
@@ -357,9 +357,11 @@ func story_flow() -> void:
     var initial := state()
     check(initial.get("wait") in ["FieldTextWait", "DialogueWait", "W1TextWait", "ChoiceWait"], "actual story reading boundary")
     await key(KEY_F10)
-    for name_ in ["Save", "Settings", "NewGame"]:
+    for name_ in ["Save", "Load", "Settings", "NewGame"]:
         check((find("System" + name_) as Button).disabled, "story prohibits " + name_)
-        check(not (find("Reason" + name_) as Label).text.is_empty(), "story explains " + name_)
+    var story_notice := find("SystemMenuNotice") as Label
+    check(story_notice != null and story_notice.is_visible_in_tree() and not story_notice.text.is_empty()
+        and ("\n" in story_notice.text), "story explains deduplicated Save/Load and Settings/NewGame refusals")
     var before := state(); await frames(20)
     check(state().revision == before.revision and state().wait == before.wait, "host freezes story reading")
     geometry("SystemMenuWindow"); sample("story-paused")

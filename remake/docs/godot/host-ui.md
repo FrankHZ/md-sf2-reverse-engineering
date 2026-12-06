@@ -56,7 +56,7 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   one or more actions are unavailable or no controller Menu binding is free, a single deduplicated
   36-unit notice block (`SystemMenuNotice`) explains why below the actions (sharing one line for
   Save/Load and merging simultaneous Settings/New Game notices) and hides completely when all
-  actions are available. Only genuinely long overflow activates the bounded scroll region. The
+  actions are available and a controller Menu binding is free. Only genuinely long overflow activates the bounded scroll region. The
   36-unit title and single-line centered 29-unit mapped footer stay outside the scroll region,
   appending the scroll reading cue only when the scrollbar is visible.
 - **Actions.** Up/Down selects enabled rows. Left/Right and the wheel read long notices when the
