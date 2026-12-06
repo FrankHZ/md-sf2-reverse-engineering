@@ -28,6 +28,7 @@ TAB_FLAGS = {
     "defeat": "--defeat",
     "retreat": "--retreat",
     "system": "--system",
+    "settings": "--settings",
 }
 
 
@@ -102,6 +103,8 @@ def build_command(args: argparse.Namespace, godot_bin: str, log_file: Path) -> l
         command.append(DEFAULT_SCENE)
 
     user_args: list[str] = []
+    if args.authored_only:
+        user_args.append("--authored-only")
     if args.tab:
         flag = TAB_FLAGS[args.tab]
         if flag:

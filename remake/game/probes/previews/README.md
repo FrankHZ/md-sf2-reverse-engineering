@@ -1,9 +1,19 @@
 # Godot design preview
 
-Click a tab or press F1–F10. Each sample opens in the production `Main.tscn` host.
-The toolbar selects the entry, reset and review preferences. The game owns all menus,
-dialogue, choices, transactions and their return paths. Enter / A confirms. Esc, B or a
-right-click returns when the current game page admits Cancel. L switches Chinese and English.
+Select any scene from the top **scene dropdown** (`SceneSelect`), step through scenes with `‹` / `›`,
+or press `F1–F11` (`F11` opens Caravan directly). Each sample opens in the production `Main.tscn` host.
+The toolbar selects the scene, reset, production canvas size, reduced motion and language. The game
+owns all menus, dialogue, choices, transactions and their return paths. Enter / A confirms. Esc, B or
+a right-click returns when the current game page admits Cancel. L switches Chinese and English.
+
+When the registered four-role campaign media selection (`selection.json`) is loaded — the default
+through [`launch_preview.py`](launch_preview.py), or direct launch with `SF2_SHARED_INPUT_ROOT` —
+preview scenes load **real campaign assets by default** (Title/Witch, Map19 castle portrait dialogue &
+Yes/No, Map26 HQ Church, Battle01 Granseal Tower & Inspect, Granseal Map3 Members / Prepare / Shop /
+Field / System / Settings, and Map26 Caravan). Service scenes (`Church`, `Prepare`, `Shop`, `Caravan`,
+`Settings`) auto-enter their production UI via ordinary gameplay actions (`Esc` returns cleanly to the
+caller/field). Pass `--authored-only` (or omit private media) to fall back to the public authored
+packages used by public checks and legacy authored probes.
 
 ## Review role and current limits
 
@@ -30,18 +40,19 @@ checks. Fixed `36`/`29` reading roles remain locked; do not reintroduce a third 
 Use the [scene review](../../../docs/godot/ui-scene-review.md#scenes-in-the-playable-demo) for
 the subpage paths, visual checks and connected-game fallbacks.
 
-| Tab | Production entry and sample |
+| Scene (dropdown / key) | Production entry and default assets |
 | --- | --- |
-| F1 Witch | `SessionEntryView` at the actual title. Start opens the Witch greeting and menu. New Game, name, final Start and Continue use the actual entry host and one isolated preview file. After creating a journey, reopen Witch to see Continue selected by default. With the current private entry bank, acknowledge the question, select the preview slot, then acknowledge recognition and farewell. Settings opens from the Witch's own action. |
-| F2 Dialogue | **Reading** runs the original practice invitation. Click **Show Yes / No** to keep its two reading waits and open the production choice before closing the question. Confirm through the waits, then use Left/Right and Confirm or press Esc for No. The choice closes and walking resumes. The authored speaker is portraitless. |
-| F3 Church | `ChurchServiceView` enters the existing practice Church program from the same authored package. Choose Raise to read or decline the treatment quote, or see Promotion refusal on the practice party. Connected Record and admitted Promotion have separate routes in the scene review. |
-| F4 Battle | `BattleSessionView` opens Practice Yard. Move Down, let the step settle and confirm. Each deep-blue Main row contains its icon and label. Main Back reselects a legal preview immediately with the original movement budget. H opens Magic from Main. Select MEND and GUARD A for the real friendly target and production recovery scene. |
-| F5 Members | **Supplies** opens Member in the shared shop session and shows the unavailable Prepare outcome. Click **Show Preparation** for the `localization-pilot` party. On Medic A, Confirm **Prepare…** → **Give / exchange** → **Practice Leaf** to see the item and recipient pages. Esc returns through the item, command list and retained Member. Magic opens its empty choice page in this package. |
-| F6 Shop | `ShopServiceView` opens through ordinary interaction with the `shop-supplies` merchant. Buy or sell through the actual stock, slot, quote and receipt. |
-| F7 Field | The production field command list opens in the same shop/supplies area, with an authored description on the cell facing the merchant. Choose Search to read it through the existing field reader. **Show Caravan** opens the [registered service approach](#caravan-sample). |
-| F8 Inspect | `BattleInspectionView` opens at the acting unit in Practice Yard. Inspect the enemy at (8, 5) for its red movement field. Confirm an empty cell → Member. Switch rows to read live details, focus Items and select a slot. Back returns to Options, then Cursor. The field and battle pages share layout and browsing. Battle offers Back only. |
-| F9 Results | Select Victory, Defeat or Retreat in the toolbar. The current sample enters its actual before-battle message. Advance to Movement, confirm a stop, then use Attack for Victory, Stay for Defeat, or Magic → EGRESS for Retreat. The normal presenters own messages, rewards, departure and field return. |
-| F10 System | The production System Menu covers the current eligible session. Without a session (including the title), F10 opens the authored field sample first. Settings categories, Help and Change controls are reachable. Save is subject to ordinary admission; the authored sample exposes its refusal. Cancel returns to the covered game phase. |
+| F1 Title & Witch | `SessionEntryView` at the actual title with registered entry/opening media. Start opens the Witch greeting and menu. New Game, name, final Start and Continue use the actual entry host and one isolated preview file. |
+| F2 Dialogue: Reading / Yes & No | With registered campaign media, opens Map19 facing Astral (`entity-140`) with real portrait and localized text; **Yes / No** advances straight to the real portrait `ChoiceWait`. With `--authored-only`, uses `localization-pilot`. |
+| F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
+| F4 Battle | With registered campaign media, enters real Granseal Tower Battle01 (`map-57`) and auto-skips the opening pan straight to Turn 1 Movement. With `--authored-only`, opens Practice Yard. |
+| F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
+| F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
+| F7 Field & Adventure | With registered campaign media, opens Granseal Map3 `FieldMenuView` (`Talk / Magic / Item / Search`). With `--authored-only`, opens the `shop-supplies` field sign sample. |
+| F11 Caravan | Top-level scene in the dropdown: loads Map26 from registered `selection.json` + [`caravan-map26-start.json`](caravan-map26-start.json) and auto-enters `CaravanServiceView` (`Esc` exits back to Map26). See [Caravan sample](#caravan-sample). |
+| F8 Battle Inspect | With registered campaign media, opens real Battle01 and auto-enters `BattleInspectionView`. With `--authored-only` or `--authored-package <path>`, uses Practice Yard or the supplied package. |
+| F9 Results (Victory / Defeat / Retreat) | Listed directly as three scenes in the dropdown; uses the fast 1-turn outcome packages so Victory, Defeat and Retreat return routes remain immediately inspectable. |
+| F10 System / Settings | Covers the live session with `SystemMenuView`; **Settings** opens `SettingsView` directly (`Esc` returns to `SystemMenuView`). |
 
 For a larger F8 roster, append `-- --inspect --authored-package <absolute member-large.json>`
 using the [14-member recipe](../../../docs/godot/battle-ui-composition.md#reproduce-the-shared-roster).
@@ -87,16 +98,16 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 & $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
-Pass `-- --dialogue`, `-- --church`, `-- --battle`, `-- --members`, `-- --shop`,
-`-- --field`, `-- --caravan`, `-- --inspect` or `-- --system` for direct entry. `-- --dialogue-choice`
-and `-- --prepare` select the alternate samples directly. `-- --canvas WIDTHxHEIGHT` sets the
+Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --members`,
+`-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --inspect`, `-- --results`,
+`-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
+`-- --authored-only` to force public authored packages when private media is configured. `-- --canvas WIDTHxHEIGHT` sets the
 initial production canvas (`1600x900`, `1920x1080`, `2560x1440`, `3560x2089`, or any positive
 dimensions), `-- --lang zh-CN|en` selects the initial UI language, and `-- --caravan-start <path>`
 overrides the tracked Map26 start. For localized F2 script text without private media, set
 `SF2_DISPLAY_CATALOG` to the absolute path of
 [`localization-pilot.zh-CN.json`](../../../content/authored/localization-pilot.zh-CN.json) in the
-launching process. L switches the UI language. F9 starts on Victory with `-- --results`. Select
-Defeat or Retreat directly with `-- --defeat` or `-- --retreat`. F1 uses one explicit save file in a
+launching process. L switches the UI language. F1 uses one explicit save file in a
 fresh `user://design-preview` directory. The preview keeps preferences in memory. The public export excludes `probes/`.
 
 ### Bounded geometry and workflow check
@@ -178,12 +189,12 @@ $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 uv run --locked python remake/game/probes/previews/launch_preview.py --tab caravan --canvas 1920x1080 --lang zh-CN
 ```
 
-Omit `--tab caravan` to enter via **F7 Field → Show Caravan**, or pass `--canvas 3560x2089` to
-inspect wide-screen docking directly. Press Confirm to Talk to the faced Map26 Caravan NPC and
-advance the greeting into the real `CaravanServiceView`. For representative subpage paths, see
-[Caravan pages](../../../docs/godot/ui-scene-review.md#caravan-service-pages). Press F7 again to
-reload the read-only Map26 start. **Show Field** returns to the authored F7 sample. Switching from
-Caravan to F5 or F6 starts the authored supplies session.
+Omit `--tab caravan` to pick **马车服务 / Caravan Service** directly from the top scene dropdown
+(or press `F11`), and pass `--canvas 3560x2089` to inspect wide-screen docking directly. Caravan
+auto-talks to the faced Map26 NPC through ordinary Confirm actions so `CaravanServiceView` opens
+immediately (`Esc` returns to Map26). For representative subpage paths, see
+[Caravan pages](../../../docs/godot/ui-scene-review.md#caravan-service-pages). Click **Reset**
+(or re-select Caravan in the dropdown) to reload the read-only Map26 start.
 
 *Legacy seed fallback:* if the registered campaign role variables are not loaded, setting an
 absolute `SF2_CARAVAN_PREVIEW_SEED` still falls back to the older Continue-based seed path used

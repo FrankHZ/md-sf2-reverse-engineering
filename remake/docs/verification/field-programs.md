@@ -723,12 +723,12 @@ are in the [Caravan records](../evidence/field-program-verification-records.md#c
 ### Caravan service observation
 
 Use [`launch_preview.py`](../../game/probes/previews/launch_preview.py) and the
-[F7 Caravan launch recipe](../../game/probes/previews/README.md#caravan-sample) to load the
+[Caravan launch recipe](../../game/probes/previews/README.md#caravan-sample) to load the
 registered campaign selection (`selection.json`) with the tracked Map26 start
 [`caravan-map26-start.json`](../../game/probes/previews/caravan-map26-start.json) via
-`PrivateExplorationReader.CampaignStart`. **F7 Field → Show Caravan** or `-- --caravan` settles
-facing the Caravan NPC; Confirm to Talk, reload between checks with F7, and switch canvas sizes
-via the toolbar or `--canvas`. Run
+`PrivateExplorationReader.CampaignStart`. Selecting **Caravan** in the top scene dropdown (`F11` or
+`-- --caravan`) auto-enters `CaravanServiceView` via ordinary Confirm (`Esc` exits back to Map26);
+use **Reset** to reload between checks and the toolbar or `--canvas` to switch canvas sizes. Run
 [`ui_preview_geometry_observation.gd`](../../game/probes/previews/ui_preview_geometry_observation.gd)
 for bounded geometry, resize, nested Back and Join checks across `DesignPreview` and native
 `Main.tscn`. Explicit `SF2_CARAVAN_PREVIEW_SEED` remains a legacy Continue fallback. This preview

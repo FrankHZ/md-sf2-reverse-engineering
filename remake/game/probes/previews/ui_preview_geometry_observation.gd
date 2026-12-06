@@ -8,6 +8,7 @@ const HINT_SIZE := 29
 const SHOP_PHASE_MENU := 0
 const SHOP_PHASE_STOCK := 1
 const SHOP_PHASE_MEMBER := 2
+const SHOP_PHASE_SLOT := 3
 const SHOP_PHASE_CONFIRM := 4
 const SHOP_PHASE_RESULT := 5
 const CARAVAN_PHASE_MENU := 0
@@ -280,11 +281,14 @@ func switch_canvas(preset: Dictionary) -> void:
 
 
 func test_shop_preview() -> void:
-    demo.call("SelectPreviewSample", "Shop", "default")
+    demo.call("SelectSceneById", "shop")
     if not await refresh_nodes():
         return
-    if not await wait_until(func(): return state().get("shop", {}).get("visible", false), "Shop menu open", 480):
+    if not await wait_until(func(): return state().get("shop", {}).get("visible", false), "Shop menu open", 600):
         return
+    var meta := preview_meta()
+    check(int(meta.sceneCount) == 16 and meta.assetMode == "campaign",
+        "Shop runs on 16-scene dropdown with campaign assets (count=%s mode=%s)" % [str(meta.sceneCount), str(meta.assetMode)])
     for lang in ["zh-CN", "en"]:
         await set_language(lang)
         for preset in CANVASES:
@@ -324,8 +328,33 @@ func test_shop_preview() -> void:
     await press_key(KEY_ESCAPE, 6)
     check(shop_phase(state()) == SHOP_PHASE_MENU and int(state().shop.index) == 0,
         "Back from Shop Stock restores Buy focus on Shop Menu")
-    # Real transaction: Buy first stock item for first member
+    # Real transactions: when starting at 0 gold (New Game Granseal), Sell Bowie's Wooden Sword (+15G) first,
+    # then Buy Medical Herb (-10G) to verify both real Sell and real Buy mutations end-to-end!
     await switch_canvas(CANVASES[1])
+    if gold_before < 10:
+        await press_key(KEY_DOWN, 4) # Sell (index 1)
+        await press_key(KEY_ENTER, 6) # Sell -> Member
+        await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_MEMBER, "Shop Member for Sell")
+        await press_key(KEY_ENTER, 6) # Member[0] -> Slot
+        await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_SLOT, "Shop Slot for Sell")
+        await press_key(KEY_ENTER, 6) # Slot[0] -> Confirm
+        if await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_CONFIRM, "Shop Sell Confirm reached"):
+            await press_key(KEY_ENTER, 6) # Confirm sale
+            await wait_until(func(): return int(state().gold) > gold_before, "Shop Sell increased gold")
+            var after_sell := state()
+            check(int(after_sell.gold) > gold_before and actor_pack_count(after_sell, 0) == pack_before - 1,
+                "Real Shop Sell updated gold (%d->%d) and inventory (%d->%d)" % [gold_before, int(after_sell.gold), pack_before, actor_pack_count(after_sell, 0)])
+            if shop_phase(after_sell) == SHOP_PHASE_RESULT:
+                await press_key(KEY_ENTER, 6)
+            # Return from Sell back to Shop Menu and move cursor to Buy (index 0)
+            for _step in range(4):
+                if shop_phase(state()) == SHOP_PHASE_MENU:
+                    break
+                await press_key(KEY_ESCAPE, 6)
+            await press_key(KEY_UP, 4) # Buy (index 0)
+        gold_before = int(state().gold)
+        pack_before = actor_pack_count(state(), 0)
+
     await press_key(KEY_ENTER, 6) # Buy -> Stock
     await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_STOCK, "Shop Stock for Buy")
     await press_key(KEY_ENTER, 6) # Stock[0] -> Member
@@ -337,7 +366,7 @@ func test_shop_preview() -> void:
         var after_buy := state()
         var pack_after := actor_pack_count(after_buy, 0)
         check(int(after_buy.gold) < gold_before and pack_after > pack_before,
-            "Real Shop purchase updated gold (%d->%d) and inventory (%d->%d)" % [gold_before, int(after_buy.gold), pack_before, pack_after])
+            "Real Shop Buy updated gold (%d->%d) and inventory (%d->%d)" % [gold_before, int(after_buy.gold), pack_before, pack_after])
         # Acknowledge Result and exit Shop cleanly
         if shop_phase(after_buy) == SHOP_PHASE_RESULT:
             await press_key(KEY_ENTER, 6)
@@ -346,11 +375,30 @@ func test_shop_preview() -> void:
 
 
 func test_member_and_prepare_preview() -> void:
-    demo.call("SelectPreviewSample", "Members", "prepare")
+    # Prepare scene auto-opens FieldActions directly; Esc returns cleanly to Member.
+    demo.call("SelectSceneById", "prepare")
     if not await refresh_nodes():
         return
-    if not await wait_until(func(): return state().get("partyStatus", {}).get("visible", false), "Member page open", 480):
+    if not await wait_until(func(): return state().get("partyStatus", {}).get("preparation", {}).get("visible", false), "Prepare auto-opened", 600):
         return
+    check(preview_meta().assetMode == "campaign", "Prepare uses real campaign assets")
+    await set_language("zh-CN")
+    await switch_canvas(CANVASES[2])
+    var prep_state: Dictionary = state().partyStatus.preparation
+    check(prep_state.stage == "actions", "Prepare preserves actions stage across live resize (got: %s)" % str(prep_state.stage))
+    var panels: Array = [
+        {"name": "PrepareCommands", "rect": dict_rect(prep_state.commands.rect), "strictClearMenu": false, "overlapOwner": "#2551"},
+    ]
+    if prep_state.pack.visible:
+        panels.append({"name": "PreparePack", "rect": dict_rect(prep_state.pack.rect), "strictClearMenu": false, "overlapOwner": "#2551"})
+    measure_surface("prepare-3560x2089", "FieldActions", CANVASES[2].internal, panels)
+    capture_still("prepare-zh-3560x2089")
+    # Back returns to Member with same member index
+    await press_key(KEY_ESCAPE, 6)
+    var after_back := state()
+    check(not after_back.partyStatus.preparation.visible and after_back.partyStatus.visible and int(after_back.partyStatus.index) == 0,
+        "Back from Prepare restores Member focus")
+
     for lang in ["zh-CN", "en"]:
         await set_language(lang)
         for preset in CANVASES:
@@ -370,33 +418,12 @@ func test_member_and_prepare_preview() -> void:
             if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
                 capture_still("member-%s-%s" % [lang, preset.id])
 
-    # Open Prepare -> Give, test live resize while open, Back, and real Give transfer!
+    # Re-open Prepare -> Give (index 1) -> Slot 0 -> Target 1 (second member) -> Confirm
     await set_language("zh-CN")
     await switch_canvas(CANVASES[1])
     var before_prepare := state()
     var donor_before := actor_pack_count(before_prepare, 0)
     var recipient_before := actor_pack_count(before_prepare, 1)
-    await press_key(KEY_ENTER, 6) # Open Prepare
-    if not await wait_until(func(): return state().get("partyStatus", {}).get("preparation", {}).get("visible", false), "Prepare menu open"):
-        return
-    # Resize while Prepare is open
-    await switch_canvas(CANVASES[2])
-    var prep_state: Dictionary = state().partyStatus.preparation
-    check(prep_state.stage == "actions", "Prepare preserves actions stage across live resize (got: %s)" % str(prep_state.stage))
-    var panels: Array = [
-        {"name": "PrepareCommands", "rect": dict_rect(prep_state.commands.rect), "strictClearMenu": false, "overlapOwner": "#2551"},
-    ]
-    if prep_state.pack.visible:
-        panels.append({"name": "PreparePack", "rect": dict_rect(prep_state.pack.rect), "strictClearMenu": false, "overlapOwner": "#2551"})
-    measure_surface("prepare-3560x2089", "FieldActions", CANVASES[2].internal, panels)
-    capture_still("prepare-zh-3560x2089")
-    # Back returns to Member with same member index
-    await press_key(KEY_ESCAPE, 6)
-    var after_back := state()
-    check(not after_back.partyStatus.preparation.visible and after_back.partyStatus.visible and int(after_back.partyStatus.index) == 0,
-        "Back from Prepare restores Member focus")
-    # Re-open Prepare -> Give (index 1) -> Slot 0 -> Target 1 (second member) -> Confirm
-    await switch_canvas(CANVASES[1])
     await press_key(KEY_ENTER, 6) # Prepare (actions)
     await wait_until(func(): return state().partyStatus.preparation.stage == "actions", "Prepare actions stage")
     await press_key(KEY_DOWN, 4)  # Give (index 1)
@@ -424,26 +451,16 @@ func test_member_and_prepare_preview() -> void:
 
 
 func test_caravan_preview() -> void:
-    demo.call("SelectPreviewSample", "Field", "caravan")
+    # Caravan scene auto-enters CaravanServiceView directly on Map26!
+    demo.call("SelectSceneById", "caravan")
     if not await refresh_nodes():
         return
-    if not await wait_until(func(): return state().get("canWaitAtInput", false), "Caravan Map26 settled field", 600):
+    if not await wait_until(func(): return state().get("caravan", {}).get("visible", false), "CaravanService auto-opened", 600):
         return
     var meta := preview_meta()
-    check(meta.caravanMode == "campaign-selection", "Caravan uses registered campaign selection (got: %s)" % str(meta.caravanMode))
+    check(meta.caravanMode == "campaign-selection" and meta.assetMode == "campaign",
+        "Caravan uses registered campaign selection (got: %s / %s)" % [str(meta.caravanMode), str(meta.assetMode)])
     check(state().map == "map-26", "Caravan settled on Map26 (got: %s)" % str(state().map))
-    # Talk to faced Caravan NPC and advance greeting into CaravanWait
-    await press_key(KEY_ENTER, 6)
-    for _i in range(60):
-        var s := state()
-        if s.get("caravan", {}).get("visible", false):
-            break
-        if s.get("canWaitForText", false):
-            await press_key(KEY_ENTER, 4)
-        else:
-            await frames(3)
-    if not await wait_until(func(): return state().get("caravan", {}).get("visible", false), "CaravanService opened", 240):
-        return
 
     for lang in ["zh-CN", "en"]:
         await set_language(lang)
@@ -455,6 +472,17 @@ func test_caravan_preview() -> void:
                 [{"name": "CaravanRootPage", "rect": page_rect}])
             if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
                 capture_still("caravan-root-%s-%s" % [lang, preset.id])
+
+    # Capture full window still (including new SceneSelect + CanvasSize toolbar) for visual check
+    if not still_dir.is_empty():
+        await set_language("zh-CN")
+        await switch_canvas(CANVASES[1])
+        await frames(4)
+        var win_img := root.get_texture().get_image()
+        if win_img != null and not win_img.is_empty():
+            var bar_path := still_dir.path_join("toolbar-caravan-1600x900.png")
+            if win_img.save_png(bar_path) == OK:
+                stills.append(bar_path)
 
     # Verify nested Back (Item -> root restores focus index 2) and real Join transfer (Peter from reserve -> active!)
     await set_language("zh-CN")
@@ -491,12 +519,59 @@ func test_caravan_preview() -> void:
         var s := state()
         if s.get("canWaitAtInput", false) and not s.get("caravan", {}).get("visible", false):
             break
-        if s.get("canWaitForText", false):
+        if s.get("canWaitForText", false) or s.get("wait") == "FieldTextWait":
             await press_key(KEY_ENTER, 4)
         else:
             await press_key(KEY_ESCAPE, 4)
     check(state().get("canWaitAtInput", false) and not state().get("caravan", {}).get("visible", false),
         "Caravan exit restores settled Map26 exploration")
+
+
+func test_other_campaign_scenes() -> void:
+    # Verify remaining real-asset scenes mount cleanly from the unified dropdown
+    await set_language("zh-CN")
+    await switch_canvas(CANVASES[1])
+
+    # Real Map19 castle portrait Yes/No choice
+    demo.call("SelectSceneById", "dialogue-choice")
+    if await refresh_nodes():
+        if await wait_until(func(): return state().get("wait") == "ChoiceWait", "Real Map19 dialogue ChoiceWait", 600):
+            var s := state()
+            check(preview_meta().assetMode == "campaign" and s.get("portraitWindow") == "OpenPortraitWindow",
+                "Dialogue Yes/No mounts real castle portrait on Map19")
+            capture_still("dialogue-choice-zh-1920x1080")
+
+    # Real Map26 HQ Church auto-opened
+    demo.call("SelectSceneById", "church")
+    if await refresh_nodes():
+        if await wait_until(func(): return state().get("church", {}).get("visible", false), "Real Map26 Church auto-opened", 600):
+            check(preview_meta().assetMode == "campaign" and state().map == "map-26", "Church mounts real Map26 HQ priest")
+            capture_still("church-zh-1920x1080")
+
+    # Real Battle01 Granseal Tower (via map-57, auto-skips opening pan to Turn 1 Movement)
+    demo.call("SelectSceneById", "battle")
+    if await wait_until(func():
+        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+        if g == null: return false
+        var bv := g.find_child("BattleSessionView", true, false)
+        if bv == null or not bv.is_visible_in_tree(): return false
+        var bs: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+        return bs.get("menu", {}).get("visible", false), "Real Battle01 Turn 1 Movement ready", 720):
+        await frames(8)
+        var bv := demo.get_node("ProductionViewport/GameRoot").find_child("BattleSessionView", true, false)
+        var bstate: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+        check(preview_meta().assetMode == "campaign" and bstate.get("failure") == null,
+            "Battle mounts real Battle01 Turn 1 cleanly (failure=%s)" % str(bstate.get("failure")))
+        capture_still("battle01-zh-1920x1080")
+
+    # Settings auto-opened from System Menu
+    demo.call("SelectSceneById", "settings")
+    if await wait_until(func():
+        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+        if g == null: return false
+        var sv := g.find_child("SettingsView", true, false)
+        return sv != null and sv.is_visible_in_tree(), "Settings auto-opened", 480):
+        check(preview_meta().sceneId == "settings", "Settings scene reachable directly from dropdown")
 
 
 func run_native_main_check() -> void:
@@ -589,6 +664,7 @@ func run() -> void:
         await test_shop_preview()
         await test_member_and_prepare_preview()
         await test_caravan_preview()
+        await test_other_campaign_scenes()
         demo.queue_free()
         await frames(4)
 

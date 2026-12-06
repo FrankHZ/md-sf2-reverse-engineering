@@ -63,13 +63,18 @@ field session. F3 mounted the practice Church wait. The deeper choices in the ta
 from production owners and the linked observations.
 
 **Confirmed, preview foundation and wide-canvas geometry baseline (#2716):**
+`DesignPreview` replaces its fixed tab bar with a 16-scene dropdown (`SceneSelect`, including
+top-level Caravan, Prepare, Church, Shop, Battle01, Map19 portrait dialogue and Settings) that
+loads registered campaign assets by default (`--authored-only` falls back to public authored
+packages) and auto-enters service UIs via ordinary gameplay input.
 [`ui_preview_geometry_observation.gd`](../../game/probes/previews/ui_preview_geometry_observation.gd)
-verified Shop, Member/Prepare and Caravan (entered via registered campaign `selection.json` +
-[`caravan-map26-start.json`](../../game/probes/previews/caravan-map26-start.json)) across
-`1600×900` fit (`1920×1080` internal), `1920×1080` and `3560×2089` in Simplified Chinese and
+verified real-asset Shop (Granseal Map3), Member/Prepare (Granseal Map3) and Caravan (Map26 via
+registered `selection.json` + [`caravan-map26-start.json`](../../game/probes/previews/caravan-map26-start.json))
+across `1600×900` fit (`1920×1080` internal), `1920×1080` and `3560×2089` in Simplified Chinese and
 English (`22` preview samples, fixed `36`/`29` roles, zero glyph clip, live resize while open,
-dynamic preview pointer hit at `3560×2089`, nested Back focus preservation, real Shop Buy,
-Prepare Give persisting after close, and Caravan Join + Map26 return), alongside `native-main` on a
+dynamic preview pointer hit at `3560×2089`, nested Back focus preservation, real Shop Sell+Buy,
+Prepare auto-open + Back + Give persisting after close, Caravan auto-open + Join + Map26 return,
+plus Map19 portrait Yes/No, Map26 Church, Battle01 Turn 1 and Settings), alongside `native-main` on a
 `192` DPI Windows host at `1600×900`, `1920×1080` and `2560×1440` (`3` samples) and the existing
 `reading-relative-preview` regression (`50/50` checks). Two pre-existing wide-screen
 `MenuReservation` overlaps owned by [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
