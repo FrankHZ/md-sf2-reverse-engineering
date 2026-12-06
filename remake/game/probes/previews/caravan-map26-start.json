@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "controlledBoundary": "Dedicated DesignPreview Map26 Caravan NPC approach using the registered campaign selection.",
+  "start": {
+    "map": "map-26",
+    "player": "entity-0",
+    "position": {
+      "x": 11,
+      "y": 36
+    },
+    "facing": 1,
+    "speed": 32,
+    "flags": [0, 1, 2, 7, 32, 33, 34, 212, 522, 776, 777, 778, 779, 780],
+    "textSettings": {
+      "messageSpeed": 3,
+      "mouthControl": 0,
+      "viewSpeed": 0
+    }
+  }
+}

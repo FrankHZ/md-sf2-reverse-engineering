@@ -1,0 +1,762 @@
+extends SceneTree
+
+# Bounded UI preview geometry, resize, language, Back and real-transaction verification
+# for #2716 across Shop, Member, Prepare and Caravan in DesignPreview (and native Main check).
+
+const BODY_SIZE := 36
+const HINT_SIZE := 29
+const SHOP_PHASE_MENU := 0
+const SHOP_PHASE_STOCK := 1
+const SHOP_PHASE_MEMBER := 2
+const SHOP_PHASE_SLOT := 3
+const SHOP_PHASE_CONFIRM := 4
+const SHOP_PHASE_RESULT := 5
+const CARAVAN_PHASE_MENU := 0
+const CARAVAN_PHASE_MEMBER := 1
+const CARAVAN_PHASE_RESULT := 4
+const CARAVAN_PHASE_ITEM_MENU := 14
+const CANVASES := [
+    {"id": "1600x900", "target": Vector2i(1600, 900), "internal": Vector2i(1920, 1080)},
+    {"id": "1920x1080", "target": Vector2i(1920, 1080), "internal": Vector2i(1920, 1080)},
+    {"id": "3560x2089", "target": Vector2i(3560, 2089), "internal": Vector2i(3560, 2089)},
+]
+
+var report_path := OS.get_environment("SF2_UI_PREVIEW_REPORT")
+var still_dir := OS.get_environment("SF2_PREVIEW_STILL_DIR")
+var mode := OS.get_environment("SF2_UI_PREVIEW_MODE")
+var strict_layout := OS.get_environment("SF2_UI_PREVIEW_STRICT_LAYOUT") == "1"
+var failures: Array[String] = []
+var layout_findings: Array[Dictionary] = []
+var samples: Array = []
+var stills: Array = []
+var demo: Control = null
+var host: Node = null
+var view: Node = null
+
+
+func _initialize() -> void:
+    call_deferred("run")
+
+
+func check(condition: bool, label: String) -> bool:
+    if not condition:
+        failures.append(label)
+    return condition
+
+
+func frames(count: int = 3) -> void:
+    for _i in range(count):
+        await process_frame
+
+
+func box(r: Rect2) -> Dictionary:
+    return {"x": snapped(r.position.x, 0.1), "y": snapped(r.position.y, 0.1),
+        "width": snapped(r.size.x, 0.1), "height": snapped(r.size.y, 0.1)}
+
+
+func dict_rect(d: Dictionary) -> Rect2:
+    return Rect2(float(d.x), float(d.y), float(d.width), float(d.height))
+
+
+func state() -> Dictionary:
+    if view == null or not is_instance_valid(view):
+        return {}
+    return JSON.parse_string(view.call("ReadObservationJson"))
+
+
+func preview_meta() -> Dictionary:
+    if demo == null or not is_instance_valid(demo):
+        return {}
+    return JSON.parse_string(demo.call("ReadPreviewObservationJson"))
+
+
+func shop_phase(s: Dictionary) -> int:
+    var w = s.get("shop", {}).get("wait", null)
+    return int(w.Phase) if w is Dictionary and w.has("Phase") else -1
+
+
+func caravan_phase(s: Dictionary) -> int:
+    var w = s.get("caravan", {}).get("wait", null)
+    return int(w.Phase) if w is Dictionary and w.has("Phase") else -1
+
+
+func actor_pack_count(s: Dictionary, index: int) -> int:
+    # Read live authoritative Party.Actors SourceLoadout first; partyStatus.projection
+    # stays frozen while FieldActions is open and refreshes when returning to Member.
+    var party = s.get("party", [])
+    if party is Array and index < party.size():
+        var loadout = party[index].get("SourceLoadout", null)
+        if loadout is Dictionary:
+            var count := 0
+            for word in loadout.get("Items", []):
+                if (int(word) & 127) != 127:
+                    count += 1
+            return count
+    var proj = s.get("partyStatus", {}).get("projection", null)
+    if proj is Array and index < proj.size():
+        var count := 0
+        for slot in proj[index].get("Inventory", []):
+            if slot is Dictionary and slot.get("Empty", true) == false:
+                count += 1
+        return count
+    var admitted = s.get("admittedParty", null)
+    if admitted is Dictionary:
+        var encs = admitted.get("encounters", [])
+        if encs is Array and encs.size() > 0:
+            var deps = encs[0].get("deployments", [])
+            if deps is Array and index < deps.size():
+                var def_loadout = deps[index].get("definition", {}).get("sourceLoadout", null)
+                if def_loadout is Dictionary:
+                    var count := 0
+                    for word in def_loadout.get("Items", []):
+                        if (int(word) & 127) != 127:
+                            count += 1
+                    return count
+    return -1
+
+
+func press_key(code: Key, wait_frames: int = 4) -> void:
+    for pressed in [true, false]:
+        var e := InputEventKey.new()
+        e.keycode = code
+        e.physical_keycode = code
+        e.pressed = pressed
+        Input.parse_input_event(e)
+        await frames(2)
+    await frames(wait_frames)
+
+
+func click_preview_point(game_point: Vector2) -> void:
+    var picture := demo.get_node("ProductionPicture") as Control
+    var vp_size := host.get_viewport().get_visible_rect().size
+    var at := root.get_stretch_transform() * picture.get_global_transform_with_canvas() * (game_point * picture.size / vp_size)
+    var motion := InputEventMouseMotion.new()
+    motion.position = at
+    motion.global_position = at
+    Input.parse_input_event(motion)
+    await frames(2)
+    for pressed in [true, false]:
+        var b := InputEventMouseButton.new()
+        b.button_index = MOUSE_BUTTON_LEFT
+        b.position = at
+        b.global_position = at
+        b.pressed = pressed
+        Input.parse_input_event(b)
+        await frames(2)
+    await frames(4)
+
+
+func wait_until(pred: Callable, label: String, max_frames: int = 360) -> bool:
+    for _i in range(max_frames):
+        if pred.call():
+            return true
+        await process_frame
+    check(false, "timeout waiting for " + label)
+    return false
+
+
+func refresh_nodes() -> bool:
+    if not await wait_until(func():
+        return not preview_meta().get("sceneLoading", false) and demo.get_node_or_null("ProductionViewport/GameRoot") != null,
+        "GameRoot mounted", 600):
+        return false
+    if not await wait_until(func():
+        if preview_meta().get("sceneLoading", false):
+            return false
+        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+        if g == null or not is_instance_valid(g):
+            return false
+        var found := g.find_child("ExplorationSessionView", true, false)
+        return found != null and is_instance_valid(found) and found.is_visible_in_tree(),
+        "ExplorationSessionView mounted", 600):
+        return false
+    host = demo.get_node("ProductionViewport/GameRoot")
+    view = host.find_child("ExplorationSessionView", true, false)
+    return true
+
+
+func check_labels(surface: Node, label_prefix: String) -> Dictionary:
+    var checked := 0
+    var sizes: Array[int] = []
+    var clipped: Array[String] = []
+    for node in surface.find_children("*", "Label", true, false):
+        var lbl := node as Label
+        if not lbl.is_visible_in_tree() or lbl.text.strip_edges().is_empty():
+            continue
+        if lbl.text == "!" and not lbl.tooltip_text.is_empty():
+            continue
+        var font_size := lbl.get_theme_font_size("font_size")
+        if not sizes.has(font_size):
+            sizes.append(font_size)
+        var hint := String(lbl.name) in ["Hint", "PartyHint", "ReadHint", "Instructions"]
+        check(font_size == (HINT_SIZE if hint else BODY_SIZE),
+            "%s role %s font=%d" % [label_prefix, String(lbl.name), font_size])
+        var glyphs := Rect2()
+        var glyph_count := 0
+        for idx in lbl.text.length():
+            var ch := lbl.get_character_bounds(idx)
+            if ch.has_area():
+                glyphs = ch if glyph_count == 0 else glyphs.merge(ch)
+                glyph_count += 1
+        var local_bounds := Rect2(Vector2.ZERO, lbl.size).grow(1.5)
+        if glyph_count == 0 or not local_bounds.encloses(glyphs) or lbl.get_line_count() != lbl.get_visible_line_count():
+            clipped.append("%s(%s in %s)" % [String(lbl.name), str(glyphs), str(lbl.size)])
+        checked += 1
+    check(checked >= 1, label_prefix + " sampled visible labels")
+    check(clipped.is_empty(), label_prefix + " unclipped glyphs: " + ", ".join(clipped))
+    return {"checked": checked, "sizes": sizes, "clipped": clipped}
+
+
+func check_menu_area(meta: Dictionary, expected_internal: Vector2i, label: String) -> Rect2:
+    var vp := dict_rect(meta.internalViewport)
+    check(Vector2i(int(vp.size.x), int(vp.size.y)) == expected_internal,
+        "%s internal viewport %s == %s" % [label, str(vp.size), str(expected_internal)])
+    var expected_area_size := Vector2(minf(1920.0, vp.size.x), minf(1080.0, vp.size.y))
+    var expected_area := Rect2(vp.get_center() - expected_area_size / 2.0, expected_area_size)
+    var actual_area := dict_rect(meta.menuArea)
+    check(actual_area.is_equal_approx(expected_area), label + " centered MenuArea contract")
+    var menu_btn := host.find_child("SystemMenuEntry", true, false) as Control
+    if menu_btn != null and menu_btn.is_visible_in_tree():
+        var expected_btn := dict_rect(meta.menuButton)
+        check(menu_btn.get_global_rect().is_equal_approx(expected_btn),
+            "%s Menu button %s matches expected %s" % [label, str(menu_btn.get_global_rect()), str(expected_btn)])
+    return dict_rect(meta.menuReservation)
+
+
+func capture_still(name_tag: String) -> void:
+    if still_dir.is_empty():
+        return
+    DirAccess.make_dir_recursive_absolute(still_dir)
+    var path := still_dir.path_join(name_tag + ".png")
+    var result: String = demo.call("CapturePreviewStill", path)
+    if check(result == "ok", "capture preview still " + name_tag + ": " + result):
+        stills.append(path)
+
+
+func measure_surface(tag: String, surface_name: String, expected_internal: Vector2i, panel_rects: Array, avoid_menu := true) -> void:
+    var meta := preview_meta()
+    var vp := dict_rect(meta.internalViewport)
+    var reservation := check_menu_area(meta, expected_internal, tag)
+    var surface := view.find_child(surface_name, true, false)
+    check(surface != null and surface.is_visible_in_tree(), tag + " visible " + surface_name)
+    if surface == null:
+        return
+    var label_stats := check_labels(surface, tag)
+    var measured_boxes: Array = []
+    for item in panel_rects:
+        var r: Rect2 = item.rect
+        measured_boxes.append({"name": item.name, "rect": box(r)})
+        check(vp.grow(1.0).encloses(r), "%s %s inside viewport %s" % [tag, item.name, str(r)])
+        if avoid_menu and item.get("clearMenu", true):
+            var overlaps_menu := r.intersects(reservation)
+            if overlaps_menu:
+                var finding := {
+                    "tag": tag,
+                    "panel": item.name,
+                    "panelRect": box(r),
+                    "menuReservation": box(reservation),
+                    "intersection": box(r.intersection(reservation)),
+                    "owner": item.get("overlapOwner", "accepted-contract"),
+                }
+                layout_findings.append(finding)
+                if item.get("strictClearMenu", true) or strict_layout:
+                    check(false, "%s %s clears Menu reservation %s vs %s" % [tag, item.name, str(r), str(reservation)])
+    samples.append({
+        "tag": tag,
+        "targetClient": meta.targetClient,
+        "hostClient": meta.hostClient,
+        "internalViewport": meta.internalViewport,
+        "pictureBounds": meta.pictureBounds,
+        "displayScale": snapped(float(meta.displayScale), 0.0001),
+        "menuArea": meta.menuArea,
+        "menuReservation": meta.menuReservation,
+        "language": meta.language,
+        "caravanMode": meta.caravanMode,
+        "panels": measured_boxes,
+        "labels": label_stats,
+    })
+
+
+func set_language(lang: String) -> void:
+    if preview_meta().language != lang:
+        await press_key(KEY_L, 6)
+        await wait_until(func(): return preview_meta().language == lang, "switch language to " + lang, 120)
+
+
+func switch_canvas(preset: Dictionary) -> void:
+    demo.call("SetPreviewCanvas", preset.target.x, preset.target.y)
+    await frames(8)
+
+
+func test_shop_preview() -> void:
+    demo.call("SelectSceneById", "shop")
+    if not await refresh_nodes():
+        return
+    if not await wait_until(func(): return state().get("shop", {}).get("visible", false), "Shop menu open", 600):
+        return
+    var meta := preview_meta()
+    check(int(meta.sceneCount) == 16 and meta.assetMode == "campaign",
+        "Shop runs on 16-scene dropdown with campaign assets (count=%s mode=%s)" % [str(meta.sceneCount), str(meta.assetMode)])
+    for lang in ["zh-CN", "en"]:
+        await set_language(lang)
+        for preset in CANVASES:
+            await switch_canvas(preset)
+            var s := state()
+            var shop_rect := dict_rect(s.shop.services.rect)
+            measure_surface("shop-root-%s-%s" % [lang, preset.id], "ShopService", preset.internal,
+                [{"name": "ShopRootMenu", "rect": shop_rect}])
+            if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
+                capture_still("shop-root-%s-%s" % [lang, preset.id])
+
+    # Open Buy stock, test live resize while open, test Back preserving focus, then perform one real Buy!
+    await set_language("zh-CN")
+    await switch_canvas(CANVASES[1])
+    var before_state := state()
+    var gold_before := int(before_state.gold)
+    var pack_before := actor_pack_count(before_state, 0)
+    await press_key(KEY_ENTER, 6)
+    if not await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_STOCK, "Shop Buy stock open"):
+        return
+    var stock_first: Dictionary = state().shop
+    measure_surface("shop-stock-1920x1080", "ShopService", CANVASES[1].internal,
+        [{"name": "ShopStockPage", "rect": dict_rect(stock_first.page.rect)}])
+    await switch_canvas(CANVASES[2])
+    var stock_4k: Dictionary = state().shop
+    check(shop_phase(state()) == SHOP_PHASE_STOCK and int(stock_4k.index) == int(stock_first.index),
+        "Shop Stock preserves phase/selection across live resize")
+    measure_surface("shop-stock-3560x2089", "ShopService", CANVASES[2].internal,
+        [{"name": "ShopStockPage", "rect": dict_rect(stock_4k.page.rect)}])
+    capture_still("shop-stock-zh-3560x2089")
+    # Test pointer hit inside DesignPreview dynamic transform on first visible stock row
+    var first_row := dict_rect(stock_4k.page.rows[0].rect)
+    await click_preview_point(first_row.get_center())
+    if await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_MEMBER, "Pointer click advances Shop Stock to Member"):
+        await press_key(KEY_ESCAPE, 6)
+        check(shop_phase(state()) == SHOP_PHASE_STOCK, "Back from Shop Member returns to Stock")
+    await press_key(KEY_ESCAPE, 6)
+    check(shop_phase(state()) == SHOP_PHASE_MENU and int(state().shop.index) == 0,
+        "Back from Shop Stock restores Buy focus on Shop Menu")
+    # Real transactions: when starting at 0 gold (New Game Granseal), Sell Bowie's Wooden Sword (+15G) first,
+    # then Buy Medical Herb (-10G) to verify both real Sell and real Buy mutations end-to-end!
+    await switch_canvas(CANVASES[1])
+    if gold_before < 10:
+        await press_key(KEY_DOWN, 4) # Sell (index 1)
+        await press_key(KEY_ENTER, 6) # Sell -> Member
+        await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_MEMBER, "Shop Member for Sell")
+        await press_key(KEY_ENTER, 6) # Member[0] -> Slot
+        await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_SLOT, "Shop Slot for Sell")
+        await press_key(KEY_ENTER, 6) # Slot[0] -> Confirm
+        if await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_CONFIRM, "Shop Sell Confirm reached"):
+            await press_key(KEY_ENTER, 6) # Confirm sale
+            await wait_until(func(): return int(state().gold) > gold_before, "Shop Sell increased gold")
+            var after_sell := state()
+            check(int(after_sell.gold) > gold_before and actor_pack_count(after_sell, 0) == pack_before - 1,
+                "Real Shop Sell updated gold (%d->%d) and inventory (%d->%d)" % [gold_before, int(after_sell.gold), pack_before, actor_pack_count(after_sell, 0)])
+            if shop_phase(after_sell) == SHOP_PHASE_RESULT:
+                await press_key(KEY_ENTER, 6)
+            # Return from Sell back to Shop Menu and move cursor to Buy (index 0)
+            for _step in range(4):
+                if shop_phase(state()) == SHOP_PHASE_MENU:
+                    break
+                await press_key(KEY_ESCAPE, 6)
+            await press_key(KEY_UP, 4) # Buy (index 0)
+        gold_before = int(state().gold)
+        pack_before = actor_pack_count(state(), 0)
+
+    await press_key(KEY_ENTER, 6) # Buy -> Stock
+    await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_STOCK, "Shop Stock for Buy")
+    await press_key(KEY_ENTER, 6) # Stock[0] -> Member
+    await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_MEMBER, "Shop Member for Buy")
+    await press_key(KEY_ENTER, 6) # Member[0] -> Confirm
+    if await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_CONFIRM, "Shop Buy Confirm reached"):
+        await press_key(KEY_ENTER, 6) # Confirm purchase
+        await wait_until(func(): return int(state().gold) < gold_before, "Shop Buy decreased gold")
+        var after_buy := state()
+        var gold_after_buy := int(after_buy.gold)
+        var pack_after := actor_pack_count(after_buy, 0)
+        check(gold_after_buy < gold_before and pack_after > pack_before,
+            "Real Shop Buy updated gold (%d->%d) and inventory (%d->%d)" % [gold_before, gold_after_buy, pack_before, pack_after])
+        # Acknowledge Result so Shop stays active in Stock/Menu, then test F10 overlay + Esc restore
+        if shop_phase(after_buy) == SHOP_PHASE_RESULT:
+            await press_key(KEY_ENTER, 6)
+        await press_key(KEY_F10, 6)
+        if await wait_until(func():
+            var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+            if g == null or not is_instance_valid(g): return false
+            var sm := g.find_child("SystemMenuView", true, false)
+            return sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(), "F10 System Menu overlay over Shop", 240):
+            var overlay_meta := preview_meta()
+            check(overlay_meta.sceneId == "system" and overlay_meta.underlyingSceneId == "shop",
+                "F10 overlay displays system while preserving underlying shop (%s / %s)" % [
+                    str(overlay_meta.sceneId), str(overlay_meta.underlyingSceneId)])
+            await press_key(KEY_ESCAPE, 6)
+            await wait_until(func(): return not preview_meta().get("systemMenuVisible", false), "Esc closes F10 overlay", 240)
+            check(preview_meta().sceneId == "shop",
+                "Esc restores Shop selector after closing F10 overlay (got: %s)" % str(preview_meta().sceneId))
+
+        # Shared-session switch directly from open Shop (with Granseal shopkeeper farewell) -> Members -> Field
+        var shop_host_id := host.get_instance_id()
+        demo.call("SelectSceneById", "members")
+        if await wait_until(func(): return state().get("partyStatus", {}).get("visible", false),
+            "Shop -> Members shared-session switch clears farewell and opens PartyStatus", 480):
+            var shared_members := state()
+            check(demo.get_node("ProductionViewport/GameRoot").get_instance_id() == shop_host_id,
+                "Shop -> Members reused the live GameRoot session")
+            check(int(shared_members.gold) == gold_after_buy and actor_pack_count(shared_members, 0) == pack_after,
+                "Shop purchase persisted in shared Members view (gold=%d/%d pack=%d/%d)" % [
+                    int(shared_members.gold), gold_after_buy, actor_pack_count(shared_members, 0), pack_after])
+            demo.call("SelectSceneById", "field")
+            if await wait_until(func(): return state().get("fieldMenu", {}).get("visible", false),
+                "Members -> Field shared-session switch opens FieldMenu", 360):
+                check(demo.get_node("ProductionViewport/GameRoot").get_instance_id() == shop_host_id,
+                    "Members -> Field reused the same live GameRoot session")
+            # Switching from PartyMenuOpen (FieldMenu / Members) -> 15/16 System Menu must show SystemMenuView
+            demo.call("SelectSceneById", "system")
+            if await wait_until(func():
+                if preview_meta().get("sceneLoading", false): return false
+                var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+                if g == null or not is_instance_valid(g): return false
+                var sm := g.find_child("SystemMenuView", true, false)
+                return sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
+                "FieldMenu -> System Menu opens visible SystemMenuView", 480):
+                check(preview_meta().sceneId == "system" and preview_meta().sample == "Default",
+                    "FieldMenu -> System Menu synced toolbar state (%s / %s)" % [
+                        str(preview_meta().sceneId), str(preview_meta().sample)])
+
+
+func test_member_and_prepare_preview() -> void:
+    # Prepare scene auto-opens FieldActions directly; Esc returns cleanly to Member.
+    demo.call("SelectSceneById", "prepare")
+    if not await refresh_nodes():
+        return
+    if not await wait_until(func(): return state().get("partyStatus", {}).get("preparation", {}).get("visible", false), "Prepare auto-opened", 600):
+        return
+    check(preview_meta().assetMode == "campaign", "Prepare uses real campaign assets")
+    await set_language("zh-CN")
+    await switch_canvas(CANVASES[2])
+    var prep_state: Dictionary = state().partyStatus.preparation
+    check(prep_state.stage == "actions", "Prepare preserves actions stage across live resize (got: %s)" % str(prep_state.stage))
+    var panels: Array = [
+        {"name": "PrepareCommands", "rect": dict_rect(prep_state.commands.rect), "strictClearMenu": false, "overlapOwner": "#2551"},
+    ]
+    if prep_state.pack.visible:
+        panels.append({"name": "PreparePack", "rect": dict_rect(prep_state.pack.rect), "strictClearMenu": false, "overlapOwner": "#2551"})
+    measure_surface("prepare-3560x2089", "FieldActions", CANVASES[2].internal, panels)
+    capture_still("prepare-zh-3560x2089")
+    # Back returns to Member with same member index
+    await press_key(KEY_ESCAPE, 6)
+    var after_back := state()
+    check(not after_back.partyStatus.preparation.visible and after_back.partyStatus.visible and int(after_back.partyStatus.index) == 0,
+        "Back from Prepare restores Member focus")
+
+    for lang in ["zh-CN", "en"]:
+        await set_language(lang)
+        for preset in CANVASES:
+            await switch_canvas(preset)
+            var sheet := view.find_child("MemberLayer", true, false) as Control
+            var footer := sheet.find_child("PartyFooter", true, false) as Control
+            var hint := sheet.find_child("PartyHint", true, false) as Control
+            var prepare_btn := sheet.find_child("Prepare", true, false) as Control
+            var close_btn := sheet.find_child("Close", true, false) as Control
+            check(footer.get_global_rect().encloses(prepare_btn.get_global_rect())
+                and footer.get_global_rect().encloses(close_btn.get_global_rect())
+                and not hint.get_global_rect().intersects(prepare_btn.get_global_rect())
+                and not prepare_btn.get_global_rect().intersects(close_btn.get_global_rect()),
+                "member-%s-%s footer non-overlap and containment" % [lang, preset.id])
+            measure_surface("member-%s-%s" % [lang, preset.id], "PartyStatus", preset.internal,
+                [{"name": "PartyFooter", "rect": footer.get_global_rect(), "clearMenu": false}], false)
+            if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
+                capture_still("member-%s-%s" % [lang, preset.id])
+
+    # Re-open Prepare -> Give (index 1) -> Slot 0 -> Target 1 (second member) -> Confirm
+    await set_language("zh-CN")
+    await switch_canvas(CANVASES[1])
+    var before_prepare := state()
+    var donor_before := actor_pack_count(before_prepare, 0)
+    var recipient_before := actor_pack_count(before_prepare, 1)
+    await press_key(KEY_ENTER, 6) # Prepare (actions)
+    await wait_until(func(): return state().partyStatus.preparation.stage == "actions", "Prepare actions stage")
+    await press_key(KEY_DOWN, 4)  # Give (index 1)
+    await press_key(KEY_ENTER, 6) # give-item
+    await wait_until(func(): return state().partyStatus.preparation.stage == "give-item", "Prepare give-item stage")
+    await press_key(KEY_ENTER, 6) # Slot 0 -> give-target
+    await wait_until(func(): return state().partyStatus.preparation.stage == "give-target", "Prepare give-target stage")
+    await press_key(KEY_DOWN, 4)  # Second member (index 1)
+    await press_key(KEY_ENTER, 6) # confirm
+    await wait_until(func(): return state().partyStatus.preparation.stage == "confirm", "Prepare confirm stage")
+    await press_key(KEY_ENTER, 6) # execute FieldGive -> result
+    await wait_until(func(): return state().partyStatus.preparation.stage == "result", "Prepare result stage")
+    var after_give := state()
+    var donor_after := actor_pack_count(after_give, 0)
+    var recipient_after := actor_pack_count(after_give, 1)
+    check(donor_after == donor_before - 1 and recipient_after == recipient_before + 1,
+        "Real Prepare Give transferred item (%d->%d, %d->%d)" % [donor_before, donor_after, recipient_before, recipient_after])
+    # Dismiss result and return to Member; transfer must persist after closing Prepare
+    await press_key(KEY_ENTER, 6)
+    await press_key(KEY_ESCAPE, 6)
+    var after_close := state()
+    check(after_close.partyStatus.visible and not after_close.partyStatus.preparation.visible
+        and actor_pack_count(after_close, 0) == donor_after and actor_pack_count(after_close, 1) == recipient_after,
+        "Prepare Give persists after returning to Member")
+
+
+func test_caravan_preview() -> void:
+    # Caravan scene auto-enters CaravanServiceView directly on Map26!
+    demo.call("SelectSceneById", "caravan")
+    if not await refresh_nodes():
+        return
+    if not await wait_until(func(): return state().get("caravan", {}).get("visible", false), "CaravanService auto-opened", 600):
+        return
+    var meta := preview_meta()
+    check(meta.caravanMode == "campaign-selection" and meta.assetMode == "campaign",
+        "Caravan uses registered campaign selection (got: %s / %s)" % [str(meta.caravanMode), str(meta.assetMode)])
+    check(state().map == "map-26", "Caravan settled on Map26 (got: %s)" % str(state().map))
+
+    for lang in ["zh-CN", "en"]:
+        await set_language(lang)
+        for preset in CANVASES:
+            await switch_canvas(preset)
+            var s := state()
+            var page_rect := dict_rect(s.caravan.page.rect)
+            measure_surface("caravan-root-%s-%s" % [lang, preset.id], "CaravanService", preset.internal,
+                [{"name": "CaravanRootPage", "rect": page_rect}])
+            if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
+                capture_still("caravan-root-%s-%s" % [lang, preset.id])
+
+    # Capture full window still (including new SceneSelect + CanvasSize toolbar) for visual check
+    if not still_dir.is_empty():
+        await set_language("zh-CN")
+        await switch_canvas(CANVASES[1])
+        await frames(4)
+        var win_img := root.get_texture().get_image()
+        if win_img != null and not win_img.is_empty():
+            var bar_path := still_dir.path_join("toolbar-caravan-1600x900.png")
+            if win_img.save_png(bar_path) == OK:
+                stills.append(bar_path)
+
+    # Verify nested Back (Item -> root restores focus index 2) and real Join transfer (Peter from reserve -> active!)
+    await set_language("zh-CN")
+    await switch_canvas(CANVASES[2])
+    var before_join := state()
+    var flags_before: Array = before_join.flags.duplicate()
+    var active_before: int = before_join.partyLists.Active.size()
+    await press_key(KEY_DOWN, 4) # Depot (1)
+    await press_key(KEY_DOWN, 4) # Item (2)
+    await press_key(KEY_ENTER, 6) # Open Item submenu
+    check(caravan_phase(state()) == CARAVAN_PHASE_ITEM_MENU, "Caravan Item submenu opened at 3560x2089")
+    await switch_canvas(CANVASES[1])
+    check(caravan_phase(state()) == CARAVAN_PHASE_ITEM_MENU, "Caravan Item submenu preserved across live resize to 1920x1080")
+    await press_key(KEY_ESCAPE, 6)
+    check(caravan_phase(state()) == CARAVAN_PHASE_MENU and int(state().caravan.index) == 2,
+        "Nested Back restores Caravan root focus on Item (index 2)")
+    # Move back to Join (index 0) and recruit reserve member Peter (flag 7 -> active flag 39)
+    await press_key(KEY_UP, 4)
+    await press_key(KEY_UP, 4)
+    await press_key(KEY_ENTER, 6) # Join member list
+    if await wait_until(func(): return caravan_phase(state()) == CARAVAN_PHASE_MEMBER, "Caravan Join member list"):
+        var join_rect := dict_rect(state().caravan.page.rect)
+        measure_surface("caravan-join-1920x1080", "CaravanService", CANVASES[1].internal,
+            [{"name": "CaravanJoinPage", "rect": join_rect}])
+        capture_still("caravan-join-zh-1920x1080")
+        await press_key(KEY_ENTER, 6) # Recruit reserve member
+        await wait_until(func(): return state().flags != flags_before, "Caravan Join updated live active party flags")
+        var after_join := state()
+        var active_after: int = after_join.partyLists.Active.size()
+        check(after_join.flags != flags_before and active_after == active_before + 1,
+            "Real Caravan Join transferred reserve member into active party (%d->%d)" % [active_before, active_after])
+    # Exit Caravan back to settled Map26 field
+    for _i in range(40):
+        var s := state()
+        if s.get("canWaitAtInput", false) and not s.get("caravan", {}).get("visible", false):
+            break
+        if s.get("canWaitForText", false) or s.get("wait") == "FieldTextWait":
+            await press_key(KEY_ENTER, 4)
+        else:
+            await press_key(KEY_ESCAPE, 4)
+    check(state().get("canWaitAtInput", false) and not state().get("caravan", {}).get("visible", false),
+        "Caravan exit restores settled Map26 exploration")
+
+
+func test_other_campaign_scenes() -> void:
+    # Verify remaining real-asset scenes mount cleanly from the unified dropdown
+    await set_language("zh-CN")
+    await switch_canvas(CANVASES[1])
+
+    # Real Map19 castle portrait Yes/No choice
+    demo.call("SelectSceneById", "dialogue-choice")
+    if await refresh_nodes():
+        if await wait_until(func(): return state().get("wait") == "ChoiceWait", "Real Map19 dialogue ChoiceWait", 600):
+            var s := state()
+            check(preview_meta().assetMode == "campaign" and s.get("portraitWindow") == "OpenPortraitWindow",
+                "Dialogue Yes/No mounts real castle portrait on Map19")
+            capture_still("dialogue-choice-zh-1920x1080")
+
+    # Real Map26 HQ Church auto-opened
+    demo.call("SelectSceneById", "church")
+    if await refresh_nodes():
+        if await wait_until(func(): return state().get("church", {}).get("visible", false), "Real Map26 Church auto-opened", 600):
+            check(preview_meta().assetMode == "campaign" and state().map == "map-26", "Church mounts real Map26 HQ priest")
+            capture_still("church-zh-1920x1080")
+
+    # Real Battle01 Granseal Tower (via map-57, auto-skips opening pan to Turn 1 Movement)
+    demo.call("SelectSceneById", "battle")
+    if await wait_until(func():
+        if preview_meta().get("sceneLoading", false): return false
+        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+        if g == null or not is_instance_valid(g): return false
+        var bv := g.find_child("BattleSessionView", true, false)
+        if bv == null or not is_instance_valid(bv) or not bv.is_visible_in_tree(): return false
+        var bs: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+        return bs.get("menu", {}).get("visible", false), "Real Battle01 Turn 1 Movement ready", 720):
+        await frames(8)
+        var bv := demo.get_node("ProductionViewport/GameRoot").find_child("BattleSessionView", true, false)
+        var bstate: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+        check(preview_meta().assetMode == "campaign" and bstate.get("failure") == null,
+            "Battle mounts real Battle01 Turn 1 cleanly (failure=%s)" % str(bstate.get("failure")))
+        capture_still("battle01-zh-1920x1080")
+
+    # Settings auto-opened from System Menu, then return via 15/16 System Menu (same path as ‹ / dropdown)
+    demo.call("SelectSceneById", "settings")
+    if await wait_until(func():
+        if preview_meta().get("sceneLoading", false): return false
+        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+        if g == null or not is_instance_valid(g): return false
+        var sv := g.find_child("SettingsView", true, false)
+        return sv != null and is_instance_valid(sv) and sv.is_visible_in_tree(), "Settings auto-opened", 480):
+        var settings_meta := preview_meta()
+        check(settings_meta.sceneId == "settings", "Settings scene reachable directly from dropdown")
+        demo.call("SelectSceneById", "system")
+        if await wait_until(func():
+            var g := demo.get_node_or_null("ProductionViewport/GameRoot")
+            if g == null or not is_instance_valid(g): return false
+            var sv := g.find_child("SettingsView", true, false)
+            var sm := g.find_child("SystemMenuView", true, false)
+            return sv == null and sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
+            "Settings -> System Menu closes SettingsView and restores visible SystemMenuView", 240):
+            var final_meta := preview_meta()
+            check(final_meta.sceneId == "system" and final_meta.sample == "Default",
+                "Settings -> System Menu synced sceneId/sample (%s / %s)" % [
+                    str(final_meta.sceneId), str(final_meta.sample)])
+            check(final_meta.campaignPreloadReady == true and int(final_meta.campaignReadCount) == 1,
+                "Campaign assets preloaded and read exactly once across all switches (ready=%s reads=%s)" % [
+                    str(final_meta.campaignPreloadReady), str(final_meta.campaignReadCount)])
+
+
+func run_native_main_check() -> void:
+    # Verify actual native Main window canvas & centered MenuArea at 1600x900, 1920x1080, and wide client
+    # without conflating DesignPreview's embedded transform with OS DPI/mouse (#2434).
+    host = load("res://Main.tscn").instantiate()
+    root.add_child(host)
+    await frames(10)
+    root.grab_focus()
+    if not await wait_until(func():
+        var found := host.find_child("ExplorationSessionView", true, false)
+        return found != null and found.is_visible_in_tree(), "Native Main ExplorationSessionView", 600):
+        return
+    view = host.find_child("ExplorationSessionView", true, false)
+    DisplayServer.window_move_to_foreground()
+    root.grab_focus()
+    if not await wait_until(func():
+        var s := state()
+        return s.get("canWaitAtInput", false) and s.get("settledFieldEntry", false) and s.get("focused", false),
+        "Native Main settled focused Map26", 480):
+        return
+    await frames(6)
+    # Open Caravan on native Main
+    for attempt in range(60):
+        var s := state()
+        if s.get("caravan", {}).get("visible", false):
+            break
+        if s.get("canWaitForText", false) or s.get("wait") == "FieldTextWait" or (s.get("canWaitAtInput", false) and attempt % 5 == 0):
+            await press_key(KEY_ENTER, 4)
+        else:
+            await frames(3)
+    var after_open := state()
+    check(after_open.get("caravan", {}).get("visible", false),
+        "Native Main opened Caravan via Map26 start (map=%s focused=%s wait=%s failure=%s)" % [
+            str(after_open.get("map")), str(after_open.get("focused")), str(after_open.get("wait")), str(after_open.get("failure"))])
+    for target in [Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+        root.size = target
+        await frames(8)
+        var actual_client := DisplayServer.window_get_size(root.get_window_id())
+        var vp := root.get_visible_rect()
+        var expected_vp := Vector2(1920, 1080) if actual_client.x < 1920 or actual_client.y < 1080 else Vector2(actual_client)
+        var area_size := Vector2(minf(1920.0, vp.size.x), minf(1080.0, vp.size.y))
+        var expected_area := Rect2(vp.get_center() - area_size / 2.0, area_size)
+        var menu_btn := host.find_child("SystemMenuEntry", true, false) as Control
+        var expected_btn := Rect2(expected_area.end.x - 32.0 - 160.0, expected_area.position.y + 32.0, 160.0, 56.0)
+        check(vp.size.is_equal_approx(expected_vp), "Native Main viewport %s matches %s" % [str(vp.size), str(expected_vp)])
+        if menu_btn != null and menu_btn.is_visible_in_tree():
+            check(menu_btn.get_global_rect().is_equal_approx(expected_btn),
+                "Native Main Menu %s matches centered %s" % [str(menu_btn.get_global_rect()), str(expected_btn)])
+        var s := state()
+        var page_rect := dict_rect(s.caravan.page.rect)
+        check(page_rect.has_area() and vp.grow(1.0).encloses(page_rect), "Native Main Caravan panel inside viewport at " + str(actual_client))
+        var reservation := Rect2(expected_area.end.x - 32.0 - 160.0, expected_area.position.y + 32.0, 160.0, 80.0)
+        if page_rect.intersects(reservation):
+            layout_findings.append({
+                "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
+                "panel": "CaravanRootPage",
+                "panelRect": box(page_rect),
+                "menuReservation": box(reservation),
+                "intersection": box(page_rect.intersection(reservation)),
+                "owner": "#2551",
+            })
+            if strict_layout:
+                check(false, "Native Main Caravan panel clears Menu reservation at %s: %s vs %s" % [str(actual_client), str(page_rect), str(reservation)])
+        samples.append({
+            "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
+            "requestedClient": [target.x, target.y],
+            "actualClient": [actual_client.x, actual_client.y],
+            "dpi": DisplayServer.screen_get_dpi(root.current_screen),
+            "windowPosition": [root.position.x, root.position.y],
+            "viewport": box(vp),
+            "menuArea": box(expected_area),
+            "menuButton": box(menu_btn.get_global_rect()) if menu_btn != null else null,
+            "caravanPanel": box(page_rect),
+            "finalTransform": str(root.get_final_transform()),
+        })
+    host.queue_free()
+    await frames(4)
+
+
+func run() -> void:
+    if mode == "native-main":
+        await run_native_main_check()
+    else:
+        root.size = Vector2i(1600, 900)
+        demo = load("res://probes/previews/DesignPreview.tscn").instantiate()
+        root.add_child(demo)
+        root.grab_focus()
+        await frames(10)
+        await test_shop_preview()
+        await test_member_and_prepare_preview()
+        await test_caravan_preview()
+        await test_other_campaign_scenes()
+        demo.queue_free()
+        await frames(4)
+
+    var payload := {
+        "mode": mode if not mode.is_empty() else "preview",
+        "strictLayout": strict_layout,
+        "pass": failures.is_empty(),
+        "failureCount": failures.size(),
+        "failures": failures,
+        "layoutFindingCount": layout_findings.size(),
+        "layoutFindings": layout_findings,
+        "sampleCount": samples.size(),
+        "samples": samples,
+        "stills": stills,
+    }
+    if not report_path.is_empty():
+        var file := FileAccess.open(report_path, FileAccess.WRITE)
+        if file != null:
+            file.store_string(JSON.stringify(payload, "  ") + "\n")
+            file.close()
+    print("UI_PREVIEW_GEOMETRY_PASS=", failures.is_empty(), " FAILURES=", failures.size(),
+        " LAYOUT_FINDINGS=", layout_findings.size(), " SAMPLES=", samples.size())
+    for finding in layout_findings:
+        print("LAYOUT_FINDING: ", JSON.stringify(finding))
+    for item in failures:
+        printerr("FAILURE: ", item)
+    quit(0 if failures.is_empty() else 1)

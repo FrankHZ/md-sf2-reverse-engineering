@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Godot;
+using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.GodotAdapter.Input;
 using Sf2.Remake.GodotAdapter.Localization;
 using Sf2.Remake.GodotAdapter.UI;
@@ -8,137 +10,385 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, Preparation, Caravan }
+    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Settings }
     private enum Outcome { Victory, Defeat, Retreat }
-    private const float ToolbarHeight = 72, DisplayScale = (1080 - ToolbarHeight) / 1080;
-    private static readonly Rect2 PictureBounds = new(64, ToolbarHeight, 1792, 1008);
-    private static readonly Transform2D InputTransform = new Transform2D(
-        new(DisplayScale, 0), new(0, DisplayScale), PictureBounds.Position).AffineInverse();
-    private readonly SubViewport _game = new() { Name = "ProductionViewport", Size = new(1920, 1080),
-        RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
-    private readonly Button[] _tabs = new Button[10];
-    private OptionButton _outcomes = null!;
-    private Button _sampleSwitch = null!, _motion = null!, _language = null!;
+
+    private readonly record struct SceneSpec(
+        string Id,
+        Tab Tab,
+        Sample Sample,
+        Outcome Outcome,
+        string? Flag,
+        string? Shortcut,
+        string ZhLabel,
+        string EnLabel);
+
+    private readonly record struct CanvasPreset(string Id, Vector2I TargetClient, Vector2I InternalSize, string ZhLabel, string EnLabel);
+
+    private const float ToolbarHeight = 72;
+    private static readonly Rect2 StageBounds = new(0, ToolbarHeight, 1920, 1080 - ToolbarHeight);
+
+    private static readonly SceneSpec[] Scenes =
+    [
+        new("witch", Tab.Witch, Sample.Default, Outcome.Victory, "--witch", "F1", "标题与女巫", "Title & Witch"),
+        new("dialogue", Tab.Dialogue, Sample.Default, Outcome.Victory, "--dialogue", "F2", "对白：阅读", "Dialogue: Reading"),
+        new("dialogue-choice", Tab.Dialogue, Sample.DialogueChoice, Outcome.Victory, "--dialogue-choice", null, "对白：是／否选择", "Dialogue: Yes / No"),
+        new("church", Tab.Church, Sample.Default, Outcome.Victory, "--church", "F3", "教堂服务", "Church Service"),
+        new("battle", Tab.Battle, Sample.Default, Outcome.Victory, "--battle", "F4", "战场操作", "Battle"),
+        new("members", Tab.Members, Sample.Default, Outcome.Victory, "--members", "F5", "队员状态", "Members"),
+        new("prepare", Tab.Members, Sample.Preparation, Outcome.Victory, "--prepare", null, "队员整备（装备／交付／道具／魔法）", "Prepare (Equip / Give / Item / Magic)"),
+        new("shop", Tab.Shop, Sample.Default, Outcome.Victory, "--shop", "F6", "商店服务", "Shop Service"),
+        new("field", Tab.Field, Sample.Default, Outcome.Victory, "--field", "F7", "探索与冒险菜单", "Field & Adventure"),
+        new("caravan", Tab.Field, Sample.Caravan, Outcome.Victory, "--caravan", "F11", "马车服务（编队／仓库／道具）", "Caravan Service (Join / Depot / Item)"),
+        new("inspect", Tab.Inspect, Sample.Default, Outcome.Victory, "--inspect", "F8", "战场检视", "Battle Inspect"),
+        new("results", Tab.Results, Sample.Default, Outcome.Victory, "--results", "F9", "战果：胜利", "Results: Victory"),
+        new("defeat", Tab.Results, Sample.Default, Outcome.Defeat, "--defeat", null, "战果：败北", "Results: Defeat"),
+        new("retreat", Tab.Results, Sample.Default, Outcome.Retreat, "--retreat", null, "战果：撤退", "Results: Retreat"),
+        new("system", Tab.System, Sample.Default, Outcome.Victory, "--system", "F10", "系统菜单", "System Menu"),
+        new("settings", Tab.System, Sample.Settings, Outcome.Victory, "--settings", null, "系统设置", "Settings"),
+    ];
+
+    private static readonly CanvasPreset[] Presets =
+    [
+        new("1600x900", new(1600, 900), new(1920, 1080), "画布：1600×900 适配 (1080p)", "Canvas: 1600×900 fit (1080p)"),
+        new("1920x1080", new(1920, 1080), new(1920, 1080), "画布：1920×1080", "Canvas: 1920×1080"),
+        new("2560x1440", new(2560, 1440), new(2560, 1440), "画布：2560×1440", "Canvas: 2560×1440"),
+        new("3560x2089", new(3560, 2089), new(3560, 2089), "画布：3560×2089 近4K", "Canvas: 3560×2089 near-4K"),
+    ];
+
+    private static readonly int[] GransealFlags = [0, 1, 2, 32, 33, 34, 609];
+    private static readonly int[] Map26Flags = [0, 1, 2, 7, 32, 33, 34, 212, 522, 776, 777, 778, 779, 780];
+    private static readonly int[] Map19DialogueFlags = [0, 1, 2, 32, 33, 34, 605];
+    private static readonly int[] Battle01Flags = [0, 1, 2, 32, 33, 34, 401, 451];
+
+    private readonly SubViewport _game = new()
+    {
+        Name = "ProductionViewport",
+        Size = new(1920, 1080),
+        RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+    };
+    private readonly PreviewAssetPreloader _assets = new();
+    private TextureRect _picture = null!;
+    private OptionButton _sceneSelect = null!, _canvasSize = null!;
+    private Button _prevScene = null!, _nextScene = null!, _resetScene = null!, _motion = null!, _language = null!;
     private GameRoot? _host;
-    private PreviewEntry? _entry;
+    private PreviewEntryMode? _entry;
     private ulong _entryDeadline;
     private InputSettings _settings = new() { FormatVersion = 1, Language = "zh-CN" };
     private string _save = "";
+    private string? _caravanStartPath;
+    private string _caravanMode = "unused";
+    private string _assetMode = "authored";
+    private bool _authoredOnly;
+    private bool _campaignAssetsAllowed;
+    private bool _suppressSceneEvent;
+    private bool _sceneLoading;
+    private int _switchGeneration;
     private Tab _tab;
     private Sample _sample;
     private Outcome _outcome;
+    private int _sceneIndex;
     private bool _menuOpen;
+    private bool _presentedPreloadReady;
     private string _presentedLanguage = "";
     private bool _presentedMotion;
+    private Vector2I _targetClient = new(1920, 1080);
+    private Vector2I _internalSize = new(1920, 1080);
+    private float _displayScale = (1080 - ToolbarHeight) / 1080f;
+    private Rect2 _pictureBounds = new(64, ToolbarHeight, 1792, 1008);
+    private Transform2D _inputTransform = Transform2D.Identity;
     private static PackedScene Main => GD.Load<PackedScene>("res://Main.tscn");
     private string T(string zh, string en) => _settings.Language == "en" ? en : zh;
+    private bool UseCampaignAssets => _campaignAssetsAllowed && GameRoot.HasRegisteredCampaignRoles();
+    private bool ToolbarPopupOpen =>
+        _sceneSelect?.GetPopup().Visible == true || _canvasSize?.GetPopup().Visible == true;
 
     public override void _Ready()
     {
         GetWindow().Title = "SF2 · Production UI preview";
+        var args = OS.GetCmdlineUserArgs();
+        bool scriptMode = OS.GetCmdlineArgs().Contains("--script");
+        bool explicitCampaign = args.Contains("--campaign-assets") ||
+            !string.IsNullOrWhiteSpace(System.Environment.GetEnvironmentVariable("SF2_UI_PREVIEW_MODE"));
+        _authoredOnly = args.Contains("--authored-only");
+        _campaignAssetsAllowed = !_authoredOnly && (!scriptMode || explicitCampaign);
+        if (_campaignAssetsAllowed && !args.Contains("--authored-package"))
+            GameRoot.TryPopulateRegisteredSelectionFromSharedRoot();
+
+        if (ArgValue(args, "--lang") is { } lang && lang is "en" or "zh-CN")
+            _settings.Language = lang;
+        _caravanStartPath = ArgValue(args, "--caravan-start");
         GameText.Initialize(_settings.Language);
         _save = NewSavePath();
-        AddChild(_game);
-        Place(this, new TextureRect { Name = "ProductionPicture", Texture = _game.GetTexture(),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore }, PictureBounds);
-        BuildToolbar();
 
-        var args = OS.GetCmdlineUserArgs();
-        _outcome = args.Contains("--retreat") ? Outcome.Retreat :
-            args.Contains("--defeat") ? Outcome.Defeat : Outcome.Victory;
-        var tab = args.Contains("--battle") ? Tab.Battle : args.Contains("--inspect") ? Tab.Inspect :
-            args.Any(arg => arg is "--field" or "--caravan") ? Tab.Field :
-            args.Any(arg => arg is "--members" or "--prepare") ? Tab.Members :
-            args.Contains("--shop") ? Tab.Shop : args.Contains("--church") ? Tab.Church :
-            args.Any(arg => arg is "--dialogue" or "--dialogue-choice") ? Tab.Dialogue : args.Contains("--system") ? Tab.System :
-            args.Any(arg => arg is "--results" or "--defeat" or "--retreat") ? Tab.Results : Tab.Witch;
-        var sample = tab switch
+        // Preload campaign world/sprites/portraits/battle-scenes once on a background thread at startup
+        // so scene switches reuse the immutable ScenarioDefinition without UI-thread disk/JSON stalls.
+        if (UseCampaignAssets && !args.Contains("--authored-package"))
+            _assets.StartCampaignPreload(_caravanStartPath);
+
+        AddChild(_game);
+        _picture = Place(this, new TextureRect
         {
-            Tab.Dialogue when args.Contains("--dialogue-choice") => Sample.DialogueChoice,
-            Tab.Members when args.Contains("--prepare") => Sample.Preparation,
-            Tab.Field when args.Contains("--caravan") => Sample.Caravan,
-            _ => Sample.Default,
-        };
-        SelectTab(tab, sample);
+            Name = "ProductionPicture",
+            Texture = _game.GetTexture(),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            MouseFilter = MouseFilterEnum.Ignore,
+        }, _pictureBounds);
+        BuildToolbar();
+        if (ArgValue(args, "--canvas") is { } canvasArg && TryParseDimensions(canvasArg, out var requested))
+            ApplyCanvas(requested);
+        else
+            ApplyCanvas(new(1920, 1080));
+
+        int initial = 0;
+        for (int i = 0; i < Scenes.Length; i++)
+        {
+            if (Scenes[i].Flag is { } flag && args.Contains(flag))
+            {
+                initial = i;
+                break;
+            }
+        }
+        SelectScene(initial);
+    }
+
+    private static string? ArgValue(string[] args, string flag)
+    {
+        int index = Array.IndexOf(args, flag);
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+
+    private static bool TryParseDimensions(string value, out Vector2I size)
+    {
+        size = default;
+        string[] parts = value.Split('x', 'X');
+        if (parts.Length != 2 || !int.TryParse(parts[0], out int w) || !int.TryParse(parts[1], out int h))
+            return false;
+        if (w < 1600 || h < 900 || w > 7680 || h > 4320) return false;
+        size = new(w, h);
+        return true;
+    }
+
+    private static Vector2I ProductionInternalSize(Vector2I client) =>
+        client.X < 1920 || client.Y < 1080 ? new(1920, 1080) : client;
+
+    private void ApplyCanvas(Vector2I targetClient)
+    {
+        _targetClient = targetClient;
+        _internalSize = ProductionInternalSize(targetClient);
+        _displayScale = Mathf.Min(StageBounds.Size.X / _internalSize.X, StageBounds.Size.Y / _internalSize.Y);
+        var fitSize = new Vector2(_internalSize.X * _displayScale, _internalSize.Y * _displayScale);
+        _pictureBounds = new(StageBounds.Position + (StageBounds.Size - fitSize) / 2f, fitSize);
+        _inputTransform = new Transform2D(
+            new(_displayScale, 0), new(0, _displayScale), _pictureBounds.Position).AffineInverse();
+        _game.Size = _internalSize;
+        if (_picture is not null)
+        {
+            _picture.Position = _pictureBounds.Position;
+            _picture.Size = _pictureBounds.Size;
+        }
+        PaintCanvasSelector();
+    }
+
+    public void SetPreviewCanvas(int width, int height)
+    {
+        if (width < 1600 || height < 900 || width > 7680 || height > 4320) return;
+        ApplyCanvas(new(width, height));
+    }
+
+    public void SelectPreviewSample(string tabName, string sampleName = "default")
+    {
+        string normalizedTab = tabName.ToLowerInvariant();
+        string normalizedSample = sampleName.ToLowerInvariant();
+        if (normalizedTab == "caravan" || normalizedSample == "caravan")
+        {
+            SelectSceneById("caravan");
+            return;
+        }
+        if (normalizedTab == "prepare" || normalizedSample is "prepare" or "preparation")
+        {
+            SelectSceneById("prepare");
+            return;
+        }
+        if (normalizedTab == "settings" || normalizedSample == "settings")
+        {
+            SelectSceneById("settings");
+            return;
+        }
+        if (normalizedSample is "dialogue-choice" or "dialoguechoice")
+        {
+            SelectSceneById("dialogue-choice");
+            return;
+        }
+        if (Enum.TryParse<Tab>(tabName, ignoreCase: true, out var tab))
+            SelectTab(tab, Sample.Default);
+    }
+
+    public void SelectSceneById(string id)
+    {
+        int index = Array.FindIndex(Scenes, scene => string.Equals(scene.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (index >= 0) SelectScene(index);
+    }
+
+    public string ReadPreviewObservationJson()
+    {
+        var viewport = _game.GetVisibleRect();
+        var menuArea = PresentationCanvas.MenuArea(viewport);
+        var menuButton = PresentationCanvas.MenuButtonRect(viewport);
+        var menuReservation = PresentationCanvas.MenuReservation(viewport);
+        var window = GetWindow();
+        static object Box(Rect2 r) => new { x = r.Position.X, y = r.Position.Y, width = r.Size.X, height = r.Size.Y };
+        return JsonSerializer.Serialize(new
+        {
+            embeddedPreview = true,
+            sceneId = Scenes[DisplayedSceneIndex()].Id,
+            underlyingSceneId = Scenes[_sceneIndex].Id,
+            sceneCount = Scenes.Length,
+            tab = _tab.ToString(),
+            sample = _sample.ToString(),
+            systemMenuVisible = _host?.PreviewSystemVisible == true,
+            assetMode = _assetMode,
+            campaignPreloadReady = _assets.CampaignReady,
+            campaignReadCount = _assets.CampaignReadCount,
+            sceneLoading = _sceneLoading,
+            language = _settings.Language,
+            reducedFlash = _settings.ReducedFlash,
+            caravanMode = _caravanMode,
+            targetClient = new { width = _targetClient.X, height = _targetClient.Y },
+            hostClient = new { width = window.Size.X, height = window.Size.Y },
+            windowPosition = new { x = window.Position.X, y = window.Position.Y },
+            windowDpi = DisplayServer.ScreenGetDpi(window.CurrentScreen),
+            internalViewport = Box(viewport),
+            pictureBounds = Box(_pictureBounds),
+            displayScale = _displayScale,
+            menuArea = Box(menuArea),
+            menuButton = Box(menuButton),
+            menuReservation = Box(menuReservation),
+        });
+    }
+
+    public string CapturePreviewStill(string absolutePath)
+    {
+        if (string.IsNullOrWhiteSpace(absolutePath) || !Path.IsPathFullyQualified(absolutePath))
+            return "error:requires-absolute-path";
+        string? directory = Path.GetDirectoryName(absolutePath);
+        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+        var image = _game.GetTexture()?.GetImage();
+        if (image is null || image.IsEmpty()) return "error:empty-image";
+        var error = image.SavePng(absolutePath);
+        return error == Error.Ok ? "ok" : $"error:{error}";
     }
 
     private void BuildToolbar()
     {
-        var toolbar = Place(this, new Panel { Name = "PreviewToolbar", Theme = StoryTheme.CreateEntry(groupedRows: true),
-            MouseFilter = MouseFilterEnum.Ignore }, new(0, 0, 1920, ToolbarHeight));
-        var tabs = Place(toolbar, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore }, new(16, 12, 1294, 48));
-        tabs.AddThemeConstantOverride("separation", 6);
-        for (int i = 0; i < _tabs.Length; i++)
+        var toolbar = Place(this, new Panel
         {
-            var tab = (Tab)i;
-            _tabs[i] = new Button { Name = tab.ToString(), FocusMode = FocusModeEnum.None,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            _tabs[i].AddThemeFontSizeOverride("font_size", 22);
-            _tabs[i].Pressed += () => SelectTab(tab);
-            tabs.AddChild(_tabs[i]);
-        }
-        Rect2 sampleSlot = new(1322, 12, 224, 48);
-        _outcomes = Place(toolbar, new OptionButton { Name = "Outcome", FocusMode = FocusModeEnum.None }, sampleSlot);
-        _outcomes.AddThemeFontSizeOverride("font_size", 22);
-        _outcomes.ItemSelected += index => { _outcome = (Outcome)index; SelectTab(Tab.Results); };
-        _sampleSwitch = Place(toolbar, new Button { Name = "SampleSwitch", FocusMode = FocusModeEnum.None }, sampleSlot);
-        _sampleSwitch.AddThemeFontSizeOverride("font_size", 22);
-        _sampleSwitch.Pressed += SwitchSample;
-        _motion = Place(toolbar, new Button { Name = "Motion", FocusMode = FocusModeEnum.None }, new(1558, 12, 154, 48));
-        _language = Place(toolbar, new Button { Name = "Language", FocusMode = FocusModeEnum.None }, new(1724, 12, 180, 48));
-        _motion.AddThemeFontSizeOverride("font_size", 22);
-        _language.AddThemeFontSizeOverride("font_size", 22);
+            Name = "PreviewToolbar",
+            Theme = StoryTheme.CreateEntry(groupedRows: true),
+            MouseFilter = MouseFilterEnum.Ignore,
+        }, new(0, 0, 1920, ToolbarHeight));
+
+        _prevScene = Place(toolbar, new Button { Name = "PrevScene", Text = "‹", FocusMode = FocusModeEnum.None }, new(16, 12, 48, 48));
+        _prevScene.AddThemeFontSizeOverride("font_size", 24);
+        _prevScene.Pressed += () => SelectScene((DisplayedSceneIndex() - 1 + Scenes.Length) % Scenes.Length);
+
+        _sceneSelect = Place(toolbar, new OptionButton { Name = "SceneSelect", FocusMode = FocusModeEnum.None }, new(72, 12, 680, 48));
+        _sceneSelect.AddThemeFontSizeOverride("font_size", 22);
+        _sceneSelect.ItemSelected += index =>
+        {
+            if (!_suppressSceneEvent && index >= 0 && index < Scenes.Length)
+                SelectScene((int)index, forceReload: index == DisplayedSceneIndex());
+        };
+
+        _nextScene = Place(toolbar, new Button { Name = "NextScene", Text = "›", FocusMode = FocusModeEnum.None }, new(760, 12, 48, 48));
+        _nextScene.AddThemeFontSizeOverride("font_size", 24);
+        _nextScene.Pressed += () => SelectScene((DisplayedSceneIndex() + 1) % Scenes.Length);
+
+        _resetScene = Place(toolbar, new Button { Name = "ResetScene", FocusMode = FocusModeEnum.None }, new(820, 12, 112, 48));
+        _resetScene.AddThemeFontSizeOverride("font_size", 20);
+        _resetScene.Pressed += () => SelectScene(DisplayedSceneIndex(), forceReload: true);
+
+        _canvasSize = Place(toolbar, new OptionButton { Name = "CanvasSize", FocusMode = FocusModeEnum.None }, new(956, 12, 440, 48));
+        _canvasSize.AddThemeFontSizeOverride("font_size", 20);
+        _canvasSize.ItemSelected += index =>
+        {
+            if (index >= 0 && index < Presets.Length) ApplyCanvas(Presets[index].TargetClient);
+        };
+
+        _motion = Place(toolbar, new Button { Name = "Motion", FocusMode = FocusModeEnum.None }, new(1412, 12, 220, 48));
+        _language = Place(toolbar, new Button { Name = "Language", FocusMode = FocusModeEnum.None }, new(1648, 12, 256, 48));
+        _motion.AddThemeFontSizeOverride("font_size", 20);
+        _language.AddThemeFontSizeOverride("font_size", 20);
         _motion.Pressed += () => _host?.SetPreviewAppearance(_settings.Language, !_settings.ReducedFlash);
         _language.Pressed += ToggleLanguage;
+    }
+
+    private int SystemSceneIndex() => Array.FindIndex(Scenes, s => s.Id == "system");
+
+    private int DisplayedSceneIndex() =>
+        _host?.PreviewSystemVisible == true && Scenes[_sceneIndex].Id != "system" ? SystemSceneIndex() : _sceneIndex;
+
+    private void PaintSceneSelector()
+    {
+        if (_sceneSelect is null) return;
+        _suppressSceneEvent = true;
+        _sceneSelect.Clear();
+        for (int i = 0; i < Scenes.Length; i++)
+        {
+            var spec = Scenes[i];
+            string key = spec.Shortcut is not null ? $"[{spec.Shortcut}] " : "";
+            _sceneSelect.AddItem($"{i + 1}/{Scenes.Length} · {key}{T(spec.ZhLabel, spec.EnLabel)}");
+        }
+        _sceneSelect.Select(Math.Clamp(DisplayedSceneIndex(), 0, Scenes.Length - 1));
+        string preloadStatus = _assets.CampaignLoading
+            ? T("（启动预加载中…）", " (preloading...)")
+            : _assets.CampaignReady
+                ? T("（正式素材已预加载缓存）", " (campaign assets cached)")
+                : "";
+        _sceneSelect.TooltipText = T(
+            $"场景切换（当前素材：{(_assetMode == "campaign" ? "正式战役素材" : "占位/authored")}）{preloadStatus}。可用下拉菜单、‹/› 或 F1–F11 快速切换。",
+            $"Scene switcher (active assets: {_assetMode}){preloadStatus}. Use dropdown, ‹/›, or F1–F11.");
+        _suppressSceneEvent = false;
+    }
+
+    private void PaintCanvasSelector()
+    {
+        if (_canvasSize is null) return;
+        _canvasSize.Clear();
+        int selected = -1;
+        for (int i = 0; i < Presets.Length; i++)
+        {
+            _canvasSize.AddItem(T(Presets[i].ZhLabel, Presets[i].EnLabel));
+            if (Presets[i].TargetClient == _targetClient) selected = i;
+        }
+        if (selected < 0)
+        {
+            string label = _internalSize == _targetClient
+                ? T($"画布：{_targetClient.X}×{_targetClient.Y}", $"Canvas: {_targetClient.X}×{_targetClient.Y}")
+                : T($"画布：{_targetClient.X}×{_targetClient.Y} ({_internalSize.X}×{_internalSize.Y})", $"Canvas: {_targetClient.X}×{_targetClient.Y} ({_internalSize.X}×{_internalSize.Y})");
+            _canvasSize.AddItem(label);
+            selected = Presets.Length;
+        }
+        _canvasSize.Select(selected);
+        _canvasSize.TooltipText = T(
+            $"嵌入预览内部画布：{_internalSize.X}×{_internalSize.Y}（目标客户区 {_targetClient.X}×{_targetClient.Y}）。原生高 DPI 与鼠标命中需在 Main 窗口核对。",
+            $"Embedded internal canvas: {_internalSize.X}x{_internalSize.Y} (target client {_targetClient.X}x{_targetClient.Y}). Native DPI and OS mouse picking belong to Main.");
     }
 
     private void ToggleLanguage() =>
         _host?.SetPreviewAppearance(T("en", "zh-CN"), _settings.ReducedFlash);
 
-    private void SwitchSample()
-    {
-        var sample = (_tab, _sample) switch
-        {
-            (Tab.Dialogue, Sample.Default) => Sample.DialogueChoice,
-            (Tab.Members, Sample.Default) => Sample.Preparation,
-            (Tab.Field, Sample.Default) => Sample.Caravan,
-            _ => Sample.Default,
-        };
-        SelectTab(_tab, sample);
-    }
-
     private void PaintToolbar()
     {
         _presentedLanguage = _settings.Language;
         _presentedMotion = _settings.ReducedFlash;
-        _menuOpen = _host?.PreviewSystemOpen == true;
-        string[] names = [T("女巫", "Witch"), T("对白", "Dialogue"), T("教堂", "Church"), T("战斗", "Battle"),
-            T("队员", "Members"), T("商店", "Shop"), T("探索", "Field"), T("检视", "Inspect"),
-            T("战果", "Results"), T("系统", "System")];
-        for (int i = 0; i < _tabs.Length; i++)
-        {
-            _tabs[i].Text = $"F{i + 1} {names[i]}";
-            StoryTheme.Select(_tabs[i], i == (int)(_menuOpen ? Tab.System : _tab));
-        }
-        _outcomes.Clear();
-        _outcomes.AddItem(T("胜利", "Victory"));
-        _outcomes.AddItem(T("败北", "Defeat"));
-        _outcomes.AddItem(T("撤退", "Retreat"));
-        _outcomes.Select((int)_outcome);
-        _outcomes.Visible = _tab == Tab.Results && !_menuOpen;
-        _sampleSwitch.Visible = _tab is (Tab.Dialogue or Tab.Members or Tab.Field) && !_menuOpen;
-        _sampleSwitch.Text = (_tab, _sample) switch
-        {
-            (Tab.Dialogue, Sample.DialogueChoice) => T("切换至阅读", "Show Reading"),
-            (Tab.Dialogue, _) => T("切换至是／否", "Show Yes / No"),
-            (Tab.Members, Sample.Preparation) => T("切换至补给", "Show Supplies"),
-            (Tab.Members, _) => T("切换至整备", "Show Preparation"),
-            (Tab.Field, Sample.Caravan) => T("切换至探索", "Show Field"),
-            (Tab.Field, _) => T("切换至马车", "Show Caravan"),
-            _ => "",
-        };
+        _presentedPreloadReady = _assets.CampaignReady;
+        _menuOpen = _host?.PreviewSystemVisible == true;
+        PaintSceneSelector();
+        _resetScene.Text = _sceneLoading ? T("载入…", "Load…") : T("重载", "Reset");
+        PaintCanvasSelector();
         _motion.Text = _settings.ReducedFlash ? T("动效：减弱", "Motion: low") : T("动效：开", "Motion: on");
-        _language.Text = T("English / L", "中文 / L");
+        _language.Text = T("切换英文 / L", "中文 / L");
     }
 
     private static TControl Place<TControl>(Control parent, TControl node, Rect2 rect) where TControl : Control
@@ -149,66 +399,265 @@ public partial class DesignPreview : Control
         return node;
     }
 
-    private static bool FieldTab(Tab tab) => tab is Tab.Members or Tab.Shop or Tab.Field;
+    private static bool SharedFieldTab(Tab tab, Sample sample) =>
+        sample == Sample.Default && tab is Tab.Members or Tab.Shop or Tab.Field;
 
     private static string NewSavePath() =>
         ProjectSettings.GlobalizePath($"user://design-preview/{Guid.NewGuid():N}/slot.json");
 
-    private void SelectTab(Tab tab, Sample? sample = null)
+    private void SelectScene(int index, bool forceReload = false)
     {
-        if (_host?.PreviewLoading == true) return;
-        if (tab == Tab.System && _host is { PreviewHasSession: true } existing)
+        int clamped = Math.Clamp(index, 0, Scenes.Length - 1);
+        var spec = Scenes[clamped];
+        if (!forceReload && clamped == _sceneIndex && _host?.PreviewSystemVisible == true && spec.Id != "system")
         {
-            if (existing.OpenPreviewSystemMenu()) PaintToolbar();
+            _host.OpenPreviewSystemMenu();
+            PaintToolbar();
             return;
         }
+        SelectTab(spec.Tab, spec.Sample, forceReload, targetSceneIndex: clamped, outcomeOverride: spec.Outcome, allowSystemOverlay: false);
+    }
+
+    private async void SelectTab(
+        Tab tab,
+        Sample? sample = null,
+        bool forceReload = false,
+        int? targetSceneIndex = null,
+        Outcome? outcomeOverride = null,
+        bool allowSystemOverlay = false)
+    {
+        if (_host?.PreviewLoading == true) return;
         var nextSample = sample ?? (tab == _tab ? _sample : Sample.Default);
-        bool reuse = tab != _tab && FieldTab(_tab) && FieldTab(tab) && _host?.PreviewFieldAvailable == true &&
-            _sample == Sample.Default && nextSample == Sample.Default;
-        _tab = tab;
-        _sample = nextSample;
+        var nextOutcome = outcomeOverride ?? _outcome;
+        int matched = targetSceneIndex ?? Array.FindIndex(Scenes,
+            s => s.Tab == tab && s.Sample == nextSample && (tab != Tab.Results || s.Outcome == nextOutcome));
+        int nextSceneIndex = matched >= 0 ? matched : _sceneIndex;
+
+        if (!forceReload && tab == Tab.System && nextSample == Sample.Default && _host is { } existing)
+        {
+            if (existing.TryReturnFromSettingsToSystemMenu())
+            {
+                _sceneLoading = false;
+                _entry = null;
+                if (_tab == Tab.System && _sample == Sample.Settings)
+                {
+                    _sample = Sample.Default;
+                    _sceneIndex = SystemSceneIndex();
+                }
+                PaintToolbar();
+                return;
+            }
+            if (allowSystemOverlay && existing.PreviewHasSession && existing.OpenPreviewSystemMenu())
+            {
+                PaintToolbar();
+                return;
+            }
+            if (!allowSystemOverlay && existing.PreviewSystemVisible)
+            {
+                _sceneLoading = false;
+                _tab = Tab.System;
+                _sample = Sample.Default;
+                _sceneIndex = nextSceneIndex;
+                _entry = null;
+                PaintToolbar();
+                return;
+            }
+        }
+
+        bool reuse = !forceReload && !_sceneLoading && tab != _tab && SharedFieldTab(_tab, _sample) &&
+            SharedFieldTab(tab, nextSample) && _host?.PreviewFieldAvailable == true;
+        int generation = ++_switchGeneration;
         if (!reuse)
         {
+            (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError) resolved;
+            if (!TryResolveSceneSourceImmediate(tab, nextSample, nextOutcome, out resolved))
+            {
+                _sceneLoading = true;
+                PaintToolbar();
+                try
+                {
+                    resolved = await ResolveSceneSourceAsync(tab, nextSample, nextOutcome);
+                }
+                catch (Exception error)
+                {
+                    GD.PushWarning($"DesignPreview: scene load failed ({tab}/{nextSample}): {error.GetType().Name}: {error.Message}");
+                    if (generation == _switchGeneration && IsInstanceValid(this) && IsInsideTree())
+                    {
+                        _sceneLoading = false;
+                        PaintToolbar();
+                    }
+                    return;
+                }
+                if (generation != _switchGeneration || !IsInstanceValid(this) || !IsInsideTree()) return;
+            }
+            _sceneLoading = false;
+            _tab = tab;
+            _sample = nextSample;
+            _outcome = nextOutcome;
+            _sceneIndex = nextSceneIndex;
+
             if (_host is not null)
             {
                 _settings = _host.PreviewSettings?.Draft() ?? _settings;
                 _game.RemoveChild(_host);
                 _host.QueueFree();
             }
+            _assetMode = resolved.AssetMode;
+            _caravanMode = resolved.CaravanMode;
+
             var host = Main.Instantiate<GameRoot>();
-            host.ConfigurePreview(Source(tab, _sample, _outcome), _settings,
-                _sample == Sample.Caravan ? NewSavePath() : _save,
-                () => Callable.From(() => SelectTab(Tab.Witch)).CallDeferred());
+            host.ConfigurePreview(resolved.Source, _settings,
+                nextSample == Sample.Caravan ? NewSavePath() : _save,
+                () => Callable.From(() => SelectScene(0)).CallDeferred());
             _host = host;
             _game.AddChild(host);
-            if (_sample == Sample.Caravan) host.LoadCaravanPreview();
+            if (nextSample == Sample.Caravan && resolved.Source is null)
+                host.LoadCaravanPreview(resolved.LegacySeed, resolved.CaravanError);
         }
-        _entry = tab switch
+        else
         {
-            Tab.Members => PreviewEntry.Party, Tab.Shop => PreviewEntry.Shop,
-            Tab.Field when _sample == Sample.Default => PreviewEntry.FieldMenu,
-            Tab.Inspect => PreviewEntry.Inspection, Tab.Results => PreviewEntry.Outcome, Tab.System => PreviewEntry.System,
+            _sceneLoading = false;
+            _tab = tab;
+            _sample = nextSample;
+            _outcome = nextOutcome;
+            _sceneIndex = nextSceneIndex;
+        }
+        _host?.ResetPreviewEntryDriver();
+        _entry = (tab, _sample) switch
+        {
+            (Tab.Dialogue, Sample.DialogueChoice) => PreviewEntryMode.DialogueChoice,
+            (Tab.Dialogue, _) when _assetMode == "campaign" => PreviewEntryMode.DialogueReading,
+            (Tab.Church, _) when _assetMode == "campaign" => PreviewEntryMode.Church,
+            (Tab.Battle, _) when _assetMode == "campaign" => PreviewEntryMode.Battle,
+            (Tab.Members, Sample.Preparation) => PreviewEntryMode.Prepare,
+            (Tab.Members, _) => PreviewEntryMode.Party,
+            (Tab.Shop, _) => PreviewEntryMode.Shop,
+            (Tab.Field, Sample.Caravan) => PreviewEntryMode.Caravan,
+            (Tab.Field, _) => PreviewEntryMode.FieldMenu,
+            (Tab.Inspect, _) => PreviewEntryMode.Inspection,
+            (Tab.Results, _) => PreviewEntryMode.Outcome,
+            (Tab.System, Sample.Settings) => PreviewEntryMode.Settings,
+            (Tab.System, _) => PreviewEntryMode.System,
             _ => null,
         };
-        _entryDeadline = Time.GetTicksMsec() + 6000;
+        _entryDeadline = Time.GetTicksMsec() + 12000;
         PaintToolbar();
+    }
+
+    private bool TryResolveSceneSourceImmediate(
+        Tab tab, Sample sample, Outcome outcome,
+        out (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError) resolved)
+    {
+        if (sample == Sample.Caravan)
+        {
+            if (_assets.TryGetCaravanSceneImmediate(_caravanStartPath, out var ready))
+            {
+                IScenarioSource? src = ready.Result is null ? null : new CachedPreviewScenarioSource(ready.Result);
+                resolved = (src, src is not null ? "campaign" : "legacy", ready.Mode, ready.LegacySeed, ready.Error);
+                return true;
+            }
+            resolved = default;
+            return false;
+        }
+        if (tab == Tab.Witch)
+        {
+            resolved = (null, UseCampaignAssets ? "campaign" : "authored", "unused", null, null);
+            return true;
+        }
+
+        bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
+        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results)
+        {
+            ScenarioReadResult? cached = null;
+            bool ok = tab switch
+            {
+                Tab.Dialogue => _assets.TryGetCampaignSceneImmediate("map-19", 16, 6, 1, Map19DialogueFlags, out cached),
+                Tab.Church => _assets.TryGetCampaignSceneImmediate("map-26", 4, 36, 1, Map26Flags, out cached),
+                Tab.Battle or Tab.Inspect => _assets.TryGetCampaignSceneImmediate("map-57", 8, 18, 1, Battle01Flags, out cached),
+                Tab.Members or Tab.Shop or Tab.Field or Tab.System =>
+                    _assets.TryGetCampaignSceneImmediate("map-3", 8, 20, 1, GransealFlags, out cached),
+                _ => false,
+            };
+            if (ok && cached is not null)
+            {
+                resolved = (new CachedPreviewScenarioSource(cached), "campaign", "unused", null, null);
+                return true;
+            }
+            resolved = default;
+            return false;
+        }
+
+        string authoredKey = $"{tab}:{sample}:{outcome}:{(explicitAuthoredPackage ? ArgValue(OS.GetCmdlineUserArgs(), "--authored-package") : "")}";
+        if (Source(tab, sample, outcome) is { } authoredSource)
+        {
+            var cached = _assets.GetAuthoredScene(authoredKey, () => authoredSource);
+            resolved = (new CachedPreviewScenarioSource(cached), "authored", "unused", null, null);
+            return true;
+        }
+        resolved = (null, "authored", "unused", null, null);
+        return true;
+    }
+
+    private async Task<(IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError)>
+        ResolveSceneSourceAsync(Tab tab, Sample sample, Outcome outcome)
+    {
+        if (sample == Sample.Caravan)
+        {
+            var (result, mode, legacySeed, error) = await _assets.GetCaravanSceneAsync(_caravanStartPath);
+            IScenarioSource? source = result is null ? null : new CachedPreviewScenarioSource(result);
+            return (source, source is not null ? "campaign" : "legacy", mode, legacySeed, error);
+        }
+        if (tab == Tab.Witch)
+            return (null, UseCampaignAssets ? "campaign" : "authored", "unused", null, null);
+
+        bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
+        if (UseCampaignAssets && !explicitAuthoredPackage)
+        {
+            Task<ScenarioReadResult?>? campaignTask = tab switch
+            {
+                Tab.Dialogue => _assets.GetCampaignSceneAsync("map-19", 16, 6, 1, Map19DialogueFlags),
+                Tab.Church => _assets.GetCampaignSceneAsync("map-26", 4, 36, 1, Map26Flags),
+                Tab.Battle or Tab.Inspect => _assets.GetCampaignSceneAsync("map-57", 8, 18, 1, Battle01Flags),
+                Tab.Members or Tab.Shop or Tab.Field or Tab.System =>
+                    _assets.GetCampaignSceneAsync("map-3", 8, 20, 1, GransealFlags),
+                _ => null,
+            };
+            if (campaignTask is not null && await campaignTask is { } campaignResult)
+                return (new CachedPreviewScenarioSource(campaignResult), "campaign", "unused", null, null);
+        }
+
+        string authoredKey = $"{tab}:{sample}:{outcome}:{(explicitAuthoredPackage ? ArgValue(OS.GetCmdlineUserArgs(), "--authored-package") : "")}";
+        if (Source(tab, sample, outcome) is { } authoredSource)
+        {
+            var cached = _assets.GetAuthoredScene(authoredKey, () => authoredSource);
+            return (new CachedPreviewScenarioSource(cached), "authored", "unused", null, null);
+        }
+        return (null, "authored", "unused", null, null);
     }
 
     public override void _Process(double delta)
     {
         if (_host?.PreviewSettings is { } settings) _settings = settings;
-        if (_presentedLanguage != _settings.Language || _presentedMotion != _settings.ReducedFlash ||
-            _menuOpen != (_host?.PreviewSystemOpen == true)) PaintToolbar();
-        if (_entry is { } entry && (_host?.AdvancePreviewEntry(entry) == true || Time.GetTicksMsec() >= _entryDeadline))
+        if (_entry is { } entry && (_host?.AdvancePreviewMode(entry) == true || Time.GetTicksMsec() >= _entryDeadline))
             _entry = null;
+        if (_presentedLanguage != _settings.Language || _presentedMotion != _settings.ReducedFlash ||
+            _presentedPreloadReady != _assets.CampaignReady ||
+            _menuOpen != (_host?.PreviewSystemVisible == true)) PaintToolbar();
     }
 
     public override void _Input(InputEvent input)
     {
+        if (ToolbarPopupOpen) return;
         if (input is InputEventKey { Pressed: true, Echo: false, Keycode: >= Key.F1 and <= Key.F10 } shortcut)
         {
             var tab = (Tab)((int)shortcut.Keycode - (int)Key.F1);
-            SelectTab(tab);
+            SelectTab(tab, Sample.Default, allowSystemOverlay: tab == Tab.System);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 })
+        {
+            SelectSceneById("caravan");
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -220,9 +669,9 @@ public partial class DesignPreview : Control
         }
         if (input is InputEventMouse mouse)
         {
-            bool inside = PictureBounds.HasPoint(mouse.Position);
+            bool inside = _pictureBounds.HasPoint(mouse.Position);
             if (!inside && mouse is not (InputEventMouseMotion or InputEventMouseButton { Pressed: false })) return;
-            using var local = input.XformedBy(InputTransform);
+            using var local = input.XformedBy(_inputTransform);
             _game.PushInput(local, inLocalCoords: true);
             if (!inside) return;
         }

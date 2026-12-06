@@ -722,12 +722,17 @@ are in the [Caravan records](../evidence/field-program-verification-records.md#c
 
 ### Caravan service observation
 
-Use the [F7 Caravan launch recipe](../../game/probes/previews/README.md#caravan-sample) with the
-compatible #2177 world/start and the registered #1870 approach/catalog. **F7 Field → Show Caravan**
-or `-- --caravan` restores the approach through ordinary Continue. Confirm to Talk and advance the
-greeting. Choose a subpage below according to the change. Reload between independent checks with F7.
-Each Caravan load reads the approach again and assigns a fresh preview save output. This preview
-is included in Debug and excluded from compilation in `ExportRelease`.
+Use [`launch_preview.py`](../../game/probes/previews/launch_preview.py) and the
+[Caravan launch recipe](../../game/probes/previews/README.md#caravan-sample) to load the
+registered campaign selection (`selection.json`) with the tracked Map26 start
+[`caravan-map26-start.json`](../../game/probes/previews/caravan-map26-start.json) via
+`PrivateExplorationReader.CampaignStart`. Selecting **Caravan** in the top scene dropdown (`F11` or
+`-- --caravan`) auto-enters `CaravanServiceView` via ordinary Confirm (`Esc` exits back to Map26);
+use **Reset** to reload between checks and the toolbar or `--canvas` to switch canvas sizes. Run
+[`ui_preview_geometry_observation.gd`](../../game/probes/previews/ui_preview_geometry_observation.gd)
+for bounded geometry, resize, nested Back and Join checks across `DesignPreview` and native
+`Main.tscn`. Explicit `SF2_CARAVAN_PREVIEW_SEED` remains a legacy Continue fallback. This preview
+is included in Debug and excluded from `ExportRelease`.
 
 | Affected check | Input and observation |
 | --- | --- |
@@ -738,11 +743,14 @@ is included in Debug and excluded from compilation in `ExportRelease`.
 
 The original Peter, Bowie, Wooden Sword, Sarah and Brave Apple selections belong to the
 [retained preview run](../evidence/field-program-verification-records.md#caravan-preview-and-reading-records).
-Choose equivalent legal items and members in the loaded seed. For a compatible Map26 controlled
-reading check, use the existing Debug
+Choose equivalent legal items and members in the loaded start or seed. For a compatible Map26
+controlled reading check, use the tracked
+[`caravan-map26-start.json`](../../game/probes/previews/caravan-map26-start.json) (which matches
+the Map26 fixture fields below) with the existing Debug
 [service UI driver](../../game/probes/engine_field_service_ui_observation.gd) and its
-`caravan-type-followup` case. Use the version-1 [controlled campaign envelope](#map72-repeat-zone-observation)
-with a descriptive `controlledBoundary`, substituting the Map26 fields below.
+`caravan-type-followup` case, or construct a custom version-1
+[controlled campaign envelope](#map72-repeat-zone-observation) with a descriptive
+`controlledBoundary`:
 
 | Field | Map26 Caravan fixture |
 | --- | --- |
