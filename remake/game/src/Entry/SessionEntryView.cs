@@ -174,7 +174,7 @@ public sealed partial class SessionEntryView : Control
         {
             var button = _buttons[i];
             if (!button.IsVisibleInTree() || button.Disabled) continue;
-            if (clip.Intersection(button.GetGlobalRect()).HasPoint(position)) { Select(i); return; }
+            if (clip.Intersection(button.GetGlobalRect()).HasPoint(position)) { if (i != _selection) Select(i); return; }
         }
     }
     internal bool HandlePointerCancel(InputEvent input)

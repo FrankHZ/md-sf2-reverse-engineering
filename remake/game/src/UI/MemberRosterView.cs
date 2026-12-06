@@ -58,6 +58,7 @@ internal sealed partial class MemberRosterView : ScrollContainer
         FocusMode = FocusModeEnum.None;
         MouseFilter = MouseFilterEnum.Stop;
         GetVScrollBar().FocusMode = FocusModeEnum.None;
+        GetVScrollBar().ValueChanged += _ => ClearHover();
         AddChild(_column);
     }
 

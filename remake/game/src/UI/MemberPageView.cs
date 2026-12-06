@@ -300,6 +300,7 @@ internal sealed partial class MemberPageView : Control
     internal void Handle(GameAction action)
     {
         _pointer.Cancel();
+        _roster.ClearHover();
         if (_requiresRelease) return;
         switch (action)
         {
@@ -323,7 +324,8 @@ internal sealed partial class MemberPageView : Control
         if (input is InputEventMouseMotion motion)
         {
             _pointer.Moved(motion);
-            _roster.UpdateHover(motion.Position);
+            if (motion.ButtonMask == 0) _roster.UpdateHover(motion.Position);
+            else _roster.ClearHover();
         }
         if (input is not InputEventMouseButton button) return false;
         if (button.Pressed && button.ButtonMask.HasFlag(MouseButtonMask.Left | MouseButtonMask.Right)) SuspendPointer();

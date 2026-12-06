@@ -154,7 +154,7 @@ internal sealed partial class SaveSlotView : Control
             var bounds = button.GetGlobalRect();
             if (_reading is not null && _reading.IsAncestorOf(button))
                 bounds = bounds.Intersection(_reading.GetGlobalRect());
-            if (bounds.HasPoint(position)) { Select(i); return; }
+            if (bounds.HasPoint(position)) { if (i != _selected) Select(i); return; }
         }
     }
     internal bool HandlePointerCancel(InputEvent input)

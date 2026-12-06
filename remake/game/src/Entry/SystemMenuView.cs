@@ -237,7 +237,7 @@ internal sealed partial class SystemMenuView : Control
             if (_pointer.Moved(motion))
             {
                 int hover = Hit(motion.Position);
-                if (hover >= 0 && !_buttons[hover].Disabled) Select(hover);
+                if (hover >= 0 && hover != _selected && !_buttons[hover].Disabled) Select(hover);
             }
             return;
         }

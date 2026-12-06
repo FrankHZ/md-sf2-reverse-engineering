@@ -36,7 +36,8 @@ internal sealed class MenuPointer
         if (!changed) return false;
         if (motion.Relative == Vector2.Zero)
         {
-            if (!_hoverActive) _hoverAnchor = motion.Position;
+            _hoverActive = false;
+            _hoverAnchor = motion.Position;
             return false;
         }
         if (!_hoverActive)

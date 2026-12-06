@@ -88,10 +88,10 @@ internal sealed partial class GameInput
     private static int Deflection(float value) => Math.Abs(value) > 0.5f ? Math.Sign(value) : 0;
     private void ChooseHintDevice(int? device)
     {
+        if (device is not null) _hintMouseAnchor = _hintMouse;
         string layout = device is { } pad ? PadLayout(pad) : "position";
         if (_hintPad == device && _hintLayout == layout) return;
         _hintPad = device; _hintLayout = layout;
-        if (device is not null) _hintMouseAnchor = _hintMouse;
         HintsChanged?.Invoke();
     }
     private static string PadLayout(int device)

@@ -57,6 +57,10 @@ public sealed partial class BattleSessionView
             _boardPointer.Suspend();
             _menu.SuspendPointer(keyboard: true);
         }
+        else if (previous?.Page != decision.Page)
+        {
+            _menu.SuspendPointer(keyboard: true);
+        }
         RefreshDecisionMenu(decision, acting);
         return decision;
     }
