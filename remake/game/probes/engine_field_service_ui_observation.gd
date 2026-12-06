@@ -125,7 +125,7 @@ func field_flow() -> void:
     check(state().fieldMenu.index == 1, "Magic returns initiating selection")
     await root_focus(2); await press(confirm_key); await press(confirm_key)
     check(preparation().stage == "item-actions", "owner before operations")
-    commands(preparation().operations, "item commands", false)
+    commands(preparation().operations, "item commands")
     await press(confirm_key)
     var page: Dictionary = preparation().page
     check(preparation().stage == "use-item" and page.rows.size() == 4, "Use keeps numbered empty positions")
@@ -335,7 +335,7 @@ func shop_flow() -> void:
                     and row.icon.width == (64 if hd else 16) and row.icon.height == (96 if hd else 24)
                     and row.icon.rect.width == 48 and row.icon.rect.height == 72, "complete-world identity art")
         await press(confirm_key)
-        commands(preparation().operations,"complete-world item commands",false)
+        commands(preparation().operations,"complete-world item commands")
         await press(confirm_key); choices(preparation().page,"complete-world Use slots")
         await press(back_key); await press(back_key); await press(back_key)
         check(signature(state()) == signature(paused) and state().simulationTick == paused.simulationTick,"complete-world paused menus preserve resources/RNG/flags/time")

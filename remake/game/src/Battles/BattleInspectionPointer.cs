@@ -81,22 +81,23 @@ internal sealed partial class BattleInspectionView
         _terrainPanel.IsVisibleInTree() && _terrainPanel.GetGlobalRect().HasPoint(position);
     private bool HostPointerCovered => GetViewport().GuiGetHoveredControl() is { } control &&
         control.IsVisibleInTree() && !IsAncestorOf(control);
-    private void BoardPointer(InputEventMouse mouse)
+    private void BoardPointer(InputEventMouse rawMouse, InputEventMouse uiMouse, Rect2 rawViewport)
     {
-        bool allowed = _map.TryCell(mouse.Position, out var cell);
-        if (mouse is InputEventMouseMotion move)
+        bool allowed = _map.TryCell(rawMouse.Position, out var cell);
+        if (rawMouse is InputEventMouseMotion rawMove && uiMouse is InputEventMouseMotion uiMove)
         {
-            if (!_pointer.Moved(move)) return;
-            bool rim = mouse.Position.Y < 8 || mouse.Position.Y >= GetViewportRect().Size.Y - 8;
-            TrackEdge(mouse.Position, (allowed || rim && GetViewportRect().HasPoint(mouse.Position)) && move.ButtonMask == 0);
+            if (!_pointer.Moved(uiMove)) return;
+            bool rim = rawMouse.Position.Y < 8 || rawMouse.Position.Y >= rawViewport.Size.Y - 8;
+            TrackEdge(rawMouse.Position, (allowed || rim && rawViewport.HasPoint(rawMouse.Position)) && rawMove.ButtonMask == 0);
             if (allowed) { _cursor = cell; _pointerFocus = true; Project(); }
         }
-        else if (mouse is InputEventMouseButton button)
+        else if (uiMouse is InputEventMouseButton uiButton)
         {
             StopEdge();
-            if (button.ButtonIndex != MouseButton.Left) { _pointer.Read(button, null, default, _page); return; }
-            if (allowed && button.Pressed) { _cursor = cell; _pointerFocus = true; Project(); }
-            if (_pointer.Read(button, allowed ? cell.ToString() : null, allowed ? _map.CellRect(cell) : default, _page) is not null)
+            if (uiButton.ButtonIndex != MouseButton.Left) { _pointer.Read(uiButton, null, default, _page); return; }
+            if (allowed && uiButton.Pressed) { _cursor = cell; _pointerFocus = true; Project(); }
+            if (_pointer.Read(uiButton, allowed ? cell.ToString() : null,
+                allowed ? PresentationCanvas.WorldRectToUi(rawViewport, _map.CellRect(cell)) : default, _page) is not null)
                 Handle(GameAction.Confirm);
         }
     }
@@ -115,7 +116,8 @@ internal sealed partial class BattleInspectionView
     internal void AdvancePointer(double delta)
     {
         if (_edgeSpeed == Vector2.Zero) return;
-        if (!Active || _page != "Cursor" || !IsVisibleInTree() || !GetWindow().HasFocus() || !CanProcess() || CursorUiCovers(_edgeMouse) || HostPointerCovered ||
+        if (!Active || _page != "Cursor" || !IsVisibleInTree() || !GetWindow().HasFocus() || !CanProcess() ||
+            CursorUiCovers(PresentationCanvas.ToUiPoint(GetViewportRect(), _edgeMouse)) || HostPointerCovered ||
             Godot.Input.IsMouseButtonPressed(MouseButton.Left) || Godot.Input.IsMouseButtonPressed(MouseButton.Right)) { StopEdge(); return; }
         double travel = Math.Max(0, delta - _edgeDelay); _edgeDelay = Math.Max(0, _edgeDelay - delta);
         if (travel <= 0 || !_map.PanInspection(_edgeSpeed, travel)) return;

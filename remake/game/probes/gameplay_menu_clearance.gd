@@ -163,9 +163,28 @@ func inspect_map() -> bool:
     await click_ui({"x":point.x-1,"y":point.y-1,"width":2,"height":2})
     if not expect(state().inspection.page == "Cursor" and state().inspection.cursor == unit.Position,
             "Click on relocated map returns to the chosen unit"): return false
-    await act("cancel")
     if demo_case == "relative-inspection":
+        var rclick := Vector2(2160, 720)
+        var s_ui := ui_scale_for(root.get_visible_rect())
+        for candidate in [Vector2(2160, 720), Vector2(2040, 540), Vector2(2240, 240)]:
+            var ui_pt: Vector2 = candidate / s_ui
+            if not hover.get_global_rect().has_point(ui_pt) and not terrain.get_global_rect().has_point(ui_pt) \
+                    and not footer.get_global_rect().has_point(ui_pt) and not menu_button.get_global_rect().has_point(ui_pt):
+                rclick = candidate
+                break
+        var rp := InputEventMouseButton.new()
+        rp.button_index = MOUSE_BUTTON_RIGHT; rp.position = rclick; rp.pressed = true
+        Input.parse_input_event(rp); await frames(2)
+        var jitter := InputEventMouseMotion.new()
+        jitter.position = rclick + Vector2(1, 0); jitter.relative = Vector2(1, 0)
+        Input.parse_input_event(jitter); await frames(2)
+        var rr := InputEventMouseButton.new()
+        rr.button_index = MOUSE_BUTTON_RIGHT; rr.position = rclick + Vector2(1, 0); rr.pressed = false
+        Input.parse_input_event(rr); await frames(3)
+        if not expect(not state().inspection.active, "Right-click with 1px motion at 2560x1440 exits inspection"): return false
         root.size = Vector2i(1920,1080); await frames(6)
+    else:
+        await act("cancel")
     return await settled()
 
 func battle() -> bool:

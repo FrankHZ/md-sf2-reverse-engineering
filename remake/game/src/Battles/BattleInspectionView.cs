@@ -207,7 +207,8 @@ internal sealed partial class BattleInspectionView : Control
         bool back = _back.IsVisibleInTree() && _back.GetGlobalRect().HasPoint(uiPoint);
         if (_page == "Cursor" && !back && !CursorUiCovers(uiPoint) && !HostPointerCovered)
         {
-            BoardPointer(rawMouse);
+            PresentationCanvas.WithUiInput(rawViewport, input, uiInput =>
+                BoardPointer(rawMouse, (InputEventMouse)uiInput, rawViewport));
             return;
         }
 

@@ -31,13 +31,13 @@ internal sealed partial class FieldGuidanceView : Control
         ExplorationState? field, bool show, Rect2? commands)
     {
         _guidance = guidance;
-        var ui = PresentationCanvas.UiRect(this);
-        var size = ui.Size;
-        Visible = show && guidance is not null && field is not null && size.X >= 1920 && size.Y >= 1080;
+        var raw = GetViewportRect();
+        var ui = PresentationCanvas.UiRect(raw);
+        Visible = show && guidance is not null && field is not null && raw.Size.X >= 1920 && raw.Size.Y >= 1080;
         if (!Visible) return;
         _label.Text = Objective(session, guidance!);
         var player = field!.PlayerEntity;
-        _playerRect = PresentationCanvas.WorldRectToUi(GetViewportRect(), new Rect2(
+        _playerRect = PresentationCanvas.WorldRectToUi(raw, new Rect2(
             (new Vector2(player.Motion.X, player.Motion.Y) / 16 - viewport.Origin) * 4, new(96, 96)));
         _commands = commands;
         Arrange(ui);

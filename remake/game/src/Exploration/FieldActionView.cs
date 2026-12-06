@@ -17,10 +17,10 @@ internal sealed partial class FieldActionView : Control
     private readonly ColorRect _shade = new() { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
     private IdentityIcons _iconOwner = null!;
     private readonly FieldServiceMenu _operations = new("item-menu", ("Use", "prepare.use"),
-        ("Give", "prepare.give"), ("Equip", "prepare.equip"), ("Drop", "prepare.drop")) { Name = "ItemOperations" };
+        ("Give", "prepare.give"), ("Equip", "prepare.equip"), ("Drop", "prepare.drop")) { Name = "ItemOperations", UseMenuArea = true };
     private readonly FieldServiceMenu _prepare = new(("item-menu", "Equip", "prepare.equip"),
         ("item-menu", "Give", "prepare.give"), ("item-menu", "Use", "prepare.use"),
-        ("field-menu", "Magic", "prepare.magic"), ("item-menu", "Drop", "prepare.drop")) { Name = "PrepareCommands" };
+        ("field-menu", "Magic", "prepare.magic"), ("item-menu", "Drop", "prepare.drop")) { Name = "PrepareCommands", UseMenuArea = true };
     private FieldInventoryChoice?[] _slotItems = [];
     private ActorRef[] _targets = [];
     private ActorRef? _packActor;

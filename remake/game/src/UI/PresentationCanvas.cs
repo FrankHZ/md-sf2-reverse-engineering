@@ -36,7 +36,9 @@ internal sealed partial class PresentationCanvas : CanvasLayer
     internal static Rect2 UiRect(Rect2 viewport)
     {
         float scale = UiScale(viewport);
-        return new(Vector2.Zero, viewport.Size / scale);
+        var size = viewport.Size / scale;
+        if (scale > 1f) size = new(MathF.Max(DesignSize.X, size.X), MathF.Max(DesignSize.Y, size.Y));
+        return new(Vector2.Zero, size);
     }
 
     internal static Rect2 UiRect(CanvasItem node) => UiRect(node.GetViewportRect());
@@ -124,7 +126,7 @@ internal sealed partial class PresentationCanvas : CanvasLayer
         float scale = UiScale(raw);
         var nextScale = new Vector2(scale, scale);
         if (!Scale.IsEqualApprox(nextScale)) Scale = nextScale;
-        var uiSize = raw.Size / scale;
+        var uiSize = UiRect(raw).Size;
         if (_content.Position != Vector2.Zero) _content.Position = Vector2.Zero;
         if (!_content.Size.IsEqualApprox(uiSize)) _content.Size = uiSize;
         // Rasterize dynamic fonts at physical viewport pixel density when UI layers are scaled up.

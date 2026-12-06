@@ -82,8 +82,8 @@ internal sealed partial class StoryDialoguePanel : Control
         Size = new(width, height);
         if (!_placed)
         {
-            var bottom = new Rect2(new((viewport.X - width) / 2, viewport.Y - inset - height), Size);
-            var top = new Rect2(new((viewport.X - width) / 2, inset), Size);
+            var bottom = new Rect2(region.Position + new Vector2((viewport.X - width) / 2, viewport.Y - inset - height), Size);
+            var top = new Rect2(region.Position + new Vector2((viewport.X - width) / 2, inset), Size);
             _top = _subject.HasArea() && bottom.Intersects(_subject.Grow(16)) && !top.Intersects(_subject.Grow(16));
             _placed = true;
         }
