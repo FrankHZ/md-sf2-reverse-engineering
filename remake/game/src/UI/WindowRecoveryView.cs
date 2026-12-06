@@ -11,7 +11,7 @@ internal sealed partial class WindowRecoveryView : Control
     internal Action RestoreWindow { get; init; } = null!;
     internal Action Fullscreen { get; init; } = null!;
     internal Action Quit { get; init; } = null!;
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private readonly List<Button> _buttons = [];
     private readonly object _boundary = new();
     private Panel _panel = null!;
@@ -50,7 +50,7 @@ internal sealed partial class WindowRecoveryView : Control
 
     private void Arrange()
     {
-        _pointer.Suspend();
+        _interaction.Suspend();
         Vector2 bounds = new(Math.Min(960, Math.Max(1, Size.X - 64)), Math.Min(640, Math.Max(1, Size.Y - 64)));
         _panel.Size = bounds; _panel.Position = (Size - bounds) / 2;
         float width = Math.Max(1, bounds.X - 48), hintY = bounds.Y - 108;
@@ -78,19 +78,18 @@ internal sealed partial class WindowRecoveryView : Control
         Select();
     }
 
-    internal void Suspend() => _pointer.Suspend();
+    internal void Suspend() => _interaction.Suspend();
     public override void _Process(double delta)
     {
         if (!IsVisibleInTree() || !GetWindow().HasFocus()) { Suspend(); return; }
-        _pointer.ReleaseIfNeutral();
+        _interaction.ReleaseIfNeutral();
     }
     internal void Handle(GameAction action)
     {
-        _pointer.Suspend();
+        _interaction.Suspend();
         if (action is GameAction.Up or GameAction.Down)
         {
-            int step = action == GameAction.Up ? -1 : 1;
-            do { _selected = (_selected + step + _buttons.Count) % _buttons.Count; } while (_buttons[_selected].Disabled);
+            _selected = MenuInteraction.StepIndex(_selected, _buttons.Count, action == GameAction.Up ? -1 : 1, i => !_buttons[i].Disabled);
             Select();
         }
         else if (action is GameAction.Left or GameAction.Right)
@@ -111,18 +110,19 @@ internal sealed partial class WindowRecoveryView : Control
     {
         if (!GetWindow().HasFocus()) { Suspend(); return; }
         var mouse = (InputEventMouse)input;
-        int hit = _buttons.FindIndex(button => !button.Disabled &&
-            button.GetGlobalRect().HasPoint(mouse.Position));
-        if (input is InputEventMouseMotion motion && _pointer.Moved(motion) && hit >= 0)
-        { _selected = hit; Select(); }
-        if (input is not InputEventMouseButton button) return;
-        if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown && button.Pressed)
-        { _pointer.Cancel(); if (_scroll.GetGlobalRect().HasPoint(mouse.Position))
-            _scroll.ScrollVertical += button.ButtonIndex == MouseButton.WheelDown ? 96 : -96; return; }
-        string? id = hit < 0 ? null : hit.ToString();
-        var bounds = hit < 0 ? new Rect2() : _buttons[hit].GetGlobalRect();
-        if (_pointer.Read(button, id, bounds, _boundary) is not null && button.ButtonIndex == MouseButton.Left)
-        { _selected = hit; Activate(); }
+        int hit = MenuInteraction.HitButton(_buttons, mouse.Position, canSelect: button => !button.Disabled);
+        _interaction.HandleListPointer(
+            input,
+            hit,
+            hit >= 0 ? _buttons[hit].GetGlobalRect() : default,
+            default,
+            _boundary,
+            blocked: false,
+            onHover: index => { if (index != _selected) { _selected = index; Select(); } },
+            onActivate: index => { _selected = index; Activate(); },
+            onBack: null,
+            onWheel: (pos, step) => { if (_scroll.GetGlobalRect().HasPoint(pos)) _scroll.ScrollVertical += step; },
+            wheelStep: 96);
     }
     internal object Observe() => new { selected = _selected, message = _message.Text,
         panel = Battles.BattleMapViewport.Rectangle(_panel.GetGlobalRect()), scroll = _scroll.ScrollVertical,

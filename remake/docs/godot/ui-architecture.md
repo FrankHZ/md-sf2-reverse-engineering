@@ -57,17 +57,19 @@ revision-bound commands. Both Member callers use the same native page.
 ### Device, repeat and gesture
 
 `GameInput.Resolve` resolves installed bindings, button/axis edges and neutral state.
-`GameRoot._Input` asks the battle presenter for its fresh direction policy.
-Battle owns repeat on preview-step arrival or a deadline for ordinary
-navigation, with fresh edges in Target. Exploration owns walking and neutral input service on its
-own clock. `MenuPointer` matches button, action ID, rectangle and caller-supplied boundary across
-press/release. Field dialogue may keep the same wait token/phase across revisions, so its gesture
-boundary intentionally uses that identity. Field reading services reveal, scroll and acknowledgement
-against the live text span. Description scrolling is a local view operation. [Input
-mapping](../../game/src/Input/GameInput.cs) · [Battle
+`GameRoot._Input` (in `GameRoot.InputRouting.cs`) owns the ordered modal/active-surface stack
+(`WindowQuit` → `WindowRecovery` → `Opening` → `Settings` → `NameEntry` → `SaveSlots` → `Entry` →
+`SystemMenu` → `Members` → `Gameplay`), asks the battle presenter for its fresh direction policy,
+and converts pointer events into logical UI space. Standard menu/list, native-button overlay, and
+click-to-select browse views share `MenuInteraction` over `MenuPointer` for clipped button
+hit-testing, cumulative hover-to-select vs browse hover highlight, wrap-around index stepping,
+wheel scrolling, and right-click Back handling. Custom board/search/choice pointers (`BattleCommandMenu`,
+`BattleInspectionView`, `BattleSessionView`, `ExplorationSessionView.Mouse`, `OpeningSequenceHost`)
+consume `MenuPointer` directly. [Input mapping](../../game/src/Input/GameInput.cs) · [Modal
+routing](../../game/src/Entry/GameRoot.InputRouting.cs) · [Shared menu interaction](../../game/src/Input/MenuInteraction.cs) ·
+[Pointer contract](../../game/src/Input/MenuPointer.cs) · [Battle
 repeat](../../game/src/Battles/BattleSessionView.Navigation.cs) · [Field
-clock](../../game/src/Exploration/ExplorationSessionView.Clock.cs) · [Pointer
-contract](../../game/src/Input/MenuPointer.cs) · [Field choice
+clock](../../game/src/Exploration/ExplorationSessionView.Clock.cs) · [Field choice
 pointer](../../game/src/Exploration/ExplorationSessionView.Mouse.cs) · [Text
 reading](../../game/src/Exploration/ExplorationSessionView.Reading.cs)
 

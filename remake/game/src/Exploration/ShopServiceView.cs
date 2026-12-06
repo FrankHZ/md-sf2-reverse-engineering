@@ -25,7 +25,7 @@ internal sealed partial class ShopServiceView : Control
     private string _title = "", _hint = "";
     private readonly Dictionary<ShopPhase, int> _focuses = [];
     private readonly List<(string Text, ShopCommand? Command)> _options = [];
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private GameSession _session = null!;
     private GameInput _input = null!;
     private Func<ShopCommand, long, SessionResult> _submit = null!;
@@ -39,7 +39,7 @@ internal sealed partial class ShopServiceView : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Stop;
         _shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_shade); AddChild(_page); AddChild(_services); AddChild(_pack);
-        _pack.InvalidatePointer = _page.InvalidatePointer = _services.InvalidatePointer = _pointer.Cancel;
+        _pack.InvalidatePointer = _page.InvalidatePointer = _services.InvalidatePointer = _interaction.Cancel;
         Hide();
     }
 
@@ -61,12 +61,12 @@ internal sealed partial class ShopServiceView : Control
             catch (InvalidOperationException error) { _assetError = error.Message; }
         }
         bool changed = _wait?.Token != wait.Token;
-        if (changed) { _revision = session.Current.Revision; _index = _focuses.GetValueOrDefault(wait.Phase); _release = true; _error = null; _pointer.Suspend(); }
+        if (changed) { _revision = session.Current.Revision; _index = _focuses.GetValueOrDefault(wait.Phase); _release = true; _error = null; _interaction.Suspend(); }
         if (changed || _language != GameText.Language)
         {
             _wait = wait; _language = GameText.Language; Build(wait);
         }
-        _pointer.ReleaseIfNeutral(); if (!input.GameplayHeld) _release = false;
+        _interaction.ReleaseIfNeutral(); if (!input.GameplayHeld) _release = false;
         _index = Math.Clamp(_index, 0, Math.Max(0, _options.Count - 1));
         _page.Visible = !IsMenu; _services.Visible = IsMenu;
         string reason = _assetError is not null ? GameText.Get("shop.closed") :
@@ -173,23 +173,23 @@ internal sealed partial class ShopServiceView : Control
     }
 
     protected override void Dispose(bool disposing) { if (disposing) _icons.Dispose(); base.Dispose(disposing); }
-    internal void Suspend() { _release = true; _pointer.Suspend(); _services.Suspend(); }
+    internal void Suspend() { _release = true; _interaction.Suspend(); _services.Suspend(); }
     private void Choose(ShopCommand? command)
     {
-        if (_assetError is not null && command is not (BackShop or ContinueShop)) { _release = true; _pointer.Suspend(); return; }
-        if (command is null) { _release = true; _pointer.Suspend(); _error = GameText.Get("shop.unavailable"); Present(_session, _input, _submit); return; }
-        _focuses[_wait!.Phase] = _index; _release = true; _pointer.Suspend();
+        if (_assetError is not null && command is not (BackShop or ContinueShop)) { _release = true; _interaction.Suspend(); return; }
+        if (command is null) { _release = true; _interaction.Suspend(); _error = GameText.Get("shop.unavailable"); Present(_session, _input, _submit); return; }
+        _focuses[_wait!.Phase] = _index; _release = true; _interaction.Suspend();
         var result = _submit(command, _revision);
         if (result.Failure is not null) _error = GameText.Get("shop.failed");
         Present(_session, _input, _submit);
     }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); _pointer.ResetHover(); if (_release || _wait is null) return;
+        _interaction.ResetForAction(); if (_release || _wait is null) return;
         if (action == GameAction.Cancel) Choose(_wait.Phase == ShopPhase.Result ? new ContinueShop(_wait.Token) : new BackShop(_wait.Token));
         else if (action is GameAction.Left or GameAction.Right) { if (IsMenu) _services.Wheel(action == GameAction.Left ? -192 : 192); else _page.Wheel(action == GameAction.Left ? -192 : 192); if (_pack.Visible) _pack.Wheel(action == GameAction.Left ? -192 : 192); return; }
         else if (_options.Count == 0) return;
-        else if (action is GameAction.Up or GameAction.Down) { _index = (_index + (action == GameAction.Up ? -1 : 1) + _options.Count) % _options.Count; _error = null; }
+        else if (action is GameAction.Up or GameAction.Down) { _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1); _error = null; }
         else if (action == GameAction.Confirm) Choose(_options[_index].Command);
         Present(_session, _input, _submit);
     }
@@ -197,17 +197,22 @@ internal sealed partial class ShopServiceView : Control
     {
         if (_wait is null || input is not InputEventMouse mouse) return;
         int hit = IsMenu ? _services.Hit(mouse.Position) : _page.Hit(mouse.Position);
-        if (input is InputEventMouseMotion motion)
-        { if (_pointer.Moved(motion) && !_release && hit >= 0) { _index = hit; _error = null; Present(_session, _input, _submit); } return; }
-        if (input is not InputEventMouseButton button) return;
-        if (button.Pressed && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
-        { if (_pack.Visible && _pack.GetGlobalRect().HasPoint(mouse.Position)) { _pack.Wheel(button.ButtonIndex == MouseButton.WheelUp ? -112 : 112); return; } if (IsMenu) _services.Wheel(button.ButtonIndex == MouseButton.WheelUp ? -112 : 112); else _page.Wheel(mouse.Position, button.ButtonIndex == MouseButton.WheelUp ? -112 : 112); return; }
-        bool back = button.ButtonIndex == MouseButton.Right;
-        Rect2 rect = back ? GetGlobalRect() : hit < 0 ? default : IsMenu ? _services.RowRect(hit) : _page.RowRect(hit);
-        string? clicked = _pointer.Read(button, back ? "back" : hit < 0 ? null : hit.ToString(), rect, _wait.Token);
-        if (_release || clicked is null) return;
-        if (clicked == "back") Choose(_wait.Phase == ShopPhase.Result ? new ContinueShop(_wait.Token) : new BackShop(_wait.Token));
-        else { _index = int.Parse(clicked); Choose(_options[_index].Command); }
+        _interaction.HandleListPointer(
+            input,
+            hit,
+            hit < 0 ? default : IsMenu ? _services.RowRect(hit) : _page.RowRect(hit),
+            GetGlobalRect(),
+            _wait.Token,
+            _release,
+            onHover: index => { if (index != _index || _error is not null) { _index = index; _error = null; Present(_session, _input, _submit); } },
+            onActivate: index => { _index = index; Choose(_options[_index].Command); },
+            onBack: () => Choose(_wait.Phase == ShopPhase.Result ? new ContinueShop(_wait.Token) : new BackShop(_wait.Token)),
+            onWheel: (pos, step) =>
+            {
+                if (_pack.Visible && _pack.GetGlobalRect().HasPoint(pos)) _pack.Wheel(step);
+                else if (IsMenu) _services.Wheel(step);
+                else _page.Wheel(pos, step);
+            });
     }
     internal object Observe() => new { visible = IsVisibleInTree(), wait = _wait, index = _index, revision = _revision,
         title = _title, hint = _hint, error = _assetError ?? _error, services = _services.Observe(), page = _page.Observe(), pack = _pack.Observe(), requiresRelease = _release };

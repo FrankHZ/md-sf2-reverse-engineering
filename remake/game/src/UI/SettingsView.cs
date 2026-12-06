@@ -29,7 +29,7 @@ internal sealed partial class SettingsView : Control
     private Label _title = null!, _message = null!, _hint = null!, _diagnostics = null!, _detailsHint = null!;
     private readonly List<SettingsChoice> _buttons = [];
     private const int DetailsPageOverlap = 30;
-    private readonly MenuPointer _pointer = new();
+    private readonly MenuInteraction _interaction = new();
     private static string T(string id, params object[] values) => GameText.Get(id, values);
     private static string S(string id, params object[] values) => T("settings." + id, values);
     private static string Toggle(bool value) => T(value ? "ui.settings.on" : "ui.settings.off");
@@ -71,7 +71,7 @@ internal sealed partial class SettingsView : Control
         _hint = new Label { Name = "SettingsHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _hint.ThemeTypeVariation = StoryTheme.HintRole; layout.AddChild(_hint);
         detailsPane.CustomMinimumSize = new(0, 200);
-        _pointer.Suspend();
+        _interaction.Suspend();
         SeedCaptureControls(); Resized += Arrange; Arrange(); ShowPage();
     }
 
@@ -93,11 +93,11 @@ internal sealed partial class SettingsView : Control
         _panel.CustomMinimumSize = new(Math.Min(960, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
     }
 
-    internal void SuspendPointer() => _pointer.Suspend();
+    internal void SuspendPointer() => _interaction.Suspend();
     public override void _Process(double delta)
     {
-        if (!GetWindow().HasFocus() || !IsVisibleInTree()) { _pointer.Suspend(); return; }
-        _pointer.ReleaseIfNeutral();
+        if (!GetWindow().HasFocus() || !IsVisibleInTree()) { _interaction.Suspend(); return; }
+        _interaction.ReleaseIfNeutral();
     }
 
     private List<Choice> PageChoices() => _page switch
@@ -141,14 +141,14 @@ internal sealed partial class SettingsView : Control
 
     private void ShowPage(string? focus = null, int scroll = 0)
     {
-        _pointer.Suspend();
+        _interaction.Suspend();
         foreach (var button in _buttons) { button.GetParent().RemoveChild(button); button.QueueFree(); }
         _buttons.Clear();
         var rows = Choices();
         bool readingOnly = rows.All(row => row.Disabled);
         foreach (var row in rows)
         {
-            var button = new SettingsChoice { Id = row.Id, Gesture = _pointer, Clip = row.Footer ? null : _scroll,
+            var button = new SettingsChoice { Id = row.Id, Gesture = _interaction.Pointer, Clip = row.Footer ? null : _scroll,
                 Activate = input => Activate(row.Id, 1, input, cycle: true), Name = "Setting_" + row.Id,
                 Text = row.Text, Disabled = row.Disabled, CustomMinimumSize = new(0, 64),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -246,7 +246,7 @@ internal sealed partial class SettingsView : Control
 
     internal void Handle(GameAction action, InputEvent? input)
     {
-        _pointer.Suspend();
+        _interaction.Suspend();
         if (_help is not null) { _help.Handle(action); return; }
         if (action == GameAction.Cancel) { Back(); return; }
         if (action == GameAction.Spell && HasReset) { ResetPage(); return; }
@@ -277,42 +277,18 @@ internal sealed partial class SettingsView : Control
 
     private void Hover(Vector2 position)
     {
-        foreach (var button in _buttons)
-        {
-            if (button.FocusMode == FocusModeEnum.None || !button.IsVisibleInTree()) continue;
-            var bounds = button.GetGlobalRect();
-            if (button.Clip is { } clip) bounds = bounds.Intersection(clip.GetGlobalRect());
-            if (bounds.HasPoint(position)) { button.GrabFocus(); return; }
-        }
+        int hit = MenuInteraction.HitButton(_buttons, position, button => button.Clip, button => button.FocusMode != FocusModeEnum.None);
+        if (hit >= 0) _buttons[hit].GrabFocus();
     }
 
-    internal bool RoutePointer(InputEvent input)
-    {
-        if (input is InputEventMouseMotion motion)
-        {
-            if (_pointer.Moved(motion) && motion.ButtonMask == 0)
-            {
-                if (_help is not null) _help.Hover(motion.Position);
-                else Hover(motion.Position);
-            }
-            return false;
-        }
-        if (input is not InputEventMouseButton button) return false;
-        if (button.Pressed && button.ButtonMask.HasFlag(MouseButtonMask.Left | MouseButtonMask.Right))
-            _pointer.Suspend();
-        if (button.ButtonIndex == MouseButton.Right)
-        {
-            var bounds = GetGlobalRect();
-            string? id = bounds.HasPoint(button.Position) ? "back" : null;
-            if (_pointer.Read(button, id, bounds, (object?)_help ?? _page) != null)
-            {
-                if (_help is null) Back(); else CloseHelp();
-            }
-            return true;
-        }
-        if (button.ButtonIndex != MouseButton.Left) _pointer.Cancel();
-        return false;
-    }
+    internal bool RoutePointer(InputEvent input) => _interaction.RouteButtonOverlay(
+        input,
+        focused: GetWindow().HasFocus(),
+        canHover: true,
+        backBounds: GetGlobalRect(),
+        boundary: (object?)_help ?? _page,
+        onHover: position => { if (_help is not null) _help.Hover(position); else Hover(position); },
+        onBack: () => { if (_help is null) Back(); else CloseHelp(); });
 
     private static int ChangeVolume(int value, int direction, bool cycle) =>
         cycle && value == 100 ? 0 : Math.Clamp(value + direction * 10, 0, 100);
@@ -331,7 +307,7 @@ internal sealed partial class SettingsView : Control
             case "audio": Enter(Page.Audio); return;
             case "edit": Enter(Page.Actions); return;
             case "help":
-                _pointer.Suspend(); _panel.Hide(); _help = new ControlsHelpView { Name = "ControlsHelpView", Input = Input, Gesture = _pointer, Back = CloseHelp };
+                _interaction.Suspend(); _panel.Hide(); _help = new ControlsHelpView { Name = "ControlsHelpView", Input = Input, Gesture = _interaction.Pointer, Back = CloseHelp };
                 AddChild(_help); return;
             case "apply": Save(); return;
             case "reset-page": ResetPage(); return;
@@ -367,7 +343,7 @@ internal sealed partial class SettingsView : Control
     {
         if (_help is not { } help) return;
         _help = null; RemoveChild(help); help.QueueFree();
-        _pointer.Suspend(); _panel.Show();
+        _interaction.Suspend(); _panel.Show();
         _buttons.Single(b => b.Id == "help").GrabFocus();
     }
 
