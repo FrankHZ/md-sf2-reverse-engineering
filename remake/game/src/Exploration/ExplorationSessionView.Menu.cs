@@ -73,8 +73,8 @@ public sealed partial class ExplorationSessionView
     {
         var guidance = _input.Settings.ModernGuidance ? _session!.QueryFieldGuidance() : null;
         var player = _session!.Current.Exploration?.PlayerEntity;
-        _fieldMenu.ProtectSubject(player is null ? null : new Godot.Rect2(
-            (new Godot.Vector2(player.Motion.X, player.Motion.Y) / 16 - WorldViewport.Origin) * 4, new(96, 96)).Grow(24));
+        _fieldMenu.ProtectSubject(player is null ? null : UI.PresentationCanvas.WorldRectToUi(GetViewportRect(), new Godot.Rect2(
+            (new Godot.Vector2(player.Motion.X, player.Motion.Y) / 16 - WorldViewport.Origin) * 4, new(96, 96)).Grow(24)));
         if (_fieldMenuActive && (_session!.Current.CanWaitAtInput != true || PresentationFailure is not null))
         { _fieldMenuActive = false; _fieldMenu.HideMenu(); _partyStatus.Hide(); _resumeAutomatic = true; }
         if (_fieldMenuActive && !_partyStatus.Open && !_fieldMenu.Open) _fieldMenu.Begin();

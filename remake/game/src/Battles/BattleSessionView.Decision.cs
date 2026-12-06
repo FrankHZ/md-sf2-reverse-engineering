@@ -181,8 +181,10 @@ public sealed partial class BattleSessionView
             return;
         }
         if (_decision is not { Visible: true, Moving: false } decision) return;
+        var rawViewport = GetViewportRect();
+        var uiPoint = UI.PresentationCanvas.ToUiPoint(rawViewport, mouse.Position);
         bool boardGesture = mouse is InputEventMouseMotion or InputEventMouseButton { ButtonIndex: MouseButton.Left };
-        if (decision.Targeting && boardGesture && !_menu.Covers(mouse.Position) && _map.TryCell(mouse.Position, out var cell))
+        if (decision.Targeting && boardGesture && !_menu.Covers(uiPoint) && _map.TryCell(mouse.Position, out var cell))
         {
             _menu.SuspendPointer(keyboard: true);
             var actor = decision.Snapshot.Battle.Actors.FirstOrDefault(unit => unit.Hp > 0 && unit.Initialized &&
@@ -202,19 +204,24 @@ public sealed partial class BattleSessionView
             return;
         }
         _boardPointer.Cancel();
-        if (_menu.ReadPointer(mouse, decision) is not { } hit) return;
-        if (hit.Id.StartsWith("command:", StringComparison.Ordinal))
-            FocusCommand(decision, (BattleCommandRow)int.Parse(hit.Id.AsSpan(8)), hit.Activate);
-        else if (hit.Id.StartsWith("row:", StringComparison.Ordinal))
-            FocusRow(decision, int.Parse(hit.Id.AsSpan(4)), hit.Activate);
-        else if (hit.Activate)
-            HandleDecision(hit.Id switch
+        (string Id, bool Activate)? hit = null;
+        UI.PresentationCanvas.WithUiInput(rawViewport, input, uiInput =>
+        {
+            if (uiInput is InputEventMouse uiMouse) hit = _menu.ReadPointer(uiMouse, decision);
+        });
+        if (hit is not { } activated) return;
+        if (activated.Id.StartsWith("command:", StringComparison.Ordinal))
+            FocusCommand(decision, (BattleCommandRow)int.Parse(activated.Id.AsSpan(8)), activated.Activate);
+        else if (activated.Id.StartsWith("row:", StringComparison.Ordinal))
+            FocusRow(decision, int.Parse(activated.Id.AsSpan(4)), activated.Activate);
+        else if (activated.Activate)
+            HandleDecision(activated.Id switch
             {
                 "PreviousTarget" => GameAction.Left,
                 "NextTarget" => GameAction.Right,
                 "Confirm" => GameAction.Confirm,
                 "Back" => GameAction.Cancel,
-                _ => throw new InvalidOperationException("Unknown battle decision control " + hit.Id),
+                _ => throw new InvalidOperationException("Unknown battle decision control " + activated.Id),
             });
     }
 

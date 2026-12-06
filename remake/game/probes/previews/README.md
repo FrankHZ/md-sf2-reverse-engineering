@@ -28,10 +28,10 @@ admitted paired catalog.
 `DesignPreview` mounts `Main.tscn` inside `ProductionViewport` and switches its actual internal
 production canvas across `1600×900` fit (`1920×1080` internal `CanvasItems` logical canvas),
 `1920×1080` (default), `2560×1440`, and representative near-4K `3560×2089` via the toolbar
-`CanvasSize` selector or `-- --canvas WIDTHxHEIGHT`. Changing the canvas resizes the embedded
-`SubViewport` so `PresentationCanvas.MenuArea` and `SystemMenuEntry` follow production high-res
-centering, updates `PictureBounds` and `InputTransform`, and keeps the internal canvas size visible
-in the toolbar.
+`CanvasSize` selector or `-- --canvas WIDTHxHEIGHT`. Changing the canvas resizes the embedded `SubViewport` so the world layer renders at native
+pixels while `PresentationCanvas` applies automatic logical UI scaling (`uiScale = max(1, min(W/1920, H/1080))`
+with `OversamplingOverride`), horizontal-capped `MenuArea`, and `SystemMenuEntry` placement, updates
+`PictureBounds` and `InputTransform`, and keeps the internal canvas size visible in the toolbar.
 
 Embedded canvas scaling and pointer translation do **not** replace native `Main.tscn` checks for
 OS DPI (`192`/200%), non-zero window origin, real OS mouse picking ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)),
@@ -73,7 +73,8 @@ cover remaining connected campaign variants.
 
 The production viewport defaults to 1920×1080 and fits below the toolbar; selecting `1600×900`
 keeps the `1920×1080` internal `CanvasItems` canvas (matching native `1600×900` single-fit),
-while `2560×1440` and `3560×2089` resize `ProductionViewport` to those actual logical dimensions
+while `2560×1440` and `3560×2089` resize `ProductionViewport` to those actual physical dimensions
+(rendering the world natively while scaling UI layers logically with crisp oversampled fonts)
 and recompute `PictureBounds` and pointer translation dynamically. Main panels, menus, dialogue,
 tooltips and status cards use the shared gold art from [StoryTheme](../../src/UI/StoryTheme.cs).
 Each presenter keeps its own layout and content padding.
@@ -138,9 +139,8 @@ uv run --locked python remake/game/probes/previews/launch_preview.py `
 
 No screenshots are captured by default. For dedicated production UI demo visual review only, add
 `--still-dir local/preview-check/stills` (strictly ignored worktree-local output; never commit or
-publish stills containing private media). Add `--strict-layout` to promote unmigrated wide-screen
-`MenuReservation` overlaps (tracked under [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551))
-from `layoutFindings` into hard exit-1 failures.
+publish stills containing private media). Add `--strict-layout` to promote any `layoutFindings`
+into hard exit-1 failures (baseline passes with `0` findings under decoupled UI scaling).
 
 To check real OS client size, DPI, non-zero window origin, `finalTransform` and centered `Menu`
 placement on native `Main.tscn` (keeping [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)

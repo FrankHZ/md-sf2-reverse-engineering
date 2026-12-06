@@ -118,10 +118,10 @@ internal sealed partial class BattleOverviewView : Panel
         TerrainSurface.Deep => "#507fac", TerrainSurface.Desert => "#d2b371", TerrainSurface.Impassable => "#7e7a91",
         TerrainSurface.Water => "#376b9a", TerrainSurface.HighSky => "#a1cbdf", TerrainSurface.Barrier => "#404756", _ => throw new InvalidOperationException(),
     });
-    internal int Hit(Vector2 screen)
+    internal int Hit(Vector2 uiPoint)
     {
         if (_snapshot is null) return -1;
-        var p = GetGlobalTransformWithCanvas().AffineInverse() * screen;
+        var p = GetGlobalTransform().AffineInverse() * uiPoint;
         var scale = _mapRect.Size / new Vector2(_snapshot.Width, _snapshot.Height);
         return _snapshot.Units.ToList().FindIndex(u => new Rect2(_mapRect.Position +
             new Vector2(u.Position.X, u.Position.Y) * scale, scale).Grow(5).HasPoint(p));

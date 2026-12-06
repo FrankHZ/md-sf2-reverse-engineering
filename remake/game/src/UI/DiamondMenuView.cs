@@ -46,7 +46,8 @@ internal sealed partial class DiamondMenuView : Control
         float height = Math.Max(DiamondMenuGeometry.Size.Y, y + 8);
         _detail.Position = new(320, 0); _detail.Size = new(640, height);
         _diamond.Position = new(0, height - DiamondMenuGeometry.Size.Y);
-        Size = new(960, height); Position = new(32, GetViewportRect().Size.Y - height - 32);
+        var ui = PresentationCanvas.UiRect(this);
+        Size = new(960, height); Position = new(32, ui.Size.Y - height - 32);
     }
     internal int Hit(Vector2 position) => Array.FindIndex(_commands, command => command.GetGlobalRect().HasPoint(position));
     internal Rect2 HitRect(int index) => _commands[index].GetGlobalRect();

@@ -86,7 +86,12 @@ public sealed partial class BattleSessionView : Control
         MouseFilter = MouseFilterEnum.Ignore;
         _map = new BattleMapViewport { Name = "MapViewport", WorldViewport = WorldViewport };
         _map.SubjectChanged = rectangle =>
-        { _hudSubject = rectangle; _menu?.AvoidSubject(rectangle); _inspection?.ArrangeHover(rectangle); };
+        {
+            var uiSubject = UI.PresentationCanvas.WorldRectToUi(GetViewportRect(), rectangle);
+            _hudSubject = uiSubject;
+            _menu?.AvoidSubject(uiSubject);
+            _inspection?.ArrangeHover(rectangle);
+        };
         AddChild(_map);
         var ui = UI.PresentationCanvas.Mount(this, "BattleUi", UI.PresentationCanvas.Battle);
         ui.AddChild(_hud); _hud.AddChild(_equipmentIcon); _hud.AddChild(_transactionIcon); _hud.AddChild(_returnIcon); _hud.Choices.Hide();
@@ -172,16 +177,17 @@ public sealed partial class BattleSessionView : Control
     private void Arrange()
     {
         if (_map is null || _hud is null) return;
-        var size = GetViewportRect().Size;
+        var worldSize = GetViewportRect().Size;
+        var uiSize = UI.PresentationCanvas.UiRect(this).Size;
         // Map framing is independent of overlays; the UI canvas owns their draw boundary.
         _map.Position = Vector2.Zero;
-        _map.Size = size;
+        _map.Size = worldSize;
         InvalidateViewportPointers();
-        _menu?.Arrange(size);
+        _menu?.Arrange(uiSize);
         _inspection?.RefreshInputHints();
         _scene?.RefreshGeometry();
         _hud.Arrange();
-        if (_feedback?.IsVisibleInTree() == true) _feedback.Arrange(size);
+        if (_feedback?.IsVisibleInTree() == true) _feedback.Arrange(uiSize);
     }
 
     internal void Begin(IScenarioSource source)
@@ -252,7 +258,7 @@ public sealed partial class BattleSessionView : Control
         _title = GameText.Get("battle.start-unavailable");
         _status = $"{failure.Kind}: {failure.Code} ({failure.Field})\n{failure.Message}";
         _feedback.Text.Text = GameText.BattleFailure(failure, stopped: true);
-        _feedback.Arrange(GetViewportRect().Size);
+        _feedback.Arrange(UI.PresentationCanvas.UiRect(this).Size);
         _feedback.Visible = !_hostCovered;
     }
 
@@ -503,7 +509,7 @@ public sealed partial class BattleSessionView : Control
         _feedback.Visible = !_hostCovered && !_inspection.Active && !_menu.Visible && !hudVisible &&
             (result.Failure is not null || current.BattleResult is not null && current.BattleScene is null &&
                 current.BattleRound is null && current.BattleRetreat is null);
-        if (_feedback.Visible) _feedback.Arrange(GetViewportRect().Size);
+        if (_feedback.Visible) _feedback.Arrange(UI.PresentationCanvas.UiRect(this).Size);
         var selectedEquipment = equipmentChoices.FirstOrDefault(choice => choice.Slot == selection?.EquipmentSlot);
         string? equipmentIdentity = !equipment || selectedEquipment is null ? null : selectedEquipment.ExpectedWord is { } word
             ? UI.IdentityIcons.Item(word) : UI.IdentityIcons.Unarmed;

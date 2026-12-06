@@ -351,15 +351,17 @@ internal sealed partial class BattleSceneView : Control
 
     private void ArrangeCanvas()
     {
-        var viewport = GetViewportRect().Size;
+        var rawViewport = GetViewportRect();
+        var viewport = rawViewport.Size;
         float scale = MathF.Min(viewport.X / 256, viewport.Y / 224);
         _canvas.Scale = new(scale, scale); _canvas.Position = (viewport - new Vector2(256, 224) * scale) / 2;
-        // Place captions in the unscaled UI, at the top of the diagram's artwork band.
-        var position = _canvas.Position + new Vector2(0, 44 * scale + 8);
+        // Place captions in the logical UI canvas, aligned with the top of the diagram's artwork band.
+        float uiScale = PresentationCanvas.UiScale(rawViewport);
+        var position = (_canvas.Position + new Vector2(0, 44 * scale + 8)) / uiScale;
         foreach (var caption in new[] { _aura.Caption, _laser.Caption })
         {
             caption.Position = position;
-            caption.Size = new(256 * scale, 0);
+            caption.Size = new(256 * scale / uiScale, 0);
         }
     }
 

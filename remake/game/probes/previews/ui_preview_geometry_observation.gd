@@ -126,10 +126,11 @@ func press_key(code: Key, wait_frames: int = 4) -> void:
     await frames(wait_frames)
 
 
-func click_preview_point(game_point: Vector2) -> void:
+func click_preview_point(ui_point: Vector2) -> void:
     var picture := demo.get_node("ProductionPicture") as Control
-    var vp_size := host.get_viewport().get_visible_rect().size
-    var at := root.get_stretch_transform() * picture.get_global_transform_with_canvas() * (game_point * picture.size / vp_size)
+    var meta := preview_meta()
+    var ui_size := dict_rect(meta.uiViewport).size
+    var at := root.get_stretch_transform() * picture.get_global_transform_with_canvas() * (ui_point * picture.size / ui_size)
     var motion := InputEventMouseMotion.new()
     motion.position = at
     motion.global_position = at
@@ -211,15 +212,26 @@ func check_menu_area(meta: Dictionary, expected_internal: Vector2i, label: Strin
     var vp := dict_rect(meta.internalViewport)
     check(Vector2i(int(vp.size.x), int(vp.size.y)) == expected_internal,
         "%s internal viewport %s == %s" % [label, str(vp.size), str(expected_internal)])
-    var expected_area_size := Vector2(minf(1920.0, vp.size.x), minf(1080.0, vp.size.y))
-    var expected_area := Rect2(vp.get_center() - expected_area_size / 2.0, expected_area_size)
+    var expected_scale := minf(vp.size.x / 1920.0, vp.size.y / 1080.0) if (vp.size.x > 1920.0 and vp.size.y > 1080.0) else 1.0
+    var actual_scale := float(meta.uiScale)
+    check(is_equal_approx(actual_scale, expected_scale),
+        "%s decoupled uiScale %.4f == %.4f" % [label, actual_scale, expected_scale])
+    var ui_vp := dict_rect(meta.uiViewport)
+    check(ui_vp.size.is_equal_approx(vp.size / expected_scale),
+        "%s logical uiViewport %s == %s" % [label, str(ui_vp.size), str(vp.size / expected_scale)])
+    var expected_area_width := minf(1920.0, ui_vp.size.x)
+    var expected_area := Rect2((ui_vp.size.x - expected_area_width) / 2.0, 0.0, expected_area_width, ui_vp.size.y)
     var actual_area := dict_rect(meta.menuArea)
-    check(actual_area.is_equal_approx(expected_area), label + " centered MenuArea contract")
+    check(actual_area.is_equal_approx(expected_area), label + " horizontal-capped logical MenuArea contract")
+    var expected_oversampling := expected_scale if expected_scale > 1.001 else 0.0
+    var sub_vp := host.get_viewport()
+    check(is_equal_approx(sub_vp.oversampling_override, expected_oversampling),
+        "%s font oversampling_override %.4f == %.4f" % [label, sub_vp.oversampling_override, expected_oversampling])
     var menu_btn := host.find_child("SystemMenuEntry", true, false) as Control
     if menu_btn != null and menu_btn.is_visible_in_tree():
         var expected_btn := dict_rect(meta.menuButton)
-        check(menu_btn.get_global_rect().is_equal_approx(expected_btn),
-            "%s Menu button %s matches expected %s" % [label, str(menu_btn.get_global_rect()), str(expected_btn)])
+        check(menu_btn.get_global_rect().is_equal_approx(expected_btn) and expected_btn.size.x >= 180.0 and expected_btn.size.y >= 72.0,
+            "%s Menu button %s matches large-text %s" % [label, str(menu_btn.get_global_rect()), str(expected_btn)])
     return dict_rect(meta.menuReservation)
 
 
@@ -235,7 +247,7 @@ func capture_still(name_tag: String) -> void:
 
 func measure_surface(tag: String, surface_name: String, expected_internal: Vector2i, panel_rects: Array, avoid_menu := true) -> void:
     var meta := preview_meta()
-    var vp := dict_rect(meta.internalViewport)
+    var ui_vp := dict_rect(meta.uiViewport)
     var reservation := check_menu_area(meta, expected_internal, tag)
     var surface := view.find_child(surface_name, true, false)
     check(surface != null and surface.is_visible_in_tree(), tag + " visible " + surface_name)
@@ -246,7 +258,7 @@ func measure_surface(tag: String, surface_name: String, expected_internal: Vecto
     for item in panel_rects:
         var r: Rect2 = item.rect
         measured_boxes.append({"name": item.name, "rect": box(r)})
-        check(vp.grow(1.0).encloses(r), "%s %s inside viewport %s" % [tag, item.name, str(r)])
+        check(ui_vp.grow(1.0).encloses(r), "%s %s inside logical uiViewport %s" % [tag, item.name, str(r)])
         if avoid_menu and item.get("clearMenu", true):
             var overlaps_menu := r.intersects(reservation)
             if overlaps_menu:
@@ -266,6 +278,8 @@ func measure_surface(tag: String, surface_name: String, expected_internal: Vecto
         "targetClient": meta.targetClient,
         "hostClient": meta.hostClient,
         "internalViewport": meta.internalViewport,
+        "uiScale": snapped(float(meta.uiScale), 0.0001),
+        "uiViewport": meta.uiViewport,
         "pictureBounds": meta.pictureBounds,
         "displayScale": snapped(float(meta.displayScale), 0.0001),
         "menuArea": meta.menuArea,
@@ -576,6 +590,35 @@ func test_caravan_preview() -> void:
     check(state().get("canWaitAtInput", false) and not state().get("caravan", {}).get("visible", false),
         "Caravan exit restores settled Map26 exploration")
 
+    # Verify ContextHint stays fixed near the bottom (~90% top edge) at 3560x2089 during both idle and movement!
+    await switch_canvas(CANVASES[2])
+    var field_meta := preview_meta()
+    var ui_h := dict_rect(field_meta.uiViewport).size.y
+    var context_bar := view.find_child("ContextHint", true, false) as Control
+    check(context_bar != null and context_bar.is_visible_in_tree(), "Map26 field ContextHint visible at 3560x2089")
+    if context_bar != null:
+        var idle_rect := context_bar.get_global_rect()
+        check(is_equal_approx(idle_rect.end.y, ui_h - 32.0),
+            "ContextHint idle bottom anchored to logical UI bottom (%.1f == %.1f)" % [idle_rect.end.y, ui_h - 32.0])
+        var top_ratio := idle_rect.position.y / ui_h
+        check(top_ratio >= 0.85 and top_ratio <= 0.94,
+            "ContextHint top edge preserves ~9/10 proportion at near-4K (ratio=%.3f)" % top_ratio)
+        # Walk one step right/down to confirm ContextHint does not jump vertically while Action hides during motion.
+        var down_press := InputEventKey.new()
+        down_press.keycode = KEY_DOWN; down_press.physical_keycode = KEY_DOWN; down_press.pressed = true
+        Input.parse_input_event(down_press)
+        var max_bottom_drift := 0.0
+        for _step_frame in range(18):
+            await process_frame
+            if context_bar.is_visible_in_tree():
+                max_bottom_drift = maxf(max_bottom_drift, absf(context_bar.get_global_rect().end.y - idle_rect.end.y))
+        var down_release := InputEventKey.new()
+        down_release.keycode = KEY_DOWN; down_release.physical_keycode = KEY_DOWN; down_release.pressed = false
+        Input.parse_input_event(down_release)
+        await frames(6)
+        check(max_bottom_drift <= 0.5,
+            "ContextHint stays fixed vertically during near-4K movement (max drift=%.2f)" % max_bottom_drift)
+
 
 func test_other_campaign_scenes() -> void:
     # Verify remaining real-asset scenes mount cleanly from the unified dropdown
@@ -591,12 +634,17 @@ func test_other_campaign_scenes() -> void:
                 "Dialogue Yes/No mounts real castle portrait on Map19")
             capture_still("dialogue-choice-zh-1920x1080")
 
-    # Real Map26 HQ Church auto-opened
+    # Real Map26 HQ Church auto-opened (also verify 21:9 ultrawide horizontal safe-zone capping!)
     demo.call("SelectSceneById", "church")
     if await refresh_nodes():
         if await wait_until(func(): return state().get("church", {}).get("visible", false), "Real Map26 Church auto-opened", 600):
             check(preview_meta().assetMode == "campaign" and state().map == "map-26", "Church mounts real Map26 HQ priest")
             capture_still("church-zh-1920x1080")
+            demo.call("SetPreviewCanvas", 3440, 1440)
+            await frames(6)
+            var uw_meta := preview_meta()
+            check_menu_area(uw_meta, Vector2i(3440, 1440), "church-ultrawide-3440x1440")
+            await switch_canvas(CANVASES[1])
 
     # Real Battle01 Granseal Tower (via map-57, auto-skips opening pan to Turn 1 Movement)
     demo.call("SelectSceneById", "battle")
@@ -681,18 +729,29 @@ func run_native_main_check() -> void:
         var actual_client := DisplayServer.window_get_size(root.get_window_id())
         var vp := root.get_visible_rect()
         var expected_vp := Vector2(1920, 1080) if actual_client.x < 1920 or actual_client.y < 1080 else Vector2(actual_client)
-        var area_size := Vector2(minf(1920.0, vp.size.x), minf(1080.0, vp.size.y))
-        var expected_area := Rect2(vp.get_center() - area_size / 2.0, area_size)
+        var expected_scale := minf(vp.size.x / 1920.0, vp.size.y / 1080.0) if (vp.size.x > 1920.0 and vp.size.y > 1080.0) else 1.0
+        var ui_vp := Rect2(Vector2.ZERO, vp.size / expected_scale)
+        var area_width := minf(1920.0, ui_vp.size.x)
+        var expected_area := Rect2((ui_vp.size.x - area_width) / 2.0, 0.0, area_width, ui_vp.size.y)
+        var host_layer := host.get_node("HostUi") as CanvasLayer
+        check(host_layer != null and host_layer.scale.is_equal_approx(Vector2(expected_scale, expected_scale)),
+            "Native Main HostUi CanvasLayer scale %s matches %.4f" % [str(host_layer.scale), expected_scale])
+        var expected_oversampling := expected_scale if expected_scale > 1.001 else 0.0
+        check(is_equal_approx(root.oversampling_override, expected_oversampling),
+            "Native Main oversampling_override %.4f matches %.4f" % [root.oversampling_override, expected_oversampling])
         var menu_btn := host.find_child("SystemMenuEntry", true, false) as Control
-        var expected_btn := Rect2(expected_area.end.x - 32.0 - 160.0, expected_area.position.y + 32.0, 160.0, 56.0)
-        check(vp.size.is_equal_approx(expected_vp), "Native Main viewport %s matches %s" % [str(vp.size), str(expected_vp)])
+        var expected_btn := Rect2(expected_area.end.x - 32.0 - 180.0, expected_area.position.y + 32.0, 180.0, 72.0)
+        check(vp.size.is_equal_approx(expected_vp), "Native Main world viewport %s matches %s" % [str(vp.size), str(expected_vp)])
         if menu_btn != null and menu_btn.is_visible_in_tree():
             check(menu_btn.get_global_rect().is_equal_approx(expected_btn),
-                "Native Main Menu %s matches centered %s" % [str(menu_btn.get_global_rect()), str(expected_btn)])
+                "Native Main Menu %s matches large-text logical %s" % [str(menu_btn.get_global_rect()), str(expected_btn)])
         var s := state()
+        var world_geom: Dictionary = s.worldGeometry
+        check(int(world_geom.cellSize) == 96 and Vector2(world_geom.cachedViewport.width, world_geom.cachedViewport.height).is_equal_approx(vp.size),
+            "Native Main world retains 96px cells and full native viewport at " + str(actual_client))
         var page_rect := dict_rect(s.caravan.page.rect)
-        check(page_rect.has_area() and vp.grow(1.0).encloses(page_rect), "Native Main Caravan panel inside viewport at " + str(actual_client))
-        var reservation := Rect2(expected_area.end.x - 32.0 - 160.0, expected_area.position.y + 32.0, 160.0, 80.0)
+        check(page_rect.has_area() and ui_vp.grow(1.0).encloses(page_rect), "Native Main Caravan panel inside logical UI viewport at " + str(actual_client))
+        var reservation := Rect2(expected_area.end.x - 32.0 - 180.0, expected_area.position.y + 32.0, 180.0, 96.0)
         if page_rect.intersects(reservation):
             layout_findings.append({
                 "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
@@ -711,6 +770,8 @@ func run_native_main_check() -> void:
             "dpi": DisplayServer.screen_get_dpi(root.current_screen),
             "windowPosition": [root.position.x, root.position.y],
             "viewport": box(vp),
+            "uiScale": snapped(expected_scale, 0.0001),
+            "uiViewport": box(ui_vp),
             "menuArea": box(expected_area),
             "menuButton": box(menu_btn.get_global_rect()) if menu_btn != null else null,
             "caravanPanel": box(page_rect),

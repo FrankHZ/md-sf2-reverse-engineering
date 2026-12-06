@@ -30,13 +30,13 @@ internal sealed partial class ContextHint : PanelContainer
                 Action.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             }
         }
-        if (Visible) Arrange(GetViewportRect().Size);
+        if (Visible) Arrange(PresentationCanvas.UiRect(this).Size);
     }
 
     internal void Arrange(Vector2 size)
     {
-        var viewport = new Rect2(GetViewportRect().Position, size);
-        var area = UseMenuArea && Action?.Visible == true ? PresentationCanvas.MenuArea(viewport) : viewport;
+        var ui = new Rect2(Vector2.Zero, size);
+        var area = UseMenuArea ? PresentationCanvas.MenuArea(ui) : ui;
         float width = Mathf.Min(1440, area.Size.X - 2 * StoryTheme.GameplayInset);
         var frame = GetThemeStylebox("panel");
         float copyWidth = width - frame.GetMinimumSize().X;

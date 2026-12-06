@@ -89,7 +89,7 @@ internal sealed partial class BattleStoryView : Control
     }
     public override void _ExitTree()
     { Unsubscribe(); ReleasePortrait(); }
-    private void ObserveSubject(Rect2 subject) => _subject = subject;
+    private void ObserveSubject(Rect2 subject) => _subject = PresentationCanvas.WorldRectToUi(GetViewportRect(), subject);
     internal void Present()
     {
         var current = _session.Current;

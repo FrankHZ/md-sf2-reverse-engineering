@@ -4,22 +4,43 @@ extends "res://probes/engine_demo_battle_ui_observation.gd"
 var menu_button: Button
 var geometry_errors: Array[String] = []
 
+func ui_scale_for(vp: Rect2) -> float:
+    return minf(vp.size.x / 1920.0, vp.size.y / 1080.0) if (vp.size.x > 1920.0 and vp.size.y > 1080.0) else 1.0
+
+
+func ui_to_viewport_rect(r: Dictionary) -> Dictionary:
+    var s := ui_scale_for(root.get_visible_rect())
+    return {"x": r.x * s, "y": r.y * s, "width": r.width * s, "height": r.height * s}
+
+
+func world_rect_to_ui(r: Rect2) -> Rect2:
+    var s := ui_scale_for(root.get_visible_rect())
+    return Rect2(r.position / s, r.size / s)
+
+
+func click_ui(r: Dictionary) -> void:
+    await click(ui_to_viewport_rect(r))
+
+
 func measure(page: String, controls: Array, labels: Array = []) -> void:
     var button := menu_button.get_global_rect()
     var viewport := root.get_visible_rect()
-    var inset := (viewport.size - viewport.size.min(Vector2(1920,1080))) / 2
-    var expected := Rect2(viewport.end.x - inset.x - 192, viewport.position.y + inset.y + 32, 160, 56)
+    var scale := ui_scale_for(viewport)
+    var ui_vp := Rect2(Vector2.ZERO, viewport.size / scale)
+    var area_w := minf(1920.0, ui_vp.size.x)
+    var area := Rect2((ui_vp.size.x - area_w) / 2.0, 0.0, area_w, ui_vp.size.y)
+    var expected := Rect2(area.end.x - 32.0 - 180.0, area.position.y + 32.0, 180.0, 72.0)
     if not menu_button.is_visible_in_tree() or menu_button.disabled or not button.is_equal_approx(expected):
-        geometry_errors.append(page + ": Menu unavailable or outside centered anchor")
+        geometry_errors.append(page + ": Menu unavailable or outside logical anchor")
     var reservation := button.grow_side(SIDE_BOTTOM, 24)
     var row := native_reading_sample(self, page)
     var runtime: Dictionary = JSON.parse_string(host.call("ReadEntryPreparationObservationJson"))
-    row.merge({"page":page, "window":str(viewport.size), "menu":str(button), "controls":{}, "labels":[],
+    row.merge({"page":page, "window":str(viewport.size), "uiScale":scale, "menu":str(button), "controls":{}, "labels":[],
         "transform":str(root.get_final_transform()), "input":"Godot InputEvent", "peakWorkingSet":runtime.peakWorkingSet})
     for control: Control in controls:
         var bounds := control.get_global_rect()
         row.controls[str(control.name)] = str(bounds)
-        if not control.is_visible_in_tree() or not viewport.encloses(bounds) or bounds.intersects(reservation):
+        if not control.is_visible_in_tree() or not ui_vp.grow(1.0).encloses(bounds) or bounds.intersects(reservation):
             geometry_errors.append(page + ": " + str(control.name) + " hidden, clipped or covered by Menu")
     if demo_case == "relative-decision" and "CommandPanel" in row.controls:
         var layout := view.find_child("CommandMenu",true,false).get_node("Layout")
@@ -50,7 +71,7 @@ func cover(by_click: bool) -> bool:
     var before := state()
     var stable := resources(before) if before.has("stage") else field_position(before)
     if by_click:
-        var point := root.get_final_transform() * (menu_button.get_global_rect().end - Vector2(3,3))
+        var point := root.get_final_transform() * ((menu_button.get_global_rect().end - Vector2(3,3)) * ui_scale_for(root.get_visible_rect()))
         await move_mouse(point); await mouse(point,true)
         if not expect(host.find_child("SystemMenuView",true,false) == null,"Press alone leaves caller active"): return false
         await mouse(point,false)
@@ -82,7 +103,7 @@ func field() -> bool:
         if not expect(style != null and style.border_width_left == 1,"Menu single outline in "+key): return false
     if not expect(menu_button.get_theme_stylebox("focus") is StyleBoxFlat,"Menu has separate focus outline"): return false
     if not await cover(true): return false
-    await click(control_rect(adventure))
+    await click_ui(control_rect(adventure))
     if not expect(state().fieldMenu.visible,"Adventure entry clickable after host Back"): return false
     await act("cancel")
     return expect(state().canWaitAtInput and not state().fieldMenu.visible,"Back restores exploration")
@@ -99,11 +120,11 @@ func inspect_map() -> bool:
     measure("inspection-unit", [hover,terrain,footer,back], hover.find_children("*","Label",true,false) + [hint])
     if not expect(state().inspection.hover.actor == state().actor,"Acting unit in hover card"): return false
     var cell: Dictionary = state().inspection.cursor
-    var subject := Rect2(cell_point(cell.X,cell.Y)-Vector2(48,48),Vector2(96,96))
+    var subject := world_rect_to_ui(Rect2(cell_point(cell.X,cell.Y)-Vector2(48,48),Vector2(96,96)))
     if not expect(not hover.get_global_rect().intersects(subject),"Card clears inspected unit"): return false
     if demo_case == "relative-inspection":
         if not await resize_geometry(Vector2i(2560,1440),"wide-cursor",[hover,terrain,footer,back]): return false
-        subject = Rect2(cell_point(cell.X,cell.Y)-Vector2(48,48),Vector2(96,96))
+        subject = world_rect_to_ui(Rect2(cell_point(cell.X,cell.Y)-Vector2(48,48),Vector2(96,96)))
         if not expect(not hover.get_global_rect().intersects(subject.grow(16)) and state().inspection.cursor == cell,
             "Cursor stack still clears its projected unit after Menu clearance"): return false
     if not await cover(true): return false
@@ -117,9 +138,9 @@ func inspect_map() -> bool:
         var options_panel := inspection.get_node("Options") as Control
         if not await resize_geometry(Vector2i(2560,1440),"wide-options",[options_panel]): return false
         options = state().inspection.options
-        if not expect(reading_bounds(options.rect).position.is_equal_approx(Vector2(1652,340)),
-            "Options moves with its center-relative right dock"): return false
-    await click(options.commandList.rows[1].rect)
+        if not expect(reading_bounds(options.rect).position.is_equal_approx(Vector2(1332,160)),
+            "Options keeps its logical 1080p right dock under decoupled scaling"): return false
+    await click_ui(options.commandList.rows[1].rect)
     if not await inspect_page("Map"): return false
     var panel := inspection.get_node("Overview") as Control
     var clients := [Vector2i(1920,1080),Vector2i(2560,1440)] if demo_case == "relative-inspection" \
@@ -139,12 +160,31 @@ func inspect_map() -> bool:
     var map: Dictionary = overview.map
     var point := panel.global_position + Vector2(map.x+(unit.Position.X+0.5)*map.width/s.mapWidth,
         map.y+(unit.Position.Y+0.5)*map.height/s.mapHeight)
-    await click({"x":point.x-1,"y":point.y-1,"width":2,"height":2})
+    await click_ui({"x":point.x-1,"y":point.y-1,"width":2,"height":2})
     if not expect(state().inspection.page == "Cursor" and state().inspection.cursor == unit.Position,
             "Click on relocated map returns to the chosen unit"): return false
-    await act("cancel")
     if demo_case == "relative-inspection":
+        var rclick := Vector2(2160, 720)
+        var s_ui := ui_scale_for(root.get_visible_rect())
+        for candidate in [Vector2(2160, 720), Vector2(2040, 540), Vector2(2240, 240)]:
+            var ui_pt: Vector2 = candidate / s_ui
+            if not hover.get_global_rect().has_point(ui_pt) and not terrain.get_global_rect().has_point(ui_pt) \
+                    and not footer.get_global_rect().has_point(ui_pt) and not menu_button.get_global_rect().has_point(ui_pt):
+                rclick = candidate
+                break
+        var rp := InputEventMouseButton.new()
+        rp.button_index = MOUSE_BUTTON_RIGHT; rp.position = rclick; rp.pressed = true
+        Input.parse_input_event(rp); await frames(2)
+        var jitter := InputEventMouseMotion.new()
+        jitter.position = rclick + Vector2(1, 0); jitter.relative = Vector2(1, 0)
+        Input.parse_input_event(jitter); await frames(2)
+        var rr := InputEventMouseButton.new()
+        rr.button_index = MOUSE_BUTTON_RIGHT; rr.position = rclick + Vector2(1, 0); rr.pressed = false
+        Input.parse_input_event(rr); await frames(3)
+        if not expect(not state().inspection.active, "Right-click with 1px motion at 2560x1440 exits inspection"): return false
         root.size = Vector2i(1920,1080); await frames(6)
+    else:
+        await act("cancel")
     return await settled()
 
 func battle() -> bool:
@@ -166,7 +206,7 @@ func battle() -> bool:
             [body,reader.find_child("Help",true,false)])
         if not expect(reading_area.clip_contents and reading_area.get_global_rect().intersects(body.get_global_rect()),
                 "Selected refusal is mounted in the clipped reader"): return false
-        var actor_cell := Rect2(cell_point(state().previewX,state().previewY) - Vector2(48,48),Vector2(96,96))
+        var actor_cell := world_rect_to_ui(Rect2(cell_point(state().previewX,state().previewY) - Vector2(48,48),Vector2(96,96)))
         samples[-1].actorCell = str(actor_cell); samples[-1].cameraSettled = board().settled
         if not expect(not footer.get_global_rect().intersects(actor_cell),"Reason clears the acting unit"): return false
         if not expect(state().menu.layout.commands[1].selected,"Magic row remains selected"): return false
@@ -178,7 +218,7 @@ func battle() -> bool:
     for i in range(posmod(1-state().menu.command,4)): await act("down")
     var main: Dictionary = state().menu.layout
     if not await cover(false): return false
-    await click(main.commands[0].caption)
+    await click_ui(main.commands[0].caption)
     if not expect(state().menu.page == "Target","Click on Attack caption opens targets"): return false
     measure("target",[layout.get_node("TargetCard"),layout.get_node("DescriptionPanel"),layout.find_child("Navigation",true,false)])
     if not await cover(true): return false
@@ -211,18 +251,21 @@ func resize_geometry(client: Vector2i, label: String, controls: Array) -> bool:
 
 func decision_placement(layout: Control) -> bool:
     var viewport := root.get_visible_rect()
-    var inset := (viewport.size - viewport.size.min(Vector2(1920,1080))) / 2
+    var scale := ui_scale_for(viewport)
+    var ui_vp := Rect2(Vector2.ZERO, viewport.size / scale)
+    var area_w := minf(1920.0, ui_vp.size.x)
+    var area := Rect2((ui_vp.size.x - area_w) / 2.0, 0.0, area_w, ui_vp.size.y)
     var card := layout.get_node("ActorCard") as Control
     var detail := layout.get_node("DescriptionPanel") as Control
-    var region := Rect2(viewport.position + inset, viewport.size - 2 * inset).grow(-32)
-    var actor_cell := Rect2(cell_point(state().previewX,state().previewY) - Vector2(48,48),Vector2(96,96))
-    samples.append({"label":"decision-anchors","area":str(region),"actor":str(actor_cell),
+    var region := area.grow(-32)
+    var actor_cell := world_rect_to_ui(Rect2(cell_point(state().previewX,state().previewY) - Vector2(48,48),Vector2(96,96)))
+    samples.append({"label":"decision-anchors","area":str(region),"uiScale":scale,"actor":str(actor_cell),
         "card":str(card.get_global_rect()),"reader":state().menu.layout.reader,"boardExtent":str(view.get_node("MapViewport").size)})
-    return expect(region.encloses(card.get_global_rect()) and region.encloses(detail.get_global_rect())
-        and is_equal_approx(card.position.y, inset.y + 112) and is_equal_approx(detail.get_global_rect().end.y,region.end.y)
+    return expect(region.grow(1.0).encloses(card.get_global_rect()) and region.grow(1.0).encloses(detail.get_global_rect())
+        and is_equal_approx(card.position.y, area.position.y + 128) and is_equal_approx(detail.get_global_rect().end.y,region.end.y)
         and not detail.get_global_rect().intersects(actor_cell.grow(16))
         and view.get_node("MapViewport").size == viewport.size and board().cellSize == 96,
-        "Decision stack fits the area and clears the actor; the board still fills the viewport")
+        "Decision stack fits the logical area and clears the actor; the board still fills the native viewport")
 
 func relative_decision() -> bool:
     if not await enter_battle() or not await settled(): return false
@@ -236,19 +279,19 @@ func relative_decision() -> bool:
     if not await resize_geometry(Vector2i(1920,1080),"baseline-main",controls) or not decision_placement(layout): return false
     var original := state()
     var magic: Dictionary = original.menu.layout.commands[1].rect
-    var point := Vector2(magic.x + magic.width/2, magic.y + magic.height/2)
+    var point := Vector2(magic.x + magic.width/2, magic.y + magic.height/2) * ui_scale_for(root.get_visible_rect())
     await move_mouse(point); await mouse(point,true)
     if not await resize_geometry(Vector2i(3560,2089),"near-4k-main",controls) or not decision_placement(layout): return false
     magic = state().menu.layout.commands[1].rect
-    point = Vector2(magic.x + magic.width/2, magic.y + magic.height/2)
+    point = Vector2(magic.x + magic.width/2, magic.y + magic.height/2) * ui_scale_for(root.get_visible_rect())
     await move_mouse(point); await mouse(point,false)
     if not expect(state().menu.page == "Main" and resources(state()) == resources(original),
         "Old Main press cannot pick its relocated row"): return false
     var row: Dictionary = state().menu.layout.commands[0].rect
-    await click({"x":row.x + row.width / 2,"y":row.y + row.height + 2,"width":0,"height":0})
+    await click_ui({"x":row.x + row.width / 2,"y":row.y + row.height + 2,"width":0,"height":0})
     if not expect(state().menu.page == "Main", "Gap between command rows is inert"): return false
-    await click(magic)
-    if not expect(state().menu.page == "Magic", "Fresh click at relocated Magic row works"): return false
+    await click_ui(magic)
+    if not expect(state().menu.page == "Magic", "Fresh click at scaled Magic row works"): return false
     var child := state()
     if not await cover(true): return false
     if not expect(state().menu.layout.reader.scroll == child.menu.layout.reader.scroll,
@@ -277,14 +320,14 @@ func relative_inspection() -> bool:
     var baseline := card.get_global_rect()
     if not await resize_geometry(Vector2i(2560,1440),"wide-close-up",[card,target]): return false
     var wide := card.get_global_rect()
-    if not expect(wide.position.x == baseline.position.x + 640 and wide.position.y == menu_button.get_global_rect().end.y + 24,
-        "Intersecting right close-up card clears Menu with its original right edge"): return false
+    if not expect(wide.position.is_equal_approx(baseline.position) and is_equal_approx(wide.position.y, menu_button.get_global_rect().end.y + 24),
+        "Close-up card keeps its logical 1080p position below Menu at 2560x1440"): return false
     if not await resize_geometry(Vector2i(1920,1080),"restored-close-up",[card,target]): return false
     return expect(card.get_global_rect() == baseline and state().scene.waitToken == token,
         "Close-up returns to its earlier rect and retains delivery token")
 
 func ordinary_battle_quit() -> bool:
-    await click(control_rect(menu_button))
+    await click_ui(control_rect(menu_button))
     var quit_button := host.find_child("SystemQuit",true,false) as Control
     if not expect(quit_button != null,"System exposes ordinary Quit"): return false
     for step in 5:

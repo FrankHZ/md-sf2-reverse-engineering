@@ -120,8 +120,8 @@ internal sealed partial class BattleMenuLayout : Control
     internal void Arrange(Vector2 size)
     {
         Size = size;
-        var viewport = GetViewportRect();
-        var area = UI.PresentationCanvas.MenuArea(viewport);
+        var ui = new Rect2(Vector2.Zero, size);
+        var area = UI.PresentationCanvas.MenuArea(ui);
         float margin = UI.StoryTheme.GameplayInset, topInset = UI.StoryTheme.BelowMenu;
         float availableWidth = area.Size.X - margin * 2;
         if (availableWidth <= 0) return;
@@ -147,7 +147,7 @@ internal sealed partial class BattleMenuLayout : Control
             detailOffset = Mathf.Max(detailOffset, controlsOffset + _commandFrame.Size.Y + Gap);
         }
         var protection = _subject.HasArea() ? _subject.Grow(16) : default;
-        var reservation = UI.PresentationCanvas.MenuReservation(viewport);
+        var reservation = UI.PresentationCanvas.MenuReservation(ui);
         float protectedHeight = _targeting || _list.Visible || _commandFrame.Visible ? detailOffset : stackHeight;
         bool Clear(Rect2 rect) => !rect.Intersects(reservation) && (!protection.HasArea() || !rect.Intersects(protection));
 
@@ -162,12 +162,12 @@ internal sealed partial class BattleMenuLayout : Control
         if (alternate)
         {
             dock = Dock(area, true);
-            if (area != viewport && !Fits(dock))
+            if (area != ui && !Fits(dock))
             {
-                var rightEdge = Dock(viewport, false);
-                var leftEdge = Dock(viewport, true);
-                if (Fits(rightEdge)) { area = viewport; dock = rightEdge; alternate = false; }
-                else { area = viewport; dock = leftEdge; }
+                var rightEdge = Dock(ui, false);
+                var leftEdge = Dock(ui, true);
+                if (Fits(rightEdge)) { area = ui; dock = rightEdge; alternate = false; }
+                else { area = ui; dock = leftEdge; }
             }
         }
         float x = dock.X, top = dock.Y;

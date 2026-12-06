@@ -16,7 +16,7 @@ internal static class StoryTheme
             throw new ArgumentException();
         _font = font;
     }
-    internal const int GameplayInset = 32, MenuWidth = 160, MenuHeight = 56, MenuClearance = 24;
+    internal const int GameplayInset = 32, MenuMinWidth = 180, MenuHeight = 72, MenuClearance = 24;
     internal const int BelowMenu = GameplayInset + MenuHeight + MenuClearance;
     internal const int BodySize = 36, HintSize = 29;
     internal const string HintRole = "ReadingHint";
