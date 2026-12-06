@@ -73,8 +73,9 @@ for the sampled surfaces.
 
 Use the caller's viewport and the window owner's single fit. At 1600×900 the 1920×1080
 canvas is fitted at 5/6. Body and hint measure about 30 and 24.2 client pixels and a 96-unit
-world cell measures 80. Native gameplay at 1920×1080 and above uses logical units at factor
-1, with the [relative placement rule](#relative-menu-placement-at-high-resolution-2457).
+world cell measures 80. Native gameplay at 1920×1080 and above keeps world canvas 0 in native
+viewport pixels (96-pixel world cells, revealing more map/battlefield) while UI canvases 1–3 run
+under [decoupled logical UI scaling](#relative-menu-placement-at-high-resolution-2457).
 
 <a id="off-retirement-scope-2457"></a>
 
@@ -214,9 +215,10 @@ and the [bounded item-purpose observations](../evidence/field-program-verificati
 ## Layout that preserves the world
 
 The [desktop window policy](presentation.md#window-support-and-recovery-1455) fits the entry
-canvas and supported smaller gameplay clients. Gameplay uses native coordinates when both
-design axes are met. Larger clients reveal more world with 96-unit world cells and ordinary
-sprites at nearest 4×. Text and icons retain their logical sizes. A supported wide-but-short
+canvas and supported smaller gameplay clients. Gameplay world rendering (canvas 0) uses native
+coordinates when both design axes are met, revealing more world with 96-unit world cells and
+ordinary sprites at nearest 4×. UI canvases (1–3) scale independently to preserve the 1080p
+reading proportions and edge anchors without stretching world pixels. A supported wide-but-short
 client uses the uniform fit and its letterbox offset. A 2560×900 client fits a 1600×900 picture
 with 480 pixels on either side. A gameplay client below 1600×900 on either axis enters
 [window recovery](host-ui.md#window-recovery).
@@ -228,54 +230,63 @@ and battle subject cards are specified in their [own pages](ui-scene-review.md#s
 
 ### Relative menu placement at high resolution (#2457)
 
-The accepted centered placement area has size `min(viewport.Size, (1920, 1080))`
-componentwise and origin `viewport.Position + (viewport.Size - area.Size) / 2`.
-Use the area's 32-unit inset for the 160×56 host Menu and ordinary edge anchors. The
-decision column starts 112 units from the area's top and Inspection Options starts at 160.
-The 32-unit inset yields an ordinary dock span of 1856×1016 at the design size. The Menu
-center stays within 848 units horizontally and 480 vertically of viewport center at the
-baseline and larger sizes. A 3560×2089 viewport puts the Menu 852 units from the right and
-536.5 from the top.
+High-resolution gameplay decouples **world framing** (canvas 0) from **UI logical scaling**
+(canvases 1 `BattleUi`, 2 `FieldUi`, and 3 `HostUi`):
 
-The area places the persistent Menu, Adventure footer with its shortcut, field and Shop
-root lists, Church's service dock, battle decision stack and Inspection Options. The full
-gameplay viewport continues to frame the board and its coordinate mapping. Subject cards
-and speech keep their subject-driven anchors. Member, Prepare, Shop content and Caravan
-retain their current layouts. [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
-owns central content workspaces and is pending design and implementation.
+- **UI scale:** `uiScale = min(viewport.W / 1920, viewport.H / 1080)` when both axes exceed
+  `1920×1080`, otherwise `1.0`. Each `PresentationCanvas` applies `Scale = (uiScale, uiScale)` and
+  sizes its root `Content` control to the logical UI canvas `uiSize = viewport.Size / uiScale`
+  (guaranteed `≥ 1920×1080`). When `uiScale > 1`, `Viewport.OversamplingOverride` is set to
+  `uiScale` so dynamic fonts (`NotoSansCJKsc-Regular.otf`) rasterize crisply at physical viewport
+  pixel density.
+- **Horizontal safe area (`MenuArea`):** `width = min(1920, uiSize.X)` centered horizontally while
+  preserving the full logical UI height `uiSize.Y`. On 16:9 clients (`1600×900` fit, `1920×1080`,
+  `2560×1440`, `3840×2160`), `uiSize` is `1920×1080` and edge anchors stay identical across
+  resolutions (for example, the bottom status bar top edge stays near 9/10 of screen height, and
+  the top-right Menu button stays at the 32-unit inset instead of floating inward). On slightly
+  taller windowed near-4K clients (`3560×2089`, `uiScale ≈ 1.854`, `uiSize ≈ 1920×1127`) the full
+  logical height keeps bottom/top anchors consistent; on ultrawide clients (`3440×1440`,
+  `uiScale ≈ 1.333`, `uiSize = 2580×1080`) the centered 1920-wide safe zone keeps corner HUDs
+  within comfortable reach while the world fills the full ultrawide viewport.
+- **Large-text Menu button & reservation:** `SystemMenuEntry` uses comfortable 36-unit vertical
+  padding (`MenuMinWidth = 180`, `MenuHeight = 72`, growing horizontally if `GetCombinedMinimumSize()`
+  exceeds `180`), with `MenuClearance = 24` (`BelowMenu = 128`) for docked right-hand service and
+  decision stacks.
+- **Stable footer & unified consumers:** `ContextHint` always honors `UseMenuArea` regardless of
+  whether the Adventure shortcut button is currently visible (eliminating vertical jumps between
+  idle and movement). `StoryDialoguePanel`, `FieldGuidanceView`, `FieldServiceMenu`,
+  `FieldChoicePanel`, `FieldPackPanel`, `ChurchServiceView`, `BattleMenuLayout`,
+  `BattleInspectionView`, `BattleInspectionOptions`, and `BattleSceneView` all read `UiRect` /
+  `MenuArea` in logical UI space, converting world-space subject rectangles via
+  `PresentationCanvas.WorldRectToUi` and routing custom pointer input through
+  `PresentationCanvas.WithUiInput` / `ToUiPoint` (while battle board tile picking remains in
+  native canvas-0 coordinates).
 
-Reserve the Menu's live rect plus 24 units below it. Fit the field and battle columns on
-the preferred side or its alternate against the protected subject and Menu reservation.
-When both docks conflict, the existing viewport-edge fallbacks still apply. Test actual
-overlap before extending clearance to another presenter. Where Map overlaps Menu, fit its
-top below the reservation and derive marker drawing and picking from the fitted rect.
-Cursor and close-up cards clear intersecting Menu geometry within their own presenters.
-
-Recompute geometry and hits together on mount, resize and recovery, including while covered.
-Restore the same caller, selection, draft and readable scroll position. Reflow can clamp
-scroll and reveal the selected row. Expire interrupted gestures on a geometry or physical
-transform change and require fresh input. The
-[geometry owners](ui-architecture.md#geometry-and-resources) identify the input and
-rendering boundaries.
+Recompute scale, oversampling, geometry and hits together on mount, resize and recovery, including
+while covered. Restore the same caller, selection, draft and readable scroll position. Expire
+interrupted gestures on a geometry or physical transform change and require fresh input. The
+[geometry owners](ui-architecture.md#geometry-and-resources) identify the input and rendering
+boundaries. [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) owns central
+content workspaces on top of this logical UI canvas.
 
 #### Placement and input owners
 
 See the [geometry and input responsibilities](ui-architecture.md#geometry-and-resources)
 and [window policy](presentation.md#window-support-and-recovery-1455).
 
-#### Options on the same clients
+#### Supersedes centered unscaled 1080p box
 
-The centered area bounds the distance to Menu and reuses the 1080p line and height budgets.
-Proportional gaps left the near-4K dock near the viewport edge. The design calculation
-for a breakpoint produced a 160×90 jump at the threshold while larger viewports still
-increased reach. The centered area gives up extra native height for the docked reader and
-can bring the dock closer to a subject, which is why side selection and overflow remain part
-of the rule. See the [accepted tradeoff and comparison](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/6a729660d480f4c4094802d432c2d074a99c1fed/remake/docs/godot/ui-design-language.md#options-on-the-same-clients).
+An earlier `#2572`/`#2575` pass kept `uiScale = 1` and centered a fixed `1920×1080` box inside the
+unscaled viewport (`6a729660`, `f4681a97`). Live 2K/4K preview review showed that the unscaled
+centered box pushed the Menu button and Adventure footer 15–26% inward (causing movement jumps in
+`ContextHint` and collisions with `PreparePack` and `CaravanRootPage`) while shrinking physical
+36-unit text on HiDPI 4K monitors. Decoupled UI scaling resolves both issues while retaining full
+native world extent on canvas 0.
 
 #### Default and compatibility
 
-Use the [centered area and recovery rules](#relative-menu-placement-at-high-resolution-2457)
-with [fixed reading roles](#fixed-reading-sizes).
+Use [decoupled logical UI scaling](#relative-menu-placement-at-high-resolution-2457) with
+[fixed reading roles](#fixed-reading-sizes) automatically (no new user setting or save-schema field).
 
 #### Implementation and acceptance
 

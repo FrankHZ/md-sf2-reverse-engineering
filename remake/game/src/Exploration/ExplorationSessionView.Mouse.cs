@@ -49,7 +49,7 @@ public sealed partial class ExplorationSessionView
             if (input is not InputEventMouseButton searchButton) return;
             bool cancel = searchButton.ButtonIndex == MouseButton.Right;
             if (!cancel && !_dialogueView.Panel.IsVisibleInTree()) return;
-            var area = cancel ? GetViewportRect() : _dialogueView.Panel.GetGlobalRect();
+            var area = cancel ? UI.PresentationCanvas.UiRect(this) : _dialogueView.Panel.GetGlobalRect();
             if (_choicePointer.Read(searchButton, area.HasPoint(searchButton.Position) ? "search" : null, area,
                 (_session.Current.SessionId, search.Token)) is not null && (cancel || !RevealText()))
                 Send(new Acknowledge(search.Token));
@@ -73,7 +73,7 @@ public sealed partial class ExplorationSessionView
             return;
         }
         if (input is not InputEventMouseButton button) return;
-        if (ready && button.ButtonIndex == MouseButton.Right) hit = ("No", GetViewportRect());
+        if (ready && button.ButtonIndex == MouseButton.Right) hit = ("No", UI.PresentationCanvas.UiRect(this));
         // Source polling changes revision every logical service. The live token/phase owns this gesture.
         object boundary = (_session.Current.SessionId, choice.Token, choice.Work?.Phase);
         if (_choicePointer.Read(button, hit.Item1, hit.Item2, boundary) is { } answer)

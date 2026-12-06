@@ -178,7 +178,7 @@ internal sealed partial class ChurchServiceView : Control
     private void Arrange()
     {
         const float inset = 16;
-        var area = PresentationCanvas.MenuArea(GetViewportRect());
+        var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         float margin = StoryTheme.GameplayInset;
         float width = Math.Min(560, area.Size.X - margin * 2), inner = width - inset * 2;
         _title.Position = new(inset, inset); _title.Size = new(inner, 0);

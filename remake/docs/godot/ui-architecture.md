@@ -92,14 +92,17 @@ action styles and one frame raster for panels, popups and tooltips. Presenters o
 content insets. [Theme](../../game/src/UI/StoryTheme.cs) ·
 [Design roles](ui-design-language.md#surfaces-and-hierarchy)
 
-`WindowSupportHost` owns window fit and recovery. `PresentationCanvas` computes
-the centered area and Menu reservation while its Battle, Field and Host roots continue to
-fill the viewport. `GameRoot` places the native Menu and excludes gameplay pointer routing
-using the button's live rect. It invalidates old gestures when the viewport or client
-transform changes. Field opt-ins live in `ExplorationDialogueView`, `FieldMenuView` and
-`ShopServiceView`. `ContextHint` and `FieldServiceMenu` arrange those controls.
-`ChurchServiceView` owns its separate dock. Arrange the final dock before updating position
-so an unchanged alternate placement keeps its valid pointer gesture.
+`WindowSupportHost` owns window fit and recovery and triggers `PresentationCanvas.SyncAll` when
+toggling between `CanvasItems` and `Disabled`. `PresentationCanvas` scales its Battle, Field and
+Host `CanvasLayer` roots by `UiScale` (`min(W/1920, H/1080)` above 1080p, `1.0` otherwise), sizes
+each `Content` root to `UiRect`, sets `Viewport.OversamplingOverride` for crisp dynamic fonts, and
+computes the horizontally capped `MenuArea` (`min(1920, uiWidth)`) and large-text `MenuButtonRect`
+/ `MenuReservation` (`≥ 180×72`, `BelowMenu = 128`). `GameRoot` places the native Menu from its
+live minimum size, converts custom pointer events into logical UI space via `WithUiInput` /
+`ToUiPoint` (while battle board picking stays in native world pixels), and invalidates old
+gestures when the viewport or client transform changes. Field and service presenters convert
+world-space subject rectangles through `WorldRectToUi` and arrange inside `UiRect` / `MenuArea`;
+`ContextHint` keeps one fixed vertical placement across idle and movement.
 [Shared geometry](../../game/src/UI/PresentationCanvas.cs) ·
 [Host mount/resize](../../game/src/GameRoot.cs) ·
 [Placement rule and scope](ui-design-language.md#relative-menu-placement-at-high-resolution-2457)
