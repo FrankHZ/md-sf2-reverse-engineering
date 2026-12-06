@@ -476,7 +476,7 @@ func ui_projection() -> bool:
 func menu_save_sample(label: String) -> Dictionary:
     var s:=sample(label)
     var button: Button=host.find_child("SystemSave",true,false)
-    var reason: Label=host.find_child("ReasonSave",true,false)
+    var reason: Label=host.find_child("SystemMenuNotice",true,false)
     var persistence: Dictionary=JSON.parse_string(host.call("ReadPersistenceObservationJson"))
     var row: Dictionary=samples[-1]
     row.saveEntry={"enabled":not button.disabled,"reason":reason.text,"strictAvailability":persistence.availability}

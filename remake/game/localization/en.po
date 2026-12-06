@@ -1473,26 +1473,26 @@ msgstr "Game Menu"
 msgid "system.resume"
 msgstr "Resume Game"
 
-msgid "system.journey"
-msgstr "Journey"
-
-msgid "system.session"
-msgstr "Game"
+msgid "system.save-load-notice"
+msgstr "Save / Load: {0}"
 
 msgid "system.settings-reason"
-msgstr "You can change settings while exploring, after movement and dialogue end and other menus close."
+msgstr "Settings are available during idle exploration."
 
 msgid "system.new-reason"
-msgstr "You can start a new game while exploring, after movement and dialogue end and other menus close."
+msgstr "New Game is available during idle exploration."
+
+msgid "system.settings-new-reason"
+msgstr "Settings and New Game are available during idle exploration."
 
 msgid "system.hint"
-msgstr "{0}: Menu / Resume\n{1}: Choose   •   {2}: Back"
+msgstr "{0}: Confirm   •   {1}: Resume"
 
 msgid "system.no-pad"
-msgstr "All stick directions are already assigned. Use keyboard / mouse for Menu, or edit the bindings file to free a pad input."
+msgstr "No controller input is bound to Menu. Use keyboard/mouse or assign one in Controls."
 
 msgid "system.save-reason"
-msgstr "Save is available on walkable ground after movement and story events settle."
+msgstr "Available on walkable ground after movement and events settle."
 
 #. Arguments: caster name, spell identity, level.
 msgid "battle.scene.flame-breath"

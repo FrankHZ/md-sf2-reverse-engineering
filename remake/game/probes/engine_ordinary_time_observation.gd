@@ -277,7 +277,7 @@ func stress_boundary(case_name: String) -> void:
             var event := InputEventKey.new(); event.keycode = code; Input.parse_input_event(event)
         if await wait_panel("SystemMenuView") == null: return
         sample("unexpected-caller-paused")
-        var reason := host.find_child("ReasonSave", true, false)
+        var reason := host.find_child("SystemMenuNotice", true, false)
         _check(reason.text.contains("scene changed"), "unexpected caller stops settlement with an honest reason")
     else:
         await _press(KEY_ENTER)
@@ -306,7 +306,7 @@ func stress_boundary(case_name: String) -> void:
             if await wait_panel("SystemMenuView") == null: return
             var stopped := sample("budget-exhausted")
             _check(stopped.menuEntrySteps == 120 and not stopped.settledFieldEntry, "settlement stops exactly at 120 without saving motion")
-            _check(host.find_child("ReasonSave", true, false).text.contains("did not settle"), "budget failure has a readable explanation")
+            _check(host.find_child("SystemMenuNotice", true, false).text.contains("did not settle"), "budget failure has a readable explanation")
     var before := state()
     await frames(25)
     _check(state().revision == before.revision, "failed/cancelled settlement stays frozen without retry")

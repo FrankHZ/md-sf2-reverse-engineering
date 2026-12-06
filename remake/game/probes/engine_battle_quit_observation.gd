@@ -135,7 +135,7 @@ func run() -> void:
         # Standalone authored save refusal is observed in its separate mode below.
         await key(KEY_UP); await frames(30)
         await key(KEY_F10)
-        var reason := host.find_child("ReasonSave", true, false)
+        var reason := host.find_child("SystemMenuNotice", true, false)
         check(reason != null and "Cancel movement" in reason.text, "Preview remains ineligible via host Menu")
         sample("preview-refused")
         await key(KEY_X)

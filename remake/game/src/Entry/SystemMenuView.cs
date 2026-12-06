@@ -8,16 +8,26 @@ namespace Sf2.Remake.GodotAdapter.Entry;
 // One finite host menu; existing hosts still own settings, persistence and replacement.
 internal sealed partial class SystemMenuView : Control
 {
+    private const float MaxPanelWidth = 960f;
+    private const float MaxPanelHeight = 920f;
+    private const int ColumnSeparation = 12;
+    private const int RowSeparation = 8;
+    private const int ContentMarginX = 12;
+    private const int ContentMarginY = 8;
+
     internal required GameInput Input { get; init; }
     internal required Action Resume { get; init; }
     private readonly List<Button> _buttons = [];
-    private readonly List<Label> _reasons = [];
-    private readonly List<Label> _groups = [];
     private readonly MenuPointer _pointer = new();
     private Action[] _actions = [];
-    private Label _title = null!, _hint = null!, _padNotice = null!;
+    private Label _title = null!, _notice = null!, _hint = null!;
+    private Control _noticeDivider = null!;
     private PanelContainer _panel = null!;
     private ScrollContainer _scroll = null!;
+    private VBoxContainer _rows = null!;
+    private bool _saveAllowed = true, _settingsAllowed = true, _newGameAllowed = true;
+    private string _saveReason = "";
+    private bool _arranging, _showingScrollHint;
     private int _selected = 2;
 
     public override void _Ready()
@@ -28,48 +38,104 @@ internal sealed partial class SystemMenuView : Control
         var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(center); center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _panel = new PanelContainer { Name = "SystemMenuWindow", MouseFilter = MouseFilterEnum.Ignore }; center.AddChild(_panel);
+        var pad = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        pad.AddThemeConstantOverride("margin_left", ContentMarginX);
+        pad.AddThemeConstantOverride("margin_right", ContentMarginX);
+        pad.AddThemeConstantOverride("margin_top", ContentMarginY);
+        pad.AddThemeConstantOverride("margin_bottom", ContentMarginY);
+        _panel.AddChild(pad);
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 8); _panel.AddChild(column);
+        column.AddThemeConstantOverride("separation", ColumnSeparation); pad.AddChild(column);
         _title = new Label { Name = "SystemMenuTitle", HorizontalAlignment = HorizontalAlignment.Center };
         column.AddChild(_title);
         _scroll = new ScrollContainer { Name = "SystemMenuReading", SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         column.AddChild(_scroll);
-        _scroll.GetVScrollBar().VisibilityChanged += RefreshInputHints;
-        var rows = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        rows.AddThemeConstantOverride("separation", 8); _scroll.AddChild(rows);
+        _scroll.GetVScrollBar().VisibilityChanged += SyncScrollHint;
+        _rows = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _rows.AddThemeConstantOverride("separation", RowSeparation); _scroll.AddChild(_rows);
         string[] names = ["Save", "Load", "Settings", "NewGame", "Quit"];
         for (int index = 0; index < names.Length; index++)
         {
-            if (index is 0 or 3)
-            {
-                var group = new Label();
-                rows.AddChild(group); _groups.Add(group);
-            }
+            if (index == 3) _rows.AddChild(CreateDivider(top: 4, bottom: 4));
             var button = new Button { Name = "System" + names[index], CustomMinimumSize = new(0, 64),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Ignore };
-            StoryTheme.EntryChoice(button); rows.AddChild(button); _buttons.Add(button);
-            var reason = new Label { Name = "Reason" + names[index], AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                MouseFilter = MouseFilterEnum.Ignore };
-            reason.AddThemeColorOverride("font_color", StoryTheme.Unavailable);
-            rows.AddChild(reason); _reasons.Add(reason);
+            StoryTheme.EntryChoice(button); _rows.AddChild(button); _buttons.Add(button);
         }
-        _hint = new Label { Name = "SystemMenuHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _noticeDivider = CreateDivider(top: 6, bottom: 2);
+        _noticeDivider.Visible = false;
+        _rows.AddChild(_noticeDivider);
+        _notice = new Label { Name = "SystemMenuNotice", AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        _notice.AddThemeColorOverride("font_color", StoryTheme.Unavailable);
+        _rows.AddChild(_notice);
+        _hint = new Label { Name = "SystemMenuHint", HorizontalAlignment = HorizontalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
         _hint.ThemeTypeVariation = StoryTheme.HintRole; column.AddChild(_hint);
-        _padNotice = new Label { Name = "SystemMenuPadNotice", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        rows.AddChild(_padNotice);
         RefreshInputHints();
-        Resized += Arrange; Arrange();
+        Resized += OnResized;
         GetWindow().SizeChanged += SuspendPointer;
     }
     public override void _ExitTree() => GetWindow().SizeChanged -= SuspendPointer;
-    private void Arrange()
+    private static MarginContainer CreateDivider(int top, int bottom)
     {
-        _pointer.Suspend();
-        // Let the container shrink again after the footer wraps at the assigned width.
-        _panel.CustomMinimumSize = new(Math.Min(800, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
+        var wrap = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        wrap.AddThemeConstantOverride("margin_top", top);
+        wrap.AddThemeConstantOverride("margin_bottom", bottom);
+        wrap.AddChild(new ColorRect { Color = new("2d4766"), CustomMinimumSize = new(0, 1),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        return wrap;
+    }
+    private void OnResized() => Arrange();
+    private void Arrange(bool forceScrollHint = false)
+    {
+        if (_arranging) return;
+        _arranging = true;
+        try
+        {
+            _pointer.Suspend();
+            float width = Math.Min(MaxPanelWidth, Math.Max(1f, Size.X - 64f));
+            float maxHeight = Math.Min(MaxPanelHeight, Math.Max(1f, Size.Y - 64f));
+            var frame = _panel.GetThemeStylebox("panel").GetMinimumSize() + new Vector2(ContentMarginX * 2, ContentMarginY * 2);
+            float innerWidth = Math.Max(1f, width - frame.X);
+
+            _title.CustomMaximumSize = new(innerWidth, -1); _title.Size = new(innerWidth, 0);
+            _notice.CustomMaximumSize = new(innerWidth, -1); _notice.Size = new(innerWidth, 0);
+            float rowsHeight = MeasureRows(innerWidth);
+
+            SetHintText(includeScrollHint: forceScrollHint);
+            _hint.CustomMaximumSize = new(innerWidth, -1); _hint.Size = new(innerWidth, 0);
+            float chrome = frame.Y + _title.GetMinimumSize().Y + _hint.GetMinimumSize().Y + ColumnSeparation * 2;
+            float maxScroll = Math.Max(64f, maxHeight - chrome);
+            bool overflow = forceScrollHint || rowsHeight > maxScroll + 1f;
+            if (overflow && !forceScrollHint)
+            {
+                SetHintText(includeScrollHint: true);
+                _hint.Size = new(innerWidth, 0);
+                chrome = frame.Y + _title.GetMinimumSize().Y + _hint.GetMinimumSize().Y + ColumnSeparation * 2;
+                maxScroll = Math.Max(64f, maxHeight - chrome);
+            }
+            float scrollHeight = overflow ? MathF.Floor(maxScroll) : MathF.Ceiling(rowsHeight);
+            _scroll.CustomMinimumSize = new(0, Math.Min(scrollHeight, MathF.Floor(maxScroll)));
+            _panel.CustomMinimumSize = new(width, 0);
+        }
+        finally { _arranging = false; }
+    }
+    private float MeasureRows(float innerWidth)
+    {
+        float height = 0f;
+        int visible = 0;
+        foreach (Control child in _rows.GetChildren().OfType<Control>())
+        {
+            if (!child.Visible) continue;
+            if (child is Label label) label.Size = new(innerWidth, 0);
+            else if (child is Button button) button.Size = new(innerWidth, 0);
+            height += child.GetCombinedMinimumSize().Y;
+            visible++;
+        }
+        if (visible > 1) height += (visible - 1) * RowSeparation;
+        return height;
     }
 
     internal void Present(bool save, string saveReason, bool settings, bool newGame,
@@ -77,27 +143,56 @@ internal sealed partial class SystemMenuView : Control
     {
         _pointer.Suspend();
         _actions = [showSave, showLoad, showSettings, showEntry, quit];
+        _saveAllowed = save; _saveReason = saveReason;
+        _settingsAllowed = settings; _newGameAllowed = newGame;
         _title.Text = GameText.Get("system.title");
-        _groups[0].Text = GameText.Get("system.journey"); _groups[1].Text = GameText.Get("system.session");
         string[] keys = ["entry.save-menu", "entry.load-menu", "ui.settings.title", "entry.new-menu", "entry.quit-menu"];
         bool[] allowed = [save, save, settings, newGame, true];
-        string[] reasons = [saveReason, saveReason, GameText.Get("system.settings-reason"), GameText.Get("system.new-reason"), ""];
         for (int index = 0; index < _buttons.Count; index++)
         {
-            _buttons[index].Text = GameText.Get(keys[index]); _buttons[index].Disabled = !allowed[index];
-            _reasons[index].Text = allowed[index] ? "" : reasons[index]; _reasons[index].Visible = !allowed[index];
+            _buttons[index].Text = GameText.Get(keys[index]);
+            _buttons[index].Disabled = !allowed[index];
         }
         RefreshInputHints();
         Select(_selected);
     }
     internal void RefreshInputHints()
     {
-        _hint.Text = GameText.Get("system.hint", Input.CompactHint(GameAction.Menu),
-            Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
-        if (_scroll.GetVScrollBar().Visible) _hint.Text += "\n" + GameText.Get("host.menu-reading", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right));
-        _padNotice.Visible = !Input.MenuPadAvailable;
-        if (Input.MenuPadAvailable) return;
-        _padNotice.Text = GameText.Get("system.no-pad");
+        UpdateNotice();
+        Arrange();
+    }
+    private void UpdateNotice()
+    {
+        var lines = new List<string>(3);
+        if (!_saveAllowed && !string.IsNullOrWhiteSpace(_saveReason))
+            lines.Add(GameText.Get("system.save-load-notice", _saveReason));
+        if (!_settingsAllowed && !_newGameAllowed)
+            lines.Add(GameText.Get("system.settings-new-reason"));
+        else if (!_settingsAllowed)
+            lines.Add(GameText.Get("system.settings-reason"));
+        else if (!_newGameAllowed)
+            lines.Add(GameText.Get("system.new-reason"));
+        if (!Input.MenuPadAvailable)
+            lines.Add(GameText.Get("system.no-pad"));
+        string text = string.Join("\n", lines);
+        _notice.Text = text;
+        bool hasNotice = text.Length > 0;
+        _noticeDivider.Visible = hasNotice;
+        _notice.Visible = hasNotice;
+    }
+    private void SetHintText(bool includeScrollHint)
+    {
+        _showingScrollHint = includeScrollHint;
+        _hint.Text = GameText.Get("system.hint", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
+        if (includeScrollHint)
+            _hint.Text += "\n" + GameText.Get("host.menu-reading", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right));
+    }
+    private void SyncScrollHint()
+    {
+        if (_arranging) return;
+        bool barVisible = _scroll.GetVScrollBar().Visible;
+        if (barVisible == _showingScrollHint) return;
+        Arrange(forceScrollHint: barVisible);
     }
     private void Select(int index)
     {
