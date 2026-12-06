@@ -337,7 +337,8 @@ func remounted_command_menu() -> bool:
     move.position = Vector2(row.x + row.width/2, row.y + row.height/2)
     move.relative = Vector2(12, 8)
     Input.parse_input_event(move); await frames(3)
-    if not check(state().menu.layout.commands[3].surfaceColor == "204c76", "Reparented row receives hover"): return false
+    if not check(state().menu.command == 3 and state().menu.layout.commands[3].selected and state().menu.layout.commands[3].surfaceColor == null,
+            "Reparented row selects directly on hover without split hover-only highlight"): return false
     await roster_pointer(row, MOUSE_BUTTON_LEFT, true)
     if not check(state().menu.layout.commands[3].surfaceColor == "354c64", "Reparented row receives press"): return false
     root.mouse_exited.emit(); await frames(2)

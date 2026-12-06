@@ -275,9 +275,28 @@ internal sealed partial class SettingsView : Control
         "flash" or "guidance" or "battle-animations" or "background" or "acceleration" or "diagnostics" or "victory" or "battle-speed" or "messages" or
         "music-volume" or "system-effects-volume" or "battle-effects-volume";
 
+    private void Hover(Vector2 position)
+    {
+        foreach (var button in _buttons)
+        {
+            if (button.FocusMode == FocusModeEnum.None || !button.IsVisibleInTree()) continue;
+            var bounds = button.GetGlobalRect();
+            if (button.Clip is { } clip) bounds = bounds.Intersection(clip.GetGlobalRect());
+            if (bounds.HasPoint(position)) { button.GrabFocus(); return; }
+        }
+    }
+
     internal bool RoutePointer(InputEvent input)
     {
-        if (input is InputEventMouseMotion motion) _pointer.Moved(motion); // Veto a drag even if it returns to its button.
+        if (input is InputEventMouseMotion motion)
+        {
+            if (_pointer.Moved(motion) && motion.ButtonMask == 0)
+            {
+                if (_help is not null) _help.Hover(motion.Position);
+                else Hover(motion.Position);
+            }
+            return false;
+        }
         if (input is not InputEventMouseButton button) return false;
         if (button.Pressed && button.ButtonMask.HasFlag(MouseButtonMask.Left | MouseButtonMask.Right))
             _pointer.Suspend();

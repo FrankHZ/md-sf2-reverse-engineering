@@ -72,8 +72,6 @@ public sealed partial class SessionEntryView : Control
             var button = new Button { Name = names[index], Text = GameText.Get(keys[index]),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 76), FocusMode = FocusModeEnum.None, Visible = false };
             button.Pressed += () => Activate(selected);
-            button.GuiInput += input => { if (_page == -2 && _input?.KeyboardMouseHints == true &&
-                input is InputEventMouseMotion { Device: >= 0 } motion && motion.Relative.Length() >= 4) Select(selected); };
             actions.AddChild(button); StoryTheme.EntryChoice(button); _buttons.Add(button);
         }
         RefreshHint();
@@ -169,8 +167,25 @@ public sealed partial class SessionEntryView : Control
         RefreshHint();
     }
     internal void SuspendPointer() => _pointer.Suspend();
+    private void Hover(Vector2 position)
+    {
+        var clip = _actionScroll.GetGlobalRect();
+        for (int i = 0; i < _buttons.Count; i++)
+        {
+            var button = _buttons[i];
+            if (!button.IsVisibleInTree() || button.Disabled) continue;
+            if (clip.Intersection(button.GetGlobalRect()).HasPoint(position)) { Select(i); return; }
+        }
+    }
     internal bool HandlePointerCancel(InputEvent input)
     {
+        if (input is InputEventMouseMotion { Device: >= 0 } motion)
+        {
+            if (!GetWindow().HasFocus()) { _pointer.Suspend(); return false; }
+            if (_pointer.Moved(motion) && _page == -2 && _input?.KeyboardMouseHints == true && motion.ButtonMask == 0)
+                Hover(motion.Position);
+            return false;
+        }
         if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Right } button) return false;
         if (!GetWindow().HasFocus()) { _pointer.Suspend(); return true; }
         if (_pointer.Read(button, "back", GetGlobalRect(), (_page, _setup, _activated)) is not null)
@@ -179,6 +194,7 @@ public sealed partial class SessionEntryView : Control
     }
     internal bool Handle(GameAction action, bool direct = false)
     {
+        _pointer.ResetHover();
         if (direct && _input?.GameplayHeld == false) _latched = false;
         if (_latched || _activated) return false;
         if (_page == -1)
@@ -230,6 +246,7 @@ public sealed partial class SessionEntryView : Control
     }
     private void ShowMenu(bool startMusic = true)
     {
+        _pointer.Suspend();
         _failure = null; _canRetry = false;
         _continueText = 0;
         _page = -2; _start.Hide(); _backdrop.Witch = true; _backdrop.Arrival = false;

@@ -12,11 +12,13 @@ internal sealed partial class GameInput
     private readonly Dictionary<(int Device, JoyAxis Axis), int> _hintAxes = [];
     private readonly HashSet<(int Device, JoyButton Button)> _hintButtons = [];
     private Vector2? _hintMouse;
+    private Vector2? _hintMouseAnchor;
     private bool _hintFocused = true;
 
     internal void HintFocus(bool focused, Vector2? mousePosition = null)
     {
         _hintFocused = focused; _hintMouse = focused ? mousePosition : null;
+        _hintMouseAnchor = focused ? mousePosition : null;
         if (!focused) return;
         _hintButtons.Clear(); _hintAxes.Clear();
         // Restoring focus is not a device choice. Existing holds need a new edge.
@@ -47,8 +49,24 @@ internal sealed partial class GameInput
             case InputEventMouseButton { Pressed: true, DoubleClick: false, Device: >= 0 }:
                 valid = true; break;
             case InputEventMouseMotion { Device: >= 0 } mouse:
-                valid = _hintMouse is { } previous && mouse.Position != previous && mouse.Relative.Length() >= 4;
-                _hintMouse = mouse.Position; break;
+                if (_hintMouse is not { } previous || mouse.Relative == Vector2.Zero)
+                {
+                    _hintMouse = mouse.Position;
+                    _hintMouseAnchor = mouse.Position;
+                }
+                else if (mouse.Position != previous)
+                {
+                    _hintMouse = mouse.Position;
+                    var anchor = _hintMouseAnchor ?? previous;
+                    _hintMouseAnchor ??= previous;
+                    if (mouse.Relative.Length() >= MenuPointer.HoverThreshold ||
+                        (mouse.Position - anchor).Length() >= MenuPointer.HoverThreshold)
+                    {
+                        valid = true;
+                        _hintMouseAnchor = mouse.Position;
+                    }
+                }
+                break;
             case InputEventJoypadButton button:
                 var identity = (button.Device, button.ButtonIndex);
                 if (!button.Pressed) _hintButtons.Remove(identity);
@@ -72,7 +90,9 @@ internal sealed partial class GameInput
     {
         string layout = device is { } pad ? PadLayout(pad) : "position";
         if (_hintPad == device && _hintLayout == layout) return;
-        _hintPad = device; _hintLayout = layout; HintsChanged?.Invoke();
+        _hintPad = device; _hintLayout = layout;
+        if (device is not null) _hintMouseAnchor = _hintMouse;
+        HintsChanged?.Invoke();
     }
     private static string PadLayout(int device)
     {

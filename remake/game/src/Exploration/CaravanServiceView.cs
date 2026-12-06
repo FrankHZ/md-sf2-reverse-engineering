@@ -184,6 +184,7 @@ internal sealed partial class CaravanServiceView : Control
     internal void Handle(GameAction action)
     {
         _pointer.Cancel();
+        _pointer.ResetHover();
         if (_release || _wait is null)
         {
             return;

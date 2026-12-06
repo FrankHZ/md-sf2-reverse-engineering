@@ -64,7 +64,7 @@ internal sealed partial class FieldMenuView : Control
     internal void Suspend() { _requiresRelease = true; _pointer.Suspend(); _menu.Suspend(); }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); if (_requiresRelease || !Open) return;
+        _pointer.Cancel(); _pointer.ResetHover(); if (_requiresRelease || !Open) return;
         if (action == GameAction.Cancel) { _close(); return; }
         if (action is GameAction.Left or GameAction.Right) { _menu.Wheel(action == GameAction.Left ? -192 : 192); return; }
         if (action is GameAction.Up or GameAction.Down) _index = (_index + (action == GameAction.Up ? -1 : 1) + 4) % 4;

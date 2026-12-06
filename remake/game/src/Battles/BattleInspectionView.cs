@@ -117,7 +117,7 @@ internal sealed partial class BattleInspectionView : Control
     internal void Handle(GameAction action)
     {
         if (!Active) return;
-        StopEdge(); _pointer.Cancel(); _pointerFocus = false;
+        StopEdge(); _pointer.Cancel(); _pointer.ResetHover(); _pointerFocus = false;
         bool open = action is GameAction.Attack or GameAction.Confirm;
         if (_page == "Members")
         {

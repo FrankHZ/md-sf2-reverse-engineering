@@ -341,7 +341,7 @@ internal sealed partial class FieldActionView : Control
     internal void Suspend() { _requiresRelease = true; _pointer.Suspend(); _operations.Suspend(); _prepare.Suspend(); }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); if (_requiresRelease) return;
+        _pointer.Cancel(); _pointer.ResetHover(); if (_requiresRelease) return;
         if (action is GameAction.Cancel or GameAction.Equipment) { Back(); return; }
         if (action is GameAction.Left or GameAction.Right)
         {

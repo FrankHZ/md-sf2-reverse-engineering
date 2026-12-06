@@ -30,12 +30,6 @@ internal sealed partial class SettingsChoice : Button
     private void OnGuiInput(InputEvent input)
     {
         _release = null;
-        if (input is InputEventMouseMotion motion)
-        {
-            if (FocusMode != FocusModeEnum.None && motion.Relative.Length() >= 4 &&
-                motion.ButtonMask == 0 && new Rect2(Vector2.Zero, Size).HasPoint(motion.Position)) GrabFocus();
-            return;
-        }
         if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Left } button) return;
         var bounds = GetGlobalRect();
         if (Clip is not null) bounds = bounds.Intersection(Clip.GetGlobalRect());

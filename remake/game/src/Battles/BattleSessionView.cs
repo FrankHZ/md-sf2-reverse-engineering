@@ -170,6 +170,7 @@ public sealed partial class BattleSessionView : Control
     internal void InvalidateViewportPointers()
     {
         _boardPointer.Cancel();
+        _boardPointer.ResetHover();
         _menu?.SuspendPointer();
         _inspection?.SuspendPointer();
     }
@@ -305,6 +306,7 @@ public sealed partial class BattleSessionView : Control
     private bool HandleActionCore(GameAction action, bool direct = false)
     {
         _boardPointer.Cancel();
+        _boardPointer.ResetHover();
         _menu.SuspendPointer(keyboard: true);
         if (!(direct ? CanRouteBattleAction : CanRouteBattleInput)) return false;
         if (BlocksDialogueSkipInput) return false;

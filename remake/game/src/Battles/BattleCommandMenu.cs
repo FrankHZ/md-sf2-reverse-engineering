@@ -42,7 +42,7 @@ internal sealed partial class BattleCommandMenu : Control
     internal UI.IdentityIcons Icons => _layout.Icons;
     internal void SuspendPointer(bool keyboard = false)
     {
-        if (keyboard) _pointer.Cancel();
+        if (keyboard) { _pointer.Cancel(); _pointer.ResetHover(); }
         else { _pointer.Suspend(); _layout.StopFocusEmphasis(); }
         _layout.ClearCommandPointer();
     }

@@ -230,7 +230,7 @@ internal sealed partial class ChurchServiceView : Control
     }
     internal void Handle(GameAction action)
     {
-        _pointer.Cancel(); if (_requiresRelease || _wait is null) return;
+        _pointer.Cancel(); _pointer.ResetHover(); if (_requiresRelease || _wait is null) return;
         if (action == GameAction.Cancel)
         {
             Choose(_wait.Phase == ChurchPhase.Members ? new CancelPromotion(_wait.Token) :

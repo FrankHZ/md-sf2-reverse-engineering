@@ -126,11 +126,26 @@ func press_key(code: Key, wait_frames: int = 4) -> void:
     await frames(wait_frames)
 
 
-func click_preview_point(ui_point: Vector2) -> void:
+func preview_window_point(ui_point: Vector2) -> Vector2:
     var picture := demo.get_node("ProductionPicture") as Control
     var meta := preview_meta()
     var ui_size := dict_rect(meta.uiViewport).size
-    var at := root.get_stretch_transform() * picture.get_global_transform_with_canvas() * (ui_point * picture.size / ui_size)
+    return root.get_stretch_transform() * picture.get_global_transform_with_canvas() * (ui_point * picture.size / ui_size)
+
+
+func move_preview_point(ui_point: Vector2, ui_relative: Vector2 = Vector2.ZERO, wait_frames: int = 2) -> void:
+    var at := preview_window_point(ui_point)
+    var rel := at - preview_window_point(ui_point - ui_relative) if ui_relative != Vector2.ZERO else Vector2.ZERO
+    var motion := InputEventMouseMotion.new()
+    motion.position = at
+    motion.global_position = at
+    motion.relative = rel
+    Input.parse_input_event(motion)
+    await frames(wait_frames)
+
+
+func click_preview_point(ui_point: Vector2) -> void:
+    var at := preview_window_point(ui_point)
     var motion := InputEventMouseMotion.new()
     motion.position = at
     motion.global_position = at
@@ -676,6 +691,51 @@ func test_other_campaign_scenes() -> void:
         check(preview_meta().assetMode == "campaign" and bstate.get("failure") == null,
             "Battle mounts real Battle01 Turn 1 cleanly (failure=%s)" % str(bstate.get("failure")))
         capture_still("battle01-zh-1920x1080")
+        # #2786: verify Battle Main command menu slow 1-unit hover-to-select & no split hover highlight at 3560x2089.
+        await press_key(KEY_ENTER, 6)
+        await switch_canvas(CANVASES[2])
+        var bmain: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+        if check(bmain.get("menu", {}).get("page") == "Main", "Battle01 opens Main command menu for #2786 hover check"):
+            var initial_cmd := int(bmain.menu.command)
+            var target_cmd := 2 if initial_cmd != 2 else 3
+            var row_pt := dict_rect(bmain.menu.layout.commands[target_cmd].rect).get_center()
+            await move_preview_point(row_pt, Vector2.ZERO)
+            var after_warp: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+            check(int(after_warp.menu.command) == initial_cmd,
+                "Battle Main zero-relative warp keeps initial command")
+            for step in range(1, 7):
+                await move_preview_point(row_pt + Vector2(step, 0), Vector2(1, 0), 1)
+            await frames(2)
+            var after_glide: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+            var cmd_row: Dictionary = after_glide.menu.layout.commands[target_cmd]
+            check(int(after_glide.menu.command) == target_cmd and cmd_row.selected == true and cmd_row.surfaceColor == null,
+                "Battle Main slow 1-unit glide selects directly without split hover highlight (cmd=%s sel=%s color=%s)" % [
+                    str(after_glide.menu.command), str(cmd_row.selected), str(cmd_row.surfaceColor)])
+            var press_at := preview_window_point(row_pt + Vector2(6, 0))
+            var down_btn := InputEventMouseButton.new()
+            down_btn.button_index = MOUSE_BUTTON_LEFT; down_btn.pressed = true
+            down_btn.position = press_at; down_btn.global_position = press_at
+            Input.parse_input_event(down_btn); await frames(3)
+            var after_press: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+            check(after_press.menu.layout.commands[target_cmd].surfaceColor == "354c64",
+                "Battle Main retains 354c64 press fill on captured row")
+            await move_preview_point(Vector2(20, 20), Vector2(-10, -10), 2)
+            var up_btn := InputEventMouseButton.new()
+            up_btn.button_index = MOUSE_BUTTON_LEFT; up_btn.pressed = false
+            var off_at := preview_window_point(Vector2(20, 20))
+            up_btn.position = off_at; up_btn.global_position = off_at
+            Input.parse_input_event(up_btn); await frames(3)
+            await press_key(KEY_DOWN, 4)
+            var after_key: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+            var key_cmd := int(after_key.menu.command)
+            check(after_key.menu.page == "Main" and key_cmd != target_cmd,
+                "Battle Main drag-out cancels press and keyboard Down moves selection")
+            await move_preview_point(row_pt, Vector2.ZERO)
+            await move_preview_point(row_pt + Vector2(1, 0), Vector2(1, 0))
+            var after_jitter: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
+            check(int(after_jitter.menu.command) == key_cmd,
+                "Battle Main 1-unit jitter after keyboard move does not steal selection")
+        await switch_canvas(CANVASES[1])
 
     # Settings auto-opened from System Menu, then return via 15/16 System Menu (same path as ‹ / dropdown)
     demo.call("SelectSceneById", "settings")
@@ -687,14 +747,76 @@ func test_other_campaign_scenes() -> void:
         return sv != null and is_instance_valid(sv) and sv.is_visible_in_tree(), "Settings auto-opened", 480):
         var settings_meta := preview_meta()
         check(settings_meta.sceneId == "settings", "Settings scene reachable directly from dropdown")
+        # #2786: verify unified hover-to-select (slow 1px-step glide at 3560x2089, no split hover highlight,
+        # and keyboard navigation anti-jitter) on SettingsView and SystemMenuView.
+        await switch_canvas(CANVASES[2])
+        var g_settings := demo.get_node("ProductionViewport/GameRoot")
+        var sv := g_settings.find_child("SettingsView", true, false) as Control
+        var s_display := sv.find_child("Setting_display", true, false) as Button
+        var s_assist := sv.find_child("Setting_assist", true, false) as Button
+        var s_input := sv.find_child("Setting_input", true, false) as Button
+        check(s_display != null and s_assist != null and s_input != null, "Settings buttons present for #2786 hover check")
+        if s_display != null and s_assist != null and s_input != null:
+            check(s_assist.get_theme_stylebox("hover") == s_assist.get_theme_stylebox("normal") and
+                s_assist.get_theme_color("font_hover_color") == s_assist.get_theme_color("font_color"),
+                "Settings list button removes split hover-only highlight")
+            var assist_pt := s_assist.get_global_rect().get_center()
+            await move_preview_point(assist_pt, Vector2.ZERO)
+            check(s_display.theme_type_variation == "EntrySelectedButton" and s_assist.theme_type_variation == "",
+                "Settings zero-relative warp does not steal initial selection")
+            await move_preview_point(assist_pt + Vector2(1, 0), Vector2(1, 0))
+            check(s_display.theme_type_variation == "EntrySelectedButton" and s_assist.theme_type_variation == "",
+                "Settings 1-unit micro-jitter stays below activation threshold")
+            for step in range(2, 7):
+                await move_preview_point(assist_pt + Vector2(step, 0), Vector2(1, 0), 1)
+            await frames(2)
+            check(s_assist.theme_type_variation == "EntrySelectedButton" and s_display.theme_type_variation == "",
+                "Settings slow 1-unit glide switches gold selection directly at 3560x2089")
+            var input_pt := s_input.get_global_rect().get_center()
+            await move_preview_point(input_pt, Vector2(1, 0))
+            check(s_input.theme_type_variation == "EntrySelectedButton" and s_assist.theme_type_variation == "",
+                "Settings active hover tracks immediately onto next row")
+            await press_key(KEY_UP, 4)
+            check(s_assist.theme_type_variation == "EntrySelectedButton",
+                "Settings keyboard Up returns selection to Assist")
+            await move_preview_point(input_pt + Vector2(1, 0), Vector2(1, 0))
+            check(s_assist.theme_type_variation == "EntrySelectedButton" and s_input.theme_type_variation == "",
+                "Settings 1-unit jitter after keyboard move does not steal selection")
         demo.call("SelectSceneById", "system")
         if await wait_until(func():
             var g := demo.get_node_or_null("ProductionViewport/GameRoot")
             if g == null or not is_instance_valid(g): return false
-            var sv := g.find_child("SettingsView", true, false)
+            var sv2 := g.find_child("SettingsView", true, false)
             var sm := g.find_child("SystemMenuView", true, false)
-            return sv == null and sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
+            return sv2 == null and sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
             "Settings -> System Menu closes SettingsView and restores visible SystemMenuView", 240):
+            var g_sys := demo.get_node("ProductionViewport/GameRoot")
+            var sm := g_sys.find_child("SystemMenuView", true, false) as Control
+            var sys_settings := sm.find_child("SystemSettings", true, false) as Button
+            var sys_quit := sm.find_child("SystemQuit", true, false) as Button
+            if sys_settings != null and sys_quit != null:
+                check(sys_quit.get_theme_stylebox("hover") == sys_quit.get_theme_stylebox("normal") and
+                    sys_quit.get_theme_color("font_hover_color") == sys_quit.get_theme_color("font_color"),
+                    "SystemMenu list button removes split hover-only highlight")
+                var quit_pt := sys_quit.get_global_rect().get_center()
+                await move_preview_point(quit_pt, Vector2.ZERO)
+                check(sys_quit.theme_type_variation == "",
+                    "SystemMenu zero-relative warp does not steal initial selection")
+                await move_preview_point(quit_pt + Vector2(1, 0), Vector2(1, 0))
+                check(sys_quit.theme_type_variation == "",
+                    "SystemMenu 1-unit micro-jitter stays below activation threshold")
+                for step in range(2, 7):
+                    await move_preview_point(quit_pt + Vector2(step, 0), Vector2(1, 0), 1)
+                await frames(2)
+                check(sys_quit.theme_type_variation == "EntrySelectedButton",
+                    "SystemMenu slow 1-unit glide switches gold selection directly at 3560x2089")
+                await press_key(KEY_UP, 4)
+                check(sys_quit.theme_type_variation == "",
+                    "SystemMenu keyboard Up moves selection off Quit")
+                await move_preview_point(quit_pt + Vector2(2, 0), Vector2(1, 0))
+                check(sys_quit.theme_type_variation == "",
+                    "SystemMenu 1-unit jitter after keyboard move does not steal selection")
+            await switch_canvas(CANVASES[1])
             var final_meta := preview_meta()
             check(final_meta.sceneId == "system" and final_meta.sample == "Default",
                 "Settings -> System Menu synced sceneId/sample (%s / %s)" % [
@@ -759,6 +881,8 @@ func run_native_main_check() -> void:
         if menu_btn != null and menu_btn.is_visible_in_tree():
             check(menu_btn.get_global_rect().is_equal_approx(expected_btn),
                 "Native Main Menu %s matches large-text logical %s" % [str(menu_btn.get_global_rect()), str(expected_btn)])
+            check(menu_btn.get_theme_stylebox("hover") != menu_btn.get_theme_stylebox("normal"),
+                "Standalone SystemMenuEntry retains hover highlight")
         var s := state()
         var world_geom: Dictionary = s.worldGeometry
         check(int(world_geom.cellSize) == 96 and Vector2(world_geom.cachedViewport.width, world_geom.cachedViewport.height).is_equal_approx(vp.size),
