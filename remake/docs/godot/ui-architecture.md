@@ -90,8 +90,19 @@ mount](../../game/src/GameRoot.cs) · [Pause and recovery](../../game/src/Entry/
 ### Geometry and resources
 
 `StoryTheme` supplies the shared font, body default, explicit reading hint type, square
-action styles and one frame raster for panels, popups and tooltips. Presenters own their
-content insets. [Theme](../../game/src/UI/StoryTheme.cs) ·
+action styles, modal/gameplay shade and divider/header tokens, one frame raster for panels, popups
+and tooltips, and secondary card/slot surface styles (`SubCardStyle`, `SlotSurfaceStyle`) as the
+single skinning entry point. `UiPrimitives` provides composable Godot `Container` and surface
+helpers (`ModalWindowShell`, `SubCard`, `Divider`, `SectionHeader`, `ReadingScroll`, `Inset`,
+`Shade`, and standard choice/action button factories) consumed across centered host modals
+(`SystemMenuView`, `SettingsView`, `ControlsHelpView`, `SaveSlotView`, `WindowRecoveryView`) and
+structured panels (`PartyDetailsPanel`, `FieldServiceMenu`/`FieldChoicePanel`/`FieldPackPanel`,
+`ChurchServiceView`, `MemberPageView`). `DockPlacement` centralizes right/left side-column docking
+and subject/menu-reservation avoidance over `PresentationCanvas` bounds for `FieldServiceMenu`,
+`BattleMenuLayout`, `BattleInspectionPointer`, and `BattleInspectionOptions`. Presenters own their
+content insets and observation contracts. [Theme](../../game/src/UI/StoryTheme.cs) ·
+[UI primitives](../../game/src/UI/UiPrimitives.cs) ·
+[Dock placement](../../game/src/UI/DockPlacement.cs) ·
 [Design roles](ui-design-language.md#surfaces-and-hierarchy)
 
 `WindowSupportHost` owns window fit and recovery and triggers `PresentationCanvas.SyncAll` when

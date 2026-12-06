@@ -19,34 +19,33 @@ internal sealed partial class NameEntryView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true, hoverHighlight: true);
         var panel = new PanelContainer { Name = "NameWindow", Position = EntryLayout.Window.Position, Size = EntryLayout.Window.Size }; AddChild(panel);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 24); panel.AddChild(layout);
-        var reading = new ScrollContainer { Name = "NameReading", SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var reading = UiPrimitives.ReadingScroll("NameReading");
         layout.AddChild(reading);
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ExpandFill }; column.AddThemeConstantOverride("separation", 20); reading.AddChild(column);
-        var title = new Label { Text = MemberName is null ? GameText.Get("name.title") : GameText.Get("name.member-title", MemberName),
-            AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
+        var title = UiPrimitives.WrappingLabel("NameTitle", alignment: HorizontalAlignment.Center);
+        title.Text = MemberName is null ? GameText.Get("name.title") : GameText.Get("name.member-title", MemberName);
         column.AddChild(title);
         _edit = new LineEdit { Name = "NameInput", Text = Draft, CustomMinimumSize = new(500, 64),
             Alignment = HorizontalAlignment.Center, ContextMenuEnabled = false, KeepEditingOnTextSubmit = true };
         column.AddChild(_edit);
         _edit.TextChanged += _ => Validate();
         _edit.TextSubmitted += _ => Finish();
-        _error = new Label { Name = "NameError", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 68), HorizontalAlignment = HorizontalAlignment.Center }; column.AddChild(_error);
+        _error = UiPrimitives.WrappingLabel("NameError", alignment: HorizontalAlignment.Center);
+        _error.CustomMinimumSize = new(0, 68); column.AddChild(_error);
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         actions.AddThemeConstantOverride("separation", 12); layout.AddChild(actions);
         if (Back is not null) AddAction("Back", "entry.back", () => Back.Invoke(_edit.Text));
         _use = AddAction("UseName", "name.use", Finish);
-        var hint = new Label { Name = "NameHint", Text = GameText.Get(Back is null ? "name.confirm-hint" : "name.hint"),
-            AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
-        hint.ThemeTypeVariation = StoryTheme.HintRole; layout.AddChild(hint);
+        var hint = UiPrimitives.WrappingLabel("NameHint", hint: true, alignment: HorizontalAlignment.Center);
+        hint.Text = GameText.Get(Back is null ? "name.confirm-hint" : "name.hint");
+        layout.AddChild(hint);
         Validate(); FocusEditor(); _edit.SelectAll();
         GetWindow().FocusEntered += FocusEditor;
 
         Button AddAction(string name, string key, Action action)
         {
-            var button = new Button { Name = name, Text = GameText.Get(key), CustomMinimumSize = new(0, 64),
-                AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None };
+            var button = UiPrimitives.ActionButton(name, GameText.Get(key), minHeight: 64f, expandHorizontal: true);
             button.Pressed += action; actions.AddChild(button);
             return button;
         }

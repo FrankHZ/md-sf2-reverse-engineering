@@ -65,12 +65,7 @@ internal sealed partial class PartyDetailsPanel : Panel
         else _magic.AddChild(_spells);
         _items.AddChild(_inventory);
         if (PortraitSlot is { } portrait) BuildMemberSheet(portrait);
-        else
-        {
-            foreach (var control in new Control[] { _name, _class, _hp, _mp, _unknownHp, _unknownMp,
-                _magicTitle, _itemsTitle, _magic, _items, _description }) AddChild(control);
-            foreach (var (title, value) in _stats) { AddChild(title); AddChild(value); }
-        }
+        else BuildInspectionSheet();
     }
 
     internal void Present(PartyMemberDetails? member, string name, GameSession session)
@@ -210,32 +205,8 @@ internal sealed partial class PartyDetailsPanel : Panel
 
     private void RefreshDetailPresentation()
     {
-        if (!MemberLayout) ArrangeInspection();
         _magicTitle.Modulate = FocusPane == 1 ? StoryTheme.Selected : Colors.White;
         _itemsTitle.Modulate = FocusPane == 2 ? StoryTheme.Selected : Colors.White;
-    }
-
-    private void ArrangeInspection()
-    {
-        float half = (Size.X - 72) / 2;
-        _name.Position = new(24, 16); _name.Size = new(Size.X - 48, 76);
-        float classY = Math.Max(94, _name.GetRect().End.Y + 2);
-        _class.Position = new(24, classY); _class.Size = new(Size.X - 48, 36);
-        float headerExtra = Math.Max(0, _class.GetRect().End.Y - 130);
-        Vector2 belowHeader = new(0, headerExtra);
-        Vector2[] positions = [new(24, 146), new(48 + half, 146), new(48 + half, 218),
-            new(48 + half, 290), new(24, 362), new(48 + half, 362)];
-        for (int i = 0; i < _stats.Count; i++)
-        {
-            _stats[i].Title.Position = positions[i] + belowHeader; _stats[i].Title.Size = new(152, 48);
-            _stats[i].Value.Position = positions[i] + belowHeader + new Vector2(156, 0); _stats[i].Value.Size = new(half - 156, 48);
-        }
-        foreach (var (control, y) in new[] { ((Control)_hp, 218), (_mp, 290), (_unknownHp, 218), (_unknownMp, 290) })
-        { control.Position = new(24, y + headerExtra); control.Size = new(half, 48); }
-        _magicTitle.Position = new(24, 442 + headerExtra); _magicTitle.Size = new(half, 44);
-        _itemsTitle.Position = new(48 + half, 442 + headerExtra); _itemsTitle.Size = new(half, 44);
-        _magic.Position = new(24, 498 + headerExtra); _magic.Size = new(half, Size.Y - 522 - headerExtra);
-        _items.Position = new(48 + half, 498 + headerExtra); _items.Size = new(half, Size.Y - 522 - headerExtra);
     }
 
     internal void ResetReading(bool keepItemSlot = false)
@@ -270,6 +241,5 @@ internal sealed partial class PartyDetailsPanel : Panel
             icon = row.Icon.Observe() }) };
     private static string Number(object? value) => value?.ToString() ?? GameText.Get("party.value-unavailable");
     private static Label Text(string name) => new() { Name = name, MouseFilter = MouseFilterEnum.Ignore };
-    private static ScrollContainer Scroll(string name) => new() { Name = name, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-        VerticalScrollMode = ScrollContainer.ScrollMode.Auto, FocusMode = FocusModeEnum.None };
+    private static ScrollContainer Scroll(string name) => UiPrimitives.ReadingScroll(name);
 }

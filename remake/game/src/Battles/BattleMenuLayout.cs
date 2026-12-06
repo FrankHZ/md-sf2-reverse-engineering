@@ -13,9 +13,7 @@ internal sealed partial class BattleMenuLayout : Control
     internal readonly BattleTerrainPanel Terrain = new() { Name = "TerrainPanel" };
     internal readonly Label Context = Text("Context");
     internal readonly Label Heading = Text("Heading");
-    internal readonly Label Help = new() { Name = "Help", ThemeTypeVariation = UI.StoryTheme.HintRole,
-        AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        MouseFilter = MouseFilterEnum.Ignore };
+    internal readonly Label Help = UI.UiPrimitives.WrappingLabel("Help", hint: true, expandHorizontal: true);
     private readonly HBoxContainer _navigation = new() { Name = "Navigation", MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _previous = Text("PreviousTarget"), _next = Text("NextTarget");
     private readonly Label _confirm = Text("Confirm");
@@ -32,7 +30,7 @@ internal sealed partial class BattleMenuLayout : Control
     private readonly PanelContainer _detail = Frame("DescriptionPanel");
     private readonly PanelContainer _list = Frame("ChoicePanel");
     private readonly PanelContainer _commandFrame = Frame("CommandPanel");
-    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
+    private readonly ScrollContainer _scroll = UI.UiPrimitives.ReadingScroll("ChoiceScroll");
     private readonly VBoxContainer _rows = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly List<Label> _rowLabels = [];
     private readonly List<Label> _rowMarkers = [];
@@ -81,7 +79,6 @@ internal sealed partial class BattleMenuLayout : Control
         _commandFrame.ItemRectChanged += () => InvalidatePointer();
         AddChild(_commandFrame); _commandFrame.AddChild(_commandList);
         AddChild(_list); _list.AddChild(_scroll); _scroll.AddChild(_rows);
-        _scroll.GetVScrollBar().FocusMode = FocusModeEnum.None;
         _rows.AddThemeConstantOverride("separation", 8);
         AddChild(_detail);
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -149,28 +146,16 @@ internal sealed partial class BattleMenuLayout : Control
         var protection = _subject.HasArea() ? _subject.Grow(16) : default;
         var reservation = UI.PresentationCanvas.MenuReservation(ui);
         float protectedHeight = _targeting || _list.Visible || _commandFrame.Visible ? detailOffset : stackHeight;
-        bool Clear(Rect2 rect) => !rect.Intersects(reservation) && (!protection.HasArea() || !rect.Intersects(protection));
+        bool Clear(Rect2 rect) => UI.DockPlacement.Clears(rect, reservation, protection);
 
-        Vector2 Dock(Rect2 bounds, bool left) => new(left ? bounds.Position.X + margin : bounds.End.X - margin - stackWidth,
-            bounds.Position.Y + topInset);
         bool Fits(Vector2 origin) =>
             Clear(new(origin, new(stackWidth, protectedHeight))) &&
             Clear(new(origin + new Vector2(0, detailOffset), new(width, columnHeight - detailOffset)));
 
-        var dock = Dock(area, false);
-        bool alternate = !Fits(dock);
-        if (alternate)
-        {
-            dock = Dock(area, true);
-            if (area != ui && !Fits(dock))
-            {
-                var rightEdge = Dock(ui, false);
-                var leftEdge = Dock(ui, true);
-                if (Fits(rightEdge)) { area = ui; dock = rightEdge; alternate = false; }
-                else { area = ui; dock = leftEdge; }
-            }
-        }
-        float x = dock.X, top = dock.Y;
+        var placement = UI.DockPlacement.ResolveSideColumn(ui, area, stackWidth, margin, topInset, Fits);
+        area = placement.Bounds;
+        bool alternate = placement.OnLeft;
+        float x = placement.Position.X, top = placement.Position.Y;
         float controlsTop = top + controlsOffset, detailTop = top + detailOffset;
         if (card.Visible)
         {
@@ -330,12 +315,7 @@ internal sealed partial class BattleMenuLayout : Control
     // content replacement (ConfigureAssets) or actual managed disposal, not temporary tree exit.
     protected override void Dispose(bool disposing) { if (disposing) Icons.Dispose(); base.Dispose(disposing); }
 
-    private static Label Text(string name)
-    {
-        var label = new Label { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        return label;
-    }
+    private static Label Text(string name) => UI.UiPrimitives.WrappingLabel(name, expandHorizontal: true);
 
     private static PanelContainer Frame(string name)
     {

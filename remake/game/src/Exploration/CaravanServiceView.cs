@@ -34,9 +34,7 @@ internal sealed partial class CaravanServiceView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Theme = StoryTheme.Create();
         MouseFilter = MouseFilterEnum.Stop;
-        var shade = new ColorRect { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
-        shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(shade);
+        AddChild(UiPrimitives.Shade(StoryTheme.ShadeGameplay));
         AddChild(_page);
         AddChild(_pack);
         _page.InvalidatePointer = _pack.InvalidatePointer = _interaction.Cancel;

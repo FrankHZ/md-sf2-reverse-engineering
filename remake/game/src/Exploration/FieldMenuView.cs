@@ -12,7 +12,7 @@ internal sealed partial class FieldMenuView : Control
 {
     private readonly FieldServiceMenu _menu = new("field-menu", ("Member", "field-menu.member"),
         ("Magic", "field-menu.magic"), ("Item", "field-menu.item"), ("Search", "field-menu.search")) { UseMenuArea = true };
-    private readonly ColorRect _shade = new() { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
+    private readonly ColorRect _shade = UiPrimitives.Shade(StoryTheme.ShadeGameplay);
     internal required Control Entry { get; init; }
     internal required Label EntryBinding { get; init; }
     internal required Label EntryTitle { get; init; }
@@ -32,7 +32,7 @@ internal sealed partial class FieldMenuView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
-        _shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_shade); AddChild(_menu);
+        AddChild(_shade); AddChild(_menu);
         Resized += _interaction.Cancel;
         Entry.ItemRectChanged += _interaction.Cancel;
         _menu.InvalidatePointer = _interaction.Cancel; HideMenu(); Entry.Hide();

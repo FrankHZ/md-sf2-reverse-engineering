@@ -24,6 +24,12 @@ internal static class StoryTheme
         ActionDisabled = "142235";
     internal static readonly Color Selected = new("ffe19a");
     internal static readonly Color Unavailable = new("8e9bab");
+    internal static readonly Color ShadeModal = new("051225b8");
+    internal static readonly Color ShadeOpaque = new("051225");
+    internal static readonly Color ShadeGameplay = new(0, 0, 0, 0.35f);
+    internal static readonly Color ShadeSheet = new(0, 0, 0, 0.7f);
+    internal static readonly Color DividerColor = new("2d4766");
+    internal static readonly Color SectionHeaderColor = new("b9cce2");
     internal static Theme CreateEntry(bool journey = false, bool groupedRows = false, int verticalPadding = 10, bool? hoverHighlight = null)
     {
         var theme = Create();
@@ -114,6 +120,14 @@ internal static class StoryTheme
         ContentMarginLeft = horizontal, ContentMarginRight = horizontal,
         ContentMarginTop = vertical, ContentMarginBottom = vertical,
     };
+
+    // Single skinning entry points for secondary card and slot tiers (#2789 / #2790).
+    internal static StyleBoxFlat SubCardStyle(float horizontal = 14, float vertical = 12) =>
+        Box("0a2045cc", "3b5b82", horizontal, vertical, borderWidth: 1);
+
+    internal static StyleBoxFlat SlotSurfaceStyle(bool selected = false, float horizontal = 12, float vertical = 8) =>
+        Box(selected ? "19395a" : "0c2344", selected ? "d9b76f" : "2e4b6d",
+            horizontal, vertical, borderWidth: selected ? 2 : 1);
 
     private static Texture2D CreateFrameTexture()
     {

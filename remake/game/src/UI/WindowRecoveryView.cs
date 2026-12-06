@@ -14,7 +14,7 @@ internal sealed partial class WindowRecoveryView : Control
     private readonly MenuInteraction _interaction = new();
     private readonly List<Button> _buttons = [];
     private readonly object _boundary = new();
-    private Panel _panel = null!;
+    private ModalWindowShell _shell;
     private ScrollContainer _scroll = null!;
     private Label _message = null!, _hint = null!, _title = null!;
     private int _selected;
@@ -22,24 +22,26 @@ internal sealed partial class WindowRecoveryView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true);
-        var shade = new ColorRect { Color = new("051225"), MouseFilter = MouseFilterEnum.Stop };
-        shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade);
-        _panel = new Panel { Name = "WindowRecoveryPanel" }; AddChild(_panel);
-        _title = new Label { Text = GameText.Get("host.window-title"), HorizontalAlignment = HorizontalAlignment.Center }; _panel.AddChild(_title);
-        _scroll = new ScrollContainer { Name = "RecoveryReading", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _panel.AddChild(_scroll);
-        _message = new Label { Name = "RecoveryMessage", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _shell = UiPrimitives.CreateModalShell(this, "WindowRecoveryPanel", StoryTheme.ShadeOpaque,
+            shadeFilter: MouseFilterEnum.Stop, marginX: 10, marginY: 8, separation: 12);
+        _title = UiPrimitives.WrappingLabel("RecoveryTitle", alignment: HorizontalAlignment.Center);
+        _title.Text = GameText.Get("host.window-title");
+        _shell.Body.AddChild(_title);
+        _scroll = UiPrimitives.ReadingScroll("RecoveryReading");
+        _shell.Body.AddChild(_scroll);
+        _message = UiPrimitives.WrappingLabel("RecoveryMessage", expandHorizontal: true);
         _scroll.AddChild(_message);
+        var actions = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        actions.AddThemeConstantOverride("separation", 12);
+        _shell.Body.AddChild(actions);
         foreach (string title in new[] { "host.window-restore", "host.window-fullscreen", "entry.quit-menu" })
         {
-            var button = new Button { Name = "Recovery" + _buttons.Count, Text = GameText.Get(title),
-                FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Ignore,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart };
-            StoryTheme.EntryChoice(button); _buttons.Add(button); _panel.AddChild(button);
+            var button = UiPrimitives.ChoiceButton("Recovery" + _buttons.Count, GameText.Get(title),
+                minHeight: 64f, ignoreMouse: true);
+            _buttons.Add(button); actions.AddChild(button);
         }
-        _hint = new Label { Name = "RecoveryHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = StoryTheme.HintRole; _panel.AddChild(_hint);
+        _hint = UiPrimitives.WrappingLabel("RecoveryHint", hint: true);
+        _shell.Body.AddChild(_hint);
         Theme.SetFontSize("font_size", "TooltipLabel", StoryTheme.BodySize);
         RefreshInputHints(); Resized += Arrange; Arrange();
     }
@@ -51,18 +53,7 @@ internal sealed partial class WindowRecoveryView : Control
     private void Arrange()
     {
         _interaction.Suspend();
-        Vector2 bounds = new(Math.Min(960, Math.Max(1, Size.X - 64)), Math.Min(640, Math.Max(1, Size.Y - 64)));
-        _panel.Size = bounds; _panel.Position = (Size - bounds) / 2;
-        float width = Math.Max(1, bounds.X - 48), hintY = bounds.Y - 108;
-        _title.Position = new(24, 20); _title.Size = new(width, 48);
-        _hint.Position = new(24, hintY); _hint.Size = new(width, 88);
-        float actionsY = hintY - 228;
-        for (int i = 0; i < _buttons.Count; i++)
-        { _buttons[i].Position = new(24, actionsY + i * 76); _buttons[i].Size = new(width, 64); }
-        _scroll.Position = new(24, 80); _scroll.Size = new(width, Math.Max(1, actionsY - 92));
-        float readingWidth = Math.Max(1, width - 20);
-        _message.CustomMinimumSize = new(readingWidth, 0); _message.CustomMaximumSize = new(readingWidth, -1);
-        _message.Size = new(readingWidth, 0);
+        _shell.FitCentered(Size, maxWidth: 960f, maxHeight: 640f);
     }
 
     internal void Present(Vector2I client, bool windowAvailable, bool fullscreenAvailable, string? reason)
@@ -125,7 +116,7 @@ internal sealed partial class WindowRecoveryView : Control
             wheelStep: 96);
     }
     internal object Observe() => new { selected = _selected, message = _message.Text,
-        panel = Battles.BattleMapViewport.Rectangle(_panel.GetGlobalRect()), scroll = _scroll.ScrollVertical,
+        panel = Battles.BattleMapViewport.Rectangle(_shell.Panel.GetGlobalRect()), scroll = _scroll.ScrollVertical,
         scrollMaximum = Math.Max(0, _scroll.GetVScrollBar().MaxValue - _scroll.GetVScrollBar().Page),
         reading = Battles.BattleMapViewport.Rectangle(_scroll.GetGlobalRect()),
         hint = Battles.BattleMapViewport.Rectangle(_hint.GetGlobalRect()),

@@ -45,16 +45,76 @@ internal sealed partial class PartyDetailsPanel
             ReadingControl(2).FindValidFocusNeighbor(step < 0 ? Side.Top : Side.Bottom)?.GrabFocus();
     }
 
+    private void BuildInspectionSheet()
+    {
+        var root = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        root.AddThemeConstantOverride("separation", 12);
+        var inset = UiPrimitives.Inset(root, left: 24, top: 16, right: 24, bottom: 24);
+        inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(inset);
+
+        var header = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        header.AddThemeConstantOverride("separation", 4);
+        root.AddChild(header);
+        header.AddChild(_name);
+        header.AddChild(_class);
+
+        var columns = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        columns.AddThemeConstantOverride("separation", 24);
+        root.AddChild(columns);
+        var left = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        left.AddThemeConstantOverride("separation", 12);
+        right.AddThemeConstantOverride("separation", 12);
+        columns.AddChild(left);
+        columns.AddChild(right);
+
+        left.AddChild(InspectionStatRow(_stats[0]));
+        left.AddChild(InspectionVitalSlot(_hp, _unknownHp));
+        left.AddChild(InspectionVitalSlot(_mp, _unknownMp));
+        left.AddChild(InspectionStatRow(_stats[4]));
+        right.AddChild(InspectionStatRow(_stats[1]));
+        right.AddChild(InspectionStatRow(_stats[2]));
+        right.AddChild(InspectionStatRow(_stats[3]));
+        right.AddChild(InspectionStatRow(_stats[5]));
+
+        var lists = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        lists.AddThemeConstantOverride("separation", 24);
+        root.AddChild(lists);
+        var spells = ReadingColumn(lists, _magicTitle, _magic, 0.5f);
+        spells.AddChild(_description);
+        ReadingColumn(lists, _itemsTitle, _items, 0.5f);
+    }
+
+    private static HBoxContainer InspectionStatRow((Label Title, Label Value) stat)
+    {
+        var row = new HBoxContainer { CustomMinimumSize = new(0, 48), MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 8);
+        stat.Title.CustomMinimumSize = new(152, 48);
+        stat.Title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        stat.Value.CustomMinimumSize = new(0, 48);
+        row.AddChild(stat.Title);
+        row.AddChild(stat.Value);
+        return row;
+    }
+
+    private static VBoxContainer InspectionVitalSlot(Control gauge, Control fallback)
+    {
+        var slot = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        slot.AddThemeConstantOverride("separation", 0);
+        gauge.CustomMinimumSize = new(0, 48);
+        fallback.CustomMinimumSize = new(0, 48);
+        slot.AddChild(gauge);
+        slot.AddChild(fallback);
+        return slot;
+    }
+
     private void BuildMemberSheet(CenterContainer portrait)
     {
-        var inset = new MarginContainer();
-        foreach (var edge in new[] { "left", "top", "right", "bottom" })
-            inset.AddThemeConstantOverride("margin_" + edge, 24);
+        var columns = new HBoxContainer();
+        var inset = UiPrimitives.Inset(columns, 24);
         AddChild(inset);
         inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-
-        var columns = new HBoxContainer();
-        inset.AddChild(columns);
         var attributes = new VBoxContainer { CustomMinimumSize = new(280, 0) };
         attributes.AddThemeConstantOverride("separation", 52);
         columns.AddChild(attributes);

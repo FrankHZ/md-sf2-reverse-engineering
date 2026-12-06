@@ -30,7 +30,7 @@ internal sealed partial class BattleInspectionOptions : PanelContainer
         _list.Present(_icons.Select(i => i.Caption).ToArray()); _list.CustomMinimumSize = new(528, _list.RequestedHeight);
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         Size = new(556, 0);
-        Position = new(area.End.X - StoryTheme.GameplayInset - Size.X, area.Position.Y + 160);
+        Position = DockPlacement.DockRight(area, Size.X, topOffset: 160f);
     }
     internal int Hit(Vector2 p) => _list.Hit(p).Index;
     internal Rect2 HitRect(int index) => _list.Hit(_icons[index].GetGlobalRect().GetCenter()).Rect;

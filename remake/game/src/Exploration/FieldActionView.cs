@@ -14,7 +14,7 @@ internal sealed partial class FieldActionView : Control
 {
     private readonly FieldChoicePanel _page = new();
     private readonly FieldPackPanel _pack = new();
-    private readonly ColorRect _shade = new() { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
+    private readonly ColorRect _shade = UiPrimitives.Shade(StoryTheme.ShadeGameplay);
     private IdentityIcons _iconOwner = null!;
     private readonly FieldServiceMenu _operations = new("item-menu", ("Use", "prepare.use"),
         ("Give", "prepare.give"), ("Equip", "prepare.equip"), ("Drop", "prepare.drop")) { Name = "ItemOperations", UseMenuArea = true };
@@ -51,7 +51,7 @@ internal sealed partial class FieldActionView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Stop;
-        _shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_shade); AddChild(_page); AddChild(_pack);
+        AddChild(_shade); AddChild(_page); AddChild(_pack);
         AddChild(_operations); AddChild(_prepare);
         _pack.InvalidatePointer = _page.InvalidatePointer = _operations.InvalidatePointer = _prepare.InvalidatePointer = _interaction.Cancel;
         Hide();
