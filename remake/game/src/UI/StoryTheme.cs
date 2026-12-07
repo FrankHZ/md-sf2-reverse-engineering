@@ -133,8 +133,8 @@ internal static class StoryTheme
         Texture = FrameTexture(),
         TextureMarginLeft = StoryFrameArt.Margin, TextureMarginRight = StoryFrameArt.Margin,
         TextureMarginTop = StoryFrameArt.Margin, TextureMarginBottom = StoryFrameArt.Margin,
-        AxisStretchHorizontal = StyleBoxTexture.AxisStretchMode.Stretch,
-        AxisStretchVertical = StyleBoxTexture.AxisStretchMode.Stretch,
+        AxisStretchHorizontal = StyleBoxTexture.AxisStretchMode.Tile,
+        AxisStretchVertical = StyleBoxTexture.AxisStretchMode.Tile,
         ContentMarginLeft = horizontal, ContentMarginRight = horizontal,
         ContentMarginTop = vertical, ContentMarginBottom = vertical,
     };
