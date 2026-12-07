@@ -14,11 +14,14 @@ internal sealed class Sf2HealingRule : IHealingRule
 
     // VICR and imported enemies apply their source-class scaling to the raw operand.
     // Authored priest inputs already supply adjusted power.
-    internal static int? RecoveryLimit(BattleActorState caster, HealingSpellDefinition spell)
+    internal static int? RecoveryLimit(BattleActorState caster, HealingSpellDefinition spell) =>
+        RecoveryLimit(caster.Deployment, spell);
+
+    internal static int? RecoveryLimit(BattleDeploymentDefinition? caster, HealingSpellDefinition spell)
     {
         if (spell.Targets == HealingTargets.AuraAllAllies ||
             spell.Spell is { Value: "heal", Level: 4 } && spell.Power == 255) return null;
-        return caster.Definition.ClassRule is BattleClassRule.Vicar or BattleClassRule.MasterMonk || caster.Deployment.SourceEnemy.HasValue
+        return caster is not null && (caster.Definition.ClassRule is BattleClassRule.Vicar or BattleClassRule.MasterMonk || caster.SourceEnemy.HasValue)
             ? caster.Definition.CastPower(spell.Power) : spell.Power;
     }
 

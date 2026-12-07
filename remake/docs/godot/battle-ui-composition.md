@@ -640,7 +640,8 @@ elapsed delivery. [Close-up resize finding](display-composition-contract.md#find
   four multi-level spells fit simultaneously with zero scrolling; numbered inventory slots show
   warm-amber equipped and coral damaged tags beside the item name while preserving full
   projection text. Hovering any learned spell or non-empty item (or focusing it via
-  keyboard/gamepad) reveals its description (`SpellDescriptions.ReadGroup` for
+  keyboard/gamepad on the shared Member page; Direct Full uses hover tooltips while keyboard
+  Up/Down scrolls the active pane) reveals its description (`SpellDescriptions.ReadGroup` for
   MP/effect/target/range per learned tier; `ItemDescriptions.Read` for holder-specific item
   effects) in a floating overlay tooltip on the opposite column—transparent at rest with zero
   layout reflow. The footer pairs the active reading-pane hint with styled caller action chips

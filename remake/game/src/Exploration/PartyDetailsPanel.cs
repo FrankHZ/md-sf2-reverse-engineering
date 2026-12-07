@@ -123,6 +123,7 @@ internal sealed partial class PartyDetailsPanel : Panel
         Resized += PositionDescriptionTooltip;
         _magic.Resized += PositionDescriptionTooltip;
         _items.Resized += PositionDescriptionTooltip;
+        _description.Body.MinimumSizeChanged += PositionDescriptionTooltip;
     }
 
     protected override void Dispose(bool disposing)
@@ -332,7 +333,7 @@ internal sealed partial class PartyDetailsPanel : Panel
         }).ToArray() ?? [(GameText.Get("party.inventory-unavailable"), "", Colors.White, GameText.Get("party.inventory-unavailable"))];
         _itemObserveTexts = rows.Select(r => r.Observe).ToArray();
         string?[] identities = inventory?.Select(slot => slot.ItemId is { } id ? IdentityIcons.Item(id) : null).ToArray() ?? [];
-        _itemEmpty = inventory?.Select(slot => slot.Empty == true).ToArray() ?? rows.Select(_ => true).ToArray();
+        _itemEmpty = inventory?.Select(slot => slot.Empty != false || slot.ItemId is null).ToArray() ?? rows.Select(_ => true).ToArray();
         if (_hoveredSlot >= _itemEmpty.Length || (_hoveredSlot >= 0 && _itemEmpty[_hoveredSlot]))
             _hoveredSlot = -1;
 
@@ -495,22 +496,30 @@ internal sealed partial class PartyDetailsPanel : Panel
         if (_descriptionCard is null || Size.X <= 0 || Size.Y <= 0) return;
         float sideInset = MemberLayout ? 28f : 24f;
         float bottomY = Size.Y - 22f;
+        float maxHeight = Math.Max(168f, Size.Y - 44f);
+        float measured = _description.Body.Visible ? _description.Body.GetMinimumSize().Y + 32f : 0f;
         float x, width, height;
         if (_descriptionForSpell)
         {
             x = _items.Size.X > 0 ? (_items.GlobalPosition.X - GlobalPosition.X) : sideInset + (Size.X - sideInset * 2f) * 0.5f;
             width = _items.Size.X > 0 ? _items.Size.X : (Size.X - sideInset * 2f) * 0.5f;
-            height = Mathf.Clamp(_description.Body.GetMinimumSize().Y + 40f, 148f, 240f);
+            height = Mathf.Clamp(Mathf.Max(148f, measured), 148f, maxHeight);
         }
         else
         {
             x = _magic.Size.X > 0 ? (_magic.GlobalPosition.X - GlobalPosition.X) : sideInset;
             width = _magic.Size.X > 0 ? _magic.Size.X : (Size.X - sideInset * 2f) * 0.5f;
-            height = 148f;
+            // Keep baseline 168px invariant across 1-3 line items and empty slots, while expanding for longer descriptions.
+            height = Mathf.Clamp(Mathf.Max(168f, measured), 168f, maxHeight);
         }
-        _descriptionCard.Position = new(x, Math.Max(sideInset, bottomY - height));
-        _descriptionCard.Size = new(Math.Max(220f, width), height);
+        var targetPos = new Vector2(x, Math.Max(22f, bottomY - height));
+        var targetSize = new Vector2(Math.Max(220f, width), height);
+        if (!_descriptionCard.Position.IsEqualApprox(targetPos)) _descriptionCard.Position = targetPos;
+        if (!_descriptionCard.Size.IsEqualApprox(targetSize)) _descriptionCard.Size = targetSize;
     }
+
+    internal bool WheelDescription(Vector2 position, int step) =>
+        _description.Body.Visible && _description.Wheel(position, step);
 
     private void RefreshDetailPresentation()
     {

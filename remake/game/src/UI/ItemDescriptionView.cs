@@ -13,7 +13,7 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
         Name = "ReadingArea", MouseFilter = MouseFilterEnum.Ignore, FocusMode = FocusModeEnum.None,
         HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill,
     };
-    private readonly VBoxContainer _body = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly VBoxContainer _body = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
     internal readonly Label Body = new()
     {
         Name = "Body", AutowrapMode = TextServer.AutowrapMode.WordSmart,

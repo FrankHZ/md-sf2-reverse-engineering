@@ -49,12 +49,8 @@ public sealed record SpellDescriptionFacts(SpellRef Spell, byte? MpCost, SpellEf
             int? limit = null;
             if (!healing.CuresPoison)
             {
-                if (healing.Targets == HealingTargets.AuraAllAllies ||
-                    (spell is { Value: "heal", Level: 4 } && healing.Power == 255))
-                    effect = SpellEffect.FullHp;
-                else
-                    limit = caster is not null && (caster.Definition.ClassRule is BattleClassRule.Vicar or BattleClassRule.MasterMonk || caster.SourceEnemy.HasValue)
-                        ? caster.Definition.CastPower(healing.Power) : healing.Power;
+                limit = Sf2HealingRule.RecoveryLimit(caster, healing);
+                if (limit is null) effect = SpellEffect.FullHp;
             }
             bool all = healing.Targets == HealingTargets.AuraAllAllies;
             return new(spell, healing.MpCost, effect, all ? SpellTarget.AllAllies : SpellTarget.Ally,

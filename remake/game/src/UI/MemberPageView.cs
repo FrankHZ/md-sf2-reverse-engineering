@@ -172,7 +172,7 @@ internal sealed partial class MemberPageView : Control
     private void BuildPortraitFrame()
     {
         // Zero extra padding beyond the 10px 9-slice gold border, matching original SF2.
-        _portraitFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(StoryFrameArt.Margin, StoryFrameArt.Margin));
+        _portraitFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(StoryFrameArt.BorderThickness, StoryFrameArt.BorderThickness));
         var center = new CenterContainer { CustomMinimumSize = new(192, 256), MouseFilter = MouseFilterEnum.Ignore };
         center.AddChild(_portrait);
         center.AddChild(_portraitNote);
@@ -268,7 +268,8 @@ internal sealed partial class MemberPageView : Control
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         label.SizeFlagsVertical = SizeFlags.ExpandFill;
         if (primary) label.AddThemeColorOverride("font_color", StoryTheme.Selected);
-        var stack = MemberPageButton.Stack(label);
+        // Place padding inside the button stack so the entire visible chip is hoverable and clickable.
+        var stack = MemberPageButton.Stack(UiPrimitives.Inset(label, horizontal: 14, vertical: 6));
         var button = ButtonFor(null, activate);
         button.MouseEntered += () => chip.AddThemeStyleboxOverride("panel", hover);
         button.MouseExited += () => chip.AddThemeStyleboxOverride("panel", normal);
@@ -283,7 +284,7 @@ internal sealed partial class MemberPageView : Control
         BgColor = new(fill),
         BorderColor = new(border),
         BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-        ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 6, ContentMarginBottom = 6,
+        ContentMarginLeft = 0, ContentMarginRight = 0, ContentMarginTop = 0, ContentMarginBottom = 0,
     };
 
     private MemberPageButton ButtonFor(ScrollContainer? clip, Action activate) =>
@@ -507,6 +508,9 @@ internal sealed partial class MemberPageView : Control
     internal bool RoutePointer(InputEvent input)
     {
         if (_requiresRelease || !GetWindow().HasFocus() || !CanProcess()) { SuspendPointer(); return true; }
+        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel &&
+            Details.WheelDescription(wheel.Position, wheel.ButtonIndex == MouseButton.WheelUp ? -72 : 72))
+            return true;
         return _interaction.RouteBrowsePointer(
             input,
             GetGlobalRect(),
