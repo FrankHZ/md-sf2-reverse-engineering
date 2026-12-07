@@ -201,8 +201,8 @@ internal sealed partial class FieldPackPanel : Panel
         Theme = StoryTheme.Create();
         MouseFilter = MouseFilterEnum.Ignore;
         var inset = UiPrimitives.Inset(_scroll, 16);
-        inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(inset);
+        inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _scroll.AddChild(_body);
         _body.AddThemeConstantOverride("separation", 8);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;

@@ -50,8 +50,8 @@ internal sealed partial class PartyDetailsPanel
         var root = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         root.AddThemeConstantOverride("separation", 12);
         var inset = UiPrimitives.Inset(root, left: 24, top: 16, right: 24, bottom: 24);
-        inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(inset);
+        inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         var header = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         header.AddThemeConstantOverride("separation", 4);

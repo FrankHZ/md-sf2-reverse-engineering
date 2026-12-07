@@ -191,13 +191,20 @@ internal sealed partial class ChurchServiceView : Control
     private int _serviceIndex;
     private void Arrange()
     {
+        static void PrimeWrap(Label label, float wrapWidth)
+        {
+            var max = new Vector2(wrapWidth, -1);
+            if (!label.CustomMaximumSize.IsEqualApprox(max)) label.CustomMaximumSize = max;
+            if (!Mathf.IsEqualApprox(label.Size.X, wrapWidth)) label.Size = new(wrapWidth, 0);
+        }
+
         const float inset = 16;
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         float margin = StoryTheme.GameplayInset;
         float width = Math.Min(560, area.Size.X - margin * 2), inner = Math.Max(1f, width - inset * 2);
-        _title.CustomMaximumSize = new(inner, -1);
-        _note.CustomMaximumSize = new(inner, -1);
-        _hint.CustomMaximumSize = new(inner, -1);
+        PrimeWrap(_title, inner);
+        if (_note.Visible) PrimeWrap(_note, inner);
+        PrimeWrap(_hint, inner);
         if (IsMenu)
         {
             _commandsList.Arrange(inner);
@@ -206,7 +213,7 @@ internal sealed partial class ChurchServiceView : Control
         else
         {
             for (int i = 0; i < _options.Count; i++)
-                if (_rows[i].Visible) _rows[i].CustomMaximumSize = new(inner, -1);
+                if (_rows[i].Visible) PrimeWrap(_rows[i], inner);
         }
         var minimum = new Vector2(width, 0);
         var maximum = new Vector2(width, -1);

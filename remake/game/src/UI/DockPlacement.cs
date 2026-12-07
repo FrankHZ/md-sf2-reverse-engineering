@@ -48,19 +48,20 @@ internal static class DockPlacement
     {
         float leftEdge = area.Position.X + margin;
         float rightEdge = area.End.X - margin - MathF.Max(columnWidth, occupiedSize.X);
+        float top = area.Position.Y + topOffset;
         float x = preferLeft ? leftEdge : rightEdge;
         float other = preferLeft ? rightEdge : leftEdge;
-        if (protection.HasArea() && new Rect2(new Vector2(x, topOffset), occupiedSize).Intersects(protection))
+        if (protection.HasArea() && new Rect2(new Vector2(x, top), occupiedSize).Intersects(protection))
             (x, other) = (other, x);
 
         var reservation = PresentationCanvas.MenuReservation(ui);
-        var stack = new Rect2(new Vector2(x, topOffset), occupiedSize);
+        var stack = new Rect2(new Vector2(x, top), occupiedSize);
         if (stack.Intersects(reservation))
         {
             stack.Position = new(x, reservation.End.Y);
             if ((protection.HasArea() && stack.Intersects(protection)) || stack.End.Y > footerTop)
             {
-                var alternate = new Rect2(new Vector2(other, topOffset), occupiedSize);
+                var alternate = new Rect2(new Vector2(other, top), occupiedSize);
                 alternate.Position = new(other, PresentationCanvas.ClearMenuTop(alternate, reservation));
                 if ((!protection.HasArea() || !alternate.Intersects(protection)) && alternate.End.Y <= footerTop)
                     stack = alternate;
