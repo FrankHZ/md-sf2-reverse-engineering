@@ -36,24 +36,25 @@ internal static class StoryTheme
     internal const int BelowMenu = GameplayInset + MenuHeight + MenuClearance;
     internal const int BodySize = 36, HintSize = 29;
     internal const string HintRole = "ReadingHint";
-    internal const string ActionNormal = "102c50", ActionPressed = "354c64",
-        ActionDisabled = "142235";
-    internal static readonly Color Selected = new("ffe19a");
-    internal static readonly Color Unavailable = new("8e9bab");
+    internal const string ActionNormal = "163b84", ActionSelected = "2151a8", ActionHover = "2456b2",
+        ActionPressed = "2a5db8", ActionDisabled = "091d4d";
+    internal static readonly Color Selected = new("ffe88a");
+    internal static readonly Color Unavailable = new("7f96bd");
     internal static readonly Color ShadeModal = new("051225b8");
     internal static readonly Color ShadeOpaque = new("051225");
     internal static readonly Color ShadeGameplay = new(0, 0, 0, 0.35f);
     internal static readonly Color ShadeSheet = new(0, 0, 0, 0.7f);
-    internal static readonly Color DividerColor = new("2d4766");
-    internal static readonly Color SectionHeaderColor = new("b9cce2");
+    internal static readonly Color DividerColor = new("2f5699");
+    internal static readonly Color SectionHeaderColor = new("b8d4ff");
     internal static Theme CreateEntry(bool journey = false, bool groupedRows = false, int verticalPadding = 10, bool? hoverHighlight = null)
     {
         var theme = Create();
         theme.SetFontSize("font_size", "TooltipLabel", HintSize);
         theme.SetColor("font_color", "TooltipLabel", theme.GetColor("font_color", "Label"));
         theme.SetTypeVariation("EntrySelectedButton", "Button");
-        const string focusGold = "d9b76f";
-        string edge = groupedRows ? "273e56" : "756345";
+        const string focusGold = "f5cc58";
+        string edge = groupedRows ? "3b69b8" : "c49a3a";
+        string hoverEdge = groupedRows ? "6898e6" : focusGold;
         bool highlight = hoverHighlight ?? !journey;
         StyleBoxFlat Surface(string fill, string border, int width = 1)
         {
@@ -63,29 +64,29 @@ internal static class StoryTheme
         }
         var normal = Surface(ActionNormal, edge);
         theme.SetStylebox("normal", "Button", normal);
-        theme.SetStylebox("hover", "Button", highlight ? Surface("19395a", edge) : normal);
-        var pressed = Surface("0a2039", edge);
+        theme.SetStylebox("hover", "Button", highlight ? Surface(ActionHover, hoverEdge) : normal);
+        var pressed = Surface("0f2d6e", edge);
         theme.SetStylebox("pressed", "Button", pressed);
         theme.SetStylebox("hover_pressed", "Button", pressed);
-        theme.SetStylebox("disabled", "Button", Surface("152333", "46505a"));
+        theme.SetStylebox("disabled", "Button", Surface(ActionDisabled, "244075"));
         theme.SetStylebox("focus", "Button", Box("00000000", focusGold, borderWidth: 2));
         theme.SetColor("font_color", "Button", new("f4f5fc"));
         theme.SetColor("font_hover_color", "Button", highlight ? Colors.White : new("f4f5fc"));
         theme.SetColor("font_pressed_color", "Button", Selected);
         theme.SetColor("font_hover_pressed_color", "Button", Selected);
         theme.SetColor("font_disabled_color", "Button", Unavailable);
-        var selectedNormal = Surface(ActionNormal, focusGold, 2);
+        var selectedNormal = Surface(ActionSelected, focusGold, 2);
         theme.SetStylebox("normal", "EntrySelectedButton", selectedNormal);
-        theme.SetStylebox("hover", "EntrySelectedButton", highlight ? Surface("19395a", focusGold, 2) : selectedNormal);
-        var selectedPress = Surface("0a2039", focusGold, 2);
+        theme.SetStylebox("hover", "EntrySelectedButton", highlight ? Surface("285cc0", focusGold, 2) : selectedNormal);
+        var selectedPress = Surface("133478", focusGold, 2);
         theme.SetStylebox("pressed", "EntrySelectedButton", selectedPress);
         theme.SetStylebox("hover_pressed", "EntrySelectedButton", selectedPress);
         theme.SetColor("font_color", "EntrySelectedButton", Selected);
         theme.SetColor("font_hover_color", "EntrySelectedButton", Selected);
-        theme.SetStylebox("normal", "LineEdit", Box("081b35", "607d9f"));
+        theme.SetStylebox("normal", "LineEdit", Box("081c4a", "5282cc"));
         theme.SetStylebox("focus", "LineEdit", Focus());
         theme.SetColor("font_color", "LineEdit", Colors.White);
-        theme.SetColor("font_placeholder_color", "LineEdit", new("a7b9cf"));
+        theme.SetColor("font_placeholder_color", "LineEdit", new("9ab6e0"));
         return theme;
     }
     internal static void Select(Button button, bool selected)
@@ -141,10 +142,10 @@ internal static class StoryTheme
 
     // Single skinning entry points for secondary card and slot tiers (#2789 / #2790).
     internal static StyleBoxFlat SubCardStyle(float horizontal = 14, float vertical = 12) =>
-        Box("071a38d8", "3d5f8a", horizontal, vertical, borderWidth: 1);
+        Box("081c4ad8", "355ea3", horizontal, vertical, borderWidth: 1);
 
     internal static StyleBoxFlat SlotSurfaceStyle(bool selected = false, float horizontal = 12, float vertical = 8) =>
-        Box(selected ? "16365ef0" : "0b2244e6", selected ? "d9b76f" : "2f4f75",
+        Box(selected ? "2151a8f2" : "123173e6", selected ? "f5cc58" : "3662ad",
             horizontal, vertical, borderWidth: selected ? 2 : 1);
 
     private static ImageTexture FrameTexture()
