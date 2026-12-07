@@ -91,11 +91,12 @@ mount](../../game/src/GameRoot.cs) · [Pause and recovery](../../game/src/Entry/
 
 `StoryTheme` and `StoryFrameArt` supply the shared font, body default, explicit reading hint type,
 square action styles, modal/gameplay shade and divider/header tokens, the project-authored 96×96
-SF2-inspired cylindrical mitered gold-pipe 9-slice frame and calm matte royal-cobalt backdrop
-(tiled 1:1 on both axes with a 2px recessed top/left shadow and HD ultra-fine tactile weave,
-live-switched in-place between `original` and `hd` variants via `StoryTheme.ApplyGraphicsMode`
-without changing `ContentMargin` geometry), and secondary card/slot surface styles (`SubCardStyle`,
-`SlotSurfaceStyle`) as the single skinning entry point. `UiPrimitives`
+SF2-inspired 4-way symmetric gold-and-white 9-slice frame (continuous gold wrap with hollow
+black-and-amber corner triangle accents and reverse-45° white-and-amber inner chamfers) and calm
+matte royal-cobalt backdrop (tiled 1:1 on both axes with a 2px recessed top/left shadow and HD
+ultra-fine matte weave, live-switched in-place between `original` and `hd` variants via
+`StoryTheme.ApplyGraphicsMode` without changing `ContentMargin` geometry), and secondary card/slot
+surface styles (`SubCardStyle`, `SlotSurfaceStyle`) as the single skinning entry point. `UiPrimitives`
 provides composable Godot `Container` and surface helpers (`ModalWindowShell`, `SubCard`, `Divider`,
 `SectionHeader`, `ReadingScroll`, `Inset`, `Shade`, and standard choice/action button factories)
 consumed across centered host modals (`SystemMenuView`, `SettingsView`, `ControlsHelpView`,
