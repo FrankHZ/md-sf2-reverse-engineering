@@ -101,6 +101,7 @@ public sealed partial class GameRoot
     private void ConfigureInput(InputSettings settings)
     {
         GameText.Initialize(settings.Language);
+        StoryTheme.ApplyGraphicsMode(settings.GraphicsMode);
         _input = new GameInput(settings);
         SessionAudioBuses.Apply(settings);
         _input.HintFocus(GetWindow().HasFocus(), GetViewport().GetMousePosition());
@@ -174,6 +175,7 @@ public sealed partial class GameRoot
         if (error is not null) return error + "\n" + GameText.Get("ui.settings.storage");
         _settingsRelease = _settingsActivation;
         _input!.Apply(candidate, prepared);
+        StoryTheme.ApplyGraphicsMode(candidate.GraphicsMode);
         SessionAudioBuses.Apply(candidate);
         GameText.Publish(display); RefreshInputHints(); _settingsNotice = null;
         _exploration?.PublishGraphics();

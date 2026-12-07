@@ -6,7 +6,23 @@ namespace Sf2.Remake.GodotAdapter.UI;
 internal static class StoryTheme
 {
     private static FontFile? _font;
-    private static Texture2D? _frameTexture;
+    private static ImageTexture? _frameTexture;
+    private static bool _hdFrame;
+    internal static string ActiveGraphicsMode => _hdFrame ? "hd" : "original";
+
+    internal static void ApplyGraphicsMode(string? graphicsMode)
+    {
+        bool hd = string.Equals(graphicsMode, "hd", StringComparison.OrdinalIgnoreCase);
+        if (_frameTexture is null)
+        {
+            _hdFrame = hd;
+            return;
+        }
+        if (_hdFrame == hd) return;
+        _hdFrame = hd;
+        using var image = StoryFrameArt.CreateImage(_hdFrame);
+        _frameTexture.SetImage(image);
+    }
     internal static void PrepareFont(string required)
     {
         var font = _font ?? GD.Load<FontFile>("res://fonts/localization/NotoSansCJKsc-Regular.otf");
@@ -114,44 +130,27 @@ internal static class StoryTheme
 
     internal static StyleBoxTexture PanelFrame(float horizontal = 14, float vertical = 12) => new()
     {
-        Texture = _frameTexture ??= CreateFrameTexture(),
-        TextureMarginLeft = 22, TextureMarginRight = 22,
-        TextureMarginTop = 22, TextureMarginBottom = 22,
+        Texture = FrameTexture(),
+        TextureMarginLeft = StoryFrameArt.Margin, TextureMarginRight = StoryFrameArt.Margin,
+        TextureMarginTop = StoryFrameArt.Margin, TextureMarginBottom = StoryFrameArt.Margin,
+        AxisStretchHorizontal = StyleBoxTexture.AxisStretchMode.Stretch,
+        AxisStretchVertical = StyleBoxTexture.AxisStretchMode.Stretch,
         ContentMarginLeft = horizontal, ContentMarginRight = horizontal,
         ContentMarginTop = vertical, ContentMarginBottom = vertical,
     };
 
     // Single skinning entry points for secondary card and slot tiers (#2789 / #2790).
     internal static StyleBoxFlat SubCardStyle(float horizontal = 14, float vertical = 12) =>
-        Box("0a2045cc", "3b5b82", horizontal, vertical, borderWidth: 1);
+        Box("071a38d8", "3d5f8a", horizontal, vertical, borderWidth: 1);
 
     internal static StyleBoxFlat SlotSurfaceStyle(bool selected = false, float horizontal = 12, float vertical = 8) =>
-        Box(selected ? "19395a" : "0c2344", selected ? "d9b76f" : "2e4b6d",
+        Box(selected ? "16365ef0" : "0b2244e6", selected ? "d9b76f" : "2f4f75",
             horizontal, vertical, borderWidth: selected ? 2 : 1);
 
-    private static Texture2D CreateFrameTexture()
+    private static ImageTexture FrameTexture()
     {
-        const int size = 48;
-        using var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
-        image.Fill(new("512f22"));
-        image.FillRect(new(2, 2, 44, 44), new("b67836"));
-        image.FillRect(new(4, 4, 40, 40), Selected);
-        image.FillRect(new(6, 6, 36, 36), new("102444"));
-        image.FillRect(new(8, 8, 32, 32), new("80572d"));
-        image.FillRect(new(10, 10, 28, 28), new("08275bf5"));
-        var highlight = new Color("f4c572");
-        foreach (bool right in new[] { false, true })
-        foreach (bool bottom in new[] { false, true })
-        {
-            Accent(1, 1, 16, 3);
-            Accent(1, 1, 3, 16);
-            Accent(6, 6, 6, 3);
-            Accent(6, 6, 3, 6);
-
-            void Accent(int x, int y, int width, int height) =>
-                image.FillRect(new(right ? size - x - width : x, bottom ? size - y - height : y,
-                    width, height), highlight);
-        }
-        return ImageTexture.CreateFromImage(image);
+        if (_frameTexture is not null) return _frameTexture;
+        using var image = StoryFrameArt.CreateImage(_hdFrame);
+        return _frameTexture = ImageTexture.CreateFromImage(image);
     }
 }

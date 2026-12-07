@@ -89,18 +89,22 @@ mount](../../game/src/GameRoot.cs) · [Pause and recovery](../../game/src/Entry/
 
 ### Geometry and resources
 
-`StoryTheme` supplies the shared font, body default, explicit reading hint type, square
-action styles, modal/gameplay shade and divider/header tokens, one frame raster for panels, popups
-and tooltips, and secondary card/slot surface styles (`SubCardStyle`, `SlotSurfaceStyle`) as the
-single skinning entry point. `UiPrimitives` provides composable Godot `Container` and surface
-helpers (`ModalWindowShell`, `SubCard`, `Divider`, `SectionHeader`, `ReadingScroll`, `Inset`,
-`Shade`, and standard choice/action button factories) consumed across centered host modals
-(`SystemMenuView`, `SettingsView`, `ControlsHelpView`, `SaveSlotView`, `WindowRecoveryView`) and
-structured panels (`PartyDetailsPanel`, `FieldServiceMenu`/`FieldChoicePanel`/`FieldPackPanel`,
-`ChurchServiceView`, `MemberPageView`). `DockPlacement` centralizes right/left side-column docking
-and subject/menu-reservation avoidance over `PresentationCanvas` bounds for `FieldServiceMenu`,
-`BattleMenuLayout`, `BattleInspectionPointer`, and `BattleInspectionOptions`. Presenters own their
-content insets and observation contracts. [Theme](../../game/src/UI/StoryTheme.cs) ·
+`StoryTheme` and `StoryFrameArt` supply the shared font, body default, explicit reading hint type,
+square action styles, modal/gameplay shade and divider/header tokens, the project-authored 256×256
+double-gold 9-slice frame and royal-sapphire 2D gradient/vignette/silk-sheen backdrop for panels,
+popups and tooltips (live-switched in-place between `original` crisp-pixel and `hd` brushed-metallic
+variants via `StoryTheme.ApplyGraphicsMode` without changing `ContentMargin` geometry), and secondary
+card/slot surface styles (`SubCardStyle`, `SlotSurfaceStyle`) as the single skinning entry point. `UiPrimitives`
+provides composable Godot `Container` and surface helpers (`ModalWindowShell`, `SubCard`, `Divider`,
+`SectionHeader`, `ReadingScroll`, `Inset`, `Shade`, and standard choice/action button factories)
+consumed across centered host modals (`SystemMenuView`, `SettingsView`, `ControlsHelpView`,
+`SaveSlotView`, `WindowRecoveryView`) and structured panels (`PartyDetailsPanel`,
+`FieldServiceMenu`/`FieldChoicePanel`/`FieldPackPanel`, `ChurchServiceView`, `MemberPageView`).
+`DockPlacement` centralizes right/left side-column docking and subject/menu-reservation avoidance
+over `PresentationCanvas` bounds for `FieldServiceMenu`, `BattleMenuLayout`,
+`BattleInspectionPointer`, and `BattleInspectionOptions`. Presenters own their content insets and
+observation contracts. [Theme](../../game/src/UI/StoryTheme.cs) ·
+[Frame art](../../game/src/UI/StoryFrameArt.cs) ·
 [UI primitives](../../game/src/UI/UiPrimitives.cs) ·
 [Dock placement](../../game/src/UI/DockPlacement.cs) ·
 [Design roles](ui-design-language.md#surfaces-and-hierarchy)
