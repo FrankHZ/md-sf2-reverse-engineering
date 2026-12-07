@@ -69,7 +69,7 @@ internal static class StoryFrameArt
                     int ty = (y - Margin) & 63;
                     bool warp = ((tx + ty) & 3) == 0;
                     bool weft = ((tx - ty) & 3) == 0;
-                    uint hash = (uint)(tx * 374761393 + ty * 668265263);
+                    uint hash = unchecked((uint)tx * 374761393u + (uint)ty * 668265263u);
                     hash = (hash ^ (hash >> 13)) * 1274126177u;
                     float grain = (((hash >> 24) & 0xFF) / 255f - 0.5f) * 0.013f;
                     float weave = (warp ? 0.0055f : 0f) - (weft ? 0.0045f : 0f);

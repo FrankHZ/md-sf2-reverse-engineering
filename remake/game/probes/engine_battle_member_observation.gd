@@ -340,7 +340,7 @@ func remounted_command_menu() -> bool:
     if not check(state().menu.command == 3 and state().menu.layout.commands[3].selected and state().menu.layout.commands[3].surfaceColor == null,
             "Reparented row selects directly on hover without split hover-only highlight"): return false
     await roster_pointer(row, MOUSE_BUTTON_LEFT, true)
-    if not check(state().menu.layout.commands[3].surfaceColor == "354c64", "Reparented row receives press"): return false
+    if not check(state().menu.layout.commands[3].surfaceColor == "224ea0", "Reparented row receives press"): return false
     root.mouse_exited.emit(); await frames(2)
     if not check(state().menu.layout.commands[3].surfaceColor == null, "Window exit clears captured row"): return false
     await roster_pointer(row, MOUSE_BUTTON_LEFT, false)

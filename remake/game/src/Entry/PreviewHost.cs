@@ -35,7 +35,7 @@ public sealed partial class GameRoot
         candidate.Language = language;
         candidate.ReducedFlash = reducedFlash;
         if (graphicsMode is "original" or "hd") candidate.GraphicsMode = graphicsMode;
-        if (ApplySettings(candidate, false) is null) _battle?.RefreshSettingsProjection();
+        ApplySettings(candidate, false);
     }
 
     internal bool OpenPreviewSystemMenu()

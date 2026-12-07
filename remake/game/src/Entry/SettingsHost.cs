@@ -128,8 +128,10 @@ public sealed partial class GameRoot
             (padUnavailable ? "\n" + GameText.Get("system.no-pad") : "");
     }
 
-    private bool BattleSettingsAvailable => _entry is null && _systemMenu is not null && _session is { } session &&
+    private bool BattlePresentationActive => _entry is null && _session is { } session &&
         SessionPresentationOwner.IsBattle(session.Current) && _battle?.IsVisibleInTree() == true;
+
+    private bool BattleSettingsAvailable => _systemMenu is not null && BattlePresentationActive;
 
     private bool CanOpenSettings => _input is not null && _settings is null && _slots is null && _nameEntry is null &&
         (_entry?.CanOpenSettings == true || _entry is null && (_exploration?.CanOpenHostMenu == true || BattleSettingsAvailable));
@@ -167,7 +169,7 @@ public sealed partial class GameRoot
         catch (ArgumentException) { return GameText.Get("ui.settings.display"); }
         try
         {
-            if (BattleSettingsAvailable) _battle!.PrepareGraphics(candidate);
+            if (BattlePresentationActive) _battle!.PrepareGraphics(candidate);
             else _exploration?.PrepareGraphics(candidate.GraphicsMode);
         }
         catch (InvalidOperationException) { return GameText.Get("ui.settings.graphics-error"); }
@@ -179,7 +181,7 @@ public sealed partial class GameRoot
         SessionAudioBuses.Apply(candidate);
         GameText.Publish(display); RefreshInputHints(); _settingsNotice = null;
         _exploration?.PublishGraphics();
-        if (BattleSettingsAvailable) _battle!.RefreshSettingsProjection();
+        if (BattlePresentationActive) _battle!.RefreshSettingsProjection();
         _entry?.ConfigureHints(_input);
         RefreshSystemMenuLabels();
         return null;
