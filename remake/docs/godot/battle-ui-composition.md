@@ -625,12 +625,20 @@ elapsed delivery. [Close-up resize finding](display-composition-contract.md#find
   mount the same roster and detail page. Battle starts at the roster and reads the active force
   in its current order. Field Adventure Member and Party start at the roster, field Magic and
   Item start in the corresponding pane.
-- **Regions & fields.** The roster names each member and available condition. The selected
-  member's sheet shows portrait or its unavailable state, name, class, vitals, attributes,
-  learned spells, and actual numbered inventory slots with empty, unavailable, equipped or
-  damaged status as applicable. A selected item can show the holder-specific description.
-  The footer identifies the active reading pane and caller actions. Field adds the disclosed
-  accounting fields and Prepare/Magic/Item. Battle offers Back.
+- **Regions & fields.** `RosterFrame` integrates the `Member X / N` counter, scrollable member
+  rows (with active selection frame, `#2786` pointer hover, and condition tags), previous/next
+  action chips, and—in field callers—the party gold card. The right `MemberDetails` sheet
+  organizes the selected member into a left profile column (gold-matted portrait paired with
+  the live front-facing map walk sprite when supplied, grouped growth/combat stats, and the
+  field kills/defeats card) and a right workspace: top identity/vitals banner, side-by-side
+  `Magic` and `Items` cards, and a full-width bottom item-description strip that stays visually
+  quiet when empty and keeps zero layout reflow. Learned spells are grouped by spell family in
+  both shared Member and direct board Full inspection (`#2410` / `#2790`), rendering each
+  family's icon, base name, SF2-style golden level pills, and explicit `Lv.` indicator so up to
+  four multi-level spells appear simultaneously without scrolling; numbered inventory slots
+  display warm-amber equipped and coral damaged tags beside the item name without mutating
+  underlying projection text. The footer pairs the active reading-pane hint with styled caller
+  action chips (field Prepare/Magic/Item and Close; battle Back).
 
 **Actions**
 

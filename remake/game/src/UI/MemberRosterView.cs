@@ -15,13 +15,25 @@ internal sealed record MemberPortrait(int Id, ExplorationPortraitVisual Visual, 
             : null;
 }
 
+internal sealed record MemberWalkSprite(int SpriteId, ExplorationRaster Sheet, bool Hd)
+{
+    internal static MemberWalkSprite? ForSprite(ExplorationVisuals? visuals, int? sprite, bool hd)
+    {
+        if (sprite is not { } id || visuals?.Sprites.GetValueOrDefault(id) is not { } visual)
+            return null;
+        bool useHd = hd && visual.HdDirections is { Count: > 2 };
+        var directions = useHd ? visual.HdDirections! : visual.Directions;
+        return directions.Count > 2 ? new(id, directions[2], useHd) : null;
+    }
+}
+
 internal sealed record MemberRosterEntry(ActorRef Actor, string Name, string Condition, bool Available,
-    MemberPortrait? Portrait);
+    MemberPortrait? Portrait, MemberWalkSprite? WalkSprite = null);
 
 // Local presentation state only. Callers decide membership and what opening a row can do.
 internal sealed partial class MemberRosterView : ScrollContainer
 {
-    private sealed record Row(MarginContainer Control, MemberPageButton Button, Panel HoverSurface, Panel PortraitHover, Label Marker, Label Text, TextureRect Image)
+    private sealed record Row(MarginContainer Control, MemberPageButton Button, Panel SelectedSurface, Panel HoverSurface, Panel PortraitHover, Label Marker, Label Text, TextureRect Image)
     {
         private MemberPortrait? _portrait;
 
@@ -39,6 +51,7 @@ internal sealed partial class MemberRosterView : ScrollContainer
 
     private readonly VBoxContainer _column = new() { Name = "Members", SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly List<Row> _rows = [];
+    private readonly StyleBoxFlat _rowSelectedStyle = CreateHoverStyle(StoryTheme.ActionSelected, "e8be4e", 2);
     private readonly StyleBoxFlat _rowHoverStyle = CreateHoverStyle(StoryTheme.ActionHover, "5c8cd6", 1);
     private readonly StyleBoxFlat _portraitHoverStyle = CreateHoverStyle("ffffff20", "a8d1ff", 2);
     private MemberRosterEntry[] _entries = [];
@@ -59,6 +72,7 @@ internal sealed partial class MemberRosterView : ScrollContainer
         MouseFilter = MouseFilterEnum.Stop;
         GetVScrollBar().FocusMode = FocusModeEnum.None;
         GetVScrollBar().ValueChanged += _ => ClearHover();
+        _column.AddThemeConstantOverride("separation", 6);
         AddChild(_column);
     }
 
@@ -72,6 +86,7 @@ internal sealed partial class MemberRosterView : ScrollContainer
     {
         if (disposing)
         {
+            _rowSelectedStyle.Dispose();
             _rowHoverStyle.Dispose();
             _portraitHoverStyle.Dispose();
         }
@@ -170,10 +185,12 @@ internal sealed partial class MemberRosterView : ScrollContainer
     {
         for (int i = 0; i < _entries.Length; i++)
         {
-            bool selected = _rows[i].Control.HasFocus();
-            _rows[i].Marker.Text = selected ? "›" : "";
+            bool active = i == Index;
+            bool focused = _rows[i].Control.HasFocus();
+            _rows[i].SelectedSurface.Visible = active;
+            _rows[i].Marker.Text = active || focused ? "›" : "";
             _rows[i].Text.Modulate = !_entries[i].Available ? StoryTheme.Unavailable :
-                selected ? StoryTheme.Selected : Colors.White;
+                active || focused ? StoryTheme.Selected : Colors.White;
         }
     }
 
@@ -245,18 +262,23 @@ internal sealed partial class MemberRosterView : ScrollContainer
             VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         row.AddChild(marker); row.AddChild(image); row.AddChild(label);
         int index = _rows.Count;
-        var frame = MemberPageButton.Stack(row);
+        var padded = UiPrimitives.Inset(row, left: 8, top: 4, right: 8, bottom: 4);
+        var frame = MemberPageButton.Stack(padded);
         frame.Name = "Member" + index;
         frame.FocusMode = FocusModeEnum.All;
         frame.FocusEntered += () => FocusMember(index);
+        var selectedSurface = new Panel { Name = "SelectedSurface", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        selectedSurface.AddThemeStyleboxOverride("panel", _rowSelectedStyle);
         var hoverSurface = new Panel { Name = "HoverSurface", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
         hoverSurface.AddThemeStyleboxOverride("panel", _rowHoverStyle);
+        frame.AddChild(selectedSurface);
+        frame.MoveChild(selectedSurface, 0);
         frame.AddChild(hoverSurface);
-        frame.MoveChild(hoverSurface, 0);
+        frame.MoveChild(hoverSurface, 1);
         var button = ButtonFor(this, () => frame.GrabFocus());
         frame.AddChild(button);
         _column.AddChild(frame);
-        _rows.Add(new(frame, button, hoverSurface, portraitHover, marker, label, image));
+        _rows.Add(new(frame, button, selectedSurface, hoverSurface, portraitHover, marker, label, image));
     }
 
     internal IEnumerable<object> ObserveRows() => _entries.Select((entry, i) => new

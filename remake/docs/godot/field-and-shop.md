@@ -96,10 +96,14 @@ geometry and errors, followed by independent main-gate review.
   [Shared Member page](battle-ui-composition.md#shared-member-page-2154) owns its complete sheet,
   browsing, pane and numbered-slot behavior. See [selected item reading](#selected-item-reading)
   for the field inventory's descriptions.
-- **Regions & fields.** The live joined party supplies the roster. The field sheet adds selected
-  member kills and defeats and the party's current gold, with a localized unavailable value
-  when one is missing. The footer pairs the shared reading hint with the caller's primary action
-  (Prepare…, Magic or Item) and Close. Each action has its own pointer target.
+- **Regions & fields.** The live joined party supplies the roster. The field sheet integrates
+  the selected member's kills/defeats card at the foot of the profile column and the party's
+  current gold card at the foot of `RosterFrame`, with localized unavailable values when
+  missing, and mounts the holder-specific item description in the full-width strip below
+  paired `Magic` (grouped four-spell non-scrolling view with golden level pills) and `Items`
+  (four slot cards with equipped/damaged badges). The footer pairs the shared reading hint with
+  styled action chips for the caller's primary action (Prepare…, Magic or Item) and Close, each
+  retaining its own pointer target.
   [Shared Member adapter](ui-architecture.md#member-page-from-either-caller).
 
 **Actions**

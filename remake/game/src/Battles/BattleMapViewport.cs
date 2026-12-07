@@ -467,6 +467,11 @@ internal sealed partial class BattleMapViewport : Control
             ? MemberPortrait.ForSprite(_visuals, sprite, hd)
             : null;
 
+    internal MemberWalkSprite? RosterWalkSprite(ActorRef actor, bool hd) =>
+        _spriteIds.TryGetValue(actor, out int sprite)
+            ? MemberWalkSprite.ForSprite(_visuals, sprite, hd)
+            : null;
+
     private ImageTexture Texture(int sprite, int direction, int walkingFrame = 0)
     {
         if (SpecialSprite(sprite)) direction = 0; // Both special poses are direction-independent.

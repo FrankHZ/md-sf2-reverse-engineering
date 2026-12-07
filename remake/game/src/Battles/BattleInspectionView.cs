@@ -336,11 +336,12 @@ internal sealed partial class BattleInspectionView : Control
         if (_members?.SessionId != snapshot.SessionId || _members.Revision != snapshot.Revision)
             _members = session.QueryBattleMembers(snapshot.SessionId, snapshot.Revision);
         if (!_members.Available) { Close(); return; }
+        bool hd = _input.Settings.GraphicsMode == "hd";
         var entries = _members.Members.Select(member => new MemberRosterEntry(member.Actor,
             DisplayNames.InspectionName(true, member.NameIndex, member.Name, member.CustomName),
             !member.Available ? GameText.Get("party.value-unavailable") : member.Defeated ? GameText.Get("party.defeated") :
                 !member.Deployed ? GameText.Get("party.absent") : "",
-            member.Available, _map.RosterPortrait(member.Actor, _input.Settings.GraphicsMode == "hd"))).ToArray();
+            member.Available, _map.RosterPortrait(member.Actor, hd), _map.RosterWalkSprite(member.Actor, hd))).ToArray();
         _memberPage.PresentRoster(entries, GameText.Get("battle.member.title"), _input);
         var selected = _memberPage.Actor;
         if (selected is not null && _members.Unit?.Actor != selected &&

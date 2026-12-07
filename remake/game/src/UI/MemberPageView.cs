@@ -11,7 +11,7 @@ namespace Sf2.Remake.GodotAdapter.UI;
 // Shared browse surface. Only the field caller supplies a primary action.
 internal sealed partial class MemberPageView : Control
 {
-    private const int PageWidth = 1712, RosterWidth = 304, SummaryColumnWidth = 392;
+    private const int PageWidth = 1808, RosterWidth = 356;
     internal PartyDetailsPanel Details { get; }
     private readonly Label _selector = Text("MemberSelector"), _hint = Text("PartyHint"), _close = Text("Close");
     private readonly Label _previous = Text("Previous"), _next = Text("Next");
@@ -20,12 +20,34 @@ internal sealed partial class MemberPageView : Control
     private readonly Label _killsValue = Text("KillsValue"), _defeatsValue = Text("DefeatsValue"), _goldValue = Text("Gold");
     private readonly PanelContainer _recordFrame = new() { Name = "RecordFrame", MouseFilter = MouseFilterEnum.Ignore };
     private readonly PanelContainer _goldFrame = new() { Name = "GoldFrame", MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Control _goldDivider = UiPrimitives.Divider(top: 2, bottom: 2);
     private readonly PanelContainer _footer = new() { Name = "PartyFooter", MouseFilter = MouseFilterEnum.Ignore };
     private readonly TextureRect _portrait = new() { Name = "MemberPortrait", ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly PanelContainer _walkSpriteFrame = new() { Name = "WalkSpritePlinth", CustomMinimumSize = new(120, 120),
+        SizeFlagsHorizontal = SizeFlags.ShrinkCenter, SizeFlagsVertical = SizeFlags.ShrinkCenter, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly TextureRect _walkSprite = new() { Name = "MemberWalkSprite", CustomMinimumSize = new(96, 96),
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        TextureFilter = TextureFilterEnum.Nearest, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly StyleBoxFlat _walkPlinthStyle = new()
+    {
+        BgColor = new("07173ee0"), BorderColor = new("284b8a"),
+        BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+        ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 12, ContentMarginBottom = 12,
+    };
+    private MemberWalkSprite? _walkSpriteSource;
+    private ImageTexture[] _walkFrames = [];
+    private double _walkTimer;
+    private int _walkFrameIndex;
     private readonly MemberRosterView _roster;
     private readonly MenuInteraction _interaction = new();
     private readonly Label _prepare = Text("Prepare");
+    private readonly StyleBoxFlat _primaryChipNormal = ChipStyle(StoryTheme.ActionNormal, "b58d34");
+    private readonly StyleBoxFlat _primaryChipHover = ChipStyle(StoryTheme.ActionHover, "e8be4e");
+    private readonly StyleBoxFlat _secondaryChipNormal = ChipStyle(StoryTheme.ActionNormal, "2f579e");
+    private readonly StyleBoxFlat _secondaryChipHover = ChipStyle(StoryTheme.ActionHover, "5482cc");
+    private readonly List<(PanelContainer Chip, StyleBoxFlat Normal)> _chips = [];
+    private PanelContainer _prepareChip = null!, _closeChip = null!;
     internal Action? Primary { get; set; }
     internal Action? Refresh { get; set; }
     internal Action? Back { get; set; }
@@ -39,14 +61,27 @@ internal sealed partial class MemberPageView : Control
 
     internal MemberPageView()
     {
-        var portrait = new CenterContainer();
+        var portrait = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         _portrait.CustomMinimumSize = new(144, 192);
-        _portraitNote.CustomMinimumSize = new(160, 0);
+        _portraitNote.CustomMinimumSize = new(220, 0);
         _portraitNote.HorizontalAlignment = HorizontalAlignment.Center;
         _portraitNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         portrait.AddChild(_portrait);
         portrait.AddChild(_portraitNote);
-        Details = new() { Name = "MemberDetails", PortraitSlot = portrait, ButtonFor = ButtonFor, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _walkSpriteFrame.AddThemeStyleboxOverride("panel", _walkPlinthStyle);
+        var walkCenter = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+        walkCenter.AddChild(_walkSprite);
+        _walkSpriteFrame.AddChild(walkCenter);
+        BuildRecordCard();
+        Details = new()
+        {
+            Name = "MemberDetails",
+            PortraitSlot = portrait,
+            WalkSpriteSlot = _walkSpriteFrame,
+            RecordSlot = _recordFrame,
+            ButtonFor = ButtonFor,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
         _roster = new()
         {
             Name = "Roster", ButtonFor = ButtonFor,
@@ -58,129 +93,178 @@ internal sealed partial class MemberPageView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Stop; MouseForcePassScrollEvents = false; Theme = StoryTheme.Create();
-        // The shared sheet and footer inherit the same column spacing.
-        Theme.SetConstant("separation", "HBoxContainer", 24);
+        // The shared sheet and footer inherit unified spacing.
+        Theme.SetConstant("separation", "HBoxContainer", 20);
         AddChild(UiPrimitives.Shade(StoryTheme.ShadeSheet));
-        // Anchor only the design canvas. Containers own every rectangle inside it.
+        // Anchor only the logical safe canvas below the persistent top-right Menu button.
         var page = new VBoxContainer
         {
-            AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0.5f, AnchorBottom = 1,
+            AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0, AnchorBottom = 1,
             OffsetLeft = -PageWidth / 2, OffsetRight = PageWidth / 2,
-            OffsetTop = -492, OffsetBottom = -StoryTheme.GameplayInset
+            OffsetTop = 112, OffsetBottom = -StoryTheme.GameplayInset,
         };
-        page.AddThemeConstantOverride("separation", 12);
+        page.AddThemeConstantOverride("separation", 14);
         AddChild(page);
-        var content = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        content.AddThemeConstantOverride("separation", 12);
-        page.AddChild(content);
-        _selector.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _selector.CustomMinimumSize = new(RosterWidth, 52);
-        _selector.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        content.AddChild(_selector);
 
-        content.AddChild(BuildBody());
-        content.AddChild(BuildSummary());
+        page.AddChild(BuildBody());
         page.AddChild(_footer);
         BuildFooter();
+
         _selector.FocusMode = FocusModeEnum.All;
         _selector.FocusEntered += () => Details.FocusPane = 0;
         Bind(_selector, () => FocusPane(0));
-        Bind(_previous, () => SwitchActor(-1));
-        Bind(_next, () => SwitchActor(1));
-        Bind(_prepare, () => RequestAction?.Invoke(GameAction.Confirm));
-        Bind(_close, () => RequestAction?.Invoke(GameAction.Cancel));
-        page.OffsetLeft = -(PageWidth / 2 + 48);
-        page.OffsetRight = -page.OffsetLeft;
-        _selector.CustomMinimumSize = new(RosterWidth + 112, 52);
-        Details.SetMemberSlotHeight(80);
+        Details.SetMemberSlotHeight(72);
         _interaction.Suspend();
         Resized += SuspendPointer;
     }
 
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            DisposeWalkFrames();
+            _walkPlinthStyle.Dispose();
+            _primaryChipNormal.Dispose();
+            _primaryChipHover.Dispose();
+            _secondaryChipNormal.Dispose();
+            _secondaryChipHover.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
     private HBoxContainer BuildBody()
     {
-        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMaximumSize = new(-1, 720) };
-        var rosterFrame = new PanelContainer { CustomMinimumSize = new(RosterWidth, 0) };
-        rosterFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(16, 16));
+        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMaximumSize = new(-1, 820) };
+        var rosterFrame = new PanelContainer { Name = "RosterFrame", CustomMinimumSize = new(RosterWidth, 0) };
+        rosterFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(22, 18));
         body.AddChild(rosterFrame);
-        var rosterColumn = new VBoxContainer();
-        rosterColumn.AddThemeConstantOverride("separation", 16);
+
+        var rosterColumn = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        rosterColumn.AddThemeConstantOverride("separation", 10);
         rosterFrame.AddChild(rosterColumn);
+
+        _selector.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _selector.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _selector.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        rosterColumn.AddChild(_selector);
+        rosterColumn.AddChild(UiPrimitives.Divider(top: 2, bottom: 2));
+
         _roster.SizeFlagsVertical = SizeFlags.ExpandFill;
         rosterColumn.AddChild(_roster);
-        var arrows = new HBoxContainer();
+
+        var arrows = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        arrows.AddThemeConstantOverride("separation", 10);
         rosterColumn.AddChild(arrows);
         _previous.Text = "◀"; _next.Text = "▶";
-        _previous.CustomMinimumSize = _next.CustomMinimumSize = new(64, 48);
-        arrows.AddChild(_previous);
-        arrows.AddSpacer(false);
-        arrows.AddChild(_next);
+        arrows.AddChild(BuildActionChip(_previous, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(-1)));
+        arrows.AddChild(BuildActionChip(_next, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(1)));
+
+        BuildGoldCard();
+        rosterColumn.AddChild(_goldDivider);
+        rosterColumn.AddChild(_goldFrame);
 
         body.AddChild(Details);
         return body;
     }
 
-    private HBoxContainer BuildSummary()
+    private void BuildRecordCard()
     {
-        // Reserve the same reading area in battle when the field accounting frames are hidden.
-        var summary = new HBoxContainer { CustomMinimumSize = new(0, 72) };
-        foreach (var frame in new[] { _recordFrame, _goldFrame })
-        {
-            frame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(0, 12));
-            summary.AddChild(frame);
-        }
-        var records = new HBoxContainer();
-        records.AddThemeConstantOverride("separation", 0);
-        _recordFrame.AddChild(records);
-        records.AddChild(SummaryCell(_kills, _killsValue));
-        records.AddChild(SummaryCell(_defeats, _defeatsValue));
-        _goldFrame.AddChild(SummaryCell(_gold, _goldValue));
+        _recordFrame.AddThemeStyleboxOverride("panel", StoryTheme.SubCardStyle(16, 10));
+        var rows = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        rows.AddThemeConstantOverride("separation", 4);
+        _recordFrame.AddChild(rows);
+        rows.AddChild(RecordRow(_kills, _killsValue));
+        rows.AddChild(RecordRow(_defeats, _defeatsValue));
         _recordFrame.Hide();
+    }
+
+    private static HBoxContainer RecordRow(Label label, Label value)
+    {
+        var row = new HBoxContainer { CustomMinimumSize = new(0, 44), MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 8);
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        label.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        value.HorizontalAlignment = HorizontalAlignment.Right;
+        row.AddChild(label);
+        row.AddChild(value);
+        return row;
+    }
+
+    private void BuildGoldCard()
+    {
+        _goldFrame.AddThemeStyleboxOverride("panel", StoryTheme.SubCardStyle(14, 10));
+        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        column.AddThemeConstantOverride("separation", 2);
+        _goldFrame.AddChild(column);
+        _gold.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        _gold.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _goldValue.HorizontalAlignment = HorizontalAlignment.Right;
+        _goldValue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _goldValue.AddThemeColorOverride("font_color", StoryTheme.Selected);
+        column.AddChild(_gold);
+        column.AddChild(_goldValue);
+        _goldDivider.Hide();
         _goldFrame.Hide();
-        return summary;
     }
 
     private void BuildFooter()
     {
+        _footer.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(24, 18));
         var footerRow = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        footerRow.AddThemeConstantOverride("separation", 16);
         _footer.AddChild(footerRow);
         _hint.ThemeTypeVariation = StoryTheme.HintRole;
         _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _hint.VerticalAlignment = VerticalAlignment.Center;
         _hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         footerRow.AddChild(_hint);
-        foreach (var action in new[] { _prepare, _close })
+
+        var actions = new HBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+        actions.AddThemeConstantOverride("separation", 12);
+        footerRow.AddChild(actions);
+        _prepareChip = BuildActionChip(_prepare, primary: true, minWidth: 164, minHeight: 60, expand: false,
+            () => RequestAction?.Invoke(GameAction.Confirm));
+        _closeChip = BuildActionChip(_close, primary: false, minWidth: 164, minHeight: 60, expand: false,
+            () => RequestAction?.Invoke(GameAction.Cancel));
+        actions.AddChild(_prepareChip);
+        actions.AddChild(_closeChip);
+    }
+
+    private PanelContainer BuildActionChip(Label label, bool primary, float minWidth, float minHeight, bool expand, Action activate)
+    {
+        var normal = primary ? _primaryChipNormal : _secondaryChipNormal;
+        var hover = primary ? _primaryChipHover : _secondaryChipHover;
+        var chip = new PanelContainer
         {
-            action.CustomMinimumSize = new(144, 64);
-            action.HorizontalAlignment = HorizontalAlignment.Right;
-            footerRow.AddChild(action);
-        }
+            Name = label.Name + "Chip",
+            CustomMinimumSize = new(minWidth, minHeight),
+            SizeFlagsHorizontal = expand ? SizeFlags.ExpandFill : SizeFlags.ShrinkEnd,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        chip.AddThemeStyleboxOverride("panel", normal);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.VerticalAlignment = VerticalAlignment.Center;
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        label.SizeFlagsVertical = SizeFlags.ExpandFill;
+        if (primary) label.AddThemeColorOverride("font_color", StoryTheme.Selected);
+        var stack = MemberPageButton.Stack(label);
+        var button = ButtonFor(null, activate);
+        button.MouseEntered += () => chip.AddThemeStyleboxOverride("panel", hover);
+        button.MouseExited += () => chip.AddThemeStyleboxOverride("panel", normal);
+        stack.AddChild(button);
+        chip.AddChild(stack);
+        _chips.Add((chip, normal));
+        return chip;
     }
 
-    private readonly List<MarginContainer> _summaryCells = [];
-
-    private MarginContainer SummaryCell(Label label, Label value)
+    private static StyleBoxFlat ChipStyle(string fill, string border) => new()
     {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 12);
-        var cell = UiPrimitives.Inset(row, left: 24, top: 0, right: 24, bottom: 0);
-        cell.CustomMinimumSize = new(SummaryColumnWidth, 48);
-        label.CustomMinimumSize = new(152, 48);
-        value.SizeFlagsVertical = SizeFlags.Fill;
-        value.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        value.HorizontalAlignment = HorizontalAlignment.Right;
-        row.AddChild(label);
-        row.AddChild(value);
-        _summaryCells.Add(cell);
-        row.MinimumSizeChanged += FitSummaryColumns;
-        return cell;
-    }
-
-    private void FitSummaryColumns()
-    {
-        // A localized unavailable value can be wider than six digits in large text.
-        float width = Mathf.Max(SummaryColumnWidth, _summaryCells.Max(cell => cell.GetMinimumSize().X));
-        foreach (var cell in _summaryCells) cell.CustomMinimumSize = new(width, 48);
-    }
+        BgColor = new(fill),
+        BorderColor = new(border),
+        BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+        ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 6, ContentMarginBottom = 6,
+    };
 
     private MemberPageButton ButtonFor(ScrollContainer? clip, Action activate) =>
         new(_interaction.Pointer, clip, () => (Actor, Details.FocusPane, _roster.ScrollVertical, clip?.ScrollVertical), () =>
@@ -209,12 +293,15 @@ internal sealed partial class MemberPageView : Control
         GetWindow().FocusExited -= Suspend;
         Suspend();
         _portrait.Texture = null;
+        ClearWalkSprite();
     }
 
     private void SuspendPointer()
     {
         _interaction.Suspend();
         _roster.ClearHover();
+        Details.ClearHover();
+        foreach (var (chip, normal) in _chips) chip.AddThemeStyleboxOverride("panel", normal);
     }
 
     internal void Reset(int focusPane = 0)
@@ -239,11 +326,58 @@ internal sealed partial class MemberPageView : Control
         _portrait.Visible = _portrait.Texture is not null;
         _portraitNote.Visible = !_portrait.Visible;
         _portraitNote.Text = GameText.Get("party.portrait-unavailable");
+        PresentWalkSprite(Count == 0 ? null : entries[Index].WalkSprite);
+    }
+
+    private void PresentWalkSprite(MemberWalkSprite? sprite)
+    {
+        if (_walkSpriteSource == sprite) return;
+        ClearWalkSprite();
+        _walkSpriteSource = sprite;
+        if (sprite is null) return;
+        try
+        {
+            using var sheet = ExplorationRasterImages.Open(sprite.Sheet);
+            int size = sheet.GetHeight();
+            if (size <= 0 || sheet.GetWidth() < size) return;
+            int frames = sheet.GetWidth() >= size * 2 ? 2 : 1;
+            var textures = new ImageTexture[frames];
+            for (int f = 0; f < frames; f++)
+            {
+                using var crop = sheet.GetRegion(new Rect2I(f * size, 0, size, size));
+                textures[f] = ImageTexture.CreateFromImage(crop);
+            }
+            _walkFrames = textures;
+            _walkFrameIndex = 0;
+            _walkTimer = 0;
+            _walkSprite.Texture = _walkFrames[0];
+            _walkSpriteFrame.Visible = true;
+        }
+        catch (InvalidOperationException)
+        {
+            ClearWalkSprite();
+        }
+    }
+
+    private void ClearWalkSprite()
+    {
+        if (IsInstanceValid(_walkSprite)) _walkSprite.Texture = null;
+        if (IsInstanceValid(_walkSpriteFrame)) _walkSpriteFrame.Visible = false;
+        DisposeWalkFrames();
+    }
+
+    private void DisposeWalkFrames()
+    {
+        foreach (var frame in _walkFrames) frame.Dispose();
+        _walkFrames = [];
+        _walkSpriteSource = null;
+        _walkFrameIndex = 0;
+        _walkTimer = 0;
     }
 
     internal void PresentRecords(string kills, string defeats, string gold)
     {
-        _recordFrame.Show(); _goldFrame.Show();
+        _recordFrame.Show(); _goldDivider.Show(); _goldFrame.Show();
         _kills.Text = GameText.Get("party.kills"); _defeats.Text = GameText.Get("party.defeats");
         _gold.Text = GameText.Get("party.gold-label");
         _killsValue.Text = kills; _defeatsValue.Text = defeats; _goldValue.Text = gold;
@@ -255,8 +389,13 @@ internal sealed partial class MemberPageView : Control
     internal void PresentFooter(string hint, string back, string? primary = null)
     {
         _hint.Text = hint;
+        bool hasBack = back.Length > 0;
+        _closeChip.Visible = hasBack;
+        _close.Visible = hasBack;
         _close.Text = back;
-        _prepare.Visible = primary is not null;
+        bool hasPrimary = primary is not null;
+        _prepareChip.Visible = hasPrimary;
+        _prepare.Visible = hasPrimary;
         _prepare.Text = primary ?? "";
     }
 
@@ -264,7 +403,18 @@ internal sealed partial class MemberPageView : Control
     // Restore focus on the first processing frame after that handoff.
     public override void _Process(double delta)
     {
-        if (IsVisibleInTree() && GetWindow().HasFocus()) FocusPane(Details.FocusPane);
+        if (!IsVisibleInTree()) return;
+        if (GetWindow().HasFocus()) FocusPane(Details.FocusPane);
+        if (_walkFrames.Length > 1)
+        {
+            _walkTimer += delta;
+            if (_walkTimer >= 0.32)
+            {
+                _walkTimer %= 0.32;
+                _walkFrameIndex = (_walkFrameIndex + 1) % _walkFrames.Length;
+                _walkSprite.Texture = _walkFrames[_walkFrameIndex];
+            }
+        }
     }
 
     private void Select(int index)

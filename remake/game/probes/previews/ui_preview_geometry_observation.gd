@@ -204,7 +204,7 @@ func check_labels(surface: Node, label_prefix: String) -> Dictionary:
         var font_size := lbl.get_theme_font_size("font_size")
         if not sizes.has(font_size):
             sizes.append(font_size)
-        var hint := String(lbl.name) in ["Hint", "PartyHint", "ReadHint", "Instructions"]
+        var hint := lbl.theme_type_variation == &"ReadingHint" or String(lbl.name) in ["Hint", "PartyHint", "ReadHint", "Instructions"]
         check(font_size == (HINT_SIZE if hint else BODY_SIZE),
             "%s role %s font=%d" % [label_prefix, String(lbl.name), font_size])
         var glyphs := Rect2()

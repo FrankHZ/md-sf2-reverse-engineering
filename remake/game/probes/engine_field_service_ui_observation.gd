@@ -16,7 +16,7 @@ func type_sample(owner: String, page: String) -> void:
         if not label.is_visible_in_tree() or label.text.strip_edges().is_empty(): continue
         if label.text == "!" and not label.tooltip_text.is_empty(): continue # Missing-art marker.
         var font_size := label.get_theme_font_size("font_size")
-        var hint := String(label.name) in ["Hint", "PartyHint", "ReadHint"]
+        var hint := label.theme_type_variation == &"ReadingHint" or String(label.name) in ["Hint", "PartyHint", "ReadHint"]
         check(font_size == (SETTINGS.HINT_SIZE if hint else SETTINGS.BODY_SIZE),
             page + " role " + String(label.name) + " " + str(font_size))
         if not sizes.has(font_size): sizes.append(font_size)
