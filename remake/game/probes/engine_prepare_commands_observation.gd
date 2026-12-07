@@ -96,7 +96,7 @@ func prepare_flow() -> bool:
             var actions := view.find_child("FieldActions", true, false)
             var choices := actions.find_children("Choice*", "Label", true, false).filter(func(label): return label.is_visible_in_tree())
             var colors := choices.map(func(label): return label.get_theme_color("font_color").to_html(false))
-            if not check(colors.size() == 4 and colors[0] == "8e9bab" and colors.any(func(color): return color != "8e9bab"),
+            if not check(colors.size() == 4 and colors[0] == "7b92b8" and colors.any(func(color): return color != "7b92b8"),
                     "Use retains muted unavailable focus and an available slot"): return false
             samples.append({"label":"use-availability", "colors":colors})
             await tap(KEY_ENTER)

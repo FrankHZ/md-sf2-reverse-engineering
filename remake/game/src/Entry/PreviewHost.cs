@@ -28,13 +28,14 @@ public sealed partial class GameRoot
     internal bool PreviewFieldAvailable => _session?.Current.Active is ActiveExploration &&
         _exploration?.IsVisibleInTree() == true && _systemMenu is null && _slots is null && _entry is null;
 
-    internal void SetPreviewAppearance(string language, bool reducedFlash)
+    internal void SetPreviewAppearance(string language, bool reducedFlash, string? graphicsMode = null)
     {
         if (_input is null || _settings is not null || PreviewLoading) return;
         var candidate = _input.Settings.Draft();
         candidate.Language = language;
         candidate.ReducedFlash = reducedFlash;
-        if (ApplySettings(candidate, false) is null) _battle?.RefreshSettingsProjection();
+        if (graphicsMode is "original" or "hd") candidate.GraphicsMode = graphicsMode;
+        ApplySettings(candidate, false);
     }
 
     internal bool OpenPreviewSystemMenu()

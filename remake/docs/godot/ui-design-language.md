@@ -41,7 +41,7 @@ links the evidence for each page.
 ## Surfaces and hierarchy
 
 Use the existing licensed bundled font and current English/zh-CN display admission.
-The double-gold frame covers panels, popups and tooltips. Entry and host action buttons
+The SF2-inspired gold-and-white frame covers panels, popups and tooltips. Entry and host action buttons
 keep the square journey treatment. Preserve
 canonical/custom names and fallback notices under the
 [localization owner](../application/localization-design.md). No font substitution, Chinese naming
@@ -94,11 +94,12 @@ Earlier A/B measurements apply to their recorded builds before
 
 | Surface or state | Design baseline at native 1080p | Use and limit |
 | --- | --- | --- |
-| Reading panel | Shared double-gold frame with stepped corner accents and a near-opaque blue interior (`08275bf5`) | Square corners. The world may remain visible around it; terrain detail must not compete through the text. |
-| Standalone button | Deep blue `102c50`, a single 1px dark-gold edge `756345` and square corners. | Standalone non-list triggers (for example the menu entry, inspection Back, opening skip, and name-entry buttons) lift the fill to `19395a` on hover and deepen it to `0a2039` on press. Selection and keyboard focus share one 2px `d9b76f` outline and the existing marker. Disabled uses `152333` with a 1px `46505a` edge and muted text. |
-| Grouped actions | System Menu, numbered slots, settings choices, help pagination, window recovery and preview tabs use a quiet blue edge inside the enclosing panel. | List and menu rows have no separate hover-only highlight (`hover` matches `normal` and selected states); moving the pointer directly updates the single gold selected state (`#2786`). Custom battle and service lists share the same unified selection rule. |
-| Selected and available | `ffe19a`, plus `›`/`▸`, outline or original selected raster | Exactly one current choice per input owner. Pointer hover is not command submission. |
-| Unavailable | `8e9bab`, explicit unavailable wording and actual reason | Focus may still mark an inspectable disabled option; never recolor it as available. Do not fade the whole panel and its explanation. |
+| Reading panel | Project-authored SF2-inspired 4-way symmetric 9-slice frame (`96×96`, `16px` corners/margins, `64×64` tiled interior on both axes): outer black ink → burnt amber shoulder → uninterrupted sun-gold rail → crisp pure-white highlight band → burnt-amber inner rim (`0..9px` straight edges), with continuous gold-wrapped corners cradling a hollow black-and-amber corner triangle accent and a reverse-45° white-and-amber chamfered inner corner (kept strictly inside `0..13px` corner zone, clear of `14×12` text insets), framing a calm, uniform matte royal-cobalt interior (`#09256d` / `#0b2564`, ~96%–97.5% alpha) with a crisp 2px recessed top/left cast shadow (`#2789`). `original` graphics mode renders bold 2× retro-crisp bands on clean cobalt; `hd` mode renders smooth 1px metallic bevels, a subtle 1px bottom/right recessed bevel, and an ultra-fine 1:1 tiled matte bookcloth micro-weave (`<= 1.5%` contrast, zero linear/radial gradient) with identical layout margins. | Rounded outer corners with chamfered inner corners and clear square text insets. The world may remain visible around it; terrain detail and micro-texture must not compete with `#f4f5fc` body text or Chinese glyph strokes. |
+| Recessed sub-card & slot | Recessed royal-navy secondary card (`#081b47d8`, 1px `#2d5291` edge) and interactive slot (`#102b66e6` idle / `#1a428ef2` + 2px `#e8be4e` gold selected) via `StoryTheme.SubCardStyle` / `SlotSurfaceStyle`. | Secondary visual tier inside reading panels so grouped attributes and slots organize information without competing with the outer gold-and-white frame. |
+| Standalone button | Regal royal sapphire `123274`, a single 1px antique-gold edge `b58d34` and square corners. | Standalone non-list triggers (for example the menu entry, inspection Back, opening skip, and name-entry buttons) lift to `1e4999` with a `e8be4e` gold edge on hover and deepen to `0d265e` on press. Selection illuminates to `1a428e` with a 2px `e8be4e` gold outline and the existing marker. Disabled recedes to deep royal-navy `091c4a` with a 1px `223c70` edge and cool steel-blue text. |
+| Grouped actions | System Menu, numbered slots, settings choices, help pagination, window recovery and preview tabs use royal sapphire `123274` with a calm `2f579e` cobalt edge inside the enclosing panel, illuminating to `1a428e` + 2px `e8be4e` gold when selected. | List and menu rows have no separate hover-only highlight (`hover` matches `normal` and selected states); moving the pointer directly updates the single illuminated gold selected state (`#2786`). Custom battle and service lists share the same unified selection rule. |
+| Selected and available | `ffe68f`, plus `›`/`▸`, `e8be4e` outline or original selected raster | Exactly one current choice per input owner. Pointer hover is not command submission. |
+| Unavailable | `7b92b8`, explicit unavailable wording and actual reason | Focus may still mark an inspectable disabled option; never recolor it as available. Do not fade the whole panel and its explanation. |
 | Health, danger and error | Keep current HP/MP gauges and numeric values; explicit Low HP, Defeated or failure wording | Do not use gold for damage/error. Color supplements the existing text/icon meaning; no new palette or status authority. |
 
 Keep ordinary panel content margins at least the existing 14px horizontal/12px vertical; use 24px
@@ -116,8 +117,8 @@ owns resource identity.
 
 An enclosing command panel groups the rows as a single surface. Its interior shows through
 idle rows, padding and gaps. Compact action rows do not paint a separate hover-only fill;
-pointer motion updates the single gold selected state directly, while `354c64` marks an active
-press. An unavailable row keeps its muted caption and `142235` fill when focused or
+pointer motion updates the single gold selected state directly, while `224ea0` marks an active
+press. An unavailable row keeps its muted caption and `091c4a` recessed fill when focused or
 pointed at. Feedback fills the row's hit rectangle, and pressing ends on release or cancellation. Panel padding and gaps can shield the world without
 activating a row. See the [Battle Main](battle-ui-composition.md#vertical-battle-main-2090),
 [Church](field-and-shop.md#church-services), [Prepare](field-and-shop.md#prepare-commands)

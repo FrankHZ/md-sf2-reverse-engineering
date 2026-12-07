@@ -70,7 +70,7 @@ public partial class DesignPreview : Control
     private readonly PreviewAssetPreloader _assets = new();
     private TextureRect _picture = null!;
     private OptionButton _sceneSelect = null!, _canvasSize = null!;
-    private Button _prevScene = null!, _nextScene = null!, _resetScene = null!, _motion = null!, _language = null!;
+    private Button _prevScene = null!, _nextScene = null!, _resetScene = null!, _graphicsMode = null!, _motion = null!, _language = null!;
     private GameRoot? _host;
     private PreviewEntryMode? _entry;
     private ulong _entryDeadline;
@@ -91,6 +91,7 @@ public partial class DesignPreview : Control
     private bool _menuOpen;
     private bool _presentedPreloadReady;
     private string _presentedLanguage = "";
+    private string _presentedGraphicsMode = "";
     private bool _presentedMotion;
     private Vector2I _targetClient = new(1920, 1080);
     private Vector2I _internalSize = new(1920, 1080);
@@ -117,6 +118,9 @@ public partial class DesignPreview : Control
 
         if (ArgValue(args, "--lang") is { } lang && lang is "en" or "zh-CN")
             _settings.Language = lang;
+        if (ArgValue(args, "--graphics") is { } graphics && graphics is "original" or "hd")
+            _settings.GraphicsMode = graphics;
+        StoryTheme.ApplyGraphicsMode(_settings.GraphicsMode);
         _caravanStartPath = ArgValue(args, "--caravan-start");
         GameText.Initialize(_settings.Language);
         _save = NewSavePath();
@@ -196,6 +200,22 @@ public partial class DesignPreview : Control
         ApplyCanvas(new(width, height));
     }
 
+    public void SetPreviewGraphicsMode(string mode)
+    {
+        if (mode is not ("original" or "hd")) return;
+        if (_host is not null)
+        {
+            _host.SetPreviewAppearance(_settings.Language, _settings.ReducedFlash, mode);
+            if (_host.PreviewSettings is { } live) _settings = live;
+        }
+        else
+        {
+            _settings.GraphicsMode = mode;
+            StoryTheme.ApplyGraphicsMode(mode);
+        }
+        PaintToolbar();
+    }
+
     public void SelectPreviewSample(string tabName, string sampleName = "default")
     {
         string normalizedTab = tabName.ToLowerInvariant();
@@ -254,6 +274,8 @@ public partial class DesignPreview : Control
             campaignReadCount = _assets.CampaignReadCount,
             sceneLoading = _sceneLoading,
             language = _settings.Language,
+            graphicsMode = _settings.GraphicsMode,
+            frameMode = StoryTheme.ActiveGraphicsMode,
             reducedFlash = _settings.ReducedFlash,
             caravanMode = _caravanMode,
             targetClient = new { width = _targetClient.X, height = _targetClient.Y },
@@ -296,7 +318,7 @@ public partial class DesignPreview : Control
         _prevScene.AddThemeFontSizeOverride("font_size", 24);
         _prevScene.Pressed += () => SelectScene((DisplayedSceneIndex() - 1 + Scenes.Length) % Scenes.Length);
 
-        _sceneSelect = Place(toolbar, new OptionButton { Name = "SceneSelect", FocusMode = FocusModeEnum.None }, new(72, 12, 680, 48));
+        _sceneSelect = Place(toolbar, new OptionButton { Name = "SceneSelect", FocusMode = FocusModeEnum.None }, new(72, 12, 580, 48));
         _sceneSelect.AddThemeFontSizeOverride("font_size", 22);
         _sceneSelect.ItemSelected += index =>
         {
@@ -304,25 +326,28 @@ public partial class DesignPreview : Control
                 SelectScene((int)index, forceReload: index == DisplayedSceneIndex());
         };
 
-        _nextScene = Place(toolbar, new Button { Name = "NextScene", Text = "›", FocusMode = FocusModeEnum.None }, new(760, 12, 48, 48));
+        _nextScene = Place(toolbar, new Button { Name = "NextScene", Text = "›", FocusMode = FocusModeEnum.None }, new(660, 12, 48, 48));
         _nextScene.AddThemeFontSizeOverride("font_size", 24);
         _nextScene.Pressed += () => SelectScene((DisplayedSceneIndex() + 1) % Scenes.Length);
 
-        _resetScene = Place(toolbar, new Button { Name = "ResetScene", FocusMode = FocusModeEnum.None }, new(820, 12, 112, 48));
+        _resetScene = Place(toolbar, new Button { Name = "ResetScene", FocusMode = FocusModeEnum.None }, new(720, 12, 112, 48));
         _resetScene.AddThemeFontSizeOverride("font_size", 20);
         _resetScene.Pressed += () => SelectScene(DisplayedSceneIndex(), forceReload: true);
 
-        _canvasSize = Place(toolbar, new OptionButton { Name = "CanvasSize", FocusMode = FocusModeEnum.None }, new(956, 12, 440, 48));
+        _canvasSize = Place(toolbar, new OptionButton { Name = "CanvasSize", FocusMode = FocusModeEnum.None }, new(848, 12, 420, 48));
         _canvasSize.AddThemeFontSizeOverride("font_size", 20);
         _canvasSize.ItemSelected += index =>
         {
             if (index >= 0 && index < Presets.Length) ApplyCanvas(Presets[index].TargetClient);
         };
 
-        _motion = Place(toolbar, new Button { Name = "Motion", FocusMode = FocusModeEnum.None }, new(1412, 12, 220, 48));
-        _language = Place(toolbar, new Button { Name = "Language", FocusMode = FocusModeEnum.None }, new(1648, 12, 256, 48));
+        _graphicsMode = Place(toolbar, new Button { Name = "GraphicsMode", FocusMode = FocusModeEnum.None }, new(1284, 12, 190, 48));
+        _motion = Place(toolbar, new Button { Name = "Motion", FocusMode = FocusModeEnum.None }, new(1486, 12, 204, 48));
+        _language = Place(toolbar, new Button { Name = "Language", FocusMode = FocusModeEnum.None }, new(1702, 12, 202, 48));
+        _graphicsMode.AddThemeFontSizeOverride("font_size", 20);
         _motion.AddThemeFontSizeOverride("font_size", 20);
         _language.AddThemeFontSizeOverride("font_size", 20);
+        _graphicsMode.Pressed += ToggleGraphicsMode;
         _motion.Pressed += () => _host?.SetPreviewAppearance(_settings.Language, !_settings.ReducedFlash);
         _language.Pressed += ToggleLanguage;
     }
@@ -379,18 +404,23 @@ public partial class DesignPreview : Control
             $"Embedded internal canvas: {_internalSize.X}x{_internalSize.Y} (target client {_targetClient.X}x{_targetClient.Y}). Native DPI and OS mouse picking belong to Main.");
     }
 
+    private void ToggleGraphicsMode() =>
+        SetPreviewGraphicsMode(_settings.GraphicsMode == "hd" ? "original" : "hd");
+
     private void ToggleLanguage() =>
         _host?.SetPreviewAppearance(T("en", "zh-CN"), _settings.ReducedFlash);
 
     private void PaintToolbar()
     {
         _presentedLanguage = _settings.Language;
+        _presentedGraphicsMode = _settings.GraphicsMode;
         _presentedMotion = _settings.ReducedFlash;
         _presentedPreloadReady = _assets.CampaignReady;
         _menuOpen = _host?.PreviewSystemVisible == true;
         PaintSceneSelector();
         _resetScene.Text = _sceneLoading ? T("载入…", "Load…") : T("重载", "Reset");
         PaintCanvasSelector();
+        _graphicsMode.Text = _settings.GraphicsMode == "hd" ? T("画质：HD", "Art: HD") : T("画质：原版", "Art: Classic");
         _motion.Text = _settings.ReducedFlash ? T("动效：减弱", "Motion: low") : T("动效：开", "Motion: on");
         _language.Text = T("切换英文 / L", "中文 / L");
     }
@@ -644,7 +674,8 @@ public partial class DesignPreview : Control
         if (_host?.PreviewSettings is { } settings) _settings = settings;
         if (_entry is { } entry && (_host?.AdvancePreviewMode(entry) == true || Time.GetTicksMsec() >= _entryDeadline))
             _entry = null;
-        if (_presentedLanguage != _settings.Language || _presentedMotion != _settings.ReducedFlash ||
+        if (_presentedLanguage != _settings.Language || _presentedGraphicsMode != _settings.GraphicsMode ||
+            _presentedMotion != _settings.ReducedFlash ||
             _presentedPreloadReady != _assets.CampaignReady ||
             _menuOpen != (_host?.PreviewSystemVisible == true)) PaintToolbar();
     }

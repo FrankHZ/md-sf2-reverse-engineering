@@ -402,7 +402,7 @@ func battle_case() -> bool:
     if not expect(state().menu.page == "Main" and state().menu.command == 2 and state().menu.layout.commands[2].selected and state().menu.layout.commands[2].surfaceColor == null,
             "Hover selects the entire Item row directly without split hover-only highlight"): return false
     await mouse(hit,true)
-    if not expect(state().menu.page == "Main" and state().menu.layout.commands[2].surfaceColor == "354c64",
+    if not expect(state().menu.page == "Main" and state().menu.layout.commands[2].surfaceColor == "224ea0",
             "Press highlights the captured row without opening a child"): return false
     await mouse(Vector2(item.caption.x+8,hit.y),false)
     if not expect(state().menu.page == "Items" and not state().menu.layout.commandList.visible,
