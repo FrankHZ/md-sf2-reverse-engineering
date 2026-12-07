@@ -14,7 +14,7 @@ internal sealed partial class ShopServiceView : Control
 {
     private readonly FieldChoicePanel _page = new();
     private readonly FieldPackPanel _pack = new();
-    private readonly ColorRect _shade = new() { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
+    private readonly ColorRect _shade = UiPrimitives.Shade(StoryTheme.ShadeGameplay);
     private readonly FieldServiceMenu _services = new("shop-menu", ("Buy", "shop.buy"), ("Sell", "shop.sell"),
         ("Repair", "shop.repair"), ("Deals", "shop.deals")) { UseMenuArea = true };
     private readonly IdentityIcons _icons = new();
@@ -38,7 +38,7 @@ internal sealed partial class ShopServiceView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Stop;
-        _shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_shade); AddChild(_page); AddChild(_services); AddChild(_pack);
+        AddChild(_shade); AddChild(_page); AddChild(_services); AddChild(_pack);
         _pack.InvalidatePointer = _page.InvalidatePointer = _services.InvalidatePointer = _interaction.Cancel;
         Hide();
     }

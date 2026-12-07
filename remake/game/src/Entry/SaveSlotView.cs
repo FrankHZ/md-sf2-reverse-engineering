@@ -13,7 +13,7 @@ internal sealed partial class SaveSlotView : Control
     private Label _title = null!;
     private Label _detail = null!;
     private Label _coverage = null!;
-    private PanelContainer _panel = null!;
+    private ModalWindowShell? _shell;
     private VBoxContainer _column = null!;
     private VBoxContainer _confirmationActions = null!;
     private ScrollContainer? _reading;
@@ -31,38 +31,40 @@ internal sealed partial class SaveSlotView : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Theme = StoryTheme.CreateEntry(journey: true);
-        var panel = _panel = new PanelContainer { Name = "SlotWindow" };
-        if (OverEntry) { panel.Position = EntryLayout.Window.Position; panel.Size = EntryLayout.Window.Size; AddChild(panel); }
+        int gap = OverEntry ? 24 : 12;
+        VBoxContainer layout;
+        if (OverEntry)
+        {
+            var panel = new PanelContainer { Name = "SlotWindow", Position = EntryLayout.Window.Position, Size = EntryLayout.Window.Size };
+            AddChild(panel);
+            layout = new VBoxContainer();
+            layout.AddThemeConstantOverride("separation", gap);
+            panel.AddChild(layout);
+        }
         else
         {
-            var shade = new ColorRect { Name = "GameShade", Color = new("051225b8"), MouseFilter = MouseFilterEnum.Stop };
-            shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade);
-            AddChild(panel);
+            _shell = UiPrimitives.CreateModalShell(this, "SlotWindow", StoryTheme.ShadeModal,
+                shadeName: "GameShade", shadeFilter: MouseFilterEnum.Stop, separation: gap);
+            layout = _shell.Value.Body;
         }
         _column = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _column.AddThemeConstantOverride("separation", OverEntry ? 24 : 12);
-        var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", OverEntry ? 24 : 12); panel.AddChild(layout);
-        _reading = new ScrollContainer { Name = "SlotReading", SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _column.AddThemeConstantOverride("separation", gap);
+        _reading = UiPrimitives.ReadingScroll("SlotReading");
         layout.AddChild(_reading); _reading.AddChild(_column);
         _reading.GetVScrollBar().VisibilityChanged += RefreshInputHints;
         _confirmationActions = new VBoxContainer { Visible = false };
-        _confirmationActions.AddThemeConstantOverride("separation", OverEntry ? 24 : 12);
+        _confirmationActions.AddThemeConstantOverride("separation", gap);
         layout.AddChild(_confirmationActions);
         _title = new Label { Name = "SlotTitle", HorizontalAlignment = HorizontalAlignment.Center, Visible = !OverEntry };
         _column.AddChild(_title);
-        _message = new Label { Name = "SlotMessage", HorizontalAlignment = HorizontalAlignment.Center,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _message = UiPrimitives.WrappingLabel("SlotMessage", alignment: HorizontalAlignment.Center);
         _column.AddChild(_message);
-        _hint = new Label { Name = "SlotHint", HorizontalAlignment = HorizontalAlignment.Center,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = StoryTheme.HintRole;
+        _hint = UiPrimitives.WrappingLabel("SlotHint", hint: true, alignment: HorizontalAlignment.Center);
         layout.AddChild(_hint);
-        _detail = new Label { Name = "SlotDetail", HorizontalAlignment = HorizontalAlignment.Center,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false };
+        _detail = UiPrimitives.WrappingLabel("SlotDetail", alignment: HorizontalAlignment.Center);
+        _detail.Visible = false;
         _detail.AddThemeColorOverride("font_color", new Color("a7b9cf")); _column.AddChild(_detail);
-        _coverage = new Label { Name = "SlotCoverage", HorizontalAlignment = HorizontalAlignment.Center,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _coverage = UiPrimitives.WrappingLabel("SlotCoverage", alignment: HorizontalAlignment.Center);
         _column.AddChild(_coverage);
         _interaction.Suspend();
         Resized += ArrangeWindow; ArrangeWindow();
@@ -70,10 +72,10 @@ internal sealed partial class SaveSlotView : Control
 
     private void ArrangeWindow()
     {
-        if (!OverEntry)
+        if (_shell is { } shell)
         {
-            _panel.Size = new(Math.Min(1040, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
-            _panel.Position = (Size - _panel.Size) / 2;
+            _interaction.Suspend();
+            shell.FitCentered(Size, maxWidth: 1040f, maxHeight: 920f);
         }
     }
 
@@ -116,10 +118,10 @@ internal sealed partial class SaveSlotView : Control
         foreach (var (label, action) in choices)
         {
             int index = _buttons.Count;
-            var button = new Button { Text = label, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 76), FocusMode = FocusModeEnum.None };
+            var button = UiPrimitives.ChoiceButton("SlotChoice" + index, label, minHeight: 76f);
             button.Pressed += () => { if (_loading) { _loadingBack?.Invoke(); return; } Select(index); action(); };
             button.TooltipText = Input is null ? "" : GameText.Get("slot.tooltip", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
-            actions.AddChild(button); StoryTheme.EntryChoice(button); _buttons.Add(button); _actions.Add(action);
+            actions.AddChild(button); _buttons.Add(button); _actions.Add(action);
         }
         _column.MoveChild(_detail, _column.GetChildCount() - 1);
         _column.MoveChild(_coverage, _column.GetChildCount() - 1);

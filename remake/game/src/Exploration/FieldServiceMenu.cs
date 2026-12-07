@@ -17,7 +17,7 @@ internal sealed partial class FieldServiceMenu : Panel
     private readonly Label _title = ReadingLabel("Title"), _reason = ReadingLabel("Reason");
     private readonly Label _hint = HintLabel("Hint");
     private readonly VBoxContainer _notes = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly ScrollContainer _reading = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
+    private readonly ScrollContainer _reading = UiPrimitives.ReadingScroll("Reading");
     private CompactCommandList _list = null!;
     internal Action InvalidatePointer { get; set; } = () => { };
     internal Rect2? ProtectedSubject { get; set; }
@@ -78,22 +78,9 @@ internal sealed partial class FieldServiceMenu : Panel
         _reading.Position = new(16, top); _reading.Size = new(inner, height);
         Size = new(width, top + height + 16);
 
-        Vector2 Dock(Rect2 bounds, bool left) => new(left ? bounds.Position.X + margin : bounds.End.X - margin - Size.X,
-            bounds.Position.Y + StoryTheme.BelowMenu);
-        var right = Dock(area, false);
-        var left = Dock(area, true);
         var subject = ProtectedSubject.GetValueOrDefault();
         var reservation = UseMenuArea ? PresentationCanvas.MenuReservation(ui) : default;
-        bool Clears(Vector2 position)
-        {
-            var bounds = new Rect2(position, Size);
-            return (!subject.HasArea() || !bounds.Intersects(subject)) &&
-                (!reservation.HasArea() || !bounds.Intersects(reservation));
-        }
-        var edgeRight = Dock(ui, false);
-        var edgeLeft = Dock(ui, true);
-        Position = Clears(right) ? right : Clears(left) ? left :
-            Clears(edgeRight) ? edgeRight : edgeLeft;
+        Position = DockPlacement.ResolveSidePanel(ui, area, Size, margin, StoryTheme.BelowMenu, reservation, subject);
     }
     internal int Hit(Vector2 p) => _list.Hit(p).Index;
     internal Rect2 RowRect(int index) => ((Control)_list.GetChild(index)).GetGlobalRect();
@@ -106,21 +93,18 @@ internal sealed partial class FieldServiceMenu : Panel
         reason = _reason.Text, hint = _hint.Text, readingRect = Rect(_reading), readingHeight = _notes.GetCombinedMinimumSize().Y, scroll = _reading.ScrollVertical,
         commands = _icons.Select((icon, i) => new { id = icon.Identity, selected = icon.Selected, enabled = icon.Available, rect = BattleMapViewport.Rectangle(RowRect(i)), art = icon.ObserveArt() }) };
     internal static object Rect(Control c) => BattleMapViewport.Rectangle(c.GetGlobalRect());
-    private static Label WrappingLabel(string name) => new()
-    { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
-    internal static Label ReadingLabel(string name) => WrappingLabel(name);
-    internal static Label HintLabel(string name)
-    { var label = WrappingLabel(name); label.ThemeTypeVariation = StoryTheme.HintRole; return label; }
+    internal static Label ReadingLabel(string name) => UiPrimitives.WrappingLabel(name);
+    internal static Label HintLabel(string name) => UiPrimitives.WrappingLabel(name, hint: true);
 }
 
 // Measured, scrollable choices and a fixed input hint.
 internal sealed partial class FieldChoicePanel : Panel
 {
     private readonly ItemDescriptionView _description = new();
-    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
+    private readonly ScrollContainer _scroll = UiPrimitives.ReadingScroll("ChoicesScroll");
     private readonly VBoxContainer _body = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _title = FieldServiceMenu.ReadingLabel("Title"), _hint = FieldServiceMenu.HintLabel("Hint");
-    private readonly List<(Control Row, Label Text, Label Marker, IdentityIcon Icon)> _rows = [];
+    private readonly List<(HBoxContainer Row, Label Text, Label Marker, IdentityIcon Icon)> _rows = [];
     internal Action InvalidatePointer { get; set; } = () => { };
     private int _focus = -1;
     private string _heading = "";
@@ -142,20 +126,31 @@ internal sealed partial class FieldChoicePanel : Panel
         _hint.Size = new(width - 32, 0); _hint.Text = hint;
         while (_rows.Count < choices.Count)
         {
-            var row = new Control { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            var text = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count); var marker = FieldServiceMenu.ReadingLabel("Marker"); var icon = new IdentityIcon(3);
-            _body.AddChild(row); row.AddChild(marker); row.AddChild(icon); row.AddChild(text); _rows.Add((row, text, marker, icon));
+            var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            row.AddThemeConstantOverride("separation", 4);
+            var marker = FieldServiceMenu.ReadingLabel("Marker");
+            marker.CustomMinimumSize = new(20, 80);
+            var iconSlot = new Control { CustomMinimumSize = new(60, 80), MouseFilter = MouseFilterEnum.Ignore };
+            var icon = new IdentityIcon(3) { Position = new(0, 4) };
+            iconSlot.AddChild(icon);
+            var text = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count);
+            text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _body.AddChild(row); row.AddChild(marker); row.AddChild(iconSlot); row.AddChild(text);
+            _rows.Add((row, text, marker, icon));
             row.ItemRectChanged += () => InvalidatePointer();
         }
         float inner = width - 48;
+        float textWidth = Math.Max(1f, inner - 88f);
         for (int i = 0; i < _rows.Count; i++)
         {
             var row = _rows[i]; row.Row.Visible = i < choices.Count; if (i >= choices.Count) continue;
-            row.Text.Text = choices[i].Text; row.Text.Position = new(88, 0); row.Text.Size = new(inner - 88, 0);
+            row.Text.CustomMaximumSize = new(textWidth, -1);
+            row.Text.Text = choices[i].Text; row.Text.Size = new(textWidth, 0);
             float height = Math.Max(80, row.Text.GetMinimumSize().Y);
-            row.Row.CustomMinimumSize = new(0, height); row.Text.Size = new(inner - 88, height);
-            row.Marker.Text = i == focus ? "›" : ""; row.Marker.Size = new(20, height);
-            row.Icon.Position = new(24, 4); row.Icon.Present(icons, choices[i].Icon, i == focus);
+            row.Row.CustomMinimumSize = new(0, height);
+            row.Text.CustomMinimumSize = new(0, height);
+            row.Marker.Text = i == focus ? "›" : "";
+            row.Icon.Present(icons, choices[i].Icon, i == focus);
             var color = !choices[i].Available ? StoryTheme.Unavailable : i == focus ? StoryTheme.Selected : Colors.White;
             row.Text.AddThemeColorOverride("font_color", color); row.Marker.AddThemeColorOverride("font_color", color);
         }
@@ -166,7 +161,7 @@ internal sealed partial class FieldChoicePanel : Panel
         float desired = _title.GetMinimumSize().Y + choices.Select((_, i) => _rows[i].Row.CustomMinimumSize.Y + 8).Sum() + 48 + footer + descriptionSpace;
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         Size = new(width, Math.Min(Math.Max(320, desired), area.Size.Y - StoryTheme.BelowMenu - StoryTheme.GameplayInset));
-        Position = new(area.End.X - width - StoryTheme.GameplayInset, area.Position.Y + StoryTheme.BelowMenu);
+        Position = DockPlacement.DockRight(area, width);
         _scroll.Position = new(16, 16); _scroll.Size = new(width - 32, Math.Max(80, Size.Y - footer - descriptionSpace - 32));
         _description.Position = new(16, Size.Y - footer - descriptionSpace);
         _description.Size = new(width - 32, _description.ReadingHeight);
@@ -197,34 +192,57 @@ internal sealed partial class FieldChoicePanel : Panel
 internal sealed partial class FieldPackPanel : Panel
 {
     private readonly Label _title = FieldServiceMenu.ReadingLabel("Owner");
-    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
-    private readonly Control _body = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly List<(Label Text, IdentityIcon Icon)> _rows = [];
+    private readonly ScrollContainer _scroll = UiPrimitives.ReadingScroll("PackScroll");
+    private readonly VBoxContainer _body = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly List<(HBoxContainer Row, Label Text, IdentityIcon Icon)> _rows = [];
     internal Action InvalidatePointer { get; set; } = () => { };
     public override void _Ready()
     {
         Theme = StoryTheme.Create();
-        MouseFilter = MouseFilterEnum.Ignore; AddChild(_scroll); _scroll.AddChild(_body); _body.AddChild(_title);
+        MouseFilter = MouseFilterEnum.Ignore;
+        var inset = UiPrimitives.Inset(_scroll, 16);
+        AddChild(inset);
+        inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _scroll.AddChild(_body);
+        _body.AddThemeConstantOverride("separation", 8);
+        _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _body.AddChild(UiPrimitives.Inset(_title, left: 0, top: 0, right: 0, bottom: 16));
         _scroll.GetVScrollBar().ValueChanged += _ => InvalidatePointer();
-        for (int i = 0; i < 4; i++) { var text = FieldServiceMenu.ReadingLabel("Slot" + i); var icon = new IdentityIcon(3); _body.AddChild(text); _body.AddChild(icon); _rows.Add((text, icon)); }
+        for (int i = 0; i < 4; i++)
+        {
+            var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            row.AddThemeConstantOverride("separation", 8);
+            var iconSlot = new Control { CustomMinimumSize = new(64, 80), MouseFilter = MouseFilterEnum.Ignore };
+            var icon = new IdentityIcon(3) { Position = new(8, 4) };
+            iconSlot.AddChild(icon);
+            var text = FieldServiceMenu.ReadingLabel("Slot" + i);
+            text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            row.AddChild(iconSlot); row.AddChild(text); _body.AddChild(row);
+            _rows.Add((row, text, icon));
+        }
     }
     internal void Present(PartyMemberDetails member, string name, IdentityIcons icons, Vector2 beside)
     {
         Show(); if (_title.Text != name) _scroll.ScrollVertical = 0;
-        _title.Text = name; _title.Position = Vector2.Zero; _title.Size = new(480, 0);
+        _title.CustomMaximumSize = new(480, -1);
+        _title.Text = name; _title.Size = new(480, 0);
         float y = 24 + _title.GetMinimumSize().Y;
         for (int i = 0; i < 4; i++)
         {
             var slot = member.Inventory.Single(row => row.Slot == i); var row = _rows[i];
+            row.Text.CustomMaximumSize = new(408, -1);
             row.Text.Text = $"{i + 1}. " + (slot.Empty == true ? GameText.Get("party.empty") : slot.Empty is null ? GameText.Get("party.inventory-unavailable") : DisplayNames.Item(slot.ItemId, slot.Name ?? GameText.Get("party.item-unavailable"))) +
                 (slot.Equipped ? " · " + GameText.Get("party.equipped") : "") + (slot.Broken ? " · " + GameText.Get("party.broken") : "");
-            row.Text.Position = new(72, y); row.Text.Size = new(408, 0); float height = Math.Max(80, row.Text.GetMinimumSize().Y); row.Text.Size = new(408, height);
-            row.Icon.Position = new(8, y + 4); row.Icon.Present(icons, slot.ItemId is { } id ? IdentityIcons.Item(id) : null, false); y += height + 8;
+            row.Text.Size = new(408, 0);
+            float height = Math.Max(80, row.Text.GetMinimumSize().Y);
+            row.Row.CustomMinimumSize = new(0, height);
+            row.Text.CustomMinimumSize = new(0, height);
+            row.Icon.Present(icons, slot.ItemId is { } id ? IdentityIcons.Item(id) : null, false);
+            y += height + 8;
         }
-        _body.CustomMinimumSize = new(480, y);
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
-        Size = new(528, Math.Min(y + 32, area.Size.Y - StoryTheme.BelowMenu - StoryTheme.GameplayInset)); Position = new(beside.X - Size.X - 24, beside.Y);
-        _scroll.Position = new(16, 16); _scroll.Size = new(496, Size.Y - 32);
+        Size = new(528, Math.Min(y + 32, area.Size.Y - StoryTheme.BelowMenu - StoryTheme.GameplayInset));
+        Position = DockPlacement.BesideLeft(beside, Size.X);
     }
     internal void Wheel(int step) { _scroll.ScrollVertical += step; InvalidatePointer(); }
     internal object Observe() => new { visible = IsVisibleInTree(), title = _title.Text, rect = FieldServiceMenu.Rect(this), scroll = _scroll.ScrollVertical,

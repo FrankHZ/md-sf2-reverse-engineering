@@ -12,7 +12,9 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 // Only focus/gesture state lives here. Offers and transaction progression belong to the session.
 internal sealed partial class ChurchServiceView : Control
 {
-    private readonly Panel _panel = new();
+    private readonly PanelContainer _panel = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly VBoxContainer _column = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly VBoxContainer _rowList = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = FieldServiceMenu.ReadingLabel("Title");
     private readonly Label _note = FieldServiceMenu.ReadingLabel("ServiceNote");
     private readonly Label _hint = FieldServiceMenu.HintLabel("Hint");
@@ -37,12 +39,18 @@ internal sealed partial class ChurchServiceView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Stop;
-        var shade = new ColorRect { Color = new(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore };
-        shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade); AddChild(_panel);
+        AddChild(UiPrimitives.Shade(StoryTheme.ShadeGameplay));
+        _panel.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(16, 16));
+        AddChild(_panel);
+        _column.AddThemeConstantOverride("separation", 12);
+        _rowList.AddThemeConstantOverride("separation", 12);
+        _panel.AddChild(_column);
         _commandsList = new(_commands) { Name = "ServiceCommands", InvalidatePointer = _interaction.Cancel };
-        _panel.AddChild(_title); _panel.AddChild(_commandsList);
+        _column.AddChild(UiPrimitives.Inset(_title, left: 0, top: 0, right: 0, bottom: 12));
+        _column.AddChild(_commandsList);
+        _column.AddChild(_rowList);
         _panel.ItemRectChanged += _interaction.Cancel;
-        _panel.AddChild(_note); _panel.AddChild(_hint);
+        _column.AddChild(_note); _column.AddChild(_hint);
         Hide();
     }
 
@@ -144,12 +152,18 @@ internal sealed partial class ChurchServiceView : Control
                             ? new ChooseChurch(wait.Token, ChurchAction.Promote) : null),
                     (GameText.Get("church.save"), new LeaveChurch(wait.Token, true))]);
             }
-            while (_rows.Count < Math.Max(1, _options.Count)) { var row = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count); _rows.Add(row); _panel.AddChild(row); }
+            while (_rows.Count < Math.Max(1, _options.Count))
+            {
+                var row = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count);
+                row.CustomMinimumSize = new(0, 64);
+                _rows.Add(row); _rowList.AddChild(row);
+            }
             for (int i = 0; i < _rows.Count; i++)
             { _rows[i].Visible = !IsMenu && i < _options.Count; }
         }
         _interaction.ReleaseIfNeutral(); if (!_input.GameplayHeld) _requiresRelease = false;
         _commandsList.Visible = IsMenu;
+        _rowList.Visible = !IsMenu;
         if (IsMenu)
         {
             for (int i = 0; i < _commands.Length; i++)
@@ -177,31 +191,39 @@ internal sealed partial class ChurchServiceView : Control
     private int _serviceIndex;
     private void Arrange()
     {
+        static void PrimeWrap(Label label, float wrapWidth)
+        {
+            var max = new Vector2(wrapWidth, -1);
+            if (!label.CustomMaximumSize.IsEqualApprox(max)) label.CustomMaximumSize = max;
+            if (!Mathf.IsEqualApprox(label.Size.X, wrapWidth)) label.Size = new(wrapWidth, 0);
+        }
+
         const float inset = 16;
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         float margin = StoryTheme.GameplayInset;
-        float width = Math.Min(560, area.Size.X - margin * 2), inner = width - inset * 2;
-        _title.Position = new(inset, inset); _title.Size = new(inner, 0);
-        float top = _title.Position.Y + _title.GetMinimumSize().Y + 24;
+        float width = Math.Min(560, area.Size.X - margin * 2), inner = Math.Max(1f, width - inset * 2);
+        PrimeWrap(_title, inner);
+        if (_note.Visible) PrimeWrap(_note, inner);
+        PrimeWrap(_hint, inner);
         if (IsMenu)
         {
-            _commandsList.Position = new(inset, top); _commandsList.Arrange(inner);
-            top += _commandsList.RequestedHeight;
+            _commandsList.Arrange(inner);
+            _commandsList.CustomMinimumSize = new(inner, _commandsList.RequestedHeight);
         }
         else
         {
             for (int i = 0; i < _options.Count; i++)
-            { if (!_rows[i].Visible) continue; _rows[i].Position = new(inset, top); _rows[i].Size = new(inner, 0); top += Math.Max(64, _rows[i].GetMinimumSize().Y) + 12; }
+                if (_rows[i].Visible) PrimeWrap(_rows[i], inner);
         }
-        if (_note.Visible)
-        {
-            _note.Position = new(inset, top + 12); _note.Size = new(inner, 0);
-            top += _note.Size.Y + 12;
-        }
-        _hint.Position = new(inset, top + 12); _hint.Size = new(inner, 0);
-        _panel.Size = new(width, _hint.Position.Y + _hint.GetMinimumSize().Y + inset);
+        var minimum = new Vector2(width, 0);
+        var maximum = new Vector2(width, -1);
+        if (!_panel.CustomMinimumSize.IsEqualApprox(minimum)) _panel.CustomMinimumSize = minimum;
+        if (!_panel.CustomMaximumSize.IsEqualApprox(maximum)) _panel.CustomMaximumSize = maximum;
+        var targetSize = new Vector2(width, _panel.GetCombinedMinimumSize().Y);
+        if (!_panel.Size.IsEqualApprox(targetSize)) _panel.Size = targetSize;
         // Focus/refusal can grow downward; the root service hit regions stay at their origin.
-        _panel.Position = new(area.End.X - margin - _panel.Size.X, area.Position.Y + StoryTheme.BelowMenu);
+        var dock = DockPlacement.DockRight(area, width, margin, StoryTheme.BelowMenu);
+        if (!_panel.Position.IsEqualApprox(dock)) _panel.Position = dock;
     }
 
     public override void _Process(double delta)

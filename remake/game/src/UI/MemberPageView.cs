@@ -60,8 +60,7 @@ internal sealed partial class MemberPageView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Stop; MouseForcePassScrollEvents = false; Theme = StoryTheme.Create();
         // The shared sheet and footer inherit the same column spacing.
         Theme.SetConstant("separation", "HBoxContainer", 24);
-        var shade = new ColorRect { Color = new(0, 0, 0, 0.7f), MouseFilter = MouseFilterEnum.Ignore };
-        shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade);
+        AddChild(UiPrimitives.Shade(StoryTheme.ShadeSheet));
         // Anchor only the design canvas. Containers own every rectangle inside it.
         var page = new VBoxContainer
         {
@@ -161,12 +160,10 @@ internal sealed partial class MemberPageView : Control
 
     private MarginContainer SummaryCell(Label label, Label value)
     {
-        var cell = new MarginContainer { CustomMinimumSize = new(SummaryColumnWidth, 48) };
-        cell.AddThemeConstantOverride("margin_left", 24);
-        cell.AddThemeConstantOverride("margin_right", 24);
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 12);
-        cell.AddChild(row);
+        var cell = UiPrimitives.Inset(row, left: 24, top: 0, right: 24, bottom: 0);
+        cell.CustomMinimumSize = new(SummaryColumnWidth, 48);
         label.CustomMinimumSize = new(152, 48);
         value.SizeFlagsVertical = SizeFlags.Fill;
         value.SizeFlagsHorizontal = SizeFlags.ExpandFill;

@@ -41,7 +41,7 @@ internal sealed partial class ControlsHelpView : Control
         new("host.help-text-44", "host.help-text-45", [])
     ];
     private int _page;
-    private PanelContainer _panel = null!;
+    private ModalWindowShell _shell;
     private ScrollContainer _scroll = null!;
     private Label _title = null!, _body = null!, _hint = null!;
     private readonly List<SettingsChoice> _buttons = [];
@@ -51,28 +51,23 @@ internal sealed partial class ControlsHelpView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true);
-        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(center); center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _panel = new PanelContainer { Name = "HelpWindow" }; center.AddChild(_panel);
-        var column = new VBoxContainer(); column.AddThemeConstantOverride("separation", 12); _panel.AddChild(column);
-        _title = new Label { Name = "HelpTitle", AutowrapMode = TextServer.AutowrapMode.WordSmart }; column.AddChild(_title);
-        _scroll = new ScrollContainer { Name = "HelpScroll", SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }; column.AddChild(_scroll);
+        _shell = UiPrimitives.CreateModalShell(this, "HelpWindow", separation: 12);
+        var column = _shell.Body;
+        _title = UiPrimitives.WrappingLabel("HelpTitle"); column.AddChild(_title);
+        _scroll = UiPrimitives.ReadingScroll("HelpScroll"); column.AddChild(_scroll);
         var reading = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _scroll.AddChild(reading);
-        _body = new Label { Name = "HelpBody", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _body = UiPrimitives.WrappingLabel("HelpBody");
         reading.AddChild(_body);
         for (int i = 0; i < Pages.Max(page => page.Rows.Length); i++)
         {
             var row = new VBoxContainer();
-            var meaning = new Label { Name = $"HelpMeaning{i}", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-            var binding = new Label { Name = $"HelpBinding{i}", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                ThemeTypeVariation = StoryTheme.HintRole };
+            var meaning = UiPrimitives.WrappingLabel($"HelpMeaning{i}");
+            var binding = UiPrimitives.WrappingLabel($"HelpBinding{i}", hint: true);
             row.AddChild(meaning); row.AddChild(binding); reading.AddChild(row);
             _rows.Add((meaning, binding));
         }
-        _hint = new Label { Name = "HelpHint", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            ThemeTypeVariation = StoryTheme.HintRole };
+        _hint = UiPrimitives.WrappingLabel("HelpHint", hint: true);
         column.AddChild(_hint);
         var actions = new HBoxContainer(); column.AddChild(actions);
         foreach (string text in new[] { "Previous", "Next" })
@@ -88,7 +83,7 @@ internal sealed partial class ControlsHelpView : Control
     private void Arrange()
     {
         Gesture.Suspend();
-        _panel.CustomMinimumSize = new(Math.Min(1040, Math.Max(1, Size.X - 64)), Math.Min(900, Math.Max(1, Size.Y - 64)));
+        _shell.FitCentered(Size, maxWidth: 1040f, maxHeight: 900f);
     }
     internal void RefreshInputHints()
     {

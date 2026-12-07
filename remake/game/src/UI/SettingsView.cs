@@ -22,7 +22,7 @@ internal sealed partial class SettingsView : Control
     private record Choice(string Id, string Text, bool Disabled = false, bool Footer = false);
     private SettingsChoice? Focused => GetViewport().GuiGetFocusOwner() as SettingsChoice;
     private string _status = "";
-    private PanelContainer _panel = null!;
+    private ModalWindowShell _shell;
     private VBoxContainer _column = null!;
     private HBoxContainer _footer = null!;
     private ScrollContainer _scroll = null!, _details = null!;
@@ -40,37 +40,29 @@ internal sealed partial class SettingsView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true);
         _draft = Input.Settings.Draft(); _page = BattleOnly ? Page.Battle : Page.Root;
         MouseFilter = MouseFilterEnum.Stop; MouseForcePassScrollEvents = false;
-        var shade = new ColorRect { Name = "SettingsShade", MouseFilter = MouseFilterEnum.Ignore, Color = new("051225b8") };
-        shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade);
-        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(center); center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _panel = new PanelContainer { Name = "SettingsWindow" }; center.AddChild(_panel);
-        var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); _panel.AddChild(layout);
-        _title = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }; layout.AddChild(_title);
-        _scroll = new ScrollContainer { Name = "SettingsReading", FollowFocus = true, SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }; layout.AddChild(_scroll);
+        _shell = UiPrimitives.CreateModalShell(this, "SettingsWindow", StoryTheme.ShadeModal, shadeName: "SettingsShade", separation: 12);
+        var layout = _shell.Body;
+        _title = UiPrimitives.WrappingLabel("SettingsTitle", alignment: HorizontalAlignment.Center); layout.AddChild(_title);
+        _scroll = UiPrimitives.ReadingScroll("SettingsReading", followFocus: true); layout.AddChild(_scroll);
         _column = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), SizeFlagsHorizontal = SizeFlags.ExpandFill }; _scroll.AddChild(_column);
         _column.AddThemeConstantOverride("separation", 8);
         // Fix the details area so its text and scroll range cannot move the choices or footer.
-        var detailsPane = new VBoxContainer { CustomMinimumSize = new(0, 168) };
+        var detailsPane = new VBoxContainer { CustomMinimumSize = new(0, 200) };
         layout.AddChild(detailsPane);
-        _details = new ScrollContainer { Name = "SettingsDetails", SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _details = UiPrimitives.ReadingScroll("SettingsDetails");
         detailsPane.AddChild(_details);
         var detailsText = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _details.AddChild(detailsText);
-        _message = new Label { Name = "SettingsMessage", AutowrapMode = TextServer.AutowrapMode.WordSmart }; detailsText.AddChild(_message);
-        _diagnostics = new Label { Name = "SettingsDiagnostics", AutowrapMode = TextServer.AutowrapMode.WordSmart }; detailsText.AddChild(_diagnostics);
-        _detailsHint = new Label { Name = "SettingsDetailsHint", CustomMinimumSize = new(0, 36) };
-        _detailsHint.ThemeTypeVariation = StoryTheme.HintRole;
-        _detailsHint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _message = UiPrimitives.WrappingLabel("SettingsMessage"); detailsText.AddChild(_message);
+        _diagnostics = UiPrimitives.WrappingLabel("SettingsDiagnostics"); detailsText.AddChild(_diagnostics);
+        _detailsHint = UiPrimitives.WrappingLabel("SettingsDetailsHint", hint: true);
+        _detailsHint.CustomMinimumSize = new(0, 36);
         detailsPane.AddChild(_detailsHint);
         _details.GetVScrollBar().VisibilityChanged += RefreshDetailsHint;
         _footer = new HBoxContainer { Name = "SettingsActions" }; layout.AddChild(_footer);
         _footer.AddThemeConstantOverride("separation", 12);
-        _hint = new Label { Name = "SettingsHint", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _hint.ThemeTypeVariation = StoryTheme.HintRole; layout.AddChild(_hint);
-        detailsPane.CustomMinimumSize = new(0, 200);
+        _hint = UiPrimitives.WrappingLabel("SettingsHint", hint: true);
+        layout.AddChild(_hint);
         _interaction.Suspend();
         SeedCaptureControls(); Resized += Arrange; Arrange(); ShowPage();
     }
@@ -90,7 +82,7 @@ internal sealed partial class SettingsView : Control
     private void Arrange()
     {
         SuspendPointer();
-        _panel.CustomMinimumSize = new(Math.Min(960, Math.Max(1, Size.X - 64)), Math.Min(920, Math.Max(1, Size.Y - 64)));
+        _shell.FitCentered(Size, maxWidth: 960f, maxHeight: 920f);
     }
 
     internal void SuspendPointer() => _interaction.Suspend();
@@ -307,7 +299,7 @@ internal sealed partial class SettingsView : Control
             case "audio": Enter(Page.Audio); return;
             case "edit": Enter(Page.Actions); return;
             case "help":
-                _interaction.Suspend(); _panel.Hide(); _help = new ControlsHelpView { Name = "ControlsHelpView", Input = Input, Gesture = _interaction.Pointer, Back = CloseHelp };
+                _interaction.Suspend(); _shell.Panel.Hide(); _help = new ControlsHelpView { Name = "ControlsHelpView", Input = Input, Gesture = _interaction.Pointer, Back = CloseHelp };
                 AddChild(_help); return;
             case "apply": Save(); return;
             case "reset-page": ResetPage(); return;
@@ -343,7 +335,7 @@ internal sealed partial class SettingsView : Control
     {
         if (_help is not { } help) return;
         _help = null; RemoveChild(help); help.QueueFree();
-        _interaction.Suspend(); _panel.Show();
+        _interaction.Suspend(); _shell.Panel.Show();
         _buttons.Single(b => b.Id == "help").GrabFocus();
     }
 

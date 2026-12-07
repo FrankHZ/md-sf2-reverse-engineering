@@ -22,7 +22,7 @@ internal sealed partial class SystemMenuView : Control
     private Action[] _actions = [];
     private Label _title = null!, _notice = null!, _hint = null!;
     private Control _noticeDivider = null!;
-    private PanelContainer _panel = null!;
+    private ModalWindowShell _shell;
     private ScrollContainer _scroll = null!;
     private VBoxContainer _rows = null!;
     private bool _saveAllowed = true, _settingsAllowed = true, _newGameAllowed = true;
@@ -33,60 +33,36 @@ internal sealed partial class SystemMenuView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true);
-        var shade = new ColorRect { Color = new("051225b8"), MouseFilter = MouseFilterEnum.Ignore };
-        shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(shade);
-        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(center); center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _panel = new PanelContainer { Name = "SystemMenuWindow", MouseFilter = MouseFilterEnum.Ignore }; center.AddChild(_panel);
-        var pad = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        pad.AddThemeConstantOverride("margin_left", ContentMarginX);
-        pad.AddThemeConstantOverride("margin_right", ContentMarginX);
-        pad.AddThemeConstantOverride("margin_top", ContentMarginY);
-        pad.AddThemeConstantOverride("margin_bottom", ContentMarginY);
-        _panel.AddChild(pad);
-        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", ColumnSeparation); pad.AddChild(column);
+        _shell = UiPrimitives.CreateModalShell(this, "SystemMenuWindow", StoryTheme.ShadeModal,
+            panelFilter: MouseFilterEnum.Ignore, marginX: ContentMarginX, marginY: ContentMarginY, separation: ColumnSeparation);
         _title = new Label { Name = "SystemMenuTitle", HorizontalAlignment = HorizontalAlignment.Center };
-        column.AddChild(_title);
-        _scroll = new ScrollContainer { Name = "SystemMenuReading", SizeFlagsVertical = SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        column.AddChild(_scroll);
+        _shell.Body.AddChild(_title);
+        _scroll = UiPrimitives.ReadingScroll("SystemMenuReading");
+        _shell.Body.AddChild(_scroll);
         _scroll.GetVScrollBar().VisibilityChanged += SyncScrollHint;
         _rows = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", RowSeparation); _scroll.AddChild(_rows);
         string[] names = ["Save", "Load", "Settings", "NewGame", "Quit"];
         for (int index = 0; index < names.Length; index++)
         {
-            if (index == 3) _rows.AddChild(CreateDivider(top: 4, bottom: 4));
-            var button = new Button { Name = "System" + names[index], CustomMinimumSize = new(0, 64),
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Ignore };
-            StoryTheme.EntryChoice(button); _rows.AddChild(button); _buttons.Add(button);
+            if (index == 3) _rows.AddChild(UiPrimitives.Divider(top: 4, bottom: 4));
+            var button = UiPrimitives.ChoiceButton("System" + names[index], minHeight: 64f, ignoreMouse: true);
+            _rows.AddChild(button); _buttons.Add(button);
         }
-        _noticeDivider = CreateDivider(top: 6, bottom: 2);
+        _noticeDivider = UiPrimitives.Divider(top: 6, bottom: 2);
         _noticeDivider.Visible = false;
         _rows.AddChild(_noticeDivider);
-        _notice = new Label { Name = "SystemMenuNotice", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        _notice = UiPrimitives.WrappingLabel("SystemMenuNotice", expandHorizontal: true);
+        _notice.Visible = false;
         _notice.AddThemeColorOverride("font_color", StoryTheme.Unavailable);
         _rows.AddChild(_notice);
-        _hint = new Label { Name = "SystemMenuHint", HorizontalAlignment = HorizontalAlignment.Center,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
-        _hint.ThemeTypeVariation = StoryTheme.HintRole; column.AddChild(_hint);
+        _hint = UiPrimitives.WrappingLabel("SystemMenuHint", hint: true, alignment: HorizontalAlignment.Center);
+        _shell.Body.AddChild(_hint);
         RefreshInputHints();
         Resized += OnResized;
         GetWindow().SizeChanged += SuspendPointer;
     }
     public override void _ExitTree() => GetWindow().SizeChanged -= SuspendPointer;
-    private static MarginContainer CreateDivider(int top, int bottom)
-    {
-        var wrap = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        wrap.AddThemeConstantOverride("margin_top", top);
-        wrap.AddThemeConstantOverride("margin_bottom", bottom);
-        wrap.AddChild(new ColorRect { Color = new("2d4766"), CustomMinimumSize = new(0, 1),
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        return wrap;
-    }
     private void OnResized() => Arrange();
     private void Arrange(bool forceScrollHint = false)
     {
@@ -95,9 +71,9 @@ internal sealed partial class SystemMenuView : Control
         try
         {
             _interaction.Suspend();
-            float width = Math.Min(MaxPanelWidth, Math.Max(1f, Size.X - 64f));
-            float maxHeight = Math.Min(MaxPanelHeight, Math.Max(1f, Size.Y - 64f));
-            var frame = _panel.GetThemeStylebox("panel").GetMinimumSize() + new Vector2(ContentMarginX * 2, ContentMarginY * 2);
+            var bounds = _shell.FitCentered(Size, MaxPanelWidth, MaxPanelHeight, fixedHeight: false);
+            float width = bounds.X, maxHeight = bounds.Y;
+            var frame = _shell.Panel.GetThemeStylebox("panel").GetMinimumSize() + new Vector2(ContentMarginX * 2, ContentMarginY * 2);
             float innerWidth = Math.Max(1f, width - frame.X);
 
             _title.CustomMaximumSize = new(innerWidth, -1); _title.Size = new(innerWidth, 0);
@@ -118,7 +94,6 @@ internal sealed partial class SystemMenuView : Control
             }
             float scrollHeight = overflow ? MathF.Floor(maxScroll) : MathF.Ceiling(rowsHeight);
             _scroll.CustomMinimumSize = new(0, Math.Min(scrollHeight, MathF.Floor(maxScroll)));
-            _panel.CustomMinimumSize = new(width, 0);
         }
         finally { _arranging = false; }
     }
