@@ -82,7 +82,7 @@ internal sealed partial class BattleInspectionView : Control
     }
     public override void _EnterTree()
     { GetWindow().MouseExited += StopEdge; GetWindow().FocusExited += StopEdge; }
-    internal void SuspendPointer() { StopEdge(); _pointer.Suspend(); _options.Suspend(); _memberPage.Suspend(); }
+    internal void SuspendPointer() { StopEdge(); _pointer.Suspend(); _options.Suspend(); _memberPage.Suspend(); _details.ClearHover(); }
     public override void _Notification(int what)
     {
         bool hidden = what == NotificationVisibilityChanged && !IsVisibleInTree();
@@ -103,7 +103,7 @@ internal sealed partial class BattleInspectionView : Control
     internal void Close()
     {
         _snapshot = null; _session = null; _unit = null; _land = null; _members = null; _cursorRange = null;
-        StopEdge(); _pointer.Suspend(); _options.Suspend(); _map?.Inspect(null); Hide();
+        StopEdge(); _pointer.Suspend(); _options.Suspend(); _details.ClearHover(); _map?.Inspect(null); Hide();
     }
     internal bool Refresh(GameSession? session, bool afterSave = false)
     {
@@ -176,6 +176,7 @@ internal sealed partial class BattleInspectionView : Control
     }
     private void Return()
     {
+        _details.ClearHover();
         if (_page == "Cursor") { Close(); return; }
         _unit = null; _land = null; _members = null;
         _page = _page switch
@@ -217,6 +218,7 @@ internal sealed partial class BattleInspectionView : Control
         {
             if (uiInput is InputEventMouseMotion motion)
             {
+                if (_page == "Full") { _details.UpdateHover(uiPoint); return; }
                 if (!_pointer.Moved(motion) || _footer.GetGlobalRect().HasPoint(uiPoint)) return;
                 if (_page == "Options" && _options.Hit(uiPoint) is >= 0 and var option)
                 { _optionIndex = option; Project(); }
@@ -284,8 +286,8 @@ internal sealed partial class BattleInspectionView : Control
         if (_unit is { } unit)
         {
             string name = DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName);
-            _details.Size = new(Mathf.Min(1000, size.X - 64), Mathf.Min(860, size.Y - 192));
-            _details.Position = (size - _details.Size) / 2 - new Vector2(0, 36); _details.PresentBattle(unit, name);
+            _details.Size = new(Mathf.Min(1140, size.X - 64), Mathf.Min(820, size.Y - 192));
+            _details.Position = (size - _details.Size) / 2 - new Vector2(0, 36); _details.PresentBattle(unit, name, _session);
             message = GameText.Get("battle.inspect.detail-help", _input.CompactHint(GameAction.Target), up, down);
         }
         else if (_page == "Options")

@@ -159,19 +159,21 @@ provide focus, release and clip geometry.
 
 ### Member page from either caller
 
-`MemberPageView` composes the integrated `RosterFrame` (header counter, native roster rows,
-pagination chips, and optional field gold card), `PartyDetailsPanel` (profile column with framed
-portrait, live animated walk sprite when supplied, grouped growth/combat stats and optional field
-record card; workspace with identity/vitals banner, grouped four-spell `Magic` card using
-`SpellLevelPips`, four-slot `Items` card with equipped/damaged tags, and a full-width bottom
-description card), and styled caller footer. It owns selected actor, pane, numbered slot and
-reading state. The roster reconciles `ActorRef` against the live projection, checking previous
-neighbors with a following-member tie break. An empty roster focuses the header. The field and
-battle callers supply distinct queries, disclosure and actions. Direct board Full shares the
-grouped spell and item-slot presentation through its own layout route. An active Member page
-delegates visible controls and wheel input to GUI picking. Its release-mode buttons validate
-actor, pane and clipped scroll context before activation. Prepare retains the calling selection
-and scroll. The inspection caller also drains held input on return.
+`MemberPageView` composes SF2's flat multi-frame layout: `RosterFrame` (header counter, full-height
+native roster rows and pagination chips), the middle `ProfileColumn` (`PortraitFrame`, `RecordFrame`
+with live animated walk sprite and optional field kills/defeats, and optional field `GoldFrame`),
+`PartyDetailsPanel` (flat identity/vitals header, 2×3 attributes, primary-level grouped four-spell
+`Magic` using `SpellLevelPips` and four-slot `Items` with equipped/damaged tags, plus a floating
+hover/focus `DescriptionTooltip` consuming `SpellDescriptions.ReadGroup` and `ItemDescriptions.Read`),
+and styled caller footer. It owns selected actor, pane, numbered slot and reading state. The
+roster reconciles `ActorRef` against the live projection, checking previous neighbors with a
+following-member tie break. An empty roster focuses the header. The field and battle callers supply
+distinct queries, disclosure and actions. Direct board Full shares the same flat sheet, grouped
+four-spell view and hover tooltips through `BattleInspectionView`. An active Member page delegates
+visible controls and wheel input to GUI picking while forwarding pointer hover to both roster and
+detail rows. Its release-mode buttons validate actor, pane and clipped scroll context before
+activation. Prepare retains the calling selection and scroll. The inspection caller also drains
+held input on return.
 [Page](../../game/src/UI/MemberPageView.cs) ·
 [Spell pips](../../game/src/UI/SpellLevelPips.cs) ·
 [Layout](../../game/src/Exploration/PartyDetailsPanel.Member.cs) ·

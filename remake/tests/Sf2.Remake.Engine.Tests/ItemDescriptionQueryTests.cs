@@ -75,4 +75,20 @@ public sealed class ItemDescriptionQueryTests
             Assert.Null(facts.StoryPurpose);
         });
     }
+
+    [Fact]
+    public void SpellInspectionReadsHealingAndFieldEgressWithoutMutatingSession()
+    {
+        var session = FieldInventoryTests.Session(preparation: new([], null,
+            [new FieldSpellChoice(new("egress", 1), "EGRESS 1", 8, FieldRecoveryEffect.Egress)]));
+        var before = session.Current;
+        var egress = SpellDescriptionFacts.Inspect(session.Definition, before, new("egress", 1));
+        Assert.Equal((byte)8, egress.MpCost);
+        Assert.Equal(SpellEffect.ReturnToRefuge, egress.Effect);
+        Assert.Null(egress.Target);
+
+        var unknown = SpellDescriptionFacts.Inspect(session.Definition, before, new("unknown-spell", 1));
+        Assert.Null(unknown.Effect);
+        Assert.Same(before, session.Current);
+    }
 }
