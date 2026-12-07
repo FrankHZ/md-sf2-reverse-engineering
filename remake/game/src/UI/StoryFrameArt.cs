@@ -14,7 +14,7 @@ internal static class StoryFrameArt
 {
     internal const int Size = 96;
     internal const int Margin = 16;
-    private const int BorderThickness = 10;
+    internal const int BorderThickness = 10;
 
     // 7x7 classic corner motif (in 2px logical units -> 14x14px corner zone, 10px straight edges).
     // '.' transparent outer chamfer, 'K' black ink / hollow triangle core, 'A' burnt amber,

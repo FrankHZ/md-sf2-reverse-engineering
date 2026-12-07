@@ -59,7 +59,7 @@ func inspect_party_portrait(expected: int) -> void:
     var face := find("MemberPortrait") as TextureRect
     check(face != null and face.is_visible_in_tree() and face.texture != null, "member sheet displays portrait")
     if face != null and face.texture != null:
-        check(face.texture.get_width() == expected and face.size == Vector2(144, 192),
+        check(face.texture.get_width() == expected and face.size == Vector2(192, 256),
             "member portrait selected at constant display size")
         samples.append({"memberPortrait":face.texture.get_width(), "display":str(face.size)})
     for i in range(4):

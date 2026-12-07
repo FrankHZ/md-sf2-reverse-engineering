@@ -1,10 +1,30 @@
+using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
 
 namespace Sf2.Remake.GodotAdapter.Localization;
 
 internal static class SpellDescriptions
 {
+    internal static string ReadGroup(ScenarioDefinition definition, SessionSnapshot snapshot,
+        IReadOnlyList<SpellRef> spells, BattleDeploymentDefinition? caster = null)
+    {
+        if (spells.Count == 0) return "";
+        List<string> rows = [];
+        foreach (var spell in spells)
+        {
+            var facts = SpellDescriptionFacts.Inspect(definition, snapshot, spell, caster);
+            string header = facts.MpCost is { } mp ? $"Lv.{spell.Level} ({mp} MP)" : $"Lv.{spell.Level}";
+            string[] parts = Read(facts).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            string summary = parts.Length == 0 ? "" : parts[0];
+            for (int i = 1; i < parts.Length; i++)
+                summary += (summary.EndsWith('。') ? "" : " ") + parts[i];
+            rows.Add($"{header} · {summary}");
+        }
+        return string.Join("\n", rows);
+    }
+
     internal static string Read(SpellDescriptionFacts facts)
     {
         List<string> lines = [Effect(facts)];

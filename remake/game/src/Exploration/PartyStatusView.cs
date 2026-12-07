@@ -68,8 +68,12 @@ internal sealed partial class PartyStatusView : Control
             bool available = member.Deployment is not null && member.Carried.Initialized != false;
             string condition = !available ? GameText.Get("party.value-unavailable") :
                 member.Carried.Absent ? GameText.Get("party.absent") : member.Carried.Hp == 0 ? GameText.Get("party.defeated") : "";
+            int? sprite = SpriteFor(session, member);
+            bool hd = _input?.Settings.GraphicsMode == "hd";
+            var visuals = session.Definition.Exploration?.Visuals;
             return new MemberRosterEntry(member.Carried.Actor, MemberName(member, session),
-                condition, available, PortraitFor(session, member));
+                condition, available, MemberPortrait.ForSprite(visuals, sprite, hd),
+                MemberWalkSprite.ForSprite(visuals, sprite, hd));
         }).ToArray();
         _shown = party;
         _page.PresentRoster(entries, GameText.Get("party.member"), input);
@@ -100,15 +104,12 @@ internal sealed partial class PartyStatusView : Control
                 ? CharacterNames.ReadableIdentity(member.Carried.Actor) : GameText.Get("party.name-unavailable"));
     }
 
-    private MemberPortrait? PortraitFor(GameSession session, PartyMemberDetails member)
+    private static int? SpriteFor(GameSession session, PartyMemberDetails member)
     {
-        var visuals = session.Definition.Exploration?.Visuals;
         int? binding = member.Deployment?.Initialization?.AllyPartyMember;
         var appearance = session.Current.Exploration?.Population?.AllySprites?.FirstOrDefault(row => row.Character == binding);
-        int? sprite = appearance is null ? null : appearance.JoinedFlag is { } joined && !session.Current.Story.Flags.Contains(joined)
+        return appearance is null ? null : appearance.JoinedFlag is { } joined && !session.Current.Story.Flags.Contains(joined)
             ? appearance.UnjoinedSprite : appearance.ForClass(member.Carried.Progress?.ClassId);
-        bool hd = _input?.Settings.GraphicsMode == "hd";
-        return MemberPortrait.ForSprite(visuals, sprite, hd);
     }
 
     internal void Suspend() { _page.Suspend(); _actions.Suspend(); }

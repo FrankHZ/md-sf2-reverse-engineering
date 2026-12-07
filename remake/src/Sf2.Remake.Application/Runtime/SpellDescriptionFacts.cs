@@ -1,3 +1,5 @@
+using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
 
@@ -24,6 +26,64 @@ public sealed record SpellDescriptionFacts(SpellRef Spell, byte? MpCost, SpellEf
         PoisonCureRules.PoisonAndStun => SpellEffect.CurePoisonAndParalysis,
         _ => SpellEffect.CurePoisonParalysisAndCurse,
     };
+
+    public static SpellDescriptionFacts Inspect(ScenarioDefinition definition, SessionSnapshot snapshot,
+        SpellRef spell, BattleDeploymentDefinition? caster = null)
+    {
+        BattleDefinition? encounter = snapshot.Mode == SessionMode.Battle ? snapshot.Battle.Definition :
+            snapshot.Exploration is { } field ? definition.Encounters.GetValueOrDefault(field.Party.Encounter) : null;
+        var healing = encounter?.Spells.GetValueOrDefault(spell) ??
+            definition.Encounters.Values.Select(e => e.Spells.GetValueOrDefault(spell)).FirstOrDefault(s => s is not null);
+        var attack = encounter?.AttackSpells.GetValueOrDefault(spell) ??
+            definition.Encounters.Values.Select(e => e.AttackSpells.GetValueOrDefault(spell)).FirstOrDefault(s => s is not null);
+        var support = encounter?.SupportSpells.GetValueOrDefault(spell) ??
+            definition.Encounters.Values.Select(e => e.SupportSpells.GetValueOrDefault(spell)).FirstOrDefault(s => s is not null);
+        var retreat = encounter?.RetreatSpells.GetValueOrDefault(spell) ??
+            definition.Encounters.Values.Select(e => e.RetreatSpells.GetValueOrDefault(spell)).FirstOrDefault(s => s is not null);
+        var fieldSpell = snapshot.Mode == SessionMode.Exploration
+            ? definition.FieldPreparation?.Spells.GetValueOrDefault(spell) : null;
+
+        if (healing is not null)
+        {
+            var effect = healing.CuresPoison ? DescribeCure(spell.Level) : SpellEffect.RestoreHp;
+            int? limit = null;
+            if (!healing.CuresPoison)
+            {
+                limit = Sf2HealingRule.RecoveryLimit(caster, healing);
+                if (limit is null) effect = SpellEffect.FullHp;
+            }
+            bool all = healing.Targets == HealingTargets.AuraAllAllies;
+            return new(spell, healing.MpCost, effect, all ? SpellTarget.AllAllies : SpellTarget.Ally,
+                healing.MinimumRange, healing.MaximumRange, healing.Radius, HealingLimit: limit);
+        }
+        if (attack is not null)
+            return new(spell, attack.MpCost, attack.IsInstantDeath ? SpellEffect.InstantDeath : SpellEffect.Damage,
+                SpellTarget.Enemy, attack.MinimumRange, attack.MaximumRange, attack.Radius,
+                attack.IsInstantDeath ? null : attack.Element);
+        if (support is not null)
+            return new(spell, support.MpCost, SupportEffect(support.Effect),
+                support.TargetsTeammates ? SpellTarget.Ally : SpellTarget.Enemy,
+                support.MinimumRange, support.MaximumRange, support.Radius);
+        if (fieldSpell is { Effect: FieldRecoveryEffect.Egress })
+            return new(spell, fieldSpell.MpCost, SpellEffect.ReturnToRefuge);
+        if (retreat is not null)
+            return new(spell, retreat.MpCost, SpellEffect.Retreat, SpellTarget.Self);
+        if (fieldSpell is not null)
+        {
+            SpellEffect? effect = fieldSpell.Effect switch
+            {
+                FieldRecoveryEffect.NoEffect => SpellEffect.NoEffect,
+                FieldRecoveryEffect.CurePoison => SpellEffect.CurePoison,
+                FieldRecoveryEffect.CurePoisonAndParalysis => DescribeCure(spell.Level),
+                FieldRecoveryEffect.Egress => SpellEffect.ReturnToRefuge,
+                _ => null,
+            };
+            SpellTarget? target = effect is SpellEffect.CurePoison or SpellEffect.CurePoisonAndParalysis or SpellEffect.CurePoisonParalysisAndCurse
+                ? SpellTarget.PartyMember : null;
+            return new(spell, fieldSpell.MpCost, effect, target);
+        }
+        return new(spell, definition.PrivateDefinitions?.Spells.GetValueOrDefault(spell)?.MpCost);
+    }
 
     internal static SpellDescriptionFacts Battle(EngineBattleState battle, BattleActorState caster,
         BattleActionRef action, BattleActionAdmission? admission, IHealingRule healingRule, SessionFailure? reason)
@@ -57,20 +117,23 @@ public sealed record SpellDescriptionFacts(SpellRef Spell, byte? MpCost, SpellEf
                 MinimumRange = attack.MinimumRange, MaximumRange = attack.MaximumRange,
                 Radius = attack.Radius, Element = attack.IsInstantDeath ? null : attack.Element };
         else if (support is not null)
-            facts = facts with { Effect = support.Effect switch
-            {
-                SupportSpellEffect.Silence => SpellEffect.Silence,
-                SupportSpellEffect.Sleep => SpellEffect.Sleep,
-                SupportSpellEffect.Muddle => SpellEffect.Muddle,
-                SupportSpellEffect.Slow => SpellEffect.LowerDefenseAndAgility,
-                SupportSpellEffect.Boost => SpellEffect.RaiseDefenseAndAgility,
-                SupportSpellEffect.Attack => SpellEffect.RaiseAttack,
-                _ => null,
-            }, Target = support.TargetsTeammates ? SpellTarget.Ally : SpellTarget.Enemy,
+            facts = facts with { Effect = SupportEffect(support.Effect),
+                Target = support.TargetsTeammates ? SpellTarget.Ally : SpellTarget.Enemy,
                 MinimumRange = support.MinimumRange, MaximumRange = support.MaximumRange, Radius = support.Radius };
         else if (retreat is not null)
             facts = facts with { Effect = SpellEffect.Retreat, Target = SpellTarget.Self };
         return facts with { SuppressedBySilence = reason is null && admission is not null &&
             SilenceRules.Present(caster.Status) && SilenceRules.Cost(action, admission) is not null };
     }
+
+    private static SpellEffect? SupportEffect(SupportSpellEffect effect) => effect switch
+    {
+        SupportSpellEffect.Silence => SpellEffect.Silence,
+        SupportSpellEffect.Sleep => SpellEffect.Sleep,
+        SupportSpellEffect.Muddle => SpellEffect.Muddle,
+        SupportSpellEffect.Slow => SpellEffect.LowerDefenseAndAgility,
+        SupportSpellEffect.Boost => SpellEffect.RaiseDefenseAndAgility,
+        SupportSpellEffect.Attack => SpellEffect.RaiseAttack,
+        _ => null,
+    };
 }

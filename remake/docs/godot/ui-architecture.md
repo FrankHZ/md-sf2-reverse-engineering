@@ -159,16 +159,24 @@ provide focus, release and clip geometry.
 
 ### Member page from either caller
 
-`MemberPageView` composes the native roster, member sheet, independent spell and item readers
-and caller footer. It owns selected actor, pane, numbered slot and reading state. The
-roster reconciles `ActorRef` against the live projection, checking previous neighbors with
-a following-member tie break. An empty roster focuses the header. The field and battle
-callers supply distinct queries, disclosure and actions. Direct board Full has its own
-layout route. An active Member page delegates visible controls and wheel input to GUI picking.
-Its release-mode buttons validate actor, pane and clipped scroll context before activation.
-Prepare retains the calling selection and scroll. The inspection caller also drains held
-input on return.
+`MemberPageView` composes SF2's flat multi-frame layout: an independent `RosterFrame` (header
+counter, full-height native roster rows and pagination chips) paired with the tightly joined (`0px`
+seam) character sheet—the middle `ProfileColumn` (zero-padding `4×` `PortraitFrame`, `RecordFrame`
+with live `5×` animated walk sprite and optional stacked field kills/defeats, and optional field
+`GoldFrame`) and `PartyDetailsPanel` (flat identity header, equal `50% / 50%` 2×4 attributes with
+numeric HP/MP, aligned `50% / 50%` primary-level grouped four-spell `Magic` using `SpellLevelPips`
+and four-slot `Items` with equipped/damaged tags, plus a floating hover/focus `DescriptionTooltip`
+consuming `SpellDescriptions.ReadGroup` and `ItemDescriptions.Read`), and styled caller footer. It
+owns selected actor, pane, numbered slot and reading state. The roster reconciles `ActorRef`
+against the live projection, checking previous neighbors with a following-member tie break. An
+empty roster focuses the header. The field and battle callers supply distinct queries, disclosure
+and actions. Direct board Full shares the same flat sheet, grouped four-spell view and hover
+tooltips through `BattleInspectionView`. An active Member page delegates visible controls and wheel
+input to GUI picking while forwarding pointer hover to both roster and detail rows. Its
+release-mode buttons validate actor, pane and clipped scroll context before activation. Prepare
+retains the calling selection and scroll. The inspection caller also drains held input on return.
 [Page](../../game/src/UI/MemberPageView.cs) ·
+[Spell pips](../../game/src/UI/SpellLevelPips.cs) ·
 [Layout](../../game/src/Exploration/PartyDetailsPanel.Member.cs) ·
 [Pointer button](../../game/src/UI/MemberPageButton.cs) ·
 [Shared page and observations](battle-ui-composition.md#shared-member-page-2154) ·
