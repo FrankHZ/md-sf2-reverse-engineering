@@ -56,7 +56,7 @@ internal sealed partial class StoryChoiceRow : HBoxContainer
     private static StyleBoxFlat ChoiceStyle(bool selected)
     {
         var style = new StyleBoxFlat { BgColor = new(selected ? StoryTheme.ActionSelected : StoryTheme.ActionNormal),
-            BorderColor = new(selected ? "f5cc58" : "3b69b8"),
+            BorderColor = new(selected ? "e8be4e" : "2f579e"),
             ContentMarginLeft = 40, ContentMarginRight = 40, ContentMarginTop = 8, ContentMarginBottom = 8 };
         style.SetBorderWidthAll(selected ? 3 : 1);
         return style;

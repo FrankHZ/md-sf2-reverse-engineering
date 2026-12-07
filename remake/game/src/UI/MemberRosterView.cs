@@ -39,7 +39,7 @@ internal sealed partial class MemberRosterView : ScrollContainer
 
     private readonly VBoxContainer _column = new() { Name = "Members", SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly List<Row> _rows = [];
-    private readonly StyleBoxFlat _rowHoverStyle = CreateHoverStyle(StoryTheme.ActionHover, "6ca0f0", 1);
+    private readonly StyleBoxFlat _rowHoverStyle = CreateHoverStyle(StoryTheme.ActionHover, "5c8cd6", 1);
     private readonly StyleBoxFlat _portraitHoverStyle = CreateHoverStyle("ffffff20", "a8d1ff", 2);
     private MemberRosterEntry[] _entries = [];
     private bool _revealPending;

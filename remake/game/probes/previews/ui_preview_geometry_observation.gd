@@ -740,8 +740,8 @@ func test_other_campaign_scenes() -> void:
             down_btn.position = press_at; down_btn.global_position = press_at
             Input.parse_input_event(down_btn); await frames(3)
             var after_press: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
-            check(after_press.menu.layout.commands[target_cmd].surfaceColor == "2a5db8",
-                "Battle Main retains 2a5db8 press fill on captured row")
+            check(after_press.menu.layout.commands[target_cmd].surfaceColor == "224ea0",
+                "Battle Main retains 224ea0 press fill on captured row")
             await move_preview_point(Vector2(20, 20), Vector2(-10, -10), 2)
             var up_btn := InputEventMouseButton.new()
             up_btn.button_index = MOUSE_BUTTON_LEFT; up_btn.pressed = false
