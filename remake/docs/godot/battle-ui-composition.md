@@ -625,24 +625,26 @@ elapsed delivery. [Close-up resize finding](display-composition-contract.md#find
   mount the same roster and detail page. Battle starts at the roster and reads the active force
   in its current order. Field Adventure Member and Party start at the roster, field Magic and
   Item start in the corresponding pane.
-- **Regions & fields.** The page uses SF2's flat multi-frame composition without nested
-  sub-cards: far-left `RosterFrame` (`Member X / N`, scrollable member rows with active gold
-  frame and `#2786` pointer hover, and `◀ / ▶` chips), a middle profile column of stacked
-  gold-framed panels (`PortraitFrame`, `RecordFrame` pairing the live front-facing map walk
-  sprite with field kills/defeats, and—in field callers—`GoldFrame`), and a single right
-  `MemberDetails` sheet. Inside `MemberDetails`, hairline dividers separate the identity/vitals
-  header, two-column × three-row attributes, and primary-level side-by-side `Magic` and `Items`
-  lists with flat rows at rest. Learned spells are grouped by spell family across shared Member
-  and direct board Full inspection (`#2410` / `#2790`), showing each family's icon, base name,
-  SF2-style golden level pills, and explicit `Lv.` indicator so up to four multi-level spells
-  fit simultaneously with zero scrolling; numbered inventory slots show warm-amber equipped and
-  coral damaged tags beside the item name while preserving full projection text. Hovering any
-  learned spell or non-empty item (or focusing it via keyboard/gamepad) reveals its description
-  (`SpellDescriptions.ReadGroup` for MP/effect/target/range per learned tier;
-  `ItemDescriptions.Read` for holder-specific item effects) in a floating overlay tooltip on the
-  opposite column—transparent at rest with zero layout reflow. The footer pairs the active
-  reading-pane hint with styled caller action chips (field Prepare/Magic/Item and Close; battle
-  Back).
+- **Regions & fields.** The page separates the far-left `RosterFrame` (`Member X / N`,
+  scrollable member rows with active gold frame and `#2786` pointer hover, and `◀ / ▶` chips)
+  from the SF2-style tightly joined character sheet (`0px` seam between the middle profile
+  column and right `MemberDetails`): the middle column stacks flush-framed `PortraitFrame`
+  (`4×` `192×256` portrait with zero inner padding), `RecordFrame` (live `5×` `120×120`
+  front-facing map walk sprite paired with stacked field kills/defeats), and—in field
+  callers—`GoldFrame`. Inside `MemberDetails`, hairline dividers separate the identity header,
+  equal `50% / 50%` two-column × four-row attributes (displaying numeric `HP` and `MP` alongside
+  `LEVEL`/`EXP` and `ATTACK`/`DEFENSE`/`AGILITY`/`MOVE`), and aligned `50% / 50%` primary-level
+  `Magic` and `Items` lists with flat rows at rest. Learned spells are grouped by spell family
+  across shared Member and direct board Full inspection (`#2410` / `#2790`), showing each
+  family's icon, base name, SF2-style golden level pills, and explicit `Lv.` indicator so up to
+  four multi-level spells fit simultaneously with zero scrolling; numbered inventory slots show
+  warm-amber equipped and coral damaged tags beside the item name while preserving full
+  projection text. Hovering any learned spell or non-empty item (or focusing it via
+  keyboard/gamepad) reveals its description (`SpellDescriptions.ReadGroup` for
+  MP/effect/target/range per learned tier; `ItemDescriptions.Read` for holder-specific item
+  effects) in a floating overlay tooltip on the opposite column—transparent at rest with zero
+  layout reflow. The footer pairs the active reading-pane hint with styled caller action chips
+  (field Prepare/Magic/Item and Close; battle Back).
 
 **Actions**
 

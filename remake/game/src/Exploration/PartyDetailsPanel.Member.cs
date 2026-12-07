@@ -48,62 +48,56 @@ internal sealed partial class PartyDetailsPanel
     }
 
     // Flat SF2 main sheet shared by Member pages and Battle Direct Full inspection:
-    // Identity+Vitals | Divider | 2x3 Stats | Divider | Magic & Items | Hover Tooltip band.
+    // Name/Class | Divider | 50/50 2x4 Stats (with numeric HP/MP) | Divider | 50/50 Magic & Items | Hover Tooltip.
     private void BuildFlatSheet()
     {
         var root = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         root.AddThemeConstantOverride("separation", 6);
         int sideInset = MemberLayout ? 28 : 24;
+        int columnGap = MemberLayout ? 32 : 24;
         var inset = UiPrimitives.Inset(root, left: sideInset, top: 18, right: sideInset, bottom: 18);
         AddChild(inset);
         inset.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        // 1. Identity & Vitals directly on the main panel surface.
-        var header = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        header.AddThemeConstantOverride("separation", 20);
-        var identity = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
+        // 1. Identity header directly on the main panel surface.
+        var identity = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         identity.AddThemeConstantOverride("separation", 2);
         identity.AddChild(_name);
         identity.AddChild(_class);
-        header.AddChild(identity);
-
-        var vitals = new VBoxContainer { CustomMinimumSize = new(MemberLayout ? 460 : 410, 0), Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
-        vitals.AddThemeConstantOverride("separation", 6);
-        foreach (var control in new Control[] { _hp, _unknownHp, _mp, _unknownMp })
-        {
-            control.CustomMinimumSize = new(0, 44);
-            vitals.AddChild(control);
-        }
-        header.AddChild(vitals);
-        root.AddChild(header);
+        root.AddChild(identity);
 
         root.AddChild(UiPrimitives.Divider(top: 2, bottom: 2));
 
-        // 2. Two-column x three-row attributes directly on the main panel surface.
+        // 2. Classic SF2 2x4 attributes (equal 50/50 columns aligned with Magic & Items below).
         var statsBody = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        statsBody.AddThemeConstantOverride("separation", MemberLayout ? 56 : 32);
-        var leftStats = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        var rightStats = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        statsBody.AddThemeConstantOverride("separation", columnGap);
+        var leftStats = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1f, MouseFilter = MouseFilterEnum.Ignore };
+        var rightStats = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1f, MouseFilter = MouseFilterEnum.Ignore };
         leftStats.AddThemeConstantOverride("separation", 2);
         rightStats.AddThemeConstantOverride("separation", 2);
         statsBody.AddChild(leftStats);
         statsBody.AddChild(rightStats);
+
+        _hpRow = StatRow((_hpTitle, _hpValue));
+        _mpRow = StatRow((_mpTitle, _mpValue));
         leftStats.AddChild(StatRow(_stats[0]));  // LEVEL
+        leftStats.AddChild(_hpRow);              // HP (numeric)
+        leftStats.AddChild(_mpRow);              // MP (numeric)
         leftStats.AddChild(StatRow(_stats[4]));  // EXP
-        leftStats.AddChild(StatRow(_stats[5]));  // MOVE
         rightStats.AddChild(StatRow(_stats[1])); // ATTACK
         rightStats.AddChild(StatRow(_stats[2])); // DEFENSE
         rightStats.AddChild(StatRow(_stats[3])); // AGILITY
+        rightStats.AddChild(StatRow(_stats[5])); // MOVE
         root.AddChild(statsBody);
 
         root.AddChild(UiPrimitives.Divider(top: 2, bottom: 2));
 
-        // 3. Side-by-side Magic and Items at primary level (no sub-cards, no idle slot borders).
+        // 3. Equal 50/50 Magic and Items columns at primary level (zero sub-cards, zero idle row borders).
         var lists = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        lists.AddThemeConstantOverride("separation", MemberLayout ? 28 : 20);
+        lists.AddThemeConstantOverride("separation", columnGap);
         root.AddChild(lists);
-        BuildReadingColumn(lists, _magicTitle, _magic, MemberLayout ? 0.46f : 0.48f);
-        BuildReadingColumn(lists, _itemsTitle, _items, MemberLayout ? 0.54f : 0.52f);
+        BuildReadingColumn(lists, _magicTitle, _magic);
+        BuildReadingColumn(lists, _itemsTitle, _items);
 
         // 4. Floating hover/focus tooltip overlay (does not steal list height; transparent at rest).
         _descriptionCard = new PanelContainer
@@ -121,7 +115,7 @@ internal sealed partial class PartyDetailsPanel
     {
         var row = new HBoxContainer { CustomMinimumSize = new(0, 44), MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 8);
-        stat.Title.CustomMinimumSize = new(132, 44);
+        stat.Title.CustomMinimumSize = new(112, 44);
         stat.Title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         stat.Value.CustomMinimumSize = new(0, 44);
         row.AddChild(stat.Title);
@@ -129,13 +123,13 @@ internal sealed partial class PartyDetailsPanel
         return row;
     }
 
-    private static void BuildReadingColumn(HBoxContainer parent, Label title, ScrollContainer scroll, float share)
+    private static void BuildReadingColumn(HBoxContainer parent, Label title, ScrollContainer scroll)
     {
         var column = new VBoxContainer
         {
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ExpandFill,
-            SizeFlagsStretchRatio = share,
+            SizeFlagsStretchRatio = 1f,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         column.AddThemeConstantOverride("separation", 4);

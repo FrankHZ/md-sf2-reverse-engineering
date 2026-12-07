@@ -23,8 +23,10 @@ internal sealed partial class PartyDetailsPanel : Panel
     private readonly Label _name = Text("MemberName"), _class = Text("Class");
     private readonly string[] _titles = ["LEVEL", "ATTACK", "DEFENSE", "AGILITY", "EXP", "MOVE"];
     private readonly List<(Label Title, Label Value)> _stats = [];
-    private readonly BattleVitalGauge _hp = new("HP"), _mp = new("MP");
-    private readonly Label _unknownHp = Text("UnknownHP"), _unknownMp = Text("UnknownMP");
+    private readonly Label _hpTitle = Text("HP"), _hpValue = Text("HPValue");
+    private readonly Label _mpTitle = Text("MP"), _mpValue = Text("MPValue");
+    private HBoxContainer _hpRow = null!, _mpRow = null!;
+    private int? _hpCurrent, _hpMaximum, _mpCurrent, _mpMaximum;
     private readonly Label _magicTitle = Text("MagicTitle"), _itemsTitle = Text("ItemsTitle");
     private readonly ScrollContainer _magic = Scroll("Magic"), _items = Scroll("Items");
     private readonly VBoxContainer _spells = new(), _inventory = new();
@@ -100,6 +102,10 @@ internal sealed partial class PartyDetailsPanel : Panel
         }
         _name.AutowrapMode = _class.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _class.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        _hpTitle.Text = "HP"; _hpTitle.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        _hpValue.HorizontalAlignment = HorizontalAlignment.Right;
+        _mpTitle.Text = "MP"; _mpTitle.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        _mpValue.HorizontalAlignment = HorizontalAlignment.Right;
 
         _spells.SizeFlagsHorizontal = _inventory.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _spells.AddThemeConstantOverride("separation", 4); _inventory.AddThemeConstantOverride("separation", 4);
@@ -142,13 +148,7 @@ internal sealed partial class PartyDetailsPanel : Panel
         for (int i = 0; i < values.Length; i++)
         { _stats[i].Title.Text = GameText.Get("party.stat." + _titles[i].ToLowerInvariant()); _stats[i].Value.Text = values[i]; }
         _magicTitle.Text = GameText.Get("party.magic"); _itemsTitle.Text = GameText.Get("party.items");
-        _hp.Visible = member?.MaxHp is not null; _mp.Visible = member?.MaxMp is not null;
-        _unknownHp.Visible = !_hp.Visible; _unknownMp.Visible = !_mp.Visible;
-        _unknownHp.Text = $"HP   {member?.Carried.Hp.ToString() ?? GameText.Get("party.value-unavailable")} / {GameText.Get("party.value-unavailable")}";
-        _unknownMp.Text = $"MP   {member?.Carried.Mp.ToString() ?? GameText.Get("party.value-unavailable")} / {GameText.Get("party.value-unavailable")}";
-        _hp.Present(member?.Carried.Hp, member?.MaxHp);
-        _mp.Present(member?.Carried.Mp, member?.MaxMp);
-        _hp.AlignValueColumn(_mp);
+        PresentVitals(member?.Carried.Hp, member?.MaxHp, member?.Carried.Mp, member?.MaxMp);
         _lastSession = session;
         _lastInventory = member?.Inventory;
         _lastDeployment = member?.Deployment;
@@ -171,9 +171,7 @@ internal sealed partial class PartyDetailsPanel : Panel
         if (!unit.Ally) values[0] = GameText.Get("battle.inspect.not-applicable");
         for (int i = 0; i < values.Length; i++)
         { _stats[i].Title.Text = GameText.Get("party.stat." + _titles[i].ToLowerInvariant()); _stats[i].Value.Text = values[i]; }
-        _hp.Show(); _mp.Show(); _unknownHp.Hide(); _unknownMp.Hide();
-        _hp.Present(unit.Hp, unit.MaxHp); _mp.Present(unit.Mp, unit.MaxMp);
-        _hp.AlignValueColumn(_mp);
+        PresentVitals(unit.Hp, unit.MaxHp, unit.Mp, unit.MaxMp);
         _magicTitle.Text = GameText.Get("party.magic"); _itemsTitle.Text = GameText.Get("party.items");
         _lastSession = session;
         _lastInventory = unit.Inventory;
@@ -191,6 +189,14 @@ internal sealed partial class PartyDetailsPanel : Panel
         PresentSpells(unit.Spells);
         PresentInventory(unit.Inventory);
         RefreshDetailPresentation();
+    }
+
+    private void PresentVitals(int? hp, int? maxHp, int? mp, int? maxMp)
+    {
+        _hpCurrent = hp; _hpMaximum = maxHp;
+        _mpCurrent = mp; _mpMaximum = maxMp;
+        _hpValue.Text = BattleVitalGauge.Value(hp, maxHp);
+        _mpValue.Text = BattleVitalGauge.Value(mp, maxMp);
     }
 
     // Group learned spells by spell family (SF2 4-spell full view, #2410) without mutating source data.
@@ -492,14 +498,14 @@ internal sealed partial class PartyDetailsPanel : Panel
         float x, width, height;
         if (_descriptionForSpell)
         {
-            x = _items.Size.X > 0 ? (_items.GlobalPosition.X - GlobalPosition.X) : sideInset + (Size.X - sideInset * 2f) * 0.48f;
-            width = _items.Size.X > 0 ? _items.Size.X : (Size.X - sideInset * 2f) * 0.52f;
+            x = _items.Size.X > 0 ? (_items.GlobalPosition.X - GlobalPosition.X) : sideInset + (Size.X - sideInset * 2f) * 0.5f;
+            width = _items.Size.X > 0 ? _items.Size.X : (Size.X - sideInset * 2f) * 0.5f;
             height = Mathf.Clamp(_description.Body.GetMinimumSize().Y + 40f, 148f, 240f);
         }
         else
         {
             x = _magic.Size.X > 0 ? (_magic.GlobalPosition.X - GlobalPosition.X) : sideInset;
-            width = _magic.Size.X > 0 ? _magic.Size.X : (Size.X - sideInset * 2f) * 0.46f;
+            width = _magic.Size.X > 0 ? _magic.Size.X : (Size.X - sideInset * 2f) * 0.5f;
             height = 148f;
         }
         _descriptionCard.Position = new(x, Math.Max(sideInset, bottomY - height));
@@ -588,15 +594,27 @@ internal sealed partial class PartyDetailsPanel : Panel
         _description.Wheel(position, step);
     }
     internal object Card() => new { actor = _actor, name = _name.Text, visible = IsVisibleInTree(),
-        rect = BattleMapViewport.Rectangle(GetGlobalRect()), hp = _hp.Observe(), mp = _mp.Observe() };
+        rect = BattleMapViewport.Rectangle(GetGlobalRect()),
+        hp = ObserveVital(_hpTitle, _hpValue, _hpCurrent, _hpMaximum),
+        mp = ObserveVital(_mpTitle, _mpValue, _mpCurrent, _mpMaximum) };
     internal object Observe() => new { rect = BattleMapViewport.Rectangle(GetGlobalRect()), name = _name.Text,
-        nameRect = BattleMapViewport.Rectangle(_name.GetGlobalRect()), hpRect = BattleMapViewport.Rectangle(_hp.GetGlobalRect()),
-        mpRect = BattleMapViewport.Rectangle(_mp.GetGlobalRect()), classText = _class.Text,
+        nameRect = BattleMapViewport.Rectangle(_name.GetGlobalRect()), hpRect = BattleMapViewport.Rectangle(_hpRow.GetGlobalRect()),
+        mpRect = BattleMapViewport.Rectangle(_mpRow.GetGlobalRect()), classText = _class.Text,
         stats = _stats.Select(pair => new { label = pair.Title.Text, value = pair.Value.Text,
             labelRect = BattleMapViewport.Rectangle(pair.Title.GetGlobalRect()), valueRect = BattleMapViewport.Rectangle(pair.Value.GetGlobalRect()) }),
         magic = ObserveSpells(), items = ObserveItems(),
         itemSlot = MemberLayout && FocusPane == 2 && _slotCount > 0 ? ItemSlot : (int?)null, description = _description.Observe(),
-        hpVisible = _hp.IsVisibleInTree(), mpVisible = _mp.IsVisibleInTree() };
+        hpVisible = _hpRow.IsVisibleInTree(), mpVisible = _mpRow.IsVisibleInTree() };
+
+    private static object ObserveVital(Label label, Label value, int? current, int? maximum) => new
+    {
+        label = label.Text, current, maximum, text = value.Text,
+        fontSize = value.GetThemeFontSize("font_size"),
+        labelFontSize = label.GetThemeFontSize("font_size"),
+        labelRect = BattleMapViewport.Rectangle(label.GetGlobalRect()),
+        valueMinimumWidth = value.GetMinimumSize().X,
+        valueRect = BattleMapViewport.Rectangle(value.GetGlobalRect()),
+    };
 
     private object ObserveSpells() => new
     {

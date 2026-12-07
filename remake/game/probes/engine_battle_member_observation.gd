@@ -256,7 +256,7 @@ func field_portrait(index: int, label: String) -> int:
     var row_texture := roster_portrait(index, label + "-row")
     if row_texture == null: return 0
     var summary := view.find_child("MemberPortrait", true, false) as TextureRect
-    if not check(is_instance_valid(summary) and summary.size == Vector2(144, 192), label + ": summary portrait geometry"):
+    if not check(is_instance_valid(summary) and summary.size == Vector2(192, 256), label + ": summary portrait geometry"):
         return 0
     var detail_texture := portrait_texture(summary, label + "-summary")
     if not check(detail_texture == row_texture, label + ": summary borrows the selected row texture"):

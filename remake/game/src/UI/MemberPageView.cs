@@ -11,7 +11,7 @@ namespace Sf2.Remake.GodotAdapter.UI;
 // Shared browse surface modeled on SF2's multi-frame layout: Roster | Portrait/Sprite/Records/Gold | Main Sheet.
 internal sealed partial class MemberPageView : Control
 {
-    private const int PageWidth = 1808, RosterWidth = 340, ProfileWidth = 268;
+    private const int PageWidth = 1808, RosterWidth = 340, ProfileWidth = 212;
     internal PartyDetailsPanel Details { get; }
     private readonly Label _selector = Text("MemberSelector"), _hint = Text("PartyHint"), _close = Text("Close");
     private readonly Label _previous = Text("Previous"), _next = Text("Next");
@@ -25,7 +25,7 @@ internal sealed partial class MemberPageView : Control
     private readonly PanelContainer _footer = new() { Name = "PartyFooter", MouseFilter = MouseFilterEnum.Ignore };
     private readonly TextureRect _portrait = new() { Name = "MemberPortrait", ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly TextureRect _walkSprite = new() { Name = "MemberWalkSprite", CustomMinimumSize = new(96, 96),
+    private readonly TextureRect _walkSprite = new() { Name = "MemberWalkSprite", CustomMinimumSize = new(120, 120),
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
         TextureFilter = TextureFilterEnum.Nearest, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private MemberWalkSprite? _walkSpriteSource;
@@ -55,8 +55,9 @@ internal sealed partial class MemberPageView : Control
 
     internal MemberPageView()
     {
-        _portrait.CustomMinimumSize = new(144, 192);
-        _portraitNote.CustomMinimumSize = new(220, 0);
+        _portrait.CustomMinimumSize = new(192, 256);
+        _portraitNote.ThemeTypeVariation = StoryTheme.HintRole;
+        _portraitNote.CustomMinimumSize = new(192, 0);
         _portraitNote.HorizontalAlignment = HorizontalAlignment.Center;
         _portraitNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         Details = new()
@@ -64,6 +65,7 @@ internal sealed partial class MemberPageView : Control
             Name = "MemberDetails",
             MemberLayout = true,
             ButtonFor = ButtonFor,
+            CustomMinimumSize = new(760, 0),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
         _roster = new()
@@ -85,6 +87,7 @@ internal sealed partial class MemberPageView : Control
             AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0, AnchorBottom = 1,
             OffsetLeft = -PageWidth / 2, OffsetRight = PageWidth / 2,
             OffsetTop = 112, OffsetBottom = -StoryTheme.GameplayInset,
+            CustomMinimumSize = new(PageWidth, 0),
         };
         page.AddThemeConstantOverride("separation", 14);
         AddChild(page);
@@ -117,9 +120,9 @@ internal sealed partial class MemberPageView : Control
     private HBoxContainer BuildBody()
     {
         var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMaximumSize = new(-1, 822) };
-        body.AddThemeConstantOverride("separation", 16);
+        body.AddThemeConstantOverride("separation", 20);
 
-        // 1. Far-left gold frame: full-height member roster + pagination chips.
+        // 1. Far-left gold frame: independent member roster selector.
         var rosterFrame = new PanelContainer { Name = "RosterFrame", CustomMinimumSize = new(RosterWidth, 0) };
         rosterFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(22, 18));
         body.AddChild(rosterFrame);
@@ -144,10 +147,14 @@ internal sealed partial class MemberPageView : Control
         arrows.AddChild(BuildActionChip(_previous, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(-1)));
         arrows.AddChild(BuildActionChip(_next, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(1)));
 
-        // 2. Middle column: SF2's three stacked gold-framed panels (Portrait / Sprite+Records / Gold).
+        // 2. Right character sheet: SF2's tightly joined profile column + main details panel (0px seam).
+        var characterSheet = new HBoxContainer { Name = "CharacterSheet", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        characterSheet.AddThemeConstantOverride("separation", 0);
+        body.AddChild(characterSheet);
+
         var profile = new VBoxContainer { Name = "ProfileColumn", CustomMinimumSize = new(ProfileWidth, 0), MouseFilter = MouseFilterEnum.Ignore };
-        profile.AddThemeConstantOverride("separation", 14);
-        body.AddChild(profile);
+        profile.AddThemeConstantOverride("separation", 0);
+        characterSheet.AddChild(profile);
 
         BuildPortraitFrame();
         profile.AddChild(_portraitFrame);
@@ -158,15 +165,15 @@ internal sealed partial class MemberPageView : Control
         BuildGoldFrame();
         profile.AddChild(_goldFrame);
 
-        // 3. Right gold frame: flat SF2 main details sheet.
-        body.AddChild(Details);
+        characterSheet.AddChild(Details);
         return body;
     }
 
     private void BuildPortraitFrame()
     {
-        _portraitFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(22, 20));
-        var center = new CenterContainer { CustomMinimumSize = new(144, 192), MouseFilter = MouseFilterEnum.Ignore };
+        // Zero extra padding beyond the 10px 9-slice gold border, matching original SF2.
+        _portraitFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(StoryFrameArt.Margin, StoryFrameArt.Margin));
+        var center = new CenterContainer { CustomMinimumSize = new(192, 256), MouseFilter = MouseFilterEnum.Ignore };
         center.AddChild(_portrait);
         center.AddChild(_portraitNote);
         _portraitFrame.AddChild(center);
@@ -174,8 +181,8 @@ internal sealed partial class MemberPageView : Control
 
     private void BuildRecordFrame()
     {
-        _recordFrame.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _recordFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(22, 18));
+        _recordFrame.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        _recordFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(20, 16));
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 12);
         _recordFrame.AddChild(column);
@@ -184,30 +191,31 @@ internal sealed partial class MemberPageView : Control
         walkCenter.AddChild(_walkSprite);
         column.AddChild(walkCenter);
 
-        _recordRows.AddThemeConstantOverride("separation", 4);
-        _recordRows.AddChild(RecordRow(_kills, _killsValue));
-        _recordRows.AddChild(RecordRow(_defeats, _defeatsValue));
+        _recordRows.AddThemeConstantOverride("separation", 6);
+        _recordRows.AddChild(RecordBlock(_kills, _killsValue));
+        _recordRows.AddChild(RecordBlock(_defeats, _defeatsValue));
         column.AddChild(_recordRows);
         _recordFrame.Hide();
     }
 
-    private static HBoxContainer RecordRow(Label label, Label value)
+    private static VBoxContainer RecordBlock(Label label, Label value)
     {
-        var row = new HBoxContainer { CustomMinimumSize = new(0, 44), MouseFilter = MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 8);
-        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var block = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        block.AddThemeConstantOverride("separation", 0);
         label.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         value.HorizontalAlignment = HorizontalAlignment.Right;
-        row.AddChild(label);
-        row.AddChild(value);
-        return row;
+        value.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        block.AddChild(label);
+        block.AddChild(value);
+        return block;
     }
 
     private void BuildGoldFrame()
     {
-        _goldFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(22, 16));
+        _goldFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(20, 14));
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 2);
+        column.AddThemeConstantOverride("separation", 0);
         _goldFrame.AddChild(column);
         _gold.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
         _gold.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -399,6 +407,7 @@ internal sealed partial class MemberPageView : Control
     {
         if (!IsInstanceValid(_recordFrame)) return;
         _recordRows.Visible = _hasRecords;
+        _recordFrame.SizeFlagsVertical = _hasRecords ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
         _recordFrame.Visible = _hasRecords || _walkFrames.Length > 0;
     }
 
