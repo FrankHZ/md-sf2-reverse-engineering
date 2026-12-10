@@ -7,7 +7,7 @@ ending predecessor, South from Map66 (32,4) with F530 and F663 held stops at
 `UnsupportedCapability / map-setup / ms-map16-flag530`. Modern guidance leads the late party through town and
 across the drawbridge. The predecessor keeps its northern-approach objective.
 [Disclosure and local directions](../godot/objective-guidance.md#through-galam-to-the-drawbridge) ·
-[Encounter and aftermath](battle38-geshp.md)
+[Encounter and aftermath](battle38-geshp.md) · [Late Yeel return preflight](late-yeel-return.md)
 
 ## Scope and source
 
