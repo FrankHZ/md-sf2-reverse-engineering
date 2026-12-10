@@ -646,6 +646,43 @@ as well as the actual primary and backup file bytes.
 
 See the [completed location witnesses](../evidence/host-verification-records.md#numbered-save-location-observation-2477).
 
+## Tristan save location (#2804)
+
+Use the locked Debug adapter and the
+[four-role selection](../quickstart.md#1-restore-checkout-configuration-read-only-private-media).
+Follow the [numbered-record recipe](#numbered-save-location-and-activity-2477) with the selected `OpeningNewGameReader`, game rules, and settled field starts. Use the New Game
+party, Bowie, F0/F32/F399/F700, facing Up, field speed 32, the default map palette, and
+Tristan as the refuge. Use sequence 1 and the Unix epoch timestamp. Add the route flags below.
+
+| Slot | Landing | Additional flags |
+| --- | --- | --- |
+| 1 | Map15 (31,30), first visit | — |
+| 2 | Map15 (12,16), rainy revisit | F479/F480/F529/F530 |
+| 3 | Map0 (14,30), shrine exterior | F479/F529 |
+| 4 | Map1 (10,31), shrine interior | F479/F480/F529/F530 |
+| 5 | Map35 (4,14), unknown-label control | — |
+
+Capture the v6 records with `CaptureFieldSnapshot`, serialize with `OpeningSaveJson.WriteRecord`,
+and read and restore them with `OpeningSaveJson.ReadRecord`, `OpeningRestoreReader` and
+`SaveRecordRestore.Restore`. Check the restored landing and byte-identical recapture. The
+first two slots use `ms-map15` and `ms-map15-flag530`, respectively.
+Use separate serial processes for creation and cold restore under a 2 GiB Job limit.
+
+Place the same bytes into the `issue2804-en` and `issue2804-zh` profiles in an external disposable
+`SF2_SAVE_ROOT`. Set their format-1 preferences to en and zh-CN, respectively, with
+`runInBackground: true` and `textMode: "instant"`. Set `SF2_HOST_UI_CASE=tristan` and
+`SF2_HOST_UI_OUTPUT` to a fresh receipt. Under the [native background launcher](field-programs.md#native-guidance-launcher),
+launch Godot with these arguments and no direct-start operands.
+
+```text
+--resolution 1920x1080 --audio-driver Dummy --max-fps 90 --script res://probes/engine_save_slot_summary_observation.gd
+```
+
+The probe reads the live row buttons in Witch Continue and field Menu → Save. It continues
+slot 1 in English and slot 2 in Simplified Chinese, checks both landings, and compares primary
+and backup bytes before and after each language. Run against the baseline and the repaired
+adapter with the same files. See the [observed results](../evidence/host-verification-records.md#tristan-save-location-observation-2804).
+
 ## Slot protection and recovery
 
 Use the [numbered-save sample](#numbered-save-main-state-and-input-checks) to check backup

@@ -77,6 +77,7 @@ internal static class SaveLocationNames
         "map-2" => "guidance.pacalon",
         "map-36" => "save.destination.pacalon-castle",
         "map-46" => "slot.place.tactical-base",
+        "map-15" => "guidance.tristan",
         "map-0" => "slot.place.mitula-shrine-exterior",
         "map-1" => "guidance.mitula-shrine",
         _ => "slot.place.unknown",

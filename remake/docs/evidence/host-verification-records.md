@@ -777,6 +777,27 @@ Human reading comfort and physical mouse input remain **Unknown**.
 
 See [location fixture and probe](../verification/host.md#numbered-save-location-and-activity-2477).
 
+### Tristan save location observation (#2804)
+
+**Confirmed:** The [five-record Tristan probe](../verification/host.md#tristan-save-location-2804)
+read the visible slot rows in ordinary Witch Continue and field Menu → Save, in English and
+Simplified Chinese. All v6 fixtures passed the selected production reader, restore and
+byte-identical recapture before running either adapter.
+
+With the `90b2226d` baseline adapter, the two Map15 records displayed `Location unknown` /
+`地点未知` in both views. The process exited 1 with exactly eight label failures in 44 checks.
+With the repaired adapter and the same fixture bytes, both Map15 rows displayed `Tristan` /
+`特里斯坦` in both views, and all 44 checks passed. The shrine exterior and interior retained their
+localized labels, and Map35 retained the unknown fallback. Continue attached the English
+first-visit landing and the Chinese rainy landing. The reads preserved every primary and
+backup byte. The repaired run exited 0 with empty stderr and a peak working set of
+2,186,207,232 bytes. Both native Jobs reached zero active processes.
+
+During fixture preparation, a scratch build failed when its diagnostic tried to read a
+non-public map-body member. The combined creation and restore process then hit the 2 GiB Job
+limit. Removing that diagnostic and running creation and restore serially in separate processes
+passed. Locked Release adapter restore and compilation passed with zero build warnings or errors.
+
 ### In-game Load observation (#2286)
 
 [tracked snapshot at ae2fe1b8](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/ae2fe1b8b9cf202b6bc5ec2c8f869b88907e9fd9/remake/docs/godot/host-ui.md) retains the #2286 implementation and historical input routing.
