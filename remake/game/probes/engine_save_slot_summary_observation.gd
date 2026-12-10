@@ -12,9 +12,11 @@ func _initialize() -> void:
 
 func run() -> void:
     node_added.connect(observe_node)
-    for space in ["issue2477-en", "issue2477-zh"]:
+    var prefix := "issue2804" if case_name == "tristan" else "issue2477"
+    for suffix in ["en", "zh"]:
+        var space: String = prefix + "-" + suffix
         OS.set_environment("SF2_SAVE_NAMESPACE", space)
-        chinese = space == "issue2477-zh"
+        chinese = suffix == "zh"
         restored.clear()
         await run_language()
         if is_instance_valid(host):
@@ -29,10 +31,12 @@ func run_language() -> void:
     var save_root := OS.get_environment("SF2_SAVE_ROOT")
     var space := OS.get_environment("SF2_SAVE_NAMESPACE")
     local_time = OS.get_environment("SF2_2477_LOCAL_TIME")
+    var tristan := case_name == "tristan"
+    var last_slot := 5 if tristan else 8
     storage = save_root.path_join(space).path_join("sf2-opening")
-    if not require(not output.is_empty() and not local_time.is_empty() and save_root.is_absolute_path()
-            and space.begins_with("issue2477-") and space.get_file() == space
-            and FileAccess.file_exists(path(8)) and not FileAccess.file_exists(path(9))
+    if not require(not output.is_empty() and (tristan or not local_time.is_empty()) and save_root.is_absolute_path()
+            and space.get_file() == space
+            and FileAccess.file_exists(path(last_slot)) and not FileAccess.file_exists(path(last_slot + 1))
             and DisplayServer.get_name() != "headless", "Dedicated native fixture namespace"):
         return
     before = files()
@@ -43,8 +47,11 @@ func run_language() -> void:
     root.grab_focus()
     await frames(8)
     if await open_history():
-        await review_history()
-    if failures.size() == failures_before:
+        if tristan: await review_tristan()
+        else: await review_history()
+    if tristan:
+        check(files() == before, "Tristan review preserves primary and backup bytes")
+    elif failures.size() == failures_before:
         if chinese: await battle_continue()
         else: await field_save()
     var preparation := observation(host, "ReadEntryPreparationObservationJson")
@@ -103,6 +110,43 @@ func row(slot: int, location: String, battle := false) -> String:
     return "%s %d · WWWWWWW\n%s 1 · %s\n%s · %s" % [
         "槽位" if chinese else "Slot", slot, "等级" if chinese else "Lv.", local_time,
         ("战斗中" if battle else "探索中") if chinese else ("In battle" if battle else "Exploring"), location]
+
+func review_tristan() -> void:
+    review_tristan_rows("continue")
+    check(observation(host, "ReadPersistenceObservationJson").get("sessionId") == null,
+        "Continue preview has no attached session")
+    var selected := 1 if chinese else 0
+    if selected == 1: await key(KEY_DOWN)
+    if not require(slots().get("selected") == selected, "Selected Tristan field record"): return
+    await key(KEY_ENTER)
+    if not await wait_attach(false): return
+    var landing: Dictionary = restored.get("progress", {}).get("Landing", {})
+    var position: Dictionary = landing.get("Position", {})
+    check(landing.get("Map", {}).get("Value") == "map-15"
+        and position.get("X") == (12 if chinese else 31)
+        and position.get("Y") == (16 if chinese else 30), "Continue attaches the original Tristan landing")
+    if await open_save():
+        review_tristan_rows("save")
+
+
+func review_tristan_rows(label: String) -> void:
+    var place := "特里斯坦" if chinese else "Tristan"
+    var expected := [place, place, "密图拉神殿外" if chinese else "Mitula Shrine exterior",
+        "密图拉神殿" if chinese else "Mitula Shrine", "地点未知" if chinese else "Location unknown"]
+    var choices: Array = slots().get("choices", [])
+    var offset := 1 if label == "save" else 0
+    check(choices.size() == expected.size() + offset, label + " shows the five stored records")
+    var buttons := find("SaveSlotView").find_children("*", "Button", true, false)
+    var rows := []
+    for i in range(expected.size()):
+        var prefix := "%s %d · " % ["槽位" if chinese else "Slot", i + 1]
+        var text_: String = choices[i + offset] if i + offset < choices.size() else ""
+        var visible := buttons.any(func(button): return button.is_visible_in_tree() and button.text == text_)
+        check(visible and text_.begins_with(prefix) and text_.ends_with(" · " + expected[i]),
+            "%s %s slot %d reads %s" % [label, "zh-CN" if chinese else "en", i + 1, expected[i]])
+        rows.append(text_)
+    samples.append({"label": label, "language": "zh-CN" if chinese else "en", "rows": rows})
+
 
 func review_history() -> void:
     var page_one := [
