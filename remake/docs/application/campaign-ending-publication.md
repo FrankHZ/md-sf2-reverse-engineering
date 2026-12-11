@@ -78,12 +78,21 @@ exited 0 with clean 2 GiB Job teardown.
 Use PowerShell 7 from the root of a configured, isolated checkout at the publication revision.
 Choose a fresh absolute `task` immediately inside the checkout's ignored `local/`, so the retained
 reader's relative link to tracked `LocalSaveStore.cs` resolves. Set `compat` to the retained
-#2766 bundle. Set `lateCandidate` and `yeelCandidate` to the retained #2820 and #2809 derived
-candidate directories. Set `priorProducer` to the original #2820 producer path. Use the
+#2766 bundle. Set `priorProducer` to the original #2820 producer path. The readers and tests
+use the two canonical pairs, the #2766 bundle and the current checkout. Use the
 checkout's configured absolute SDK and shared CLI home. The SDK, readers and filtered tests
 run serially in 2 GiB Windows Jobs. The combined canonical and scratch allocation is capped
 at 1 GiB. Keep all bindings, build caches and logs private.
 [Locked SDK](../development-and-verification.md#locked-net-workflow)
+
+For first acceptance, set `lateCandidate` and `yeelCandidate` to the absolute paths of the
+retained #2820 and #2809 derived candidate directories. Start with `$releasedCandidates = @()`.
+Every present derived pair must pass both exclusive-read probes. After the custodian records a
+release, include that issue number as a string in `releasedCandidates`, for example
+`@('2820')`. Use the former directory path if available, or set its variable to `$null` when
+the directory is no longer registered. The recipe reports a released input separately from
+a successful probe. An unexplained missing directory or a missing JSON in a present directory
+stops the run. A released candidate does not need to be rebuilt.
 
 ~~~powershell
 $ErrorActionPreference = 'Stop'
@@ -193,10 +202,7 @@ sys.exit(code or (cleanup != "clean"))
 ~~~powershell
 Copy-Item -LiteralPath "$compat/reader" -Destination "$task/reader" -Recurse
 Copy-Item -LiteralPath "$compat/records" -Destination "$task/records" -Recurse
-$privateAlternatives = foreach ($candidate in @($lateCandidate, $yeelCandidate)) {
-    Join-Path $candidate "world.json"
-    Join-Path $candidate "world.zh-CN.json"
-}
+$candidates = [ordered]@{ '2820' = $lateCandidate; '2809' = $yeelCandidate }
 Push-Location remake
 $held = @()
 try {
@@ -208,14 +214,33 @@ try {
         & $python "$task/job.py" build $project --no-restore -c Release --artifacts-path $out --disable-build-servers -m:1 -nodeReuse:false -p:UseSharedCompilation=false
     }
     if (Test-Path -LiteralPath $priorProducer) { throw 'Original producer path is available' }
-    foreach ($path in $privateAlternatives) {
-        $held += [IO.File]::Open($path, 'Open', 'Read', 'None')
-        try {
-            $probe = [IO.File]::OpenRead($path)
-            $probe.Dispose()
-            throw 'Exclusive read isolation failed'
-        } catch [IO.IOException] {
-            if (($_.Exception.HResult -band 0xffff) -ne 32) { throw }
+    foreach ($candidate in $candidates.GetEnumerator()) {
+        $directory = $candidate.Value
+        if ($directory -and -not [IO.Path]::IsPathFullyQualified($directory)) {
+            throw "Candidate #$($candidate.Key) requires an absolute directory path"
+        }
+        if (!$directory -or !(Test-Path -LiteralPath $directory)) {
+            if ($candidate.Key -notin $releasedCandidates) {
+                throw "Candidate #$($candidate.Key) is missing without a recorded release"
+            }
+            if ($directory) {
+                "Candidate #$($candidate.Key) released and directory absent"
+            } else {
+                "Candidate #$($candidate.Key) released and directory no longer registered"
+            }
+            continue
+        }
+        foreach ($file in @('world.json', 'world.zh-CN.json')) {
+            $path = Join-Path $directory $file
+            $held += [IO.File]::Open($path, 'Open', 'Read', 'None')
+            try {
+                $probe = [IO.File]::OpenRead($path)
+                $probe.Dispose()
+                throw 'Exclusive read isolation failed'
+            } catch [IO.IOException] {
+                if (($_.Exception.HResult -band 0xffff) -ne 32) { throw }
+                "Candidate #$($candidate.Key) $file sharing violation verified"
+            }
         }
     }
     $reader = "$task/reader-build/bin/Reader/release/Sf2.Remake.Engine.Tests.dll"
