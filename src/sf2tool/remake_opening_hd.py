@@ -1,4 +1,4 @@
-"""Complete the independent opening's HD banks from its published indexed inputs."""
+"""Prepare HD banks or stage the Intro2 reveal in a closed HD opening."""
 
 from __future__ import annotations
 
@@ -12,11 +12,12 @@ from pathlib import Path
 
 from PIL import Image
 
+from sf2tool.remake_command_menu import world_dependencies
 from sf2tool.remake_hd_actors import strip
 from sf2tool.remake_map3_hd import block_images
 from sf2tool.remake_map3_ramp import TerrainFilter, load_filter, png_raster, publish_terrain
 from sf2tool.remake_opening_scene import raster, write
-from sf2tool.remake_private_package import private_output, read_json
+from sf2tool.remake_private_package import OPENING_INPUTS, private_output, read_json, relative_file
 from sf2tool.texture_extract import md_palette_color
 
 
@@ -157,13 +158,128 @@ def prepare(base: Path, output: Path, graphics: Path, pilot: bool):
     return report
 
 
+def targets_span(value, program, start, stop):
+    if isinstance(value, dict):
+        return (value.get("program") == program and start <= value["instruction"] < stop) or any(
+            targets_span(child, program, start, stop) for child in value.values()
+        )
+    return isinstance(value, list) and any(
+        targets_span(child, program, start, stop) for child in value
+    )
+
+
+def stage_intro2_reveal(base: Path, output: Path):
+    """Move the retained-layout reload under black in the reviewed Intro2 program."""
+    base = base.resolve(strict=True)
+    output = private_output(output)
+    if output.exists() or output.is_relative_to(base):
+        raise ValueError("use a fresh output outside the input opening")
+    opening = read_json(relative_file(base, "opening.json"))
+    if opening["world"] != "world.json":
+        raise ValueError("expected the closed HD opening world")
+    world_path = relative_file(base, opening["world"])
+    document = read_json(world_path)
+    start = read_json(relative_file(base, opening["start"]))
+    names = {
+        "opening.json",
+        opening["world"],
+        opening["start"],
+        opening["party"],
+        opening["catalog"],
+        *(f"opening-inputs/{key}.json" for key in OPENING_INPUTS),
+        *world_dependencies(document, world_path),
+    }
+    files = {Path(name): relative_file(base, name) for name in names}
+    for source in base.rglob("*"):
+        if source.is_symlink() or source.is_junction():
+            raise ValueError("opening input contains a link")
+    if files.keys() != {source.relative_to(base) for source in base.rglob("*") if source.is_file()}:
+        raise ValueError("opening input differs from its declared package closure")
+
+    world = document["world"]
+    if not any(
+        row["map"] == "map-65" and row["scenePalette"].get("hdBanks")
+        for row in world["presentation"]["maps"]
+    ):
+        raise ValueError("program staging requires the prepared Map65 HD palette banks")
+    program_id = "introcutscene2"
+    programs = [row for row in world["programs"] if row["id"] == program_id]
+    if len(programs) != 1:
+        raise ValueError("expected one Intro2 program")
+    instructions = programs[0]["instructions"]
+    camera = {"x": 7, "y": 2}
+    fade = {
+        "op": "present",
+        "kind": "FadeIn",
+        "resource": "black",
+        "entity": None,
+        "position": None,
+        "fullBlack": {"period": None},
+    }
+    reload = {"op": "reload-scene-map", "camera": camera}
+    tick = {"op": "wait-ticks", "ticks": 1}
+    prefix = [
+        {"op": "reset-scene-map"},
+        tick,
+        fade,
+        reload,
+        tick,
+        {"op": "open-portrait", "entity": "entity-128", "flags": 128},
+        {"op": "wait-view"},
+        {
+            "op": "show-text",
+            "mode": "single",
+            "speaker": "entity-128",
+            "speakerFlags": 128,
+            "explicitWindows": True,
+        },
+    ]
+    matches = [i for i in range(len(instructions)) if instructions[i : i + len(prefix)] == prefix]
+    if len(matches) != 1:
+        raise ValueError("expected one Intro2 reset, black tick, fade, reload and dialogue span")
+    first = matches[0]
+    stop = first + len(prefix)
+    if targets_span(document, program_id, first, stop) or targets_span(
+        start, program_id, first, stop
+    ):
+        raise ValueError("a program location enters the Intro2 reveal span")
+    instructions[first + 2 : first + 4] = [reload, fade]
+
+    output.mkdir(parents=True)
+    for relative, source in sorted(files.items()):
+        if relative == Path("world.json"):
+            continue
+        target = output / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    write(output / "world.json", document)
+    return {
+        "mode": "stage-intro2-reveal",
+        "program": program_id,
+        "reloadBeforeFade": first + 2,
+        "files": len(files),
+        "bytes": sum((output / path).stat().st_size for path in files),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("base", "output", "graphics"):
+    for name in ("base", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--graphics", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pilot", action="store_true")
+    mode.add_argument("--stage-intro2-reveal", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(prepare(args.base, args.output, args.graphics, args.pilot)))
+    if args.stage_intro2_reveal:
+        if args.graphics is not None:
+            parser.error("--stage-intro2-reveal reuses the prepared HD banks without --graphics")
+        report = stage_intro2_reveal(args.base, args.output)
+    else:
+        if args.graphics is None:
+            parser.error("--graphics is required when preparing HD banks")
+        report = prepare(args.base, args.output, args.graphics, args.pilot)
+    print(json.dumps(report))
 
 
 if __name__ == "__main__":

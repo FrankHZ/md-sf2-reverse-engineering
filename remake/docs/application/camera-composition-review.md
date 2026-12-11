@@ -155,11 +155,13 @@ in the parsed world and that all unchanged package members match. Candidate prep
 requires a fresh ignored destination, no new assets and no campaign role rebuild.
 [Preparation and selection](../content/asset-production-guide.md#7-validate-a-candidate-and-request-selection-cutover)
 
-**Proposed write authority.** Start with `src/sf2tool/remake_opening_hd.py` and the affected
-sections of `remake/docs/application/opening-session-lifecycle.md`,
-`remake/docs/application/camera-composition-review.md` and
-`remake/docs/evidence/camera-composition-audit.md`. The existing probe and scratch driver can
-observe the candidate. A later reviewed removal can own
+[#2841](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2841) owns the opening HD
+producer, its reader-to-session test, the affected lifecycle and preparation contracts, and the
+[private candidate evidence](../evidence/opening-camera-composition.md).
+The `--stage-intro2-reveal` mode prepares the candidate over the selected closed HD role. Local
+reader and native observations recorded the staged reveal and reached ordinary Title and Continue.
+Independent relocation and readback gate the selection decision.
+A later reviewed removal can own
 `remake/game/src/Exploration/ExplorationPresentation.Camera.cs` and the call in
 `remake/game/src/Exploration/ExplorationPresentation.cs`, with the corresponding camera
 ownership paragraph in `remake/docs/application/session-and-programs.md`. Any selection and
