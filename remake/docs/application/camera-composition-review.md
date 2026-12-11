@@ -33,8 +33,8 @@ group equivalent responsibilities across the campaign through the ending and its
 | Ordinary entry and owner | Composition and transition to check | Coverage |
 | --- | --- | --- |
 | Startup, Intro1, Map42, before Title. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Slade follow, explicit room origins, black reload, palette reveal. Track the first populated draw and the handoff to Intro2. | Confirmed static; retained complete opening and cross-act first draw. |
-| Startup, Intro2, Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Staged actors revealed on a reset layout, blank dialogue at 4202, second black cut to populated castle, later detached pan → guard follow → detached pan. Keep the speaker and storm actions in the intended view. | Confirmed this run through single-act entry, including natural completion and Skip. Ordinary Intro1 → Intro2 evidence is retained. |
-| Startup, Intro3 and Intro4, Map42 and Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Intro3 opens on a reset layout for 4215, loads the jewel room, follows Slade and reloads for escape. Intro4 uses palette changes, named actor follows and detached pans. Validate the first populated draw after black and fresh input at Title. | Confirmed current Intro3 reset/reload and first populated draws. Retained full sequence and Intro3 → Intro4 first draw. Intro3 uses a different reset area and bypasses the cache. |
+| Startup, Intro2, Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Staged actors revealed on a reset layout, blank dialogue at 4202, second black cut to populated castle, later detached pan → guard follow → detached pan. Keep the speaker and storm actions in the intended view. | Confirmed cached baseline and live projection, including ordinary Intro1 → Intro2, near-4K resize, and Original Skip. [Native comparison](../evidence/opening-camera-cache-removal.md) |
+| Startup, Intro3 and Intro4, Map42 and Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Intro3 opens on a reset layout for 4215, loads the jewel room, follows Slade and reloads for escape. Intro4 uses palette changes, named actor follows and detached pans. Validate the first populated draw after black and fresh input at Title. | Confirmed current Intro3 reset/reload and first populated draws. Retained full sequence and Intro3 → Intro4 first draw. Intro3 uses a separate reset area and reveals Slade after its later reload. |
 | Title, Witch New Game/Continue, and menus. [Opening lifecycle](opening-session-lifecycle.md#current-lifecycle-and-state-authority) | Dedicated entry canvas. First field camera belongs to the mounted field or restored board, after the entry owner releases input. | World camera inapplicable to Title, Witch and standalone Settings. This run reached Title and the Witch menu, and retained New Game/Continue checks own the field mount. |
 | Walk, Talk/Search, setup callbacks, and rooms. [Pre-voyage](pre-voyage-campaign.md) · [Optional locations](pre-voyage-optional-locations.md) · [Tristan caves](tristan-first-visit-and-caves.md) · [Late Galam evidence](../verification/field-programs.md#late-galam-guidance) | Ordinary clamped player follow, door/interior area and layer selection, with trigger scripts allowed to take and return the camera. Examine first destination draw, settled actor visibility and a legal step. Search and services normally leave camera authority with the world. | Confirmed static; retained map/room and save/restore observations at named starts. Unlisted setups and natural whole-route timing remain Unknown. |
 | Automatic events, scripted interactions and special field rooms. [Map20 exorcism](../evidence/map20-exorcism-composition.md) · [Dark Caves](dark-caves-bedoe.md#dark-cave-aperture-projection) · [Creed consultation](creed-restoration.md#shrine-plane-reproduction) | Source-coordinate pans or actor follow, blank narration with retained offscreen actors, roof/copy/reload, an aperture or bounded packed rear. Confirm the first visible actor or tile and read/choice windows. E.g. at Map20 text 2212 the narration needs black and no visible retained cast. | Confirmed static; retained native Map20, Dark Caves and Map34 seams. Map34 source-row fix is accepted. |
@@ -51,14 +51,11 @@ group equivalent responsibilities across the campaign through the ending and its
 
 ## Projection and ownership decisions
 
-- **Opening fade cache.** `OpeningFadeView` records a detached stationary view while the display is
-  settled black with a populated layout. During a same-map, same-area black fade-in on reset
-  terrain, the cache can supply its previous origin even when logical A/B start at zero.
-  Intro2 demonstrates the divergence and frame continuity at the reload. The analogous Intro3 prefix changes area and therefore bypasses the cache.
-  The selected opening stages the camera before the reveal. Keep the fallback for the source-order
-  opening and account for remaining consumers before changing it. The existing settled-black modulation
+- **Opening camera.** The selected program places the Intro2 camera before the actor-only fade.
+  The renderer now projects both live logical planes through
+  the later terrain load and the detached-to-follow switch. The existing settled-black modulation
   across positive Map65 loads serves a separate first-draw requirement and retains its owner.
-  [Opening camera](../../game/src/Exploration/ExplorationPresentation.Camera.cs) ·
+  [Opening camera projection](../../game/src/Exploration/ExplorationPresentation.cs) ·
   [Palette delivery](../../game/src/Exploration/ExplorationPresentation.Palette.cs)
 - **Logical camera and palette.** `TargetSlot == null` selects direct logical planes wherever a
   bound view exists. An actor target keeps that projection when the map declares
@@ -109,9 +106,8 @@ group equivalent responsibilities across the campaign through the ending and its
 
 ## Implementation order
 
-1. **Opening actor reveal.** Adopt the existing reload position before the first visible fade.
-   This is a short opening-role change that removes the demonstrated need to reconstruct a
-   prior camera for the revised sequence. The scene has no live campaign state.
+1. **Opening actor reveal.** The selected opening reloads before the first visible fade,
+   and the renderer projects the live pose. [Native comparison](../evidence/opening-camera-cache-removal.md)
 2. **Target switches and visible staging elsewhere.** Triage through a speaker/landmark at an
    ordinary field or battle handoff and at two actual viewport sizes. Start with a legal visible
    mismatch. Prefer adjusting the map, actor staging or camera command. Use the known narrow
@@ -127,19 +123,16 @@ group equivalent responsibilities across the campaign through the ending and its
 Map65 (7,2) before `FadeIn`. The observed prefix shows that this reload retains the blank working layout. Use the existing order
 `reset → one black tick → reload at the staged pose → fade in → one tick → dialogue`.
 The second cut and positive terrain load still occur under black at the current narrative
-boundary. This keeps the actual projection derived from the newly staged view. If the probe
-finds a different area, roof result, palette admission or camera target in the reordered
-prefix, stop candidate promotion and check the difference at `MapTransfer.ReloadScene`.
-The candidate needs a live pre-fade state and draw proof. Intro3 serves as a negative control
-because its different reset area bypasses the cache. Moving its reload would change when Slade
-first appears. A design decision about that beat belongs to separate content work.
-[Observed seams](../evidence/camera-composition-audit.md#opening-actor-reveal-and-follow)
+boundary. The native comparison checks the pre-fade pose, area, roof, palette and draw.
+Intro3 serves as a control because its different reset area bypassed the historical cache.
+Its reload remains after the fade, which determines when Slade enters the visible clip.
+[Native comparison](../evidence/opening-camera-cache-removal.md)
 
 | Option | Consequence |
 | --- | --- |
 | Move the retained-layout reload ahead of the fade in the opening program | Chosen. Reuses existing typed operations and keeps a single authored pose for the reveal. Moving the operation under black avoids a timed pan from zero. The actor-only silhouette and the later terrain reveal keep their two beats. |
 | Author a replacement black stage map or place a blank patch over the room | Can express a deliberate new set. It adds map/asset ownership and population/palette handoffs for a beat already supported by the current working layout. Revisit only if the visible aperture or actor placement needs a new set. |
-| Generalize the cache or add an adapter transition parameter | Would duplicate knowledge of the outgoing pose to compensate for the current order. Existing reload and fade express the desired sequence. Retain the old cache where compatibility still needs it. |
+| Generalize the cache or add an adapter transition parameter | Would duplicate knowledge of the outgoing pose to compensate for the current order. Existing reload and fade express the desired sequence. Historical source-order playback uses a version-paired renderer. |
 
 **Entry and ownership.** `GameRoot.BeginOpening` binds the selected `opening` role through
 `OpeningSequenceReader` and its four-act wrapper. `--opening-act 2` scopes that same package to
@@ -181,10 +174,10 @@ against the retained candidate's manifest, world and opening catalog failed with
 sharing violation 32 while the files existed.
 
 The [candidate's native observations](../evidence/opening-camera-composition.md#native-geometry-and-renderer-resources)
-carry over within their sampled viewport, reveal, focus, Skip and Continue boundaries because
-the canonical content matches all candidate bytes and the C# is unchanged. This publication
-adds canonical managed admission. Player judgment of readability, pacing and comfort remains
-**Unknown**.
+cover the byte-identical selected package on the publication renderer. The
+[cache-removal comparison](../evidence/opening-camera-cache-removal.md) verifies the current
+renderer at the reveal and Title handoff. Player judgment of readability, pacing and comfort
+remains **Unknown**.
 
 ### Reproduce the canonical checks
 
@@ -296,15 +289,16 @@ $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
 
 ### Opening rollback and cache comparison
 
-Keep the canonical `hd-v1` opening as the source-order producer input and rollback.
-For subsequent launches, restore only its opening value and regenerate the media table
-with the intended gameplay, entry and display-catalog choices. Use the exact predecessor pair
-of selection and table when rolling back the whole selection. Repeat Debug and Windows
-resolution, the private and public metadata checks and the source-order wrapper/catalog readback.
+Current source builds pair the renderer with the selected `hd-staged-v1` order. The canonical
+`hd-v1` remains the source-order producer input and historical rollback role. To restore the
+prior renderer, use accepted commit `cbe920af7824ffe195d938f3207ea1c2bf41a1b6` with its tracked
+staged selection. To restore the historical source-order composition at that commit, change only
+the opening role to `hd-v1` and regenerate the media table with the intended companion roles.
+For a full historical selection rollback, use the corresponding renderer, selection and table.
+Repeat Debug and Windows resolution, the private and public metadata checks and the source-order
+wrapper and catalog readback. Installed deliveries and pinned checkouts retain their pairings.
 
-Cache removal is a separate decision. Compare the staged opening with the cache disabled
-in an isolated candidate across the Intro2 prefix, the distinct Intro3 area, ordinary
-four-act entry and natural/Skip Title handoff. Keep the old-order fallback until supported
-source-order launches have a compatibility decision. Stop at a visible jump or early
-terrain flash. The retained candidate stays available for this comparison until main-gate
-accepts the canonical publication and the comparison consumer releases it.
+The [cache-removal comparison](../evidence/opening-camera-cache-removal.md) covers the staged
+Intro2 prefix and follow switch, the distinct Intro3 area, ordinary four-act entry and natural
+and skipped Title handoffs. The historical composition guarantee applies to the paired
+pre-removal renderer and source-order selection.

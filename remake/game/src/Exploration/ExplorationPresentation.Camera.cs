@@ -1,6 +1,5 @@
 using Godot;
 using Sf2.Remake.GodotAdapter.Maps;
-using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Maps;
@@ -11,27 +10,6 @@ internal sealed partial class ExplorationPresentation
 {
     private bool UsesLogicalCamera(MapId map, LogicalView? view) => view is not null &&
         (view.TargetSlot is null || _visuals?.Maps.GetValueOrDefault(map)?.ScenePalette is not null);
-
-    private (MapId Map, LogicalView View)? _openingBlackFrame;
-
-    private LogicalView? OpeningFadeView(ExplorationState world, StoryState story)
-    {
-        var view = story.LogicalView;
-        if (_owner is not ExplorationSessionView { IsOpeningSequence: true }) return view;
-        if (story.Display?.Visibility == FullFadeVisibility.Black && !world.Layout.BlankBlockZero &&
-            view is { TargetSlot: null, Scrolling: false })
-            _openingBlackFrame = (world.Map, view);
-        else if (world.Layout.BlankBlockZero &&
-            story.Wait is FullFadeWait { Kind: PresentationCueKind.FadeIn, Color: FullFadeColor.Black } &&
-            view is { TargetSlot: null, Scrolling: false } &&
-            _openingBlackFrame is { } frame && frame.Map == world.Map && frame.View.Area == view.Area)
-            // The blank-layout fade can reveal actors before the scripted reload. Keep
-            // their staged composition through the fade while the logical view resets.
-            return frame.View;
-        else if (story.Display?.Visibility != FullFadeVisibility.Black || _openingBlackFrame?.Map != world.Map)
-            _openingBlackFrame = null;
-        return view;
-    }
 
     internal void UpdateCamera(double delta, SessionSnapshot current, bool reframe = false)
     {
