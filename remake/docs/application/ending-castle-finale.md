@@ -20,11 +20,45 @@ same session with an empty stack and a fresh old-Witch submission.
 [Selected-input reproduction and native receipts](../evidence/ending-castle-camera-composition.md#reproduce-the-selected-visit)
 
 With F67 held, scene allocation installs Peter as Bowie's follower and reuses Peter's
-slot for his cast row. He walks into view before his authored entrance and his draw
-rectangle coincides with Elis's at two sampled waits.
-The narrow next decision belongs to finale staging and the inherited follower action.
-The camera and legal clip fit the selected action at both sizes.
-[Finding and proposed scene boundary](../evidence/ending-castle-camera-composition.md#disposition)
+slot for his cast row. In the selected baseline he walks into view before his entrance
+and his draw rectangle coincides with Elis's at two sampled waits. The camera and legal
+clip fit the scene at both sizes.
+[Selected baseline disposition](../evidence/ending-castle-camera-composition.md#disposition)
+
+## Peter staging candidate
+
+**Decision (#2849).** Let the parked Peter wait for the fifth companion entrance.
+After the black population load, the candidate adds a flag branch and an asynchronous
+idle installation at indices 4–5. When F67 is clear the branch skips the install and
+Peter runs his initial resident actions. When F67 is set, installing idle replaces
+the live follow link on the same physical slot. Peter retains his alias, membership,
+position and speed. The existing HP-guarded placement and the entrance and jump streams
+still own his later motion. This is remake choreography. Original runtime timing
+remains **Unknown**.
+[Evidence and acceptance](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849)
+
+For the program-only candidate, resolve the selected late-search gameplay directory
+and its separate display catalog as `$base` and `$catalog`. Load the registered inputs
+with `./local/private-inputs.ps1` in the launch shell and use the locked Python
+environment. In a 2 GiB Job, write the closed pair to a fresh task-owned `$scratch`
+under `local/`. The source-order producer in the reproduction below keeps its existing
+predecessor requirement.
+
+```powershell
+$produced = Join-Path $scratch 'produced'
+uv run --locked python -m sf2tool.remake_ending_finale --stage-peter `
+    --base $base --catalog $catalog --output $produced > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Castle staging failed' }
+Rename-Item -LiteralPath $produced -NewName candidate
+$env:SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD = (Resolve-Path "$scratch/candidate").Path
+```
+
+From the locked `remake/` build root, run the three `Staged` cases in
+`EndingFinaleTests` against the relocated pair. For the ordinary native visit use
+that pair for the gameplay and display-catalog bindings and the selected opening
+and entry bindings. Follow the [bedside reproduction](../evidence/ending-castle-camera-composition.md#reproduce-the-selected-visit)
+with the [candidate's shifted indices](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849).
+Formal selection and publication remain a separate acceptance step.
 
 ## Source and managed behavior
 

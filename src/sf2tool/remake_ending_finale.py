@@ -1,7 +1,16 @@
-"""Bind the nonzero ending wrapper, its castle map script and the zone's tail jump."""
+"""Prepare the source-order castle finale or its deliberate follower staging."""
+
+import argparse
+import json
+from pathlib import Path
 
 from sf2tool.paths import repo_path
-from sf2tool.remake_battle34_content import copy_candidate, write_candidate
+from sf2tool.remake_asset_build import (
+    ACCEPTED_ROM_SHA256,
+    ACCEPTED_UPSTREAM_COMMIT,
+    ACCEPTED_UPSTREAM_REPOSITORY,
+)
+from sf2tool.remake_battle34_content import copy_candidate, fresh_output, write_candidate
 from sf2tool.remake_ending_content import ending_inputs
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_programs import OriginalPrograms
@@ -143,3 +152,89 @@ def prepare_finale(args):
         "battle": 43,
         "map": 20,
     }
+
+
+def prepare_peter_staging(base, catalog, output):
+    base = base.resolve(strict=True)
+    catalog = relative_file(catalog.parent.resolve(strict=True), catalog.name)
+    output = fresh_output(output, base)
+    package = read_json(relative_file(base, "world.json"))
+    pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+               romSha256=ACCEPTED_ROM_SHA256)
+    _require(all(package["provenance"][key] == value for key, value in pin.items()),
+             "expected the pinned gameplay world")
+
+    scene_id = "endcutscene"
+    (scene,) = [p for p in package["world"]["programs"] if p["id"] == scene_id]
+    instructions = scene["instructions"]
+    insert_at = 4
+    _require(
+        scene["source"] == "disasm/data/scripting/map/cs_end.asm:EndCutscene"
+        and len(instructions) == 121
+        and instructions[:3] == [
+            dict(op="camera-entity", entity=None),
+            dict(op="scene-map", map="map-20", camera=dict(x=19, y=33)),
+            dict(op="wait-ticks", ticks=1),
+        ]
+        and instructions[3]["op"] == "scene-entities"
+        and instructions[4]["op"] == "motion"
+        and instructions[4]["entity"] == "entity-0"
+        and instructions[4]["wait"]
+        and instructions[4]["installation"] == "SlotTimer"
+        and instructions[11].get("kind") == "FadeIn",
+        "expected the unstaged castle program and black setup span",
+    )
+    population = instructions[3]
+    (peter,) = [row for row in population["entities"] if row["id"] == "entity-7"]
+    _require(
+        peter["position"] == dict(x=63, y=63)
+        and peter["facing"] == 3
+        and population["position"] == peter["position"]
+        and [row for row in population["population"]["followers"]
+             if row["flag"] == 67 or row["character"] == 7]
+        == [dict(flag=67, character=7, sprite=7)]
+        and instructions[86:88] == [
+            dict(op="position", entity="entity-7", position=dict(x=23, y=37),
+                 facing=3, aliveGuard="ally-7"),
+            dict(op="motion", entity="entity-7", wait=False, installation="SlotTimerClearCollision",
+                 actions=[
+                     dict(op="move", x=0, y=1), dict(op="jump", instruction=2), dict(op="idle"),
+                 ]),
+        ],
+        "expected the parked follower row and guarded fifth entrance",
+    )
+
+    def check_locations(node):
+        # Named story locations carry a program ID. Entity-action jumps do not.
+        if isinstance(node, dict):
+            if node.get("program") == scene_id:
+                _require(node["instruction"] < insert_at,
+                         "castle program location would be shifted by staging")
+            for value in node.values():
+                check_locations(value)
+        elif isinstance(node, list):
+            for value in node:
+                check_locations(value)
+
+    check_locations(package)
+    _require(not (base / "world.zh-CN.json").exists(), "select the separate gameplay role")
+    instructions[insert_at:insert_at] = [
+        dict(op="branch-flag", flag=67, whenSet=False,
+             target=dict(program=scene_id, instruction=insert_at + 2)),
+        dict(op="motion", entity="entity-7", wait=False, actions=[dict(op="idle")]),
+    ]
+    catalog_bytes = catalog.read_bytes()
+    previous = copy_candidate(base, output) + len(catalog_bytes)
+    result = write_candidate(output, package, catalog_bytes, [], previous, growth_budget=64 * 1024)
+    del result["battle"]
+    return result | dict(map=20, program=scene_id, insertAt=insert_at, insertedInstructions=2)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Prepare a closed castle staging candidate.")
+    parser.add_argument("--stage-peter", action="store_true", required=True)
+    parser.add_argument("--base", type=Path, required=True, help="selected gameplay role directory")
+    parser.add_argument("--catalog", type=Path, required=True, help="paired display catalog JSON")
+    parser.add_argument("--output", type=Path, required=True, help="fresh local destination")
+    args = parser.parse_args()
+    print(json.dumps(prepare_peter_staging(args.base, args.catalog, args.output), indent=2))
