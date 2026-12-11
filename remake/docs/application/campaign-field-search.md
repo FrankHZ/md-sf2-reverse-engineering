@@ -350,6 +350,11 @@ victory program, sets F536 and restores Map53 control. Ordinary walking exits no
 and re-enters Map53. Repeat Search preserves party, custody, gold and flags. A current field
 capture and restore at (19,2) support another Search and step.
 
+**Confirmed (native adapter).** A controlled post-Battle36 start at Map53 (19,2) used the
+ordinary field menu. Search displayed 423/412 in zh-CN, closed to field input, and Up reached
+(19,1). Another Up crossed to Map77 (57,32). The same menu result closed normally and Left
+reached (56,32). The live hello matched the clean Debug module, and ordinary Quit exited 0.
+
 **Confirmed (chest boundary).** The installed 4,096 Map53 layout words match the canonical
 Map53s1_Layout. The F192 Valkyrie chest at (24,27) is $D801. Adjacent words west, east, north
 and south are $C025, $C005, $C05B and $C005. All four block walking. The map has no flag-copy,
