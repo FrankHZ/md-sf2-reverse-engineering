@@ -20,7 +20,8 @@ Out of scope: product code, source-content corrections, a full campaign/weapon c
 or comparators, engine rules, new battle inspection, save formats and UI style implementation.
 The [UI language](ui-design-language.md) and [scene review](ui-scene-review.md) are accepted design
 recommendations, not proof that their proposed layouts run. #1609 and #1620 retain their source
-investigations and fixes; #1613 retains dialogue/portrait close behavior.
+investigations and fixes. The [field dialogue close evidence](../evidence/portrait-dialogue-close.md)
+owns the integrated portrait's observed close behavior.
 
 Acceptance for this design is direct source/reference/scope review, valid document routes, a clean
 committed verification plan and actual PR CI. No SDK, Godot, emulator, normal/full research suite,
@@ -92,6 +93,13 @@ Canvas 0/1/2/3 is only the outer order. Within a canvas, retain these explicit r
 * `StoryDialoguePanel` creates frame, reading area, portrait, choices, hint in that order. It is one
   local widget, not independently ranked viewport layers. Diamond emphasis moves its own art/label;
   it does not move the hit rectangle or borrow world Z.
+
+During the source portrait close wait, `ExplorationPresentation.Draw` uses the settled portrait
+slot in the integrated field dialogue panel. `ExplorationDialogueView.Present` retains the last
+texture for the same open text window after the logical portrait closes, then retires it with the
+panel. A new portraitless text window clears the old texture. The source's independent portrait
+window still governs logical movement, waits and input handoff.
+[Field close observation](../evidence/portrait-dialogue-close.md)
 
 **Confirmed, static:** current consumers use the intended canvases; no world sprite or close-up
 effect is attached directly to a UI root. `WhiteFade` at world Z100 and feedback at BattleUi Z100
@@ -236,7 +244,7 @@ failures remain evidence, not an instruction to reopen their fixes.
 | F2 — current resize refresh gap / P2 | **Confirmed, static:** `BattleSceneView.PresentStatus` positions the right card from viewport width; only `Present` calls it. `BattleSessionView.Arrange`, the size-change subscriber, only sizes map/menu. `_canvas` scale/position updates in `Consume` after suspended/process/completion guards. **Inferred:** resizing during a same-token message can leave the card at its old X; while host-paused, art can retain its old transform as well. **Unknown:** observed duration/visibility on the owned native instance. Add a geometry-only close-up layout method, called by the existing resize owner and normal presentation; never advance time or submit a command to refresh geometry. |
 | F3 — implicit local order / P2 maintenance constraint | **Confirmed, static:** field Party uses `MoveChild`, board range relies on insertion after ground, close-up Z0/Z3 siblings rely on creation order. No general ordering failure is established. Preserve the local relationships above when editing; local named constants/comments in the affected owner are sufficient if an authorized fix touches those numbers. Do not create a central registry merely to rename them. |
 | F4 — sleeping soldier and spear / unresolved reported defects | **Unknown** original relation and root cause; exact inspection owners are #1609 and #1620. Existing contracts can express tile occlusion and both weapon sides. Fix the identified operand/consumer only after diagnosis; these reports do not prove a shared infrastructure deficiency. |
-| F5 — portrait/text close / separately owned | **Confirmed, static:** `ExplorationDialogueView.Present` derives portrait visibility from `PortraitWindow`, while panel lifetime also accepts `TextWindow`/waits. `StoryDialoguePanel` keeps them in one widget but does not force simultaneous close. **Unknown:** concrete source close sequence behind the user's report. #1613 must coordinate visible exit without changing legal script commands/waits or premature acknowledgement; Z cannot fix lifetime. |
+| F5 — field portrait/text close | **Confirmed:** the field portrait stays in its settled panel slot through logical portrait movement and the remaining close wait of its text window. The panel and texture retire together. [Native close and handoff](../evidence/portrait-dialogue-close.md) |
 
 F2 is distinct from #1614's optional **world-camera anchor** preservation. Both touch resize but do
 not have the same acceptance. Do not silently enlarge #1614 or claim it already owns this close-up
@@ -340,7 +348,7 @@ Existing helpers do not enforce every obligation automatically.
 | F2 close-up layout refresh, after this design | `BattleSceneView.cs`, `BattleSessionView.cs`; layout only, no new camera policy. Stop once resize reaches art/cards at the retained phase, including pause/return. Serialize with #1616 battle composition. | Use an existing admitted close-up at a stable message token. Read actual card rectangles, canvas transform, message/portrait bounds before/after supported 1080p↔1440p resize, including Menu cover and return. Token, revision, elapsed delivery, HP/MP and RNG must not advance because of layout. Check errors and a fresh input after release. Keep world-anchor acceptance separate. |
 | Bed/foreground diagnosis, #1609 | Its assigned projection/content paths only, after source map/area/slot binding. No dependency on F2 or new UI styling. | Read pose/frame/anchor, plane origins, clip, tile words, signed layer/windows and actual opaque repair intersections at the reported bed plus one nearby lawful wall/bed overlap. If source intent remains ambiguous, retain it and request only the minimum original seam under existing admission rules. |
 | Weapon tuple diagnosis, #1620 | `BattleSceneView.cs` and only the demonstrated data-reader/generator owner. No dependency on F2. | Check one identified attack's front/back tuple and a neighboring legal weapon combination, including flips/offsets and retained-frame behavior. Read actual resources/transforms/local order, unchanged action delivery and UI canvas order. Do not sample every weapon/frame. |
-| Visible close, #1613 | Existing dialogue/panel consumers, exact paths frozen by that owner. Coordinate before #1616 changes the same widget. | Ordinary close, no/with portrait, CLEAR/page, successive speakers and an actually related choice: visible group retirement and existing confirmation/wait progression, no early completion. |
+| Field portrait close | `ExplorationPresentation.Draw` owns the close position. `ExplorationDialogueView.Present` owns last-texture retention and release. | Observe ordinary confirmation, portrait/text close waits, each panel's portrait placement and visibility, and fresh input after normal close or skip. Include same-window paging and a following portraitless reading. |
 | UI layout adoption, #1616 | Its already proposed field/battle/host owners; no new display manager. F2 may share the battle layout slice only with explicit ownership. | Long EN/zh-CN content and the current scene phase: disjoint measured cards/Menu/reading regions, actual focus/pointer ownership, Menu→subpage→recovery→return, field→battle→field and hidden descendant retirement. Target marks/hints stay local and cannot survive as stale input owners. |
 
 For an affected code slice, reuse its existing adapter compilation and finite state/input/projection
@@ -349,7 +357,7 @@ frame archive, generalized compositor test platform or full legacy run follows f
 Preserve the existing #1517 reparenting failure, #1398 map-visibility failure and retained shutdown
 Unknowns; an unchanged historical result is not a fresh pass at a new head.
 
-Remaining **Unknowns** are original bed/spear intent, the specific portrait-close sequence, F2's
+Remaining **Unknowns** are original bed/spear intent, the original portrait-close display timing, F2's
 native observed effect, unsampled equal-Z local overlaps, physical focus/device combinations,
 final raster appearance and user visual acceptance. None blocks delivering this bounded design.
 They do bound future repair acceptance; no subsystem-wide completion or fidelity claim is made.
