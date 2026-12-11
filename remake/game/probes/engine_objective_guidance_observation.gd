@@ -127,9 +127,11 @@ func menu_check(expected: bool) -> void:
     capture("gameplay-menu")
     if expected:
         var paragraphs: PackedStringArray = aid.text.split("\n")
-        check(aid.visible and paragraphs.size() == 2 and
-            not paragraphs[0].strip_edges().is_empty() and not paragraphs[1].strip_edges().is_empty(),
-            "field and root menu show two nonempty paragraphs: objective and next step")
+        var expected_paragraphs := 1 if aid.get("routeKey") == null else 2
+        check(aid.visible and paragraphs.size() == expected_paragraphs and
+            not paragraphs[0].strip_edges().is_empty() and
+            (expected_paragraphs == 1 or not paragraphs[1].strip_edges().is_empty()),
+            "field and root menu show the objective and only the available detail")
         var layout: Dictionary = state().fieldMenu.menu
         check(layout.rect.x >= 32 and layout.rect.y >= 32 and layout.rect.x + layout.rect.width <= root.size.x - 32 and
             layout.rect.y + layout.rect.height <= root.size.y - 32, "complete command group stays in safe bounds")
@@ -164,10 +166,12 @@ func check_player_clear() -> void:
     var actor := Rect2((Vector2(p.x,p.y) / 16 - Vector2(g.cameraX,g.cameraY)) * 4,Vector2(96,96)).grow(24)
     check(not Rect2(r.x,r.y,r.width,r.height).intersects(actor), "objective avoids actual projected player with24px clearance")
 
-func check_text_only(next_step: String) -> void:
+func check_text_only(detail: Variant = null) -> void:
     var aid := guidance()
     var view := find("FieldGuidance")
-    check(aid.visible and aid.routeKey == next_step, "current next step is displayed as text")
+    check(aid.visible and aid.get("routeKey") == detail and
+        aid.text.split("\n").size() == (1 if detail == null else 2),
+        "the field renders the objective and only the available detail")
     check(view.get_child_count() == 1 and view.get_child(0).name == "ObjectivePanel" and not aid.has("markerVisible"),
         "field guidance projection contains only the text panel")
 
@@ -233,9 +237,11 @@ func town_flow() -> void:
     check(window().recovery != null and not guidance().get("visible", false), "small-window recovery hides guidance")
     root.size = Vector2i(1920,1080); await frames(5)
     check(guidance().visible, "recovery requeries destination")
+    var before_translation: String = guidance().text
     await field_settings(); await select_setting("language"); await key(KEY_RIGHT); await select_setting("apply"); await key(KEY_ENTER); await return_field()
-    var next_step := "下一步：北侧出口" if applied().Language == "zh-CN" else "Next: North exit"
-    check(guidance().text.ends_with("\n" + next_step), "live locale switch refreshes the next step")
+    check(guidance().text != before_translation and guidance().objectiveKey == "guidance.visit-hawel",
+        "live locale switch translates the same task")
+    check_text_only()
     if declared.has("ally-4"):
         check(declared["ally-4"] in guidance().text, "localized goal retains the custom companion name")
     await menu_check(true)
@@ -248,11 +254,11 @@ func town_flow() -> void:
     await pad(JOY_BUTTON_B)
     await navigate(Vector2i(7,1), "visible-north-approach")
     await frames(8)
-    check_text_only("guidance.next-north")
+    check_text_only()
     capture("visible-town-exit")
     var s := await navigate(Vector2i(7,0), "yeel-north-exit", "map-66")
-    check(s.map == "map-66" and guidance().map == s.map and ("Route not available" in guidance().text or "暂无可用路线" in guidance().text),
-        "real transfer replaces the town next step with the disclosed incomplete leg")
+    check(s.map == "map-66" and guidance().map == s.map and guidance().objectiveKey == "guidance.visit-hawel" and ("Route not available" in guidance().text or "暂无可用路线" in guidance().text),
+        "real transfer retains the task and reports the route is unavailable")
     check_text_only("guidance.route-unavailable")
     capture("overworld-incomplete")
 
@@ -288,15 +294,15 @@ func house_flow() -> void:
         check(false, "expected settled post-battle field and its current objective")
         return
     capture("post-battle-approach"); await menu_check(true)
-    check_text_only("guidance.known-house")
+    check_text_only()
     await edge(KEY_SHIFT, true)
     var s := await navigate(Vector2i(6,5), "house-entry", "map-43")
     await edge(KEY_SHIFT, false)
     check(s.map == "map-43" and 4.0 in s.flags and 612.0 in s.flags and not 72.0 in s.flags and
         guidance().visible and guidance().get("objectiveKey") == "guidance.ancient-shrine-goal" and
-        guidance().get("routeKey") == "guidance.leave-house",
+        guidance().get("routeKey") == null,
         "actual house scene replaces the guide objective with the disclosed Ancient Shrine goal")
-    check_text_only("guidance.leave-house")
+    check_text_only()
     capture("house-completed"); await menu_check(true)
 
 func field_type_sample(mark: String) -> void:
@@ -667,7 +673,7 @@ func run() -> void:
     elif case_name == "revisit":
         check(state().map == "map-43" and 4.0 in state().flags and 612.0 in state().flags and not 72.0 in state().flags, "admitted completed F612 house revisit")
         check(guidance().visible and guidance().get("objectiveKey") == "guidance.ancient-shrine-goal" and
-            guidance().get("routeKey") == "guidance.leave-house",
+            guidance().get("routeKey") == null,
             "F612 revisit retains the Ancient Shrine goal")
         await menu_check(true)
         var flags: Array = state().flags
@@ -766,10 +772,15 @@ func ready_field() -> bool:
     var h := input_host()
     return s.get("settledFieldEntry", false) and root.has_focus() and not h.get("held", true) and not h.get("releaseBarrier", true) and post_entry().is_empty() and not post_opening().get("active", true)
 
-func expected_aid(goal: String, next: String) -> bool:
+func expected_aid(goal: String, detail: Variant = null) -> bool:
     var aid := guidance()
-    var paragraphs: PackedStringArray = aid.get("text", "").split("\n", false)
-    return aid.get("visible", false) and aid.get("map") == state().get("map") and aid.get("sessionId") == state().get("sessionId") and aid.get("objectiveKey") == "guidance." + goal and aid.get("routeKey") == "guidance." + next and paragraphs.size() == 2 and not "Message unavailable" in aid.text
+    var content: String = aid.get("text", "")
+    var paragraphs := content.split("\n")
+    var expected_detail: Variant = null if detail == null else "guidance." + detail
+    return aid.get("visible", false) and aid.get("map") == state().get("map") \
+        and aid.get("sessionId") == state().get("sessionId") and aid.get("objectiveKey") == "guidance." + goal \
+        and aid.get("routeKey") == expected_detail and paragraphs.size() == (1 if detail == null else 2) \
+        and not content.contains("Message unavailable") and not content.ends_with("\n")
 
 func healthy_field() -> bool:
     var s := state()
@@ -853,7 +864,7 @@ func pacalon_progress(s: Dictionary) -> bool:
         526 in flags and not 530 in flags and 19 in numbers(s.partyLists.Joined) and 19 in numbers(s.partyLists.Reserve))
 
 func post_save() -> bool:
-    if not await post_until(func(): return ready_field() and expected_aid("explore-pacalon", "pacalon-town-end"), "Pacalon admits settled input and renders guidance"): return false
+    if not await post_until(func(): return ready_field() and expected_aid("explore-pacalon"), "Pacalon admits settled input and renders guidance"): return false
     if not post_ok(pacalon_progress(state()) and tile() == Vector2i(21,30) and int(player(state()).facing) == 1 and healthy_field(), "First drought-state Pacalon predecessor with Ketto refuge"): return false
     if not post_ok(post_slot_files().is_empty(), "The ordinary Save starts with no numbered slots"): return false
     var last_error := ""
@@ -924,7 +935,7 @@ func post_continue() -> bool:
     await tap("confirm")
     if not await witch_text(224): return false
     await tap("confirm")
-    if not await post_until(func(): return ready_field() and expected_aid("explore-pacalon", "pacalon-town-end"), "Cold Continue restores field input and recomputes both guidance paragraphs"): return false
+    if not await post_until(func(): return ready_field() and expected_aid("explore-pacalon"), "Cold Continue restores field input and recomputes the current objective"): return false
     var s := state()
     var saved_party: Dictionary = record.data.party
     var saved_registers: Dictionary = record.data.registers
@@ -934,7 +945,7 @@ func post_continue() -> bool:
             s.egressMap == saved_registers.egressMap and healthy_field(), "Restored pose, flags, formation and refuge match the slot"): return false
     post_sample("pacalon-continued")
     await tap("up")
-    if not await post_until(func(): return ready_field() and tile() == Vector2i(21,29) and expected_aid("explore-pacalon", "pacalon-town-end"), "One ordinary Up after Continue"): return false
+    if not await post_until(func(): return ready_field() and tile() == Vector2i(21,29) and expected_aid("explore-pacalon"), "One ordinary Up after Continue"): return false
     post_sample("pacalon-step")
     return post_ok(healthy_field() and FileAccess.get_file_as_string(slot_path) == original, "Cold Continue and movement preserve the slot bytes")
 

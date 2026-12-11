@@ -12,69 +12,69 @@ public sealed class PreVoyageGuidanceTests
 {
     private static readonly int[] TravelMaps = [3, 19, 20, 21, 40, 57, 66, 5, 43, 17, 16, 18, 60, 58];
 
-    public static IEnumerable<object[]> StoryBoundaries()
+    public static IEnumerable<object?[]> StoryBoundaries()
     {
-        yield return Case(3, [], "start-day", "leave-home", 56, 3);
-        yield return Case(3, [], "start-day", "mother", 3, 3);
-        yield return Case(3, [601], "attend-school", "school-courtyard", 42, 9);
-        yield return Case(3, [601], "attend-school", "teacher", 59, 13);
-        yield return Case(3, [601, 602], "join-lesson", "return-class", 59, 13);
-        yield return Case(3, [603], "visit-castle", "castle-north");
-        yield return Case(19, [603], "visit-castle", "royal-quarters");
-        yield return Case(20, [603, 605], "join-astral", "return-hall");
-        yield return Case(19, [603, 605, 608], "follow-astral", "west-stairs");
-        yield return Case(21, [603, 605, 608], "follow-astral", "tower-guard");
-        yield return Case(40, [603, 605, 608, 401], "enter-tower", "tower-passage");
-        yield return Case(57, [501], "return-king", "reverse-tower");
-        yield return Case(20, [501], "return-king", "king-room");
-        yield return Case(19, [501, 609], "hear-commission", "royal-party");
-        yield return Case(3, [501, 609, 610], "fetch-hawel", "west-town-exit");
-        yield return Case(66, [610, 402], "fetch-hawel", "toward-yeel");
-        yield return Case(5, [610, 502], "find-hawel", "ask-hawel");
-        yield return Case(66, [610, 502], "find-hawel", "visit-yeel");
-        yield return Case(5, [72, 502, 403], "visit-hawel", "next-north");
+        yield return Case(3, [], "start-day", null, 56, 3);
+        yield return Case(3, [], "start-day", null, 3, 3);
+        yield return Case(3, [601], "attend-school", null, 42, 9);
+        yield return Case(3, [601], "attend-school", null, 59, 13);
+        yield return Case(3, [601, 602], "join-lesson", null, 59, 13);
+        yield return Case(3, [603], "visit-castle", null);
+        yield return Case(19, [603], "visit-castle", null);
+        yield return Case(20, [603, 605], "join-astral", null);
+        yield return Case(19, [603, 605, 608], "follow-astral", null);
+        yield return Case(21, [603, 605, 608], "follow-astral", null);
+        yield return Case(40, [603, 605, 608, 401], "enter-tower", null);
+        yield return Case(57, [501], "return-king", null);
+        yield return Case(20, [501], "return-king", null);
+        yield return Case(19, [501, 609], "hear-commission", null);
+        yield return Case(3, [501, 609, 610], "fetch-hawel", null);
+        yield return Case(66, [610, 402], "fetch-hawel", null);
+        yield return Case(5, [610, 502], "find-hawel", null);
+        yield return Case(66, [610, 502], "find-hawel", null);
+        yield return Case(5, [72, 502, 403], "visit-hawel", null);
         yield return Case(66, [72, 502, 403], "visit-hawel", "route-unavailable");
-        yield return Case(66, [72, 502, 503], "visit-hawel", "known-house");
-        yield return Case(43, [4, 612, 404], "ancient-shrine-goal", "leave-house");
-        yield return Case(66, [4, 612, 404], "ancient-shrine-goal", "south-house");
-        yield return Case(17, [4, 612, 504, 660], "leave-cells", "other-prisoners", 59, 5);
-        yield return Case(17, [504, 660, 661], "escape-galam", "approach-stairs", 53, 5);
+        yield return Case(66, [72, 502, 503], "visit-hawel", null);
+        yield return Case(43, [4, 612, 404], "ancient-shrine-goal", null);
+        yield return Case(66, [4, 612, 404], "ancient-shrine-goal", null);
+        yield return Case(17, [4, 612, 504, 660], "leave-cells", null, 59, 5);
+        yield return Case(17, [504, 660, 661], "escape-galam", null, 53, 5);
         yield return Case(17, [504, 660, 661, 662], "escape-galam", "use-shortcut", 56, 5);
-        yield return Case(17, [504, 660, 661, 662, 73], "escape-galam", "tunnel-kitchen", 29, 18);
-        yield return Case(17, [504, 660, 661, 662, 73], "escape-galam", "leave-kitchen", 32, 9);
-        yield return Case(17, [504, 660, 661, 662, 73], "escape-galam", "use-shortcut", 53, 5);
-        yield return Case(16, [504, 663, 664, 405], "escape-galam", "west-castle-exit");
-        yield return Case(16, [504, 505, 406], "return-granseal", "south-galam-gate");
-        yield return Case(17, [504, 505, 406], "return-granseal", "castle-interior-exit");
-        yield return Case(18, [505, 406], "return-granseal", "south-drawbridge");
-        yield return Case(16, [505, 406, 407], "return-granseal", "south-galam-gate");
-        yield return Case(66, [505, 506, 407], "check-castle", "toward-granseal");
-        yield return Case(3, [506, 407], "check-castle", "castle-north");
-        yield return Case(3, [506, 407, 6, 38], "check-castle", "castle-north");
-        yield return Case(19, [506, 620], "rescue-at-tower", "royal-party");
-        yield return Case(19, [506, 620, 621, 83], "rescue-at-tower", "west-stairs");
-        yield return Case(60, [506, 621, 407, 457], "rescue-at-tower", "tower-portals");
-        yield return Case(16, [506, 621, 407, 457], "rescue-at-tower", "south-galam-gate");
-        yield return Case(16, [505, 407, 457], "rescue-at-tower", "south-galam-gate");
-        yield return Case(60, [506, 620], "rescue-at-tower", "tower-portals");
-        yield return Case(58, [506, 621, 507, 74, 640], "return-from-tower", "reverse-tower");
-        yield return Case(60, [507, 74, 640], "return-from-tower", "reverse-tower");
-        yield return Case(19, [507, 74, 640], "return-from-tower", "cross-castle");
-        yield return Case(19, [507, 74, 640, 622], "escape-earthquake", "castle-south");
-        yield return Case(4, [507, 74, 640, 624], "reach-docks", "east-safe-exit", 49, 24);
+        yield return Case(17, [504, 660, 661, 662, 73], "escape-galam", null, 29, 18);
+        yield return Case(17, [504, 660, 661, 662, 73], "escape-galam", null, 32, 9);
+        yield return Case(17, [504, 660, 661, 662, 73], "escape-galam", null, 53, 5);
+        yield return Case(16, [504, 663, 664, 405], "escape-galam", null);
+        yield return Case(16, [504, 505, 406], "return-granseal", null);
+        yield return Case(17, [504, 505, 406], "return-granseal", null);
+        yield return Case(18, [505, 406], "return-granseal", null);
+        yield return Case(16, [505, 406, 407], "return-granseal", null);
+        yield return Case(66, [505, 506, 407], "check-castle", null);
+        yield return Case(3, [506, 407], "check-castle", null);
+        yield return Case(3, [506, 407, 6, 38], "check-castle", null);
+        yield return Case(19, [506, 620], "rescue-at-tower", null);
+        yield return Case(19, [506, 620, 621, 83], "rescue-at-tower", null);
+        yield return Case(60, [506, 621, 407, 457], "rescue-at-tower", null);
+        yield return Case(16, [506, 621, 407, 457], "rescue-at-tower", null);
+        yield return Case(16, [505, 407, 457], "rescue-at-tower", null);
+        yield return Case(60, [506, 620], "rescue-at-tower", null);
+        yield return Case(58, [506, 621, 507, 74, 640], "return-from-tower", null);
+        yield return Case(60, [507, 74, 640], "return-from-tower", null);
+        yield return Case(19, [507, 74, 640], "return-from-tower", null);
+        yield return Case(19, [507, 74, 640, 622], "escape-earthquake", null);
+        yield return Case(4, [507, 74, 640, 624], "reach-docks", null, 49, 24);
         yield return Case(44, [507, 74, 640, 624, 623], "board-ship", "dock-man", 9, 14);
     }
 
-    private static object[] Case(int map, int[] flags, string goal, string next, int x = 7, int y = 7) => [map, flags, goal, next, x, y];
+    private static object?[] Case(int map, int[] flags, string goal, string? detail, int x = 7, int y = 7) => [map, flags, goal, detail, x, y];
 
     [Theory]
     [MemberData(nameof(StoryBoundaries))]
-    public void ActualContentRulesCoverTheReachedFreeControlAndReturn(int map, int[] flags, string goal, string next, int x, int y)
+    public void ActualContentRulesCoverTheReachedFreeControlAndReturn(int map, int[] flags, string goal, string? detail, int x, int y)
     {
         var (definition, snapshot) = Sample(map, flags, new(x, y));
         var result = Assert.IsType<FieldGuidance>(FieldGuidanceQuery.Query(definition, snapshot));
         Assert.Equal("guidance." + goal, result.ObjectiveKey);
-        Assert.Equal("guidance." + next, result.RouteKey);
+        Assert.Equal(detail is null ? null : "guidance." + detail, result.RouteKey);
         Assert.Equal(snapshot.Revision, result.Revision);
         Assert.Equal(snapshot.Exploration!.Map, result.Map);
     }

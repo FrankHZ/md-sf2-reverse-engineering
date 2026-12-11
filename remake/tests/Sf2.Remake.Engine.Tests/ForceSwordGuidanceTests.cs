@@ -39,7 +39,7 @@ public sealed class ForceSwordGuidanceTests
     public void SouthernRoadOpensTheBattleAndThePaidReturnKeepsItsKnownOpponent()
     {
         var s = At(66, 25, 27, 538, 910);
-        Expect(s, "ancient-shrine-goal", "southern-shrine-road", "ancient-shrine");
+        Expect(s, "ancient-shrine-goal", null, "ancient-shrine");
         Accept(s, new Move(South));
         Complete(s, until: state => state.Story.Wait is FieldTextWait { Text: 3029 });
         Assert.Null(s.QueryFieldGuidance());
@@ -69,44 +69,44 @@ public sealed class ForceSwordGuidanceTests
         Complete(s);
         Assert.DoesNotContain(539, s.Current.Story.Flags);
         Assert.Equal(new MapId("map-38"), s.Current.Exploration!.Map);
-        Expect(s, "return-to-hydra", "roft-west-departure");
+        Expect(s, "return-to-hydra", null);
 
         Accept(s, new Interact(new("entity-139")));
         Complete(s, until: state => state.Story.Wait is ChurchWait);
         Assert.Null(s.QueryFieldGuidance());
         Accept(s, new LeaveChurch(s.Current.Story.Wait!.Token, Save: false));
         Complete(s);
-        Expect(s, "return-to-hydra", "roft-west-departure");
+        Expect(s, "return-to-hydra", null);
 
         var retry = At(66, 25, 27, 538, 489);
-        Expect(retry, "return-to-hydra", "hydra-road");
+        Expect(retry, "return-to-hydra", null);
         Accept(retry, new Move(South));
         Complete(retry, until: state => state.CanDebugWinBattle);
         Accept(retry, new DebugWinBattle());
         Complete(retry);
         Assert.Contains(539, retry.Current.Story.Flags);
-        Expect(retry, "ancient-shrine-goal", "southern-ruins-road", "ancient-shrine");
+        Expect(retry, "ancient-shrine-goal", null, "ancient-shrine");
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
     public void FromTheSouthernEntranceThePartyTakesTheSwordAndWalksThroughTheHead()
     {
         var s = At(66, 33, 44, 538, 539);
-        Expect(s, "ancient-shrine-goal", "southern-ruins-road", "ancient-shrine");
+        Expect(s, "ancient-shrine-goal", null, "ancient-shrine");
         Walk(s, North);
-        Expect(s, "explore-ancient-shrine", "enter-shrine-door", "ancient-shrine");
+        Expect(s, "explore-ancient-shrine", null, "ancient-shrine");
         Walk(s, North, 10);
-        Expect(s, "explore-ancient-shrine", "shrine-west-stairs", "ancient-shrine");
+        Expect(s, "explore-ancient-shrine", null, "ancient-shrine");
         Walk(s, North, 8); Walk(s, West, 4); Walk(s, South); Walk(s, West); Walk(s, South, 2);
-        Expect(s, "explore-ancient-shrine", "explore-shrine-aisle", "ancient-shrine");
+        Expect(s, "explore-ancient-shrine", null, "ancient-shrine");
         Walk(s, South, 3);
         Accept(s, new Move(South));
         Complete(s, until: state => state.Story.Wait is FieldTextWait { Text: 3337 });
         Assert.Null(s.QueryFieldGuidance());
         Complete(s);
-        Expect(s, "follow-lit-passage", "enter-lit-passage", "southern-ruins");
+        Expect(s, "follow-lit-passage", null, "southern-ruins");
         Walk(s, North);
-        Expect(s, "follow-lit-passage", "search-north-rock", "southern-ruins");
+        Expect(s, "follow-lit-passage", null, "southern-ruins");
         Walk(s, North, 5);
         Accept(s, new Search(false));
         Complete(s);
@@ -120,21 +120,21 @@ public sealed class ForceSwordGuidanceTests
         Assert.Null(s.QueryFieldGuidance());
         Accept(s, new Acknowledge(receipt.Token));
         Complete(s);
-        Expect(s, "find-tower-door", "leave-rock-chamber", "devils-head");
+        Expect(s, "find-tower-door", null, "devils-head");
         var recipient = receipt.Member!.Value;
         var sword = Assert.Single(s.QueryFieldActions(recipient).Items, i => i.Word == 67);
         Accept(s, new FieldGive(recipient, sword.Slot, sword.Word, Peter));
         s = ColdRestore(s);
-        Expect(s, "find-tower-door", "leave-rock-chamber", "devils-head");
+        Expect(s, "find-tower-door", null, "devils-head");
         Walk(s, South, 6);
-        Expect(s, "find-tower-door", "return-shrine-stairs", "devils-head");
+        Expect(s, "find-tower-door", null, "devils-head");
         Walk(s, South, 4); Walk(s, West, 6); Walk(s, North, 2); Walk(s, West); Walk(s, North, 5);
-        Expect(s, "find-tower-door", "leave-shrine-hall", "devils-head");
+        Expect(s, "find-tower-door", null, "devils-head");
         Walk(s, North, 2); Walk(s, East, 3); Walk(s, South, 3); Walk(s, East);
         Walk(s, South, 3); Walk(s, East); Walk(s, South, 3);
-        Expect(s, "find-tower-door", "leave-shrine-grounds", "devils-head");
+        Expect(s, "find-tower-door", null, "devils-head");
         Walk(s, South, 10);
-        Expect(s, "find-tower-door", "approach-stone-head", "devils-head");
+        Expect(s, "find-tower-door", null, "devils-head");
 
         // The eastern inlet is reached from above the hills, even from the southern ruins.
         Walk(s, South); Walk(s, West, 4); Walk(s, North, 9); Walk(s, West); Walk(s, North);
@@ -150,11 +150,11 @@ public sealed class ForceSwordGuidanceTests
         Complete(s, until: state => state.Story.Wait is FieldTextWait { Text: 3513 });
         Assert.Null(s.QueryFieldGuidance());
         Complete(s);
-        Expect(s, "enter-head-passage", "walk-through-head", "devils-head");
+        Expect(s, "enter-head-passage", null, "devils-head");
         Walk(s, South, 7);
-        Expect(s, "enter-head-passage", "approach-stone-head", "devils-head");
+        Expect(s, "enter-head-passage", null, "devils-head");
         Walk(s, West);
-        Expect(s, "enter-head-passage", "walk-through-head", "devils-head");
+        Expect(s, "enter-head-passage", null, "devils-head");
         var joined = s.Current.Story.PartyLists!.Joined;
         Walk(s, North, 7);
         Assert.Equal((new MapId("map-28"), new MapPosition(16, 30)),
@@ -188,18 +188,18 @@ public sealed class ForceSwordGuidanceTests
             return result.Session;
         }
         var closed = Head();
-        Expect(closed, "explore-southern-ruins", "inspect-closed-statue", "southern-ruins");
+        Expect(closed, "explore-southern-ruins", null, "southern-ruins");
         var missing = Head(902);
         Assert.Contains((byte)67, missing.Current.Exploration!.Party.ItemCustody!.Depot);
         Expect(missing, "locate-force-sword", "check-sword-custody", "devils-head");
         var held = Head(22);
         Assert.DoesNotContain(22, held.Current.Story.PartyLists!.Active);
         Assert.Equal(0, held.QueryPartyDetails()!.Members.Single(m => m.Carried.Actor == reserve).Carried.Hp);
-        Expect(held, "investigate-with-sword", "use-sword-at-head", "devils-head");
+        Expect(held, "investigate-with-sword", null, "devils-head");
         var slot = Assert.Single(held.QueryFieldActions(reserve).Items, i => i.Word == 67);
         var use = new FieldUseItem(reserve, slot.Slot, slot.Word);
         Assert.Contains(Accept(held, use).Observations, o => o.Kind == "field-no-effect");
-        Expect(held, "investigate-with-sword", "use-sword-at-head", "devils-head");
+        Expect(held, "investigate-with-sword", null, "devils-head");
         Walk(held, South); Walk(held, North);
         Accept(held, use);
         Complete(held);
@@ -207,7 +207,7 @@ public sealed class ForceSwordGuidanceTests
         Assert.DoesNotContain(902, held.Current.Story.Flags);
         Assert.DoesNotContain(539, held.Current.Story.Flags);
         var opened = Head(930);
-        Expect(opened, "enter-head-passage", "walk-through-head", "devils-head");
+        Expect(opened, "enter-head-passage", null, "devils-head");
         Assert.DoesNotContain(28, opened.Current.Story.PartyLists!.Joined);
         Assert.DoesNotContain(71, opened.Current.Story.Flags);
         foreach (int later in new[] {490, 540, 903, 541, 983, 500})
@@ -219,14 +219,14 @@ public sealed class ForceSwordGuidanceTests
     {
         var history = AfterBaron.Except([4, 508]).Append(539).ToArray();
         var noHead = StartAt(Selected.Value, 66, new(36, 28), history, egress: 38);
-        Expect(noHead, "explore-southern-ruins", "southern-ruins-road", "southern-ruins");
+        Expect(noHead, "explore-southern-ruins", null, "southern-ruins");
         Walk(noHead, West);
         Assert.Equal(new MapId("map-66"), noHead.Current.Exploration!.Map);
         var south = StartAt(Selected.Value, 66, new(33, 44), history, egress: 38);
         Walk(south, North);
-        Expect(south, "explore-southern-ruins", "enter-shrine-door", "southern-ruins");
+        Expect(south, "explore-southern-ruins", null, "southern-ruins");
         var open = StartAt(Selected.Value, 66, new(36, 28), [.. history, 930], egress: 38);
-        Expect(open, "enter-head-passage", "head-road-closed", "devils-head");
+        Expect(open, "enter-head-passage", "route-unavailable", "devils-head");
     }
 }
 
@@ -243,7 +243,7 @@ public sealed class PreviousShrineGuidanceTests
         var world = Assert.IsType<ExplorationReadAccepted>(read);
         Assert.Null(DisplayCatalogReader.Read(File.ReadAllBytes(Path.Combine(root, "world.zh-CN.json")), world.Definition).Error);
         var flags = AfterBaron.Append(538).ToArray();
-        Expect(StartAt(world, 66, new(25, 27), flags), "ancient-shrine-goal", "southern-shrine-road", "ancient-shrine");
+        Expect(StartAt(world, 66, new(25, 27), flags), "ancient-shrine-goal", null, "ancient-shrine");
         Assert.Null(StartAt(world, 66, new(25, 27), [.. flags, 539]).QueryFieldGuidance());
         Assert.Null(StartAt(world, 42, new(39, 3), [.. flags, 901]).QueryFieldGuidance());
     }

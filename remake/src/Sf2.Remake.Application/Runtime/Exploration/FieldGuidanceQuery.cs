@@ -4,7 +4,7 @@ using Sf2.Remake.Domain.Maps;
 namespace Sf2.Remake.Application.Runtime.Exploration;
 
 public sealed record FieldGuidance(Guid SessionId, long Revision, MapId Map, string ObjectiveKey,
-    int? Companion, string DestinationKey, string RouteKey);
+    int? Companion, string DestinationKey, string? RouteKey);
 
 internal static class FieldGuidanceQuery
 {

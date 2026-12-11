@@ -52,9 +52,9 @@ public sealed class FieldGuidanceTests
     public void IncompleteLegCannotBorrowTheCompletedLegAndAmbiguityCannotChooseFirst()
     {
         var (definition, current) = Sample([91]);
-        definition.Exploration!.Guidance = [Rule(forbidden: [92, 93, 94]) with { RouteKey = "unavailable" }, Rule([91, 94])];
+        definition.Exploration!.Guidance = [Rule(forbidden: [92, 93, 94]) with { RouteKey = null }, Rule([91, 94])];
         var first = FieldGuidanceQuery.Query(definition, current)!;
-        Assert.Equal("unavailable", first.RouteKey);
+        Assert.Null(first.RouteKey);
         var completed = current.WithStory(new([91, 94], portraitWindow: new ClosedPortraitWindow()));
         Assert.Equal("next-exit", FieldGuidanceQuery.Query(definition, completed)!.RouteKey);
         definition.Exploration.Guidance = [Rule(), Rule()];

@@ -22,9 +22,9 @@ public sealed class NazcaGuidanceTests
     private static readonly int[] Crash = [.. Moun, 24, 76, 436, 440, 442, 443, 484, 534, 830, 836, 999];
 
     [Theory]
-    [InlineData(true, "travel-to-nazca", "leave-moun-west")]
-    [InlineData(false, "explore-moun", "moun-services-boundary")]
-    public void RestoredTownNeedsAnExecutableWestScroll(bool connected, string goal, string next)
+    [InlineData(true, "travel-to-nazca", null)]
+    [InlineData(false, "explore-moun", null)]
+    public void RestoredTownNeedsAnExecutableWestScroll(bool connected, string goal, string? detail)
     {
         var old = PostVoyageGuidanceTests.CreateCampaign(9);
         var basis = old.Exploration!;
@@ -44,7 +44,7 @@ public sealed class NazcaGuidanceTests
         world.Guidance = PrivateFieldGuidance.Bind(world);
         var definition = new ScenarioDefinition("nazca-approach", old.Encounters.Values, exploration: world);
         var session = PostVoyageGuidanceTests.StartAt(definition, Admitted().Start, 31, [533, 830], new(1, 12));
-        Expect(session, goal, next);
+        Expect(session, goal, detail);
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
@@ -54,28 +54,28 @@ public sealed class NazcaGuidanceTests
         foreach (int[] extra in new int[][] { [], [24] })
         {
             var town = StartAt(Selected.Value, 31, new(1, 12), [.. Moun, 830, 434, .. extra], 2, 31);
-            Expect(town, "travel-to-nazca", "leave-moun-west");
+            Expect(town, "travel-to-nazca");
             Step(town, West);
-            Expect(town, "travel-to-nazca", "follow-moun-west-road");
+            Expect(town, "travel-to-nazca");
         }
         Expect(StartAt(Selected.Value, 74, new(5, 25), [.. Moun, 830, 434], 3, 31),
-            "travel-to-nazca", "cross-moun-west");
+            "travel-to-nazca");
         var retreat = StartAt(Selected.Value, 31, new(1, 12), [.. Moun, 24, 76, 830, 434, 484, 836], 2, 31);
-        Expect(retreat, "travel-to-nazca", "leave-moun-west");
+        Expect(retreat, "return-to-nazca-fight");
         Expect(StartAt(Selected.Value, 75, new(46, 19), [.. Moun, 434], 3, 31),
-            "explore-nazca-site", "enter-nazca-site");
+            "explore-nazca-site");
         Expect(StartAt(Selected.Value, 75, new(46, 19), [.. Moun, 434, 484], 3, 31),
-            "return-to-nazca-fight", "enter-nazca-site");
+            "return-to-nazca-fight");
         var underground = StartAt(Selected.Value, 39, new(4, 13), [.. Moun, 24, 484, 830, 534], 1, 31);
-        Expect(underground, "seek-ship-expert", "ask-ancient-soldier");
+        Expect(underground, "seek-ship-expert");
         Accept(underground, new Interact(new("entity-26")));
         Complete(underground);
-        Expect(underground, "board-nazca", "moun-upstairs");
+        Expect(underground, "board-nazca");
         Assert.DoesNotContain(26, underground.Current.Story.Flags);
         var site = StartAt(Selected.Value, 55, new(7, 8), [.. Moun, 24, 484, 830, 534], 1, 31);
-        Expect(site, "board-nazca", "board-northwest");
+        Expect(site, "seek-ship-expert");
         Step(site, North);
-        Expect(site, "seek-ship-expert", "leave-ship-for-moun");
+        Expect(site, "seek-ship-expert");
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
@@ -88,20 +88,22 @@ public sealed class NazcaGuidanceTests
             [FieldInventory.WithLoadout(bowie, BattleInventory.Add(bowie.SourceLoadout!, 113))]);
         var cabin = world.Definition.Exploration!.Maps[new("map-37")];
         var palette = cabin.BasePalette!;
-        GameSession Cabin(params int[] help)
+        GameSession Cabin(BattleStartInput force, params int[] help)
         {
             var start = new ExplorationStartInput(cabin.Map, new("entity-0"), new(8, 11), 2, 32,
-                [.. Moun, 24, 484, 534, 830, .. help], party, display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
+                [.. Moun, 24, 484, 534, 830, .. help], force, display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
                 textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-31"));
             var session = Assert.IsType<SessionStarted>(GameSession.Start(world.Definition, start)).Session;
             Complete(session);
             return session;
         }
-        var crew = Cabin(76, 836);
+        var crew = Cabin(party, 76, 836);
         Expect(crew, "launch-nazca", "use-orb-at-cockpit");
         Assert.DoesNotContain(26, crew.Current.Story.Flags);
-        var advice = Cabin();
-        Expect(advice, "seek-ship-expert", "leave-ship-for-moun");
+        Expect(Cabin(world.Start.Party, 76, 836), "launch-nazca");
+
+        var advice = Cabin(party);
+        Expect(advice, "seek-ship-expert");
         var slot = Array.IndexOf(advice.Current.Exploration!.Party.Actors.Single(a => a.Actor == bowie.Actor)
             .SourceLoadout!.Items.ToArray(), (ushort)113);
         Accept(advice, new FieldUseItem(bowie.Actor, slot, 113));
@@ -115,25 +117,25 @@ public sealed class NazcaGuidanceTests
         Assert.Equal("zh-CN", line.EffectiveLocale);
         Assert.Null(line.Reason);
         Complete(advice);
-        Expect(advice, "seek-ship-expert", "leave-ship-for-moun");
+        Expect(advice, "seek-ship-expert");
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
     public void CrashExitAndOptionalDojoVisitUseTheWesternRoad()
     {
         var cabin = StartAt(Selected.Value, 37, new(28, 9), [.. Crash, 256], 0, 45);
-        Expect(cabin, "leave-crashed-ship", "check-crew-or-exit");
+        Expect(cabin, "leave-crashed-ship");
         Step(cabin, East);
-        Expect(cabin, "follow-grans-road", "west-road-or-dojo");
+        Expect(cabin, "follow-grans-road");
         var vacated = StartAt(Selected.Value, 37, new(28, 9), [.. Crash, 256, 257], 0, 45);
-        Expect(vacated, "leave-crashed-ship", "take-cabin-exit");
+        Expect(vacated, "leave-crashed-ship");
         foreach (int[] joined in new int[][] { [], [25] })
         {
             var dojo = StartAt(Selected.Value, 75, new(3, 27), [.. Crash, .. joined], 2, 45);
             Step(dojo, West);
-            Expect(dojo, "follow-grans-road", "dojo-priest-or-west");
+            Expect(dojo, "follow-grans-road");
             Step(dojo, South);
-            Expect(dojo, "follow-grans-road", "west-road-or-dojo");
+            Expect(dojo, "follow-grans-road");
         }
         Assert.Null(StartAt(Selected.Value, 75, new(62, 25), Crash, 2, 45).QueryFieldGuidance());
     }
@@ -145,9 +147,9 @@ public sealed class NazcaGuidanceTests
         {
             var road = StartAt(Selected.Value, 76, new(8, 48), [.. Crash, .. result], 1, 45);
             bool won = result.Length != 0;
-            Expect(road, "follow-grans-road", won ? "roft-west-crossing" : "follow-roft-road");
+            Expect(road, "follow-grans-road");
             Step(road, North);
-            Expect(road, won ? "follow-grans-road" : "explore-roft", won ? "roft-west-departure" : "roft-services-exit");
+            Expect(road, "follow-grans-road");
             Assert.Contains(910, road.Current.Story.Flags);
             if (won)
             {
@@ -155,20 +157,20 @@ public sealed class NazcaGuidanceTests
                 var save = road.CaptureFieldSnapshot(state.SessionId, state.Revision);
                 Assert.Null(save.Error);
                 road = Assert.IsType<SessionStarted>(GameSession.RestoreField(road.Definition, save.Data!, road.Rules)).Session;
-                Expect(road, "follow-grans-road", "roft-west-departure");
+                Expect(road, "follow-grans-road");
             }
             Step(road, South);
             Step(road, South);
             Step(road, South);
             Assert.Equal(new MapId("map-76"), road.Current.Exploration!.Map);
-            Expect(road, "follow-grans-road", won ? "roft-west-crossing" : "follow-roft-road");
+            Expect(road, "follow-grans-road");
         }
         var room = StartAt(Selected.Value, 38, new(32, 4), [.. Crash.Where(f => f != 76), 535, 910, 911, 26], 2, 38);
-        Expect(room, "follow-grans-road", "roft-room-return");
+        Expect(room, "follow-grans-road");
         foreach (var (flag, goal) in new[] { (486, "return-to-prism-flowers"), (536, "beyond-the-flowers"),
             (537, "follow-southern-road"), (921, "follow-grans-road") })
-            Expect(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, flag], 1, 38), goal, "roft-west-departure");
-        Expect(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, 489], 1, 38), "return-to-hydra", "roft-west-departure");
+            Expect(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, flag], 1, 38), goal);
+        Expect(StartAt(Selected.Value, 38, new(14, 30), [.. Crash, 535, 910, 489], 1, 38), "return-to-hydra");
     }
 
     private static void Step(GameSession session, ExplorationDirection direction)
@@ -177,12 +179,12 @@ public sealed class NazcaGuidanceTests
         Complete(session);
     }
 
-    private static void Expect(GameSession session, string goal, string next)
+    private static void Expect(GameSession session, string goal, string? detail = null)
     {
         var before = session.Current;
         var guide = Assert.IsType<FieldGuidance>(session.QueryFieldGuidance());
         Assert.Equal("guidance." + goal, guide.ObjectiveKey);
-        Assert.Equal("guidance." + next, guide.RouteKey);
+        Assert.Equal(detail is null ? null : "guidance." + detail, guide.RouteKey);
         Assert.Equal(guide, session.QueryFieldGuidance());
         Assert.Same(before, session.Current);
     }

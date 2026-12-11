@@ -43,96 +43,84 @@ internal static class PrivateForceSwordGuidance
             return false;
         bool maze = world.Maps.ContainsKey(new("map-28")) && Warp(head, 6, 7, 28, 16, 30);
 
-        void Add(ExplorationMapDefinition map, int[] needs, int[] excludes, string goal, string dest, string next,
-            OriginalMapTraversalArea area, (byte, bool)? item = null) =>
-            PrivateFieldGuidance.AddRules(rules, map, needs, [.. LaterHistory, .. excludes], goal, dest, next, area, null, item);
+        void Add(ExplorationMapDefinition map, int[] needs, int[] excludes, string goal, string dest,
+            OriginalMapTraversalArea area, string? detail = null, (byte, bool)? item = null) =>
+            PrivateFieldGuidance.AddRules(rules, map, needs, [.. LaterHistory, .. excludes], goal, dest, detail, area, null, item);
 
-        // Both the southern shrine and the eastern approach to the head connect to the road below
-        // the drawbridge. Exclude the north gate, the Yeel coast, the eastern spur and the island.
-        void Roads(int[] needs, int[] excludes, string goal, string dest, string north, string south,
+        // The two approaches connect to the road below the drawbridge. Exclude
+        // the north gate, the Yeel coast, the eastern spur and the island.
+        var connectedRoad = new OriginalMapTraversalArea[]
+        {
+            new(19, 6, 37, 12), new(19, 13, 43, 27), new(19, 28, 40, 28), new(19, 29, 43, 41),
+            new(19, 42, 33, 47), new(35, 42, 40, 43), new(28, 48, 32, 49),
+        };
+        void Roads(int[] needs, int[] excludes, string goal, string dest,
             (byte, bool)? item = null, bool toHead = false)
         {
             returnRoad(needs, excludes, goal, dest, item);
             int[] late = [700, 999, .. needs];
-            void Leg(OriginalMapTraversalArea area, string next)
+            foreach (var area in connectedRoad)
             {
                 if (toHead)
                 {
-                    Add(road, [508, .. late], excludes, goal, dest, next, area, item);
-                    Add(road, late, [508, .. excludes], goal, dest, "head-road-closed", area, item);
+                    Add(road, [508, .. late], excludes, goal, dest, area, item: item);
+                    Add(road, late, [508, .. excludes], goal, dest, area, "route-unavailable", item);
                 }
-                else Add(road, late, excludes, goal, dest, next, area, item);
+                else Add(road, late, excludes, goal, dest, area, item: item);
             }
-            Leg(new(19, 6, 37, 12), north);
-            Leg(new(19, 13, 43, 27), north);
-            Leg(new(19, 28, 30, 28), north);
-            Leg(new(31, 28, 40, 28), south);
-            Leg(new(19, 29, 43, 41), south);
-            Leg(new(19, 42, 33, 47), south);
-            Leg(new(35, 42, 40, 43), south);
-            Leg(new(28, 48, 32, 49), south);
         }
 
         string openGoal = maze ? "enter-head-passage" : "explore-open-head";
         const string headDest = "devils-head", ruins = "southern-ruins", investigate = "explore-southern-ruins";
-        Roads([930], [], openGoal, headDest, "approach-stone-head", "approach-stone-head", toHead: true);
-        Roads([902], [930], "find-tower-door", headDest, "approach-stone-head", "approach-stone-head", (Sword, true), true);
-        Roads([902], [930], "locate-force-sword", headDest, "check-sword-custody", "check-sword-custody", (Sword, false));
-        // Each landmark can be reached independently. A sword in the joined force already works
-        // when the extraction caller has never completed. Only that caller discloses the tower door.
-        int[] advanced = [930, 902];
-        foreach (int flag in new[] {901, 539, 489, 538})
+        Roads([930], [], openGoal, headDest, toHead: true);
+        Roads([902], [930], "find-tower-door", headDest, (Sword, true), toHead: true);
+        Roads([902], [930], "locate-force-sword", headDest, (Sword, false));
+
+        int[] swordProgress = [901, 902, 930];
+        Roads([901], [902, 930], "follow-lit-passage", ruins);
+        Roads([489], [539, .. swordProgress], "return-to-hydra", "galam-road");
+
+        void ShrineJourney(int reached, int[] excludes, string unknownGoal, string unknownDestination)
         {
-            Roads([flag], advanced, "investigate-with-sword", headDest, "approach-stone-head", "approach-stone-head", (Sword, true), true);
-            if (flag == 901)
-                Roads([flag], advanced, "follow-lit-passage", ruins, "southern-ruins-road", "southern-ruins-road", (Sword, false));
-            else if (flag == 489)
-                Roads([flag], advanced, "return-to-hydra", "galam-road", "hydra-road", "hydra-road", (Sword, false));
-            else
-            {
-                bool approachingBattle = flag == 538;
-                Roads([flag, 4, 612], advanced, "ancient-shrine-goal", "ancient-shrine",
-                    approachingBattle ? "southern-shrine-road" : "southern-ruins-road", "southern-ruins-road", (Sword, false));
-                void Unnamed(int[] needs, int[] excludes) =>
-                    Roads([flag, .. needs], [.. advanced, .. excludes], approachingBattle ? "follow-southern-road" : investigate,
-                        approachingBattle ? "galam-road" : ruins, approachingBattle ? "continue-across-grans" : "southern-ruins-road",
-                        "southern-ruins-road", (Sword, false));
-                Unnamed([], [612]);
-                Unnamed([612], [4]);
-            }
-            advanced = [flag, .. advanced];
+            Roads([reached, 4, 612], excludes, "ancient-shrine-goal", "ancient-shrine");
+            Roads([reached], [612, .. excludes], unknownGoal, unknownDestination);
+            Roads([reached, 612], [4, .. excludes], unknownGoal, unknownDestination);
         }
+        ShrineJourney(539, swordProgress, investigate, ruins);
+        ShrineJourney(538, [489, 539, .. swordProgress], "follow-southern-road", "galam-road");
 
         var statue = new OriginalMapTraversalArea(0, 0, 12, 15);
-        var outside = new OriginalMapTraversalArea(17, 0, 29, 15);
-        var hall = new OriginalMapTraversalArea(0, 0, 14, 15);
-        var passage = new OriginalMapTraversalArea(16, 14, 32, 26);
-        var chamber = new OriginalMapTraversalArea(34, 0, 44, 9);
-        void Local(int[] needs, int[] excludes, string goal, string destination, string atHead,
-            string exterior, string entrance, string inner, string rock, (byte, bool)? item)
+        var shrineApproach = new OriginalMapTraversalArea(17, 0, 29, 15);
+        void Shrine(int[] needs, int[] excludes, string goal, string destination, (byte, bool)? item = null)
         {
-            Add(head, needs, excludes, goal, destination, atHead, statue, item);
-            Add(head, needs, excludes, goal, destination, exterior, outside, item);
-            Add(shrine, needs, excludes, goal, destination, entrance, hall, item);
-            Add(shrine, needs, excludes, goal, destination, inner, passage, item);
-            Add(shrine, needs, excludes, goal, destination, rock, chamber, item);
+            Add(head, needs, excludes, goal, destination, shrineApproach, item: item);
+            Add(shrine, needs, excludes, goal, destination, new(0, 0, 14, 15), item: item);
+            Add(shrine, needs, excludes, goal, destination, new(16, 14, 32, 26), item: item);
+            Add(shrine, needs, excludes, goal, destination, new(34, 0, 44, 9), item: item);
         }
-        void Return(int[] needs, int[] excludes, string goal, string atHead, (byte, bool)? item) =>
-            Local(needs, excludes, goal, headDest, atHead, "leave-shrine-grounds", "leave-shrine-hall",
-                "return-shrine-stairs", "leave-rock-chamber", item);
-        Return([930], [], openGoal, maze ? "walk-through-head" : "inspect-open-head", null);
-        Return([902], [930], "find-tower-door", "use-sword-at-head", (Sword, true));
-        Return([], [930, 902], "investigate-with-sword", "use-sword-at-head", (Sword, true));
-        Return([902], [930], "locate-force-sword", "check-sword-custody", (Sword, false));
-        Local([901], [930, 902], "follow-lit-passage", ruins, "inspect-closed-statue", "enter-shrine-door",
-            "shrine-west-stairs", "enter-lit-passage", "search-north-rock", (Sword, false));
-        void Investigate(int[] needs, int[] excludes, bool named) =>
-            Local(needs, [901, 902, 930, .. excludes], named ? "explore-ancient-shrine" : investigate,
-                named ? "ancient-shrine" : ruins, "inspect-closed-statue", "enter-shrine-door",
-                "shrine-west-stairs", "explore-shrine-aisle", "search-north-rock", (Sword, false));
-        Investigate([4, 612], [], true);
-        Investigate([], [612], false);
-        Investigate([612], [4], false);
+
+        Shrine([930], [], openGoal, headDest);
+        Add(head, [930], [], openGoal, headDest, statue);
+        Shrine([902], [930], "find-tower-door", headDest, (Sword, true));
+        Add(head, [902], [930], "find-tower-door", headDest, statue, "use-sword-at-head", (Sword, true));
+        Shrine([902], [930], "locate-force-sword", headDest, (Sword, false));
+        Add(head, [902], [930], "locate-force-sword", headDest, statue, "check-sword-custody", (Sword, false));
+
+        Shrine([901], [902, 930], "follow-lit-passage", ruins);
+        Add(head, [901], [902, 930], "follow-lit-passage", ruins, statue, item: (Sword, false));
+        // A carried sword makes investigating the statue possible before the extraction
+        // caller. Only the caller establishes the tower-door purpose and its use hint.
+        Add(head, [], [902, 930], "investigate-with-sword", headDest, statue, item: (Sword, true));
+
+        void Investigate(int[] needs, int[] excludes, string goal, string destination)
+        {
+            int[] later = [901, 902, 930, .. excludes];
+            Shrine(needs, later, goal, destination);
+            Add(head, needs, later, goal, destination, statue, item: (Sword, false));
+        }
+        Investigate([4, 612], [], "explore-ancient-shrine", "ancient-shrine");
+        Investigate([], [612], investigate, ruins);
+        Investigate([612], [4], investigate, ruins);
         return true;
     }
 }

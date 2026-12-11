@@ -23,54 +23,56 @@ internal static class PrivateNazcaGuidance
         bool cockpit = boarding && HasProgram(world, "cs-5fb6a") && world.Maps[new("map-37")].Events.Any(e =>
             e is { Kind: ExplorationEventKind.UseItem, Item: 113, Unavailable: null, Program: not null });
 
-        void Add(int map, int[] required, int[] forbidden, string goal, string destination, string next,
-            OriginalMapTraversalArea? area = null)
+        void Add(int map, int[] required, int[] forbidden, string goal, string destination,
+            OriginalMapTraversalArea? area = null, string? detail = null, (byte, bool)? item = null)
         {
             if (world.Maps.TryGetValue(new($"map-{map}"), out var definition))
                 PrivateFieldGuidance.AddRules(rules, definition, [700, .. required], [999, .. forbidden],
-                    goal, destination, next, area, null);
+                    goal, destination, detail, area, null, item);
         }
 
-        foreach (var (map, next, area) in new (int, string, OriginalMapTraversalArea?)[]
+        string board = boarding ? "board-nazca" : "travel-to-nazca";
+        void AfterBattle(int map, OriginalMapTraversalArea? area = null, int[]? blocked = null)
         {
-            (2, "pacalon-leave-south", null), (36, "pacalon-castle-return", null),
-            (78, "rain-road-north", null), (70, "rain-return-north", null),
-            (72, "rain-return-east", null), (15, "tristan-return-south", null),
-            (74, "cross-moun-west", EastOfMoun), (74, "follow-moun-west-road", WestOfMoun),
-            (31, "leave-moun-west", null), (39, "moun-upstairs", null),
+            int[] forbidden = blocked ?? [];
+            if (cockpit)
+            {
+                Add(map, [534], [836, .. forbidden], "seek-ship-expert", "moun", area);
+                Add(map, [534, 836], forbidden, board, "nazca", area);
+            }
+            else Add(map, [534], forbidden, board, "nazca", area);
+        }
+        foreach (var (map, area) in new (int, OriginalMapTraversalArea?)[]
+        {
+            (2, null), (36, null), (78, null), (70, null), (72, null), (15, null),
+            (74, EastOfMoun), (74, WestOfMoun), (31, null), (39, null),
         })
         {
             int[] localPending = map is 31 or 39 ? [433] : [];
-            Add(map, [533, 830], [534, .. localPending], "travel-to-nazca", "nazca", next, area);
-            string goal = boarding ? "board-nazca" : "travel-to-nazca";
-            if (cockpit && map is 31 or 39)
-            {
-                Add(map, [534, 836], localPending, goal, "nazca", next);
-                Add(map, [534], [836, 830, .. localPending], "seek-ship-expert", "moun",
-                    map == 31 ? "moun-basement" : "moun-survivors");
-                Add(map, [534, 830], [836, .. localPending], "seek-ship-expert", "moun",
-                    map == 31 ? "ask-below-moun" : "ask-ancient-soldier");
-            }
-            else Add(map, [534], localPending, goal, "nazca", next, area);
+            Add(map, [533, 830], [484, 534, .. localPending], "travel-to-nazca", "nazca", area);
+            Add(map, [533, 830, 484], [534, .. localPending], "return-to-nazca-fight", "nazca", area);
+            AfterBattle(map, area, localPending);
         }
 
-        // Here the site is visible even if the party bypassed Moun's underground scene.
-        Add(75, [434, 484], [], "return-to-nazca-fight", "nazca", "enter-nazca-site", NazcaSiteRoad);
-        Add(75, [434], [484], "explore-nazca-site", "nazca", "enter-nazca-site", NazcaSiteRoad);
-        Add(75, [], [434, 534], "explore-nazca-site", "nazca", "enter-nazca-site", NazcaSiteRoad);
-        Add(75, [534], [434], boarding ? "board-nazca" : "explore-nazca-site", "nazca",
-            "enter-nazca-site", NazcaSiteRoad);
-        Add(55, [], [534], "explore-nazca-site", "nazca", "explore-site");
-        Add(55, [534], [], boarding ? "board-nazca" : "explore-nazca-site", "nazca",
-            boarding ? "board-northwest" : "explore-site");
+        // The site can be reached without Moun's underground scene. Only a reached
+        // encounter can establish a retry, and a completed fight retires that retry.
+        Add(75, [434, 484], [534], "return-to-nazca-fight", "nazca", NazcaSiteRoad);
+        Add(75, [], [434, 534], "explore-nazca-site", "nazca", NazcaSiteRoad);
+        Add(75, [434], [484, 534], "explore-nazca-site", "nazca", NazcaSiteRoad);
+        Add(55, [], [434, 534], "explore-nazca-site", "nazca");
+        Add(55, [434], [484, 534], "explore-nazca-site", "nazca");
+        Add(55, [434, 484], [534], "return-to-nazca-fight", "nazca");
+        AfterBattle(75, NazcaSiteRoad);
+        AfterBattle(55);
         if (!boarding) return true;
 
         if (cockpit)
         {
-            Add(37, [534, 836], [], "launch-nazca", "nazca-ship", "use-orb-at-cockpit");
-            Add(37, [534], [836], "seek-ship-expert", "moun", "leave-ship-for-moun");
+            Add(37, [534, 836], [], "launch-nazca", "nazca-ship", detail: "use-orb-at-cockpit", item: (113, true));
+            Add(37, [534, 836], [], "launch-nazca", "nazca-ship", item: (113, false));
+            Add(37, [534], [836], "seek-ship-expert", "moun");
         }
-        else Add(37, [534], [], "explore-nazca-ship", "nazca-ship", "explore-cabin");
+        else Add(37, [534], [], "explore-nazca-ship", "nazca-ship");
 
         if (HasProgram(world, "cs-5fabc") && HasProgram(world, "cs-5e346") &&
             world.Maps[new("map-37")].Setups.Values.Any(s => s.Events.Any(e => e.Kind == ExplorationEventKind.Warp &&
@@ -84,13 +86,12 @@ internal static class PrivateNazcaGuidance
         // F436/440/442/443 are armed by the crash itself. A reached later battle intro
         // or victory (including a retreat to an earlier refuge) retires this chapter.
         int[] later = [486, 487, 488, 536, 537, 538, 921, .. PrivateGransRoadGuidance.LaterHistory];
-        void Add(int map, int[] required, int[] forbidden, string goal, string destination, string next,
+        void Add(int map, int[] required, int[] forbidden, string goal, string destination,
             OriginalMapTraversalArea? area = null) =>
             PrivateFieldGuidance.AddRules(rules, world.Maps[new($"map-{map}")], [700, 999, .. required],
-                [.. later, .. forbidden], goal, destination, next, area, null);
+                [.. later, .. forbidden], goal, destination, null, area, null);
 
-        Add(37, [], [257, 535, 910], "leave-crashed-ship", "nazca-ship", "check-crew-or-exit");
-        Add(37, [257], [535, 910], "leave-crashed-ship", "nazca-ship", "take-cabin-exit");
+        Add(37, [], [535, 910], "leave-crashed-ship", "nazca-ship");
 
         bool dojo = HasWarp(world, 75, 45) && HasWarp(world, 45, 75);
         bool road = HasWarp(world, 75, 76, MapLoadMode.ScrollHorizontal) &&
@@ -99,28 +100,20 @@ internal static class PrivateNazcaGuidance
         bool town = road && HasWarp(world, 76, 38) && HasWarp(world, 38, 76) &&
             HasProgram(world, "cs-5dd9c");
 
-        void Road(int map, string next, OriginalMapTraversalArea? area = null)
+        void Road(int map, OriginalMapTraversalArea? area = null)
         {
-            Add(map, [], [535], road ? "follow-grans-road" : "explore-crash-site", "western-road", next, area);
-            if (town && !grans) Add(map, [535], [910], "visit-roft", "roft", next, area);
+            Add(map, [], [535], road ? "follow-grans-road" : "explore-crash-site", "western-road", area);
+            if (town && !grans) Add(map, [535], [910], "visit-roft", "roft", area);
         }
-        if (road)
-            Road(75, dojo ? "west-road-or-dojo" : "continue-west", CrashSiteRoad);
-        else if (dojo)
-            Road(75, "visit-dojo", CrashSiteRoad);
-        if (dojo)
-        {
-            Road(45, road ? "dojo-priest-or-west" : "dojo-priest-or-exit", new(0, 0, 31, 48));
-            Road(45, "dojo-inner-passage", new(0, 49, 17, 63));
-        }
+        if (road || dojo) Road(75, CrashSiteRoad);
+        if (dojo) Road(45);
         if (!road) return;
-        Add(76, [], [535], "follow-grans-road", "western-road", "follow-roft-road");
+        Road(76);
         if (!town) return;
-        if (!grans) Add(76, [535], [910], "visit-roft", "roft", "enter-roft");
-        var roft = world.Maps[new("map-38")];
-        foreach (var area in roft.Traversal.ActiveAreas)
-            Add(38, [], grans ? [535] : [], "explore-roft", "roft",
-                area.Contains(new(14, 30)) ? "roft-services-exit" : "roft-room-return", area);
+
+        // An optional Roft visit keeps the western objective while the road task is pending.
+        Add(38, [], [535], "follow-grans-road", "western-road");
+        if (!grans) Add(38, [535], [], "explore-roft", "roft");
     }
 
     private static bool HasWarp(ExplorationDefinition world, int from, int to, MapLoadMode mode = MapLoadMode.Rebuild) =>
