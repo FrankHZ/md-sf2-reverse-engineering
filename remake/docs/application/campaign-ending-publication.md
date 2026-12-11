@@ -1,101 +1,106 @@
 # Campaign publication and rollback
 
-The [four-role selection](../content/metadata/selection.json) pairs the late field Search gameplay
-with its Chinese display catalog. It includes the Prism Flowers and outside road Search and
-extends ordinary Search to nine more setups, including the Nazca cabin chest on both visits.
-Running clients, pinned launchers and installed Windows deliveries refresh separately.
-[Current opening and its rollback](camera-composition-review.md#selected-opening-publication)
-[Publication issue #2828](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2828) ·
+The [four-role selection](../content/metadata/selection.json) pairs the Peter-staged gameplay
+with the current Chinese display catalog. Subsequent launches that use this selection keep
+Peter parked until his scripted fifth entrance in the Map20 castle finale. The gameplay
+inherits ordinary late field Search and the campaign through the Witch farewell and Battle00
+terminal. Running clients, pinned launchers and installed Windows deliveries refresh separately.
+[Publication #2852](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2852) ·
+[Castle staging and source evidence](ending-castle-finale.md#peter-staging-candidate) ·
 [Late field Search](campaign-field-search.md#late-field-search) ·
-[Previous Search publication](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/c086ec1c8dae7bb00f46d5a74948951853f72fc2/remake/docs/application/campaign-ending-publication.md)
+[Selected opening](camera-composition-review.md#selected-opening-publication)
 
-**High rigor.** Immutable gameplay and text selection, save compatibility and rollback share one
-acceptance decision. Both roles must match the accepted candidate, close the Debug and Windows
-bindings and pass production readback. This publication owns private role storage, selection and
-its documentation. Runtime, producers and installed deliveries are outside its scope.
+**High rigor.** Immutable gameplay, save compatibility and rollback share one acceptance
+decision. The gameplay and display-catalog union must match the independently accepted #2849
+candidate. Both the selected and rollback pairs must close the Debug and Windows bindings and
+pass production readback with the producing path absent and the retained world and catalog
+unreadable. This publication owns the private gameplay revision, selection and documentation.
 
 ## Resolved content
 
 Resolve the roles from the configured `SF2_SHARED_INPUT_ROOT`. The registered `media` junction
-leads to the canonical media root. Each successor role and its subdirectories are real directories.
+leads to the canonical media root. The new gameplay revision and its subdirectories are real
+directories.
 
 | Role | Shared-relative directory | Debug reader inputs | Windows input files |
 | --- | --- | ---: | ---: |
-| gameplay | `media/gameplay/campaign-ending-late-search-v1` | 8 | 257 |
+| gameplay | `media/gameplay/campaign-ending-peter-staged-v1` | 8 | 257 |
 | display-catalog | `media/display-catalog/campaign-zh-cn-ending-late-search-v1` | 1 | 1 |
 | opening | `media/opening/hd-staged-v1` | 1 | 13 |
 | entry | `media/entry/witch-v1` | 2 | 14 |
 
-The campaign observations below refer to the late Search publication and its predecessor. Both
-used the source-order `hd-v1` opening. [Accepted late Search selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3bf5273cd991949601831cc5917bdb1681321b17/remake/docs/content/metadata/selection.json)
+**Confirmed.** Before publication, removing `endcutscene:4–5` in memory reproduced the full
+rollback world. The other 258 relative members of the candidate matched the old gameplay
+and catalog union byte for byte. The new gameplay was staged in task scratch and moved into
+the fresh canonical directory. The published union then matched all 259 candidate members
+by direct streaming byte comparison, totaling 660,524,548 B. The 105,535,071 B world has
+its own file identity and grows by 173 B. The 257 inherited gameplay files use verified
+immutable links to the rollback gameplay. The catalog is reused at its existing location.
+The rollback gameplay, catalog, opening and entry retained their file and directory
+identities, lengths and modification times through the verification.
 
-**Confirmed.** The published gameplay and display-catalog roles match all 259 relative members
-and 660,524,375 B of the accepted #2820 candidate by direct byte comparison. Relative to the previous Search pair,
-the only structural differences are nine Search objects, 20 source provenance records and
-the authority's Chinese `name.item/51` row. Map59 F543 still has an input program and no Search
-object. The other 257 files match the previous canonical gameplay bytes and share its
-immutable file identities. The standalone `world.json` (105,534,898 B) and `world.zh-CN.json`
-(361,623 B) have identities distinct from both the predecessor and the candidate. They
-account for 105,896,521 B of new file data and add 3,822 logical bytes relative to the
-predecessor. The previous Search, opening and entry files retained their identities, lengths
-and modification times.
+Both pairs resolved 12 Debug bindings and 285 Windows inputs within their corresponding
+role directories. The selected Windows inputs total 698,460,153 B. The gameplay also contains
+`fairy-woods-zh-CN.json` outside that mapping. The live
+[media table](../content/metadata/current-media.tsv) projection matched the tracked bytes.
+Private live and offline public metadata checks passed.
 
-Both pairs resolve all 12 Debug bindings and 285 Windows inputs within their role directories.
-The selected Windows inputs total 698,459,980 B. The gameplay role retains
-`fairy-woods-zh-CN.json` outside the Windows input mapping. The regenerated
-[media table](../content/metadata/current-media.tsv) matches the tracked bytes. Private live
-projection and offline public checks pass.
+The volume uses 4,096 B clusters. Before materialization, the task accounted for 309,407,744 B
+by rounding each distinct identity up to a cluster and reserving 105,537,536 B for the new world.
+At handoff the estimate was 426,201,088 B including the new world and scratch, plus a 16 MiB
+filesystem metadata allowance. The allowance and estimate fit the 650 MiB cap.
+The canonical test view reuses role file identities.
 
 ## Battle31 records across the pair
 
-The two records originated in controlled Battle31 sessions. The historical native record
-directory was unavailable at acquisition.
+The two retained records come from controlled Battle31 sessions.
 [Record provenance](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/047ec9160208eb7e42ae43cd69b374bf1d614a75/remake/docs/application/campaign-ending-publication.md#battle31-records-across-the-pair)
 
-**Confirmed.** The current `OpeningNewGameReader` admitted 77 maps and 45 encounters on each of
-the predecessor and successor pairs. `DisplayCatalogReader` admitted 3,693 texts on both, with
-275 names on the predecessor and 276 on the successor. Both catalogs had zero diagnostics.
-The retained consumer built against the current production assemblies restored disposable
-copies of each primary via `SaveRecordRestore`. All four recaptures matched the stored bytes
-using the original envelope fields. Both primaries remained byte-identical to the retained records.
+**Confirmed.** On each canonical pair, the current `OpeningNewGameReader` admitted 77 maps
+and 45 encounters. The separate `DisplayCatalogReader` admitted 3,693 messages and 276 names
+with zero diagnostics. The retained compatibility reader, built against the current production
+assemblies, restored disposable copies via `SaveRecordRestore`. All four recaptures matched the
+stored bytes using the original envelope fields. Both disposable primaries on each pair
+matched their retained input bytes after restore.
 
 | Retained record | Next ordinary input on both pairs |
 | --- | --- |
 | Slot 1, v2 battle, 49,754 B | Battle31 Movement, 15 living enemies, ally 7 at (20,3). Confirm → Stay → Confirm hands control to ally 1. |
-| Slot 3, v6 field, 23,234 B | Pacalon Map2 at (21,4), F531 held and F431 clear. South reaches (21,5) and restores ordinary input. |
+| Slot 3, v6 field, 23,234 B | Pacalon Map2 at (21,4), F531 held and F431 clear. South reaches (21,5) and returns ordinary input. |
 
 Both records retained joined and active allies 0, 1, 2 and 7, their carried state, the depot item,
 deal and once flag, all 19 flags and the Map15 refuge.
 
-**Confirmed, canonical Search behavior.** All seven
-[LateFieldSearchTests](../../tests/Sf2.Remake.Engine.Tests/LateFieldSearchTests.cs) passed with
-zero skips. They include both Map37 chest visits, repeat and full-pack behavior, current field
-restore, ordinary Search after the Galam repeat and the Map59 F543 exclusion. The original
-producer path was absent. Windows denied attempted reads of the retained candidate and old Yeel
-derived world and catalog files with sharing violations. The exclusive handles stayed open
-through both canonical reader runs and the tests. Both readers and the filtered test command
-exited 0 with clean 2 GiB Job teardown.
+**Confirmed, canonical castle behavior.** The three `Staged` cases in
+[EndingFinaleTests](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs) each passed with
+zero skips from a view formed solely from the new canonical gameplay and existing catalog.
+They cover F67 set, F67 clear and the HP0 entrance guard. The original producer's `candidate`
+and `produced` directories were absent. Windows denied actual read attempts on both exclusively
+held retained JSONs with sharing violations. The handles stayed open through the two production
+reader runs and all three test processes. All five processes exited 0 with clean 2 GiB Job teardown.
 
 ## Reproducing the readback
 
 Use PowerShell 7 from the root of a configured, isolated checkout at the publication revision.
-Choose a fresh absolute `task` immediately inside the checkout's ignored `local/`, so the retained
-reader's relative link to tracked `LocalSaveStore.cs` resolves. Set `compat` to the retained
-#2766 bundle. Set `priorProducer` to the original #2820 producer path. The readers and tests
-use the two canonical pairs, the #2766 bundle and the current checkout. Use the
-checkout's configured absolute SDK and shared CLI home. The SDK, readers and filtered tests
-run serially in 2 GiB Windows Jobs. The combined canonical and scratch allocation is capped
-at 1 GiB. Keep all bindings, build caches and logs private.
+Set `task` to a fresh absolute directory immediately inside the checkout's ignored `local/`,
+so the retained reader can link the checkout's `LocalSaveStore.cs`. Set `compat` to the retained
+#2766 compatibility bundle and `priorProducer` to the original #2849 task directory, even after
+that directory is cleared. Always check the absence of its `candidate` and `produced` subdirectories.
+Use task-local builds, Python and NuGet caches and temporary files, with the configured
+absolute SDK and shared CLI home. Monitor the combined allocation against the 650 MiB cap.
 [Locked SDK](../development-and-verification.md#locked-net-workflow)
 
-For first acceptance, set `lateCandidate` and `yeelCandidate` to the absolute paths of the
-retained #2820 and #2809 derived candidate directories. Start with `$releasedCandidates = @()`.
-Every present derived pair must pass both exclusive-read probes. After the custodian records a
-release, include that issue number as a string in `releasedCandidates`, for example
-`@('2820')`. Use the former directory path if available, or set its variable to `$null` when
-the directory is no longer registered. The recipe reports a released input separately from
-a successful probe. An unexplained missing directory or a missing JSON in a present directory
-stops the run. A released candidate does not need to be rebuilt.
+For first acceptance, set `candidate` to the retained #2849 candidate directory and
+`candidateReleased` to `$false`. After the custodian records release, set `candidateReleased`
+to `$true` and use the former path or `$null` if the directory is no longer registered.
+A present candidate must still pass full direct comparison and both lock probes. A missing
+directory without recorded release or a missing member in a present directory stops the run.
+A released candidate is reported explicitly. After release, audit the full reverse delta and
+unchanged files between the two canonical pairs, then run the readers and cases from canonical
+inputs. Reproduction uses the published inputs and the retained compatibility records.
+
+For the previous Search publication's seven managed Search cases and their matching inputs, use
+the [archived Search recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cbe920af7824ffe195d938f3207ea1c2bf41a1b6/remake/docs/application/campaign-ending-publication.md#reproducing-the-readback).
 
 ~~~powershell
 $ErrorActionPreference = 'Stop'
@@ -107,73 +112,182 @@ foreach ($directory in @($task, "$task/temp")) {
 $env:TEMP = $env:TMP = "$task/temp"
 $env:UV_PROJECT_ENVIRONMENT = "$task/venv"
 $env:UV_CACHE_DIR = "$task/uv-cache"
+$env:UV_PYTHON_INSTALL_DIR = "$task/uv-python"
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:NUGetScratch = "$task/temp/NuGetScratch"
 $env:NUGET_PACKAGES = "$task/nuget/packages"
 $env:NUGET_HTTP_CACHE_PATH = "$task/nuget/http"
 $env:NUGET_PLUGINS_CACHE_PATH = "$task/nuget/plugins"
 $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:DOTNET_CLI_USE_MSBUILD_SERVER = '0'
 $env:MSBUILDDISABLENODEREUSE = '1'
 uv sync --locked
 $python = "$task/venv/Scripts/python.exe"
-$base = 'c086ec1c8dae7bb00f46d5a74948951853f72fc2'
-$publication = '3bf5273cd991949601831cc5917bdb1681321b17'
+$base = 'cbe920af7824ffe195d938f3207ea1c2bf41a1b6'
 $selection = 'remake/docs/content/metadata/selection.json'
-$table = 'remake/docs/content/metadata/current-media.tsv'
-git show "${base}:$selection" > "$task/search-selection.json"
-git show "${publication}:$selection" > "$task/late-search-selection.json"
-git show "${publication}:$table" > "$task/late-search-media.tsv"
-$published = @('--selection', "$task/late-search-selection.json")
-& $python -m sf2tool.remake_media_selection --selection "$task/search-selection.json" > "$task/search-bindings.json"
-& $python -m sf2tool.remake_media_selection @published > "$task/late-search-bindings.json"
-& $python -m sf2tool.remake_media_metadata @published --table "$task/regenerated-media.tsv" --write
-& $python -m sf2tool.remake_media_metadata @published --table "$task/late-search-media.tsv"
-& $python -m sf2tool.remake_media_metadata @published --table "$task/late-search-media.tsv" --public-check
-$env:SF2_PRIVATE_LATE_FIELD_SEARCH = "$task/canonical-readback"
+git show "${base}:$selection" > "$task/rollback-selection.json"
 ~~~
 
-To verify publication identity while the accepted candidate is retained, compare its full
-relative member set and streaming bytes to the union of the two selected roles. Check file
-identities independently for the inherited members and the two new JSON files. The
-[candidate recipe](campaign-field-search.md#reproducing-the-late-field-search-candidate) describes the
-structural comparison to the previous Search pair.
-
-Run the following with the locked Python from the checkout. It checks the selected Debug and
-Windows closure and gives the behavior tests a single-directory view of the canonical files.
-The compatibility reader uses the separate role paths in the bindings.
+Save the audit as `publication.py` under `task`. It opens canonical and retained inputs
+read-only and writes the resolver reports and a canonical hardlink view to task scratch.
 
 ~~~python
+import argparse
+import filecmp
+import json
 import os
+import stat
+from collections import Counter
 from pathlib import Path
+
 from sf2tool.remake_media_selection import debug_environment, package_arguments, read_selection, shared_root
 from sf2tool.remake_windows_package import inputs
 
-view = Path(os.environ["SF2_PRIVATE_LATE_FIELD_SEARCH"])
-roles, root = read_selection(view.parent / "late-search-selection.json"), shared_root()
-directories = {role: (root / directory).resolve(strict=True) for role, directory in roles.items()}
-game, catalog = (directories[role] for role in ("gameplay", "display-catalog"))
-debug = debug_environment(roles, root)
-windows = inputs(**package_arguments(roles, root))
-assert len(debug) == 12 and len(windows) == 285
-for path in (*debug.values(), *windows.values()):
-    resolved = Path(path).resolve(strict=True)
-    assert resolved.is_file() and resolved.stat().st_size
-    assert sum(resolved.is_relative_to(directory) for directory in directories.values()) == 1
+parser = argparse.ArgumentParser()
+parser.add_argument("mode", choices=("audit", "recheck"))
+parser.add_argument("task", type=Path)
+parser.add_argument("--candidate", type=Path)
+parser.add_argument("--candidate-released", action="store_true")
+args = parser.parse_args()
+task = args.task
+base = read_selection(task / "rollback-selection.json")
+selected = read_selection()
+assert selected == dict(base, gameplay="media/gameplay/campaign-ending-peter-staged-v1")
+root = shared_root()
+old = {role: (root / path).resolve(strict=True) for role, path in base.items()}
+game = old["gameplay"]
+catalog = old["display-catalog"]
+new = root / selected["gameplay"]
+world = Path("world.json")
+
+def members(directory):
+    entries = list(directory.rglob("*"))
+    assert not directory.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    assert not any(p.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT for p in entries)
+    return {p.relative_to(directory): p for p in entries if p.is_file()}
+
+def union(gameplay):
+    files = members(gameplay)
+    texts = members(catalog)
+    assert files.keys().isdisjoint(texts)
+    return files | texts
+
+def snapshot():
+    result = {}
+    for role, directory in old.items():
+        members(directory)
+        for p in (directory, *directory.rglob("*")):
+            s = p.stat()
+            result[f"{role}/{p.relative_to(directory).as_posix()}"] = [
+                s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns,
+            ]
+    return result
+
+def compare(before, after, excluding=()):
+    assert before.keys() == after.keys(), "relative member set differs"
+    filecmp.clear_cache()
+    for relative in before.keys() - set(excluding):
+        assert filecmp.cmp(before[relative], after[relative], shallow=False), relative
+
+def reverse_delta(previous, staged):
+    previous_world = json.loads(previous.read_bytes())
+    staged_world = json.loads(staged.read_bytes())
+    (scene,) = [p for p in staged_world["world"]["programs"] if p["id"] == "endcutscene"]
+    program = scene["instructions"]
+    assert program[4:6] == [
+        {"op": "branch-flag", "flag": 67, "whenSet": False,
+         "target": {"program": "endcutscene", "instruction": 6}},
+        {"op": "motion", "entity": "entity-7", "wait": False, "actions": [{"op": "idle"}]},
+    ]
+    del program[4:6]
+    assert staged_world == previous_world, "reversed full world differs"
+    print("Exact two-instruction delta reverses to full rollback world")
+
+def bindings(label, roles):
+    directories = {role: (root / path).resolve(strict=True) for role, path in roles.items()}
+    debug = debug_environment(roles, root)
+    windows = inputs(**package_arguments(roles, root))
+    for values, expected in ((debug, (8, 1, 2, 1)), (windows, (257, 13, 14, 1))):
+        counts = Counter()
+        for raw in values.values():
+            p = Path(raw).resolve(strict=True)
+            (role,) = [role for role, directory in directories.items() if p.is_relative_to(directory)]
+            assert p.is_file() and p.stat().st_size
+            counts[role] += 1
+        assert counts == dict(zip(("gameplay", "opening", "entry", "display-catalog"), expected))
+    (task / f"{label}-bindings.json").write_text(json.dumps(debug), encoding="utf-8")
+    print(label, "Debug", len(debug), "Windows", len(windows),
+          "Windows bytes", sum(p.stat().st_size for p in windows.values()))
+
+stamp = task / "protected-files.json"
+if args.mode == "recheck":
+    assert snapshot() == json.loads(stamp.read_bytes()), "protected identity/size/time changed"
+    print("Protected directory and file identities, lengths and mtimes verified")
+    raise SystemExit
+
+protected = snapshot()
+rollback = union(game)
+assert len(rollback) == 259
+candidate = args.candidate
+retained = candidate is not None and candidate.is_dir()
+if candidate is not None:
+    assert candidate.is_absolute()
+    assert retained or not candidate.exists(), "candidate path is not a directory"
+assert retained or args.candidate_released, "candidate missing without recorded release"
+if retained:
+    accepted = members(candidate)
+    assert len(accepted) == 259 and sum(p.stat().st_size for p in accepted.values()) == 660524548
+    assert accepted[world].stat().st_size == 105535071
+    assert accepted[world].stat().st_size - rollback[world].stat().st_size == 173
+    compare(rollback, accepted, excluding=(world,))
+    reverse_delta(rollback[world], accepted[world])
+    print("Retained candidate: 259 members, 258 inherited byte comparisons")
+else:
+    print("Candidate released by custodian; direct candidate comparison not repeated")
+
+bindings("rollback", base)
+published = union(new)
+compare(rollback, published, excluding=(world,))
+if retained:
+    compare(accepted, published)
+    assert all(not accepted[relative].samefile(p) for relative, p in published.items())
+else:
+    reverse_delta(rollback[world], published[world])
+assert not published[world].samefile(rollback[world])
+changed = [relative for relative, p in published.items() if not p.samefile(rollback[relative])]
+assert changed == [world]
+assert published[world].stat().st_size == 105535071
+total = sum(p.stat().st_size for p in published.values())
+assert len(published) == 259 and total == 660524548
+print(f"Canonical union: {len(published)} files / {total} bytes; world is the sole new file identity")
+
+bindings("selected", selected)
+view = task / "canonical-readback"
 view.mkdir()
-members = 0
-for directory in (game, catalog):
-    for source in directory.rglob("*"):
-        if source.is_file():
-            target = view / source.relative_to(directory)
-            target.parent.mkdir(exist_ok=True, parents=True)
-            os.link(source, target)
-            assert target.samefile(source)
-            members += 1
-assert members == 259
+for relative, source in published.items():
+    target = view / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    os.link(source, target)
+    assert target.samefile(source)
+assert len(members(view)) == 259
+assert snapshot() == protected
+stamp.write_text(json.dumps(protected), encoding="utf-8")
+print("Protected directory and file identities, lengths and mtimes verified")
 ~~~
 
-Save this launcher as `job.py` in the fresh task directory. It starts the configured executable
-suspended, assigns it to the repository's bounded Windows Job, then resumes it. A nonzero exit,
-timeout or cleanup failure fails the command. The isolation check holds exclusive handles on
-retained derived JSON files outside both canonical pairs.
+~~~powershell
+$candidateArgs = @()
+if ($candidate) { $candidateArgs += @('--candidate', $candidate) }
+if ($candidateReleased) { $candidateArgs += '--candidate-released' }
+& $python "$task/publication.py" audit $task @candidateArgs
+& $python -m sf2tool.remake_media_metadata --table "$task/regenerated-media.tsv" --write
+& $python -c 'import filecmp,sys; assert filecmp.cmp(*sys.argv[1:], shallow=False)' "$task/regenerated-media.tsv" 'remake/docs/content/metadata/current-media.tsv'
+& $python -m sf2tool.remake_media_metadata
+& $python -m sf2tool.remake_media_metadata --public-check
+~~~
+
+Save this bounded Job launcher as `job.py` under `task`. A nonzero exit, timeout or
+cleanup failure fails the command.
 
 ~~~python
 import os
@@ -207,84 +321,117 @@ print(f"Job exit: {code}, cleanup: {cleanup}")
 sys.exit(code or (cleanup != "clean"))
 ~~~
 
+Compile the existing engine cases and the retained reader source serially.
+
 ~~~powershell
 Copy-Item -LiteralPath "$compat/reader" -Destination "$task/reader" -Recurse
-Copy-Item -LiteralPath "$compat/records" -Destination "$task/records" -Recurse
-$candidates = [ordered]@{ '2820' = $lateCandidate; '2809' = $yeelCandidate }
 Push-Location remake
-$held = @()
 try {
     $tests = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
-    $build = "$task/artifacts"
     foreach ($project in @($tests, "$task/reader/Reader.csproj")) {
-        $out = if ($project -eq $tests) { $build } else { "$task/reader-build" }
+        $out = if ($project -eq $tests) { "$task/artifacts" } else { "$task/reader-build" }
         & $python "$task/job.py" restore $project --locked-mode --artifacts-path $out -p:NuGetAudit=false --disable-parallel -m:1 -nodeReuse:false -p:UseSharedCompilation=false
         & $python "$task/job.py" build $project --no-restore -c Release --artifacts-path $out --disable-build-servers -m:1 -nodeReuse:false -p:UseSharedCompilation=false
     }
-    if (Test-Path -LiteralPath $priorProducer) { throw 'Original producer path is available' }
-    foreach ($candidate in $candidates.GetEnumerator()) {
-        $directory = $candidate.Value
-        if ($directory -and -not [IO.Path]::IsPathFullyQualified($directory)) {
-            throw "Candidate #$($candidate.Key) requires an absolute directory path"
-        }
-        if (!$directory -or !(Test-Path -LiteralPath $directory)) {
-            if ($candidate.Key -notin $releasedCandidates) {
-                throw "Candidate #$($candidate.Key) is missing without a recorded release"
-            }
-            if ($directory) {
-                "Candidate #$($candidate.Key) released and directory absent"
-            } else {
-                "Candidate #$($candidate.Key) released and directory no longer registered"
-            }
-            continue
-        }
+} finally {
+    Pop-Location
+}
+~~~
+
+Hold the candidate locks throughout canonical consumption. Copy only the two controlled
+primaries into a disposable directory per pair.
+
+~~~powershell
+if (![IO.Path]::IsPathFullyQualified($priorProducer)) { throw 'Original producer root must be absolute' }
+foreach ($name in @('candidate', 'produced')) {
+    if (Test-Path -LiteralPath (Join-Path $priorProducer $name)) {
+        throw 'Original producer input is available'
+    }
+}
+"Original candidate and produced paths absent"
+$held = @()
+if ($candidate -and ![IO.Path]::IsPathFullyQualified($candidate)) {
+    throw 'Candidate path must be absolute'
+}
+Push-Location remake
+try {
+    if ($candidate -and (Test-Path -LiteralPath $candidate)) {
         foreach ($file in @('world.json', 'world.zh-CN.json')) {
-            $path = Join-Path $directory $file
+            $path = Join-Path $candidate $file
             $held += [IO.File]::Open($path, 'Open', 'Read', 'None')
             try {
                 $probe = [IO.File]::OpenRead($path)
                 $probe.Dispose()
                 throw 'Exclusive read isolation failed'
             } catch [IO.IOException] {
-                if (($_.Exception.HResult -band 0xffff) -ne 32) { throw }
-                "Candidate #$($candidate.Key) $file sharing violation verified"
+                if (($_.Exception.GetBaseException().HResult -band 0xffff) -ne 32) { throw }
+                "Candidate #2849 $file read denied with Windows sharing violation"
             }
         }
+    } elseif ($candidateReleased) {
+        'Candidate #2849 released by custodian; exclusive probes unavailable'
+    } else {
+        throw 'Candidate #2849 missing without a recorded release'
     }
+
     $reader = "$task/reader-build/bin/Reader/release/Sf2.Remake.Engine.Tests.dll"
-    foreach ($pair in @('search', 'late-search')) {
-        & $python "$task/job.py" $reader restore "$task/$pair-bindings.json" "$task/records"
+    foreach ($pair in @('rollback', 'selected')) {
+        $records = "$task/records-$pair"
+        New-Item -ItemType Directory -Path $records | Out-Null
+        foreach ($slot in 'slot1.json', 'slot3.json') {
+            Copy-Item -LiteralPath "$compat/records/$slot" -Destination $records
+        }
+        & $python "$task/job.py" $reader restore "$task/$pair-bindings.json" $records |
+            Tee-Object -FilePath "$task/$pair-reader.log"
+        foreach ($slot in 'slot1.json', 'slot3.json') {
+            & $python -c 'import filecmp,sys; assert filecmp.cmp(*sys.argv[1:], shallow=False)' "$compat/records/$slot" "$records/$slot"
+        }
     }
+
     $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
-    & $python "$task/job.py" test $tests --no-restore --no-build -c Release --artifacts-path $build --results-directory "$task/results" --filter 'FullyQualifiedName~LateFieldSearchTests' -nodeReuse:false -p:UseSharedCompilation=false
+    $env:SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD = "$task/canonical-readback"
+    $tests = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+    $cases = @(
+        'StagedPeterPausesTheLiveFollowerUntilTheFifthEntrance'
+        'StagedFinaleLeavesResidentPeterOnHisInitialActionsWithFollowerFlagClear'
+        'FallenStagedPeterSkipsPlacementButStillReceivesHisEntranceStream'
+    )
+    foreach ($case in $cases) {
+        & $python "$task/job.py" test $tests --no-restore --no-build -c Release --artifacts-path "$task/artifacts" --results-directory "$task/results" --logger "trx;LogFileName=$case.trx" --filter "FullyQualifiedName=Sf2.Remake.Engine.Tests.EndingFinaleTests.$case" -nodeReuse:false -p:UseSharedCompilation=false
+        [xml]$trx = Get-Content -Raw -LiteralPath "$task/results/$case.trx"
+        $counts = $trx.TestRun.ResultSummary.Counters
+        if ($counts.total -ne '1' -or $counts.passed -ne '1' -or $counts.notExecuted -ne '0') {
+            throw "Expected 1 passed and 0 skipped for $case"
+        }
+    }
 } finally {
     foreach ($handle in $held) { $handle.Dispose() }
     Pop-Location
 }
+& $python "$task/publication.py" recheck $task
 ~~~
 
-Expect seven passed cases and zero skips. Check the reader output for both next inputs,
-recapture equality and the reported catalog totals. Compare both disposable primaries byte for
-byte with the retained records after both runs. On a clean committed checkout run
-`uv run sf2 verify plan --base origin/main --head HEAD` and inspect its selected partitions.
+Check the printed reader totals, wire equality and next inputs against the table above.
+On the committed checkout, run `uv run sf2 verify plan --base origin/main --head HEAD` and
+check the selected public gates.
 
 ## Evidence limits
 
-The [field Search owner](campaign-field-search.md#late-field-search) records the existing
-native menu observations for the ordinary Map47 and Map37 visits. This publication adds
-canonical managed readback. Map53 chest acquisition, the opened block, repeat opening and
-natural retail reach remain **Unknown**. The prior shrine, cockpit and Yeel observations
-retain their [existing limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/2c4f3c383d6cdcb83a09b63f038448f4e3402f31/remake/docs/application/campaign-ending-publication.md#evidence-limits).
-The Battle31 records cover the named restore and next input. Arbitrary inherited save histories
-and natural continuous travel remain **Unknown**.
+The [castle evidence owner](../evidence/ending-castle-camera-composition.md) retains both the
+old overlap observation and the focused native visit on the corrected candidate. The new
+publication establishes canonical managed readback. Original Peter staging timing and arbitrary
+historical or native save compatibility remain **Unknown**. The
+[castle audio discrepancy #2850](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2850)
+has its own evidence boundary. The previous Search and field evidence retain their
+[existing limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cbe920af7824ffe195d938f3207ea1c2bf41a1b6/remake/docs/application/campaign-ending-publication.md#evidence-limits).
 
 ## Rollback
 
-The historical rollback restores `selection.json` and `current-media.tsv` together from accepted
-`c086ec1c8dae7bb00f46d5a74948951853f72fc2`. This reselects `campaign-ending-search-v1` and
-`campaign-zh-cn-ending-search-v1` with their matching media table. Repeat Debug and Windows
-input resolution, both metadata checks and retained-record restore against that pair. Use a save
-from the predecessor's supported area. Keep the two canonical pairs for launch and rollback.
-Main-gate releases the #2820 candidate after independent canonical acceptance and clears the
-disposable readback and build outputs after review. The #2766 compatibility bundle stays with
-its existing custodian.
+Restore `selection.json` and `current-media.tsv` together from accepted
+`cbe920af7824ffe195d938f3207ea1c2bf41a1b6`. This selects
+`campaign-ending-late-search-v1` with the current catalog, opening and entry roles. Repeat
+Debug and Windows resolution, both metadata checks and retained-record restore against the
+rollback pair. Launchers and installations using pinned content have their own refresh
+procedure. Keep both canonical gameplay revisions and the shared role inputs for launch and
+rollback. Main-gate releases the #2849 candidate after independent canonical acceptance
+and clears task scratch after review. The #2766 compatibility bundle stays with its custodian.
