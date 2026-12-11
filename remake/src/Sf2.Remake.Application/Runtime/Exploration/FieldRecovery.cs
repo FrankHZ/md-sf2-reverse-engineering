@@ -97,10 +97,17 @@ internal static class FieldRecovery
         }
         if (effect == FieldRecoveryEffect.Egress)
         {
-            if (spell is null || targetRef is not null)
+            if (targetRef is not null)
                 throw new BattleRuleException("field-egress-target", "target");
-            return FieldInventory.Replace(party,
-                [member.Carried with { Mp = (byte)(member.Carried.Mp - SpellPayment(spell, member.Carried.Mp)) }]);
+            if (spell is not null)
+                return FieldInventory.Replace(party,
+                    [member.Carried with { Mp = (byte)(member.Carried.Mp - SpellPayment(spell, member.Carried.Mp)) }]);
+
+            // The remake charges the selected ordinary Wing without the source's stack-dependent MP debit.
+            if (item is not { Word: 4 })
+                throw new BattleRuleException("field-item-effect-unsupported", "item", true);
+            var reduced = BattleInventory.Remove(FieldInventory.Loadout(member), item.Slot);
+            return FieldInventory.Replace(party, [FieldInventory.WithLoadout(member, reduced, refresh: true)]);
         }
         var target = FieldInventory.Member(definition, current,
             targetRef ?? throw new BattleRuleException("field-recovery-target", "target"), caller);

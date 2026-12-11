@@ -198,7 +198,7 @@ internal sealed partial class FieldActionView : Control
             if (item.Use is null) { Message(() => GameText.Get("prepare.use-unsupported")); return; }
             if (item.Use == FieldRecoveryEffect.NoEffect)
                 Confirm(new FieldUseItem(_member, item.Slot, item.Word), () => GameText.Get("prepare.confirm-no-effect-item", DisplayNames.ItemWord(item.Word, item.Name)));
-            else if (item.Use == FieldRecoveryEffect.MapEvent)
+            else if (item.Use is FieldRecoveryEffect.MapEvent or FieldRecoveryEffect.Egress)
                 Confirm(new FieldUseItem(_member, item.Slot, item.Word), () => GameText.Get("prepare.use") + " · " + DisplayNames.ItemWord(item.Word, item.Name));
             else Targets("use-target", () => GameText.Get("prepare.use-target"), true, target => Confirm(new FieldUseItem(_member, item.Slot, item.Word, target),
                 () => GameText.Get("prepare.confirm-use", DisplayNames.ItemWord(item.Word, item.Name))));

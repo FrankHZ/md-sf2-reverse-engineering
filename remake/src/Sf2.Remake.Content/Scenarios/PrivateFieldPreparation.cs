@@ -123,7 +123,10 @@ internal static class PrivateFieldPreparation
                 map.Events.Concat(map.Setups.Values.SelectMany(setup => setup.Events)))
             .Where(row => row.Kind == ExplorationEventKind.UseItem).Select(row => row.Item!.Value).ToHashSet();
         var itemEffects = FieldItems(source).Concat(eventItems.Select(id => KeyValuePair.Create(id, FieldRecoveryEffect.MapEvent)));
-        var wingNoEffectMaps = wingMaps ?? [];
+        List<FieldItemMapEffect> wingEffects =
+            [new(4, FieldRecoveryEffect.NoEffect, (wingMaps ?? []).Select(id => new Sf2.Remake.Domain.Maps.MapId(id)).ToArray())];
+        if (egress is not null)
+            wingEffects.Add(new(4, FieldRecoveryEffect.Egress, egress.Maps));
         return new(source.Items.Values.Where(item => weapons.Any(weapon => weapon.ItemId == item.Id) || rings.Contains(item.Id) ||
                 item.ItemTypeExpression == "CONSUMABLE" || item.Code is "MITHRIL" or "TAROS_SWORD" or "SHINING_BALL" or "HEALING_RAIN" or "BLACK_RING" ||
                 (item.Id != 127 && (pickupIds.Contains(item.Id) || eventItems.Contains(item.Id)))).Select(item => new BattleDiscardItem(item.Id, item.DisplayName,
@@ -136,7 +139,7 @@ internal static class PrivateFieldPreparation
                     .Concat(PrivateBattleActionBindings.PoisonCure(source).Select(cure =>
                         new FieldSpellChoice(cure.Spell, source.Spells[cure.Spell].DisplayName, cure.MpCost,
                             cure.Spell.Level == 1 ? FieldRecoveryEffect.CurePoison : FieldRecoveryEffect.CurePoisonAndParalysis))),
-                [new(4, FieldRecoveryEffect.NoEffect, wingNoEffectMaps.Select(id => new Sf2.Remake.Domain.Maps.MapId(id)).ToArray())], egress);
+                wingEffects, egress);
     }
     private static IEnumerable<KeyValuePair<byte, FieldRecoveryEffect>> FieldItems(Application.Content.Scenarios.PrivateBattleDefinitions source)
     {

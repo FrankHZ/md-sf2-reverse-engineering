@@ -2,9 +2,9 @@
 
 [#2542](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2542) owns ordinary
 field Item → Use and return. This is a Standard slice because item custody, field
-transfer, presentation and field saves share the result. Stage A ends with the
-original caller analysis and the managed refusal on selected gameplay. The proposed
-payment and admission rules require main-gate acceptance before implementation.
+transfer, presentation and field saves share the result. Stage A established the
+original caller and the managed refusal on selected gameplay. Stage B connects the
+bounded walking return and records acceptance in the [verification evidence](../evidence/field-angel-wing.md).
 
 ## USA retail caller and payment
 
@@ -106,59 +106,41 @@ the observation. The opening party and carried Wing are controlled inputs.
 | Direct `FieldUseItem(ally-0, 2, 4)` with current session and revision | `Unsupported`, `UnsupportedCapability`, `field-item-effect-unsupported`, field `item`, zero observations. |
 | After refusal | Same snapshot and party, revision 1, pack `[199,0,4,127]`, MP 8 and gold 0. Still Map66 (19,24) with ordinary input and neither warp set. |
 
-## Proposed implementation boundary
+## Remake behavior
 
-Charge exactly one selected Wing. Keep the holder's MP at the payment boundary
-and apply existing field entry recovery after the flash. This deliberately avoids
-the original's stack-dependent charge. The action needs neither a cast nor a
-learned spell. Admit ordinary word 4 on the bound overworld maps with the existing
-validated walking and saved-town context. The current route's F399, F64, F640
-and travel-mode checks define this initial remake scope. The original fallback
-destinations, raft reset, mounted disembarkation and flagged item words need separate
-admission. This scope excludes parties carrying F64, including the two documented
-[Ketto](ketto-town.md) parties.
+**Confirmed** for ordinary word 4 on bound overworld maps 66–78 while Walking,
+with F399 set, F64/F640 clear and a valid recorded return anchor. In Item → Use,
+choose the carrier and Wing slot. Confirm the use without choosing a target.
+Cancel keeps the pack and MP. Confirm removes the selected Wing and compacts
+the pack. The holder's MP stays at its prior value during payment, including at
+zero MP, and the action requires no learned spell. This is an intentional remake
+rule. The source's stack-dependent original MP cost remains **Unknown**.
 
-- [`OpeningLoadoutBindings`](../../src/Sf2.Remake.Content/Persistence/OpeningLoadoutBindings.cs)
-  verifies item 4 and supplies the indoor no-effect maps (1, 3, 15, 19, 20, 21,
-  35, 57). [`PrivateFieldPreparation`](../../src/Sf2.Remake.Content/Scenarios/PrivateFieldPreparation.cs)
-  binds those maps. Add overworld Use on the already admitted
-  [`PrivateFieldEgress`](../../src/Sf2.Remake.Content/Scenarios/PrivateFieldEgress.cs)
-  maps alongside the existing indoor behavior.
-- [`FieldRecovery.Prepare`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldRecovery.cs)
-  currently rejects the Egress effect without a spell via `field-egress-target`.
-  Adding the effect mapping alone reaches that rejection. Validate the exact
-  slot and word and prepare a targetless payment with `BattleInventory.Remove`
-  and `FieldInventory.WithLoadout`. Preserve the spell's clamped MP payment
-  and the Caravan service's separate caller policy.
-- [`FieldCommands`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldCommands.cs)
-  already hands prepared Egress resources to
-  [`FieldEgress.Begin`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldEgress.cs).
-  Reuse its route lookup and destination prevalidation before publishing custody.
-  A refused route, destination, slot, word, revision or target leaves the live
-  snapshot intact. Commit payment once before existing sound, flash and warp.
-  Duplicate input and presentation retries preserve that one payment.
-- [`FieldActionView.Use`](../../game/src/Exploration/FieldActionView.cs) routes
-  item effects other than NoEffect and MapEvent through target selection. Stage B
-  needs authorization for targetless Egress dispatch in this method through its
-  existing confirmation route. Reuse the localized Use label and item name
-  construction from MapEvent. The targeted confirmation text mentions poison.
-- [`FieldEgressTests`](../../tests/Sf2.Remake.Engine.Tests/FieldEgressTests.cs)
-  covers spell payment before sound/flash, rejected destinations, landing and
-  next movement. The [field EGRESS owner](pre-voyage-campaign.md#enclosed-battle02-return-and-field-egress)
-  records the existing adapter observation. Battle Wing uses a separate
-  [`Sf2ItemAction`](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs)
-  with `ItemRetreatPayment`.
-  [`BattleRetreatContinuation`](../../src/Sf2.Remake.Application/Runtime/Battles/BattleRetreatContinuation.cs)
-  owns the combat payment receipt, presentation and outcome.
-  [`AngelWingTests`](../../tests/Sf2.Remake.Engine.Tests/AngelWingTests.cs) covers it.
+The existing field EGRESS route validates the context and destination before the
+session publishes payment. A refused route, destination, target, slot, word or
+revision preserves custody. After one payment, the shared command-77 sound,
+white flash and ordinary map transfer lead to the recorded church. Entry
+recovery then applies the existing living/immortal policy before ordinary field
+input resumes. The current field snapshot keeps the paid pack and recorded anchor.
 
-For Stage B, exercise the existing Use confirmation on the selected gameplay
-from a lawful controlled walking start. Cancel once, then confirm. Observe the
-selected word's removal and compaction and unchanged MP before recovery at the
-presentation wait. Check a stale retry and a refused route with intact custody.
-Check the recorded destination and immediate ordinary movement. For Roft expect
-(21,27) Right and West to (20,27), as in the [existing Roft return](battle37-red-baron.md).
-Verify field snapshot capture and restore retain the paid pack and recorded anchor
-using disposable data. Use focused engine behavior tests, an adapter build and a
-bounded ordinary native input check for the changed command routing. Stage A has
-observed the refusal. Successful field Wing use remains pending.
+[`PrivateFieldPreparation`](../../src/Sf2.Remake.Content/Scenarios/PrivateFieldPreparation.cs)
+binds the item to the already admitted Egress maps.
+[`FieldRecovery.Prepare`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldRecovery.cs)
+validates the selected full word and uses the existing inventory removal. The
+prepared party goes through
+[`FieldCommands`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldCommands.cs)
+and [`FieldEgress.Begin`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldEgress.cs).
+The [adapter](../../game/src/Exploration/FieldActionView.cs) sends the targetless
+command through the existing localized Use confirmation.
+
+The existing indoor maps (1, 3, 15, 19, 20, 21, 35, 57) retain their Wing no-effect
+behavior. Field EGRESS still pays the spell's clamped MP debit. Battle Wing has
+its own item receipt and retreat continuation.
+[Field spell](../../tests/Sf2.Remake.Engine.Tests/FieldEgressTests.cs) ·
+[Battle Wing](../../tests/Sf2.Remake.Engine.Tests/AngelWingTests.cs)
+
+The currently supported route excludes F64/F640, unrecorded or unbound
+destinations, unsupported travel modes and flagged Wing words. The two documented
+[Ketto](ketto-town.md) parties carry F64. Their field Wing return remains outside
+this capability. Original fallback destinations, raft reset and mounted
+disembarkation remain open in #2542.
