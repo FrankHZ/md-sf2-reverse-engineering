@@ -25,9 +25,8 @@ existing owners.
 
 The private implementation and bounded observations below consume the registered canonical
 map import and clean pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`.
-The player-selected Galam pair is unchanged and still lacks these two setup bodies.
-Implementation review, independent relocated readback and formal publication are separate gates;
-Issue #2809 remains open until the separately accepted publication.
+The selected successor includes both setup bodies. The [publication owner](campaign-ending-publication.md)
+records the independent canonical readback and Galam rollback.
 
 ## Selected inputs and failure
 
@@ -295,21 +294,13 @@ replace its outcome. Only affected cases were rerun after their corrections.
 
 ## Publication and rollback
 
-After runtime acceptance, main-gate independently checks the closed candidate against the
-declared delta. Compare exact relative names and byte contents against the candidate before
-and after materializing new immutable gameplay and display-catalog revisions. Reuse verified
-immutable predecessor payload identities under the existing private policy. Keep opening and
-entry on their current selected revisions. Validate canonical reprojection with
-`sf2tool.remake_media_selection`, the private and public `sf2tool.remake_media_metadata` checks,
-and closed Windows inputs. Diff the metadata table for the new 101 binding. Repeat the
-actual Content and retained record readback on the canonical pair. Commit the corresponding
-`selection.json` and `current-media.tsv` changes together in the separately approved publication,
-and record that revision and selected verification in the publication owner. If a shipped Windows
-build is being replaced, build and rehearse it against the accepted pair in an isolated output.
-An existing installation or pinned launcher uses its own files until refreshed.
-[Campaign publication](campaign-ending-publication.md) ·
+The four-role selection mounts the immutable Yeel gameplay and its separately selected
+Chinese catalog. The catalog preserves the Yeel rows and adds the shrine and cockpit
+corrections. Canonical readback exercises both entrances, the piano and stair, and a
+held-F28 revisit. The scoped native observations above retain their original limits.
+[Selected pair and readback](campaign-ending-publication.md) ·
 [Windows packaging](../windows-local-candidate.md#build-and-run)
 
-Rollback reselects the retained Galam gameplay/catalog pair with its matching metadata projection.
-Repeat the role/readback checks using a save within that pair's supported area. Keep both package
-revisions available until rollback and retained save compatibility have been independently checked.
+Rollback restores the Galam gameplay/catalog selection and its matching metadata table
+together. Existing installations and pinned launchers continue to use their own inputs
+until refreshed. [Rollback command inputs](campaign-ending-publication.md#rollback)

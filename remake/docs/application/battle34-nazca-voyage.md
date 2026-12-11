@@ -1291,10 +1291,10 @@ Release filter also passed `MapTransferPolicyTests`, `RaftTravelTests`,
 
 **Confirmed, static.** Map37's `map37-entityevent24` sets its cursor to `world.text/3376`
 and then shows text from that cursor. Boarding admission selected explicit `show-text` IDs and
-random cursor ranges. The selected ending-Galam catalog has the Sky Orb name `name.item/113`,
-the installation feedback 3375 and the first departure line 3377. The
-[catalog correction](localization-design.md#campaign-catalog-omissions-2802-2806) admits the
-missing 3376 from the registered `source.jsonl`.
+random cursor ranges. The Galam predecessor has the Sky Orb name `name.item/113`, the installation feedback 3375
+and the first departure line 3377. The selected catalog also includes 3376 from the registered
+`source.jsonl`. [Catalog correction](localization-design.md#campaign-catalog-omissions-2802-2806) ·
+[Selected pair](campaign-ending-publication.md)
 
 **Confirmed, native Debug host.** With zh-CN selected, start at (8,11) Up on Map37
 with F76 and F836 set, F999 clear, Peter joined and Zynk outside the force. Ordinary

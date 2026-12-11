@@ -547,7 +547,7 @@ geometry, not waits or simulation.
 Standard rigor applies because the separately selected gameplay and display catalog must agree
 on identity, and both addenda have ordinary player-facing consumers. The agreement covers the
 shrine's item name and the cockpit Talk and Item Use sequence, in Chinese and English. The
-catalog candidate is paired with the accepted gameplay. Item identity, use eligibility, and event
+selected catalog is paired with the accepted late Yeel gameplay. Item identity, use eligibility, and event
 order are governed by that gameplay. The [shrine pickup](battle30-mitula-shrine.md#critical-sword-name-2802)
 and [cockpit dialogue](battle34-nazca-voyage.md#cockpit-prompt-localization-2806) own their respective
 observations.
@@ -579,7 +579,10 @@ uv run --locked python -m sf2tool.remake_localization --scope campaign-catalog-o
 The envelope and all preexisting rows compare equal in order. With the candidate as the base and a
 fresh output, both keys are already present and the catalog bytes compare equal. Changing either
 target row to a conflicting value causes exit 1 and leaves the requested candidate directory absent.
-Prepare and admit the pair for independent review before changing the runtime selection.
+**Confirmed, selected pair.** Deriving the same additions from Yeel's own catalog preserves
+all its rows and yields 3,693 messages and 274 names in 361,505 bytes. The separate canonical
+catalog admits with zero production reader diagnostics. Galam remains available for pairwise
+rollback. [Selection, readback and rollback](campaign-ending-publication.md)
 
 **Confirmed, native consumer.** Resolve the four roles with
 `python -m sf2tool.remake_media_selection` in the configured checkout. For the candidate

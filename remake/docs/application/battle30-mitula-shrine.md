@@ -708,9 +708,10 @@ hidden Harpy inventory and chest reward as one reward mechanism.
 
 **Confirmed, static.** The shrine's accepted chest at (3,15) awards item 65. The Battle30
 catalog assembly appended the two newly used enemy names while the selected name set lacked
-`name.item/65`. The selected ending-Galam catalog still lacked that key. The
-[catalog correction](localization-design.md#campaign-catalog-omissions-2802-2806) admits the
-registered `names.zh-CN.jsonl` row for 65 while retaining the original item word and chest data.
+`name.item/65`. The Galam predecessor also lacked that key. The selected catalog includes the registered
+`names.zh-CN.jsonl` row for 65 while retaining the original item word and chest data.
+[Catalog correction](localization-design.md#campaign-catalog-omissions-2802-2806) ·
+[Selected pair](campaign-ending-publication.md)
 
 **Confirmed, native Debug host.** Start on Map1 at (3,16) facing Up with F0/F32/F530
 held, F430/F180 clear and the source initial loadout. Ordinary Search produces grant text
