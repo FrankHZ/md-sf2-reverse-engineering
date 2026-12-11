@@ -21,6 +21,85 @@ On the selected Galam pair, Modern objectives reach the
 [Grans road](#the-grans-road-from-roft) tables distinguish encounter disclosures, connected
 field locations and the boundaries of earlier content.
 
+## Guidance boundary redesign
+
+[Design #2814](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2814) revises the
+granularity of the entire objective panel, including already implemented chapters. **Standard**
+rigor for this bounded design; implementation remains pending. The current UI and chapter tables
+below still describe the shipped rules, including directions that this design removes. Their
+route evidence remains valid, but their granularity is not a template for further coverage.
+
+The panel should help a player remember the current story task after a break, a detour or a
+retreat. It should leave local exploration and puzzle solving to the player. The design unit is
+a disclosed task that can span several maps, not a room, traversal area or stretch of road.
+This replaces the requirement to supply a distinct next step for every free-control segment.
+
+### One stable task, an optional useful detail
+
+The first paragraph states what the party is trying to accomplish. Keep it stable across ordinary
+doors, stairs, rooms, crossroads and movement within that task. Change it when new information
+changes the task, the party reaches a meaningful task destination, or the task is completed or
+superseded. Arrival is meaningful when the player's purpose changes, not merely because a map
+or setup ID changes. Use only names and intentions already disclosed to this party.
+
+The second paragraph is optional. Include it only when it adds a necessary, already known
+landmark or special interaction that the objective alone does not convey. Omit it when it would
+repeat the goal or fill space with advice to return to the street, descend stairs, leave a shop,
+continue exploring or use local services. Do not replace removed directions with generic filler.
+The current two-paragraph consumer will need an explicit omission path during implementation;
+an empty localization key is not the design contract.
+
+Do not give tile coordinates, exact facing, sequences of doors or stairs, maze-layer solutions,
+hidden switches, undisclosed rewards or future recruits. A broad disclosed destination such as
+the northern door is useful; instructions for every fork on the way there are not. Explaining a
+special interaction is appropriate only after the story has established its purpose. The guide
+does not solve an undiscovered puzzle or reveal a hidden route merely because content supports it.
+
+Location, working layout, inventory and content availability can still prevent a false or
+unexecutable suggestion. They are eligibility checks, not a reason to author a new instruction
+for every small area. Prefer one task shared across its relevant locations; keep a location
+exception only when the player's actual purpose or necessary known action differs.
+
+### Detours, retries and no pending task
+
+An optional recruit, chest, shop, church or side trip must not automatically replace the main
+objective. Visiting one does not require a new local objective. After defeat, EGRESS or Continue,
+retain the unfinished disclosed task, such as returning to a known opponent; do not reconstruct
+the route to it room by room. Meaningful completion retires that task. When no pending story task
+is established, the panel may be absent instead of inventing a compulsory activity.
+
+Preserve the current preference, read-only query, unique-result rule, ordinary-control visibility,
+disclosure and actual content-admission checks. Do not revive stale tasks or direct the player
+through an unavailable route. Pickup glints remain a separate aid and are unchanged. This redesign
+adds no quest log, waypoint, navigation mode, help timer or persistent task state.
+
+### Representative changes
+
+These examples describe the intended granularity, not final localized strings. Apply each only
+after its destination or purpose is disclosed.
+
+| Situation | Existing or previously proposed detail | Redesigned boundary |
+| --- | --- | --- |
+| Tristan and its caves | Different west stairs, return stair and branch exits | Keep the disclosed shrine objective through the cave rooms; no stair itinerary. Before that disclosure, retain the investigation objective without naming the hidden destination. |
+| Galam audience and onward travel | Upper room stairs, street, gate and bridge legs | The audience can change the goal to facing Geshp. Keep that goal across town and bridge; the already known road south of Galam can be a single useful detail. |
+| Force Sword route | Aisle, chamber exit, stairs, exact statue approach and facing | Investigate the known shrine, then use the sword for its disclosed purpose. Do not publish the hidden passage or exact interaction tile as navigation. |
+| Devil's Head labyrinth | A new direction at each area or layer | Seek the passage beyond the head; use the known northern door as an optional landmark. Both layouts share the task, leaving the maze solution to the player. |
+| Refuge after retreat or a town side room | Local instructions to reach the road again | Keep the unfinished story task. No mandatory service or room-exit task is added. |
+
+### Migration and acceptance
+
+First consolidate existing pre-voyage and later rules around their disclosed tasks. Then extend
+uncovered story tasks under [#2557](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2557).
+Do not finish a new chapter by enumerating all of its rooms. Keep the detailed traversal facts
+in chapter/verification owners; they prove reachability without prescribing player-facing copy.
+
+At implementation, review representative ordinary journeys across several small areas within one
+task, a meaningful new clue/completion, a detour and a retreat/Continue. The objective must remain
+stable during the journey, change for the actual task transition, and permit the second paragraph
+to be absent. Check disclosure and unavailable-content boundaries with their owning cases. Migrate
+useful old behavior assertions without preserving obsolete wording or rebuilding a per-area test
+matrix. This design-only change makes no new runtime or visual acceptance claim.
+
 ## UI, language and persistence
 
 ### Objective and next-step panel
@@ -335,16 +414,19 @@ chapter save. The inherited Moun boundary remains with the [Grans road](#the-gra
 
 ### Inside Devil’s Head and the Battle40 return (planned)
 
-The first line states the party’s known objective. The second names one landmark or action
-in the current area. For either maze layout, “Look for the door on the north side of the
-labyrinth” gives the party a destination. The southern entrance is the way back outside.
+The first line states the party’s known objective and remains stable across the labyrinth,
+adjacent rooms and refuge visits. A second line is optional: include a disclosed landmark or
+necessary action only when the objective does not already express it. For either maze layout,
+“Look for the door on the north side of the labyrinth” can supply that missing destination;
+ordinary area changes do not generate another instruction. The southern entrance remains a
+safe return for the labyrinth-only predecessor, not a recurring navigation prompt.
 [Verified traversal on both layouts](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing)
 
 | Reached state | Proposed guidance |
 | --- | --- |
 | First visit, opening unseen | Seek the passage beyond the head. At the north door, suggest crossing the threshold only when the content admits Map54. The labyrinth-only predecessor offers the southern way back. F440 arms the encounter. The opening dialogue discloses the opponent. |
 | Unarmed visit beyond the door, before victory | Explore the area beyond the door. The southern exit leads back into the labyrinth. |
-| Known retry (F490 seen, F440 armed, F540 clear) | “Return to face Odd Eye.” At the recorded refuge, point to Roft’s western road or the southern gate in connected Galam. |
+| Known retry (F490 seen, F440 armed, F540 clear) | “Return to face Odd Eye.” Keep the same unfinished objective at either recorded refuge and on the return journey. Omit the second line unless a necessary disclosed fact is missing; do not add separate Roft/Galam exit directions. |
 | After victory (F540) | Retire the retry. Once walking resumes on Map54, point to the northern tower entrance when the route to Map56 is admitted. Map56 entry hands off to the tower chapter. |
 
 F387 and F388 change the battlefield terrain. Later tower, ending and bonus progress retire
