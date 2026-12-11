@@ -81,9 +81,18 @@ internal sealed partial class BattlefieldTerrain : Node2D
 
     private Rect2I Bounds => _verticalRear ?? new(_sourceOrigin, _followsTarget ? new(19, 19) : new(_width, _height));
 
-    internal void SetCamera(Vector2 origin)
+    internal void SetCamera(Vector2 origin, Rect2 screen)
     {
         _camera = origin * CameraShift * WorldViewportLayout.PixelScale;
+        if (_verticalRear is { } rear)
+        {
+            // Convert the translated strip to its source-space origin at viewport x=0.
+            int first = _sourceOrigin.X;
+            int columns = Math.Min(_width, rear.End.X - first);
+            float sourceX = first * WorldViewportLayout.SourceCell + origin.X - _camera.X / WorldViewportLayout.PixelScale;
+            float fittedX = WorldViewportLayout.FitPackedRearX(sourceX, screen, first, columns);
+            _camera.X += (sourceX - fittedX) * WorldViewportLayout.PixelScale;
+        }
         UpdatePosition();
     }
 

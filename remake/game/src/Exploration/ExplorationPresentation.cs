@@ -445,6 +445,9 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 var framing = WorldViewportLayout.LogicalHalfFrame - viewport / (2 * _scale) + new Vector2(0, 24);
                 var projected = OpeningFadeView(world, story)!;
                 foreground = WorldViewportLayout.LogicalPlane(projected, true) + framing;
+                // Widening the main plane moves the packed rear by its horizontal
+                // parallax ratio. Vertical framing still follows the scrolling strip.
+                if (verticalRear is not null) framing.X *= projected.Area.ParallaxBX / 256f;
                 background = WorldViewportLayout.LogicalPlane(projected, false) + framing;
             }
             if (aperture is { } mask && view?.TargetSlot is { } slot)
@@ -474,6 +477,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
             // The clamped modern camera can differ from an explicit source view;
             // using its screen rectangle exposes packed rooms beyond this area.
             _screen = _viewport.ScreenAt(actorOrigin);
+            if (verticalRear is { } rear)
+                background.X = WorldViewportLayout.FitPackedRearX(background.X, _screen, rear.Position.X, rear.Size.X);
             var backdrop = SceneBackdrop ?? (world.Layout.BlankBlockZero ? Colors.Black : new Color(0.03f, 0.04f, 0.06f));
             backdrop *= _terrainTint;
             // Scene palette changes belong inside the scene; its exterior stays black.
