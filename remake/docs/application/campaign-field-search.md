@@ -443,8 +443,9 @@ the Battle36 input lock continue to pass.
 shows 423/412 in zh-CN without fallback and Right reaches (6,6). A separate Map37 default
 start follows the managed path, displays the localized item and subsequent empty-chest
 feedback without fallback, and Down reaches (25,10). Both live hellos match the compiled
-Debug adapter module. Both instances quit through the system menu and exit 0 with empty
-stderr. These observations use bounded controlled starts.
+Debug adapter module. Both instances quit through the system menu and exit 0. Each exit
+reports two leaked Godot ObjectDB instances. These observations use bounded controlled
+starts.
 
 The predecessor test run reproduced missing Map47 admission and a missing cabin Search
 definition. The first candidate run exposed an armed Battle40 flag in the Map54 fixture
