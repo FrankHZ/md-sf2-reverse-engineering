@@ -414,16 +414,19 @@ chapter save. The inherited Moun boundary remains with the [Grans road](#the-gra
 
 ### Inside Devil’s Head and the Battle40 return (planned)
 
-The first line states the party’s known objective. The second names one landmark or action
-in the current area. For either maze layout, “Look for the door on the north side of the
-labyrinth” gives the party a destination. The southern entrance is the way back outside.
+The first line states the party’s known objective and remains stable across the labyrinth,
+adjacent rooms and refuge visits. A second line is optional: include a disclosed landmark or
+necessary action only when the objective does not already express it. For either maze layout,
+“Look for the door on the north side of the labyrinth” can supply that missing destination;
+ordinary area changes do not generate another instruction. The southern entrance remains a
+safe return for the labyrinth-only predecessor, not a recurring navigation prompt.
 [Verified traversal on both layouts](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing)
 
 | Reached state | Proposed guidance |
 | --- | --- |
 | First visit, opening unseen | Seek the passage beyond the head. At the north door, suggest crossing the threshold only when the content admits Map54. The labyrinth-only predecessor offers the southern way back. F440 arms the encounter. The opening dialogue discloses the opponent. |
 | Unarmed visit beyond the door, before victory | Explore the area beyond the door. The southern exit leads back into the labyrinth. |
-| Known retry (F490 seen, F440 armed, F540 clear) | “Return to face Odd Eye.” At the recorded refuge, point to Roft’s western road or the southern gate in connected Galam. |
+| Known retry (F490 seen, F440 armed, F540 clear) | “Return to face Odd Eye.” Keep the same unfinished objective at either recorded refuge and on the return journey. Omit the second line unless a necessary disclosed fact is missing; do not add separate Roft/Galam exit directions. |
 | After victory (F540) | Retire the retry. Once walking resumes on Map54, point to the northern tower entrance when the route to Map56 is admitted. Map56 entry hands off to the tower chapter. |
 
 F387 and F388 change the battlefield terrain. Later tower, ending and bonus progress retire
