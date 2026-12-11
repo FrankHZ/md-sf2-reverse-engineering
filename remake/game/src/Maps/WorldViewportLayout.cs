@@ -83,7 +83,7 @@ internal sealed class WorldViewportLayout
     // The packed layout can contain another area's main plane beside stationary
     // rear-plane art. A sibling outside the source camera's reach belongs to its
     // own room even when the wider presentation can address those layout cells.
-    internal static Rect2I[] PackedRearRooms(ExplorationState world, LogicalView? view)
+    internal static Rect2I[] PackedRearExclusions(ExplorationState world, LogicalView? view)
     {
         if (view is not { Area: { Layer: not 0, AutoscrollBX: 0, AutoscrollBY: 0 } area } ||
             view.DisplayArea != area || world.Definition.ViewAreas.Count < 2 ||
@@ -96,10 +96,16 @@ internal sealed class WorldViewportLayout
         Vector2 begin = (Plane(first, area, false) / SourceCell).Floor();
         Vector2 end = ((Plane(last, area, false) + frame) / SourceCell).Ceil();
         Rect2I sourceReach = new((Vector2I)begin, (Vector2I)(end - begin));
-        return world.Definition.ViewAreas.Where(other => other != area)
+        var rooms = world.Definition.ViewAreas.Where(other => other != area)
             .Select(other => new Rect2I(other.MinX, other.MinY, other.MaxX - other.MinX + 1, other.MaxY - other.MinY + 1))
             .Where(other => !other.Intersects(sourceReach))
             .ToArray();
+
+        // A rear plane packed entirely below the main area starts at its first reachable row.
+        // Screen expansion can otherwise sample preceding rows from the shared layout.
+        int firstRow = sourceReach.Position.Y;
+        return firstRow <= area.MaxY ? rooms :
+            [.. rooms, new Rect2I(0, 0, WorkingMapLayout.ColumnCount, Math.Min(firstRow, WorkingMapLayout.RowCount))];
     }
 
     internal static Vector2 LogicalPlane(LogicalView view, bool foreground) => foreground

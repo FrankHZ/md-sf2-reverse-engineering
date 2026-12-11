@@ -460,7 +460,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var view = story.LogicalView;
             var aperture = WorldViewportLayout.ApertureBounds(view);
             var verticalRear = WorldViewportLayout.PackedVerticalRear(view?.Area);
-            var packedRearRooms = WorldViewportLayout.PackedRearRooms(world, view);
+            var packedRearExclusions = WorldViewportLayout.PackedRearExclusions(world, view);
             var background = view is null ? _camera : WorldViewportLayout.Plane(_camera, view.Area, false);
             var foreground = view is null ? _camera : WorldViewportLayout.Plane(_camera, view.Area, true);
             bool logicalCamera = UsesLogicalCamera(world.Map, view);
@@ -514,10 +514,10 @@ internal sealed partial class ExplorationPresentation : IDisposable
             {
                 RenderingServer.CanvasItemAddRect(FieldCanvas, _screen, backdrop);
                 // Uncovered rear-plane storage shows the VDP backdrop behind both planes.
-                foreach (var room in packedRearRooms)
+                foreach (var excluded in packedRearExclusions)
                 {
-                    var tile = new Rect2(((Vector2)room.Position * WorldViewportLayout.SourceCell - background) * _scale,
-                        (Vector2)room.Size * WorldViewportLayout.CellSize).Intersection(_screen);
+                    var tile = new Rect2(((Vector2)excluded.Position * WorldViewportLayout.SourceCell - background) * _scale,
+                        (Vector2)excluded.Size * WorldViewportLayout.CellSize).Intersection(_screen);
                     if (tile.HasArea()) RenderingServer.CanvasItemAddRect(FieldCanvas, tile, (SceneBackdrop ?? Colors.Black) * _terrainTint);
                 }
             }
@@ -539,10 +539,10 @@ internal sealed partial class ExplorationPresentation : IDisposable
             var backLayout = PlaneLayout(world.Layout, copy, view?.SceneFieldB == true);
             var frontLayout = hasForeground ? PlaneLayout(world.Layout, copy, view?.SceneFieldA == true) : backLayout;
             var backgroundDraw = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, view is null ? null : false, 0,
-                prepare: prepare, repeatEdges: aperture, excludedSource: packedRearRooms, verticalRear: verticalRear);
+                prepare: prepare, repeatEdges: aperture, excludedSource: packedRearExclusions, verticalRear: verticalRear);
             bool pickupsOnA = hasForeground && view is { Area.Layer: not 0 };
             bool PickupCovered(Rect2 star) =>
-                (view is not null && LayerCoversPickup(star, world, visual, backgroundBounds, background, new(0, 0), false, true, aperture, packedRearRooms, verticalRear)) ||
+                (view is not null && LayerCoversPickup(star, world, visual, backgroundBounds, background, new(0, 0), false, true, aperture, packedRearExclusions, verticalRear)) ||
                 (hasForeground && LayerCoversPickup(star, world, visual, foregroundBounds, foreground, offset, true, pickupsOnA));
             if (!prepare && !pickupsOnA && pickups is { Count: > 0 }) DrawPickupGlints(pickups, background, _screen, PickupCovered);
             LayerDraw? foregroundDraw = view is not null && hasForeground
@@ -557,7 +557,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
             List<(ExplorationEntity Entity, ImageTexture Texture, bool Lowered)>? drawnActors = Streaming ? [] : null;
             List<object>? occlusionDraws = _observeCamera ? [] : null;
             LayerDraw? backgroundHigh = view is null ? null : DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, 2,
-                repeatEdges: aperture, excludedSource: packedRearRooms, verticalRear: verticalRear);
+                repeatEdges: aperture, excludedSource: packedRearExclusions, verticalRear: verticalRear);
             LayerDraw? foregroundHigh = view is not null && hasForeground
                 ? DrawLayer(frontLayout, visual, foregroundBounds, foreground, offset, true, true, 3) : null;
             int pass = 4;
@@ -650,7 +650,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                         run.Size * _scale)).ToArray();
                     var actor = (entity.Entity, bounds, (IReadOnlyList<Rect2>)ink);
                     var restoredBackground = DrawLayer(backLayout, visual, backgroundBounds, background, new(0, 0), false, true, pass++, actor,
-                        repeatEdges: aperture, excludedSource: packedRearRooms, verticalRear: verticalRear);
+                        repeatEdges: aperture, excludedSource: packedRearExclusions, verticalRear: verticalRear);
                     if (restoredBackground is not null) occlusionDraws?.Add(restoredBackground);
                     if (hasForeground)
                     {
