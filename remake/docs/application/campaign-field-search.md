@@ -448,9 +448,9 @@ stderr. These observations use bounded controlled starts.
 
 The predecessor test run reproduced missing Map47 admission and a missing cabin Search
 definition. The first candidate run exposed an armed Battle40 flag in the Map54 fixture
-and the wrong repeat-feedback expectation for an opened chest. The later direct Map59
-and Map55 fixtures entered scene paths. The settled tests use an ordinary Galam repeat
-return and an F999-clear Map55 visit. The first native launch hit the minimum window
+and the wrong repeat-feedback expectation for an opened chest. F999 sent the Map55
+fixture into a scene. The settled tests use an F999-clear Map55 visit and a Galam repeat
+return for Map59. The first native launch hit the minimum window
 size and the second was rejected for a missing controlled-start envelope. The completed
 observations use the supported window size and the documented format-1 envelope.
 
