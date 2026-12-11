@@ -362,6 +362,73 @@ def _wooden_panel_catalog(args: argparse.Namespace) -> dict:
     }
 
 
+def _campaign_catalog_omissions(
+    args: argparse.Namespace, world: dict, pin: dict, rows: dict
+) -> tuple[bytes, dict]:
+    base = load_json(args.base_catalog)
+    _require(
+        set(base) == {"package", "locale", "source", "texts", "names"}
+        and base["package"] == world["package"]
+        and base["locale"] == "zh-CN"
+        and base["source"] == pin,
+        "base catalog source identity mismatch",
+    )
+    text_id = 3376
+    originals = [row["text"] for row in world["world"]["texts"] if row["id"] == text_id]
+    _require(originals == [rows[text_id]["source"]], "source mismatch for world.text/3376")
+    message = _world_row(rows, text_id)
+    _require(bool(message["text"].strip()), "empty translation for world.text/3376")
+
+    item_key = ("name.item", 65)
+    _require(item_key[1] in field_item_ids(world["world"]), "item 65 is absent from field content")
+    names = _jsonl(args.names, lambda row: (row["namespace"], row["index"]))
+    authority = names[item_key]
+    lines = read_upstream_text(args.upstream / authority["source_file"]).splitlines()
+    _require(
+        authority["source"].replace("\r", " ") == "Critical Sword"
+        and authority["source_expression"] in lines[authority["source_line"] - 1],
+        "source mismatch for name.item/65",
+    )
+    name = _name_row(item_key, authority["translation"])
+
+    report = {"added": [], "alreadyPresent": []}
+    for collection, field, addition in (("texts", "id", message), ("names", "index", name)):
+        namespace, index = addition["namespace"], addition[field]
+        key = f"{namespace}/{index}"
+        matches = [
+            row for row in base[collection]
+            if (row["namespace"], row[field]) == (namespace, index)
+        ]
+        _require(matches in ([], [addition]), f"base catalog conflicts with authority for {key}")
+        if matches:
+            report["alreadyPresent"].append(key)
+        else:
+            base[collection].append(addition)
+            report["added"].append(key)
+
+    encoded = (json.dumps(base, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    _require(len(encoded) <= 512 * 1024, "candidate exceeds reader byte limit")
+    _require(len(base["names"]) <= 337, "candidate exceeds reader name limit")
+    return encoded, {
+        **report,
+        "messages": len(base["texts"]),
+        "names": len(base["names"]),
+        "bytes": len(encoded),
+    }
+
+
+def _name_row(key: tuple[str, int], target: str) -> dict:
+    space, index = key
+    _require(
+        isinstance(target, str)
+        and target.strip() != ""
+        and len(target.encode("utf-16-le")) // 2 <= 128
+        and not re.search(r"[{}\x00-\x1f\x7f-\x9f\u2028\u2029]", target),
+        f"invalid name {space}/{index}",
+    )
+    return {"namespace": space, "index": index, "text": target}
+
+
 def derive(args: argparse.Namespace) -> dict:
     output = args.output
     _require(
@@ -374,11 +441,11 @@ def derive(args: argparse.Namespace) -> dict:
     _require(ignored.returncode == 0, "output must be ignored")
     if args.scope == "wooden-panel-name":
         return _wooden_panel_catalog(args)
-    inputs = [args.world, args.corpus]
-    if args.scope == "post-voyage":
-        inputs.append(args.base_catalog)
-    else:
-        inputs.extend((args.names, args.entry, args.previous_world, args.previous_entry))
+    extra_inputs = {
+        "post-voyage": (args.base_catalog,),
+        "campaign-catalog-omissions": (args.base_catalog, args.names),
+    }.get(args.scope, (args.names, args.entry, args.previous_world, args.previous_entry))
+    inputs = (args.world, args.corpus, *extra_inputs)
     before = [(p.stat().st_size, p.stat().st_mtime_ns) for p in inputs]
     head = subprocess.run(
         ["git", "-C", str(args.upstream), "rev-parse", "HEAD"],
@@ -399,22 +466,27 @@ def derive(args: argparse.Namespace) -> dict:
         "world source mismatch",
     )
     rows = _jsonl(args.corpus, lambda r: r["id"])
-    _require(set(rows) == set(range(4267)), "corpus identity set changed")
-    originals = {r["id"]: r["text"] for r in world["world"]["texts"]}
-    pinned = {
-        int(m[1], 16): m[2]
-        for line in read_upstream_text(
-            args.upstream / "disasm/data/scripting/text/gamescript.txt"
-        ).splitlines()
-        if (m := re.fullmatch(r"([0-9A-Fa-f]{4})=(.*)", line))
-    }
-    _require(
-        all(rows[i]["source"] == originals[i] == pinned[i] for i in rows), "source text mismatch"
-    )
-    if args.scope == "post-voyage":
-        encoded, report = _post_voyage_catalog(
-            load_json(args.base_catalog), world, pin, rows, originals
+    if args.scope == "campaign-catalog-omissions":
+        encoded, report = _campaign_catalog_omissions(args, world, pin, rows)
+    else:
+        _require(set(rows) == set(range(4267)), "corpus identity set changed")
+        originals = {r["id"]: r["text"] for r in world["world"]["texts"]}
+        pinned = {
+            int(m[1], 16): m[2]
+            for line in read_upstream_text(
+                args.upstream / "disasm/data/scripting/text/gamescript.txt"
+            ).splitlines()
+            if (m := re.fullmatch(r"([0-9A-Fa-f]{4})=(.*)", line))
+        }
+        _require(
+            all(rows[i]["source"] == originals[i] == pinned[i] for i in rows),
+            "source text mismatch",
         )
+        if args.scope == "post-voyage":
+            encoded, report = _post_voyage_catalog(
+                load_json(args.base_catalog), world, pin, rows, originals
+            )
+    if args.scope in ("post-voyage", "campaign-catalog-omissions"):
         _require(
             before == [(p.stat().st_size, p.stat().st_mtime_ns) for p in inputs],
             "input changed during selection",
@@ -640,14 +712,7 @@ def derive(args: argparse.Namespace) -> dict:
                 row["source_expression"] in lines[row["source_line"] - 1],
                 f"name source {space}/{i}",
             )
-            _require(
-                isinstance(target, str)
-                and target.strip() != ""
-                and len(target.encode("utf-16-le")) // 2 <= 128
-                and not re.search(r"[{}\x00-\x1f\x7f-\x9f\u2028\u2029]", target),
-                f"invalid name {space}/{i}",
-            )
-            selected_names.append({"namespace": space, "index": i, "text": target})
+            selected_names.append(_name_row((space, i), target))
     previous = load_json(args.previous_world)
     _require(
         previous["package"] == package
@@ -796,13 +861,20 @@ def main() -> None:
         parser.add_argument("--" + key, type=_path)
     parser.add_argument(
         "--scope",
-        choices=("current", "pre-voyage", "post-voyage", "wooden-panel-name"),
+        choices=(
+            "current",
+            "pre-voyage",
+            "post-voyage",
+            "wooden-panel-name",
+            "campaign-catalog-omissions",
+        ),
         default="current",
     )
     args = parser.parse_args()
     required = {
         "wooden-panel-name": ("base-catalog", "names"),
         "post-voyage": (*text_inputs, "base-catalog"),
+        "campaign-catalog-omissions": (*text_inputs, "base-catalog", "names"),
     }.get(args.scope, (*text_inputs, *seed_inputs))
     if missing := [f"--{key}" for key in required if getattr(args, key.replace("-", "_")) is None]:
         parser.error(f"--scope {args.scope} requires {', '.join(missing)}")

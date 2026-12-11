@@ -704,6 +704,29 @@ inventory failure restores closed state/clears the flag, and available joined-pa
 the item. Empty/repeat Search uses existing services 397/417/423/412. Do not treat Orb dialogue,
 hidden Harpy inventory and chest reward as one reward mechanism.
 
+### Critical Sword name (#2802)
+
+**Confirmed, static.** The shrine's accepted chest at (3,15) awards item 65. The Battle30
+catalog assembly appended the two newly used enemy names while the selected name set lacked
+`name.item/65`. The selected ending-Galam catalog still lacked that key. The
+[catalog correction](localization-design.md#campaign-catalog-omissions-2802-2806) admits the
+registered `names.zh-CN.jsonl` row for 65 while retaining the original item word and chest data.
+
+**Confirmed, native Debug host.** Start on Map1 at (3,16) facing Up with F0/F32/F530
+held, F430/F180 clear and the source initial loadout. Ordinary Search produces grant text
+403 with chest flag 180, recipient ally 0 and item word 65. In zh-CN the baseline
+shows `Critical Sword` in the Chinese award sentence, the field Item list and the
+Member → Prepare → Equip page. The candidate shows `致命之剑` in all three places.
+The award body is zh-CN with no body fallback in both runs. The incorrect baseline name
+was the substituted operand. Confirm closes the award and returns field input.
+
+Use the ordinary system menu's Settings → Display → Language and Apply in a disposable
+profile. After the switch, the Item and Prepare views display `Critical Sword` for the
+same third inventory slot. A fresh English start using that preference displays grant text
+403 with `Critical Sword` and the same flag, recipient and item word. A start with F430
+held entered Battle30. A facing value of zero at (3,16) searched the wrong direction. Use
+Up (1) and let the map settle before Search.
+
 ## Return closure
 
 **Confirmed:** F530 has no alternate Map0 or Map35 population. Walking south through them is
