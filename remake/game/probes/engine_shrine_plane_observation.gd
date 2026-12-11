@@ -157,7 +157,7 @@ func route_to_corridor() -> bool:
     if not require(not mansion.is_empty() and mansion.camera.background.draws > 0 and
             mansion.camera.actors.any(func(a): return a.entity == "entity-0" and a.visible),
             "Ordinary return remounts visible mansion control"): return false
-    if not await send("field down") or not await wait_for_input("map-33", Vector2i(9,6)): return false
+    if not await send("field right") or not await wait_for_input("map-33", Vector2i(10,5)): return false
     return not (await sample("mansion-next-step", Rect2i(5,4,10,8))).is_empty()
 
 func observe_route() -> bool:
