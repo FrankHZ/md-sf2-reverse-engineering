@@ -4011,6 +4011,48 @@ msgstr "与弗雷亚一同沿路前往莫恩。"
 msgid "guidance.moun-approach"
 msgstr "通往莫恩的道路"
 
+msgid "guidance.find-beyond-head"
+msgstr "寻找通往恶魔之首另一侧的通道。"
+
+msgid "guidance.north-labyrinth-door"
+msgstr "留意迷宫北侧的门。"
+
+msgid "guidance.explore-beyond-head"
+msgstr "探索恶魔之首另一侧的区域。"
+
+msgid "guidance.return-to-odd-eye"
+msgstr "回去迎战异瞳。"
+
+msgid "guidance.climb-final-tower"
+msgstr "登上古代之塔。"
+
+msgid "guidance.return-to-reaper"
+msgstr "回去迎战收割者。"
+
+msgid "guidance.continue-final-tower"
+msgstr "继续深入古代之塔。"
+
+msgid "guidance.return-to-final-galam"
+msgstr "回去迎战加拉姆国王。"
+
+msgid "guidance.return-to-zeon"
+msgstr "回去迎战泽翁。"
+
+msgid "guidance.visit-epilogue-granseal"
+msgstr "看看格兰希尔近况如何。"
+
+msgid "guidance.visit-granseal-king"
+msgstr "去格兰希尔城堡拜见国王。"
+
+msgid "guidance.visit-royal-chamber"
+msgstr "去王室寝宫探望艾莉丝。"
+
+msgid "guidance.royal-chamber"
+msgstr "王室寝宫"
+
+msgid "guidance.minister-bedside-hint"
+msgstr "大臣建议亲吻艾莉丝。"
+
 msgid "guidance.pacalon-leave-south"
 msgstr "下一步：从帕卡隆南口出城。"
 

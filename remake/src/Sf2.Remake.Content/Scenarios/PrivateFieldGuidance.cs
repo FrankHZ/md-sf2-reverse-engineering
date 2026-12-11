@@ -23,7 +23,7 @@ internal static class PrivateFieldGuidance
             string? detail = null, OriginalMapTraversalArea? area = null, int? companion = null)
         {
             if (!world.Maps.TryGetValue(new($"map-{map}"), out var content)) return;
-            AddRules(rules, content, required, forbidden.Concat([700, 999]).Distinct().ToArray(),
+            AddRules(rules, content, required, forbidden.Concat([700, 999, .. PrivateForceSwordGuidance.LaterHistory]).Distinct().ToArray(),
                 goal, destination, detail, area, companion);
         }
         void Travel(int[] required, int[] forbidden, string goal, string destination, string? detail = null)
@@ -83,6 +83,7 @@ internal static class PrivateFieldGuidance
         Add(4, [507, 74, 640, 624], [], "reach-docks", "granseal-docks");
         Add(44, [507, 74, 640, 624], [], "board-ship", "granseal-docks", "dock-man");
         PrivatePostVoyageGuidance.Bind(world, rules);
+        PrivateEndingGuidance.Bind(world, rules);
         return rules.AsReadOnly();
     }
 

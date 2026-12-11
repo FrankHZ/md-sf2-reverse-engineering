@@ -16,18 +16,18 @@ This page owns the projection and disclosure at those boundaries. The campaign o
 supply playable routes and progress, and [#1578](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1578)
 and [#2024](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2024) track the aid families.
 
-On the selected Galam pair, Modern objectives reach the
-[Force Sword and ordinary entry into Devil’s Head](#the-ancient-shrine-and-devils-head). The [Moun and Nazca](#moun-nazca-and-roft) and
+On the selected Late Search pair, Modern objectives reach the
+[final tower](#devils-head-through-the-final-tower) and
+[Granseal bedside choice](#granseal-the-royal-council-and-the-bedside-choice). The [Moun, Nazca and Roft](#moun-nazca-and-roft) and
 [Grans road](#the-grans-road-from-roft) tables distinguish encounter disclosures, connected
 field locations and the boundaries of earlier content.
 
 ## Guidance boundary redesign
 
 [Design #2814](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2814) revises the
-granularity of the objective panel from the opening through the landing inside Devil’s Head.
-The **Standard** scope includes the rule bindings, projection and paragraph text for those
-chapters. The Battle40 and later guidance coverage remains planned. The chapter and verification
-owners retain the evidence for actual traversal.
+granularity of the objective panel across the campaign. The **Standard** contract covers the
+rule bindings, projection and paragraph text. The chapter and verification owners retain the
+evidence for actual traversal.
 
 The panel should help a player remember the current story task after a break, a detour or a
 retreat. It should leave local exploration and puzzle solving to the player. The design unit is
@@ -365,31 +365,48 @@ An independent local head visit uses an unequipped sword held by a fallen reserv
 F902 clear. Lemon’s joined, active and follower flags have separate owners. Battle40 and later
 tower, ending and bonus progress suppress these rules. [Managed reproduction](../verification/field-programs.md#force-sword-guidance)
 
-Implemented directions end at the Map28 landing. The Battle40 sequence, tower, ending and Battle00 remain later guidance work.
 **Unknown:** Native readability, natural Battle39 victory and uninterrupted travel from a prior
 chapter save. The inherited Moun boundary remains with the [Grans road](#the-grans-road-from-roft).
 
-### Inside Devil’s Head and the Battle40 return (planned)
+### Devil’s Head through the final tower
 
-The first line states the party’s known objective and remains stable across the labyrinth,
-adjacent rooms and refuge visits. A second line is optional: include a disclosed landmark or
-necessary action only when the objective does not already express it. For either maze layout,
-“Look for the door on the north side of the labyrinth” can supply that missing destination;
-ordinary area changes do not generate another instruction. The southern entrance remains a
-safe return for the labyrinth-only predecessor, not a recurring navigation prompt.
-[Verified traversal on both layouts](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing)
+The final campaign extension uses **High** rigor for disclosure, older content pairs and the
+handoff between ordinary control and continuous scenes. It consumes the admitted chapter programs
+and routes. The [maze](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing),
+[Odd Eye](../application/battle40-odd-eye.md), [tower](../application/battle41-ancient-tower.md),
+[Galam](../application/battle42-galam.md) and [Zeon](../application/battle43-zeon.md) chapter
+owners retain the traversal and encounter evidence.
 
-| Reached state | Proposed guidance |
+| Ordinary control and known progress | Current task |
 | --- | --- |
-| First visit, opening unseen | Seek the passage beyond the head. At the north door, suggest crossing the threshold only when the content admits Map54. The labyrinth-only predecessor offers the southern way back. F440 arms the encounter. The opening dialogue discloses the opponent. |
-| Unarmed visit beyond the door, before victory | Explore the area beyond the door. The southern exit leads back into the labyrinth. |
-| Known retry (F490 seen, F440 armed, F540 clear) | “Return to face Odd Eye.” Keep the same unfinished objective at either recorded refuge and on the return journey. Omit the second line unless a necessary disclosed fact is missing; do not add separate Roft/Galam exit directions. |
-| After victory (F540) | Retire the retry. Once walking resumes on Map54, point to the northern tower entrance when the route to Map56 is admitted. Map56 entry hands off to the tower chapter. |
+| Either Map28 layout, before the Battle40 opening | Find the passage beyond Devil’s Head. The northern door is a useful landmark while the destination is admitted. A maze-only pair can leave the panel empty. |
+| Unarmed visit beyond the northern door | Explore beyond the door. The opening supplies Odd Eye’s identity. F440 arms entry and alone supplies no name. |
+| F440 and F490 before F540 | Return to face Odd Eye. The goal follows the admitted return, including the Roft and Galam refuges. |
+| F540 and an admitted tower entrance, or an ordinary tower visit | Climb the Ancient Tower. This goal spans the tower stairs and Creed’s services. F903 records the conversation; F904 latches the encounter zone. Neither proves a battle opening or a victory. |
+| F441 and F491 before F541 | Return to face Reaper, including at the tower refuge or on the connected roads. An encounter that has been armed without its opening remains unnamed. |
+| F541 with the switched route and an admitted encounter ahead | Continue deeper into the tower. The entry switch is F999. F442 and F443 can be armed well before either confrontation is disclosed. |
+| Armed and disclosed final encounter | Return to face Galam after F492 while F442 remains armed and F542 is clear. F542 after the admitted Galam aftermath, or an independently seen F493, discloses Zeon when F443 is armed. If both encounters have been seen and are still pending, the route’s Galam admission takes precedence. |
+| Continuous Galam aftermath through Zeon’s entry, or F543 ending admission | The running scenes and battles own control. The field panel is absent. |
 
-F387 and F388 change the battlefield terrain. Later tower, ending and bonus progress retire
-these directions. Show them at ordinary field control under the existing guidance preference.
-[Opening and return](../application/battle40-odd-eye.md#from-the-labyrinth-door-to-the-first-menu) ·
-[Tower entrance and refuge](../application/battle41-ancient-tower.md#entering-and-traversing-the-tower)
+Completion retires a retry even when a repeat unlock survives. Earlier refuges receive the
+new task where the journey back is admitted. The final gate may also be reached independently;
+its location alone does not disclose either opponent. F387 and F388 change terrain.
+
+### Granseal, the royal council and the bedside choice
+
+| Ordinary control and known progress | Current task |
+| --- | --- |
+| F543 Granseal before accepting Astral’s invitation | See how Granseal is faring. Optional residents and the guard leave that task in place. No or Cancel keeps ordinary walking available. |
+| F981 before F982 | Visit the king when the invitation and council are admitted. The escort and council themselves hide the panel. |
+| F982 after the council | Visit Elis in the royal chamber when it is accessible. This goal persists through the castle, chamber, ordinary return to town and optional dialogue. F983 confirms the Minister’s first hint. |
+| F984 after the second Minister hint | Keep the visit to Elis. Mention the Minister’s suggestion only when the bedside choice is admitted. This clue can be learned independently of the invitation, council and first hint. No or Cancel at the bedside returns to exploration with the same task. |
+| Accepted bedside choice through credits, WitchEnd, Battle00 and return to title | The running sequence and terminal own control. There is no new field goal. |
+
+A predecessor can offer ordinary exploration with fewer objectives. Availability depends on the
+actual chapter programs and connected destinations. A missing interaction cannot supply an
+actionable hint. [Granseal and chamber](../application/ending-granseal-return.md) ·
+[Battle00 terminal](../application/battle00-terminal-design.md) ·
+[Final campaign verification](../verification/field-programs.md#final-campaign-guidance)
 
 ## Pickup observation
 

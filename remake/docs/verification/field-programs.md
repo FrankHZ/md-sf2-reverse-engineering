@@ -956,7 +956,7 @@ rule and ambiguous-rule rejection use the live pack. Its initial build stopped a
 on a test command name. The replay uses the engine’s `FieldDrop` command.
 Build the Release adapter and PrivateAdmission and run the initialized `GameText.Valid`/PO
 comparison above. **Unknown:** Native readability, natural Battle39 completion and inherited
-chapter-to-chapter continuity. Maze guidance and later objectives remain future work.
+chapter-to-chapter continuity. The Map28 landing hands off to the [final campaign rules](#final-campaign-guidance).
 [Player-facing scope](../godot/objective-guidance.md#the-ancient-shrine-and-devils-head)
 
 ### Devil’s Head through route
@@ -999,6 +999,43 @@ start with a controlled carried party. Native readability, original hardware beh
 and inherited continuous campaign play remain **Unknown**.
 [Exact inputs and waypoints](../application/battle39-ancient-shrine.md#crossing-from-the-south-landing) ·
 [GameSession cases](../../tests/Sf2.Remake.Engine.Tests/DevilsHeadLabyrinthTests.cs)
+
+### Final campaign guidance
+
+Use the registered Late Search selection from the [four-role resolver](../application/campaign-ending-publication.md#resolved-content).
+Use its paired reader inputs in each selected case and set `SF2_REQUIRE_PRIVATE_TESTS=1`.
+Run the filters below in fresh serial 2 GiB Jobs after the locked Release Engine.Tests build.
+For the maze predecessor, set `SF2_PRIVATE_DEVILS_HEAD_LABYRINTH` to the retained
+[Map28 candidate](../application/battle39-ancient-shrine.md#reproduce-the-labyrinth)
+with its own catalog and opening inputs. Keep that reader in a separate process.
+
+```powershell
+$project = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+foreach ($filter in @(
+    'FullyQualifiedName~Engine.Tests.FinalTowerGuidanceTests&FullyQualifiedName!~LabyrinthOnlyPair',
+    'FullyQualifiedName~Engine.Tests.FinalTowerGuidanceTests.TheLabyrinthOnlyPair',
+    'FullyQualifiedName~Engine.Tests.EndingGuidanceTests',
+    'FullyQualifiedName~Engine.Tests.ForceSwordGuidanceTests'
+)) {
+    & $env:DOTNET_BIN test $project -c Release --no-build --no-restore --filter $filter
+    if ($LASTEXITCODE) { throw "Failed $filter" }
+}
+```
+
+The managed checks use real GameSession movement, interaction and choices. They cover both
+labyrinth layouts, a visited refuge, Creed's services, a paid retreat, the independent final gate
+flags, the council and a bedside choice that can be declined and revisited. Start the WitchEnd
+case at the black farewell seam and deliver its existing service waits to Battle00 and the
+terminal. That check requires no replay of the kiss, procession or credits.
+
+For the short native check, use the locked Debug adapter and a 4 GiB Job with the
+[semantic launcher](debug-port.md#preparing-a-progression-start). Use ordinary Map20 (27,53),
+Up, F543 with F981–984 clear, and the initialized campaign party. In each supported locale,
+observe the initial one-paragraph objective, walk north into the Minister's hint, confirm the
+reading, and walk back. Read `hello`, `observe host` and `observe state`. Check there is no
+trailing newline, there is no objective during the hint, and the new two-paragraph objective
+remains visible on walking back. Compare the reported module with the clean Debug build's
+PE/PDB identity and read the logs for errors. [Observations and limitations](../evidence/final-campaign-guidance.md)
 
 ### Objective panel and preferences
 
