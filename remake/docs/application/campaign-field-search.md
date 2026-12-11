@@ -375,7 +375,10 @@ pinned predecessor selection. Choose a fresh absolute `$task` under the checkout
 early mode when both catalog arguments are omitted.
 
 ```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 . ./local/private-inputs.ps1
+New-Item -ItemType Directory -Path $task | Out-Null
 $shared = $env:SF2_SHARED_INPUT_ROOT
 $baseRevision = '2c4f3c383d6cdcb83a09b63f038448f4e3402f31'
 $selection = 'remake/docs/content/metadata/selection.json'
