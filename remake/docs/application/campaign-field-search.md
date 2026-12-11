@@ -324,7 +324,86 @@ print(counts)
 '@ | uv run --locked python -X utf8 - "$base/world.json"
 ```
 
+## Prism Flowers and the outside road
+
+**Confirmed (static).** The selected Yeel pair has 136 installed retail setups, counting
+each default and each mounted variant. Of these, 98 have Search records, 23 have empty Search
+objects and 15 lack an object. The synthetic voyage transition is outside the count.
+
+| Missing setups | Existing control and scope |
+| --- | --- |
+| Map53 and Map77 defaults | Ordinary exploration around the northern Prism Flowers crossing. Map53 has no source setup and has one source chest. Map77 has a return-only description handler and empty reward tables. [Battle36](battle36-prism-galam.md) |
+| Map47, Map54, Map55, Map75, Map76, Map78 defaults | Existing walking or return routes. All six have empty source description and reward tables. [Bridge](battle28-bridge.md) · [Odd Eye](battle40-odd-eye.md) · [Nazca](battle34-nazca-voyage.md) · [Roft road](battle36-prism-galam.md#western-road-and-opening) · [Rainy crossing](battle32-jaro-moun-approach.md) |
+| Map37 default and F999 | Ordinary cabin input on both visits. Both setups share one source chest. [Nazca](battle34-nazca-voyage.md) |
+| Map59 default | A completed battle return restores walking. Other flags admit scenes or battle. The source Search tables are empty. [Zeon](battle43-zeon.md) |
+| Map24 default, Map59 F543 and Map63 | Invitation, installed input program and EndGame bonus board respectively. [Fairy Woods](fairy-woods.md) · [Zeon](battle43-zeon.md) · [Battle00](battle00-terminal-design.md) |
+| Map49 default | Kraken battle board. First victory returns to Map69. Ordinary field reach stays **Unknown**. [Kraken](kraken-hassan.md) |
+
+[Issue #2820](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2820) owns the nine
+additional walking setups.
+
+**Confirmed (managed).** The selected Yeel pair disables menu Search at settled Map53 (19,5)
+and Map77 (57,32). Map66 (19,24) returns 423/412. The proposed pair returns 423/412 on both target
+maps. From a controlled post-Roft start, ordinary entry takes the north Battle36 opening.
+Search is unavailable during the opening and active battle. One DebugWin runs the usual
+victory program, sets F536 and restores Map53 control. Ordinary walking exits north to Map77
+and re-enters Map53. Repeat Search preserves party, custody, gold and flags. A current field
+capture and restore at (19,2) support another Search and step.
+
+**Confirmed (chest boundary).** The installed 4,096 Map53 layout words match the canonical
+Map53s1_Layout. The F192 Valkyrie chest at (24,27) is $D801. Adjacent words west, east, north
+and south are $C025, $C005, $C05B and $C005. All four block walking. The map has no flag-copy,
+step or roof records. A field start at (25,28) fails with map-entry-position, and the four
+adjacent Battle36 squares have terrain 0, impassable for the walking leader. The inspected routes supply no legal stand for the chest. Actual
+grant and natural retail reach remain **Unknown**. [Source setup and tables](../../../docs/research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md#map53-default-setup-and-battle36-scan) ·
+[Issue #2808](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2808)
+
+
 ## Reproduce
+
+### Reproduce the Prism Flowers candidate
+
+Load the registered USA inputs and use the selected Yeel gameplay and catalog roles.
+Use a fresh candidate destination in ignored checkout-local scratch. The producer keeps the
+existing early mode when both catalog arguments are omitted.
+
+```powershell
+. ./local/private-inputs.ps1
+$shared = $env:SF2_SHARED_INPUT_ROOT
+$bindings = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json -AsHashtable
+$base = Split-Path -Parent $bindings.SF2_PRIVATE_EXPLORATION_CONTENT
+$upstream = Join-Path (Split-Path -Parent $shared) 'upstream/SF2DISASM'
+uv run --locked python -m sf2tool.remake_field_search_content --base $base `
+  --upstream $upstream --canonical "$shared/derived/canonical-map-import.json" `
+  --catalog $bindings.SF2_DISPLAY_CATALOG `
+  --names "$shared/sources/localization/v1/full-text/names.zh-CN.jsonl" --output $trial
+$env:SF2_PRIVATE_LATE_FIELD_SEARCH = $trial
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+Push-Location remake
+try {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release -p:RestoreLockedMode=true `
+        --filter 'FullyQualifiedName~LateFieldSearchTests'
+} finally { Pop-Location }
+```
+
+Read back the produced world and catalog separately. Compare both Search objects and the five
+appended source rows, then compare the remaining world object with the base. Compare all 257
+other gameplay files byte for byte. The catalog adds exactly one authority row for
+name.item/80 with its existing envelope and translations preserved. The compact pair adds
+1,006 bytes. The current selected release remains the Yeel predecessor pending publication.
+
+The initial chest trial tried a field start at (25,28) and failed with map-entry-position.
+The acceptance decision in #2808 requires ordinary menu Search and direct admission of the
+source chest and localized name. Chest acquisition, the opened block, repeated opening and
+natural retail reach remain **Unknown**. The earlier invalid-start result is retained.
+
+Use the [existing native launcher](../verification/debug-port.md#development-default) with a
+post-Battle36 controlled start at Map53 (19,2) facing right, F486/F536 held, F436 clear and
+the party/flags of the managed test. Select the candidate world and catalog together. Open the
+ordinary field menu, select Search, dismiss 423/412, then move north twice to Map77 (57,32).
+Repeat Search and walk west to (56,32). Record the live hello PID and adapter module alongside
+the clean Debug build and the process exit. This observation starts at an explicit field seed.
+
 
 ### Hassan through Harpy Pond
 
