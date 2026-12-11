@@ -197,6 +197,25 @@ Debug assembly metadata names the pre-commit base; the later Release build estab
 compilation only and was not the observed instance. Original observations and receipts remain
 unchanged; this identity gap does not establish a product failure or erase the recorded behavior.
 
+**Confirmed.** A separate bounded `native06-identity` observation binds the affected audio
+seam to the clean Debug build of `f5097254618f2bb33a5a8d2f3e1a530398d0e830`.
+The build receipt retains DLL identities and source metadata; raw runtime `hello` identifies
+PID 32360 and adapter MVID `56849029-d730-4592-9f78-db66f0063571`, matching the built DLL.
+The retained process tree connects that instance to launch/Job root PID 33608. Product C#
+and build inputs are unchanged by the subsequent accepted localization-only rebase and this
+documentation update; no later compilation is used to infer the observed module.
+
+The controlled initial history holds F940/F944 after Battle38, with F941/F942 clear, at the
+Map66 north approach. Ordinary Down/Up/Up and dialogue confirmation cross `cs-6093a`'s
+command 101. The retained samples record `SFX_LANDSTALKER_ITEM_TIMER_CB` playing in
+`PsgTone3`, started/finished receipts 12/13 (32,242 frames, timer CB), the continuation through
+`cs-60b10`, F941 set, and ordinary input restored at (11,7). A subsequent ordinary Down
+reaches (11,8); session and audio errors remain null and stderr is empty. This Dummy-backend
+observation covers only that short boundary, not the earlier full route, Record/Continue,
+other timer contexts or acoustic fidelity. It does not repair native04's missing identity.
+The Debug build peaked at 878,735,360 bytes under its 2 GiB Job. Controlled native shutdown
+reports cleanup clean and Job active zero; it is not graceful Quit acceptance.
+
 Controlled histories use flags for completed battles through Battle38, Bowie/Peter active,
 Frayja/Jaro and the existing advisers/followers, and F944 where the cliff is a prior event.
 Starting actor resources come from the normal reader rather than a retained natural victory;
@@ -250,6 +269,7 @@ candidate or test failure; it was a scope interpretation corrected before this w
 | Test/control mistakes | Initial north start was blocked; choice tests needed release/input phase; a diagnostic read an off-map raw coordinate as a tile; a static planned route hit an actor and needed ordinary input/replanning; alias presence was mistaken for physical Lemon; Search completion needed acknowledgement; the common text collector deliberately records null speakers, so direct window/register checks replaced that assertion. Original entry/piano/underground/lemon/revisit/search logs are retained with their targeted passes. |
 | Build/launcher mistakes | Initial suspended SDK launch used a nonexistent Job helper and its identified process was stopped. Diagnostic xUnit analyzer and C# collection/type/API mistakes were corrected before running new assemblies; one no-build diagnostic used the previous assembly and is not acceptance. A missing upstream driver binary was resolved by the verified ROM slice. A relative reader path was rejected; absolute paths passed. A prior-save filename collided with its SDK JSON receipt, causing `save-shape`; separate paths produced the actual predecessor record and the targeted pass. |
 | Native route helper | It initially polled before motion settled and omitted Search acknowledgement; corrected controls resumed the same instance. A later walker reached Lemon's text earlier than its planned last step and timed out waiting for walking; the story was then completed normally. These are observer failures, not interrupted or passed product tests. |
+| Identity follow-up startup | native05 paired the controlled entry with `--save-output`; the source rejects that option combination before opening the debug port. The connection refusal and launch/exit evidence are retained, with no gameplay acceptance claimed. Removing the unnecessary option allowed native06 to perform the bounded identity/audio observation above; no product code changed. |
 
 The committed planner at `b8f88ba382c1a77f14caeb446cb952b6a5687b79` against
 `12726143a464b145df8068dde8515a9720675ecc` selected engine-unit, adapter-build,
