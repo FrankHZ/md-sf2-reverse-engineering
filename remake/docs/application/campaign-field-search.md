@@ -414,6 +414,80 @@ Repeat Search and walk west to (56,32). Record the live hello PID and adapter mo
 the clean Debug build and the process exit. This observation starts at an explicit field seed.
 
 
+## Late field Search candidate
+
+The [#2820 candidate](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2820)
+extends the selected `campaign-ending-search-v1` pair. It admits ordinary menu Search on
+Map47, Map54, Map55, Map75, Map76 and Map78 defaults, both Map37 populations, and the Map59
+default after ordinary control returns. The current selection still points to the predecessor.
+
+**Confirmed (source and package).** The pinned source and canonical map import agree on the
+empty reward and description tables for the seven ordinary setups outside Map37. Both Map37
+populations use the same empty description handler and map-level chest table.
+`disasm/data/maps/entries/map37/7-chest-items.asm` places item 51 at (25,8) with F185.
+The other-item table is empty. Map59 receives its Search object through the producer's
+default-only admission. F543 retains its input program and the existing battle arbitration.
+Map24, Map49 and Map63 retain their existing admission boundaries.
+
+**Confirmed (managed).** The production reader and `LateFieldSearchTests` exercise two
+ordinary Searches and the next step in each empty-table setup. The Map59 test enters
+Battle42 through the stairs, checks the combat lock, wins the completed repeat and
+walks after Search settles. On each Map37 visit, the party walks from (29,8) to (25,9)
+and faces the chest. Search grants item 51 once, sets F185 and swaps $D801 for $D802.
+Repeat Search returns 403/408 with the same placement receipt and no second item.
+Current field capture and restore retain the open block, flag, item and repeat feedback.
+A full-pack trial preserves the closed layout, flag and inventory. Map53/77 Search and
+the Battle36 input lock continue to pass.
+
+**Confirmed (native adapter).** At a controlled Map47 start at (5,6), ordinary menu Search
+shows 423/412 in zh-CN without fallback and Right reaches (6,6). A separate Map37 default
+start follows the managed path, displays the localized item and subsequent empty-chest
+feedback without fallback, and Down reaches (25,10). Both live hellos match the compiled
+Debug adapter module. Both instances quit through the system menu and exit 0. Each exit
+reports two leaked Godot ObjectDB instances. These observations use bounded controlled
+starts.
+
+The predecessor test run reproduced missing Map47 admission and a missing cabin Search
+definition. The first candidate run exposed an armed Battle40 flag in the Map54 fixture
+and the wrong repeat-feedback expectation for an opened chest. F999 sent the Map55
+fixture into a scene. The settled tests use an F999-clear Map55 visit and a Galam repeat
+return for Map59. The first native launch hit the minimum window
+size and the second was rejected for a missing controlled-start envelope. The completed
+observations use the supported window size and the documented format-1 envelope.
+
+### Reproducing the late field Search candidate
+
+Load the configured USA inputs and resolve the four roles through the selected pair as
+recorded at [c086ec1c](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/c086ec1c).
+Choose a fresh absolute `$task` under the checkout's ignored `local/`. Use the selected
+gameplay and catalog as read-only inputs.
+
+```powershell
+. ./local/private-inputs.ps1
+$shared = $env:SF2_SHARED_INPUT_ROOT
+$upstream = Join-Path (Split-Path -Parent $shared) 'upstream/SF2DISASM'
+$selection = 'remake/docs/content/metadata/selection.json'
+git show "c086ec1c:$selection" > "$task/search-selection.json"
+$bindings = uv run --locked python -m sf2tool.remake_media_selection --selection "$task/search-selection.json" |
+    ConvertFrom-Json -AsHashtable
+$base = Split-Path -Parent $bindings.SF2_PRIVATE_EXPLORATION_CONTENT
+$trial = "$task/candidate"
+uv run --locked python -m sf2tool.remake_field_search_content --ending-search --base $base `
+  --upstream $upstream --canonical "$shared/derived/canonical-map-import.json" `
+  --catalog $bindings.SF2_DISPLAY_CATALOG `
+  --names "$shared/sources/localization/v1/full-text/names.zh-CN.jsonl" --output $trial
+$env:SF2_PRIVATE_LATE_FIELD_SEARCH = $trial
+```
+
+Run the `LateFieldSearchTests` filter in `Sf2.Remake.Engine.Tests` with the
+[locked SDK workflow](../development-and-verification.md#locked-net-workflow).
+Compare the nine Search additions and their 20 source records, plus the single catalog
+name for item 51. The compact pair adds 3,822 bytes and reuses the identical 257
+other gameplay file identities. The two earlier producer modes reproduce their prior
+outputs and receipts. For native review use the [debug launcher](../verification/debug-port.md#development-default),
+the recorded controlled starts and both candidate JSON roles. Inspect the live field
+menu, result, feedback locale and next movement through the semantic port.
+
 ### Hassan through Harpy Pond
 
 Run from the repository root of a configured review checkout. Use the registered Godot
