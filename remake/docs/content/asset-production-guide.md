@@ -129,6 +129,28 @@ uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_hd_battle_rasters
 #     --base $base --out $out --derive --gfx-root $env:SF2_GRAPHICS_ROOT --scene main-scenes.json --pilot
 ```
 
+### Program-only opening preparation
+
+For the [Intro2 reveal candidate](../application/camera-composition-review.md#first-implementation-slice),
+resolve the existing closed HD opening from the current four-role selection and pass the directory
+containing its `opening.json`. Omit `--graphics` and `--pilot`. The mode validates the input closure,
+the original reset-to-dialogue span and program locations into that span. It copies the closed
+members and moves the existing retained-layout reload ahead of `FadeIn` in `world.json`.
+It writes the producer receipt to stdout for retention beside the role.
+
+```powershell
+. ./local/private-inputs.ps1
+$selection = Get-Content -LiteralPath 'remake/docs/content/metadata/selection.json' -Raw | ConvertFrom-Json
+$base = Join-Path $env:SF2_SHARED_INPUT_ROOT ($selection.opening + '/opening')
+$role = Join-Path $PWD 'local/candidates/intro2-staged'
+$out = Join-Path $role 'opening'
+uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_opening_hd `
+    --base $base --output $out --stage-intro2-reveal
+```
+
+See [the candidate evidence](../evidence/opening-camera-composition.md) for package comparison and
+reader verification. A formal selection cutover follows [candidate validation](#7-validate-a-candidate-and-request-selection-cutover).
+
 ### Workflow B — Audio Command Materialization and Single-Command Mount
 
 `sf2tool.remake_private_package.mount` resolves each requested command from `<library>/<family>/<command>/` (`candidate.json` plus `command-<cmd:02x>-timer-<timerB:02x>.wav`). Use one explicit fresh local library across both steps so Mount consumes the exact audio you just materialized:
