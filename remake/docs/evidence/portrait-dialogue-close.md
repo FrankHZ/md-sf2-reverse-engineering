@@ -101,9 +101,10 @@ same fixed Debug build in a separate Job and did not retain a separate hello rec
 Locked restore and Debug/Release adapter compilation succeeded with zero build
 errors or warnings.
 
-The three campaign instances exited 0 through ordinary Quit. The Jobs reported zero
-active processes after cleanup. Each campaign instance logged the existing two-instance
-ObjectDB shutdown warning. No worktree session or adapter errors were observed.
+All three campaign runs completed ordinary Quit with launcher exit 0 and zero
+active processes in their Jobs. The Job receipts identify the launcher exit code.
+Each campaign run logged the existing two-instance ObjectDB shutdown warning.
+The live observations showed no session or adapter errors.
 The paging probe passed, exited 0 and had empty stderr. Initial attempts to target the
 hidden window for the baseline Quit first matched helper windows, then needed the
 correct DPI context and owning desktop before Windows accepted the close request. Quit
