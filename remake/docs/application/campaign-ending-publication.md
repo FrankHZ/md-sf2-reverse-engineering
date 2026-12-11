@@ -75,14 +75,20 @@ the depot item, deal and once flag, all 19 flags and the Map15 refuge.
 The [Galam publication](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/dded960545cf820514ce63f821af5ed7bd7fb70c/remake/docs/application/campaign-ending-publication.md#battle31-records-across-the-pair)
 owns the previous ending-to-Galam comparison and the connected Galam-to-Geshp session.
 
-**Confirmed, canonical Yeel behavior.** Three existing
-[LateYeelReturnTests](../../tests/Sf2.Remake.Engine.Tests/LateYeelReturnTests.cs) passed
-with zero skips from a readback view linked to the selected role files. The cases
-walk through both Map66 entrances, exercise No, Cancel and Yes at the piano and continue
-through the church stair to the underground scene, and enter again with F28 held before
-walking back through the north exit. During both production readers and the three cases,
-the original producer path was absent and Windows denied shared reads of the retained
-candidate and derived catalog files. The role files supplied the observed reads.
+**Confirmed, canonical Yeel behavior.** The publication run passed three existing
+[LateYeelReturnTests](../../tests/Sf2.Remake.Engine.Tests/LateYeelReturnTests.cs) with
+zero skips. They covered both Map66 entrances, No, Cancel and Yes at the piano followed
+by the church stair to the underground scene, and a north-entrance round trip with the
+cliff event flag F944 held.
+
+Main-gate independently passed all four cases with zero skips, repeating those three
+and adding `JoinedLemonRevisitSelectsTheLateBodyAndKeepsIndependentFollowing`. That case
+enters with F28 held, verifies the late population and checks both F71 following states.
+Both runs used views linked to the canonical role files while the original producer
+path was absent and Windows denied shared reads of the retained candidate and
+derived catalog. Main-gate also independently repeated the two-pair production readback
+and retained-record checks above.
+[Independent review](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2819#issuecomment-7606165190)
 
 ## Reproducing the readback
 
@@ -180,11 +186,14 @@ try {
         'BothOverworldEntrancesCompleteFirstCliffSceneAndAllowMovement'
         'PianoOpensTheChurchAndOrdinaryStairReachesTheUndergroundScene'
         'RepeatNorthEntryUsesTheHeldCliffRecordAndReturnsThroughTheNorthExit'
+        'JoinedLemonRevisitSelectsTheLateBodyAndKeepsIndependentFollowing'
     )
     $filter = ($cases | ForEach-Object { "FullyQualifiedName~$_" }) -join '|'
     & $env:DOTNET_BIN test $tests --no-restore --no-build -c Release --artifacts-path $build --results-directory "$task/results" --filter $filter
 } finally { Pop-Location }
 ```
+
+Expect four passed cases and zero skips.
 
 Run `uv run sf2 verify plan --base origin/main --head HEAD` from a clean committed
 checkout and inspect the selected partitions under the current engine policy.
