@@ -35,12 +35,43 @@ internal static class FieldEgress
     {
         var world = current.Exploration!;
         var capability = definition.FieldPreparation!.Egress;
-        if (capability is null || !capability.Maps.Contains(world.Map) || !current.Story.Flags.Contains(399) ||
-            current.Story.Flags.Any(flag => flag is 64 or 640) || world.TravelMode != FieldTravelMode.Walking)
+        if (capability is null || !capability.Maps.Contains(world.Map) ||
+            world.TravelMode is not (FieldTravelMode.Walking or FieldTravelMode.Raft or FieldTravelMode.Caravan))
             throw new BattleRuleException("field-egress-context", "field.egress", true);
-        var anchor = current.Story.EgressMap is { } live ? Sf2OutcomeReturnPolicy.FindEgress(definition, live) : null;
-        if (anchor is null) throw new BattleRuleException("egress-map", "story.egressMap", true);
-        return (capability, anchor);
+        var flags = current.Story.Flags;
+        FieldReturnAnchor anchor;
+        if (!flags.Contains(399))
+            anchor = new(GransealChurch.Map, new(56, 3), 3);
+        else if (current.Story.EgressMap is { } live)
+            anchor = Sf2OutcomeReturnPolicy.FindEgress(definition, live) ?? new(live, new(1, 1), 1);
+        else
+            throw new BattleRuleException("egress-map", "story.egressMap", true);
+
+        // MainLoop applies SwitchMap after GetSavepointForMap, keeping the requested pose.
+        var map = anchor.Map.Value switch
+        {
+            "map-3" when flags.Contains(640) => new MapId("map-4"),
+            "map-71" when flags.Contains(530) => new MapId("map-78"),
+            "map-58" when flags.Contains(999) => new MapId("map-59"),
+            _ => anchor.Map,
+        };
+        if (!definition.Exploration!.Maps.ContainsKey(map))
+            throw new BattleRuleException("egress-map", "story.egressMap", true);
+        return (capability, anchor with { Map = map });
+    }
+
+    internal static (ActiveExploration Active, StoryState Story) PrepareReturn(
+        ScenarioDefinition definition, ExplorationState world, StoryState story, MapId destination)
+    {
+        // None of the three SwitchMap substitutions changes the selected raft-reset row.
+        if (story.Flags.Contains(399) && story.Flags.Contains(64))
+        {
+            var berth = Sf2OutcomeReturnPolicy.ResetRaft(destination);
+            if (!definition.Exploration!.Maps.ContainsKey(berth.Map))
+                throw new BattleRuleException("field-egress-raft-berth", "story.raft", true);
+            story = story.Copy(story.Cursor, raft: berth);
+        }
+        return (new ActiveExploration(world.WithTravelMode(FieldTravelMode.Walking)), story);
     }
 
     internal static SessionResult Begin(ScenarioDefinition definition, SessionSnapshot current, ActorRef caster,
@@ -50,10 +81,10 @@ internal static class FieldEgress
         var (capability, anchor) = RequireRoute(definition, current);
         var warp = new ExplorationEvent(ExplorationEventKind.Warp, null, null, null, null,
             anchor.Map, anchor.Position, anchor.Facing);
-        // Compute entry recovery and validate the selected destination before publishing payment.
-        // The program applies that recovery only after actual flash completion.
+        // Validate the recovered walking destination and its berth before publishing payment.
         var recovered = OutcomeReturnRules.Heal(rules.OutcomeReturn, definition, paid, all: false, sourceEntry: true);
-        MapTransfer.Validate(definition, current, world.WithParty(recovered), warp, rules);
+        var (landing, preview) = PrepareReturn(definition, world.WithParty(recovered), current.Story, anchor.Map);
+        MapTransfer.Validate(definition, current.WithStory(preview), landing.World, warp, rules);
         if (!definition.Exploration!.Programs.ContainsKey(capability.Program.Program))
             throw new BattleRuleException("field-egress-program", "field.egress", true);
         List<SessionObservation> observations = [];
@@ -65,3 +96,6 @@ internal static class FieldEgress
         return ProgramRunner.Run(definition, current, observations, rules);
     }
 }
+
+// The field escape alone clears the vehicle register before its queued rebuild.
+internal sealed record PrepareFieldEgressWarp : StoryInstruction;

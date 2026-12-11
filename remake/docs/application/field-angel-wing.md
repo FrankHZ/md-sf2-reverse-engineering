@@ -106,6 +106,28 @@ the observation. The opening party and carried Wing are controlled inputs.
 | Direct `FieldUseItem(ally-0, 2, 4)` with current session and revision | `Unsupported`, `UnsupportedCapability`, `field-item-effect-unsupported`, field `item`, zero observations. |
 | After refusal | Same snapshot and party, revision 1, pack `[199,0,4,127]`, MP 8 and gold 0. Still Map66 (19,24) with ordinary input and neither warp set. |
 
+## Return-context decision
+
+The field command selects a refuge before paying. On the pinned source,
+`GetSavepointForMap` returns the opening-room pose before checking F64 when
+F399 is clear. With F399 set, it uses the live recorded map and the table's
+pose, or (1,1) Up on that map for a miss. F64 then selects a destination-based
+raft berth. The main loop's `SwitchMap` runs after that lookup and preserves
+the pose. F640 changes a Map3 request to Map4. It leaves other requests
+alone. The same table changes Map71 to Map78 with F530 and Map58 to Map59 with
+F999. The source clears `PLAYER_TYPE` for the field return.
+
+Apply these rules to the bound field command. Keep the existing saved-town
+lookup for an admitted anchor. Check the effective map and require its selected
+setup and return pose to load before payment. A missing register with F399
+set is insufficient to choose a destination. Keep the register and story
+flags, with ordinary destination programs retaining their existing authority.
+The field-return program releases the vehicle after the flash and before the
+rebuild, as a distinct operation of this caller. The rebuild installs the
+destination's ordinary player and followers. With F399/F64 set, it uses the
+existing shared raft reset table. Without F399, it preserves the previous
+berth. Ordinary raft warps keep their riding rebuild.
+
 ## Remake behavior
 
 **Confirmed** for ordinary word 4 on bound overworld maps 66–78 while Walking,

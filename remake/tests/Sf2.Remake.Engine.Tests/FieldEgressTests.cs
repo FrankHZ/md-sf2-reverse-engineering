@@ -234,7 +234,7 @@ public sealed class FieldEgressTests
             [new("empty", [new EndProgram()]), new("escape", [
                 new PresentCue(PresentationCueKind.Sound, "cast"),
                 new PresentCue(PresentationCueKind.FlashWhite, "white-four-pulses", DurationTicks: 32),
-                new ResetPartyBattleStats(LivingOnly: true), new EndProgram()])]);
+                new ResetPartyBattleStats(LivingOnly: true), new PrepareFieldEgressWarp(), new EndProgram()])]);
         var definition = new ScenarioDefinition("field-egress", original.Definition.Encounters.Values, exploration: world)
         {
             FieldPreparation = new([new(0, "Herb", false, false)], spells: [new(Egress, "Egress", 8, FieldRecoveryEffect.Egress)],

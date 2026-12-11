@@ -78,8 +78,62 @@ public sealed class OverworldAngelWingTests
         Reject(field, new(Holder, 1, 0), "field-stale-item");
         Reject(field, new(Holder, 0, 4, Holder), "field-egress-target");
         Reject(field, new(Holder, 1, 260), "field-item-effect-unsupported");
-        Reject(Start(2, raftUnlocked: true), new(Holder, 1, 4), "field-egress-context");
-        Reject(Start(2, unboundRefuge: true), new(Holder, 1, 4), "egress-map");
+        Reject(Start(2, raftUnlocked: true, admitBerth: false), new(Holder, 1, 4), "field-egress-raft-berth");
+        Reject(Start(2, "map-0"), new(Holder, 1, 4), "egress-map");
+        Reject(Start(2, earthquake: true, blockedEarthquakeLanding: true), new(Holder, 1, 4), "map-entry-position");
+    }
+
+    [Theory]
+    [InlineData("map-57", false, false, "map-3", 56, 3, 3, false)]
+    [InlineData("map-57", true, false, "map-57", 1, 1, 1, true)]
+    [InlineData("map-3", true, true, "map-4", 32, 13, 1, true)]
+    [InlineData("map-57", true, true, "map-57", 1, 1, 1, true)]
+    public void ReturnResolvesFallbackAndMapSubstitutionBeforeRebuilding(
+        string live, bool recorded, bool earthquake, string destination, int x, int y, byte facing, bool resetsRaft)
+    {
+        var session = Start(2, live, raftUnlocked: true, recorded: recorded, earthquake: earthquake);
+        var oldBerth = session.Current.Story.Raft;
+        Assert.Equal(new RaftBerth(new("map-69"), new(28, 55)), oldBerth);
+        var paid = Accept(session, new FieldUseItem(Holder, 1, 4));
+        Assert.Single(paid.Observations, row => row.Kind == "field-egress-paid");
+        Assert.Equal((byte)2, Member(session).Mp);
+        Assert.Equal(oldBerth, session.Current.Story.Raft);
+        FieldEgressTests.Settle(session);
+
+        var field = session.Current.Exploration!;
+        Assert.Equal(new MapId(destination), field.Map);
+        Assert.Equal(new MapPosition(x, y), field.PlayerEntity.Position);
+        Assert.Equal(facing, field.PlayerEntity.Motion.Facing);
+        Assert.Equal(FieldTravelMode.Walking, field.TravelMode);
+        Assert.Equal(new MapId(live), session.Current.Story.EgressMap);
+        Assert.Equal(earthquake, session.Current.Story.Flags.Contains(640));
+        Assert.Equal(resetsRaft ? new RaftBerth(new("map-69"), new(42, 15)) : oldBerth, session.Current.Story.Raft);
+        AssertPaidPack(session);
+    }
+
+    [Theory]
+    [InlineData(FieldTravelMode.Raft)]
+    [InlineData(FieldTravelMode.Caravan)]
+    public void MountedUseKeepsTheOldModeThroughPaymentAndRebuildsWalking(FieldTravelMode travel)
+    {
+        var session = Start(2, raftUnlocked: true, initialTravel: travel);
+        Assert.Equal(travel, session.Current.Exploration!.TravelMode);
+        var before = session.Current;
+        var paid = Accept(session, new FieldUseItem(Holder, 1, 4));
+        Assert.Single(paid.Observations, row => row.Kind == "field-egress-paid");
+        Assert.Equal(travel, session.Current.Exploration!.TravelMode);
+        Assert.Equal(before.Story.Raft, session.Current.Story.Raft);
+        Assert.Equal((byte)2, Member(session).Mp);
+        AssertPaidPack(session);
+        FieldEgressTests.Settle(session);
+
+        Assert.Equal(Church, session.Current.Exploration!.Map);
+        Assert.Equal(FieldTravelMode.Walking, session.Current.Exploration.TravelMode);
+        Assert.Equal(new RaftBerth(new("map-69"), new(42, 15)), session.Current.Story.Raft);
+        Accept(session, new Move(ExplorationDirection.West));
+        FieldEgressTests.Settle(session);
+        Assert.Equal(new MapPosition(31, 13), session.Current.Exploration.PlayerEntity.Position);
+        AssertPaidPack(session);
     }
 
     [Fact]
@@ -112,16 +166,32 @@ public sealed class OverworldAngelWingTests
         Assert.Same(member.SourceLoadout, member.Progress!.SourceLoadout);
     }
 
-    private static GameSession Start(byte mp, ushort word = 4, bool indoors = false,
-        bool raftUnlocked = false, bool unboundRefuge = false)
+    private static GameSession Start(byte mp, string live = "map-3", ushort word = 4, bool indoors = false,
+        bool raftUnlocked = false, bool admitBerth = true, bool recorded = true, bool earthquake = false,
+        bool blockedEarthquakeLanding = false, FieldTravelMode initialTravel = FieldTravelMode.Walking)
     {
         var (basis, start) = OpeningFixture.Create();
         var world = basis.Exploration!;
         var visuals = world.Visuals!;
         var audio = visuals.Audio.ToDictionary();
         audio.Add("cast", new(77, 0, 44100, 1, [], "", null, null));
-        var (bound, egress) = PrivateFieldEgress.Bind(new(world.Maps.Values, world.Programs.Values,
-            provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: visuals with { Audio = audio }));
+        var palette = world.Maps[Church].BasePalette;
+        var area = world.Maps[Church].Traversal;
+        var words = new ushort[WorkingMapLayout.WordCount];
+        if (blockedEarthquakeLanding) words[13 * 64 + 32] = 0xC000;
+        var maps = world.Maps.Values.Append(new(new("map-4"), new(words), area, [], [], basePalette: palette, viewAreas: world.Maps[Church].ViewAreas));
+        if (admitBerth)
+            maps = maps.Append(new(new("map-69"), world.Maps[Church].Layout, area, [], [], basePalette: palette));
+        var mapVisuals = visuals.Maps.ToDictionary();
+        mapVisuals.Add(new("map-4"), visuals.Maps[Church] with { Map = new("map-4") });
+        const string controlledTravel = "controlled-travel";
+        List<StoryInstruction> instructions = [];
+        if (raftUnlocked && admitBerth) instructions.Add(new ParkRaft(new(new("map-69"), new(28, 55))));
+        instructions.Add(new SetFieldTravelMode(initialTravel));
+        instructions.Add(new EndProgram());
+        var programs = world.Programs.Values.Append(new StoryProgram(controlledTravel, instructions));
+        var (bound, egress) = PrivateFieldEgress.Bind(new(maps, programs,
+            provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: visuals with { Audio = audio, Maps = mapVisuals }));
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration: bound)
         {
             SaveRecipeRevision = basis.SaveRecipeRevision,
@@ -132,9 +202,13 @@ public sealed class OverworldAngelWingTests
         var pack = new BattleSourceLoadout([4, word, 0, 0], [63, 63, 63, 63]);
         var party = start.Party.WithResources(start.Party.Actors.Select(actor => actor.Actor == Holder
             ? actor with { Mp = mp, SourceLoadout = pack, Progress = actor.Progress! with { SourceLoadout = pack } } : actor), start.Party.Gold);
-        var flags = raftUnlocked ? start.Flags.Concat([399, 64]) : start.Flags.Append(399);
-        var input = OpeningFixture.At(start, indoors ? Church : Field, new(16, 16), 3,
-            flags, party, unboundRefuge ? new("map-57") : Church);
+        var flags = start.Flags.ToList();
+        if (recorded) flags.Add(399);
+        if (raftUnlocked) flags.Add(64);
+        if (earthquake) flags.Add(640);
+        var input = new ExplorationStartInput(indoors ? Church : Field, start.Player, new(16, 16), 3,
+            start.Speed, flags, party, new(controlledTravel, 0), display: start.Display, textSettings: start.TextSettings,
+            stepCounter: start.StepCounter, egressMap: new(live));
         var started = Assert.IsType<SessionStarted>(GameSession.Start(definition, input));
         Assert.Null(started.Result.Failure);
         FieldEgressTests.Settle(started.Session);
