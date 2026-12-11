@@ -139,6 +139,14 @@ The bound profile's responsibility order is:
 | Low-priority entity repair | After drawing that actor, repaint high-priority B then A pixels only under its transformed opaque ink. Do not repaint its transparent rectangle: that would erase earlier high-priority actors. |
 | Pose and image | Direction/animation half, `FlagsB & 3` orientation, render size, gesture/head shift, mirror and effect change the ink or destination. Ordering cannot correct the wrong sprite or anchor. |
 
+At delivery completion, `mosaic-out` and `slide-out` suppress actor image
+submission for the current map, physical slot and sprite request. `wipe-out`
+retains its cropped projection at the same boundary. Battle-entry skip delivers
+the same terminal projection without advancing the effect timeline. A new sprite
+request refreshes the slot. `mosaic-in` can also restore the image for the current
+request. The [Battle30 draw evidence](../evidence/battle30-mosaic-disappearance.md)
+covers the disappearance and subsequent population reload.
+
 Field pickup glints sit immediately after the main plane's low tiles. The active view selects B
 for layer zero and A for nonzero. The 5×5 source-pixel star begins at source pixel (10,4)
 within its 24px world cell in both Original and HD. Require the whole mark to fit the legal screen

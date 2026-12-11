@@ -34,6 +34,14 @@ only at the next unimplemented southern route and Frayja's active interaction. T
 Map2/36 review is limited to saved-anchor arrival, population, existing services, local travel,
 first ordinary operation and persistence; it is not a future-chapter survey.
 
+## Mitula's disappearance
+
+At the end of Mitula's directions, `MOSAIC_OUT` leaves her current sprite image
+blank through the companions' dialogue. The actor remains in the scene at the
+same position until the normal field population reloads. The reload can use the
+same physical slot for a new sprite. The [Battle30 draw evidence](../evidence/battle30-mosaic-disappearance.md)
+records the animation, dialogue and return to exploration.
+
 ## Shrine implementation and verification boundary (#2566)
 
 The bounded [`remake_battle30_content.py`](../../../src/sf2tool/remake_battle30_content.py)
