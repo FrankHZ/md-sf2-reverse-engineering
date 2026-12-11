@@ -170,6 +170,15 @@ entity, deleting foreground or adding a bed-specific engine exception would bypa
 contract. A source-specific pose/placement correction belongs to admitted content or its source
 projection owner, after evidence. This audit does not select a replacement pose.
 
+For packed vertical rear planes, explicit field framing applies B's horizontal parallax
+ratio to the modern framing offset. The field and board keep their nominal rear
+projection while it covers the legal horizontal clip. If the clip fits within the
+available rear columns, constrain the origin to the nearest position that covers the
+clip using those columns. The field uses its main-plane clip and the board uses its
+visible encounter bounds and submitted strip width. Keep horizontal source rejection
+and vertical wrapping in the sampler. This rule applies equally to terrain draws and
+field pickup occlusion.
+
 ## Battle board and close-up composition
 
 **Confirmed, static:** the board deliberately has a simpler admitted composition than field scenes.

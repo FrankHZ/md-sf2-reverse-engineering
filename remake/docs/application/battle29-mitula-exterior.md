@@ -61,6 +61,13 @@ B x at 1/16 tracking, autonomous B y, and `Scrolling=false` while the rear axis 
 draw/source/frame projection across both animation phases and rear wrap is recorded below. The
 [formal selected pair](#formal-selected-pair) now admits this exterior route.
 
+The current packed-rear projection keeps the stored B columns under the legal
+horizontal clip in field and battle. The Battle29 Search-selection replay checked
+the before scene, board, post-victory door scene and ordinary follow at 1920×1080
+and 3456×1944. It confirmed rear wrapping, animated tiles and the first ordinary
+move after the door. The exact black area from the historical battle report remains
+**Unknown**. [Battle29 left-edge evidence](../evidence/battle29-left-edge.md)
+
 ## Formal selected pair
 
 The [selection](../content/metadata/selection.json) pairs `media/gameplay/battle29-v1` with

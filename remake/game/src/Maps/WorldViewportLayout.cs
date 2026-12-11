@@ -120,6 +120,15 @@ internal sealed class WorldViewportLayout
             ? new Rect2I(area!.BackgroundX, 0, WorkingMapLayout.ColumnCount - area.BackgroundX, WorkingMapLayout.RowCount)
             : null;
 
+    // Keep the legal horizontal clip within the rear storage when it fits.
+    // The plane still uses the nominal parallax origin through the interior.
+    internal static float FitPackedRearX(float origin, Rect2 screen, int firstColumn, int columnCount)
+    {
+        float first = firstColumn * SourceCell - screen.Position.X / PixelScale;
+        float last = (firstColumn + columnCount) * SourceCell - screen.End.X / PixelScale;
+        return screen.HasArea() && first <= last ? Mathf.Clamp(origin, first, last) : origin;
+    }
+
     internal static (int X, int Y) SampleCell(int x, int y, MapOverlayOffset offset, Rect2I? repeatEdges,
         Rect2I? verticalRear = null)
     {

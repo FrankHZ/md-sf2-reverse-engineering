@@ -534,8 +534,9 @@ internal sealed partial class BattleMapViewport : Control
     {
         _board.Scale = Vector2.One;
         _board.Position = (offset - WorldViewport.Origin) * WorldViewportLayout.PixelScale;
+        Rect2 screen = WorldViewport.Screen;
         foreach (var layer in _terrain)
-            layer.SetCamera(WorldViewport.Origin - offset);
+            layer.SetCamera(WorldViewport.Origin - offset, screen);
         var subject = _inspectionFocus ?? _focus.LastOrDefault();
         SubjectChanged?.Invoke(_cursorRole == CursorRole.Movement ? _cursor.GetGlobalRect() :
             subject is null ? default : CellRect(subject));
