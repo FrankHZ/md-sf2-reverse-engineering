@@ -4,7 +4,7 @@
 field Item → Use and return. This is a Standard slice because item custody, field
 transfer, presentation and field saves share the result. Stage A established the
 original caller and the managed refusal on selected gameplay. Stage B connects the
-bounded walking return and records acceptance in the [verification evidence](../evidence/field-angel-wing.md).
+initial walking return. Stage C covers vehicle and refuge contexts in the [verification evidence](../evidence/field-angel-wing.md).
 
 ## USA retail caller and payment
 
@@ -106,41 +106,64 @@ the observation. The opening party and carried Wing are controlled inputs.
 | Direct `FieldUseItem(ally-0, 2, 4)` with current session and revision | `Unsupported`, `UnsupportedCapability`, `field-item-effect-unsupported`, field `item`, zero observations. |
 | After refusal | Same snapshot and party, revision 1, pack `[199,0,4,127]`, MP 8 and gold 0. Still Map66 (19,24) with ordinary input and neither warp set. |
 
+## Return-context decision
+
+The field command selects a refuge before paying. On the pinned source,
+`GetSavepointForMap` returns the opening-room pose before checking F64 when
+F399 is clear. With F399 set, it uses the live recorded map and the table's
+pose, or (1,1) Up on that map for a miss. F64 then selects a destination-based
+raft berth. The main loop at `$75C4` calls `SwitchMap` after the lookup and keeps the pose. F640 changes a Map3
+request to Map4 (`mapinit_0.asm` and `flagswitchedmaps.asm`). It leaves other requests
+alone. The same table changes Map71 to Map78 with F530 and Map58 to Map59 with
+F999. The source clears `PLAYER_TYPE` for the field return.
+
+Apply these rules to the bound field command. Keep the existing saved-town
+lookup for an admitted anchor. Check the effective map and require its selected
+setup and return pose to load before payment. A missing register with F399
+set is insufficient to choose a destination. Keep the register and story
+flags, with ordinary destination programs retaining their existing authority.
+The field-return program releases the vehicle after the flash and before the
+rebuild, as a distinct operation of this caller. The rebuild installs the
+destination's ordinary player and followers. With F399/F64 set, it uses the
+existing shared raft reset table. Without F399, it preserves the previous
+berth. Ordinary raft warps keep their riding rebuild.
+
 ## Remake behavior
 
-**Confirmed** for ordinary word 4 on bound overworld maps 66–78 while Walking,
-with F399 set, F64/F640 clear and a valid recorded return anchor. In Item → Use,
-choose the carrier and Wing slot. Confirm the use without choosing a target.
-Cancel keeps the pack and MP. Confirm removes the selected Wing and compacts
-the pack. The holder's MP stays at its prior value during payment, including at
-zero MP, and the action requires no learned spell. This is an intentional remake
-rule. The source's stack-dependent original MP cost remains **Unknown**.
+**Confirmed** for ordinary word 4 on bound overworld maps 66–78. While Walking,
+on the raft or driving the Caravan, use Item → Use, choose the carrier and
+slot, then confirm. Cancel keeps the pack and MP. Confirm removes exactly one
+Wing and compacts the pack. Holder MP stays at its prior value during payment,
+including at zero MP. The source's stack-dependent original MP cost remains
+**Unknown**.
 
-The existing field EGRESS route validates the context and destination before the
-session publishes payment. A refused route, destination, target, slot, word or
-revision preserves custody. After one payment, the shared command-77 sound,
-white flash and ordinary map transfer lead to the recorded church. Entry
-recovery then applies the existing living/immortal policy before ordinary field
-input resumes. The current field snapshot keeps the paid pack and recorded anchor.
+The shared field EGRESS route validates the effective destination and its
+selected setup before publishing payment. A refused destination, target, slot,
+word or revision preserves custody. After one payment, command 77 and the
+white flash run. The return releases the vehicle, rebuilds the destination
+player and followers, and resumes walking through ordinary entry. When F399
+and F64 are set the landing uses the town's raft reset row. The existing
+field record keeps the paid pack, live return register, and updated berth.
+
+The verified selected package admits Bowie's room before F399 and a table
+miss at Map20 (1,1) Up. It rejects the tested Map57 table miss and the tested
+F640 substitution of the Map3 church to Map4 (32,13), since those poses cannot
+be admitted. An F640-held return to Ketto still uses Ketto's recorded anchor.
+[Selected-package results](../evidence/field-angel-wing.md#vehicle-and-refuge-contexts)
 
 [`PrivateFieldPreparation`](../../src/Sf2.Remake.Content/Scenarios/PrivateFieldPreparation.cs)
-binds the item to the already admitted Egress maps.
+binds the item to the admitted Egress maps.
 [`FieldRecovery.Prepare`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldRecovery.cs)
-validates the selected full word and uses the existing inventory removal. The
+validates the selected word and uses the existing inventory removal. The
 prepared party goes through
 [`FieldCommands`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldCommands.cs)
 and [`FieldEgress.Begin`](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldEgress.cs).
-The [adapter](../../game/src/Exploration/FieldActionView.cs) sends the targetless
-command through the existing localized Use confirmation.
-
-The existing indoor maps (1, 3, 15, 19, 20, 21, 35, 57) retain their Wing no-effect
-behavior. Field EGRESS still pays the spell's clamped MP debit. Battle Wing has
-its own item receipt and retreat continuation.
+Field EGRESS uses the same return context with its clamped spell MP debit.
+Indoor Wing retains NoEffect across its existing maps (1, 3, 15, 19, 20, 21, 35,
+57). Battle Wing continues through its separate combat payment and return.
 [Field spell](../../tests/Sf2.Remake.Engine.Tests/FieldEgressTests.cs) ·
 [Battle Wing](../../tests/Sf2.Remake.Engine.Tests/AngelWingTests.cs)
 
-The currently supported route excludes F64/F640, unrecorded or unbound
-destinations, unsupported travel modes and flagged Wing words. The two documented
-[Ketto](ketto-town.md) parties carry F64. Their field Wing return remains outside
-this capability. Original fallback destinations, raft reset and mounted
-disembarkation remain open in #2542.
+Flagged Wing item words, original natural execution and exact original
+audiovisual timing remain outside this evidence. The documented [Ketto town
+visit](ketto-town.md) still has its own observation boundary.

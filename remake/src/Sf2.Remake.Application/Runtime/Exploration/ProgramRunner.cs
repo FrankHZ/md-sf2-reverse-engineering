@@ -238,6 +238,9 @@ internal static class ProgramRunner
                             all: !reset.LivingOnly, sourceEntry: reset.SourceEntry);
                         active = new ActiveExploration(current.Exploration.WithParty(recovered));
                         break;
+                    case PrepareFieldEgressWarp when current.Story.ScriptWarp is { } fieldEgress:
+                        (active, story) = FieldEgress.PrepareReturn(definition, current.Exploration!, story, fieldEgress.Map);
+                        break;
                     case ReturnBattleMap:
                         // alt_MainLoopEntry returns through SwitchMap without CheckBattle.
                         var eventWarp = current.Story.ScriptWarp;

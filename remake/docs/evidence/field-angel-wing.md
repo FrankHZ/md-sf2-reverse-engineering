@@ -86,3 +86,68 @@ product or bypassed a map program. The first native launch used the console
 front end. Its `hello` PID identified the native child, so the receipt was
 rejected before Use and the instance exited through Quit. The completing
 samples own the native process directly.
+
+## Vehicle and refuge contexts
+
+**Confirmed** on the selected Late Search package with the production
+`OpeningNewGameReader`, `GameSession`, and the existing field snapshot codec.
+Use the four registered roles and the Stage B seeds 123 and 456. Bowie has
+8 MP and pack `[199,0,4,0]`. The base flags are
+`0,1,7,22,32,33,39,64,65,66,67,80,399,520`. Ketto samples add
+`523,524,525`. Supply the recorded town and berth as controlled input.
+For the berthed starts, build the Walking visit with
+`ExplorationDispatcher.Initialize`, declare the saved berth with
+`RaftRuntime.Declare`, and capture/restore through the settled field snapshot.
+The preserved record is a disposable fixture. Boarding is an ordinary Move
+after restore. [Known boarding tiles](../application/caravan-travel.md)
+
+| Controlled start and action | Payment and settled result |
+| --- | --- |
+| Map72 (31,27) Down, Walking, berth Map69 (28,55), Ketto recorded. Use Wing. | MP 8 remained at payment and the pack became `[199,0,0,127]`. Returned to Map25 (12,11) Up and reset the raft to Map69 (42,15). South reached (12,12). |
+| Map69 (27,55) Right, same Ketto record and berth. East boards the raft at (28,55). Use Wing. | Paid once in Raft mode. MP 8 and the old berth held through sound. Rebuilt Walking with sprite 0 and current slots 0–3 at Map25 (12,11) Up. The raft reset to Map69 (42,15). South reached (12,12). |
+| Map69 (9,32) Up, berth Map69 (42,15), Hassan recorded. North boards the Caravan. Cast EGRESS. | Spell debit was 8 → 0 before entry recovery restored 8. Pack unchanged. Rebuilt Walking with sprite 0 and slots 0–3 at Map9 (8,9) Up. The raft reset to Map69 (28,55). South reached (8,10). |
+
+Each trial emitted one `field-egress-paid` observation and rejected the old
+revision with custody intact. The v6 field snapshot after stepping and its
+ordinary restore kept the walking population, the paid or unchanged pack,
+the recorded town and the new berth.
+
+Additional checks use a Map66 (19,24) Down controlled field start.
+
+| Context | Selected-package result |
+| --- | --- |
+| No F399, flags `0,32,80`, Map25 recorded | Returned to Map3 (56,3) Down. |
+| F399 set, Map20 in the live register, no table row | Returned to Map20 (1,1) Up with the paid pack. With the same pose, Map1 and Map19 refused before payment. |
+| F399 set, Map57 in the live register, no table row | Refused with `map-entry-position`, unchanged snapshot and zero observations. |
+| F399/F640 set, Map3 live register, flags `0,32,74,80,399,507,622,624,640` | The requested pose (32,13) Up on effective Map4 was rejected with `map-entry-position` before payment. The engine test with an admitted Map4 pose covers the successful substitution. |
+| F399/F640 set, Ketto live register | Settled at Map25 (12,11) Up with the default raft reset. |
+
+Focused engine tests for OverworldAngelWing, FieldEgress, AngelWing, RaftTravel
+and Caravan passed 59 cases with no skips. The local Release adapter and
+private-admission builds passed. Earlier focused attempts caught a synthetic
+Map4 fixture without view areas and then without a field-music binding. The
+fixture uses the existing public test resources. The first managed Ketto run
+returned correctly and the assumed West step stayed in place. The completing
+trial took the ordinary South exit from the same pose.
+
+### Native raft return
+
+Build the adapter from the clean code commit
+`5982e39db32062b345ea7883673e10c704ce1bc0` and use the
+[direct-save launcher](../verification/debug-port.md#development-default) with the
+disposable Map69 shore record above. The 1600×1000 unshown Windows desktop used
+Godot 4.7.2 Mono, the Dummy audio driver and the pre-existing English Use page.
+The held native Job root and `hello` matched PID 30172. The adapter MVID was
+`7be39efe-4217-4869-a95f-7a3741419f39`. The deployed application and content
+DLLs also matched their portable PDB CodeView IDs and the document checksums
+for FieldEgress, ProgramRunner and PrivateFieldEgress.
+
+Send `field right` from (27,55) and wait for Raft mode, sprite 61, at (28,55).
+Use the existing Item menu sequence above for Bowie's third slot, then
+confirm. The native flash sample still had Raft mode and berth (28,55),
+with MP 8 and the paid pack `[199,0,0,127]`. Ordinary input resumed in Ketto
+at (12,11) Up with sprite 0, rebuilt followers in slots 1–3, and the reset
+Map69 (42,15) berth. `field down` settled at (12,12) with no field failure.
+Ordinary Quit exited 0 and released the 4 GiB Job and listener. The instance
+reported the existing two ObjectDB instances at exit. This is one controlled
+native mounted boundary. Physical audio listening remains **Unknown**.
