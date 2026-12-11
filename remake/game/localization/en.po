@@ -4011,6 +4011,48 @@ msgstr "Follow the road toward Moun with Frayja."
 msgid "guidance.moun-approach"
 msgstr "Road to Moun"
 
+msgid "guidance.find-beyond-head"
+msgstr "Find the passage beyond Devil’s Head."
+
+msgid "guidance.north-labyrinth-door"
+msgstr "Look for the door on the north side of the labyrinth."
+
+msgid "guidance.explore-beyond-head"
+msgstr "Explore the area beyond Devil’s Head."
+
+msgid "guidance.return-to-odd-eye"
+msgstr "Return to face Odd Eye."
+
+msgid "guidance.climb-final-tower"
+msgstr "Climb the Ancient Tower."
+
+msgid "guidance.return-to-reaper"
+msgstr "Return to face Reaper."
+
+msgid "guidance.continue-final-tower"
+msgstr "Continue deeper into the Ancient Tower."
+
+msgid "guidance.return-to-final-galam"
+msgstr "Return to face King Galam."
+
+msgid "guidance.return-to-zeon"
+msgstr "Return to face Zeon."
+
+msgid "guidance.visit-epilogue-granseal"
+msgstr "See how Granseal is faring."
+
+msgid "guidance.visit-granseal-king"
+msgstr "Visit the king in Granseal Castle."
+
+msgid "guidance.visit-royal-chamber"
+msgstr "Visit Elis in the royal chamber."
+
+msgid "guidance.royal-chamber"
+msgstr "Royal chamber"
+
+msgid "guidance.minister-bedside-hint"
+msgstr "The Minister suggested a kiss."
+
 msgid "guidance.pacalon-leave-south"
 msgstr "Next: Leave Pacalon through the southern exit."
 

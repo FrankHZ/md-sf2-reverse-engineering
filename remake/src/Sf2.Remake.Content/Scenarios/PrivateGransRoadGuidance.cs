@@ -80,17 +80,23 @@ internal static class PrivateGransRoadGuidance
 
         var galam = GalamPassage(world);
         void SouthRoad(int[] needs, int[] excludes, string goal, string destination,
-            int[]? cutoff = null, (byte, bool)? item = null, bool includeDrawbridgeRoad = true)
+            int[]? cutoff = null, (byte, bool)? item = null, bool includeDrawbridgeRoad = true, bool approachBoundary = true)
         {
             Road(needs, excludes, goal, destination, cutoff: cutoff, item: item);
             var north = new OriginalMapTraversalArea(27, 0, 37, 5);
             void Boundary(int[] required, int[] forbidden) =>
                 Add(66, required, forbidden, "explore-galam-approach", "galam-road", north, cutoff, item);
-            if (galam.Count == 0) Boundary(needs, excludes);
+            if (galam.Count == 0)
+            {
+                if (approachBoundary) Boundary(needs, excludes);
+            }
             else
             {
-                Boundary(needs, [530, .. excludes]);
-                Boundary([530, .. needs], [611, .. excludes]);
+                if (approachBoundary)
+                {
+                    Boundary(needs, [530, .. excludes]);
+                    Boundary([530, .. needs], [611, .. excludes]);
+                }
                 Add(66, [530, 611, .. needs], excludes, goal, destination, north, cutoff, item);
                 var required = Array.AsReadOnly<int>([700, 999, 530, 611, .. needs]);
                 var forbidden = Array.AsReadOnly<int>([.. cutoff ?? LaterHistory, .. excludes]);
@@ -114,7 +120,12 @@ internal static class PrivateGransRoadGuidance
         if (After(shrine, "ms-empty") && PrivateForceSwordGuidance.Bind(world, rules,
             (needs, excludes, goal, dest, item) =>
                 SouthRoad(needs, excludes, goal, dest, PrivateForceSwordGuidance.LaterHistory, item,
-                    includeDrawbridgeRoad: false))) return true;
+                    includeDrawbridgeRoad: false),
+            (needs, excludes, goal, dest) =>
+            {
+                if (galam.Count != 0)
+                    SouthRoad(needs, excludes, goal, dest, [], includeDrawbridgeRoad: false, approachBoundary: false);
+            })) return true;
 
         // Kazin names the Ancient Shrine at Hawel's house. Geshp's farewell does not.
         SouthRoad([538, 4, 612], [], "ancient-shrine-goal", "ancient-shrine");

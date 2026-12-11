@@ -4,11 +4,10 @@ The [remaining campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/i
 has accepted chapter content through the Witch farewell and Battle00 terminal. The
 [current publication](campaign-ending-publication.md) pairs the late Yeel gameplay and Chinese catalog
 after the accepted Galam routes.
-[Modern guidance](../godot/objective-guidance.md#the-ancient-shrine-and-devils-head) reaches
-the Force Sword, the opening of Devil’s Head and the ordinary Map28 landing on that pair.
-The [verified maze routes](battle39-ancient-shrine.md#crossing-from-the-south-landing) support a
-[planned guidance extension](../godot/objective-guidance.md#inside-devils-head-and-the-battle40-return-planned).
-Objectives inside the labyrinth, in the tower, through the ending and in Battle00 remain open. The
+[Modern guidance](../godot/objective-guidance.md) now follows disclosed tasks through the
+[final tower](../godot/objective-guidance.md#devils-head-through-the-final-tower) and
+[Granseal bedside choice](../godot/objective-guidance.md#granseal-the-royal-council-and-the-bedside-choice).
+The panel is hidden during the continuous ending and Battle00. The
 [Galam directions](../godot/objective-guidance.md#through-galam-to-the-drawbridge) cover the
 north gate, town, connected castle exits, drawbridge and return to either recorded church.
 The evidence follows individual chapters. From the south Map53 exit the party can reach

@@ -5,12 +5,13 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class PrivateForceSwordGuidance
 {
-    internal static readonly int[] LaterHistory = [490, 540, 903, 441, 904, 491, 541, 492, 542, 493, 543,
-        981, 982, 983, 984, 400, 450, 500];
+    internal static readonly int[] LaterHistory =
+        [490, 540, 903, 441, 904, 491, 541, .. PrivateFinalTowerGuidance.GateHistory];
     private const byte Sword = 67;
 
     internal static bool Bind(ExplorationDefinition world, List<FieldGuidanceRule> rules,
-        Action<int[], int[], string, string, (byte, bool)?> returnRoad)
+        Action<int[], int[], string, string, (byte, bool)?> returnRoad,
+        Action<int[], int[], string, string> towerReturnRoad)
     {
         var road = world.Maps[new("map-66")];
         if (!world.Maps.TryGetValue(new("map-41"), out var head) || head.Setup?.DefaultSetup.Value != "ms-map41" ||
@@ -121,6 +122,22 @@ internal static class PrivateForceSwordGuidance
         Investigate([4, 612], [], "explore-ancient-shrine", "ancient-shrine");
         Investigate([], [612], investigate, ruins);
         Investigate([612], [4], investigate, ruins);
+        if (maze)
+        {
+            void TowerReturn(int[] needs, int[] excludes, string goal, string destination)
+            {
+                towerReturnRoad([508, 930, .. needs], excludes, goal, destination);
+                foreach (var area in connectedRoad)
+                    PrivateFieldGuidance.AddRules(rules, road, [700, 999, 508, 930, .. needs], excludes, goal,
+                        destination, null, area, null);
+                PrivateFieldGuidance.AddRules(rules, head, [930, .. needs], excludes, goal, destination,
+                    null, statue, null);
+                PrivateFieldGuidance.AddRules(rules, head, [508, 930, .. needs], excludes, goal, destination,
+                    null, shrineApproach, null);
+            }
+
+            PrivateFinalTowerGuidance.Bind(world, rules, TowerReturn);
+        }
         return true;
     }
 }

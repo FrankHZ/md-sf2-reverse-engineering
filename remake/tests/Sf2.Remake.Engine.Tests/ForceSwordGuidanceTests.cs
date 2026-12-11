@@ -161,7 +161,7 @@ public sealed class ForceSwordGuidanceTests
             (s.Current.Exploration!.Map, s.Current.Exploration.PlayerEntity.Position));
         Assert.Equal(joined, s.Current.Story.PartyLists!.Joined);
         Assert.Contains(s.QueryFieldActions(Peter).Items, i => i.Word == 67);
-        Assert.Null(s.QueryFieldGuidance());
+        Expect(s, "find-beyond-head", "north-labyrinth-door", "devils-head");
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
@@ -210,7 +210,8 @@ public sealed class ForceSwordGuidanceTests
         Expect(opened, "enter-head-passage", null, "devils-head");
         Assert.DoesNotContain(28, opened.Current.Story.PartyLists!.Joined);
         Assert.DoesNotContain(71, opened.Current.Story.Flags);
-        foreach (int later in new[] {490, 540, 903, 541, 983, 500})
+        Expect(Head(930, 540), "climb-final-tower", null, "ancient-tower");
+        foreach (int later in new[] { 490, 903, 541, 983, 500 })
             Assert.Null(Head(930, later).QueryFieldGuidance());
     }
 
