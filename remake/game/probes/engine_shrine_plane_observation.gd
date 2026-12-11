@@ -7,6 +7,8 @@ var peer := StreamPeerTCP.new()
 var reply_bytes := PackedByteArray()
 var samples: Array = []
 var failure := ""
+var identity: Dictionary
+var quit_confirmed := false
 var output := OS.get_environment("SF2_SHRINE_OBSERVATION_OUTPUT")
 var mode := OS.get_environment("SF2_SHRINE_OBSERVATION_MODE")
 var port := int(OS.get_environment("SF2_DEBUG_PORT"))
@@ -76,7 +78,8 @@ func sample(label: String, region: Rect2i) -> Dictionary:
             region.size.x, region.size.y)
         var camera = current.cameraProjection
         var draw = result.draw
-        if draw == null or draw.request != at or camera == null or camera.width != root.size.x or camera.height != root.size.y:
+        if draw == null or draw.request != at or camera == null or camera.token != current.token or \
+                camera.width != root.size.x or camera.height != root.size.y:
             continue
         if not require(not draw.overflow and current.failure == null, label + " draw error"): return {}
         var picks: Array = []
@@ -85,9 +88,12 @@ func sample(label: String, region: Rect2i) -> Dictionary:
                 use.erase(key)
             picks.append(use)
         camera.erase("occlusionDraws")
-        var observed := {"label":label, "size":[root.size.x,root.size.y], "map":current.map,
+        var client := DisplayServer.window_get_size(root.get_window_id())
+        var observed := {"label":label, "size":[root.size.x,root.size.y],
+            "client":[client.x,client.y], "viewport":[camera.width,camera.height],
+            "dpi":DisplayServer.screen_get_dpi(root.current_screen), "map":current.map,
             "position":position_of(current), "flags":current.flags, "wait":current.wait,
-            "cursor":current.cursor, "camera":camera, "uses":picks}
+            "cursor":current.cursor, "token":current.token, "textId":current.textId, "camera":camera, "uses":picks}
         samples.append(observed)
         field.call("StopLayoutObservation")
         return observed
@@ -148,15 +154,17 @@ func route_to_corridor() -> bool:
             ["right",Vector2i(23,29)],["right",Vector2i(24,29)],["right",Vector2i(25,29)],
             ["right",Vector2i(9,5),"map-33"]], "map-33", Vector2i(9,5)): return false
     var mansion := await sample("mansion-return", Rect2i(5,4,10,8))
-    return require(not mansion.is_empty() and mansion.camera.background.draws > 0 and
-        mansion.camera.actors.any(func(a): return a.entity == "entity-0" and a.visible),
-        "Ordinary return remounts visible mansion control")
+    if not require(not mansion.is_empty() and mansion.camera.background.draws > 0 and
+            mansion.camera.actors.any(func(a): return a.entity == "entity-0" and a.visible),
+            "Ordinary return remounts visible mansion control"): return false
+    if not await send("field right") or not await wait_for_input("map-33", Vector2i(10,5)): return false
+    return not (await sample("mansion-next-step", Rect2i(5,4,10,8))).is_empty()
 
 func observe_route() -> bool:
     if not await room_sample(Vector2i(1920,1080)): return false
     if not await room_sample(Vector2i(3586,2115)): return false
     if mode == "baseline": return true
-    if mode == "consultation": return await observe_consultation()
+    if mode == "consultation" or mode.begins_with("upper-edge"): return await observe_consultation()
     return await route_to_corridor()
 
 func observe_consultation() -> bool:
@@ -170,6 +178,7 @@ func observe_consultation() -> bool:
     if not await send("field up"): return false
     var framed := false
     var returned := false
+    var upper_edge := mode.begins_with("upper-edge")
     var current: Dictionary
     var deadline := Time.get_ticks_msec() + 180000
     while Time.get_ticks_msec() < deadline:
@@ -179,7 +188,13 @@ func observe_consultation() -> bool:
         if 784 in current.flags and 802 in current.flags and current.canWaitAtInput:
             returned = true
             break
-        if not framed and current.logicalView != null and current.logicalView.TargetSlot == null and current.canWaitForText:
+        if not framed and upper_edge and current.textId == 3207 and current.cursor != null and \
+                current.cursor.Program == "cs-5b6c0" and current.cursor.Instruction == 5 and \
+                current.logicalView != null and current.logicalView.TargetSlot == null and current.token != null:
+            if not await observe_upper_edge(current): return false
+            framed = true
+            continue
+        if not framed and not upper_edge and current.logicalView != null and current.logicalView.TargetSlot == null and current.canWaitForText:
             var scene := await sample("consultation-explicit-camera", Rect2i(13,26,17,11))
             if scene.is_empty(): return false
             var camera: Dictionary = scene.camera
@@ -192,6 +207,8 @@ func observe_consultation() -> bool:
                 return false
             framed = true
         # Reveal or advance the displayed page as well as acknowledging engine text input.
+        if upper_edge and not framed and current.textId == 3207:
+            continue
         if current.canWaitForText or current.wait in ["FieldTextWait", "W1TextWait"]:
             if not await send("story confirm"): return false
             await create_timer(0.05).timeout
@@ -199,6 +216,29 @@ func observe_consultation() -> bool:
         return false
     var after := await sample("consultation-return", Rect2i(5,8,5,5))
     return require(not after.is_empty() and 784 in after.flags and 802 in after.flags, "Caller result persists")
+
+func observe_upper_edge(initial: Dictionary) -> bool:
+    for size in [Vector2i(1920,1080), Vector2i(3586,2115)]:
+        root.size = size
+        for frame in range(10): await process_frame
+        var row := await sample("consultation-upper-" + str(size.x), Rect2i(0,23,24,9))
+        if row.is_empty(): return false
+        if not require(row.map == "map-34" and row.position == Vector2i(7,13) and
+                row.token == initial.token and row.cursor == initial.cursor and row.textId == 3207 and
+                row.camera.targetSlot == null and row.flags == initial.flags and
+                784 not in row.flags and 802 not in row.flags, "Resize retains first consultation wait"):
+            return false
+        if not require(uses_block(row, "background", 1, 30, 132), "Legal consultation rear remains visible"):
+            return false
+        var early_rear: bool = row.uses.any(func(u): return u.layer == "background" and u.sourceY < 26)
+        if mode == "upper-edge-baseline" and size.x > 3000:
+            if not require(early_rear and uses_block(row, "background", 0, 24, 49),
+                    "Wide baseline draws main-area storage on B"): return false
+        elif not require(not early_rear, "B does not submit rows before its packed storage"): return false
+        if not require(not row.uses.any(func(u): return (u.layer == "background" and
+                u.sourceX >= 19 and u.sourceY >= 25)), "Consultation excludes the separate corridor"):
+            return false
+    return true
 
 func run() -> void:
     host = (load("res://Main.tscn") as PackedScene).instantiate()
@@ -210,7 +250,10 @@ func run() -> void:
         peer.poll()
         if peer.get_status() == StreamPeerTCP.STATUS_CONNECTED: break
     if require(peer.get_status() == StreamPeerTCP.STATUS_CONNECTED, "Debug listener unavailable"):
-        await request("hello")
+        var hello := await request("hello")
+        if require(hello.ok and hello.data.version == 2 and hello.data.pid == OS.get_process_id() and
+                not hello.data.exported, "Debug hello identifies the actual native host"):
+            identity = hello.data
         if await wait_for_input("map-34", Vector2i(13,18)):
             var initial := state()
             if require(783 in initial.flags and 784 not in initial.flags and 802 not in initial.flags,
@@ -226,9 +269,9 @@ func run() -> void:
                 var slots := await request("observe slots")
                 if require(slots.ok and slots.data != null and slots.data.state == "confirm-quit",
                         "Ordinary Quit confirmation"):
+                    quit_confirmed = true
                     write_result()
-                    if await send("menu down"):
-                        await send("menu confirm")
+                    if await send("menu down") and await send("menu confirm"):
                         return
     write_result()
     quit(1)
@@ -238,5 +281,6 @@ func write_result() -> void:
     if file == null:
         push_error("Cannot write shrine receipt")
         return
-    file.store_string(JSON.stringify({"mode":mode,"failure":failure,"samples":samples}))
+    file.store_string(JSON.stringify({"mode":mode,"failure":failure,"hello":identity,
+        "quitPrompt":quit_confirmed,"samples":samples}))
     file.close()

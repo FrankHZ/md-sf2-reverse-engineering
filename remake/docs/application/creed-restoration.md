@@ -132,6 +132,11 @@ the camera marker and retained the observer failure. The marker requires the cam
 because the failed combined assertion prevented a separate final-state receipt. The two runs
 establish a representative scripted draw and ordinary completion through separate observations.
 
+The later [Map34 upper-edge observation](../evidence/map34-upper-edge.md) compares the same
+first consultation wait at 1920×1080 and 3586×2115. The current presentation applies the
+[packed rear source boundary](../godot/display-composition-contract.md#field-world-priority-is-not-one-number)
+to the detached camera. The main-room B storage begins at row26.
+
 ### Shrine plane reproduction
 
 Build the Debug adapter from the configured checkout with shared compilation disabled. Select the
