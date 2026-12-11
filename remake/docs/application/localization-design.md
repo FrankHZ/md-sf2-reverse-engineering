@@ -542,6 +542,60 @@ explicit CJK font. [StoryDialoguePanel](../../game/src/UI/StoryDialoguePanel.cs)
 Label, WordSmart, CharsAfterShaping, measured geometry and ReadMore. It owns reading position and
 geometry, not waits or simulation.
 
+### Campaign catalog omissions (#2802, #2806)
+
+Standard rigor applies because the separately selected gameplay and display catalog must agree
+on identity, and both addenda have ordinary player-facing consumers. The agreement covers the
+shrine's item name and the cockpit Talk and Item Use sequence, in Chinese and English. The
+catalog candidate is paired with the accepted gameplay. Item identity, use eligibility, and event
+order are governed by that gameplay. The [shrine pickup](battle30-mitula-shrine.md#critical-sword-name-2802)
+and [cockpit dialogue](battle34-nazca-voyage.md#cockpit-prompt-localization-2806) own their respective
+observations.
+
+Use the registered localization inputs and the tracked four-role selection. The
+[catalog producer](../../../src/sf2tool/remake_localization.py) checks the paired source and package
+identity, validates the two authority rows, and appends only missing keys. An equal existing row
+counts as already present. A conflicting or duplicate target key stops the command before writing.
+This can run against a later accepted full pair without rebuilding intermediate campaign packages.
+
+```powershell
+. ./local/private-inputs.ps1
+$selection = Get-Content -Raw remake/docs/content/metadata/selection.json | ConvertFrom-Json -AsHashtable
+$shared = $env:SF2_SHARED_INPUT_ROOT
+$authority = Join-Path $shared 'sources/localization/v1/full-text'
+$world = Join-Path $shared "$($selection.gameplay)/world.json"
+$base = Join-Path $shared "$($selection.'display-catalog')/world.zh-CN.json"
+$upstream = Join-Path (Split-Path -Parent $shared) 'upstream/SF2DISASM'
+$task = 'local/issue2802-2806-catalog-bugfixes'
+New-Item -ItemType Directory -Path $task -Force | Out-Null
+uv run --locked python -m sf2tool.remake_localization --scope campaign-catalog-omissions `
+  --world $world --base-catalog $base --upstream $upstream `
+  --corpus "$authority/source.jsonl" --names "$authority/names.zh-CN.jsonl" `
+  --output "$task/candidate" > "$task/receipt.json"
+```
+
+**Confirmed, catalog delta.** Against the accepted ending-Galam pair, the receipt reports additions
+`world.text/3376` and `name.item/65`. The result has 3,593 messages and 273 names in 352,866 bytes.
+The envelope and all preexisting rows compare equal in order. With the candidate as the base and a
+fresh output, both keys are already present and the catalog bytes compare equal. Changing either
+target row to a conflicting value causes exit 1 and leaves the requested candidate directory absent.
+Prepare and admit the pair for independent review before changing the runtime selection.
+
+**Confirmed, native consumer.** Resolve the four roles with
+`python -m sf2tool.remake_media_selection` in the configured checkout. For the candidate
+launch, set `SF2_DISPLAY_CATALOG` to the generated catalog and use the selected gameplay,
+opening and entry paths. Use the [Debug host](../verification/debug-port.md#preparing-a-progression-start)
+with the controlled map starts in the issue sections above. For language switching,
+initialize `sf2-preferences/input.json` in the new run's disposable save namespace,
+then launch the host without a read-only settings override. Read the field and menu
+projections over the debug port.
+
+The observed Debug adapter module was `39f78f8d-b7e0-4699-bbc6-b14c667a2bfd`
+on Godot 4.7.2. The candidate had no catalog admission diagnostics. The bounded
+SDK and native launches peaked at approximately 674 MiB and 2.02 GiB, respectively.
+Natural Quit in the shrine and baseline Talk runs emitted ObjectDB leak warnings at
+exit. This leaves the reported runtime allocations outside the catalog acceptance scope.
+
 ### Persistence coupling
 
 **Confirmed:** [OpeningSave.Compatibility](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSave.cs)

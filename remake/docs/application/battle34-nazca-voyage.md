@@ -1287,6 +1287,39 @@ Release filter also passed `MapTransferPolicyTests`, `RaftTravelTests`,
 `ScriptedPlacementCanLandOnBlockedLayoutButOrdinaryEntryAndAreaBoundsStayStrict`
 (26 cases including the private departure).
 
+### Cockpit prompt localization (#2806)
+
+**Confirmed, static.** Map37's `map37-entityevent24` sets its cursor to `world.text/3376`
+and then shows text from that cursor. Boarding admission selected explicit `show-text` IDs and
+random cursor ranges. The selected ending-Galam catalog has the Sky Orb name `name.item/113`,
+the installation feedback 3375 and the first departure line 3377. The
+[catalog correction](localization-design.md#campaign-catalog-omissions-2802-2806) admits the
+missing 3376 from the registered `source.jsonl`.
+
+**Confirmed, native Debug host.** With zh-CN selected, start at (8,11) Up on Map37
+with F76 and F836 set, F999 clear, Peter joined and Zynk outside the force. Ordinary
+Talk with entity 26 shows 3376 in English with `missing-translation` on the baseline.
+On the candidate it shows 3376 in zh-CN with no fallback. Confirm finishes Talk and
+restores field input.
+
+To acquire the Orb through the real receipt, start on Map55 at (7,8) facing Up, with
+F0/6/7, F32/38/39, F65/67/70/76, F434/484 and F836 held. Use the existing debug
+auto-victory setting once before the Battle34 outcome. Acknowledge the outcome and the
+mandatory receipt for item 113. The field returns at (28,29) with F534 set, F434 clear
+and the Orb in Bowie's third slot. Walk North to y7, West to (7,7) to board, then West
+from (29,8) on the deck to (8,11) Left. Up faces Zynk without leaving the square. After
+Talk, Right then Left restores the cockpit pose.
+
+Choose the Orb through field Item → Bowie → Use and confirm. The menu and feedback
+resolve the registered name `天空宝珠`. The native dialogue shows 3375 under the item
+callback, then 3377 from `cs-5fb6a`, then 3378 after Confirm. All three are zh-CN with
+no fallback. In a second visit, switch to English through the ordinary Settings menu
+after boarding and repeat Talk and Use. The item menu displays `Sky Orb`, and the
+same IDs 3376, 3375, 3377 and 3378 appear in English with no fallback. Confirm at
+3378 is the next reading action at the acceptance boundary. The Chinese launch reached
+its deadline during a subsequent attempt to reach normal Quit after the target observations.
+The English launch stops at 3378. Both Jobs verified zero active processes after cleanup.
+
 ### Map59 first visit through the Prism firing handoff
 
 **Confirmed.** The private reader and GameSession consumed the F999-clear branch of
