@@ -186,6 +186,15 @@ entity, deleting foreground or adding a bed-specific engine exception would bypa
 contract. A source-specific pose/placement correction belongs to admitted content or its source
 projection owner, after evidence. This audit does not select a replacement pose.
 
+For a fixed-parallax B plane in a packed multi-area field, use the source camera's
+reachable rectangle to identify sibling rooms that belong to their own views.
+When the first reachable B row falls below the active A area's last row, also
+exclude all preceding B rows. Draw the backdrop in excluded spans and use the
+same source exclusions for low and high B, actor restoration and pickup
+occlusion. The legal screen clip and both plane origins come from the existing
+camera projections. The [Map34 upper-edge observation](../evidence/map34-upper-edge.md)
+records the detached-camera case that exercises the top source boundary.
+
 For packed vertical rear planes, explicit field framing applies B's horizontal parallax
 ratio to the modern framing offset. The field and board keep their nominal rear
 projection while it covers the legal horizontal clip. If the clip fits within the
