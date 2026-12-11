@@ -13,6 +13,7 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class EndingFinaleTests
 {
     private const string Bundle = "SF2_PRIVATE_ENDING_FINALE_WORLD";
+    private const string StagedBundle = "SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD";
     private const string Wrapper = "playintroorendcutscene-end", Scene = "endcutscene", Zone = "map20-21f-zoneevent0";
     private static readonly int[] Companions = [11, 2, 10, 3, 7];
     private static EntityRef Id(int id) => new($"entity-{id}");
@@ -52,9 +53,10 @@ public sealed class EndingFinaleTests
         Assert.Equal(hp, field.Party.Actors.Single(a => a.Actor.Value == "ally-0").Hp);
     }
 
-    private static GameSession Visit(bool fallen)
+    private static GameSession Visit(bool fallen, string bundle = Bundle, bool follower = true,
+        bool fallenPeter = false)
     {
-        var (world, catalog) = Battle42OutcomeTests.ReadWorld(Bundle);
+        var (world, catalog) = Battle42OutcomeTests.ReadWorld(bundle);
         var def = world.Definition.Exploration!;
         Assert.Equal("zh-CN", catalog.Resolve(4014, def, [], reflow: true).EffectiveLocale);
         var map = def.Maps[new("map-20")];
@@ -63,12 +65,14 @@ public sealed class EndingFinaleTests
         {
             "ally-2" => a with { Progress = a.Progress! with { ClassId = 13, Level = 1 } },
             "ally-11" when fallen => a with { Hp = 0 },
+            "ally-7" when fallenPeter => a with { Hp = 0 },
             "ally-1" => FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)),
             _ => a,
         });
         var party = new BattleStartInput(carried.Encounter, actors, carried.MainSeed, carried.ThinkingSeed,
             61, carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
         int[] flags = [0, 1, 2, 3, 4, 7, 8, 10, 11, 28, 32, 39, 67, 80, 89, 399, 543, 981, 982];
+        if (!follower) flags = flags.Where(flag => flag != 67).ToArray();
         var start = new ExplorationStartInput(map.Map, Id(0), new(19, 53), 1, 32, flags, party,
             entryProgram: fallen ? new(Wrapper, 0) : null,
             display: new(3, map.BasePalette!, fallen ? new(0, 0) : map.BasePalette!,
@@ -179,6 +183,105 @@ public sealed class EndingFinaleTests
 
     private static void Installed(GameSession s, int actor, int instruction) =>
         Assert.Equal(new ProgramEntityActions(new(Scene, instruction)), Actor(s, actor).ActionSource);
+
+    [PrivateInputFact(StagedBundle)]
+    public void StagedPeterPausesTheLiveFollowerUntilTheFifthEntrance() =>
+        VisitStagedFinale(follower: true);
+
+    [PrivateInputFact(StagedBundle)]
+    public void StagedFinaleLeavesResidentPeterOnHisInitialActionsWithFollowerFlagClear() =>
+        VisitStagedFinale(follower: false);
+
+    private static void VisitStagedFinale(bool follower)
+    {
+        var s = Visit(false, StagedBundle, follower);
+        var before = s.Current;
+        PlayBedsideAndCredits(s);
+        At(s, 3);
+        var allocated = Actor(s, 7);
+        if (follower)
+        {
+            Assert.IsType<FollowerEntityOrigin>(allocated.Origin);
+            Assert.Equal(1, allocated.Slot);
+            Assert.Equal(0, allocated.Follower!.LeaderSlot);
+        }
+        else
+        {
+            Assert.Equal(new ResidentEntityOrigin(4), allocated.Origin);
+            Assert.Equal(5, allocated.Slot);
+            Assert.IsType<InitialEntityActions>(allocated.ActionSource);
+        }
+        At(s, 6);
+        Assert.Equal(FullFadeVisibility.Black, s.Current.Story.Display!.Visibility);
+        if (follower) Installed(s, 7, 5);
+        else Assert.IsType<InitialEntityActions>(Actor(s, 7).ActionSource);
+
+        foreach (int seam in new[] { 13, 27, 41, 66 })
+        {
+            At(s, seam);
+            var peter = Actor(s, 7);
+            Assert.Equal(new MapPosition(63, 63), peter.Position);
+            Assert.Null(peter.Follower);
+            Assert.False(peter.Busy);
+            Assert.Equal(allocated.Slot, s.Current.Exploration!.Aliases[Id(7)]);
+            Assert.Single(s.Current.Exploration.AllEntities, entity => entity.Entity == Id(7));
+            if (seam is 41 or 66) Assert.NotEqual(Actor(s, 131).Position, peter.Position);
+        }
+
+        long previousEntrance = 0;
+        for (int i = 0; i < Companions.Length; i++)
+        {
+            int motion = 77 + 3 * i;
+            // Peter's entrance is followed by a facing instruction before its wait.
+            if (Companions[i] != 7) At(s, motion + 1);
+            else At(s, 91);
+            Installed(s, Companions[i], motion);
+            Assert.Equal(new MapPosition(23, 37), Actor(s, Companions[i]).Position);
+            if (Companions[i] == 3) Assert.Equal(new MapPosition(63, 63), Actor(s, 7).Position);
+            if (i != 0) Assert.Equal(20, s.Current.Story.SimulationTick - previousEntrance);
+            previousEntrance = s.Current.Story.SimulationTick;
+        }
+        At(s, 105);
+        Assert.Equal(new MapPosition(23, 38), Actor(s, 7).Position);
+        foreach (var (wait, firstJump) in new[] { (111, 106), (121, 116) })
+        {
+            At(s, wait);
+            for (int i = 0; i < Companions.Length; i++) Installed(s, Companions[i], firstJump + i);
+            short beforeJump = Actor(s, 7).Motion.Y;
+            var token = s.Current.Story.Wait!.Token;
+            for (int tick = 0; tick < 10 && Actor(s, 7).Motion.Y >= beforeJump; tick++)
+                Accept(s, new AdvanceSimulation(token));
+            Assert.True(Actor(s, 7).Motion.Y < beforeJump);
+        }
+        Complete(s, until: state => state.Story.Ending?.Phase == EndingPhase.CastleHold);
+        Assert.Equal(new ProgramLocation("witchend", 0), s.Current.Story.Cursor);
+        Assert.Empty(s.Current.Story.Callers);
+        Assert.Equal(FullFadeVisibility.Black, s.Current.Story.Display!.Visibility);
+        Assert.False(s.Current.CanWaitAtInput);
+        RetainsParty(before, s.Current);
+    }
+
+    [PrivateInputFact(StagedBundle)]
+    public void FallenStagedPeterSkipsPlacementButStillReceivesHisEntranceStream()
+    {
+        var s = Visit(false, StagedBundle, fallenPeter: true);
+        var before = s.Current;
+        PlayBedsideAndCredits(s);
+        At(s, 87);
+        var parked = Actor(s, 7);
+        Assert.Equal(new MapPosition(63, 63), parked.Position);
+        Assert.True(parked.IsScriptIdle);
+        Installed(s, 7, 5);
+        At(s, 91);
+        var entering = Actor(s, 7);
+        Assert.Equal((parked.Position, parked.Motion.Facing, parked.Slot),
+            (entering.Position, entering.Motion.Facing, entering.Slot));
+        Assert.Equal(1, s.Current.Exploration!.Aliases[Id(7)]);
+        Installed(s, 7, 89);
+        Complete(s, until: state => Actor(s, 7).Motion.Y > parked.Motion.Y);
+        Assert.Equal(0, s.Current.Exploration.Party.Actors.Single(a => a.Actor.Value == "ally-7").Hp);
+        RetainsParty(before, s.Current);
+    }
 
     [PrivateInputFact(Bundle)]
     public void BedsideYesPlaysCourtProcessionAndFarewellsThenTailJumpsToWitchEnd()

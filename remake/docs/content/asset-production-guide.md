@@ -197,6 +197,13 @@ pwsh -NoProfile -File tools/Prepare-PrivateAssets.ps1 `
 
 ---
 
+### Castle finale program revision
+
+Use the [program-only Peter staging recipe](../application/ending-castle-finale.md#peter-staging-candidate)
+with the paired late-search gameplay and display-catalog roles. It writes a fresh
+closed candidate under `local/` using the existing media bytes. Relocate the pair
+and verify the one reversible program delta before requesting publication.
+
 ## 7. Validate a Candidate and Request Selection Cutover
 
 1. **Check public projection & offline schema (no private media required):**

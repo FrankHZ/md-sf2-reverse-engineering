@@ -246,3 +246,91 @@ session and compare initial/final flags and party accounting directly. After the
 WitchEnd submission and final readback, stop through the observer's orderly
 `SceneTree.Quit(0)`, retain its native process exit and require zero active processes
 before releasing the Job. Retain named facts at the ordinary host clock and input boundaries.
+
+## Corrected candidate (#2849)
+
+**Confirmed, closed pair.** The candidate inserts the F67-clear branch and the idle
+installation at `endcutscene:4–5`. The existing wrapper call still targets 0.
+The branch resumes at 6. Original instructions from 4 onward move two places.
+Local action-stream jumps retain their original action indices. After relocating
+the candidate and removing the two inserted instructions in memory, the full world
+compared equal across 77 maps, 1,968 programs and 44 encounters. All 258 other
+files, including the paired catalog, compared byte for byte. Total size is
+660,524,548 bytes. The independently written compact world grew by 173 bytes.
+Reapplying to the staged world failed its unstaged span check before creating
+an output directory.
+
+**Confirmed, managed readback.** Both healthy bedside visits run the actual paired
+reader and GameSession. With F67 set, Peter keeps slot 1 and the same ally alias.
+The scene installs idle under black. With F67 clear, Peter runs the resident stream
+in slot 5. Both visits keep Peter parked through the procession, run the ordered
+entrances and both jump rounds, and reach the black `CastleHold`. With HP0 and F67
+set, the fifth placement skips position and facing. The entrance action still
+installs on slot 1 and services the move from the parking point. The visits retain
+party records, flags and accounting.
+[Candidate recipe](../application/ending-castle-finale.md#peter-staging-candidate) ·
+[Engine cases](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs)
+
+The first two runs of the healthy nodes failed with `ending-awaiting-delivery`.
+`StagedPeterPausesTheLiveFollowerUntilTheFifthEntrance` and
+`StagedFinaleLeavesResidentPeterOnHisInitialActionsWithFollowerFlagClear` first
+asked for a wait the driver had already passed. After ordering the observations,
+the jump check needed to sample live motion before yielding its presentation
+receipt. Both nodes passed after the driver serviced the active jump wait with its
+current token. The fallen and three guarded-position cases passed on the first run.
+
+Use the [selected visit](#reproduce-the-selected-visit) with the relocated
+candidate's world, main scenes, six opening inputs and paired catalog. Keep the
+selected opening and entry roots. Under black, record the map load and population
+at 2–3. Read the first positive court draw at 13–14. Check Peter at 27, 41 and 66,
+then the five entrance waits at 78, 81, 84, 87 and 91. For the first jump,
+record the installation at 111 and follow the actor draw through 112–114 as the
+nod advances. For the second jump, sample the five upward rectangles and then
+settled black at 121. Verify the handoff through the first `MountOld` submission
+with the ordinary background clock.
+
+**Confirmed, native visit.** The ordinary North and default Yes from the bedside
+reached the kiss picture, all 222 staff entries and the detached castle. The
+PID-owned Win32 client and Godot viewport both measured 3456×1944 at DPI 216.
+At scale 4 the field origin was (144,681) and the legal screen was
+(0,444,3456,1248). Credits delivered terminal black and their removal receipt
+at tick 9435, with display offset −7 and `attached=false`.
+
+| Candidate boundary | Joined native draw |
+| --- | --- |
+| Black population and first positive court | Population at tick 9436, then Astral, King and Minister at tick 9443. The parked Peter rectangle is (5472,3292,96,96), outside the legal screen. |
+| Earlier follower approach and overlaps | At 27, 41 and 66 Peter is idle in slot 1 at (63,63), with the draw still outside the screen. At 41 and 66 Elis submits (2016,988,96,96). |
+| Ordered entrances | Rohde, Chester, Luke, Jaha and Peter submit at (1632,796), 20 services apart. The fifth begins at 91, tick 11214, with Peter's guarded placement at (23,37). |
+| Two jumps | All five have upward travel and rising rectangles at ticks 11346 and 11476, following installation at ticks 11344 and 11474. |
+| Handoff | Field modulation reaches zero at tick 11504. Black `CastleHold` starts at 11515 with an empty stack. The first `MountOld` draw at 11575 matches revision and token 21375, with both bank offsets at −7. |
+
+The debug port refused field movement during the roll, castle and `CastleHold`.
+The initialized party records, membership lists, flags, gold, item custody and
+egress map compared equal across the visit. The observer requested an orderly
+`SceneTree.Quit(0)` after the first Witch draw. PID 33148 exited 0 in 199.82 s,
+the 4 GiB Job peaked at 2,261,397,504 bytes and had zero active processes at reap.
+Native stderr was empty. The rest of the farewell and Battle00 are outside this
+observation boundary.
+
+The registered Godot 4.7.2 compatibility host reported wire-v2 PID 33148 and
+module `d23e282e-fd82-42a4-bec8-ef09e7f14380`. The clean locked Debug build
+had zero warnings and errors. The PE and portable PDB match on CodeView GUID
+`9b45d397-9678-4bac-b35f-2b57fa8341c4` and stamp 4084647208. All 179 tracked
+adapter source checksums match the PDB. The PE SHA-256 is
+`6e1a03bf131f65062ea472d5f6543824dfb713f0e4a4a3e2528ccc7e88333b45` and the
+PDB SHA-256 is `58714255f3791d5fce4ffe87905d4ae7c4a1e0d1e6ece83d1e1dafb617f72b1d`.
+Headless import completed with code 0. The write guard blocked safe saves of
+five tracked descriptors while the generated imports still mounted in the host.
+The candidate, worktree-local builds and scratch allocated 1,091,957,952 bytes.
+External runs allocated 295,936 bytes. The observations retained named draws
+without screenshots or frame recording.
+
+Two preliminary drives stopped before confirming Yes. The window reader first
+counted auxiliary windows beside the main client. The next drive checked the color
+flag instead of the visible choice selection marker. Their roots had exit code 1
+on controlled termination and zero survivors. The first complete visit reached
+`MountOld` and exited 0 with the early draw corrected. It captured only the
+installation at the first jump because its movement sampler stopped at instruction
+111. It also emitted the existing two-instance ObjectDB exit warning. The repeated
+candidate visit widened only that sampler and captured both rounds. The selected
+baseline visits above were retained from their accepted record.
