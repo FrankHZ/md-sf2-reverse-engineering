@@ -86,7 +86,7 @@ public sealed partial class GameRoot
             {
                 _preferences = new SettingsStore(Selected("SF2_SAVE_ROOT"), Selected("SF2_SAVE_NAMESPACE"),
                     _startup.StorageBoundary);
-                settings = _preferences.Load(); _settingsNotice = _preferences.Error;
+                settings = _preferences.Load(OS.GetLocale()); _settingsNotice = _preferences.Error;
             }
             catch (ArgumentException)
             {

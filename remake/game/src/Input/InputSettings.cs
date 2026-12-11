@@ -9,13 +9,19 @@ internal sealed record ActionBinding(string[] Keys, string[] Buttons, string[] A
 internal sealed class InputSettings
 {
     private static readonly double[] AccelerationMultipliers = [1.5, 2, 2.5, 3];
+    private string _language = "en";
+    private bool _hasLanguage;
 
     public required int FormatVersion { get; set; }
     public string ConfirmCancel { get; set; } = "standard";
     public bool RunInBackground { get; set; }
     public bool ReducedFlash { get; set; }
     public bool BattleAnimations { get; set; } = true;
-    public string Language { get; set; } = "en";
+    public string Language
+    {
+        get => _language;
+        set { _language = value; _hasLanguage = true; }
+    }
     public int MusicVolume { get; set; } = 100;
     public int SystemEffectsVolume { get; set; } = 100;
     public int BattleEffectsVolume { get; set; } = 100;
@@ -41,13 +47,14 @@ internal sealed class InputSettings
         return settings;
     }
 
-    internal static InputSettings Parse(byte[] bytes)
+    internal static InputSettings Parse(byte[] bytes, string defaultLanguage = "en")
     {
         var settings = JsonSerializer.Deserialize<InputSettings>(bytes.AsSpan().StartsWith(new byte[] { 0xef, 0xbb, 0xbf }) ? bytes.AsSpan(3) : bytes.AsSpan(), new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                 UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
             }) ?? throw new ArgumentException("Settings must be an object.");
+        if (!settings._hasLanguage) settings.Language = defaultLanguage;
         Validate(settings);
         return settings;
     }
