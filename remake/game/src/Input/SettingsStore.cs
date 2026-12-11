@@ -28,14 +28,15 @@ internal sealed class SettingsStore
         _directory = Path.Combine(root, space, "sf2-preferences");
     }
 
-    internal InputSettings Load()
+    internal InputSettings Load(string? systemLocale = null)
     {
         try
         {
             RequireNoLinks();
             _loaded = ReadBytes();
-            if (_loaded is null) return InputSettings.Load(null);
-            var settings = InputSettings.Parse(_loaded);
+            string language = DefaultLanguage(systemLocale);
+            if (_loaded is null) return new InputSettings { FormatVersion = 1, Language = language };
+            var settings = InputSettings.Parse(_loaded, language);
             _ = GameInput.Prepare(settings);
             return settings;
         }
@@ -50,6 +51,15 @@ internal sealed class SettingsStore
             Error = "Saved preferences could not be read. Current defaults are in use. Your file is retained; check storage and relaunch.";
         }
         return InputSettings.Load(null);
+    }
+
+    private static string DefaultLanguage(string? locale)
+    {
+        return locale is not null &&
+            (locale.Equals("zh", StringComparison.OrdinalIgnoreCase) ||
+             locale.StartsWith("zh-", StringComparison.OrdinalIgnoreCase) ||
+             locale.StartsWith("zh_", StringComparison.OrdinalIgnoreCase))
+            ? "zh-CN" : "en";
     }
 
     internal string? Write(InputSettings candidate, bool reset)

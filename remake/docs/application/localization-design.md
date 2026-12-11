@@ -283,8 +283,9 @@ later message/name selection, projection and remaining exclusions.
   Chinese rows resolve individually with key/effective-locale/reason metadata. Missing or invalid rows
   use the complete English template; required baseline/catalog/font failure refuses Apply before the
   existing settings write. Compiled English recovery retains distinct usable Apply/Cancel/Close controls.
-- The existing `InputSettings` draft/Apply/Cancel/store owns optional `language` (`en`, `zh-CN`). Old
-  settings default to English. Apply prepares resources, writes once, then publishes and refreshes
+- The existing `InputSettings` draft/Apply/Cancel/store owns optional `language` (`en`, `zh-CN`).
+  Startup follows the [locale preference policy](#locale-preference-and-lifecycle).
+  Apply prepares resources, writes once, then publishes and refreshes
   mounted settings access. Read-only, unreadable, invalid, externally changed or unwritable settings
   retain their existing detailed recovery errors (currently English) with a localized explanation.
   No gameplay command, save operation, scene remount or music restart implements a locale change.
@@ -841,16 +842,16 @@ whether the next member receives treatment.
 
 ## Locale preference and lifecycle
 
-Recommend **English by default** for missing preferences during partial rollout, with endonym choices
-English/简体中文. Do not silently select partial Chinese from OS locale. Reconsider automatic selection
-after coverage acceptance, without an `auto` mode now. Persist `language: "en" | "zh-CN"` in the
-existing InputSettings/input.json responsibility, separate from progress.
+An explicit saved `language` (`en` or `zh-CN`) takes precedence. Before mounting the first game
+screen, ordinary startup with no preferences file or a valid format-1 file without `language`
+uses the current user's system locale. On Windows, Godot reads the current user's UI language.
+Simplified and Traditional Chinese select `zh-CN`. Other, empty, or unavailable locales select
+`en`. Apply persists the selected language in `input.json`, separate from progress.
 
-InputSettings.Parse rejects unknown fields today. Add optional language with English default,
-validate it with the complete candidate, and copy it in Draft/Publish. New code reads old version1
-preferences; an older executable rejects the new property. Preserve those bytes under existing
-recovery behavior and document downgrade recovery. This is settings forward compatibility, not a
-game-save format problem; no second store or game-save version change is needed.
+The read-only `--input-settings` path defaults to English when the field is absent. Restore
+defaults and the initial state for preferences recovery also use English. An explicitly invalid
+language fails validation with the rest of the file and follows the existing recovery rules.
+See the [first-launch observation](../evidence/first-launch-language.md).
 
 Keep [current safe access](../godot/presentation.md#basic-preferences-agreement): settled title/idle
 field, outside naming, text/choices/services/battle/slots/transitions. Existing host pause freezes
