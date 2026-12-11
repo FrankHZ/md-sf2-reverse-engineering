@@ -15,11 +15,13 @@ internal sealed partial class FieldGuidanceView : Control
     private FieldGuidance? _guidance;
     private Rect2 _playerRect;
     private Rect2? _commands;
-    internal static string Objective(GameSession session, FieldGuidance guidance) =>
-        (guidance.Companion is { } companion
+    internal static string Objective(GameSession session, FieldGuidance guidance)
+    {
+        string objective = guidance.Companion is { } companion
             ? GameText.Get(guidance.ObjectiveKey, DisplayNames.Member(session.Definition, session.Current.Story, companion))
-            : GameText.Get(guidance.ObjectiveKey)) +
-        "\n" + GameText.Get(guidance.RouteKey);
+            : GameText.Get(guidance.ObjectiveKey);
+        return guidance.RouteKey is { } detail ? objective + "\n" + GameText.Get(detail) : objective;
+    }
 
     public override void _Ready()
     {

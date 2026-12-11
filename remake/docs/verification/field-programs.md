@@ -42,7 +42,7 @@ tutorials from [Local Game Debug Port](debug-port.md#launch-and-operate).
 | **Adventure, Field Member and field preparation** | [Field specification](../godot/field-and-shop.md#exploration-controls) · [Preparation rules](../application/opening-session-lifecycle.md#implemented-field-preparation) | [Field controls](#exploration-controls-and-adventure), [Field Member](#field-member-observation), [Prepare commands](#prepare-command-observation) or [field transactions](#field-preparation-input-and-transactions). | Keep pause and release, command availability, slot identities, and caller return. Require a fresh confirmation and revalidated commit. |
 | **Selected item descriptions and localized names** | [Field and Shop reader](../godot/field-and-shop.md#selected-item-reading) · [Battle Item](../godot/battle-ui-composition.md#item-slots-and-use) | [Item-purpose reader cases and catalog derivation](#selected-item-description-verification) | The selected item supplies the admitted facts and name. Reading and return preserve the caller and resources. Candidate catalog generation changes the item name alone. |
 | **Church and Shop pages, quotes and caller return** | [Church](../godot/field-and-shop.md#church-services) · [Shop](../godot/field-and-shop.md#shop-services) | [Church observation](#church-service-observation) · [Shop observation](#shop-service-observation) | Check active wait, focus and applicable fields, explicit revalidated payment, unchanged resources on refusal and the actual caller or Save return. |
-| **Objective, Modern guidance and pickup glints** | [Guidance specification](../godot/objective-guidance.md) · [Settings caller](../godot/host-ui.md#gameplay-aids) | [Guidance checks](#objective-and-pickup-guidance) | Compare both paragraphs, the current input owner and covered surfaces. Verify eligible marks and receipts and, when affected, recomputation at Save/Continue. |
+| **Objective, Modern guidance and pickup glints** | [Guidance specification](../godot/objective-guidance.md) · [Settings caller](../godot/host-ui.md#gameplay-aids) | [Guidance checks](#objective-and-pickup-guidance) | Compare the objective, any necessary detail, the current input owner and covered surfaces. Verify eligible marks and receipts and, when affected, recomputation at Save/Continue. |
 | **Opening Search, Church/Shop/Caravan services & finite music** | [Session & Programs](../application/session-and-programs.md#source-bound-yesno-lifecycle) · [Modern Finite Music](../application/session-and-programs.md#modern-finite-music) · [Field & Shop UI](../godot/field-and-shop.md) · [Opening Branch Inventory](../content/opening-branch-inventory.md) | `Sf2.Remake.Engine.Tests` (`ExplorationTextWaitTests`, `ExplorationSessionTests`, `ExplorationMusicTests`); `sf2 h2 field-search-control` & `sf2 h2 map3-optional-interactions` (pinned upstream + H1 listing); `debug_dev.py` + `debug_client.py` (`story confirm/back`, `menu confirm/back`, `observe audio`, `observe state`); [Opening Loop Acceptance](../evidence/opening-loop-acceptance.md). | Choice Confirm/Cancel and service modals keep dedicated ownership; Search receipts/custody/revisit persistence stay intact; finite music starts once, finishes, and restores prior cue without silent fallback. |
 | **Map transfer, map init, visible area / camera clipping & pre-/post-battle handoff** | [Display Composition Contract](../godot/display-composition-contract.md) · [Staged Battle Return](../godot/presentation.md#staged-battle-return) · [Pre-Voyage Campaign](../application/pre-voyage-campaign.md) · [Battle08](../application/battle08-new-granseal.md#acceptance-evidence) | `Sf2.Remake.Engine.Tests` (`ExplorationSessionTests`, `MapEntityLifecycleTests`, `CommandsetContinuationTests`, `CastleTowerProgramTests`, `BattleEntryProgramTests`, `BattleOutcomeProgramTests`, `StoryPolicyReplacementTests`); headless 1920×1080 `res://probes/engine_scene_visibility_observation.gd` (`SF2_VISIBILITY_CASE=authored`); `debug_dev.py --campaign-field <start>` + `observe state` at 1920×1080 / 3840×2160 for Battle08→Map7. | Exit 0, `passed: true`, zero adapter/audio/script errors; main-plane clip matches `cameraProjection.legalScreen`, detached/battle views keep separate coordinates, controlled victory/retreat handoff returns settled field control. |
 
@@ -822,7 +822,7 @@ and stderr. Keep the original failure if a setup or observer assertion fails. Se
 
 Use `FieldGuidanceTests` for ambiguity, follower conditions and read-only queries.
 `PreVoyageGuidanceTests` covers the admitted finite rules and `PostVoyageGuidanceTests`
-and `NorthernGuidanceTests` cover successor selection, cave branches and later
+and `NorthernGuidanceTests` cover stable tasks through detours, successor selection and later
 boundaries. Use `uv run sf2 verify engine` for affected behavior and `uv run sf2 verify adapter`
 for a changed presenter. See the [locked workflow](../development-and-verification.md#locked-net-workflow). The public tests
 construct field visits. For the private Map7 v6 reader case, use the four-role resolver
@@ -887,7 +887,7 @@ $env:SF2_PREVIOUS_ENDING_GAMEPLAY = Split-Path $ending.SF2_PRIVATE_EXPLORATION_C
 $env:SF2_PREVIOUS_ENDING_CATALOG = $ending.SF2_DISPLAY_CATALOG
 $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
 foreach ($case in @('GalamGuidanceTests', 'PreviousEndingGuidanceTests',
-    'SouthernCrossingAndDrawbridgeUseIndependentLocalApproaches')) {
+    'SouthernCrossingAndDrawbridgeRespectTheRevealedTask')) {
     & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
     if ($LASTEXITCODE) { throw "Failed $case" }
@@ -931,7 +931,7 @@ $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
 $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 # From remake/. Each sdk call starts the configured SDK in a separate serial Job.
 foreach ($case in @('ForceSwordGuidanceTests', 'PreviousShrineGuidanceTests',
-    'FieldGuidanceInventoryTests', 'SouthernCrossingAndDrawbridgeUseIndependentLocalApproaches',
+    'FieldGuidanceInventoryTests', 'SouthernCrossingAndDrawbridgeRespectTheRevealedTask',
     'EarlierVisitsAndLaterProgressKeepSeparateObjectives', 'RoftVisitEndsTheInvitationAndLaterRetreatsDoNotReviveIt')) {
     sdk test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
         --artifacts-path $artifacts --filter "FullyQualifiedName~$case"
@@ -1006,7 +1006,7 @@ Use `SF2_HOST_UI_CASE=reading-field` with
 [engine_objective_guidance_observation.gd](../../game/probes/engine_objective_guidance_observation.gd)
 and the [school start and native preference format](#field-reader-reading-sizes-2457).
 Pass the fixture via `--private-campaign-start`. Check resolved body and hint roles,
-two paragraphs, complete wrapping at the actual client sizes, and clearance from Adventure.
+an objective with only its available detail, complete wrapping at the actual client sizes, and clearance from Adventure.
 The keyboard/controller focus stays with commands. Open Member from Adventure, go Back,
 and verify the panel and ordinary input return. Cancel a locale draft, then publish
 Simplified Chinese and compare the controlling session, flags and wait. Use `reading-search`
@@ -1026,8 +1026,8 @@ setting active flags.
 | Initial disclosure | Start ordinary New Game into a disposable slot. Read the home goal, take the house exit and finish the mother caller. Compare before/after goal, hide during dialogue, and read the school goal on return. |
 | Prison and same-map transition | Use `start` Map17 (59,5), `entity-0`, Up (1), speed 32, flags 0–4, 32–36, 501–504, 611, 612, 650, 660. Check the actual doors, stairs warning, shortcut and tunnel/kitchen area change. |
 | Tower return, docks and boarding | In a compatible selection, Continue a disposable copy of the retained `battle07-return` Map58 slot. Compare the payload at attachment, take the ordinary return to the docks, choose No and Cancel before accepting, and check the cabin goal after input returns. Compare source and copied slot bytes across the observation. |
-| Yeel, locale and companion name | Copy the [post-Battle02 checkpoint](../../reference/inputs/yeel-to-battle03-start.json) under ignored `local/`. At (7,7) Up use F610/F502 set, F399 clear, and a seven-character `start.names["ally-4"]`. Compare the disclosed Hawel task with the uncovered case with F610 clear. Complete the actual F72 Talk, apply Simplified Chinese and check both paragraphs and the exact name. Read the north-exit advice before taking the real exit and the unavailable step on Map66 before F503. Use the [Yeel settled save](../application/opening-session-lifecycle.md#yeel-save-and-continue-observation) for the v6 publication, localized slot name and fresh attachment check. |
-| Hawel's house | Use the same checkpoint family at Map66 (6,6), Up, with F72/F503 set and F399/F403 clear. Follow the actual warp and house scene, then read the Ancient Shrine goal and leave-house step. For a completed Map43 revisit use F4/F612 set and F72 clear. |
+| Yeel, locale and companion name | Copy the [post-Battle02 checkpoint](../../reference/inputs/yeel-to-battle03-start.json) under ignored `local/`. At (7,7) Up use F610/F502 set, F399 clear, and a seven-character `start.names["ally-4"]`. Compare the disclosed Hawel task with the uncovered case with F610 clear. Complete the actual F72 Talk, apply Simplified Chinese and check one paragraph, the exact name and no trailing newline. Take the real north exit and check the same objective with the unavailable-route detail on Map66 before F503. Use the [Yeel settled save](../application/opening-session-lifecycle.md#yeel-save-and-continue-observation) for the v6 publication, localized slot name and fresh attachment check. |
+| Hawel's house | Use the same checkpoint family at Map66 (6,6), Up, with F72/F503 set and F399/F403 clear. Follow the actual warp and house scene, then read the Ancient Shrine goal in one paragraph. For a completed Map43 revisit use F4/F612 set and F72 clear. |
 | Read-only Off | Admit a separate format-1 `--input-settings` with `modernGuidance: false`. Complete the Yeel invitation, check field and Adventure remain clear, and compare preference bytes. |
 
 See the [pre-voyage records](../evidence/field-program-verification-records.md#pre-voyage-panel-and-preference-records)
@@ -1119,7 +1119,7 @@ the retained endpoint package with its paired catalog, entry and opening roles, 
 The current Battle29 selection has an onward route.
 
 At the plank choice wait for released choice input, select No and Confirm. Read the restored
-two paragraphs and take one ordinary field step. At Pacalon wait for the production
+the current objective and take one ordinary field step. At Pacalon wait for the production
 snapshot offer, then Save/Create and confirm through the numbered history. Select the
 actual publication in a cold Witch Continue, acknowledging 225 before slots and 226/224
 after selection. Compare pose, flags, active party, refuge and guidance across attach; take
@@ -1153,10 +1153,10 @@ record from `save`.
 | Case | Start, language and input |
 | --- | --- |
 | `tristan` | Map74 (52,21), refuge Map2, English. Enter town with Up, then apply Simplified Chinese through Settings and return to free control. Read the actual visible panel label scoped to the field guidance view. |
-| `caves` | Map35 (4,14), refuge Map15, Simplified Chinese. Up three times, then Left twice to take the western stairs to (2,24). Read the changed next step on the same map. |
+| `caves` | Map35 (4,14), refuge Map15, Simplified Chinese. Up three times, then Left twice to take the western stairs to (2,24). Verify the same investigation objective and one paragraph in both compartments. |
 | `door` | Map0 (14,30), refuge Map15, Simplified Chinese. Walk to the north gate, acknowledge the live door scene and read the new endpoint. |
-| `save` | Open-door Map0 (14,34), Down, refuge Map15, Simplified Chinese. Walk south to the caves, read the return guidance and use System Menu Save and Return to publish a numbered slot. |
-| `continue` | No start fixture, Simplified Chinese. Acknowledge the Witch and Continue from that slot in a new process. Compare route text, flags, refuge and pose, then move south and verify the slot stays byte-identical. |
+| `save` | Open-door Map0 (14,34), Down, refuge Map15, Simplified Chinese. Walk south to the caves, read the same exterior endpoint objective and use System Menu Save and Return to publish a numbered slot. |
+| `continue` | No start fixture, Simplified Chinese. Acknowledge the Witch and Continue from that slot in a new process. Compare objective text, flags, refuge and pose, then move south and verify the slot stays byte-identical. |
 
 To build the seed files, use a task-owned directory under ignored `local/`. For all four fixtures
 set `start.player` to `entity-0`, `facing` to 1 (3 for `save`), `speed` to 32, and use the map, position and

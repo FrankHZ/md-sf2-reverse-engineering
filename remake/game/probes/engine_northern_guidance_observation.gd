@@ -27,8 +27,8 @@ func selected_menu() -> String:
 func settled() -> bool:
     return ready_field() and state().get("canWaitAtInput", false) and not player(state()).get("moving", true)
 
-func projected(goal: String, next: String, locale: String, label: String) -> bool:
-    if not await post_until(func(): return settled() and expected_aid(goal, next), label): return false
+func projected(goal: String, detail: Variant, locale: String, label: String) -> bool:
+    if not await post_until(func(): return settled() and expected_aid(goal, detail), label): return false
     var aid := guidance()
     # The "Destination" label has namesakes in other host views.
     var panel := field().find_child("FieldGuidance", true, false).get_node_or_null("ObjectivePanel") as Panel
@@ -36,7 +36,10 @@ func projected(goal: String, next: String, locale: String, label: String) -> boo
     var local: Dictionary = input_host().localization
     var rows: Dictionary = local.rows
     var expected_locale: bool = local.language == locale
-    for id in [aid.objectiveKey, aid.routeKey]:
+    var keys := [aid.objectiveKey]
+    if aid.get("routeKey") != null:
+        keys.append(aid.routeKey)
+    for id in keys:
         var row: Dictionary = rows.get(id, {})
         expected_locale = expected_locale and row.get("EffectiveLocale") == locale and row.get("Reason") == null
     post_sample(label)
@@ -52,9 +55,9 @@ func step_to(action: String, map: String, position: Vector2i) -> bool:
         "%s -> %s %s" % [action, map, position])
 
 func tristan() -> bool:
-    if not await projected("go-tristan", "tristan-north-of-bridge", "en", "bridge east bank"): return false
+    if not await projected("go-tristan", null, "en", "bridge east bank"): return false
     if not await step_to("up", "map-15", Vector2i(31, 30)): return false
-    if not await projected("explore-tristan", "ask-or-enter-caves", "en", "Tristan from the real entrance"): return false
+    if not await projected("explore-tristan", null, "en", "Tristan from the real entrance"): return false
     if not await post_menu("Settings"): return false
     if not await post_until(func(): return find("SettingsView") != null, "field settings owns input"): return false
     var view := find("SettingsView") as Control
@@ -66,22 +69,22 @@ func tristan() -> bool:
     if not await post_until(func(): return applied().Language == "zh-CN", "Chinese applied"): return false
     if find("SettingsView") != null: await tap("cancel")
     if find("SystemMenuView") != null: await tap("cancel")
-    return await projected("explore-tristan", "ask-or-enter-caves", "zh-CN", "Tristan after applying Chinese")
+    return await projected("explore-tristan", null, "zh-CN", "Tristan after applying Chinese")
 
 func caves() -> bool:
-    if not await projected("cross-tristan-caves", "cave-west-stairs", "zh-CN", "west cave compartment"): return false
+    if not await projected("explore-tristan", null, "zh-CN", "west cave compartment"): return false
     for i in range(3):
         if not await step_to("up", "map-35", Vector2i(4, 13 - i)): return false
     if not await step_to("left", "map-35", Vector2i(3, 11)): return false
     if not await step_to("left", "map-35", Vector2i(2, 24)): return false
-    return await projected("cross-tristan-caves", "cave-main-north", "zh-CN", "same-map stairs reach the main passage")
+    return await projected("explore-tristan", null, "zh-CN", "same-map stairs reach the main passage")
 
 func save_ready() -> bool:
     var persistence := observation(host, "ReadPersistenceObservationJson")
     return settled() and persistence.get("availability", {}).get("Allowed", false)
 
 func door() -> bool:
-    if not await projected("reach-shrine-gate", "approach-shrine-gate", "zh-CN", "shrine before door disclosure"): return false
+    if not await projected("reach-shrine-gate", null, "zh-CN", "shrine before door disclosure"): return false
     for i in range(5):
         if not await step_to("up", "map-0", Vector2i(14, 29 - i)): return false
     if not await step_to("left", "map-0", Vector2i(13, 25)): return false
@@ -101,12 +104,12 @@ func door() -> bool:
         await tap("confirm")
     if not post_ok(texts.has(2731) and texts.has(2759) and 801 in numbers(state().flags)
         and 840 in numbers(state().flags), "door disclosure and passable copy committed"): return false
-    return await projected("reached-shrine-gate", "shrine-exterior-boundary", "zh-CN", "shrine after door disclosure")
+    return await projected("reached-shrine-gate", "shrine-boundary-revisit", "zh-CN", "shrine after door disclosure")
 
 func save_from_shrine() -> bool:
-    if not await projected("reached-shrine-gate", "shrine-exterior-boundary", "zh-CN", "shrine after the door on a return visit"): return false
+    if not await projected("reached-shrine-gate", "shrine-boundary-revisit", "zh-CN", "shrine after the door on a return visit"): return false
     if not await step_to("down", "map-35", Vector2i(15, 23)): return false
-    if not await projected("reached-shrine-gate", "cave-main-return", "zh-CN", "real south exit returns to the caves"): return false
+    if not await projected("reached-shrine-gate", "shrine-boundary-revisit", "zh-CN", "real south exit returns to the caves"): return false
     if not await post_until(save_ready, "current field is eligible for production Save"): return false
     if not post_ok(post_slot_files().is_empty(), "start with a fresh numbered save directory"): return false
     if not await post_menu("Save"):
@@ -127,7 +130,7 @@ func save_from_shrine() -> bool:
     if not post_ok(int(record.get("formatVersion", -1)) == 6 and int(record.get("sequence", -1)) == 1,
         "production Save published a current numbered record"): return false
     await tap("confirm")
-    return await projected("reached-shrine-gate", "cave-main-return", "zh-CN", "field restored after Save")
+    return await projected("reached-shrine-gate", "shrine-boundary-revisit", "zh-CN", "field restored after Save")
 
 func cold_continue() -> bool:
     var record := post_payload()
@@ -155,7 +158,7 @@ func cold_continue() -> bool:
     await tap("confirm")
     if not await witch_text(224): return false
     await tap("confirm")
-    if not await projected("reached-shrine-gate", "cave-main-return", "zh-CN", "cold Continue recomputes guidance"): return false
+    if not await projected("reached-shrine-gate", "shrine-boundary-revisit", "zh-CN", "cold Continue recomputes guidance"): return false
     var s := state()
     var registers: Dictionary = record.data.registers
     var visit: Dictionary = record.data.visit
@@ -168,7 +171,7 @@ func cold_continue() -> bool:
     if not post_ok(tile() == start and int(player(s).facing) == int(motion.facing), "restored leader pose matches the saved visit"): return false
     if not await step_to("down", "map-35", start + Vector2i.DOWN): return false
     if not post_ok(FileAccess.get_file_as_string(slot_path) == saved, "cold movement leaves slot bytes intact"): return false
-    return await projected("reached-shrine-gate", "cave-main-return", "zh-CN", "ordinary south step after Continue")
+    return await projected("reached-shrine-gate", "shrine-boundary-revisit", "zh-CN", "ordinary south step after Continue")
 
 func title_ready() -> bool:
     return (post_entry().get("stage") == "title" and not post_opening().get("active", true)

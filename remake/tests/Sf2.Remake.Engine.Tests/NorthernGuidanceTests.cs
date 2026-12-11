@@ -18,37 +18,34 @@ public sealed class NorthernGuidanceTests
     private static readonly ScenarioDefinition NorthernCampaign = PostVoyageGuidanceTests.CreateCampaign(4);
 
     [Theory]
-    [InlineData(2, 22, 29, new[] { 526 }, "find-north-road", "pacalon-castle-or-south")]
-    [InlineData(36, 40, 5, new[] { 526, 427, 477, 810 }, "find-north-road", "ask-pacalon-castle")]
-    [InlineData(71, 22, 16, new[] { 526 }, "go-pacalon", "pacalon-or-north")]
-    [InlineData(74, 17, 62, new[] { 526, 427, 477 }, "find-north-road", "continue-northern-road")]
-    [InlineData(2, 41, 10, new[] { 526, 527, 428, 478 }, "cross-northern-bridge", "leave-pacalon-south")]
-    [InlineData(47, 16, 30, new[] { 526, 527, 428, 478 }, "cross-northern-bridge", "cross-bridge-east")]
-    [InlineData(47, 16, 30, new[] { 526, 527, 528 }, "go-tristan", "cross-bridge-east")]
-    [InlineData(47, 5, 6, new[] { 526, 527, 528, 428 }, "go-tristan", "cross-bridge-east")]
-    [InlineData(74, 49, 31, new[] { 526, 527, 528 }, "go-tristan", "approach-northern-bridge")]
-    [InlineData(74, 53, 31, new[] { 526, 527, 528 }, "go-tristan", "tristan-north-of-bridge")]
-    [InlineData(15, 31, 30, new[] { 526, 527 }, "explore-tristan", "ask-or-enter-caves")]
-    [InlineData(15, 12, 16, new[] { 526, 527, 528, 429, 479 }, "explore-tristan", "ask-or-enter-caves")]
-    [InlineData(2, 41, 10, new[] { 526, 527, 528, 429, 479 }, "go-tristan", "leave-pacalon-south")]
-    [InlineData(35, 15, 30, new[] { 526, 527, 528 }, "cross-tristan-caves", "cave-main-north")]
-    [InlineData(35, 4, 14, new[] { 526, 527, 528 }, "cross-tristan-caves", "cave-west-stairs")]
-    [InlineData(35, 24, 15, new[] { 526, 527, 528 }, "cross-tristan-caves", "cave-return-town-mouth")]
-    [InlineData(35, 58, 12, new[] { 526, 527, 528 }, "cross-tristan-caves", "cave-east-return-stairs")]
-    [InlineData(35, 39, 30, new[] { 526, 527, 528 }, "cross-tristan-caves", "cave-east-exit")]
-    [InlineData(0, 14, 34, new[] { 526, 527, 528, 479 }, "reach-shrine-gate", "approach-shrine-gate")]
-    [InlineData(0, 14, 30, new[] { 526, 527, 528, 529 }, "reach-shrine-gate", "approach-shrine-gate")]
-    [InlineData(0, 14, 13, new[] { 526, 527, 528, 529, 801 }, "reach-shrine-gate", "closed-shrine-south-return")]
-    [InlineData(0, 14, 13, new[] { 526, 527, 528, 529, 840 }, "reached-shrine-gate", "shrine-exterior-boundary")]
-    [InlineData(15, 12, 16, new[] { 526, 527, 528, 840 }, "explore-tristan", "ask-or-enter-caves")]
-    [InlineData(35, 15, 23, new[] { 526, 527, 528, 529, 801, 840 }, "reached-shrine-gate", "cave-main-return")]
+    [InlineData(2, 22, 29, new[] { 526 }, "find-north-road", null)]
+    [InlineData(36, 40, 5, new[] { 526, 427, 477, 810 }, "find-north-road", null)]
+    [InlineData(71, 22, 16, new[] { 526 }, "go-pacalon", null)]
+    [InlineData(74, 17, 62, new[] { 526, 427, 477 }, "find-north-road", null)]
+    [InlineData(2, 41, 10, new[] { 526, 527, 428, 478 }, "cross-northern-bridge", null)]
+    [InlineData(47, 16, 30, new[] { 526, 527, 428, 478 }, "cross-northern-bridge", null)]
+    [InlineData(47, 16, 30, new[] { 526, 527, 528 }, "go-tristan", null)]
+    [InlineData(47, 5, 6, new[] { 526, 527, 528, 428 }, "go-tristan", null)]
+    [InlineData(74, 49, 31, new[] { 526, 527, 528 }, "go-tristan", null)]
+    [InlineData(74, 53, 31, new[] { 526, 527, 528 }, "go-tristan", null)]
+    [InlineData(15, 31, 30, new[] { 526, 527 }, "explore-tristan", null)]
+    [InlineData(15, 12, 16, new[] { 526, 527, 528, 429, 479 }, "explore-tristan", null)]
+    [InlineData(2, 41, 10, new[] { 526, 527, 528, 429, 479 }, "go-tristan", null)]
+    [InlineData(35, 15, 30, new[] { 526, 527, 528 }, "explore-tristan", null)]
+    [InlineData(35, 4, 14, new[] { 526, 527, 528 }, "explore-tristan", null)]
+    [InlineData(0, 14, 34, new[] { 526, 527, 528, 479 }, "reach-shrine-gate", null)]
+    [InlineData(0, 14, 30, new[] { 526, 527, 528, 529 }, "reach-shrine-gate", null)]
+    [InlineData(0, 14, 13, new[] { 526, 527, 528, 529, 801 }, "reach-shrine-gate", "route-unavailable")]
+    [InlineData(0, 14, 13, new[] { 526, 527, 528, 529, 840 }, "reached-shrine-gate", "shrine-boundary-revisit")]
+    [InlineData(15, 12, 16, new[] { 526, 527, 528, 840 }, "explore-tristan", null)]
+    [InlineData(35, 15, 23, new[] { 526, 527, 528, 529, 801, 840 }, "reached-shrine-gate", "shrine-boundary-revisit")]
     [InlineData(2, 41, 10, new[] { 526, 527, 528, 529, 801, 840 }, "reached-shrine-gate", "shrine-boundary-revisit")]
-    public void SelectsOneCurrentRouteFromProgressAndPlace(int map, int x, int y, int[] flags,
-        string goal, string next)
+    public void SelectsOneDisclosedTaskFromProgressAndAdmission(int map, int x, int y, int[] flags,
+        string goal, string? detail)
     {
         var session = PostVoyageGuidanceTests.StartAt(NorthernCampaign, Party, map, flags, new(x, y));
         var snapshot = session.Current;
-        var guide = Expect(session, goal, next);
+        var guide = Expect(session, goal, detail);
         Assert.Equal(snapshot.Revision, guide.Revision);
         Assert.Equal(snapshot.SessionId, guide.SessionId);
         Assert.Equal(snapshot.Exploration!.Map, guide.Map);
@@ -57,14 +54,14 @@ public sealed class NorthernGuidanceTests
     }
 
     [Theory]
-    [InlineData(0, 2, new[] { 526 }, "explore-pacalon", "pacalon-town-end", 22, 19)]
+    [InlineData(0, 2, new[] { 526 }, "explore-pacalon", null, 22, 19)]
     [InlineData(1, 74, new[] { 526, 527 }, "explore-northern-road", "north-road-boundary", 16, 60)]
-    [InlineData(2, 74, new[] { 526, 527, 528 }, "go-tristan", "tristan-route-boundary", 53, 31)]
-    [InlineData(3, 35, new[] { 526, 527, 528 }, "cross-tristan-caves", "cave-route-boundary", 15, 23)]
+    [InlineData(2, 74, new[] { 526, 527, 528 }, "explore-northern-road", "tristan-route-boundary", 53, 31)]
+    [InlineData(3, 35, new[] { 526, 527, 528 }, "explore-tristan", null, 15, 23)]
     public void RetainedSelectionsStopAtTheirOwnRouteBoundary(int chapters, int map, int[] flags,
-        string goal, string next, int x, int y) =>
+        string goal, string? detail, int x, int y) =>
         Expect(PostVoyageGuidanceTests.StartAt(PostVoyageGuidanceTests.CreateCampaign(chapters),
-            Party, map, flags, new(x, y)), goal, next);
+            Party, map, flags, new(x, y)), goal, detail);
 
     [Theory]
     [InlineData(15, 530)]
@@ -87,21 +84,21 @@ public sealed class NorthernGuidanceTests
         var fixtures = Input("SF2_NORTHERN_GUIDANCE_FIXTURES");
 
         var town = Start("tristan");
-        Expect(town, "go-tristan", "tristan-north-of-bridge");
+        Expect(town, "go-tristan", null);
         Step(town, ExplorationDirection.North);
         Assert.Equal(new MapId("map-15"), town.Current.Exploration!.Map);
-        Expect(town, "explore-tristan", "ask-or-enter-caves");
+        Expect(town, "explore-tristan", null);
 
         var caves = Start("caves");
-        Expect(caves, "cross-tristan-caves", "cave-west-stairs");
+        Expect(caves, "explore-tristan", null);
         foreach (var direction in new[] { ExplorationDirection.North, ExplorationDirection.North,
                      ExplorationDirection.North, ExplorationDirection.West, ExplorationDirection.West })
             Step(caves, direction);
         Assert.Equal(new MapId("map-35"), caves.Current.Exploration!.Map);
-        Expect(caves, "cross-tristan-caves", "cave-main-north");
+        Expect(caves, "explore-tristan", null);
 
         var door = Start("door");
-        Expect(door, "reach-shrine-gate", "approach-shrine-gate");
+        Expect(door, "reach-shrine-gate", null);
         var aliases = door.Current.Exploration!.Aliases;
         Assert.Contains(new EntityRef("entity-7"), aliases.Keys);
         Assert.Contains(new EntityRef("entity-31"), aliases.Keys);
@@ -131,11 +128,11 @@ public sealed class NorthernGuidanceTests
         Assert.DoesNotContain(840, door.Current.Story.Flags);
 
         var returning = Start("save");
-        Expect(returning, "reached-shrine-gate", "shrine-exterior-boundary");
+        Expect(returning, "reached-shrine-gate", "shrine-boundary-revisit");
         Step(returning, ExplorationDirection.South);
         Assert.Equal(new MapId("map-35"), returning.Current.Exploration!.Map);
         Assert.Equal(new MapPosition(15, 23), returning.Current.Exploration.PlayerEntity.Position);
-        Expect(returning, "reached-shrine-gate", "cave-main-return");
+        Expect(returning, "reached-shrine-gate", "shrine-boundary-revisit");
         Step(returning, ExplorationDirection.South);
         Assert.Equal(new MapPosition(15, 24), returning.Current.Exploration.PlayerEntity.Position);
 
@@ -165,11 +162,11 @@ public sealed class NorthernGuidanceTests
         }
     }
 
-    private static FieldGuidance Expect(GameSession session, string goal, string next)
+    private static FieldGuidance Expect(GameSession session, string goal, string? detail)
     {
         var guide = Assert.IsType<FieldGuidance>(session.QueryFieldGuidance());
         Assert.Equal("guidance." + goal, guide.ObjectiveKey);
-        Assert.Equal("guidance." + next, guide.RouteKey);
+        Assert.Equal(detail is null ? null : "guidance." + detail, guide.RouteKey);
         return guide;
     }
 

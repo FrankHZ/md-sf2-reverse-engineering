@@ -24,10 +24,10 @@ field locations and the boundaries of earlier content.
 ## Guidance boundary redesign
 
 [Design #2814](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2814) revises the
-granularity of the entire objective panel, including already implemented chapters. **Standard**
-rigor for this bounded design; implementation remains pending. The current UI and chapter tables
-below still describe the shipped rules, including directions that this design removes. Their
-route evidence remains valid, but their granularity is not a template for further coverage.
+granularity of the objective panel from the opening through the landing inside Devil’s Head.
+The **Standard** scope includes the rule bindings, projection and paragraph text for those
+chapters. The Battle40 and later guidance coverage remains planned. The chapter and verification
+owners retain the evidence for actual traversal.
 
 The panel should help a player remember the current story task after a break, a detour or a
 retreat. It should leave local exploration and puzzle solving to the player. The design unit is
@@ -46,8 +46,8 @@ The second paragraph is optional. Include it only when it adds a necessary, alre
 landmark or special interaction that the objective alone does not convey. Omit it when it would
 repeat the goal or fill space with advice to return to the street, descend stairs, leave a shop,
 continue exploring or use local services. Do not replace removed directions with generic filler.
-The current two-paragraph consumer will need an explicit omission path during implementation;
-an empty localization key is not the design contract.
+A missing detail is represented by a null route key. The panel displays the objective alone
+and queries localization only for keys supplied by the matching rule.
 
 Do not give tile coordinates, exact facing, sequences of doors or stairs, maze-layer solutions,
 hidden switches, undisclosed rewards or future recruits. A broad disclosed destination such as
@@ -88,17 +88,18 @@ after its destination or purpose is disclosed.
 
 ### Migration and acceptance
 
-First consolidate existing pre-voyage and later rules around their disclosed tasks. Then extend
-uncovered story tasks under [#2557](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2557).
+Existing pre-voyage and later rules share this task boundary. Extend uncovered
+story tasks under [#2557](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2557).
 Do not finish a new chapter by enumerating all of its rooms. Keep the detailed traversal facts
 in chapter/verification owners; they prove reachability without prescribing player-facing copy.
 
-At implementation, review representative ordinary journeys across several small areas within one
-task, a meaningful new clue/completion, a detour and a retreat/Continue. The objective must remain
+Review representative ordinary journeys across several small areas within one task, a
+meaningful clue or completion, a detour and a retreat or Continue. The objective must remain
 stable during the journey, change for the actual task transition, and permit the second paragraph
 to be absent. Check disclosure and unavailable-content boundaries with their owning cases. Migrate
 useful old behavior assertions without preserving obsolete wording or rebuilding a per-area test
-matrix. This design-only change makes no new runtime or visual acceptance claim.
+matrix. The linked verification owner gives the current checks. Its historical records retain
+observations made with earlier panel wording.
 
 ## UI, language and persistence
 
@@ -110,8 +111,8 @@ matrix. This design-only change makes no new runtime or visual acceptance claim.
   retains the same panel and text. Member, Prepare and the direct Magic and Item subpages
   cover it. Back from those pages returns to the launching command and refreshes guidance;
   closing Adventure returns to ordinary field control with the panel.
-- **Regions & fields.** Two paragraphs show the localized goal and next step. A destination
-  may be mentioned in either paragraph. The panel uses the
+- **Regions & fields.** One paragraph shows the localized objective. The optional second
+  paragraph supplies the rule’s detail when present. The panel uses the
   [fixed reading roles](ui-design-language.md#fixed-reading-sizes);
   operation hints belong to the command and input surfaces. The current logical viewport must
   support gameplay. Measured width follows the copy
@@ -125,9 +126,9 @@ matrix. This design-only change makes no new runtime or visual acceptance claim.
   [Search feedback](field-and-shop.md#field-search), a service, an automatic scene, battle,
   a stopped field or a host modal owns the view, including System Menu, Settings and
   [window recovery](host-ui.md#window-recovery). Return to ordinary field control requeries
-  the current visit. Continue requeries after the restored field attaches using the currently
-  applied preferences. A settled visit after boarding shows the cabin objective. Open-door
-  progress at the shrine gate shows the northern entrance or the southern return according to the admitted interior.
+  the current visit. Continue requeries after the restored field attaches using the applied
+  preferences. Boarding gives way to the cabin objective. The shrine gate distinguishes an
+  admitted interior from a selection that ends at the exterior.
 - **Status & evidence.** Implemented. **Confirmed** at the named ordinary input, locale,
   menu, scene and Continue boundaries. **Unknown** at unobserved layouts and for player
   comprehension and physical-device readability. [Panel checks](../verification/field-programs.md#objective-panel-and-preferences) ·
@@ -148,8 +149,7 @@ matrix. This design-only change makes no new runtime or visual acceptance claim.
   the field.
 - **States.** Draft changes leave the applied preference and language in force. Cancel or
   an unsuccessful write leaves the applied values intact. An explicit Off persists through
-  New Game, Continue and restart. Changing the applied language refreshes both paragraphs
-  in the current visit. When a rule supplies a companion, the display name honors
+  New Game, Continue and restart. Changing the applied language refreshes the current objective and any detail. When a rule supplies a companion, the display name honors
   player-entered names. [Name and spelling ownership](../application/localization-design.md#fixed-names-in-modern-guidance)
 - **Status & evidence.** Implemented. **Confirmed** for the recorded preference and
   locale cases. **Unknown** for human preference and wording judgments.
@@ -194,8 +194,8 @@ party, flags and saves intact. The projection and caller transitions are defined
 `PrivateFieldGuidance` binds the pre-voyage rules. `PrivatePostVoyageGuidance` owns the post-voyage rules.
 The generic query contains no campaign map/flag constants. Variant setup identity is selected with
 the existing admitted `MapSetupSelector`. Source maps without setup selectors are supported.
-Optional content areas distinguish packed home/school rooms and prison/tunnel/kitchen on the same
-map. A rule may name a companion, but neither a name placeholder nor a live follower is mandatory.
+Optional content areas can keep rules inside connected parts of packed layouts. The
+prison routes and the disconnected overworld regions use these eligibility bounds. A rule may name a companion, but neither a name placeholder nor a live follower is mandatory.
 F72 itself proves the completed Kazin guide disclosure after a return/load. Explicit follower
 requirements remain supported for content that actually needs them. A rule can require the
 presence or absence of one item. The query uses the field script’s joined-inventory lookup
@@ -230,44 +230,19 @@ admitted remake world, outcomes and actual connected routes; guidance admits non
 These coverage tables describe which reached states supply guidance and how much the aid
 can disclose. `Fnnn` identifies internal story flags.
 
-| Reached free-control boundary | Current goal and next destination/action | Precision / withholding |
+| Reached boundary | Current task | Disclosure or admission |
 | --- | --- | --- |
-| Initial home, before F601/F602/F603 | Start the day; leave home. Outside, speak with mother near home. | Current room / known home; no King, messenger or mission spoiler. |
-| Mother’s completed caller F601, before F602/F603 | Go to school; join classmates, or speak with the teacher when already downstairs. | School/room advice. Source483 discloses school; no future visitor. |
-| F602, before F603 | Return to the classroom and join the lesson. | Class area/action, not the undisclosed messenger. |
-| F603, before royal F605 | Visit Granseal Castle; north town exit / royal quarters. | Known castle and room role. |
-| F605, before F608 | Join Astral in the castle hall. | Return from the royal room to the hall. Refusal does not advance it. |
-| F608, before F401 | Follow Astral toward the tower; western stairs and real guard. | Castle passage advice; no enemy/encounter disclosure. |
-| F401, before F501 | Enter Ancient Tower through the admitted castle/tower passage. | Same on defeat/EGRESS; no fabricated victory. |
-| F501, before F609/F610 | Return to the King; tower return → royal room. | Actual changed setup, not the earlier guard invitation. |
-| F609, before F610 | Speak with the royal party in the hall. | Hawel withheld until the commission returns. |
-| F610, before F502 | Find Hawel near Yeel; leave town west, then travel toward Yeel. | The commission already disclosed Hawel; Jaha’s on-route scene stays ordinary. No Battle02 spoiler. |
-| F502/F610, before F72/F612 | Find Hawel near Yeel; enter the village and ask villagers. | Withhold Kazin's offer until its caller returns. |
-| F72, before F4/F612 | Visit Hawel with Kazin. In Yeel, use the north exit. On the overworld before F503, show “Route not available” as the next step. | Withhold the encounter and the approach through it. |
-| F72/F503, before F4/F612 | Same goal. Head for Hawel's house entrance. | The admitted house route owns the actual warp. |
-| F4/F612, before F504 | Go to the Ancient Shrine; leave Hawel’s house / continue south outside. | Source last line834 names **Ancient Shrine**, not Galam. No capture/ambush spoiler; coarse onward leg. |
-| F504, settled prison before F661 | Find a way out of the cells; approach other prisoners. | Do not disclose the hidden tunnel or future Slade recruitment. Victory and special defeat converge only after real wake-up. |
-| F661, before F662/F73 | Seek a way out; approach the stairs outside the cells. | The warning, not the guide, reveals a shortcut. |
-| F662, before F73 | Find the known shortcut near the cells. | The warning has disclosed the passage. |
-| F73 in prison interiors | Follow tunnel to kitchen; then leave kitchen / find a door to the castle grounds. | Actual physical area changes the local action on this same map. Revisit does not invent restored layout copies. |
-| Castle grounds before F505, including Battle05 defeat/EGRESS | Leave Galam; head for the western castle exit. | Live current setup. Do not send an escaped party back through the original closed cells. |
-| F505, before F506, including Battle06 retreat | Return to Granseal; southern Galam gate → drawbridge → countryside. | No mandatory Church event from Slade’s advice and no tower goal from F407 alone. |
-| F506, before F620/F621/F457 | Find out what happened at Granseal Castle; town north exit / castle people. | Optional Kiwi accepted, declined or absent gives the same main goal. No early Elis destination from the full catalog. |
-| F620, F621 or F457, before F507, including Battle07 EGRESS | Go to the tower; castle passage and connected tower portals. With the royal scene not yet heard, the hall advice can recommend speaking with that group. | Each is actual disclosure. A reached intro/retreat keeps the tower goal even without royal following or F506; do not restore old home/castle questions. |
-| F507/F74/F640, including Map58 Continue | Leave the tower with the royal party; retrace passages toward the castle. | Restore the existing aftermath; no new aftermath save recipe. |
-| Castle F507 before/after warning F622 | Cross castle; after the warning, leave through the south exit to get everyone safe. | No harbor instruction before the actual warning/town scene. F623 does not prematurely finish the escape. |
-| Quake town after F624 | Reach Granseal docks through the safer east exit. | Source717–720 disclose the ship and east route. |
-| Docks F507/F74/F640/F624 | Depart by ship; speak with the man beside the ship. | Actual actor138/old-man handler. |
-| Docks No/cancel/revisit | Same disclosed goal; usable field requery. | No departure consumed, no new choice ledger or auto-acceptance. |
-| Boarding / F74 clear | The dock objective ends. | Hide through the scene. At stable cabin control the post-voyage objective takes over. |
+| Opening before F603 | Start the day. Go to school after F601 and join the lesson after F602. | The actual callers establish the school and lesson. |
+| F603, F605, F608, F401 | Visit the castle, join Astral, follow him to the tower, then enter it. | Each task persists while traversing the admitted passages. A defeat or EGRESS retains the known tower task. |
+| F501, F609, F610 | Return to the King, hear the royal party, then find Hawel near Yeel. | The commission discloses Hawel. Battle02 victory and optional on-route scenes keep the same goal. |
+| F72, then F503 | Visit Hawel with Kazin. Map66 can report that the route is unavailable until F503. | F72 owns the companion disclosure. The house entrance belongs to the admitted route. |
+| F4 and F612 | Go to the Ancient Shrine. | Hawel’s final line names the shrine. |
+| F504, F661, F662, F73 | Escape the cells and then Galam. The warning can add the known shortcut until the tunnel opens. | The escape continues through connected interior areas and the castle grounds. A closed or disconnected route cannot promise an exit. |
+| F505, F506, F620/F621/F457 | Return to Granseal, investigate its castle, then go to the tower. | Optional Kiwi and royal following leave the disclosed task intact, including on a return. |
+| F507/F74/F640, F622 and F624 | Leave the tower, get everyone to safety after the warning, and reach the docks once disclosed. Arrival at the docks hands off to departure. | Docks staff remain a useful detail. No/Cancel preserves the departure task. Boarding clears F74 and the cabin is the next settled task. |
 
-On other admitted pre-voyage travel maps the already disclosed goal remains, with the appropriate
-return-to-castle/countryside/exit action. Partial/unrelated profiles, unadmitted setups, genuine
-missing disclosure and inconsistent ambiguous rules remain uncovered. The later Yeel F650 setup and other absent content remain outside the admitted revisit coverage.
-
-Next steps describe the disclosed route. Story progress can select “Route not available”, as it does
-on Map66 before F503. Moving actors or local approach collision no longer replace authored text.
-The ordinary map and interaction systems own travel legality, entrances and their labels.
+Unadmitted setups, missing disclosures and ambiguous rules remain uncovered. The later Yeel
+F650 setup and other absent content remain outside the admitted revisit coverage.
 
 ## Post-voyage coverage and disclosure
 
@@ -280,20 +255,20 @@ tables own storyline order and link to the text, event and field evidence. The t
 the guidance decisions within those tables. Expected samples are settled field states in the
 selected campaign unless a scene owns the handoff.
 
-| Chapter boundary and evidence | What the aid may say | Trigger, end and sample |
+| Chapter boundary and evidence | Current task | Disclosure and admission |
 | --- | --- | --- |
-| E1–E3 · [damaged ship](../../../docs/design/synthesis/chapters/eastern-parmecia/damaged-ship-plank-through-battle08.md) | Take the plank upstairs or approach the workers if already on deck. Once the first rescue attempt has happened, return to the worker for another attempt. | F700 starts the cabin rule. F458 proves the rescue request was heard. F508 ends the rescue goal, including on ship revisits. Check the cabin after No, settled deck, and the ship's defeat/EGRESS return. |
-| E4–E7 · [founding](../../../docs/design/synthesis/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md), [year-later assembly](../../../docs/design/synthesis/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md), [Peter](../../../docs/design/synthesis/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md) | Explore the rebuilt town, then go to the castle audience after Peter is invited. The audience discloses the eastward journey with Peter and Volcanon. | Founding and the assembly run as scenes. F707 returns control, F701 establishes the invitation, and F702 establishes the eastbound mission. Check the castle landing, town, backtrack to the audience and Town Church retry. |
-| E8–E11 · [Ribble welcome](../../../docs/design/synthesis/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md), [east road](../../../docs/design/synthesis/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md), [cave](../../../docs/design/synthesis/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md) | Travel east with Peter. Ask for the mayor on an initial Ribble visit or leave south for the east road. Take the road north and look for a pass. Directions dialogue can name the cave, but it has no persistent flag. | F509 opens the post-road leg. F708 changes local advice, and F510 replaces it with the cave journey even on a village revisit. F8/May and F77/the optional East Shrine conversation do not gate it. F511 switches the west cave exit onward toward Polca. |
-| E12–E15 · [mountain](../../../docs/design/synthesis/chapters/eastern-parmecia/polca-fairy-through-battle12-admission.md), [Bedoe](../../../docs/design/synthesis/chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md), [king's choice](../../../docs/design/synthesis/chapters/eastern-parmecia/volcanon-return-through-bedoe-king-choice.md) | Leave Polca east and climb to Bedoe. Seek the king, follow the shrine invitation and return to the king after the shrine. Mention Creed only after the king's agreement. | F512, F720/F721 and F722 distinguish commitments already reached. F799 ends the repeatable king choice. F711 can come from an optional fairy rescue, so it cannot stand in for F722. The hatchling is separate. |
-| E16–E20 · [raft grant](../../../docs/design/synthesis/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md), [Oddler](../../../docs/design/synthesis/chapters/eastern-parmecia/polca-oddler-choice-and-following.md), [launch](../../../docs/design/synthesis/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md) | Return to Polca for the promised raft, speak with the mayor again as needed, then head south and board the parked raft. Travel downriver toward Creed. | F799 keeps the return goal after defeat/EGRESS to Bedoe. F513 opens the mayor's task; F716 owns the grant across reentry. F717/F718 affect the local southbound handoff. No need to track the finite mayor talks in new state. An existing raft berth, ride and Luke's automatic scene retain their normal owners. |
-| S1–S4 · [Hassan landing](../../../docs/design/synthesis/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md), [shrine and Panel](../application/east-shrine-panel.md), [Ribble tree](../../../docs/design/synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) | Land near Hassan. Cross the desert, seek the grandfather, then take him to the gate. Search the Hall without revealing the chest contents. Once obtained, bring the Panel to Ribble, use it at the hollow tree and search the chamber on that side. | F516 marks the open river, F514 the desert, F729 the escort, F515 the Hall return, F152 the Panel, F731 the tree and F147 the Sword. An early F729 skips the desert advice after the river opens and keeps the known gate as the goal. F515 ends the escort even though F77 clears. A full pack leaves the appropriate chest task pending. |
-| S5–S7 · [Rohde](../../../docs/design/synthesis/chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md), [Taros](../application/taros-caravan.md), [Caravan](../application/caravan-travel.md) | Show the sword in Hassan. Retry the offer if declined. Follow Rohde west and equip the sword on Bowie for Taros. Then use the Caravan to cross the dry riverbed west. | F147 starts the Hassan task, F725 finishes the offer, and F518 ends the shrine objective. F517 does not turn a road win into a shrine win. F727 can shorten a proposal after No. F12/Rick never gates Caravan travel. |
-| S8–S10 · [village fork](../application/battle19-village.md), [Harpy Pond](../application/harpy-pond-approach.md), [Elric and the cave](../application/fairy-cave.md) | Follow the west road, then investigate the cry at the pond and rescue the captive after the party sees him. Bring Elric alive to the rock; cross Fairy Cave west toward Creed after it opens. | F519 is independent of village entry and the pond. The pond map supplies local disclosure, F520 marks the rescue, F751 the passage, and F521 the Devil's Tail win. The doorway needs living, joined Elric in either formation. Text can state the rule without claiming his current HP. The Fairy Woods optional battle shares the regional goal. |
-| S11–S13 · [mansion](../application/creed-mansion-entry.md), [Chessboard](../application/desktop-battle22.md), [Balloon and Floor World](../application/cotton-balloon-floor-world.md) | Enter the mansion, continue past Goliath, seek the Desktop King, and approach the chessboard after permission. Claim the Balloon from its chest; use it on the ledge, then cross toward the burrow. | F774, F777, F522, F212 and F779 distinguish these steps. F522/F778 do not grant F212. A Desktop defeat returns to the king's domain; a Floor World retry retains the spent balloon and stays on the floor. |
-| S14–S16 · [restoration](../application/creed-restoration.md), [consultation](../application/evil-spirit-consultation.md), [hall](../application/creed-no-recruit-exit.md), [mine](../application/dwarven-mine-cannon.md) | Leave the burrow for the mansion. Follow Creed downstairs after restoration. Talk to the Fairy and choose one companion to clear the hall, in either available order. After the farewell go north with the Fairy. Ask the dwarf again if Bowie needed to make room. | F523, F783 and F784 govern return, restoration and consultation. F785/F787 can occur in either order and F786 completes departure. F760/F761 distinguish recovery and the actual gift. Clearing F69 at the mine never restores the Fairy objective. |
-| N1–N6 · [audience and Dynamite](../application/new-granseal-return.md), [cliff](../application/north-cliff-rohde.md), [North Cave](../application/battle25-north-cave.md) | Report Elis's fate, then ask the inventor about the Cannon. Bring Cannon and Dynamite in joined packs to North Cliff. After a refusal, correct custody and visit town before retrying. Use the opened entrance and exit the cave north. | F805 completes the independent audience; F761 completes the mine gift. If the audience occurred first, the gift remains pending. F804 starts the cliff task, F750 replaces it with the cave, and F525 establishes the route north. F524 marks a road victory, not an item test. Janet does not gate the cliff. The west and north sides of Map48 have distinct routes. |
-| N7–N9 · [Ketto](../application/ketto-town.md), [Higins](../application/battle26-higins.md), [Pacalon](../application/pacalon-first-visit.md) | Continue east toward Pacalon, with an optional stop in Ketto. After F526, follow Higins's request. With the north road admitted, visit the castle or leave town south and take the north road. | The road outside town serves both arrival and departure. The town entry and the request to help Mitula have no lasting disclosure flag. F810 belongs to the optional centaur scene. Older packages without the north road retain the Pacalon endpoint. |
+| E1–E3 · [damaged ship](../../../docs/design/synthesis/chapters/eastern-parmecia/damaged-ship-plank-through-battle08.md) | Help the ship’s crew. The plank is a useful detail across the cabin and deck. After the rescue request, keep the rescue task through retries. | F700 starts the cabin rule, F458 records the request, and F508 retires it, including on ship revisits. |
+| E4–E7 · [founding](../../../docs/design/synthesis/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md), [year-later assembly](../../../docs/design/synthesis/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md), [Peter](../../../docs/design/synthesis/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md) | Visit the rebuilt town, attend the castle audience with Peter and then travel east with him. | F707 returns control, F701 establishes the invitation, and F702 establishes the eastbound mission. |
+| E8–E11 · [Ribble welcome](../../../docs/design/synthesis/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md), [east road](../../../docs/design/synthesis/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md), [cave](../../../docs/design/synthesis/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md) | Travel east with Peter, then find a route north and continue to the mountain. | F509 preserves the eastbound task; F510 and F511 supersede it. The Ribble welcome, May and the optional East Shrine conversation leave the objective intact. |
+| E12–E15 · [mountain](../../../docs/design/synthesis/chapters/eastern-parmecia/polca-fairy-through-battle12-admission.md), [Bedoe](../../../docs/design/synthesis/chapters/eastern-parmecia/bedoe-king-address-through-first-audience.md), [king's choice](../../../docs/design/synthesis/chapters/eastern-parmecia/volcanon-return-through-bedoe-king-choice.md) | Seek the king of Bedoe, visit Volcanon at his request, and return to the king. | F512, F721 and F722 distinguish the tasks. F799 ends the repeatable king choice; optional F711 does not establish that progress. |
+| E16–E20 · [raft grant](../../../docs/design/synthesis/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md), [Oddler](../../../docs/design/synthesis/chapters/eastern-parmecia/polca-oddler-choice-and-following.md), [launch](../../../docs/design/synthesis/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md) | Seek the promised raft, then journey downriver toward Creed. After the request is heard, the mayor is a useful detail. | F799 retains the task after retreat to Bedoe. F513 and F716 preserve the request and grant. The real berth, boarding and Oddler choices keep their existing owners. |
+| S1–S4 · [Hassan landing](../../../docs/design/synthesis/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md), [shrine and Panel](../application/east-shrine-panel.md), [Ribble tree](../../../docs/design/synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) | Explore the southern shore, seek the grandfather and take him to the gate. Search the Hall. After obtaining the Panel, use it at the known hollow tree in Ribble and search the opened chamber. | F516, F514, F729, F515, F152, F731 and F147 distinguish the actual tasks. Early escort skips the desert objective, and a full pack keeps the search task pending. |
+| S5–S7 · [Rohde](../../../docs/design/synthesis/chapters/southern-travel-creed/hassan-ancestry-and-rohde-caravan-choice.md), [Taros](../application/taros-caravan.md), [Caravan](../application/caravan-travel.md) | Seek advice about the Sword, then follow Rohde to the shrine and equip it on the leader for Taros. Use the Caravan to cross the dry riverbed on the journey to Creed. | F147 establishes the Hassan task, F725 finishes the offer and F518 ends the shrine objective. F517 alone proves a road victory. Optional Rick leaves Caravan travel eligible. |
+| S8–S10 · [village fork](../application/battle19-village.md), [Harpy Pond](../application/harpy-pond-approach.md), [Elric and the cave](../application/fairy-cave.md) | Keep the journey to Creed through optional detours. Once Elric is rescued, bring him alive to the known rock passage, then continue toward Creed after it opens. | F519 is independent of village entry and the pond. F520 marks rescue and F751 opens the passage. Elric can be in the active or reserve force. |
+| S11–S13 · [mansion](../application/creed-mansion-entry.md), [Chessboard](../application/desktop-battle22.md), [Balloon and Floor World](../application/cotton-balloon-floor-world.md) | Meet Creed, find a way through the mansion and Chessboard, collect the reward and use the Balloon at the marked ledge after obtaining it. | F521, F774, F777, F522 and F212 establish the transitions. Guidance does not specify the chest location or contents before collection. |
+| S14–S16 · [restoration](../application/creed-restoration.md), [consultation](../application/evil-spirit-consultation.md), [hall](../application/creed-no-recruit-exit.md), [mine](../application/dwarven-mine-cannon.md) | Cross Floor World, return to full size, consult the spirit and prepare to depart. The mine task and cannon gift then take over. | F523, F783, F784, F786, F760 and F761 distinguish these tasks. Optional conversations and recruit states leave the same departure objective. |
+| N1–N6 · [audience and Dynamite](../application/new-granseal-return.md), [cliff](../application/north-cliff-rohde.md), [North Cave](../application/battle25-north-cave.md) | Report Elis’s fate, prepare the Cannon with the inventor, bring Cannon and Dynamite to North Cliff, and cross the cave once open. | F805 and F761 are independent. F804 starts the cliff task, F750 opens the cave and F525 establishes the route north. The approach battle result does not prove the cliff event. |
+| N7–N9 · [Ketto](../application/ketto-town.md), [Higins](../application/battle26-higins.md), [Pacalon](../application/pacalon-first-visit.md) | Travel northeast and then toward Pacalon. Arrival there can establish the northern road task when the route is admitted. | Ketto and the centaur scene leave the main objective intact. F526 opens the Pacalon task. Earlier selections end at Pacalon. |
 
 ### Pacalon to Mitula Shrine
 
@@ -303,45 +278,30 @@ selected campaign unless a scene owns the handoff.
 [Battle29 exterior](../application/battle29-mitula-exterior.md). Older Battle29 selections end at the exterior gate.
 These owners supply the accepted routes, story boundaries and return anchors.
 
-| Reached free-control boundary | Current goal and next action | Disclosure and return contract |
+| Reached boundary | Current task | Disclosure and admission |
 | --- | --- | --- |
-| F526, before F527 | In Pacalon, ask at the castle or leave town south. On the drought overworld, visit Pacalon or take the road north. On the northern road, follow it onward. | F427/F477 can survive defeat or EGRESS to either Pacalon refuge. They preserve the approach goal. The castle's spoken request has no durable flag, so the guide keeps its exact content private. |
-| F527, before F528 | Cross the bridge. From the northern road, approach the crossing. On the bridge, continue across. | F428/F478 alone leave the crossing pending. F527 retains the crossing goal on retreat to Pacalon. A package ending before the bridge retains its own route boundary. |
-| F528, before F529 | Go to Tristan, which the bridge aftermath names. Leave the bridge east. On the western bank use the bridge, and on the far bank go north to town. | First and repeat bridge returns use the current position and durable result. The east-side route requires the actual executable town entry. Before completion, a legal visit already in Tristan or its caves gets local advice without assuming bridge victory. |
-| Settled Tristan and caves, before F529 | In town, ask about the caves or use the middle cave entrances. In the caves, the main passage leads north. Use the west stairs, return stair from the upper east passage, east exit of the lower east branch, or lower west exit to town as appropriate. | Tristan's conversations and services have no shrine-knowledge flag. Physical position supplies the advice. No optional talk, chest, Search or recruitment is a prerequisite. The cave-only package stops at its cave-side boundary. F429/F479 alone never bind a victory or restore a completed Pacalon or bridge objective on return. |
-| Exterior with F840 and F801 clear | Approach the north gate, or return south through the caves. | A settled exterior visit supplies the location. F529 proves Battle29 victory independently of the door. The actual door caller owns any further disclosure, and its dialogue hides guidance. |
-| Exterior after the door, or changed door flags | With F840, show the playable endpoint and the southern way back. With F801 held and F840 clear, the way inside is unavailable and the southern route remains. | F840 is the passable copy. F801 is the scene-return latch. A changed flag pair establishes neither a missing flag nor a new victory. The ordinary completed state retains the endpoint on the journey back. |
-
-Text may describe an action the current locale makes apparent, such as approaching the deck
-workers or following a road. Specific later disclosures use their actual flags. Regional advice
-remains available from other admitted field locations without prescribing an unverified route
-between arbitrary maps. Each phase expressly excludes later durable boundaries and local
-alternatives are disjoint. Optional flags and visit counters appear only where they distinguish
-useful local advice. Map, warp, save and encounter admission stay with the campaign and persistence owners.
+| F526 and F527 | Follow Higins toward Pacalon, take the admitted northern road, and cross the bridge when the bridge route is open. | F427/F477 and F428/F478 can survive a retreat. F527 keeps the bridge task at the Pacalon refuge. Predecessor packages keep their endpoint. |
+| F528 and arrival in Tristan | Head to Tristan and investigate the way onward through its connected cave rooms. | Tristan or the caves can also be reached before bridge victory. The aid withholds the shrine until reached or disclosed by progress. Optional talks and Search do not gate it. |
+| Shrine exterior or F529 | Approach the gate of Mitula Shrine. A route warning is available if the actual door caller returned without opening it. | A legal exterior visit supplies location independently of Battle29 victory. F801 is the door scene return; F840 is the passable copy. |
+| F840 | Enter the shrine if the interior is admitted. The earlier package reports that the gate is its endpoint. | The endpoint remains stable on the return through the caves and refuge. |
 
 ### Rain return and the Moun approach
 
-F530 enables the admitted rain setups in Tristan and Pacalon. Tristan offers the square before
-the local scene and services afterwards. The caves retain their room-specific exits. With the
-shrine interior admitted, guidance covers its rooms, optional Taya and the south return.
-With Battle31 and the castle caller admitted, Frayja’s offer leads from the castle to the
-town encounter. On a completed Pacalon return, the Battle32 route and its programs open advice
-for the southern exit and the Moun road. F532 directs the party to Moun if the actual entrance,
-local maps and Battle33 programs exist. Older selections describe their own endpoint.
-[Rain return](../application/battle30-mitula-shrine.md) · [Pacalon](../application/battle31-pacalon-return.md) ·
-[Moun road](../application/battle32-jaro-moun-approach.md)
+F530 enables the admitted rain setups in Tristan and Pacalon. The Tristan task stays the same at
+the exterior, caves and town. The shrine interior supplies one exploration objective across its
+rooms; Taya’s presence is independent. The actual Battle31 and castle caller give the Frayja
+request and town encounter. The Battle32 programs and exit admit the road to Moun, which
+becomes a town visit when the Battle33 content and entrance are present. The earlier road
+selection reports that Moun remains closed.
 
 ### Moun, Nazca and Roft
 
-| Reached ordinary control | Objective and next step | Admission, disclosure and superseding progress |
+| Reached boundary | Current task | Disclosure and admission |
 | --- | --- | --- |
-| Moun before restoration | With the town encounter pending, go to the square or upstairs. After victory, look for the survivors downstairs. | F433 admits the fight even on a completed repeat. F533 is victory, F833 removes the rock and F830 restores the population. On a Moun-only package, restored visits offer services, the eastern return and the real western boundary. |
-| Restored Moun and the approaches, before the voyage | Return upstairs from the underground rooms, leave through the west gate and follow the road into Nazca. From the eastern approach, cross town first. A retreat to a northern refuge keeps the appropriate return leg. | Requires the admitted western scroll, Nazca entrance and the Battle34 route and opening. The Gyan membership bit adds no condition. On the Nazca side, a held unlock points to the site; after its opening, a retry can name the fight. An unarmed site permits exploration. F434 or the intro alone never announces a victory, ship or Orb. |
-| Victory and return to the Nazca site | Return to the site and board in its northwest corner. In Moun, a party still seeking someone who knows the ship can look downstairs. | First victory awards the Sky Orb before F534. The hidden Orb sprite, follower and F534 alone never establish current custody. Boarding needs the real boarding program and ship visit. A held repeat unlock still selects the encounter on entry. |
-| Cabin before departure | With the ship expert, stand to the right of the cockpit, face left and use the carried Sky Orb from Item. Without his help, take the eastern exit and ask in Moun. | The cockpit callback reads item, tile, facing and F836. The exit remains available. Neither following F76 nor formal membership F26 substitutes for F836. No destination incident is disclosed. |
-| Cabin after F999 | Check on the crew or leave by the eastern exit. After Astral leaves, use that exit. | The alternate setup and post-crash return replace boarding and Item Use. Talking to Astral is optional. The exit runs the Map55 initializer and returns walking control on the western side of Map75. |
-| Crash site, Dojo and western road | Head west. The Dojo offers an optional priest stop. From its inner room take the passage outside first. Continue west after a retreat, or follow the road in the Roft region. | Requires the connected destinations and their programs. F999 separates the western crash site from the old Moun approach. Neither joining Sheela nor visiting the priest advances the route. F435/F485 can survive retreat. F535 supersedes the pending road objective. |
-| Roft and the western boundary | On the Roft-only selection, visit the settlement after F535. In town, visit residents, shops or priest, or leave by the south exit. Return to the street first from a side room. | Entry works even before F535. The greeting sets F910 and retires the old invitation. Petro and both Zynk recruitment routes are optional. When the western crossing and the flower field are admitted, the following table takes over after the road victory, including at an unvisited Roft. |
+| F533 and F830 | Travel to Nazca. After the battle opening, keep the retry objective at the site and on the admitted return roads. | An executable west scroll and the actual Battle34 start are needed. F484 records the opening; F534 retires the retry. |
+| F534 | Seek the ship expert while his help is missing. With F836, board and launch the Nazca Ship. | In the cabin, add the cockpit operation when the ship callback is admitted and a joined member carries the Sky Orb. F76 and F26 do not stand in for F836. |
+| F999 | Leave the crashed ship, then continue west if the road is admitted. | The crash setup replaces the earlier visit. The Dojo, crew conversations and optional recruitment leave the current story task intact. |
+| Roft and the western boundary | Keep the road task through Roft before Battle35 is complete. After F535 the Roft-only version can end at Roft. | F910 retires the older package’s invitation. The western crossing and flower-field admission hand off to the next set of tasks. |
 
 The [Moun restoration](../application/battle33-moun-restoration.md),
 [Sky Orb and voyage](../application/battle34-nazca-voyage.md) and
@@ -351,14 +311,15 @@ and human comprehension.
 
 ### The Grans road from Roft
 
-| Reached ordinary control | Objective and next step | Admission, disclosure and superseding progress |
+| Reached boundary | Current task | Disclosure and admission |
 | --- | --- | --- |
-| Roft, its road and the western approaches | Visit the shops or priest if desired. Leave town south and take the western crossing northwest of Roft. From the Dojo, return to the grounds and follow the road west. | F535 hands off the Roft road. F910, F76 and F26 are independent. F436, F440, F442 and F443 can all be set by the crash. They disclose no opponent. The west scroll, both flower-field entrances and returns, and the Battle36 opening must exist. |
-| Flower-field entrances before victory | From the Roft side, turn south into the field. On the other side, enter from the south. Once the fight has been seen, return to the Prism Flowers. A visit to an unarmed field can use either exit. | The local entrance works independently of a Roft visit or Battle35 victory. F486 with the F436 encounter armed permits the retry. F536 ends it. A paid return to the Roft church keeps the known objective. The disconnected eastern spur and village island on Map77 have no outgoing road advice. |
-| Flower field after F536 and road beyond it | Cross the field and leave at its south end. Continue south from the lower landing. After meeting the Red Baron, a retry names him. | The first victory scene names the Red Baron. F487 records his own opening independently of F536. Only the Battle37 aftermath reveals his identity. These rows require the Battle36 outcome, the Map77 zone and the Battle37 opening. A selection ending at the flower field retains its local exits. |
-| Southern crossing after F537 | Follow the road southwest to the crossing. On the Galam pair, enter the north gate and leave town through the southern gate. On the earlier ending pair, explore the northern approach or go back north. | The Battle37 outcome, paired scroll and Battle38 caller admit the road. Through-town directions also require the mounted late visits, the open drawbridge and its audience, departure and return routes. |
-| Geshp retry and the road after F538 | With F488 and F537, return to face Geshp. After the outcome, follow the road south. Name the Ancient Shrine when the party knows it from Kazin’s visit to Hawel’s house. | F438 is the encounter request. F488 records its opening. F538 completes it. The shrine direction requires the admitted Battle38 outcome and southern Y28 caller. F4 and F612 supply Kazin's earlier disclosure. Without it, the route remains geographical. The farewell itself gives no shrine instruction. |
-| Earlier refuges and later returns | From Roft or the Dojo, the current goal retains the local exit. Earlier refuges without a connected post-crash return, including Moun, have no road guidance. | Battle39 entry or victory, the sword passage, extraction or head opening, subsequent encounter progress, the ending and Battle00 retire these road objectives. None of these returns restarts Nazca. |
+| Roft and western approaches | Continue west across the road, through Roft or on a Dojo detour. | The west scroll, both flower-field entrances and returns and the Battle36 opening must exist. Crash flags alone disclose no opponent. |
+| F486 and F436 before F536 | Return to the Prism Flowers, including after a paid return to the Roft church. | The actual encounter opening is needed. An unarmed visit still permits exploration. Disconnected parts of Map77 supply no route. |
+| F536 and F487 | Continue beyond the flowers and return to face the Red Baron once his opening has been seen. | Requires the Battle36 outcome, Map77 zone and Battle37 opening. |
+| F537 through F538 | Continue south across Grans, face Geshp after the audience, and retain the retry after the opening. The victory advances to the southern ruins. | The Battle37 outcome, paired scrolls and Battle38 caller admit the road. The late visit requires the mounted town and bridge. Earlier packages stop at the northern approach. F4 and F612 alone authorize naming the Ancient Shrine. |
+
+Later encounter, ending and bonus history retires these tasks. Earlier refuges without a connected
+post-crash return, including Moun, do not show the Grans road task.
 
 The chapter owners document the actual [flower-field entrances and outcome](../application/battle36-prism-galam.md),
 [Red Baron opening and return](../application/battle37-red-baron.md),
@@ -373,17 +334,15 @@ binding uses the F530 visit bodies and their actual programs and exits. F999 ope
 and F611 lowers the bridge. The previous ending pair declares the same selectors but lacks the
 late visits. Its northern approach remains the boundary. [Late visit](../application/galam-late-return.md)
 
-| What the player has learned | Current goal | Next step at free control |
-| --- | --- | --- |
-| Red Baron defeated, first approach | Continue south across Grans. | Enter Galam through the north gate. Leave the grounds, shops or church by the southern gate. |
-| Detour inside the castle | Keep the current road goal. | In the prison, take the west ladder to the cellar. Use the northeast stairs to the kitchen, then return to the grounds. The throne room and treasury vestibule have doors to the grounds. Retrace the stairs from the upper rooms or east wall landing. The isolated west wall pocket has no demonstrated route to the town gate. |
-| Drawbridge audience completed, first battle opening still unseen | Face Geshp on the road south of Galam. | Cross the bridge and take its southern exit. From the upper room, descend the western stairs first. The audience names Geshp and gives him his orders. Its completed return sets F920. The bridge keeps the same route whether Zynk follows, leaves at Y22, has joined, or is absent. |
-| Geshp's battle opening seen (F488) | Return to face Geshp. | A paid return to Roft points out of Roft. A return to the recorded Galam church points to the southern gate. F910, F76/F921 and F26/F58 govern separate visits and party roles. |
-| Geshp defeated (F538) | Continue south, naming the Ancient Shrine only with F4 and F612. | Take the local exit back to the road south of the drawbridge. The Battle39 opening hands off to the shrine rules below on the selected pair. |
+| Reached boundary | Current task |
+| --- | --- |
+| F537 before the audience | Continue south across Grans across the admitted town and bridge. Castle rooms share the road goal wherever their layout provides a route back. |
+| F920 before F488 | Face Geshp on the road south of Galam. Zynk’s following, departure or recruitment leaves the goal intact. |
+| F488 before F538 | Return to face Geshp from either the Roft or recorded Galam refuge. |
+| F538 | Continue south. F4 and F612 authorize naming the Ancient Shrine. The admitted Battle39 opening hands off to the shrine rules. |
 
-**Confirmed:** Repeated queries at ordinary control preserve the session snapshot. A v6 field
-record restores the Galam retry and local direction. Story, church and battle waits hide the aid.
-[Managed checks](../verification/field-programs.md#late-galam-guidance)
+The actual church record, paid return and earlier-visit separation are covered by the
+[managed cases](../verification/field-programs.md#late-galam-guidance).
 
 ### The Ancient Shrine and Devil’s Head
 
@@ -392,15 +351,13 @@ attraction, menu Search and mandatory receipt, the head’s Search, opening and 
 and their map connections. The Battle39-outcome pair still has the approach directions.
 Its shrine scripts stop at the earlier content boundary. [Chapter evidence](../application/battle39-ancient-shrine.md#the-force-sword-and-devils-head)
 
-| Reached state | Main objective | Local next step |
+| Reached boundary | Current task | Detail if needed |
 | --- | --- | --- |
-| Geshp defeated, Battle39 opening unseen | Travel south. Kazin’s F4/F612 disclosure names the Ancient Shrine. | Follow the road south from the drawbridge. F439 alone supplies no opponent name. |
-| Hydra’s opening seen (F489), battle unfinished | Return to face the Hydra. | From the recorded refuge, follow its local exit. South of the drawbridge, the western path crosses the battlefield. |
-| Battle39 victory (F539) | Continue to the shrine if known, or explore the southern ruins. The victory has an empty after-program. | Approach the southern ruins from below, cross the grounds and enter the north door. The separate eastern approach leads to the statue when the F508 layout supplies its entrance. |
-| In the ruins before extraction | Investigate the shrine. After the light reveals a passage (F901), follow it. | In the entrance hall, take the west stairs. Explore the aisle south of the stairs. The revealed opening is in the eastern aisle. In the rock chamber face the rock and choose **Search**. At the closed statue, examine it and look for the other ruins farther south. |
-| Carrying the Force Sword | Seek the tower door after the extraction caller (F902). A carried sword also permits investigating the head before that disclosure. | Return from the chamber through the southern passage, then the western stairs and entrance hall. Approach the head from the east. Stand directly south of the statue, face north and use the sword from its holder’s pack. |
-| F902 held, sword absent from joined packs | Locate the Force Sword. | At the closed statue, check whether the sword is in the Caravan depot. Search in the shrine has already been exhausted. |
-| Head opened (F930), including reentry | Enter the open passage on the selected pair. | Walk north through the statue to enter Map28. This direction also applies with an empty pack and Lemon absent. |
+| F538 and F489 | Travel south, then return to face the Hydra after seeing its opening. F4 and F612 allow naming the Ancient Shrine. | F439 alone supplies no opponent name. |
+| F539 and shrine arrival | Approach or investigate the shrine. Continue into the passage only after F901 discloses it. | The rooms share the task. Search remains a player action. |
+| F902 and a carried sword | Find the tower door. | At the statue, use the sword for its disclosed purpose. A carried sword permits investigating the statue before F902, without the tower-door hint. |
+| F902 and no sword in a joined pack | Locate the Force Sword. | The statue visit can suggest checking the Caravan’s depot. |
+| F930 | Enter the open passage where the destination is admitted. | F508 governs the road approach. An earlier pair can stop at the statue. |
 
 **Confirmed:** Ordinary field commands carry one party from the southern Map66 entrance through
 extraction, Give, current-format field capture/restore, opening, reentry and the Map28 landing.
@@ -408,7 +365,7 @@ An independent local head visit uses an unequipped sword held by a fallen reserv
 F902 clear. Lemon’s joined, active and follower flags have separate owners. Battle40 and later
 tower, ending and bonus progress suppress these rules. [Managed reproduction](../verification/field-programs.md#force-sword-guidance)
 
-Implemented directions end at the Map28 landing. The tower, ending and Battle00 remain later guidance work.
+Implemented directions end at the Map28 landing. The Battle40 sequence, tower, ending and Battle00 remain later guidance work.
 **Unknown:** Native readability, natural Battle39 victory and uninterrupted travel from a prior
 chapter save. The inherited Moun boundary remains with the [Grans road](#the-grans-road-from-roft).
 

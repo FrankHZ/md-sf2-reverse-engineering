@@ -2807,7 +2807,7 @@ msgid "guidance.return-ribble"
 msgstr "Next: Return to Ribble and look for a matching opening."
 
 msgid "guidance.use-panel-tree"
-msgstr "Next: Stand just south of the opening, face it and Use the Wooden Panel."
+msgstr "Use the Wooden Panel at the hollow tree in Ribble."
 
 msgid "guidance.leave-panel-hall"
 msgstr "Next: Leave the hall through the shrine gate."
@@ -2861,7 +2861,7 @@ msgid "guidance.leave-taros"
 msgstr "Next: Leave the shrine and look for a dry riverbed to the west."
 
 msgid "guidance.cross-dry-riverbed"
-msgstr "Next: Cross the dry riverbed in the Caravan, return to land and follow the west road."
+msgstr "Use the Caravan to cross the dry riverbed."
 
 msgid "guidance.continue-devils-tail"
 msgstr "Next: Continue west on land toward Devil’s Tail."
@@ -2954,7 +2954,7 @@ msgid "guidance.desktop-ledge"
 msgstr "Desktop ledge"
 
 msgid "guidance.use-balloon-ledge"
-msgstr "Next: Go past the guard and Use the Cotton Balloon at the marked ledge."
+msgstr "Use it at the marked ledge."
 
 msgid "guidance.cross-floor-world"
 msgstr "Find a way back from the floor."
@@ -4033,7 +4033,7 @@ msgid "guidance.explore-moun-approach"
 msgstr "Explore the road to Moun."
 
 msgid "guidance.moun-approach-boundary"
-msgstr "Moun and the western route remain closed in this chapter. You can return to Pacalon or Tristan for services and saving."
+msgstr "Moun and the western route remain closed in this chapter."
 
 msgid "guidance.moun"
 msgstr "Moun"
@@ -4114,7 +4114,7 @@ msgid "guidance.launch-nazca"
 msgstr "Start the Nazca Ship."
 
 msgid "guidance.use-orb-at-cockpit"
-msgstr "Next: Stand just right of the cockpit and face left. Select the Sky Orb in its carrier’s pack and choose Use."
+msgstr "Use the Sky Orb at the cockpit."
 
 msgid "guidance.leave-ship-for-moun"
 msgstr "Next: Leave by the door on the right. Ask in the underground shelter in Moun."
@@ -4318,7 +4318,7 @@ msgid "guidance.check-sword-custody"
 msgstr "Next: Check the Caravan depot for the Force Sword. Bring it to the statue in a party member’s pack."
 
 msgid "guidance.use-sword-at-head"
-msgstr "Next: Stand directly south of the statue, face north and use the Force Sword from its holder’s pack."
+msgstr "Use the Force Sword at the stone head."
 
 msgid "guidance.approach-stone-head"
 msgstr "Next: South of Galam, follow the eastern path around the hills. Approach the stone head from the east."

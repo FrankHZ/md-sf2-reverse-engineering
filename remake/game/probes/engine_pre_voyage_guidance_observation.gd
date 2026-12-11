@@ -107,17 +107,19 @@ func prison() -> void:
     if issue != "": return
     check(661 in state().flags, "real door caller commits661")
     await expect("escape-galam", "doors-open-stairs-next")
-    check(guidance().routeKey == "guidance.approach-stairs", "no shortcut before actual warning")
+    check(guidance().get("routeKey") == null, "no shortcut before actual warning")
     await walk(Vector2i(43,9), "actual-stairs-warning", "map-17")
     if issue != "": return
     check(662 in state().flags and guidance().routeKey == "guidance.use-shortcut", "real warning discloses shortcut")
     snap("shortcut-disclosed")
     await walk(Vector2i(57,5), "actual-shortcut", "map-17")
     if issue != "": return
-    check(73 in state().flags and guidance().routeKey == "guidance.tunnel-kitchen", "actual tunnel stage has kitchen advice")
+    check(73 in state().flags and guidance().objectiveKey == "guidance.escape-galam" and
+        guidance().get("routeKey") == null, "the disclosed shortcut ceases to be needed after opening")
     await walk(Vector2i(2,24), "kitchen-warp", "map-17")
     await edge(KEY_SHIFT, false)
-    check(guidance().routeKey == "guidance.leave-kitchen", "same-map kitchen arrival replaces tunnel advice")
+    check(guidance().objectiveKey == "guidance.escape-galam" and guidance().get("routeKey") == null,
+        "the kitchen keeps the same escape task and one paragraph")
     await read_goal(true)
     snap("kitchen-control")
 

@@ -24,11 +24,11 @@ public sealed class GalamGuidanceTests
     private static GameSession At(int map, int x, int y, params int[] history) =>
         StartAt(Selected.Value, map, new(x, y), [.. AfterBaron, .. history], facing: 1, egress: 38);
 
-    internal static void Expect(GameSession s, string objective, string next, string destination = "galam-road")
+    internal static void Expect(GameSession s, string objective, string? detail = null, string destination = "galam-road")
     {
         var before = s.Current;
         var guidance = Assert.IsType<FieldGuidance>(s.QueryFieldGuidance());
-        Assert.Equal(("guidance." + objective, "guidance." + destination, "guidance." + next),
+        Assert.Equal(("guidance." + objective, "guidance." + destination, detail is null ? null : "guidance." + detail),
             (guidance.ObjectiveKey, guidance.DestinationKey, guidance.RouteKey));
         Assert.Null(guidance.Companion);
         Assert.Equal(guidance, s.QueryFieldGuidance());
@@ -51,18 +51,18 @@ public sealed class GalamGuidanceTests
     public void TheSouthernCrossingDisclosesGeshpOnlyAfterTheAudienceReturns()
     {
         var s = At(77, 31, 62, 76);
-        Expect(s, "follow-southern-road", "galam-south-crossing");
+        Expect(s, "follow-southern-road");
         Walk(s, South);
-        Expect(s, "follow-southern-road", "enter-galam-north");
+        Expect(s, "follow-southern-road");
         Walk(s, South);
         Walk(s, East);
         Walk(s, South, 3);
-        Expect(s, "follow-southern-road", "south-galam-gate");
+        Expect(s, "follow-southern-road");
         Walk(s, South, 12);
         Walk(s, West, 3);
         Walk(s, South, 17);
         Walk(s, West, 16);
-        Expect(s, "follow-southern-road", "south-galam-gate");
+        Expect(s, "follow-southern-road");
         Accept(s, new Move(South));
         Complete(s, until: st => st.Story.Wait is ScenePaletteWait { LogicalDone: true });
         Assert.Null(s.QueryFieldGuidance());
@@ -77,7 +77,7 @@ public sealed class GalamGuidanceTests
         NazcaPostCrashContentTests.ReadLine(s, catalog.Catalog!, 3681, new("entity-130"));
         Complete(s);
         Assert.Contains(920, s.Current.Story.Flags);
-        Expect(s, "face-geshp", "south-drawbridge");
+        Expect(s, "face-geshp");
         Walk(s, South, 11);
         Accept(s, new Move(South));
         Complete(s, until: st => st.Story.Wait is FieldTextWait { Text: 879 });
@@ -86,9 +86,9 @@ public sealed class GalamGuidanceTests
         Assert.Contains(921, s.Current.Story.Flags);
         Assert.DoesNotContain(76, s.Current.Story.Flags);
         Assert.DoesNotContain(26, s.Current.Story.Flags);
-        Expect(s, "face-geshp", "south-drawbridge");
+        Expect(s, "face-geshp");
         Walk(s, South, 7);
-        Expect(s, "face-geshp", "drawbridge-road");
+        Expect(s, "face-geshp");
         Accept(s, new Move(South));
         Complete(s, until: st => st.CanDebugWinBattle);
         Assert.Equal("battle-38", s.Current.Battle.Definition.Encounter);
@@ -97,58 +97,58 @@ public sealed class GalamGuidanceTests
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
-    public void RepeatBridgeAndCastleVisitsKeepTheirOwnWayOut()
+    public void RepeatBridgeAndCastleVisitsKeepTheSameDisclosedTask()
     {
         // A held audience can be revisited with neither a follower nor a recruit, or with a joined active Zynk.
         foreach (int[] history in new int[][] { [], [26, 58, 921] })
         {
             var s = At(16, 26, 30, [920, .. history]);
-            Expect(s, "face-geshp", "south-galam-gate");
+            Expect(s, "face-geshp");
             Walk(s, South);
             Walk(s, South, 12);
             Assert.Equal(history.Contains(26), s.Current.Story.Flags.Contains(26));
             Assert.Equal(history.Contains(58), s.Current.Story.Flags.Contains(58));
             Assert.Equal(history.Contains(921), s.Current.Story.Flags.Contains(921));
-            Expect(s, "face-geshp", "south-drawbridge");
+            Expect(s, "face-geshp");
         }
 
         var castle = At(16, 17, 15, 920, 488);
         Walk(castle, North);
-        Expect(castle, "return-to-geshp", "castle-interior-exit");
+        Expect(castle, "return-to-geshp");
         Walk(castle, South);
-        Expect(castle, "return-to-geshp", "south-galam-gate");
+        Expect(castle, "return-to-geshp");
 
         var cellar = At(17, 34, 3, 920);
-        Expect(cellar, "face-geshp", "galam-cellar-stairs");
+        Expect(cellar, "face-geshp");
         Walk(cellar, East);
         Assert.Equal(new MapPosition(16, 9), cellar.Current.Exploration!.PlayerEntity.Position);
-        Expect(cellar, "face-geshp", "leave-kitchen");
+        Expect(cellar, "face-geshp");
 
         var prison = At(17, 2, 25, 920);
-        Expect(prison, "face-geshp", "galam-prison-ladder");
+        Expect(prison, "face-geshp");
         Walk(prison, North);
         Assert.Equal(new MapPosition(32, 9), prison.Current.Exploration!.PlayerEntity.Position);
-        Expect(prison, "face-geshp", "galam-cellar-stairs");
+        Expect(prison, "face-geshp");
 
         var landing = At(16, 50, 3, 920);
-        Expect(landing, "face-geshp", "galam-upper-return");
+        Expect(landing, "face-geshp");
         Walk(landing, East);
-        Expect(landing, "face-geshp", "castle-interior-exit");
+        Expect(landing, "face-geshp");
         Walk(landing, West, 2);
         Walk(landing, South);
-        Expect(landing, "face-geshp", "south-galam-gate");
+        Expect(landing, "face-geshp");
 
         var stairs = At(18, 42, 55, 920, 538);
-        Expect(stairs, "ancient-shrine-goal", "descend-to-drawbridge", "ancient-shrine");
+        Expect(stairs, "ancient-shrine-goal", null, "ancient-shrine");
         Walk(stairs, West);
-        Expect(stairs, "ancient-shrine-goal", "south-drawbridge", "ancient-shrine");
+        Expect(stairs, "ancient-shrine-goal", null, "ancient-shrine");
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
     public void PaidReturnsAndARecordedGalamVisitPreserveTheRetry()
     {
         var s = At(16, 27, 7, 488, 910);
-        Expect(s, "return-to-geshp", "south-galam-gate");
+        Expect(s, "return-to-geshp");
         Accept(s, new Interact(new("entity-138")));
         Complete(s, until: st => st.Story.Wait is ChurchWait);
         Assert.Null(s.QueryFieldGuidance());
@@ -162,16 +162,16 @@ public sealed class GalamGuidanceTests
         }
         var record = s.RecordChurchSnapshot(s.Current.SessionId, s.Current.Revision, _ => true);
         Assert.Null(record.Error);
-        Expect(s, "return-to-geshp", "south-galam-gate");
+        Expect(s, "return-to-geshp");
         Walk(s, South);
         s = ColdRestore(s);
-        Expect(s, "return-to-geshp", "south-galam-gate");
+        Expect(s, "return-to-geshp");
         // Controlled battle approaches carry the published church anchor or the earlier Roft refuge.
         Assert.Equal(new MapId("map-16"), s.Current.Story.EgressMap);
         foreach (int refuge in new[] {16, 38})
         {
             var battle = StartAt(Selected.Value, 66, new(30, 8), s.Current.Story.Flags.ToArray(), egress: refuge);
-            Expect(battle, "return-to-geshp", "drawbridge-road");
+            Expect(battle, "return-to-geshp");
             Accept(battle, new Move(South));
             Complete(battle, until: st => st.CanDebugWinBattle);
             var bowie = new ActorRef("ally-0");
@@ -191,7 +191,7 @@ public sealed class GalamGuidanceTests
             Complete(battle);
             Assert.Equal(new MapId($"map-{refuge}"), battle.Current.Exploration!.Map);
             Assert.Equal(battle.Current.Exploration.Definition.ChurchSavepoint!.Position, battle.Current.Exploration.PlayerEntity.Position);
-            Expect(battle, "return-to-geshp", refuge == 16 ? "south-galam-gate" : "roft-west-departure");
+            Expect(battle, "return-to-geshp");
         }
     }
 
@@ -199,20 +199,20 @@ public sealed class GalamGuidanceTests
     public void EarlierVisitsAndLaterProgressKeepSeparateObjectives()
     {
         var early = StartAt(Selected.Value, 16, new(26, 30), [0, 32, 505, 660, 661, 662, 663]);
-        Expect(early, "return-granseal", "south-galam-gate", "granseal");
+        Expect(early, "return-granseal", null, "granseal");
         var earlierBody = StartAt(Selected.Value, 16, new(26, 30),
             [.. AfterBaron.Where(f => f != 530), 920]);
         Assert.Equal("ms-map16-flag663", earlierBody.Current.Exploration!.Definition.Body.Setup!.Value);
         Assert.Null(earlierBody.QueryFieldGuidance());
 
-        Expect(At(16, 26, 30, 920, 538, 439), "ancient-shrine-goal", "south-galam-gate", "ancient-shrine");
-        Expect(At(16, 26, 30, 920, 538, 901), "follow-lit-passage", "south-galam-gate", "southern-ruins");
-        Expect(At(16, 26, 30, 920, 538, 930), "enter-head-passage", "south-galam-gate", "devils-head");
+        Expect(At(16, 26, 30, 920, 538, 439), "ancient-shrine-goal", null, "ancient-shrine");
+        Expect(At(16, 26, 30, 920, 538, 901), "follow-lit-passage", null, "southern-ruins");
+        Expect(At(16, 26, 30, 920, 538, 930), "enter-head-passage", null, "devils-head");
         foreach (int later in new[] {541, 983, 500})
             Assert.Null(At(16, 26, 30, 920, 538, later).QueryFieldGuidance());
         var unknownShrine = StartAt(Selected.Value, 17, new(11, 8),
             [.. AfterBaron.Where(f => f != 4), 920, 488, 538]);
-        Expect(unknownShrine, "follow-southern-road", "castle-interior-exit");
+        Expect(unknownShrine, "follow-southern-road");
     }
 }
 
@@ -231,7 +231,7 @@ public sealed class PreviousEndingGuidanceTests
             PrivateInputFactAttribute.RequireInput("SF2_PREVIOUS_ENDING_CATALOG")), admitted.Definition);
         Assert.Null(catalog.Error);
         var north = StartAt(admitted, 66, new(32, 4), [.. GalamGuidanceTests.AfterBaron, 920, 921]);
-        GalamGuidanceTests.Expect(north, "explore-galam-approach", "galam-north-approach");
+        GalamGuidanceTests.Expect(north, "explore-galam-approach");
         var step = Send(north, new Move(South));
         for (int tick = 0; tick < 240 && step.Failure is null && !north.Current.CanWaitAtInput; tick++)
         {

@@ -2807,7 +2807,7 @@ msgid "guidance.return-ribble"
 msgstr "下一步：返回里布尔村，找找能嵌入木质面板的开口。"
 
 msgid "guidance.use-panel-tree"
-msgstr "下一步：站在洞口正南面，朝向洞口，选择使用木质面板。"
+msgstr "在里布尔的空心树处使用木质面板。"
 
 msgid "guidance.leave-panel-hall"
 msgstr "下一步：从神殿石门离开大厅。"
@@ -2861,7 +2861,7 @@ msgid "guidance.leave-taros"
 msgstr "下一步：离开神殿，向西寻找干涸的河床。"
 
 msgid "guidance.cross-dry-riverbed"
-msgstr "下一步：乘旅车穿过干涸的河床，回到陆地后沿路向西。"
+msgstr "乘旅车穿过干涸的河床。"
 
 msgid "guidance.continue-devils-tail"
 msgstr "下一步：沿陆路向西，前往恶魔之尾。"
@@ -2954,7 +2954,7 @@ msgid "guidance.desktop-ledge"
 msgstr "桌面边缘"
 
 msgid "guidance.use-balloon-ledge"
-msgstr "下一步：经过守卫，在有标记的桌沿使用棉花气球。"
+msgstr "在有标记的桌沿使用气球。"
 
 msgid "guidance.cross-floor-world"
 msgstr "在地板上找一条回去的路。"
@@ -4033,7 +4033,7 @@ msgid "guidance.explore-moun-approach"
 msgstr "探索通往莫恩的道路。"
 
 msgid "guidance.moun-approach-boundary"
-msgstr "本章节尚未开放莫恩镇和西方路线。你可以返回帕卡隆或特里斯坦使用城镇服务并存档。"
+msgstr "本章节尚未开放莫恩镇和西方路线。"
 
 msgid "guidance.moun"
 msgstr "莫恩镇"
@@ -4114,7 +4114,7 @@ msgid "guidance.launch-nazca"
 msgstr "启动纳斯卡飞船。"
 
 msgid "guidance.use-orb-at-cockpit"
-msgstr "接下来：站在驾驶台右边，面向左侧。打开携带者的道具栏，选中天空宝珠，再选「使用」。"
+msgstr "在驾驶台使用天空宝珠。"
 
 msgid "guidance.leave-ship-for-moun"
 msgstr "接下来：从右边的舱门下船，回莫恩镇的地下避难所打听。"
@@ -4318,7 +4318,7 @@ msgid "guidance.check-sword-custody"
 msgstr "下一步：去马车仓库看看神力之剑是否在那里。让队员带上剑，再回到石像前。"
 
 msgid "guidance.use-sword-at-head"
-msgstr "下一步：站在紧贴石像的南侧，面朝北，从持剑队员的背包里使用神力之剑。"
+msgstr "在石像处使用神力之剑。"
 
 msgid "guidance.approach-stone-head"
 msgstr "下一步：在加拉姆以南沿东侧小路绕过山丘，从东面接近石像的头部。"

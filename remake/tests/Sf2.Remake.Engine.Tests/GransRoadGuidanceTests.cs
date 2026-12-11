@@ -25,11 +25,12 @@ public sealed class GransRoadGuidanceTests
     private static GameSession At(int map, int x, int y, params int[] history) =>
         StartAt(Selected.Value, map, new(x, y), [.. Grans, .. history], egress: 38);
 
-    private static void Expect(GameSession session, string goal, string route)
+    private static void Expect(GameSession session, string goal)
     {
         var state = session.Current;
         var guide = Assert.IsType<FieldGuidance>(session.QueryFieldGuidance());
-        Assert.Equal(("guidance." + goal, "guidance." + route), (guide.ObjectiveKey, guide.RouteKey));
+        Assert.Equal("guidance." + goal, guide.ObjectiveKey);
+        Assert.Null(guide.RouteKey);
         Assert.Equal(guide, session.QueryFieldGuidance());
         Assert.Same(state, session.Current);
     }
@@ -43,12 +44,12 @@ public sealed class GransRoadGuidanceTests
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
-    public void BothFieldEntrancesAndTheSouthernReturnUseTheirOwnRoad()
+    public void BothFieldEntrancesAndTheSouthernReturnKeepTheCurrentTask()
     {
         var north = At(76, 1, 32, 436);
-        Expect(north, "follow-grans-road", "roft-west-crossing");
+        Expect(north, "follow-grans-road");
         Walk(north, West, 77, 62, 32);
-        Expect(north, "follow-grans-road", "flower-north-entrance");
+        Expect(north, "follow-grans-road");
         for (int x = 61; x >= 57; x--) Walk(north, West, 77, x, 32);
         Accept(north, new Move(South));
         Complete(north, until: state => state.Story.Wait is FieldTextWait { Text: 2946 });
@@ -63,13 +64,13 @@ public sealed class GransRoadGuidanceTests
 
         // The ordinary completed field has both exits and can be crossed again.
         var south = At(77, 57, 35, 486, 536);
-        Expect(south, "beyond-the-flowers", "beyond-flower-exit");
+        Expect(south, "beyond-the-flowers");
         Walk(south, North, 53, 10, 30);
-        Expect(south, "beyond-the-flowers", "flower-field-south");
+        Expect(south, "beyond-the-flowers");
         Walk(south, South, 77, 57, 35);
-        Expect(south, "beyond-the-flowers", "beyond-flower-exit");
+        Expect(south, "beyond-the-flowers");
         Assert.DoesNotContain(487, south.Current.Story.Flags);
-        Expect(At(77, 57, 35, 487), "return-to-red-baron", "beyond-flower-exit");
+        Expect(At(77, 57, 35, 487), "return-to-red-baron");
         Assert.Null(At(77, 57, 62, 537).QueryFieldGuidance());
     }
 
@@ -77,7 +78,7 @@ public sealed class GransRoadGuidanceTests
     public void FlowerRetryAndPaidReturnKeepTheKnownFightAtTheRoftChurch()
     {
         var retry = At(77, 57, 35, 436, 486, 910);
-        Expect(retry, "return-to-prism-flowers", "flower-south-entrance");
+        Expect(retry, "return-to-prism-flowers");
         Accept(retry, new Move(North));
         Complete(retry, until: s => s.CanDebugWinBattle);
         Assert.Null(retry.QueryFieldGuidance());
@@ -98,39 +99,39 @@ public sealed class GransRoadGuidanceTests
         Accept(retry, new Acknowledge(retreat.Token));
         Complete(retry);
         Assert.Equal(new MapPosition(21, 27), retry.Current.Exploration!.PlayerEntity.Position);
-        Expect(retry, "return-to-prism-flowers", "roft-west-departure");
+        Expect(retry, "return-to-prism-flowers");
         Walk(retry, West, 38, 20, 27);
-        Expect(At(45, 12, 25, 536, 487), "return-to-red-baron", "dojo-priest-or-west");
+        Expect(At(45, 12, 25, 536, 487), "return-to-red-baron");
         Assert.Null(At(31, 20, 8, 536, 487).QueryFieldGuidance());
     }
 
     [PrivateInputFact("SF2_DISPLAY_CATALOG")]
-    public void SouthernCrossingAndDrawbridgeUseIndependentLocalApproaches()
+    public void SouthernCrossingAndDrawbridgeRespectTheRevealedTask()
     {
         var edge = At(77, 31, 62, 536, 537);
-        Expect(edge, "follow-southern-road", "galam-south-crossing");
+        Expect(edge, "follow-southern-road");
         Walk(edge, South, 66, 31, 1);
-        Expect(edge, "follow-southern-road", "enter-galam-north");
+        Expect(edge, "follow-southern-road");
         Walk(edge, North, 77, 31, 62);
-        Expect(edge, "follow-southern-road", "galam-south-crossing");
+        Expect(edge, "follow-southern-road");
 
         var bridge = At(66, 30, 8, 537, 488);
-        Expect(bridge, "return-to-geshp", "drawbridge-road");
+        Expect(bridge, "return-to-geshp");
         Accept(bridge, new Move(South));
         Complete(bridge, until: state => state.CanDebugWinBattle);
         Assert.Equal("battle-38", bridge.Current.Battle.Definition.Encounter);
         Assert.Null(bridge.QueryFieldGuidance());
 
         var aftermath = At(66, 30, 12, 537, 488, 538);
-        Expect(aftermath, "ancient-shrine-goal", "southern-shrine-road");
+        Expect(aftermath, "ancient-shrine-goal");
         Walk(aftermath, South, 66, 30, 13);
-        Expect(aftermath, "ancient-shrine-goal", "southern-shrine-road");
+        Expect(aftermath, "ancient-shrine-goal");
         var withoutDisclosure = StartAt(Selected.Value, 66, new(25, 27),
             [.. Grans.Where(flag => flag != 612), 538], egress: 38);
-        Expect(withoutDisclosure, "follow-southern-road", "continue-across-grans");
+        Expect(withoutDisclosure, "follow-southern-road");
         foreach (var (flag, goal) in new[] { (489, "return-to-hydra"), (539, "ancient-shrine-goal"),
             (901, "follow-lit-passage"), (902, "locate-force-sword"), (930, "enter-head-passage") })
-            Expect(At(38, 21, 27, 910, 538, flag), goal, "roft-west-departure");
+            Expect(At(38, 21, 27, 910, 538, flag), goal);
         foreach (int later in new[] { 490, 541, 492, 543, 981, 984, 500 })
             Assert.Null(At(38, 21, 27, 910, 538, later).QueryFieldGuidance());
     }
@@ -145,9 +146,9 @@ public sealed class GransRoadGuidanceTests
             Input("ENEMY_GOLD"), 123, 456, Path.Combine(root, "main-scenes.json")).Read();
         var world = Assert.IsType<ExplorationReadAccepted>(read);
         var road = StartAt(world, 76, new(8, 48), [.. Grans, 436], egress: 45);
-        Expect(road, "visit-roft", "enter-roft");
+        Expect(road, "visit-roft");
         var town = StartAt(world, 38, new(14, 30), [.. Grans, 436, 910], egress: 38);
-        Expect(town, "explore-roft", "roft-services-exit");
+        Expect(town, "explore-roft");
         Assert.Null(StartAt(world, 76, new(8, 48), [.. Grans, 436, 910], egress: 38).QueryFieldGuidance());
     }
 }
