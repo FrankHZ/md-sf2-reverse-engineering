@@ -15,8 +15,9 @@ The [publication owner](campaign-ending-publication.md) identifies the current l
 On the selected pair the [south-landing witness](battle39-ancient-shrine.md#crossing-from-the-south-landing)
 reaches this door by ordinary movement on both layouts. Its armed party takes the western door
 tile, hears Peter identify Odd Eye at 3039 and reaches ActionChoice with F490 set and F540 clear.
-The [planned guidance](../godot/objective-guidance.md#inside-devils-head-and-the-battle40-return-planned)
-keeps the first approach geographical and uses the completed opening for a known retry.
+[Modern guidance](../godot/objective-guidance.md#devils-head-through-the-final-tower) points to
+the northern door on either layout. After the opening discloses Odd Eye, the objective follows
+the unfinished encounter along the admitted return routes.
 
 The earlier controlled campaign reader starts the party at Map28 (16,16) facing up. Bowie and Peter
 are active, Lemon is in reserve and Peter carries the Force Sword. North opens the door and
