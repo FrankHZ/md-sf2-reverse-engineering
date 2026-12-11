@@ -55,9 +55,8 @@ group equivalent responsibilities across the campaign through the ending and its
   settled black with a populated layout. During a same-map, same-area black fade-in on reset
   terrain, the cache can supply its previous origin even when logical A/B start at zero.
   Intro2 demonstrates the divergence and frame continuity at the reload. The analogous Intro3 prefix changes area and therefore bypasses the cache.
-  Keep the accepted fallback for existing opening packages. Move the compose-before-reveal
-  decision into the opening content and remove the cache only when its remaining consumers and
-  supported previous-package launches are accounted for. The existing settled-black modulation
+  The selected opening stages the camera before the reveal. Keep the fallback for the source-order
+  opening and account for remaining consumers before changing it. The existing settled-black modulation
   across positive Map65 loads serves a separate first-draw requirement and retains its owner.
   [Opening camera](../../game/src/Exploration/ExplorationPresentation.Camera.cs) ·
   [Palette delivery](../../game/src/Exploration/ExplorationPresentation.Palette.cs)
@@ -143,65 +142,169 @@ first appears. A design decision about that beat belongs to separate content wor
 | Generalize the cache or add an adapter transition parameter | Would duplicate knowledge of the outgoing pose to compensate for the current order. Existing reload and fade express the desired sequence. Retain the old cache where compatibility still needs it. |
 
 **Entry and ownership.** `GameRoot.BeginOpening` binds the selected `opening` role through
-`OpeningSequenceReader` and its four-act wrapper. `--opening-act 2` reuses that package
-under a bounded start; normal boot still owns the cross-act tests. The offline
-[scene producer](../../../src/sf2tool/remake_opening_scene.py) retains the source-order extraction.
-Stage a modernized, closed candidate in the existing
-[opening HD package producer](../../../src/sf2tool/remake_opening_hd.py), using the reviewed
-selected HD role as read-only input. Prefer a local program-only composition step in that
-producer which validates the exact Intro2 reset/fade/reload span and reuses the current map,
-actor, audio, catalog and HD resources. Confirm that only the one program ordering changes
-in the parsed world and that all unchanged package members match. Candidate preparation
-requires a fresh ignored destination, no new assets and no campaign role rebuild.
-[Preparation and selection](../content/asset-production-guide.md#7-validate-a-candidate-and-request-selection-cutover)
+`OpeningSequenceReader` and its four-act wrapper. `--opening-act 2` scopes that same package to
+Intro2. The [scene producer](../../../src/sf2tool/remake_opening_scene.py) retains the source-order
+extraction. The [program-only HD step](../content/asset-production-guide.md#program-only-opening-preparation)
+takes the retained closed source-order role and validates the exact reset/fade/reload span before
+moving the two instructions. It reuses the map, actor, audio, catalog and HD resources.
 
-[#2841](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2841) owns the opening HD
-producer, its reader-to-session test, the affected lifecycle and preparation contracts, and the
-[private candidate evidence](../evidence/opening-camera-composition.md).
-The `--stage-intro2-reveal` mode prepares the candidate over the selected closed HD role. Local
-reader and native observations recorded the staged reveal and reached ordinary Title and Continue.
-Independent relocation and readback gate the selection decision.
-A later reviewed removal can own
-`remake/game/src/Exploration/ExplorationPresentation.Camera.cs` and the call in
-`remake/game/src/Exploration/ExplorationPresentation.cs`, with the corresponding camera
-ownership paragraph in `remake/docs/application/session-and-programs.md`. Any selection and
-projected metadata edit belongs to the publishing owner after candidate acceptance.
-Record its exact files and check the resolver against the other three selected roles.
-Output-only work stays in an owned, ignored run. No player save, installation or user session
-needs to be changed.
+## Selected opening publication
 
-**Acceptance before selection.**
+**Confirmed.** [#2843](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2843) publishes
+the [accepted #2841 candidate](../evidence/opening-camera-composition.md) as the immutable
+`media/opening/hd-staged-v1` role. The four-role selection supplies this revision to subsequent
+ordinary launches and new Windows deliveries. Running sessions, installed deliveries and explicit
+pins keep their own bindings.
 
-1. Use a fresh ordinary `--entry` to see the Intro1 → Intro2 and Intro3 → Intro4 cuts and
-   fresh input at Title; use individual acts for fast comparisons. In Original and HD,
-   record Win32 client dimensions, logical viewport, DPI, intended visible subjects and
-   dialogue/portrait rectangles. Cover an actual 1080p and a near-4K client plus one live
-   resize on a visible wait. Pin the Intro2 staged origin through the first nonblack draw,
-   actor-only wait and first populated draw. Compare layout counts, actor origin and clip,
-   projection ownership, mounted resources and errors with the accepted run. The parked
-   control slot and the future cast should stay outside the intended reveal. Explain any
-   intended new cut in the content review.
-2. Exercise natural completion and mapped Skip during one actor-only reveal and after the
-   follow handoff. Confirm the opening audio and palette release, no pre-title slot writes,
-   no live campaign mount, and a fresh Title gesture before Witch opens. Exercise held
-   Accelerate once through the reordered prefix. Pause on focus loss with background
-   playback off across one reveal or cut, then regain focus and show correct continuation
-   without replay. The comparisons do not require old tick positions at each instruction.
-3. With a disposable compatible field slot, finish the new opening or Skip, take ordinary
-   Witch Continue and perform one legal movement. Use the same gameplay, Witch and display
-   roles and the ordinary save reader. Opening state has no durable cursor. Check that the
-   settled snapshot and its primary/backup bytes are unaffected before the next deliberate
-   save. Adjacent installed or explicitly pinned packages retain their own role bindings.
-4. Unwinding the cache is separately gated. Compare projection with the revised
-   content and cache disabled in an isolated candidate. Cover the revised Intro2 prefix, the Intro3 area transition and
-   ordinary four-act entry plus the normal/Skip title handoff. Any still-supported older
-   opening role running the old order needs its fallback or an explicit compatibility
-   decision before deletion. Stop if the changed projection reintroduces a visible jump
-   or an early terrain flash. Keep the accepted build and role pair for rollback, or use
-   the prior opening selection and matching metadata if the renderer still supports it.
+The configured `media` entrance resolves to the registered real media directory. The new real
+revision contains all 13 candidate members, 27,249,369 B, under its `opening/` subtree. Each
+member was compared directly with the retained candidate. The 7,162,097 B `world.json` has
+its own file identity. The other 12 members share their identities with the byte-equal
+`hd-v1` canonical files. No new member shares the retained candidate's identity. The
+predecessor and candidate kept their file identities, lengths and modification times. Reversing
+the instruction swap restores equality with the entire parsed source-order world.
 
-**Minimum additional evidence.** Confirm closed windows, geometry and effective
-`MapTransfer.ReloadScene` results immediately before the modified fade on the selected
-prefix. A post-draw state read can distinguish true camera motion from an outgoing
-frame still being projected. Current observations establish delivered geometry at sampled
-draws. Record player judgment independently before calling the change visually accepted.
+Both selections close 12 Debug bindings and 285 Windows inputs, including all 13 opening
+members. Both Windows input sets total 698,459,980 B. Gameplay, entry and display catalog
+resolved to the same files in both selections. Private regeneration and the public metadata
+check passed. The role-relative table has 3,218 data rows and compares byte for byte with
+the predecessor table. [Selection](../content/metadata/selection.json) ·
+[Media table](../content/metadata/current-media.tsv)
+
+The production `OpeningSequenceReader` admitted the ordinary four-act wrapper in both
+canonical packages. Intro2 has fade at 9 and reload at 10 in `hd-v1`, and reload at 9
+and fade at 10 in `hd-staged-v1`. Each canonical opening catalog admitted 81 texts and 2
+names with zero diagnostics. `OpeningCompositionTests` passed 1/1 with zero skips using
+the staged canonical manifest. Both reader runs and the test exited 0 with clean 2 GiB Job
+teardown. The original producer output was absent. During all three runs, actual read attempts
+against the retained candidate's manifest, world and opening catalog failed with Windows
+sharing violation 32 while the files existed.
+
+The [candidate's native observations](../evidence/opening-camera-composition.md#native-geometry-and-renderer-resources)
+carry over within their sampled viewport, reveal, focus, Skip and Continue boundaries because
+the canonical content matches all candidate bytes and the C# is unchanged. This publication
+adds canonical managed admission. Player judgment of readability, pacing and comfort remains
+**Unknown**.
+
+### Reproduce the canonical checks
+
+Use an isolated checkout at the publication and the configured shared media entrance. Keep
+all output in a fresh ignored checkout-local task directory. Load `./local/private-inputs.ps1`
+in the same PowerShell 7 session. Resolve the junction to the registered real media directory
+before comparing inputs. Use `hd-v1/opening` and `hd-staged-v1/opening` under the real
+canonical opening directory as the predecessor and successor. Compare exact relative file sets,
+stream bytes with Python `filecmp.cmp(..., shallow=False)`, and verify identity with
+`Path.samefile`. Verify the 12 inherited members against the predecessor and the entire
+successor against the candidate while retained. A present but incomplete candidate or canonical
+revision stops verification. An absent candidate requires a recorded main-gate release. After
+authorized release, report the unavailable candidate comparison and sharing witness separately
+and continue canonical admission. The [pinned producer recipe](../content/asset-production-guide.md#program-only-opening-preparation)
+covers deterministic recovery from the predecessor if needed.
+
+Generate the rollback selection with
+`git show d279c7d7f147186df2fa9601b6dbcadfe8045904:remake/docs/content/metadata/selection.json`
+into scratch. For either selection, compare `debug_environment` and
+`inputs(**package_arguments(...))` from the [selection resolver](../../../src/sf2tool/remake_media_selection.py)
+and [Windows resolver](../../../src/sf2tool/remake_windows_package.py). Resolve each binding
+strictly under its single declared role and check it is a nonempty file. Require identical
+binding keys and the counts above. Only opening source paths move to the successor revision. Run
+`uv run --locked python -m sf2tool.remake_media_metadata --write --table <scratch-tsv>`
+and compare the regenerated bytes with the tracked table. Run the same module without
+`--write` against the tracked table and again with `--public-check`. Pass
+`--selection <rollback-selection>` to repeat these checks for the predecessor.
+
+Use the [locked SDK setup and bounded Job launcher](campaign-ending-publication.md#reproducing-the-readback)
+with the checkout settings and scratch-local environment, NuGet caches and test artifacts.
+From `remake/`, restore the test project in locked mode and compile only its Release output.
+
+~~~powershell
+$tests = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
+$build = "$task/build"
+$msbuild = @('-m:1', '-nr:false', '-p:UseSharedCompilation=false')
+& $python "$task/job.py" restore $tests --locked-mode --artifacts-path $build @msbuild
+& $python "$task/job.py" build $tests --no-restore -c Release --artifacts-path $build @msbuild
+~~~
+
+For the ordinary wrapper readback, use a scratch `net8.0` console with implicit usings and
+nullable enabled. Reference
+`Sf2.Remake.Domain.dll`, `Sf2.Remake.Application.dll` and `Sf2.Remake.Content.dll`
+from `$build/bin/Sf2.Remake.Content/release`. It has no NuGet package dependencies.
+Restore in locked mode with `{"version":1,"dependencies":{"net8.0":{}}}` as the scratch
+project's `packages.lock.json`, then compile with `--no-restore` inside the same Job
+limit. In each canonical run, use the absolute manifest and a `source-order` or `staged`
+argument, respectively.
+
+~~~csharp
+using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Content.Localization;
+using Sf2.Remake.Content.Scenarios;
+
+var prepared = OpeningSequenceReader.Read(args[1]);
+if (prepared.Outcome is not SessionStarted started || started.Result.Failure is not null)
+    throw new InvalidOperationException("Opening admission failed.");
+var definition = started.Session.Definition;
+var field = definition.Exploration!;
+var map = started.Session.Current.Exploration!.Map;
+var entry = field.Maps[map].OnLoad;
+if (entry != new ProgramLocation("opening-sequence", 0) ||
+    field.Programs[entry.Value.Program].Instructions is not
+        [PresentCue { Kind: PresentationCueKind.Sound },
+         CallProgram first, CallProgram second, CallProgram third, CallProgram fourth,
+         CloseText, EndScene] ||
+    !new[] { first, second, third, fourth }.Select(call => call.Target).SequenceEqual(
+        Enumerable.Range(1, 4).Select(act => new ProgramLocation($"introcutscene{act}", 0))))
+    throw new InvalidOperationException("Unexpected ordinary wrapper.");
+
+var (reload, fade) = args[0] switch
+{
+    "source-order" => (10, 9),
+    "staged" => (9, 10),
+    _ => throw new ArgumentException("Expected source-order or staged.")
+};
+var program = field.Programs[second.Target.Program].Instructions;
+if (program[reload] is not ReloadSceneMap { ResetLayout: false, Camera: { X: 7, Y: 2 } } ||
+    program[fade] is not PresentCue { Kind: PresentationCueKind.FadeIn })
+    throw new InvalidOperationException("Unexpected Intro2 instruction order.");
+
+var expectedCatalog = Path.Combine(Path.GetDirectoryName(args[1])!, "world.zh-CN.json");
+if (Path.GetFullPath(prepared.Catalog) != expectedCatalog)
+    throw new InvalidOperationException("Reader bound a different catalog.");
+var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(prepared.Catalog), definition);
+if (catalog.Error is not null ||
+    catalog.Catalog is not { Locale: "zh-CN", MessageCount: 81, NameCount: 2 } accepted ||
+    accepted.Diagnostics.Count != 0)
+    throw new InvalidOperationException("Opening catalog admission failed.");
+~~~
+
+For first acceptance, resolve the retained candidate and original worker output from their
+local custody records. Verify that the original output is absent. Use the
+[exclusive read loop](campaign-ending-publication.md#reproducing-the-readback) with the
+candidate's `opening.json`, `world.json` and `world.zh-CN.json`. Require error 32
+from an attempted read of each file. With all three `FileShare.None` handles held, run the
+scratch reader DLL in its 2 GiB Job once per canonical manifest. Still holding the handles,
+run the staged test against the absolute canonical `hd-staged-v1/opening/opening.json`
+as `$stagedManifest`. Release the handles in `finally`. Expect one pass and zero skips.
+
+~~~powershell
+$env:SF2_STAGED_OPENING_CONTENT = $stagedManifest
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+& $python "$task/job.py" test $tests --no-restore --no-build -c Release `
+    --artifacts-path $build @msbuild --results-directory "$task/results" `
+    --logger 'trx;LogFileName=opening-composition.trx' --filter 'FullyQualifiedName~OpeningCompositionTests'
+~~~
+
+### Opening rollback and cache comparison
+
+Keep the canonical `hd-v1` opening as the source-order producer input and rollback.
+For subsequent launches, restore only its opening value and regenerate the media table
+with the intended gameplay, entry and display-catalog choices. Use the exact predecessor pair
+of selection and table when rolling back the whole selection. Repeat Debug and Windows
+resolution, the private and public metadata checks and the source-order wrapper/catalog readback.
+
+Cache removal is a separate decision. Compare the staged opening with the cache disabled
+in an isolated candidate across the Intro2 prefix, the distinct Intro3 area, ordinary
+four-act entry and natural/Skip Title handoff. Keep the old-order fallback until supported
+source-order launches have a compatibility decision. Stop at a visible jump or early
+terrain flash. The retained candidate stays available for this comparison until main-gate
+accepts the canonical publication and the comparison consumer releases it.

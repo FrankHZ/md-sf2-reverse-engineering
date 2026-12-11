@@ -3,8 +3,8 @@
 The [four-role selection](../content/metadata/selection.json) pairs the late field Search gameplay
 with its Chinese display catalog. It includes the Prism Flowers and outside road Search and
 extends ordinary Search to nine more setups, including the Nazca cabin chest on both visits.
-The selection takes effect for subsequent ordinary launches after independent acceptance and
-merge. Running clients, pinned launchers and installed Windows deliveries refresh separately.
+Running clients, pinned launchers and installed Windows deliveries refresh separately.
+[Current opening and its rollback](camera-composition-review.md#selected-opening-publication)
 [Publication issue #2828](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2828) ·
 [Late field Search](campaign-field-search.md#late-field-search) ·
 [Previous Search publication](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/c086ec1c8dae7bb00f46d5a74948951853f72fc2/remake/docs/application/campaign-ending-publication.md)
@@ -23,11 +23,14 @@ leads to the canonical media root. Each successor role and its subdirectories ar
 | --- | --- | ---: | ---: |
 | gameplay | `media/gameplay/campaign-ending-late-search-v1` | 8 | 257 |
 | display-catalog | `media/display-catalog/campaign-zh-cn-ending-late-search-v1` | 1 | 1 |
-| opening | `media/opening/hd-v1` | 1 | 13 |
+| opening | `media/opening/hd-staged-v1` | 1 | 13 |
 | entry | `media/entry/witch-v1` | 2 | 14 |
 
-**Confirmed.** The two roles match all 259 relative members and 660,524,375 B of the
-accepted #2820 candidate by direct byte comparison. Relative to the previous Search pair,
+The campaign observations below refer to the late Search publication and its predecessor. Both
+used the source-order `hd-v1` opening. [Accepted late Search selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/3bf5273cd991949601831cc5917bdb1681321b17/remake/docs/content/metadata/selection.json)
+
+**Confirmed.** The published gameplay and display-catalog roles match all 259 relative members
+and 660,524,375 B of the accepted #2820 candidate by direct byte comparison. Relative to the previous Search pair,
 the only structural differences are nine Search objects, 20 source provenance records and
 the authority's Chinese `name.item/51` row. Map59 F543 still has an input program and no Search
 object. The other 257 files match the previous canonical gameplay bytes and share its
@@ -112,13 +115,18 @@ $env:MSBUILDDISABLENODEREUSE = '1'
 uv sync --locked
 $python = "$task/venv/Scripts/python.exe"
 $base = 'c086ec1c8dae7bb00f46d5a74948951853f72fc2'
+$publication = '3bf5273cd991949601831cc5917bdb1681321b17'
 $selection = 'remake/docs/content/metadata/selection.json'
+$table = 'remake/docs/content/metadata/current-media.tsv'
 git show "${base}:$selection" > "$task/search-selection.json"
+git show "${publication}:$selection" > "$task/late-search-selection.json"
+git show "${publication}:$table" > "$task/late-search-media.tsv"
+$published = @('--selection', "$task/late-search-selection.json")
 & $python -m sf2tool.remake_media_selection --selection "$task/search-selection.json" > "$task/search-bindings.json"
-& $python -m sf2tool.remake_media_selection > "$task/late-search-bindings.json"
-& $python -m sf2tool.remake_media_metadata --table "$task/regenerated-media.tsv" --write
-& $python -m sf2tool.remake_media_metadata
-& $python -m sf2tool.remake_media_metadata --public-check
+& $python -m sf2tool.remake_media_selection @published > "$task/late-search-bindings.json"
+& $python -m sf2tool.remake_media_metadata @published --table "$task/regenerated-media.tsv" --write
+& $python -m sf2tool.remake_media_metadata @published --table "$task/late-search-media.tsv"
+& $python -m sf2tool.remake_media_metadata @published --table "$task/late-search-media.tsv" --public-check
 $env:SF2_PRIVATE_LATE_FIELD_SEARCH = "$task/canonical-readback"
 ~~~
 
@@ -138,7 +146,8 @@ from pathlib import Path
 from sf2tool.remake_media_selection import debug_environment, package_arguments, read_selection, shared_root
 from sf2tool.remake_windows_package import inputs
 
-roles, root = read_selection(), shared_root()
+view = Path(os.environ["SF2_PRIVATE_LATE_FIELD_SEARCH"])
+roles, root = read_selection(view.parent / "late-search-selection.json"), shared_root()
 directories = {role: (root / directory).resolve(strict=True) for role, directory in roles.items()}
 game, catalog = (directories[role] for role in ("gameplay", "display-catalog"))
 debug = debug_environment(roles, root)
@@ -148,7 +157,6 @@ for path in (*debug.values(), *windows.values()):
     resolved = Path(path).resolve(strict=True)
     assert resolved.is_file() and resolved.stat().st_size
     assert sum(resolved.is_relative_to(directory) for directory in directories.values()) == 1
-view = Path(os.environ["SF2_PRIVATE_LATE_FIELD_SEARCH"])
 view.mkdir()
 members = 0
 for directory in (game, catalog):
@@ -272,7 +280,7 @@ and natural continuous travel remain **Unknown**.
 
 ## Rollback
 
-Restore `selection.json` and `current-media.tsv` together from accepted
+The historical rollback restores `selection.json` and `current-media.tsv` together from accepted
 `c086ec1c8dae7bb00f46d5a74948951853f72fc2`. This reselects `campaign-ending-search-v1` and
 `campaign-zh-cn-ending-search-v1` with their matching media table. Repeat Debug and Windows
 input resolution, both metadata checks and retained-record restore against that pair. Use a save
