@@ -242,6 +242,25 @@ candidate or test failure; it was a scope interpretation corrected before this w
 | Build/launcher mistakes | Initial suspended SDK launch used a nonexistent Job helper and its identified process was stopped. Diagnostic xUnit analyzer and C# collection/type/API mistakes were corrected before running new assemblies; one no-build diagnostic used the previous assembly and is not acceptance. A missing upstream driver binary was resolved by the verified ROM slice. A relative reader path was rejected; absolute paths passed. A prior-save filename collided with its SDK JSON receipt, causing `save-shape`; separate paths produced the actual predecessor record and the targeted pass. |
 | Native route helper | It initially polled before motion settled and omitted Search acknowledgement; corrected controls resumed the same instance. A later walker reached Lemon's text earlier than its planned last step and timed out waiting for walking; the story was then completed normally. These are observer failures, not interrupted or passed product tests. |
 
+The committed planner at `b8f88ba382c1a77f14caeb446cb952b6a5687b79` against
+`12726143a464b145df8068dde8515a9720675ecc` selected engine-unit, adapter-build,
+research-public and the generic public-core/tooling-python partitions for the new producer.
+The producer has no research extraction or shared harness semantics; its only shared compiler
+change is the Map5 allowlist entry. Under the assigned new-engine test policy, verification
+uses the dedicated engine behavior project and direct public checks, not `pytest` or the old
+normal/full research aggregate. The engine gate passed **3,757**, skipped **277** private cases,
+with zero failures. All eleven added private behavior cases were exercised in targeted runs;
+the skips in the public gate do not substitute for those runs. Public media metadata, full Ruff,
+design-contract navigation and research-index checks passed. The actual Release adapter build passed with zero warnings/errors (peak 737,730,560 bytes);
+the final committed planner is included in the freeze receipt. No emulator or original runtime was run.
+
+Task storage measured **1,082,730,970 bytes** excluding the linked base view, plus **26,162,688**
+bytes of native `.godot` imports/build output and **52,107,920** external observation bytes
+before the final Release build. These are below their assigned ceilings. Native instances were
+explicitly terminated after retaining observations; Job exit receipts report zero active processes.
+This is not a graceful Quit acceptance claim. The 356 generated `.uid` files were isolated into
+owned scratch and five tracked import sidecars restored; neither enters the product diff.
+
 All failures remain in the owned ignored receipts. No completed failing aggregate was rerun to
 replace its outcome. Only affected cases were rerun after their corrections.
 
