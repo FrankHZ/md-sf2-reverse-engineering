@@ -20,7 +20,8 @@ Chinese catalog includes the shrine item name and Nazca cockpit prompt.
 
 The [selected gameplay and Chinese catalog](application/campaign-ending-publication.md) include
 the late town and drawbridge, field Search on Maps53 and 77 and nine later setups, and the campaign
-through the Witch farewell and Battle00 terminal. The current and previous Search pairs both
+through the Witch farewell and Battle00 terminal. The selected castle finale parks Peter
+until his fifth companion entrance. The selected and late-search rollback pairs both
 resume the two retained controlled Battle31 records. The original castle cold
 Quit failure [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) remains open
 with cause **Unknown**. Battle30's limited cold identity and observer failure, and Battle31's
@@ -41,11 +42,12 @@ to the Red Baron remains **Unknown**.
 
 ## Current Playable Frontier & Active Gaps
 
-- **Private campaign selection.** The selected Search pair includes the rain-state Pacalon
-  return, Map78/Jaro, restored Moun, the Nazca voyage, Galam's drawbridge, late Yeel, ordinary
+- **Private campaign selection.** The selected gameplay and Chinese catalog include the rain-state
+  Pacalon return, Map78/Jaro, restored Moun, the Nazca voyage, Galam's drawbridge, late Yeel, ordinary
   Search at the Prism Flowers crossing and on nine later setups, the final battles, Granseal's
-  epilogue and the bonus terminal. The chapter trace records the starting points and input observed
-  for each segment. The previous Search pair and its matching metadata are the rollback selection.
+  epilogue and the bonus terminal. The chapter trace records the
+  starting points and input observed for each segment. The late-search gameplay with the same
+  Chinese catalog is the rollback pair.
   [Publication and rollback](application/campaign-ending-publication.md) · [Remaining risks](application/remaining-campaign-risk-baseline.md)
 - **Battle08 victory (#2411).** Natural play exposed a Map72 stop at `abcs-battle08`
   instruction 3 (`field-view-area`). With the corrected scene load, an ordinary victory from

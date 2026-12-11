@@ -10,8 +10,8 @@ The zone tail-jumps to `witchend:0`, where the session reports the named unsuppo
 
 ## Selected native boundary
 
-**Confirmed.** The current selected ending runs from the ordinary Map20 bedside start at
-(19,53), through North, the default Yes, the kiss picture and credits. The separate
+**Confirmed.** The late-search rollback ending was observed from the ordinary Map20 bedside
+start at (19,53), through North, the default Yes, the kiss picture and credits. The separate
 castle load and population complete under black. The first visible field submission at
 1920×1080 and 3456×1944 frames Astral, the King and the Minister with the camera detached
 at (19,33). The royal entrances, procession and both farewell jumps stay within the
@@ -20,26 +20,28 @@ same session with an empty stack and a fresh old-Witch submission.
 [Selected-input reproduction and native receipts](../evidence/ending-castle-camera-composition.md#reproduce-the-selected-visit)
 
 With F67 held, scene allocation installs Peter as Bowie's follower and reuses Peter's
-slot for his cast row. In the selected baseline he walks into view before his entrance
+slot for his cast row. In the late-search baseline he walks into view before his entrance
 and his draw rectangle coincides with Elis's at two sampled waits. The camera and legal
 clip fit the scene at both sizes.
 [Selected baseline disposition](../evidence/ending-castle-camera-composition.md#disposition)
 
 ## Peter staging candidate
 
-**Decision (#2849).** Let the parked Peter wait for the fifth companion entrance.
-After the black population load, the candidate adds a flag branch and an asynchronous
+**Selected gameplay (#2852).** The parked Peter waits for the fifth companion entrance.
+After the black population load, the program runs a flag branch and an asynchronous
 idle installation at indices 4–5. When F67 is clear the branch skips the install and
 Peter runs his initial resident actions. When F67 is set, installing idle replaces
 the live follow link on the same physical slot. Peter retains his alias, membership,
 position and speed. The existing HP-guarded placement and the entrance and jump streams
 still own his later motion. This is remake choreography. Original runtime timing
 remains **Unknown**.
-[Evidence and acceptance](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849)
+[Canonical publication and readback](campaign-ending-publication.md) ·
+[Corrected candidate evidence](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849)
 
-For the program-only candidate, resolve the selected late-search gameplay directory
-and its separate display catalog as `$base` and `$catalog`. Load the registered inputs
-with `./local/private-inputs.ps1` in the launch shell and use the locked Python
+For a new derivation using the program-only producer, resolve the
+[late-search rollback selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cbe920af7824ffe195d938f3207ea1c2bf41a1b6/remake/docs/content/metadata/selection.json).
+Use its gameplay directory as `$base` and its separate display catalog file as `$catalog`.
+Load the registered inputs with `./local/private-inputs.ps1` in the launch shell and use the locked Python
 environment. In a 2 GiB Job, write the closed pair to a fresh task-owned `$scratch`
 under `local/`. The source-order producer in the reproduction below keeps its existing
 predecessor requirement.
@@ -58,7 +60,8 @@ From the locked `remake/` build root, run the three `Staged` cases in
 that pair for the gameplay and display-catalog bindings and the selected opening
 and entry bindings. Follow the [bedside reproduction](../evidence/ending-castle-camera-composition.md#reproduce-the-selected-visit)
 with the [candidate's shifted indices](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849).
-Formal selection and publication remain a separate acceptance step.
+For readback from the published revision, use the
+[canonical recipe](campaign-ending-publication.md#reproducing-the-readback).
 
 ## Source and managed behavior
 
