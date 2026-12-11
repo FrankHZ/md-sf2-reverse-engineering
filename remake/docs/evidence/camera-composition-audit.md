@@ -51,6 +51,24 @@ and six native run directories including the size-fallback sample totaled approx
 The budgets were 1 GiB and 128 MiB respectively. The second input pass and the extra launches
 were bounded recovery or a focused check of Intro3's different area.
 
+## Ending world camera between special screens
+
+**Confirmed, static and retained managed.** Credits removal returns to the bedside zone.
+The nonzero `PlayIntroOrEndCutscene` wrapper restores field services and starts
+`EndCutscene` with the Map20 camera at (19,33) and no followed slot. In the relocated
+castle candidate Bowie, Elis and five companions start at (63,63). The companions
+then enter from (23,37) in sequence. The managed run reaches the court procession
+and both jump rounds, fades the field to black, returns from the scene and wrapper,
+and reaches `witchend:0` with an empty caller stack. The successor managed run also
+reaches the farewell through that handoff. [Castle scene and managed reproduction](../application/ending-castle-finale.md#source-and-managed-behavior) ·
+[Successor observations](../application/ending-witch-design.md#verified-remake-boundary)
+
+**Unknown:** the first visible castle frame, actor clipping during the entrances,
+and the actual final black draw and turnover to the farewell at near 4K. Check these
+at the castle field projection when the ending is next reviewed. The retained native
+farewell starts from a controlled black Map20 state and establishes delivery within the
+dedicated screen. The castle finale has a separate world-camera boundary.
+
 ## Opening actor reveal and follow
 
 **Confirmed, current remake.** The normal single-act entry mounts the ordinary
