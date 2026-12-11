@@ -76,7 +76,7 @@ This table summarizes coverage under the current four-role [selection.json](meta
 | **Battle backdrops, bodies & weapons** | `gameplay` indexes all `26` campaign `battle-scene` files with mixed `original+hd` and `original`-only `battle-raster` rows (fixed backdrops through Battle26, `#2268` weapon/class closure) | Later/unconverted scene rasters remain Original-only (whole-group fallback when an HD frame is absent); late holders verified by controlled custody rather than natural play | `current-media.tsv` (`battle-scene`, `battle-raster`) · [Battle Scenes](../godot/battle-scenes.md) |
 | **Battle spells, invocations & effects** | Prepared playback across 26 scenes (Flame incl. `#2409` area lifetime, Freeze, Lightning, Wind, DEBUFF/BUFF/DESOUL/ABSORB, 4 summons, AQUA, Kiwi) | Consumable `Shining Ball` (`FBALL 1`) and `Blizzard` (`BREZAD 1`) keep selector `NONE` **deliberately** with original Item gesture bound (no flame/FREEZE overlay—not an asset gap); genuinely **Unavailable** spell/effect rows (`FLAME`, `SNOW`, `DEMON`, `B_ROCK`, `THUNDR`, `SHINE`, `ODDEYE`) stay outside current admission; retail hardware palette/timing parity and human visual approval remain **Unknown** | `current-media.tsv` (`battle-raster`) · [Spell Presentation](../godot/spell-presentation.md#coverage-by-family-and-rank) |
 | **UI icons, menus & public HUD** | `gameplay` mounts `menu-image` (field/item/shop/church/battlefield menus and identity icons, mostly `original+hd` with Original-only rows); public authored battle gauges & bundled CJK/UI fonts are mode-independent | Missing HD menu/icon keys fall back to Original or text labels; code-drawn panels and licensed fonts have separate non-ROM provenance | `current-media.tsv` (`menu-image`) · [Presentation Assets](presentation-assets.md#fonts-theme-and-input-glyphs) · [Battle Gauges](../../game/assets/ui/battle-status/README.md) |
-| **Independent opening & Title/Witch entry** | `opening` (`hd-v1`) mounts Map42 (`original` palette) + Map65 (`original+hd` 9 storm banks) + `183`/`187` HD strips; `entry` (`witch-v1`) mounts all 6 Title/Witch `entry-image` layers (`original+hd`) | Absent optional Map65 storm banks fall back to indexed Original; `EntryPresentationReader` admits partial optional `hdResources` while `EntryPresentationAssets.Select` falls back whole-bank to Original unless all 6 HD layers are present; other decoded special screens have no active caller | `current-media.tsv` (`terrain-palette`, `entry-image`) · [HD Rollout](hd-rollout.md#opening-terrain-and-palette-banks-2324) |
+| **Independent opening & Title/Witch entry** | `opening` (`hd-staged-v1`) mounts Map42 (`original` palette) + Map65 (`original+hd` 9 storm banks) + `183`/`187` HD strips; `entry` (`witch-v1`) mounts all 6 Title/Witch `entry-image` layers (`original+hd`) | Absent optional Map65 storm banks fall back to indexed Original; `EntryPresentationReader` admits partial optional `hdResources` while `EntryPresentationAssets.Select` falls back whole-bank to Original unless all 6 HD layers are present; other decoded special screens have no active caller | `current-media.tsv` (`terrain-palette`, `entry-image`) · [HD Rollout](hd-rollout.md#opening-terrain-and-palette-banks-2324) |
 | **BGM & SFX** | `music`: `24` bound `mode-independent` commands across `gameplay`/`entry` plus `15` `prepared-only` retail commands; `sfx`: `108` bound `(command, timerB)` `mode-independent` rows | Silent slots (`0`, `29–32`, `42–64`) have no clips; `SFX_BOOST` (`109`) is an **authored modern** 240 ms encounter cue (original waveform **Unknown**); 15 retail music tracks remain unbound (`prepared-only`); human listening acceptance and arbitrary SFX timer coverage remain **Unknown** | `current-media.tsv` (`music`, `sfx`) · [Music Command Inventory](music-command-inventory.md) · [Audio Delivery](../godot/audio.md) |
 
 ---
@@ -131,25 +131,25 @@ uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_hd_battle_rasters
 
 ### Program-only opening preparation
 
-For the [Intro2 reveal candidate](../application/camera-composition-review.md#first-implementation-slice),
-resolve the existing closed HD opening from the current four-role selection and pass the directory
-containing its `opening.json`. Omit `--graphics` and `--pilot`. The mode validates the input closure,
-the original reset-to-dialogue span and program locations into that span. It copies the closed
-members and moves the existing retained-layout reload ahead of `FadeIn` in `world.json`.
-It writes the producer receipt to stdout for retention beside the role.
+The [Intro2 reveal producer](../application/camera-composition-review.md#first-implementation-slice)
+takes the retained source-order HD role `media/opening/hd-v1/opening`. The exact-span guard rejects
+the already staged `hd-staged-v1` order. Omit `--graphics` and `--pilot`. The mode validates the
+input closure, the source-order reset-to-dialogue span and program locations into that span.
+It copies the closed members and moves the existing retained-layout reload ahead of `FadeIn` in
+`world.json`. It writes the producer receipt to stdout for retention beside the role.
 
 ```powershell
 . ./local/private-inputs.ps1
-$selection = Get-Content -LiteralPath 'remake/docs/content/metadata/selection.json' -Raw | ConvertFrom-Json
-$base = Join-Path $env:SF2_SHARED_INPUT_ROOT ($selection.opening + '/opening')
+$base = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/opening/hd-v1/opening'
 $role = Join-Path $PWD 'local/candidates/intro2-staged'
 $out = Join-Path $role 'opening'
 uv run --locked --with pillow==11.3.0 python -m sf2tool.remake_opening_hd `
     --base $base --output $out --stage-intro2-reveal
 ```
 
-See [the candidate evidence](../evidence/opening-camera-composition.md) for package comparison and
-reader verification. A formal selection cutover follows [candidate validation](#7-validate-a-candidate-and-request-selection-cutover).
+See [candidate evidence](../evidence/opening-camera-composition.md) for the package comparison and
+[canonical publication](../application/camera-composition-review.md#selected-opening-publication)
+for reader verification and rollback.
 
 ### Workflow B — Audio Command Materialization and Single-Command Mount
 
