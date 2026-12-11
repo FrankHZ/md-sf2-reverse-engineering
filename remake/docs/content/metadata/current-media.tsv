@@ -2869,6 +2869,7 @@ sfx	SFX_INTRO_LIGHTNING_TIMER_C2/118/c2	mode-independent	gameplay	gameplay/world
 sfx	SFX_INTRO_LIGHTNING_TIMER_C2/118/c2	mode-independent	opening	opening/opening/world.json#world.presentation.audio[SFX_INTRO_LIGHTNING_TIMER_C2]	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_INTRO_LIGHTNING_TIMER_CC/118/cc	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_INTRO_LIGHTNING_TIMER_CC] + gameplay/audio-76-cc/command-76-timer-cc.wav	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_JUMP_TIMER_D2/87/d2	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_JUMP_TIMER_D2] + gameplay/audio-57-d2/command-57-timer-d2.wav	presentation-assets.md#prepare-and-mount-retail-resources
+sfx	SFX_LANDSTALKER_ITEM_TIMER_CB/101/cb	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_LANDSTALKER_ITEM_TIMER_CB] + gameplay/audio-65-cb/command-65-timer-cb.wav	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_LEVEL_UP_TIMER_C6/102/c6	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_LEVEL_UP_TIMER_C6]	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_LIGHTNING_1_TIMER_BD/81/bd	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_LIGHTNING_1_TIMER_BD]	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_LIGHTNING_1_TIMER_C6/81/c6	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_LIGHTNING_1_TIMER_C6]	presentation-assets.md#prepare-and-mount-retail-resources

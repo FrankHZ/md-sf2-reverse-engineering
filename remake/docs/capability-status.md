@@ -13,14 +13,14 @@ and **natural human play** each describe a different claim.
 > changes; record single-run receipts and failures in the owning feature document or PR handoff. Do
 > not append chronological per-slice agreements to this entry.
 
-The [late Yeel return](application/late-yeel-return.md#private-implementation-and-observed-acceptance)
-has a private successor for both late populations, piano/church/stairs, recruitment and services.
-Managed behavior and a native ordinary visit including Record/Continue are observed. The selected
-Galam pair still lacks those bodies; independent acceptance and publication remain pending.
+The [selected late Yeel return](application/late-yeel-return.md#publication-and-rollback) includes
+both late populations, piano, church and stairs, recruitment and services. Managed readback from
+canonical roles exercised the entrances, piano and stair, and held-F28 revisit. The selected
+Chinese catalog includes the shrine item name and Nazca cockpit prompt.
 
-The [Galam gameplay and Chinese catalog](application/campaign-ending-publication.md) include
+The [selected gameplay and Chinese catalog](application/campaign-ending-publication.md) include
 the late town and drawbridge on the campaign through the Witch farewell and Battle00 terminal.
-The selected pair and its ending predecessor both resume the two retained controlled Battle31 records. The original castle cold
+The selected Yeel pair and its Galam predecessor both resume the two retained controlled Battle31 records. The original castle cold
 Quit failure [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) remains open
 with cause **Unknown**. Battle30's limited cold identity and observer failure, and Battle31's
 failed third observer attempt, retain their original bounds. Canonical-input managed save
@@ -40,10 +40,10 @@ to the Red Baron remains **Unknown**.
 
 ## Current Playable Frontier & Active Gaps
 
-- **Private campaign selection.** The selected Galam pair includes the rain-state Pacalon
-  return, Map78/Jaro, restored Moun, the Nazca voyage, Galam's drawbridge, the final battles, Granseal's epilogue
+- **Private campaign selection.** The selected Yeel pair includes the rain-state Pacalon
+  return, Map78/Jaro, restored Moun, the Nazca voyage, Galam's drawbridge, late Yeel, the final battles, Granseal's epilogue
   and the bonus terminal. The chapter trace records the actual starting points and input
-  observed for each segment. The previous ending pair and its matching metadata are the rollback selection.
+  observed for each segment. The Galam pair and its matching metadata are the rollback selection.
   [Publication and rollback](application/campaign-ending-publication.md) · [Remaining risks](application/remaining-campaign-risk-baseline.md)
 - **Battle08 victory (#2411).** Natural play exposed a Map72 stop at `abcs-battle08`
   instruction 3 (`field-view-area`). With the corrected scene load, an ordinary victory from
@@ -86,7 +86,7 @@ and its `public-synthetic`/`private-local` profiles were retired at M5; last sta
 [`8a581a82`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/8a581a82e297ea2947cc9837e661752163d2806d/remake/docs/capability-status.md#legacy-reference-matrix)).
 On accepted `main`:
 
-- **Campaign integration.** The [current publication](application/campaign-ending-publication.md) includes the connected late Galam visit and the chapters through the bonus terminal.
+- **Campaign integration.** The [current publication](application/campaign-ending-publication.md) includes the connected late Galam and Yeel visits and the chapters through the bonus terminal.
   Private Battle37 sessions reach the first command from Map53 and, from a separate controlled
   start, restore walking on Map77 after Lemon leaves. A controlled Map77 start continues through the north gate,
   drawbridge and Map66's guarded zone to the first Battle38 action menu. Controlled Battle38 victories return to Map66 walking from the first active member's position and facing. A separate local step onto Y28 plays Battle39's opening and reaches its first menu. Controlled Battle39 victory restores Map66 walking, and both refuge exits restore Roft walking. Managed local starts cover the shrine and Devil's Head through Lemon's join. From the south landing the party crosses both layers and recovers from an eastern fall. A separate held-F100 approach uses the western passage. The northern door admits Map54. With F440 held the party meets Odd Eye and reaches the first action menu. From a standalone start Bowie takes a White Dragon hit and receives another input. Controlled victory in the connected candidate plays Odd Eye's farewell before restoring walking on Map54. Local starts reach Map56 from the Map54 north marker, traverse its floors and use Creed's Church. The separate zone arms Battle41. A local stair step plays Reaper's opening and reaches ActionChoice. Standalone Battle41 returns control to Bowie after a Demon strike. In the connected world the empty victory tail restores Map56 walking and EGRESS uses the current church. Local field starts cover Map60 entry, internal stairs, both F999 layout copies and return to Map56. Continuous travel from Geshp’s return remains open. [Ancient Tower](application/battle41-ancient-tower.md) · [Battle40](application/battle40-odd-eye.md) · [Force Sword and Lemon](application/battle39-ancient-shrine.md#the-force-sword-and-devils-head) · [Geshp outcome](application/battle38-geshp.md#geshps-aftermath-and-return-to-map66) · [Battle37 outcome](application/battle37-red-baron.md#lemons-departure-and-return-to-map77)
@@ -134,7 +134,7 @@ Cross-cutting runtime owners: [battle scene handoff](application/pre-voyage-camp
 | **Untimed Fairy Woods / Battle44** | [Trial flow and private candidate](application/fairy-woods.md) | Ordinary Map23 invitation, hidden spawning, battle, return and save through existing mechanisms; controlled fixtures, separate from natural campaign history. Timers and best records remain deferred to #2471. |
 | **Creed Mansion -> Desktop -> Floor World -> Willard -> Restoration & Recruitment** | [Creed entry](application/creed-mansion-entry.md) · [Desktop](application/desktop-arrival.md) · [Battle22](application/desktop-battle22.md) · [Cotton Balloon/Floor World](application/cotton-balloon-floor-world.md) · [Willard/Battle23](application/willard-burrow-battle23.md) · [Restoration](application/creed-restoration.md) · [Evil Spirit](application/evil-spirit-consultation.md) · [Creed recruitment](application/creed-recruitment.md) · [Unchosen exit](application/creed-no-recruit-exit.md) | Bilingual cold-equal saves through shrinking, secondary-layer saves, Battle22–23, Caravan Join/Purge/Depot/Item, restoration, Evil Spirit consultation, and Creed companion recruitment/Fairy. |
 | **Dwarven Mine -> New Granseal Return -> North Cliff -> Ketto -> Battle26 -> Pacalon** | [Dwarven Mine](application/dwarven-mine-cannon.md) · [New Granseal return/Janet](application/new-granseal-return.md) · [Battle24](application/battle24-north-parmecia.md) · [North Cliff/Rohde](application/north-cliff-rohde.md) · [North Cave/Battle25](application/battle25-north-cave.md) · [Ketto](application/ketto-town.md) · [Battle26/Higins](application/battle26-higins.md) · [Pacalon](application/pacalon-first-visit.md) | Bilingual saves through Cannon/Dynamite/Janet, Battle24–26, Rohde/Higins deployment, Ketto services, and first drought-state Pacalon town & castle exiting to `Map71`. |
-| **Battle27 and Map74 west bridge approach** | [Battle27 / selected pair](application/battle27-tristan-approach.md#formal-selected-pair) | Controlled ordinary and fast entry, FLAME with Original fallback, ordinary leader victory, Mithril Search and current battle/field cold Continue. Retained through the selected Galam pair. The bridge continuation is covered separately below. Natural whole-campaign travel and human audiovisual fidelity are not established. |
+| **Battle27 and Map74 west bridge approach** | [Battle27 / selected pair](application/battle27-tristan-approach.md#formal-selected-pair) | Controlled ordinary and fast entry, FLAME with Original fallback, ordinary leader victory, Mithril Search and current battle/field cold Continue. Retained through the selected Yeel pair. The bridge continuation is covered separately below. Natural whole-campaign travel and human audiovisual fidelity are not established. |
 | **Battle28 bridge and Tristan doorstep** | [Bridge / selected pair](application/battle28-bridge.md#formal-selected-pair) | Both bridge entrances, before/after scripts, first and repeat leader results, retained field Save/Continue and ordinary east exit to Map74(53,31), then (52,21). Retained through the selected Tristan successor and its Chinese catalog; town admission is covered separately below. Controlled native playback and published-input reader checks do not establish natural whole-route or hardware fidelity. |
 | **Tristan first visit and caves** | [Town/caves selected pair](application/tristan-first-visit-and-caves.md#formal-selected-pair) | F530-clear town interactions, shops/church, ordinary walking recovery, cave CURRENT transitions and three chests, changed-visit v6 Continue and two bilingual cave-side shrine stops. Stock first-use/repair and paid battle Wing reuse existing owners. Cold native Search and returned control are observed; its receipt does not establish displacement. Map0/Battle29 and rain-state visits/Skreech are covered below; overworld Wing #2542 remains excluded. |
 | **Battle29 and Mitula shrine exterior** | [Exterior / selected pair](application/battle29-mitula-exterior.md#formal-selected-pair) | Ordinary leader defeat from a controlled one-HP predecessor, 14 surviving enemies, formal Map0 return, product battle/field Save and cold Continue, door/north boundary and south return. Actual field/board projection observed at 1920×1080 and 3456×1944 with animation phases and rear wrap. Published-input readers and v6 recapture pass. Native population-source/cold camera equality, natural complete combat and hardware fidelity are not claimed; the retained start10 runtime-budget failure remains recorded. |
