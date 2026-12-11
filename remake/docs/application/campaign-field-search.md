@@ -326,13 +326,14 @@ print(counts)
 
 ## Prism Flowers and the outside road
 
-**Confirmed (static).** The selected Yeel pair has 136 installed retail setups, counting
-each default and each mounted variant. Of these, 98 have Search records, 23 have empty Search
-objects and 15 lack an object. The synthetic voyage transition is outside the count.
+**Confirmed (static).** The selected Search pair has 136 installed retail setups, counting
+each default and each mounted variant. Of these, 99 have populated Search objects, 24 have
+empty Search objects and 13 lack an object. The synthetic voyage transition is outside the count.
+Map53 has one chest record, and Map77 has an empty Search object.
+[Publication and rollback](campaign-ending-publication.md)
 
 | Missing setups | Existing control and scope |
 | --- | --- |
-| Map53 and Map77 defaults | Ordinary exploration around the northern Prism Flowers crossing. Map53 has no source setup and has one source chest. Map77 has a return-only description handler and empty reward tables. [Battle36](battle36-prism-galam.md) |
 | Map47, Map54, Map55, Map75, Map76, Map78 defaults | Existing walking or return routes. All six have empty source description and reward tables. [Bridge](battle28-bridge.md) · [Odd Eye](battle40-odd-eye.md) · [Nazca](battle34-nazca-voyage.md) · [Roft road](battle36-prism-galam.md#western-road-and-opening) · [Rainy crossing](battle32-jaro-moun-approach.md) |
 | Map37 default and F999 | Ordinary cabin input on both visits. Both setups share one source chest. [Nazca](battle34-nazca-voyage.md) |
 | Map59 default | A completed battle return restores walking. Other flags admit scenes or battle. The source Search tables are empty. [Zeon](battle43-zeon.md) |
@@ -342,9 +343,9 @@ objects and 15 lack an object. The synthetic voyage transition is outside the co
 [Issue #2820](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2820) owns the nine
 additional walking setups.
 
-**Confirmed (managed).** The selected Yeel pair disables menu Search at settled Map53 (19,5)
-and Map77 (57,32). Map66 (19,24) returns 423/412. The proposed pair returns 423/412 on both target
-maps. From a controlled post-Roft start, ordinary entry takes the north Battle36 opening.
+**Confirmed (managed).** The Yeel rollback pair disables menu Search at settled Map53 (19,5)
+and Map77 (57,32). The selected Search pair returns 423/412 on both maps and preserves the
+same response at Map66 (19,24). From a controlled post-Roft start, ordinary entry takes the north Battle36 opening.
 Search is unavailable during the opening and active battle. One DebugWin runs the usual
 victory program, sets F536 and restores Map53 control. Ordinary walking exits north to Map77
 and re-enters Map53. Repeat Search preserves party, custody, gold and flags. A current field
@@ -368,34 +369,34 @@ grant and natural retail reach remain **Unknown**. [Source setup and tables](../
 
 ### Reproduce the Prism Flowers candidate
 
-Load the registered USA inputs and use the selected Yeel gameplay and catalog roles.
-Use a fresh candidate destination in ignored checkout-local scratch. The producer keeps the
-existing early mode when both catalog arguments are omitted.
+Load the registered USA inputs and resolve the Yeel rollback gameplay and catalog from the
+pinned predecessor selection. Choose a fresh absolute `$task` under the checkout's ignored
+`local/` for the exported selection and producer output. The producer keeps the existing
+early mode when both catalog arguments are omitted.
 
 ```powershell
 . ./local/private-inputs.ps1
 $shared = $env:SF2_SHARED_INPUT_ROOT
-$bindings = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json -AsHashtable
+$baseRevision = '2c4f3c383d6cdcb83a09b63f038448f4e3402f31'
+$selection = 'remake/docs/content/metadata/selection.json'
+git show "${baseRevision}:$selection" > "$task/yeel-selection.json"
+$trial = "$task/candidate"
+$bindings = uv run --locked python -m sf2tool.remake_media_selection --selection "$task/yeel-selection.json" |
+    ConvertFrom-Json -AsHashtable
 $base = Split-Path -Parent $bindings.SF2_PRIVATE_EXPLORATION_CONTENT
 $upstream = Join-Path (Split-Path -Parent $shared) 'upstream/SF2DISASM'
 uv run --locked python -m sf2tool.remake_field_search_content --base $base `
   --upstream $upstream --canonical "$shared/derived/canonical-map-import.json" `
   --catalog $bindings.SF2_DISPLAY_CATALOG `
   --names "$shared/sources/localization/v1/full-text/names.zh-CN.jsonl" --output $trial
-$env:SF2_PRIVATE_LATE_FIELD_SEARCH = $trial
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-Push-Location remake
-try {
-    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release -p:RestoreLockedMode=true `
-        --filter 'FullyQualifiedName~LateFieldSearchTests'
-} finally { Pop-Location }
 ```
 
 Read back the produced world and catalog separately. Compare both Search objects and the five
 appended source rows, then compare the remaining world object with the base. Compare all 257
 other gameplay files byte for byte. The catalog adds exactly one authority row for
 name.item/80 with its existing envelope and translations preserved. The compact pair adds
-1,006 bytes. The current selected release remains the Yeel predecessor pending publication.
+1,006 bytes. Run the two managed cases against the published roles using the
+[canonical readback recipe](campaign-ending-publication.md#reproducing-the-readback).
 
 The initial chest trial tried a field start at (25,28) and failed with map-entry-position.
 The acceptance decision in #2808 requires ordinary menu Search and direct admission of the
