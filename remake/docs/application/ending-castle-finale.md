@@ -8,6 +8,24 @@ The zone tail-jumps to `witchend:0`, where the session reports the named unsuppo
 `WitchEnd` operation with an empty caller stack and walking unavailable.
 [Reader and session cases](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs)
 
+## Selected native boundary
+
+**Confirmed.** The current selected ending runs from the ordinary Map20 bedside start at
+(19,53), through North, the default Yes, the kiss picture and credits. The separate
+castle load and population complete under black. The first visible field submission at
+1920×1080 and 3456×1944 frames Astral, the King and the Minister with the camera detached
+at (19,33). The royal entrances, procession and both farewell jumps stay within the
+legal clip in the sampled draws. The final field black passes to `witchend:0` in the
+same session with an empty stack and a fresh old-Witch submission.
+[Selected-input reproduction and native receipts](../evidence/ending-castle-camera-composition.md#reproduce-the-selected-visit)
+
+With F67 held, scene allocation installs Peter as Bowie's follower and reuses Peter's
+slot for his cast row. He walks into view before his authored entrance and his draw
+rectangle coincides with Elis's at two sampled waits.
+The narrow next decision belongs to finale staging and the inherited follower action.
+The camera and legal clip fit the selected action at both sizes.
+[Finding and proposed scene boundary](../evidence/ending-castle-camera-composition.md#disposition)
+
 ## Source and managed behavior
 
 The pinned chamber zone supplies −1 to `PlayIntroOrEndCutscene`. The nonzero branch
