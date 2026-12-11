@@ -23,10 +23,11 @@ Map41 recruitment route and Map66 encounter arbitration as dependencies. Wider c
 global callback parity, altered or corrupt actor tables, and off-layout traversal remain with their
 existing owners.
 
-This is the implementation preflight. The candidate, runtime acceptance and publication below
-are pending. The strongest observation so far is static readback of the selected files and
-in-memory lowering against the registered canonical map import and clean pinned SF2DISASM
-`c834c652b6862bc5679fd7f69a38a7093206efc6`.
+The private implementation and bounded observations below consume the registered canonical
+map import and clean pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`.
+The player-selected Galam pair is unchanged and still lacks these two setup bodies.
+Implementation review, independent relocated readback and formal publication are separate gates;
+Issue #2809 remains open until the separately accepted publication.
 
 ## Selected inputs and failure
 
@@ -69,15 +70,15 @@ Keep membership, live following and saved resources independent. The static orig
 missing aliases through physical slot 0. An engine error on a real supported history needs an
 explicit resolution before release. An arbitrary missing-alias experiment is outside this visit.
 
-**Unknown.** Full natural itineraries from post-Battle38, the exact source timing and hardware
-presentation, arbitrary interrupted script states, durable records produced inside this visit,
-and subsequent encounter behavior for every carried roster remain unobserved in this preflight.
+**Unknown.** A full natural itinerary from Battle38, exact source timing/hardware presentation,
+arbitrary interrupted script states and subsequent encounters for every carried roster remain
+outside this bounded implementation. Disposable records from the visit have the observations below.
 Observe the named player histories below in the remake. A new original capture is only needed if
 a material source conflict cannot be resolved at the accepted evidence boundary.
 
 ## Producer and resource closure
 
-Create `src/sf2tool/remake_yeel_return_content.py` as the narrow successor to
+[`remake_yeel_return_content.py`](../../../src/sf2tool/remake_yeel_return_content.py) is the narrow successor to
 [late Galam](../../../src/sf2tool/remake_galam_return_content.py). Reuse its source identity
 checks and the existing candidate helpers. Take explicit `--base`, `--canonical`, `--upstream`,
 `--corpus`, `--names`, `--library` and `--output`. The base is a read-only joined view
@@ -132,10 +133,11 @@ worktree-local with a ceiling of 128 MiB and the current preflight read budget i
 
 ## Implementation and acceptance
 
-The implementation owner should declare `src/sf2tool/remake_yeel_return_content.py`, this
-document and `remake/tests/Sf2.Remake.Engine.Tests/LateYeelReturnTests.cs` for the specific
-runtime behavior assertions. Declare the shared producer paths above if changing existing
-lowering. The normal consumer path runs through `MapTransfer.cs`,
+The implementation owns the new producer, `LateYeelReturnTests.cs`, this application owner
+and the four campaign/capability navigation owners. The shared compiler edit only adds Map5
+to the existing position-only lowering allowlist. Shared speech lowering remains unchanged;
+source-exact bindings stay in this producer. Main-gate additionally authorized only command 101
+in `SessionAudio.SoundSlots` after the actual native failure below. The normal consumer path runs through `MapTransfer.cs`,
 `ExplorationInteractionQuery.cs`, `MapEventDispatcher.cs`, `FieldSearch.cs` and
 `ProgramRunner.cs` under `remake/src/Sf2.Remake.Application/Runtime/Exploration/`.
 Treat a shared runtime or adapter edit as a separately declared ownership need driven by an
@@ -157,6 +159,91 @@ Exercise prefix/order edge cases through focused seams without replaying a full 
 Use the existing [private admission](../development-and-verification.md#private-world-mutation-probes),
 [engine gates](../development-and-verification.md#repository-planner) and
 [adapter workflow](../quickstart.md#path-c--work-with-the-full-private-campaign).
+
+## Private implementation and observed acceptance
+
+**Confirmed.** The candidate adds both late bodies and 50 linked programs. Base/F650 bodies,
+Map66, shared layout/search placements, encounter inputs and inherited resources retain their
+prior values. The two Map5 native position operations lower to `move-off-map`, preserving
+physical slots and visibility. The source-checked hole callback supplies Bowie's name; the
+three explicit Lemon orb/search lines bind `entity-28` to the text window so native speech
+can use the existing sprite voice. The direct Lemon event uses the actual event speaker.
+No shared runtime, search parser, recruitment rule or selector was changed.
+
+The command 101 admission uses the existing whole-clip replacement approximation. The pinned
+`sounddriver.asm::sfx_25` header is type 1 at Z80 `$1A68`; only pointer `$1A7D` is active,
+while the other nine point to `$1AA1` (`FF`). The existing H2 `_sfx_contract` reproduced
+`activeSlots=[psg-tone-3]` from the verified retail ROM's `$1EC000..$1EDFFF` driver slice,
+checking the named source header/pointers and `Load_SFX` skip rule. The upstream checkout has
+no built `sounddriver.bin`; no build or source mutation was needed. The adapter adds 101 to
+`PsgTone3`, without changing replacement, concurrency or completion policy.
+
+| Acceptance boundary | Observed result |
+| --- | --- |
+| Two Map66 entrances, first/repeat | Managed ordinary moves from (19,24) North and (18,21) South load Map5, complete first cliff/F944 and accept movement. A held-F944 north visit exits through Y0 to (18,21). Both entrances use the existing warp and encounter scan. |
+| Piano, church and stairs | A continuous managed visit chooses No, Cancel, Yes; the rumble precedes the copy/F940. Church sets F941, the actual stair admits the F942 scene, Chaz joins, and ordinary walking returns upstairs and reaches Lemon's Y42 scene and the south exit. Working layout survives a record round trip. Separate prior-Lemon/F930-held history uses both alternate continuations (3434 and 3468) and the return stair. |
+| Membership and source setup | Focused managed visits cover active room/full capacity for Chaz and Lemon, class 17/31 and live HP/following, F59/F60 independently of F27/F28, and post-return F71/F945. No F930 is granted. Fresh F28 with concurrent F530/F650 and independently clear/held F71 has zero/one physical Lemon; the alias dictionary alone is not an allocation count. |
+| Talk, Search and services | Actual session commands cover orb Talk versus Search/repeat ordering, explicit Lemon speech, Bowie hole-name resolution, stock-29 shop return, church return, four descriptions, three item receipts (F134/F196/F197), repeat custody and full-inventory refusal. These are focused legal-position cases, not a claim that their initial stands were reached from the village gate in one run. |
+| Early and older records | Default/F650 early populations retain their north exit. A disposable settled Map66 record generated with the predecessor pair restores against the candidate, enters the new late body and exits. This does not establish compatibility with every historical or interrupted record. |
+| Native ordinary visit | Dedicated English runs reached piano, church/101, underground, Chaz and Church. A separate normal-reader settled north-approach record, with zh-CN selected, continued through the same ordinary route, Chaz, Church Record, actual disk publication and menu Continue, stair return, Lemon join, south exit, F28 re-entry and another Map66 step. No flags/positions were forced within either route. Text/name projections sampled zh-CN with no fallback; original English projection was observed separately. |
+| Native audio and persistence | 101 played as `SFX_LANDSTALKER_ITEM_TIMER_CB` in Piano C9 context, reported `PsgTone3`, finished and returned input without errors. Piano and finite Join/previous-music transitions were observed. Church wrote a 21,774-byte disposable record; refuge changed Map38→Map5 only after publication. Continue retained (26,51), F27/F940–942, then ordinary inputs reached (11,4), recruitment and Map66. No gameplay images were captured. |
+
+Controlled histories use flags for completed battles through Battle38, Bowie/Peter active,
+Frayja/Jaro and the existing advisers/followers, and F944 where the cliff is a prior event.
+Starting actor resources come from the normal reader rather than a retained natural victory;
+this is an acceptance advantage and is not a continuous Battle38 playthrough. Capacity and
+branch seams have their own explicit histories. Physical actor allocation, current following,
+party membership and saved custody remain separate observations.
+
+### Resources and reproduction
+
+The single closed candidate is **660,519,373 bytes**, including world **105,530,188** and catalog
+**361,331**. Against the paired predecessor, world grows **117,213**, catalog **8,639**, and the
+only added file is the prepared 101 runtime WAV (**129,012**). Total growth is **254,864**;
+**256 inherited files compare byte-for-byte equal**. No terrain, portrait, sprite, other WAV,
+opening, entry or encounter asset was added. The final three speaker bindings were refreshed
+in place from the producer's actual compiler output after exact comparison of every other
+instruction; the before/after program receipt is retained. This avoided a second full package.
+
+SDK/reader launches used serial 2 GiB Windows Jobs, absolute registered SDK/CLI home, PATH
+opt-out and task-local package caches/TEMP. Observed reader/test peaks were about 1.46 GiB;
+Debug adapter compilation peaked below 0.67 GiB. Native processes used 4 GiB Jobs. The initial
+resource inventory excluding the read-only hardlink base view was about 1.01 GiB; generated
+native imports/builds and external observations are accounted for in the final handoff receipt.
+The base view is a link-only input view, not another copied package. Budgets remain 700 MiB
+per candidate, 16 MiB world/catalog growth, 2 GiB total task allocation and 256 MiB external run.
+
+From the configured checkout, with locked task-local uv environment and registered inputs:
+
+```powershell
+uv run python -m sf2tool.remake_yeel_return_content --base $BASE --canonical $CANONICAL --upstream $UPSTREAM --corpus $CORPUS --names $NAMES --library $LIBRARY --output $FRESH_OUTPUT
+# Actual behavior cases; SF2_PRIVATE_YEEL_WORLD names the closed candidate directory.
+# SF2_PRIVATE_YEEL_PRIOR_SAVE names a disposable predecessor field record.
+& $env:DOTNET_BIN test remake/tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj --no-build --no-restore -c Release --filter FullyQualifiedName~LateYeelReturnTests
+uv run sf2 verify plan --base origin/main --head HEAD
+```
+
+Artifact paths/build options must match the bounded launcher used for that run. Production
+adapter Debug/Release compilation and the planner-selected gates are recorded in the freeze
+receipt; no old aggregate or emulator suite is substituted for the affected checks.
+
+### Preserved failures and verification corrections
+
+The reported original `UnsupportedCapability / map-setup / ms-map5-flag530` remains the
+predecessor failure. The earlier copyright-based no-output stop produced no implementation,
+candidate or test failure; it was a scope interpretation corrected before this work resumed.
+
+| Completed failure | Disposition and retained evidence |
+| --- | --- |
+| Native `cs-6093a:33`, command101, `presentation-unavailable` | `SoundSlots` omitted 101 and threw `sfx-slots-unavailable`. The source-backed one-file addition was authorized by main-gate. Original state and native01 logs retained; native02/04 crossed the same seam and continued. |
+| Orb speech window had no speaker | The generic raw text operation retained the register/portrait but not the window speaker required by native incremental speech. `boundary-tests1` retained this failure. Exact producer bindings corrected three operations; `orb-tests3` passed the actual reader/session/name projection. |
+| Native Record `field-snapshot-party-control` | native02/03 used `--private-campaign-start`, whose explicit Controlled party origin is intentionally not saveable. The read-only diagnostic confirmed the error. native04 used a normal-reader field record and published/continued through ordinary UI. No persistence rule was relaxed. |
+| Test/control mistakes | Initial north start was blocked; choice tests needed release/input phase; a diagnostic read an off-map raw coordinate as a tile; a static planned route hit an actor and needed ordinary input/replanning; alias presence was mistaken for physical Lemon; Search completion needed acknowledgement; the common text collector deliberately records null speakers, so direct window/register checks replaced that assertion. Original entry/piano/underground/lemon/revisit/search logs are retained with their targeted passes. |
+| Build/launcher mistakes | Initial suspended SDK launch used a nonexistent Job helper and its identified process was stopped. Diagnostic xUnit analyzer and C# collection/type/API mistakes were corrected before running new assemblies; one no-build diagnostic used the previous assembly and is not acceptance. A missing upstream driver binary was resolved by the verified ROM slice. A relative reader path was rejected; absolute paths passed. A prior-save filename collided with its SDK JSON receipt, causing `save-shape`; separate paths produced the actual predecessor record and the targeted pass. |
+| Native route helper | It initially polled before motion settled and omitted Search acknowledgement; corrected controls resumed the same instance. A later walker reached Lemon's text earlier than its planned last step and timed out waiting for walking; the story was then completed normally. These are observer failures, not interrupted or passed product tests. |
+
+All failures remain in the owned ignored receipts. No completed failing aggregate was rerun to
+replace its outcome. Only affected cases were rerun after their corrections.
 
 ## Publication and rollback
 

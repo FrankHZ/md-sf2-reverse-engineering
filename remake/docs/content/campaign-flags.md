@@ -5,6 +5,10 @@ reads it. It covers the connected route, named optional branches and guards at t
 accepted implementation. The original columns trace the pinned US baseline. The remake evidence
 names the observed caller and start conditions.
 
+The private [late Yeel successor](../application/late-yeel-return.md) separately implements
+F530/F28 setup priority and F940–945 local progress, with F27/F28 membership and F71 following
+kept independent. [Late flag details](campaign-flags-late-campaign.md#late-yeel-return). Formal selection is pending.
+
 The [selected Galam gameplay and Chinese catalog](../application/campaign-ending-publication.md)
 cover the late town and drawbridge on the route through the Witch farewell and Battle00 terminal. Beyond the rain-state Pacalon return the chapters cover
 Jaro's conversion, Moun's restoration, the Sky Orb voyage, the Dojo, Roft and the Prism Flowers.

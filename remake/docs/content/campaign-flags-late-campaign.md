@@ -13,6 +13,18 @@ Battle00 terminal. The earlier ending pair is available for rollback. Continuous
 travel and inherited late saves remain **Unknown**. [Pair and integration boundary](../application/campaign-ending-publication.md) ·
 [Chapter evidence by segment](../capability-status.md#campaign-feature-trace)
 
+## Late Yeel return
+
+| IDs | Original writer, reader and lifetime | Remake evidence |
+| --- | --- | --- |
+| F650/F530/F28 | Map5 selectors are ordered default, F650, F530, F28; last held wins. Early bodies are separate. | The private successor mounts both late bodies, preserving early bodies and Map66. Managed first/repeat ordinary entrances and F28 over concurrent F530/F650 are observed. Formal selection is pending. |
+| F940/F941/F942/F930 | Piano Yes copies the stair before F940. The church branch returns before F941; CURRENT stair init runs the underground continuation before F942. F930 independently selects both continuations. | No/Cancel/Yes, stair/layout persistence and both F930 paths have session coverage. A native visit traverses piano, church, underground and return stair; Record/Continue preserves the working visit. |
+| F27/F59, F28/F60, F71, F944/F945 | Cliff sets F944; joined Chaz is moved out on fresh init. Join activates F59/F60 only with capacity. The Y42 caller requires F27 and clear F28, then sets F71/F945 after Lemon's scene. Fresh F28 sets F945. Orb Talk and Search test their branches in different order. | Managed capacity, independent-following, repeat Talk/Search and physical allocation cases; native Chaz/Lemon joins, exit and F28 re-entry. Neither recruitment grants F930 or the sword. |
+| F134/F196/F197, F399 | Three pickups have separate once flags. Successful church Record establishes the refuge; merely leaving the menu does not. | Ordinary Search, full-inventory refusal and repeat custody are exercised. Native publication changes Map38→Map5 and Continue resumes movement. |
+
+[Original source evidence](../../../docs/research/chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md) ·
+[Implementation, failures and publication boundary](../application/late-yeel-return.md#private-implementation-and-observed-acceptance)
+
 ## Mitula and the rain return
 
 | IDs | Original writer, reader and lifetime | Remake evidence |

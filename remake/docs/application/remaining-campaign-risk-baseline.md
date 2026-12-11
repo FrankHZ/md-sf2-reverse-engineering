@@ -17,6 +17,11 @@ program. Lemon left at (35,64). The party returned to Map77 and walked one tile.
 with F537 held skipped the scene. Paid EGRESS returned control at Roft's recorded church.
 [Lemon and the field return](battle37-red-baron.md#lemons-departure-and-return-to-map77)
 
+The [late Yeel successor](late-yeel-return.md#private-implementation-and-observed-acceptance)
+implements the two Map5 late bodies with bounded managed and native ordinary visits, recruitment,
+Record and Continue. Independent candidate acceptance and formal pair publication remain pending;
+the currently selected Galam pair still stops at the missing late Yeel setup.
+
 On the selected pair, a controlled Map77 start crosses to Map66 and continues through
 Galam, the drawbridge audience and Zynk’s departure to Geshp’s first action menu.
 A separate southern-approach case reads the same Map66 encounter. A standalone Battle38 session

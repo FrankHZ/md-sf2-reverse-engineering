@@ -13,6 +13,11 @@ and **natural human play** each describe a different claim.
 > changes; record single-run receipts and failures in the owning feature document or PR handoff. Do
 > not append chronological per-slice agreements to this entry.
 
+The [late Yeel return](application/late-yeel-return.md#private-implementation-and-observed-acceptance)
+has a private successor for both late populations, piano/church/stairs, recruitment and services.
+Managed behavior and a native ordinary visit including Record/Continue are observed. The selected
+Galam pair still lacks those bodies; independent acceptance and publication remain pending.
+
 The [Galam gameplay and Chinese catalog](application/campaign-ending-publication.md) include
 the late town and drawbridge on the campaign through the Witch farewell and Battle00 terminal.
 The selected pair and its ending predecessor both resume the two retained controlled Battle31 records. The original castle cold
