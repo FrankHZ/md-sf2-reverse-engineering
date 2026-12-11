@@ -517,6 +517,7 @@ class OriginalPrograms:
             elif op == "jsr" and args == ["MoveEntityOutOfMap"]:
                 if relative.endswith(
                     (
+                        "map05/mapsetups/s6_initfunction_530.asm",
                         "map09/mapsetups/s6_initfunction.asm",
                         "map12/mapsetups/s6_initfunction.asm",
                         "map13/mapsetups/s6_initfunction.asm",
