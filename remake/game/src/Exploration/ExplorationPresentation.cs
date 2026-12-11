@@ -470,7 +470,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 // a script destination and actor following. Modern field clamping
                 // would otherwise jump between two origins on that same switch.
                 var framing = WorldViewportLayout.LogicalHalfFrame - viewport / (2 * _scale) + new Vector2(0, 24);
-                var projected = OpeningFadeView(world, story)!;
+                var projected = view!;
                 foreground = WorldViewportLayout.LogicalPlane(projected, true) + framing;
                 // Widening the main plane moves the packed rear by its horizontal
                 // parallax ratio. Vertical framing still follows the scrolling strip.
