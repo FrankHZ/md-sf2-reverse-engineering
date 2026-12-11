@@ -728,7 +728,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
                     _resourceSelectors[texture] = new
                     { kind = "portrait", portrait, mirror = key.Item2, eyes = key.Item3, mouth = key.Item4, tiles };
                 }
-                var destination = DialoguePanel!.MountPortrait(texture, work?.Y ?? 0);
+                // Keep the portrait in its settled panel slot through the source close wait.
+                var destination = DialoguePanel!.MountPortrait(texture, sourceY: work is { Closing: false } ? work.Y : 0);
                 if (_observeCamera) _owner.SetMeta("portrait_projection", new Godot.Collections.Dictionary
                 {
                     ["id"] = portrait, ["flags"] = flags, ["eyesClosed"] = key.Item3, ["mouthOpen"] = key.Item4,
