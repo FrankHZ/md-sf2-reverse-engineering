@@ -276,15 +276,10 @@ internal sealed partial class ExplorationPresentation : IDisposable
                 }
                 else if (wait.Cue.Kind == PresentationCueKind.EntityEffect)
                 {
-                    if (wait.Cue.Resource is not ("mosaic-in" or "mosaic-out" or "slide-in" or "slide-out" or "wipe-in" or "wipe-out" or "flash-white") || wait.Cue.Entity is null) throw new InvalidOperationException("effect-binding");
+                    PrepareEntityEffect(current.Exploration!, wait.Cue);
                     if (wait.Cue.Resource is "slide-in" or "slide-out" or "wipe-in" or "wipe-out" or "flash-white") _storyEffect = wait.Cue.Entity;
                     else _mosaic = wait.Cue.Entity;
                     _mosaicOut = wait.Cue.Resource == "mosaic-out";
-                    _ = Sprite(current.Exploration!.Entities[wait.Cue.Entity.Value], false, current.Exploration.Map);
-                    if (wait.Cue.Resource == "slide-in") SetSpriteBlank(current.Exploration, wait.Cue.Entity.Value, false);
-                    // Every csc22 transition starts from LoadMapsprite, including a different effect after a wipe.
-                    SetSpriteWiped(current.Exploration, wait.Cue.Entity.Value, false);
-                    if (wait.Cue.Resource is "wipe-in" or "wipe-out") SetSpriteBlank(current.Exploration, wait.Cue.Entity.Value, false);
                     _cueAge = -delta;
                 }
                 else if (wait.Cue.Kind == PresentationCueKind.BattleLoad)
@@ -366,10 +361,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
             }
             if (complete)
             {
-                if (wait.Cue.Kind == PresentationCueKind.EntityEffect && wait.Cue.Resource == "slide-out")
-                    SetSpriteBlank(current.Exploration!, wait.Cue.Entity!.Value, true);
-                if (wait.Cue.Kind == PresentationCueKind.EntityEffect && wait.Cue.Resource == "wipe-out")
-                    SetSpriteWiped(current.Exploration!, wait.Cue.Entity!.Value, true);
+                if (wait.Cue.Kind == PresentationCueKind.EntityEffect)
+                    CompleteEntityEffect(current.Exploration!, wait.Cue);
                 completions.Add(new CompletePresentation(wait.Token, wait.Cue.Kind));
                 CompletedCueToken = wait.Token.Value;
                 CompletedCueKind = wait.Cue.Kind.ToString();
@@ -378,6 +371,40 @@ internal sealed partial class ExplorationPresentation : IDisposable
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or KeyNotFoundException)
         { Error = error.Message; }
         return completions;
+    }
+
+    private void PrepareEntityEffect(ExplorationState world, PresentCue cue)
+    {
+        if (cue.Resource is not ("mosaic-in" or "mosaic-out" or "slide-in" or "slide-out" or "wipe-in" or "wipe-out" or "flash-white") ||
+            cue.Entity is not { } reference)
+            throw new InvalidOperationException("effect-binding");
+        _ = Sprite(world.Entities[reference], false, world.Map);
+        SetSpriteWiped(world, reference, false);
+        // csc22 loads the sprite raster before applying its effect.
+        if (cue.Resource is "mosaic-in" or "mosaic-out" or "slide-in" or "wipe-in" or "wipe-out")
+            SetSpriteBlank(world, reference, false);
+    }
+
+    private void CompleteEntityEffect(ExplorationState world, PresentCue cue)
+    {
+        if (cue.Resource is "slide-out" or "mosaic-out")
+            SetSpriteBlank(world, cue.Entity!.Value, true);
+        else if (cue.Resource == "wipe-out")
+            SetSpriteWiped(world, cue.Entity!.Value, true);
+    }
+
+    private void SetSpriteWiped(ExplorationState world, EntityRef reference, bool wiped)
+    {
+        var entity = world.Entities[reference];
+        var key = (world.Map, entity.Slot, entity.SpriteRequest);
+        if (wiped) _wipedSprites.Add(key); else _wipedSprites.Remove(key);
+    }
+
+    private void SetSpriteBlank(ExplorationState world, EntityRef reference, bool blank)
+    {
+        var entity = world.Entities[reference];
+        var key = (world.Map, entity.Slot, entity.SpriteRequest);
+        if (blank) _blankSprites.Add(key); else _blankSprites.Remove(key);
     }
 
     internal void PrepareSettledField(SessionSnapshot current)
