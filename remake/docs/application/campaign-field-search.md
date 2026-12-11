@@ -326,24 +326,20 @@ print(counts)
 
 ## Prism Flowers and the outside road
 
-**Confirmed (static).** The selected Search pair has 136 installed retail setups, counting
-each default and each mounted variant. Of these, 99 have populated Search objects, 24 have
-empty Search objects and 13 lack an object. The synthetic voyage transition is outside the count.
-Map53 has one chest record, and Map77 has an empty Search object.
+**Confirmed (static).** The current pair has 136 installed retail setups, counting defaults and
+mounted variants. Of these, 101 have populated Search objects, 31 have empty Search objects
+and four lack an object. The count excludes the synthetic voyage transition. Map53 has one
+chest record, and Map77 has an empty Search object.
 [Publication and rollback](campaign-ending-publication.md)
 
 | Missing setups | Existing control and scope |
 | --- | --- |
-| Map47, Map54, Map55, Map75, Map76, Map78 defaults | Existing walking or return routes. All six have empty source description and reward tables. [Bridge](battle28-bridge.md) · [Odd Eye](battle40-odd-eye.md) · [Nazca](battle34-nazca-voyage.md) · [Roft road](battle36-prism-galam.md#western-road-and-opening) · [Rainy crossing](battle32-jaro-moun-approach.md) |
-| Map37 default and F999 | Ordinary cabin input on both visits. Both setups share one source chest. [Nazca](battle34-nazca-voyage.md) |
-| Map59 default | A completed battle return restores walking. Other flags admit scenes or battle. The source Search tables are empty. [Zeon](battle43-zeon.md) |
 | Map24 default, Map59 F543 and Map63 | Invitation, installed input program and EndGame bonus board respectively. [Fairy Woods](fairy-woods.md) · [Zeon](battle43-zeon.md) · [Battle00](battle00-terminal-design.md) |
 | Map49 default | Kraken battle board. First victory returns to Map69. Ordinary field reach stays **Unknown**. [Kraken](kraken-hassan.md) |
 
-[Issue #2820](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2820) owns the nine
-additional walking setups.
+The [nine later setups](#late-field-search) contribute two populated and seven empty objects.
 
-**Confirmed (managed).** The Yeel rollback pair disables menu Search at settled Map53 (19,5)
+**Confirmed (managed).** The historical Yeel pair disables menu Search at settled Map53 (19,5)
 and Map77 (57,32). The selected Search pair returns 423/412 on both maps and preserves the
 same response at Map66 (19,24). From a controlled post-Roft start, ordinary entry takes the north Battle36 opening.
 Search is unavailable during the opening and active battle. One DebugWin runs the usual
@@ -414,12 +410,14 @@ Repeat Search and walk west to (56,32). Record the live hello PID and adapter mo
 the clean Debug build and the process exit. This observation starts at an explicit field seed.
 
 
-## Late field Search candidate
+<a id="late-field-search-candidate"></a>
+## Late field Search
 
-The [#2820 candidate](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2820)
-extends the selected `campaign-ending-search-v1` pair. It admits ordinary menu Search on
-Map47, Map54, Map55, Map75, Map76 and Map78 defaults, both Map37 populations, and the Map59
-default after ordinary control returns. The current selection still points to the predecessor.
+The selected `campaign-ending-late-search-v1` gameplay and its paired Chinese catalog include
+the accepted #2820 Search additions. Ordinary menu Search is available on Map47, Map54, Map55,
+Map75, Map76 and Map78 defaults, both Map37 populations, and the Map59 default when ordinary
+control returns. [Candidate evidence](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2820) ·
+[Canonical verification and rollback](campaign-ending-publication.md)
 
 **Confirmed (source and package).** The pinned source and canonical map import agree on the
 empty reward and description tables for the seven ordinary setups outside Map37. Both Map37
@@ -457,7 +455,7 @@ observations use the supported window size and the documented format-1 envelope.
 
 ### Reproducing the late field Search candidate
 
-Load the configured USA inputs and resolve the four roles through the selected pair as
+Load the configured USA inputs and resolve the four roles through the predecessor selection
 recorded at [c086ec1c](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/c086ec1c).
 Choose a fresh absolute `$task` under the checkout's ignored `local/`. Use the selected
 gameplay and catalog as read-only inputs.
