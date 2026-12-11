@@ -235,8 +235,8 @@ func observe_upper_edge(initial: Dictionary) -> bool:
             if not require(early_rear and uses_block(row, "background", 0, 24, 49),
                     "Wide baseline draws main-area storage on B"): return false
         elif not require(not early_rear, "B does not submit rows before its packed storage"): return false
-        if not require(not row.uses.any(func(u): return u.layer == "background" and
-                u.sourceX >= 19 and u.sourceY >= 25), "Consultation excludes the separate corridor"):
+        if not require(not row.uses.any(func(u): return (u.layer == "background" and
+                u.sourceX >= 19 and u.sourceY >= 25)), "Consultation excludes the separate corridor"):
             return false
     return true
 
