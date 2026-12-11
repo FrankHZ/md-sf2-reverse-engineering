@@ -85,6 +85,9 @@ identities and the four world additions at 60000–60003 keep explicit breaks. L
 consecutive breaks and boundaries next to controls also keep their layout. Authored ordinary
 dialogue retains its existing typed soft-wrap opt-in.
 
+The [Nazca council and Prism handoff](nazca-dialogue-reflow.md) show this policy on
+the native field label in English and Simplified Chinese, including a retained terminal break.
+
 | Runtime path | Source of display text and layout |
 | --- | --- |
 | Direct field Search, including result and reward | `GameText.Search` resolves each source ID separately with reviewed breaks. The typed item, full, gold and unavailable messages retain their existing localized templates and operands. A complete-row separator stays between the sources and reward. Search programs use their existing dialogue and wait. |

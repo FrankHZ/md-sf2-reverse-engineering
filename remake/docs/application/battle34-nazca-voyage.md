@@ -1345,6 +1345,10 @@ The F999/F443 return visit retains the C1 `nazca-future-zeon-entry` frontier for
 `cs_5EB26`. The volley extension below consumes the fourth call.
 **Unknown** for this prefix are natural campaign inheritance, native rendering and audio playback.
 
+The later [native dialogue observation](../evidence/nazca-dialogue-reflow.md)
+covers the first Map59 council and the opening Prism commands in English and Simplified Chinese.
+It distinguishes the field label's reflow from the retained terminal break at 3705.
+
 From the configured worktree, run
 `python -m sf2tool.remake_battle34_content --shootdown-opening <departure-candidate> --upstream <pinned-source> --canonical <registered-map-import> --library <prepared-library> --corpus <registered-text-authority> --names <registered-name-authority> --output <fresh-local-candidate>`.
 Use this output as the input to the volley extension. The current locked Release filter
