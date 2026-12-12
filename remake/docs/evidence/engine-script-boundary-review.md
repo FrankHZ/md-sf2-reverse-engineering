@@ -1,5 +1,433 @@
 # Engine, SF2 rules and story-program boundary
 
+## What needs repair before broader script reuse
+
+**Decision for [#2858](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2858)
+under #1881.** Keep the state-driven engine and typed programs. Fix the balance and save
+boundaries first. Two scripts with the same behavior can also produce different play under
+a different name or instruction layout. Remove those dependencies where demonstrated before
+promising that kind of substitution. The voyage pilot can proceed independently of the battle
+repairs. It needs a content selection boundary and a test of both routes.
+
+High rigor because one input can affect combat, the returning party, the next scene and a
+durable record. This is an implementation review against [ADR 0019](../../../docs/decisions/0019-state-and-content-driven-remake-engine.md)
+and the [architecture](../architecture.md) through ending and bonus entry. It changes no
+behavior or acceptance contract. Findings below use **Confirmed** for source-level facts,
+**Inferred** for consequences deduced across those calls and **Unknown** for unobserved reach
+or delivery. Test references name reproducible starting points and existing assertions.
+No new runtime pass is claimed.
+
+**Review object.** `7adf9560ae3d8336753c9496b6b270a4a77e3161`, tree
+`c9cd11e951c53e26ff6fb61e93fe0ea594df7932`. From the assigned
+`d1a32b4daa3c4c6d2ca44c962cd87d59013a7da6` only the accepted #2856 design and its doc
+routes changed. The [post-campaign assessment](#post-campaign-boundary-assessment) and
+earlier reviews below retain their own bases. B1/B2, the finite pre-voyage fixes and F6–F8
+remain attributed there. The current questions concern different states and consumers.
+
+Source locators below use unique file stems, with lines at the review object. D, A and C
+are `remake/src/Sf2.Remake.{Domain,Application,Content}` respectively, G is `remake/game/src`,
+T is `remake/tests/Sf2.Remake.Engine.Tests` and P is `src/sf2tool`. Locate a stem with
+`git ls-tree -r --name-only 7adf9560 -- remake src/sf2tool` and read with
+`git show 7adf9560:<path>`. F followed by a number in a gameplay trace denotes a story flag.
+
+### P1 · A reward can take gold away and a legitimate balance can block Record
+
+**Confirmed.** The [field](../../../docs/research/world/field-search-control.md) and
+[battle search](../../../docs/research/battle/battle-functions.md) paths call `IncreaseGold`.
+The [arithmetic evidence](../../../docs/research/battle/runtime-rng-and-battle-math.md)
+at `0x899A`, `tests/fixtures/h3/gold-boundaries-v1.json` and the
+[economy contract](../../../docs/design/synthesis/themes/progression-and-economy.md)
+put the cumulative limit at 9,999,999. D `BattleRewards:23` widens the addition and saturates
+there. A `ShopService:117–120` uses it for sales. D `BattleTurnFlow:80` and
+`BattleContinuationRestore:16` admit that range. C `FieldSearchReader:18` and
+`BattleSearchReader:44` bound a single award. That is a different quantity.
+
+* Search an unclaimed 30-gold location. A `FieldSearch:109–120` and D `BattleSearch:40–43`
+  clamp the **result** to 999,999. The field receipt or A `BattleSearchContinuation:30–51`
+  consumes the opportunity, with turn consumption in battle. G `BattleSearchView:76` can
+  still announce the award. T `FieldSearchTests:345–351` and `BattleSearchTests:136–149`
+  actually expect the lower cap starting at 999,995 and 999,990. Correct totals are
+  1,000,025 and 1,000,020. At 1,200,000 the same addition **loses 200,001**.
+* Keep the balance instead. T `ShopServiceTests:381` already uses 9,999,997 and
+  `PhysicalBattleTests:340–346` exercises the upper range. A `BattleOutcome:36,77` carries
+  battle resources back. `FieldPartySnapshot.Rebuild:53` rejects any balance above 999,999
+  with `save-range`. `SettledFieldSnapshot:29–60` rebuilds during capture as well as on
+  restore. `GameSession:40–48` publishes the church candidate only on success.
+
+**Inferred.** A legitimate sale crossing one million can disable a settled field save.
+Searching for gold can make the save eligible again by destroying money. The failure is
+before publication. **Unknown.** How often sustained ordinary play reaches the threshold.
+The discrepancy is in the reducers, snapshot and their assertions, independent of the
+performance work in #2284. The field (#1430) and battle (#1662) search cases cover
+consumption but agree with each other on the wrong number.
+
+For a direct arithmetic control, read the three limits from the additions at this object.
+At 1,200,000 this gives 999,999 twice and 1,200,030 once. This evaluates the expressions
+independently of a session.
+
+```powershell
+$files = git ls-files remake/src | Where-Object { $_ -match '/(BattleSearch|FieldSearch|BattleRewards)\.cs$' }
+foreach ($file in $files) {
+    $source = Get-Content -LiteralPath $file -Raw
+    if ($source -notmatch 'Math\.Min\(([\d_]+)UL, \(ulong\)\S+ \+ (gold|award)\)') { throw $file }
+    $limit = [int]$Matches[1].Replace('_', '')
+    foreach ($balance in 999990, 999995, 1200000, 9999990) {
+        "$file $balance + 30 = $([Math]::Min($limit, ($balance + 30)))"
+    }
+}
+```
+
+**Repair and acceptance.** Domain owns one cumulative limit and addition. Use both in
+search and the limit in field reconstruction. Keep award admission and full-pack behavior.
+Vary both existing searches below, across and above one million and near 9,999,999, then
+search again. Verify the actual balance, receipt and battle turn. Sell across the threshold,
+Record, cold Continue, spend and return from battle. Reject 10,000,000 on read. Fix the
+two incorrect expectations against the named evidence.
+
+### P1 · A legal Caravan exchange can leave the party unable to save
+
+**Confirmed.** [Battle32](../application/battle32-jaro-moun-approach.md) permits temporary
+overflow through conversion. T `Battle32RulesTests:45–79` starts with active members 0–11,
+converts 143 to 23, runs JoinAI, retreats, cold-restores 13 and goes straight to a new
+formation. A `BattleEntry:97–105` trims there. The gap is **before** that entry.
+
+1. Keep an initialized, living, joined reserve such as member 13 in addition to those twelve.
+   After conversion retain F23, F55 and the converted slot through retreat. Reach the
+   [Caravan](../application/caravan-services-design.md) while still at 13. For an isolated
+   service comparison use the interaction in T `CaravanWorldServiceTests:17–19`. Its later
+   join of 23 with space available exercises the opposite direction.
+2. Choose Join, select 13 and relieve 23. G `CaravanServiceView:103–138` offers the active
+   list from joined actors (A `PartyDetailsQuery:34–49`). A `CaravanService:53–74,106–118,139–162` requests relief at or above capacity,
+   protects the leader and commits party, flags and lists. D `MapPartyMembership.Deploy:34–46`
+   clears F55 and adds F45. Thirteen remain active. Closing to walking does not enter
+   `BattleEntry`. A `ProgramRunner:125–141` can derive the same active set again.
+3. Request a settled field save. A `FieldPartySnapshot:43–48` requires F55 for overflow
+   (`save-shape`). `SettledFieldSnapshot:146–155` independently requires 23 in a retained
+   13-member active list. Conversion provenance alone no longer suffices.
+
+**Inferred.** The successful exchange prevents a new Record until formation changes.
+Purge to twelve is a useful control. **Unknown.** Natural timing of the overworld interaction
+after the fixed Map2 return, and retail selection at thirteen. For the former check the
+south exit toward Map78, F530 and stationary Caravan availability with F65 at walking input
+(A `CaravanRuntime:13–24`, `ExplorationDispatcher:649–656`). The pinned SF2DISASM
+`c834c652b6862bc5679fd7f69a38a7093206efc6`,
+`disasm/code/common/menus/caravan/caravanactions_1.asm:96–124`, branches to relief at or
+above capacity. This establishes the comparison only.
+
+**Repair and acceptance.** Application should preflight this exchange and explain Purge
+first if retaining the current save contract. If the exchange must succeed, reconcile both
+restore checks with proven overflow provenance. Preserve the ordinary cap, leader protection
+and retry policy. Exercise the above sequence plus relieving a different nonleader, Purge,
+cancel and direct retry. Require unchanged state on refusal or cold equivalence on success,
+including inactive resources and retained 143.
+
+### P2 · Inspect can clear publication uncertainty without reading the affected slot
+
+**Confirmed.** [The save contract](../application/battle-save-and-continue.md) at lines
+596–597 and 899 requires reconciling the actual slot before another write. G
+`LocalSaveStore:66–76,117–169` checks the pair under lock and distinguishes attempted
+publication from a temporary-file failure. A history page reads at most six pairs. The new
+slot number is offered even on the first page.
+
+With slots 1–6, create 7 from page one. Let the move succeed but final validation fail.
+G `OpeningPersistenceHost:143–172,235–243,364–398` remembers uncertainty as a Boolean.
+Choose Inspect. `ShowContinue:426–450` awaits history for the current page and clears the
+Boolean. The target is absent from rows 1–6, the selection falls back to row zero and
+Cancel can return to play. The Save and quit guards at 305 and 572–595 now see false.
+Even for an existing slot 7, closing and reopening the panel can reset page and selection
+(202–205). New Game has the same uncertainty callback and offers Cancel
+(`NewGameSetupHost:24–48,109–120`), with no equivalent check in `BeginNewGame`.
+
+**Inferred.** Players can resume writing without learning whether their last save took.
+Normal per-write rechecks still apply. **Unknown.** Actual disk outcome and frequency.
+[#1638's failure controls](../verification/battle-save.md) cover different publication
+stages. A single-slot inspection cannot detect this page error.
+
+**Repair and acceptance.** Host persistence should retain the store and slot on uncertain
+write or recovery, read and present that pair including an absent new slot, and keep the
+guard on storage failure. Share it with New Game. On disposable storage compare a denied
+replacement of 7, failed readback after creating 7 and a pre-move failure. Check Back,
+Inspect, unrelated pages, cancellation and window close. No blind retry or forced restore.
+
+### P2 · Renaming an outcome program changes the clock
+
+**Confirmed.** P `remake_exploration_battles.py:471,551–572` emits `source-outcome-return`
+with fade out, `ReturnBattleMap`, black fade in and end. C `ExplorationContentReader:433,570,844`
+and `ExplorationProgramLinker:51,67–76` read typed operations and resolve locations. A
+`BattleOutcome:132–134`, `ProgramRunner:244–257` and `MapTransfer:464–482` carry return,
+pending warp and target initialization. At `ProgramRunner:594–599` the equal-palette
+shortcut requires **both** that literal program ID and an immediately preceding
+`ReturnBattleMap` in the instruction array, as well as the outcome continuation and cue shape.
+
+Use the first Galam victory of T `Battle42OutcomeTests:143–171`. Keep the cleared base,
+queued Map59 (13,34), retained music and Battle43 entry. From a fresh definition rename the
+return program and retarget every reference, or keep its name and put an admitted zero-tick
+wait between return and fade (C `ExplorationContentReader:828`, A `ProgramRunner:584–586`).
+No saved cursor is being migrated. The otherwise identical black fade falls through to
+`ProgramRunner:609–629` and `MapTransfer.BeginFade:162–180`.
+
+**Inferred.** An extra script wait now needs logical time and presentation completion
+(`MapTransfer:185–235`) before the next input. **Unknown.** Native duration under that
+variation. #2728/#2729 protect the original route. The exact cursor assertion alone cannot
+prove equivalence, and an ordinary caller with that same name lacks the required continuation.
+
+**Repair and acceptance.** Give automatic reveal after return a typed meaning in the
+producer and Application, dependent on post-init display state. Preserve explicit script
+fades. Compare renamed, zero-wait and original forms through the first controllable menu,
+with equal and unequal palettes, repeat victory and an ordinary explicit fade as controls.
+Compare waits, music and input order, allowing different program locations.
+
+### P2 · An authored encounter name aliases newly appearing actors to the leader
+
+**Confirmed.** In `remake/content/authored/hidden-spawns.json:7,203` change only the two
+`hidden-court` keys to `battle-32` in a disposable input. Leave the package, terrain,
+deployments and start alone. C `AuthoredScenarioPackageReader:339,430–445` and
+`BattleStoryReader.Start:52–55` need no start visuals for this input. D `BattleTurnFlow:34–42`
+now synthesizes visual slots solely from the encounter name. This runs even without the
+`NewBattle` and F23 conditions of the retained-enemy rule at 67. Leader and sentry are
+placed. Both initially unplaced actors receive slot zero. `BattleVisualState.ProjectStart`
+checks conflicts among placed actors only.
+
+Use T `HiddenSpawnSessionTests:19–54`, North, Stay and complete both appearance waits.
+A `BattleRoundContinuation:58–75` and D `BattleSpawnRules:33–63` update actors while
+`EngineBattleState.With` preserves aliases. A `BattleVisibility:21–22` and G `BattlePresentation:43–47` supply logical
+actors to `BattleMapViewport:41–42,359–395,444`, where the leader, returner and hidden
+actor resolve to the same marker. Four living actors have only two display keys.
+
+**Inferred.** Positions and later movement overwrite the same node despite distinct
+targeting. **Unknown.** Native appearance under this authored variation. This makes no
+claim of hidden spawns on the selected private Battle32.
+
+**Repair and acceptance.** Bind the slot requirement to the admitted conversion capability
+(C `PrivateBattle32Bindings` and battle entry), keeping the deliberate 143→23 alias.
+Ordinary authored encounters should remain independent of spelling. Verify both names,
+all four positions after appearance, death, return and next selection, then actual conversion
+and retry. Do not globally forbid shared presentation identity.
+
+### P2 · A region program can re-enable fallback labels for live sprites
+
+**Confirmed.** A `BattleRoundContinuation:32–42` marks the selected row played and retains
+a program across waits. During a Battle32 region dialogue with sprite-backed actors,
+G `BattleSessionView:527–545` presents the board. `BattleMapViewport:207–229,363–404,614–645` creates a numbered label per deployment,
+hides it for each displayed sprite, then shows **every hidden label** with a physical
+visual for the duration of the program. Hidden because a sprite is in use and absent from
+the board are indistinguishable to that loop. Its intended exception is a retained scene
+subject. `ObserveActors:587–607` reports the sprite's visibility when it exists, so the
+reported visibility can be correct while the label is also visible.
+
+**Inferred.** Extra labels or stale subjects can appear behind or alongside a sprite.
+**Unknown.** Actual occlusion and visible pixels. Prior sprite identity evidence does not
+measure the sibling label. **Repair and acceptance.** G should keep a single representation
+per projected appearance and retain only a requested off-board subject. Inspect live node
+visibility, physical key and position at the region wait, after conversion and on return to
+the next turn. Include a dead subject, an unrelated casualty and the label-only board.
+No change to HP, activation, conversion or program scheduling is required.
+
+### P2 · Warp admission rejects an unrelated entry after End
+
+**Confirmed.** Use T `ExplorationSessionTests:920–978` and its ordinary East move in
+`WarpWorld([], false, 123, onLoad: …)`. Use this instruction sequence for the destination.
+
+```csharp
+[new WriteFlag(602, true), new EndProgram(),
+ new PresentCue(PresentationCueKind.FlashWhite, "white"), new EndProgram()]
+```
+
+Entry zero ends before the separate entry at two. The latter uses the existing unsupported
+flash binding from `UnsupportedStaticBindingsRejectBeforeMovement`. C
+`ExplorationContentReader:829–847` can represent it and `ExplorationProgramLinker:13–17,67–76`
+checks locations. A `ExplorationDispatcher:603–644` calls `MapTransfer.Validate:36–75`.
+After resolving pure leading flag branches and jumps, `Check` scans the entire suffix,
+including through end, return and the fallthrough of unconditional jumps. `ValidateFlash:99–105`
+throws `flash-pulse-binding` before the move. `ProgramRunner:277–291` would have ended
+or returned without reaching the flash. Moving entry two to a separate program removes
+the rejection without changing the requested path.
+
+**Inferred.** Merely packing independent entries together can block travel. **Unknown.**
+Which selected destinations, if any, contain this arrangement. #1561's pure dispatch
+narrowing does not address unconditional termination after a write.
+
+**Repair and acceptance.** Limit Application preflight to possible successors. Stop at
+unconditional exits, follow a jump without fallthrough and retain caller tails after calls.
+Keep conservative conditional arms after mutations. Compare split and packed variants
+through F602 and walking input. An actual jump to the bad flash must still reject before
+movement. Preserve the separate dynamic failure case with its consumed prefix and cursor.
+
+### Where authority held under variation
+
+**Confirmed** here means the named code and assertions distinguish these alternatives.
+These are the controls for the findings, with the limits of each comparison.
+
+**Which actor can reach a target and pay for an action?** A `BattleAdvancer` consumes the live queue,
+control and status. D `WeightedMovement`, `SourceEnemyAi` and `SourceMoveOrderAi` separate passable
+cells, payable stops and thinking state. A `BattleMovementContinuation` waits for route delivery
+before the next selection. T `BattleMovementTests:17–111` varies an edge, an ally in the path and
+forest cost. `BattleTerrainTests:17–99` changes protection independently and follows AI lethality
+through settlement. `SourceEnemyAiTests:20,157–227` rejects a detour and changes mover and thinking
+draw. No expected round or probe receipt chooses the destination in this path.
+
+**Can the second hit, recoil or counter undo the first?** D `Sf2PhysicalAction:163–204,211–305`
+carries HP and MP, checks survival and counter range, uses the moved destination for the defender and
+resolves drops before action awards. `BattleActionResolution:666–705` and A `BattleSceneContinuation`
+publish the staged changes. T `PhysicalBattleTests:104–188`, `PhysicalCurseTests:81–126` and
+`PhysicalMpDrainTests:109–162` cover carried rounds, lethal second hits, lethal recoil and prior
+drain. Check death, custody, one reward and next living actor together. No case for moving follow-up
+logic into scenario scripts.
+
+**Can a target be both payer and recipient, or already dead?** D `Sf2AttackSpellAction:69–172` walks
+ordered targets and accumulating awards. A scene payment is separate from each target reaction. T
+`AttackSpellSessionTests:26–74` exercises two deaths and cancellation. `EnemySpellSessionTests:15–135`
+separates unsupported automatic area selection before movement from player area casts and ordinary
+automatic Blaze/Heal. `MuddleConfusedTurnTests:77–185` varies self-hit and allegiance.
+`PermanentGrowthItemTests:93–103` makes Bread on a fallen target an explicit supported case. A global
+living-target gate would break it.
+
+**What carries across growth, service and inventory decisions?** D `Sf2BattleProgressionRule` and
+`Sf2ClassRules` distinguish earned bases, class caps and refreshed stats. A `FieldService`,
+`FieldInventory` and `CaravanService` resolve actual holder and equipment. T `BattleGrowthTests:13–90`
+checks one threshold and live spell choices. `FieldServiceTests:19–156` varies cursed duplicates,
+consent, material holder and appearance availability. `CaravanDepotServiceTests:34–127` keeps unknown
+custody distinct from empty, tests a reserve, stale input and a later callback failure after deposit.
+G menu indices do not authorize a second payment.
+
+**Is return failure atomic?** A query or cancellation spends nothing. After confirmation a paid escape
+and a selected unlock change can survive a failed destination lookup. A `BattleOutcome` invokes
+`Sf2OutcomeReturnPolicy:10–45` with completed state or the specific 38/39 disarm rule, then
+destination and raft policy. T `BattleRetreatTests:23–180` compares eight MP, dead party members,
+another armed return and a rule override. Restarting the command risks charging twice. Preserve this prefix
+separately from the pre-commit refusal above.
+
+**Does changing maps imply a new visit?** A `ExplorationDispatcher` resolves occupancy and the first
+enabled row. `MapTransfer` differentiates retained scroll, fresh rebuild, current map and scripted
+scene load. D map geometry and A `FieldLayout` drive collision, layers, roofs and stairs before G
+projection. T `LayeredFieldMovementTests:16–37` varies secondary offsets and follower layer.
+`RaftTravelTests:17–120` compares parked raft, scroll, encounter dismount and rebuild.
+`FieldVisitSnapshotTests:22–215` distinguishes saved words and cast, living recovery, queued warp and
+a post-move recovery fault. A scene change alone cannot justify respawning or healing.
+
+**Who owns an actor during a script?** C `ExplorationProgramLinker` resolves locations. A
+`ProgramRunner` owns cursor, caller return, live flags and pending warp. `BattleRoundContinuation`
+commits the played flag before nested waits and resumes into population without reselecting the row.
+`MapTransfer:380–405` retains the scene cast across a black scene load. T `FieldCurrentEntitiesTests`
+and `FollowerTransferTests` distinguish physical list order from logical identity and explicit reload.
+Rebuilding active members for field input does not eagerly rewrite every counted party list. The two
+display defects above are downstream of that distinction.
+
+**Can fast input consume the next decision?** A `DialogueSegmentSkip:11–32,73–115` and
+`BattleEntrySkip:9–22` use scoped requests, with 32 operations per entry batch and 32,768 per request.
+Choice, name, service and mandatory item decisions stop automatic work. T
+`DialogueSegmentSkipTests:19–175` crosses nested dialogue, defeated staging and region waits without
+consuming appearance delivery. `BattleEntrySkipTests:18–215` varies speed, enemy-first, stale
+completion and unsupported work. G still owes resource and audio delivery. A completed text window
+alone grants no fresh choice or next skip.
+
+**Which music survives a scene?** A `ExplorationMusicRunner:115–145` separates carrying bound field
+music from invalidating stale history and rejects context replacement during a music wait. G
+`SessionAudio:195–247` consumes the selected context. T `ExplorationMusicTests:22–216` varies early
+completion, fixed waits, previous music and acknowledgment. `SceneMusicContextTests` covers the scene
+seam. Keep #2850's carry across scene loads for both voyage variants. It differs from F8's
+selected-view identity. Actual device latency remains outside this check.
+
+**What can Continue reconstruct?** A `OpeningSave:10–26` checks package, gameplay revision, rules,
+recipe and provenance. A lower otherwise matching recipe reports `save-version`. C `OpeningSaveJson`
+reads the wire shape. A `BattleSave:48–99` checks a stable actor, layout and unmoved preview.
+`BattleRestore:16–64` reconstructs against content, while `FieldVisitBindings` relinks visit state.
+Preserve intentional old-recipe rejection (#2487), including roster changes. Do not advance AI to find
+a convenient replacement turn. A matching old package name cannot prove compatibility with a future
+script selection.
+
+**Does completion leak into a new session?** A `EndingWitchRunner` waits for the completion result. G
+`EndingCompletionHost:32–49` and `EndingCompletionStore:65–102` own publication and readback. T
+`EndingWitchTests:20–103` retains the cursor on failure and distinguishes completed bonus from first
+unlock. `BonusBattleJourneyTests:16` carries the live party. A `BonusBattleContinuation` and G
+`BonusBattleTerminalHost:14–83` separate terminal choice, session ownership, re-admission and release.
+The Map63 role check and A `SessionContract:144` literal `battle-0` suspend exclusion remain bound to
+the supported catalog. Revisit if another package can supply that role. No supported alternate bonus
+save was established.
+
+**Unknown.** Final status after a first-hit ailment followed by ordinary second damage
+deserves a narrower comparison than counting assignments. D `Sf2PhysicalAction:218–253`
+emits damage and ailment separately. At the pinned source above,
+`disasm/code/gameflow/battle/battleactions/attack.asm:38–58`,
+`inflictdamage.asm:113–121` and `inflictailment.asm:44–55,86–90` also separate damage
+status sampling and a reaction. Compare first proc then normal hit versus dodge through
+delivery and next actor before calling a later status write a parity defect. No hardware
+conclusion follows from the shape of the writes.
+
+### Which changes belong to content selection
+
+The [accepted design](../content/modding-design.md) makes original play the intended default
+and continuous voyage opt-in. The inspected producer still composes the continuous route.
+No launch selector or working new default is established by that decision.
+
+1. **Keep the branch and staging in content.** P `remake_voyage_content.py:44–118,160–217`
+   changes the captain's Yes call (`map44-1fb-entityevent7:8`) and Map73 first-visit
+   fallthrough (`ms-map73-initfunction`) together with `grans-to-parmecia` and `voyage-sea`.
+   Restore `cs-54578:0` and the `cs-503a6:0` fallthrough with F700 for the base. The
+   alternative calls the shared `cs-50426:165` tail and sets F700 itself. A captain-only
+   replacement can leave the other first-visit trigger enabled. Verify No, both Yes paths,
+   skip at the hold, later Map73 entry, F700 once and Map14 (40,8) Left then Down.
+2. **Resolve assets and references before play.** C `ExplorationContentReader:166–167`
+   recognizes the chart. `PrivateVoyageSceneContent:12–61` joins Map66/73 donors, common
+   water block 3, ten-bit block range and matching animation phases. These dependencies
+   travel with the chart. Verify missing or mismatched donors, removed references and
+   unchanged world maps before starting a session. Use one effective world for new play,
+   restoration and title re-entry. Keep selection identity with save compatibility. No
+   voyage-specific branch is needed in movement, palette, audio or the input loop.
+3. **Distinguish role, source policy and script spelling.** G `OpeningSequenceHost:90–154`
+   handles opening ownership, focus, skip and disposal before title. That role may end
+   without committing a campaign. P `remake_ending_finale.py:157–217` validates Peter's
+   staging on the producer side. Preserve live camera and logical geometry (#2846).
+   A `Sf2StoryPolicy:22` explicitly bounds a source case to `byte-513a8:1` and Map3.
+   Treat that as a dependency when substituting that particular caller. None requires
+   identifying a Peter scene or voyage route in the general interpreter. The literal
+   outcome ID above already affects an otherwise equivalent variation.
+
+**Order of work.** Correct arithmetic and field capture together, then reconcile temporary
+membership with Caravan. Close the uncertain-slot gap before broadening save selection.
+Repair the two visual paths independently. For general script substitution, remove the
+return spelling dependency and bound preflight before admitting equivalent repackaging.
+Do not gate the two-route content comparison on a new VM, a universal save migrator or
+generalizing every source policy.
+
+### Reproducing coverage and its limits
+
+```powershell
+git ls-tree -rl 7adf9560 -- remake/src remake/game/src remake/tests remake/game/probes src/sf2tool
+rg -n 'ProjectReference|Compile |InternalsVisibleTo' remake -g '*.csproj' -g '*.props'
+git grep -n -E 'source-outcome-return|battle-32|999999|9_999_999|saveNeedsInspection|ValidateFlash' 7adf9560 -- remake/src remake/game/src remake/tests src/sf2tool/remake_exploration_battles.py
+git diff --name-only d1a32b4d 7adf9560
+```
+
+Count Git blob bytes and group by path and extension. Use `rg` in the named checkout.
+The 803 core entries include four projects and four lockfiles. The 795 C# files total
+7,860,101 bytes, of which 473 production files account for 3,709,401 bytes.
+
+| Surface | Complete directory inventory in C# files | Project references and review boundary |
+| --- | --- | --- |
+| D · 105 | Battles Rules 34, State 11, Gameplay Authored 3, Sf2 45, Maps 12 | No project reference. State transitions and source rules. |
+| A · 134 | Content Scenarios 18, Gameplay root 1, Authored 2, Sf2 3, Runtime root 10, Battles 31, Exploration 57, Persistence 12 | D. Typed contracts, authoritative session, commands, waits and recovery. |
+| C · 68 | Scenarios 58, Persistence 6, Localization 3, Decoding 1 | A and D. Read and bind inputs, including privately pinned content. |
+| G · 166 | Root 2, Audio 3, Battles 51, Entry 23, Exploration 40, Input 8, Localization 7, Maps 2, Observation 3, Persistence 2, UI 25 | A, C and D. Mount, project, deliver input and own storage. ExportRelease excludes probe sources. |
+| T and shared · 322 | Engine.Tests 321 plus linked `PrivateInputFactAttribute` | A, C and D. Behavior assertions, fixtures and helpers are mixed. Host delivery needs a separate observation. |
+
+The adjacent inventory separates 95 top-level `remake_*.py` files (1,651,534 bytes,
+including tooling) from 159 `remake_h4` Python files (845,416 bytes). Trace producer
+outputs through the C readers above. PrivateAdmission references C. LiveInspection,
+input-quit diagnostics and game probes (13 C#, 177 GDScript and two Python files) are
+observation surfaces. No production project reference to T or a reference runtime was
+found. The sweep covers directories and dependency direction. Behavioral depth is the
+specific call chains above, without exhaustive combinations of programs, rosters or maps.
+
+**Cost and remaining evidence.** Linear file scans and bounded caller inspection, one
+worker, under 10 MiB of isolated local files at review, against 650 MiB allowed. No private
+pair copy, media generation, external run, profile write, SDK, native, H3 or full suite.
+The serial runtime slot was released for E2E. Natural full play, selected-package
+frequency, live node visibility, actual failed disk publication, hardware timing and Mod
+compatibility remain **Unknown**. The targeted variants above define what would resolve
+them. Existing verification drivers and historical receipts are controls, never legality
+conditions or new acceptance results.
+
 ## Post-campaign boundary assessment
 
 **Decision: continue bounded chapter work with the existing engine; repair the named seams before
