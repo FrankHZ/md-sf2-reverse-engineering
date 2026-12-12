@@ -428,6 +428,232 @@ compatibility remain **Unknown**. The targeted variants above define what would 
 them. Existing verification drivers and historical receipts are controls, never legality
 conditions or new acceptance results.
 
+## Maintenance priorities for content and gameplay changes
+
+**Decision.** Keep the four production projects. Start [#2864](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2864) with candidate package
+output and [#2865](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2865) with presentation instructions. The first has unrelated callers
+correcting a chapter-specific result. The second has frequent changes on both sides of
+a content contract that controls the next input. These are the first two maintenance
+priorities under [#1881](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1881). Their priority is independent of player defect severity
+in [the behavior review](#what-needs-repair-before-broader-script-reuse).
+
+**Confirmed.** The follow-up uses `b3d789d64dccd683c81b122e17ec77d6f08386d2`, tree
+`806c872606769c4eb8bf5f9507320c3154e68cef`. There is no diff from `7adf9560` under
+`remake/src`, `remake/game/src`, `remake/tests` or `src/sf2tool`. The
+[project references and directory counts](#reproducing-coverage-and-its-limits) still apply.
+Domain owns rules, Application owns the session, Content binds definitions and the host
+delivers input and presentation. The concentration is **within** those boundaries.
+Application's Runtime/Exploration holds 57 files, Content's Scenarios 58. Of 62,883 physical
+lines across 473 production C# files, 17 files reach 500 lines and five reach 800. The five
+include a localization key list as well as the interpreter and reader. Size alone gives no
+reason to split them all.
+
+### How many files changed together
+
+**Confirmed.** In the last 40 matching first-parent commits at that object
+(`8ee9fa67` through `d1a32b4d`), 20 touched one to three counted files, 11 touched four to
+twelve and nine touched at least thirteen. The count covers the C# production roots and
+top-level `remake_*.py` files only. It excludes tests, docs, assets and nested Python tools.
+
+| Change | Commit | Counted files | Boundary exercised |
+| --- | --- | ---: | --- |
+| Peter's entrance | `a666d649` | 1 | Finale producer |
+| Search on nine late setups | `db4ea9e7` | 1 | Existing field search capabilities |
+| Pursuit with an unreachable reverse grid | `c256d92d` | 1 | Domain movement rule |
+| Scene music carry | `d1a32b4d` | 3 | Transfer, logical music and audio delivery |
+| Wing and EGRESS return contexts | `316c4289` | 3 | Content binding, execution and return |
+| Menu interaction and modal input | `4a891583` | 15 | Shared coordination and its views |
+| Witch farewell through bonus request | `f1517419` | 29 | New ending content and execution |
+| Bonus battle, terminal title and Continue | `43288931` | 43 | Session, persistence and host lifecycle |
+
+**Inferred.** Existing commands and rules allowed several corrections to stay local. Changes
+to who can resume input, or which session survives a transition, require following many
+consumers. A broad change can be justified, as with a shared UI migration. **Unknown.**
+Effort per change, defect rates and future Mod development cost. This sample includes a
+concentration of ending and UI work. It cannot predict a typical feature's duration.
+
+### Who owns candidate publication
+
+**Confirmed.** Of 130 top-level Python modules in `src/sf2tool`, 95 match `remake_*.py`.
+Among these, 18 modules import from `remake_battle33_content`, 18 from
+`remake_battle34_content` and nine from `remake_battle35_content`. The sets overlap.
+The imports include encoding, copying, writing and actor mounting.
+
+[The writer](../../../src/sf2tool/remake_battle34_content.py#L469-L495) copies a predecessor,
+writes world and catalog, checks growth and returns `battle=34` in its summary.
+[Battle37](../../../src/sf2tool/remake_battle37_content.py#L149) replaces that value.
+[Peter staging](../../../src/sf2tool/remake_ending_finale.py#L227-L230) and
+[Yeel](../../../src/sf2tool/remake_yeel_return_content.py#L131-L134) delete it.
+**Inferred.** Each new consumer must know which incidental field to repair. This concerns
+the summary. There is no evidence here of a corrupt world. For P1 [#2864](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2864), share the
+copy and write operations, let callers own identity and compare both a battle and a
+non-battle result. Preserve input independence, admission, catalog pairing, byte budgets
+and existing external reports. The [Mod design](../content/modding-design.md) and full
+campaign reconstruction have separate acceptance boundaries.
+
+### Where to split story handling
+
+**Confirmed.** [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs#L584-L629)
+has 958 lines, including 126 lines starting with `case` after indentation, and appears
+in eight sampled commits. Multiple cases may handle the same operation.
+[ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs#L829-L847)
+has 936 lines and appears in five. `StoryProgram` appears in five. A `present` row passes
+through optional-field and type checks, then reaches camera, sound, palette or actor
+operations with different delivery requirements. A true source policy may legitimately
+depend on the selected game. The outcome rename in the earlier behavior review
+demonstrates a dependence on spelling even when the requested operation stays the same.
+
+**Inferred.** P1 [#2865](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2865) can isolate this family inside the existing reader and runtime.
+Keep one loop responsible for cursor, call stack, revision, observations and failure prefix.
+Compare normal and skipped delivery, late completions, choices, explicit fades and the next
+controllable turn. Keep the earlier outcome and warp findings visible as separate behavior
+questions. A refactor does not establish that either variation has been fixed.
+
+### Which party values must survive an edit
+
+**Confirmed.** D `BattleStartInput:38–43` already has `WithSeeds` and `WithResources`.
+A `ProgramRunner:125–139,750–756`, `CaravanService:139–148` and `FieldInventory:169–174`
+restate many of the same fields when changing active members, one resource or custody.
+This includes retained enemy 143, visual aliases and death credit. F4's
+[earlier recovery fix](structure-and-quality-review.md#f4f5-bounded-repair-disposition)
+still stands. **Inferred.** A future field can disappear at one of these boundaries.
+P2 [#2866](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2866) should exercise reserves, zero HP, conversion, custody and the next
+battle or eligible save. Keep intentional initialization separate from editing a carried
+party. The gold and thirteen-member contradictions above illustrate why different
+expressions implementing one rule also need review. A text scan misses that relationship.
+
+### What the repeated view code controls
+
+**Confirmed.** G `BattleDiscardView:18–70`, `BattleGiveView:18–73` and
+`BattleSearchView:18–66` each restart reveal on a new token, advance visible characters,
+deliver `CompleteTextReveal`, page through text and finally acknowledge. The remaining
+C# match involves `ApolloEffectView` and `DaoEffectView`. **Inferred.** The three result
+views are a useful shared responsibility because an input change has to preserve the
+same sequence in each. P2 [#2867](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2867) should vary instant and gradual text, hidden panels
+and repeated confirmation in the host. Keep action-specific copy, choices and turn effects
+local. A similar effect fragment alone does not establish a useful shared abstraction.
+
+### Where session ownership crosses files
+
+**Confirmed.** Fifteen G files declare parts of `GameRoot`. In `EntryLoadingHost.LoadEntry`
+the host checks the panel, entry and session before accepting a background result. It
+observes publication before applying cancellation. `OpeningPersistenceHost` and
+`NewGameSetupHost` consume the result, while `BonusBattleTerminalHost:49–73` checks
+ownership again before releasing a session. **Inferred.** Moving files alone would leave
+this ordering implicit. P2 [#2868](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2868) is a design decision about one asynchronous
+operation. Trace cancel, uncertain publication, recovery cover and return to title before
+choosing whether to extract anything. Keep the actual-slot inspection finding separate from
+the independently tracked bonus music failure [#2863](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2863).
+
+### When to group tests by capability
+
+**Confirmed.** All 321 C# files under `Sf2.Remake.Engine.Tests` sit in the project root.
+The separately linked shared attribute is outside this count. `BonusBattleOutcomeTests`
+is a helper used by the journey coverage. Its filename alone cannot establish a discovered
+test. **Unknown.** Whether relocating tests improves navigation enough to justify path
+churn. P3 [#2869](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2869) limits the decision to ending and bonus coverage when next touched.
+Check references, fixture resolution, discovered behavior names and results before and
+after. Stop if the benefit depends on repository-wide moves.
+
+### Reproducing the maintenance sample
+
+**Confirmed.** A hit requires an identical window of eight retained lines in two different
+files of the same group. Trim line ends and apply the prefix filter below. Count each
+participating file and each retained line position once, including overlaps. This simple
+filter retains some literals, imports continued over multiple lines and data tables. It
+does not normalize identifiers or compare semantics. The Python group includes tooling.
+
+| Group | Files | Retained lines | Files with hits | Positions with hits |
+| --- | ---: | ---: | ---: | ---: |
+| Production C# | 473 | 44,703 | 5 | 110 |
+| Top-level remake Python | 95 | 31,588 | 42 | 1,331 |
+
+The first scan counted 1,306 Python positions. It kept just the first occurrence in the
+first file for each shared window. Counting every occurrence adds 25 positions, all in
+`remake_private_package.py`. The affected file counts and C# result stay unchanged.
+The final two values for each group show the first count and the difference by file.
+Use these figures to select code for inspection. They measure text overlap only.
+
+Use a clean checkout of `b3d789d6` with full history. At the repository root after locked
+setup, pass this body to `uv run --locked --no-dev python -X utf8 -` on standard input.
+The inventory and window index run in memory with fixed window size. History inspection
+is bounded to the 40 commits. No package preparation, game process or test suite is needed.
+
+```python
+import re
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], encoding="utf-8").splitlines()
+
+
+core = [p for p in git("ls-files", "remake/src", "remake/game/src") if p.endswith(".cs")]
+flat = [p for p in git("ls-files", "src/sf2tool") if re.fullmatch(r"src/sf2tool/[^/]+\.py", p)]
+tools = [p for p in flat if Path(p).name.startswith("remake_")]
+
+
+def read(p):
+    return Path(p).read_text(encoding="utf-8-sig").splitlines()
+
+
+sizes = [len(read(p)) for p in core]
+tests = git("ls-files", "remake/tests/Sf2.Remake.Engine.Tests")
+print(len(flat), sum(p.endswith(".cs") for p in tests), sum(sizes),
+      sum(n >= 500 for n in sizes), sum(n >= 800 for n in sizes))
+print(sum(any("partial class GameRoot " in s + " " for s in read(p)) for p in core))
+
+for p in core:
+    if Path(p).name in {"ProgramRunner.cs", "ExplorationContentReader.cs"}:
+        print(p, len(read(p)), sum(s.lstrip().startswith("case ") for s in read(p)))
+
+
+def scan(paths):
+    blocks = defaultdict(list)
+    total = 0
+    skip = re.compile(r"^($|[(){}\],;]+$|//|#|using [\w.]+;|namespace |from |import )")
+    for p in paths:
+        rows = [s.strip() for s in read(p)]
+        rows = [s for s in rows if not skip.match(s)]
+        total += len(rows)
+        for i in range(len(rows) - 7):
+            blocks[tuple(rows[i:i + 8])].append((p, i))
+    hits, first = set(), set()
+    for group in blocks.values():
+        if len({p for p, i in group}) < 2:
+            continue
+        for p, i in group:
+            hits.update((p, i + j) for j in range(8))
+            if (p, i) == group[0] or p != group[0][0]:
+                first.update((p, i + j) for j in range(8))
+    print(len(paths), total, len({p for p, i in hits}), len(hits), len(first),
+          Counter(p for p, i in hits - first))
+
+
+scan(core)
+scan(tools)
+for n in (33, 34, 35):
+    prefix = f"from sf2tool.remake_battle{n}_content import"
+    print(n, sum(any(prefix in s for s in read(p)) for p in tools))
+
+roots = ["remake/src", "remake/game/src", ":(glob)src/sf2tool/remake_*.py"]
+widths, touches = Counter(), Counter()
+for h in git("log", "-40", "--first-parent", "--format=%H", "b3d789d6", "--", *roots):
+    paths = [p for p in git("diff-tree", "--no-commit-id", "--name-only", "-r", h)
+             if re.fullmatch(r"remake/(src|game/src)/.+\.cs|src/sf2tool/remake_[^/]+\.py", p)]
+    widths[len(paths)] += 1
+    touches.update(paths)
+print(sorted(widths.items()), touches.most_common(8))
+```
+
+To inspect a counted change, substitute its commit in
+`git diff-tree --no-commit-id --name-only -r 43288931` and apply the same path filter.
+Use `git grep -n 'partial class GameRoot' b3d789d6 -- remake/game/src` to follow the
+host declarations. The six tickets above are proposed work. This supplement changes no
+gameplay, public format, production directory, test identity or active selection.
+
 ## Post-campaign boundary assessment
 
 **Decision: continue bounded chapter work with the existing engine; repair the named seams before
