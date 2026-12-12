@@ -76,5 +76,12 @@ The fresh resource import exited 0 with safe-save errors on guarded tracked impo
 descriptors. Those descriptors kept their committed bytes, and the generated imports
 loaded for both observations.
 
+The initial headless resource import and scene-music adapter probe used the default
+AppData. A file timestamp check over those runs found writes to Godot editor settings
+and SF2 Remake logs and showed no player save changes in that window. The adapter probe
+passed on rerun with isolated AppData, and the final native visit passed with an
+isolated profile and save root from launch. Default AppData is outside task cleanup.
+The task left the observed default files as written.
+
 The evidence stops at the first WitchEnd draw. Later WitchEnd music and original
 hardware acoustics or timing remain **Unknown** here.
