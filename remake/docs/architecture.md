@@ -75,6 +75,9 @@ instruction and its state or wait semantics. The adapter projects that state and
 completion. Verify the new ability independently of the chapter's program names, then exercise it through the
 authored content. The [continuous voyage](application/continuous-voyage-design.md) illustrates this decision.
 
+**Proposed:** [Choosing campaign scripts with Mods](content/modding-design.md) describes an original-route
+default and an optional continuous voyage. Current campaign admission still uses the selected package.
+
 ## Production Assemblies
 
 | Assembly | Responsibility | Dependencies |

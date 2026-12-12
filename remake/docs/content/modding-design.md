@@ -1,0 +1,428 @@
+# Choosing campaign scripts with Mods
+
+**Proposed** for [#2855](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2855).
+[Design #2856](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2856) ends with this decision and its
+acceptance plan. **High** because changing one call can strand a save, replay a story effect or skip a later chapter.
+The player decision is settled. A fresh campaign should follow the original story by default. An explicit choice
+of the continuous voyage should give the same captain a different Yes route. Restart with an empty selection
+to return to the original for new play. Existing campaigns keep their own requirements.
+
+The implementation, default switch and distribution remain separate decisions. Today the selected campaign
+still runs the continuous voyage. No Mod loader or compatible new save format is claimed here.
+
+## What the player selects
+
+Resolve an explicit list of local data Mods **once at launch**, before campaign preparation. Show the resolved
+base and ordered Mod IDs and versions at entry and when inspecting saves. Start with a launcher option and
+an empty default. Never infer consent from files in a directory. A broken explicit choice stops campaign
+entry with repair instructions. The player can remove the choice and restart. No change to a running session.
+
+| Decision | Owner |
+| --- | --- |
+| What belongs in the baseline? | Research establishes original behavior. Accepted campaign content encodes it, including fidelity corrections and later chapters. Preserve general fixes such as correct music persistence across a scene load. A reported difference needs evidence before classification. |
+| What changes with the Mod? | Its authored programs and required map own the continuous sea, timing, route, camera targets and landfall. A correction to the chart's preconstruction coast stays with the chart. Original/HD art, language, controls and host support are independent choices. |
+| What works for either route? | Content admits definitions. Application and Domain execute the same rules, motion, dialogue, waits, choices, transfers and skip boundaries. Godot projects state and reports delivery. A missing general capability needs a separate change and behavior check. |
+
+### Why compose at launch
+
+| Alternative | Failure and maintenance tradeoff |
+| --- | --- |
+| Derive every selection offline | The existing producer can create a closed private package for review. It copies a campaign, rewrites its world and has no player combination identity. Each combination would need its own preparation, publication and rollback. Choosing between two such packages leaves authors without a reusable replacement boundary. |
+| Compose selected rows during Content admission **(chosen)** | Resolve targets and dependencies with their authors still known. Reuse the production reader, linker and installed media. Pay a bounded per-read merge and thread one selection through all entry paths. Pin it in saves. No rewritten world per choice. |
+| Redirect calls during play | Too late for item discovery, visual binding, link checks and saved action addresses. It would also put replacement knowledge into execution and recovery. Exclude it. |
+
+Keep offline work for **making** a baseline and authoring a small private delta. Do not run Python, source
+lowering or an author-supplied executable in the shipped game.
+
+## How to recover the default without losing later content
+
+**Confirmed:** At [accepted d1a32b4d](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/d1a32b4daa3c4c6d2ca44c962cd87d59013a7da6),
+[selection.json](metadata/selection.json) names gameplay `campaign-ending-peter-staged-v1`, opening
+`hd-staged-v1`, entry `witch-v1` and display catalog `campaign-zh-cn-ending-late-search-v1`.
+[Resolution](../../../src/sf2tool/remake_media_selection.py) supplies the gameplay world, main scenes and
+opening battle inputs separately from the opening sequence, Witch entry and catalogs.
+[Windows delivery](../../../src/sf2tool/remake_windows_package.py) maps those inputs into a closed installation.
+The standalone opening has its own world, party, start and catalog. Leave those and the entry profile alone.
+
+[OriginalPrograms.compile](../../../src/sf2tool/remake_exploration_programs.py) lowers selected source labels into
+programs with source metadata and explicit targets. [World preparation](../../../src/sf2tool/remake_exploration_content.py)
+combines them with selected maps, events and visuals. The pinned upstream is SF2DISASM
+`c834c652b6862bc5679fd7f69a38a7093206efc6` with the registered USA ROM. The
+[dock](../../../docs/research/chapters/grans-opening/earthquake-town-through-docks-departure.md) and
+[Map73 init and hold](../../../docs/research/chapters/grans-opening/voyage-through-damaged-ship-control.md)
+owners give the source symbols, ROM identity, branches and limits of the static evidence. The later
+[voyage producer](../../../src/sf2tool/remake_voyage_content.py) edits a prepared world. Its positional
+splices are private authoring details. They are unsuitable as a stable patch language.
+
+### Trace both routes from Talk
+
+**Confirmed:** Static comparison of retained `kiwi-v1` and the selected gameplay role gives the following
+graph. Numbers after program names are zero-based lowered instruction offsets. Neither this comparison
+nor the original static evidence proves a new default has run.
+
+- Both enter Map44 setup `ms-map44-flag507` through the evacuation branch. Interact with `entity-138`
+  at (10,14) → `map44-1fb-entityevent7:0` → prompt at 7. No/Back take `byte-5454a` and return
+  through `return-5454e`. Yes calls at 8 with `activateEntities=true`. Both the captain and Map73
+  init programs declare `entitiesRunning=false`. Preserve that setting.
+- **Source route.** Yes → `cs-54578:0` → dock staging, F74 clear, `csub-54714`, Map66 scene and quake →
+  queue Map73 (26,13) Right at 121 → F640 clear → end. [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
+  handles the pending warp at the script boundary. Map73 `onLoad` → `ms-map73-initfunction` with F700
+  clear → call `cs-503a6:0` with entity activation → reset battle stats, reload, ship, plane scroll and
+  F6-dependent conversation → `cs-50426:0` → landing, two Map14 scene loads and `cs-50624` →
+  return to init, set F700 once, end. This is a map admission between two scripts.
+- **Continuous route.** Yes → `grans-to-parmecia:0` (385 instructions) → boarding → `voyage-sea` at 95,
+  follow ship 132 (sprite 211), quake and F640 clear → reset at 116 → F6 branch at 169 →
+  landing order, segment boundary at 226, joined motion to (55,30), impact and first Map14 scene →
+  call `cs-50426:165` at 382 for the shared populated hold and `cs-50624` → set F700 at 383 → end.
+  No Map73 admission during this passage. The second edit below removes the alternate first-visit trigger.
+- **Both after arrival.** F700 set → `byte-50354` on later Map73 init. F508 set and F705 clear
+  dispatch `cs-50806` then set F705. Preserve the other early returns and the player-triggered
+  [Map14 plank](../application/map14-plank-deck.md). The shared tail uses the inherited text cursor
+  and population/action origins. Copying its visible dialogue alone would break that contract.
+
+### Make one reversible content change
+
+**Inferred:** The minimum delta to reproduce the accepted replacement **including its alternate-entry
+policy** is four rows. Redirecting only the captain would leave the old sea script callable on F700-clear
+Map73 entry. The following operations are one transaction. The reverse column describes preparation
+of a new immutable default from the latest accepted descendant, never edits to an installed package.
+
+| Stable target | Prepare default offline | Enable the continuous Mod |
+| --- | --- | --- |
+| program `map44-1fb-entityevent7` | Restore the Yes call to `cs-54578:0`. Keep prompt, refusal, activation and return. | Replace its body with the equivalent caller targeting `grans-to-parmecia:0`. |
+| program `ms-map73-initfunction` | Keep the F700 branch. Restore call to `cs-503a6:0`, set F700 and end on fallthrough. | Replace its body with the same F700 branch and an end on fallthrough. |
+| program `grans-to-parmecia` | Remove only after verifying all incoming references. | Add the complete program including its internal F6 jump to 218 and external hold call. |
+| map `voyage-sea` | Remove only the chart. Keep both world maps. | Add the 64×64 chart, west areas, palette and population, with no events, setup, battle or init. |
+
+Use the retained source-shaped callers as comparison inputs. Verify their source labels
+`Map44_1FB_EntityEvent7` and `ms_map73_InitFunction` and the called bodies against the pinned lowering
+and research contracts. Preserve provenance for the base and record replacement ownership separately.
+Compare the latest accepted rows before reversing the edits. Require exactly the expected changed edges,
+unchanged shared tails, compatible donor geometry and no other references to the removed IDs. On drift,
+stop and reconcile the affected labels with the source compiler and the newer chapter owner.
+Review the complete dependency difference, including later Map66 events and battles, palace finale,
+encounters, catalog and media. Reapply the delta and compare the four effective rows and untouched
+references with the starting campaign. Keep ordinary playback as a separate gate.
+
+**Unknown:** The regenerated default on current code, including plane movement, quake framing, skip,
+transfer and restore, has no observation in this design. First close any missing label or asset by
+re-lowering only its source closure or preparing the missing donor. Then observe the ordinary route.
+Selecting all of `kiwi-v1` would discard later work. Map66 already differs in events and battles.
+
+### References that travel with the script
+
+The existing [visual binder](../../src/Sf2.Remake.Content/Scenarios/PrivateVoyageSceneContent.cs) recognizes
+the private chart ID during Content admission. Reserve that ID for this supported recipe. Reuse the binder
+and its admitted donor rasters. The producer uses Map66 and Map73, shared water block 3, east block
+offset, the ten-bit limit and the preconstruction copy from `cs-50806:8` on a temporary donor layout.
+Keep the atlas, scale, animation phase and HD neighborhood checks. Optional missing animation selects
+base terrain. There is no extra presentation map file to install. Preserve the ship, portraits,
+lightning, Town music and ordinary audio/gesture resources. The chart uses existing scene and
+landmark transitions. No adapter route dispatch or extra story clock.
+
+Keep the same world text IDs and speakers. [Localization traversal](../../../src/sf2tool/remake_localization.py)
+follows calls, branches and text cursors. Give it the additional first-visit root on the source route
+because it does not dispatch queued warps. Its map selection also mentions `voyage-sea`. Check both
+effective worlds when preparing coverage. [DisplayCatalogReader](../../src/Sf2.Remake.Content/Localization/DisplayCatalogReader.cs)
+checks package, locale, source pin and tokens against the admitted definition. Catalog row presence
+alone cannot establish token validity, order or speaker. Preserve the canonical English fallback and
+surface rejected translations. Keep entry text in its own namespace.
+
+## What an author can ship
+
+Use one closed UTF-8 JSON document per Mod. Start with a published, finite set of replaceable program
+IDs on an exact base. Replacement supplies the **whole instruction body**. Preserve the program ID and
+execution settings. Only the base can declare source metadata. Keep the original target's provenance
+for comparison and omit its source label on the replacement so source-only conversions cannot run on it.
+Keep the private reader profile. Do not expose source-checked entries such as the
+[castle init](../../src/Sf2.Remake.Content/Scenarios/PrivateCastleSceneContent.cs) as replaceable targets.
+An addition supplies a whole new row. No byte offsets, JSON paths, wildcard edits or arbitrary redirects.
+
+This **proposed** public example changes the ferryman's ledger in the project's
+[harbor-arrival](../../content/authored/harbor-arrival.json) format-8 world. The Yes path still calls
+`ledger` from `acceptance`, sets F12, returns, sets F13 and transfers to `yard-map`. The replacement
+inserts a short wait before F12. No extracted content is needed.
+
+```json
+{
+  "format": 1,
+  "id": "harbor-pause",
+  "version": 1,
+  "base": "harbor-arrival-v1",
+  "requires": [],
+  "capabilities": ["field-program-v1"],
+  "replacePrograms": [
+    { "id": "ledger", "instructions": [
+      { "op": "wait-ticks", "ticks": 8 },
+      { "op": "set-flag", "flag": 12, "value": true },
+      { "op": "return" }
+    ] }
+  ],
+  "addPrograms": [],
+  "addMaps": []
+}
+```
+
+The first private example uses `continuous-voyage` version 1 against a **new**, explicitly versioned
+original-route base, with `field-program-v1` and `paired-terrain-v1`. Use the table above as its two
+`replacePrograms`, one `addPrograms` and one `addMaps` entries. Obtain the private rows locally from
+the reviewed descendant. The existing producer's `voyage_program` and `chart_layout` supply the recipe
+when re-authoring. Validate their source assumptions before using their slices. Never distribute
+the resulting extracted layouts, program fragments, images, audio, catalog or saves. Only project-owned
+or explicitly licensed examples and the format description belong in public materials.
+
+### Resolve a selection or explain why it failed
+
+1. Bind one reviewed base ID to the installed gameplay publication and its supported content contract
+   in the existing launch/delivery configuration. Advance it for incompatible content or changed
+   exports. Keep the existing `package`, gameplay revision and private source checks, and independent role choices.
+   An ID names one immutable base. An unregistered or mixed installation cannot assert compatibility.
+2. Use the [reader ID grammar](../../src/Sf2.Remake.Content/Scenarios/ScenarioJson.cs)
+   `^[a-z][a-z0-9-]{0,63}$` and positive integer releases. Resolve explicit ID/version pairs to
+   `<id>-<version>.json` in one dedicated local input directory. Require matching headers. Reject
+   duplicate selections, duplicate providers and two versions of one ID. Do not search alternate
+   folders or pick the newest. Other, unselected files have no effect.
+3. Require exact base, format and supported capability versions. Each `requires` entry is an exact
+   `{id, version}` pair that must also be selected. Reject missing versions and cycles. Topologically
+   order dependencies first, breaking ties by ordinal ID. A reference to another Mod's export requires
+   a declared dependency. No implicit downloads. For the private pair, allow the exported
+   `cs-50426:165` entry only on a base that verifies the hold fade and following Map14 load and cast.
+   A changed offset needs a new base contract and an updated Mod even if it still falls inside the program.
+4. Reserve each (kind, ID) once across the transaction. Replace only an exported base target, add
+   only a fresh ID. Reject duplicates even within one file, collisions with generated programs,
+   and every second writer, including a dependent. Order gives no overwrite rights. Use Mod-prefixed
+   additions except for declared private recipe IDs. Only the chart addition and its paired donor
+   binding are supported for maps initially. No edits to unrelated setups, encounters, starts or rules.
+5. Resolve references against the final set. Permit existing text, scene, actor, palette, sound and
+   raster IDs only. No new text rows, translation overrides, media paths or standalone art uploads in
+   this version. Check the allowed instruction subset and nested actions, target bounds, usable map
+   and setup references, entities, block ranges, donor compatibility and text cursor closure.
+   Keep dynamic failures observable. A valid target alone cannot prove a reachable branch or a
+   terminating program. Restrict the first releases to reviewed scripts and existing execution limits.
+
+Use an absolute configured root separate from canonical roles, saves and output. Accept only regular
+local files directly below it. Verify the real parent and opened file, reject links, junctions,
+reparse points, device and stream names, traversal and ambiguous aliases. Never accept a path from
+a Mod or save. Read once into bounded memory, reject duplicate JSON keys, unknown fields, excessive
+depth and size before admission. Start with at most eight files, 256 KiB each, 1 MiB total and depth
+32. Apply the existing world and instruction limits to the effective input too. No archives, network,
+source imports, native code, `native-call` placeholders, custom VM or file writes. Current
+`native-call` decoding denotes unsupported content. Exclude it from Mod instructions. Data scripts
+can still damage game progress. This is a trust boundary for local reviewed content, no sandbox for
+arbitrary code.
+
+Reject the **entire** selection on error. Keep the installed base, saves and previous working launch
+choice intact. Report phase, error code, Mod/version, target and field, expected and actual versions
+or both writers, and a repair action. For example, `target-conflict` on program
+`ms-map73-initfunction` names both packages and asks the player to disable one and restart.
+A changed hold address should identify the call and incompatible base. Avoid absolute paths and
+private payloads. Never fall back silently to an empty or partial list.
+
+## One effective world from preparation through play
+
+**Confirmed:** The existing readers have an early dependency and multiple callers. The proposed
+insertion points below keep their order and their separate jobs.
+
+1. Freeze the request and validated Mod bytes before [entry preparation](../../game/src/Entry/EntryPreparationHost.cs).
+   [EntryContentPreparation](../../game/src/Entry/EntryContentPreparation.cs) retains a result for
+   the selected paths. Tie it to that immutable selection for the host lifetime. [New Game](../../game/src/Entry/NewGameSetupHost.cs)
+   also performs a separate seeded read through [OpeningNewGameReader](../../src/Sf2.Remake.Content/Scenarios/OpeningNewGameReader.cs).
+   Use the same selection for that read, [OpeningRestoreReader](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs),
+   slot inspection, recovery and controlled campaign starts. Keep seed initialization separate.
+   Pin the same resolved inputs on each read and refuse changed base inputs. No live reload.
+2. In [PrivateExplorationReader.Read](../../src/Sf2.Remake.Content/Scenarios/PrivateExplorationReader.cs),
+   validate base identity and resolve program and map row sequences **before**
+   [PrivateBattleContentReader.FieldItems](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleContentReader.cs).
+   That format-2 scan selects item definitions from programs, shops and searches before party and
+   encounter admission. Pass the same effective sequences to the scan and world reader. Borrow
+   unchanged JSON rows for the duration of admission. Reject duplicate base IDs before overlay.
+   Never build a second decoded campaign or mutate shared definitions.
+3. Share that small row selection step with [authored format 8](../../src/Sf2.Remake.Content/Scenarios/AuthoredScenarioPackageReader.cs).
+   [ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
+   still reads [typed instructions](../../src/Sf2.Remake.Application/Content/Scenarios/StoryProgram.cs),
+   maps and texts, binds services, castle, raft and visuals as applicable, then calls
+   [ExplorationProgramLinker](../../src/Sf2.Remake.Content/Scenarios/ExplorationProgramLinker.cs)
+   before private guidance and start admission. Protect generated bindings from replacement. Preserve
+   profile, source and asset checks. Validate the additional Mod constraints here where typed
+   references exist. Reuse Content failures with the referring Mod's ID.
+4. Publish the admitted scenario and composition identity together only after checks succeed.
+   [GameRoot](../../game/src/GameRoot.cs) and [GameText](../../game/src/Localization/GameText.cs) bind
+   the same scenario's visuals, names and catalog. `GameSession` executes ordinary interaction and
+   `ProgramLocation` continuations. No runtime lookup of Mod files and no second interpretation of
+   script timing. Keep identity on the final scenario across initialization and restore.
+
+## Which campaign can open a save?
+
+**Confirmed:** Both sampled worlds say `private-battle01-to-battle02`, gameplay revision 4, despite
+different Yes calls. [OpeningSave.FieldCompatibility](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSave.cs)
+also records profile, rule and recipe versions and source identity. The
+[earlier endpoint comparison](../application/continuous-voyage-design.md#acceptance-observations)
+even found identical compatibility and visit sections for two settled arrivals. Those fields cannot
+identify a Mod set. [Settled capture](../../src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs)
+excludes active story work. A [field visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
+still references population, actions, cursors and graphic instructions. A valid offset can name different work.
+
+**Proposed:** Extend the shared [SaveCompatibility](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSaveData.cs)
+with a versioned composition value under a new save profile. Require the reviewed base ID and canonical
+ordered list of (ID, version, SHA-256 of the exact admitted file bytes), including an explicit empty
+list. Compare structurally. The digest prevents a different local script reusing an ID and version from
+silently acquiring an old save's authority. It is neither a signature nor a cache key. Even reformatting
+a file requires restoring the saved bytes for that campaign. No hashes of the whole media installation.
+Keep language and rendering settings outside the value.
+
+Carry the value inside the checksummed payload via [OpeningSaveJson](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs),
+including field and battle wire conversions. Preserve closed legacy decoding. Discriminate by profile,
+require the value for every new-profile record and reject mixed or malformed shapes. Omission means
+legacy only on the old profile. Keep old format dispatch for New Game v1, settled field v6 and battle
+v2/4/5/7. Compare at the common compatibility check before rebuilding any references through
+[SaveRecordRestore](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs). Ensure old readers reject
+new records. Do not infer identity from the slot, map, F700, timestamp or installation path.
+
+| Player action | Result |
+| --- | --- |
+| New Game or save before Talk | Bind the selected composition from the initial record onward. Restore only with that exact composition. The unspent captain choice follows it. |
+| Save during a prompt, transfer, sailing, skip or pending handoff | Keep the busy boundary. No in-flight format or cursor conversion. Reject unsupported records before dispatch. |
+| Restore after arrival, later in the campaign or in a battle | Require the same identity and every existing state check. Rebuild the settled visit or battle directly. Never replay a voyage to repair a save. |
+| Enable, disable, lose, edit, reorder or upgrade Mods | Compare resolved identities. Harmless request reordering resolves identically. Any mismatch blocks Continue even outside the changed scene. Show required and installed IDs/versions and flag changed bytes. Restore the exact files and relaunch, or start in a fresh slot. |
+| Open an unmarked historical record | Preserve it and direct the player to the retained compatible pre-cutover build and content. Never assume it belongs to the new empty list or to the Mod. A separate proven migration can relax this later. |
+
+Use [slot inspection](../../game/src/Entry/OpeningPersistenceHost.cs) and
+[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) for both primary and backup. Classify
+selection mismatch separately from corruption and the existing incompatible-overwrite option.
+For this policy, block writes to a mismatched slot, including rotation of a mismatched backup. No
+automatic recovery, deletion or rewriting. Keep normal recovery for corruption with a compatible
+backup. Validate before mounting, writing or promoting. Never let the save choose files.
+**Unknown:** Which legacy installations can recover individual historical records. Preserve the
+last working pair and verify recovery on disposable copies before offering a cutover.
+
+## What must pass before changing the default?
+
+Each stage needs its own Issue, path ownership and review. These are candidate owners and stopping
+conditions. This document authorizes no production switch.
+
+1. **Prove the author boundary.** In Content's scenario readers, support the bounded program
+   replacement above on `harbor-arrival`. Use a small actual-engine behavior test under
+   `remake/tests/Sf2.Remake.Engine.Tests`. Interact with the ferryman, decline, accept and observe the
+   extra wait before F12, then the same F13 and transfer. Disable and repeat. Change the wait to
+   exclude fixture-specific timing. Exercise malformed, unknown, duplicate, conflicting, missing,
+   cyclic and out-of-root inputs directly. No tests of a validator or probe.
+2. **Prepare the private pair.** The voyage producer and private package owner isolate the four rows
+   from current accepted gameplay, retain later changes and produce a fresh ignored default candidate
+   and separate private delta. Content routes both through the same effective rows, item scan, donor
+   binding and linker. Compare the round trip, all incoming references, F700 routes, missing donors,
+   broken targets and rejected catalog entries. Do not publish. Block player access until persistence
+   is safe.
+3. **Bind launch and saves.** Entry, Application persistence, Content wire and slot owners thread the
+   frozen selection through both readers. Test normal saves and rejection across the table above,
+   including edited same-version bytes, stale preparation, mixed primary/backup, missing Mods and
+   a cold restart. Confirm failing loads leave the previous slot bytes intact. Use disposable storage.
+4. **Demonstrate both ordinary routes.** Run the affected engine behavior and adapter gates per the
+   [verification owner](../development-and-verification.md), then the
+   [field observation](../verification/field-programs.md) from legal evacuation state or a controlled
+   predeparture start. Approach (11,14), face left and Talk. Observe disabled → enabled → disabled on
+   separate launches. Check No, Back, Yes, F6 present/absent and the first differing program, warp
+   and init. Exercise normal reading, Shift and fresh Esc separately. Check choice stops, released
+   input, ordered dialogue and speakers, quake, music, entity motion, camera, transfer delivery and
+   errors in Original and HD at ordinary and near-4K sizes. Verify the continuous middle, endpoint
+   dissolves, visible grounding and unbuilt coast only where designed. Read state and projection,
+   without screenshots.
+5. **Verify consequences and release separately.** Compare membership, temporary followers, intended
+   HP/MP/status reset, gear, inventory, gold, F74/F640 clear and F700 set once. Resume populated
+   Map14 (40,8) Left, move Down to (40,9), initiate the plank and check later Map73 town progression.
+   Preserve save seeds without requiring equal natural final seeds. Check a later chapter and the
+   staged finale remain reachable. Publish author instructions with the public example. Only after
+   independent review update the registered base, [selection and media projection](asset-inventory.md),
+   launcher and delivery together. Install alongside the previous working build, with a separately
+   selectable local delta. Verify a clean installation defaults to original and an explicit choice
+   selects the Mod. Roll back the matched build, role selection and inventory together. Retain both
+   save sets and compatible content. Never patch an active installation in place.
+
+[Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) remains open for the
+continuous route's quake timing, camera target, early mainland visibility, speed and framing.
+Technical equivalence to the current replacement confers no new artistic acceptance. Preserve the
+[previous failed pilots and resource observations](../application/continuous-voyage-design.md#resource-results-and-completed-failures).
+No hot switching, automatic migration, plugin store, updater, editor or arbitrary scripting platform.
+
+## Cost and reproducible evidence
+
+**Confirmed:** The two private world files measured 99,370,095 and 105,535,071 bytes. The current
+program and map alone serialize to 59,751 and 23,931 compact bytes. The two replacement callers
+are under 2 KiB combined. The [existing package evidence](../application/continuous-voyage-design.md#selected-publication)
+records shared immutable assets. The present four-role estimate is about 660.5 MB for planning.
+This design read selected objects only. No candidate, native run or shared publication was made.
+
+**Inferred:** A compact delta should fit 100 KiB. For B base bytes, D selected bytes and R references,
+one indexed composition and link pass should cost O(B + D + R) time with O(D + number of row IDs)
+extra storage over existing parsing, plus ordering at most eight Mods. This excludes path-sensitive
+dialogue traversal. Bound that work to changed roots and report unresolved paths. Pilot one serial
+read per choice, no network or model cost. Budget at most 16 MiB additional managed peak and 10%
+additional admission time against a matched unchanged read. Measure with existing entry observations
+and working-set counters. Absolute startup time and memory remain **Unknown**. Stop for review on
+a second world decode, exceeded limits or unexplained peak. The private reader caps the world at
+128 MiB. Keep the authored reader's 4 MiB limit.
+
+For a later offline pilot allow one independent rewritten world and small delta, about 110 MiB of
+new payload if unchanged immutable members can be reused under publication rules. Otherwise budget
+a full extra pair plus temporary output and rollback before staging. Reserve separate headroom for
+installation, ZIP, logs, caches and previous release. Measure available space and one producer's
+elapsed time and peak memory before extending the run. No parallel whole-world builds. Replan on
+size drift or unsuitable sharing. The prior disk overrun and renderer costs are separate from this
+estimate. Retain failures and release owned scratch to main-gate after review.
+
+### Reproduce the bounded comparison
+
+At the pinned checkout with registered private inputs and locked tooling, run from the repository
+root. This sample uses the compact ordering in those two publications. It reads an 8 MiB prefix per
+world and decodes only named rows and reached program targets. Stop on layout drift. It is an
+inspection recipe, never an admission parser.
+
+```powershell
+. ./local/private-inputs.ps1
+@'
+import codecs, json
+from sf2tool.remake_localization import _program_texts
+from sf2tool.remake_media_selection import read_selection, package_arguments, shared_root
+paths = package_arguments(read_selection(), shared_root())
+zh = {r["id"] for r in json.loads(paths["catalog"].read_bytes())["texts"]}
+captain, init = "map44-1fb-entityevent7", "ms-map73-initfunction"
+added = ["grans-to-parmecia", "voyage-sea"]
+common = [captain, init, "map-44", "map-73", "map-66", "map-14",
+          "cs-54578", "cs-503a6", "cs-50426", "cs-50624", "cs-50806"]
+def sample(folder, modern):
+    file = folder / "world.json"
+    with file.open("rb") as stream:
+        prefix = stream.read(8 * 1024**2)
+    def row(key):
+        i = prefix.index(b'{"id":' + json.dumps(key).encode() + b',')
+        fragment = codecs.getincrementaldecoder("utf8")().decode(prefix[i:i+131072])
+        return json.JSONDecoder().raw_decode(fragment)[0]
+    rows = {key: row(key) for key in common + (added if modern else [])}
+    class Programs(dict):
+        def __missing__(self, key):
+            self[key] = row(key)["instructions"]
+            return self[key]
+    programs = Programs()
+    roots = [captain] if modern else [captain, "cs-503a6"]
+    texts, unresolved = _program_texts(programs, [{"program": k, "instruction": 0} for k in roots],
+                                       {k: row(k) for k in [*range(1008,1021), *range(2213,2255)]})
+    print(file.stat().st_size, len(texts), sorted(texts-zh), sorted(unresolved))
+    return rows, texts
+old, a = sample(shared_root() / "media/gameplay/kiwi-v1", False)
+now, b = sample(paths["campaign"], True)
+print([k for k in common if old[k] != now[k]], a == b)
+print(sorted(k for k in old["map-66"].keys() | now["map-66"].keys()
+             if old["map-66"].get(k) != now["map-66"].get(k)))
+for k in (captain, init):
+    for rows in (old, now):
+        ops = rows[k]["instructions"]
+        print(k, ops[8] if k == captain else ops)
+print([len(json.dumps(now[k], separators=(",", ":")).encode()) for k in added])
+'@ | & uv run --locked --no-dev python -X utf8 -
+```
+
+**Confirmed:** Both traversals returned the same 53 possible text IDs with no missing selected
+Chinese row or unresolved native frontier. The differing common rows were the two callers and
+Map66 (`events` and `battles`). The sampled shared scene programs and Maps 44, 73 and 14 compared
+equal. The extra source-route root represents only the F700-clear call. This comparison counts
+distinct reachable IDs across alternatives. It does not count displayed lines or verify runtime
+warp admission, map art, timing or every later chapter.
