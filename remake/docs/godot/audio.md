@@ -62,6 +62,22 @@ player. Autoscroll registers do not change source-area identity. Only an absent 
 player traversal fallback; missing/ambiguous view identity is an explicit error. The
 [session owner](../application/session-and-programs.md#modern-finite-music) owns history/wait semantics.
 
+**Scene loads with bound music.** In the castle finale, the wrapper publishes a Piano
+`Sound` wait. Presentation plays that cue before acknowledging the wait. The following
+`LoadSceneMap` binds the new logical view and commits it. In the baseline, the commit
+invalidated music history on the area change, then the adapter's observation selected
+Castle from the destination area. The cue string survived in Application after its history
+and finite completion binding had been dropped.
+
+A field scene load carries music bound to the outgoing context into the destination view.
+The adapter adopts the destination context when its current cue already agrees with
+that bound music. The live stream, previous stack, and finite generation stay in place,
+including a stopped or naturally finished stream. A scene with only implicit map music
+continues to select the new area's default. Explicit field selections, map-initialization
+handoffs, battle selectors and restore continue through their existing owners. Save
+eligibility still requires the ordinary settled location and music checks.
+[Finale delivery evidence](../evidence/ending-castle-music.md)
+
 The focused [`SceneMusicContextObservation`](../../game/probes/SceneMusicContextObservation.cs)
 loads the public authored [`scene-music-context`](../../content/authored/scene-music-context.json)
 fixture, then changes the retained-player coverage for a second case. Authored silent PCM keeps this

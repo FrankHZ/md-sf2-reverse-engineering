@@ -19,6 +19,11 @@ legal clip in the sampled draws. The final field black passes to `witchend:0` in
 same session with an empty stack and a fresh old-Witch submission.
 [Selected-input reproduction and native receipts](../evidence/ending-castle-camera-composition.md#reproduce-the-selected-visit)
 
+**Confirmed, music delivery (#2850).** After the credits, the wrapper starts Piano
+17/C9. The castle view load carries that cue and its previous stack from Map20
+area 2 to area 1. The same stream plays through the first old-Witch draw.
+[Native music receipts](../evidence/ending-castle-music.md#corrected-visit)
+
 With F67 held, scene allocation installs Peter as Bowie's follower and reuses Peter's
 slot for his cast row. In the late-search baseline he walks into view before his entrance
 and his draw rectangle coincides with Elis's at two sampled waits. The camera and legal

@@ -51,6 +51,44 @@ public sealed class SceneMusicContextTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void SceneLoadCarriesScriptedFiniteCueAndPreviousHistory(bool finishedBeforeLoad)
+    {
+        var session = Start("scene-music-context", document =>
+        {
+            var instructions = document["world"]!["programs"]![0]!["instructions"]!.AsArray();
+            var request = instructions[4]!.DeepClone();
+            instructions.RemoveAt(4);
+            instructions.Insert(1, request);
+        });
+
+        Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        var sound = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        var requested = session.Current.Story.Music!;
+        Assert.Equal(("finite", "quay", 0), (requested.Cue, requested.Map.Value, requested.Area));
+        Assert.Equal(new[] { "area-a" }, requested.Previous);
+        if (finishedBeforeLoad)
+            Accept(session, new CompleteMusic(requested.Generation, requested.Cue));
+
+        var loaded = Accept(session, new CompletePresentation(sound.Token, sound.Cue.Kind));
+        var carried = loaded.Snapshot.Story.Music!;
+        Assert.Equal(requested with { Map = new("yard-map"), Area = 1, ActualDone = finishedBeforeLoad }, carried);
+        Assert.DoesNotContain(loaded.Observations, row => row.Kind == "field-map-music-selected");
+
+        Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        var wait = Assert.IsType<MusicWait>(session.Current.Story.Wait);
+        Assert.Equal(requested.Generation, wait.Generation);
+        Accept(session, new AdvanceSimulation(wait.Token, 6));
+        if (!finishedBeforeLoad)
+            Accept(session, new CompleteMusic(requested.Generation, requested.Cue));
+        var previous = session.Current.Story.Music!;
+        Assert.Equal(("area-a", "yard-map", 1), (previous.Cue, previous.Map.Value, previous.Area));
+        Assert.Empty(previous.Previous);
+        Assert.NotEqual(requested.Generation, previous.Generation);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void UnresolvedViewFailsBeforeMusicOrWaitPublication(bool ambiguous)
     {
         var session = Scene(false, 0);

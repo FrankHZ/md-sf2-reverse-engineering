@@ -397,11 +397,12 @@ internal static class MapTransfer
         if (next.Definition.BattleSceneCopy is { } copy)
             view = view with { SceneFieldA = copy.StartsInField(view.AX.Position, view.AY.Position),
                 SceneFieldB = copy.StartsInField(view.BX.Position, view.BY.Position) };
-        return story.Copy(story.Cursor, logicalView: view,
+        var bound = story.Copy(story.Cursor, logicalView: view,
             logicalText: new(), textWindow: new ClosedTextWindow(),
             display: story.Display! with { Base = palette, Current = new(0, 0), Visibility = FullFadeVisibility.Black,
                 // The scene replaces terrain, not the special actor's indexed bank.
                 Colors = null, Scene = null }, clearCameraEntity: true, clearCameraTarget: true);
+        return ExplorationMusicRunner.CarrySceneMusic(current, next, bound);
     }
 
     internal static SessionSnapshot Apply(ScenarioDefinition definition, SessionSnapshot current, MapId map,
