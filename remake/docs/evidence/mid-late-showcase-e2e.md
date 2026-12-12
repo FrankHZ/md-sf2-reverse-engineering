@@ -1,0 +1,443 @@
+# Mid and late campaign showcase E2E
+
+[Video preparation #2859](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2859)
+uses short independent cases for the next video. Each starts at a declared controlled
+field predecessor on the [accepted selection](../content/metadata/selection.json).
+Drive ordinary player input to a local result and verify the following control or
+transition. Standard rigor fits these bounded independent routes. Keep native ownership
+and save isolation strict, and distinguish prepared history from live results.
+The current request supersedes the long campaign plan. It requires neither
+cross-case continuity nor grinding. Keep the earlier pilot and failures below
+as separate evidence. No recording, UI changes, balance or original parity claims.
+
+## Short cases
+
+The [case inputs](../../tools/mid_late_showcase_routes.py) generate one existing
+pre-session input per process. Each case uses its own empty disposable profile,
+zh-CN, instant text, original graphics, Dummy audio and a single empty-host mount
+at Title. Joined and active lists are explicit. Other than the village JSON,
+only flags needed to stage the scene are supplied. Omitted history is **Unknown**.
+The reader supplies initial stats, loadouts, custody, seeds, 60 gold and Map3
+refuge. No inventory override, intermediate injection, shared player save or
+battle skip before command input. See [chapter owners](../application/remaining-campaign-risk-baseline.md#chapter-handoffs).
+
+### Results on the selected build
+
+**Confirmed:** On `d1a32b4d` seven local outcomes reached input. The eighth
+stopped at the bonus request. The later scoped fix is recorded separately below. Approximate wall seconds run from private process directory
+creation to exit receipt, including startup, idle and investigation. Identity
+comes from hello and PE/PDB. Each row has a separate profile. A second PID
+denotes a cold resume of that case only. Sequences reset per session.
+
+| Case | Native PID | Wall s | Endpoint | Debug victory |
+| --- | --- | ---: | --- | --- |
+| `village` | 34820 → 18156 | 8 + 59 | Cold Continue, Caravan, Record, EGRESS, Battle19 return | 19 after re-entry, seq 3269 |
+| `nazca` | 11648 → 29204 | 308 + 21 | Sky Orb, crash, Save, cold Continue and next step | 34, seq 432 |
+| `dojo` | 44588 | 73 | Sheela, Vigor Ball and next step | None |
+| `sword` | 35084 | 75 | Force Sword, Lemon, open head and labyrinth | None |
+| `tower` | 37480 | 40 | Creed, church and encounter guard | None |
+| `zeon` | 31108 | 266 | Battle43 outcome through Granseal walking | 43, seq 184 |
+| `council` | 43180 | 505 incl. idle | Decline, accept, council and next step | None |
+| `bedside` | 9640 | 617 incl. investigation | No then Yes, credits, Witch, completion marker, **blocked** after 465 | None |
+
+All Jobs ended empty. The nine non-bedside process visits exited 0. The tower
+exit warned of four leaked ObjectDB instances, both village exits and the dojo,
+sword, council and Zeon exits warned of two each. Nazca had empty stderr.
+For assisted rows only, the actual battle animation preference was turned Off.
+Each used ordinary Confirm at Movement, verified ActionChoice, Back, enabled
+Debug victory and disabled it at the returned field. **Unknown:** natural
+victories, rewards, combat balance, an uninterrupted campaign, pixel and
+audio fidelity. No dedicated managed session or original-game run here.
+
+### [Caravan and village](../application/caravan-travel.md)
+
+**Confirmed:** Map68 (56,27) Left. One Left, Save and Quit, cold Continue
+at (55,27) on a new session with the compared fields unchanged. Left twice,
+Down three and Left five crossed the dry bed, riding at (51,30). Use the
+village stairs and priest as in the pilot. Record saved slot 2, returned and
+selected Map23. After leaving, Settings → Display → Language showed the English
+Creed objective and dry riverbed instruction. Switch back to Chinese.
+Both applies preserved field state. Right, Up twice and Left twice.
+Stay until Bowie's turn. EGRESS paid 8 MP, recovered at Map23 with 8 MP
+and 60 gold. On re-entry Luke opened the menu before assistance.
+After settlement Map68 (45,31) showed guidance.head-for-creed.
+
+### [Council](../application/ending-granseal-return.md#the-royal-council)
+
+**Confirmed:** Map3 (42,10) Up, F543 held. Talk, decline and verify F981
+clear. Talk again and accept. The escort led to the audience. F981/F982
+held at (29,10). Down reached Map19 (29,11), retaining the twelve-member
+roster and showing guidance.visit-royal-chamber. The process was already
+waiting for input while other work completed. The client route took about
+a minute and a half.
+
+### [Nazca](../application/battle34-nazca-voyage.md)
+
+**Confirmed:** PID 11648. Map75 (48,16) Left with F434/F484 and F836.
+Animations Off. Left entered Battle34 with the intro already latched. Ally 21
+opened ActionChoice in round 1. Back, Debug On, assisted sequence 432. The
+first 125-second wait stopped on MandatoryItemWait at Map55 (7,11). The Orb
+was present in slot three. Menu Confirm continued the receipt in place. The
+driver now acknowledges that prompt. F534 set and F434 clear at (28,29),
+Debug Off. Walk to (7,7) to board, then to Map37 (8,11). Up and Talk to Zynk
+showed Chinese 3376. Right, Left, Item → Bowie → Use → 天空宝珠. Observed
+3375 and 3377–3387 in Chinese, the Map75, 59, 53 and 73 scenes, then Map37
+(8,12) after 3359–3363. F999, F436, F440, F442 and F443 held. Bowie retained
+[199,0,113,127]. Refuge changed to Map45. Right reached (9,12). Save and Quit
+offered slot 1 with location “地点未知” despite the current Map37. The
+[save location switch](../../game/src/Localization/SaveLocationNames.cs)
+has no Map37 arm and falls through to the unknown key. PID 29204 cold
+continued that record. The full compared state matched and Left reached
+(8,12). An absent name did not prevent restore.
+
+### [Bedside](../application/ending-granseal-return.md#the-bedside-choice-and-picture) and [Witch](../application/ending-witch-design.md)
+
+**Confirmed:** PID 9640, no assistance. Map20 (19,53) Right with F542/F543,
+F981/F982 and F999. An early Up during presentation was refused. Wait for field
+control. Up opened Chinese choice 4014. Right and Confirm declined, restoring
+(19,52). Down, Up, Left and Confirm took Yes on the next visit. From the
+second Up the client observed the kiss draw at 8 s, credits at 33 s, full fade
+at 157 s, castle entity and nod waits at 159/163 s, old Witch at 193 s, Chinese
+238 and 239 at 194/212 s and Chinese 465 at 420 s. The empty profile gained
+`sf2-completion/ending.json` with version 1 and endingCompleted true. This
+covers the natural duration to that boundary. No frame count or visual review.
+
+**Confirmed failure — Refs [#2863](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2863).**
+After 465 the adapter repeatedly logged KeyNotFoundException for entity-0.
+[BonusBattleEntry.Consume](../../src/Sf2.Remake.Application/Runtime/Exploration/BonusBattleEntry.cs#L42)
+committed battle-selected after clearing the logical view. ProgramRunner.Commit
+line 924 called [ExplorationMusicRunner.InvalidateContext](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationMusicRunner.cs#L137),
+then ExplorationViewContext.Require / Resolve and ExplorationState.PlayerEntity
+line 329. **Inferred:** music context resolution still attempts to read the
+missing field player during the handoff. The preexisting ending state did not
+expose this as a wire failure. The operator stopped only this process after
+ordinary control failed to return. Sandbox Stop-Process was denied, the approved
+stop exited −1, Job empty. The client connection reset and the serial launcher
+stopped. Retain the 6,501,829-byte error log and marker. **Unknown:** Battle00
+control, terminal, Title return and continuing after that return on this build.
+Do not substitute an independent bonus start.
+
+**Confirmed separately:** [#2871](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2871)
+merged as `8b7aa8f1e664c49683e49f5689ca7f5e9101a980`. The
+[accepted music handoff evidence](ending-castle-music.md#farewell-to-battle00)
+reproduced the failing delivery and retired field music at bonus selection.
+Its distinct controlled visit prepared a bound Piano context and mounted before
+BlackDraw delivery. The same session reached Battle00, walked Left and opened
+ActionChoice with the profile unchanged. That observation excludes the earlier
+bedside and uninterrupted Piano playback. The original failure above stands.
+**Unknown:** a new full bedside visit through the corrected transition, its
+actual battle outcome, terminal and Title. No second credits run was made.
+
+### Recruitment, Search and the tower
+
+**Confirmed:** The [Dojo](../application/battle34-nazca-voyage.md#dojo-refuge-and-sheela-recruitment)
+case at Map45 (6,18) Up crossed Y17. Sheela joined at (7,11) with 55 HP,
+48 MP and F25/F57. An initial client assertion expected 25 in the counted
+Active list immediately. The panel still reported Reserve. This matches
+[JoinForce order](../../src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs#L65):
+the count is taken before writing F57. The check now verifies joined list
+and both flags. Continue in place to (6,19), Left, field Search. F186 gave
+Bowie Vigor Ball 122 in slot three. Up reached (6,18). Guidance was hidden
+at the post-join stop. No inferred objective.
+
+**Confirmed:** On [Map42](../application/battle39-ancient-shrine.md#the-force-sword-and-devils-head)
+start at (19,20) Down. Down ran attraction (F901), Up at (26,19) opened the
+passage. At (39,3) interact, then use menu Search. The Chinese mandatory
+receipt named Bowie and 神力之剑. Acknowledge, verify F902 and actual
+custody. Walk via (39,9), (19,16), (7,15), Map41 (23,15) and Map66 (35,28)
+to the head. At Map41 (6,8) Up use item 67. The opening set F930 and
+F71. Lemon joined reserve behind the full twelve, and the sword remained
+in the party. Up entered Map28 (16,30) with guidance.find-beyond-head.
+
+**Confirmed:** At [the tower](../application/battle41-ancient-tower.md)
+Map56 (43,39) Left, Talk reached Creed's church services with F903. Back,
+then Down reached (43,40), F441/F904 and guidance.climb-final-tower.
+These three cases used no Debug victory.
+
+### [Zeon](../application/battle43-zeon.md)
+
+**Confirmed:** PID 31108, Map60 (8,52) Up, F542/F443 supplied, F442/F543 clear.
+Animations Off. Up entered map59 and gave ally 28 ordinary Movement. Confirm
+opened ActionChoice, Back, Debug On. Distinct assisted sequence 184. The
+outcome continued through the sealing and evacuation to Map3 (56,3), F543
+set, F443 clear, 60 gold. Debug Off. Down reached (56,4) with the same nine
+members and guidance.visit-epilogue-granseal. This checks the connected
+return, not a natural defeat of Zeon or a line-by-line script comparison.
+
+### Revised execution estimate
+
+On the same build, budget about 1–4 minutes of native playback per short case,
+plus route discovery and a longer separate ending (up to 20 minutes in the
+client). The pilot used about 256 MiB worktree space. Each new case adds a small
+text fixture and log, and only the persistence cases need numbered records.
+Keep the 1 GiB worktree and 256 MiB external caps and serial Jobs below. Space
+is checked again at handoff. End a failed case at the first unexplained
+transition. Do not grind to bridge cases.
+
+### Reproduce one case
+
+From the assigned checkout in PowerShell 7, dot-source `./local/private-inputs.ps1`
+in both terminals. Confirm absolute selections, use a dedicated worktree-local
+environment/cache for `uv sync --locked`, set the CLI opt-out and isolate every
+writable directory as below **before** restore, build, import or client startup.
+Set TEMP/TMP, APPDATA, LOCALAPPDATA, NUGET_PACKAGES, NUGET_HTTP_CACHE_PATH,
+NUGET_SCRATCH, NUGET_PLUGINS_CACHE_PATH, UV_PROJECT_ENVIRONMENT and
+UV_CACHE_DIR beneath the assigned scratch. Use PYTHONDONTWRITEBYTECODE=1,
+PYTHONUTF8=1 and DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false. Use the directory
+of DOTNET_BIN as DOTNET_ROOT and prepend it to process PATH only.
+The actual serial Job commands under `remake/` were
+
+```powershell
+& $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode --disable-parallel -m:1 -p:NuGetAudit=false
+& $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore -m:1 -p:UseSharedCompilation=false -nodeReuse:false
+& $env:GODOT_BIN --headless --path game --editor --import --quit
+```
+
+All three exited 0 with zero active Job processes. Import reported a certificate
+store read error. Keep the existing import and binaries when still valid.
+
+From the checkout root set `$runs` to the absolute assigned external
+`local/runs/issue2859-mid-late-showcase-e2e` directory. Choose a fresh case
+directory and a unique fresh process name, including under the worktree scratch
+`local/issue2859-mid-late-showcase-e2e`. Use the same values in both terminals.
+Use `$module` from the built Godot PE, not the historical value below. Verify
+no other owner has the installed editor, adapter or port.
+
+```powershell
+$env:SF2_DEBUG_PORT = '42859'
+$driver = 'remake/tools/mid_late_showcase_journey.py'
+$case = 'nazca'
+$run = Join-Path $runs 'sample-nazca/sample-nazca-1'
+# Terminal A holds the Job
+& uv run --no-sync python $driver $run first $case
+# Terminal B after the native PID and opening appear
+& uv run --no-sync python $driver $run play $case --module $module
+```
+
+For `nazca` and `village` wait for Save and Quit, exit code 0 and an empty Job
+in `exit.json`. Change just the final path component to a new process name,
+use `cold` in place of `first`, then repeat `play` for that process. Cold
+uses the same profile. Keep other cases separate. Review private stdout for
+distinct ASSIST sequences and stderr for native diagnostics. Do not rerun
+`play` over a partial visit. The observations here were collected interactively
+through the same v2 client while building these routes. The command lines
+consolidate those inputs for replay. No claim of a second uninterrupted batch.
+
+
+The client now checks the identified #2863 exception in the bedside native
+log to stop that Job early. The exception guard and the prospective commands
+after bonus admission remain **Unknown** in execution. No extra ending replay
+was made to test the guard. Keep the failing process receipts intact.
+
+### Retention and checks
+
+The operator run contained 6,752,443 bytes. Scratch, imports and build outputs
+totaled about 286 MiB including the preserved untracked generated UID files.
+Retain the `v1` and `n1` profile directories for the #2810 video owner until
+the scenes are selected or replaced. Keep `b1` for #2863 comparison through
+independent verification. Keep the earlier pilot profile and build receipts
+through review. Main-gate owns deletion after acceptance and consumer release.
+Run Ruff check and format check without caching on the two scripts, parse
+Python and the JSON, inspect the relative links and the five-file diff, and run
+`uv run sf2 verify plan --base origin/main --head HEAD` on a clean commit.
+The native cases are the consumer check. No test-of-driver suite is needed.
+
+## Historical connected pilot
+
+### One starting state
+
+**Confirmed:** The registered fixtures, retained directories and shared handoffs on this
+host provided no ordinary post-Taros or landing seed. The historical #1808 and #1834
+handoffs were unavailable. No player profile was opened. The [old witness](../application/caravan-travel.md)
+had 9,174 gold, three survivors, an equipped Achilles Sword, a Map6 refuge and a known raft berth.
+Its current reader compatibility is **Unknown**.
+
+Use the [single controlled predecessor](../../tools/showcase_starts/mid-late-campaign.json)
+at Map68 (56,27), facing Left. It selects eleven joined and active members, Caravan and raft
+ownership, Oddler and the completed southern approach, before the village fork and first
+Battle19. The [pre-session helper](../../game/probes/PreVoyageLocalizationObservation.cs)
+reads the selected campaign and initializes the party, equipment, custody and text settings,
+60 gold, opening refuge, step counter zero and seeds 305441741/305397760. The approach follows
+the [village recipe](../application/battle19-village.md) and
+[Parmecia flags](../content/campaign-flags-parmecia.md). This synthetic history makes no
+claim about prior combat, learned spells, earlier receipts, names or the old berth.
+Only the empty host at Title may mount it. All later processes use this journey's own records.
+
+### Original execution boundary
+
+The [debug port](../verification/debug-port.md#preparing-a-progression-start) supports the
+ordinary controls and observations. The diagnostic campaign launch cannot publish v6.
+The pre-voyage client assumes English slot labels and its own encounters. The
+[settings handler](../../game/src/UI/SettingsView.cs) accepts only Root and Display on v2.
+Use the existing unshown desktop, Main scene and host keyboard helper for the initial
+mount and ordinary Assist/Debug choices. Check admission and player control before
+enabling automatic victory, and disable it before another encounter. Identify each use.
+Assistance skips natural victory, drops, growth and economy coverage. Never repair a
+shortfall by modifying the party, flags, positions or saves. Preserve the first failing
+input and name the affected consumer.
+
+Read the four private roles in place. Estimate 2–6 hours including route work for about
+26 encounters, several thousand one-tile commands, dialogue and menu choices. Process
+one reply at a time (1 MiB wire limit), retaining only checkpoint summaries, errors,
+logs and ordinary saves. Per-step route search covers at most 64×64 cells. Allow tens
+of MiB for receipts and saves within 256 MiB in one external run. Cap worktree scratch,
+build and caches at 1 GiB. Use one 2 GiB SDK/reader Job or one 4 GiB native Job, serially.
+No media copies, capture or external inference service. Check Save eligibility first and
+reassess cost and route feasibility through Creed. Stop for a missing required resource,
+a broken transition or a need to expand scope. Main-gate owns independent review and cleanup.
+
+### Native baseline and persistence pilot
+
+**Confirmed:** Clean production inputs at `d1a32b4daa3c4c6d2ca44c962cd87d59013a7da6`
+(tree `e286f753b15f4d073501e9763460dde20932537e` abbreviated below by commit)
+used gameplay `campaign-ending-peter-staged-v1`, catalog
+`campaign-zh-cn-ending-late-search-v1`, opening `hd-staged-v1` and entry `witch-v1`.
+Use the [locked Debug commands and first import](../development-and-verification.md#locked-net-workflow),
+single build worker, no compiler server and the [local selections](../../../docs/operations/local-private-inputs.md).
+Set absolute DOTNET_BIN and DOTNET_CLI_HOME, DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false,
+worktree-local NuGet, uv, TEMP/TMP, APPDATA and LOCALAPPDATA before launching anything.
+The installed 4.7.2 Mono native process uses Dummy audio on an unshown desktop.
+For each deployed project, read the PE metadata MVID and CodeView directory with
+System.Reflection.Metadata, match CodeView GUID and stamp to the portable PDB ID,
+and compare each on-disk document to its PDB checksum. Generated virtual documents
+without files are excluded. Require the held native PID, v2 hello module and unexported mode.
+
+| Debug module | MVID | PDB GUID | Checked / total documents |
+| --- | --- | --- | --- |
+| Application | `7ef93415-ac71-4db3-bef2-fdc814adb24b` | `5cccd283-b476-4b3c-b0d3-0e3ae743697b` | 137/137 |
+| Content | `582c105a-ddce-4afe-bae0-35a11b0a63d9` | `e0e4ae9c-9815-42da-8ed8-22dfee6da8d6` | 71/71 |
+| Domain | `ae5cc9d2-5e05-4098-9f63-6bbde071be59` | `cfc80df8-0ab0-49bc-8998-48ee995f93a5` | 108/108 |
+| Godot | `b57440fb-6de5-4210-bf86-c252e106d47f` | `add2c340-c416-404f-bda7-a4a20727ebc0` | 182/688 |
+
+Initial sandbox uv sync failed with 10061. The first locked restore exited 1 without
+child diagnostics. Approved network retries succeeded and Debug built with zero warnings
+and errors. The first two game processes reported certificate-store read errors on startup
+and two leaked ObjectDB instances each on exit. Both returned 0 with empty Jobs.
+
+1. PID 16708 mounted the single start after opening Skip. Guidance showed the Creed
+   objective and dry riverbed step in Chinese. Left reached (55,27). Ordinary Save and
+   Quit published slot 1. A first client connection to the next process compared against
+   the prior PID and stopped before input. PID 34572 continued slot 1 through Witch
+   225/226/224 with a distinct session. Live pose, map, flags, both party lists and full
+   ally rows, custody, gold, refuge, step counter, travel mode and null raft berth matched.
+2. Left twice, Down three, Left five. At (51,30) the Caravan carried the party, at
+   (50,30) walking resumed, then Map23 (22,29). Take the stair (21,8), approach
+   (61,5) and face Up. Church Record published v6 slot 2 and selected F399 / Map23.
+   Assist → Battle animations Off changed the draft but Apply kept the old preference
+   and reported a storage failure. An independent same-directory File.Replace on two
+   disposable text files returned access denied. Cancel and Quit preserved slot 2.
+3. PID 42624 continued slot 2 outside the restrictive sandbox. The same Settings
+   operation succeeded. Return via (57,3) and (22,29) Down. Up at (48,31) reentered
+   the village during route discovery. From the exit use Right, Up twice, Left twice.
+   Nine ordinary Stay decisions reached Bowie. One premature Confirm on an unavailable
+   attack was rejected. Select Magic → EGRESS 1 → self. The visible Chinese retreat
+   showed payment of 8 MP (8 → 0). Map23 (61,4) restored 8 MP, retained 60 gold and
+   F419/F469 without F519, and moved the raft to Map69 (42,15). Leaving the village
+   readmitted Battle19.
+
+### Assisted battles and onward inputs
+
+**Confirmed:** PID 42624. Each row reached ordinary Movement, opened ActionChoice
+and returned with Back before Settings → Debug → auto-win → Apply. Close the menu
+to release battle input. After settlement, switch the same setting Off on the
+returned field. Count distinct observation sequences within the process. The
+session signal can deliver the same event to multiple views. Gold remained 60.
+
+| Battle | First observed actor | Victory sequence | Returned field and next consumer |
+| --- | --- | --- | --- |
+| [19](../application/battle19-village.md) | Luke | 2996 | Map68 (45,31). Walk to X0 at Y30, then Map67 (57,26) into the pond. From (10,9) step Left. |
+| [20](../application/battle20-elric.md) | Luke | 11319 | Map51 (6,8). Elric joined as the twelfth active ally. South exit (10,25), Up at (57,26) opened Fairy Cave (F751). Search north of (23,16) placed Angel Wing in Bowie's third slot (F160). Take the (2,3) stair and walk Left. |
+| [21](../application/battle21-devils-tail.md) | Elric | 20904 | Map67 (26,23). Up into the mansion, north to the Goliath scene and Up from (12,15) through the magic door. Follow the [Desktop](../application/desktop-arrival.md) stairs and talk to Ponpei. F777 enabled Y16. |
+| [22](../application/desktop-battle22.md) | Elric | 40044 | Map22 (25,12). After F778, Search (25,10) for F212. Guidance changed from claiming the reward to using Cotton Balloon. Pass the guard and use item 125 from slot four at (35,24). The pack changed from [199,0,4,125] to [199,0,4,127]. Map26 (26,14) became the refuge map. Walk through (14,21), then (59,3). |
+| [23](../application/willard-burrow-battle23.md) | Elric | 51446 | Map27 (27,19). The (33,13) passage led to (12,15). Go Right from (20,15). |
+
+The earlier showcase wait expired at Battle20's join notice 446, token 14516,
+`abcs-battle20` instruction 74. The visible translated DialogueWait accepted one
+ordinary story Confirm despite canWaitForText being false. An early Confirm at the
+Wing chest returned action-unavailable. The revealed FieldSearchWait accepted it.
+Both recovered in place. The dedicated client handles these waits. Route discovery
+also met a blocked Desktop row, backed out of a Magic confirmation without payment,
+and found no direct walk to (30,8) in Map27. The actual stair is (11,10).
+The selected route uses the observed secondary stair and chooses Item by index.
+
+### Creed and the first middle checkpoint
+
+**Confirmed:** Return through the mansion’s (9,5) warp and the shrine’s (22,29)
+passage. Up from (7,14) started the [consultation](../application/evil-spirit-consultation.md).
+Control returned at (7,9) with F784/F802. Exit via (24,2), then (26,28). Speak
+south from (17,9) to the Fairy, then east from (18,14) to Karna and accept.
+[Karna](../application/creed-recruitment.md) joined in reserve. Cross (15,21).
+F786/F69 were set, F68 cleared and the Chinese guidance directed the party north
+with the Fairy. The return through Fairy Cave reached Map68 (1,30). The pedestrian
+planner could not cross the riverbed. From (50,30) use Right three, Up three,
+Right four, Up twice. Save and Quit at the mine exterior published slot 3.
+PID 42624 exited 0, Job empty, with four leaked ObjectDB instances.
+
+Pilot reassessment: landing through the mine exterior took about 20 minutes of
+interactive native work including route discovery. The scratch/build sample was
+about 256 MiB and external receipts under 1 MiB. Continue serially within the
+initial estimate. No consumable or required progression item had to be fabricated.
+
+PID 37548 continued slot 3, restoring Map68 (57,25) Up with the same compared fields,
+including thirteen joined, twelve active, Karna in reserve, 60 gold, Map9 refuge
+and Map69 (42,15) berth. In Settings the animation and auto-win options were both
+Off. Change Language to English and Apply. Guidance said “Go north with the Fairy
+to help the dwarves.” Up entered Map30 at (8,20). Switch back to Chinese.
+Both Apply operations preserved the compared field values.
+The [mine](../application/dwarven-mine-cannon.md) recovery on the approach to
+(10,11) left F760/F761 set, F69 clear and Cannon 114 in Bowie's last slot after
+the Wing. The party exited south and crossed the north scroll riding the Caravan,
+then landed on Map73 (55,60) and entered town at (29,52).
+
+### Northern road and defeat recovery
+
+**Confirmed:** PID 37548. Audience on Map7 approaching (11,8) set F805.
+A direct route to the inventor failed across the bridge. From Map6 (27,18)
+walk Up eight times, reach (24,8), face Up and Talk. Sarah received Dynamite
+116 (F804). Janet joined reserve before the south exit. Scroll east at Y47.
+
+| Battle | Actor before assistance | Victory sequence | Onward evidence |
+| --- | --- | --- | --- |
+| [24](../application/battle24-north-parmecia.md) | Elric | 31603 | Map72 (5,50). Up from (27,38) spent Cannon and Dynamite. Both disappeared, F750 set, Rohde joined reserve and control returned at (25,37). |
+| [25](../application/battle25-north-cave.md) | Elric | 38141 | Map48 (53,26), 60 gold. Exit at (52,13), visit Ketto at (31,26) and leave south. |
+| [26](../application/battle26-higins.md), first attempt | None reached | No assistance | Right from Map72 (31,27). After the confrontation the party lost before the client observed player control. F426/F476 held without F526. Hassan (8,9), Map69 berth (28,55), 30 gold. Bowie 12 HP, Sarah 0 HP, one defeat each. |
+
+In Hassan face the priest and Talk. The Chinese Raise offer cost 10. Confirming it
+restored Sarah to 11 HP and left 20 gold. Leave through (13,0). At Map69 (26,54)
+interact with the aligned Caravan. The greeting advanced without another story
+Confirm (rejected during CaravanWait). Use Join and Relief to deploy Karna for
+Sarah and Janet for Jaha. Both recruits had AGI 28. This used the existing roster
+and left Sarah, Jaha and Rohde in reserve. Exploring the west scroll at Y54
+revealed a disconnected bank, so return east. Walk to (9,32), Up and Left nine
+times to ride back into Map68 at (62,31).
+
+From (62,31) use Left twice, Up three, Left, Up nineteen, Left, Up twice, Left,
+Up twice, Left twice, Up seven. Scroll east from Map73 at Y47. North Cave is
+(27,33). The adjacent (52,14) approach inside is blocked. Walk to (52,12)
+instead. Down to (52,13) requests a fresh Map72. With F426 held, admission
+precedes Ketto. The same order also matters for the reverse raft trip.
+
+| Attempt | Observed input and result |
+| --- | --- |
+| 2 | First cave return after Relief. Defeat before Movement, 20 → 10 gold. Chester fell. |
+| 3 | Same return without the Y54 detour. Ordinary Save and Return published slot 4 at (52,12). Down entered map72 with Bowie at local (7,25). Defeat, 10 → 5. Kazin fell. |
+| 4 | An unexpected map72 battle interrupted the walk to the north cave. This was a **Battle24 repeat** with F524, F426 held, leader at (4,18). Karna opened ActionChoice, assisted sequence 69431, Off at Map72 (5,50). After the cave, enemy-12 scored 31 ahead of Janet 28 and Karna 26. Bowie 12 → 0 during an attack spell. Slade fell. Defeat, 5 → 2. |
+| 5 | Tried returning to Bedoe for the [Quick Ring](../content/campaign-items.md). From (26,54) Right, Down, Right boarded at (28,55). After several shore corrections the raft reached (41,44), then (41,16). Up at the fixed reverse [river warp](../application/south-parmecia-raft.md) admitted Battle26 before Polca. Enemy-12 31, Janet 30, Karna 27. Bowie 12 → 0. Kiwi fell. Defeat, 2 → 1. No Search or Equip claim. |
+
+All five failures left F526 clear. No automatic victory was enabled in those
+encounters. This is a constraint on the level-one leader and bypassed growth
+and rewards of this run. It does not establish a balance defect in ordinary play.
+
+The west scroll reached Map72 (1,47), where live pathfinding found no walk
+to (43,46) or (58,49). This is a local routing result only. Caravan Relief
+returned Sarah, Jaha and Rohde for Chester, Kazin and Slade. A single Battle24
+training repeat reached round 4. Four actual BOOST casts centered on Rohde,
+Janet, Luke and Rohde spent 8 MP and earned Karna 20, 10, 15 and 15 EXP.
+An out-of-range Bowie selection had no payment. A second preview step before
+movement settled was refused. Three paced Left steps moved Bowie to (1,18).
+After the leader moved, the first repeat check wrongly assumed the original
+tile. Rechecking the board allowed Rohde to open the menu before sequence
+119258. Off at (2,50), Karna had 60 EXP, 50 MP and base AGI 28 at level 24.
+Jaha fell. The next 150-step attempt found no encounter. The revised scope
+ended training there. PID 37548 quit normally at (6,50) with one gold, an
+empty Job and no stderr. Slots 1–4 retain their actual earlier states.

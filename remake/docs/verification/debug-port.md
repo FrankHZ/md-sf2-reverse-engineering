@@ -204,6 +204,8 @@ dispatched token-bound reading intent survive disconnect and physical focus loss
 
 ## Preparing a progression start
 
+See the [mid and late campaign showcase](../evidence/mid-late-showcase-e2e.md) for controlled short cases and the Save pilot.
+
 Use the [campaign flags and chapter tables](../content/campaign-flags.md) to choose a
 development predecessor. Declare the map, position, facing, text settings, relevant story flags,
 joined and active membership, loadouts, custody, gold, refuge and RNG as controlled inputs.
