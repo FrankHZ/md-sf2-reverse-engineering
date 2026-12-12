@@ -83,5 +83,80 @@ passed on rerun with isolated AppData, and the final native visit passed with an
 isolated profile and save root from launch. Default AppData is outside task cleanup.
 The task left the observed default files as written.
 
-The evidence stops at the first WitchEnd draw. Later WitchEnd music and original
-hardware acoustics or timing remain **Unknown** here.
+That visit stops at the first WitchEnd draw. Original hardware acoustics and timing
+remain **Unknown**.
+
+## Farewell to Battle00
+
+**Confirmed.** The [#2859](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2859)
+bedside visit on `d1a32b4d` (PID 9640, module `b57440fb-6de5-4210-bf86-c252e106d47f`)
+published completion and reached text 465. Delivery of the final black draw repeatedly
+threw `KeyNotFoundException` for `entity-0` at `BonusBattleEntry.Consume` →
+`ProgramRunner.Commit` → `ExplorationMusicRunner.InvalidateContext` →
+`ExplorationViewContext.Resolve`. The stopped instance left zero Job processes.
+That failure provides no evidence of board or title access.
+
+`RequestBonus` retires the actors while the logical view still identifies the castle.
+`Consume` then clears the view and selects the bonus route. Until initialization,
+`ActiveExploration` supplies the party and `BeforeBattleFinished` still selects field
+music. With bound field music on that map, area lookup fell back to the retired
+player. Direct `witchend:0` starts never requested Piano and skipped that lookup.
+The fade clears finite completion state but leaves the binding intact.
+
+Selection of the reset-after-bonus route ends the field context. The existing
+invalidation path releases the binding, and the board uses its own music area.
+The [caller contract](../application/battle00-terminal-design.md#caller-and-return-authority)
+keeps the same party and session across this transition.
+
+### Controlled reproduction
+
+Load the registered environment and select all four roles in
+[`selection.json`](../content/metadata/selection.json) in place with
+`sf2tool.remake_media_selection.debug_environment(read_selection(), shared_root())`.
+Use the [locked SDK](../development-and-verification.md#locked-net-workflow).
+From `remake/`, with the restored Release test project, run
+
+```powershell
+& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-restore `
+    --filter 'FullyQualifiedName~CastleMusicRetiresWhenTheFarewellHandsControlToTheBoard'
+```
+
+**Confirmed.** This node on `1ca9fe6fe0fbfc34a77365b2cab8b7a6a82e297c`
+failed on the final draw with the same missing key and stack. The corrected run
+passed. The selected test also exercises the direct farewell and its party and
+resource checks. The held F88 branch keeps the actorless request, view and bound
+music. The admitted branch retires the binding, moves west and accepts Confirm.
+The authored `SceneMusicContextTests` check ordinary carry, both completion orders,
+and refusal of both service and completion on invalid or replaced wait contexts.
+
+For native observation use the [disposable profile and probe](../application/battle00-terminal-design.md#reproduce-the-connected-visit)
+with the current four roles, a 1600×900 window, Dummy audio, a fresh debug port and
+`SF2_DEBUG_BACKGROUND_CLOCK=1`. After `hello` and `opening skip`, wait for title
+before calling `Prepare`. The managed start at black Map20 (19,53) restores only
+the zone return address at the wrapper's Piano Sound wait. The castle script loads
+the new area, returns to the zone and jumps to WitchEnd. The probe advances the
+farewell, publishes completion through the real isolated store and mounts the
+session **before** the final draw delivery. Read the field's `ReadCaptureState`,
+`SessionResultObserved`, `observe state` and `observe audio`. At Movement use
+`battle left`, wait for movement to settle, then `battle confirm`. Compare
+`CheckProfile()` at mount and ActionChoice and quit the SceneTree.
+
+**Confirmed.** Debug code `e733f3c6cb078423ffd4d993b72a2bd8535f775d`, Godot
+4.7.2, PID 12888, adapter MVID `fae89abe-20cc-4593-a3de-efbe8576aa16`,
+Application MVID `b59033e8-d3d9-452a-91be-ea28484e7d64`. Both PE CodeView records
+matched their portable PDBs and all 179 adapter and 134 Application source checksums
+matched. Session `cf39410f-78d1-4c9e-a966-a6f300d0ae29` crossed these boundaries.
+
+| Revision | Observation |
+| --- | --- |
+| 28182 | BlackDraw, completion Confirmed. Piano generation 2 was bound to Map20 area 1 with Castle as its previous cue, Battle false and no finite end. The newly mounted Dummy player selected Castle. This short setup omits the earlier bedside stack and makes no claim of uninterrupted playback. |
+| 28184–28188 | The adapter delivered removal and published the request, selection of battle-0 and initialization. The mounted Map63 board had the reset-after-bonus caller and played Shrine. |
+| 28201–28204 | Ally 0 moved from (15,27) to (14,27) and reached ActionChoice with 61 gold. Shrine continued. Session and audio errors were absent. |
+
+The version-1 completion marker remained true. Numbered save, backup, settings
+and completion files retained their bytes and modification times. The 4 GiB Job
+peaked at 3,252,436,992 bytes and exited 0 with zero active processes. Godot
+reported six ObjectDB instances at exit. Their identities are **Unknown**.
+The initial 1280×720 startup timed out before the probe (exit 4, empty Job).
+The one-time import exited 0 with safe-save and dialog diagnostics while the five
+tracked import descriptors were guarded. Their bytes remained unchanged.

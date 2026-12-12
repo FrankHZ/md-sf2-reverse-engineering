@@ -6,6 +6,14 @@ High rigor applies to the handoff between three owners with different lifetimes 
 
 ## Caller and return authority
 
+The [castle music handoff](../evidence/ending-castle-music.md#farewell-to-battle00)
+uses Standard rigor for a bounded Application lifecycle correction. At selection the
+retired exploration still supplies the party, but it no longer owns a field music
+context. Invalidate the outgoing history before the board loads. A pending music
+wait must still reject a replacement. Keep the ordinary field and scene rules, party
+refresh, completion store, board input and presentation unchanged. Acceptance covers
+both direct farewell and carried music, through ordinary Battle00 control.
+
 **Confirmed:** In pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`, `EndGame` clears entities, sets 400, calls `CheckBattle` for Map63, passes D7 to `BattleLoop`, then always executes its white fade and start-vector reset on return. Victory returns D4=1, defeat −1, and escape 0. EGRESS and Angel Wing discard the individual-turn return address before returning to EndGame. The post-battle map parameters are computed by the callee and ignored by this caller. The modern terminal choice is a remake decision. [Ending admission](../../../docs/research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#battle0-admission-and-normal-return-reset) · [Outcome and stack contract](../../../docs/research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md#outcomes-escape-and-the-actual-reset-return)
 
 | Passage | Authority after the transition | Input and publication boundary |
@@ -129,6 +137,10 @@ Return to title removed the battle, field and slot views. The session and its au
 A separate short check of the corrected window-close route used the same module in PID 38108. Existing debug auto-victory drove the after00 presenter. The Chinese 466 stayed on screen at revision 25649 through the music receipt and fresh Confirm. The close returned Victory at revision 25688. The window close request at the occupied terminal exited with code 0. Ordinary kills and defeat are covered by the managed visits above. Both native logs were free of engine errors. The connected visit peaked at 3,628,576,768 bytes of Job memory, the window-close check at 3,651,493,888, each under the 4 GiB limit. The observed Debug DLL SHA-256 is `cf66c460167bd3ee3efc754bfc852123cd3d711c06ba1284c1fd3f8c1ba97d9d`. [Probe and storage checks](../../game/probes/BonusBattleTerminalControl.cs) · [Terminal host](../../game/src/Entry/BonusBattleTerminalHost.cs)
 
 ### Reproduce the connected visit
+
+For the current four-role selection and Debug probe, use the
+[controlled castle start](../evidence/ending-castle-music.md#controlled-reproduction).
+The following candidate-specific commands describe the earlier #2760 visit.
 
 Use the retained ending candidate as `$ending` and the retained standalone Battle00 as `$bonus`. Bind the registered canonical import, pinned SF2DISASM, retail-v1 at `bae351a75fe36d1675877ef6af36e4b0ba6cc317`, and registered full-text source and names. Set the task-local environment and caches before invoking the locked tools.
 

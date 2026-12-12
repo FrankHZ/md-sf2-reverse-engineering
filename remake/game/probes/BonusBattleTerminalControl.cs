@@ -72,25 +72,29 @@ public partial class BonusBattleTerminalControl : Node
         var live = new BattleStartInput(party.Encounter, actors, 0x12345678, 0x9abcdef0, 61, party.NewBattle,
             party.ActiveAllies, party.ItemCustody);
         var start = new ExplorationStartInput(map.Map, new("entity-0"), new(19, 53), 1, 32, [0, 32, 80, 543], live,
-            entryProgram: new("witchend", 0), display: new(3, map.BasePalette!, new(0, 0), FullFadeVisibility.Black),
+            entryProgram: new("playintroorendcutscene-end", 0), display: new(3, map.BasePalette!, new(0, 0), FullFadeVisibility.Black),
             textSettings: new(2, 0, 0), egressMap: new("map-56")) { Names = new Dictionary<string, string> { ["ally-0"] = "Nova" } };
         if (GameSession.Start(world.Definition, start, rules) is not SessionStarted started)
             throw new InvalidOperationException("farewell start");
-        var session = started.Session;
+        var session = ResumeCastle(started.Session);
+        var piano = session.Current.Story.Music!;
         var result = started.Result;
-        for (int count = 0; count < 500 && session.Current.Story.Ending is not { Phase: EndingPhase.BlackDraw }; count++)
+        for (int count = 0; count < 10000 && session.Current.Story.Ending is not { Phase: EndingPhase.BlackDraw }; count++)
         {
             var state = session.Current;
             var token = state.Story.Wait!.Token;
-            SessionCommand command = state.Story.Wait switch
+            var sprite = state.Exploration!.AllEntities.FirstOrDefault(e => e.WaitingForSprite && e.SpriteReady != e.SpriteRequest);
+            SessionCommand command = sprite is not null ? new EntitySpriteReady(sprite.Slot, sprite.SpriteRequest) : state.Story.Wait switch
             {
+                NodWait { ActualDone: false } => new CompletePresentation(token, PresentationCueKind.Gesture),
+                FullFadeWait { ActualDone: false } fade => new CompletePresentation(token, fade.Kind),
                 EndingServiceWait when state.Story.Ending!.AwaitDraw => new SubmitEndingDraw(token, state.Story.Ending.Phase),
                 EndingServiceWait when state.Story.Ending!.Phase == EndingPhase.Completion =>
                     new DeliverEndingCompletion(token, GameRoot.ResolveCompletionRecord(null, null, selection, inspect: false)),
                 FieldTextWait { Revealed: false } => new CompleteTextReveal(token),
                 FieldTextWait when state.CanWaitForText => new Acknowledge(token),
                 PresentationWait cue => new CompletePresentation(token, cue.Cue.Kind),
-                _ => new AdvanceSimulation(token, 600),
+                _ => new AdvanceSimulation(token, state.Story.Ending is null ? 1 : 600),
             };
             result = session.Submit(new(state.SessionId, state.Revision, null, command));
             if (result.Failure is { } error) throw new InvalidOperationException(error.Code);
@@ -98,9 +102,35 @@ public partial class BonusBattleTerminalControl : Node
         }
         if (session.Current.Story.Ending?.Phase != EndingPhase.BlackDraw || _white is null)
             throw new InvalidOperationException("final black draw unavailable");
+        if (session.Current.Story.Music != (piano with { Area = 1 }))
+            throw new InvalidOperationException("castle music did not reach the final black draw");
         var mount = (Task)typeof(GameRoot).GetMethod("MountSession", Private)!.Invoke(host,
             [new SessionStarted(session, result), null, false, false, null, null])!;
         mount.GetAwaiter().GetResult();
+    }
+
+    // Start at the wrapper's real Sound wait with its post-credits return address.
+    // Construct the initial snapshot before mounting. No active host state is patched.
+    private static GameSession ResumeCastle(GameSession wrapper)
+    {
+        var pending = wrapper.Current;
+        var story = pending.Story;
+        var zone = wrapper.Definition.Exploration!.Programs["map20-21f-zoneevent0"];
+        if (story.Music is not { Cue: "MUSIC_PIANO_THEME", Area: 2, HistoryBound: true, Previous.Count: > 0 } ||
+            zone.Instructions[^2] is not CallProgram { Target.Program: "playintroorendcutscene-end" } ||
+            zone.Instructions[^1] is not JumpProgram { Target.Program: "witchend" })
+            throw new InvalidOperationException("post-credits castle caller");
+        var copy = typeof(StoryState).GetMethod("Copy", Private)!;
+        object?[] args = copy.GetParameters().Select(parameter => parameter.Name switch
+        {
+            "cursor" => (object?)story.Cursor,
+            "wait" => story.Wait,
+            "callers" => new ProgramLocation[] { new(zone.Id, zone.Instructions.Count - 1) },
+            _ => parameter.DefaultValue,
+        }).ToArray();
+        var initial = typeof(SessionSnapshot).GetMethod("WithStory", Private)!.Invoke(pending, [copy.Invoke(story, args)]);
+        return (GameSession)Activator.CreateInstance(typeof(GameSession), Private, null,
+            [wrapper.Definition, initial, wrapper.Rules], null)!;
     }
 
     private Dictionary<string, (long, byte[])> Files() => Directory.GetFiles(_profile, "*", SearchOption.AllDirectories)

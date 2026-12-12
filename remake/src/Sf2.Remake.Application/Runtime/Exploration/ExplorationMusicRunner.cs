@@ -131,7 +131,10 @@ internal static class ExplorationMusicRunner
         if (BoardContext(active, story) is { } board && music.Battle && music.Map == board.Map && music.Area == board.Area)
             return story;
         bool carry = story.MapMusicPending && story.Wait is not MusicWait;
-        if (active is ActiveExploration exploration && music.Battle == story.SelectsBattleMusic &&
+        // Bonus selection keeps the party in ActiveExploration until board initialization,
+        // but the farewell has already retired the field view and its entities.
+        if (active is ActiveExploration exploration && story.EnteringBattle?.ResetAfterBonus is null &&
+            music.Battle == story.SelectsBattleMusic &&
             (music.Map == exploration.World.Map || carry))
         {
             int area = ExplorationViewContext.Require(exploration.World, story.LogicalView).Area;

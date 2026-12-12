@@ -119,8 +119,10 @@ public sealed class SceneMusicContextTests
         Assert.Equal(entry.Revision, result.Snapshot.Revision);
     }
 
-    [Fact]
-    public void InvalidatedViewCannotPublishFiniteServiceOrRevivePlayerContext()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MusicWaitRejectsBothInvalidAndReplacedViews(bool replaced)
     {
         var session = Scene(false, 0);
         Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
@@ -129,13 +131,19 @@ public sealed class SceneMusicContextTests
         Accept(session, new CompletePresentation(sound.Token, sound.Cue.Kind));
         var current = session.Current;
         var view = current.Story.LogicalView!;
+        var area = replaced ? current.Exploration!.Definition.ViewAreas[0] : view.Area with { ForegroundY = 33 };
         var entry = current.WithStory(current.Story.Copy(current.Story.Cursor, current.Story.Wait,
-            logicalView: view with { Area = view.Area with { ForegroundY = 33 } }));
-        var result = ExplorationDispatcher.Submit(session.Definition, entry, new AdvanceSimulation(entry.Story.Wait!.Token));
-        Assert.Equal("map-music-area-unavailable", result.Failure!.Code);
-        Assert.Empty(result.Observations);
-        Assert.Same(entry.Story.Music, result.Snapshot.Story.Music);
-        Assert.Equal(entry.Story.SimulationTick, result.Snapshot.Story.SimulationTick);
+            logicalView: view with { Area = area }));
+        var wait = Assert.IsType<MusicWait>(entry.Story.Wait);
+        foreach (var command in new SessionCommand[] { new AdvanceSimulation(wait.Token),
+            new CompleteMusic(wait.Generation, entry.Story.Music!.Cue) })
+        {
+            var result = ExplorationDispatcher.Submit(session.Definition, entry, command);
+            Assert.Equal(replaced ? "music-context-replaced" : "map-music-area-unavailable", result.Failure!.Code);
+            Assert.Empty(result.Observations);
+            Assert.Same(entry.Story.Music, result.Snapshot.Story.Music);
+            Assert.Equal(entry.Story.SimulationTick, result.Snapshot.Story.SimulationTick);
+        }
     }
 
     [Fact]

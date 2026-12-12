@@ -1,7 +1,9 @@
+using System.Reflection;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.TestSupport;
 using Xunit;
 using static Sf2.Remake.Engine.Tests.EngineTestContent;
@@ -12,10 +14,86 @@ public sealed class BonusBattleJourneyTests
 {
     internal const string Bundle = "SF2_PRIVATE_BONUS_TERMINAL_WORLD";
 
-    [PrivateInputFact(Bundle)]
-    public void FarewellEntersTheBoardWithTheLiveParty()
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_STATIC_DATA", "SF2_PRIVATE_ENEMY_DATA",
+        "SF2_PRIVATE_ENEMY_GOLD", "SF2_PRIVATE_BATTLE01_DATA", "SF2_PRIVATE_BATTLE01_SCENE",
+        "SF2_PRIVATE_BATTLE01_TERRAIN", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void CastleMusicRetiresWhenTheFarewellHandsControlToTheBoard()
     {
-        var (world, _) = Battle42OutcomeTests.ReadWorld(Bundle);
+        var world = MitulaReturnTests.ReadSelected();
+        ExerciseDirectFarewell(world);
+        var map = world.Definition.Exploration!.Maps[new("map-20")];
+        var party = world.Start.Party.WithResources(world.Start.Party.Actors.Select(a => a.Actor.Value == "ally-0"
+            ? a with { Hp = 70, Progress = a.Progress! with { MaxHp = 100, Agility = 100 } } : a).ToArray(), 61);
+        var start = new ExplorationStartInput(map.Map, new("entity-0"), new(19, 53), 1, 32,
+            [0, 32, 80, 543], party, entryProgram: new("playintroorendcutscene-end", 0),
+            display: new(3, map.BasePalette!, new(0, 0), FullFadeVisibility.Black),
+            textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-56"));
+        var wrapper = Assert.IsType<SessionStarted>(GameSession.Start(world.Definition, start)).Session;
+        var pending = wrapper.Current;
+        var piano = pending.Story.Music!;
+        Assert.Equal(("MUSIC_PIANO_THEME", 2), (piano.Cue, piano.Area));
+        Assert.NotEmpty(piano.Previous);
+
+        // Restore the post-credits return address at the wrapper's Sound wait. The real
+        // scene load, return, farewell and final draw all run on this one controlled session.
+        var zone = world.Definition.Programs["map20-21f-zoneevent0"];
+        var initial = pending.WithStory(pending.Story.Copy(pending.Story.Cursor, pending.Story.Wait,
+            callers: [new(zone.Id, zone.Instructions.Count - 1)]));
+        var session = (GameSession)Activator.CreateInstance(typeof(GameSession), BindingFlags.Instance | BindingFlags.NonPublic,
+            null, [world.Definition, initial, wrapper.Rules], null)!;
+        MitulaReturnTests.Complete(session, until: state => state.Story.Ending is not null);
+        Assert.Equal(piano with { Area = 1 }, session.Current.Story.Music);
+        var black = ReachBlackDraw(session);
+        Assert.Equal(CompletionResult.Confirmed, black.Story.Ending!.Completion);
+        Assert.Equal(piano with { Area = 1 }, black.Story.Music);
+        var draw = new SubmitEndingDraw(black.Story.Wait!.Token, EndingPhase.BlackDraw);
+        var suspend = black.WithStory(black.Story.Copy(black.Story.Cursor, black.Story.Wait, flags: black.Story.Flags.Append(88)));
+        var held = ExplorationDispatcher.Submit(world.Definition, suspend, draw, session.Rules);
+        Assert.Equal("suspended-battle-entry", held.Failure!.Code);
+        Assert.Empty(held.Snapshot.Exploration!.Entities);
+        Assert.Same(black.Story.Music, held.Snapshot.Story.Music);
+
+        var result = Accept(session, draw);
+        Assert.Contains(result.Observations, o => o.Kind == "bonus-battle-requested");
+        Assert.Equal("battle-0", result.Snapshot.Battle.Definition.Encounter);
+        Assert.Null(result.Snapshot.Story.LogicalView);
+        Assert.False(result.Snapshot.Story.Music!.HistoryBound);
+        Assert.Equal(black.Exploration!.Party.Gold, result.Snapshot.Battle.Gold);
+        Assert.Equal(100, result.Snapshot.Battle.GetActor(new("ally-0")).Hp);
+        ReachMovement(session);
+        FinishMovement(session, Accept(session, new Move(ExplorationDirection.West)));
+        Accept(session, new Confirm());
+        Assert.Equal(BattleSelectionStage.ActionChoice, session.Current.Selection!.Stage);
+    }
+
+    private static SessionSnapshot ReachBlackDraw(GameSession session)
+    {
+        for (int i = 0; i < 500 && session.Current.Story.Ending is not { Phase: EndingPhase.BlackDraw }; i++)
+        {
+            var before = session.Current;
+            var wait = before.Story.Wait!;
+            var token = wait.Token;
+            SessionCommand step = wait switch
+            {
+                EndingServiceWait when before.Story.Ending!.AwaitDraw => new SubmitEndingDraw(token, before.Story.Ending.Phase),
+                EndingServiceWait when before.Story.Ending!.Phase == EndingPhase.Completion => new DeliverEndingCompletion(token, CompletionResult.Confirmed),
+                FieldTextWait { Revealed: false } => new CompleteTextReveal(token),
+                FieldTextWait when before.CanWaitForText => new Acknowledge(token),
+                PresentationWait cue => new CompletePresentation(token, cue.Cue.Kind),
+                _ => new AdvanceSimulation(token, 600),
+            };
+            Accept(session, step);
+        }
+        Assert.Equal(EndingPhase.BlackDraw, session.Current.Story.Ending!.Phase);
+        return session.Current;
+    }
+
+    [PrivateInputFact(Bundle)]
+    public void FarewellEntersTheBoardWithTheLiveParty() =>
+        ExerciseDirectFarewell(Battle42OutcomeTests.ReadWorld(Bundle).World);
+
+    private static void ExerciseDirectFarewell(ExplorationReadAccepted world)
+    {
         var def = world.Definition;
         var map = def.Exploration!.Maps[new("map-20")];
         var carried = world.Start.Party;
@@ -37,24 +115,8 @@ public sealed class BonusBattleJourneyTests
             textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-56"))
             { Names = new Dictionary<string, string> { ["ally-0"] = "Nova" } };
         var session = Assert.IsType<SessionStarted>(GameSession.Start(def, start)).Session;
-        for (int i = 0; i < 500 && session.Current.Story.Ending is not { Phase: EndingPhase.BlackDraw }; i++)
-        {
-            var before = session.Current;
-            var wait = before.Story.Wait!;
-            var token = wait.Token;
-            SessionCommand step = wait switch
-            {
-                EndingServiceWait when before.Story.Ending!.AwaitDraw => new SubmitEndingDraw(token, before.Story.Ending.Phase),
-                EndingServiceWait when before.Story.Ending!.Phase == EndingPhase.Completion => new DeliverEndingCompletion(token, CompletionResult.Confirmed),
-                FieldTextWait { Revealed: false } => new CompleteTextReveal(token),
-                FieldTextWait when before.CanWaitForText => new Acknowledge(token),
-                PresentationWait cue => new CompletePresentation(token, cue.Cue.Kind),
-                _ => new AdvanceSimulation(token, 600),
-            };
-            Accept(session, step);
-        }
-        var black = session.Current;
-        Assert.Equal(EndingPhase.BlackDraw, black.Story.Ending!.Phase);
+        var black = ReachBlackDraw(session);
+        Assert.Null(black.Story.Music);
         var draw = new SubmitEndingDraw(black.Story.Wait!.Token, EndingPhase.BlackDraw);
         foreach (int flag in new[] { 450, 500, 88 })
         {
@@ -134,6 +196,14 @@ public sealed class BonusBattleJourneyTests
         Assert.DoesNotContain(105, loaded.Story.Flags);
         Assert.NotNull(Send(session, draw).Failure);
         Assert.Equal(loaded.Revision, session.Current.Revision);
+        ReachMovement(session);
+        Assert.Equal("bonus-battle-suspend", session.QueryBattleSave().Error);
+        Assert.Equal("bonus-battle-suspend", session.CaptureBattleSave(session.Current.SessionId, session.Current.Revision).Error);
+        BonusBattleOutcomeTests.Exercise(session);
+    }
+
+    private static void ReachMovement(GameSession session)
+    {
         while (session.Current.Story.Wait is PresentationWait cue)
             Accept(session, new CompletePresentation(cue.Token, cue.Cue.Kind));
         Assert.Contains(450, session.Current.Story.Flags);
@@ -144,8 +214,5 @@ public sealed class BonusBattleJourneyTests
             else FinishBattleScenes(session, Accept(session, new AdvanceSimulation()));
         }
         Assert.Equal(BattleSelectionStage.Movement, session.Current.Selection!.Stage);
-        Assert.Equal("bonus-battle-suspend", session.QueryBattleSave().Error);
-        Assert.Equal("bonus-battle-suspend", session.CaptureBattleSave(session.Current.SessionId, session.Current.Revision).Error);
-        BonusBattleOutcomeTests.Exercise(session);
     }
 }
