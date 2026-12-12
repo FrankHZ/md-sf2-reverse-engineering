@@ -1,6 +1,8 @@
 # Continuous world-map voyage
 
-The private replacement campaign takes the player from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The selected gameplay role is `media/gameplay/voyage-v2`; `voyage-v1` is retained for rollback and `media/gameplay/kiwi-v1` remains the producer input. Opening, Witch entry and display catalog roles are unchanged. Selection applies to consumers of the tracked four-role configuration; already exported installations and running sessions keep their own content. The arrival correction below was independently accepted in #2431. The uninterrupted presentation requirement applies to the middle sea passage. Player judgment of the composition remains **Unknown**. [Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) · [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
+The [selected gameplay role](../content/metadata/selection.json) still carries the continuous voyage from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The `voyage-v2` publication and its `kiwi-v1` producer input below describe that route's provenance. Already exported installations and running sessions keep their own content. The arrival correction was independently accepted in #2431. The uninterrupted presentation requirement applies to the middle sea passage. [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
+
+**Proposed:** The [Modding design](../content/modding-design.md) makes the original route the future default and this replacement an explicit Mod. No selection changes with this proposal. [Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) remains open for pacing and composition. The technical observations below do not establish player acceptance.
 
 ## Map and story
 
