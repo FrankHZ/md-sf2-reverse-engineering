@@ -112,8 +112,19 @@ internal static class ExplorationMusicRunner
             selectedMap, area, audio.ModernEndStep, Battle: battle);
     }
 
-    // SessionAudio selects map/area/battle music at these context changes. Its older stack
-    // is not admitted by Application; even a return to the same map cannot revive it.
+    internal static StoryState CarrySceneMusic(SessionSnapshot current, ExplorationState destination, StoryState bound)
+    {
+        if (bound.EnteringBattle is not null ||
+            bound.Music is not { HistoryBound: true, Battle: false } music ||
+            music.Map != current.Exploration!.Map || music.Area != Area(current))
+            return bound;
+
+        var context = ExplorationViewContext.Require(destination, bound.LogicalView);
+        return bound.Copy(bound.Cursor, bound.Wait, music: music with { Map = context.Map, Area = context.Area });
+    }
+
+    // Ordinary changes can replace music at the adapter. Only music explicitly rebound
+    // to the new context can carry its previous stack and completion state.
     internal static StoryState InvalidateContext(ActiveSessionState active, StoryState story)
     {
         if (story.Music is not { HistoryBound: true } music) return story;

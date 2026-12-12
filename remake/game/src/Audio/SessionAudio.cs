@@ -230,6 +230,14 @@ internal sealed partial class SessionAudio : IDisposable
                 int area = selected.Area;
                 var context = (selected.Map, area, current.Story.SelectsBattleMusic);
                 if (_context == context) return;
+                if (requestedDefault is null && !context.Item3 &&
+                    current.Story.Music is { HistoryBound: true, Battle: false } carried &&
+                    carried.Map == selected.Map && carried.Area == area && carried.Cue == MusicCue)
+                {
+                    // Adopt the new view without issuing a playback command, even after finishing.
+                    _context = context;
+                    return;
+                }
                 if (!_maps.TryGetValue(world.Map, out var visual) || area >= visual.Music.Count)
                     throw new InvalidOperationException("map-music-unavailable");
                 var selection = visual.Music[area];
