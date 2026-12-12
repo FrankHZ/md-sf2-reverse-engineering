@@ -20,6 +20,7 @@ public sealed class BonusBattleJourneyTests
     public void CastleMusicRetiresWhenTheFarewellHandsControlToTheBoard()
     {
         var world = MitulaReturnTests.ReadSelected();
+        ExerciseDirectFarewell(world);
         var map = world.Definition.Exploration!.Maps[new("map-20")];
         var party = world.Start.Party.WithResources(world.Start.Party.Actors.Select(a => a.Actor.Value == "ally-0"
             ? a with { Hp = 70, Progress = a.Progress! with { MaxHp = 100, Agility = 100 } } : a).ToArray(), 61);
@@ -88,9 +89,11 @@ public sealed class BonusBattleJourneyTests
     }
 
     [PrivateInputFact(Bundle)]
-    public void FarewellEntersTheBoardWithTheLiveParty()
+    public void FarewellEntersTheBoardWithTheLiveParty() =>
+        ExerciseDirectFarewell(Battle42OutcomeTests.ReadWorld(Bundle).World);
+
+    private static void ExerciseDirectFarewell(ExplorationReadAccepted world)
     {
-        var (world, _) = Battle42OutcomeTests.ReadWorld(Bundle);
         var def = world.Definition;
         var map = def.Exploration!.Maps[new("map-20")];
         var carried = world.Start.Party;
