@@ -5,7 +5,8 @@
 [Audit #2857](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2857) under
 [#1881](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1881) · accepted
 `d1a32b4daa3c4c6d2ca44c962cd87d59013a7da6`, tree `e286f753b15f4d073501e9763460dde20932537e`.
-Line references and measurements below belong to that tree. [The earlier audit](#scope-and-evidence)
+Line references and measurements below belong to that tree. The integration check at
+`7adf9560` covers the three changed design pages separately. [The earlier audit](#scope-and-evidence)
 retains its own baseline, anchors and findings.
 
 **Decision.** Keep scoped verification, independent review and immutable selection. They caught
@@ -300,6 +301,35 @@ verify that the coordinator can find the existing task and head without redispat
 the decision on the PR. Keep the [freeze checks](bounded-inspection-and-review.md#handoff-contract)
 and consolidate corrections. Do not copy the same gate transcript into Issue, chat and README.
 
+### W11 · P2 · Can the assigned chat finish a Git delivery?
+
+**Confirmed. New dispatch gap.** [Worker placement](github-project-governance.md#worker-chat-placement)
+lines 649–664 correctly requires explicit targeting. The receipt and read-only check at lines
+392–417 establish who started. In this assignment the initial directory was the integration
+checkout. The assigned linked checkout was outside the session's writable roots. Explicitly
+targeted reads worked. Creating the task directory failed with access denied. Twice,
+`git fetch origin main` failed opening the linked checkout's `FETCH_HEAD` for writing, including
+after a reported change to Full access. Scoped elevation succeeded. No automatic review denial
+was observed. These failures can interrupt an authorized handoff even with correct Git ownership.
+
+The exposed `create_thread` project-local target accepted a project and environment, with no
+per-chat sandbox, reviewer or existing checkout path field. The assignment text could identify
+the lane. It could not set those controls. The [protected-path rules](https://learn.chatgpt.com/docs/agent-approvals-security#protected-paths-in-writable-roots)
+also protect the Git directory resolved through a worktree's `.git` file under `workspace-write`.
+Here `git rev-parse --git-path FETCH_HEAD` resolved under the common repository's protected
+metadata. Merely adding the checkout to writable roots would leave that boundary in place.
+**Unknown** which chat received the reported setting change or how other sessions inherited it.
+
+**Owner and check.** At the next dispatch, extend the existing governance placement example.
+Target the assigned checkout where supported. Compare `git rev-parse --show-toplevel`,
+`--absolute-git-dir` and `--git-common-dir` with the effective roots locally. Keep paths private.
+If prompts recur, check the [mode in the execution chat](https://learn.chatgpt.com/docs/permission-modes).
+The Auto preset can still request approval. Approve for me routes eligible requests to automatic
+review within the same sandbox. Full access broadens filesystem and network access and remains
+the user's choice. Neither a global preference nor a dispatch instruction proves the active mode.
+Use the next required Git operation to distinguish a denial, review or successful completion.
+Keep the existing writer and report any remaining blocker. No probe write or extra approval gate.
+
 ### Reproducing the discriminating checks
 
 Use the audited Git tree, the checkout configuration and locked Python environment. The following
@@ -356,14 +386,16 @@ and the original configuration. Do not invoke init or change the machine configu
 
 ### Repair order and stopping boundary
 
-1. **Before native work**, close W1 and W2 at the launch and observation owners. Preserve
+1. **At dispatch**, apply W11 within the existing ownership check. **Before native work**,
+   close W1 and W2 at the launch and observation owners. Preserve
    applicable focused evidence. A normal exit cannot erase earlier failures. #2577 remains
    open and #1716 closed by choice. Neither proves the cause of the two-instance warning.
 2. **Before the next publication or retirement**, settle W3 and W4 with the custodian. Keep
-   preparation, selection, rollback and public distribution separate. Future script replacement
-   work (#2856) needs explicit base and effective content identities. The voyage recipe documents
-   a previously selected modernization and cannot decide a future default. Mechanism correctness
-   belongs to #2858.
+   preparation, selection, rollback and public distribution separate. On integration, #2860
+   linked the [Mod design](../../remake/docs/content/modding-design.md) from architecture and
+   the voyage recipe. It separates today's continuous route from the proposed original default
+   and explicit replacement. The W2 override example moved to lines 55–67. The launcher,
+   selection and W7 guides did not change. Mechanism correctness belongs to #2858.
 3. **Before relying on the affected gates**, address W5 and W9 at their existing owners and
    W6 before Wiki publication. Preserve historical skips and scope decisions. No restored legacy
    aggregate, daily native replay, new registry or verification-helper tests.
