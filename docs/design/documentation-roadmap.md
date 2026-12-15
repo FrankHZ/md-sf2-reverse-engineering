@@ -60,11 +60,11 @@ and readability across L0–L2 Chinese design prose:
 - See [`glossary.md#calibration-examples-l0l2-chinese-design-prose`](./glossary.md#calibration-examples-l0l2-chinese-design-prose)
   for the three short calibration examples (turn/action, proper nouns, evidence placement).
 
-The maintained translation inventory is L0–L2 only. Under `#2468`, the 105 legacy Chinese L3
-excerpts and detailed chapter files and their index records have been retired, leaving the 17
-bilingual L0–L2 pages linked directly to canonical English L3 owners (Git retains the historical
-content). Remaining glossary drift on unreviewed L0–L2 pages stays explicit until each page is
-reviewed in its own slice; do not re-anchor unreviewed mirrors. Update the live Wiki only through
+The [translation inventory](../../manifests/zh-translation-index.json) lists the maintained
+L0–L2 mirrors. Under `#2468`, the 105 legacy Chinese L3 excerpts and detailed chapter files and
+their index records were retired. Git retains the historical content. Bilingual L0–L2 pages link
+directly to canonical English L3 owners. Glossary drift stays explicit until each page is
+reviewed in its own slice. Do not re-anchor unreviewed mirrors. Update the live Wiki only through
 the accepted-source publication workflow after repository integration. Game localization remains
 independent under `#1468`.
 
@@ -80,7 +80,7 @@ role:
 - Root governance files (`documentation-roadmap.md`, `glossary.md`, `game-vision.md`,
   `design-map.md`) govern or route across categories.
 - `zh-CN/` — maintained L0–L2 Chinese counterparts preserving the canonical English relative
-  path (17 pages); L3 mechanism contracts and detailed chapter guides link directly to canonical
+  path. Links to L3 mechanism contracts and detailed chapter guides go directly to canonical
   English owners.
 
 Chapter folders follow the editorial sequence: `grans-opening`, `eastern-parmecia`,
@@ -128,7 +128,7 @@ documentation status:
 
 | Design surface | Current status | Active coordination |
 | --- | --- | --- |
-| Language scope and L3 navigation | Bilingual L0–L2 quality is maintained; Chinese L3 work is stopped. Repository link migration and retirement of the legacy Chinese L3 pages/index entries are complete. The 17 maintained L0–L2 mirrors link directly to English L3 owners; the accepted-source Wiki migration is published and independently read back. | `#2468` complete |
+| Language scope and L3 navigation | Bilingual L0–L2 quality is maintained; Chinese L3 work is stopped. Repository link migration and retirement of the legacy Chinese L3 pages/index entries are complete. The maintained L0–L2 mirrors link directly to English L3 owners; the accepted-source Wiki migration is published and independently read back. | `#2468` complete |
 | `game-vision.md`, `gameplay-overview.md`, `map-design-principles.md` (EN + `zh-CN`) | Reader-perspective rewrites are synchronized to the live Wiki. | `#2259` complete |
 | `design-map.md`, `tactical-battle-loop.md`, `progression-and-economy.md` (EN + `zh-CN`) | Accepted bilingual rewrites are synchronized to the live Wiki, including both core L2 themes. | `#2259` complete |
 | Wiki entry templates (`Home.md`, `_Sidebar.md`, `wiki-mirrors.tsv`) & live publication | The live Wiki publishes **9** L0–L2 Chinese design bodies plus **3** fixed entries (**12** managed pages) with direct English L3 links. The retired `Map-Exploration-Contract` page is removed; independent readback and repeat-publication no-op passed. Follow the [publication workflow](../operations/wiki-preview.md) for accepted-source updates; chapter overviews and English L3 rules stay linked to the main repository. | `#2259` and `#2468` complete |
@@ -209,8 +209,8 @@ normal/full verification solely for documentation changes.
 
 **Current scope agreement — Standard.** Maintain bilingual L0–L2 quality and direct English
 L3 references. Repository-side link/file/inventory retirement and accepted-source Wiki navigation
-publication are complete under `#2468`; 17 L0–L2 mirrors remain maintained.
-The inventory matches the maintained L0–L2 page set without hiding unreviewed glossary drift.
+publication are complete under `#2468`. Use the [inventory](../../manifests/zh-translation-index.json)
+for the maintained page set and `sf2 zh-meta list --json` for per-page drift.
 
 For each bounded update:
 
