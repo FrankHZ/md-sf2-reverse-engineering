@@ -1,16 +1,16 @@
 # Magic Tunnel native return
 
 **Confirmed in the unselected [pipe candidate](../application/magic-tunnel-access.md#pipe-scene-candidate).**
-Both crossings restored field control and kept shrine music playing. **Continuous
-rear-plane coverage failed** where Map64's vertical scroll wrapped. The field kept
-running without a presentation error. [#2932](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2932)
-tracks the missing background submissions in both directions.
+Both crossings restored field control and kept shrine music playing. The
+[original gap](#rear-plane-gap) affected both directions. The
+[corrected adapter](#wrapped-rear-submissions) submitted the missing rows at the
+same logical positions in [#2932](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2932).
 
 ## Reproduce
 
-Use clean `f48c106a404271ddc5cad62776182cb4febb502e` and the
+The baseline used clean `f48c106a404271ddc5cad62776182cb4febb502e` and the
 [controlled Debug build](../development-and-verification.md#locked-net-workflow).
-This run built and imported an isolated archive of the tracked project with
+Each run built and imported an isolated archive of the tracked project with
 SDK 10.0.405 and Godot 4.7.2 Mono. Use the registered [four roles](../content/metadata/selection.json)
 with [debug_dev.py](../../tools/debug_dev.py), an unused port, a fresh run directory,
 `--resolution 1920x1080` and `--campaign-field` with the
@@ -20,7 +20,7 @@ six gameplay opening inputs and matching display catalog. Keep opening and entry
 readers unchanged. Use the unshown desktop, Dummy driver and default flash settings.
 
 Check [v2 identity](../verification/debug-port.md#verify-the-operating-connection)
-on every connection. The launcher and hello agreed on PID 28308 and verified launch
+on every connection. On the baseline the launcher and hello agreed on PID 28308 and verified launch
 identity. The deployed Debug DLL and hello agreed on MVID
 `9704ab47-c47d-4b3a-9253-572921a2ad12`. The host reported a 1920×1080 window client.
 The mounted field viewport and sampled draws were also 1920×1080.
@@ -95,8 +95,63 @@ The renderer submitted no wrapped B rows below that strip.
 [Advance](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationViewRunner.cs)
 wraps the axis modulo 24576. [HasPackedVerticalRear](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldLayout.cs)
 requires horizontal parallax 16 and Y speed 1. Map64 has 256 and variable signed
-speed, so [SampleCell](../../game/src/Maps/WorldViewportLayout.cs) receives no
-vertical rear bounds. `LayerBlock` then rejects rows beyond 63. Check the
-[vertical sampling rule](../godot/display-composition-contract.md#field-world-priority-is-not-one-number)
-at this boundary before accepting continuous coverage. Final pixels, perceptibility
-and hardware fidelity remain unknown.
+speed, so on the baseline [SampleCell](../../game/src/Maps/WorldViewportLayout.cs)
+received no vertical rear bounds. `LayerBlock` rejected rows beyond 63.
+
+## Wrapped rear submissions
+
+**Confirmed on adapter `8afac47020be04ffda52d9adf6bc30529b7d3e29`.** The same
+start, twelve readers and moves ran in a fresh isolated build. Launcher and v2
+hello agreed on PID 35796 and launch ID. The deployed module and hello agreed on
+MVID `be89cb72-f813-4dc5-937c-a025d07d8a82`. The earlier redirected launch
+receipt was unavailable until exit. That instance was stopped after read-only observation, before
+input. Writing the receipt directly allowed independent verification on this run.
+
+Map64 stores two 11-column strips with 64 rows each. Every B cell in columns
+11–21 selects a nonzero block. Columns 22–63 are unused. Only Map64 in this
+candidate pairs a full-height area starting at (0,0) with B immediately to its
+right. The [sampling rule](../godot/display-composition-contract.md#field-world-priority-is-not-one-number)
+keeps B at X 144 source pixels. Its Y origin is `BY / 16 − 3` at this viewport.
+
+For per-tile evidence, use a temporary observer on the ordinary main scene like
+the [shrine observer](../../game/probes/engine_shrine_plane_observation.gd).
+Request `ObserveLayoutRegion(15,0,1,64)` before entering. Pair `ReadLayoutRegion`
+with the same frame's camera projection, checking request, map, revision and
+overflow. Retain background uses from passes 0 and 2. For each 8-pixel tile row
+intersecting the legal clip, derive the unwrapped row from the B origin, then
+look up its cell modulo 64, tile, block and priority bit in the candidate.
+Clip the destination before comparing height and texture offset. Count those
+intersections across columns 11–21 separately for each priority.
+
+| Direction and ticks | Draws | BY | B origin Y | Low + high per draw | Y of tile 0 at (15,1) |
+| --- | --- | --- | --- | --- | --- |
+| South 4220 → 4221 | 23338 → 23340 | 24558 → 109 | 1531.875 → 3.8125 | 81 + 1074 | 112.5 → 80.75 |
+| North 4781 → 4782 | 24659 → 24661 | 18 → 24467 | −1.875 → 1526.1875 | 81 + 1041 | 103.5 → 135.25 |
+
+Both pairs had zero white opacity, the same (480,12) 1056×1068 clip and 1089
+high A submissions. At draws 23338 and 24661 the last tile band of row 63 ended
+at Y 16.5 and 39.25. Row 0 began exactly there. The candidate atlas gives
+block 3 in (15,63) zero alpha and block 6 in (15,0) full alpha. Both were
+submitted. At draw 23338 row 11 began at Y 1072.5 and supplied the last 7.5
+pixels. Counting only whole viewport cells from the first cell would miss it.
+
+All 51,834 submitted tile regions in column 15 matched across 504 sampled
+Map64 draws, including 395 with clear overlay. Both priority totals matched
+the clip and source words independently. Two initial draws under opaque white
+had transient clips (1440 wide or empty). Both settled before white cleared.
+At entry BY and speed were zero. After the ±87 through ±127 steps the speed
+cleared under white while BY was still 7983 south and 16593 north. The sampler
+continued using those positions. A Right request during each scroll was refused.
+
+Both returns restored target 0 and PlayerInput with four followers at the
+landing. South reached (10,21), then (10,22). North reached (8,7), then (8,6).
+The audio sequence stayed at 7 with one shrine start. Sampled positions advanced
+33.63 → 43.66 and 44.86 → 54.80 seconds without pause, fade or regression.
+No session, presentation, audio or process error appeared. Confirmed menu Quit
+exited 0 with zero active Job processes before cleanup.
+
+**Static comparison.** [Map00](battle29-left-edge.md#draw-witnesses) retains
+its 16/256 horizontal fit and existing vertical sampler. [Map34](map34-upper-edge.md)
+has a fixed B origin at row 26 and retains the preceding-row exclusion. Neither
+qualifies for the new bounds or row limit. These maps were not replayed.
+Final pixels, audible continuity and hardware timing remain **Unknown**.

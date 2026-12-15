@@ -195,7 +195,7 @@ occlusion. The legal screen clip and both plane origins come from the existing
 camera projections. The [Map34 upper-edge observation](../evidence/map34-upper-edge.md)
 records the detached-camera case that exercises the top source boundary.
 
-For packed vertical rear planes, explicit field framing applies B's horizontal parallax
+For packed vertical rear planes like Map00, explicit field framing applies B's horizontal parallax
 ratio to the modern framing offset. The field and board keep their nominal rear
 projection while it covers the legal horizontal clip. If the clip fits within the
 available rear columns, constrain the origin to the nearest position that covers the
@@ -203,6 +203,15 @@ clip using those columns. The field uses its main-plane clip and the board uses 
 visible encounter bounds and submitted strip width. Keep horizontal source rejection
 and vertical wrapping in the sampler. This rule applies equally to terrain draws and
 field pickup occlusion.
+
+A detached [pipe scene](../evidence/magic-tunnel-scene-return.md#wrapped-rear-submissions)
+uses adjacent full-height strips at 1:1 parallax. A starts at (0,0) and B starts
+one strip width to the right. Keep the logical projection and reject columns
+outside B. Wrap only the sampled B row modulo the layout height, including at
+zero speed. Use the unwrapped destination through the last partial row of the
+legal clip. Preparation, both priorities, actor restoration and pickup occlusion
+share the same source bounds. Horizontal fitting remains specific to the
+packed parallax case above.
 
 ## Battle board and close-up composition
 
