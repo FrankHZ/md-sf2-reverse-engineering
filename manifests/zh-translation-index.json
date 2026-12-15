@@ -11,10 +11,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "3cb2ff3e4ed0770e67e3b7f1ae201be4610b5bb9c2b3a35ed728df597071b296",
-      "mirrorSha256": "c96b2509270f9f4564b15bd7b2268bdb9a803e2f7ebeb6eb09c4c322a88f82b9",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
+      "sourceSha256": "fdd7a7f02027f1b1f4df05ff6515ca3a5ce7b058739ee89730558d100ab1e641",
+      "mirrorSha256": "ea6f81d519b00e6f1f196644d550105f81ef2b1b9978eff0d4be76f7cf1707dc",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/game-vision.md",
@@ -40,10 +40,10 @@
       "source": "docs/design/synthesis/analyses/battle-design-index.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-index.md",
-      "sourceSha256": "b152a8e3fc6888d8329001d6ecfa6b702f35fb91f69e778b2fda5ce491cacaa5",
-      "mirrorSha256": "d40132227025831e55d7399a0fce47246dd1e5ee6e7c1e1af3f4dd747d1f0051",
+      "sourceSha256": "041a423e0674837206f651bddd83c5d42dbf5e85ad28006ebc1ccc66656fe8f6",
+      "mirrorSha256": "91d74fa88c85e9539ca1d02ac57f2f4bbd15ff87d32fb565bf59fe8cf44436e8",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-02"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle-growth-baseline.md",
