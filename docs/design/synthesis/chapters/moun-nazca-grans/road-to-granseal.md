@@ -164,7 +164,8 @@ Head toward the Ancient Shrine and cross the next marked stretch. **It’s the
 victory over Geshp that matters here.** The book is a clue. Neither reading it
 nor recruiting anyone in Yeel starts the fight. With Geshp beaten and the shrine
 battle still unfinished, that step can bring you into
-[Battle39](../../themes/story-progression.md#battle39s-result-and-the-shrine-approach).
+[Battle39](../final-confrontations-ending/chapter-overview.md#t1-where-did-the-victory-leave-you).
+After Hydra, [where do you look for the Force Sword?](../final-confrontations-ending/chapter-overview.md#t2-why-is-the-sword-still-in-the-rock)
 
 ## Look up an event
 
