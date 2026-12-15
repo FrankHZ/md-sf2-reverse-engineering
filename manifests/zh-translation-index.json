@@ -272,10 +272,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/battle-numbers.md",
-      "sourceSha256": "1b32811ddf023e512b457e4dd214fb56858e6714029daa230f7f4f38a0bcb2e1",
-      "mirrorSha256": "4cf9fe6040c9d2daaf10cb139a494e44e8dbabf4a76907688a193316b78c7591",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
+      "sourceSha256": "a8d5060b07a1b829f0909ba9d1173050b76ce3e002f01fad8ecec91f74d586da",
+      "mirrorSha256": "2bddb5917069eca90d4cb92a86503d40c7236c23eb9a3e56c59acf96dc83db56",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/engine-content-and-debug.md",
@@ -292,20 +292,20 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/map-design-principles.md",
-      "sourceSha256": "6800c2404f53543deaf110b1754c24fd3a0f34b38a83a2c5e8b630863cc26a16",
-      "mirrorSha256": "5733a0926353a40c9ff34f53e5b9a00202bef558b1119a439f2325339eeb1f0f",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-24"
+      "sourceSha256": "5703ce87fd75400dc267861a46a26034cd57134b7a8047acaba4242182565930",
+      "mirrorSha256": "80d2bffdb85d442aa1e2c97834e5a90ec4c99e56deffeda3bf78e66efef24f2a",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/progression-and-economy.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/progression-and-economy.md",
-      "sourceSha256": "39a3c32d4596a4d46186de0042f071c38a2b2158ba7501d7bd7ee24651c42b7c",
-      "mirrorSha256": "c766a38686d08d3efe427f1aa8330779aef55ff30467d7eedb1041c573d3d4d1",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "sourceSha256": "d66d6938f4367e5e00d3c96eb0b4616b049b610e24acc1f6ecbea17c0619d881",
+      "mirrorSha256": "a0a85cf2d95da7b4324be4a1c760e297503ac4242fa441a9fac417b0aa818777",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/story-progression.md",
