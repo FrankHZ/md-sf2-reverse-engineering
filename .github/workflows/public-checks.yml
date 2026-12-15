@@ -68,7 +68,7 @@ jobs:
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: |
-            10.0.204
+            10.0.405
             8.0.424
       - name: Compile inspection entry without attaching to any process
         run: |
@@ -105,7 +105,7 @@ jobs:
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: |
-            10.0.204
+            10.0.405
             8.0.424
       - name: Compile maintained admission entry without private inputs
         run: |
@@ -142,7 +142,7 @@ jobs:
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: |
-            10.0.204
+            10.0.405
             8.0.424
           cache: true
           cache-dependency-path: remake/**/packages.lock.json
@@ -180,7 +180,7 @@ jobs:
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: |
-            10.0.204
+            10.0.405
             8.0.424
           cache: true
           cache-dependency-path: remake/**/packages.lock.json
@@ -242,7 +242,7 @@ jobs:
       - name: Set up pinned SDK and runtime
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: 10.0.204
+          dotnet-version: 10.0.405
       - name: Build standalone comparison tool through controlled launcher
         shell: pwsh
         run: |

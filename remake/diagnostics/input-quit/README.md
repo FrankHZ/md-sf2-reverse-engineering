@@ -22,7 +22,7 @@ OS physical key values may differ from synthetic values; compare logical edges a
 
 ## Prepare outside the checkout
 
-Use the registered Godot 4.7.2 .NET installation and SDK 10.0.204 selected by the checkout's
+Use the registered Godot 4.7.2 .NET installation and SDK 10.0.405 selected by the checkout's
 [`local/private-inputs.ps1`](../../../docs/operations/local-private-inputs.md).
 No ROM or extracted assets are needed. Godot is MIT licensed; restore the pinned packages using
 the installed distribution's `GodotSharp/Tools/nupkgs` and NuGet.org. Do not upgrade the shared tools.

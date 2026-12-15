@@ -9,7 +9,7 @@
 | 你想做什么 | 需要准备什么 | 直接跳转 |
 | --- | --- | --- |
 | **直接试玩已打包的本地 Windows 版** | 解压好的本地候选包目录（含 `Sf2Remake.exe` 及相邻资源） | [路线 A · 已打包玩家](#路线-a--试玩已打包的本地-windows-版) |
-| **开发或测试公开自制场景** | Git 仓库 + `uv` + .NET SDK `10.0.204` + Godot `4.7.2` Mono（无需私密输入） | [路线 B · 公共样例开发者](#路线-b--开发或运行公开自制场景) |
+| **开发或测试公开自制场景** | Git 仓库 + `uv` + .NET SDK `10.0.405` + .NET 8 运行时 + Godot `4.7.2` Mono（无需私密输入） | [路线 B · 公共样例开发者](#路线-b--开发或运行公开自制场景) |
 | **运行完整私密战役或打包 Windows 候选版** | 路线 B 工具 + 本机忽略配置 `local/private-inputs.ps1` + 已配置的共享素材根目录 | [路线 C · 完整私密内容协作者](#路线-c--使用完整私密战役与本地打包) |
 
 ---
@@ -39,7 +39,8 @@
 ### 1. 所需固定工具版本
 
 - **Python 环境：** `uv`（管理锁定依赖环境，请勿把依赖安装到系统 Python）。
-- **.NET SDK：** `10.0.204`（由 [`remake/global.json`](../global.json) 锁定）。
+- **.NET SDK：** `10.0.405`（由 [`remake/global.json`](../global.json) 锁定）。
+- **.NET 运行时：** .NET 10 SDK 不包含运行 `net8.0` 测试和工具所需的 .NET 8 运行时。请确认所选宿主能找到 `Microsoft.NETCore.App` 8.0.x。
 - **Godot 编辑器：** `4.7.2-stable` Mono（`4.7.2.stable.mono.official.ed1daf0bf`，由 [`remake/toolchain.json`](../toolchain.json) 锁定）。
 
 ### 2. 配置当前命令行并同步依赖
@@ -149,7 +150,7 @@ uv run python -m sf2tool.remake_windows_package `
 
 | 现象 | 常见原因 | 处理方式 |
 | --- | --- | --- |
-| 找不到 `DOTNET_BIN` / `GODOT_BIN` 或版本不匹配 | 当前命令行未加载本机忽略配置 | 运行 `. ./local/private-inputs.ps1`（或手动指向 `10.0.204` 与 `4.7.2` Mono 绝对路径），并设置 `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`。 |
+| 找不到 `DOTNET_BIN` / `GODOT_BIN` 或版本不匹配 | 当前命令行选错了安装目录 | 按[受控构建步骤](development-and-verification.md#locked-net-workflow)核对绝对路径是否匹配 `remake/global.json` 和 `remake/toolchain.json`。 |
 | 点击 New Game 提示 `new-game-content-required` | 当前窗口未加载私密四角色环境变量 | 按路线 C 解析 `sf2tool.remake_media_selection`（需已设 `SF2_SHARED_INPUT_ROOT`），或改走路线 B 启动公开样例包。 |
 | 存档或 New Game 拒绝目标路径 | 缺少存档目录、目录位于 Git 仓库或安装目录内，或经过符号链接/目录联接 | 将 `SF2_SAVE_ROOT` 与 `SF2_SAVE_NAMESPACE` 指向 Git 仓库及安装目录之外的真实文件夹（人工游玩可用 `select_save_profile.ps1`）。 |
 | `debug_dev.py` 启动后看不到窗口也没声音 | Windows 默认策略（独立隐藏桌面 + 静音 `Dummy` 音频驱动） | 加上 `--foreground` 显示窗口，需要听声音再加 `--audio`。非 Windows 平台必须加 `--foreground`。 |

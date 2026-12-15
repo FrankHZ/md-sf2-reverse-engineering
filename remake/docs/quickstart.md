@@ -10,7 +10,7 @@ campaign assets to build the engine or play the public authored scenarios.
 | Your goal | What you need | Jump to |
 | --- | --- | --- |
 | **Play an exported local Windows build** | An unpacked local candidate folder (`Sf2Remake.exe` + adjacent files) | [Path A · Packaged Player](#path-a--play-an-exported-windows-build) |
-| **Develop or test public authored scenarios** | Git checkout + `uv` + .NET SDK `10.0.204` + Godot `4.7.2` Mono (no private inputs) | [Path B · Public Authored Developer](#path-b--develop-or-run-public-authored-scenarios) |
+| **Develop or test public authored scenarios** | Git checkout + `uv` + .NET SDK `10.0.405` + .NET 8 runtime + Godot `4.7.2` Mono (no private inputs) | [Path B · Public Authored Developer](#path-b--develop-or-run-public-authored-scenarios) |
 | **Play/develop the full private campaign or build a Windows candidate** | Track B tools + local ignored `local/private-inputs.ps1` + configured shared media root | [Path C · Private Campaign Collaborator](#path-c--work-with-the-full-private-campaign) |
 
 ---
@@ -53,7 +53,8 @@ Missing private inputs will **not** block this path.
 
 - **Python environment:** `uv` (manages the locked project environment; do not install packages
   into system Python).
-- **.NET SDK:** `10.0.204` (pinned in [`remake/global.json`](../global.json)).
+- **.NET SDK:** `10.0.405` (pinned in [`remake/global.json`](../global.json)).
+- **.NET runtime:** Keep `Microsoft.NETCore.App` 8.0.x available to the selected host for `net8.0` tests and tools. The .NET 10 SDK alone does not include it.
 - **Godot Editor:** `4.7.2-stable` Mono (`4.7.2.stable.mono.official.ed1daf0bf`, pinned in
   [`remake/toolchain.json`](../toolchain.json)).
 
@@ -180,7 +181,7 @@ and ensure ~4.74 GB+ free disk space for staging, ZIP, and validation headroom.
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `DOTNET_BIN` / `GODOT_BIN` missing or wrong version | Ignored host config not loaded in the current shell | Run `. ./local/private-inputs.ps1` (or set absolute paths matching `remake/global.json` `10.0.204` and `remake/toolchain.json` `4.7.2`) and set `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`. |
+| `DOTNET_BIN` / `GODOT_BIN` missing or wrong version | Shell selected the wrong installation | Check the absolute paths against `remake/global.json` and `remake/toolchain.json` using the [controlled build steps](development-and-verification.md#locked-net-workflow). |
 | New Game shows `new-game-content-required` | Private media variables not set in this shell | Resolve `sf2tool.remake_media_selection` with `SF2_SHARED_INPUT_ROOT` set (Path C), or run a public authored package with `--authored-package` (Path B). |
 | Save/New Game refuses save location | Save root missing, inside a Git checkout, inside the install folder, or crossing a symlink/junction | Set `SF2_SAVE_ROOT` and `SF2_SAVE_NAMESPACE` to a real directory outside Git and outside the install folder (use `select_save_profile.ps1` for manual play). |
 | `debug_dev.py` launches with no visible window or no sound | Intended default on Windows (hidden desktop + silent `Dummy` audio driver) | Add `--foreground` to view/control the window and `--audio` for audible sound. On non-Windows OS, `--foreground` is mandatory. |
