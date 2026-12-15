@@ -8,7 +8,9 @@ because the selected Map63 serves only Battle00.
 and design under the [campaign agreement](remaining-campaign-risk-baseline.md). High rigor applies
 because field visits, saves and the ending share a map. [#2923](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2923)
 connects the two entrance loops. [#2925](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2925)
-enables both bridge switches in a separate unselected candidate. Publication remains separate
+enables both bridge switches. [#2929](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2929)
+adds the two pipe journeys to the [audio-bound bridge](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2928)
+in an unselected managed candidate. Publication remains separate
 under [#2435](campaign-optional-area-coverage.md#transition-inventory).
 
 ## Reproduce the interruption
@@ -86,8 +88,8 @@ It uses [compile_maps](../../../src/sf2tool/remake_exploration_maps.py) for both
 By default all four specific 0x1400 markers retain their callback and stop before movement.
 `--bridge` admits the two rows sharing Map63_ZoneEvent0 as source zones in both setups.
 The reader matches both switch rows to the callback's F256 branch or both stops to the
-unavailable stub. Both pipe rows and Claude's Talk still require unavailable feedback.
-Pipe travel, Arm use and recruitment remain separate.
+unavailable stub. Only `--scene` enables both pipe rows alongside the bridge. Claude's Talk
+still gives unavailable feedback. Arm use and recruitment remain separate.
 
 [ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
 retains the single reset route, region, area and program checks.
@@ -161,7 +163,7 @@ on the old board and both setups of each candidate.
 
 ### Bridge candidate
 
-Append `--bridge` to the producer command with a fresh output. This mode alone mounts
+Append `--bridge` to the producer command with a fresh output. This mode and `--scene` mount
 command 78 from the registered [retail preparation library](../content/asset-production-guide.md)
 at `media/retail-preparation/v1/retail-v1/sfx/78` under the shared input root. Preparation
 fails if either input file is missing or the command or WAV digest is wrong. Against the
@@ -188,6 +190,51 @@ With F29 set, a controlled restore at (13,41) supplied F256 on a closed bridge a
 changed two copy sources. South ran the closing branch, cleared F256 and copied the
 restored words. South could then reach (13,43) but could go no farther. Neither restore
 nor collision repaired the mismatch.
+
+### Pipe scene candidate
+
+Use `--scene` in place of `--bridge` with a fresh output. Against the audio-bound bridge
+only `world.json` changes. Both setups enable the two pipe callbacks. Eight new programs
+and Map64 with its prepared visual are added. The [map binding](../../../src/sf2tool/remake_battle34_content.py)
+checks the same registered preparation and canonical geometry. The original selection stays in use.
+
+The [two source scripts](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#both-pipe64-scene-directions)
+use native white fades and a final plane B Y clear. These lower to the existing fades
+and absolute zero autoscroll. [High-speed rotation](../../../src/sf2tool/remake_exploration_actions.py)
+uses the shared backward branch at `word_46020`. Recompiling Intro4, Map18 or Map27
+from these same actions also retains that loop. Their installed programs are unchanged.
+
+The reader binds private Map64 as scene-only with a void setup, ordinary follower
+population and no battle. Field admission and visit reconstruction reject it.
+[MapTransfer](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs)
+preserves settled white while replacing the base palette. The scene load replaces
+geometry and detaches the view, keeping the old actors for one tick. Returning from
+the pipe selects the live Map63 setup without entry writes, battle selection or init.
+The following setup load rebuilds physical actors and waits for sprite service.
+Input cannot resume on the interlude.
+
+Set `SF2_PRIVATE_MAGIC_TUNNEL_SCENE` to the output and run
+[MagicTunnelSceneTests](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelSceneTests.cs)
+with `FullyQualifiedName~MagicTunnelSceneTests`. Repeat the bridge and access filters
+above in separate processes using this output.
+
+**Confirmed in managed sessions.** With F29 clear, North 18 from Map66 (40,8),
+West nine and South entered at (8,7) and landed at (10,21). Claude had stopped
+pose 176. After a settled v6 round trip, South and North returned to (8,7).
+Claude had class sprite 58. Another round trip allowed North. With F29 held,
+the Map50 approach opened, crossed, closed and reopened the bridge. Walking to
+(10,21) and through both directions omitted Claude. Each return restored base
+geometry with F256 still set, including after save and restore. Walking back to
+(13,42) ran the close branch and cleared F256. South remained blocked.
+
+In both directions the four white fades bracketed two loads. The same music cue
+followed the active map despite Map64's zero area cue. Followers returned with the
+player. Rotation continued through the signed ±87 to ±127 scroll waits, then
+scroll cleared before return. Allocation faced Up. With this wait servicing,
+input resumed facing Down at the other marker, with camera follow restored and
+no immediate bounce. During scripted waits, movement and settled capture failed.
+These checks do not establish native timing, rendering, sound or uninterrupted
+campaign access.
 
 ### Native bridge audio
 

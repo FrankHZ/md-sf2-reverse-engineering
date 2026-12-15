@@ -5,7 +5,11 @@ import json
 from pathlib import Path
 
 from sf2tool.paths import repo_path
-from sf2tool.remake_battle34_content import fresh_output, include_approach_programs
+from sf2tool.remake_battle34_content import (
+    fresh_output,
+    include_approach_programs,
+    mount_field_maps,
+)
 from sf2tool.remake_battle36_content import open_warps
 from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
@@ -16,7 +20,8 @@ from sf2tool.remake_private_package import include_sources, mount_prepared_audio
 from sf2tool.remake_promotion_appearances import read_json
 
 
-def prepare(upstream, output, *, bridge=False):
+def prepare(upstream, output, *, bridge=False, scene=False):
+    bridge = bridge or scene
     root = shared_root()
     selected = debug_environment(read_selection(), root)
     world_path = Path(selected["SF2_PRIVATE_EXPLORATION_CONTENT"])
@@ -35,12 +40,18 @@ def prepare(upstream, output, *, bridge=False):
     later = ["Map63_EntityEvent0", "Map63_ZoneEvent0", "Map63_ZoneEvent2", "Map63_ZoneEvent3"]
     if bridge:
         later.remove("Map63_ZoneEvent0")
+    if scene:
+        later.remove("Map63_ZoneEvent2")
+        later.remove("Map63_ZoneEvent3")
+        _require("map-64" not in maps, "pipe already mounted")
     unavailable = {name.lower().replace("_", "-") for name in later}
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
     selection.update(maps=[50, 63, 66], eventMaps=[63], itemEventMaps=[], searchMaps=[],
                      unavailablePrograms=later)
+    if scene:
+        selection["maps"].append(64)
     compiler = map_compiler(canonical, upstream, selection, [63])
-    south, field, north = compile_maps(compiler, canonical, selection, {})
+    south, field, north = compile_maps(compiler, canonical, selection, {}, only_maps=[50, 63, 66])
     _require(all(open_warps(maps[row["id"]], row, "map-63") == 1 for row in (south, north)),
              "expected one tunnel frontier per entrance")
     _require(all(field[key] == board[key] for key in ("layout", "areas")), "bonus board mismatch")
@@ -56,7 +67,19 @@ def prepare(upstream, output, *, bridge=False):
     field["setups"] = [dict(id="ms-map63-flag29", **{
         key: alternate[key] for key in ("entities", "events", "population", "input", "onLoad")
     })]
-    programs = include_approach_programs(compiler, world, [field], unavailable)
+    mounted = [field]
+    if scene:
+        pipe, = compile_maps(compiler, canonical, selection, {}, only_maps=[64])
+        _require(pipe["setup"] is None and not pipe["entities"] and not pipe["events"],
+                 "expected a void setup for the pipe")
+        # csc49 needs ordinary followers, but this scene has no field entry or init.
+        del pipe["entryFlags"]
+        pipe["onLoad"] = None
+        mount_field_maps(root / "media/retail-preparation/v1/retail-v1", canonical, world,
+                         [pipe], package["provenance"])
+        world["maps"].append(pipe)
+        mounted.append(pipe)
+    programs = include_approach_programs(compiler, world, mounted, unavailable)
     board.update({key: value for key, value in field.items()
                   if key not in ("battle", "layout", "areas")})
     include_sources(package, upstream, compiler.sources)
@@ -72,6 +95,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--bridge", action="store_true", help="Enable both bridge switches")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--scene", action="store_true", help="Enable the bridge and both pipe scenes")
+    mode.add_argument("--bridge", action="store_true", help="Enable both bridge switches")
     args = parser.parse_args()
-    print(json.dumps(prepare(args.upstream, args.output, bridge=args.bridge), indent=2))
+    receipt = prepare(args.upstream, args.output, bridge=args.bridge, scene=args.scene)
+    print(json.dumps(receipt, indent=2))

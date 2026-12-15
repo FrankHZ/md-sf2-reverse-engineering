@@ -207,6 +207,9 @@ class OriginalPrograms:
             op, args = row["opcode"], _tokens(row["operandText"])
             source = f"{relative}:{symbol}[{row['index']}]"
             index += 1
+            if op == "executeSubroutine" and args in (["FadeInFromWhite"], ["FadeOutToWhite"]):
+                self.sources.add("disasm/code/common/tech/interrupts/fadingcommands.asm")
+                op = "map" + args[0]
             if op == "nop":
                 continue
             if found := inventory_operation(self, relative, op, args, registers, rows, index):
@@ -217,6 +220,8 @@ class OriginalPrograms:
                 index += 1
             elif palette := scene_palette_operation(self, op, args):
                 result.append(palette)
+            elif op == "clr.b" and args == ["((MAP_AREA_LAYER2_AUTOSCROLL_Y-$1000000)).w"]:
+                result.append(view_operation(self, "move.b", ["#0", args[0]]))
             elif lowered_view := view_operation(self, op, args):
                 result.append(lowered_view)
             elif op == "flashScreenWhite" and 24 <= self.number(args[0]) < 32:

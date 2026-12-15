@@ -328,6 +328,8 @@ internal static class MapTransfer
         }
         else
         {
+            // A scene-only interlude returns to the live field setup without running entry writes or init.
+            if (world.Definition.SceneOnly) map = map.SelectSetup(current.Story.Flags);
             layout = FieldLayout.Load(map, current.Story.Flags);
         }
         var next = new ExplorationState(map, layout, world.Player, world.AllEntities, world.Party, world.SpriteSize,
@@ -385,12 +387,12 @@ internal static class MapTransfer
         else
         {
             ValidateDisplay(story.Display);
-            if (story.Display!.Visibility != FullFadeVisibility.Black)
+            if (story.Display!.Visibility is not (FullFadeVisibility.Black or FullFadeVisibility.White))
                 throw new BattleRuleException("scene-load-black", "story.display", true);
         }
         // The source replaces PALETTE_1_BASE without copying it into current CRAM.
-        // A settled black load is representable; visible base/current divergence is
-        // outside this admission. Validate everything before publishing the scene.
+        // A settled full fade keeps its endpoint across the palette change.
+        bool white = story.Display!.Visibility == FullFadeVisibility.White && story.Display.Scene is null;
         if (next.Definition.BasePalette is not { Valid: true } palette)
             throw new BattleRuleException("scene-load-palette-binding", "map.basePalette", true);
         var view = ExplorationViewRunner.LoadScene(next, load.Camera, story.LogicalView!);
@@ -399,7 +401,8 @@ internal static class MapTransfer
                 SceneFieldB = copy.StartsInField(view.BX.Position, view.BY.Position) };
         var bound = story.Copy(story.Cursor, logicalView: view,
             logicalText: new(), textWindow: new ClosedTextWindow(),
-            display: story.Display! with { Base = palette, Current = new(0, 0), Visibility = FullFadeVisibility.Black,
+            display: story.Display with { Base = palette, Current = white ? story.Display.Current : new(0, 0),
+                Visibility = white ? FullFadeVisibility.White : FullFadeVisibility.Black,
                 // The scene replaces terrain, not the special actor's indexed bank.
                 Colors = null, Scene = null }, clearCameraEntity: true, clearCameraTarget: true);
         return ExplorationMusicRunner.CarrySceneMusic(current, next, bound);

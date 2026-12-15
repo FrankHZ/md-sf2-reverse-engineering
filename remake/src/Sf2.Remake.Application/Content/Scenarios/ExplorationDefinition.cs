@@ -223,6 +223,7 @@ public sealed class ExplorationMapDefinition
     }
 
     // Only the content reader can establish this after checking the complete setup family.
+    internal bool SceneOnly { get; init; }
     private bool BonusFieldBound { get; set; }
 
     internal ExplorationMapDefinition WithBonusField()
@@ -234,6 +235,7 @@ public sealed class ExplorationMapDefinition
 
     internal void RequireField(IReadOnlyList<int> flags, string field = "map")
     {
+        if (SceneOnly) throw new BattleRuleException("scene-only-map", field, true);
         if (Battle?.ResetAfterBonus is null) return;
         if (!BonusFieldBound) throw new BattleRuleException("board-only-map", field, true);
         if (Battle.UnlockedFlag is { } unlock && flags.Contains(unlock))
