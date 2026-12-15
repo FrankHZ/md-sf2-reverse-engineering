@@ -236,6 +236,17 @@ no immediate bounce. During scripted waits, movement and settled capture failed.
 These checks do not establish native timing, rendering, sound or uninterrupted
 campaign access.
 
+### Native pipe return
+
+**Confirmed in the unselected candidate.** [Native QA for #2931](../evidence/magic-tunnel-scene-return.md)
+observed both white transitions per journey, a rotating player, opposite scroll
+directions and continued shrine playback. Both landings restored camera follow
+and accepted another step. Arrival facing varied. In both directions the renderer
+omitted wrapped background rows while the white overlay was clear.
+[#2932](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2932) tracks
+the [draw gap](../evidence/magic-tunnel-scene-return.md#rear-plane-gap).
+Final pixel coverage and audible continuity remain unverified.
+
 ### Native bridge audio
 
 **Confirmed from pinned source.** In SF2DISASM `c834c652`, `sf2enums.asm` assigns
