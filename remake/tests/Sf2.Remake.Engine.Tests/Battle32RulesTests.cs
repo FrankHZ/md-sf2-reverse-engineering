@@ -72,6 +72,8 @@ public sealed class Battle32RulesTests
                 fieldPlayer: context.Story.FieldPlayer! with { RetainedAllies = [], RetainedEnemy143 = RetainedEnemySlot.Capture(battle, null) }),
             SessionStopReason.SimulationWait);
         var converted = BattleStoryOperations.JoinAi(BattleStoryOperations.Convert(initial, new(143, 23), []), new(23, 1), []);
+        var slots = target.Initialization!.SourceCombatants;
+        Assert.Equal(battle.Visuals!.Resolve(slots[143]), converted.Battle.Visuals!.Resolve(slots[23]));
         Assert.Equal(13, converted.Story.PartyLists!.Active.Count);
         var ready = BattleSaveFixture.At(converted.Battle.With(round: 1, queue: [new(new("ally-0"), 20), new(null, 255)], cursor: 0), converted.Story);
         var returned = BattleSaveReturnTests.End(definition, ready, BattleOutcomeKind.Retreat);
@@ -362,7 +364,10 @@ public sealed class Battle32RulesTests
         var target = new BattleDefinition("battle-32", original.Map, 20, 20, original.Terrain, rows, [], original.Rewards,
             new([new(0, [new(0, 0), new(19, 0), new(19, 19)]), new(1, [new(0, 0), new(0, 19), new(19, 19)])],
                 BattleRegionProgram.None, full ? Enumerable.Range(0, 12).Select(i => new MapPosition(i % 6 + 1, i / 6 + 1)) : original.Initialization!.AllyFormation,
-                sourceCombatants: rows.ToDictionary(row => row.ProcessingOrder, row => row.Actor), enemyCount: 16), original.Outcome);
+                sourceCombatants: rows.ToDictionary(row => row.ProcessingOrder, row => row.Actor), enemyCount: 16), original.Outcome)
+        {
+            RequiresConversionVisuals = true,
+        };
         var sourceRow = rows.Single(row => row.ProcessingOrder == 143) with { SourceEnemy = 63,
             Initialization = rows.Single(row => row.ProcessingOrder == 143).Initialization! with { PrimaryRegion = 2, SecondaryRegion = 2 } };
         var source = new BattleDefinition("battle-27", original.Map, 20, 20, original.Terrain, [sourceRow], []);

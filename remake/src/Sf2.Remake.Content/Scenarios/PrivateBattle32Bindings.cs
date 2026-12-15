@@ -15,7 +15,7 @@ internal static class PrivateBattle32Bindings
     internal static void RequirePrograms(IReadOnlyList<BattleDefinition> encounters, IReadOnlyList<StoryProgram> programs,
         MapPartyFlagLayout? layout)
     {
-        if (!encounters.Any(e => e.Encounter == "battle-32")) return;
+        if (!encounters.Any(e => e.RequiresConversionVisuals)) return;
         Require(layout == new MapPartyFlagLayout(30, 0, 32, 12), "battle32-party-layout", "world.partyFlags");
         var region = programs.SingleOrDefault(p => p.Id == Region);
         var conversion = programs.SingleOrDefault(p => p.Id == "csub-jarojoinforce");

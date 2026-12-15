@@ -138,11 +138,11 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             43 when campaign => [new(43, 143, 8, 19)],
             _ => [],
         };
-        BattleRegionProgramRow[] regionPrograms = encounter.Battle.Id switch
+        (BattleRegionProgramRow[] regionPrograms, bool requiresConversionVisuals) = encounter.Battle.Id switch
         {
-            32 => PrivateBattle32Bindings.Regions,
-            40 => OddEyeRegions,
-            _ => [],
+            32 => (PrivateBattle32Bindings.Regions, true),
+            40 => (OddEyeRegions, false),
+            _ => ([], false),
         };
         var battle = new BattleDefinition(encounterId, new("map" + encounter.Area.MapId.ToString(CultureInfo.InvariantCulture)),
             encounter.Area.Width, encounter.Area.Height, terrain, deployments, healing, new BattleRewardDefinition(encounter.Scene.HalfExperience),
@@ -173,7 +173,10 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
                 d => new PrismCombatantBinding((byte)d.ProcessingOrder, LaserDirection(encounter.Battle.Id, d.ProcessingOrder)))) : null,
             poison: encounter.Battle.Id >= 9 || campaign && encounter.Battle.Id == 0, attackSpells: PrivateAttackSpellBindings.Spells(definitions), supportSpells: PrivateSupportSpellBindings.Spells(definitions),
             attackItems: PrivateBattleActionBindings.AttackItems(definitions),
-            supportItems: PrivateBattleActionBindings.SupportItems(definitions));
+            supportItems: PrivateBattleActionBindings.SupportItems(definitions))
+        {
+            RequiresConversionVisuals = requiresConversionVisuals,
+        };
         var inputStart = new BattleStartInput(encounterId, actorInputs, start.MainSeed, start.ThinkingSeed, start.Gold, start.Policy,
             deathCredit: battle.Poison ? new BattleDeathCredit(null) : null);
         // Product content is assembled before its ordinary before-battle program has run.

@@ -46,6 +46,17 @@ tenth launch or retry is authorized.
 No download, installation, H3, audio acquisition, player-save write or shared-input mutation belongs
 to this implementation.
 
+### Conversion visuals
+
+`PrivateBattleScenarioReader` binds `RequiresConversionVisuals` with the two region rows.
+`PrivateBattle32Bindings` checks the conversion and AI instructions for that binding.
+Definition copies preserve it through formation and retained enemy changes. At battle
+start, explicit visuals take precedence. Only a bound encounter without visuals builds
+the physical slots from the initialized population. Battle restore requires a complete
+table when supplied, including reserves. The conversion copies the enemy's alias to
+the ally after the logical writes. An ordinary encounter without visuals keeps each
+actor's own display key even when a dormant enemy appears.
+
 ### Retained143 implementation authority
 
 The live enemy actor is the only mutable authority while its battle contains source slot143.

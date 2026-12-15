@@ -15,10 +15,15 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class HiddenSpawnSessionTests
 {
-    [Fact]
-    public void OrdinaryTriggerAppearancesCombatDeathAndLaterReappearanceKeepUsableControl()
+    [Theory]
+    [InlineData("hidden-court")]
+    [InlineData("battle-32")]
+    public void OrdinaryTriggerAppearancesCombatDeathAndLaterReappearanceKeepUsableControl(string encounter)
     {
-        var s = Start("hidden-spawns");
+        var doc = Document("hidden-spawns");
+        doc["start"]!["encounter"] = encounter;
+        doc["encounters"]![0]!["id"] = encounter;
+        var s = Assert.IsType<SessionStarted>(GameSession.Start(Reader(doc))).Session;
         Assert.Equal(1, s.Current.Battle.Round); Assert.Null(s.Current.Battle.GetActor(Returner).Position);
         FinishMovement(s, Accept(s, new Move(ExplorationDirection.North)));
         var events = Settle(s, Stay(s), stopAtAppearance: true).Observations.ToList();
@@ -37,6 +42,14 @@ public sealed class HiddenSpawnSessionTests
             new CompletePresentation(snapshot.BattleRound.Token, PresentationCueKind.EntityEffect))).Failure!.Code);
         var done = Settle(s, new(s.Current, [], s.Current.StopReason)); events.AddRange(done.Observations);
         Assert.Equal(2, s.Current.Battle.Round); Assert.Equal(Leader, s.Current.Selection!.Actor);
+        var battle = s.Current.Battle;
+        Assert.Equal(new MapPosition(2, 3), battle.GetActor(Leader).Position);
+        Assert.Equal(new MapPosition(2, 2), battle.GetActor(Returner).Position);
+        Assert.Equal(new MapPosition(3, 3), battle.GetActor(Hidden).Position);
+        Assert.Equal(new MapPosition(6, 6), battle.GetActor(Sentry).Position);
+        var actors = new[] { Leader, Returner, Hidden, Sentry };
+        Assert.Equal(actors, actors.Select(id => battle.Visuals?.Resolve(id).Appearance ?? id));
+        Assert.Null(battle.Visuals);
         Assert.Equal(new[] { Returner, Hidden }, events.Where(e => e.Kind == "appearance-completed").Select(e => e.Actor!.Value));
         Assert.True(events.FindLastIndex(e => e.Kind == "appearance-completed") < events.FindIndex(e => e.Kind == "round-started"));
         Settle(s, Attack(s, Hidden));
@@ -50,6 +63,8 @@ public sealed class HiddenSpawnSessionTests
         Assert.True(s.Current.HasBattleControl); Assert.Equal(Leader, s.Current.Selection!.Actor);
         Assert.Equal((ushort)2, s.Current.Battle.GetActor(Leader).Kills);
         Assert.Null(s.Current.Battle.GetActor(Hidden).Position);
+        Assert.Equal(new MapPosition(2, 2), s.Current.Battle.GetActor(Returner).Position);
+        Assert.Equal(Returner, s.Current.Battle.Visuals?.Resolve(Returner).Appearance ?? Returner);
         FinishMovement(s, Accept(s, new Move(ExplorationDirection.South)));
         Assert.Equal(new MapPosition(2, 4), s.Current.Selection!.Preview.Destination);
     }
