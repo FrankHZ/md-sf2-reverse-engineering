@@ -1,106 +1,69 @@
 # L2 · 界面、交互与现代化体验
 
-重制版保留战棋站位、每人四格物品栏、城镇服务和随剧情解锁的路线。桌面界面提供清楚的操作提示，
-让玩家在提交前能够返回，也能按自己的节奏游玩。
-[重制愿景](../../game-vision.md#保真与现代化) ·
-[玩家操作手册](../../../../../remake/docs/player-guide.zh-CN.md)
+莎拉已经走到受伤的贾哈身边，目标卡上显示着贾哈，治疗（HEAL）1 要花 3 MP。**这 3 MP 已经扣了吗？** 在重制版里，这时还能换人、换个位置，甚至留到明天再决定。区别在于要退回哪一步。
 
-## 1. 设计方向与当前可玩范围
+<a id="1-设计方向与当前可玩范围"></a>
+<a id="战斗行动选目标悔步与自由检视"></a>
 
-当前已实现的章节、正式选用包与实际验收范围，以[战役能力一览（英文）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)
-及其章节链接为准。三者不能混为一个“可玩到哪里”的数字，本主题页不重复维护截止点。
-界面预览、人工评审和[文字引导（英文）](../../../../../remake/docs/godot/objective-guidance.md)另有各自的覆盖范围。
+## 先看清这一发治疗会落在谁身上
 
-## 2. 玩家旅程中的核心界面与交互规则
+假设莎拉有 10 MP，能正常施法，贾哈身旁有空格可站。治疗 1 能给自己或相邻一格的队友补血。若贾哈在斜对角，莎拉就够不着他。[这一步为什么要紧](tactical-battle-loop.md) · [治疗 1 规则（英文源）](../../../contracts/battle/spell-resolution.md#confirmed-heal-1-subset)
 
-让玩家看得清当前选中哪一项，也知道某个选项此时为何不可用。购买、覆盖存档和对目标采取行动都可能有代价，
-应先让玩家看清后果。战斗中的**待机**则可以一步提交。各页面规定选项何时可用、按返回会回到哪里。
-[界面功能索引（英文）](../../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)
+选好合法的落脚点，按确认会打开主指令列表。这一步还算试走。选**法术 → 治疗 1**，看清消耗和射程，再看战场上的光标与卡片上的姓名、HP。此时卡片显示的是受术者。莎拉自己若是合法目标，界面会优先选中她。哪怕只有贾哈受了伤，也值得先核对名字。
 
-### 开场、标题与女巫存档界面
+走路能一直按住方向键。换目标要松开再按，或按切换目标键（键盘默认 `Tab`）。用鼠标悬停可以预览，移到战场上无效的空格会清除当前选择。对合法目标按确认，或在同一个合法目标上按下并松开鼠标左键，才会提交行动。若操作被拒绝，界面会留在目标页并说明原因。
+[法术列表（英文源）](../../../../../remake/docs/godot/battle-ui-composition.md#magic-levels) · [目标选择（英文源）](../../../../../remake/docs/godot/battle-ui-composition.md#target-selection-and-commitment)
 
-玩家可以看完片头和女巫问候，也可以使用各自的快捷操作跳过。选好存档位置和主角名字后仍可返回，
-最终确认开始才会写入新旅程的首份存档。继续游戏和游戏内读取共用存档列表，取消时各自回到来时的界面。
-[片头与女巫（英文）](../../../../../remake/docs/godot/presentation.md#opening-title-and-witch) ·
-[各入口的选档与返回规则（英文）](../../../../../remake/docs/godot/host-ui.md#access-by-caller)
+## 想改主意，要退回哪一步？
 
-### 探索界面、目标提示与拾取微光
+| 想做什么 | 施法前按返回会怎样 |
+| --- | --- |
+| 再看一眼要花多少 MP | 从贾哈的目标页退回，仍选中治疗 1，能重看说明。莎拉还有 10 MP。 |
+| 换一道指令 | 从法术列表退回，主指令仍选中**法术**，刚才试走的位置也保留着。 |
+| 绕到贾哈另一侧 | 从主指令退回，落脚点仍合法就从那里继续走。如果换装备后已走不到那里，莎拉会沿原路退回起点。 |
+| 先看看周围有多危险 | 在移动阶段停稳后按取消（默认 `X`），撤销试走，从本次行动的起点进入自由查看。对单位按确认看详情，对空地按确认可选**选项 → 地图**。从自由查看的光标界面返回，莎拉就能从起点重新走。 |
 
-自由探索时，玩家可以留意周围环境，通过走动、交谈和搜索发现线索。**现代引导**默认开启。
-目标与下一步提示依据剧情已交代的信息，在已接通引导的区域显示；章节实装不自动代表引导已覆盖。
-地面微光帮助玩家发现可拾取物品。哪些物品会发光由每张地图分别判断，与当前目标无关。
-[探索（英文）](../../../../../remake/docs/godot/field-and-shop.md#exploration-controls) ·
-[目标与拾取指引（英文）](../../../../../remake/docs/godot/objective-guidance.md)
+如果直接对贾哈确认，成功施法后，莎拉剩下 7 MP，这次行动也用完了。演出时按返回已经无法撤销。另一个容易错过的区别是**待机**。可以待机时，选中并执行就会结束这次行动，中间没有选目标这一步。
+[移动与悔步（英文源）](../../../../../remake/docs/godot/battle-ui-composition.md#movement-preview-and-undo) · [自由查看（英文源）](../../../../../remake/docs/godot/battle-ui-composition.md#read-only-inspection-and-the-member-view) · [行动演出（英文源）](../../../../../remake/docs/godot/battle-ui-composition.md#action-playback)
 
-### 对话、立绘与快进跳过
+<a id="系统菜单设置存读档与暂停"></a>
 
-带框文字和立绘让玩家看清每个角色的发言。按确认可按自己的节奏阅读，按取消可跳过当前脚本对白段落，
-到下一处选择或服务时交还操作。片头和女巫各有自己的入口操作。
-[共用对白与选择（英文）](../../../../../remake/docs/godot/presentation.md#shared-story-dialogue-agreement)
+## 留到明天再决定
 
-### 队员、整备与城镇服务（商店、教堂、车队）
+普通战役战斗中，选目标时不能存读档。默认键位下，移动阶段按 `Esc` 会打开系统菜单并保留试走位置，按 `X` 才会撤销试走。施法前沿上面的步骤一路退回，等莎拉在本次行动的起始格回到移动阶段，再选**系统菜单 → 保存**，选槽位并确认。要离开就选**保存并退出**。下次从女巫菜单选**继续**，本轮先前的行动结果都还在，莎拉仍有 10 MP，落脚点和治疗目标要重新选。如果已经施法，就要等下一个允许保存的己方移动时机。奖励战（Battle00）无法中断存档。
+[各入口的存读档条件（英文源）](../../../../../remake/docs/godot/host-ui.md#access-by-caller) · [保存时机与兼容性](engine-content-and-debug.md#当前支持的常规存读档边界)
 
-在成员页查看队伍，并通过整备管理每人有限的背包空间。商店和教堂在确认前显示选项和费用。
-击败塔罗斯后，车队提供编队管理和仓库。把物品存入仓库可以腾出背包空间，但剧情若要求随身携带某件物品，
-仍需将它放在已入队成员的背包中。
-[成员与整备（英文）](../../../../../remake/docs/godot/field-and-shop.md#field-member-entry) ·
-[教堂（英文）](../../../../../remake/docs/godot/field-and-shop.md#church-services) ·
-[商店（英文）](../../../../../remake/docs/godot/field-and-shop.md#shop-services) ·
-[车队（英文）](../../../../../remake/docs/application/caravan-services-design.md)
+<a id="2-玩家旅程中的核心界面与交互规则"></a>
+<a id="开场标题与女巫存档界面"></a>
+<a id="探索界面目标提示与拾取微光"></a>
+<a id="对话立绘与快进跳过"></a>
+<a id="队员整备与城镇服务商店教堂车队"></a>
 
-### 战斗行动、选目标、悔步与自由检视
+## 离开战场，按确认又意味着什么？
 
-先预览移动，结合地形和行动范围决定站位。从主指令列表返回可继续调整仍合法的停靠位置。
-从目标页返回会保留刚才的指令选择，可以在花费资源前重新决定。
-在移动阶段按取消会回到本次行动的起点，并进入只读的自由查看模式，需要时可以打开地图。
-提交行动后，演出和结果提示会把玩家带到下一次可操作的时机。
-[战斗决策与悔步（英文）](../../../../../remake/docs/godot/battle-ui-composition.md#movement-preview-and-undo) ·
-[自由查看（英文）](../../../../../remake/docs/godot/battle-ui-composition.md#read-only-inspection-and-the-member-view) ·
-[演出与操作恢复（英文）](../../../../../remake/docs/godot/battle-ui-composition.md#action-playback)
+先看清眼前这页让你做哪个决定。
 
-### 系统菜单、设置、存读档与暂停
+- **开始哪一段旅程？** 在[女巫菜单（英文源）](../../../../../remake/docs/godot/presentation.md#opening-title-and-witch)里，选好的槽位和名字都还能改，最后选**开始并保存**才写入首份存档。从继续游戏的选档页返回会见到女巫，从游戏内读档返回则回到系统菜单。
+- **这里还有什么可做？** [现代引导（英文源）](../../../../../remake/docs/godot/objective-guidance.md)默认开启。在支持的区域，提示依据剧情已透露的信息。拾取微光另看各张地图的条件。玩家仍可自行[走动、交谈和搜索（英文源）](../../../../../remake/docs/godot/field-and-shop.md#exploration-controls)。遇到[可跳过的对白（英文源）](../../../../../remake/docs/godot/presentation.md#shared-story-dialogue-agreement)，按取消会结束当前段落，下一处选择或服务仍由你决定。
+- **谁还有空位？** 去[商店（英文源）](../../../../../remake/docs/godot/field-and-shop.md#shop-services)付款前，先在[成员与整备（英文源）](../../../../../remake/docs/godot/field-and-shop.md#field-member-entry)里查看每人四格背包。击败塔罗斯后，可以把物品存入[车队仓库（英文源）](../../../../../remake/docs/application/caravan-services-design.md)腾出空位。若存进去的是特殊转职道具，去[教堂（英文源）](../../../../../remake/docs/godot/field-and-shop.md#church-services)前记得取出，让一名已入队成员带在身上。
 
-在允许打开的游玩状态下进入系统菜单。设置会把各页改动暂存在同一份草稿中，玩家可以调整完再统一应用。
-存读档要求当前操作已经停稳，并通过明确确认保护原有进度。后台运行默认关闭，切到其他窗口会暂停游戏和音频。
-[系统菜单与设置（英文）](../../../../../remake/docs/godot/host-ui.md#system-menu)
+<a id="3-输入可读性与节奏控制"></a>
 
-## 3. 输入、可读性与节奏控制
+## 缩短等待，留足做决定的时间
 
-键盘、手柄和鼠标使用同一套操作流程。提示会随当前输入设备切换，玩家可以在操作设置中改键或互换确认与取消。
-战斗选目标需要逐次按键，以免长按时越过想选的目标。**正文为 36 逻辑单位，操作提示为 29**，方便玩家按固定预期阅读。
-大窗口中的菜单采用相对停靠，让常用操作仍在手边。两项规则及旧版大字号设置的兼容方式以设计系统为准。
-[操作设置（英文）](../../../../../remake/docs/godot/input-remapping.md) ·
-[阅读字号与旧偏好兼容（英文）](../../../../../remake/docs/godot/ui-design-language.md#fixed-reading-sizes) ·
-[相对停靠（英文）](../../../../../remake/docs/godot/ui-design-language.md#relative-menu-placement-at-high-resolution-2457)
+[设置（英文源）](../../../../../remake/docs/godot/host-ui.md#system-menu)各页共用一份草稿。[改键或互换确认与取消（英文源）](../../../../../remake/docs/godot/input-remapping.md)后，要先应用，再按新提示操作。提示会随当前输入设备切换。大窗口里，[菜单相对停靠（英文源）](../../../../../remake/docs/godot/ui-design-language.md#relative-menu-placement-at-high-resolution-2457)让指令靠近游玩区域。[正文和操作提示（英文源）](../../../../../remake/docs/godot/ui-design-language.md#fixed-reading-sizes)分别用 36 和 29 个逻辑单位。
 
-按住加速可临时加快适用的演出。文字速度和战斗速度可调整阅读节奏与常规战斗提示，跳过对白则结束当前脚本段落。
-关闭战斗动画可以省略行动特写，同时保留结算结果和战场反馈。玩家可以少等一会儿，仍有时间自行确认关键决定。
-[游玩辅助（英文）](../../../../../remake/docs/godot/host-ui.md#gameplay-aids) ·
-[战斗速度（英文）](../../../../../remake/docs/godot/host-ui.md#battle-speed) ·
-[音画体验与双画质模式](art-and-audio.md)
+按住加速能缩短部分演出。文字速度和[战斗速度（英文源）](../../../../../remake/docs/godot/host-ui.md#battle-speed)能调节阅读时间。关闭战斗动画可省去特写，直接在战场看结果。默认情况下，切到其他窗口会暂停游戏和音频，切回来能接着玩。要关掉游戏下次再来，记得先保存。
+[游玩辅助（英文源）](../../../../../remake/docs/godot/host-ui.md#gameplay-aids) · [音画体验与双画质模式](art-and-audio.md)
 
 <a id="4-当前已实现-vs-提议功能-vs-开放问题"></a>
+<a id="4-当前边界与待解决的问题"></a>
+<a id="5-依据与边界给维护者与协作者"></a>
 
-## 4. 当前边界与待解决的问题
+## 哪些操作已经能用？
 
-各页面的实施状态和依据见[界面功能索引（英文）](../../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)。
-成员、整备、商店和车队的中央内容区仍待设计与实现（[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)）。
-相关桌面场景中的实体鼠标输入与混合 DPI 下的点击命中仍属**未知**（[#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)）。
-已知退出崩溃的历史观察与当前处置见 [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)，
-不把某次候选包或进程状态作为本页的现行前置。
+[界面功能索引（英文源）](../../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)可查各页已支持的操作和[改版方案（英文源）](../../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review)。成员、整备、商店和车队共用中央工作区仍是[提案](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)。[接近 4K 的窗口与混合 DPI 环境](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)下，实体鼠标能否准确点中菜单按钮仍属**未知**。曾有一个候选版本在[冷启动读取 Map36 存档后退出时崩溃](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)，原因仍未查明。
 
-有实质视觉取舍的改版先用一至两个生产代表页展示样式、几何和交互，经用户确认方向后再迁移同类页面。
-普通缺陷修复不增加重复确认。先核当前布局下的鼠标命中，再定中央工作区，随后接旅车图标与四法术详情；
-地图飘字可在共享文件和运行资源不冲突时独立推进。
-[评审与派发规则（英文）](../../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review)
-
-## 5. 依据与边界（给维护者与协作者）
-
-[输入](../../../contracts/interface/input-system.md)、[对白](../../../contracts/interface/dialogue-system.md)、
-[服务](../../../contracts/party/service-interactions.md)和[存档](../../../contracts/system/save-system.md)契约记录原版行为，均为英文。
-[三层证据边界（英文）](../../../documentation-roadmap.md#three-layer-boundary)说明这些契约如何支撑重制设计。
-具体验证之外，人工阅读舒适度、音画观感、原机硬件时序和实体手柄表现仍属**未知**。
-
-[重制设计地图](../../design-map.md) ·
-[现代引擎、内容协作与调试支持](engine-content-and-debug.md) ·
-[本文英文版](../../../synthesis/themes/ui-and-modernization.md)
+[战役能力一览（英文源）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)分别说明已实现的路线、正式选用的内容与实测范围。章节已实现，不能据此断定引导已覆盖、阅读舒适或实体设备操作正常。
+原版规则见[输入（英文源）](../../../contracts/interface/input-system.md)、[对白（英文源）](../../../contracts/interface/dialogue-system.md)、[服务（英文源）](../../../contracts/party/service-interactions.md)与[存档（英文源）](../../../contracts/system/save-system.md)契约。
+[三层证据边界（英文源）](../../../documentation-roadmap.md#three-layer-boundary) · [重制愿景](../../game-vision.md#保真与现代化) · [玩家操作手册](../../../../../remake/docs/player-guide.zh-CN.md) · [重制设计地图](../../design-map.md) · [本文英文版](../../../synthesis/themes/ui-and-modernization.md)

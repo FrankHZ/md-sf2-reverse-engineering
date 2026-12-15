@@ -262,10 +262,10 @@
       "source": "docs/design/synthesis/themes/art-and-audio.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/art-and-audio.md",
-      "sourceSha256": "97c2b9b84e0b4607e2d9c922e8c71abd2be2ec0b41b99d448016b3df7b4ee893",
-      "mirrorSha256": "63631f8086f2c1ba3efbe69ab91faa5870ff80721864312e2bd4d6e540f80cd3",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
+      "sourceSha256": "27cd7c46639c33b5e3a66ca84e22001d3d23dd60cfccebc5b1e27688932679db",
+      "mirrorSha256": "8bbaa32ad53f907e9c4f16fd6bca0821ca4a658bd59fb1db7c3f40ecfd4fb722",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/battle-numbers.md",
@@ -282,8 +282,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/engine-content-and-debug.md",
-      "sourceSha256": "7f6f81f5418628a99ebac49579a4008c398102a2f7b53ca2f4afa295a1616bc6",
-      "mirrorSha256": "4f41a95afa8bdc7153acc1ba41cd273f387cffd6de48f3c269816971590ee9cc",
+      "sourceSha256": "7e54029a64eabb80a1d33b93a9f482886f69ed190a5906916213554ed074bbb6",
+      "mirrorSha256": "9235f394df05bed3913bcdd7bd24432995c214abfa5b87b1e9840b0cd91d69be",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -331,10 +331,10 @@
       "source": "docs/design/synthesis/themes/ui-and-modernization.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/ui-and-modernization.md",
-      "sourceSha256": "7e7fafe11aa797e248e998c165574bb36610839e5b7faf7ebe418f15a54e7e33",
-      "mirrorSha256": "064ddbbe971dbf6e23bb3e304a537c70313674c240f3a050020be9c76119b100",
+      "sourceSha256": "646516f008181c36a8ba0156112edbd38124680cbb4e9b3acd1136f17829e92f",
+      "mirrorSha256": "6e7ef1ca853edf70941a890c8477d646ec6c66faea1bd458bfb9e43bfc0b43e2",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-01"
+      "translatedDate": "2026-12-15"
     }
   ]
 }
