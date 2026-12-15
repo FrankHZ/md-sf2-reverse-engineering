@@ -914,6 +914,12 @@ class OriginalPrograms:
                         "fullBlack": {"period": 6 if op.startswith("slow") else None},
                     }
                 )
+            elif (
+                op == "setBlocksVar" and index < len(rows) and rows[index]["opcode"] == "setBlocks"
+            ):
+                # The first copy edits live words without requesting a redraw. Only
+                # lower the adjacent pair, which reaches the redraw before yielding.
+                result.extend(scene_operation(self, "setBlocks", args))
             elif op in (
                 "setSprite",
                 "setPos",

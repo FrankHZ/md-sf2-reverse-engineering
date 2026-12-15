@@ -7,7 +7,9 @@ because the selected Map63 serves only Battle00.
 [Issue #2921](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2921) covers diagnosis
 and design under the [campaign agreement](remaining-campaign-risk-baseline.md). High rigor applies
 because field visits, saves and the ending share a map. [#2923](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2923)
-connects the two entrance loops in an unselected candidate. Publication remains separate under [#2435](campaign-optional-area-coverage.md#transition-inventory).
+connects the two entrance loops. [#2925](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2925)
+enables both bridge switches in a separate unselected candidate. Publication remains separate
+under [#2435](campaign-optional-area-coverage.md#transition-inventory).
 
 ## Reproduce the interruption
 
@@ -81,9 +83,11 @@ The [candidate producer](../../../src/sf2tool/remake_magic_tunnel_content.py) pr
 [bonus board](../../../src/sf2tool/remake_battle00_content.py), visual, music and map identity.
 It uses [compile_maps](../../../src/sf2tool/remake_exploration_maps.py) for both F29 setups and
 [open_warps](../../../src/sf2tool/remake_battle36_content.py) for one matching frontier per entrance.
-All four specific 0x1400 markers retain their callback and use the pre-move unavailable response.
-Claude's Talk also stops with feedback. Pipe travel, bridge changes, Arm use and recruitment remain
-outside this candidate. F256 cannot reconstruct the bridge after a later scripted layout reload.
+By default all four specific 0x1400 markers retain their callback and stop before movement.
+`--bridge` admits the two rows sharing Map63_ZoneEvent0 as source zones in both setups.
+The reader matches both switch rows to the callback's F256 branch or both stops to the
+unavailable stub. Both pipe rows and Claude's Talk still require unavailable feedback.
+Pipe travel, Arm use and recruitment remain separate.
 
 [ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
 retains the single reset route, region, area and program checks.
@@ -103,6 +107,24 @@ loads the selected setup before cropping (0,12), 32×36. The
 [terminal returns](battle00-terminal-design.md#caller-and-return-authority), blocked suspend,
 [battle restore](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSaveStory.cs)
 and save format are unchanged.
+
+## Bridge execution
+
+The [source callback and copy order](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#bridge-toggle-and-layout-lifetime)
+distinguish a working write (`setBlocksVar`) from a write requesting a plane update
+(`setBlocks`). The [compiler](../../../src/sf2tool/remake_exploration_programs.py) lowers the
+former only immediately before the latter. Both use [copy-layout](../../../src/sf2tool/remake_exploration_scene.py).
+[ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs) commits
+each instruction against the preceding working layout. Each closing pair runs within one
+submission before the tick wait. No intermediate snapshot reaches the host. A standalone
+working write across a yield remains unsupported. This binding makes no claim about VDP timing.
+
+[Move and zone dispatch](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationDispatcher.cs)
+start movement and install the zone init before physical arrival. With F256 clear the opening
+script exposes one more cell per sound request, followed by the corresponding tick wait.
+With F256 set the closing script exposes two edits per wait without a sound request.
+The caller changes F256 after script return, before the final zone arrival wait releases input.
+Collision reads the live words. A later scripted layout reload cannot reconstruct them from F256.
 
 ## Acceptance and counterexamples
 
@@ -126,7 +148,8 @@ returned visible input with music and allowed the next move. North works without
 door stays shut with F515 alone. Both F29 setups survived a v6 round trip. A changed resident sprite
 survived restore and returned to the init pose on CURRENT. A seeded layout cell and F256 survived
 CURRENT with the installed population. Leaving cleared F256 and re-entry restored the original cell.
-The near pipe and switch stopped movement. Controlled Talk beyond the pipe left F29 clear.
+The near pipe stopped movement in both candidates. The default candidate also stopped at
+the southern switch. Controlled Talk beyond the pipe left F29 clear.
 F400 with F500 rejected North at the same snapshot and West succeeded.
 
 At the transfer boundary F415 and [all six Map66 unlocks](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md#independent-ordered-checkbattle-and-stopping-interface)
@@ -134,8 +157,35 @@ including F438 and F439 intercepted return before ordinary arrival. Incomplete b
 The old board rejected the candidate save, direct start, transfer, scroll preview and population
 references. [Farewell](../../tests/Sf2.Remake.Engine.Tests/Ending/BonusBattleJourneyTests.cs)
 installed the original crop and exercised combat input, suspend refusal and terminal outcomes
-on the predecessor and both candidate setups.
+on the old board and both setups of each candidate.
+
+### Bridge candidate
+
+Append `--bridge` to the producer command with a fresh output. Against the entrance candidate
+at `9a8240e42691bdf699b2c6d0c952539c379ee65b`, only `world.json` changed (+8,474 bytes).
+Both setups changed the same two events. The callback replaced its stub and added four
+reachable programs. The other 258 files compared byte-for-byte equal.
+
+Set `SF2_PRIVATE_MAGIC_TUNNEL_BRIDGE` to this output and run
+[MagicTunnelBridgeTests](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelBridgeTests.cs)
+with `FullyQualifiedName~MagicTunnelBridgeTests`. In separate processes set
+`SF2_PRIVATE_MAGIC_TUNNEL` to this same output and run the access filters above, adding
+`&FullyQualifiedName!~SouthernDoor` to the first filter to exclude the predecessor stop.
+
+**Confirmed in managed sessions.** From controlled Map50 (27,7) with F999, North four
+and East seven opened the bridge. All 14 opening and seven closing waits retained the old
+flag. Sound, tick and arrival waits rejected movement and settled capture. After a v6
+round trip, North seven, West two and North six crossed to (13,42) and closed it. All
+working words matched the initial layout. After another round trip South was blocked.
+North then South reopened it. Crossing back closed it again. Leaving via Map50 with
+the bridge open cleared F256 and re-entry restored the base layout. A direct Preserve
+transfer to the disconnected CURRENT landing kept the open layout and flag.
+
+With F29 set, a controlled restore at (13,41) supplied F256 on a closed bridge and
+changed two copy sources. South ran the closing branch, cleared F256 and copied the
+restored words. South could then reach (13,43) but could go no farther. Neither restore
+nor collision repaired the mismatch.
 
 **Unknown.** Continuous natural access, ordinary F400 reach, interactions beyond these stops,
-native presentation and cold Continue remain unverified. A natural F400 witness requires a
+native display, audible playback and cold Continue remain unverified. A natural F400 witness requires a
 separate field outcome design.

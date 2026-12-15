@@ -16,7 +16,7 @@ from sf2tool.remake_private_package import include_sources
 from sf2tool.remake_promotion_appearances import read_json
 
 
-def prepare(upstream, output):
+def prepare(upstream, output, *, bridge=False):
     root = shared_root()
     selected = debug_environment(read_selection(), root)
     world_path = Path(selected["SF2_PRIVATE_EXPLORATION_CONTENT"])
@@ -33,6 +33,9 @@ def prepare(upstream, output):
              "expected the selected inert bonus board")
 
     later = ["Map63_EntityEvent0", "Map63_ZoneEvent0", "Map63_ZoneEvent2", "Map63_ZoneEvent3"]
+    if bridge:
+        later.remove("Map63_ZoneEvent0")
+    unavailable = {name.lower().replace("_", "-") for name in later}
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
     selection.update(maps=[50, 63, 66], eventMaps=[63], itemEventMaps=[], searchMaps=[],
                      unavailablePrograms=later)
@@ -44,9 +47,8 @@ def prepare(upstream, output):
     alternate, = compile_maps(compiler, canonical, selection, {}, {63: "ms_map63_flag29"}, [63])
     for setup in (field, alternate):
         for event in setup["events"]:
-            if event["kind"] == "source-zone" and event["x"] is not None:
-                # Keep the source marker and callback. Use the existing pre-move
-                # unavailable response until the pipe and switch can run.
+            if event["kind"] == "source-zone" and event["program"]["program"] in unavailable:
+                # Preserve the marker and callback for pre-move feedback.
                 event["kind"] = "warp-frontier"
                 del event["actions"]
             elif event["kind"] == "interact" and event["entity"] == "entity-29":
@@ -54,9 +56,7 @@ def prepare(upstream, output):
     field["setups"] = [dict(id="ms-map63-flag29", **{
         key: alternate[key] for key in ("entities", "events", "population", "input", "onLoad")
     })]
-    programs = include_approach_programs(
-        compiler, world, [field], {name.lower().replace("_", "-") for name in later}
-    )
+    programs = include_approach_programs(compiler, world, [field], unavailable)
     board.update({key: value for key, value in field.items()
                   if key not in ("battle", "layout", "areas")})
     include_sources(package, upstream, compiler.sources)
@@ -69,5 +69,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--bridge", action="store_true", help="Enable both bridge switches")
     args = parser.parse_args()
-    print(json.dumps(prepare(args.upstream, args.output), indent=2))
+    print(json.dumps(prepare(args.upstream, args.output, bridge=args.bridge), indent=2))

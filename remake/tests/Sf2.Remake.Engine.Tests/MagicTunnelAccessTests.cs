@@ -20,7 +20,7 @@ public sealed class MagicTunnelAccessTests
     private static readonly Lazy<ExplorationReadAccepted> Candidate = new(() => Battle42OutcomeTests.ReadWorld(Bundle).World);
     private static readonly MapId Tunnel = new("map-63");
     private static readonly EntityRef Resident = new("entity-29");
-    private static readonly int[] NorthFlags = [0, 7, 32, 39, 65, 67, 70, 71, 76, 80, 488, 515, 534, 537, 538, 910, 999];
+    internal static readonly int[] NorthFlags = [0, 7, 32, 39, 65, 67, 70, 71, 76, 80, 488, 515, 534, 537, 538, 910, 999];
 
     [PrivateInputFact(Bundle)]
     public void EndingAloneInstallsTheUneditedBonusCropWithEitherSetup()
@@ -33,19 +33,24 @@ public sealed class MagicTunnelAccessTests
     public void BothSetupsNeedCompleteBindingsAndExistingBattlesStillInterceptReturns()
     {
         var world = Candidate.Value;
-        var map = world.Definition.Exploration!.Maps[Tunnel];
+        var exploration = world.Definition.Exploration!;
+        var map = exploration.Maps[Tunnel];
         var other = map.Setups.Values.Single();
         foreach (var setups in new ExplorationSetupDefinition[][]
         {
             [], [other with { OnLoad = null }], [other with { Events = other.Events.Skip(1).ToArray() }],
-            [other with { Events = other.Events.Where(e => e.X != 8 || e.Y != 7).ToArray() }]
+            [other with { Events = other.Events.Where(e => e.X != 8 || e.Y != 7).ToArray() }],
+            [other with { Events = other.Events.Select(e => e is { X: 13, Y: 42 } ? e with
+                { Kind = ExplorationEventKind.SourceZone, SourceInit = null, Unavailable = null } : e).ToArray() }],
+            [other with { Events = other.Events.Select(e => e is { X: 10, Y: 21 } ? e with
+                { Kind = ExplorationEventKind.SourceZone, SourceInit = other.Events[^1].SourceInit, Unavailable = null } : e).ToArray() }]
         })
         {
             var partial = new ExplorationMapDefinition(Tunnel, map.Layout, map.Traversal, map.Entities, map.Events,
                 map.OnLoad, map.Battle, setup: map.Setup, population: map.Population, layoutEvents: map.LayoutEvents,
                 entryFlags: map.EntryFlags, basePalette: map.BasePalette, setups: setups);
             Assert.Equal("bonus-field-binding", Assert.Throws<ScenarioJson.AdmissionIssue>(() =>
-                ExplorationPopulationReader.BindBonusField(partial)).Failure.Code);
+                ExplorationPopulationReader.BindBonusField(partial, exploration.Programs.Values)).Failure.Code);
         }
         foreach (int flag in new[] { 402, 403, 404, 406, 438, 439, 415 })
         {
@@ -92,7 +97,7 @@ public sealed class MagicTunnelAccessTests
         BonusBattleJourneyTests.ExerciseDirectFarewell(old, boardOnly: true);
     }
 
-    private static void Step(GameSession s, ExplorationDirection direction, int count = 1)
+    internal static void Step(GameSession s, ExplorationDirection direction, int count = 1)
     {
         for (int i = 0; i < count; i++)
         {
@@ -101,7 +106,7 @@ public sealed class MagicTunnelAccessTests
         }
     }
 
-    private static ExplorationState At(GameSession s, int id, int x, int y, byte facing)
+    internal static ExplorationState At(GameSession s, int id, int x, int y, byte facing)
     {
         var field = s.Current.Exploration!;
         Assert.Equal((new MapId($"map-{id}"), new MapPosition(x, y), facing),
