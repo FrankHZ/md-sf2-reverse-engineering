@@ -22,6 +22,60 @@ public sealed class SettledFieldSnapshotTests
     private static readonly EntityRef Merchant = new("merchant");
     private static readonly EntityRef Companion = new("companion");
 
+    internal static GameSession RecordAndContinue(GameSession session)
+    {
+        byte[]? wire = null;
+        var record = session.RecordChurchSnapshot(session.Current.SessionId, session.Current.Revision, data =>
+        {
+            wire = OpeningSaveJson.WriteRecord(new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, data));
+            return true;
+        });
+        Assert.Null(record.Error);
+        Assert.NotNull(wire);
+        var saved = OpeningSaveJson.ReadRecord(wire, 1);
+        return Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition, saved, session.Rules)).Session;
+    }
+
+    [Fact]
+    public void SaleCrossingOneMillionCanBeRecordedAndSpentAfterContinue()
+    {
+        var party = OpeningFixture.Create().Start.Party;
+        var owner = party.Actors[0];
+        var seller = owner.Actor;
+        var herb = owner with { SourceLoadout = new([5, 127, 127, 127], owner.SourceLoadout!.Spells) };
+        var session = Start([new(Merchant, new(5, 4), 2, 32)],
+            [new("trade", [new OpenShop(new([5], [new(5, "Herb", 11)])), new EndProgram()])],
+            [new(ExplorationEventKind.Interact, null, null, Merchant, new("trade", 0))],
+            party: FieldInventory.Replace(party, [herb], gold: 999_995));
+        EngineTestContent.Accept(session, new Interact(Merchant));
+        ShopServiceTests.Choose(session, ShopAction.Sell);
+        EngineTestContent.Accept(session, new SelectShopMember(ShopServiceTests.Wait(session).Token, seller));
+        EngineTestContent.Accept(session, new SelectShopSlot(ShopServiceTests.Wait(session).Token, 0, 5));
+        ShopServiceTests.Pay(session);
+        Assert.Equal(1_000_003u, session.Current.Exploration!.Party.Gold);
+        ShopServiceTests.Continue(session);
+        EngineTestContent.Accept(session, new BackShop(ShopServiceTests.Wait(session).Token));
+
+        var restored = RecordAndContinue(session);
+        Assert.Equal(1_000_003u, restored.Current.Exploration!.Party.Gold);
+        EngineTestContent.Accept(restored, new Interact(Merchant));
+        ShopServiceTests.Buy(restored, 5, seller);
+        ShopServiceTests.Pay(restored);
+        Assert.Equal(999_992u, restored.Current.Exploration.Party.Gold);
+    }
+
+    [Fact]
+    public void ContinueRejectsGoldAboveTheCumulativeLimit()
+    {
+        var session = Start([], []);
+        var snapshot = Capture(session.Definition, session.Current);
+        var invalid = snapshot with { Party = snapshot.Party with { Gold = 10_000_000 } };
+        var wire = OpeningSaveJson.WriteRecord(new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, new(invalid)));
+        var saved = OpeningSaveJson.ReadRecord(wire, 1);
+        var rejected = Assert.IsType<SessionStartFailed>(SaveRecordRestore.Restore(session.Definition, saved, Rules));
+        Assert.Equal("save-range", rejected.Failure.Code);
+    }
+
     [Fact]
     public void ContinueRejectsAnOlderRosterInsteadOfFillingMissingAllies()
     {
@@ -312,10 +366,10 @@ public sealed class SettledFieldSnapshotTests
         new(ExplorationEventKind.Step, x, y, null, new(program, 0));
 
     private static GameSession Start(ExplorationEntityDefinition[] entities, StoryProgram[] programs,
-        ExplorationEvent[]? events = null, int saveRecipeRevision = 1)
+        ExplorationEvent[]? events = null, int saveRecipeRevision = 1, BattleStartInput? party = null)
     {
         var (basis, data) = OpeningFixture.Create();
-        var party = data.Party;
+        party ??= data.Party;
         var source = basis.Exploration!;
         var template = source.Maps[new("map-3")];
         var palette = template.BasePalette!;

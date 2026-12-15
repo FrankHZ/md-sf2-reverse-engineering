@@ -1,3 +1,4 @@
+using Sf2.Remake.Domain.Gameplay.Sf2;
 using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Domain.Battles;
@@ -40,7 +41,7 @@ internal static class BattleSearch
         if (chest.Gold is { } gold)
         {
             if (battle.Gold is null) throw new BattleRuleException("search-gold-unknown", "battle.gold", true);
-            return new(battle.With(gold: (uint)Math.Min(999999UL, (ulong)battle.Gold.Value + gold)), BattleSearchKind.Gold);
+            return new(battle.With(gold: BattleRewards.Gold(battle.Gold.Value, gold)), BattleSearchKind.Gold);
         }
         if (actor.SourceLoadout is not { Items.Count: 4 } loadout)
             throw new BattleRuleException("search-loadout", "actor.sourceLoadout", true);
