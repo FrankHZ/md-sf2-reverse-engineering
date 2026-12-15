@@ -173,7 +173,7 @@ Pacalon are listed here. Earlier allies carry forward; full promotion and combat
 ## Onward reading & remaining scope
 
 - **Previous chapter:** [Southern Travel, Caravan, and Creed — Chapter Overview](../southern-travel-creed/chapter-overview.md) (river Kraken through Creed and the Dwarven Mine Cannon).
-- **Onward Northern Travel:**
+- **Onward Northern Travel:** [Mitula and the return to rainy Pacalon](mitula-and-rain-return.md) (N10–N19).
   - [Pacalon departure to Battle27 admission](pacalon-departure-to-battle27-admission.md) · [Battle27 initialization and opening](battle27-initialization-and-opening.md) · [Battle27 activation and first-turn dispatch](battle27-activation-and-first-turn-dispatch.md) *(static post-Pacalon segment guides)*
   - [Story Progression · Northern travel, Pacalon, Tristan and Mitula](../../themes/story-progression.md#northern-travel-pacalon-tristan-and-mitula) *(continues from `Battle27` outcomes through the optional Pangoat Valley Bridge (`Battle28`), Tristan, Mitula's Shrine (`Battle29`–`Battle30`), restored rain, and conditional `Battle32` admission)*
 - **Developer indexes (English technical owners):** [North flags](../../../../../remake/docs/content/campaign-flags-north.md) · [Campaign characters](../../../../../remake/docs/content/campaign-characters.md#the-north-and-first-pacalon) · [Campaign items](../../../../../remake/docs/content/campaign-items.md) · [Campaign locations](../../../../../remake/docs/content/campaign-locations.md#northern-travel) · [Capability status](../../../../../remake/docs/capability-status.md#campaign-feature-trace).

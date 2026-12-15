@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "fdd7a7f02027f1b1f4df05ff6515ca3a5ce7b058739ee89730558d100ab1e641",
-      "mirrorSha256": "ea6f81d519b00e6f1f196644d550105f81ef2b1b9978eff0d4be76f7cf1707dc",
+      "sourceSha256": "8dc34915dc534a4d27b353b55cda35355d35b3054896d1846a91add3123598f9",
+      "mirrorSha256": "bb534eabebcf7f983f3824d42d393cd9313bc144bf2cf7ca1e621281799d5f5b",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -233,8 +233,18 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
-      "sourceSha256": "6369101136aff8aab20c92970a41dec4000c5ff560d66eb1d655a0cd4fb1d149",
-      "mirrorSha256": "de61ad23261323e7b4b583643ebd495da8fe5c732d576ccbbbd22d009db75aff",
+      "sourceSha256": "d0c8610fdcf939c4bb86a101f96e0fbd360373fd108940e0dbd4a928148e80fe",
+      "mirrorSha256": "a89b1a06bf1ec91b00709e6f370753b6e991f1507d25e647421337fbc9c9ef90",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
+    },
+    {
+      "source": "docs/design/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md",
+      "status": "translated",
+      "scope": "design-excerpt",
+      "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md",
+      "sourceSha256": "864d1f2d9b64539ba9c1270db6cab30faeafef2c97848b34ecfa51a04077f5b2",
+      "mirrorSha256": "7fb2c054dd0b64024a26982c70fb1d21aa321b916970c3f741f2203b606902fc",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -312,8 +322,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
-      "sourceSha256": "36cc3520ce55a9978104004b686a4c6ce19d8a6661b4177803319b7bcbce3bd3",
-      "mirrorSha256": "8c7c9fb98f141880b673641ec19706eb2792f0cfae576c7a30afc7d5ef6c868f",
+      "sourceSha256": "cc02d582dc2029a508f105ea4d12b8aa332e6111ef475ab4c2fde3a86edaaf39",
+      "mirrorSha256": "c3744d6240ce16194619a56ed758478d3653a962b7d1dda1eb854a3442635851",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
