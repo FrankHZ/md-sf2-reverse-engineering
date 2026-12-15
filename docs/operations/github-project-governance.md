@@ -229,23 +229,24 @@ dependency or a reproduction that cannot share an existing slot, an owner and a 
 condition. Check for a released slot again before creating it. Respect operator approval
 for retirement. Never count a clean status as proof that ignored data is disposable.
 
-Choose output destinations before execution using the
-[directory responsibilities](local-private-inputs.md#single-volume-local-layout). Worker scratch
-belongs in the assigned isolated checkout's `local/`. Main-gate review and cleanup scripts/receipts
-belong under the configured operator root's `local/runs/<owner>/<run>/`, outside Git. Do not write
-either category into the integration checkout's `local/`. Dispatches name the selected destination
-and cleanup owner; no new manifest or inventory system is required.
+Dispatch names the [output destination](local-private-inputs.md#single-volume-local-layout)
+and cleanup owner. Use the assigned checkout's `local/` for worker scratch and the operator's
+`local/runs/<owner>/<run>/` outside Git for main-gate review and cleanup scripts/receipts.
+Keep both out of the integration checkout's `local/`.
 
-After acceptance and merge, main-gate clears released task scratch, generated side effects
-and [external runs](#external-run-ownership-and-cleanup). Keep ignored configuration, reusable
-caches, temporary directory, retained artifacts and unrelated files. Never wipe `local/` on reuse.
-Store durable findings in tracked owners. Prove a published input works without staging before
-retiring a staging path.
+After acceptance and merge, main-gate clears only released task outputs, including task-specific
+caches, temporary files and [external runs](#external-run-ownership-and-cleanup). On reuse, keep
+`local/private-inputs.ps1`, other configuration, `.venv`, reusable uv/NuGet caches, `local/tmp/`
+and `local/tmp/dotnet/` themselves. Preserve retained, unrelated or unidentified contents.
+Never wipe `local/`. Record durable findings in tracked owners. Verify published inputs work
+without staging before retiring a staging path.
 
-Main-gate prepares or reuses a scoped cleanup script, checks exact resolved targets, links,
-nested repositories, ownership and consumers, executes it and verifies the result. Preserve
-player data, shared roots, selected inputs, private media and active evidence. Resolve any
-tool rejection within the applicable permission boundary.
+Main-gate keeps the cleanup script outside all targets. On Windows, use a standalone
+`.ps1` in PowerShell 7. Never run recursive cleanup inline from chat. Preview the exact
+resolved target list, reject path escapes, links and nested repositories, and confirm ownership,
+release and absence of consumers. Run the checked script and verify each target is gone.
+Protect player data, shared roots, selected inputs, private media and active evidence.
+Resolve tool rejections within the applicable permission boundary.
 
 For separately authorized retirement, check ignored data and uncommitted work, linked consumers,
 active processes, accepted squash head and [cutover](local-private-inputs.md#cut-over-a-local-selection)
@@ -259,8 +260,9 @@ cleanup owner. The worker may create separate child run directories within that 
 another approval. Reusing a journey's disposable saves is explicit; do not overwrite earlier evidence
 or another writer's outputs. Main-gate review, dispatch and cleanup material follows the same lifetime.
 
-1. Before a run, select explicit output/save/log/TEMP paths and identify its consumer. Stay within
-   the assigned namespace and any explicit limits. Keep private paths in local handoffs.
+1. Before a run, select output, save, log and TEMP/TMP paths in the assigned namespace and identify
+   consumers. Account for [checkout-local .NET temporary files](../../remake/docs/development-and-verification.md#locked-net-workflow)
+   separately. Respect assigned limits and keep private paths in local handoffs.
 2. At handoff, list all owned run directories, including failed attempts. For each, report processes
    stopped and released after acceptance, or the named remaining consumer/reproduction and release
    condition. Do not self-clean evidence needed by independent review. A task or process finishing
