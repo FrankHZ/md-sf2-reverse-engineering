@@ -35,12 +35,24 @@ public sealed class BattleStartInput
         ActiveAllies = activeAllies is null ? null : Array.AsReadOnly(activeAllies.ToArray());
         StoryFlags = Array.AsReadOnly((storyFlags ?? []).Distinct().Order().ToArray());
     }
-    internal BattleStartInput WithSeeds(uint mainSeed, uint thinkingSeed) => new(Encounter, Actors,
-        mainSeed, thinkingSeed, Gold, NewBattle, ActiveAllies, ItemCustody, StoryFlags, Visuals, RetainedSourceSlots, DeathCredit, RetainedEnemy143);
 
-    // Same carried-party lifetime: replace resources without resetting entry/presentation context.
-    internal BattleStartInput WithResources(IEnumerable<BattleActorStartInput> actors, uint? gold) => new(Encounter, actors,
-        MainSeed, ThinkingSeed, gold, NewBattle, ActiveAllies, ItemCustody, StoryFlags, Visuals, RetainedSourceSlots, DeathCredit, RetainedEnemy143);
+    // Same carried party only. Supplied values replace even when null (unknown).
+    private BattleStartInput Copy(IEnumerable<BattleActorStartInput> actors, uint mainSeed, uint thinkingSeed,
+        uint? gold, IEnumerable<ActorRef>? activeAllies, BattleItemCustody? custody) =>
+        new(Encounter, actors, mainSeed, thinkingSeed, gold, NewBattle, activeAllies, custody,
+            StoryFlags, Visuals, RetainedSourceSlots, DeathCredit, RetainedEnemy143);
+
+    internal BattleStartInput WithSeeds(uint mainSeed, uint thinkingSeed) =>
+        Copy(Actors, mainSeed, thinkingSeed, Gold, ActiveAllies, ItemCustody);
+
+    internal BattleStartInput WithActiveAllies(IEnumerable<ActorRef> activeAllies) =>
+        Copy(Actors, MainSeed, ThinkingSeed, Gold, activeAllies, ItemCustody);
+
+    internal BattleStartInput WithResources(IEnumerable<BattleActorStartInput> actors, uint? gold) =>
+        WithResources(actors, gold, ItemCustody);
+
+    internal BattleStartInput WithResources(IEnumerable<BattleActorStartInput> actors, uint? gold, BattleItemCustody? custody) =>
+        Copy(actors, MainSeed, ThinkingSeed, gold, ActiveAllies, custody);
 
     public string Encounter { get; }
     public IReadOnlyList<BattleActorStartInput> Actors { get; }

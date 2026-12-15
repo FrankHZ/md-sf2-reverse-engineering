@@ -60,11 +60,15 @@ public sealed class Battle32RulesTests
             new("caravan", [new OpenCaravan(), new EndProgram()])],
             provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals);
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == target.Encounter ? target : e),
-            exploration: exploration, encounterStarts: [new(target.Encounter, defaults, 0, 0, 0)]) { SaveRecipeRevision = 1 };
+            exploration: exploration, encounterStarts: [new(target.Encounter, defaults, 0, 0, 0)])
+        {
+            SaveRecipeRevision = 1,
+            FieldPreparation = new([new(61, "Rare item", true, false)]),
+        };
         var flags = Enumerable.Range(0, 12).Append(13).Concat(Enumerable.Range(32, 12)).Concat(context.Story.Flags.Where(f => f >= 64)).Append(386).ToArray();
         var inputs = context.Battle.Actors.Select(a => a.ProcessingOrder == 143 ? defaults.Single(d => d.Actor == a.Actor) :
             new BattleActorStartInput(a.Actor, a.Hp, a.Mp, a.Exp, a.Kills, a.Defeats, a.Status, null, a.Progress,
-                a.Actor.Value == "ally-0" ? new([115, 127, 127, 127], [63, 63, 63, 63]) : a.SourceLoadout, a.ActivationWord, a.Initialized)).ToArray();
+                a.Actor.Value == "ally-0" ? new([115, 61, 127, 127], [63, 63, 63, 63]) : a.SourceLoadout, a.ActivationWord, a.Initialized)).ToArray();
         var battle = BattleTurnFlow.Start(target, new(target.Encounter, inputs, 1, 2, 400, context.Battle.StartPolicy,
             Enumerable.Range(0, 12).Select(i => new ActorRef("ally-" + i)), context.Battle.ItemCustody, storyFlags: flags));
         var initial = new SessionSnapshot(Guid.NewGuid(), 0, 0, new ActiveBattle(battle, null),
@@ -190,7 +194,35 @@ public sealed class Battle32RulesTests
     public void ActualConversionCanRetreatAndColdSaveThirteenBeforeRetryTrimsTheFormation() =>
         AssertRetry(RetreatWithThirteen());
 
-    private static void AssertRetry(GameSession cold)
+    [Fact]
+    public void RareDropAfterConversionCarriesOneDealThroughFieldSaveAndRetry()
+    {
+        var session = RetreatWithThirteen();
+        var before = session.Current;
+        var party = before.Exploration!.Party;
+        var leader = new ActorRef("ally-0");
+        Assert.Equal("field-stale-item", Send(session, new FieldDrop(leader, 0, 115)).Failure!.Code);
+        Assert.Same(before, session.Current);
+
+        Accept(session, new FieldDrop(leader, 0, 61));
+        var changed = session.Current.Exploration!.Party;
+        Assert.Same(before.Story, session.Current.Story);
+        Assert.Same(party.RetainedEnemy143, changed.RetainedEnemy143);
+        Assert.Equal(party.Gold, changed.Gold);
+        Assert.Equal(party.ItemCustody!.OnceFlags, changed.ItemCustody!.OnceFlags);
+        Assert.Equal(party.ItemCustody.Deals[1], changed.ItemCustody.Deals[1]);
+        Assert.Equal(1, changed.ItemCustody.Deals[61]);
+        Assert.DoesNotContain((ushort)61, changed.Actors.Single(a => a.Actor == leader).SourceLoadout!.Items);
+
+        var cold = SettledFieldSnapshotTests.RecordAndContinue(session);
+        Assert.True(FieldPartySnapshot.Capture(session.Definition, changed).SameValues(
+            FieldPartySnapshot.Capture(session.Definition, cold.Current.Exploration!.Party)));
+        var retry = AssertRetry(cold);
+        Assert.Equal(1, retry.ItemCustody!.Deals[61]);
+        Assert.DoesNotContain((ushort)61, retry.GetActor(leader).SourceLoadout!.Items);
+    }
+
+    private static EngineBattleState AssertRetry(GameSession cold)
     {
         var definition = cold.Definition;
         var route = definition.Exploration!.Maps.Values.SelectMany(m => m.Battles).Single();
@@ -201,6 +233,7 @@ public sealed class Battle32RulesTests
         Assert.Equal(cold.Current.Story.PartyLists!.Active.Take(12), retry.Story.PartyLists!.Active);
         Assert.Equal(0, retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Hp);
         Assert.Null(retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Position);
+        return retry.Battle;
     }
 
     [Theory]
