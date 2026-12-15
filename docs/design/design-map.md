@@ -32,9 +32,9 @@ To pick up the purpose of the journey, find the relevant part of [Story Progress
 | [Eastern Parmecia](synthesis/chapters/eastern-parmecia/chapter-overview.md) | Why return to Polca to see the mayor? |
 | [Southern travel and Creed](synthesis/chapters/southern-travel-creed/chapter-overview.md) | Once in Hassan, why double back to Ribble for a sword? |
 | [Northern travel through first Pacalon](synthesis/chapters/northern-travel-mitula/chapter-overview.md) | What's still missing when you return to North Cliff to open the way? |
+| [Mitula and the return to rainy Pacalon](synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md) | Why seek out Frayja once the rain returns? |
 
-After the first visit to drought-stricken Pacalon, continue with
-[Tristan, Mitula and the return of rain](synthesis/themes/story-progression.md#northern-travel-pacalon-tristan-and-mitula),
+After the rain, continue with
 [Moun, Nazca and the return to Grans](synthesis/themes/story-progression.md#moun-nazca-and-the-return-to-grans)
 and [the final confrontations and ending](synthesis/themes/story-progression.md#final-confrontations-and-ending).
 

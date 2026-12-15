@@ -27,8 +27,9 @@
 | [东部 Parmecia](synthesis/chapters/eastern-parmecia/chapter-overview.md) | 为什么要回 Polca 找市长？ |
 | [南方旅行与 Creed](synthesis/chapters/southern-travel-creed/chapter-overview.md) | 到了 Hassan，为什么又要绕回 Ribble 取剑？ |
 | [北方旅行至首次 Pacalon](synthesis/chapters/northern-travel-mitula/chapter-overview.md) | 重回北崖，开路还缺什么？ |
+| [寻找 Mitula，雨后重返 Pacalon](synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md) | 雨已经下了，为什么还要去找 Frayja？ |
 
-首次到达干旱中的 Pacalon 后，接着读[前往 Tristan 与 Mitula、恢复降雨](synthesis/themes/story-progression.md#北方旅行pacalontristan-与-mitula)、
+雨后离开 Pacalon，接着读
 [从 Moun 经 Nazca 返回 Grans](synthesis/themes/story-progression.md#mounnazca-与返回-grans)和[最终对决与结局](synthesis/themes/story-progression.md#最终对决与结局)。
 
 ## 典型规则链路示例

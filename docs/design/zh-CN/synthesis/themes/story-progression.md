@@ -97,7 +97,7 @@ Creed 推荐的四人可以逐个拒绝。[告别事件](../../../synthesis/chap
 
 听到 Elis 还活着，国王命队伍救回她、打倒 Zeon。这回阿斯特拉尔能离开新格兰希尔了。他建议先去 Tristan。进宫报告不需要 Cannon，发明家却要见到它才会给 Dynamite。去 North Cliff 时，**两样都得带在已加入成员的背包里**，存在车队仓库里没用。山壁炸开，北路打通，罗德这才正式参战。Janet 则在离镇时就能加入，没拿 Dynamite 也行。
 
-过 Ketto，救下 Higins，来到饱受旱灾的 Pacalon。此时 Frayja 只是城里的居民。要明白他后来为什么肯出城，得先去找 Mitula。
+过 Ketto，救下 Higins，来到饱受旱灾的 Pacalon。此时 Frayja 只是城里的居民。要明白他后来为什么肯出城，得先[去找 Mitula，再回 Pacalon](../chapters/northern-travel-mitula/mitula-and-rain-return.md)。
 
 [北方总览至首次离开 Pacalon](../chapters/northern-travel-mitula/chapter-overview.md) · [北方山壁](../../../../research/story-content-coverage.md#returning-for-the-cannon-and-opening-north-cliff) · [旱灾](../../../../research/story-content-coverage.md#ketto-higins-and-drought-state-pacalon)
 
@@ -113,7 +113,7 @@ Creed 推荐的四人可以逐个拒绝。[告别事件](../../../synthesis/chap
 
 #### Tristan 居民与通向 Mitula 的洞穴路线
 
-Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。Cameela 虽然现身索要宝石，却没拿走它。去洞穴也不必先打赢桥上那一战。
+Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。Cameela 虽然现身索要宝石，却没拿走它。洞穴入口并不检查桥战胜负。
 
 #### Zalbard、Mitula 与可选同伴
 

@@ -159,7 +159,7 @@ finally joins as a fighter. Janet can join on leaving town even without Dynamite
 
 Beyond Ketto and the rescue of Higins, the people of Pacalon are suffering from drought.
 Frayja is still a resident here. To understand what will bring him out of the castle, follow
-the trail to Mitula.
+[the trail to Mitula and back](../chapters/northern-travel-mitula/mitula-and-rain-return.md).
 
 [Northern chapter through the first Pacalon departure](../chapters/northern-travel-mitula/chapter-overview.md) · [Cliff](../../../research/story-content-coverage.md#returning-for-the-cannon-and-opening-north-cliff) · [Drought](../../../research/story-content-coverage.md#ketto-higins-and-drought-state-pacalon)
 
@@ -176,7 +176,7 @@ the trail to Mitula.
 #### Tristan's people and the cave route to Mitula
 
 Tristan’s residents point through the caves to the shrine. The bridge rescue is a detour.
-Cameela demands the jewel there but leaves without it. You can reach the caves without winning on the bridge.
+Cameela demands the jewel there but leaves without it. The cave entrances don’t check for a bridge victory.
 Inside the shrine, the first victory over Zalbard brings Mitula back in the light of the
 Ground Orb. She warns that Zeon is recovering and urges the party to hear the storytellers
 before going to Grans. The Orb stays out of your inventory.

@@ -97,7 +97,7 @@
 ## 后续阅读与剩余范围
 
 - **上一章：** [南方旅行、车队与 Creed 章节总览](../southern-travel-creed/chapter-overview.md)（河道 Kraken 至 Creed 与矮人矿洞 Cannon）。
-- **北方路线后半段：**
+- **北方路线后半段：** [寻找 Mitula，雨后重返 Pacalon](mitula-and-rain-return.md)（N10–N19）。
   - [Pacalon 离开：北向滚动与有条件 Battle27 准入（英文源）](../../../../synthesis/chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md) · [Battle27：初始编队与限制对峙（英文源）](../../../../synthesis/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) · [Battle27：激活与首次单次行动交接（英文源）](../../../../synthesis/chapters/northern-travel-mitula/battle27-activation-and-first-turn-dispatch.md) *（首次 Pacalon 之后的 `Battle27` 静态段级页）*
   - [剧情推进 · 北方旅行、Pacalon、Tristan 与 Mitula](../../themes/story-progression.md#北方旅行pacalontristan-与-mitula) *（继续覆盖可选的 Pangoat Valley Bridge（`Battle28`）、Tristan、Mitula 神殿（`Battle29`–`Battle30`）、恢复降雨、Frayja 后续与 `Battle31`–`32` 条件）*
 - **英文规范源与技术索引：** [Northern Travel through First Pacalon Chapter Overview（英文规范源）](../../../../synthesis/chapters/northern-travel-mitula/chapter-overview.md) · [北方 Flag（英文源）](../../../../../../remake/docs/content/campaign-flags-north.md) · [角色索引（英文源）](../../../../../../remake/docs/content/campaign-characters.md#the-north-and-first-pacalon) · [物品索引（英文源）](../../../../../../remake/docs/content/campaign-items.md) · [地点索引（英文源）](../../../../../../remake/docs/content/campaign-locations.md#northern-travel) · [重制能力状态（英文源）](../../../../../../remake/docs/capability-status.md#campaign-feature-trace)。
