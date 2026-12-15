@@ -185,14 +185,17 @@ themes link to `#main-back-and-movement-reselection` (English line 105, Chinese 
 source stopped with `missing source anchor` before Wiki checkout or patch processing. The other
 eight mapped bodies rendered individually. No claim about the live Wiki was tested.
 
-**Owner and check.** The UI and bilingual design owners can point both links to the real
-`#main-back` heading or restore a meaningful matching heading, preserving one old ID for inbound
-links. Re-run the existing check and render from the accepted fix. Keep missing-target rejection.
-Do not treat a subsequent drift failure as the same problem. `zh-meta list --json` reports 35
-indexed mirrors, two source and two mirror changes (design map and UI theme), and 16 glossary
-flags. `documentation-roadmap.md:83,131,212` still says 17. Link the inventory instead. Review
-only changed meanings under #1468/#2811. The nine Wiki bodies are a subset. Both design maps link
-directly to English L3. No Chinese L3 backfill or automatic reanchoring is warranted.
+**Separate drift at audit time.** `zh-meta list --json` reported 35 indexed mirrors, two source
+and two mirror changes (design map and UI theme), and 16 glossary flags.
+`documentation-roadmap.md:83,131,212` still said 17. The nine Wiki bodies are a subset. Both
+design maps link directly to English L3. No Chinese L3 backfill is warranted.
+
+**Current check (#2885).** [Main Back](../../remake/docs/godot/battle-ui-composition.md#main-back)
+and [movement reselection](../../remake/docs/godot/battle-ui-composition.md#main-back-and-movement-reselection)
+each have a unique heading. Both tactical themes retain the longer link. Check `sf2 zh-meta test`
+and render the accepted source in memory before publication. Compare `sf2 zh-meta list --json`
+with the [inventory](../../manifests/zh-translation-index.json) separately. Review changed meanings
+under #1468/#2811 without reanchoring unreviewed mirrors.
 
 ### W7 · P2 · Stop using chapter snapshots to choose a build or commission assets
 

@@ -266,16 +266,16 @@ retained state and ordinary Quit. [Stopped-battle method](../verification/battle
   [Movement and action observations](../verification/battle-ui.md#movement-and-action-return) ·
   [Observed preview return](../evidence/development-verification-records.md#battle-menu-preview-and-target-observation-records)
 
-<a id="main-back-and-movement-reselection"></a>
-
-<a id="main-back-and-movement-reselection"></a>
-
 ### Main Back
 
-The [Movement and Undo actions](#movement-preview-and-undo) own this return. **Confirmed, original
-static evidence.** The original outer menu cancellation restores `BATTLE_ACTOR_X/Y`, rebuilds
-the grid and branches to Movement. Immediate remake reselection at the retained legal preview
-is the decision from #2153. Original input timing and presentation remain **Unknown**.
+The [Movement and Undo actions](#movement-preview-and-undo) own this return.
+
+#### Main Back and movement reselection
+
+**Confirmed, original static evidence.** The original outer menu cancellation restores
+`BATTLE_ACTOR_X/Y`, rebuilds the grid and branches to Movement. Immediate remake reselection
+at the retained legal preview is the decision from #2153. Original input timing and
+presentation remain **Unknown**.
 [Pinned original branch](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlefunctions/battlefunctions_2.asm#L145-L159)
 
 ## Vertical battle Main (#2090)
