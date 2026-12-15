@@ -260,6 +260,22 @@ visibility, physical key and position at the region wait, after conversion and o
 the next turn. Include a dead subject, an unrelated casualty and the label-only board.
 No change to HP, activation, conversion or program scheduling is required.
 
+**Disposition.** [#2879](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2879)
+**Confirmed** on `ada99893` with the public `jaro-conversion.json` region start and synthetic
+map sprites. During both dialogue waits the physical `enemy-jaro` sprite at (336,240) and
+its sibling label at (290,196) were both visible in the tree. The animated leader also
+had both nodes visible and the fallen sentry had a label at (578,196).
+
+G `BattleMapViewport` now checks the camera slot and open text speaker against the label
+and sprite for each requested appearance. Run the [controlled Debug build](../development-and-verification.md#locked-net-workflow)
+with `--headless --path remake/game --script res://probes/engine_hd_battle_raster_observation.gd -- --region-board`.
+G `BattleRasterObservation.ObserveRegionBoard` checks the actual siblings through camera
+wait, both dialogues and the next player selection. The 143→23 alias keeps one sprite
+or one numbered marker on the label-only board, including when HP is zero and the
+position is still projected. With no position, only a current camera or text request
+retains the label at (386,196). It clears on return to the leader. The unrelated
+casualty stays hidden. Natural campaign reach and pixel occlusion remain **Unknown**.
+
 ### P2 · Warp admission rejects an unrelated entry after End
 
 **Confirmed.** Use T `ExplorationSessionTests:920–978` and its ordinary East move in
