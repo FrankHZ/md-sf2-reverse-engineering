@@ -4,13 +4,81 @@
 [逐场战斗索引](battle-design-index.md) ·
 [成长基准](battle-growth-baseline.md)
 
+**击倒泽翁（Zeon）之后，还要打谁？** 主线打完加拉姆国王（Galam），再打泽翁。
+只要鲍伊活着，这两场都可以靠击倒首领清场。精灵村的计时试炼也能抢攻首领，它是独立的可选挑战。
+到了字幕后的隐藏战，即使同一个泽翁倒下，留在场上的每个敌人仍然算数。
+
+以下**推断**按美版普通难度首次入战，假定鲍伊、贾哈和卡辛在 Lv20 普通转职并出战。
+鲍伊在主线和隐藏战装备 Force Sword，试炼算例另用 Achilles Sword。
+[两档等级](#对比口径)的[击数](#两档强度对比)从满血起算，物理取地形减伤 0% 的普通命中，
+法术取中性抗性，期间无人治疗。具体行动顺序要看实战。
+
+## Battle42 对比 Battle41
+
+塔外的 Reaper 现在有三名，都只是普通敌人。上一战低档鲍伊只要 2–3 剑就能击倒首领，
+到了 Map59，面对 240 HP、111 ATT、50 DEF 的 Galam，得打 **6–8 剑**。开场活敌虽从 20 名降至 15 名，
+推进时另有四名敌人各能出现一次，须触发相应区域且出生格空着。演出中的 Elis 是 0 HP 的中立角色，不计入敌阵。
+
+若准备让几个人一起抢攻，先看 Galam 的两次行动机会。贴身挨两下普通攻击最多损失 78 HP，
+低档鲍伊有 83 HP，还站得住。换成两次不耗 MP 的 `DEMON 1`（射程 1–2，半径 1），
+合计 **64–84** 点，可能连鲍伊也保不住。让治疗者避开同一口吐息，才有机会补救。
+
+[开场与装备（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) ·
+[区域、隐藏单位与队列（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-activation-and-first-control.md) ·
+[首领清场与掉落（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#terminal-dispatcher-leader-sweep-and-no-selected-drops)
+
+## Battle43 对比 Battle42
+
+还是 Map59 的同一片战场，这次换了战斗地形，16 名活敌都已在场。
+泽翁不能移动，DEF 仍是 50，HP 却增至 500。低档鲍伊每剑从 34–44 提高到 37–47，
+仍要 **11–14 剑**。若能在护卫射线外连续进攻，可以把这十几剑都留给泽翁。
+
+若要在射线上停留，就要把护卫算进去。两名 130 HP 的 Zeon Guard 分别向东、向西发射，
+开场布阵都避开了射线。我方单位能引来射击，沿线双方都可能损失 12–16 HP，无视 DEF 和地形。
+泽翁每轮也有两次行动机会，`DEMON 2` 不耗 MP，射程增至 1–3，半径增至 2。
+低档鲍伊有 90 HP，挨两次吐息最低损失 74 点，若再挨一次 16 点的激光就正好倒下。
+若短时间内打不完，换个落脚点或先除掉封路的护卫，都能减少这种风险。
+
+[开场与敌阵（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-initialization.md) ·
+[区域与行动队列（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-activation-and-first-control.md) ·
+[护卫射线（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) ·
+[首领清场与 Healing Rain（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md)
+
+## Battle44 对比 Battle19
+
+想试试用最少时间击倒首领，可以从精灵村（Map23）东出口到 Map24 接受邀请，随后通过入战检查。
+进村无需先赢岔路上的 Battle19。那一战开场有 15 名活敌，试炼却只有一只 Bubbling Ooze
+（32 HP、47 ATT、35 DEF）。低档鲍伊两剑最多打 28 点，三剑最少打 36 点。
+只要鲍伊活着，正常行动击倒 Ooze 后就能清场，无需等其余十四名敌人登场。
+
+绕去逐个清敌，可能反复遇上同一个对手。十四个休眠槽中五个只能出现一次，九个能在死后于后续某一整轮回合开始时重生。
+都需要相应区域标记已置位、出生格空着。若 Mist Demon 或 Blue Shaman 出现，
+前者一次普通攻击就能打倒低档贾哈，后者一次 `BLAST 4` 就能打倒低档卡辛。
+
+计时窗关闭时，秒数仍会累加。胜利结算比较的是计时窗最后一次复制的秒数，
+未必恰好是击倒 Ooze 的瞬间。只有严格快过最佳纪录才更新。结算后回到精灵村，还能再来。
+
+[Battle19 对照](battle18-20-interest.md#battle19-对比-battle18) ·
+[试炼准入、敌群、计时与纪录（英文源）](../../../../research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md)
+
+## 隐藏战 Battle00 对比 Battle43
+
+字幕与结局画面后，隐藏战在 Map63 开始。照搬主线的等级和装备，低档鲍伊打倒泽翁仍需 11–14 剑。
+若其余敌人都还活着，就还得对付九名旧首领和两株棱镜花。**这里没有首领清场。**
+鲍伊必须存活，计入剩余数量的敌人必须全部清掉，连固定发射射线的花也算在内。
+
+所以可以先打最危险又够得着的敌人。十名首领各有两次行动机会。
+若 Geshp 有机会对卡辛连用两次 `FREEZE 4`，至少造成 96 点伤害，两档卡辛都撑不住。
+若棱镜花封住接应路线，先清掉它既能避开每次 12–16 点的射线伤害，也能少一个必打目标。
+
+本战在询问存档前就会拒绝中断（Suspend）。胜利、败北或获准撤退后，只要战斗正常返回，结局流程都会进入软件复位。
+
+[结局准入（英文源）](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#battle0-admission-and-normal-return-reset) ·
+[隐藏战敌阵、激光与复位（英文源）](../../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md)
+
 ## 对比口径
 
-**已确认。** 比较美版原版普通难度下的首次入战。开场活敌计入首领，隐藏槽另列。
-对照战开场没有同一定义 ID，即计入新敌。HP / ATT / DEF 使用难度和装备修正后的
-当前 ATT 与 DEF。主线按 42 对 41、43 对 42 比。可选的 Fairy Woods 试炼以精灵村岔路
-上的 Battle19 为对照，进村无需先打赢 Battle19。隐藏战 Battle00 以 Battle43 为对照，
-两战都有 Zeon 和两名直线攻击单位，且主线结局会通往隐藏战。
+**已确认。** 美版普通难度首次入战的敌方 ATT 和 DEF 已计入难度与装备。试炼与岔路上的 Battle19 对照，隐藏战与主线的泽翁一战对照。
 [Battle41 对照](battle39-41-interest.md#battle41-对比-battle40) ·
 [精灵村岔路（英文源）](../../../../research/chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md#independent-map68-entrance-to-map23) ·
 [字幕后入口（英文源）](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#battle0-admission-and-normal-return-reset)
@@ -29,89 +97,13 @@ Lv42 Shaman。Battle00 是十名旧首领加两株特殊棱镜花，借用 Battl
 | 44 | 休眠 Lv11 ×1、Lv17 ×2、Lv22 ×3、Lv23 ×1、Lv27 ×1、Lv28 ×1、Lv36 ×4 | Lv21 Bubbling Ooze、休眠的 Lv42 Blue Shaman | 23 / 42 |
 | 00 | 沿用 Battle43 样本 | 十名首领和两株棱镜花 | 44 / 50（沿用） |
 
-## Battle42 对比 Battle41
-
-**已确认。** 开场活敌从 **20 降至 15**。Galam、一只 Devil Griffin、两只 Evil Beast
-和两名 Horseman 共 **6/15** 个新敌。三名 Reaper 改作普通敌登场。
-Devil Griffin 是飞行单位，能对相邻目标用 `FLAME 3`（0 MP，基础威力 34）。
-Horseman 用射程 2–3 的 Buster Shot，Blue Shaman 和两名能用 `FREEZE 4` 的
-Demon Master 延续上一战的治疗与冰法压力。
-
-首领 HP / ATT / DEF 从 Reaper 的 **82 / 110 / 49** 变为 Galam 的 **240 / 111 / 50**。
-Galam 装备 Demon Rod，ATT 加 50、AGI 减 10。刷新后的 AGI 仍给他两条行动队列记录。
-其中性吐息 `DEMON 1` 耗 0 MP、射程 1–2、半径 1。Bowie 存活且 Galam 倒下时
-可扫除残敌。本战没有物品掉落表项。
-
-战场从塔外转到 Map59，范围是原点 (0,0) 的 28×38 区域，使用 42 号战斗地形。
-十二个开场布阵点都在四个带斜边的激活区域之外。四个隐藏槽从场外起步，
-各自在对应区域旗标已立且出生格空着时可以出现一次。首次入战的 Elis 是 0 HP
-的中立场景角色，敌人计数不包括她。
-[开场与装备（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-initialization-and-opening.md) ·
-[区域、隐藏单位与队列（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-activation-and-first-control.md) ·
-[首领清场与掉落（英文源）](../../../../research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#terminal-dispatcher-leader-sweep-and-no-selected-drops)
-
-## Battle43 对比 Battle42
-
-**已确认。** 开场活敌从 **15 增至 16**，Battle42 的四个隐藏槽退场。
-Zeon、五只 Pyrohydra、两名 Zeon Guard、两只 Arch Demon 和另一种 Blue Shaman
-按定义 ID 共计 **11/16** 个新敌。该 Shaman 变体仍带 `AURA 3` 和 `BLAST 4`。
-其余五个敌人沿用旧定义。Pyrohydra 为 **80 / 126 / 53**，能对相邻目标用
-`FLAME 3`。飞行的 Arch Demon 带来 `BOLT 3`（20 MP，射程 1–3，半径 2）。
-
-Zeon 为 **500 / 127 / 50**、MOV 0，有两条行动队列记录。它的 0 MP 吐息 `DEMON 2`
-比 Galam 的吐息打得更远、更广（射程 1–3，半径 2）。两名护卫各为 **130 / 136 / 54**，
-分别从当前位置向东、向西发射固定射线。命中时每个目标受 12–16 点伤害，无视普通防御
-和地形。两条射线均未穿过开场布阵。选招时查线上是否有我方单位，执行时重建双方目标，
-因此也可能打中线上友军。
-
-两战共用 Map59 战场范围和战斗背景。Battle43 使用 43 号战斗地形，
-只有一个激活区域，开场布阵点都在区域之外。Bowie 存活且 Zeon 倒下时可扫除残敌。
-首次击倒事件把 0 HP 的 Zeon 从死亡队列中移除，保留其位置供后续场景使用。
-另一种 Blue Shaman 持有的 Healing Rain 另走条件掉落。
-[开场与敌阵（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-initialization.md) ·
-[区域与行动队列（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-activation-and-first-control.md) ·
-[护卫射线（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) ·
-[首领清场与 Healing Rain（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md)
-
-## Battle44 对比 Battle19
-
-**已确认。** 从精灵村（Map23）东出口进入 Map24 邀请场景，同意后会发出入战请求，
-由后续入口检查接纳。Battle19 在 48×32 的户外战场有 15 名开场活敌。
-这场 18×32 的森林试炼开场只有**一名**活敌，新敌 Bubbling Ooze（**32 / 47 / 35**），
-能对相邻目标用 0 MP 的 `AQUA 2`。15 个声明位置里，只有休眠的 Dark Madam 与 Battle19 共用敌人定义。
-四只 Lv36 Mist Demon 实际初始化后为 **68 / 100 / 41**。休眠的 Lv42 Blue Shaman
-为 **72 / 109 / 54**，带 `AURA 3` 和 `BLAST 4`。这些威胁取决于它们是否出现。
-
-十四个休眠槽各有对应区域。五个只能出现一次，九个死后可以在之后符合条件的
-回合开始阶段再现。对应旗标须已立，出生格也须空着。Bowie 存活时，通常的行动
-后处理可在 Ooze 倒下后扫除残敌，即使部分休眠槽从未登场。本战没有物品掉落表项。
-
-计时窗把持续累计的秒数复制成快照。关窗本身不会暂停秒数累加。胜利结算拿最后的快照与
-最佳纪录比较，只有用时严格更短才更新纪录。结算后返回 Map23，之后可以再次挑战。
-[Battle19 对照](battle18-20-interest.md#battle19-对比-battle18) ·
-[试炼准入、敌群、计时与纪录（英文源）](../../../../research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md)
-
-## 隐藏战 Battle00 对比 Battle43
-
-**已确认。** 字幕与结局画面之后，结局流程在魔法隧道枢纽 Map63 调用隐藏战。
-战场是原点 (0,12) 的 32×36 区域。开场活敌从 **16 降至 12**，仅 Zeon 沿用同一个敌人定义。
-其余十一席由九名过去的首领（包括 Galam 和 Odd Eye）与两株棱镜花组成。
-十名首领各有两条行动队列记录。棱镜花沿固定射线发射时，每个目标同样受到 12–16 点
-伤害，双方都可能被打中。十二名敌人全都已在场。
-
-Battle00 关闭首领清场。击倒 Zeon 后其余敌人仍在场。Bowie 存活时，胜利须清除所有计入
-剩余数量的敌人，包括棱镜花。胜利、败北或获准撤退后，只要战斗正常返回，结局流程就进入
-软件复位。战斗菜单会在存档询问前拒绝 Suspend。本战没有物品掉落表项。
-[结局准入（英文源）](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#battle0-admission-and-normal-return-reset) ·
-[隐藏战敌阵、激光与复位（英文源）](../../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md)
-
 ## 两档强度对比
 
 **推断。** 假定鲍伊、贾哈（Jaha）和卡辛均已加入、存活并出战，显示 Lv20 在教会普通转职为
 `HERO / GLDT / WIZ`。继承的 HP / MP / 基础 ATT / DEF 投影依次为
 **42 / 14 / 28 / 25**、**32 / 0 / 27 / 32**、**26 / 40 / 13 / 18**。
 按显示等级（有效等级减 20）叠加转职后的累计成长，只对累计增量取整一次，省略逐级随机
-成长和其一点修正。42、43、00 沿用 Force Sword（ATT +46）、Large Axe（+25）和
+成长和其一点修正。42、43、00 假定三人分别装备 Force Sword（ATT +46）、Large Axe（+25）和
 Indra Staff（+25）。44 的两档均使用较早的 Achilles Sword（+19）、Power Axe（+17）
 和 Power Stick（+15）。这组假定从 Ribble 取得剑，并买过 Hassan 早期柜台的装备。
 [转职与经验](battle-growth-baseline.md#跨过转职节点) ·
@@ -130,9 +122,10 @@ Indra Staff（+25）。44 的两档均使用较早的 Achilles Sword（+19）、
 
 物理攻击命中且防守方有效地形效果按 0% 时，从 `max(ATT − DEF, 1)` 起算。
 表中法术采用无相应抗性的目标。强化施法者从 `floor(基础威力 × 5/4)` 起算，
-普通施法者 Ooze 直接用基础威力。激光从 16 起算。起算伤害为 `d` 时，两次随机扣减
+普通施法者 Ooze 直接用基础威力。Devil Griffin 与 Mist Demon 的 ATT 分别为 120 和 100。激光从 16 起算。起算伤害为 `d` 时，两次随机扣减
 各最多减去 `floor(d/8)`。命中次数从满血计算，省略恢复、暴击、追加攻击和反击。
-比如 Zeon 的 `DEMON 2` 从 `floor(38 × 5/4) = 47` 起算，两次最多各减 5 点。
+`DEMON 1`、`DEMON 2`、`AQUA 2`、`BLAST 4` 和 `FREEZE 4` 的基础威力依次为 34、38、15、30、50。
+比如泽翁的 `DEMON 2` 从 `floor(38 × 5/4) = 47` 起算，两次最多各减 5 点。
 [物理伤害计算（英文源）](../../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [法术伤害计算（英文源）](../../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
 
@@ -150,10 +143,6 @@ Indra Staff（+25）。44 的两档均使用较早的 Achilles Sword（+19）、
 | 44 Mist Demon → 贾哈 | 49–63 · 1 | 13–15 · 5–6 |
 | 44 Blue Shaman `BLAST 4` → 卡辛 | 29–37 · 1 | 29–37 · 2–3 |
 | 00 Geshp `FREEZE 4` → 卡辛 | 48–62 · 2 | 48–62 · 2 |
-
-低档下，鲍伊需要 11–14 剑击倒 Zeon，Galam 则需 6–8 剑。吐息与激光在两档的每击伤害
-区间相同。隐藏战沿用同样的 Zeon 对比，但清场还要处理其余单位。森林试炼里，
-低档鲍伊三剑可击倒 Ooze，较强的休眠敌登场后却能一击打倒低档的同伴。
 
 **未知。** 自然到达等级、成长与装备，真实 AI 选择与行动顺序，接敌地形与区域触发时机，
 试炼实际用时、纪录持久化、掉落结果、演出完成情况以及软件复位后的行为。

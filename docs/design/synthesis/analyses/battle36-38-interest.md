@@ -4,14 +4,69 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**What can Bowie afford to take on the way to the leader?** Among the Prism Flowers, check where he will stop.
+Against Red Baron, check who can help before the next blow. Against Geshp, add a possible explosion to the cost of an ice spell.
+
+Battle37 has its own entrance and can open before victory in Battle36. The Battle38 approach checks Battle37 completion.
+These **inferences** assume fresh entry on US retail Normal, ordinary promotion at Swordsman Lv20 and a purchased,
+equipped Great Sword unless specified. [Both levels](#comparison-setup) use [damage estimates](#two-level-strength-comparison)
+from full HP with ordinary hits, 0% effective land effect for physical attacks, neutral ice resistance and no healing.
+Bowie must survive for the leader clear in all three fights.
+
+## Battle36 compared with Battle35
+
+On the road to Roft five Mud Men waited for a region trigger. Here eight Prism Flowers are already among the 20 living enemies.
+All twelve starting positions miss the rays. Each flower is stationary and fires in one fixed direction.
+An ally on the line can draw fire that hits either side when the beam goes off. Neither terrain nor another unit blocks it.
+
+Four Bow Riders (95 ATT) threaten tiles at range 2–3. Check their reach before taking a detour. At the lower level he has 67 HP.
+One arrow and one laser cost **at most 42 + 16 = 58**. Two arrows on the detour could be fatal at **64–84**.
+At the higher level an arrow costs just 17–21, while the laser still deals 12–16.
+A chance to finish the Executioner can clear the flowers too. Geshp appears only in the scene here.
+
+[Opening roster and terrain](../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) ·
+[Laser decision and damage](../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) ·
+[Executioner clear and return](../../../research/chapters/moun-nazca-grans/battle36-outcomes-and-galam-return.md)
+
+## Battle37 compared with Battle36
+
+The Executioner returns as an ordinary enemy. The leader among the 18 living enemies is Red Baron,
+with 102 ATT, 54 DEF and 150 HP against the Executioner's 64 HP. The rays are gone, but closing now exposes Bowie to a leader with two turns per round.
+Two ordinary hits can exhaust his lower 71 HP. Red Baron can also land criticals, double attacks or counters,
+and can use the Dark Sword to cast `DESOUL 1` when eligible.
+
+If Battle36 yielded the conditional Battle Sword drop and Bowie equipped it, the lower estimate falls
+from **9–12** Great Sword hits to **7–8**. Even then, it can pay to wait for allies to strike together.
+The first victory scene reveals Lemon's identity. Recruitment takes a separate event such as the Yeel route after Chaz joins.
+
+[Opening roster and equipment](../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) ·
+[Regions and extra turn](../../../research/chapters/moun-nazca-grans/battle37-activation-and-first-turn-dispatch.md) ·
+[Leader clear, drops and scene](../../../research/chapters/moun-nazca-grans/battle37-outcomes-and-lemon-aftermath.md) ·
+[Yeel recruitment](../../../research/chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md#chaz-join-lemon-join-and-changed-party-states)
+
+## Battle38 compared with Battle37
+
+Only 11 enemies start alive, but Geshp has 180 HP, 120 MP and two turn entries per round.
+His single-target `FREEZE 4` (12 MP, range 1–3) deals 48–62. Two hits fell Bowie at either level.
+Even one plus an ordinary Burst Rock explosion totals **62–80**. That can exhaust the lower 73 HP but leaves the higher 90 HP standing.
+
+Checking straight lines alone would miss the danger. Nine rocks come in groups of three, each group tied to a region.
+Each rock needs an uninitialized slot and an empty starting tile. With 4 MOV it can shift position,
+and units on either side can prompt an explosion. Count 1–2 steps horizontally and vertically combined, excluding the center.
+An ordinary non-counter explosion deals 14–18 to regular targets and exactly 18 to other rocks.
+Only a rock killed as the last sorted target can trigger an immediate follow-up, at most one per explosion.
+
+Finish Geshp and there is no need to wait for off-field rocks. For a Buster Shot, first secure a qualifying drop
+from the eligible Dark Gunner (slot 9) among the two. Leader cleanup yields no drop from him.
+
+[Opening roster and terrain](../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) ·
+[Rock activation and Geshp's turns](../../../research/chapters/moun-nazca-grans/battle38-activation-and-first-turn-dispatch.md) ·
+[Explosion geometry and reaction](../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) ·
+[Leader clear and Buster Shot drop](../../../research/chapters/moun-nazca-grans/battle38-outcomes-and-geshp-aftermath.md)
+
 ## Comparison setup
 
-**Confirmed.** Compare the first-entry rosters in US retail Normal. “New” means a
-type absent from the preceding opening roster. Counts include leaders and living
-special units, with hidden placements listed separately. Enemy HP / ATT / DEF
-uses current ATT and DEF after difficulty and equipment. Battle37 has its own
-admission and can open before Battle36 is cleared, so 37 versus 36 compares the
-numbered encounters. The Battle38 approach checks Battle37 completion.
+**Confirmed.** Count living enemies on fresh US retail Normal entry, keeping hidden slots separate. Enemy ATT and DEF include difficulty and equipment.
 [Battle35 baseline](battle33-35-interest.md#battle35-compared-with-battle34) ·
 [Battle36 and separate Battle37 admission](../../../research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md#default-zone-request-widths-and-independent-battle37-admission) ·
 [Battle38 admission](../../../research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md)
@@ -40,89 +95,6 @@ obtained and equipped it after Battle36's conditional drop.
 [Pacalon weapon stock](../../../research/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md#shop-catalogs-and-priest-boundary) ·
 [Battle Sword drop](../../../research/chapters/moun-nazca-grans/battle36-outcomes-and-galam-return.md#battle-sword-actual-inventory-drop-bit-and-delivery)
 
-## Battle36 compared with Battle35
-
-**Confirmed.** The opening goes **13 → 20** live. The eight Prism Flowers and
-the Executioner are new (**9/20**). All eleven mobile nonleaders are returning
-types. Bow Riders increase from one to four, with the same **61 / 95 / 55**
-and range 2–3. Chaos Wizard keeps `BLAZE 4`. The five hidden Mud Men from
-Battle35 give way to eight flowers already on the field, each with
-**62 / 20 / 55**, 0 MP and 0 MOV.
-
-Each flower has a fixed cardinal direction keyed to its battle slot. The firing
-decision checks for an eligible ally on that ray. When the laser actually
-executes, it rebuilds the ray with eligible units of both sides, so an enemy
-can be hit too. Occupied squares and terrain do not stop it. Its line uses the
-48×48 battlefield grid beyond the visible crop. Base 16 becomes **12–16** with
-ordinary variance. None of the twelve declared opening ally positions is on a
-ray. That setup says where the lines start, before any units move.
-
-Map53 uses a 28×32 crop at (0,0), terrain 36 and a swamp battle background.
-Battle35 had a 48×32 outdoor crop and region-gated Mud Men. Bowie alive and
-the Executioner down can clear the remaining enemies. Geshp appears in the
-scene. The Executioner's Battle Sword has a separate action-side drop check.
-[Opening roster and terrain](../../../research/chapters/moun-nazca-grans/battle36-initialization-and-opening.md) ·
-[Laser decision and damage](../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) ·
-[Executioner clear and return](../../../research/chapters/moun-nazca-grans/battle36-outcomes-and-galam-return.md)
-
-## Battle37 compared with Battle36
-
-**Confirmed.** The opening goes **20 → 18** live. Red Baron, two Evil Bishops,
-four Hell Hounds and two Minotaurs are new (**9/18**, or **8/17** among
-nonleaders). The Executioner returns as a regular enemy. The four Bow Riders
-and the Chaos Wizard's `BLAZE 4` threat carry over, with two Chaos Wizards now
-on the field. The bishops have `AURA 2` (11 MP, radius 2) and `BLAST 3`
-(8 MP) in their spell lists. The Hell Hounds add adjacent, 0-MP `FLAME 2`.
-
-Lv60 Red Baron has **150 / 102 / 54**, compared with the Executioner's
-**64 / 92 / 46**. His equipped Dark Sword adds 50 ATT, subtracts 5 DEF and
-can supply `DESOUL 1` as an attack item when the AI finds a valid use. His
-learned spell slots are empty. The speed byte gives him two turn-order entries.
-His separate prowess has eligible 1/4 rolls for a +25% physical critical,
-double attack and counter.
-
-Map77 has a 48×32 crop at (16,32) with terrain 37 and an outdoor battle
-background. The spread-out formation uses activation regions, with Red Baron
-at the far end from the opening allies. Red Baron down and Bowie alive can
-clear the remaining enemies. The battle has no entry in the item-drop table.
-The first victory reveals Lemon in a scene. Recruitment happens through a
-separate later event such as the Yeel route after Chaz joins.
-[Opening roster and equipment](../../../research/chapters/moun-nazca-grans/battle37-initialization-and-opening.md) ·
-[Regions and extra turn](../../../research/chapters/moun-nazca-grans/battle37-activation-and-first-turn-dispatch.md) ·
-[Leader clear, drops and scene](../../../research/chapters/moun-nazca-grans/battle37-outcomes-and-lemon-aftermath.md) ·
-[Yeel recruitment](../../../research/chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md#chaz-join-lemon-join-and-changed-party-states)
-
-## Battle38 compared with Battle37
-
-**Confirmed.** The opening goes **18 → 11** live. Geshp, two Dark Gunners,
-two White Dragons and a Cyclops are new (**6/11**, or **5/10** among
-nonleaders). Dark Gunners have **60 / 97 / 56** with Buster Shot at range
-2–3. White Dragons have **66 / 106 / 50** and adjacent, 0-MP `SNOW 1`.
-Lv70 Geshp has **180 / 116 / 51**, two turn-order entries and 120 MP.
-His learned `FREEZE 4` costs 12 MP and reaches one target at range 1–3.
-
-Map66 uses a 32×32 crop at (17,0), terrain 38 and an outdoor battle background.
-Nine Burst Rocks start off-field at 0 HP. Three region flags can each admit a
-group of three when the slots are still uninitialized and their spawn squares
-are clear. An occupied square can delay a rock into a later check. Once placed
-it has **45 / 0 / 60** and 4 MOV, with a special explosion decision in place of
-its listed ordinary commandset. Either side can supply a target for the
-decision. The explosion hits occupied squares at Manhattan distance 1–2 from
-the rock, excluding the center. It deals **14–18** to ordinary targets and
-**18** to other rocks on the ordinary non-counter path. A lethal rock hit can
-register an immediate explosion only if the rock is last in the sorted target
-list. A crowded blast can kill more than one rock with only one further
-explosion registered.
-
-Geshp down and Bowie alive can sweep remaining enemies. Hidden rocks still
-off-field at 0 HP do not hold the battle open. Buster Shot has a conditional
-drop from one of the two Dark Gunners (slot 9, enemy ID 137). Leader cleanup
-can sweep it off the field without a drop.
-[Opening roster and terrain](../../../research/chapters/moun-nazca-grans/battle38-initialization-and-opening.md) ·
-[Rock activation and Geshp's turns](../../../research/chapters/moun-nazca-grans/battle38-activation-and-first-turn-dispatch.md) ·
-[Explosion geometry and reaction](../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) ·
-[Leader clear and Buster Shot drop](../../../research/chapters/moun-nazca-grans/battle38-outcomes-and-geshp-aftermath.md)
-
 ## Two-level strength comparison
 
 **Inferred.** One landed physical hit uses effective 0% defender land effect.
@@ -130,6 +102,7 @@ Spell and special-action rows use ordinary damage, with neutral ice resistance
 for `FREEZE 4`. Hit counts start at full HP and omit healing, criticals, extra
 attacks and counters. For example, Red Baron against Lv15 Hero starts at
 102 − 58 = 44 damage, and each of two rolls can subtract up to 5.
+Lasers, ordinary explosions and enhanced `FREEZE 4` start at 16, 18 and 62 respectively.
 [Physical math](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [Spell math](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
 
@@ -145,11 +118,6 @@ attacks and counters. For example, Red Baron against Lv15 Hero starts at
 | 38 Bowie (HP / MP / ATT / DEF, learned BOLT) | `HERO` Lv16 · 73 / 19 / 72 / 60 · `BOLT 2` | `HERO` Lv24 · 90 / 21 / 80 / 79 · `BOLT 3` |
 | 38 Geshp `FREEZE 4` → Bowie | 48–62 damage · 2 hits | 48–62 damage · 2 hits |
 | 38 Burst Rock explosion → Bowie | 14–18 damage · 5–6 hits | 14–18 damage · 5–7 hits |
-
-Higher DEF reduces Bow Rider and Red Baron damage. The laser and Burst Rock
-ranges stay the same, and higher HP absorbs more hits in some rolls. Geshp's
-`FREEZE 4` still takes two hits at both levels. These per-target counts leave
-out simultaneous targets and the boss's second turn.
 
 **Unknown.** Natural arrival levels and growth, promotion timing, purchases
 and drop ownership, exact land effect at contact, first actual AI choices

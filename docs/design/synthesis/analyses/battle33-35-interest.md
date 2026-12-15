@@ -4,14 +4,70 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**Who should you hit first to make the next attack count?** At Moun the leader can heal away damage.
+At the ship the leader may strike again before help arrives. On the road to Roft a supporting caster may deserve the first attack.
+
+Defeating the leader can clear each field if Bowie survives. These **inferences** assume fresh entry on US retail Normal,
+ordinary promotion at Swordsman Lv20 and a purchased, equipped Great Sword.
+At [both levels](#comparison-setup), [hit counts](#two-level-strength-comparison) start at full HP with ordinary hits,
+0% effective land effect, neutral spell resistance and no healing. Reach and turn order depend on play.
+
+## Battle33 compared with Battle32
+
+The previous fight opened with 16 living enemies before Jaro defected. The battle proper at Moun gate also starts with 16.
+Attack the two Mud Men (95 ATT) first and the Shaman leader can heal several wounded enemies with `AURA 2` (11 MP, radius 2).
+Bypass them and a Mud Man can take 37–49 of lower-level Bowie's 61 HP in one hit. Two will fell him.
+
+Can the party finish the Shaman in one push? Against 56 HP and 42 DEF, lower-level Bowie with 66 ATT deals **18–24**.
+Three minimum hits total 54, leaving just 2 HP. If someone can cover that gap in time, aim for the leader first.
+In a prolonged melee the Shaman's eligible physical hits have a 1/4 chance to drain 3–5 MP, capped by the target's remaining MP.
+It can also cast `BLAST 3`. Farther back, watch for two Necromancers with `FREEZE 3`.
+
+Count available attackers after the opening scene. Frayja joins before the opening heal.
+If still outside the active party, he replaces the first fallen member before the last in ID order, otherwise the last member.
+If already active, he skips the swap even on a list of 13. Deployment checks only the first 12, counting fallen allies,
+and removes overflow from the active party.
+
+[Moun formation and Frayja](../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) ·
+[Shaman clear](../../../research/chapters/moun-nazca-grans/battle33-outcomes-and-zynk-handoff.md) ·
+[Battle32 victory and Jaro](../../../research/chapters/moun-nazca-grans/battle32-outcomes-and-moun-entry.md)
+
+## Battle34 compared with Battle33
+
+At the Nazca ship entrance, 17 living enemies get 18 turn entries. Cameela takes two per round,
+with room for other turns between them. She has 99 HP, 96 ATT and 52 DEF.
+Three lower-level sword hits take **at most 42**. Two ordinary Iron Ball hits in melee deal **at least 76**,
+enough to fell Bowie. Unless several allies can strike together, let support catch up first.
+Higher-level Bowie survives two ordinary hits, though criticals, double attacks and counters remain possible.
+
+Stepping back still leaves attack items in play. Even at zero MP Cameela's Iron Ball can cast `BLAZE 3`
+and four Dragonewts' Heat Axes can cast `BLAZE 2`, subject to action and target selection.
+For the Wish Staff, target the Shaman carrying it first. Both the staff and Cameela’s Iron Ball require qualifying action kills.
+The ball also requires a roll of zero out of 32 possible results. For the Sky Orb alone, concentrate on Cameela.
+The victory scene awards it automatically, looking for space among joined members and prompting a discard only if all packs are full.
+
+[Formation and terrain](../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) ·
+[Extra turn and regions](../../../research/chapters/moun-nazca-grans/battle34-activation-and-first-turn-dispatch.md) ·
+[Victory, drops and Sky Orb](../../../research/chapters/moun-nazca-grans/battle34-outcomes-and-sky-orb-handoff.md)
+
+## Battle35 compared with Battle34
+
+Geshp appears before battle, but the leader among the 13 opening enemies is the Hyper Cannon Bow Rider
+(61 HP, 95 ATT, 55 DEF, range 2–3). Before passing the Chaos Wizard, check whether its single-target
+`BLAZE 4` (10 MP, range 1–2) can reach Bowie. At the higher level he survives seven ordinary hits from the caster,
+yet two spells total **76–100** and can exhaust all 85 HP. If the archer cannot fall in time, evade or stop the caster first.
+
+A detour can bring more enemies. Five Mud Men start off-field at zero HP.
+Once region 3 triggers, each can appear if still uninitialized and its starting tile is clear.
+Blocking the tile delays entry while the flag still allows retries. A Mud Man killed after entering cannot respawn this way.
+
+[Opening, formation and terrain](../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) ·
+[Hidden Mud Men](../../../research/chapters/moun-nazca-grans/battle35-activation-and-first-turn-dispatch.md#bounded-changed-state-that-reaches-all-five-rows) ·
+[Bow Rider clear](../../../research/chapters/moun-nazca-grans/battle35-outcomes-and-roft-return.md)
+
 ## Comparison setup
 
-**Confirmed.** Compare numbered slots on first entry in US retail Normal. Battle32 begins
-with 16 living enemies when Jaro is unjoined and has 15 original enemies left if he
-changes sides before any other deaths. A new type is one absent from the previous
-opening roster. The two Necromancer loadouts count as one type. The roster fractions
-include the leader, with the ordinary-enemy fractions given separately. Enemy HP / ATT /
-DEF uses final Normal ATT after difficulty and equipment.
+**Confirmed.** Count living enemies on fresh US retail Normal entry. Separate leaders and hidden slots. Enemy ATT includes difficulty and equipment.
 [Battle32 opening and Jaro](../../../research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md) ·
 [Normal ATT and roster convention](battle27-29-interest.md#comparison-setup)
 
@@ -38,95 +94,11 @@ depends on the restored town setup, and Roft's belongs to a separate town visit.
 [Moun stock](../../../research/chapters/moun-nazca-grans/moun-town-painter-and-golem-arm.md) ·
 [Roft entry](../../../research/chapters/moun-nazca-grans/nazca-to-roft-and-battle35-admission.md#the-separate-roft-warp-and-fresh-population)
 
-## Battle33 compared with Battle32
-
-**Confirmed.** The Moun gate fight keeps **16 → 16** living enemies. New **3/16**
-are the Lv32 Shaman leader and two Mud Men. Mud Men account for **2/15** ordinary
-slots and reach **55 / 95 / 51**. One Necromancer's Mage Staff raises ATT from 75
-to 83 and adds a `BLAZE 2` attack-item candidate. Both Necromancers retain 42 MP
-and learned `FREEZE 3`.
-
-Shaman has **56 / 82 / 42** and 46 MP. Its commands admit `AURA 2` healing
-(11 MP, radius 2) and `BLAST 3` offense (8 MP, 13–15 noncritical damage against
-wind-neutral targets). The Wish Staff carries an `ATTACK` use effect. The learned
-support selector admits `MUDDLE 2` and `DISPEL`, and the staff effect is support type,
-outside the attack-item selector. The Shaman's eligible physical hit has a 1/4
-MP-drain roll, with 3–5 MP capped by the target's remaining MP. It shares the
-drain effect with `SPOIT`, which the Shaman does not learn. Defeating the Shaman
-with Bowie alive can clear the field.
-
-Frayja formally joins and is assigned to the fighting party before fresh healing.
-If he is still inactive after joining, the scene replaces the first fallen member
-among the entries before the last in the ID-ordered active list, or the last
-member if none qualifies. If Frayja is already active, the replacement is skipped
-even with 13 active members. The later formation pass checks up to 12 entries
-and removes the excess from the active party. Dead members within the first 12
-still use a check. Jaro can temporarily bring Battle32 to 13 active, and the
-completed Battle32 victory scene takes him out of the active party before Moun.
-
-The Map31 crop is 32×38 with a town battle background and its own terrain 33.
-Battle32 used outdoor terrain 27. The opening scene and deployed party use
-separate placements.
-[Moun formation and Frayja](../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md) ·
-[Shaman clear](../../../research/chapters/moun-nazca-grans/battle33-outcomes-and-zynk-handoff.md) ·
-[Battle32 victory and Jaro](../../../research/chapters/moun-nazca-grans/battle32-outcomes-and-moun-entry.md)
-
-## Battle34 compared with Battle33
-
-**Confirmed.** The Nazca approach goes **16 → 17** live. New **5/17** are Cameela
-and four Dragonewts, which account for **4/16** ordinary slots. Dragonewts have
-**60 / 87 / 42**, 0 MP and an equipped Heat Axe with `BLAZE 2` as an attack-item
-candidate. An equipped attack item can qualify without a separate placement
-permission. Actual use still depends on the action selector and target.
-
-Lv50 Cameela has **99 / 96 / 52**, 0 MP and an adjacent Iron Ball attack. The
-equipped ball can also supply `BLAZE 3` as an attack item. Her normal prowess
-rolls are each 1/4 for a +25% physical critical, a double attack and a counter
-when eligible. Separately, the extra-turn bit in her current agility (186,
-numerical 58) gives the seventeen fresh enemies eighteen total entries in the
-round order. That second entry can come apart from her first in the order.
-Defeating her with Bowie alive can clear the field. The victory scene awards the
-Sky Orb through the mandatory item service, which searches the joined force for
-space and opens a discard prompt if all inventories are full. The Iron Ball and
-Wish Staff are conditional battle drops.
-
-Map55 has a 32×32 crop with a Nazca battle background and its own terrain 34.
-Six activation areas are declared and the fresh formation starts outside them.
-[Formation and terrain](../../../research/chapters/moun-nazca-grans/battle34-initialization-and-opening.md) ·
-[Extra turn and regions](../../../research/chapters/moun-nazca-grans/battle34-activation-and-first-turn-dispatch.md) ·
-[Victory, drops and Sky Orb](../../../research/chapters/moun-nazca-grans/battle34-outcomes-and-sky-orb-handoff.md)
-
-## Battle35 compared with Battle34
-
-**Confirmed.** The road to Roft goes **17 → 13** live. New **9/13** are Bow Rider,
-Chaos Wizard, three Purple Worms, two Griffins and two Mist Demons. These occupy
-**8/12** ordinary slots after removing Bow Rider. Purple Worms and Griffins have
-97 and 96 ATT. A Mist Demon has 100 ATT, 28 MP and learned `MUDDLE 2` (11 MP),
-which its support command can select. The Chaos Wizard's 49 MP supports learned
-`BLAZE 4` (10 MP, range 1–2, one target). Its enhanced cast deals **38–50**
-noncritical damage against a fire-neutral target.
-
-Lv33 Bow Rider leads with **61 / 95 / 55** and a Hyper Cannon at range 2–3.
-Geshp appears in the before-battle scene. The battle-start, leader-defeated and
-after-battle scene slots are empty. The shared leader rule still clears the
-remaining enemies when Bow Rider falls with Bowie alive.
-
-Five declared Mud Men start off-field at 0 HP. Initial ally positions leave
-their activation region untouched. Region 3 can later admit them when the
-slots are still uninitialized and their spawn tiles are clear. An occupied
-tile can delay the appearance while the flag stays set. A slot initialized
-this way keeps its maximum HP after defeat, so the same rule cannot spawn
-it again. The 48×32 Map76 crop at (16,12) uses outdoor terrain 35 and an outdoor
-battle background. The close-set enemy formation is separate from the northeast
-ally placement.
-[Opening, formation and terrain](../../../research/chapters/moun-nazca-grans/battle35-initialization-and-opening.md) ·
-[Hidden Mud Men](../../../research/chapters/moun-nazca-grans/battle35-activation-and-first-turn-dispatch.md#bounded-changed-state-that-reaches-all-five-rows) ·
-[Bow Rider clear](../../../research/chapters/moun-nazca-grans/battle35-outcomes-and-roft-return.md)
-
 ## Two-level strength comparison
 
 **Inferred.** Physical damage is from one landed, ordinary hit at effective 0%
-defender land effect. Spell damage assumes neutral resistance and no critical.
+defender land effect. The Chaos Wizard has 86 ATT and 49 MP. Enhanced `BLAZE 4` starts at 50 with two rolls subtracting up to 6 each.
+Spell damage assumes neutral resistance and no critical.
 Hit counts start at full HP with no healing or extra attacks.
 [Physical resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [Spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
@@ -134,6 +106,7 @@ Hit counts start at full HP with no healing or extra attacks.
 | Battle and matchup | `L_ref` | `L_grind` |
 | --- | --- | --- |
 | 33 Bowie (HP / MP / ATT / DEF, learned BOLT) | `HERO` Lv10 · 61 / 17 / 66 / 46 · `BOLT 1` | `HERO` Lv17 · 75 / 19 / 73 / 62 · `BOLT 2` |
+| 33 Bowie → Shaman | 18–24 damage · 3–4 hits | 25–31 damage · 2–3 hits |
 | 33 Mud Man → Bowie | 37–49 damage · 2 hits | 25–33 damage · 3 hits |
 | 34 Bowie (HP / MP / ATT / DEF, learned BOLT) | `HERO` Lv10 · 61 / 17 / 66 / 46 · `BOLT 1` | `HERO` Lv18 · 77 / 20 / 74 / 65 · `BOLT 2` |
 | 34 Cameela → Bowie | 38–50 damage · 2 hits | 25–31 damage · 3–4 hits |
@@ -141,10 +114,6 @@ Hit counts start at full HP with no healing or extra attacks.
 | 35 Bowie (HP / MP / ATT / DEF, learned BOLT) | `HERO` Lv12 · 65 / 18 / 68 / 51 · `BOLT 2` | `HERO` Lv22 · 85 / 21 / 78 / 74 · `BOLT 3` |
 | 35 Chaos Wizard → Bowie, physical | 27–35 damage · 2–3 hits | 10–12 damage · 8–9 hits |
 | 35 Chaos Wizard `BLAZE 4` → fire-neutral Bowie | 38–50 damage · 2 hits | 38–50 damage · 2–3 hits |
-
-Cameela's extra entries and prowess can change how many rounds those hits take.
-Higher DEF cuts the Chaos Wizard's physical damage, while `BLAZE 4` keeps its
-damage range against the same resistance.
 
 **Unknown.** Natural arrival levels, promotion and rolled growth, purchases, exact
 walkability and land effect at contact, actual AI choices and turn order, and

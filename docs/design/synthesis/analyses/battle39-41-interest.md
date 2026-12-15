@@ -4,12 +4,69 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**Can equipping the Force Sword end the fight before an ally falls?** Count the hits with the old sword against Hydra,
+then see what the new one does against Odd Eye's 200 HP. At the tower even a possible two-hit finish depends on who can reach Kazin first.
+
+With Bowie alive, defeating the leader can clear each field. These **inferences** assume fresh entry on US retail Normal
+with Bowie, Jaha and Kazin deployed after ordinary promotion at Lv20. The [two levels](#comparison-setup) use
+[specific equipment](#two-level-strength-comparison), full HP, ordinary hits, 0% effective land effect,
+neutral spell resistance and no healing. Hits do not translate directly into rounds.
+
+## Battle39 compared with Battle38
+
+Still on Map66, the shrine approach narrows from 32 tiles to 23 and loses the nine Burst Rocks.
+The only newcomer among 14 living enemies is the leader. Hydra has just 70 HP, 110 fewer than Geshp,
+no spells and one turn entry per round. Yet against 62 DEF lower-level Bowie deals only 10–12
+with the Great Sword. That still takes **6–7 hits**.
+
+How much time can Jaha buy by taking a hit? Hydra's 120 ATT deals 35–45 to lower-level Jaha,
+8–10 less at the endpoints than against Bowie. But Jaha has only 64 HP and two hits fell either ally.
+Only at the higher level can Jaha survive a third hit on some rolls.
+If Hydra can act again, sharing the damage is safer than asking one ally to absorb it all.
+
+[Opening and terrain](../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) ·
+[Leader clear and drops](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
+
+## Battle40 compared with Battle39
+
+Among the 20 living enemies both Hydras are now ordinary foes. Odd Eye has 200 HP, 119 ATT and 54 DEF.
+Check Bowie's equipment first. Once the party retrieves the Force Sword at the shrine,
+selecting the held sword opens Devils Head without consuming or equipping it.
+
+At the same lower Hero Lv18, switching swords raises ATT from 74 to 91.
+The Great Sword takes **10–13 hits**. The Force Sword takes **6–7**, matching the Hydra fight.
+The higher estimate drops from 7–9 to 5–6. But Odd Eye gets two turn entries per round,
+possibly separated by other turns. Two ordinary hits fell lower-level Bowie.
+If several allies close together, the zero-MP lightning beam `ODDEYE 1` (range 1–3, radius 1)
+can cost several targets 19–25 HP apiece.
+
+On the way north the first two regions can each trigger a scene that changes the map layout.
+Movement and land effect still use separate battle terrain. A Counter Sword drop from Odd Eye requires
+a qualifying kill and a roll of zero out of 32 possible results.
+
+[Opening and roster](../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) ·
+[Regions, layout and turn queue](../../../research/chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md) ·
+[Leader clear and drops](../../../research/chapters/final-confrontations-ending/battle40-outcomes-and-odd-eye-aftermath.md)
+
+## Battle41 compared with Battle40
+
+Outside the tower there are still 20 living enemies. Reaper has only 82 HP, 110 ATT, 49 DEF and one turn entry per round.
+Two lower-level Force Sword hits deal **68–88**. At the minimum that leaves 14 HP.
+Can someone cover the gap if the party risks grouping up within reach of the confusing `MUDDLE 2` (range 1–2, radius 2)?
+
+Check who is near Kazin first. Demon Masters increase from one to three.
+`FREEZE 4` deals 48–62 at range 1–3. Lower-level Kazin has 53 HP in the previous fight and 56 here.
+One hit can fell him in either. The higher 73 HP guarantees surviving one.
+If the finish has to wait, get Kazin clear of the ice casters. Up front, two Chaos Dragons can use
+`SNOW 2` (zero MP) at adjacency for 27–35 each against Bowie.
+Should the Blue Shaman heal with radius-2 `AURA 3`, those two or three sword hits may no longer suffice.
+
+[Opening, terrain and regions](../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) ·
+[Leader clear and Holy Staff](../../../research/chapters/final-confrontations-ending/battle41-outcomes-and-ancient-tower-stairway.md)
+
 ## Comparison setup
 
-**Confirmed.** Compare first-entry opening rosters in US retail Normal. A new type
-is absent from the preceding opening roster. Count living leaders in the roster
-total and keep hidden placements separate. Enemy HP / ATT / DEF uses current
-ATT and DEF after difficulty and equipment.
+**Confirmed.** Count living enemies including leaders on fresh US retail Normal entry. Enemy ATT and DEF include difficulty and equipment.
 [Battle38 baseline](battle36-38-interest.md#battle38-compared-with-battle37)
 
 **Inferred.** For the two comparison levels, take the lower median of the ordinary
@@ -23,74 +80,6 @@ three leaders out of both calculations.
 | 39 | Lv35 ×3, Lv36 ×3, Lv38 ×7 | Lv39 Hydra | 38 / 44 |
 | 40 | Lv36 ×5, Lv38 ×6, Lv39 ×2, Lv40 ×5, Lv42 ×1 | Lv80 Odd Eye | 38 / 48 |
 | 41 | Lv39 ×5, Lv40 ×8, Lv41 ×2, Lv42 ×4 | Lv41 Reaper | 40 / 48 |
-
-## Battle39 compared with Battle38
-
-**Confirmed.** The opening grows **11 → 14** live. Hydra is the sole new type
-(**1/14**). All 13 nonleaders are returning types. Dark Gunners and White Dragons
-each increase from two to three, and Cyclopes and Minotaurs each from one to two.
-The Chaos Wizard retains `BLAZE 4`; the nine hidden Burst Rocks are gone. Hydra
-has **70 / 120 / 62** against Geshp's **180 / 116 / 51**. It has no spells,
-uses ordinary leader AI and contributes one turn-order entry. More ATT and DEF
-come with far less HP and without Geshp's `FREEZE 4`.
-
-The Shrine approach stays on outdoor Map66 but shifts from the 32×32 crop at
-(17,0) to 23×32 at (17,20), with its own terrain 39. Hydra starts at (8,24)
-in crop coordinates. Battle39 defines zero activation regions and no normal
-hidden spawns. With Bowie alive, defeating Hydra can sweep the remaining enemies.
-Evil Ring and Holy Thunder have separate, conditional drops from the Bishop
-(slot 2) and the Minotaur (slot 8). The placement ring is held unequipped in the
-fresh inventory and adds no ATT.
-[Opening and terrain](../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) ·
-[Leader clear and drops](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)
-
-## Battle40 compared with Battle39
-
-**Confirmed.** The opening grows **14 → 20** live, with **7/20** of types absent
-from Battle39. Odd Eye, one Demon Master, three Chaos Warriors and two Demons are
-new to the opening. Both Hydras now occupy ordinary slots, with the same
-**70 / 120 / 62**. The Demon Master restores a single-target `FREEZE 4`
-threat (12 MP, range 1–3), the flying Demons add area `BOLT 2`
-(15 MP, range 1–3, radius 2), and Chaos Warriors carry `ATTACK 1`.
-
-Odd Eye has **200 / 119 / 54**, 160 MP and two separately scored turn-order
-entries. They can be separated by other units' records. His 0-MP lightning
-beam `ODDEYE 1` targets at range 1–3 with radius 1. It uses the normal
-spell-damage path and can hit several targets.
-
-Map54 uses a 32×44 crop at (0,0), terrain 40 and its own Odd Eye battle background.
-The opening formation is south of the four activation regions. The first two
-regions have separate scene guards. The round-start dispatcher can run a
-guarded layout scene, and the scene copies map blocks while battle movement and
-land effect continue to read the separate terrain array. A region flag,
-a scene guard and an enemy taking a turn are distinct events. Odd Eye down with
-Bowie alive can clear the remaining enemies. The Bishop's Fairy Tear and Odd
-Eye's Counter Sword have separate conditional drop rows. The sword also needs a
-zero result on a range-32 draw.
-[Opening and roster](../../../research/chapters/final-confrontations-ending/battle40-initialization-and-opening.md) ·
-[Regions, layout and turn queue](../../../research/chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md) ·
-[Leader clear and drops](../../../research/chapters/final-confrontations-ending/battle40-outcomes-and-odd-eye-aftermath.md)
-
-## Battle41 compared with Battle40
-
-**Confirmed.** The opening stays at **20** live. Reaper, one Blue Shaman and two
-Chaos Dragons are new (**4/20**). Hydras rise from two to five and Demon Masters
-from one to three. Chaos Dragons replace the two White Dragons. They bring
-**83 / 116 / 48** and adjacent, 0-MP `SNOW 2`, up from the White Dragons'
-**66 / 106 / 50** and `SNOW 1` (base spell power 20 → 28). The Blue Shaman
-raises area healing from `AURA 2` to `AURA 3` (11 → 15 MP, both radius 2,
-base healing 15 → 30) and trades `BLAST 3` for the single-target `BLAST 4`
-(8 MP, range 1–2, base power 30).
-
-Reaper has **82 / 110 / 49**, a single turn-order entry and `MUDDLE 2`
-(11 MP, range 1–2, radius 2). It can inflict confusion. The Ancient Tower
-exterior uses a 32×36 crop at (0,0) on Map56 and terrain 41. All twelve opening
-formation positions miss the five rectangular activation regions. Only one
-Demon and the two Chaos Dragons have region-linked orders. There is no
-Battle41 region scene. Reaper down with Bowie alive can sweep the rest.
-The Blue Shaman's equipped Holy Staff is a separate conditional drop.
-[Opening, terrain and regions](../../../research/chapters/final-confrontations-ending/battle41-opening-activation-and-first-control.md) ·
-[Leader clear and Holy Staff](../../../research/chapters/final-confrontations-ending/battle41-outcomes-and-ancient-tower-stairway.md)
 
 ## Two-level strength comparison
 
@@ -125,6 +114,7 @@ level in each comparison. Kazin has learned `BLAZE 4` throughout.
 For a landed physical hit at effective 0% defender land effect, start at
 `max(ATT − DEF, 1)`. For the listed enemy spell casts against neutral
 resistance, start at `floor(power × 5/4)` from their enhanced spell power.
+The beam, `FREEZE 4` and `SNOW 2` have base powers of 20, 50 and 28 respectively.
 If this starting damage is `d`, two rolls each subtract up to
 `floor(d/8)`. The table gives damage per hit and the best-to-worst count
 of hits to exhaust full HP. Counts exclude healing, criticals, additional
@@ -146,12 +136,6 @@ attacks and counters. For example, Hydra against Lv18 Hero starts at
 | 41 Reaper → Bowie | 31–41 · 2–3 | 18–22 · 5–6 |
 | 41 Bowie → Reaper | 34–44 · 2–3 | 40–52 · 2–3 |
 | 41 Chaos Dragon `SNOW 2` → Bowie | 27–35 · 3 | 27–35 · 3–4 |
-
-Battle39 trades Geshp's high HP and ice magic for Hydra's harder physical hits.
-Battle40 has the most leader HP of the three and a second queue entry, even
-with a large player weapon upgrade available. Battle41 cuts leader durability
-while fielding three
-`FREEZE 4` casters and adding stronger breath and healing pressure.
 
 **Unknown.** Natural arrival levels and growth, equipment actually held or
 equipped, contact land effect, actual AI choices and turn order, which regions
