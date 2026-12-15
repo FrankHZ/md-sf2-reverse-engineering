@@ -1,131 +1,120 @@
 # L2 · UI, UX, and Modernization Experience
 
-The remake preserves tactical positioning, four-slot character inventories, town services, and
-story-gated progression. Its desktop interface makes the next action easier to read, gives players
-a way back before committing, and lets them adjust the pace of play.
-[Remake Vision](../../game-vision.md#fidelity-and-modernization) ·
-[Player & Controls Guide](../../../../remake/docs/player-guide.md)
+Sarah has moved next to a wounded Jaha. His name is on the target card and **HEAL 1**
+costs 3 MP. **Has she spent those points yet?** In the remake, you can still change the target,
+try another tile or put the battle aside. Each takes you back a different distance.
 
-## 1. Design Direction and Current Playable Scope
+<a id="1-design-direction-and-current-playable-scope"></a>
+<a id="battle-actions-targeting-undo-and-free-inspection"></a>
 
-Use the [campaign trace](../../../../remake/docs/capability-status.md#campaign-feature-trace) and its chapter links
-for implemented routes, the formally selected package and actual acceptance. These are different
-boundaries; this theme does not maintain another campaign endpoint. UI previews, human review and
-[text guidance](../../../../remake/docs/godot/objective-guidance.md) each have their own coverage.
+## Check who will receive the spell
 
-## 2. Core Screens Along the Player's Journey
+Suppose Sarah has 10 MP, can cast normally and has a clear tile beside Jaha.
+HEAL 1 reaches herself or an adjacent ally. A diagonal gap puts Jaha out of reach.
+[Why that step matters](tactical-battle-loop.md) · [HEAL 1 rules](../../contracts/battle/spell-resolution.md#confirmed-heal-1-subset)
 
-Keep focus visible and explain unavailable choices. Preview consequences where a purchase, save
-replacement, or targeted action could cost the player something. A routine action such as battle
-**Stay** can commit in one step. Each page defines when these choices are available and where Back
-returns.
-[Functional UI index](../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)
+Confirming a legal stop opens the command list. It leaves the move provisional.
+Choose **Magic → HEAL 1** and check the cost and reach. On the battlefield, look for the
+cursor and read the recipient's name and HP. The card now belongs to the target. The game
+prefers Sarah herself if she is eligible, so check the name even if Jaha is the only one hurt.
 
-### Opening, Title, and Witch Save Slots
+You can hold a direction to walk. To change targets, release and press again or tap **Target**
+(default `Tab` on keyboard). With a mouse, hover to preview. Moving over an invalid exposed
+cell clears the candidate. Confirming a legal target or completing a click on that target
+submits the action. A refusal leaves you on the target page with a reason.
+[Spell list](../../../../remake/docs/godot/battle-ui-composition.md#magic-levels) ·
+[Target selection](../../../../remake/docs/godot/battle-ui-composition.md#target-selection-and-commitment)
 
-Players can read through the opening and Witch greeting or use each scene's shortcut. Naming and
-choosing a destination remain reversible until final Start writes the new journey. Continue and
-in-game Load share slot history, with return paths that restore their own callers.
-[Opening and Witch](../../../../remake/docs/godot/presentation.md#opening-title-and-witch) ·
-[Save history by caller](../../../../remake/docs/godot/host-ui.md#access-by-caller)
+## How far back do you want to go?
 
-### Exploration HUD, Objective Text, and Pickups
+| You want to… | What Back does before casting |
+| --- | --- |
+| Recheck the price | Back from Jaha restores HEAL 1 and its description. Sarah still has 10 MP. |
+| Choose another command | Back from the spell list returns to **Magic** on the main list at the chosen stop. |
+| Approach from the other side | Back from the main list resumes movement at the preview tile if it remains legal. If an equipment change put it out of range, Sarah retraces her path to the start. |
+| Check the danger first | Cancel (default `X`) during settled movement undoes the preview and opens inspection at the turn's origin. Confirm a unit for details or empty ground for **Options → Map**. Back from the inspection cursor resumes Sarah's movement at the origin. |
 
-Free exploration leaves room to see the world and find things by walking, talking, and using
-Search. **Modern guidance** is on by default. Short goal and next-step text follows disclosed
-progress through areas with implemented guidance before and after the voyage. Chapter
-implementation alone does not establish guidance coverage. Pickup glints help players notice items.
-Each map determines which glints are eligible
-independently of the current objective.
-[Exploration](../../../../remake/docs/godot/field-and-shop.md#exploration-controls) ·
-[Objective and pickup guidance](../../../../remake/docs/godot/objective-guidance.md)
-
-### Dialogue, Portraits, and Skipping
-
-Framed text and portraits give each speaker a readable turn. Confirm lets players read at their
-own pace. Cancel can finish the current scripted segment, then hands control back at the next
-decision or service. Opening and Witch keep their own entry controls.
-[Shared story reader and choices](../../../../remake/docs/godot/presentation.md#shared-story-dialogue-agreement)
-
-### Party, Prepare, Shops, Church, and Caravan
-
-Use Member and Prepare to review the party and manage each ally's limited pack. Shops and Church
-make the choice and price visible before commitment. After Taros, the Caravan adds formation
-management and storage. Moving an item into storage frees space in a pack. Story checks that
-require a carried item still need it in a joined member's pack.
-[Member and Prepare](../../../../remake/docs/godot/field-and-shop.md#field-member-entry) ·
-[Church](../../../../remake/docs/godot/field-and-shop.md#church-services) ·
-[Shops](../../../../remake/docs/godot/field-and-shop.md#shop-services) ·
-[Caravan](../../../../remake/docs/application/caravan-services-design.md)
-
-### Battle Actions, Targeting, Undo, and Free Inspection
-
-Preview movement to plan around terrain and range. Main Back lets you reconsider a legal stop.
-Target Back keeps the chosen command context so you can revise a decision before spending a
-resource. Cancel from Movement returns to the turn's origin and opens read-only inspection,
-including the optional map. After a committed action, playback and result feedback lead back to
-the next available decision.
-[Decision and Undo](../../../../remake/docs/godot/battle-ui-composition.md#movement-preview-and-undo) ·
+The alternative is to confirm Jaha. Once the cast succeeds, Sarah has 7 MP and has used her
+action. Back during playback cannot undo it. **Stay** is an especially important shortcut to
+recognize. When offered, it ends the action in one step, without a target page.
+[Move and undo](../../../../remake/docs/godot/battle-ui-composition.md#movement-preview-and-undo) ·
 [Inspection](../../../../remake/docs/godot/battle-ui-composition.md#read-only-inspection-and-the-member-view) ·
-[Playback and return](../../../../remake/docs/godot/battle-ui-composition.md#action-playback)
+[Playback](../../../../remake/docs/godot/battle-ui-composition.md#action-playback)
 
-### System Menu, Settings, Save/Load, and Pause
+<a id="system-menu-settings-saveload-and-pause"></a>
 
-Open the System Menu from its eligible play states. Settings collects changes in one draft so
-players can adjust several categories before choosing Apply. Save and Load use settled control points
-and deliberate confirmation to protect an existing journey. Background playback defaults to Off,
-so switching away pauses gameplay and audio.
-[System Menu and Settings](../../../../remake/docs/godot/host-ui.md#system-menu)
+## Leave the decision for tomorrow
 
-## 3. Input, Readability, and Pacing Controls
+In an ordinary campaign battle, **Save** and **Load** are unavailable while targeting.
+With default bindings, `Esc` during movement opens the System Menu and keeps the preview.
+Use `X` to undo the move. Before casting, follow the returns above until Sarah is ready to
+move at her starting tile. Open **System → Save**, choose a slot and confirm. **Save and Quit** lets you leave.
+The Witch's **Continue** restores Sarah's move with 10 MP and the round's earlier actions intact.
+You choose her destination and target again. After casting, wait for another eligible player
+movement decision to save. The bonus battle (Battle00) cannot be suspended.
+[Save access by caller](../../../../remake/docs/godot/host-ui.md#access-by-caller) ·
+[Save points and compatibility](engine-content-and-debug.md#supported-ordinary-save-points)
 
-Keyboard, pad, and mouse share the same flow. Prompts follow the active input, and the Controls
-editor can change bindings and the Confirm/Cancel convention. Fresh input at battle targets
-protects deliberate selection. The **36-unit body and 29-unit action hints** give readers
-predictable text. On larger clients, relative docking keeps the main menus within reach.
-The design system owns both rules and compatibility with the retired Large Text preference.
-[Controls](../../../../remake/docs/godot/input-remapping.md) ·
-[Reading roles and preference compatibility](../../../../remake/docs/godot/ui-design-language.md#fixed-reading-sizes) ·
-[Relative placement](../../../../remake/docs/godot/ui-design-language.md#relative-menu-placement-at-high-resolution-2457)
+<a id="2-core-screens-along-the-players-journey"></a>
+<a id="opening-title-and-witch-save-slots"></a>
+<a id="exploration-hud-objective-text-and-pickups"></a>
+<a id="dialogue-portraits-and-skipping"></a>
+<a id="party-prepare-shops-church-and-caravan"></a>
 
-Hold speed accelerates eligible playback while held. Text and Battle Speed tune reading and
-routine battle messages. Dialogue skip completes a scripted segment. The Battle animations
-setting lets players bypass action close-ups while retaining the action's result and board
-feedback. These choices give players ways to shorten waits while keeping decisions deliberate.
-[Gameplay aids](../../../../remake/docs/godot/host-ui.md#gameplay-aids) ·
-[Battle Speed](../../../../remake/docs/godot/host-ui.md#battle-speed) ·
-[Art, Audio, and Original/HD Experience](art-and-audio.md)
+## What does Confirm mean outside battle?
+
+Look at what the current page is asking you to decide.
+
+- **Which journey?** In the [Witch menu](../../../../remake/docs/godot/presentation.md#opening-title-and-witch),
+  the destination and name remain editable until **Start and save** writes the first record.
+  Back from Continue returns to the Witch. Back from in-game Load returns to the System Menu.
+- **What can I do here?** [Modern guidance](../../../../remake/docs/godot/objective-guidance.md) defaults to on.
+  Where supported, it uses what the story has revealed. Pickup glints follow each map's own
+  conditions. You can still [walk, talk and search](../../../../remake/docs/godot/field-and-shop.md#exploration-controls).
+  In [skippable dialogue](../../../../remake/docs/godot/presentation.md#shared-story-dialogue-agreement),
+  Cancel finishes the current segment and leaves the next decision or service to you.
+- **Who has room?** Check each ally's four slots in
+  [Member and Prepare](../../../../remake/docs/godot/field-and-shop.md#field-member-entry) before paying at a
+  [shop](../../../../remake/docs/godot/field-and-shop.md#shop-services). After Taros, the
+  [Caravan](../../../../remake/docs/application/caravan-services-design.md) can free a slot. If you deposit
+  a special promotion item, retrieve it before visiting the
+  [church](../../../../remake/docs/godot/field-and-shop.md#church-services). A joined ally must carry it.
+
+<a id="3-input-readability-and-pacing-controls"></a>
+
+## Shorten the wait and keep the choice
+
+[Settings](../../../../remake/docs/godot/host-ui.md#system-menu) keeps one draft across categories.
+Apply changes to [bindings and Confirm/Cancel](../../../../remake/docs/godot/input-remapping.md) before
+relying on the new prompts. Prompts follow the active device. On larger windows,
+[menu placement](../../../../remake/docs/godot/ui-design-language.md#relative-menu-placement-at-high-resolution-2457)
+keeps commands near the play area. [Body text and hints](../../../../remake/docs/godot/ui-design-language.md#fixed-reading-sizes)
+use 36 and 29 logical units respectively.
+
+Hold speed shortens eligible playback. Text speed and [Battle Speed](../../../../remake/docs/godot/host-ui.md#battle-speed)
+adjust reading time. Turn off battle animations to see results on the board without close-ups.
+Switching away pauses play and audio by default. Returning to the window resumes the live game.
+To close it and come back later, save first.
+[Gameplay aids](../../../../remake/docs/godot/host-ui.md#gameplay-aids) · [Art and audio](art-and-audio.md)
 
 <a id="4-current-capabilities-vs-proposals-vs-open-issues"></a>
+<a id="4-current-boundaries-and-open-questions"></a>
+<a id="5-basis-boundaries-and-contributor-links"></a>
 
-## 4. Current Boundaries and Open Questions
+## Which interactions can I count on?
 
-Use the [functional UI index](../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)
-for implementation status and evidence by page. The central content area for Member, Prepare,
-Shop, and Caravan is pending design and implementation ([#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)).
-Physical pointer delivery and mixed-DPI picking remain **Unknown** at the affected desktop
-boundary ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)).
-The historical Quit failure and its current disposition belong to
-[#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577), rather than a candidate
-or process snapshot in this overview.
+The [page index](../../../../remake/docs/godot/ui-scene-review.md#ui-function-index) distinguishes available
+controls from [design proposals](../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review).
+The central workspace for Member, Prepare, shops and Caravan remains a [proposal](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551).
+Actual Menu button hits near 4K and across mixed DPI remain **Unknown** in the
+[reported desktop case](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434). A [Quit crash after a cold Map36 Continue](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
+was observed with a particular candidate. Its cause remains unresolved.
 
-For substantive visual choices, review one or two production pages with real style, geometry and
-interaction; obtain the user's direction before migrating the page family. Routine defects do not
-need another approval. Check pointer delivery in the current layout, then settle the central
-workspace before Caravan icons and four-spell details. Map feedback can proceed independently
-when shared files and execution resources are free.
-[Review and dispatch rules](../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review)
-
-## 5. Basis, Boundaries, and Contributor Links
-
-The [original input](../../contracts/interface/input-system.md),
-[dialogue](../../contracts/interface/dialogue-system.md),
-[service](../../contracts/party/service-interactions.md), and
-[save](../../contracts/system/save-system.md) contracts describe the original game.
-The [three-layer boundary](../../documentation-roadmap.md#three-layer-boundary) explains how
-those contracts inform remake choices. Human reading comfort, audiovisual judgment, original
-hardware timing, and physical controller behavior remain **Unknown** beyond their named checks.
-
-[Remake Design Map](../../design-map.md) ·
-[Modern Engine, Content & Debug](engine-content-and-debug.md) ·
-[简体中文](../../zh-CN/synthesis/themes/ui-and-modernization.md)
+The [campaign trace](../../../../remake/docs/capability-status.md#campaign-feature-trace) separates implemented
+routes, selected content and tested play. Chapter support alone cannot establish guidance
+coverage, reading comfort or physical device behavior.
+For original rules, see [input](../../contracts/interface/input-system.md), [dialogue](../../contracts/interface/dialogue-system.md),
+[services](../../contracts/party/service-interactions.md) and [saves](../../contracts/system/save-system.md).
+[Design boundaries](../../documentation-roadmap.md#three-layer-boundary) ·
+[Vision](../../game-vision.md#fidelity-and-modernization) · [Controls](../../../../remake/docs/player-guide.md) ·
+[Design map](../../design-map.md) · [简体中文](../../zh-CN/synthesis/themes/ui-and-modernization.md)
