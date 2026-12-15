@@ -9,7 +9,7 @@
 | 你想做什么 | 需要准备什么 | 直接跳转 |
 | --- | --- | --- |
 | **直接试玩已打包的本地 Windows 版** | 解压好的本地候选包目录（含 `Sf2Remake.exe` 及相邻资源） | [路线 A · 已打包玩家](#路线-a--试玩已打包的本地-windows-版) |
-| **开发或测试公开自制场景** | Git 仓库 + `uv` + .NET SDK `10.0.405` + .NET 8 运行时 + Godot `4.7.2` Mono（无需私密输入） | [路线 B · 公共样例开发者](#路线-b--开发或运行公开自制场景) |
+| **开发或测试公开自制场景** | Git 仓库 + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono（无需私密输入） | [路线 B · 公共样例开发者](#路线-b--开发或运行公开自制场景) |
 | **运行完整私密战役或打包 Windows 候选版** | 路线 B 工具 + 本机忽略配置 `local/private-inputs.ps1` + 已配置的共享素材根目录 | [路线 C · 完整私密内容协作者](#路线-c--使用完整私密战役与本地打包) |
 
 ---
@@ -40,7 +40,7 @@
 
 - **Python 环境：** `uv`（管理锁定依赖环境，请勿把依赖安装到系统 Python）。
 - **.NET SDK：** `10.0.405`（由 [`remake/global.json`](../global.json) 锁定）。
-- **.NET 运行时：** .NET 10 SDK 不包含运行 `net8.0` 测试和工具所需的 .NET 8 运行时。请确认所选宿主能找到 `Microsoft.NETCore.App` 8.0.x。
+- **.NET 运行时：** 该 SDK 已包含游戏、测试和工具所需的 .NET 10 运行时。
 - **Godot 编辑器：** `4.7.2-stable` Mono（`4.7.2.stable.mono.official.ed1daf0bf`，由 [`remake/toolchain.json`](../toolchain.json) 锁定）。
 
 ### 2. 配置当前命令行并同步依赖

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RootNamespace>Sf2.Remake.GodotAdapter</RootNamespace>
     <AssemblyName>Sf2.Remake.Godot</AssemblyName>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup Condition="'$(Configuration)' == 'ExportRelease'">
     <Compile Remove="probes/**/*.cs" />

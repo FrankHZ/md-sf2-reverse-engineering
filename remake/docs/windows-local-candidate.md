@@ -30,7 +30,8 @@ uv run python -m sf2tool.remake_windows_package `
 - **Role overrides (optional):** Pass `--selection` and `--shared-root` to select another complete
   four-role set, or pass explicit `--campaign`, `--entry`, `--opening`, or `--catalog` paths (each
   explicit role takes priority; supplying all four runs standalone without `selection.json`).
-- **Prerequisites & disk budget:** Requires matching Godot `4.7.2.stable.mono` editor and export
+- **Prerequisites & disk budget:** Requires the [pinned .NET SDK](development-and-verification.md#locked-net-workflow),
+  matching Godot `4.7.2.stable.mono` editor and export
   templates, ~4.74 GB+ free disk space for staging, ZIP, and validation headroom, and serial
   execution. No template download, system `PATH` change, or shared input mutation occurs.
   Debug symbols (`*.pdb`) and probe classes are excluded from the output.
@@ -42,7 +43,7 @@ entries together:
 
 - `Sf2Remake.exe`
 - `Sf2Remake.pck` (production resources and bundled fonts)
-- `data_Sf2.Remake.Godot_windows_x86_64/` (self-contained .NET runtime and four production assemblies)
+- `data_Sf2.Remake.Godot_windows_x86_64/` (self-contained .NET 10 runtime and four production assemblies)
 - `content/` (closed runtime gameplay, opening, entry, and catalog payload)
 
 Packaged startup resolves content relative to `Sf2Remake.exe`, independent of working directory

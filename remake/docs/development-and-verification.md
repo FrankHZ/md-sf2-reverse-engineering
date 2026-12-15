@@ -151,9 +151,16 @@ $env:PATH = $env:DOTNET_ROOT + [IO.Path]::PathSeparator + $env:PATH
 
 From `remake/` or `tools/h4-comparison/`, check `& $env:DOTNET_BIN --version` against that
 directory's `global.json` before restoring with `--locked-mode`. Both require exactly `10.0.405`.
-Check `& $env:DOTNET_BIN --list-runtimes` for `Microsoft.NETCore.App` 8.0.x for remake
-tests and tools and 10.0.x for H4. Close the shell to drop the override. Use the previous
+Check `& $env:DOTNET_BIN --list-runtimes` for `Microsoft.NETCore.App` 10.0.x. The remake,
+its tests and tools, and H4 target `net10.0`. Close the shell to drop the override. Use the previous
 host with a revision that pins its SDK.
+
+For framework changes, use fresh build and import outputs. Check the running adapter's
+[module ID](verification/debug-port.md#verify-the-operating-connection) against the deployed DLL
+and inspect the loaded `coreclr.dll` path and version. The Godot 4.7.2 Windows editor's
+`GodotPlugins.runtimeconfig.json` requests .NET 8 with `LatestMajor`, so its declared version
+alone cannot identify the running CLR. Check the [relocated Windows export](windows-local-candidate.md)
+separately with developer paths removed.
 
 Direct commands inherit TEMP/TMP at `$run/tmp`. For engine and adapter checks, the
 [Python harness](../../src/sf2tool/harness.py) calls
