@@ -89,7 +89,8 @@ By default all four specific 0x1400 markers retain their callback and stop befor
 `--bridge` admits the two rows sharing Map63_ZoneEvent0 as source zones in both setups.
 The reader matches both switch rows to the callback's F256 branch or both stops to the
 unavailable stub. Only `--scene` enables both pipe rows alongside the bridge. Claude's Talk
-still gives unavailable feedback. Arm use and recruitment remain separate.
+still gives unavailable feedback. The [interaction preflight](#talk-and-arm-preflight)
+checks both Talk and Use before any recruitment change.
 
 [ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
 retains the single reset route, region, area and program checks.
@@ -276,6 +277,125 @@ Use ordinary field commands and observe state, audio and layout rows 40, 44, 48 
   two leaked ObjectDB instances.
 
 **Unknown.** Dummy playback does not establish audible or hardware fidelity. Continuous
-natural access, ordinary F400 reach, interactions beyond these stops, visual fidelity
+natural access, ordinary F400 reach, successful recruitment, visual fidelity
 and cold Continue remain unverified. A natural F400 witness requires a separate field
 outcome design.
+
+## Talk and Arm preflight
+
+**Confirmed in managed sessions for [#2935](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2935).**
+The interaction tile is reachable. Neither command recruits in the retained, unselected
+[#2929 pipe candidate](#pipe-scene-candidate) (world 105,611,529 bytes, catalog 361,623).
+At `8b8a421a98389fcb47b6eff0313f887e50dba98b` use
+[ReadWorld](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs) with
+`SF2_PRIVATE_MAGIC_TUNNEL_SCENE` (OpeningNewGameReader seeds 123 and 456, bundled zh-CN).
+Follow [StartAt and Complete](../../tests/Sf2.Remake.Engine.Tests/MitulaReturnTests.cs)
+with these overrides. Keep all New Game actors unchanged except ally 22.
+Give that member zero HP, the original four spell slots and the pack below. Set gold to 60.
+Use Map66 (40,8) Up at speed 32, [the flags above](#reproduce-the-interruption) plus F22,
+text settings (2,0,0), restored base palette (period 3), step counter 0 and Egress Map56.
+Actors 0 and 7 are active. Member 22 is in reserve.
+
+Walk North 18, West nine, South through the pipe. From (10,21) walk East twice, South
+three, East seven, South three, East twice and North. At (21,26) facing Up, revision 1473,
+`QueryExplorationInteraction` returned `entity-29`. In both runs `Interact` on that target
+produced `FieldSearchWait(Unavailable)`. Acknowledging its token restored PlayerInput at
+revision 1475. [Interact](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationDispatcher.cs)
+returns this feedback before running the callback.
+
+| Controlled state | QueryFieldActions after Talk | Direct `FieldUseItem(ally-22, 0, 117)` |
+| --- | --- | --- |
+| F835 set, four empty slots (127) | No joined member offered 117 | Rejected with `field-item-slot` |
+| F835 clear, `[117, 127, 127, 127]` | One Arm, slot 0, word 117, Use null | Unsupported with `field-item-effect-unsupported` |
+
+These direct submissions tested rejection at the current revision. Neither was an available
+menu action. [FieldActionView.Use](../../game/src/Exploration/FieldActionView.cs) disables
+a null effect. Each rejection preserved the current snapshot. Actor records, active allies
+and item custody matched pre-Talk state. F29 and F61 remained clear, F835 retained its
+input value and the depot held no Arm.
+
+In both runs `QueryFieldSnapshot` initially reported `field-visit-action-pending`.
+After three single simulation ticks capture succeeded at revision 1478. A v6 in-memory
+round trip through `OpeningSaveJson` and `SaveRecordRestore.Restore` as in
+`MitulaReturnTests.ColdRestore` retained position, facing, interaction target and Arm
+count. South reached (21,27). West twice, North three, West seven, North three and West
+twice returned through the pipe to (8,7). North reached (8,6) with control.
+Post-join saves, native Continue and a continuous Moun journey remain **Unknown**.
+
+### Minimum change for a later candidate
+
+**Proposed.** Admit both callers together in a successor to the pipe candidate. Keep the
+existing menu, party services and save format. Protect the following boundaries before
+selection.
+
+- **Producer and reader.** [prepare](../../../src/sf2tool/remake_magic_tunnel_content.py)
+  leaves `Map63_EntityEvent0` unavailable and selects no item tables. Enable that callback,
+  remove its feedback override and include Map63 in `itemEventMaps`. The
+  [item compiler](../../../src/sf2tool/remake_exploration_items.py) already reads guarded
+  rows, but its inventory service allowlist omits both Map63 callers. Bind only the reviewed
+  lookup and removal forms. Check both paths to `cs_5CBB4` for unresolved native calls
+  with [include_approach_programs](../../../src/sf2tool/remake_battle34_content.py).
+  [compile_maps](../../../src/sf2tool/remake_exploration_maps.py) inserts item rows before
+  entity rows. [BindBonusField](../../src/Sf2.Remake.Content/Scenarios/ExplorationPopulationReader.cs)
+  currently requires 11 events with unavailable Talk at index 4 in **both** setups.
+  Admit the complete paired variant with the specific guarded row and working Talk in both.
+  Reject partial mixtures. Preserve the board, stop, bridge and pipe forms. Keep ordinary
+  F400 blocked even with F500 and [Battle00](#decision-for-the-next-managed-candidate)
+  exclusive to the ending with its original crop, suspend refusal and terminal returns.
+- **Dispatch.** [PrivateFieldPreparation](../../src/Sf2.Remake.Content/Scenarios/PrivateFieldPreparation.cs)
+  admits carry through the Moun pickup. A `UseItem` row adds `MapEvent` for that item across
+  the world. [FieldCommands](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldCommands.cs)
+  checks [member, slot and exact word](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldInventory.cs)
+  through [FieldRecovery](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldRecovery.cs).
+  Match 117 only on Map63 at the player's tile (21,26), Up, F29 clear. Wrong tile,
+  facing, map or held F29 should give no-effect feedback without consumption. Reject
+  stale selections and keep Caravan Use separate.
+  [Talk](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationInteractionQuery.cs)
+  uses the live setup and a reachable non-follower. Item matching reads the loaded events
+  with live flags, so retain the F29 guard even before population rebuild. Verify both
+  [caller returns](../../src/Sf2.Remake.Application/Runtime/Exploration/MapEventDispatcher.cs)
+  close windows and release input after the item caller's arrival wait where applicable.
+- **One removal.** Follow the [pinned custody rules](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#party-wide-search-and-physical-removal).
+  F835 records acquisition and cannot authorize recruitment. Count joined members,
+  including reserves and dead members. Exclude the depot and unjoined actors. With no
+  Arm found, Talk takes 4177–4178. Both successful paths must remove once before 4179,
+  then share the [awakening and join](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#awakening-membership-and-immediate-following).
+  [Find and Remove](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldItemEvents.cs)
+  scan ascending member IDs, then slots from occupied count minus one down to zero,
+  comparing the low seven bits. With two Arms on an earlier holder, selecting a later holder removes the
+  earlier holder's highest matching slot and shifts later words left. The menu must never
+  debit again. [Ribble](../../tests/Sf2.Remake.Engine.Tests/RibbleItemEventTests.cs) covers
+  shared removal.
+- **Inferred risk.** With only `[127, 117, 127, 127]`, the menu scans all four slots
+  but Find checks only slot 0. Remove then returns unchanged. The original Use handler
+  ignores failure, so matching the row alone could allow recruitment without payment.
+  Require the same lookup before removal on Use. This proposal deliberately excludes
+  that unchecked source case. Natural sparse packs remain **Unknown**.
+- **Join and visit.** Reuse [join_service](../../../src/sf2tool/remake_exploration_joins.py),
+  [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
+  and [MapPartyMembership.Join](../../src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs).
+  Join sets F29 without healing. The counted lists precede the conditional F61 write.
+  With room, expect F61. At 12 active, leave F61 unchanged, normally making 29 a reserve.
+  [addNewFollower](../../../src/sf2tool/remake_exploration_programs.py) attaches the
+  existing physical actor to the last current slot independently of deployment.
+  Prevent repeat consumption or duplicate following. Check busy capture
+  refusal through removal, join and follower installation. A settled
+  [visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
+  should retain the loaded body, aliases and follower, as in the
+  [Creed cases](../../tests/Sf2.Remake.Engine.Tests/CreedRecruitmentTests.cs).
+  Distinguish preserved CURRENT population from a fresh visit or pipe rebuild, where
+  [held F29 omits the resident](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#revisit-interruption-and-alternate-state)
+  and the ordinary follower table lacks 29. An interruption after removal or after join
+  does not imply rollback or follower repair.
+
+**Confirmed dependencies.** The reader supplied the Arm icon pair, sprites 176 and 58,
+portrait 29 with eyes and mouth, audio commands 74, 75 and 78, and MUSIC_JOIN.
+Sprite 176 maps to speech 74 with no portrait, while 58 maps to portrait 29 and speech 75.
+Check the explicit [absent-Arm speaker](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#talk-and-explicit-item-use-custody-and-result)
+against [portrait selection](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationPortraitRunner.cs)
+on both poses. Asset presence does not prove playback. World tokens include 4177–4183,
+446 and 73/422. The bundled catalog admitted with zero diagnostics, but among those keys
+only 446 has a zh-CN row. Ally 29 resolves in Chinese. Item 117 and class 30 fall back
+to English. Bind the missing interaction lines and names and verify 446 with its actual
+operands. The existing unmatched Use path displays `prepare.no-effect` instead of playing
+the original 73/422 sequence.
