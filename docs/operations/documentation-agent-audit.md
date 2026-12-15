@@ -126,13 +126,12 @@ identity assertion. The [pipeline](../../remake/docs/content/asset-pipeline-work
 same contents as the published file, so any in-place write would affect both. No such write
 was observed.
 
-**Owner and check.** Publication and dispatch should select an eligible same-volume lane or
-reserve an explicitly read-only same-volume view with the custodian and state the exception,
-consumer and release point. Prefer passing the two canonical paths directly where supported.
-Preflight the resolved device before allocation. On a foreign volume stop before materialization
-and replan, without a silent copy. On an eligible publication repeat the inverse delta, unchanged
-members, protected identities, both readers, staged cases and rollback. A missing unreleased
-candidate must still fail (`campaign-ending-publication.md:231–236,345–375`).
+**Current route (#2882).** [Readback](../../remake/docs/application/campaign-ending-publication.md#reproducing-the-readback)
+uses separate gameplay and catalog bindings on any checkout volume. Publication still checks
+the inverse delta, unchanged members, protected identities, both readers, staged cases and
+rollback. An unreleased candidate must be present and isolated. Only actual immutable reuse
+needs the [same-volume reservation](../../remake/docs/content/asset-pipeline-workflow.md#hard-link-preflight).
+Stop before assembly if no eligible directory exists.
 
 ### W4 · P2 · Keep recovery open beyond the last proved checkpoint
 

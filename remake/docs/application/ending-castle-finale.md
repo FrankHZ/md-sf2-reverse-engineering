@@ -46,8 +46,8 @@ remains **Unknown**.
 For a new derivation using the program-only producer, resolve the
 [late-search rollback selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cbe920af7824ffe195d938f3207ea1c2bf41a1b6/remake/docs/content/metadata/selection.json).
 Use its gameplay directory as `$base` and its separate display catalog file as `$catalog`.
-Load the registered inputs with `./local/private-inputs.ps1` in the launch shell and use the locked Python
-environment. In a 2 GiB Job, write the closed pair to a fresh task-owned `$scratch`
+Follow the [controlled launch](../development-and-verification.md#locked-net-workflow) from
+the checkout root. In a 2 GiB Job, write the closed pair to a fresh task-owned `$scratch`
 under `local/`. The source-order producer in the reproduction below keeps its existing
 predecessor requirement.
 
@@ -57,6 +57,7 @@ uv run --locked python -m sf2tool.remake_ending_finale --stage-peter `
     --base $base --catalog $catalog --output $produced > "$scratch/producer.json"
 if ($LASTEXITCODE) { throw 'Castle staging failed' }
 Rename-Item -LiteralPath $produced -NewName candidate
+$env:SF2_PRIVATE_ENDING_FINALE_STAGED_CATALOG = $null
 $env:SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD = (Resolve-Path "$scratch/candidate").Path
 ```
 

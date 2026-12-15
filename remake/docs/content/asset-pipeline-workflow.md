@@ -126,12 +126,13 @@ candidate without touching the tracked table.
    A missing source stays missing until its owner supplies it. Preserve the last working selection.
 5. **Assemble the candidate.** A single publication owner reserves the affected roots and checks
    that the base selection is still current. Stage unpublished role revisions in fresh directories
-   on the canonical volume. Write independent new files for the entire changed set, including
+   on the canonical volume. Run the [hard-link preflight](#hard-link-preflight) before any
+   assembly that requires links. Write independent new files for the entire changed set, including
    rewritten JSON containers. Link only explicitly unchanged, final regular files from the same
    canonical entity after all transforms. Never patch, truncate or change attributes through a
-   linked name. The producing worktree never receives a link to an accepted writable file. If
-   linking cannot be used, budget physical copy bytes and stage only after the batch fits. Do
-   not silently copy a full campaign or add directory links. Abort and replan a stale base.
+   linked name. The producing worktree never receives a link to an accepted writable file.
+   Stop on link failure or a stale base. Any copy needs a separately budgeted plan and cannot
+   satisfy an identity check. Never silently copy a full campaign or add directory links.
 6. **Check, publish and switch.** Resolve the four candidate roots, compare selected relative
    paths and bytes for unchanged dependencies, check changed groups with the Content reader and
    regenerate the public projection. Move each verified role into its fresh final version by
@@ -148,6 +149,56 @@ candidate without touching the tracked table.
    after actual consumers, registered checkouts and the agreed rollback window have released it.
    Retire exact directory entries under the cleanup owner. Never edit or erase a shared file's
    contents to free space. Physical space returns after the last hard-linked name is removed.
+
+### Hard-link preflight
+
+Skip this for [campaign readback](../application/campaign-ending-publication.md#reproducing-the-readback).
+Read the selected roles in place even across volumes. For immutable file reuse, the custodian
+assigns one writer a fresh absolute child path under an existing real staging parent within
+the same canonical entity. Never stage inside a published role, the shared entrance or an
+unassigned root. Without an eligible assignment, stop and request a same-volume lane.
+
+In the locked Python session call `reserve_stage(stage, sources, required_bytes)` before
+writing any payload. Supply that path (or `None`), **all** approved unchanged file paths and
+the batch's physical space requirement including overhead. Use the returned empty directory
+exclusively through verification. The disposable link probe uses only a new scratch file.
+
+```python
+import os
+import shutil
+from pathlib import Path
+
+def reserve_stage(stage, sources, required_bytes):
+    if not stage or not Path(stage).is_absolute():
+        raise ValueError("No assigned same-volume staging directory")
+    stage = Path(stage)
+    parent = stage.parent.resolve(strict=True)
+    if parent != stage.parent or not parent.is_dir():
+        raise ValueError("Use the assigned real staging parent")
+    device = parent.stat().st_dev
+    files = [Path(p).resolve(strict=True) for p in sources]
+    if not files or any(not p.is_file() or p.stat().st_dev != device for p in files):
+        raise ValueError("Need regular files and an assigned stage on the same volume")
+    if required_bytes <= 0 or shutil.disk_usage(parent).free < required_bytes:
+        raise ValueError("Insufficient staging budget or free space")
+    stage.mkdir()  # Exclusive creation. Even an existing empty directory is ineligible.
+    if stage.resolve(strict=True) != stage or stage.stat().st_dev != device or any(stage.iterdir()):
+        raise ValueError("Staging directory changed or occupied")
+    probe, alias = stage / "probe", stage / "alias"
+    with probe.open("xb") as stream:
+        stream.write(b"probe")
+    os.link(probe, alias)
+    if not alias.samefile(probe):
+        raise OSError("Hard-link identity check failed")
+    alias.unlink()
+    probe.unlink()
+    return stage
+```
+
+Treat any exception as a stop. Report the failed reservation to the owner for scoped cleanup.
+During assembly require `os.link(source, target)` and `target.samefile(source)` for each approved
+member. A successful probe cannot guarantee an individual file's permissions or link count.
+Keep the stage until the verified rename or explicit release by the publication owner.
 
 ## Directory responsibilities
 
