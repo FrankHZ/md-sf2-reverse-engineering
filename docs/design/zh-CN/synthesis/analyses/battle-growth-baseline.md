@@ -4,8 +4,9 @@
 [逐场索引](battle-design-index.md) ·
 [核心战斗数值与成长速查](../themes/battle-numbers.md)
 
-这份试点供 [#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467) 按等级查询角色的代表性基础属性。
-查表条件是**人物、职业、显示等级和转职史**。早期样例从入队职业的 1 级起算。转职样例明确了 20 级转职时的
+莎拉出手前，贾哈扛得住 Battle03 巨型蝙蝠的两次普通命中吗？同样满血、地形效果为 0%，1 级的贾哈第二击就倒下，6 级的样例却总共只损失 2 HP。**推断。** 换一支队伍，就值得重新考虑谁站前排。蝙蝠仍能飞过崎岖地形，威胁其他队员。[比较两档承伤](battle-interest-pilot.md#battle03-对比-battle02)
+
+想换一组数值试算，先[选两个比较等级](#用于两档等级对比)，再按**人物、职业、显示等级和转职史**查表。早期样例从入队职业的 1 级起算。转职样例明确了 20 级转职时的
 路线和继承状态。两组都采用普通成长条件，排除凹点、永久属性道具、隐藏最优装备和临时属性增益。
 
 ## 用累计曲线估算基础属性
@@ -162,4 +163,4 @@ Battle03 原有分析引用的受控队伍快照适用于该页各自的比较�
 [Battle03 敌人属性刷新（英文）](../../../../research/chapters/grans-opening/battle03-initialization-and-first-control.md#enemy-refresh-the-bats-item-and-completed-repeats) ·
 [Battle04 敌人属性刷新（英文）](../../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md#all-selected-combatants-and-refresh)
 
-扩展人物、等级或转职路线前，先验收本试点口径。
+回到贾哈，蝙蝠的 ATT 固定为 15，短斧只加攻击。1 级时他有 9 HP、DEF 7，每击损失 6–8 HP。按 6 级投影，他有 16 HP、DEF 14，每击只掉 1 HP。换成[受控队伍里 3 级的贾哈](battle03-first-flier.md)，挨两击也还剩 2 HP。手头有实际属性时可以直接代入。只要**当前 HP 大于单击伤害上限的两倍**，无论伤害怎么浮动，他都扛得住。这里仍只算两次普通单击命中，假定属性不变，期间没有其他伤害或治疗。

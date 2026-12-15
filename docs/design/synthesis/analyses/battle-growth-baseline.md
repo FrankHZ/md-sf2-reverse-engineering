@@ -4,8 +4,12 @@
 [Per-battle index](battle-design-index.md) ·
 [Battle numbers and growth](../themes/battle-numbers.md)
 
-Use this pilot to look up an ally's representative base stats at a specified level for
-[#2467](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2467). The input is the
+Can Jaha take two ordinary hits from Battle03's Huge Bat before Sarah acts? At full HP on
+0% land effect, the Lv1 sample falls on the second hit. The Lv6 sample loses just 2 HP.
+**Inferred:** check the front line again when the party changes. The Bat can still fly over
+rough ground and threaten someone else. [Compare the hits](battle-interest-pilot.md#battle03-compared-with-battle02)
+
+To try another party, [choose the two levels](#use-the-two-comparison-levels), then look up the
 **character, class, displayed level, and promotion history**. The early samples start at Lv1
 in the joining class. The promotion samples specify the route and inherited state at a Lv20
 rite. Both comparisons assume ordinary play without rerolling growth, permanent stat items,
@@ -196,4 +200,9 @@ snapshots already cited in the Battle03 analysis cover different comparison cond
 [Battle03 enemy refresh](../../../research/chapters/grans-opening/battle03-initialization-and-first-control.md#enemy-refresh-the-bats-item-and-completed-repeats) ·
 [Battle04 enemy refresh](../../../research/chapters/grans-opening/battle04-initialization-and-first-control.md#all-selected-combatants-and-refresh)
 
-Review this method before extending the roster, levels, or promotion routes.
+Now check Jaha against the same ATT 15 at each level. His Short Axe changes only his offense.
+At Lv1, 9 HP and DEF 7 give 6–8 damage per hit. At projected Lv6, 16 HP and DEF 14 give 1.
+Even the [controlled Lv3 example](battle03-first-flier.md#3-decision-changing-numbers-why-the-bat-shifts-risk)
+survives two hits with 2 HP left. If you have current stats, use them directly and check
+**current HP > twice the maximum ordinary damage** for survival across that whole range.
+This assumes two landed single hits with unchanged stats and no other damage or healing.
