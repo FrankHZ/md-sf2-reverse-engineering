@@ -241,11 +241,11 @@ campaign access.
 **Confirmed in the unselected candidate.** [Native QA for #2931](../evidence/magic-tunnel-scene-return.md)
 observed both white transitions per journey, a rotating player, opposite scroll
 directions and continued shrine playback. Both landings restored camera follow
-and accepted another step. Arrival facing varied. In both directions the renderer
-omitted wrapped background rows while the white overlay was clear.
-[#2932](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2932) tracks
-the [draw gap](../evidence/magic-tunnel-scene-return.md#rear-plane-gap).
-Final pixel coverage and audible continuity remain unverified.
+and accepted another step. Arrival facing varied. The
+[original draw gap](../evidence/magic-tunnel-scene-return.md#rear-plane-gap)
+occurred in both directions. The [corrected adapter](../evidence/magic-tunnel-scene-return.md#wrapped-rear-submissions)
+submitted wrapped rows across both boundaries and retained control and music
+on return. Final pixel coverage and audible continuity remain unverified.
 
 ### Native bridge audio
 

@@ -126,6 +126,21 @@ internal sealed class WorldViewportLayout
             ? new Rect2I(area!.BackgroundX, 0, WorkingMapLayout.ColumnCount - area.BackgroundX, WorkingMapLayout.RowCount)
             : null;
 
+    // Detached scenes can pair two equal, full-height strips side by side.
+    // The rear storage persists through signed speed changes and the final stop.
+    internal static Rect2I? AdjacentSceneRear(LogicalView? view)
+    {
+        if (view is not { TargetSlot: null, Area: { Layer: 255, MinX: 0, MinY: 0,
+            ForegroundX: 0, ForegroundY: 0, BackgroundY: 0,
+            ParallaxAX: 256, ParallaxAY: 256, ParallaxBX: 256, ParallaxBY: 256,
+            AutoscrollAX: 0, AutoscrollAY: 0, AutoscrollBX: 0, AutoscrollBY: not (128 or -128) } area } ||
+            area.MaxY + 1 != WorkingMapLayout.RowCount || area.BackgroundX != area.MaxX + 1 ||
+            area.BackgroundX * 2 > WorkingMapLayout.ColumnCount)
+            return null;
+
+        return new Rect2I(area.BackgroundX, 0, area.MaxX + 1, WorkingMapLayout.RowCount);
+    }
+
     // Keep the legal horizontal clip within the rear storage when it fits.
     // The plane still uses the nominal parallax origin through the interior.
     internal static float FitPackedRearX(float origin, Rect2 screen, int firstColumn, int columnCount)
