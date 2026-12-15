@@ -12,7 +12,7 @@ from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
 from sf2tool.remake_media_selection import debug_environment, read_selection, shared_root
-from sf2tool.remake_private_package import include_sources
+from sf2tool.remake_private_package import include_sources, mount_prepared_audio
 from sf2tool.remake_promotion_appearances import read_json
 
 
@@ -62,6 +62,9 @@ def prepare(upstream, output, *, bridge=False):
     include_sources(package, upstream, compiler.sources)
     catalog = Path(selected["SF2_DISPLAY_CATALOG"]).read_bytes()
     previous = copy_candidate(base, output)
+    if bridge:
+        mount_prepared_audio(root / "media/retail-preparation/v1/retail-v1/sfx/78",
+                             78, output, world["presentation"])
     return write_candidate(output, package, catalog, programs, previous)
 
 

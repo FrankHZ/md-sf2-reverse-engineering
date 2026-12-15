@@ -161,10 +161,13 @@ on the old board and both setups of each candidate.
 
 ### Bridge candidate
 
-Append `--bridge` to the producer command with a fresh output. Against the entrance candidate
-at `9a8240e42691bdf699b2c6d0c952539c379ee65b`, only `world.json` changed (+8,474 bytes).
-Both setups changed the same two events. The callback replaced its stub and added four
-reachable programs. The other 258 files compared byte-for-byte equal.
+Append `--bridge` to the producer command with a fresh output. This mode alone mounts
+command 78 from the registered [retail preparation library](../content/asset-production-guide.md)
+at `media/retail-preparation/v1/retail-v1/sfx/78` under the shared input root. Preparation
+fails if either input file is missing or the command or WAV digest is wrong. Against the
+[managed bridge candidate](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2926)
+the only changes are one audio row in `world.json` and its runtime WAV. The 14 named
+requests and both switch programs are unchanged.
 
 Set `SF2_PRIVATE_MAGIC_TUNNEL_BRIDGE` to this output and run
 [MagicTunnelBridgeTests](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelBridgeTests.cs)
@@ -186,6 +189,35 @@ changed two copy sources. South ran the closing branch, cleared F256 and copied 
 restored words. South could then reach (13,43) but could go no farther. Neither restore
 nor collision repaired the mismatch.
 
-**Unknown.** Continuous natural access, ordinary F400 reach, interactions beyond these stops,
-native display, audible playback and cold Continue remain unverified. A natural F400 witness requires a
-separate field outcome design.
+### Native bridge audio
+
+**Confirmed from pinned source.** In SF2DISASM `c834c652`, `sf2enums.asm` assigns
+`SFX_DOOR_OPEN_HIGH_PITCH` to 78. The [slot classifier](../../../src/sf2tool/remake_h4/audio_source.py)
+uses the H2 header parser on `sounddriver.asm`. Type 2 `sfx_0E` activates YM4 and YM5
+(`byte_1D7A` and `byte_1D87`). The YM6 target `byte_1D94` begins with FF.
+[SessionAudio](../../game/src/Audio/SessionAudio.cs) resolves the name through its timer
+suffix. Map63 plays `MUSIC_SHRINE` (35, Timer B BD). The [finite selection rule](../godot/audio.md#finite-sfx-overlap)
+chooses the sole command 78 recording, `SFX_DOOR_OPEN_HIGH_PITCH_TIMER_CB`, without retiming.
+
+**Confirmed in two isolated native Debug launches.** Use `--campaign-field` with the [debug launcher](../verification/debug-port.md#development-default)
+and the v1 settings and flags above, changing the start to Map63 (14,55) facing East (0).
+Override the eight gameplay readers and the display catalog from the candidate. Keep the
+registered opening and entry roles. Verify each launch against the same built module.
+Use ordinary field commands and observe state, audio and layout rows 40, 44, 48 and 52.
+
+- On the managed predecessor, Right stopped at the first Sound wait with
+  `presentation-unavailable` and `audio-content-unavailable`. No effect started.
+  Menu was unavailable and the observer stopped its own process.
+- With the binding, Right reached (15,55) with F256 set and 14 changed words. Fourteen
+  distinct wait tokens started command 78 with requested BD and recorded CB. Live
+  players reported YM4 and YM5. Five finished naturally and nine were stopped by
+  subsequent starts in this run. The split can vary with scheduling.
+- Up seven, Left twice and Up six reached (13,42), cleared F256 and restored the
+  observed layout without another start. Down was blocked and Up reached (13,41).
+  No session or playback error appeared. Menu Quit exited 0 with a warning about
+  two leaked ObjectDB instances.
+
+**Unknown.** Dummy playback does not establish audible or hardware fidelity. Continuous
+natural access, ordinary F400 reach, interactions beyond these stops, visual fidelity
+and cold Continue remain unverified. A natural F400 witness requires a separate field
+outcome design.
