@@ -91,6 +91,74 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   [entry lifecycle](../application/opening-session-lifecycle.md#new-game-construction) and
   [replacement entry](../../game/src/Entry/SessionEntryView.cs).
 
+### Who owns an asynchronous request
+
+**Decision.** Keep [GameRoot](../../game/src/GameRoot.cs) responsible for the live session and
+use [LoadEntry](../../game/src/Entry/EntryLoadingHost.cs) for one read or publication at a time.
+A request object could group the captured references, Back action and cancellation flags. It
+would still need the root to check the current panel, arbitrate close and recovery, and dispatch
+the next input. One Continue spans several such requests, and an uncertain write can outlive
+even the session. Keeping those checks together avoids a second owner for the handoff.
+
+**Confirmed in source.** The Godot thread owns panel callbacks, deferred actions and mounting.
+
+- **Read or cancel.** `LoadEntry` sets `_entryLoading`, captures the slot panel, entry, session
+  and panel Back action, then runs the work via `Task.Run`. It collects the result on the Godot
+  thread through `ProcessFrame`. `Current()` rejects delivery after root exit, removal or queued
+  deletion of the root or panel, or replacement of the panel, entry or session.
+  [Cancel](../../game/src/Entry/SaveSlotView.cs) lets the work finish and discards the read.
+  In `finally` the host drops the exit subscription and clears busy state. Only a current owner
+  finishes loading and disarms input. Deferred Back rechecks ownership before invoking the
+  captured [caller](#access-by-caller), which can itself start another read.
+- **Publish.** [PublishSlot](../../game/src/Entry/OpeningPersistenceHost.cs) disables Cancel
+  for Save, New Game and backup recovery. The worker runs capture or recovery and the
+  [store](../../game/src/Persistence/LocalSaveStore.cs) verifies the installed bytes. For a
+  current request, `publicationObserved` records uncertainty on the Godot thread in
+  `_pendingInspections` by primary path and slot **before** acting on close. On
+  delivered success, Save marks the live revision clean and offers [Return](#saved-acknowledgement)
+  or calls `FinishConfirmedQuit`. [New Game](../../game/src/Entry/NewGameSetupHost.cs) holds its
+  candidate and audio until success transfers them to `MountSession`. Uncertainty clears them
+  and offers Inspect or Cancel.
+- **Cover.** [WindowSupportHost](../../game/src/Entry/WindowSupportHost.cs) routes input to
+  window Quit first, then [recovery](#window-recovery). `LoadEntry` holds the result behind
+  either cover and rechecks ownership and close each frame. With window Quit dismissed and
+  the client supported, `RefreshWindowSupport` restores surviving views and disarms input.
+- **Close.** [SettingsNotification](../../game/src/Entry/SettingsHost.cs) closes Settings and
+  calls `RequestQuit`. During loading this sets `_entryQuitRequested`. Close takes priority over
+  Back and discards the handoff even if the write succeeded. The current owner clears the
+  flag and defers `FinishEntryQuit`, which runs only after another ownership check.
+  It clears prepared resources, naming, slots and entry, then requests [Quit](#quit) for the
+  original session. Pending inspection takes precedence over terminal Quit, direct exit and
+  the ordinary clean or dirty prompt.
+- **Mount.** `ContinueSlot` rechecks the selected pair. `RestoreRecord` prepares a detached
+  session against the same definition. For [settled saves](../application/opening-session-lifecycle.md#reader-and-writer-cutover),
+  `MountSession` preflights audio and a disabled battle or field view before any explicit
+  [backup promotion](#recover-backup). A Witch farewell requires acknowledgement from the
+  same live entry and both covers gone. If preflight fails, promotion stops or the farewell
+  loses its owner, the root frees candidate resources and keeps the old session. On success it
+  calls `ReleaseSession` to detach old views and dispose audio, installs the replacement and
+  marks the mounted identity clean. [Input routing](ui-architecture.md#host-cover-and-return)
+  drains held mapped controls before a fresh action at the restored boundary.
+  [Entry attachment](../../game/src/Entry/SessionEntryView.cs) and
+  [audio restoration](../../game/src/Audio/SessionAudio.cs) retain localized failures and log
+  the operation, exception type and reason.
+
+**Bonus return.** [ProcessBonusTerminal](../../game/src/Entry/BonusBattleTerminalHost.cs)
+defers one Return to title with `_returnPending`. It awaits `Task.Run(source.Read)` directly,
+relying on the Godot context to resume validation and prepare assets. `Owns()` checks a live root,
+the same session, terminal snapshot and panel, and no terminal Quit. It rechecks after the read
+and across both covers. A handled preparation failure leaves Quit available. The preparation
+`finally` disposes untransferred assets and clears `_returnPending`. Success removes the panel,
+clears session bookkeeping, releases the session and world text, then calls `ShowEntry` without
+a write. Held mapped controls must drain before a fresh mapped action. Title clicks wait for
+[pointer release](../../game/src/Entry/OpeningSequenceHost.cs).
+See [Battle00 admission and return](../application/battle00-terminal-design.md#same-process-title-and-storage).
+
+Changing choices on the same panel alone does not invalidate `Owns()`. Native callback
+timing when close, resize and return overlap remains **Unknown** beyond the
+[slot checks](../verification/battle-save.md#slot-inspection) and
+[connected return](../application/battle00-terminal-design.md#connected-verification).
+
 <a id="implemented-composition-and-return"></a>
 <a id="settings-and-save-slots"></a>
 
@@ -406,11 +474,12 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
   consequence. The existing journey remains until successful replacement.
 - **Actions.** Save confirmation starts on Cancel. Cancel restores the chosen slot and page.
   Save and return or Save and Quit rechecks and publishes. On success, Save and return opens
-  the [saved acknowledgement](#saved-acknowledgement) and Save and Quit exits. Final New Game confirmation starts on Back to the name editor.
-  Start publishes a new journey only after successful admission.
+  the [saved acknowledgement](#saved-acknowledgement). Save and Quit exits unless another
+  slot requires [inspection](#quit). Final New Game confirmation starts on Back to the name
+  editor. Start publishes a new journey only after successful admission.
 - **States.** Held Confirm drains across the transition. A changed slot, stale capture or
-  storage failure shows a diagnostic. Publication uncertainty requires inspection before
-  another write or Quit. The existing backup is kept when a compatible reader classifies the
+  storage failure shows a diagnostic. Publication uncertainty blocks [that destination](#protected-slot-and-storage-error)
+  and Quit. The existing backup is kept when a compatible reader classifies the
   displaced primary as explicitly incompatible and the overwrite succeeds. See
   [incompatible-primary preservation](../application/battle-save-and-continue.md#overwriting-an-incompatible-primary).
 - **Status & evidence.** Implemented. **Confirmed** for bounded compatible and incompatible
@@ -444,8 +513,13 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
 - **States.** Damaged, unknown format/shape and unreadable primaries stay protected. An
   invalid or unreadable backup blocks writes. An explicitly incompatible primary with
   an admissible backup state can reach overwrite confirmation. Reading a protected slot,
-  cancellation or a pre-publication refusal leaves the original pair intact. Inspection
-  must succeed before clearing the uncertain-write guard.
+  cancellation or a pre-publication refusal leaves the original pair intact. Only `ShowHistory`
+  presenting the affected Continue row after reading both paths clears its guard, even for an
+  empty pair. A storage error, another page, Save or New Game listing, default-focus check or
+  cancelled read leaves it pending. Other slots stay usable. Quit waits for all guards.
+  [Ending completion](../../game/src/Entry/EndingCompletionHost.cs) separately keys its result
+  by session and wait token. Back from slot inspection restores the localized failure choices
+  without repeating the completion write.
 - **Status & evidence.** Implemented. **Confirmed** for bounded refusal paths and file
   preservation. See [protected-slot and recovery verification](../verification/host.md#slot-protection-and-recovery)
   and [historical file checks](../evidence/host-verification-records.md#incompatible-and-protected-slots).
