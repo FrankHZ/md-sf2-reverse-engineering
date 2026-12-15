@@ -135,34 +135,22 @@ Stop before assembly if no eligible directory exists.
 
 ### W4 · P2 · Keep recovery open beyond the last proved checkpoint
 
-**Confirmed. Known residual from closed #2484, with later dependencies.** The Issue closed as
-completed, while its [pilot PR](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2497)
-and [recovery owner](../../remake/docs/content/asset-pipeline-workflow.md#campaign-recovery-and-reconstruction)
-lines 181–206, 217–248 and 376–402 leave retail-to-Atlas, early catalog custody and downstream
-fresh composition open. The proof starts at retained Atlas. Its 168 gameplay members exclude
-13 entry members. The proposed sequence ends at Fairy Woods/post-voyage catalog and the earlier
-opening. `git log --oneline 9e78a7a5..d1a32b4d -- remake/docs/content/metadata/selection.json`
-shows subsequent switches. A complete restore now also needs the staged opening and the
-gameplay/catalog predecessors through late Search and Peter. For example,
-`campaign-field-search.md:456–474` uses `c086ec1c` and
-`ending-castle-finale.md:46–69` uses `cbe920af`. Neither consumes its own successor.
+**Confirmed (#2883).** The [four-role recovery route](../../remake/docs/content/asset-pipeline-workflow.md#from-the-selected-roles-back-to-custody)
+now identifies the paired Search and Peter predecessors, the retained ending checkpoint
+and the independent Witch and opening inputs. The [isolated opening check](../../remake/docs/content/asset-pipeline-workflow.md#isolated-opening-reconstruction)
+rebuilt staged Intro2 from source-order HD and admitted the fresh result. The
+[#2766 compatibility check](../../remake/docs/application/campaign-ending-publication.md#retained-compatibility-reader)
+reproduced a .NET 8 build failure against current libraries. Retargeting the reader copy
+and lock group let both controlled Battle31 records recapture and continue on the selected pair.
 
-**Inferred** risk arises if a successful cold read or a closed Issue releases the only checkpoint.
-**Unknown** whether every current role can be rebuilt from registered sources alone. No outage
-or lost source was established. The #2766 controlled records cannot recreate the absent old native
-slot (`battle31-pacalon-return.md:110–115`). Keep the compatibility reader with its records.
-The previous pair for the assessed publication is `cbe920af`, including matching metadata
-(`campaign-ending-publication.md:428–437`). An older chapter's rollback can exclude later saves
-(`battle27-tristan-approach.md:407–411`).
-
-**Owner and check.** Main-gate should reconcile #1881's pending list with #2484–2486 and assign
-the remaining recovery outcome once. Extend the existing asset workflow backwards from the four
-selected roles to the first missing edge or named durable input. Keep unique masters, private Git
-pins, approved prepared libraries, predecessors and current rollback under their respective owners.
-Before retiring one, budget and rebuild just that edge without the old output, then compare unchanged
-bytes, admitted changes, catalog, projection and both resolvers. Recovery of an installed binary or
-newer player progress requires its own disposable-copy check under [profile recovery](local-private-inputs.md#player-profiles-fixtures-and-runs).
-No bulk regeneration or extra manifest follows.
+**Still open under #1881.** The [#2484 pilot](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2497)
+starts at retained Atlas. The [earlier joins and catalog custody](../../remake/docs/content/asset-pipeline-workflow.md#input-custody-and-the-first-missing-assembly)
+and full downstream reconstruction remain unproved. No lost source or outage was established.
+Before releasing a checkpoint, main-gate should budget and rebuild its edge without that
+output and compare dependencies, bytes, admitted changes, projection and both resolvers.
+Keep the compatibility bundle separately. Controlled records cannot recover an absent native
+slot or establish compatibility with newer progress. Use [disposable copies](local-private-inputs.md#player-profiles-fixtures-and-runs)
+for installation or player recovery.
 
 ### W5 · P2 · Select checks by the real consumer
 

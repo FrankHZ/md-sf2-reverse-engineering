@@ -219,17 +219,78 @@ path resolved through the shared alias as a cleanup target.
 
 ## Campaign recovery and reconstruction
 
-[#2484](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2484) uses **High** rigor:
-recoverability depends on the custody of unique inputs, the gameplay and catalog pairing, and
-the same readers that admit a release. At the audited recovery baseline (`47578fdb`), the
-[selection](metadata/selection.json) pairs
-`fairy-woods-v1` with `campaign-zh-cn-post-voyage-v1`, alongside `hd-v1` opening and `witch-v1`
-entry. All four resolve from the registered shared root. The Debug resolver finds 12 file
-bindings and the Windows resolver finds 200 inputs totaling 429,764,013 bytes. This is recovery
-from available immutable roles. Reconstruction means producing equivalent roles in a fresh
-directory from declared source and prepared inputs. The current selection is the comparison
-target for reconstruction. An old launcher or package is useful for rollback only if its whole
-matching selection remains available.
+[#2484](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2484) uses **High** rigor
+because recovery depends on unique inputs, the gameplay and catalog pair and the readers
+that admit a release. **Published** means an immutable role exists. **Readable** requires
+its consumer to admit it. **Reconstructed** requires a fresh output from declared inputs
+with the published successor used only for comparison. The #2484 pilot proves Atlas to
+Kiwi. The [earlier plan](#selected-route) extends to Fairy Woods and the post-voyage catalog
+as selected at `47578fdb`. Full reconstruction of today's selection remains **Unknown**.
+
+### From the selected roles back to custody
+
+Start with [selection.json](metadata/selection.json) and its [media table](metadata/current-media.tsv).
+At `fcb58f27` (#2883) all four [published roles](../application/campaign-ending-publication.md#resolved-content)
+resolved. Follow the rows backwards. Each revision selects its own inputs. To recover one
+predecessor binding set from the checkout root after [controlled setup](../development-and-verification.md#locked-net-workflow),
+set `$revision` from the table and use an existing fresh ignored `$task` directory.
+
+```powershell
+$selection = 'remake/docs/content/metadata/selection.json'
+& git show "${revision}:$selection" > "$task/$revision.json"
+$bindings = & uv run --locked python -m sf2tool.remake_media_selection --selection "$task/$revision.json" |
+    ConvertFrom-Json -AsHashtable
+$base = Split-Path -LiteralPath $bindings.SF2_PRIVATE_EXPLORATION_CONTENT
+$catalog = $bindings.SF2_DISPLAY_CATALOG
+```
+
+Use `uv run --locked python -m sf2tool.<producer>` and a fresh output per stage.
+A **pair** consists of gameplay and the separate display catalog `world.zh-CN.json`.
+Preserve the full gameplay directory, including `fairy-woods-zh-CN.json` even though
+Windows delivery omits it. For producers requiring a joined base, use the
+complete retained candidate or a verified private copy of the union. For separate inputs,
+keep the catalog outside gameplay even when the preceding producer emitted a joined candidate.
+
+| Selected role or dependency | Required predecessor and command | Recovery limit and fallback |
+| --- | --- | --- |
+| Gameplay `campaign-ending-peter-staged-v1` | `cbe920af` late Search pair → [`remake_ending_finale --stage-peter`](../application/ending-castle-finale.md#peter-staging-candidate). Requires the unstaged 121-instruction castle program and the paired catalog. | Reverse only `endcutscene` instructions 4–5 and compare the full world and every inherited byte. Peter reuses the catalog. [Roll back both tracked files](../application/campaign-ending-publication.md#rollback) to `cbe920af` with the complete previous selection. |
+| Late Search gameplay and selected `campaign-zh-cn-ending-late-search-v1` | `c086ec1c` ending Search pair → [`remake_field_search_content --ending-search`](../application/campaign-field-search.md#reproducing-the-late-field-search-candidate). Nine ordinary setups and item name 51. | Both Search modes need pinned SF2DISASM, the checked canonical map import, tracked Search selection and full-text `names.zh-CN.jsonl`. Retain the previous pair together. |
+| Ending Search pair | `2c4f3c38` Yeel pair → [same producer without `--ending-search`](../application/campaign-field-search.md#reproduce-the-prism-flowers-candidate). Map53/77 and item name 80. | The producer requires missing tables and hard-links inherited members. Budget a private input copy and fresh output on one volume before replay. Do not alias shared inputs into scratch. |
+| Yeel and Galam pairs | `e0c2af8c` joined Galam → [Yeel](../application/late-yeel-return.md#resources-and-reproduction) with `--library` pointing to `media/retail-preparation/v1/retail-v1` (SFX 101). Galam uses the [joined ending candidate](../application/galam-late-return.md#reproduce-the-runtime-candidate). Both need pinned source, canonical import, full-text `source.jsonl` and names. | Stop at main-gate's retained [connected Battle00](../application/battle00-terminal-design.md#reproduce-the-connected-visit) #2762 candidate and receipt. The [#2766 ending pair](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/047ec9160208eb7e42ae43cd69b374bf1d614a75/remake/docs/application/campaign-ending-publication.md#resolved-content) at `047ec916` preserves the same union. Recheck equality before substitution. Its earlier Witch and standalone Battle00 donors remain outside this proof. |
+| Opening `hd-staged-v1` | [Intro2 staging](asset-production-guide.md#program-only-opening-preparation) from retained `hd-v1/opening`. [HD production](hd-rollout.md#opening-terrain-and-palette-banks-2324) takes `indexed-v1`, pinned graphics and Pillow 11.3.0. [Indexed production](presentation-assets.md#four-scene-startup-package-2252) takes Atlas, canonical import, pinned source, USA ROM, corpus and tracked party. | Only the HD → staged transformation was rebuilt below. Retain both predecessors. [Source-order rollback](../application/camera-composition-review.md#opening-rollback-and-cache-comparison) requires matching renderer and roles. |
+| Entry `witch-v1` | [`remake_witch_continue`](presentation-assets.md#witch-continue-entry-bank-2255) takes Atlas `entry/entry.json` and sibling images, pinned Witch script, `sources/localization/v1/full-text/source.jsonl` and `witch-entry/entry.zh-CN.json` under that localization root. | Keep the six-greeting predecessor and overlay. The selected bank adds 224–226. Keep its descriptor, pictures and nine-row catalog together for rollback. Atlas assembly remains open. |
+
+**Confirmed** by input inspection, the Yeel → Search → late Search catalogs retain 3,693
+texts and have 274 → 275 → 276 names. For Yeel, SFX 101 metadata and the runtime WAV matched
+the product library at `bae351a75fe36d1675877ef6af36e4b0ba6cc317`. The selected pair passed the
+[#2766 compatibility reader](../application/campaign-ending-publication.md#retained-compatibility-reader).
+Keep its controlled records and reader under main-gate custody independently of the ending
+media. Earlier pair readbacks stand on their publication evidence. This trace did not replay
+those producers, entry admission or native play. Keep the current and rollback pairs until
+independent acceptance of replacements. Older selections cannot guarantee newer save recovery.
+
+### Isolated opening reconstruction
+
+Run the [program-only command](asset-production-guide.md#program-only-opening-preparation)
+with `$role = Join-Path $task 'rebuilt'`. Keep the receipt outside the role. Run the
+[wrapper and catalog console](../application/camera-composition-review.md#reproduce-the-canonical-checks)
+in a serial 2 GiB Job with `staged` and the absolute `$role/opening/opening.json` before
+comparison. Clear inherited media overrides and `SF2_SHARED_INPUT_ROOT` in the reader process.
+Require only local dependencies and an independent file identity for every output.
+
+For the selection check use a scratch copy with paths relative to the common ancestor of
+the configured shared root and task on the same volume. Preserve the three other absolute
+targets and set only the opening target to `$role`. Pass the scratch selection and that
+common root explicitly to the [resolver and projection checks](#selected-route). Compare
+each binding key, role and role-relative file. Never change the tracked selection.
+
+**Confirmed at `fcb58f27`.** All 13 fresh files (27,249,369 B) matched the selected opening
+directly. Twelve matched the predecessor. Swapping Intro2 instructions 9 and 10 back restored
+the entire parsed predecessor world including provenance. `OpeningSequenceReader` admitted
+the four acts with reload at 9 and fade at 10. The sibling catalog admitted 81 texts and
+two names without diagnostics. Both selections resolved the same 12 Debug and 285 Windows
+bindings (698,460,153 B for Windows). The reconstructed projection matched all 3,218 data
+rows and the header byte for byte. No campaign copy, publication or player save was needed.
 
 ### Input custody and the first missing assembly
 
@@ -272,7 +333,7 @@ small driver after the stage contracts are demonstrated, only if operator repeti
 | Atlas → Aqua → Kiwi | Run the [Aqua](presentation-assets.md#aqua-successor-2315) and [Kiwi](presentation-assets.md#kiwi-successor-2316) mounts with the registered prepared library, pinned graphics revision and documented Pillow versions. The [checkpoint pilot below](#atlas-to-kiwi-checkpoint-proof) reproduces both stages from an independent Atlas copy. Partition with `remake_media_selection --copy-gameplay`, using the existing four-role delivery mapping and separate retained entry/opening/catalog roots. Its 168 gameplay members equal registered Kiwi byte for byte; 13 inherited entry members are excluded. |
 | Kiwi → Voyage → Tactical Base | Run `uv run --locked python -m sf2tool.remake_voyage_content $kiwi $voyage` for the current ordered voyage and its corrected landing. Use the result in the [Map46 mount and bounded catalog commands](../application/tactical-base-design.md#private-preparation-and-verification), with the retained baseline catalog or an independently proven equivalent. The general catalog is an intermediate. Use the bounded catalog command to preserve existing rows and add only the base keys. |
 | Tactical Base → Hassan → Fairy Woods | Run the [Hassan mount](../application/polca-optional-interactions.md#candidate-repair-and-reproduction). It expects the old callback frontier, recompiles that callback via the shared `OriginalPrograms` lowering and verifies the change. If a newly compiled upstream stage already emits the repaired form, compare its program and reachability with the accepted replacement and reconcile in the compiler/caller contract. Do not synthesize a frontier or reapply a scratch patch. Pass the resulting closed role and bounded base catalog to the [Battle44 scene, field-death, and trial mounts](../application/fairy-woods.md#prepare-a-private-candidate). The trial uses the registered ROM, product and graphics inputs and current Battle26 resource donor. Its fresh-directory evidence establishes the result from a closed Hassan base. |
-| Fairy Woods → Shipped catalog | Feed the freshly mounted world and its `fairy-woods-zh-CN.json` into the [post-voyage derivation](../application/post-voyage-chinese-coverage.md#reproduce-and-verify). The resolver expects the final role member `world.zh-CN.json`. The trial's companion catalog contains the four authored rows and is an intermediate for the selected post-voyage role. The companion file in the gameplay directory is outside the Windows delivery closure. The 94 later additions yield 2,379 messages and 204 names and have their own tracked scope and direct reader evidence. |
+| Fairy Woods → Post-voyage catalog | Feed the freshly mounted world and its `fairy-woods-zh-CN.json` into the [post-voyage derivation](../application/post-voyage-chinese-coverage.md#reproduce-and-verify). The resolver expects the final role member `world.zh-CN.json`. The trial's companion catalog contains the four authored rows and is an intermediate for the selected post-voyage role. The companion file in the gameplay directory is outside the Windows delivery closure. The 94 later additions yield 2,379 messages and 204 names and have their own tracked scope and direct reader evidence. |
 | Independent opening and entry | For a lost output use the [HD opening command](hd-rollout.md#opening-terrain-and-palette-banks-2324) with the retained indexed opening, and the [Witch command](presentation-assets.md#witch-continue-entry-bank-2255) with Atlas's entry descriptor and registered localization inputs. The result of the indexed-opening producer has its own [recorded recipe](presentation-assets.md#four-scene-startup-package-2252). If an unchanged published role is used, record it as an explicit retained input. |
 
 The later stages remain entry points for an authorized reconstruction. Load
@@ -431,7 +492,7 @@ comparison and actual readers cover different boundaries; none replaces another.
 The serial **Atlas → Aqua → Kiwi** pilot above closes this checkpoint edge and exercises scene,
 prepared audio and entry partitioning. Its one-scene samples precede full generation. Allow
 500 MiB per closed stage, 2 GiB total writable space for output, transient staging,
-diagnostics and a failed copy, and 2 GiB peak working set. The measured current gameplay role is
+diagnostics and a failed copy, and 2 GiB peak working set. The pilot baseline gameplay role was
 391,590,746 logical bytes, Atlas 379,964,163, and one retained retail baseline 284,132,227. The
 Aqua owner measured a 1.52 s batch and a reader below 900 MB; reserve two minutes for an initial
 generation or reader stage and measure this checkout. I/O is proportional to each copied role and
@@ -442,16 +503,12 @@ allowance: the conservative inventory was 1.81 GiB, including the entire pre-exi
 environment/relevant builds and counting scratch hard links again. Generation and reader peaks
 stayed below 2 GiB. This does not authorize the next batch.
 
-After the pilot, budget up to 3 GiB writable scratch for the bounded downstream proof with the
-current checkpoints. This covers six complete roles at about 375 MiB each, one fresh staging or
-failed role, and a smaller allowance for catalogs, scene prep and tool outputs. Reserve another
-1 GiB of free space before any separately approved publication for independent staging and
-headroom. Retained prepared inputs and prior official roles stay in place; published role sizes
-are logical bytes, and their physical reuse is not scratch capacity. Measure actual free space
-and each stage, stop before crossing a bound, and replan the deeper retail-to-Atlas segment after
-identifying its missing joins rather than accumulating every historical successor. The design
-audit produced no media. The passing checkpoint-based reconstruction still leaves raw-to-
-checkpoint recovery open until the older joins or approved input custody are independently
+The 3 GiB estimate covers the earlier Fairy Woods plan only. It assumes six roles near
+375 MiB each, one staging or failed role and smaller catalog, scene and tool outputs.
+Rebudget the larger ending roles before replay. Measure free space and actual allocation
+at each stage and stop before crossing a bound. Reserve another 1 GiB for independent
+staging and headroom before any separately approved publication. Retain prior roles and
+prepared inputs. Raw-to-checkpoint recovery stays open until the joins or input custody are
 verified. Publication and paired rollback continue to use the [incremental run](#incremental-run).
 
 ## Migration and acceptance
