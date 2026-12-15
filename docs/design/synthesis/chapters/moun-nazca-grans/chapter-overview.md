@@ -71,7 +71,7 @@ and go back upstairs to see the townspeople, merchants and priest again.
 
 **Before going upstairs, look for Zynk on the west side of the hideout.** He overheard
 Gyan’s conversation and wants to come to Grans too. Talk to him and he’ll travel with
-you from map to map. He takes no battle slot. His [decision to fight at Roft](../../themes/story-progression.md#roft-petro-and-zynks-separate-recruitment)
+you from map to map. He takes no battle slot. His [decision to fight at Roft](road-to-granseal.md#m12-when-will-zynk-fight)
 comes later.
 
 Already back among the townspeople? Go downstairs again. Until you’ve spoken to him,
@@ -89,7 +89,7 @@ Restock at the shops or record at the church. Two other stops in the restored to
   view, then face it and choose **Search from the menu**. A quick inspection won’t
   pick it up. Say no or run out of pack space and you can try again. Leave it behind
   and you’ll have to make it appear again on your next visit. Keep it for
-  [Claude in the Magic Tunnel](../../themes/story-progression.md#optional-magic-tunnel-and-claude).
+  [Claude in the Magic Tunnel](road-to-granseal.md#m16-did-you-bring-the-arm-from-moun).
   If you lose it, there’s no replacement.
 
 ## M6. Who takes the Sky Orb?
@@ -147,12 +147,12 @@ if you last recorded at Moun.
 Talk to Astral for his warning about pursuit. He leaves first and Peter’s advice
 changes. You can also head straight for the stairs. This time you emerge beside the
 wreck. After a few words about the lost ship, you can walk west toward Roft or visit
-the [Dojo](../../themes/story-progression.md#optional-dojo-and-sheela).
+the [Dojo](road-to-granseal.md#m10-is-there-time-to-visit-the-dojo).
 
 **Plan on finishing your errands before takeoff.** The changed terrain puts you
 on the other side of the region. The mapped paths suggest no walk back from here
 to the old boarding site or Moun. The next stretch is the
-[road to Roft](../../themes/story-progression.md#roft-petro-and-zynks-separate-recruitment).
+[road through Roft to Granseal](road-to-granseal.md).
 
 ## Companions and finds
 

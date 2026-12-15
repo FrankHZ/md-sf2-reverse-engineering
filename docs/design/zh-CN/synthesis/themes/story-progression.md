@@ -140,6 +140,8 @@ Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。
 
 [从 Moun 城门到坠船现场](../chapters/moun-nazca-grans/chapter-overview.md)，沿着寻找幸存者的线索往下读。已经登船却开不动，可以直接查[驾驶舱里的提示](../chapters/moun-nazca-grans/chapter-overview.md#m7-怎么只听到一句提示)。
 
+坠船后，接着读[重回 Grans 追赶 Geshp](../chapters/moun-nazca-grans/road-to-granseal.md)，也可以直接查[怎样补招 Zynk](../chapters/moun-nazca-grans/road-to-granseal.md#m17-谁会在吊桥上离队)。
+
 #### Jaro 叛离、Frayja 加入与 Moun 幸存者
 
 去 Moun 的路上，Jaro 可能[临阵倒戈](../../../../research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md#region-hook-admission-and-complete-jaro-scene)。即使没遇到这段插曲，[首胜后](../../../../research/chapters/moun-nazca-grans/battle32-outcomes-and-moun-entry.md#complete-after-scene-actions-and-text)他仍会请求效力。Frayja 的情形正好相反。他跟着队伍走了这么远，直到打开 Moun 城门才正式入队参战。出战阵容已满时，[谁得让位](../../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md#keyed-texts-join-ceremony-and-actual-replacement-rule)可由不得玩家挑。
