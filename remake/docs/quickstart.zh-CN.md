@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | **直接试玩已打包的本地 Windows 版** | 解压好的本地候选包目录（含 `Sf2Remake.exe` 及相邻资源） | [路线 A · 已打包玩家](#路线-a--试玩已打包的本地-windows-版) |
 | **开发或测试公开自制场景** | Git 仓库 + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono（无需私密输入） | [路线 B · 公共样例开发者](#路线-b--开发或运行公开自制场景) |
-| **运行完整私密战役或打包 Windows 候选版** | 路线 B 工具 + 本机忽略配置 `local/private-inputs.ps1` + 已配置的共享素材根目录 | [路线 C · 完整私密内容协作者](#路线-c--使用完整私密战役与本地打包) |
+| **运行所选私密战役或打包 Windows 候选版** | 路线 B 工具 + 本机忽略配置 `local/private-inputs.ps1` + 已配置的共享素材根目录 | [路线 C · 私密内容协作者](#路线-c--使用完整私密战役与本地打包) |
 
 ---
 
@@ -28,7 +28,20 @@
 4. **可选——跨构建共用一份玩家档案：** 若想沿用已有玩家档案（`<operator-root>/local/player-data/saves/<profile>`），在启动命令行里先设置 `SF2_SAVE_ROOT` 为其上级 `saves` 目录、`SF2_SAVE_NAMESPACE` 为 `<profile>`（或在仓库内使用 `remake/tools/select_save_profile.ps1`），再启动 `Sf2Remake.exe`。切勿把存档目录设在安装目录或 Git 仓库内部。
 5. **查看键位与操作：** 阅读[玩家操作手册](player-guide.zh-CN.md)，或在游戏内打开 **设置 → 操作 → 操作帮助（Settings → Controls → Help）**。
 
-> **当前可玩范围：** 私密 Windows 候选包**没有渡海前硬性演示墙**；当前连贯主线已覆盖到 **Battle26、首次旱灾状态 Pacalon 城镇与城堡，以及南出 `Map71`**（`Battle27` 及后续章节尚未可玩，详见[重制能力状态（英文源）](capability-status.md#campaign-feature-trace)）。本地私密候选包仅限本机验证，不包含公开分发许可。
+### 我手里的版本能玩到哪里？
+
+**本地 Windows 包**读取程序旁的 `content/`。先查看 [`candidate.json`](windows-local-candidate.md#identify-your-build)
+中的 `sourceCommit` 和 `sourceDirty`，再向打包者核实是否替换过素材包。仓库改动不会自动更新本地目录。
+换版本需另取新导出的私密包，不可公开分发。
+
+**仓库当前选择**包含[四个内容包](content/metadata/selection.json)。
+[所选私密内容](application/campaign-ending-publication.md)已覆盖 Battle27、女巫告别和奖励战 Battle00 的结束界面。
+
+**实际验证过哪些片段？** 在 [Battle27 的 Godot 受控实测](application/battle27-tristan-approach.md#bounded-reproduction-and-actual-results)中，
+一次进入了移动阶段，另一次在取胜后回到 Map74。后期部分章节只在独立的引擎会话中验证过。
+另一次 [Godot 短程实测](application/battle00-terminal-design.md#connected-verification)进入 Battle00，使用 EGRESS 后返回标题。
+[分章实测记录](capability-status.md#campaign-feature-trace)和[待验证范围](application/remaining-campaign-risk-baseline.md#risks-in-blocking-order)
+仍未证实全程自然取胜、同一存档连续走完后期或在 Godot 中完整演出结局。
 
 ---
 
@@ -90,7 +103,8 @@ python remake/tools/debug_dev.py --port 42332 --run-dir '<Git 仓库外的全新
 
 按[本地配置说明](../../docs/operations/local-private-inputs.md#fresh-worktree-setup)登记模板。人工试玩在新窗口运行 `& ./src/sf2tool/worktree.ps1`。
 
-受追踪的四角色运行时选包文件 [`remake/docs/content/metadata/selection.json`](content/metadata/selection.json)（`gameplay`、`opening`、`entry`、`display-catalog`）会基于 `$env:SF2_SHARED_INPUT_ROOT` 自动解析完整私密战役资源。
+受追踪的四角色运行时选包文件 [`remake/docs/content/metadata/selection.json`](content/metadata/selection.json)（`gameplay`、`opening`、`entry`、`display-catalog`）会基于 `$env:SF2_SHARED_INPUT_ROOT` 解析所选私密战役资源。
+缺少素材包时，先查看[已验证的恢复范围](content/asset-pipeline-workflow.md#from-the-selected-roles-back-to-custody)。
 
 ### 2. 编译 Debug 适配器（及首次资源导入）
 
@@ -137,7 +151,7 @@ python remake/tools/debug_dev.py --port 42332 --run-dir '<runs>/entry-check' --e
 按[本地 Windows 候选包指南（英文源）](windows-local-candidate.md#build-and-run)执行可复现打包：
 
 ```powershell
-uv run python -m sf2tool.remake_windows_package `
+uv run --locked python -m sf2tool.remake_windows_package `
   --templates "$env:SF2_SHARED_INPUT_ROOT/toolchains/godot-4.7.2/Godot_v4.7.2-stable_mono_export_templates.tpz" `
   --output "$PWD/local/windows-candidate-<label>"
 ```
