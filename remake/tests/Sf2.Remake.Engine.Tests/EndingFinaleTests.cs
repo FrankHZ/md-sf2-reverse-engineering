@@ -14,6 +14,7 @@ public sealed class EndingFinaleTests
 {
     private const string Bundle = "SF2_PRIVATE_ENDING_FINALE_WORLD";
     private const string StagedBundle = "SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD";
+    private const string StagedCatalog = "SF2_PRIVATE_ENDING_FINALE_STAGED_CATALOG";
     private const string Wrapper = "playintroorendcutscene-end", Scene = "endcutscene", Zone = "map20-21f-zoneevent0";
     private static readonly int[] Companions = [11, 2, 10, 3, 7];
     private static EntityRef Id(int id) => new($"entity-{id}");
@@ -56,7 +57,8 @@ public sealed class EndingFinaleTests
     private static GameSession Visit(bool fallen, string bundle = Bundle, bool follower = true,
         bool fallenPeter = false)
     {
-        var (world, catalog) = Battle42OutcomeTests.ReadWorld(bundle);
+        var catalogPath = bundle == StagedBundle ? Environment.GetEnvironmentVariable(StagedCatalog) : null;
+        var (world, catalog) = Battle42OutcomeTests.ReadWorld(bundle, catalogPath);
         var def = world.Definition.Exploration!;
         Assert.Equal("zh-CN", catalog.Resolve(4014, def, [], reflow: true).EffectiveLocale);
         var map = def.Maps[new("map-20")];
@@ -184,11 +186,11 @@ public sealed class EndingFinaleTests
     private static void Installed(GameSession s, int actor, int instruction) =>
         Assert.Equal(new ProgramEntityActions(new(Scene, instruction)), Actor(s, actor).ActionSource);
 
-    [PrivateInputFact(StagedBundle)]
+    [PrivateInputFact(StagedBundle, StagedCatalog)]
     public void StagedPeterPausesTheLiveFollowerUntilTheFifthEntrance() =>
         VisitStagedFinale(follower: true);
 
-    [PrivateInputFact(StagedBundle)]
+    [PrivateInputFact(StagedBundle, StagedCatalog)]
     public void StagedFinaleLeavesResidentPeterOnHisInitialActionsWithFollowerFlagClear() =>
         VisitStagedFinale(follower: false);
 
@@ -261,7 +263,7 @@ public sealed class EndingFinaleTests
         RetainsParty(before, s.Current);
     }
 
-    [PrivateInputFact(StagedBundle)]
+    [PrivateInputFact(StagedBundle, StagedCatalog)]
     public void FallenStagedPeterSkipsPlacementButStillReceivesHisEntranceStream()
     {
         var s = Visit(false, StagedBundle, fallenPeter: true);

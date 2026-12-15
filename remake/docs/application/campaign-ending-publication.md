@@ -49,7 +49,7 @@ The volume uses 4,096 B clusters. Before materialization, the task accounted for
 by rounding each distinct identity up to a cluster and reserving 105,537,536 B for the new world.
 At handoff the estimate was 426,201,088 B including the new world and scratch, plus a 16 MiB
 filesystem metadata allowance. The allowance and estimate fit the 650 MiB cap.
-The canonical test view reuses role file identities.
+The original acceptance used a linked test view. Current readback opens both roles in place.
 
 ## Battle31 records across the pair
 
@@ -81,14 +81,19 @@ reader runs and all three test processes. All five processes exited 0 with clean
 
 ## Reproducing the readback
 
-Use PowerShell 7 from the root of a configured, isolated checkout at the publication revision.
+Use a fresh PowerShell 7 process at the configured checkout root with this recipe and its
+matching tests. The audit below requires the Peter-staged selection. Neither the production
+reader nor the staged cases need a same-volume checkout. Both use the same audited Debug
+bindings. Do not assemble a combined tree or copy media. For publication steps that actually
+reuse immutable files see the [link preflight](../content/asset-pipeline-workflow.md#hard-link-preflight).
+
 Set `task` to a fresh absolute directory immediately inside the checkout's ignored `local/`,
 so the retained reader can link the checkout's `LocalSaveStore.cs`. Set `compat` to the retained
 #2766 compatibility bundle and `priorProducer` to the original #2849 task directory, even after
 that directory is cleared. Always check the absence of its `candidate` and `produced` subdirectories.
-Use task-local builds, Python and NuGet caches and temporary files, with the configured
-absolute SDK and shared CLI home. Monitor the combined allocation against the 650 MiB cap.
-[Locked SDK](../development-and-verification.md#locked-net-workflow)
+Set `run` to a fresh absolute attempt under the assigned external operator run namespace.
+Use the [locked SDK](../development-and-verification.md#locked-net-workflow), shared CLI home
+and checkout caches. Monitor combined new allocation against the 650 MiB cap.
 
 For first acceptance, set `candidate` to the retained #2849 candidate directory and
 `candidateReleased` to `$false`. After the custodian records release, set `candidateReleased`
@@ -105,37 +110,26 @@ the [archived Search recipe](https://github.com/FrankHZ/md-sf2-reverse-engineeri
 ~~~powershell
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-. ./local/private-inputs.ps1
-foreach ($directory in @($task, "$task/temp")) {
-    New-Item -ItemType Directory -Path $directory | Out-Null
-}
-$env:TEMP = $env:TMP = "$task/temp"
-$env:UV_PROJECT_ENVIRONMENT = "$task/venv"
-$env:UV_CACHE_DIR = "$task/uv-cache"
-$env:UV_PYTHON_INSTALL_DIR = "$task/uv-python"
+& ./src/sf2tool/worktree.ps1 -RunDirectory $run
+New-Item -ItemType Directory -Path $task | Out-Null
 $env:PYTHONDONTWRITEBYTECODE = '1'
-$env:NUGetScratch = "$task/temp/NuGetScratch"
-$env:NUGET_PACKAGES = "$task/nuget/packages"
-$env:NUGET_HTTP_CACHE_PATH = "$task/nuget/http"
-$env:NUGET_PLUGINS_CACHE_PATH = "$task/nuget/plugins"
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 $env:DOTNET_CLI_USE_MSBUILD_SERVER = '0'
 $env:MSBUILDDISABLENODEREUSE = '1'
-uv sync --locked
-$python = "$task/venv/Scripts/python.exe"
+$env:UseSharedCompilation = 'false'
+& uv sync --locked
+$python = Join-Path $env:UV_PROJECT_ENVIRONMENT 'Scripts/python.exe'
 $base = 'cbe920af7824ffe195d938f3207ea1c2bf41a1b6'
 $selection = 'remake/docs/content/metadata/selection.json'
-git show "${base}:$selection" > "$task/rollback-selection.json"
+& git show "${base}:$selection" > "$task/rollback-selection.json"
 ~~~
 
 Save the audit as `publication.py` under `task`. It opens canonical and retained inputs
-read-only and writes the resolver reports and a canonical hardlink view to task scratch.
+read-only and writes only binding reports and a protected identity snapshot to task scratch.
 
 ~~~python
 import argparse
 import filecmp
 import json
-import os
 import stat
 from collections import Counter
 from pathlib import Path
@@ -262,14 +256,6 @@ assert len(published) == 259 and total == 660524548
 print(f"Canonical union: {len(published)} files / {total} bytes; world is the sole new file identity")
 
 bindings("selected", selected)
-view = task / "canonical-readback"
-view.mkdir()
-for relative, source in published.items():
-    target = view / relative
-    target.parent.mkdir(parents=True, exist_ok=True)
-    os.link(source, target)
-    assert target.samefile(source)
-assert len(members(view)) == 259
 assert snapshot() == protected
 stamp.write_text(json.dumps(protected), encoding="utf-8")
 print("Protected directory and file identities, lengths and mtimes verified")
@@ -321,12 +307,15 @@ print(f"Job exit: {code}, cleanup: {cleanup}")
 sys.exit(code or (cleanup != "clean"))
 ~~~
 
-Compile the existing engine cases and the retained reader source serially.
+Compile the existing engine cases and the retained reader source serially. Confirm the SDK
+matches `remake/global.json` and the target runtime is installed before restore.
 
 ~~~powershell
 Copy-Item -LiteralPath "$compat/reader" -Destination "$task/reader" -Recurse
 Push-Location remake
 try {
+    & $env:DOTNET_BIN --version
+    & $env:DOTNET_BIN --list-runtimes
     $tests = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
     foreach ($project in @($tests, "$task/reader/Reader.csproj")) {
         $out = if ($project -eq $tests) { "$task/artifacts" } else { "$task/reader-build" }
@@ -339,7 +328,10 @@ try {
 ~~~
 
 Hold the candidate locks throughout canonical consumption. Copy only the two controlled
-primaries into a disposable directory per pair.
+primaries into a disposable directory per pair. The staged cases take the gameplay directory
+and the absolute catalog file from `selected-bindings.json`. A closed
+[candidate](ending-castle-finale.md#peter-staging-candidate) instead supplies its own sibling
+catalog. Combining the two modes fails. Neither mode reads an ambient `SF2_DISPLAY_CATALOG`.
 
 ~~~powershell
 if (![IO.Path]::IsPathFullyQualified($priorProducer)) { throw 'Original producer root must be absolute' }
@@ -376,20 +368,22 @@ try {
 
     $reader = "$task/reader-build/bin/Reader/release/Sf2.Remake.Engine.Tests.dll"
     foreach ($pair in @('rollback', 'selected')) {
-        $records = "$task/records-$pair"
+        $records = "$run/records-$pair"
         New-Item -ItemType Directory -Path $records | Out-Null
         foreach ($slot in 'slot1.json', 'slot3.json') {
             Copy-Item -LiteralPath "$compat/records/$slot" -Destination $records
         }
         & $python "$task/job.py" $reader restore "$task/$pair-bindings.json" $records |
-            Tee-Object -FilePath "$task/$pair-reader.log"
+            Tee-Object -FilePath "$run/$pair-reader.log"
         foreach ($slot in 'slot1.json', 'slot3.json') {
             & $python -c 'import filecmp,sys; assert filecmp.cmp(*sys.argv[1:], shallow=False)' "$compat/records/$slot" "$records/$slot"
         }
     }
 
     $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
-    $env:SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD = "$task/canonical-readback"
+    $selected = Get-Content -Raw -LiteralPath "$task/selected-bindings.json" | ConvertFrom-Json
+    $env:SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD = Split-Path -LiteralPath $selected.SF2_PRIVATE_EXPLORATION_CONTENT
+    $env:SF2_PRIVATE_ENDING_FINALE_STAGED_CATALOG = $selected.SF2_DISPLAY_CATALOG
     $tests = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
     $cases = @(
         'StagedPeterPausesTheLiveFollowerUntilTheFifthEntrance'
@@ -412,7 +406,7 @@ try {
 ~~~
 
 Check the printed reader totals, wire equality and next inputs against the table above.
-On the committed checkout, run `uv run sf2 verify plan --base origin/main --head HEAD` and
+On the committed checkout, run `uv run --locked sf2 verify plan --base origin/main --head HEAD` and
 check the selected public gates.
 
 ## Evidence limits

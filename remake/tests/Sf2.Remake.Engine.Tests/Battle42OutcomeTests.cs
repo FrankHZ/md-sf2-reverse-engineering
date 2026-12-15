@@ -20,17 +20,25 @@ public sealed class Battle42OutcomeTests
     private static readonly ActorRef Bowie = new("ally-0"), Peter = new("ally-7");
     private static readonly MapId Stairs = new("map-60"), Gate = new("map-59"), Church = new("map-56");
     private static readonly Lazy<(ExplorationReadAccepted World, DisplayCatalog Catalog)> Candidate = new(() => ReadWorld(Bundle));
-    internal static (ExplorationReadAccepted World, DisplayCatalog Catalog) ReadWorld(string variable)
+    internal static (ExplorationReadAccepted World, DisplayCatalog Catalog) ReadWorld(
+        string variable, string? catalogPath = null)
     {
         var root = PrivateInputFactAttribute.RequireInput(variable);
+        var bundled = Path.Combine(root, "world.zh-CN.json");
+        if (catalogPath is not null)
+        {
+            Assert.True(Path.IsPathFullyQualified(catalogPath), "Expected an absolute display catalog file.");
+            Assert.False(File.Exists(bundled), "Select either a closed bundle or separate roles.");
+        }
         string Input(string key) => Path.Combine(root, "opening-inputs", $"SF2_PRIVATE_{key}.json");
         var read = new OpeningNewGameReader(Path.Combine(root, "world.json"), Input("BATTLE01_DATA"),
             Input("BATTLE01_SCENE"), Input("BATTLE01_TERRAIN"), Input("STATIC_DATA"), Input("ENEMY_DATA"),
             Input("ENEMY_GOLD"), 123, 456, Path.Combine(root, "main-scenes.json")).Read();
         Assert.True(read is ExplorationReadAccepted, (read as ScenarioReadRejected)?.Failure.ToString());
         var world = (ExplorationReadAccepted)read;
-        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(Path.Combine(root, "world.zh-CN.json")), world.Definition);
+        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(catalogPath ?? bundled), world.Definition);
         Assert.Null(catalog.Error);
+        if (catalogPath is not null) Assert.Empty(catalog.Catalog!.Diagnostics);
         return (world, catalog.Catalog!);
     }
 
