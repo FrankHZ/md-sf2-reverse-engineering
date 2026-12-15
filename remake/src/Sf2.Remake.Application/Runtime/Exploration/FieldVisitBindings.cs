@@ -28,11 +28,15 @@ internal sealed record FieldStepActions : FieldActionSource
 internal sealed record FieldSpriteGraphic(string Resource, ProgramLocation Source);
 
 // Resolves values into the admitted content. None of these lookups execute a map or program.
-internal sealed class FieldVisitBindings(ExplorationDefinition content)
+internal sealed class FieldVisitBindings(ExplorationDefinition content, IReadOnlyList<int> flags)
 {
-    internal ExplorationMapDefinition Map(FieldMapBody body) =>
-        content.Maps.TryGetValue(body.Map, out var source) ? source.BindSetup(body.Setup)
-            : throw new BattleRuleException("field-visit-map", "fieldVisit.body");
+    internal ExplorationMapDefinition Map(FieldMapBody body)
+    {
+        if (!content.Maps.TryGetValue(body.Map, out var source))
+            throw new BattleRuleException("field-visit-map", "fieldVisit.body");
+        source.RequireField(flags, "fieldVisit.body");
+        return source.BindSetup(body.Setup);
+    }
 
     internal (ExplorationPopulation? Population, IReadOnlyList<ExplorationEntityDefinition> Records) Population(
         FieldPopulationSource source)
@@ -46,7 +50,7 @@ internal sealed class FieldVisitBindings(ExplorationDefinition content)
         {
             LoadSceneEntities load => (load.Population, load.Entities),
             ReloadDefaultEntities reload when content.Maps.TryGetValue(reload.Map, out var map) =>
-                (map.Population, map.BindSetup(reload.Setup ?? map.Body.Setup).Entities),
+                (map.Population, Map(new(reload.Map, reload.Setup ?? map.Body.Setup)).Entities),
             _ => throw new BattleRuleException("field-visit-population", "fieldVisit.population"),
         } : throw new BattleRuleException("field-visit-population", "fieldVisit.population");
     }

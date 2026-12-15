@@ -140,13 +140,14 @@ internal static class ExplorationContentReader
                 Require(Id(point, "map") == id.Value, "church-savepoint-map", "churchSavepoint.map");
                 savepoint = new(id, Position(point.GetProperty("position")), (byte)Number(point, "facing", 0, 3));
             }
-            maps.Add(new(id, geometry.Layout, geometry.Traversal, entities, events, Location(row.GetProperty("onLoad")), encounter, row.TryGetProperty("input", out var input) ? Location(input) : null, setupRoute, population, row.TryGetProperty("layoutEvents", out var layoutEvents) ? ReadLayoutEvents(layoutEvents) : null, geometry.Overlays, row.TryGetProperty("entryFlags", out _) ? Array(row, "entryFlags").Select(flag =>
+            var map = new ExplorationMapDefinition(id, geometry.Layout, geometry.Traversal, entities, events, Location(row.GetProperty("onLoad")), encounter, row.TryGetProperty("input", out var input) ? Location(input) : null, setupRoute, population, row.TryGetProperty("layoutEvents", out var layoutEvents) ? ReadLayoutEvents(layoutEvents) : null, geometry.Overlays, row.TryGetProperty("entryFlags", out _) ? Array(row, "entryFlags").Select(flag =>
                 {
                     Object(flag, "entryFlag", "flag", "value");
                     return new WriteFlag(Number(flag, "flag", 0, 65535), Boolean(flag, "value"));
                 }) : null, palette, geometry.Views, setups, routes, row.TryGetProperty("caravan", out var caravan)
                     ? CaravanContentReader.Read(caravan, entities, new(Id(start, "player")), battle) : null,
-                search: row.TryGetProperty("search", out var search) ? FieldSearchReader.Read(search, texts) : null) { ChurchSavepoint = savepoint });
+                search: row.TryGetProperty("search", out var search) ? FieldSearchReader.Read(search, texts) : null) { ChurchSavepoint = savepoint };
+            maps.Add(encounter?.ResetAfterBonus is null ? map : ExplorationPopulationReader.BindBonusField(map));
         }
         Require(paletteBindings.Keys.All(mapIds.Contains), "unknown-map-palette", "start.mapPalettes");
         Require(maps.Count > 0, "empty-world", "world.maps");
@@ -178,8 +179,6 @@ internal static class ExplorationContentReader
         ObjectOptional(start, "exploration-start", ["map", "player", "position", "facing", "speed", "flags"],
             "textSettings", "display", "mapPalettes", "program", "entityPhases");
         var selectedMap = new MapId(Id(start, "map"));
-        Require(!maps.Any(map => map.Map == selectedMap && map.Battles.Any(route => route.ResetAfterBonus is not null)),
-            "board-only-map", "start.map", true);
         Require(definition.Maps.ContainsKey(selectedMap), "missing-map", "start.map");
         var entityPhases = start.TryGetProperty("entityPhases", out _) ? Array(start, "entityPhases").Select(phase =>
         {
@@ -198,6 +197,7 @@ internal static class ExplorationContentReader
             return flag.GetInt32();
         }).ToArray();
         Require(flags.Distinct().Count() == flags.Length, "duplicate-flag", "start.flags");
+        definition.Maps[selectedMap].RequireField(flags, "start.map");
         ProgramLocation? entryProgram = start.TryGetProperty("program", out var entry) ? Location(entry) : null;
         if (entryProgram is { } programEntry)
             Require(programEntry.Instruction == 0 && definition.Programs.ContainsKey(programEntry.Program) &&

@@ -146,6 +146,7 @@ internal static class MapTransfer
         var world = current.Exploration!;
         if (world.Definition.Caravan is not null) CaravanRuntime.RequireOrdinaryMapOperation(world);
         var target = definition.Exploration!.Maps[warp.DestinationMap!].SelectSetup(current.Story.Flags);
+        target.RequireField(current.Story.Flags);
         var player = world.PlayerEntity;
         var horizontal = warp.LoadMode == MapLoadMode.ScrollHorizontal;
         var position = new MapPosition(horizontal ? warp.Destination!.X : player.Position.X,
@@ -265,17 +266,11 @@ internal static class MapTransfer
         return ProgramRunner.Commit(current, current.Active, current.Story.Copy(null, clearWarp: true), observations, "warp-visible");
     }
 
-    private static void RequireField(ExplorationMapDefinition map)
-    {
-        if (map.Battles.Any(route => route.ResetAfterBonus is not null))
-            throw new BattleRuleException("board-only-map", "map", true);
-    }
-
     internal static ExplorationState Build(ExplorationMapDefinition map, EntityRef player, MapPosition position,
         byte facing, ushort speed, BattleStartInput party, IReadOnlyList<int> flags, IReadOnlyList<int>? layoutFlags = null,
         bool sourcePlacement = false, bool allowFirstAreaFallback = false)
     {
-        RequireField(map);
+        map.RequireField(flags);
         map = map.SelectSetup(flags);
         var layout = FieldLayout.Load(map, layoutFlags ?? flags);
         var area = map.Traversal.SelectActiveArea(position);
@@ -420,7 +415,7 @@ internal static class MapTransfer
         if (!riding) CaravanRuntime.RequireOrdinaryMapOperation(world);
         if (!definition.Exploration!.Maps.TryGetValue(map, out var target))
             throw new BattleRuleException("missing-map", "map");
-        RequireField(target);
+        target.RequireField(current.Story.Flags);
         // MainLoop selects BattleLoop before ExplorationLoop. The before-battle script owns
         // its map load and entity replacement; retain the actual field scene until those calls.
         if (checkBattle && world.Party.NewBattle is not null && BattleEntry.First(definition, current.Story, target, rules, position) is { } battle)
