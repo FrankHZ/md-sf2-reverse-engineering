@@ -5,12 +5,11 @@ namespace Sf2.Remake.Application.Runtime.Exploration;
 
 internal static class PresentationCueRunner
 {
-    // The source return wrapper omits the reveal when setup already restored the pair.
-    internal static bool SkipsReturnFade(PresentCue cue, StoryState story, ProgramLocation cursor, StoryProgram program) =>
-        cue is { Kind: PresentationCueKind.FadeIn, Resource: "black", FullBlack: null } &&
-        story.Continuation == ProgramContinuation.OutcomeMapLoaded && cursor.Program == "source-outcome-return" &&
-        cursor.Instruction > 0 && program.Instructions[cursor.Instruction - 1] is ReturnBattleMap &&
-        story.Display is { } display && display.Base == display.Current;
+    // The return wrapper emits a bare cue. Explicit source fades carry FullBlack, even at the live period.
+    private static readonly PresentCue ReturnReveal = new(PresentationCueKind.FadeIn, "black");
+
+    internal static bool SkipsReturnFade(PresentCue cue, StoryState story) =>
+        cue == ReturnReveal && story.Display is { } display && display.Base == display.Current;
 
     // A rejected flash or fade retains the snapped colors at the reached instruction.
     internal static SessionSnapshot SnapColors(SessionSnapshot current, PresentCue cue)

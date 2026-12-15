@@ -170,6 +170,30 @@ current church, the party returns to Map56 (42,38) facing down and steps east
 to (43,38). F442 and F492 stay held and F443/F542 stay clear.
 [Managed cases](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs)
 
+### Return reveal and script fades
+
+**Confirmed.** At `e24b79bf`, renaming the return program and all its references or
+inserting `wait-ticks 0` after `battle-return-map` made the first victory start a full
+black fade in immediately after `field-map-music-retained`. Both changes delayed the
+queued warp. The original reached Battle43 in the same completion command.
+
+Executing `ReturnBattleMap` during an outcome now reserves one reveal for the returning
+frame. Destination setup can run its own fades. Back in the caller, zero waits and
+jumps preserve the opportunity. A real wait or another effect ends it. The
+[return wrapper](../../../src/sf2tool/remake_exploration_battles.py) uses a bare black
+fade in, which runs only when the initialized base and current pair differ. A bare cue
+at that boundary cannot also encode an unconditional fade. Use the existing
+[script form](../../../src/sf2tool/remake_exploration_programs.py) with
+`"fullBlack":{"period":null}` for an explicit fade at the live period.
+[Engine controls](../../tests/Sf2.Remake.Engine.Tests/BattleReturnFadeTests.cs)
+
+For #2877 the two [outcome cases](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs)
+used an isolated copy of the [selected gameplay package and display catalog](../content/metadata/selection.json)
+with both bundle variables pointing to that copy. On fresh reader loads of the original
+and both variants, first victory retained music and reached Zeon's action menu without
+an extra reveal. Repeat victory selected field music, completed one reveal and allowed
+the next north step. **Unknown.** Natural victory timing and native presentation.
+
 ### Reproduce the outcome candidate
 
 Use the [connected world entry](#reproduce-the-paired-world) as `$entry` and

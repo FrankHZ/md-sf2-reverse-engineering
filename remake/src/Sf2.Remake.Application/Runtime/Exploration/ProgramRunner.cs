@@ -163,6 +163,12 @@ internal static class ProgramRunner
                 var callersBefore = current.Story.Callers;
                 if (instruction is UnsupportedInstruction unsupported)
                     throw new BattleRuleException("program-opcode", unsupported.Source + ":" + unsupported.Opcode, true);
+                // A zero wait or jump does not start a new effect. Any other operation in this
+                // frame uses up the return boundary, including an explicit fade or a real wait.
+                bool returningToMap = current.Story.ReturnRevealDepth == callersBefore.Count &&
+                    instruction is not (WaitProgramTicks { Ticks: 0 } or JumpProgram);
+                if (returningToMap)
+                    current = current.WithStory(current.Story.Copy(cursor, clearReturnReveal: true));
                 var story = current.Story.Copy(Next(cursor));
                 var active = current.Active;
                 var token = new WaitToken(checked(current.ObservationSequence + 1));
@@ -244,7 +250,8 @@ internal static class ProgramRunner
                     case ReturnBattleMap:
                         // alt_MainLoopEntry returns through SwitchMap without CheckBattle.
                         var eventWarp = current.Story.ScriptWarp;
-                        story = story.Copy(story.Cursor, clearWarp: true, clearScriptWarp: true);
+                        story = story.Copy(story.Cursor, clearWarp: true, clearScriptWarp: true,
+                            returnRevealDepth: story.Continuation == ProgramContinuation.OutcomeMapLoaded ? story.Callers.Count : null);
                         var returning = eventWarp is null ? current.Story.OutcomeReturn ?? throw new BattleRuleException("outcome-return", "story.outcomeReturn")
                             : new FieldReturnAnchor(eventWarp.Map, eventWarp.Position, eventWarp.Facing);
                         current = DialogueSegmentSkip.Stop(current, observations, "map-admission");
@@ -585,7 +592,7 @@ internal static class ProgramRunner
                         story = current.Story.Copy(cursor, new TickWait(token, ticks.Ticks)); break;
                     case WaitProgramTicks: break;
                     case PresentCue cue:
-                        if (PresentationCueRunner.SkipsReturnFade(cue, current.Story, cursor, program)) break;
+                        if (returningToMap && PresentationCueRunner.SkipsReturnFade(cue, current.Story)) break;
                         current = PresentationCueRunner.SnapColors(current, cue);
                         (active, story, var fade) = PresentationCueRunner.Begin(definition, current, cue, token);
                         if (fade is { } color)

@@ -200,6 +200,11 @@ fades. Compare renamed, zero-wait and original forms through the first controlla
 with equal and unequal palettes, repeat victory and an ordinary explicit fade as controls.
 Compare waits, music and input order, allowing different program locations.
 
+**Disposition.** [#2877 controlled reproduction and repair](../application/battle42-galam.md#return-reveal-and-script-fades)
+confirmed an extra managed fade in both variants. The existing producer distinguishes
+explicit black fades with `FullBlackFade`. Application now scopes the bare reveal to the
+executed return and its caller depth, preserving the selected package.
+
 ### P2 · An authored encounter name aliases newly appearing actors to the leader
 
 **Confirmed.** In `remake/content/authored/hidden-spawns.json:7,203` change only the two
