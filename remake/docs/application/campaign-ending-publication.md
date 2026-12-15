@@ -307,15 +307,33 @@ print(f"Job exit: {code}, cleanup: {cleanup}")
 sys.exit(code or (cleanup != "clean"))
 ~~~
 
-Compile the existing engine cases and the retained reader source serially. Confirm the SDK
-matches `remake/global.json` and the target runtime is installed before restore.
+### Retained compatibility reader
+
+**Confirmed at `fcb58f27` (#2883).** The original #2766 reader copy restored in locked
+mode but failed to build with CS1705. Its .NET 8 references cannot consume the current
+.NET 10 Domain, Application and Content assemblies. Keep the retained reader, binary,
+bindings and records unchanged. For current builds retarget only the copy and its empty
+dependency group. Stop on a different project or lock shape. Keep the original assembly
+name, linked save store, source and warnings-as-errors setting. For historical .NET 8
+readback use the unmodified bundle with the [matching product revision and recipe](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/711ff05bc8810030f1232c6d38cbf679a1bd57c6/remake/docs/application/campaign-ending-publication.md#reproducing-the-readback)
+and its pinned SDK. Framework fallback and media rollback are separate decisions.
+
+Compile serially. Check the SDK against `remake/global.json` and the installed runtime
+before restore. Use fresh artifact directories even when repeating a failed build.
 
 ~~~powershell
 Copy-Item -LiteralPath "$compat/reader" -Destination "$task/reader" -Recurse
+foreach ($name in 'Reader.csproj', 'packages.lock.json') {
+    $path = Join-Path "$task/reader" $name
+    $text = [IO.File]::ReadAllText($path)
+    $old = if ($name -eq 'Reader.csproj') { '<TargetFramework>net8.0</TargetFramework>' } else { '"net8.0": {}' }
+    if ($text.Split($old, [StringSplitOptions]::None).Count -ne 2) { throw "Check retained $name" }
+    [IO.File]::WriteAllText($path, $text.Replace($old, $old.Replace('net8.0','net10.0')))
+}
 Push-Location remake
 try {
-    & $env:DOTNET_BIN --version
-    & $env:DOTNET_BIN --list-runtimes
+    & $python "$task/job.py" --version
+    & $python "$task/job.py" --list-runtimes
     $tests = 'tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj'
     foreach ($project in @($tests, "$task/reader/Reader.csproj")) {
         $out = if ($project -eq $tests) { "$task/artifacts" } else { "$task/reader-build" }
@@ -327,8 +345,19 @@ try {
 }
 ~~~
 
-Hold the candidate locks throughout canonical consumption. Copy only the two controlled
-primaries into a disposable directory per pair. The staged cases take the gameplay directory
+For a **selected-pair compatibility check only**, use the same setup, Job and reader copy.
+Write `& $python -m sf2tool.remake_media_selection > "$task/selected-bindings.json"` at
+the checkout root. Check its paths against [resolved content](#resolved-content). In the
+build loop substitute `src/Sf2.Remake.Content/Sf2.Remake.Content.csproj` for the tests
+project. From `remake/` run just the reader assignment and records loop below for
+`@('selected')`. Compare the log with [both next inputs](#battle31-records-across-the-pair).
+This is the #2883 scope. SDK 10.0.405 and runtime 10.0.16 admitted the selected world
+and catalog with the counts above. Both disposable v2/v6 recaptures and primaries matched
+byte for byte and both next inputs passed. Rollback results and candidate isolation remain
+the publication evidence above. This check alone cannot authorize publication or retirement.
+
+For full acceptance, hold the candidate locks throughout canonical consumption.
+Copy only the two controlled primaries into a disposable directory per pair. The staged cases take the gameplay directory
 and the absolute catalog file from `selected-bindings.json`. A closed
 [candidate](ending-castle-finale.md#peter-staging-candidate) instead supplies its own sibling
 catalog. Combining the two modes fails. Neither mode reads an ambient `SF2_DISPLAY_CATALOG`.

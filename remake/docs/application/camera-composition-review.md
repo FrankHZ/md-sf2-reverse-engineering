@@ -183,10 +183,12 @@ remains **Unknown**.
 
 ### Reproduce the canonical checks
 
-Use an isolated checkout at the publication and the configured shared media entrance. Keep
-all output in a fresh ignored checkout-local task directory. Load `./local/private-inputs.ps1`
-in the same PowerShell 7 session. Resolve the junction to the registered real media directory
-before comparing inputs. Use `hd-v1/opening` and `hd-staged-v1/opening` under the real
+For the original publication counts use the [publication revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/cbe920af7824ffe195d938f3207ea1c2bf41a1b6)
+and its SDK. For [current opening recovery](../content/asset-pipeline-workflow.md#isolated-opening-reconstruction)
+use current sources and companion roles. In either case follow the
+[controlled launch](../development-and-verification.md#locked-net-workflow) from the checkout
+root with fresh task scratch before running the tools. Resolve the junction to the
+registered real media directory before comparing inputs. Use `hd-v1/opening` and `hd-staged-v1/opening` under the real
 canonical opening directory as the predecessor and successor. Compare exact relative file sets,
 stream bytes with Python `filecmp.cmp(..., shallow=False)`, and verify identity with
 `Path.samefile`. Verify the 12 inherited members against the predecessor and the entire
@@ -220,11 +222,14 @@ $msbuild = @('-m:1', '-nr:false', '-p:UseSharedCompilation=false')
 & $python "$task/job.py" build $tests --no-restore -c Release --artifacts-path $build @msbuild
 ~~~
 
-For the ordinary wrapper readback, use a scratch `net8.0` console with implicit usings and
-nullable enabled. Reference
+For isolated recovery of the opening alone, build only
+`src/Sf2.Remake.Content/Sf2.Remake.Content.csproj` in place of the test project above.
+For the ordinary wrapper readback, use a scratch console with implicit usings and
+nullable enabled. Match `remake/Directory.Build.props` in both the project and the empty
+lock group (`net10.0` now, `net8.0` at publication). Reference
 `Sf2.Remake.Domain.dll`, `Sf2.Remake.Application.dll` and `Sf2.Remake.Content.dll`
 from `$build/bin/Sf2.Remake.Content/release`. It has no NuGet package dependencies.
-Restore in locked mode with `{"version":1,"dependencies":{"net8.0":{}}}` as the scratch
+Restore in locked mode with `{"version":2,"dependencies":{"net10.0":{}}}` as the current
 project's `packages.lock.json`, then compile with `--no-restore` inside the same Job
 limit. In each canonical run, use the absolute manifest and a `source-order` or `staged`
 argument, respectively.
