@@ -134,11 +134,26 @@ $run = Join-Path $operatorRoot 'local/runs/issue-N/attempt-1'
 
 Set `$operatorRoot` to the absolute operator project directory first. For public-only work
 add `-Public` after setting [tool paths](quickstart.md#path-b--develop-or-run-public-authored-scenarios).
-Keep the shared absolute `DOTNET_CLI_HOME` and existing absolute `DOTNET_BIN`. Setup selects
+Keep the shared absolute `DOTNET_CLI_HOME` and an absolute `DOTNET_BIN`. Setup selects
 checkout-local NuGet caches, forces `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`, and isolates
 AppData and saves. The launcher owns its own fresh child run, logs and save location.
 Use the pinned SDK and Godot Mono from [tool selection](../../docs/operations/local-private-inputs.md#selections).
 Leave user PATH and player settings alone.
+
+If the configured host lacks the pinned SDK, select a separate installation in this shell
+after setup. Keep the previous installation and checkout configuration intact.
+
+```powershell
+$env:DOTNET_ROOT = '<absolute-directory-containing-dotnet.exe>'
+$env:DOTNET_BIN = Join-Path $env:DOTNET_ROOT 'dotnet.exe'
+$env:PATH = $env:DOTNET_ROOT + [IO.Path]::PathSeparator + $env:PATH
+```
+
+From `remake/` or `tools/h4-comparison/`, check `& $env:DOTNET_BIN --version` against that
+directory's `global.json` before restoring with `--locked-mode`. Both require exactly `10.0.405`.
+Check `& $env:DOTNET_BIN --list-runtimes` for `Microsoft.NETCore.App` 8.0.x for remake
+tests and tools and 10.0.x for H4. Close the shell to drop the override. Use the previous
+host with a revision that pins its SDK.
 
 Direct commands inherit TEMP/TMP at `$run/tmp`. For engine and adapter checks, the
 [Python harness](../../src/sf2tool/harness.py) calls
