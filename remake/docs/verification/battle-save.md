@@ -131,6 +131,19 @@ inspection. Throwing at the attempted Move before installation showed Empty. Nei
 These headless Godot observations use host input and close notifications. Physical OS close and
 natural disk failure frequency remain **Unknown**.
 
+**Confirmed in a disposable Debug build ([#2899](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2899)).**
+At `24174b4f`, all six `completion.*` lookups returned the resource fallback in both languages.
+In headless Godot, prepare and publish `en` and `zh-CN` in turn. For each completion result except
+Pending and Confirmed, compare the zero-argument `GameText.Get` result with the loaded PO message.
+After registration all twelve matched, with the requested locale and no fallback reason.
+
+For the panel check, use a disposable `--save-output` and the controlled Map3 start. In the temporary
+observer, set an ending completion wait and mark the output pending inspection. Let the host deliver
+NoDestination. In both languages, close request → Back and close request → Inspect → release Confirm
+→ Cancel during loading restored the same localized message and Inspect/Quit buttons. Session, wait,
+revision and pending protection stayed unchanged. Explicit Inspect on the completion panel advanced
+the revision once and retained the message. The other five results were checked at lookup only.
+
 ## Exit warning attribution
 
 **Confirmed, bounded current comparison:** verbose Save and Quit exits0 with exactly one
