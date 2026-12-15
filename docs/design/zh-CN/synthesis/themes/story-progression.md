@@ -208,7 +208,7 @@ Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。
 
 #### Granseal 居民、Astral 护送与议事
 
-两年过去，格兰希尔已经重建，Elis 仍在沉睡。Mitula 曾说，等毒性消退，一个吻能唤醒她。[答应阿斯特拉尔进宫](../../../../research/chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md#astrals-choice-and-complete-escort)，就能听到[宫廷议事](../../../../research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md#admission-and-actor-continuity)选定鲍伊。这里没有让玩家投票。
+两年过去，格兰希尔已经重建，Elis 仍在沉睡。Mitula 曾说，等毒性消退，一个吻能唤醒她。[答应阿斯特拉尔进宫](../../../../research/chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md#astrals-choice-and-complete-escort)，就能听到[宫廷议事](../../../../research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md#admission-and-actor-continuity)选定鲍伊。这里没有让玩家投票。[你还能决定什么？](../chapters/final-confrontations-ending/epilogue-and-bonus.md)
 
 #### Minister 提示与玩家真正的亲吻选择
 
@@ -227,7 +227,7 @@ Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。
 
 #### 字幕终场完成存储与隐藏战斗
 
-[字幕](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#credits-entry-portraits-and-completion)包括后备和倒下的成员。终场后的[通关记录](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#witchend-text-and-completion-storage)写入 SAVE_FLAGS 的第 7 位，与 Battle43 和两个存档槽分开。即使已有完成记录会清掉解锁，这次[专门入口](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#battle0-admission-and-normal-return-reset)仍能进入 Battle0，普通旅行到不了这里。[只打倒 Zeon](../../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md#outcomes-escape-and-the-actual-reset-return)不会结束战斗。不能挂起，胜利、败北和成功撤退返回后都会触发软件重启。断电后是否保留、重启后是什么状态仍未知。
+[字幕](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#credits-entry-portraits-and-completion)包括后备和倒下的成员。终场后的[通关记录](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#witchend-text-and-completion-storage)写入 SAVE_FLAGS 的第 7 位，与 Battle43 和两个存档槽分开。[终局入口](../../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#battle0-admission-and-normal-return-reset)会解锁 Battle00。若已赢过这场战斗，选中时会清除解锁标记，这次仍能开战。平时进 [Magic Tunnel](../../../../research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#entrances-four-exits-and-battle-admission) 不会获得这个解锁标记。[只打倒 Zeon](../../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md#outcomes-escape-and-the-actual-reset-return)不会结束战斗。不能挂起，胜利、败北和成功撤退返回后都会触发软件重启。断电后是否保留、重启后是什么状态仍未知。[重制版可选返回标题](../chapters/final-confrontations-ending/epilogue-and-bonus.md#t18-撤退会回到哪里)。
 
 [终章英文详解](../../../synthesis/themes/story-progression.md#final-confrontations-and-ending) · [古塔详解](../../../../research/story-content-coverage.md#force-sword-devils-head-and-the-final-tower) · [结局详解](../../../../research/story-content-coverage.md#epilogue-credits-and-the-hidden-battle)
 

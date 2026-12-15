@@ -368,7 +368,7 @@ Zeon again. Bowie carries Elis out.
 
 Two years pass. Granseal has rebuilt, but Elis still sleeps. Mitula had spoken of a kiss once
 the poison had left her. [Accept Astral’s escort](../../../research/chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md#astrals-choice-and-complete-escort) to hear the [council](../../../research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md#admission-and-actor-continuity) choose Bowie.
-The player gets no vote there.
+The player gets no vote there. [What can you still decide?](../chapters/final-confrontations-ending/epilogue-and-bonus.md)
 
 #### The Minister's hints and the player's actual kiss choice
 
@@ -415,10 +415,11 @@ does not repeat. The kiss question checks neither council nor hints and may requ
 
 [Credits](../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#credits-entry-portraits-and-completion) include fallen and reserve members. The finale leads to [completion storage](../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#witchend-text-and-completion-storage),
 bit 7 of SAVE_FLAGS, separate from Battle43 and both save slots. A [special call](../../../research/chapters/final-confrontations-ending/ending-credits-finale-and-bonus-admission.md#battle0-admission-and-normal-return-reset) can
-start Battle0 even when prior completion clears its unlock. Ordinary travel cannot do this.
+start Battle00 even when a previous Battle00 win clears the unlock during selection. An ordinary [Magic Tunnel entrance](../../../research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#entrances-four-exits-and-battle-admission)
+doesn’t grant the unlock.
 [Defeating Zeon alone](../../../research/chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md#outcomes-escape-and-the-actual-reset-return) leaves other enemies fighting. Suspend is refused. Victory, defeat
 and paid escape all lead to software reset if the battle returns. Durable storage and the
-post-reset state remain unknown.
+post-reset state remain unknown. The [remake offers a return to title](../chapters/final-confrontations-ending/epilogue-and-bonus.md#t18-where-will-a-retreat-take-you).
 
 [Tower evidence](../../../research/story-content-coverage.md#force-sword-devils-head-and-the-final-tower) · [Ending evidence](../../../research/story-content-coverage.md#epilogue-credits-and-the-hidden-battle) · [Battle outcomes](tactical-battle-loop.md#post-action-after-turn-and-outcome)
 

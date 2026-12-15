@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "8f4b9d747c0be8f1ae2749368b79196cde2b0183ddae446575d1f06cb48bdb32",
-      "mirrorSha256": "fe299b8699f190701dcc6ab096e5b7fd57227ca606c6848e096e547ea55d3085",
+      "sourceSha256": "55ebab3874ac159a988126c905a25163da61b5e103092d50dd952ecc4a0df8d0",
+      "mirrorSha256": "3845b794ce9379ba8c26bdbd18618ed721906a47c5afaacbbcad1707eab2d5c7",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -222,8 +222,17 @@
       "source": "docs/design/synthesis/chapters/final-confrontations-ending/chapter-overview.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/chapters/final-confrontations-ending/chapter-overview.md",
-      "sourceSha256": "1e263d46df68824c41b47d02af6264fbd5a5278c07911ef671f55248875da449",
-      "mirrorSha256": "af4776a0cf80d274d8ad32d84f4dced12b4fbacfc100fbb8a6cb96d4064c6c9f",
+      "sourceSha256": "638fa18dc476bcc3814a4dc6d1e171c9c662a689f487d147e0119d050d92b2f1",
+      "mirrorSha256": "f32d8aaef07f226e8d55f8d26de57a29898f4c2f2d80b4b8aa6c30e2d1dd684b",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
+    },
+    {
+      "source": "docs/design/synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md",
+      "sourceSha256": "3820a8c1e2215d0ca62cbb22dd92b8255a540e2707729de0a963414f1ee60c24",
+      "mirrorSha256": "f23bc834e0fe350c35a2df9f49e7898e908b57035e5c78705f4e55d1d5fcf248",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -350,8 +359,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
-      "sourceSha256": "f012a555f89dc3a5a62ff7b5c08fccd6292be534c811c1f92850d3df8817e9e4",
-      "mirrorSha256": "6b200c82631e05fa79d9b2a71854c54ce13899233af79ee172f221eddff10433",
+      "sourceSha256": "f72bfbc1ae9734fa48dea1f3a099f7085fa88591d3099bcaecca4ab7a17664f2",
+      "mirrorSha256": "5b31da4849113564eb2b1f41f15a9d5927f2e0ed53c63b20b5f36207c071fc69",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
