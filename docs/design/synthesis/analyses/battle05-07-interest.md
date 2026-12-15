@@ -5,6 +5,100 @@
 [Battle03–04 pilot](battle-interest-pilot.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**A Knight is almost down. Is finishing him worth leaving another enemy alone?**
+In Galam Castle that last hit can end the fight. On the road a delay can cost
+all the damage already dealt. In the Ancient Tower, check whether Sarah can
+still heal the party before counting on another exchange.
+
+**Inferred tactics** for first visits on Normal assume active, recruited
+Bowie, Sarah and Jaha in starting classes with starting weapons.
+The [two projections](#comparison-setup)
+give ally HP / equipped ATT / DEF, damage and hits to defeat a full-HP target.
+Count ordinary landed singles at effective 0% land effect, without healing or
+special effects. These counts say nothing about who acts next.
+
+## Battle05 compared with Battle04
+
+**Can Bowie survive until the Knight falls?** In Battle04 killing the lead
+Archer still left the rest to fight. Here, if the Knight in slot 128 is
+down and Bowie is alive on return from the battle scene, the remaining
+enemies are cleared and the victory check sees none left. Chasing a distant
+Archer when someone can land the finishing blow gives the enemy another chance.
+
+Getting close is the risk. Archers shoot at exactly two squares, but the
+Knight's Short Spear reaches one or two. Against his ATT 17 all three Lv3
+allies survive one hit and fall on the second. Lv9 Jaha takes just 1 damage.
+Even with Jaha facing the Knight, a rush can still expose Bowie to two Mages
+whose `BLAZE 1` bypasses physical DEF at range 1–2.
+
+| Defender | `L_ref` Lv3 | `L_grind` Lv9 |
+| --- | --- | --- |
+| Bowie | 15/11/6 · 9–11 damage · 2 hits | 25/18/13 · 4 damage · 7 hits |
+| Sarah | 13/10/6 · 9–11 damage · 2 hits | 19/14/10 · 7 damage · 3 hits |
+| Jaha | 12/16/10 · 7 damage · 2 hits | 19/22/17 · 1 damage · 19 hits |
+
+[Battle04 comparison](battle-interest-pilot.md#battle04-compared-with-battle03) ·
+[Battle05 layout and roster](../../../research/chapters/grans-opening/battle05-initialization-and-first-control.md) ·
+[Knight clear trigger](../../../research/chapters/grans-opening/battle05-to-battle06-content-route.md#battle05s-defeated-consumer-and-outcomes)
+
+## Battle06 compared with Battle05
+
+**On the road, when should everyone focus on one Knight?** Bowie must survive
+all nine enemies. Both Knights still have 16 HP and DEF 11, but the Dark
+Cleric to the south knows `HEAL 1`. Reverse the matchup and watch what each
+5 damage from Lv3 Jaha does to the Cleric's options.
+
+One hit leaves 11 HP, above the healing cutoff of two-thirds. Two leave 6 HP.
+If the Cleric can act, reach a casting position and select the Knight, one
+heal can restore all 10 missing HP (range 0–1, power 15, 3 MP from an initial 7).
+If allies can supply the remaining 6 damage in time, concentrating attacks
+protects the work of both hits. If the Cleric is out of reach, there may be
+time to deal with another immediate threat.
+
+Lv9 Jaha can finish in two hits if both land before healing. Buying and
+equipping the Short Sword raises Lv3 Bowie's ATT from 11 to 13 and cuts
+his solo count from 16 to 8. His single hit still leaves 4 of those 6 HP.
+
+| Attacker | `L_ref` Lv3 | `L_grind` Lv9 |
+| --- | --- | --- |
+| Bowie | 15/11/6 · 1 damage · 16 hits | 25/18/13 · 7 damage · 3 hits |
+| Sarah | 13/10/6 · 1 damage · 16 hits | 19/14/10 · 3 damage · 6 hits |
+| Jaha | 12/16/10 · 5 damage · 4 hits | 19/22/17 · 9–11 damage · 2 hits |
+
+[Battle06 layout and roster](../../../research/chapters/grans-opening/battle06-opening-and-first-control.md) ·
+[Battle06 outcome check](../../../research/chapters/grans-opening/battle06-to-battle07-content-route.md#battle06-outcome-and-return-consumers)
+
+## Battle07 compared with Battle06
+
+**In the tower the party's own heal can fail.** The Cleric can still undo
+damage, but if a Dark Smoke threatens Sarah, finishing it before it acts
+again may matter more than pursuing a distant wounded Knight. Bowie must
+still survive all ten enemies.
+
+Each of the two Smokes can enter the queue twice per round. The entries need
+not be consecutive. One Smoke's ordinary hit (ATT 22) can fell any Lv3 ally
+here, and Lv9 Sarah falls on the second. Even if she lives to act, Silence
+from a critical or `DISPEL 1` (range 1–2, radius 1, 5 MP from an initial 20)
+can prevent her from healing.
+
+Kazin's fire exploits their weakness, but one cast can silence both him and
+Sarah if they share the area. Separating them where they can still support
+the fight reduces that risk. The Smoke still needs to reach its support
+choice and find a reachable area that scores high enough.
+Jaha has no learned spell, so `DISPEL 1` cannot
+affect him and his axe remains an option for the last hit. Actual actions,
+targets and Silence outcomes are **Unknown**.
+
+| Defender | `L_ref` Lv3 | `L_grind` Lv9 |
+| --- | --- | --- |
+| Bowie | 15/11/6 · 12–16 damage · 1–2 hits | 25/18/13 · 7–9 damage · 3–4 hits |
+| Sarah | 13/10/6 · 12–16 damage · 1–2 hits | 19/14/10 · 10–12 damage · 2 hits |
+| Jaha | 12/16/10 · 10–12 damage · 1–2 hits | 19/22/17 · 5 damage · 4 hits |
+
+[Battle07 layout, roster and spell operands](../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) ·
+[DISPEL and Silence](../../contracts/battle/spell-resolution.md#confirmed-dispel-1-spell-gate-and-recast) ·
+[Battle07 outcome check](../../../research/chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md#outcome-branches-and-caller-order)
+
 ## Comparison setup
 
 Follow the first visits on Normal in campaign order, from the castle escape to
@@ -12,6 +106,12 @@ the road back to Granseal and then the Ancient Tower. Enemy entries give
 **HP / final ATT / DEF**, with the enemy difficulty adjustment and equipment
 already included in ATT. Counts describe the live enemy placements at entry.
 [Pre-voyage coverage audit](pre-voyage-battle-model-coverage.md#coverage-by-encounter)
+
+| Battle | **Confirmed** first-visit roster |
+| --- | --- |
+| 05 | **3/8 new**: 1 Galam Knight **16/17/11**, 2 Galam Mages **14/15/9**. **5/8 retained types**: 3 Soldiers **11/15/10** and 2 Archers **15/15/10**, both counts unchanged. All 3 Huge Bats leave. |
+| 06 | **1/9 new**: 1 Dark Cleric **15/18/11**. **8/9 retained types**: 3 Soldiers **11/15/10**, 2 Knights **16/17/11**, 2 Mages **14/15/9**, 1 Archer **15/15/10**. |
+| 07 | **2/10 new**: 2 Dark Smokes **18/22/13**. **8/10 retained types**: 3 Knights **16/17/11**, 3 Archers **15/15/10**, 1 Mage **14/15/9**, 1 Cleric **15/18/11**. All 3 Soldiers leave. Mage `BLAZE 1` and Cleric `HEAL 1` stay. |
 
 ### Two level references
 
@@ -96,104 +196,6 @@ The hit count measures the damage threshold for a full-HP defender.
 [Integer resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [Final damage floor](../themes/battle-numbers.md#2-physical-damage-terrain-land-effect-and-follow-ups)
 
-Each section gives the selected map's operating dimensions, separately from its
-48×48 decoded terrain payload. The placement notes describe the formation.
+Each map has a 48×48 decoded terrain payload.
 Exact passable routes, tile effects for a particular exchange and natural AI
 contact timing are **Unknown** in these comparisons.
-
-## Battle05 compared with Battle04
-
-**Inferred.** The castle keeps five Galam troops and trades the three flying
-Bats for two ranged casters and a harder-hitting Knight. The most consequential
-change is the Knight's role in the clear, alongside the Mages' ability to
-deal damage that bypasses physical DEF.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **3/8 new**: 1 Galam Knight **16/17/11**, 2 Galam Mages **14/15/9**. **5/8 retained types**: 3 Soldiers **11/15/10** and 2 Archers **15/15/10**, both counts unchanged. All 3 Huge Bats leave. |
-| Strength and reach | The Knight raises the previous roster maxima by +1 HP, +2 ATT and +1 DEF. Its Short Spear reaches 1–2, while the retained Archers still shoot at exactly 2. |
-| New magic | Each Mage starts with 5 MP and `BLAZE 1` (2 MP, range 1–2, radius 0, power 6). Two casts fit the starting budget if eligible targets and turns are available. |
-| Boss and clear | The slot 128 Knight is the clear target on the battlescene return path. If Bowie is alive and that Knight is down, the special position/HP reset clears the remaining live enemy slots. The regular victory check then sees zero enemies. The trigger depends on that caller. |
-| Map and terrain | Castle interior, Map16. The party starts west of the Knight and its followers in a 24×14 area. The selected payload is `BattleTerrain05`, with a fixed castle background. There is one activation region. |
-
-[Battle04 comparison](battle-interest-pilot.md#battle04-compared-with-battle03) ·
-[Battle05 layout and roster](../../../research/chapters/grans-opening/battle05-initialization-and-first-control.md) ·
-[Knight clear trigger](../../../research/chapters/grans-opening/battle05-to-battle06-content-route.md#battle05s-defeated-consumer-and-outcomes)
-
-**Knight → ally.** The Knight has ATT 17. Cells give the ally's
-**HP / equipped ATT / DEF**, followed by damage per hit and hits to defeat.
-
-| Defender | `L_ref` Lv3 | `L_grind` Lv9 |
-| --- | --- | --- |
-| Bowie | 15/11/6 · 9–11 damage · 2 hits | 25/18/13 · 4 damage · 7 hits |
-| Sarah | 13/10/6 · 9–11 damage · 2 hits | 19/14/10 · 7 damage · 3 hits |
-| Jaha | 12/16/10 · 7 damage · 2 hits | 19/22/17 · 1 damage · 19 hits |
-
-**Inferred.** The Knight drops all three Lv3 projections in two ordinary hits;
-the Lv9 Jaha projection takes only 1 damage per hit, while the Mages' fire
-damage and the Knight's clear trigger remain distinct from that physical margin.
-
-## Battle06 compared with Battle05
-
-**Inferred.** The same Galam core returns outside with one extra Knight and
-one fewer Archer. The new Dark Cleric changes the value of leaving an enemy
-wounded. The Knight counts like any other enemy in the victory check.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **1/9 new**: 1 Dark Cleric **15/18/11**. **8/9 retained types**: 3 Soldiers **11/15/10**, 2 Knights **16/17/11**, 2 Mages **14/15/9**, 1 Archer **15/15/10**. |
-| Strength and new magic | The Cleric adds +1 to the previous ATT maximum, with the same roster maxima for HP and DEF. It has 7 MP and `HEAL 1` (3 MP, range 0–1, radius 0, power 15), enough MP for two casts. The healing command needs a reachable living target at or below two-thirds HP. Both Mages retain `BLAZE 1`. |
-| Clear | Defeat all nine enemies with Bowie alive. The Cleric in slot 128 does not trigger a boss clear. |
-| Map and terrain | The road returns to the Map66 overworld used in Battle04, with a different 20×32 operating area and its own `BattleTerrain06` payload. The party starts in the north. The Cleric and one Mage are in the far southern group, with one activation region for that group. |
-
-[Battle06 layout and roster](../../../research/chapters/grans-opening/battle06-opening-and-first-control.md) ·
-[Battle06 outcome check](../../../research/chapters/grans-opening/battle06-to-battle07-content-route.md#battle06-outcome-and-return-consumers)
-
-**Ally → Knight.** The Knight has 16 HP and DEF 11. Cells give the ally's
-**HP / equipped ATT / DEF**, then damage per hit and hits to defeat the Knight.
-
-| Attacker | `L_ref` Lv3 | `L_grind` Lv9 |
-| --- | --- | --- |
-| Bowie | 15/11/6 · 1 damage · 16 hits | 25/18/13 · 7 damage · 3 hits |
-| Sarah | 13/10/6 · 1 damage · 16 hits | 19/14/10 · 3 damage · 6 hits |
-| Jaha | 12/16/10 · 5 damage · 4 hits | 19/22/17 · 9–11 damage · 2 hits |
-
-**Inferred.** Two Lv3 Jaha hits leave the Knight at 6 of 16 HP, eligible for a
-reachable `HEAL 1` that can undo both hits. Two Lv9 Jaha hits finish the
-Knight if both land before healing. If Bowie buys and equips the Short Sword,
-his Lv3 attack rises from 11 to 13, changing 16 hits to 8. The Cleric adds a
-conditional recovery window whose timing the two-level table leaves open.
-
-## Battle07 compared with Battle06
-
-**Inferred.** Galam troops still make up most of the encounter. The two Dark
-Smokes account for the numerical jump and also threaten another action in the
-same round and Silence on the party's casters. Sarah's healing and Kazin's
-fire spells are exposed to `DISPEL 1`. Jaha has no learned spell, so the
-spell's target gate makes him immune to it.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **2/10 new**: 2 Dark Smokes **18/22/13**. **8/10 retained types**: 3 Knights **16/17/11**, 3 Archers **15/15/10**, 1 Mage **14/15/9**, 1 Cleric **15/18/11**. All 3 Soldiers leave. Mage `BLAZE 1` and Cleric `HEAL 1` stay. |
-| Strength and movement | The Smokes raise the previous HP/ATT/DEF maxima by +2/+4/+2. They hover, have a Silence critical and can each enter the round queue twice. The ten enemies can supply twelve queue entries before play changes the state. |
-| New magic | Each Smoke has 20 MP and `DISPEL 1` (5 MP, range 1–2, radius 1). It can inflict Silence on targets with known spells. The Smokes also have fire weakness, relevant to Kazin's `BLAZE`. At Lv5 he gains radius 1 with `BLAZE 2` (6 MP, range 1–2, power 10). |
-| Clear | Defeat all ten enemies with Bowie alive. Neither Smoke alone ends the battle. Galam and the other first-visit neutral actors have zero HP and no turns in the fight. |
-| Map and terrain | Ancient Tower interior, Map58, with a fixed tower background. The 28×38 area selects `BattleTerrain07`. The party starts at the south end, with enemies distributed at several depths and four activation regions. |
-
-[Battle07 layout, roster and spell operands](../../../research/chapters/grans-opening/battle07-opening-and-first-control.md) ·
-[DISPEL and Silence](../../contracts/battle/spell-resolution.md#confirmed-dispel-1-spell-gate-and-recast) ·
-[Battle07 outcome check](../../../research/chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md#outcome-branches-and-caller-order)
-
-**Smoke → ally.** Each Smoke has ATT 22. Cells give the ally's
-**HP / equipped ATT / DEF**, then damage per hit and hits to defeat.
-
-| Defender | `L_ref` Lv3 | `L_grind` Lv9 |
-| --- | --- | --- |
-| Bowie | 15/11/6 · 12–16 damage · 1–2 hits | 25/18/13 · 7–9 damage · 3–4 hits |
-| Sarah | 13/10/6 · 12–16 damage · 1–2 hits | 19/14/10 · 10–12 damage · 2 hits |
-| Jaha | 12/16/10 · 10–12 damage · 1–2 hits | 19/22/17 · 5 damage · 4 hits |
-
-**Inferred.** One high-damage hit can fell any Lv3 representative. Lv9 Sarah
-still falls in two ordinary hits. Even the larger Lv9 margins omit the Smokes'
-extra turns and both routes to Silence. Their actual action choices, reachable
-casts and status outcomes remain **Unknown**.

@@ -5,13 +5,113 @@
 [Battle05–07](battle05-07-interest.md) ·
 [成长基准](battle-growth-baseline.md)
 
+**洞窟里最难打倒的敌人，也最该先打吗？** 从北崖一路走到黑暗洞窟，可以先找出谁正有危险，
+再决定把攻击留给谁。能替同伴挨箭的人，未必能护住站在身边的治疗者。
+
+下文按 Normal 首战作**推断**。假设三人均未转职并已出战，北崖用短剑、短杖和短斧，从通往 Ribble
+的路上起改用中剑和手斧，Sarah 仍用短杖。[两档成长投影](#对比条件)只比较满血目标在
+有效地形效果 0% 时承受的普通单击，另标地形的例子除外。表内依次列我方 HP / 装备后 ATT / DEF、
+每击伤害与击倒所需命中数。治疗、特殊效果与实际出手顺序另计。
+
+## Battle08 对比 Battle07
+
+**北崖上，谁会和弓手恰好相隔两格？** 塔里只有两只 Dark Smoke 的 ATT 达到 22。
+现在十一敌中有九个达到 22，虽都没有额外行动，三只 Hunter Goblin 却能从恰好两格处射击。
+首访时工人是 HP 为 0 的中立角色，不会行动。判断 Bowie 是否安全，要从弓手能站到的位置量距离。
+
+同一个 Lv6 Bowie 面对上一战普通敌人的最高 ATT 18 要挨 3–4 击才倒，
+换成下表的 Hunter 只需两箭。若能选到地形设置 2 的落脚点，每箭降到 7–9 点，得三箭才倒。
+若能让 Lv13 Jaha 单独处在射程内，每箭更只掉 1 HP。
+但两名 Witch 的 `FREEZE 1`
+射程 1–2，能绕过物理 DEF 打击单个目标，换人接箭也要看谁还在法术射程里。
+
+| 防守方 | `L_ref` Lv6 | `L_grind` Lv13 |
+| --- | --- | --- |
+| Bowie | 20/17/10 · 10–12 伤害 · 2 击 | 31/25/17 · 5 伤害 · 7 击 |
+| Sarah | 16/14/8 · 17 MP · 12–14 伤害 · 2 击 | 23/19/13 · 25 MP · 7–9 伤害 · 3–4 击 |
+| Jaha | 16/19/14 · 6–8 伤害 · 2–3 击 | 24/25/23 · 1 伤害 · 24 击 |
+
+[Battle07 敌群](battle05-07-interest.md#battle07-对比-battle06) ·
+[Battle08 敌群、地形与工人（英文源）](../../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) ·
+[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md#outcomes-rows-and-return-fields) ·
+[法术伤害（英文源）](../../../synthesis/themes/battle-numbers.md#3-spell-damage-elemental-resistance-and-healing)
+
+## Battle09 对比 Battle08
+
+**在通往 Ribble 的路上，靠拢保护 Sarah 反而可能连累同伴。** 新来的两只 Vampire Bat
+能飞，普通一击最高正好打掉 Lv7 Sarah 的全部 17 HP。若能避开近战，还要看她身旁站了谁。
+每只蝙蝠起始 8 MP，够放一次 `BLAZE 2`（6 MP，射程 1–2，半径 1）。
+散开能减少一次被烧到的人数，却不能消除近身暴击施毒的风险。
+
+若想在蝙蝠再次出手前击倒它，先算谁能帮忙。Lv7 Jaha 用短斧每击 4 点，打掉 20 HP 要五击，
+换手斧仍要 3–4 击。即使彼得已入队出战，只要强制 AI 标志还在，轮到他也由 AI 行动，
+不能预先把他算作听令补击的人。
+
+| 对比 | `L_ref` Lv7 | `L_grind` Lv13 |
+| --- | --- | --- |
+| 蝙蝠 → Bowie | 21/21/11 · 13–15 伤害 · 2 击 | 31/28/17 · 7–9 伤害 · 4–5 击 |
+| 蝙蝠 → Sarah | 17/15/9 · 18 MP · 13–17 伤害 · 1–2 击 | 23/19/13 · 25 MP · 11–13 伤害 · 2–3 击 |
+| Jaha → 蝙蝠 | 17/24/15 · 6–8 伤害 · 3–4 击 | 24/29/23 · 11–13 伤害 · 2 击 |
+
+[Battle09 敌群、彼得与地形（英文源）](../../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) ·
+[城堡入队（英文源）](../../../../research/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md#membership-ai-and-the-two-follower-mechanisms) ·
+[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md#battle09-outcome-and-first-exploration-return)
+
+## Battle10 对比 Battle09
+
+**Ribble 以东，Jaha 该去追蝙蝠，还是留下对付 Dark Dwarf？** 会放范围火焰的蝙蝠增加到三只。
+若 Sarah 正受威胁，拖住 Jaha 的代价可能是无人帮忙击倒蝙蝠。若她已经脱险，
+让谁打新来的两名矮人就有了另一种算法。
+
+同一只矮人有 21 HP、DEF 17。Lv7 Jaha 用手斧三击就够，Bowie 用中剑要六击。
+到 Lv13，两人都要 2–3 击，此时让离矮人近的人接手就更划算。
+这些比较无需假定 May 已在 Ribble 入队出战，也没算上 Witch 129 携带但未装备的力量戒指。
+只有满足击杀掉落条件才有机会取得戒指，归属还取决于行动者是否存活和背包或稀有商品栏的容量。
+
+| 攻击方 | `L_ref` Lv7 | `L_grind` Lv13 |
+| --- | --- | --- |
+| Bowie | 21/21/11 · 4 伤害 · 6 击 | 31/28/17 · 9–11 伤害 · 2–3 击 |
+| Jaha | 17/24/15 · 7 伤害 · 3 击 | 24/29/23 · 10–12 伤害 · 2–3 击 |
+
+[Battle10 敌群与布阵（英文源）](../../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#twelve-enemies-and-five-base-definitions) ·
+[May 入队（英文源）](../../../../research/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md#membership-active-capacity-ai-and-current-following) ·
+[力量戒指归属（英文源）](../../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#power-ring-conditional-action-drop-custody) ·
+[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md#battle10-outcomes-and-immediate-return)
+
+## Battle11 对比 Battle10
+
+**进洞后，把“谁能多挨几下”和“谁能先打倒 Jaha”分开算。** Lv9 Hobgoblin 与矮人同为 21 HP，
+DEF 却从矮人的 17 提高到 19。Lv7 Bowie 每击只打掉 2 点，六击变成十一击。
+Hobgoblin 虽用 `LEADER` 指令，击倒它也不能清场。这四战都得让 Bowie 存活并消灭全部敌人。
+
+反过来，矮人的 ATT 27 高于 Hobgoblin 的 25。若两者都能打到满血的 Lv7 Jaha，
+矮人两击必能击倒他，Hobgoblin 则可能需要第三击。若眼下能任选其一打倒，先打矮人
+就有了理由。若蝙蝠仍能袭击 Sarah，优先次序又会改变。洞窟的实际视野、路线与首次接敌均为**未知**。
+
+| 对比 | `L_ref` Lv7 | `L_grind` Lv13 |
+| --- | --- | --- |
+| 矮人 → Jaha | 17/24/15 · 10–12 伤害 · 2 击 | 24/29/23 · 4 伤害 · 6 击 |
+| Hobgoblin → Jaha | 17/24/15 · 8–10 伤害 · 2–3 击 | 24/29/23 · 2 伤害 · 12 击 |
+| Bowie → Hobgoblin | 21/21/11 · 2 伤害 · 11 击 | 31/28/17 · 7–9 伤害 · 3 击 |
+
+[Battle11 敌群与洞窟区域（英文源）](../../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) ·
+[洞窟表现的证据边界（英文源）](../../../../research/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md#plane-b-helper-and-darkness-evidence-boundary) ·
+[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md#outcomes-and-the-separate-cave-return)
+
 ## 对比条件
 
 按战役顺序比较 Normal 难度的首次入战，从北崖，经通往 Ribble 的道路与 Ribble
 以东，最后进入黑暗洞窟。敌人数值按 **HP / 最终 ATT / DEF** 排列，最终 ATT 已计
-Normal 难度修正和装备。数量指入战时的存活敌方布阵。地图尺寸表示实际战斗区域。
+Normal 难度修正和装备。数量指入战时的存活敌方布阵。
 每战各选一份地形数据，解码到 48×48 的数组。布阵和激活记录可确定起点与区域条件。
 实际可走路线、接敌格的地形效果和 AI 自然行动时序均为 **未知**。
+
+| 战斗 | **已确认**的首次阵容 |
+| --- | --- |
+| 08 | **11/11 新敌，保留 0**。4 只 Goblin **18/22/13**、3 只 Hunter Goblin **24/22/12**、2 只 Green Ooze **17/22/12**、2 名 Witch **21/19/12**。上战八名普通加拉姆兵和两只 Dark Smoke 均退出。 |
+| 09 | **2/11 新敌**为 Vampire Bat **20/26/16**。**9/11 为保留敌种**，包括 3 只 Goblin、2 只 Hunter、2 只 Ooze、2 名 Witch，数值相同。两只蝙蝠分别取代一只 Goblin 和一只 Hunter。 |
+| 10 | **2/12 新敌**为 Dark Dwarf **21/27/17**。**10/12 为保留敌种**，包括 3 只蝙蝠（+1）、3 只 Goblin、2 只 Hunter、2 名 Witch。两只 Green Ooze 都退出。 |
+| 11 | **1/10 新敌**为 Hobgoblin **21/25/19**。**9/10 为保留敌种**，包括 3 只蝙蝠、2 名矮人、2 只 Hunter 和 2 名 Witch，数量与数值均相同。三只 Goblin 都退出。 |
 
 ### 两档等级
 
@@ -77,127 +177,3 @@ Ribble 的 F708 武器店仍销售这三件武器，因此相同配置用到 Bat
 目标承受普通已命中单击的阈值，命中率与单回合生存概率另有条件。
 [整数结算（英文源）](../../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [最终伤害下限（英文源）](../../../synthesis/themes/battle-numbers.md#2-physical-damage-terrain-land-effect-and-follow-ups)
-
-## Battle08 对比 Battle07
-
-**推断**。北崖整批换敌。更多普通敌人的物理 ATT 达到 Dark Smoke
-的水平。上一战的额外行动与沉默威胁退场，取而代之的是固定距离射击与冰系伤害。
-
-| 变化 | 首次入战已确认事实 |
-| --- | --- |
-| 敌群 | **11/11 新敌，保留 0**。4 只 Goblin **18/22/13**、3 只 Hunter Goblin **24/22/12**、2 只 Green Ooze **17/22/12**、2 名 Witch **21/19/12**。上战八名普通加拉姆兵和两只 Dark Smoke 均退出。 |
-| 数值上档 | Battle07 普通敌群各项最高为 **16/18/11**。这一战四类敌人的各项最低都有 **17/19/12**。上战两只 Dark Smoke 是 **18/22/13**，且可额外行动。这战有九个敌人达到同样的 ATT 22，十一敌均按普通行动次数入队列。Hunter 只能在距离 2 射击，连击和反击率比普通 Goblin 高。 |
-| 法术 | 两名 Witch 的 `FREEZE 1` 接替先前敌群的 `BLAZE 1`、`HEAL 1` 和 `DISPEL 1`。每名有 10 MP，够放三次。每次耗 3 MP，射程 1–2，半径 0，威力 10。它对单个目标造成伤害，绕过物理 DEF。 |
-| 营救与胜利 | 槽 128 是使用 `LEADER` AI 命令组的 Hunter。首访工人是 HP0 的中立单位，无战斗回合。Bowie 存活并击败全部十一敌才会获胜。 |
-| 地图和地形 | 从塔内换到 Map72 的野外战区，战斗背景随地图块而变。北崖实际区域为 32×30，我方从西侧开始，有四个激活区域。北崖与工人交代了营救场景。特殊移动限制是否存在仍为 **未知**。 |
-
-[Battle07 敌群](battle05-07-interest.md#battle07-对比-battle06) ·
-[Battle08 敌群、地形与工人（英文源）](../../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) ·
-[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md#outcomes-rows-and-return-fields) ·
-[法术伤害（英文源）](../../../synthesis/themes/battle-numbers.md#3-spell-damage-elemental-resistance-and-healing)
-
-**Hunter Goblin → 我方。** 在合法距离 2，Hunter 以 ATT 22 射击。
-各格依次为我方 **HP / 装备后 ATT / DEF**（Sarah 加列 MP），然后是普通命中单击
-的伤害和击倒所需命中次数。
-
-| 防守方 | `L_ref` Lv6 | `L_grind` Lv13 |
-| --- | --- | --- |
-| Bowie | 20/17/10 · 10–12 伤害 · 2 击 | 31/25/17 · 5 伤害 · 7 击 |
-| Sarah | 16/14/8 · 17 MP · 12–14 伤害 · 2 击 | 23/19/13 · 25 MP · 7–9 伤害 · 3–4 击 |
-| Jaha | 16/19/14 · 6–8 伤害 · 2–3 击 | 24/25/23 · 1 伤害 · 24 击 |
-
-**推断**。同样是 Lv6 Bowie 和 0% 地形效果，Battle07 最高的普通敌方
-ATT 18 要命中 3–4 次。此战 ATT 22 只需两次，若改用地形设置 2 则需三次
-（7–9 伤害）。Lv13 Jaha 已能轻松承受普通箭击，`FREEZE 1` 仍走另一套防护规则。
-实际接敌位置和施法选择为 **未知**。
-
-## Battle09 对比 Battle08
-
-**推断**。通往 Ribble 的战斗保留北崖的大部分敌种。Vampire Bat 带来
-飞行、火系范围伤害和更强的物理压力。彼得改变了可能上场的队伍，以及由谁选择他的行动。
-
-| 变化 | 首次入战已确认事实 |
-| --- | --- |
-| 敌群 | **2/11 新敌**为 Vampire Bat **20/26/16**。**9/11 为保留敌种**，包括 3 只 Goblin、2 只 Hunter、2 只 Ooze、2 名 Witch，数值相同。两只蝙蝠分别取代一只 Goblin 和一只 Hunter。 |
-| 数值与特殊攻击 | 蝙蝠将 ATT、DEF 的最高值分别提高 4、3 点。最高 HP 仍是 Hunter 的 24。蝙蝠会飞，暴击可施加中毒，行动次数为普通档。 |
-| 法术 | 两名 Witch 仍会 `FREEZE 1`。每只蝙蝠有 8 MP，会 `BLAZE 2`，耗 6 MP，射程 1–2，半径 1，威力 10。按初始 MP 每只够放一次二级，剩余 MP 在符合施法条件时可用低阶。和 `FREEZE 1` 相比，半径增加使一次施法可能命中更多目标。 |
-| 彼得与胜利 | 城堡的入队命令设置彼得的强制 AI 位。已入队且出战时，他按我方单位布阵；轮到他且该位仍在时由我方 AI 行动。地图跟随标志只决定跟随身份。Bowie 存活并击败全部十一敌才会获胜。 |
-| 地图和地形 | Map69 为 48×32 野外战区，战斗背景随地图块而变。我方从西北开始，敌群分布在更东、更南的位置。有两个激活区域，布阵没有固定移动点。 |
-
-[Battle09 敌群、彼得与地形（英文源）](../../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) ·
-[城堡入队（英文源）](../../../../research/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md#membership-ai-and-the-two-follower-mechanisms) ·
-[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md#battle09-outcome-and-first-exploration-return)
-
-**蝙蝠 ↔ 我方。** 蝙蝠 ATT 26、DEF 16、HP 20。各格依次为我方
-**HP / 装备后 ATT / DEF**（Sarah 加列 MP），以及所示方向的伤害和击数。
-
-| 对比 | `L_ref` Lv7 | `L_grind` Lv13 |
-| --- | --- | --- |
-| 蝙蝠 → Bowie | 21/21/11 · 13–15 伤害 · 2 击 | 31/28/17 · 7–9 伤害 · 4–5 击 |
-| 蝙蝠 → Sarah | 17/15/9 · 18 MP · 13–17 伤害 · 1–2 击 | 23/19/13 · 25 MP · 11–13 伤害 · 2–3 击 |
-| Jaha → 蝙蝠 | 17/24/15 · 6–8 伤害 · 3–4 击 | 24/29/23 · 11–13 伤害 · 2 击 |
-
-**推断**。伤害取高端时，蝙蝠可用一次普通命中击倒 Lv7 Sarah。
-Lv7 Jaha 用手斧需 3–4 击打倒一只蝙蝠，沿用短斧则需五击（每击 4 伤害）。
-两档都面临范围火焰与中毒威胁。彼得实际出场、蝙蝠行动与目标是否聚集均为
-**未知**。
-
-## Battle10 对比 Battle09
-
-**推断**。向东的战斗新增第三只飞行施法者，以及两名物理数值更高的
-Dark Dwarf。虽然法术等级沿用前战，Ribble 的可选队员与力量戒指的条件掉落仍是本战的变化。
-
-| 变化 | 首次入战已确认事实 |
-| --- | --- |
-| 敌群 | **2/12 新敌**为 Dark Dwarf **21/27/17**。**10/12 为保留敌种**，包括 3 只蝙蝠（+1）、3 只 Goblin、2 只 Hunter、2 名 Witch。两只 Green Ooze 都退出。 |
-| 数值和法术 | 矮人将 ATT、DEF 的最高值各提高 1 点，使用短斧，无习得法术。三只蝙蝠各有 8 MP，会 `BLAZE 2`。两名 Witch 仍各有 10 MP，会 `FREEZE 1`。 |
-| May | Ribble 的可选互动可招募 May。出战队列有空位时可成为出战成员，存活与实际队伍状态决定是否布阵。入队与 Battle10 的入战条件独立。 |
-| 戒指与胜利 | Witch 129 初始持有未装备的力量戒指，ATT 为 19。符合条件的我方动作击杀持有戒指的槽 129 时，可触发一次性掉落。行动者存活且背包有空位时由其获得，否则可在有容量时进入稀有商品栏。Bowie 存活并击败全部十二敌才会获胜。 |
-| 地图和地形 | Map70 开辟 32×32 的新战区，沿用随地图块选择的野外战斗背景。我方从西侧开始，有三个激活区域和一个固定移动点。现有证据只确认这些布局条件，特殊地形危险为 **未知**。 |
-
-[Battle10 敌群与布阵（英文源）](../../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#twelve-enemies-and-five-base-definitions) ·
-[May 入队（英文源）](../../../../research/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md#membership-active-capacity-ai-and-current-following) ·
-[力量戒指归属（英文源）](../../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#power-ring-conditional-action-drop-custody) ·
-[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md#battle10-outcomes-and-immediate-return)
-
-**我方 → Dark Dwarf。** 矮人有 21 HP、DEF 17。各格依次为我方
-**HP / 装备后 ATT / DEF**，以及打矮人的伤害和击数。
-
-| 攻击方 | `L_ref` Lv7 | `L_grind` Lv13 |
-| --- | --- | --- |
-| Bowie | 21/21/11 · 4 伤害 · 6 击 | 31/28/17 · 9–11 伤害 · 2–3 击 |
-| Jaha | 17/24/15 · 7 伤害 · 3 击 | 24/29/23 · 10–12 伤害 · 2–3 击 |
-
-**推断**。在给定条件下，Lv7 手斧 Jaha 所需命中次数是 Bowie 的一半。
-这战提高了敌方物理防御，增加了一个范围伤害来源，法术档位沿用上一战。
-May 是否出战、戒指实际归属和施法时点均为 **未知**。
-
-## Battle11 对比 Battle10
-
-**推断**。洞窟战移除剩余近战敌种中最弱的 Goblin，加入一只等级更高、
-DEF 更高的 Hobgoblin。矮人仍打得更重。场景切到洞窟区域和洞窟表现，保留蝙蝠与
-Witch 的法术压力。
-
-| 变化 | 首次入战已确认事实 |
-| --- | --- |
-| 敌群 | **1/10 新敌**为 Hobgoblin **21/25/19**。**9/10 为保留敌种**，包括 3 只蝙蝠、2 名矮人、2 只 Hunter 和 2 名 Witch，数量与数值均相同。三只 Goblin 都退出。 |
-| 数值和法术 | Lv9 Hobgoblin 的中斧在难度修正后增加 13 ATT。Hobgoblin 将 DEF 最高值提高 2 点。最高 ATT 仍是矮人的 27，最高 HP 仍是 Hunter 的 24。三只蝙蝠、两名 Witch 的法术等级、消耗与 MP 沿用 Battle10。 |
-| 胜利 | Hobgoblin 128 使用 `LEADER` AI 命令组。Bowie 存活并击败全部十敌才会获胜。本战无力量戒指或其他专属敌人掉落表项。 |
-| 地图和地形 | Map48 在指定触发坐标选中独立的 27×32 洞窟区域。我方起点在北部 Hobgoblin 小组的南面。有四个激活区域，战斗使用固定的洞窟背景。战前程序按相机目标对齐次平面。实际黑暗、可视范围及相关移动限制均为 **未知**。 |
-
-[Battle11 敌群与洞窟区域（英文源）](../../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) ·
-[洞窟表现的证据边界（英文源）](../../../../research/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md#plane-b-helper-and-darkness-evidence-boundary) ·
-[胜利条件（英文源）](../../../../research/chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md#outcomes-and-the-separate-cave-return)
-
-**Hobgoblin 和矮人 ↔ 我方。** Hobgoblin 有 21 HP、ATT 25、DEF 19。各格依次
-为我方 **HP / 装备后 ATT / DEF**，以及所示方向的伤害和击数。
-
-| 对比 | `L_ref` Lv7 | `L_grind` Lv13 |
-| --- | --- | --- |
-| 矮人 → Jaha | 17/24/15 · 10–12 伤害 · 2 击 | 24/29/23 · 4 伤害 · 6 击 |
-| Hobgoblin → Jaha | 17/24/15 · 8–10 伤害 · 2–3 击 | 24/29/23 · 2 伤害 · 12 击 |
-| Bowie → Hobgoblin | 21/21/11 · 2 伤害 · 11 击 | 31/28/17 · 7–9 伤害 · 3 击 |
-
-**推断**。Lv7 Bowie 的投影要击中十一下才能打倒 Hobgoblin，打矮人需
-六下。反过来，矮人更容易在较少命中次数内击倒满 HP 的 Jaha。按这个算例，Hobgoblin
-的高等级主要体现为耐打。实际洞窟可视范围、路线与首次接敌为 **未知**。

@@ -4,6 +4,128 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**Can a better sword end the battle sooner for Bowie?** In the Hall,
+first identify which Arrow Launcher matters. On the river, an early
+wound can let the Kraken Head act sooner. West of Hassan a new sword
+can save several hits, but killing one enemy can no longer win the battle.
+
+These first visits on Normal follow battle numbers. The raft can reach
+the Kraken first and the West Road requires neither Panel nor Sword.
+**Inferred tactics** assume active allies who defer promotion. Use Bedoe gear in the Hall and
+on the river, then test early Hassan weapons on the road. See [routes,
+equipment and projections](#comparison-setup). Cells give ally HP /
+equipped ATT / DEF, damage and hits to defeat from full HP. Count ordinary
+landed singles at effective 0% land effect without healing, spells or
+special effects.
+
+## Battle15 compared with Battle14
+
+**Both Launchers shoot equally hard. Only one can end the fight.** The
+desert required a full clear. The leader starts at (14,5) and the other
+machine at (21,13). Here, if the defeat check finds Bowie alive
+and Arrow Launcher 128 at zero HP, it sweeps the remaining enemies.
+If only the other machine is in reach, killing it removes one source
+of arrows but still leaves the leader to fight.
+
+Both shoot at exactly two squares. Hold Sarah at Lv14 and both the desert
+Death Archer and a Launcher take two arrows to fell her. After the first
+she has at least 10 HP left against the Archer but only 3 guaranteed against
+the Launcher. If Bowie needs her healing, check whether she can avoid that
+distance and watch for flying Gargoyles. At Lv23 the old Archer needs 5–6
+shots and the Launcher still takes just three.
+
+Lv14 Bowie needs 4–5 Long Sword hits to remove 33 HP. If he already bought
+and equipped a Steel Sword in Hassan, ATT rises from 33 to 37. Against
+DEF 24 each hit deals 11–13 and three suffice. Fewer hits still leave
+Sarah needing protection while Bowie attacks.
+
+| Matchup | `L_ref` Lv14 | `L_grind` Lv23 |
+| --- | --- | --- |
+| Battle14 Death Archer → Sarah | 24/23/14 · 26 MP · 12–14 damage · 2 hits | 34/29/20 · 36 MP · 6–8 damage · 5–6 hits |
+| Arrow Launcher → Sarah | 24/23/14 · 26 MP · 17–21 damage · 2 hits | 34/29/20 · 36 MP · 13–15 damage · 3 hits |
+| Bowie → Arrow Launcher | 32/33/18 · 7–9 damage · 4–5 hits | 47/44/28 · 16–20 damage · 2–3 hits |
+
+After first victory, leave inventory room for the Wooden Panel in the north
+chest at (14,2) during exploration. Use it at Ribble’s tree to reach the Sword.
+The Power Water trap is a different chest. The US battle menu offers no
+in-bounds Search for it and its hidden Golem is outside the initial fifteen.
+
+[Desert roster and outcome](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) ·
+[Hall formation and clear](../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#formation-definitions-and-hidden-golem) ·
+[US trap boundary](../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#chest-triggered-spawn-and-power-water-drop) ·
+[Hall victory](../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#terminal-victory-retreat-and-normal-suspend) ·
+[Panel, tree and Sword](../../../research/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)
+
+## Battle16 compared with Battle15
+
+**On the river, even a first cut can change when the Head acts.** With
+Bowie alive, killing Head 128 can sweep the limbs and victory follows
+when death processing empties the enemy count. A full-HP Head reaching
+its `SWARM` check waits while fewer than five enemies have zero HP.
+Any five count. A wounded Head bypasses that wait on the current check.
+Both of its turn entries each round face the check separately under normal AI.
+
+Lv14 Bowie deals just 4 per Long Sword hit against the Head and needs
+nine. If allies cannot follow up, a probing blow can let it act before
+the fifth limb falls. Dealing with approaching Legs and range 1–2 Arms
+first can buy time to position support before the fifth limb falls. Three
+Legs act normally. Five Legs and both Arms have their own wait thresholds,
+so limbs may already be attacking while the Head waits.
+
+The table compares physical hits only. Lv14 Jaha survives one Leg hit
+but can fall to one from the Head. Both the Head's physical attack and
+single-target `AQUA 1` reach 1–3 squares. When unconfused with both options
+and no item candidate, it prefers the breath (0 MP, power 13). Physical
+damage alone cannot predict targets or how many attacks will land.
+
+| Matchup | `L_ref` Lv14 | `L_grind` Lv22 |
+| --- | --- | --- |
+| Leg → Jaha | 25/34/24 · 12–14 damage · 2–3 hits | 34/42/34 · 4 damage · 9 hits |
+| Head → Jaha | 25/34/24 · 20–26 damage · 1–2 hits | 34/42/34 · 12–16 damage · 3 hits |
+| Bowie → Head | 32/33/18 · 4 damage · 9 hits | 45/43/27 · 12–14 damage · 3 hits |
+
+[Kraken parts and reach](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#all-eleven-enemy-rows-and-three-complete-definitions) ·
+[Waiting](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#zero-regions-exact-defeated-count-and-swarm-waiting) ·
+[Movement](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#complete-streams-live-arm-orders-and-movement) ·
+[Turn entries](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#head-sprite-identity-round-generation-and-control-endpoint) ·
+[River introduction](../../../research/chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md) ·
+[Victory check](../../../research/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md#outcome-selection-and-return-state)
+
+## Battle17 compared with Battle16
+
+**West of Hassan, test new weapons against the two Soulsowers.** DEF 32
+beats even the Head by 3. Killing Soulsower 128 still leaves Bowie needing
+to survive all fourteen enemies. Hold one full-HP target at 27 HP and
+change weapons at the same level.
+
+| Equipped weapon | Lv15 damage / hits | Lv23 damage / hits |
+| --- | --- | --- |
+| Bowie's Long Sword | 2 / 14 | 10–12 / 3 |
+| Bowie's Steel Sword | 6 / 5 | 12–16 / 2–3 |
+| Bowie's Achilles Sword (after completing the Sword branch) | 7–9 / 3–4 | 15–19 / 2 |
+| Jaha's Middle Axe | 3 / 9 | 9–11 / 3 |
+| Jaha's Power Axe | 7 / 4 | 13–15 / 2–3 |
+
+At Lv15 the Hassan Steel Sword saves nine hits and the Power Axe saves
+five. At Lv23 either upgrade can still take three hits. Now use Steel
+Sword and Power Axe below, holding Jaha at his road stats even against
+the Kraken Leg. Lv15 Jaha needs four hits to drop a Soulsower but falls
+to two. A critical can also inflict `STUN`. Without help attacking or
+timely healing, even the new axe leaves him exposed. When positioning support,
+watch for two Launchers shooting at exactly two squares and area fire from
+two Master Mages.
+
+| Matchup | `L_ref` Lv15 | `L_grind` Lv23 |
+| --- | --- | --- |
+| Battle16 Leg → Jaha | 26/39/25 · 11–13 damage · 2–3 hits | 35/47/36 · 2 damage · 18 hits |
+| Soulsower → Jaha | 26/39/25 · 14–18 damage · 2 hits | 35/47/36 · 7 damage · 5 hits |
+| Bowie → Soulsower | 34/38/19 · 6 damage · 5 hits | 47/48/28 · 12–16 damage · 2–3 hits |
+
+[West Road formation](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#all-fourteen-enemy-rows-and-six-complete-bases) ·
+[Regions](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#both-regions-exact-projections-and-assigned-standby) ·
+[Repeat selection](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#f517-and-actual-repeat-definition-selection) ·
+[Outcome](../../../research/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md#end-conditions-and-firstrepeated-outcome-returns)
+
 ## Comparison setup
 
 These are first-visit US retail encounters on Normal. The edges 14 → 15,
@@ -27,6 +149,12 @@ uses its own terrain payload decoded to 48×48 storage. The operating crop
 and background are separate selectors. Crop and formation records establish
 the starting structure. Exact paths, first contacts and defender land effect
 at contact are **Unknown**.
+
+| Battle | **Confirmed** first-visit roster |
+| --- | --- |
+| 15 | **6/15 new**: 4 Gargoyles **29/38/23** and 2 Arrow Launchers **33/35/24**. **9/15 retained types**: 5 Golems **24/35/24** (+1), 2 Master Mages **28/25/18** (+1) and 2 Black Monks **30/33/18** (same). The 4 Zombies **27/32/20**, 2 Evil Clouds **22/30/18** and 2 Death Archers **27/28/19** leave. |
+| 16 | **11/11 new, 0 retained**: 8 Kraken Legs **24/38/26**, 2 Kraken Arms **30/42/28** and the separate Head **35/50/29**. The limb HP/ATT/DEF maxima are **30/42/28** versus the Hall's ordinary **33/38/24**. Even the Legs match the Gargoyle's 38 ATT. |
+| 17 | **14/14 new relative to Battle16, 0 retained**. Twelve placements reuse Battle15 types with unchanged stats: 4 Gargoyles **29/38/23**, 2 Golems **24/35/24**, 2 Arrow Launchers **33/35/24**, 2 Master Mages **28/25/18** and 2 Black Monks **30/33/18**. Two Soulsowers **27/43/32** join them. |
 
 ### Two level references
 
@@ -103,107 +231,3 @@ full HP by each damage endpoint and round up. Healing, status, criticals,
 doubles, counters and spell damage are outside those counts.
 [Integer resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [Damage floor and land effect](../themes/battle-numbers.md#2-physical-damage-terrain-land-effect-and-follow-ups)
-
-## Battle15 compared with Battle14
-
-**Inferred.** The Ancient Hall adds stronger distance-two shots and flying
-melee enemies while keeping the desert spell ranks. The move from full clear
-to a leader clear changes the objective. On the first-victory route, the
-Wooden Panel comes from a separate chest interaction after combat.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **6/15 new**: 4 Gargoyles **29/38/23** and 2 Arrow Launchers **33/35/24**. **9/15 retained types**: 5 Golems **24/35/24** (+1), 2 Master Mages **28/25/18** (+1) and 2 Black Monks **30/33/18** (same). The 4 Zombies **27/32/20**, 2 Evil Clouds **22/30/18** and 2 Death Archers **27/28/19** leave. |
-| Stat step | The Steel Arrow Launchers replace the Iron Arrow Death Archers at the same exact range of 2, with **+6 HP / +7 ATT / +5 DEF**. Gargoyles fly and set the new 38 ATT high. The per-stat roster maxima move **30/35/24 → 33/38/24**. |
-| Magic | Two 14-MP Master Mages now carry `BLAZE 2` (up from one). Its rank-2 cast costs 6 MP, range 1–2, radius 1 and power 10. Two 19-MP Monks keep `HEAL 2` (5 MP, range 0–2, radius 0, power 15) and `BLAST 1` (2 MP, range 1, radius 0, power 6). |
-| Clear | Arrow Launcher 128 has `LEADER` AI. The separate leader-presence rule sweeps remaining enemies when the defeated hook sees Bowie alive and slot 128 at HP0. Battle14 requires a full clear with Bowie alive. |
-| Room and trap | The 32×24 Ancient Hall crop on Map50 uses a fixed shrine background after the 32×32 overworld desert crop on Map70. The Hall has two activation regions and a fixed movement point. A hidden Golem at the Power Water chest is offscreen with HP0 at entry and has no region spawn. The US battle menu uses the wrong coordinate-record stride, so no in-bounds Search candidate offers that chest. If the nonempty handler is reached and spawn reset succeeds, the Golem carries Power Water and the search action dispatches its attack on the opener. Receipt requires the separate qualifying kill/drop transaction. |
-| Wooden Panel | First victory returns to the Hall. The north chest at (14,2) offers the Wooden Panel through exploration with inventory room. A valid Use at Ribble's tree opens the separate entrance and consumes one Panel. The Sword chest is in the Ribble-side chamber. The battle trap and the Panel have separate chest flags and interactions. |
-
-[Desert roster and outcome](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) ·
-[Hall formation and clear](../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#formation-definitions-and-hidden-golem) ·
-[US trap boundary](../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#chest-triggered-spawn-and-power-water-drop) ·
-[Hall victory](../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#terminal-victory-retreat-and-normal-suspend) ·
-[Panel, tree and Sword](../../../research/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)
-
-| Matchup | `L_ref` Lv14 | `L_grind` Lv23 |
-| --- | --- | --- |
-| Battle14 Death Archer → Sarah | 24/23/14 · 26 MP · 12–14 damage · 2 hits | 34/29/20 · 36 MP · 6–8 damage · 5–6 hits |
-| Arrow Launcher → Sarah | 24/23/14 · 26 MP · 17–21 damage · 2 hits | 34/29/20 · 36 MP · 13–15 damage · 3 hits |
-| Bowie → Arrow Launcher | 32/33/18 · 7–9 damage · 4–5 hits | 47/44/28 · 16–20 damage · 2–3 hits |
-
-**Inferred.** The higher sample exposes the difference in ranged pressure.
-The Launcher takes three landed shots to fell Sarah where the old Archer
-takes five or six at the same level. Its leader instance can end the battle
-through the separate sweep rule. Natural spell choices and terrain at
-contact are **Unknown**.
-
-## Battle16 compared with Battle15
-
-**Inferred.** The river encounter concentrates pressure in one head and
-ten limbs. The Head's action gate and extra turn shape when its threat can
-appear. Its defeat can clear the limbs through the same leader mechanism as
-the Hall.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **11/11 new, 0 retained**: 8 Kraken Legs **24/38/26**, 2 Kraken Arms **30/42/28** and the separate Head **35/50/29**. The limb HP/ATT/DEF maxima are **30/42/28** versus the Hall's ordinary **33/38/24**. Even the Legs match the Gargoyle's 38 ATT. |
-| Physical and spell reach | Arms reach 1–2, the Head 1–3. The standard unarmed Leg getter shows 1; its AI candidate construction uses 0–1. The Hall spells disappear. The Head's `AQUA 1` is a single-target breath with 0 MP cost, range 1–3 and power 13. The unconfused attack selector gives it priority over a physical attack when both categories are available and there is no item candidate. |
-| Waiting and turns | Three Legs use ordinary attacker AI. The other five Legs, two Arms and Head use `SWARM`. At full HP they wait below their assigned count of HP0 enemies. The Head threshold is five regardless of which five have HP0. A damaged actor bypasses that wait on the current check. The Head alone has two turn entries per round (initiative bases 25 and 20), each subject to the gate when normal AI is reached. |
-| Clear | The separate leader-presence rule uses slot 128 (the Head). With Bowie alive, the defeated hook followed by death processing can remove surviving limbs from the count. The HP0 threshold controls AI. Victory checks for an empty enemy count after death processing. |
-| River and movement | Map49 uses a 30×30 crop and a fixed river background. The introduction stages the raft and river monster. There are zero activation regions. All parts are aquatic. The ordinary aquatic profile is water-only; the Kraken attack-position reverse search uses its own cost table that can consider other terrain before final path checks. Actual routes and casting positions are **Unknown**. |
-
-[Kraken parts and reach](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#all-eleven-enemy-rows-and-three-complete-definitions) ·
-[Waiting](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#zero-regions-exact-defeated-count-and-swarm-waiting) ·
-[Movement](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#complete-streams-live-arm-orders-and-movement) ·
-[Turn entries](../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#head-sprite-identity-round-generation-and-control-endpoint) ·
-[River introduction](../../../research/chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md) ·
-[Victory check](../../../research/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md#outcome-selection-and-return-state)
-
-| Matchup | `L_ref` Lv14 | `L_grind` Lv22 |
-| --- | --- | --- |
-| Leg → Jaha | 25/34/24 · 12–14 damage · 2–3 hits | 34/42/34 · 4 damage · 9 hits |
-| Head → Jaha | 25/34/24 · 20–26 damage · 1–2 hits | 34/42/34 · 12–16 damage · 3 hits |
-| Bowie → Head | 32/33/18 · 4 damage · 9 hits | 45/43/27 · 12–14 damage · 3 hits |
-
-**Inferred.** At Lv14 a high physical roll from the Head can fell Jaha in a
-single hit. At Lv22 the leg comparison falls to four damage while the Head
-can still deal 12–16 per landed single. Actual Head turns, spell targets
-and how a given party reaches the end check are **Unknown**.
-
-## Battle17 compared with Battle16
-
-**Inferred.** West of Hassan the ordinary army returns. The Head's 50 ATT
-and extra turn disappear. The Soulsower has higher DEF and ATT than either
-limb type. Full clear returns, with ranged, area and healing threats spread
-across the roster again.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **14/14 new relative to Battle16, 0 retained**. Twelve placements reuse Battle15 types with unchanged stats: 4 Gargoyles **29/38/23**, 2 Golems **24/35/24**, 2 Arrow Launchers **33/35/24**, 2 Master Mages **28/25/18** and 2 Black Monks **30/33/18**. Two Soulsowers **27/43/32** join them. |
-| Stat step and special attack | Ordinary roster maxima rise **30/42/28 → 33/43/32** relative to the Kraken limbs. The Soulsower has **+1 ATT / +4 DEF** and 3 less HP than an Arm, with a stun critical, and **+3 DEF** compared with the Head. |
-| Magic and clear | `AQUA 1` leaves. The two Mages and two Monks restore the Hall's `BLAZE 2`, `HEAL 2` and `BLAST 1`. All fourteen count toward the clear with Bowie alive. Slot 128 is a Soulsower and there is no leader sweep. |
-| Ground and entry | Map69 returns to an overworld background, sharing the source map with Battle09 but using a different 30×32 crop at (0,31) and its own terrain payload. Two activation regions are declared. Only region 0 is assigned to enemies here, gating the Golem/Soulsower pair. The base roster is for first entry. Completed fresh re-entry can substitute definitions. |
-
-[West Road formation](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#all-fourteen-enemy-rows-and-six-complete-bases) ·
-[Regions](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#both-regions-exact-projections-and-assigned-standby) ·
-[Repeat selection](../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#f517-and-actual-repeat-definition-selection) ·
-[Outcome](../../../research/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md#end-conditions-and-firstrepeated-outcome-returns)
-
-Battle17 uses the Steel Sword and Power Axe below. The Kraken Leg row holds Battle17 Jaha fixed to compare the enemies.
-
-| Matchup | `L_ref` Lv15 | `L_grind` Lv23 |
-| --- | --- | --- |
-| Battle16 Leg → Jaha | 26/39/25 · 11–13 damage · 2–3 hits | 35/47/36 · 2 damage · 18 hits |
-| Soulsower → Jaha | 26/39/25 · 14–18 damage · 2 hits | 35/47/36 · 7 damage · 5 hits |
-| Bowie → Soulsower | 34/38/19 · 6 damage · 5 hits | 47/48/28 · 12–16 damage · 2–3 hits |
-
-**Inferred.** Ordinary Hassan purchases make the higher DEF easier to
-overcome. At Lv15/Lv23, keeping Bowie's Long Sword gives 2 / 10–12 damage
-and 14 / 3 hits. The Steel Sword in the table brings those thresholds to
-5 / 2–3 hits. Jaha's Middle Axe gives 3 / 9–11 damage and 9 / 3 hits.
-The Power Axe raises that to 7 / 13–15 damage and lowers the thresholds
-to 4 / 2–3 hits. If Bowie completes the Sword branch first and equips
-Achilles Sword, he deals 7–9 / 15–19 damage and needs 3–4 / 2 hits.
-Actual branch order, the Soulsowers' first targets and the composition of
-any upgraded repeat are **Unknown**.
