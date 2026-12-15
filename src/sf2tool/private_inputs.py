@@ -11,6 +11,7 @@ from sf2tool.paths import repo_path
 SHARED_INPUT_ROOT_ENV = "SF2_SHARED_INPUT_ROOT"
 TOOLCHAIN_ROOT_ENV = "SF2_TOOLCHAIN_ROOT"
 ROM_INPUT_IDENTITY = Path("roms/sf2-us.bin")
+ROM_FALLBACK = Path("local") / ROM_INPUT_IDENTITY
 JDK_INPUT_IDENTITY = Path("toolchains/jdk-17.0.19+10")
 BIZHAWK_ARCHIVE_INPUT_IDENTITY = Path("archives/BizHawk-2.11.1-win-x64.zip")
 BIZHAWK_INPUT_IDENTITY = Path("toolchains/BizHawk-2.11.1-win-x64")
@@ -26,7 +27,7 @@ class _PrivateInputRegistration:
 
 _PRIVATE_INPUTS = {
     ROM_INPUT_IDENTITY: _PrivateInputRegistration(
-        fallback=Path("local/roms/sf2-us.bin"),
+        fallback=ROM_FALLBACK,
         expected_kind="file",
     ),
     JDK_INPUT_IDENTITY: _PrivateInputRegistration(

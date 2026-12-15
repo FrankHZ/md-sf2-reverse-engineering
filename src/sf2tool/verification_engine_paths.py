@@ -37,7 +37,6 @@ REMAKE_PRODUCER_PATHS = frozenset(
         "src/sf2tool/remake_battle31_content.py",
         "src/sf2tool/remake_battle32_content.py",
         "src/sf2tool/remake_battle33_content.py",
-        "src/sf2tool/remake_candidate.py",
         "src/sf2tool/remake_battle34_content.py",
         "src/sf2tool/remake_battle35_content.py",
         "src/sf2tool/remake_battle36_content.py",
@@ -49,12 +48,21 @@ REMAKE_PRODUCER_PATHS = frozenset(
         "src/sf2tool/remake_battle42_content.py",
         "src/sf2tool/remake_battle43_content.py",
         "src/sf2tool/remake_battle00_content.py",
+        "src/sf2tool/remake_candidate.py",
         "src/sf2tool/remake_ending_content.py",
+        "src/sf2tool/remake_ending_kiss.py",
+        "src/sf2tool/remake_ending_credits.py",
+        "src/sf2tool/remake_ending_finale.py",
+        "src/sf2tool/remake_ending_witch.py",
+        "src/sf2tool/remake_galam_return_content.py",
+        "src/sf2tool/remake_yeel_return_content.py",
+        "src/sf2tool/remake_fixed_battle_backdrops.py",
+        "src/sf2tool/remake_audio.py",
         "src/sf2tool/remake_dojo_content.py",
         "src/sf2tool/remake_nazca_scenes.py",
         "src/sf2tool/remake_battle32_programs.py",
         "src/sf2tool/remake_battle33_programs.py",
-    "src/sf2tool/remake_battle34_programs.py",
+        "src/sf2tool/remake_battle34_programs.py",
         "src/sf2tool/remake_tristan_content.py",
         "src/sf2tool/remake_mitula_return_content.py",
         "src/sf2tool/remake_authored_audio.py",
@@ -112,6 +120,15 @@ REMAKE_PRODUCER_PATHS = frozenset(
     }
 )
 
+# Shared presentation inputs also have a focused Python check in the local planner.
+ASSET_INPUTS = frozenset(
+    {
+        "src/sf2tool/remake_assets.py",
+        "src/sf2tool/remake_asset_build.py",
+        "remake/presentation-toolchain.json",
+    }
+)
+
 # These paths inspect, resolve or deliver existing payloads. Changes here need the
 # public tooling checks and owner-specific private checks, not a C# rebuild.
 PRODUCER_TOOLING_PATHS = frozenset(
@@ -125,6 +142,7 @@ PRODUCER_TOOLING_PATHS = frozenset(
 GATE_WIRING_PATHS = frozenset(
     {
         "src/sf2tool/cli.py",
+        "src/sf2tool/cli_rom.py",
         "src/sf2tool/harness.py",
         "src/sf2tool/verification_plan.py",
         "src/sf2tool/verification_engine_paths.py",
@@ -182,7 +200,7 @@ def _engine_or_document_path(path: str) -> bool:
 
 def public_partitions_for_path(path: str) -> tuple[str, ...]:
     """Select only checks runnable in public CI for one repository-relative path."""
-    if path.startswith("remake/docs/content/metadata/"):
+    if path == "docs/README.md" or path.startswith("remake/docs/content/metadata/"):
         return ("research-public",)
     if path in RETIRED_ENGINE_TEST_PATHS:
         return ()
@@ -195,7 +213,7 @@ def public_partitions_for_path(path: str) -> tuple[str, ...]:
         return ("h4-comparison-build", "research-public")
     if path in PRODUCER_TOOLING_PATHS:
         return ("research-public",)
-    if path in REMAKE_PRODUCER_PATHS:
+    if path in REMAKE_PRODUCER_PATHS or path in ASSET_INPUTS:
         return (*PRODUCT_READERS, "research-public")
     if path in ENGINE_EVIDENCE_INPUTS:
         return ("engine-unit", "research-public")
@@ -203,6 +221,11 @@ def public_partitions_for_path(path: str) -> tuple[str, ...]:
         return ("private-admission-build",)
     if path.startswith("remake/tools/Sf2.Remake.LiveInspection/"):
         return ("live-inspection-build",)
+    if path == "remake/tools/debug_dev.py" or re.fullmatch(
+        r"remake/tools/showcase_starts/[^/]+\.json", path
+    ):
+        # Direct launcher / start checks. No managed project reads these files.
+        return ()
     if path.startswith("remake/diagnostics/input-quit/"):
         # Standalone incident reduction, verified directly under its own workflow.
         return ()
