@@ -5,6 +5,12 @@ internal static partial class GameText
 {
     private static readonly Dictionary<string, int> Arguments = new()
     {
+        ["completion.missing"] = 0,
+        ["completion.writefailed"] = 0,
+        ["completion.invalid"] = 0,
+        ["completion.unavailable"] = 0,
+        ["completion.uncertain"] = 0,
+        ["completion.nodestination"] = 0,
         ["bonus.finished"] = 1,
         ["bonus.victory"] = 0,
         ["bonus.defeat"] = 0,
