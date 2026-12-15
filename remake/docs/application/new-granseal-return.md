@@ -95,9 +95,9 @@ F802 talk branches and F802 stock are source-derived; Search placements retain t
 The current observations cover inventor, the F802 item shop, town route conversation1123 and fresh
 royal callers. Existing Church, weapon shop and Search engines are reused. Other resident talks,
 weapon-counter transactions, church services and every optional Search are statically admitted but
-not all naturally observed here. Earlier mine optional1705–1710 limits remain unchanged. The castle headquarters warp at (19,2)
-still stops at an unavailable destination. The [Tactical Base visit design](tactical-base-design.md)
-owns the source route, missing bindings and proposed optional visit and return.
+not all naturally observed here. Earlier mine optional1705–1710 limits remain unchanged. These
+observations did not cover the headquarters visit. The [implemented Tactical Base visit](tactical-base-design.md#implemented-visit)
+uses the Map7 door at (19,2) to reach Map46 in both the F802 and F805 stages.
 
 Janet's actual ACHR sprite12 uses palette0; Elric's existing archer binding is not a substitute.
 Maintained ROM/source preparation generates her weapon45/46/47 bodies and field sprite45, mounted
