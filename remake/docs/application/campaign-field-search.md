@@ -5,6 +5,13 @@ empty feedback, item collection, repeats and the named save and re-entry routes.
 
 At ordinary field control, open the field menu and choose **Search** while facing the tile. Confirm also searches when there is no one to talk to. Close the result to move again. A full party can leave the item, free a slot and search again. During departure dialogue, choices, warps and battle entry, the current scene owns the input.
 
+## Gold and Record
+
+Field and battle Search accept up to 999,999 gold per award. Both add it to the party balance
+using the same [9,999,999 limit](../../../docs/design/synthesis/themes/progression-and-economy.md#sources-receipts-and-the-capacity-decision)
+as shop sales. A chest stays claimed even when the balance reaches the limit. Record and Continue
+preserve the balance and the field receipt. A saved balance above the limit fails with `save-range`.
+
 ## Docks and damaged ship
 
 **Confirmed (static).** The USA retail baseline and SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6` supply two identical other-item records on Maps44 and 14. Both chest tables are empty. Their selected setups share their respective direct-return area-description handler. `CheckArea` uses the faced working-layout word masked with `0x3C00` before consulting an item table. The same flag is a single story receipt wherever a valid placement is found. [Field Search control](../../../docs/research/world/field-search-control.md) · [Map44 table](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map44/8-other-items.asm) · [Map14 table](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries/map14/8-other-items.asm).

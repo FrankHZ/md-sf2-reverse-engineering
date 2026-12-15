@@ -1,5 +1,6 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Gameplay.Sf2;
 using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Runtime.Exploration;
@@ -109,7 +110,7 @@ internal static class FieldSearch
             else if (!repeated && placement?.Gold is { } gold)
             {
                 if (party.Gold is null) throw new BattleRuleException("search-gold-unknown", "party.gold", true);
-                party = FieldInventory.Replace(party, [], gold: (uint)Math.Min(999999UL, (ulong)party.Gold.Value + gold));
+                party = FieldInventory.Replace(party, [], gold: BattleRewards.Gold(party.Gold.Value, gold));
                 result = new(FieldSearchKind.Gold, [itemText], receipt, Gold: gold);
             }
             else result = new(FieldSearchKind.Empty, [itemText, marker switch { 0x1800 => 408, 0x2C00 => 409, 0x3000 => 410, _ => 412 }], receipt);

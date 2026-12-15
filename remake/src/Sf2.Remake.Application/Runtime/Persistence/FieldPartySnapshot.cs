@@ -1,5 +1,6 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Gameplay.Sf2;
 using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Runtime.Persistence;
@@ -50,7 +51,7 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             ActiveAllies.Distinct().Count() == ActiveAllies.Count && Allies.Select(a => a.Actor).Distinct().Count() == Allies.Count &&
             OnceFlags.All(flag => flag <= 29) && OnceFlags.Distinct().Count() == OnceFlags.Count &&
             Deals.All(deal => deal.Item < 127 && deal.Count <= 15) && Deals.Select(d => d.Item).Distinct().Count() == Deals.Count, "save-duplicates-or-range");
-        Require(Gold <= 999999 && Difficulty <= 3, "save-range");
+        Require(Gold <= BattleRewards.MaxGold && Difficulty <= 3, "save-range");
         Require(definition.Encounters.ContainsKey(Encounter), "save-encounter");
         if (definition.PrivateDefinitions is { } source)
             Require(Allies.SelectMany(actor => actor.Items).All(word => source.Items.ContainsKey((byte)(word & 127))) &&

@@ -20,7 +20,8 @@ internal static class BattleRewards
         return Math.Max(1, award);
     }
 
-    internal static uint Gold(uint current, uint award) => (uint)Math.Min(9_999_999UL, (ulong)current + award);
+    internal const uint MaxGold = 9_999_999;
+    internal static uint Gold(uint current, uint award) => (uint)Math.Min(MaxGold, (ulong)current + award);
     internal static ushort Kills(ushort current) => (ushort)Math.Min(9999, current + 1);
     internal static ushort Defeats(ushort current) => (ushort)Math.Min(9999, current + 1);
 }

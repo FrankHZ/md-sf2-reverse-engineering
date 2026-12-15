@@ -32,6 +32,16 @@ T is `remake/tests/Sf2.Remake.Engine.Tests` and P is `src/sf2tool`. Locate a ste
 
 ### P1 · A reward can take gold away and a legitimate balance can block Record
 
+**Current status · [#2874](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2874).**
+On `8b6ebdc2`, both Search commands turned 1,200,000 plus 30 into 999,999, and Record
+rejected 1,000,003 after a sale. Both now use `BattleRewards.Gold`, and field reconstruction
+checks `BattleRewards.MaxGold`. T `FieldSearchTests` and `BattleSearchTests` confirm 1,200,030,
+saturation at 9,999,999, repeat Search without another grant and battle turn consumption.
+The field tests and T `SettledFieldSnapshotTests` exercise church Record and a fresh session
+from serialized bytes after Search and sale, spending after Continue and rejection of 10,000,000.
+Natural reach remains **Unknown**. The original finding and arithmetic control below refer to
+the review object.
+
 **Confirmed.** The [field](../../../docs/research/world/field-search-control.md) and
 [battle search](../../../docs/research/battle/battle-functions.md) paths call `IncreaseGold`.
 The [arithmetic evidence](../../../docs/research/battle/runtime-rng-and-battle-math.md)

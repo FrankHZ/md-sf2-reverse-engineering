@@ -15,7 +15,7 @@ public sealed class FieldSearchTests
 {
     private static readonly MapPosition Faced = new(2, 1);
     private static readonly FieldAreaDescription Description = new(Faced, false, [425, 900]);
-    private static GameSession Session(ushort marker = 0x1800, ushort? item = 0, uint? gold = null,
+    private static GameSession Session(ushort marker = 0x1800, ushort item = 0,
         ushort[]? leader = null, ushort[]? second = null, int[]? flags = null,
         FieldAreaDescription[]? descriptions = null, bool placement = true, ExplorationEvent[]? events = null,
         FieldPreparationDefinition? preparation = null, bool admitted = true, ProgramLocation? input = null,
@@ -25,7 +25,7 @@ public sealed class FieldSearchTests
         var battle = source.Encounters.Values.Single();
         var actors = battle.Deployments.Where(row => row.Faction == BattleFaction.Ally).ToArray();
         var words = new ushort[WorkingMapLayout.WordCount]; words[1 * 64 + 2] = marker;
-        var receipt = new FieldItemPlacement(Faced, 150, item, gold);
+        var receipt = new FieldItemPlacement(Faced, 150, item, null);
         var search = new FieldSearchDefinition(placement && marker == 0x1800 ? [receipt] : [],
             placement && marker != 0x1800 ? [receipt] : [], descriptions ?? [Description], 0xD801, 0xD802);
         var map = new ExplorationMapDefinition(new("sample-field"), new(words), new([new(0, 0, 63, 63)]), [], events ?? [],
@@ -341,14 +341,25 @@ public sealed class FieldSearchTests
         Assert.True(session.Current.CanWaitAtInput);
     }
 
-    [Fact]
-    public void GoldUsesSharedAccountingCapsAndIsOnceOnly()
+    [Theory]
+    [InlineData(100u, 130u)]
+    [InlineData(999_995u, 1_000_025u)]
+    [InlineData(1_200_000u, 1_200_030u)]
+    [InlineData(9_999_990u, 9_999_999u)]
+    public void GoldUsesSharedAccountingCapsAndIsOnceOnly(uint initial, uint expected)
     {
-        var session = Session(item: null, gold: 30);
-        Assert.Equal(FieldSearchKind.Gold, Search(session).Kind);
-        Assert.Equal(999999u, session.Current.Exploration!.Party.Gold);
-        Close(session); Assert.Equal(FieldSearchKind.Empty, Search(session).Kind);
-        Assert.Equal(999999u, session.Current.Exploration.Party.Gold);
+        var session = ChestSession(new(new(56, 4), 150, null, 30), initial);
+        var result = Search(session);
+        Assert.Equal(FieldSearchKind.Gold, result.Kind);
+        Assert.Equal(30u, result.Gold);
+        Assert.Equal(expected, session.Current.Exploration!.Party.Gold);
+        Assert.Contains(150, session.Current.Story.Flags);
+        Close(session);
+        var restored = SettledFieldSnapshotTests.RecordAndContinue(session);
+        Assert.Contains(150, restored.Current.Story.Flags);
+        Assert.Equal(expected, restored.Current.Exploration!.Party.Gold);
+        Assert.Equal(FieldSearchKind.Empty, Search(restored).Kind);
+        Assert.Equal(expected, restored.Current.Exploration.Party.Gold);
     }
 
     [Fact]
@@ -491,8 +502,7 @@ public sealed class FieldSearchTests
         Assert.IsType<FieldSearchWait>(result.Snapshot.Story.Wait);
     }
 
-    [Fact]
-    public void SaveAndRestoreCarryFieldReceiptAndReconstructChestWithoutRegranting()
+    private static GameSession ChestSession(FieldItemPlacement chest, uint? initialGold = null)
     {
         var (source, data) = OpeningFixture.Create();
         var maps = source.Exploration!.Maps.Values.Select(map =>
@@ -500,18 +510,26 @@ public sealed class FieldSearchTests
             var words = map.Layout.Words.ToArray(); words[4 * 64 + 56] = 0xD801;
             return new ExplorationMapDefinition(map.Map, new(words), map.Traversal, map.Entities, map.Events,
                 population: map.Population, basePalette: map.BasePalette, viewAreas: map.ViewAreas,
-                search: new([new(new(56, 4), 150, 0, null)], [], [], 0xD801, 0xD802))
+                search: new([chest], [], [], 0xD801, 0xD802))
                 { ChurchSavepoint = map.ChurchSavepoint };
         }).ToArray();
         var definition = new ScenarioDefinition(source.Package, source.Encounters.Values, exploration:
             new(maps, [], new[] { 403, 408 }.Select(id => new KeyValuePair<int, string>(id, "authored")), source.Exploration.Provenance,
                 source.Exploration.PartyFlags, source.Exploration.Visuals))
         { SaveRecipeRevision = source.SaveRecipeRevision, FieldPreparation = new([new(0, "Herb", false, false)]) };
-        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
+        if (initialGold is { } gold)
+            data = OpeningFixture.At(data, data.Map, data.Position, data.Facing, party: FieldInventory.Replace(data.Party, [], gold: gold));
+        return Assert.IsType<SessionStarted>(GameSession.Start(definition, data, RuleCompositions.Sf2())).Session;
+    }
+
+    [Fact]
+    public void SaveAndRestoreCarryFieldReceiptAndReconstructChestWithoutRegranting()
+    {
+        var session = ChestSession(new(new(56, 4), 150, 0, null));
         Assert.Equal(FieldSearchKind.Item, Search(session).Kind); Close(session);
         var saved = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
         Assert.Null(saved.Error); Assert.Contains(150, saved.Data!.Snapshot.Registers.Flags);
-        var restored = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, saved.Data, RuleCompositions.Sf2())).Session;
+        var restored = Assert.IsType<SessionStarted>(GameSession.RestoreField(session.Definition, saved.Data, RuleCompositions.Sf2())).Session;
         Assert.Equal((ushort)0xD802, restored.Current.Exploration!.Layout[56, 4]);
         Assert.Equal(FieldSearchKind.Empty, Search(restored).Kind);
         Assert.Equal((ushort)0, restored.Current.Exploration.Party.Actors.First().SourceLoadout!.Items[0]);

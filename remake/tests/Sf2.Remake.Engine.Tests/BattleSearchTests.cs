@@ -132,21 +132,36 @@ public sealed class BattleSearchTests
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
-    public void EmptyAndGoldConsumeTurnAndGoldSaturates(bool gold)
+    [InlineData(false, 999_990u, 999_990u)]
+    [InlineData(true, 100u, 130u)]
+    [InlineData(true, 999_990u, 1_000_020u)]
+    [InlineData(true, 1_200_000u, 1_200_030u)]
+    [InlineData(true, 9_999_990u, 9_999_999u)]
+    public void EmptyAndGoldConsumeTurnAndGoldSaturates(bool gold, uint initial, uint expected)
     {
         var session = Start("battle-search", doc =>
         {
-            doc["start"]!["gold"] = 999990;
+            doc["start"]!["gold"] = initial;
             doc["encounters"]![0]!["search"]!["chests"]![0]!["item"] = null;
             doc["encounters"]![0]!["search"]!["chests"]![0]!["gold"] = gold ? JsonValue.Create(30) : null;
         });
         var words = session.Current.Battle.Actors[0].SourceLoadout!.Items;
-        Accept(session, new Confirm()); Accept(session, new BeginBattleSearch()); Accept(session, new Confirm());
+        var actor = session.Current.Selection!.Actor;
+        Accept(session, new Confirm()); Accept(session, new BeginBattleSearch());
+        var claim = Accept(session, new Confirm());
         Assert.Equal(gold ? BattleSearchKind.Gold : BattleSearchKind.Empty, session.Current.BattleSearch!.Kind);
-        Assert.Equal(gold ? 999999U : 999990U, session.Current.Battle.Gold);
+        Assert.Equal(expected, session.Current.Battle.Gold);
+        Assert.Contains(700, session.Current.Story.Flags);
+        Assert.Single(claim.Observations, o => o.Kind == "battle-search-receipt");
         Assert.Equal(words, session.Current.Battle.Actors[0].SourceLoadout!.Items);
-        Assert.Contains(Dismiss(session).Observations, o => o.Kind == "action-committed");
+        Assert.Single(Dismiss(session).Observations, o => o.Kind == "action-committed" && o.Actor == actor);
+        if (session.Current.Selection!.Actor != actor) Stay(session);
+        Assert.Equal(actor, session.Current.Selection!.Actor);
+        Accept(session, new Confirm()); Accept(session, new BeginBattleSearch());
+        var repeat = Accept(session, new Confirm());
+        Assert.Equal(BattleSearchKind.Empty, session.Current.BattleSearch!.Kind);
+        Assert.DoesNotContain(repeat.Observations, o => o.Kind == "battle-search-receipt");
+        Assert.Equal(expected, session.Current.Battle.Gold);
     }
 
     [Theory]
