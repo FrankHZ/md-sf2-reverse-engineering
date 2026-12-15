@@ -139,7 +139,7 @@ doesn’t check for that victory or for Frayja to have joined the fighting force
 
 For tactics see [the road, bridge and exterior](../../analyses/battle27-29-interest.md)
 and [Zalbard and the ambush](../../analyses/battle30-32-interest.md).
-Continue with [Moun and Nazca](../../themes/story-progression.md#moun-nazca-and-the-return-to-grans).
+Follow Frayja to [Moun, where the search for survivors leads to the Nazca Ship](../moun-nazca-grans/chapter-overview.md).
 
 ## Look up an event
 

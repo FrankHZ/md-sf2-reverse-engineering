@@ -230,6 +230,9 @@ required. An eligible Battle27 still takes priority on the next scan.
 
 ### Moun, Nazca and the return to Grans
 
+[From Moun’s gate to the wreck](../chapters/moun-nazca-grans/chapter-overview.md) follows the search for survivors.
+If you’ve already boarded and the ship won’t move, [start at the cockpit](../chapters/moun-nazca-grans/chapter-overview.md#m7-why-do-i-only-get-advice).
+
 #### Jaro's defection, Frayja's joining and Moun's survivors
 
 On the road to Moun, Jaro can [change sides in battle](../../../research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md#region-hook-admission-and-complete-jaro-scene). Even if you never trigger that
