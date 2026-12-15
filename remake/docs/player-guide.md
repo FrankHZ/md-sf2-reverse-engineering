@@ -82,7 +82,8 @@ items or use eligible field magic. Read the reason shown if an action is unavail
 - **Shop:** Check the quote before confirming a purchase, sale, or repair. Look in **Deals**
   for eligible rare stock. [Shop services](godot/field-and-shop.md#shop-services)
 - **Church:** Choose **Raise**, **Cure**, or **Promote** for the services your party needs.
-  **Record** opens Save. Back from that Save flow returns to the field.
+  Choose **Record** and let the priest finish. When Save opens, pick a slot and confirm.
+  Back returns to the field. Only a successful Record can set this church as your Egress destination.
   [Church services](godot/field-and-shop.md#church-services) ·
   [Record and return](godot/field-and-shop.md#church-record-and-field-return)
 - **Caravan:** After Taros, interact with the Caravan to change your formation or use the
@@ -140,11 +141,17 @@ install changes, including resets. Cancel from the root discards the draft.
 
 ## Saving, Direct In-Game Load & Known Limits
 
-- **Save** from settled walking exploration, through Church **Record**, or at the acting
-  unit's starting tile in settled player Movement. Battle Continue is reusable and returns
-  to the saved actor's turn. The game relies on manual saves.
-  [Save access by caller](godot/host-ui.md#access-by-caller)
-- For **Load** during play, use the same settled boundary. The unsaved-progress warning
+Save manually. To resume later, choose **Continue** at the Witch menu.
+
+- **On foot**, finish any dialogue or service and let the party stop. **System → Save** and
+  Church **Record** both let you resume where you stood.
+- **In a regular campaign battle**, wait for your unit's turn. Back out of commands, cancel
+  any move preview and return to Movement at the unit's starting tile. Save there to resume
+  that unit's turn. You can reuse the same save. [Save access](godot/host-ui.md#access-by-caller)
+- **In the bonus battle (Battle00)**, you cannot suspend the fight. Battlefield **Options → Quit**
+  is disabled. If you leave, **Continue** loads an earlier save.
+  [Bonus battle](application/battle00-terminal-design.md#connected-verification)
+- In-game **Load** is available when you can save. The unsaved-progress warning
   starts on **Cancel**. Your current journey stays open until the chosen save passes
   validation. [Load warning](godot/host-ui.md#in-game-load-warning)
 - **Save safely.** The overwrite prompt starts on **Cancel**. Replacing a compatible slot

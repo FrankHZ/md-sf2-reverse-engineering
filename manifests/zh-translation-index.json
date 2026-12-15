@@ -282,10 +282,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/engine-content-and-debug.md",
-      "sourceSha256": "d9764ec4929e18ea21cbf60eb43c3f000071aac89c1aa17b56effb0dafd61f76",
-      "mirrorSha256": "5d2e445e3731140666e648629297e4fa2ec42dc5205f12c13365fd5f78cd0de4",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-29"
+      "sourceSha256": "7f6f81f5418628a99ebac49579a4008c398102a2f7b53ca2f4afa295a1616bc6",
+      "mirrorSha256": "4f41a95afa8bdc7153acc1ba41cd273f387cffd6de48f3c269816971590ee9cc",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/map-design-principles.md",

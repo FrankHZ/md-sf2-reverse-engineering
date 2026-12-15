@@ -226,19 +226,21 @@ the recorded private projection established equal rows (`remake_media_metadata.p
 
 ### W8 · P2 · Explain when a save is eligible before enumerating formats
 
-**Confirmed. New bilingual drift after #2487.** The English engine theme lines 170–181 and
-its Chinese counterpart line 75 list v2/v4/v5 and describe settled movement. A reader can
-misdiagnose a valid v7 record or expect suspension at the bonus terminal.
-`remake/src/Sf2.Remake.Application/Runtime/Persistence/BattleSave.cs:17,38,67–78` rejects bonus suspension and captures
-changed live layout. `remake/src/Sf2.Remake.Content/Persistence/SaveRecord.cs:14–31` selects v7 for layout words.
-The [codec owner](../../remake/docs/application/battle-save-and-continue.md#future-shape-protection-and-binary-rollback)
-lines 437–443 distinguishes the New Game bootstrap, regional retirement and v6 field records.
-The old Creed examples are explicitly historical.
+**Confirmed at audit time.** After #2487 the engine themes listed only v2/v4/v5 for battle
+saves. A reader could misdiagnose a valid v7 record or expect suspension at the bonus terminal.
 
-**Owner and check.** In the bilingual theme and player guide (`player-guide.md:143–155`),
-explain which action can resume and the bonus exception. Link format details to the codec owner.
-Trace `BattleSaveRegionTests.cs:64` and `BonusBattleJourneyTests.cs:147–148` directly. No migration
-or restoration of obsolete tests. In contrast, the [Taros analysis](../design/synthesis/analyses/battle-design-analysis-pilot.md)
+**Current check (#2887).** Compare the [English theme](../design/synthesis/themes/engine-content-and-debug.md#supported-ordinary-save-points)
+and [Chinese theme](../design/zh-CN/synthesis/themes/engine-content-and-debug.md#当前支持的常规存读档边界)
+with the [guide](../../remake/docs/player-guide.md) and [中文手册](../../remake/docs/player-guide.zh-CN.md).
+Check where control resumes after walking, Record or ordinary battle Save.
+[BattleSaveRegionTests](../../remake/tests/Sf2.Remake.Engine.Tests/BattleSaveRegionTests.cs)
+covers v2, a live layout change saved as v7, invalid length rejection and the next action.
+[BonusBattleJourneyTests](../../remake/tests/Sf2.Remake.Engine.Tests/BonusBattleJourneyTests.cs)
+checks `bonus-battle-suspend` on both query and capture. The
+[codec owner](../../remake/docs/application/battle-save-and-continue.md#future-shape-protection-and-binary-rollback)
+separates current records from the historical Creed examples.
+
+The [Taros analysis](../design/synthesis/analyses/battle-design-analysis-pilot.md)
 lines 84–154 organizes support choices around the equipped attacker, with assumptions beside
 the tactical advice. A reference table serves lookup. The gameplay explanation needs the
 consequence of a choice. Apply #2811 by reader question, without imposing one article template.

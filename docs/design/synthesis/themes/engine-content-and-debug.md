@@ -169,32 +169,51 @@ versions, edited content definitions, or hand-edited snapshot fields.
 
 ### Supported ordinary save points
 
-- **Field Save & Church Record:** Save settled walking visits as unified v6 snapshots.
-  Saving is refused while riding,
-  mid-cutscene, inside shops/services, or during unfinished movement.
-- **New Game:** Publishes the v1 `new-game` bootstrap before running Map3 on-load once.
-- **Battle Save:** Saves v2/v4/v5 records for an unfinished connected campaign battle at settled player movement
-  (before confirming a move or action) and resumes at that exact actor's turn. Unlike the original
-  game's consumable suspend file, Battle Continue is reusable in the remake. Saving is refused
-  during animations, enemy turns, or mid-action resolution.
-- **Explicit non-goals here:** No autosave, cloud sync, mid-script suspension, or original Mega
-  Drive SRAM import.
+**Can you leave now and pick up where you stopped?** Save manually before leaving. If the
+command is unavailable, check which of these situations applies.
+
+- **On foot.** Finish the conversation, service or transition, dismount if riding and let the
+  party stop. Choose **System → Save**. This keeps your existing Egress destination.
+  Continue puts you back where you stood.
+- **At church.** Choose **Record** and let the priest finish. The game then checks the same
+  walking conditions and opens Save if eligible. Choose a slot and confirm. Where the church
+  offers an Egress destination, only a successful Record sets it. Back returns to the field.
+  [Field and church returns](../../../../remake/docs/application/opening-session-lifecycle.md#eligibility-and-return-semantics)
+- **During an ordinary campaign battle.** Wait for enemy turns, animations and actions to finish.
+  When you control a unit, back out of commands and undo any move preview. Save at **Movement**
+  on that unit's starting tile for this turn. **Save and Quit** lets you leave. You can use **Continue**
+  repeatedly to return to that unit's movement choice, with earlier actions in the round intact.
+- **In the bonus battle (Battle00).** Even at the starting tile, System Save and the battlefield
+  **Options → Quit** shortcut cannot suspend this fight. If you leave before finishing,
+  Continue can only reopen an earlier save. [Battle00 menu and return](../../../../remake/docs/application/battle00-terminal-design.md#connected-verification)
+
+In-game **Load** is available when you can save. From the title, choose **Continue** in the
+Witch menu. The remake has no autosave, cloud sync, mid-script suspension or Mega Drive SRAM import.
+[Save and Load access](../../../../remake/docs/godot/host-ui.md#access-by-caller)
 
 ### How content updates interact with older saves
 
-Every save checks its format version, checksum, compatible package/rules identity, and installed
-roster revision before replacing the active session:
+The [record type](../../../../remake/docs/application/battle-save-and-continue.md#future-shape-protection-and-binary-rollback)
+determines the format. New Game writes a v1 `new-game` record before Map3's entry program runs
+once. Field Save and Church Record write v6. In battle, if rebuilding the map from the saved
+state would lose a live layout change, v7 preserves the layout. Otherwise v2, v4 or v5 applies
+according to the unit data. The reader rejects v7 layouts of the wrong size and layout data
+in v2, v4 or v5.
+[Battle format selection and restoration](../../../../remake/docs/application/battle-save-and-continue.md#shared-snapshot-boundary)
 
-- **Retired formats:** Regional field v1/v3 and lower roster revisions are unsupported.
-  Continue requires the installed roster. Unsupported records block backup recovery and
-  ordinary overwrite.
+Continue checks the checksum, format, content and rules identity, and installed roster revision
+before replacing the active session.
+
+- **Retired formats.** Regional field v1/v3 and older roster revisions are unsupported. The Creed
+  examples describe earlier readers. An unsupported primary blocks both ordinary overwrite and
+  backup recovery. An unsupported backup also blocks saving to that slot. Choose a fresh slot.
 - **Development starts:** Select a pre-session predecessor from the
   [campaign flags and chapter tables](../../../../remake/docs/content/campaign-flags.md).
   For Save/Continue checks, publish a current record during play and reopen it in a fresh process.
-- **Incompatible edits fail safely:** If a content change breaks compatibility checks or removes
-  referenced definitions, Continue rejects the slot cleanly instead of loading a half-broken
-  party. Ordinary slot overwrites also rotate the previous primary file into an adjacent `.bak`
-  backup.
+- **Content changes.** Continue refuses incompatible content or missing definitions. Overwriting a
+  compatible save rotates it to `.bak`. If a readable save has a recognized compatibility mismatch,
+  the [overwrite prompt](../../../../remake/docs/application/battle-save-and-continue.md#overwriting-an-incompatible-primary)
+  can offer to preserve it separately and keep the existing backup.
 - **Keep real player data isolated:** Keep manual play profiles under
   `local/player-data/saves/<profile>/` (with pre-migration backups in
   `local/player-data/backups/`), read-only regression seeds in
@@ -262,7 +281,7 @@ as the remake's modern Debug port and do not require shipping a player-facing ch
 | --- | --- | --- | --- |
 | Content edit vs. engine code? | Content admission, profiles, and deterministic rules | [Gameplay rules](../../../../remake/docs/domain/gameplay-rules.md) · [Profiles and trust](../../../../remake/docs/content/profiles-and-trust.md) · [Campaign items](../../../../remake/docs/content/campaign-items.md) | Iterate only within the fields exposed by that profile (e.g., standalone authored non-cursed weapon `attackBonus`/range + consistent initial `attack`); private campaign items/prices stay with their owning producer rather than free JSON edits; unsupported rules reject at load or execution. |
 | Who owns live state & determinism? | Single `GameSession`, modular monolith, disposable Godot view | [Architecture](../../../../remake/docs/architecture.md) · [ADR 0019](../../../decisions/0019-state-and-content-driven-remake-engine.md) · [Session and programs](../../../../remake/docs/application/session-and-programs.md) | Deterministic for identical content, rule build, start state, RNG seeds, and accepted semantic command stream (including logical ticks and presentation/music completions); physical key timing, focus, frame pacing, wall-clock video, cross-version runs, and arbitrary state edits are not guaranteed identical. |
-| Will old saves keep working? | Unified field v6 snapshots, Battle Save/Continue, profile isolation | [Opening session lifecycle](../../../../remake/docs/application/opening-session-lifecycle.md) · [Battle Save and Continue](../../../../remake/docs/application/battle-save-and-continue.md) · [Local private inputs](../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) | Current New Game v1, field v6 and battle v2/v4/v5 are supported with rotating `.bak` backups. Retired formats and historical roster upgrades are unavailable. |
+| Will old saves keep working? | Field and battle snapshots, profile isolation | [Field eligibility](../../../../remake/docs/application/opening-session-lifecycle.md#eligibility-and-return-semantics) · [Supported formats](../../../../remake/docs/application/battle-save-and-continue.md#future-shape-protection-and-binary-rollback) · [Local private inputs](../../../operations/local-private-inputs.md#player-profiles-fixtures-and-runs) | Check the record type and installed roster. Use a fresh slot if the existing save or backup is unsupported. |
 | How to launch & drive Debug? | Local v2 TCP port, `debug_dev.py`, effects-only recording, Windows export | [Local game debug port](../../../../remake/docs/verification/debug-port.md) · [Pre-voyage Debug starts](../../../../remake/docs/application/pre-voyage-campaign.md#proposed-non-battle-debug-starts) · [Audio recording](../../../../remake/docs/godot/audio.md#effects-only-recording) · [Windows candidate](../../../../remake/docs/windows-local-candidate.md) | Off by default for players; hidden Windows desktop + silent Dummy audio defaults; explicit targets & modifiers only; no mid-session cheat setters; non-Windows needs `--foreground`; Movie Maker caps at 54,000 frames @ 60 fps and needs `--audio`. |
 | What about original ROM debug menus? | Historical static control-flow contract | [Debug Control Flow Contract](../../contracts/system/debug-control-flow.md) | **Confirmed static** ROM structure only; natural reach, UI, and runtime behavior remain **Unknown**; completely separate from remake Debug tooling. |
 
