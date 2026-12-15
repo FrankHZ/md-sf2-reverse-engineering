@@ -31,8 +31,7 @@
 | [Moun 与 Nazca 的飞船](synthesis/chapters/moun-nazca-grans/chapter-overview.md) | 拿着天空宝珠，为什么还开不动飞船？ |
 | [重返格兰希尔](synthesis/chapters/moun-nazca-grans/road-to-granseal.md) | 怎样突破 Geshp 的拦截，路上还有谁能补招？ |
 | [神力之剑与古塔](synthesis/chapters/final-confrontations-ending/chapter-overview.md) | 打倒 Hydra，塔门为什么还关着？击败 Zeon，Elis 为什么还在沉睡？ |
-
-接着读[封印后的格兰希尔](synthesis/themes/story-progression.md#granseal-居民astral-护送与议事)。
+| [封印后的格兰希尔](synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md) | 宫廷选定了鲍伊，到了 Elis 床边还能走开吗？隐藏战斗结束后能留下什么？ |
 
 ## 典型规则链路示例
 

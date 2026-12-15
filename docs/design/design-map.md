@@ -36,8 +36,7 @@ To pick up the purpose of the journey, find the relevant part of [Story Progress
 | [Moun and the Nazca Ship](synthesis/chapters/moun-nazca-grans/chapter-overview.md) | Why won’t the ship fly even with the Sky Orb aboard? |
 | [The road to Granseal](synthesis/chapters/moun-nazca-grans/road-to-granseal.md) | What opens the road past Geshp, and who can still join on the way? |
 | [The Force Sword and the final tower](synthesis/chapters/final-confrontations-ending/chapter-overview.md) | Why is the door still shut after Hydra, and why is Elis still asleep after Zeon? |
-
-Continue with [Granseal after the sealing](synthesis/themes/story-progression.md#granseals-residents-astrals-escort-and-the-council).
+| [Granseal after the sealing](synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md) | The court chose Bowie. Can you still walk away from Elis’s bedside? What survives the hidden battle? |
 
 ## Representative design-to-implementation traces
 

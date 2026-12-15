@@ -171,6 +171,9 @@ The exchange, sealing and escape unfold without another item command.
 complexion. When you can walk again you’re in Granseal. You brought Elis
 home. She’s still asleep.
 
+[Who can wake Elis?](epilogue-and-bonus.md) Follow Astral to the castle,
+then decide what to do at her bedside.
+
 ## Look up an event
 
 **Confirmed** local rules from the [USA research](../../../../research/story-content-coverage.md#force-sword-devils-head-and-the-final-tower)

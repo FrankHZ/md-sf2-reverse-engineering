@@ -82,6 +82,8 @@ Reaper 追问 Odd Eye 的下落，得知他战败，决定亲自挡住众人。�
 
 **封印过去两年了。** 一位女子打听公主的脸色是不是有了变化。重新迈出脚步时，你已经回到格兰希尔。Elis 也回家了，她还在沉睡。
 
+[谁能唤醒 Elis？](epilogue-and-bonus.md) 跟阿斯特拉尔进宫，到了床边再拿主意。
+
 ## 事件反查
 
 美版原作的局部规则**已确认**，见[终章研究（英文源）](../../../../../research/story-content-coverage.md#force-sword-devils-head-and-the-final-tower)，SF2DISASM 版本为 `c834c652b6862bc5679fd7f69a38a7093206efc6`。建议行程属于**推断**。原版自然流程能否绕过某一步、进入迷宫时的布局和实际恢复操作的时机仍**未知**。
