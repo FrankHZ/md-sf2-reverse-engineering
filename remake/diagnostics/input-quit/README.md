@@ -22,6 +22,8 @@ OS physical key values may differ from synthetic values; compare logical edges a
 
 ## Prepare outside the checkout
 
+The standalone project targets `net10.0` for current observations. To reproduce the incident
+owner's original `net8.0` setup, use the source and tool versions from that observation.
 Use the registered Godot 4.7.2 .NET installation and SDK 10.0.405 selected by the checkout's
 [`local/private-inputs.ps1`](../../../docs/operations/local-private-inputs.md).
 No ROM or extracted assets are needed. Godot is MIT licensed; restore the pinned packages using

@@ -10,7 +10,7 @@ campaign assets to build the engine or play the public authored scenarios.
 | Your goal | What you need | Jump to |
 | --- | --- | --- |
 | **Play an exported local Windows build** | An unpacked local candidate folder (`Sf2Remake.exe` + adjacent files) | [Path A · Packaged Player](#path-a--play-an-exported-windows-build) |
-| **Develop or test public authored scenarios** | Git checkout + `uv` + .NET SDK `10.0.405` + .NET 8 runtime + Godot `4.7.2` Mono (no private inputs) | [Path B · Public Authored Developer](#path-b--develop-or-run-public-authored-scenarios) |
+| **Develop or test public authored scenarios** | Git checkout + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono (no private inputs) | [Path B · Public Authored Developer](#path-b--develop-or-run-public-authored-scenarios) |
 | **Play/develop the full private campaign or build a Windows candidate** | Track B tools + local ignored `local/private-inputs.ps1` + configured shared media root | [Path C · Private Campaign Collaborator](#path-c--work-with-the-full-private-campaign) |
 
 ---
@@ -54,7 +54,7 @@ Missing private inputs will **not** block this path.
 - **Python environment:** `uv` (manages the locked project environment; do not install packages
   into system Python).
 - **.NET SDK:** `10.0.405` (pinned in [`remake/global.json`](../global.json)).
-- **.NET runtime:** Keep `Microsoft.NETCore.App` 8.0.x available to the selected host for `net8.0` tests and tools. The .NET 10 SDK alone does not include it.
+- **.NET runtime:** The SDK includes the .NET 10 runtime for the game, tests and tools.
 - **Godot Editor:** `4.7.2-stable` Mono (`4.7.2.stable.mono.official.ed1daf0bf`, pinned in
   [`remake/toolchain.json`](../toolchain.json)).
 
