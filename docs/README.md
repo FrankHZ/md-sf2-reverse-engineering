@@ -16,6 +16,7 @@ asset redistribution rights; live status and counters stay at their owning docum
 | Trace a rule to code and verification | [Design-to-implementation traces](./design/design-map.md#equipment-and-promotion) → [architecture](../remake/docs/architecture.md) · [verification scope](../remake/docs/development-and-verification.md#scope) |
 | Find a chapter, location, or encounter | [Chapter overviews and story guides](#chapter-overviews-and-story-guides) · [Story Progression](./design/synthesis/themes/story-progression.md#read-story-content-in-segments) |
 | Find a recruit or check who can fight | [Recruitment, following and second chances](./design/synthesis/chapters/recruitment-and-following.md) |
+| Find a story item or board a vehicle | [Story items and vehicles](./design/synthesis/chapters/story-items-and-vehicles.md) |
 | Check an exact subsystem contract | [Combat](#contracts-combat-turns-and-encounter-decisions), [party/services](#contracts-party-definitions-growth-and-services), [world/scripts](#contracts-exploration-scripts-and-world-state), [interface/audio](#contracts-dialogue-input-windows-and-audio), [graphics](#contracts-graphics-and-presentation-data), or [system/save](#contracts-startup-save-and-technical-boundaries) |
 | Reproduce an original-game claim | [Research](#research) · [source coverage](./research/source-coverage.md) · [story coverage](./research/story-content-coverage.md) and the owner's command/fixture |
 | Check active vs. superseded decisions | [ADR status index](./decisions/README.md) · [Decisions](#decisions) |

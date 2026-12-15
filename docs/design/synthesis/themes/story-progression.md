@@ -14,6 +14,8 @@ These are story connections inferred from [documented local events](../../../res
 
 Already travelling together but still waiting to give orders? [Look up a companion by name](../chapters/recruitment-and-following.md) to see when they join and whether you can come back for them.
 
+Rohde saw the sword, so why can’t you hurt Taros? [Trace story items and vehicles](../chapters/story-items-and-vehicles.md) from pickup to the action that opens the way.
+
 ### Grans opening and departure
 
 Say no to the messenger and the castle can wait. Say yes and Sarah and Chester join Bowie.

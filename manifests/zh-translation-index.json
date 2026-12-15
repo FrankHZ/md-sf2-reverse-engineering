@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "0322c2e8d50d553f8a06ba9030d074d356bf1d71f67c6d899871b7f1740ad1c1",
-      "mirrorSha256": "9f02149249f34ab36828abdd8e67754ab33a766408aae576ff672deb8236e7db",
+      "sourceSha256": "68d4037c953e5cb0dab071ed555f7695cca54b9bf6a170e7c2bd0eaa1ce95e34",
+      "mirrorSha256": "826db340f445b00a9637bc73a10bc423836a788ddd84302bde8ea7521d6306ea",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -305,6 +305,15 @@
       "translatedDate": "2026-12-15"
     },
     {
+      "source": "docs/design/synthesis/chapters/story-items-and-vehicles.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/chapters/story-items-and-vehicles.md",
+      "sourceSha256": "3531362fe594a4a61082f91507ed044b37287739cbde790dd9de38de878b9415",
+      "mirrorSha256": "fa78067a31077be1c7b83d10efe24b52c1f3235bc80c086549b86aca8f01caba",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
+    },
+    {
       "source": "docs/design/synthesis/gameplay-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
@@ -368,8 +377,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
-      "sourceSha256": "8e01bb9c7afb91160740a1ab5e1e7678f1cf803d33e99200cef3e458377e5232",
-      "mirrorSha256": "a3fb75db9dd9ff2566b4ac9b5df53f0ae74c09c0c4739b2218c32d537e69b405",
+      "sourceSha256": "66758056275ecf82fa11b785133bb3ad063c1923bee2b2adb73a4788dcbefef1",
+      "mirrorSha256": "8b0f0bfae8322891cd84d30c2dbc53865d7524532f667fbf3ee3bd7f546f4dbf",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },

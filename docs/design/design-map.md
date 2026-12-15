@@ -27,6 +27,8 @@ Stay for the fourth, secure the raft and you can find it outside town on later d
 To pick up the purpose of the journey, find the relevant part of [Story Progression](synthesis/themes/story-progression.md).
 Looking for someone you left behind? Check [recruitment and following](synthesis/chapters/recruitment-and-following.md) before you turn back.
 
+Have the item but still stuck? Check [story items and vehicles](synthesis/chapters/story-items-and-vehicles.md) for where to use it and what you keep.
+
 | Where are you? | What do you need to find out? |
 | --- | --- |
 | [Grans opening](synthesis/chapters/grans-opening/chapter-overview.md) | How do you escape Galam prison and return to Granseal? |
