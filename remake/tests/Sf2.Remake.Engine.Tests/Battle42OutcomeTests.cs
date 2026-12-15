@@ -147,9 +147,9 @@ public sealed class Battle42OutcomeTests
         Assert.Equal([("program-instruction", "WriteFlag"), ("after-battle-join", "0"),
             ("battle-unlock-cleared", "442"), ("battle-completed-set", "542")], writes.Select(e => (e.Kind, e.Detail)));
         Assert.Equal(anchor, tail.Snapshot.Story.OutcomeReturn);
-        Assert.Equal("source-outcome-return", tail.Snapshot.Story.Cursor?.Program);
         CheckSettlement(session, before, first: true);
         var fade = Assert.IsType<FullFadeWait>(tail.Snapshot.Story.Wait);
+        Assert.Equal(PresentationCueKind.FadeOut, fade.Kind);
         Accept(session, new AdvanceSimulation(fade.Token, 600));
         var returned = Accept(session, new CompletePresentation(fade.Token, fade.Kind));
         var clear = Assert.Single(returned.Observations, e => e.Detail == nameof(ClearBasePalette));
@@ -157,13 +157,14 @@ public sealed class Battle42OutcomeTests
         Assert.True(clear.Sequence < warp.Sequence);
         Assert.Equal(new ProgramLocation("csub-5eb34", 0), clear.Program);
         Assert.Equal(new ProgramLocation("cs-5eb26", 1), warp.Program);
+        Assert.DoesNotContain(returned.Observations, e => e.Kind == "full-fade-started");
         Assert.Equal(anchor, returned.Snapshot.Story.ReturnAnchor);
         Assert.Equal(new QueueMapWarp(Gate, new(13, 34), 1),
             session.Definition.Programs[warp.Program!.Value.Program].Instructions[warp.Program.Value.Instruction]);
         Assert.True(returned.Snapshot.Story.Display!.Base.Black);
-        Assert.Contains(returned.Observations, e => e.Kind == "field-map-music-retained");
-        Assert.DoesNotContain(returned.Observations, e => e.Kind == "full-fade-started");
-        Assert.Contains(returned.Observations, e => e.Kind == "battle-selected" && e.Detail == "battle-43");
+        var retained = Assert.Single(returned.Observations, e => e.Kind == "field-map-music-retained");
+        var selected = Assert.Single(returned.Observations, e => e.Kind == "battle-selected" && e.Detail == "battle-43");
+        Assert.True(warp.Sequence < retained.Sequence && retained.Sequence < selected.Sequence);
         Assert.Contains(returned.Observations, e => e.Program?.Program == "ms-empty");
         Battle43EntryTests.FinishLoad(session, seen: false);
         Assert.DoesNotContain(442, session.Current.Story.Flags);
@@ -276,9 +277,20 @@ public sealed class Battle42OutcomeTests
         Assert.Contains(win.Observations, e => e.Kind == "after-battle-join" && e.Detail == "0");
         Assert.DoesNotContain(win.Observations, e => e.Program?.Program == "abcs-battle42");
         Assert.Equal(anchor, win.Snapshot.Story.OutcomeReturn);
-        var lines = new List<(int, int?)>();
-        Complete(session, lines);
-        Assert.Empty(lines);
+        var fadeOut = Assert.IsType<FullFadeWait>(win.Snapshot.Story.Wait);
+        Assert.Equal(PresentationCueKind.FadeOut, fadeOut.Kind);
+        Accept(session, new AdvanceSimulation(fadeOut.Token, 600));
+        var loaded = Accept(session, new CompletePresentation(fadeOut.Token, fadeOut.Kind));
+        var music = Assert.Single(loaded.Observations, e => e.Kind == "field-map-music-selected");
+        var reveal = Assert.Single(loaded.Observations, e => e.Kind == "full-fade-started");
+        Assert.True(music.Sequence < reveal.Sequence);
+        var fadeIn = Assert.IsType<FullFadeWait>(loaded.Snapshot.Story.Wait);
+        Assert.Equal(PresentationCueKind.FadeIn, fadeIn.Kind);
+        Assert.NotEqual(loaded.Snapshot.Story.Display!.Base, loaded.Snapshot.Story.Display.Current);
+        Accept(session, new AdvanceSimulation(fadeIn.Token, 600));
+        var returned = Accept(session, new CompletePresentation(fadeIn.Token, fadeIn.Kind));
+        Assert.True(returned.Snapshot.CanWaitAtInput);
+        Assert.Equal(returned.Snapshot.Story.Display!.Base, returned.Snapshot.Story.Display.Current);
         CheckSettlement(session, before, first: false);
         CheckLayout(session, session.Current.Exploration!.Layout, 54);
         Walk(session, anchor, North, new(anchor.Position.X, anchor.Position.Y - 1));

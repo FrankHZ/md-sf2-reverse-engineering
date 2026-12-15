@@ -141,7 +141,7 @@ public sealed class StoryState
         bool battleRequest = false, MapId? egressMap = null, FieldPlayerBinding? fieldPlayer = null, BattleEntrySkipState? entrySkip = null, FieldReturnAnchor? saveAnchor = null,
         IReadOnlyDictionary<string, string>? names = null, Battles.DefeatedProgramState? defeatedScene = null, RaftBerth? raft = null, StoryItemReceipt? itemReceipt = null, byte? dialogueItem = null,
         int? mapMusicReturnDepth = null, DialogueSegmentSkipState? segmentSkip = null, Battles.BattleEntryProgramState? entryScene = null,
-        int? removedPartyMember = null, EndingWitchState? ending = null)
+        int? removedPartyMember = null, EndingWitchState? ending = null, int? returnRevealDepth = null)
     {
         Ending = ending;
         RemovedPartyMember = removedPartyMember;
@@ -162,6 +162,7 @@ public sealed class StoryState
         EntityServices = entityServices; Typewriting = typewriting; WindowFixPending = windowFixPending;
         Music = music;
         MapMusicReturnDepth = mapMusicReturnDepth;
+        ReturnRevealDepth = returnRevealDepth;
         ScriptWarp = scriptWarp;
         StepCounter = stepCounter; BattleRequest = battleRequest; EgressMap = egressMap;
         FieldPlayer = fieldPlayer; EntrySkip = entrySkip; SegmentSkip = segmentSkip;
@@ -221,6 +222,8 @@ public sealed class StoryState
     // A root setup uses -1 and releases music when its cursor ends.
     internal int? MapMusicReturnDepth { get; }
     public bool MapMusicPending => MapMusicReturnDepth is not null;
+    // Only the returning frame can consume its automatic reveal, never the destination's setup.
+    internal int? ReturnRevealDepth { get; }
     public RaftBerth? Raft { get; }
     public byte? DialogueItem { get; }
     public StoryItemReceipt? ItemReceipt { get; }
@@ -243,7 +246,8 @@ public sealed class StoryState
         int? mapMusicReturnDepth = null, bool clearMapMusicPending = false,
         DialogueSegmentSkipState? segmentSkip = null, bool clearSegmentSkip = false,
         Battles.BattleEntryProgramState? entryScene = null, bool clearEntryScene = false, bool clearLogicalView = false,
-        int? removedPartyMember = null, bool clearRemovedPartyMember = false, EndingWitchState? ending = null, bool clearEnding = false, bool clearFieldPlayer = false) =>
+        int? removedPartyMember = null, bool clearRemovedPartyMember = false, EndingWitchState? ending = null, bool clearEnding = false, bool clearFieldPlayer = false,
+        int? returnRevealDepth = null, bool clearReturnReveal = false) =>
         new(flags ?? Flags, cursor, callers ?? Callers, wait, textCursor ?? TextCursor,
             continuation ?? Continuation, clearEnteringBattle ? null : enteringBattle ?? EnteringBattle, returnAnchor ?? ReturnAnchor,
             textWindow ?? TextWindow, simulationTick ?? SimulationTick, partyLists ?? PartyLists, null,
@@ -257,7 +261,8 @@ public sealed class StoryState
             clearEnteringBattle || clearFieldPlayer ? null : fieldPlayer ?? FieldPlayer, clearEntrySkip ? null : entrySkip ?? EntrySkip, saveAnchor ?? SaveAnchor, names ?? Names, clearDefeatedScene ? null : defeatedScene ?? DefeatedScene, raft ?? Raft, clearItemReceipt ? null : itemReceipt ?? ItemReceipt, dialogueItem ?? DialogueItem,
             clearMapMusicPending ? null : mapMusicReturnDepth ?? MapMusicReturnDepth,
             clearSegmentSkip ? null : segmentSkip ?? SegmentSkip, clearEntryScene ? null : entryScene ?? EntryScene,
-            clearRemovedPartyMember ? null : removedPartyMember ?? RemovedPartyMember, clearEnding ? null : ending ?? Ending);
+            clearRemovedPartyMember ? null : removedPartyMember ?? RemovedPartyMember, clearEnding ? null : ending ?? Ending,
+            clearReturnReveal || clearEnteringBattle ? null : returnRevealDepth ?? ReturnRevealDepth);
 }
 
 public sealed record ExplorationEntity(EntityRef Entity, EntityMotionState Motion, bool Visible,
