@@ -1,20 +1,26 @@
 # Core Battle Numbers and Growth Quick Reference
 
-Why did stepping onto plains cut a Huge Rat's hit from 5 to 4 instead of 3? Why did a 15-power
-HEAL 1 restore only 5 HP yet award 10 EXP before randomization? Why can a unit with higher Agility
-still act later in the round, and why does leveling up raise max HP without healing existing wounds?
+In the [tactical example](tactical-battle-loop.md), Jaha starts with 9 HP. **Can he still
+receive HEAL 1 after two hits?** On plains two ordinary hits from the Huge Rat leave him
+at 1 HP. You can calculate that last point exactly. You can also calculate what Sarah can
+restore, but her Agility only tells you when she *might* get the chance.
 
-This guide answers those questions from accepted original-game rules and bounded runtime
-observations. It organizes the numbers by the player decision they govern—stat refresh, physical
-hits, spells and healing, turn order, and EXP/level-up—stating units, conditions, integer
-truncation order, and limits, then linking each row to its exact L3 contract or research owner. It
-does not duplicate full spell/status tables, prescribe balance curves, or treat remake behavior as
-evidence about the original game.
+| What do you need to know? | What you can count on |
+| --- | --- |
+| [Which stats go into the calculation?](#1-base-current-status-and-equipped-stats) | Current ATT and DEF already include equipped gear. Use current HP to judge survival. |
+| [How much can a hit cost?](#2-physical-damage-terrain-land-effect-and-follow-ups) | Once you know the kind of hit, calculate the highest damage before allowing for downward spread. |
+| [Can a spell change that margin?](#3-spell-damage-elemental-resistance-and-healing) | Resistance changes incoming spell damage. Missing HP limits healing. |
+| [Who can move first?](#4-agility-and-turn-order-why-higher-agi-never-guarantees-moving-first) | Compare score ranges. Check ties where they meet. |
+| [Will a level save someone?](#5-action-exp-kill-brackets-thresholds-and-level-up) | An award can raise maximum HP. Current HP stays put. |
+
+In the formulas, `floor` rounds down at **each** indicated step. For positive `n`, `RNG(n)`
+returns an integer from `0` through `n - 1`. Two calls can give different results.
 
 ## 1. Base, current, status, and equipped stats
 
-A combatant's screen values are **derived current stats**, rebuilt from stored base/class values
-whenever `UpdateCombatantStats` runs—never stacked incrementally on top of stale numbers:
+Read Jaha’s current DEF (7) against the Rat’s current ATT (12). If you have these values,
+[go straight to damage](#2-physical-damage-terrain-land-effect-and-follow-ups). If you’re
+changing gear or a status, rebuild the affected values first.
 
 | Stat layer | What it holds | Critical rule to avoid double-counting |
 | --- | --- | --- |
@@ -42,12 +48,18 @@ whenever `UpdateCombatantStats` runs—never stacked incrementally on top of sta
    `MOV = 6`. For allies, worn cursed gear re-applies `CURSE` during refresh; for enemies, item stat
    bonuses still apply while `CURSE` insertion is suppressed ([enemy curse suppression](../../contracts/party/level-up.md#confirmed-enemy-curse-suppression)).
 
-**Confirmed stat clamps** ([clamp boundaries](../../contracts/party/level-up.md#confirmed-stat-clamp-boundaries)): base and current ATT/DEF/MOV increases saturate at **200**; **base AGI** clamps its low 7 bits to **100** (preserving bit 7), whereas **effective/current AGI** increases (e.g., Quick Ring, Quick Chicken) clamp their low 7 bits to **127** while preserving effective bit 7; unsigned current-stat subtractions clamp at **0** without wrapping. Extreme validation-seam edges (such as `IncreaseAndClampWord` wrapping `65535 + 2 → 1`) stay at the evidence boundary in [level-up.md](../../contracts/party/level-up.md#confirmed-stat-clamp-boundaries). **Unknown:** current-ATT decrease underflow and unused clamp helpers remain outside current runtime fixtures.
+**Limits on increases.** Base and current ATT, DEF and MOV cap at 200. AGI preserves
+bit 7 and caps the lower seven bits at 100 for base AGI and 127 for current AGI.
+Observed DEF, MOV and AGI decreases stop at zero. Current ATT underflow and untested
+helpers remain **Unknown**. [Clamp boundaries](../../contracts/party/level-up.md#confirmed-stat-clamp-boundaries)
 
 ## 2. Physical damage, terrain land effect, and follow-ups
 
-Every ordinary physical strike follows one ordered integer pipeline—no floating-point percentages
-appear anywhere in original combat ([combat resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline)):
+**For a fixed kind of hit, budget for zero downward spread.** If the value just before
+spread is `d`, the two spread rolls can subtract at most `2 × floor(d / 8)` in total. At `d = 7`
+you take exactly 7. At `d = 8` the arithmetic allows 6 through 8. A fighter with 8 HP
+can survive some of those hits, but needs **9 HP** to survive all of them.
+[Physical damage](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline)
 
 | Step | Formula / rule (integer truncation toward zero) | Scope and boundary |
 | --- | --- | --- |
@@ -57,47 +69,51 @@ appear anywhere in original combat ([combat resolution](../../contracts/battle/c
 | 4. Anti-air bonus | Flying or hovering target vs. Brass Gunner, Archer, Centaur Archer, or Stealth Archer: `damage += floor(damage / 4)` | Applied **after** land-effect truncation (`79 → floor(79*205/256) = 63 → 63 + floor(63/4) = 78`). |
 | 5. Critical hit | Prowess definition 0 on first attack: `RNG(32) == 0` → `damage += floor(damage / 2)` (`78 → 117`). | Other critical definitions and second/counter critical eligibility remain **Unknown** ([critical step](../../contracts/battle/combat-resolution.md#3-apply-the-confirmed-critical-modifier)). |
 | 6. Counter halving | Counterattack (attack type 2): `damage = floor(damage / 2)` **before** spread (`10 → 5`). | Applies only to counterattacks ([counter halving](../../contracts/battle/combat-resolution.md#4-apply-counter-half-damage-before-spread)). |
-| 7. Downward spread & minimum damage | Ordinary path: `range = floor(damage / 8) + 1`; `damage = max(damage - RNG(range) - RNG(range), 1)` (same `range` for both draws). Burst Rock skips the two spread draws and also restores `0` to `1`. | **Minimum 1 applies after terrain, counter halving, and spread** ([pinned `InflictDamage`](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/inflictdamage.asm) · [shared spread contract](../../contracts/battle/spell-resolution.md#4-reuse-the-common-downward-damage-spread)). **Static check (Inferred):** a gap of `1` on plains (`floor(1 * 230 / 256) = 0`) or counter-halved `1` (`floor(1 / 2) = 0`) enters spread at `0`, draws `RNG(1) = 0` twice, and is restored to **`1` damage** (never `0`). Whenever pre-spread `damage < 8`, `range = 1` gives zero downward variance ([spread step](../../contracts/battle/combat-resolution.md#5-apply-the-two-roll-downward-spread)). |
+| 7. Downward spread | `range = floor(damage / 8) + 1`. Use that range twice in `max(damage - RNG(range) - RNG(range), 1)`. | Burst Rock skips both draws. Minimum 1 still applies. [Spread](../../contracts/battle/combat-resolution.md#5-apply-the-two-roll-downward-spread) · [Shared minimum](../../contracts/battle/spell-resolution.md#4-reuse-the-common-downward-damage-spread) |
+
 | 8. HP clamp | Temporary HP subtracts final damage clamped at `0`; saved HP restores before persistent command replay (not healing). | Additional spread seeds and runtime lower-bound edges across all physical input ranges remain **Unknown**. |
 
-**Single hit vs. double attack vs. counterattack:** a physical action resolves in fixed order
-`first attack → second attack → counterattack` ([follow-up construction](../../contracts/battle/combat-resolution.md#7-construct-follow-up-attacks-in-original-order)).
-Each strike runs its own dodge and damage stages, and the second hit reads the target's already
-reduced temporary HP. A **lethal** first hit cancels both follow-ups; double attacks are also
-blocked by a muddled actor or same-side target; counterattacks are blocked by out-of-range
-distance, `SLEEP`, `STUN`, same-side target, or directional enemy exclusions (Burst Rock, Kraken
-Head, Prism Flower, and Zeon Guard cannot counter; Taros cannot be countered).
+**What if the calculation hits zero?** A gap of 1 on plains gives `floor(230 / 256) = 0`.
+Halving a counter of 1 also gives 0. Both draws at `range = 1` give 0. A landed hit still
+does **1 damage** after the final minimum. A dodge skips the calculation entirely.
+[Original spread and minimum](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/inflictdamage.asm)
+
+**Count strikes separately.** Resolve the first attack, then a possible second strike
+against the remaining HP, then a possible counter. Each checks dodge and damage afresh.
+Killing the target on the first hit rules out both follow-ups. Same-side attacks also
+exclude both. A muddled attacker can’t double. A sleeping, stunned or out-of-range target
+can’t counter. Burst Rock, Kraken Head, Prism Flower and Zeon Guard can’t counter, and
+nobody can counter Taros. [Follow-ups](../../contracts/battle/combat-resolution.md#7-construct-follow-up-attacks-in-original-order)
 
 ### Worked Example 1: Battle02 plains vs. path survival (**Inferred** from confirmed rules)
 
-**Declared setup** (`private-battle02-controlled-party` in
-[`battle01-to-battle02-party.json`](../../../../remake/reference/inputs/battle01-to-battle02-party.json),
-Normal/difficulty 0, fresh entry; stats are **already refreshed with equipped gear**—do not add
-Short Axe ATT again; see [Battle02 first contact](../analyses/battle02-first-contact.md)):
+Use the [Battle02 party](../../../../remake/reference/inputs/battle01-to-battle02-party.json)
+on Normal at first entry, level 1, at full HP and MP with no status effects. Assume
+the Huge Rat in slot 131 at `(10,13)` attacks Jaha twice before any
+healing. Each attack lands once, with no critical, counter, other damage or stat change.
+The gap is `max(12 - 7, 1) = 5`. Both results below are under 8, so neither can roll lower.
 
-- **Jaha**: `9 HP`, `ATT 14`, `DEF 7`, Short Axe (range 1–1), `MOV 5` (REGULAR).
-- **Huge Rat (slot 131)** at `(10,13)` on plains: `10 HP`, `ATT 12`, `DEF 8`, range 1–1.
-- **Sarah** (support): `11 HP`, `10 MP`, `HEAL 1` (`3 MP`, range 0–1, power `15`).
+| Jaha’s tile | Per hit | HP after two hits | Minimum starting HP to survive both |
+| --- | --- | --- | --- |
+| Plains `(11,13)` | `floor(5 × 230 / 256) = 4` | `9 → 5 → 1` | **9** |
+| Path `(10,12)` | `floor(5 × 256 / 256) = 5` | `9 → 4 → 0` | **11** |
 
-Assuming ordinary landed single hits (no dodge, critical, double, counter, or outside damage):
+There is **no room for even 1 extra damage** on plains. The natural party after Battle01,
+the Rat’s route and target, and the actual rolls remain **Unknown**. [First contact](../analyses/battle02-first-contact.md)
 
-| Exchange & defender tile | Integer stages | Per-hit damage & survival result |
-| --- | --- | --- |
-| **Jaha → Rat** on plains (setting 1) | `max(14 - 8, 1) = 6` → `floor(6 * 230 / 256) = 5` → `range = floor(5/8)+1 = 1` → `5 - 0 - 0 = 5` | **5 damage** (Rat `10 → 5 → 0` in 2 hits; identical from either tile) |
-| **Rat → Jaha** on plains `(11,13)` (setting 1, displayed 15%) | `max(12 - 7, 1) = 5` → `floor(5 * 230 / 256) = 4` → `range = 1` → `4 - 0 - 0 = 4` | **4 damage** (2 hits: `9 → 5 → 1 HP`; **survives** for Sarah's 3-MP HEAL 1) |
-| **Rat → Jaha** on path `(10,12)` (setting 0, displayed 0%) | `max(12 - 7, 1) = 5` → `floor(5 * 256 / 256) = 5` → `range = 1` → `5 - 0 - 0 = 5` | **5 damage** (2 hits: `9 → 4 → 0 HP`; **defeated** before late healing) |
-
-*Notice why the factor matters:* treating plains' displayed `15%` as `× 0.85` happens to match at
-gap `5` (`4`), but diverges at gap `25` (`floor(25 * 230 / 256) = 22` versus `floor(25 * 0.85) = 21`),
-and grass (`205/256`, displayed `30%`) at gap `20` gives `16`, not `14` (`× 0.70`).
-**Unknown:** natural post-Battle01 party growth/loadout, actual RNG seeds, and whether Rat 131
-naturally walks to `(10,13)` or attacks Jaha rather than Sarah remain unestablished; this is a
-conditional comparison, not a guaranteed natural script.
+The displayed 15% happens to give the same answer at a gap of 5. Try 25. Plains gives
+`floor(25 × 230 / 256) = 22` before spread, while multiplying by 0.85 gives 21. At a gap
+of 20, grass (30%) gives `floor(20 × 205 / 256) = 16`, while multiplying by 0.70 gives 14.
+Either shortcut can make a lethal hit look survivable.
 
 ## 3. Spell damage, elemental resistance, and healing
 
-Attack spells and healing share the promoted-class `5/4` multiplier, but **resistances and caps
-work very differently from physical combat** ([spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)):
+On plains Jaha needs 8 HP. If Sarah can act within range 0–1, HEAL 1 costs 3 of her
+10 MP, restores `min(15, 9 - 1) = 8 HP` and leaves 7 MP. On the path he is already
+down. Even HEAL 4 can’t revive him.
+
+For incoming attack spells, start with power and the target’s resistance. The physical
+ATT gap and land effect drop out of the calculation. [Spell damage](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
 
 | Stage | Attack-spell integer rule | Key caution & owner |
 | --- | --- | --- |
@@ -127,10 +143,10 @@ power `10`, `6 MP`, four `100 HP` targets, controlled variance rolls `[0, 0]`):
 | `2` (major res.) | Unpromoted (`0`) | `10` → `2` | `floor(10/2) = 5` | roll `29` (no) | `1` (`0, 0`) | **5** |
 | `3` (weakness) | Promoted (`12`) | `floor(10*5/4) = 12` → `3` | `12 + 3 = 15` | roll `0` (`+3`) | `3` (`0, 0`) | **18** |
 
-*Notice the integer truncation:* unpromoted minor resistance (`10 - floor(10/4)`) gives **8**, not
-`7.5`. **Scope / Unknown:** this controlled fixture supplies the four-target list and switches
-class 12 at the calculation seam; natural full promoted BLAZE and natural map-generated target
-ordering for multi-target attack spells remain **Unknown**.
+The fourth result combines **promotion, weakness and a critical**. Weakness alone would
+take unpromoted power 10 to `10 + floor(10 / 4) = 12` before spread. The controlled case
+supplies four targets and changes class for the fourth calculation. A full natural promoted
+BLAZE cast and natural multi-target ordering remain **Unknown**.
 
 **2B. HEAL 1 missing-HP cap and healer minimum EXP** (`sf2-heal1-self-recovery-v1`, controlled
 Battle 01 self-cast by unpromoted `PRST`, `HEAL 1` power `15`, `3 MP`, target `95 / 100 HP`):
@@ -143,8 +159,9 @@ Battle 01 self-cast by unpromoted `PRST`, `HEAL 1` power `15`, `3 MP`, target `9
 
 ## 4. Agility and turn order: why higher AGI never guarantees moving first
 
-At the start of every round, only placed, living combatants enter the turn queue
-([turn-order contract](../../contracts/battle/battle-control-lifecycle.md#turn-order-construction)):
+Knowing Sarah can restore 8 HP still leaves one question. Will she act before the next
+hit? Rebuild the order every round for living units placed on the field.
+[Turn order](../../contracts/battle/battle-control-lifecycle.md#turn-order-construction)
 
 1. Mask current agility to its low 7 bits: `base = currentAGI & 0x7F`, and compute `spread = base >> 3` (`floor(base / 8)`).
 2. Compute the altered score: `score = (base + RNG(spread) - RNG(spread) + RNG(3) - 1)` wrapped to
@@ -160,17 +177,17 @@ non-wrapping combatant's score spans `[base - spread, base + spread]` when `base
 
 ### Worked Example 3: AGI overlap, tie-breaks, and signed-byte wrap
 
-1. **Low-AGI overlap & tie-break** (Battle02 values — **Confirmed** rules, **Inferred** score
-   bands; [Battle02 windows](../analyses/battle02-first-contact.md#when-does-sarah-actually-get-a-window)):
-   Huge Rat (`AGI 7`), Sarah (`AGI 5`), and Jaha (`AGI 4`) all have `base >> 3 == 0`, so their
-   scores are simply `AGI + RNG(3) - 1`: Rat `6..8`, Sarah `4..6`, Jaha `3..5`. Rat always beats
-   Jaha, **yet** Sarah (`6`) beats Rat (`6`) on the tie because allies insert before enemies, and
-   Jaha (`5`) can act before Sarah (`4`) despite lower AGI.
-2. **Mid-AGI spread reversal** (**Inferred** from confirmed formula): once `AGI >= 8`, `spread = floor(AGI / 8)` widens the band. An `AGI 16` unit (`spread = 2`, each draw in `{0, 1}`) rolls in **`14..18`**, while an `AGI 14` unit (`spread = 1`, draws in `{0}`) rolls in **`13..15`**—so `AGI 14` rolling `15` acts before `AGI 16` rolling `14`.
+1. **Battle02.** All three `spread` values are zero. The [score ranges](../analyses/battle02-first-contact.md#when-does-sarah-actually-get-a-window)
+   are **Inferred** from `AGI + RNG(3) - 1`. The Rat (7) gets 6–8, Sarah (5) gets 4–6
+   and Jaha (4) gets 3–5. The Rat always beats Jaha. **Sarah beats the Rat only on
+   a 6–6 tie** because allies enter first. Jaha can also beat Sarah 5 to 4. A tie in
+   one round gives her no priority in the next.
+
+2. **Mid-AGI spread reversal** (**Inferred** from confirmed formula): the band widens at `AGI 16`. An `AGI 16` unit (`spread = 2`, each draw in `{0, 1}`) rolls in **`14..18`**, while an `AGI 14` unit (`spread = 1`, draws in `{0}`) rolls in **`13..15`**—so `AGI 14` rolling `15` acts before `AGI 16` rolling `14`.
 3. **Signed-byte wrap & bit-7 double turn** (`sf2-turn-order-boundaries-v1`, **Confirmed** controlled
    Battle 01 runtime at seed `0x0000`):
    - Ally 1 set to `AGI 127` rolls raw byte **`135`**, which wraps to signed **`-121`** and sorts
-     *last*, behind low-AGI enemies scoring `6, 5, 4`!
+     *last*, behind low-AGI enemies scoring `6, 5, 4`.
    - Ally 0 set to `AGI 128` (`bit 7` set, `low = 0`) receives **two turns** scored `0` and `255`
      (signed `-1`), while dead ally 2 and unplaced enemy 128 are omitted.
 
@@ -179,17 +196,17 @@ and turn-order overflow outside these controlled Battle 01 seams remain unverifi
 
 ## 5. Action EXP, kill brackets, thresholds, and level-up
 
-Combat rewards flow through **separate tracks**—never merge damage/kill EXP, healing EXP, status
-EXP, and gold into one formula ([combat EXP](../../contracts/battle/combat-resolution.md#9-award-confirmed-battle-01-exp),
-[spell EXP](../../contracts/battle/spell-resolution.md#5-accumulate-and-award-attack-spell-exp),
-[level-up](../../contracts/party/level-up.md#confirmed-battle-award-entry)):
+If Sarah reaches Jaha in time, how much EXP does that 8 HP earn? For a PRST healing
+an ally with 9 maximum HP, `floor(25 × 8 / 9) = 22` before award rolls. **Inferred** for this example.
+If that’s enough to level her up, she still has only 7 MP after the cast.
+[Combat EXP](../../contracts/battle/combat-resolution.md#9-award-confirmed-battle-01-exp) · [Spell EXP](../../contracts/battle/spell-resolution.md#5-accumulate-and-award-attack-spell-exp) · [Level-up](../../contracts/party/level-up.md#confirmed-battle-award-entry)
 
 | Reward track | Accumulation formula (integer floor) | Per-action cap & modifiers |
 | --- | --- | --- |
 | **Damage & Kill EXP** | Effective level difference `diff = actorLevel + (promoted ? 20 : 0) - targetLevel` (`promoted`: class ID `>= 12`).<br>Kill bracket: `diff < 3 → 50`, `3 → 40`, `4 → 30`, `5 → 20`, `6 → 10`, `>= 7 → 0`.<br>Damage EXP: `floor(killBracket * finalDamage / targetMaxHp)`. A lethal hit adds damage EXP first, then full `killBracket`. | Each addition clamps the action accumulator at **`49`**. |
 | **Healing EXP** | Allied `PRST`, `VICR`, or `MMNK` only (and `targetMaxHp > 0`): `max(floor(25 * recoveredHp / targetMaxHp), 10)` per target. | Shared cumulative cap **`25`** per action (e.g., `AURA 2` across 3 wounded allies accumulates `0 → 10 → 20 → 25`). |
 | **Confirmed status / SPOIT EXP** | Observed for `ATTACK 1`, `BOOST 1`, `SLOW 1`, `SLEEP 1`, `MUDDLE 1/2`, `DISPEL 1`, effective `DETOX`, and `SPOIT` (including `SPOIT` on a `0 MP` target): `+5` per effective target (`0` on failure). **Exception:** `DESOUL` uses `STATUS` resistance, but successful kills grant **kill EXP (capped at `49`) + enemy gold**, not flat `+5` ([DESOUL rewards](../../contracts/battle/spell-resolution.md#confirmed-desoul-1-resistance-and-multi-target-rewards)). | Enters the action accumulator; other status spells remain **Unknown** until separately observed. |
-| **Final EXP command** | Enemy-target actions in Battle 01 halve `floor(acc / 2)` (same-side actions skip halving). Then two ordered `RNG(16)` rolls: first `== 0` adds `+1`, second `== 0` subtracts `-1` (two zeroes cancel). | Final command has a **minimum of `1` EXP** even when `acc == 0` (e.g., promoted DAO vs. level-1 enemies). |
+| **Final EXP command** | Enemy-target actions in Battle 01 halve `floor(acc / 2)` (same-side actions skip halving). Then two ordered `RNG(16)` rolls: first `== 0` adds `+1`, second `== 0` subtracts `1` (two zeroes cancel). | When an EXP command is issued it awards **at least 1 EXP**, even when `acc == 0` (e.g., promoted DAO vs. level-1 enemies). A [silenced BLAZE](../../contracts/battle/spell-resolution.md#confirmed-silence-cast-gate-and-cost-order) earns nothing. |
 | **Gold** | Indexed from the 103-entry enemy gold table on kill; party balance saturates at **`9,999,999`**. | **Never** halved by Battle 01 and **never** randomized ([gold boundaries](../../../research/battle/runtime-rng-and-battle-math.md#confirmed-gold-addition-and-cap-boundaries)). |
 
 **Stored EXP & single-threshold level-up:** when an EXP command replays, stored EXP saturates at
@@ -197,7 +214,7 @@ EXP, and gold into one formula ([combat EXP](../../contracts/battle/combat-resol
 command. Base classes (ID `< 12`) cap at **level 40**; promoted classes (ID `>= 12`) cap at
 **level 99**. At the level cap, reaching `100 EXP` still subtracts `100` and invokes `LevelUp`,
 which returns the no-level result (`255`) leaving level unchanged. Each non-capped active stat curve
-consumes two `RNG(128)` draws plus an expected-minimum `+1` pity check (at level `>= 30`, a fixed
+consumes two `RNG(128)` draws and adds 1 only if the result falls below the expected minimum (at starting level `>= 30`, a fixed
 `1.5`-point base `384/256` replaces the 29-level projection table; [level-up sequence](../../contracts/party/level-up.md#confirmed-original-sequence)).
 **Current HP and MP are never healed by leveling up.**
 
@@ -224,26 +241,15 @@ table-miss seam remain unverified in natural play.
 
 ## 6. Original facts vs. accepted remake boundaries
 
-- **Original facts stay separate from remake choices:** the formulas and quirks above describe the
-  pinned USA Mega Drive/Genesis original (`SF2DISASM` `c834c652b6862bc5679fd7f69a38a7093206efc6` +
-  pinned USA ROM). Original quirks such as TORT (class 11) spell-learning classification and failed
-  `ATTACK`/`BOOST`/`SLOW` recast counter-vs-stat mismatches are **fidelity facts**, not automatic
-  product defaults—any deliberate modernization requires its own decision and expected-deviation
-  record. Extreme validation-seam overflow edges (such as `IncreaseAndClampWord` `65535 + 2 → 1`)
-  remain bounded at [level-up.md](../../contracts/party/level-up.md#confirmed-stat-clamp-boundaries).
-- **Accepted remake choices & deviations affecting observable runs:**
-  - **Ninja Katana prowess (`0x94 → 0x24`):** preserving the original `INCREASE_DOUBLE` behavior
-    (including clearing NINJ's counter field) is **already accepted and implemented** in the remake
-    under `#2271` ([equipment prowess and Gisarme](../../../../remake/docs/domain/equipment-use-repair-design.md#equipment-prowess-and-gisarme-2271)).
-  - **Finite music clock** ([music-wait policy](../../contracts/interface/music-wait-service.md#accepted-modern-finite-music-policy)):
-    replaces original hardware wait-loop timing and can diverge whole-run RNG sequences without
-    altering the individual combat/growth formulas above.
-  - **Retained recast state across Continue:** the remake preserves unrefreshed `BOOST`/`SLOW`
-    recast state across battle Continue until the next stat refresh ([design map](../../design-map.md#status-spells)).
-- **Current playable support & publication boundary:** actual running engine coverage is owned by
-  [capability status](../../../../remake/docs/capability-status.md#campaign-feature-trace). The
-  canonical source of this reference lives in the main repository; Wiki copies are synchronized
-  through the reviewed publication workflow.
+The formulas describe the USA original. In the remake the [music clock](../../contracts/interface/music-wait-service.md#accepted-modern-finite-music-policy)
+can change later rolls even when the formulas match. Two details matter when reading current stats.
+
+- The Ninja Katana changes NINJ prowess from `0x94` to `0x24`, clearing the counter
+  field as it raises the double-attack chance from 1/16 to 1/8. The counter chance falls from 1/8 to 1/32. [Equipment effects](../../../../remake/docs/domain/equipment-use-repair-design.md#equipment-prowess-and-gisarme-2271)
+- Failed ATTACK, BOOST or SLOW recasts can leave counters and current stats out of step.
+  Battle Continue in the remake preserves that difference for BOOST and SLOW until the
+  next refresh. Use the effective stats for the next calculation.
+  [Status spells](../../design-map.md#status-spells) · [Playable coverage](../../../../remake/docs/capability-status.md#campaign-feature-trace)
 
 ## Basis and evidence map
 

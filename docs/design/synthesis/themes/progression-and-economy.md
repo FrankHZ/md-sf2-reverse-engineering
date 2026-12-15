@@ -1,219 +1,179 @@
 # Progression and Economy
 
-Between battles, Shining Force II asks how to turn limited roster slots, four-item packs, gold,
-and town services into stronger choices on the next battlefield. Recruitment adds options to the
-force, combat converts actions into EXP, gold, and drops, and shops, churches, the Caravan, and
-the smith turn those resources into gear, recovery, and class upgrades.
+Slade is close to a level, down to 7 HP and carrying four items. A teammate could finish
+the enemy instead. **Who should take the last swing if you want Slade stronger for the next
+battle?** He can earn his own EXP, but another fighter can bring home the gold to equip him.
+If the enemy can drop an item, even one empty slot can change the answer.
 
-## Party development
-
-### Joining, fighting, following, and being alive
-
-A character's relationship to the party is tracked across four separate states—never assume one
-implies another:
-
-| Player question | What decides it | Practical consequence |
-| --- | --- | --- |
-| Is this character in my Force? | **Joined** membership | Available to the force even when in reserve or at 0 HP. |
-| Will they deploy in battle? | **Active** party flag (ordinary cap: 12) | Ordinary recruitment activates the recruit only when fewer than 12 members are active; otherwise they join into **reserve**. |
-| Are they walking behind Bowie right now? | Temporary **follower** state | Following on a town/field map does not join, deploy, or heal a character. |
-| Can they take a turn in battle? | Placement, positive HP, status, and control | Being joined and active still does not guarantee manual control or a living actor. |
-
-Two campaign cases illustrate why these states stay distinct:
-
-- **Creed recruitment with a full active roster** (**Confirmed** static): accepting one of Creed's
-  offers while 12 other members are active still joins the recruit and lets them follow, but skips
-  activating them and evicts nobody (0 HP also neither blocks joining nor gets healed by it).
-- **Jaro in Battle32** (**Confirmed** static exception): mid-battle region conversion explicitly
-  activates Jaro on top of a 12-member party (making 13 active flags) under AI control using his
-  own ally HP and stats. First victory later clears AI control and moves him to reserve as a
-  permanent joined member—showing that 12 is the ordinary auto-activation cap, not a universal
-  hard invariant.
-
-### Definitions, current class, and promotion
-
-Each ally starts with a base class, stored level, and initial items; class drives growth blocks,
-spell lists, movement type, and equipment eligibility. **Stored level** stays on the character,
-while **effective level** is computed separately by specific consumers (reward comparisons add 20
-for promoted units; spell learning and level caps use their own class rules).
-
-**Church promotion rules:**
-
-- Requires a joined member (including reserves or fallen allies) whose current class is promotable
-  and whose stored level is **at least 20**.
-- **Regular promotion** is free.
-- **Special promotion** searches all joined members' inventories (not just the candidate) for the
-  matching promotion item. Declining the special choice falls back to regular promotion; SORC adds
-  a spellbook-overwrite confirmation whose refusal preserves both item and book. Only final
-  acceptance removes the item from its holder.
-- On success, the member takes the new class at **level 1, EXP 0**, keeping earned stats and
-  current HP/MP while refreshing base/class stats and worn gear. SORC replaces its book with
-  DAO 1; MMNK and NINJ unequip their weapon without losing it from inventory.
-- Original complete `Promote` stat mutations and SRAM round-trip persistence remain **Unknown**;
-  the remake preserves promoted classes across field, battle, return, and saves (see
-  [church promotion design](../../../../remake/docs/application/church-promotion-design.md)).
-
-### Carried gear becomes an equipped contribution
-
-Possessing a weapon or ring fills one of a member's four inventory slots; only **equipping** it
-(subject to class mask and equipment type) applies its stat/range/effect contribution during
-derived-stat refresh. A member may wear one weapon and one ring independently.
-
-- **Broken vs. cursed:** broken gear is damaged by battle Use and can be repaired at a shop;
-  equipped cursed gear blocks unequipping, replacement, Give, Drop, and exchange until cured at
-  Church (and can re-apply CURSE on refresh).
-- **Equipping vs. merely carrying:** in Battle18, Bowie carrying the Achilles Sword without
-  equipping it fails the Taros attack gate—see
-  [Taros equipment gate](tactical-battle-loop.md#equipment-can-gate-an-effect-taros).
-
-### Learning spells adds or upgrades an option
-
-Each ally has four ordered spell slots storing base spell identity and learned rank:
-
-- Learning a **higher rank** of an already-known spell upgrades that slot in place—even if all four
-  slots are full.
-- Learning the same or lower rank is rejected even if another slot is empty.
-- Learning a **new spell** requires an empty slot; a full book refuses it rather than asking to
-  forget a spell.
-
-Ordinary `LevelUp` checks exact matching thresholds for the ally/class growth block (with `$FE`
-inheriting the ally's first block, as observed in Kazin/WIZ upgrading BLAZE). The original
-learning check also contains a documented fidelity quirk that treats TORT (class 11) as promoted
-for learning thresholds even though base-class caps split at class 12. Knowing a spell still
-requires enough current MP and valid targets to cast it.
+Give Slade the chance if he can survive a counter or a miss and still has a level to gain. If you
+want the drop more, choose a fighter who has room for it.
 
 ## Battle-driven growth and a concrete level-up example
 
-Combat turns into lasting strength through four ordered steps:
-
-1. **Action EXP accumulator:** damage/kill actions accumulate up to 49 EXP; eligible healing
-   actions accumulate up to 25 EXP based on recovered HP relative to target max HP.
-2. **Final EXP command:** battle-table adjustments (e.g., Battle01's halving) and ordered random
-   checks produce the awarded command amount.
-3. **Stored EXP & single threshold:** stored EXP increases (clamped at 200), then subtracts **at
-   most one** 100-point threshold and triggers `LevelUp` at most once per command (`75 + 24 → 99`
-   no level-up; `76 + 24 → 100 → 0` one level-up; `199 + 24 → 200 → 100` still only one level-up).
-4. **Level-up & stat refresh:** raises max HP, max MP, and base ATT/DEF/AGI, increments stored
-   level, checks spell learning, and rebuilds derived stats with status and worn gear. **Current HP
-   and MP do not heal when their maxima increase.**
+A hit can earn its attacker EXP. A kill adds a bonus based on the level difference, so
+a lower-level fighter may earn more from the same enemy. Both contributions share a
+49-point limit for the action. A healer has a separate way to grow by restoring HP, up to
+25 points per action. Battle modifiers and random rolls still affect the final award.
+You can share the proceeds of a kill back in town. You can’t give the attacker’s EXP to
+someone in reserve. [EXP brackets and thresholds](battle-numbers.md#5-action-exp-kill-brackets-thresholds-and-level-up)
 
 ### Worked example: level-up raises maxima without healing (**Confirmed** controlled observations)
 
-Two controlled original runtime cases show how growth, equipment, and caps interact:
+Suppose the final award is 24 EXP. In separate Battle01 cases, starting at 75 leaves
+the fighter at 99, while 76 buys a level and leaves 0. Bowie starts at 99, reaches level 2
+with 23 left over and gains two points of maximum HP. He still has 12 HP and 8 MP.
 
-- **Bowie's Battle01 level-up (`sf2-battle-exp-level-up-v1`):** starting level 1 with 99 EXP,
-  receiving a 24-point EXP command brings Bowie through 123 to **23 residual EXP at level 2**.
-  Maximum HP rises to 14, while current HP/MP stay **12/8** and action-only buffs are replaced by
-  refreshed stats.
-- **Slade's equipped refresh and cap (`sf2-level-up-refresh-v1` / `sf2-level-up-boundaries-v1`):**
-  at THIF level 39 → 40, base ATT rises from 45 to 47 and the worn Short Knife (+5) refreshes total
-  ATT to **52**. Maximum HP grows from 42 to 44, but current HP remains **7**—Slade is still
-  wounded and needs healing or a service. Once at the base-class cap of **40** (classes below ID 12
-  cap at 40; classes from ID 12 onward cap at 99), hitting 100 EXP still spends one 100-point
-  threshold without granting another level.
+In a separate case Slade goes from level 39 to 40 as a thief (THIF). His base ATT rises
+from 45 to 47. His equipped Short Knife adds 5 for **52 ATT**. His maximum HP rises from
+42 to 44. **He still has 7 HP.** If he has to survive another hit, count those seven.
+If he can make it to a fresh battle alive, he’ll start with the full 44. That recovery
+also reaches Peter and Lemon even if fallen, and skips other fallen allies.
+[Stat refresh](../../contracts/party/level-up.md#confirmed-current-and-derived-stat-refresh) · [New battle](../../contracts/battle/battle-control-lifecycle.md#new-battle)
 
-These are separate controlled original cases, not one continuous natural playthrough and not a
-recommendation on when to promote. For the complete integer EXP brackets, stat-refresh order, and
-worked hand calculations, see
-[Battle Numbers & Growth](battle-numbers.md#5-action-exp-kill-brackets-thresholds-and-level-up).
+At 40, Slade has reached his class cap. Crossing 100 EXP still spends the points and
+gives him no level. If another fighter can still grow, let them take the opportunity.
+To put Slade’s next level within reach, visit the priest.
+
+## Party development
+
+### Definitions, current class, and promotion
+
+Slade could have promoted as early as level 20. Waiting let him keep growing as a thief.
+Promoting opens the ninja’s growth table, equipment choices and level cap of 99. He starts
+at level 1 with 0 EXP, keeps his earned stats and current HP and MP, and takes his new class’s
+movement, resistance and special attack chances. For combat EXP he already counts as
+level 21. Against much weaker enemies he may get little out of the next finishing blow.
+
+Any joined member with a valid class change and a stored level of at least 20 can promote, even
+in reserve or fallen. Regular promotion is free. A special promotion can use an item carried
+by **any joined member**, including a reserve. Fetch it first if it’s in the Depot. Declining
+the special offer leaves the regular choice open. Only final acceptance spends the item.
+The complete original transaction and reload after power loss remain **Unknown**.
+[Class and inventory changes](../../../../remake/docs/application/church-promotion-design.md#original-rules-that-the-implementation-must-preserve)
+
+### Carried gear becomes an equipped contribution
+
+**Check Slade’s weapon before sending him back.** Promotion to NINJ or MMNK unequips the
+weapon and leaves it in the pack. The knife still costs a slot, and the old 52 ATT included
+a bonus he’s just lost. Choose a weapon the new class can equip. A ring can be worn alongside
+it. In Battle18, even a pack with the right sword won’t do. Bowie must equip the Achilles
+Sword himself to hurt Taros with an ordinary physical attack.
+[Taros](tactical-battle-loop.md#equipment-can-gate-an-effect-taros)
+
+### Learning spells adds or upgrades an option
+
+For a caster, check the spellbook before agreeing. A Sorcerer (SORC) trades the whole book
+for DAO 1. Refuse that extra confirmation to keep both the book and the promotion item.
+Other promotions retain the book.
+
+A level-up checks the exact learning threshold for the ally and class. The usual promoted
+bonus is 20 levels. TORT (class 11) gets it here even though the higher level cap starts
+at class 12. A higher rank replaces the old one even in a full four-slot book. An equal
+or lower rank changes nothing. A new spell needs an empty slot. To cast it you still need
+MP and a target in range. [Spellbook](../../contracts/party/spellbook-state.md)
+
+### Joining, fighting, following, and being alive
+
+Training a new recruit costs somebody a place once the usual 12 are active. At Creed’s,
+a recruit can join and follow a full party yet remain in reserve. Joining leaves their HP
+untouched. Use Caravan Join or Purge to change the lineup. You keep the members and their
+items, can’t remove the leader and won’t revive anyone by swapping.
+
+Battle32 makes an exception. Jaro can switch sides mid-battle as a thirteenth active member
+with his own ally stats and HP, under AI control. First victory releases that control and
+puts him in reserve. To direct him in a later battle you still need to field him alive
+and able to act.
 
 ## Gold, item capacity, and services
 
 ### Custody, storage, and active membership
 
-Three separate capacity limits shape inventory planning:
-
-| Limit | What it bounds | What it does not do |
-| --- | --- | --- |
-| **4 slots per member** | Held items (including equipped weapon and ring) | Does not auto-equip or merge across the party. |
-| **12 active battle members** | Ordinary battle deployment and Caravan Join relief | Reserves stay in the force and can still hold or receive items in several routes. |
-| **64 Caravan Depot items** | Shared Caravan storage (separate from 4-bit Deals counts capped at 15) | Does not expand a member's 4 battle-usable slots. |
+If you want Slade to land the finishing blow, **make room in his pack before the fight**.
+Each member has four slots including worn gear. Give a spare item to a reserve or deposit
+it in the Caravan’s 64-slot Depot. A full recipient can exchange items during Give or
+withdrawal. An equipped cursed item blocks transfer, replacement, removal, dropping and
+deposit. An empty space in storage won’t help catch a drop.
 
 ### Sources, receipts, and the capacity decision
 
-Each enemy's gold reward comes from the 103-entry enemy gold table, while adding rewards into the
-party's cumulative balance (`CURRENT_GOLD`) saturates at **`FORCE_MAX_GOLD = 9,999,999`** (see
-[gold addition and cap boundaries](../../../research/battle/runtime-rng-and-battle-math.md#confirmed-gold-addition-and-cap-boundaries)).
-Enemy item drops use 30 keyed records (only three boss weapons require `RNG(32) == 0`). When every
-eligible pack is full, **different item sources follow deliberately different fallback policies**:
+| What you’re collecting | Whose pack matters? | What if there’s no room? |
+| --- | --- | --- |
+| Enemy drop | The acting fighter must be alive and have room. | Once the drop succeeds, the game marks it taken and removes it from the enemy before delivery. The rare Taros Sword goes to Deals. An ordinary Short Rod is lost. Neither can be retried. |
+| Ordinary field Search | The leader first, then other joined members. | The chest closes or the pickup stays available. Come back later. |
+| Sky Orb or Force Sword | All joined packs. | You must discard a suitable item. Cancel, unsellable items and equipped cursed gear won’t work. A discarded rare item goes to Deals and you’re asked again until you discard a non-rare item. |
+| [Arm of Golem](../../../research/chapters/moun-nazca-grans/moun-town-painter-and-golem-arm.md#arm-of-golem-appearance-and-search-admission) | You can decline. If you accept, the game checks joined members. | It remains available. You can leave without discarding anything. |
 
-- **Battle enemy drop:** sets the one-time flag and removes the enemy's item before routing. On a
-  full pack, a **rare** item enters shop Deals, while a **non-rare** item is **discarded** (no
-  retry).
-- **Ordinary field Search:** tries the leader's four slots, then other joined members; if all are
-  full, the chest closes or the pickup stays available so the player can make room and return.
-- **Mandatory story rewards (Sky Orb, Force Sword):** if all joined packs are full, enters a
-  forced-discard loop (rejecting cancel, unsellable items, and equipped cursed gear; discarding a
-  rare item sends it to Deals and keeps asking until a non-rare replacement succeeds).
-- **Optional custom pickup (Arm of Golem):** can be declined, and a full party leaves it claimable
-  without forcing a discard.
+Of the 30 enemy drop records, only the Taros Sword, Iron Ball and Counter Sword also
+require a zero roll out of 32. A failed roll leaves the item and the one-time chance
+intact. A successful drop to a dead fighter follows the same route as a full pack.
+[Drop and delivery rules](../../../research/party/enemy-promotions.md#confirmed-enemy-item-drop-table-and-consumer-policy)
 
 ### Shops, Church, and Caravan services
 
-- **Shop (Buy, Deals, Sell, Repair):**
-  - **Buy** checks gold ≥ price and a recipient with fewer than 4 slots; optional equipping happens
-    *after* payment and item addition—declining to equip or being blocked by a cursed weapon does
-    not refund the purchase.
-  - **Deals** lists rare items with nonzero stored counts that are **absent from that shop's normal
-    catalog** (so a rare item is not automatically listed in every shop).
-  - **Sell** pays `(price * 3) >> 2` (refusing unsellable or equipped cursed items) and adds sold
-    rare items to Deals.
-  - **Repair** fixes broken gear for `price >> 2` (separate from curing curses or reviving allies).
-  - Original shop UI completion and interrupted-transaction atomicity remain **Unknown**.
-- **Caravan (Join/Purge, Depot, Item):**
-  - **Join/Purge** adjusts the 12-member active roster without deleting membership or items, cannot
-    Purge or swap out the leader, and never revives a 0-HP member.
-  - **Depot** supports Look, Deposit (up to 64), Withdraw ("Derive", offering an exchange if the
-    recipient is full), and Drop (rare drops enter Deals). Equipped cursed items block deposit and
-    exchange.
-  - **Item** offers Use, Give (including exchange when the recipient is full), Equip, and Drop.
+Gold goes to the party whichever fighter made the kill, up to a balance of 9,999,999.
+[Gold limit](../../../research/battle/runtime-rng-and-battle-math.md#confirmed-gold-addition-and-cap-boundaries)
+If your new level 1 ninja fell and you’ve saved exactly 5,000 G for a Mithril weapon,
+which will help him fight next time?
 
 #### Church: recovery, promotion, and saving
 
-- **Raise** (**Confirmed** bounded observation): revives fallen members in order for
-  `stored_level × 10` (+200 if promoted), restoring current HP to `min(maxHP, 200)` without
-  restoring MP.
-- **Cure** (**Confirmed** bounded observation): processes **poison (10 G) → stun (20 G) → curse
-  (`item_price >> 2`, e.g., 4,250 G for Dark Sword)** in order, each with separate confirmation and
-  payment (an observed three-affliction case spends `4,280 → 4,270 → 4,250 → 0`).
-- **Promote:** free base promotion and item-consuming special promotion as above.
-- **Save** (**Confirmed** bounded observation): updates the Egress return map, sets flag 399, and
-  calls `SaveGame` with no gold charge and no HP/MP heal.
+**Raise Slade first if you want him to fight.** Raise costs ten times the stored level
+plus 200 G for a promoted member. That’s 210 G here, leaving **4,790 G**, short of the
+smith’s fee. The priest offers fallen members in order and restores up to 200 HP, capped
+at maximum HP. MP stays as it was. Promotion alone leaves a fallen member down.
+
+Cure handles poison (10 G), stun (20 G), then curse (a quarter of the item price rounded
+down), each confirmed and paid separately. A Dark Sword curse alone costs 4,250 G. If you
+can cast [DETOX 3 or 4](../../contracts/battle/spell-resolution.md#confirmed-detox-status-clearing-subset),
+clearing the curse also unequips cursed gear. Saving is free, records the Egress return
+point and restores neither HP nor MP.
+
+#### Source-static service exchanges
+
+To cover a shortfall, sell spare gear for `floor(price × 3 / 4)`. Unsellable items and
+equipped cursed gear are refused. Sold rare gear enters Deals, capped at 15 of each item.
+Look in a shop that has stock in Deals and doesn’t normally sell that item. Repairing
+broken gear costs `floor(price / 4)` and leaves any curse to be treated separately.
+
+Buy only after checking the intended wearer. The shop needs enough gold and a free slot.
+You pay and get the item before the equip prompt. Decline or find a cursed weapon blocking
+the switch and the purchase still stands. The original’s complete shop interaction and
+behavior if interrupted remain **Unknown**.
 
 ### Mithril orders: placement, readiness, and collection
 
-At Dwarven Village, the material owner, promoted customer class, and eventual recipient are
-independent:
+Once you have **1 Mithril and 5,000 G** to spare, the Dwarven Village smith lets one person
+supply the metal, another specify the weapon by their eligible promoted class and a third
+collect it. Up to four orders can normally be outstanding.
 
-- **Placement:** costs **1 Mithril + 5,000 G** (ordinarily up to 4 pending orders). The customer
-  must be an eligible promoted class; the resulting weapon is rolled via sequential RNG **at
-  placement**, not collection, and placement clears readiness flag F80.
-- **Readiness:** only an explicit fresh exploration entry sets F80—waiting, walking, or internal
-  stairs do not finish orders. Placing a new order while leaving ready orders uncollected clears
-  F80 and puts the remaining orders back to pending.
-- **Collection & cursed-weapon example** (**Inferred** across **Confirmed** seams): ready orders
-  are offered in slot order. If the chosen recipient is full or canceled, the order stays ready.
-  Once accepted with room, the item is added and the order clears *before* optional equipping. If
-  the recipient is wearing a cursed Dark Sword, equipping is refused: the forged weapon stays
-  carried in inventory while the order is gone (no refund or Mithril return), until a separate
-  Church Cure clears the curse. Natural end-to-end revisit, presentation, and save durability for
-  smithing remain **Unknown**.
+1. **Order for the intended wearer.** The smith rolls the weapon for that class when you
+   pay. Choosing another recipient later won’t reroll it.
+2. **Leave and come back.** A fresh exploration entry makes orders ready. Waiting, walking
+   around or taking stairs on the same map won’t. Collect ready weapons before placing
+   another order or the ones left behind will have to wait again.
+3. **Check the recipient.** Orders come up in slot order. Cancel or choose a full pack
+   and the weapon waits. Accept it with room and the order clears before you decide
+   whether to equip it.
 
-## Persistence, fidelity, and modernization boundaries
+**Inferred** from those rules, a compatible recipient still wearing a cursed Dark Sword
+can take delivery but can’t switch weapons. The new weapon is in the pack and the payment
+is final. The complete original return trip and persistence after power loss remain
+**Unknown**. [Smithing rules](../../../research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md)
 
-- **Returning does not save:** leaving a shop, Church, smith, or battle changes live state in RAM,
-  not durable storage. Although `SaveGame`'s 4,016-byte domain includes allies, items, gold, flags
-  (including F80), and Mithril order words, cross-process original SRAM durability for every
-  service mutation remains **Unknown**. Remake settled-field and battle Save/Continue follow
-  [opening-session-lifecycle.md](../../../../remake/docs/application/opening-session-lifecycle.md)
-  and [battle-save-and-continue.md](../../../../remake/docs/application/battle-save-and-continue.md).
-- **No balance or tier prescriptions:** this guide explains rules and tradeoffs without claiming
-  intended difficulty curves, scarcity targets, optimal promotion levels, or best party builds.
-- **Modernization:** intentional changes (clearer displays, atomic service transactions, durable
-  modern saves, or bug fixes to original quirks like TORT learning or `INCREASE_DOUBLE` prowess)
-  require explicit remake decisions rather than silently rewriting original facts.
+<a id="persistence-fidelity-and-modernization-boundaries"></a>
 
-## Basis, evidence map, and compatibility links
+## Before you leave town
+
+On the way out of town, check Slade’s place in the lineup, his HP, his equipped weapon
+and the space in his pack. A teammate can earn the money for him. He needs his own
+chance to act to earn the next level. Returning from battle or closing a service menu
+doesn’t save these changes. The original save includes allies, items, gold, flags and
+orders. Full recovery after a restart remains **Unknown**.
+[Remake field saves](../../../../remake/docs/application/opening-session-lifecycle.md) · [Battle saves](../../../../remake/docs/application/battle-save-and-continue.md)
+
+<a id="basis-evidence-map-and-compatibility-links"></a>
+
+## Rules and evidence
 
 | Topic | Canonical contract & original evidence owners |
 | --- | --- |
@@ -223,8 +183,3 @@ independent:
 | Gold, drops & field/story capacity | [Enemy rewards](../../../research/party/enemy-promotions.md), [field Search](../../../research/world/field-search-control.md), [Sky Orb](../../../research/chapters/moun-nazca-grans/battle34-outcomes-and-sky-orb-handoff.md#sky-orb-mandatory-inventory-award), [Force Sword](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map42-attraction-extraction-and-mandatory-inventory) |
 | Shop, Church, Caravan, Deals & Mithril smith | [Services](../../contracts/party/service-interactions.md), [Caravan & Deals](../../contracts/party/caravan-and-deals-state.md), [common menus](../../../research/presentation/common-menus.md), [Mithril smithing](../../../research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md) |
 | Save domain & remake support | [Save contract](../../contracts/system/save-system.md), [capability status](../../../../remake/docs/capability-status.md#campaign-feature-trace) |
-
-### Source-static service exchanges
-
-Compatibility anchor—see [Shops, Church, and Caravan services](#shops-church-and-caravan-services)
-and [Church: recovery, promotion, and saving](#church-recovery-promotion-and-saving) above.
