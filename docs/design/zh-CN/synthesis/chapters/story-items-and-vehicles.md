@@ -16,8 +16,8 @@
 
 | 手头有什么 | 还差哪一步 |
 | --- | --- |
-| [停在 Hassan 附近的木筏](southern-travel-creed/chapter-overview.md#从-hassan-绕回-ribble带一把剑去谈条件) | 乘筏东渡，穿过沙漠。在 East Shrine 和老者说两次话，带他乘筏北上开门。打赢 Battle15，**搜索 Ancient Hall 北侧的宝箱**，拿到木板（Wooden Panel）。 |
-| 木板 | 乘筏回 [Ribble](southern-travel-creed/chapter-overview.md#从-hassan-绕回-ribble带一把剑去谈条件)，站在 (15,19) 或 (16,19) 面朝上，对着树使用木板。打开树洞消耗一块，站错或朝向不对都不扣。进去另搜宝箱，拿到尚未装备的**阿喀琉斯之剑（Achilles Sword）**。两个宝箱遇到全员满包，都能腾出空位再搜。 |
+| [停在 Hassan 附近的木筏](southern-travel-creed/chapter-overview.md#从-hassan-绕回-ribble带一把剑去谈条件) | 乘筏东渡，穿过沙漠。在 East Shrine 和老者说两次话，带他乘筏北上开门。打赢 Battle15，**搜索 Ancient Hall 北侧的宝箱**，拿到木质面板（Wooden Panel）。 |
+| 木质面板 | 乘筏回 [Ribble](southern-travel-creed/chapter-overview.md#从-hassan-绕回-ribble带一把剑去谈条件)，站在 (15,19) 或 (16,19) 面朝上，对着树使用面板。打开树洞消耗一块，站错或朝向不对都不扣。进去另搜宝箱，拿到尚未装备的**阿喀琉斯之剑（Achilles Sword）**。两个宝箱遇到全员满包，都能腾出空位再搜。 |
 | 有人带着剑 | 回 [Hassan](southern-travel-creed/chapter-overview.md#带着剑能请到罗德谁能用它打败塔罗斯) 找罗德（Rohde）说话，也可以在他面前使用这把剑。拒绝后能再谈，下次不用再给他看剑。**答应**，他才会往西带路，让你有机会迎战塔罗斯。剑还在。 |
 | 罗德带路 | 把剑交给**鲍伊亲自装备**。想靠普通物理攻击伤到塔罗斯，只有他拿这把剑出手才行。首胜后剑留下，罗德结束带路。车队归你了，出神殿仍得步行。 |
 | [车队（Caravan）](southern-travel-creed/chapter-overview.md#带着剑能请到罗德谁能用它打败塔罗斯) | 走进干河床，等登车动作结束再开往 Elven Village。驶上能通行的河岸就下车。车队在陆地上跟着走，再进干河床就能再乘。木筏还停在原处。 |
@@ -26,7 +26,7 @@
 
 | 地点 | 过这一关看什么 |
 | --- | --- |
-| [桌面王国](southern-travel-creed/chapter-overview.md#从桌面逃到地板才见到-creed) | 赢了棋局，(25,10) 才露出宝箱。搜索拿到**棉气球（Cotton Balloon）**，背包装不下可以腾空再来。守卫认得你领过奖，可要下桌还得带着气球。**站在 (35,24) 上**，朝任意方向使用，先扣一个，再降到地板世界。宝箱不会补发。 |
+| [桌面王国](southern-travel-creed/chapter-overview.md#从桌面逃到地板才见到-creed) | 赢了棋局，(25,10) 才露出宝箱。搜索拿到**棉花气球（Cotton Balloon）**，背包装不下可以腾空再来。守卫认得你领过奖，可要下桌还得带着气球。**站在 (35,24) 上**，朝任意方向使用，先扣一个，再降到地板世界。宝箱不会补发。 |
 | [Creed 宅邸与矮人矿洞](southern-travel-creed/chapter-overview.md#谁一起回去谁留下) | 打败 Willard，向恶灵打听到 Elis 的消息，两颗宝石都还在。回大厅找妖精，带她从南门出发，到矿洞治好矮人。即使**鲍伊自己背满了**，妖精也会离开。趁还在屋里，给他的四格背包腾一格，再找矮人说话领**大炮（Cannon）**。另搜 (8,10) 可拿 Dry Stone，留给后面的支线。 |
 | [新格兰希尔](northern-travel-mitula/chapter-overview.md#先回城报信再为北行做准备) | 从 Creed 那里带回消息，没领大炮也能见国王。**觐见后**，让任一队员带着大炮去找发明家说话。大炮留下，**炸药（Dynamite）**交给第一位有空位的队员。全员满包可以腾空再问，领过就不再发。 |
 | [北崖（North Cliff）](northern-travel-mitula/chapter-overview.md#再到北崖缺的究竟是哪一件) | 觐见后沿 Battle24 那条路往北走。**两样都要带着**，可以分给不同队员。走到第 37 行、横坐标 25–30 之间就会触发，先扣一门大炮，再扣一份炸药。炸开去北洞的路，[罗德也正式入队](recruitment-and-following.md#从-hassan-到-creed-宅邸先带谁走)。 |
