@@ -132,8 +132,7 @@ internal static class ProgramRunner
                         var activeMembers = lists.Active.Select(member => members.TryGetValue(member, out var actor) ? actor :
                             throw new BattleRuleException("party-member-definition", "party.active", true));
                         current = new(current.SessionId, current.Revision, current.ObservationSequence,
-                            new ActiveExploration(returned.WithParty(new(party.Encounter, party.Actors, party.MainSeed,
-                                party.ThinkingSeed, party.Gold, party.NewBattle, activeMembers, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit, party.RetainedEnemy143))),
+                            new ActiveExploration(returned.WithParty(party.WithActiveAllies(activeMembers))),
                             // Gameplay consumes current flags; the source counted lists change
                             // only at their actual UpdateForce consumers (join, LEADER, entry).
                             current.Story.Copy(null), current.StopReason);
@@ -706,11 +705,10 @@ internal static class ProgramRunner
                             ?? throw new BattleRuleException("party-member-definition", "program.member", true);
                         if (!party.Actors.Any(row => row.Actor == member.Actor))
                             throw new BattleRuleException("missing-party-member", "program.member", true);
-                        active = new ActiveExploration(current.Exploration.WithParty(new(party.Encounter,
-                            party.Actors.Select(row => row.Actor != member.Actor ? row : restoreResource.Hp
-                                ? row with { Hp = row.Progress?.MaxHp ?? member.Definition.MaxHp }
-                                : row with { Mp = row.Progress?.MaxMp ?? member.Definition.MaxMp }),
-                            party.MainSeed, party.ThinkingSeed, party.Gold, party.NewBattle, party.ActiveAllies, party.ItemCustody, party.StoryFlags, party.Visuals, party.RetainedSourceSlots, party.DeathCredit, party.RetainedEnemy143)));
+                        var restored = party.Actors.Select(row => row.Actor != member.Actor ? row : restoreResource.Hp
+                            ? row with { Hp = row.Progress?.MaxHp ?? member.Definition.MaxHp }
+                            : row with { Mp = row.Progress?.MaxMp ?? member.Definition.MaxMp });
+                        active = new ActiveExploration(current.Exploration.WithParty(party.WithResources(restored, party.Gold)));
                         break;
                     case MoveEntityNextToPlayer beside:
                         var playerMotion = current.Exploration!.PlayerEntity.Motion;
