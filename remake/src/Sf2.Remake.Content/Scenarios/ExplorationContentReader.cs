@@ -147,7 +147,7 @@ internal static class ExplorationContentReader
                 }) : null, palette, geometry.Views, setups, routes, row.TryGetProperty("caravan", out var caravan)
                     ? CaravanContentReader.Read(caravan, entities, new(Id(start, "player")), battle) : null,
                 search: row.TryGetProperty("search", out var search) ? FieldSearchReader.Read(search, texts) : null) { ChurchSavepoint = savepoint };
-            maps.Add(encounter?.ResetAfterBonus is null ? map : ExplorationPopulationReader.BindBonusField(map));
+            maps.Add(encounter?.ResetAfterBonus is null ? map : ExplorationPopulationReader.BindBonusField(map, programs));
         }
         Require(paletteBindings.Keys.All(mapIds.Contains), "unknown-map-palette", "start.mapPalettes");
         Require(maps.Count > 0, "empty-world", "world.maps");
