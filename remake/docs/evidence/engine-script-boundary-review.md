@@ -290,6 +290,18 @@ Keep conservative conditional arms after mutations. Compare split and packed var
 through F602 and walking input. An actual jump to the bad flash must still reject before
 movement. Preserve the separate dynamic failure case with its consumed prefix and cursor.
 
+**Disposition.** [#2880](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2880)
+**Confirmed** with the [ordinary East cases](../../tests/Sf2.Remake.Engine.Tests/ExplorationSessionTests.WarpPreflight.cs).
+On product `f35cbf41dd39b4c7c89f5c13f2df07496fc37af8`, the split script allowed walking.
+The packed End, callee Return and skipped jump fallthrough each rejected the first East
+with `flash-pulse-binding`. After the repair all four set F602 at (9,9) on the destination
+and accept East to (10,9). Pure entry dispatch still uses the admitted flags. After a write,
+preflight follows both conditional arms, including a jump back to the entry. A bad flash
+at a jump target, in a callee or after a call still rejects before movement with no
+observations. `DynamicOnLoadFailureKeepsMapConsumedWorkAndCursor` still stops on the
+destination at `arrive[1]` with F603 set and 27 ticks consumed. **Unknown** whether
+natural campaign play encounters this layout.
+
 ### Where authority held under variation
 
 **Confirmed** here means the named code and assertions distinguish these alternatives.

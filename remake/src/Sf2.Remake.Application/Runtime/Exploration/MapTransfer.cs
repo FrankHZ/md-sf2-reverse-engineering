@@ -47,12 +47,17 @@ internal static class MapTransfer
                         if (!definition.Exploration.Maps.TryGetValue(scene.Map, out var sceneMap) || sceneMap.BasePalette is not { Valid: true })
                             throw new BattleRuleException("scene-load-palette-binding", "map.basePalette", true);
                         break;
+                    case EndProgram or ReturnProgram: return;
+                    case JumpProgram jump: Check(jump.Target); return;
+                    // Calls can return here. Conditional instructions can also fall through.
                     case CallProgram call: Check(call.Target); break;
-                    case JumpProgram jump: Check(jump.Target); break;
                     case BranchAlive branch: Check(branch.Target); break;
                     case BranchHasItem branch: Check(branch.Target); break;
                     case BranchPackSpace branch: Check(branch.Target); break;
                     case TryAddPartyItem add: Check(add.FullTarget); break;
+                    case BranchRemovedPartyMember branch: Check(branch.Target); break;
+                    case ChooseYesNo choice: Check(choice.NoTarget); break;
+                    case SourceRandomBattle random: Check(random.OnRequest); break;
                     case BranchFlag branch: Check(branch.Target); break;
                     case BranchInteractionFacing branch: Check(branch.Target); break;
                     case BranchPhysicalFacing branch: Check(branch.Target); break;
