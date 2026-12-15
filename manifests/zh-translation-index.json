@@ -213,40 +213,40 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/chapter-overview.md",
-      "sourceSha256": "77a87b1321ae980afe4fe267e56aa2b0a51ed1de8b3eb84365404d7626efd223",
-      "mirrorSha256": "637e94a0e0d6b743219fb04b37bace960845b0238dfe2f13c3307dfdd56337f9",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "sourceSha256": "43b3134d1f14efd6e5dd76410fa6f207d0c832d0893b9d28bb75718b96eaf71b",
+      "mirrorSha256": "018d630fd5cea6e071de50e7cf8632f015d00c5ecc299c0ffdd8dd3c3391b222",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/chapters/grans-opening/chapter-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/grans-opening/chapter-overview.md",
-      "sourceSha256": "a7f9e46438095bc82a40bf2ad84ff5857e41a6450e169ee39697a2cd3a8c62ad",
-      "mirrorSha256": "9d221ef313ec2044dd4b79c2fa95454a0b385a072d6dee506c76f6b759ca701f",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "sourceSha256": "e3e47544001c104cc1156b8aefd3b4a89cdde7aea40053914b1b11f8dcfdf7b7",
+      "mirrorSha256": "4d0c4d335076bfa813c7670911a16af6c99a545b0e7e3fce144edb1d49f647f1",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
-      "sourceSha256": "731e702d4d51802823caeaaa3489e241186a798dd53ad4eaccd74ee8ddaef63a",
-      "mirrorSha256": "e5b8f734a0d5e19dba7fcd9dc6c761e11b6737dc327bafa1ca170d1be819ce98",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "sourceSha256": "5deec52bedcf87b3bb31cfc79150a9355621d9efd06c8eceff84b28f943adf97",
+      "mirrorSha256": "635f0d6c35e57ccb07081881ec7103537d6e625560125befd815a7b90ffe3d1d",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/chapters/southern-travel-creed/chapter-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/southern-travel-creed/chapter-overview.md",
-      "sourceSha256": "f87e97b6ed9d4a21914b907ae2b7e18f91f44d5031ef8b461795ef3b62a798fd",
-      "mirrorSha256": "309622df1b750785137590db664f278b8886e28cfd07bdc32acf8d6f4a93d795",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "sourceSha256": "45a37928403161eb5e4fca69074fa3aa924f802da4858a3e4e278a56103512e8",
+      "mirrorSha256": "b1574798a3bac6099efb676857900e2669e37ce2757e25901eaed890c8e5bae9",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/gameplay-overview.md",
