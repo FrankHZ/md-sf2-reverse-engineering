@@ -76,10 +76,12 @@ value use battle recipe3, preserve unrelated validation, and do not use repeat-e
 metadata for this purpose. Older readers reject the unfamiliar field/recipe instead of silently
 discarding it. Claimed cleared states with live HP, position or activation are rejected.
 
-The ordinary party capacity remains12. A saved active13 is admitted only for the actual converted
-Battle32 JAR state with joined23, shared conversion flag386 and active55. The next ordinary battle
-entry applies the existing formation trim. Existing resource and caravan operations preserve the
-same carry. Small authored behavior tests exercise paid retreat, field codec/cold read, resource
+The ordinary party capacity remains 12. Saving 13 active members requires the converted
+Battle32 JAR slot 143, F23, F386 and F55, with member 23 in any retained active list.
+[Caravan Relief](caravan-services-design.md#join-and-purge) checks the proposed formation
+before committing it. A swap at 13 must keep 23 active. Purge can reduce the party to 12
+without clearing F23 or losing slot 143. The next ordinary battle entry still trims excess
+members in formation order. Small authored behavior tests exercise paid retreat, field codec/cold read, resource
 change, formation, retained retry, battle codec/cold next action, overwrite/absent clear and malformed
 sources. They establish engine behavior, not original runtime observations or complete content admission.
 

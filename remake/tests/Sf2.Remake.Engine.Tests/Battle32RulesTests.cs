@@ -41,16 +41,27 @@ public sealed class Battle32RulesTests
             new(target.Encounter, inputs, 0, 0, 0, context.Battle.StartPolicy))).Code);
     }
 
-    [Fact]
-    public void ActualConversionCanRetreatAndColdSaveThirteenBeforeRetryTrimsTheFormation()
+    private static readonly EntityRef Keeper = new("entity-128");
+
+    private static GameSession RetreatWithThirteen()
     {
         var (basis, context, _, target, _) = CarryContext(full: true);
         target = target.WithOutcome(target.Outcome!, retreatItems: [new(115, "Authored escape item")]);
         var defaults = target.Deployments.Select(d => new BattleActorStartInput(d.Actor, d.Definition.MaxHp, d.Definition.MaxMp,
             null, null, null, 0, null)).ToArray();
+        // Give the authored retreat map a Caravan caller directly in front of the player.
+        var world = basis.Exploration!;
+        var maps = world.Maps.Values.Select(m => m.Map.Value != "map-3" ? m :
+            new ExplorationMapDefinition(m.Map, m.Layout, m.Traversal,
+                [new(Keeper, new(32, 12), 3, 32, Sprite: 135)],
+                [new(ExplorationEventKind.Interact, null, null, Keeper, new("caravan", 0))],
+                population: m.Population, basePalette: m.BasePalette, viewAreas: m.ViewAreas));
+        var exploration = new ExplorationDefinition(maps, [.. world.Programs.Values,
+            new("caravan", [new OpenCaravan(), new EndProgram()])],
+            provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals);
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == target.Encounter ? target : e),
-            exploration: basis.Exploration, encounterStarts: [new(target.Encounter, defaults, 0, 0, 0)]) { SaveRecipeRevision = 1 };
-        var flags = Enumerable.Range(0, 12).Concat(Enumerable.Range(32, 12)).Concat(context.Story.Flags.Where(f => f >= 64)).Append(386).ToArray();
+            exploration: exploration, encounterStarts: [new(target.Encounter, defaults, 0, 0, 0)]) { SaveRecipeRevision = 1 };
+        var flags = Enumerable.Range(0, 12).Append(13).Concat(Enumerable.Range(32, 12)).Concat(context.Story.Flags.Where(f => f >= 64)).Append(386).ToArray();
         var inputs = context.Battle.Actors.Select(a => a.ProcessingOrder == 143 ? defaults.Single(d => d.Actor == a.Actor) :
             new BattleActorStartInput(a.Actor, a.Hp, a.Mp, a.Exp, a.Kills, a.Defeats, a.Status, null, a.Progress,
                 a.Actor.Value == "ally-0" ? new([115, 127, 127, 127], [63, 63, 63, 63]) : a.SourceLoadout, a.ActivationWord, a.Initialized)).ToArray();
@@ -70,11 +81,122 @@ public sealed class Battle32RulesTests
         var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session;
         Assert.Equal(13, cold.Current.Exploration!.Party.ActiveAllies!.Count);
         Assert.Equal(12, definition.Exploration.PartyFlags!.Capacity);
-        var route = definition.Exploration.Maps.Values.SelectMany(m => m.Battles).Single();
+        Assert.Contains(23, cold.Current.Story.Flags);
+        Assert.Contains(55, cold.Current.Story.Flags);
+        Assert.DoesNotContain(45, cold.Current.Story.Flags);
+        Assert.Contains(13, cold.Current.Story.PartyLists!.Reserve);
+        Assert.True(RetainedEnemySlot.Converted(cold.Current.Exploration.Party.RetainedEnemy143, cold.Current.Story.Flags));
+        Assert.Contains(cold.Current.Exploration.Party.Actors, a => a.Actor.Value == "ally-13" && a.Initialized == true && a.Hp > 0);
+        return cold;
+    }
+
+    private static CaravanWait Wait(GameSession session) => Assert.IsType<CaravanWait>(session.Current.Story.Wait);
+    private static void Select(GameSession session, int member) =>
+        Accept(session, new SelectCaravanMember(Wait(session).Token, member));
+    private static void Back(GameSession session) => Accept(session, new BackCaravan(Wait(session).Token));
+
+    [Fact]
+    public void CaravanCannotReplaceConvertedMemberAtThirteenAndReliefStillCancels()
+    {
+        var session = RetreatWithThirteen();
+        var original = session.Current.Exploration!.Party;
+        Accept(session, new Interact(Keeper));
+        Accept(session, new ChooseCaravan(Wait(session).Token, CaravanAction.Join));
+        Select(session, 13);
+        Assert.Equal(CaravanPhase.Relief, Wait(session).Phase);
+        var before = session.Current;
+        var rejected = Send(session, new SelectCaravanMember(Wait(session).Token, 23));
+        Assert.Equal(SessionStopReason.Rejected, rejected.StopReason);
+        Assert.Equal("caravan-member-selection", rejected.Failure!.Code);
+        Assert.Empty(rejected.Observations);
+        Assert.Same(before, session.Current);
+        Assert.Same(before, rejected.Snapshot);
+        Back(session);
+        Assert.Equal(CaravanPhase.Member, Wait(session).Phase);
+        Assert.Null(Wait(session).Member);
+        Select(session, 13);
+        Select(session, 0);
+        Assert.Equal(CaravanResult.LeaderRequired, Wait(session).Result);
+        Assert.Same(original, session.Current.Exploration!.Party);
+        var cold = CloseAndRecord(session, original, original.ActiveAllies!);
+        Assert.Contains(55, cold.Current.Story.Flags);
+        Assert.DoesNotContain(45, cold.Current.Story.Flags);
+        AssertRetry(cold);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CaravanCanExchangeAnotherMemberAtThirteenOrRelieveJaroAfterPurge(bool purgeFirst)
+    {
+        var session = RetreatWithThirteen();
+        var original = session.Current.Exploration!.Party;
+        Accept(session, new Interact(Keeper));
+        if (purgeFirst)
+        {
+            Accept(session, new ChooseCaravan(Wait(session).Token, CaravanAction.Purge));
+            Select(session, 7);
+            Accept(session, new ContinueCaravan(Wait(session).Token));
+            Back(session);
+        }
+        Accept(session, new ChooseCaravan(Wait(session).Token, CaravanAction.Join));
+        Select(session, 13);
+        Select(session, purgeFirst ? 23 : 7);
+        Assert.Equal(CaravanResult.Joined, Wait(session).Result);
+        var active = Enumerable.Range(0, 12).Except([7]).Append(13);
+        if (!purgeFirst) active = active.Append(23);
+        var cold = CloseAndRecord(session, original, active.Select(i => new ActorRef("ally-" + i)));
+        Assert.Contains(7, cold.Current.Story.PartyLists!.Reserve);
+        Assert.Equal(!purgeFirst, cold.Current.Story.Flags.Contains(55));
+        Assert.Contains(45, cold.Current.Story.Flags);
+        AssertRetry(cold);
+    }
+
+    [Fact]
+    public void CaravanCanPurgeConvertedMemberDirectlyToTwelve()
+    {
+        var session = RetreatWithThirteen();
+        var original = session.Current.Exploration!.Party;
+        Accept(session, new Interact(Keeper));
+        Accept(session, new ChooseCaravan(Wait(session).Token, CaravanAction.Purge));
+        Select(session, 23);
+        Assert.Equal(CaravanResult.Purged, Wait(session).Result);
+        var cold = CloseAndRecord(session, original, original.ActiveAllies!.Take(12));
+        Assert.Contains(23, cold.Current.Story.PartyLists!.Reserve);
+        Assert.DoesNotContain(55, cold.Current.Story.Flags);
+        AssertRetry(cold);
+    }
+
+    private static GameSession CloseAndRecord(GameSession session, BattleStartInput original, IEnumerable<ActorRef> expected)
+    {
+        Accept(session, new ContinueCaravan(Wait(session).Token));
+        Back(session);
+        Back(session);
+        Assert.True(session.Current.CanWaitAtInput);
+        var cold = SettledFieldSnapshotTests.RecordAndContinue(session);
+        Assert.Contains(23, cold.Current.Story.Flags);
+        Assert.Equal(session.Current.Story.Flags, cold.Current.Story.Flags);
+        var party = cold.Current.Exploration!.Party;
+        Assert.Equal(expected, party.ActiveAllies);
+        var before = FieldPartySnapshot.Capture(session.Definition, original);
+        var after = FieldPartySnapshot.Capture(session.Definition, party);
+        Assert.True((before with { ActiveAllies = after.ActiveAllies }).SameValues(after));
+        return cold;
+    }
+
+    [Fact]
+    public void ActualConversionCanRetreatAndColdSaveThirteenBeforeRetryTrimsTheFormation() =>
+        AssertRetry(RetreatWithThirteen());
+
+    private static void AssertRetry(GameSession cold)
+    {
+        var definition = cold.Definition;
+        var route = definition.Exploration!.Maps.Values.SelectMany(m => m.Battles).Single();
         var entering = cold.Current.WithStory(cold.Current.Story.Copy(null, enteringBattle: route, continuation: ProgramContinuation.BattleStartFinished));
         var retry = BattleEntry.Continue(definition, entering, [], RuleCompositions.Sf2());
+        Assert.Contains(23, retry.Story.Flags);
         Assert.DoesNotContain(55, retry.Story.Flags);
-        Assert.Equal(12, retry.Story.PartyLists!.Active.Count);
+        Assert.Equal(cold.Current.Story.PartyLists!.Active.Take(12), retry.Story.PartyLists!.Active);
         Assert.Equal(0, retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Hp);
         Assert.Null(retry.Battle.Actors.Single(a => a.ProcessingOrder == 143).Position);
     }
@@ -230,7 +352,7 @@ public sealed class Battle32RulesTests
             d.Attack, d.Defense, d.Agility, d.ExtraRoundAction, d.Move, d.Spells, d.Physical, d.Mover, d.SourceLoadout, d.Growth, d.Equipment),
             ProcessingOrder = 23, Initialization = allyBase.Initialization! with { AllyPartyMember = 23, PrimaryOrder = 255, SecondaryOrder = 255 },
             SourceAllyControl = true, AiStrategy = new("source-ally-physical") };
-        var additions = full ? Enumerable.Range(1, 11).Select(i => allyBase with {
+        var additions = full ? Enumerable.Range(1, 11).Append(13).Select(i => allyBase with {
             Definition = new(new("ally-" + i), d.ClassRule, d.Level, d.MaxHp, d.MaxMp, d.Attack, d.Defense,
                 d.Agility, d.ExtraRoundAction, d.Move, d.Spells, d.Physical, d.Mover, d.SourceLoadout, d.Growth, d.Equipment),
             ProcessingOrder = i, Initialization = allyBase.Initialization! with { AllyPartyMember = i } }).Append(jaro).ToArray() : [jaro];

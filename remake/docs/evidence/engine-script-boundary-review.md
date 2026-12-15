@@ -96,6 +96,16 @@ two incorrect expectations against the named evidence.
 
 ### P1 · A legal Caravan exchange can leave the party unable to save
 
+**Current status · [#2875](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2875).**
+**Confirmed** in an authored session on `4f7f45fb`. After conversion and retreat, exchanging
+reserve 13 for active 23 kept F23, cleared F55 and set F45. Back at walking input with 13
+active, `QueryFieldSnapshot` returned `save-shape`. [Caravan Relief](../application/caravan-services-design.md#join-and-purge)
+now checks the proposed active list before commit. T `Battle32RulesTests` covers unchanged
+state on refusal, cancel, leader protection, legal exchanges at 13 and 12, direct Purge,
+Record and cold Continue with inactive resources and slot 143, and retry trimming.
+The test places a Caravan caller on the return map. Natural access and retail behavior
+remain **Unknown**. The original finding below refers to the review object.
+
 **Confirmed.** [Battle32](../application/battle32-jaro-moun-approach.md) permits temporary
 overflow through conversion. T `Battle32RulesTests:45–79` starts with active members 0–11,
 converts 143 to 23, runs JoinAI, retreats, cold-restores 13 and goes straight to a new
