@@ -4,7 +4,7 @@
 and GameSession play the complete scene in source order. Bowie carries Elis out of
 the tower. After the two-year narration the party returns to ordinary Granseal at
 (56,3) Down and accepts a south step to (56,4).
-[Session cases](../../tests/Sf2.Remake.Engine.Tests/EndingReturnTests.cs) ·
+[Session cases](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingReturnTests.cs) ·
 [Zeon victory and the F543 admission](battle43-zeon.md#zeons-aftermath-and-ending-admission)
 
 From separate ordinary town starts, Bowie can talk to residents, meet the west guard
@@ -190,7 +190,7 @@ through the zone, play the silent music command 32/C8 and restart Town 8/CB.
 Bowie can step south and cross the marker again. Both branches preserve F89,
 F983/F984 and the carried party. The authored cases exercise a held F89 with
 both hints clear. The relocated private package resolves 4014 in Chinese.
-[Managed cases](../../tests/Sf2.Remake.Engine.Tests/EndingKissTests.cs)
+[Managed cases](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingKissTests.cs)
 
 Yes releases the camera, plays finite Ending 41/C6 and runs the approach.
 The facing refresh and animation-stop writes read Bowie's live HP. With HP

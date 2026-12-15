@@ -217,7 +217,7 @@ The authored reader/session cases cover staff finishing first and portraits fini
 reuse, the seventeenth record clears the first line's paired rows. A fallen reserve uses his
 carried promoted class. The ordinary main-seed draws are adjacent on each portrait load.
 Malformed bindings fail admission and an empty group fails before the first draw.
-[Behavior cases](../../tests/Sf2.Remake.Engine.Tests/EndingCreditsTests.cs)
+[Behavior cases](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingCreditsTests.cs)
 
 **Confirmed:** One silent, background native visit started on Map20 at (19,53), stepped
 north and confirmed the default Yes. With zh-CN selected, the native dialogue projection

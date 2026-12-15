@@ -612,13 +612,19 @@ the independently tracked bonus music failure [#2863](https://github.com/FrankHZ
 
 ### When to group tests by capability
 
-**Confirmed.** All 321 C# files under `Sf2.Remake.Engine.Tests` sit in the project root.
-The separately linked shared attribute is outside this count. `BonusBattleOutcomeTests`
-is a helper used by the journey coverage. Its filename alone cannot establish a discovered
-test. **Unknown.** Whether relocating tests improves navigation enough to justify path
-churn. P3 [#2869](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2869) limits the decision to ending and bonus coverage when next touched.
-Check references, fixture resolution, discovered behavior names and results before and
-after. Stop if the benefit depends on repository-wide moves.
+**Confirmed.** At the audit baseline, all 321 C# files in `Sf2.Remake.Engine.Tests` sat in
+the project root, excluding the linked shared attribute. Browsing `Ending*` missed the
+party setup and outcome helper. Browsing `BonusBattle*` missed the `witchend` start.
+
+**Decision.** Keep these eight files together in [Ending](../../tests/Sf2.Remake.Engine.Tests/Ending)
+for [#2869](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2869).
+Follow `EndingGuidanceTests.WitchEndAndTheConnectedBonusTerminalNeverOfferAFieldTask`
+from the Map20 start through the black draw to Battle00. For party setup, follow
+`BonusBattleJourneyTests.CastleMusicRetiresWhenTheFarewellHandsControlToTheBoard`
+into `ExerciseDirectFarewell`. It calls `BonusBattleOutcomeTests.Exercise`, a helper
+with no discoverable cases. Both tests still load the selected world through
+[MitulaReturnTests.ReadSelected](../../tests/Sf2.Remake.Engine.Tests/MitulaReturnTests.cs).
+The SDK and verification selector already cover subdirectories.
 
 ### Reproducing the maintenance sample
 

@@ -269,7 +269,7 @@ set, the fifth placement skips position and facing. The entrance action still
 installs on slot 1 and services the move from the parking point. The visits retain
 party records, flags and accounting.
 [Candidate recipe](../application/ending-castle-finale.md#peter-staging-candidate) ·
-[Engine cases](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs)
+[Engine cases](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingFinaleTests.cs)
 
 The first two runs of the healthy nodes failed with `ending-awaiting-delivery`.
 `StagedPeterPausesTheLiveFollowerUntilTheFifthEntrance` and

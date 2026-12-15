@@ -204,7 +204,7 @@ Extending the credits body therefore also requires binding its caller's tail.
 The [Application service](../../src/Sf2.Remake.Application/Runtime/Exploration/EndingKissRunner.cs)
 owns the clock and palette targets. The [field window](../../game/src/Exploration/EndingKissView.cs)
 submits the image and acknowledges its mounting and removal. The
-[engine cases](../../tests/Sf2.Remake.Engine.Tests/EndingKissTests.cs) exercise
+[engine cases](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingKissTests.cs) exercise
 the authored and private readers through ordinary input.
 
 ## Minimum acceptance and cost

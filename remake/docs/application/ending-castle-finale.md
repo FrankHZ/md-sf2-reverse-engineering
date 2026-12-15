@@ -6,7 +6,7 @@ to the zone. Bowie and Elis greet the court, their companions enter, and two rou
 farewell jumps lead into the final black fade. The map script and its wrapper both return.
 The zone tail-jumps to `witchend:0`, where the session reports the named unsupported
 `WitchEnd` operation with an empty caller stack and walking unavailable.
-[Reader and session cases](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs)
+[Reader and session cases](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingFinaleTests.cs)
 
 ## Selected native boundary
 

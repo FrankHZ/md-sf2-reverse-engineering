@@ -293,7 +293,7 @@ sequence.
    party/custody and flags apart from declared effects, with F500 held in a small authored alternative to
    exercise the F400 branch. A small failure case holds white on corrupt/unavailable publication and accepts
    only confirmed readback. Keep disk access in the host acceptance below.
-   [Connected predecessor case](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs)
+   [Connected predecessor case](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingFinaleTests.cs)
 4. **One short native observation.** Use the owned debug instance and a controlled black Map20 start at
    `witchend:0` on the candidate, with matched world/catalog and a disposable profile. This observes projection
    independently of the managed caller proof. Identify the loaded module, submitted old face with 238, an eye or
@@ -358,7 +358,7 @@ The passing connected managed run peaked at 1,608,638,464 Job bytes.
 **Unknown:** Natural campaign completion, native castle playback, the long jewel hold and final removal in
 Godot, original hardware persistence, Battle 00 execution and reset. The predecessor’s managed castle and
 inference about its final credits binary retain their stated scope. Formal selection remains Battle31.
-[Connected and branch cases](../../tests/Sf2.Remake.Engine.Tests/EndingWitchTests.cs) · [Store](../../game/src/Persistence/EndingCompletionStore.cs)
+[Connected and branch cases](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingWitchTests.cs) · [Store](../../game/src/Persistence/EndingCompletionStore.cs)
 
 ### Reproduce the private visit
 
