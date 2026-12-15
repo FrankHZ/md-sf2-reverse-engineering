@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "8dc34915dc534a4d27b353b55cda35355d35b3054896d1846a91add3123598f9",
-      "mirrorSha256": "bb534eabebcf7f983f3824d42d393cd9313bc144bf2cf7ca1e621281799d5f5b",
+      "sourceSha256": "a3ed5a9fb2cf57e4f2e929e32fbb0d16eb9f936e0c5702af41659ff8ab2a5892",
+      "mirrorSha256": "1d1aaaa8eff2bdc0c859be5dbb705471b37a3f643bfd46b32513394eb885302c",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -229,6 +229,16 @@
       "translatedDate": "2026-12-15"
     },
     {
+      "source": "docs/design/synthesis/chapters/moun-nazca-grans/chapter-overview.md",
+      "status": "translated",
+      "scope": "design-excerpt",
+      "mirror": "docs/design/zh-CN/synthesis/chapters/moun-nazca-grans/chapter-overview.md",
+      "sourceSha256": "173d87b37eb8c47d0800572c8ce34f9b78b1ac97b8405c5f6153c6b42669ece9",
+      "mirrorSha256": "36613bde0c9195d9a6bb01be12f864210c74eef40fc148b277f5f705b83f5607",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
+    },
+    {
       "source": "docs/design/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
@@ -243,8 +253,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md",
-      "sourceSha256": "864d1f2d9b64539ba9c1270db6cab30faeafef2c97848b34ecfa51a04077f5b2",
-      "mirrorSha256": "7fb2c054dd0b64024a26982c70fb1d21aa321b916970c3f741f2203b606902fc",
+      "sourceSha256": "06c54be467818e63c4a6e63790a939bdb50743e756a7e6c8e2077f57d69aedb7",
+      "mirrorSha256": "c1345e1af3d702b3b86b2c3986e707f3c9f6e60565dd86d98ef2537fac13cb0a",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -322,8 +332,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
-      "sourceSha256": "cc02d582dc2029a508f105ea4d12b8aa332e6111ef475ab4c2fde3a86edaaf39",
-      "mirrorSha256": "c3744d6240ce16194619a56ed758478d3653a962b7d1dda1eb854a3442635851",
+      "sourceSha256": "8ee606f5afcf9ec455398019d1301614ec8f05b7a552b9fc0f2e9a0e9242be42",
+      "mirrorSha256": "88d486a9b50191ff8ae8e7ee33cc97e05b94abd3c0362dd43cf6def6799b1c2a",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },

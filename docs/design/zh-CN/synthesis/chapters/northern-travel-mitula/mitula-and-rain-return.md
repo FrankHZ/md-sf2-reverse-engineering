@@ -80,7 +80,7 @@ Mitula 要到地面去救人。她叮嘱众人，回 Grans 寻找圣剑前，先
 | 神殿外 | Shining Ball 宝箱确实存在。从已检查的落点出发，步行到不了宝箱四周的相邻格。能否靠普通步行取得仍为**未知**。 |
 | 神殿内 | 可以找 Critical Sword、秘银、Power Water 和 Healing Seed。秘银宝箱与隐藏敌人的掉落各自独立。打倒 Zalbard 拿不到这份掉落，正常游玩能否获得仍为**未知**。 |
 
-战术见[北路、桥战与神殿外](../../analyses/battle27-29-interest.md)和[迎战 Zalbard 与雨后伏击](../../analyses/battle30-32-interest.md)。接着读[Moun 与 Nazca](../../themes/story-progression.md#mounnazca-与返回-grans)。
+战术见[北路、桥战与神殿外](../../analyses/battle27-29-interest.md)和[迎战 Zalbard 与雨后伏击](../../analyses/battle30-32-interest.md)。接着跟 Frayja [去 Moun 找幸存者，看看谁能开动 Nazca 的飞船](../moun-nazca-grans/chapter-overview.md)。
 
 ## 按事件反查
 
