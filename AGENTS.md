@@ -37,13 +37,14 @@ Workers never merge their own delivery.
   once. One writer per checkout and shared path.
 - From the checkout root in PowerShell 7 run `& ./src/sf2tool/worktree.ps1` before local tools
   (`-Public` for public inputs only). Use the [controlled launch](remake/docs/development-and-verification.md#locked-net-workflow)
-  before the first automated build, import or probe. Use absolute `DOTNET_BIN` and shared
+  before the first automated restore, build, import or probe. Use absolute `DOTNET_BIN` and shared
   `DOTNET_CLI_HOME`, force `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`. Never edit registry PATH.
 - Keep worker scratch under its own ignored `local/`. Main-gate review and cleanup material, external
   runs and disposable saves belong in distinct assigned operator `local/runs/` directories outside Git.
   Preserve shared installations, local configuration and reusable caches. Transfer idle instances and
-  record what can be released. Main-gate verifies and performs [scoped cleanup](docs/operations/github-project-governance.md#worktree-selection-and-retirement)
-  after acceptance. Ref deletion needs separate authorization.
+  record what can be released. On Windows, main-gate runs a checked standalone `.ps1` in PowerShell 7
+  for [scoped cleanup](docs/operations/github-project-governance.md#worktree-selection-and-retirement)
+  after acceptance and merge. Ref deletion needs separate authorization.
 
 ## Scale and Resource Planning
 

@@ -4,7 +4,8 @@
 
 In PowerShell 7 run the [helper](../../src/sf2tool/worktree.ps1) in the process that will use the
 tools. From `remake/` use `../src/sf2tool/worktree.ps1`. The script locates its own checkout.
-It creates missing `local/tmp`, sets checkout-local uv and NuGet paths and disables SDK PATH edits.
+It sets TEMP/TMP to the checkout's `local/tmp` (created if missing), selects local uv and NuGet
+paths and disables SDK PATH edits.
 
 ```powershell
 & ./src/sf2tool/worktree.ps1
@@ -285,7 +286,7 @@ owns media subdirectories, publication write ownership and the pilot-to-cutover 
 
 | Location relative to the operator's project root | Owner and contents |
 | --- | --- |
-| `<worker-checkout>/local/` | The assigned worker's disposable scripts, reports, caches and intermediates. Main-gate clears this scratch after acceptance and before reassigning the checkout. |
+| `<worker-checkout>/local/` | Keep `private-inputs.ps1`, reusable uv/NuGet caches, `tmp/` and `tmp/dotnet/`. After acceptance and merge, main-gate [clears only released task outputs](github-project-governance.md#worktree-selection-and-retirement) with no consumers, including task-specific caches and temporary files. |
 | `<main-checkout>/local/` | Not an output destination for workers or main-gate review. Do not accumulate review scripts, logs, handoffs or generated intermediates here. A specifically required machine configuration is not a scratch allocation. |
 | `local/shared/roms/` | Registered immutable ROM selection, with its existing identity check |
 | `local/shared/sources/<role>/` | Durable private corpora and independent asset, graphics or audio repositories. Each retains its own history, writable ownership and private boundary. |
@@ -318,8 +319,8 @@ without asking for each directory, within the existing purpose and resource budg
 borrow another task's directory, overwrite an earlier run, or promote that directory into a durable
 input. Keep reusable immutable fixtures and real player data in their registered roots above.
 
-Pass absolute output, disposable save, log and TEMP paths to consumers. A cold continuation may
-reuse its explicitly assigned journey save namespace, but each process has separate logs and TEMP.
+Pass absolute output, disposable save, log and TEMP/TMP paths. A cold continuation may reuse
+its assigned journey saves with separate process logs and TEMP/TMP.
 Record run paths, purpose, consumer/process state and release conditions in the existing handoff;
 no new registry or per-file manifest is required. Follow the
 [external-run lifecycle](github-project-governance.md#external-run-ownership-and-cleanup) for ownership
@@ -443,9 +444,9 @@ backup before reverting the launcher. Retire old sources only after acceptance a
 
 ## Local State and Promotion
 
-Keep writable source/build checkouts, Python/uv/NuGet environments and caches, TEMP, emulator state,
-movies, traces, assets, reports and exports in their owning worktree. Only SDK-owned CLI state may
-use the shared CLI home. Do not replace the whole `local/` directory with a shared writable tree.
+Keep writable source/build checkouts, Python/uv/NuGet environments and caches in their owning
+worktree. Keep TEMP/TMP and generated outputs there unless assigned an external run above.
+Only SDK-owned CLI state may use the shared CLI home. Never share a writable checkout `local/`.
 
 Configure every retained worktree's ignored environment when selecting shared installations. Reuse
 verified existing installations. Where an authorized promotion is needed, copy a complete verified

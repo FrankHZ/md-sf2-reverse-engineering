@@ -16,9 +16,8 @@ receipts to this page.
 
 | Task | Current command / rule | Authoritative owner |
 | --- | --- | --- |
-| **Shell & locked SDK setup** | Load `./local/private-inputs.ps1` (or set absolute `DOTNET_BIN`, `DOTNET_CLI_HOME`, `GODOT_BIN` directly for public-only work), force `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`, run `uv sync --locked`. | [Locked .NET Workflow](#locked-net-workflow) · [Quickstart Path B](quickstart.md#path-b--develop-or-run-public-authored-scenarios) · [Local Private Inputs](../../docs/operations/local-private-inputs.md) |
-| **Engine unit tests & Release adapter compile** | `uv run sf2 verify engine` (Engine.Tests + production libs, zero private inputs) and `uv run sf2 verify adapter` (Release build of `Sf2.Remake.Godot.csproj`). | [Locked .NET Workflow](#locked-net-workflow) |
-| **Debug host build & first-use Godot import** | Before launching `$env:GODOT_BIN` or `debug_dev.py` (neither builds C#), run `Push-Location remake; & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode; & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore; Pop-Location`. On a fresh checkout (or after tracked resource/PO changes), run `& $env:GODOT_BIN --headless --path remake/game --editor --import --quit`. | [Quickstart Path B/C](quickstart.md#3-verify-engine-tests-and-build-the-adapter) · [Host verification](verification/host.md) |
+| **SDK & Godot automation** | Start with the [controlled launch](#locked-net-workflow) before the first restore, build, import or probe. Run the selected engine tests or adapter build in that shell. | [Fresh worktree setup](../../docs/operations/local-private-inputs.md#fresh-worktree-setup) |
+| **Debug host build & Godot import** | Follow the [controlled build and import steps](#locked-net-workflow) before launching Godot or `debug_dev.py`. Neither builds C#. | [Host verification](verification/host.md) |
 | **Ordinary human play (non-Debug)** | Public authored: `& $env:GODOT_BIN --path remake/game -- --authored-package <path>`. Private campaign: select an external manual save profile (`remake/tools/select_save_profile.ps1`), load `sf2tool.remake_media_selection`, launch `& $env:GODOT_BIN --path remake/game` (`SF2_DEBUG_PORT` unset, Debug Auto Victory Off). | [Quickstart Guide](quickstart.md) · [Player Guide](player-guide.md) |
 | **Explicit Debug launch (`debug_dev.py`)** | `python remake/tools/debug_dev.py --port 42332 --run-dir '<fresh-dir-outside-git>' <target>` — defaults to hidden Windows desktop + silent `Dummy` audio + isolated run dir. Add `--foreground` / `--audio` for human review; never point at real player saves. | [Local Game Debug Port](verification/debug-port.md#development-default) |
 | **Local Windows Release export** | `uv run python -m sf2tool.remake_windows_package --templates <godot-4.7.2-tpz> --output "$PWD/local/windows-candidate-<label>"` (fresh label, ~4.74 GB+ headroom, local-only). | [Private Local Windows Candidate](windows-local-candidate.md#build-and-run) |
@@ -135,9 +134,15 @@ Set `$operatorRoot` to the absolute operator project directory first. For public
 add `-Public` after setting [tool paths](quickstart.md#path-b--develop-or-run-public-authored-scenarios).
 Keep the shared absolute `DOTNET_CLI_HOME` and existing absolute `DOTNET_BIN`. Setup selects
 checkout-local NuGet caches, forces `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`, and isolates
-AppData, TEMP and saves. The launcher owns its own fresh child run, logs and save location.
+AppData and saves. The launcher owns its own fresh child run, logs and save location.
 Use the pinned SDK and Godot Mono from [tool selection](../../docs/operations/local-private-inputs.md#selections).
 Leave user PATH and player settings alone.
+
+Direct commands inherit TEMP/TMP at `$run/tmp`. For engine and adapter checks, the
+[Python harness](../../src/sf2tool/harness.py) calls
+[`shared_dotnet_environment`](../../src/sf2tool/dotnet_environment.py) for .NET children.
+It keeps absolute paths under the checkout's `local/` and redirects missing or external values
+to `local/tmp/dotnet`. Include both locations in the [handoff](#worktree-environment-and-run-evidence).
 
 Run the selected check only. `uv run --locked sf2 verify engine` runs behavior tests and
 `uv run --locked sf2 verify adapter` builds Release. Neither needs a private game package.
@@ -284,12 +289,10 @@ into an acceptable presentation difference or authorize writes to real player sa
 Reuse a dedicated isolated worktree after its previous topic is merged, tracked state is clean, and
 owned processes are settled; start the next topic at accepted `origin/main`.
 
-Reuse below applies while the state remains owned and available. After acceptance and merge, the
-[cleanup lifecycle](../../docs/operations/github-project-governance.md#worktree-selection-and-retirement)
-removes that checkout's disposable `local/`, including caches placed there. Restore its configuration
-for the next slice; do not retain those caches or move them outside the checkout to evade cleanup.
-Worktree-local environments, builds and imports outside that cleanup target can be reused when their
-dependencies permit. A new slice does not by itself invalidate them or authorize their deletion.
+After acceptance and merge, [main-gate clears](../../docs/operations/github-project-governance.md#worktree-selection-and-retirement)
+only released task outputs with no consumers, including task-specific caches, temporary files and
+external runs. Keep `local/private-inputs.ps1`, reusable caches, `local/tmp/` and `local/tmp/dotnet/`
+themselves, and any contents of uncertain ownership.
 
 | State | Lifetime |
 | --- | --- |
