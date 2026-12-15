@@ -594,7 +594,15 @@ failed preparation disposes the candidate and retains the previous owner. Mount 
 Advance. Saved music starts at its beginning with a new generation and reconstructed history.
 Cancel rebinds the old session's display catalog. Capture/store work runs detached while gameplay
 callbacks remain frozen. Publication uncertainty survives a close request even if that request
-discards the completed entry operation's result; another Save requires read-only Continue inspection.
+discards the completed entry operation's result.
+
+Save, New Game and explicit recovery protect each uncertain destination by its primary path and
+slot for the lifetime of the host. Other slots remain usable. Exit waits for all pending inspections.
+Inspect opens Continue on the target page and selects the actual row, including an empty row if
+neither file exists. Only presenting that pair after a successful storage read clears its guard.
+Cancellation before presentation, other pages, Save or New Game lists and unreadable files leave
+it pending. Inspection never retries or restores. Ordinary compatibility, backup and overwrite
+checks still apply. See [slot inspection evidence](../verification/battle-save.md#slot-inspection).
 
 The [native verification owner](../verification/battle-save.md) records real Save/return, owned
 process exit/new PID Continue, exact pre-input semantic/RNG comparisons and matched subsequent
@@ -896,7 +904,7 @@ Do not duplicate the filesystem transaction in a battle-specific store.
 | --- | --- |
 | Busy/stale/unknown or candidate validation/resource failure | No disk publication and no live-session replacement. Explain reason; preserve current battle, preview and last good files. |
 | Write/flush/temp reread failure before publication | Keep primary/backup intact; permit an explicit later retry from a freshly checked revision. No success/clean marker and no automatic exit. |
-| Replacement attempted, exception or failed final readback | Preserve `save-publication-uncertain`; no blind retry or claim that the old primary survived. Keep session paused, offer read-only Continue/slot inspection and Cancel; reconcile the actual slot before another write. |
+| Replacement attempted, exception or failed final readback | Preserve `save-publication-uncertain`; no blind retry or claim that the old primary survived. Keep session paused, offer read-only Continue/slot inspection and Cancel; reconcile the actual slot before writing it again or quitting. |
 | Process interruption | Before publication: last good primary wins; leftover temp is never Continue input. After publication: validate actual primary; if missing/corrupt offer the compatible backup explicitly. Do not infer commit from temp/mtime alone. No universal disk-controller/power-loss guarantee is claimed. |
 | Corrupt primary, valid compatible backup | Show backup kind/destination/actor/time and require explicit recovery. Reuse Recover's temp/replace path preserving backup bytes; never rotate corrupt primary over the last good backup. |
 | Primary or backup changed since selection | Refuse stale publication or recovery under the writer lock. Keep both files and require a fresh selection. |

@@ -63,13 +63,21 @@ internal sealed class LocalSaveStore
         _validate = validate;
     }
 
-    internal SavePage ReadPage(int page)
+    internal string PrimaryPath(int slot) => PathFor(slot, "json");
+
+    internal SavePage ReadPage(int page, int? inspectSlot = null)
     {
         if (_output is not null) return new(0, 1, [(1, Read(1))], null);
         const int pageSize = 6;
         try
         {
             var slots = NumberedSlots();
+            // A failed first publication may have left neither file to enumerate.
+            if (inspectSlot is int target)
+            {
+                slots.Add(target);
+                page = slots.TakeWhile(slot => slot < target).Count() / pageSize;
+            }
             int pages = (slots.Count - 1) / pageSize + 1;
             page = Math.Clamp(page, 0, pages - 1);
             int next = slots.Max == int.MaxValue ? slots.First(slot => slot < int.MaxValue && !slots.Contains(slot + 1)) + 1 : slots.Max + 1;
@@ -99,7 +107,7 @@ internal sealed class LocalSaveStore
         return slots;
     }
 
-    private SaveFile ReadPrimary(int slot) => ReadFile(PathFor(slot, "json"), _output is null ? slot : null, _validate);
+    private SaveFile ReadPrimary(int slot) => ReadFile(PrimaryPath(slot), _output is null ? slot : null, _validate);
 
     internal SlotRead Read(int slot) => new(ReadPrimary(slot),
         ReadFile(PathFor(slot, "bak"), _output is null ? slot : null, _validate));
@@ -116,7 +124,7 @@ internal sealed class LocalSaveStore
 
     private SlotWrite Publish(int slot, SlotRead seen, SaveRecord? candidate)
     {
-        string primary = PathFor(slot, "json"), backup = PathFor(slot, "bak"), lockPath = PathFor(slot, "lock");
+        string primary = PrimaryPath(slot), backup = PathFor(slot, "bak"), lockPath = PathFor(slot, "lock");
         string? temporary = null;
         bool attempted = false;
         try

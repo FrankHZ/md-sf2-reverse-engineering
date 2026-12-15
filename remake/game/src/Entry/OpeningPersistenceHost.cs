@@ -17,7 +17,9 @@ public sealed partial class GameRoot
     private SaveSlotView? _slots;
     private Guid? _savedSession;
     private long _savedRevision = -1;
-    private bool _saveNeedsInspection;
+    // Store() creates a new validator for each admission. The primary path survives it.
+    private readonly Dictionary<string, int> _pendingInspections = new(
+        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
     private bool _battleSaveCaller;
     private int? _historySlot;
     private int _historyPage;
@@ -140,17 +142,25 @@ public sealed partial class GameRoot
         catch (ArgumentException) { return Task.FromResult(false); }
     }
 
+    private Task<SlotWrite> PublishSlot(LocalSaveStore store, int slot, Func<SlotWrite> publish) =>
+        LoadEntry(publish, publishing: true, publicationObserved: result =>
+        {
+            if (result.Error == "save-publication-uncertain")
+                _pendingInspections[store.PrimaryPath(slot)] = slot;
+        });
+
     private async Task ShowHistory(LocalSaveStore store, ScenarioDefinition definition, string state, string message,
-        Action<int, SlotRead> choose, Action cancel, bool continuing = false)
+        Action<int, SlotRead> choose, Action cancel, bool continuing = false, int? inspectSlot = null)
     {
-        var page = await LoadEntry(() => store.ReadPage(_historyPage));
+        var page = await LoadEntry(() => store.ReadPage(_historyPage, inspectSlot));
         _historyPage = page.Index;
         var choices = new List<(string Label, Action Choose, int? Slot)>();
         (string Label, Action Choose, int? Slot)? create = !continuing && page.NewSlot is int fresh
             ? (GameText.Get("slot.create", fresh), () =>
             {
                 _historySlot = fresh;
-                choose(fresh, new(new(null, null), new(null, null)));
+                if (NeedsInspection(fresh)) SaveError("save-publication-uncertain");
+                else choose(fresh, new(new(null, null), new(null, null)));
             }, fresh) : null;
         bool savePage = state == "save-slots";
         if (savePage && create is { } first) choices.Add(first);
@@ -158,7 +168,8 @@ public sealed partial class GameRoot
             choices.Add((Label(slot, read, definition, continuing), () =>
             {
                 _historySlot = slot;
-                if (!continuing && read.WriteError is { } blocked)
+                if (NeedsInspection(slot)) SaveError("save-publication-uncertain");
+                else if (!continuing && read.WriteError is { } blocked)
                     ShowBlockedWrite(read, blocked, BackToHistory, create is { } choice ? (choice.Label, choice.Choose) : null);
                 else choose(slot, read);
             }, slot));
@@ -168,8 +179,23 @@ public sealed partial class GameRoot
         string heading = _outputFile is null ? message : message + "\n" + GameText.Get("slot.output", System.IO.Path.GetFileName(_outputFile));
         _slots!.Cancel = cancel;
         _slots.ShowChoices(state, heading, choices.Select(choice => (choice.Label, choice.Choose)).ToArray());
+        // Only a published Continue row is a receipt. Save/New Game, menu focus checks
+        // and cancelled reads must never admit a second publication.
+        if (continuing)
+        {
+            foreach (var (slot, read) in page.Rows)
+            {
+                if (!NeedsInspection(slot) || (inspectSlot is not null && slot != inspectSlot)) continue;
+                _historySlot = slot;
+                if (read.Error != "save-storage-unavailable" && read.BackupError != "save-storage-unavailable")
+                    _pendingInspections.Remove(store.PrimaryPath(slot));
+                break;
+            }
+        }
         int selected = _historySlot is int target ? choices.FindIndex(choice => choice.Slot == target) : 0;
         _slots.Select(Math.Max(0, selected));
+
+        bool NeedsInspection(int slot) => _pendingInspections.ContainsKey(store.PrimaryPath(slot));
 
         void ChangePage(int direction)
         {
@@ -234,11 +260,11 @@ public sealed partial class GameRoot
     }
     private void SaveError(string code)
     {
-        if (code == "save-publication-uncertain") _saveNeedsInspection = true;
+        bool uncertain = code == "save-publication-uncertain";
         _slots!.Cancel = BackFromSavePanel;
         string back = GameText.Get(_seedFile is not null && _session is null && _entry is null ? "entry.quit" : "entry.back");
-        _slots.ShowChoices(_saveNeedsInspection ? "save-uncertain" : "error", Explain(code),
-            _saveNeedsInspection ? [(GameText.Get("entry.inspect"), ShowContinue),
+        _slots.ShowChoices(uncertain ? "save-uncertain" : "error", Explain(code),
+            uncertain ? [(GameText.Get("entry.inspect"), InspectPublication),
                 (back, BackFromSavePanel)] : [(back, BackFromSavePanel)]);
         _slots.ShowDetail(GameText.Get("save.details", code));
     }
@@ -302,7 +328,6 @@ public sealed partial class GameRoot
         // Freeze dispatch before music publication and the revision-bound query.
         OpenSavePanel();
         _slots!.Cancel = CloseSavePanel;
-        if (_saveNeedsInspection) { SaveError("save-publication-uncertain"); return; }
         if (_fieldEntryFailure is { } entryError) { SaveError(entryError); return; }
         if (ObserveSaveMusic() is { } musicError) { SaveError(musicError); return; }
         try
@@ -332,7 +357,7 @@ public sealed partial class GameRoot
                 ? "save-primary-missing" : null))),
         };
         if (read.CanRecover) return label + GameText.Get("slot.backup-review");
-        if (read.BackupError is { } backupError && (!forContinue || read.Primary is null))
+        if (read.BackupError is { } backupError && (!forContinue || read.Primary is null || backupError == "save-storage-unavailable"))
             return label + " · " + GameText.Get("slot.backup-status", SlotStatus(backupError));
         return label;
 
@@ -376,7 +401,7 @@ public sealed partial class GameRoot
             try
             {
                 var session = _session!;
-                var result = await LoadEntry(() =>
+                var result = await PublishSlot(store, slot, () =>
                 {
                     if (session.Current.Active is ActiveBattle)
                     {
@@ -392,11 +417,10 @@ public sealed partial class GameRoot
                     }
                     var field = session.CaptureFieldSnapshot(offer.SessionId, offer.Revision);
                     return field.Data is { } progress ? store.Write(slot, existing, progress) : new SlotWrite(false, field.Error);
-                }, publishing: true, publicationObserved: written =>
-                { if (written.Error == "save-publication-uncertain") _saveNeedsInspection = true; });
+                });
                 if (!result.Success) { SaveError(result.Error!); return; }
                 _savedSession = offer.SessionId; _savedRevision = session.Current.Revision;
-                if (quit) { QuitGame(); return; }
+                if (quit) { FinishConfirmedQuit(); return; }
                 void ReturnToPlay() { CloseSavePanel(); CloseSystemMenu(); }
                 _slots!.Cancel = ReturnToPlay;
                 _slots.ShowChoices("saved", GameText.Get("save.saved", slot, offer.Destination), (GameText.Get("entry.return"), ReturnToPlay));
@@ -423,7 +447,9 @@ public sealed partial class GameRoot
 
     private void ShowContinue() => ShowContinue(loadSeed: SeedOnly);
 
-    private async void ShowContinue(bool loadSeed, SessionEntryView? witch = null)
+    private void InspectPublication() => ShowContinue(loadSeed: false, inspect: true);
+
+    private async void ShowContinue(bool loadSeed, SessionEntryView? witch = null, bool inspect = false)
     {
         if (_entryLoading || _input is null) return;
         OpenSavePanel(overEntry: _entry is not null);
@@ -445,9 +471,9 @@ public sealed partial class GameRoot
                 return;
             }
             var store = Store(admitted.Definition);
+            int? target = inspect ? _historySlot ?? _pendingInspections.Values.First() : null;
             await ShowHistory(store, admitted.Definition, "continue-slots", GameText.Get("save.choose"),
-                (slot, seen) => ContinueSlot(slot, seen, store, admitted.Definition, witch), CloseSavePanel, continuing: true);
-            _saveNeedsInspection = false;
+                (slot, seen) => ContinueSlot(slot, seen, store, admitted.Definition, witch), CloseSavePanel, continuing: true, inspectSlot: target);
         }
         catch (ArgumentException error) { SaveError(error.Message); }
         catch (OperationCanceledException) { }
@@ -472,9 +498,7 @@ public sealed partial class GameRoot
                 _slots!.ShowChoices("recover-backup", GameText.Get("save.recovery-record", Label(slot,
                     new(read.Previous, new(null, null)), definition)),
                     (GameText.Get("entry.cancel"), CloseSavePanel), (GameText.Get("entry.recover"), () =>
-                        RestoreRecord(backup, definition, () => LoadEntry(() => store.Recover(slot, read), publishing: true,
-                            publicationObserved: written =>
-                            { if (written.Error == "save-publication-uncertain") _saveNeedsInspection = true; }), witch)));
+                        RestoreRecord(backup, definition, () => PublishSlot(store, slot, () => store.Recover(slot, read)), witch)));
                 _slots.ShowDetail(GameText.Get("save.details", read.Error ?? GameText.Get("slot.primary-missing")));
                 return;
             }
@@ -555,13 +579,23 @@ public sealed partial class GameRoot
 
     public override void _Notification(int what)
     { SettingsNotification(what); }
+    private void FinishConfirmedQuit()
+    {
+        if (_pendingInspections.Count == 0) QuitGame();
+        else RequestQuit();
+    }
+
+    private void PrepareQuitInspection()
+    {
+        _bonusTerminal = null;
+        if (_nameEntry is not null || _preparedNewGame is not null) CancelNewGame();
+        if (_session is null && _entry is null) ShowEntry();
+        OpenSavePanel(overEntry: _entry is not null);
+        _historySlot = null;
+    }
+
     private void RequestQuit()
     {
-        if (_bonusTerminal is { } terminal && _session?.Current.SessionId == terminal.Session)
-        {
-            terminal.Quit();
-            return;
-        }
         if (_entryLoading)
         {
             _entryQuitRequested = true;
@@ -569,11 +603,16 @@ public sealed partial class GameRoot
             return;
         }
         _exploration?.CancelMenuEntry("save-entry-quit");
-        if (_saveNeedsInspection)
+        if (_pendingInspections.Count != 0)
         {
-            if (_session is null && _entry is null) ShowEntry();
-            OpenSavePanel(overEntry: _entry is not null);
+            if (_windowRecovery is not null) { ShowWindowQuit(); return; }
+            PrepareQuitInspection();
             SaveError("save-publication-uncertain");
+            return;
+        }
+        if (_bonusTerminal is { } terminal && _session?.Current.SessionId == terminal.Session)
+        {
+            terminal.Quit();
             return;
         }
         if (_session is null) { QuitGame(); return; }
@@ -583,10 +622,10 @@ public sealed partial class GameRoot
     }
     private void PresentQuitChoices(SaveSlotView view, Action cancel)
     {
-        if (_saveNeedsInspection)
+        if (_pendingInspections.Count != 0)
         {
             view.ShowChoices("save-uncertain", Explain("save-publication-uncertain"),
-                (GameText.Get("entry.inspect"), () => { cancel(); CloseSavePanel(); ShowContinue(); }),
+                (GameText.Get("entry.inspect"), () => { cancel(); PrepareQuitInspection(); InspectPublication(); }),
                 (GameText.Get("entry.cancel"), cancel));
             return;
         }

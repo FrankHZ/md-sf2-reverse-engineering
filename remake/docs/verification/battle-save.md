@@ -105,6 +105,26 @@ arbitrary resource corruption during candidate-view preparation, original timing
 unbounded sessions, later campaign admission and public redistribution. Existing shared modal/input
 and A/B rejection evidence is retained; it does not turn these unavailable native observations into PASS.
 
+## Slot inspection
+
+**Confirmed under controlled conditions ([#2876](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2876)).**
+Use the [numbered save observer](../../game/probes/numbered_save_review.gd) helpers with a disposable
+Map3 start, English and explicit F10 Menu. Save slots 1–7. On Windows keep slot 7 open for reading
+with `FileShare.Read` during overwrite. At `7600d3a4`, Back → close request → Inspect showed only
+1–6. Back → close then offered ordinary Quit.
+
+With the fix, Back → Load → 1–6 → Back still blocked exit and retry of 7. Slot 6 could save.
+Inspect selected 7. A `FileShare.None` read denial showed an unreadable row and retained protection.
+After release, inspection showed the original record. Explicit retry rotated its exact bytes.
+A held writer lock allowed explicit retry without inspection. Denied New Game and backup promotion
+kept the live session. Only explicit recovery installed the intact backup. A close notification
+during explicit-file publication retained the guard, including with a different embedded slot.
+
+In a disposable Debug build only, failing final readback after Move showed the new record on
+inspection. Throwing at the attempted Move before installation showed Empty. Neither case retried.
+These headless Godot observations use host input and close notifications. Physical OS close and
+natural disk failure frequency remain **Unknown**.
+
 ## Exit warning attribution
 
 **Confirmed, bounded current comparison:** verbose Save and Quit exits0 with exactly one
