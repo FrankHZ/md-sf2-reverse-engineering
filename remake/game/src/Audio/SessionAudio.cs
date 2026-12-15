@@ -534,7 +534,7 @@ internal sealed partial class SessionAudio : IDisposable
         81 or 82 or 83 or 84 or 116 or 117 or 118 => Slots.Ym6,
         87 or 114 or 115 => Slots.PsgTone3 | Slots.PsgNoise,
         89 or 110 => Slots.PsgNoise,
-        92 or 93 or 96 or 108 or 113 => Slots.Ym4 | Slots.Ym5,
+        78 or 92 or 93 or 96 or 108 or 113 => Slots.Ym4 | Slots.Ym5,
         _ => throw new InvalidOperationException("sfx-slots-unavailable"),
     };
 

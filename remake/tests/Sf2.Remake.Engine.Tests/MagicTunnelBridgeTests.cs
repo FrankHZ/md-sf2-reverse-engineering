@@ -93,7 +93,17 @@ public sealed class MagicTunnelBridgeTests
                 var sound = Assert.IsType<PresentationWait>(s.Current.Story.Wait);
                 Assert.Equal(PresentationCueKind.Sound, sound.Cue.Kind);
                 Assert.Equal("SFX_DOOR_OPEN_HIGH_PITCH", sound.Cue.Resource);
-                if (i == 0) Busy(s);
+                if (i == 0)
+                {
+                    var audio = s.Definition.Exploration!.Visuals!.Audio;
+                    var music = audio[s.Current.Story.Music!.Cue];
+                    Assert.Equal((35, 0xBD), (music.Command, music.TimerB));
+                    string cue = ExplorationAudio.SelectCue(audio, 78, music.TimerB);
+                    Assert.Equal($"{sound.Cue.Resource}_TIMER_CB", cue);
+                    Assert.Null(audio[cue].LoopBegin);
+                    Assert.True(audio[cue].SampleFrames > 0);
+                    Busy(s);
+                }
                 Accept(s, new CompletePresentation(sound.Token, sound.Cue.Kind));
             }
             var wait = Assert.IsType<TickWait>(s.Current.Story.Wait);
