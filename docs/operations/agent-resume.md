@@ -1,26 +1,20 @@
 # Agent Resume Route
 
-This is the compact entry point for a fresh project task. It routes readers to durable owners without
-duplicating their changing counters, findings, branch names, or commit identities.
-
-Apply the stable repository rules in [`AGENTS.md`](../../AGENTS.md) once before using this route. This
-file locates task owners; it does not replace the evidence, ownership, safety, scoped verification, or
-Definition-of-Done rules in that guide.
+Apply [AGENTS.md](../../AGENTS.md) once. Read the assigned Issue and the closest owner below.
 
 ## Runtime Identity First
 
-Derive live repository state from Git before reading project-wide prose:
+From the assigned checkout, confirm ownership and current worktree count.
 
 ```powershell
 git status --short --branch
-git rev-parse HEAD
-git rev-parse 'HEAD^{tree}'
-git worktree list --porcelain
-git log -5 --oneline --decorate
+git log -1 --format="%H %T %s"
+git worktree list
+git rev-parse --show-toplevel --absolute-git-dir --git-common-dir
 ```
 
-Do not copy these results into this file. Topic branches consume accepted `origin/main`; active lanes
-and dependencies are worktree and handoff state, not a second tracked source of truth.
+For local tools use [worktree setup](local-private-inputs.md#fresh-worktree-setup).
+Skip SDK and private setup for ordinary text inspection.
 
 ## Stable Project Boundaries
 

@@ -62,53 +62,21 @@ Missing private inputs will **not** block this path.
 Run from the repository root in PowerShell. Never commit machine paths or modify user/machine
 registry `PATH`.
 
-**Option 1 — Public-only checkout (no `local/private-inputs.ps1`):** set your absolute tool paths
-directly in the current shell:
+For public-only work set absolute tool paths in a fresh PowerShell 7 process.
 
 ```powershell
 $env:DOTNET_BIN = '<absolute-path-to-dotnet.exe>'
 $env:DOTNET_CLI_HOME = '<absolute-path-to-shared-dotnet-cli-home>'
 $env:GODOT_BIN = '<absolute-path-to-Godot_v4.7.2-stable_mono_win64.exe>'
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-
-uv sync --locked
+& ./src/sf2tool/worktree.ps1 -Public
 ```
 
-**Option 2 — Existing configured checkout:** if your host already provides the ignored
-`local/private-inputs.ps1`, dot-source it instead:
-
-```powershell
-. ./local/private-inputs.ps1
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-uv sync --locked
-```
+On a configured machine use `& ./src/sf2tool/worktree.ps1` to load the checkout configuration.
 
 ### 3. Verify engine tests and build the adapter
 
-First, you can run the locked engine unit tests and **Release** adapter compilation check with
-**zero private inputs**:
-
-```powershell
-uv run sf2 verify engine
-uv run sf2 verify adapter
-```
-
-Because `uv run sf2 verify adapter` builds **Release** (and neither `$env:GODOT_BIN` nor
-`debug_dev.py` compiles C# on launch), build the **Debug** host from `remake/` before launching
-Godot. On a fresh checkout (when `remake/game/.godot/` has not been imported yet, or after tracked
-project resources change), also run the one-time headless Godot resource import
-([host setup owner](verification/host.md)):
-
-```powershell
-Push-Location remake
-try {
-    & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode
-    & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
-} finally { Pop-Location }
-
-# First use on a fresh checkout (or after tracked resource/PO changes):
-& $env:GODOT_BIN --headless --path remake/game --editor --import --quit
-```
+Follow the [controlled build steps](development-and-verification.md#locked-net-workflow) in a separate PowerShell 7 process before the first SDK command. Build Debug for play. Import once on first use or a resource change. Close that shell before manual play.
+For public scenarios pass `-Public` with the tool paths above. Engine tests and Release checks are optional for a Debug launch.
 
 ### 4. Launch a public authored scenario
 
@@ -141,15 +109,7 @@ python remake/tools/debug_dev.py --port 42332 --run-dir '<fresh-dir-outside-git>
 
 ### 1. Restore checkout configuration (read-only private media)
 
-Follow [Local Private Inputs](../../docs/operations/local-private-inputs.md#fresh-worktree-setup)
-to copy the machine's registered template into the ignored `./local/private-inputs.ps1` (do not
-hand-edit canonical private media under `private-media/` or `SF2_SHARED_INPUT_ROOT`):
-
-```powershell
-. ./local/private-inputs.ps1
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-uv sync --locked
-```
+Register the [local template](../../docs/operations/local-private-inputs.md#fresh-worktree-setup). For manual play start a fresh shell and run `& ./src/sf2tool/worktree.ps1`.
 
 The tracked four-role runtime selection in
 [`remake/docs/content/metadata/selection.json`](content/metadata/selection.json) (`gameplay`,
@@ -158,18 +118,7 @@ The tracked four-role runtime selection in
 
 ### 2. Build the Debug adapter (and first-use Godot import)
 
-```powershell
-Push-Location remake
-try {
-    & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode
-    & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
-} finally { Pop-Location }
-
-# First use on a fresh checkout (or after tracked resource/PO changes):
-& $env:GODOT_BIN --headless --path remake/game --editor --import --quit
-```
-
-*(For Release compilation checks without launching Godot, use `uv run sf2 verify adapter`.)*
+Follow the [controlled build steps](development-and-verification.md#locked-net-workflow) in a separate PowerShell 7 process before the first SDK command. Build Debug for play. Import once on first use or a resource change. Close that shell before manual play.
 
 ### 3. Launch for ordinary human play (separate from Debug)
 

@@ -1,32 +1,29 @@
 # Local Private Inputs and Shared Tools
 
-Load the owning worktree's ignored `local/private-inputs.ps1` in the same PowerShell process as
-its command. Keep actual machine paths untracked. No user/machine PATH changes are required.
-
-```powershell
-. ./local/private-inputs.ps1
-uv sync --locked
-# Research checkouts need the pinned writable upstream before toolchain verification.
-# On first research use, run: uv run sf2 init
-uv run sf2 toolchain verify
-```
-
 ## Fresh worktree setup
 
-Keep the machine configuration template outside all worktrees. Register its absolute path once
-with `git config --local sf2.privateInputsTemplate <absolute-template-path>` in the owning repo.
-Linked worktrees share that setting. From the root of a checkout with no `local/`, restore just
-the configuration before running the commands above:
+In PowerShell 7 run the [helper](../../src/sf2tool/worktree.ps1) in the process that will use the
+tools. From `remake/` use `../src/sf2tool/worktree.ps1`. The script locates its own checkout.
+It creates missing `local/tmp`, sets checkout-local uv and NuGet paths and disables SDK PATH edits.
 
 ```powershell
-$template = git config --path --get sf2.privateInputsTemplate
-if (!$template -or !(Test-Path -LiteralPath $template -PathType Leaf)) { throw 'Missing private input template' }
-New-Item -ItemType Directory -Path ./local/tmp -Force | Out-Null
-Copy-Item -LiteralPath $template -Destination ./local/private-inputs.ps1
+& ./src/sf2tool/worktree.ps1
+# Only on first use or a dependency change
+uv sync --locked
 ```
 
-The restored script selects stable installations and inputs and derives writable paths from its
-new checkout. Register a template for each host/clone that uses private inputs.
+For shared inputs, register a trusted machine template outside Git once per clone with
+`git config --local sf2.privateInputsTemplate <absolute-template-path>`. Derive writable paths
+from the copied script's `$PSScriptRoot`. Setup copies only when the ignored
+`local/private-inputs.ps1` is missing. Existing configuration wins. Keep both on reuse.
+For a fresh public shell use `-Public` to skip loading private selections. Set public SDK
+paths as needed. For automated SDK and Godot work use the
+[controlled first launch](../../remake/docs/development-and-verification.md#locked-net-workflow)
+in a separate process to keep player and GitHub settings untouched.
+
+Only research that consumes the original needs the registered USA ROM, `SF2_TOOLCHAIN_ROOT`
+and the pinned writable upstream. Use `uv run --locked sf2 init` on first research use, then
+`uv run --locked sf2 toolchain verify`. Skip research initialization for document checks.
 
 ## Selections
 

@@ -55,11 +55,8 @@ over older blanket gate and test-preservation recipes:
 
 - Add small unit tests of actual new-engine behavior, with independent expected values and meaningful
   state/configuration variation. A small session using real reducers is a useful unit boundary.
-- Default new features to lightweight behavior unit tests and a small end-to-end (E2E) path for the
-  changed production connection. Construct the minimum legal in-memory state for rule tests; avoid
-  loading a full private campaign just to exercise arithmetic, eligibility, AI choice or payment.
-  A private reader/GameSession traversal is an integration check even when hosted in `Engine.Tests`;
-  label and budget it accordingly rather than describing it as a lightweight unit test.
+- Use the minimum legal in-memory state for a rule. Add a short integration case when the
+  changed connection needs it. A private reader/GameSession traversal is an integration check.
 - Reference comparisons, validation, probes, fixture drivers, planners, gates, reports, and test
   helpers are themselves verification. Use them directly when needed; do not add tests of those
   programs.
@@ -122,50 +119,43 @@ Retiring this workflow does not turn unresolved assertions into PASS or erase hi
 
 ## Locked .NET Workflow
 
-Load the existing ignored host/worktree environment before every SDK command, including informational
-commands. Select one existing absolute `DOTNET_BIN` and one absolute `DOTNET_CLI_HOME` shared by
-this project's worktrees. Force `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false` at the actual child launch.
-`GODOT_BIN` selects the pinned editor (`remake/toolchain.json`); reuse existing installations
-without repeating setup merely to change paths. The maintained .NET helper preserves valid local
-NuGet selections, rejects external cache paths, and selects worktree-local `TEMP`/`TMP` (see
-[shared tool owner](../../docs/operations/local-private-inputs.md)). No launch may change registry
-`PATH`.
-
-`DOTNET_SKIP_FIRST_TIME_EXPERIENCE` does not supply the PATH protection; the
-[official variable reference](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-environment-variables#dotnet_add_global_tools_to_path)
-owns that SDK behavior. Use the SDK pinned by [`global.json`](../global.json), keep NuGet
-packages/HTTP caches worktree-local outside the shared CLI home, and preserve tracked package locks.
-
-From the repository root after configuring the shell, the maintained public entries are:
+Use a fresh PowerShell 7 process at the repository root for automation. Choose an unused
+absolute directory in the assigned operator [run namespace](../../docs/operations/github-project-governance.md#external-run-ownership-and-cleanup).
+Run setup **before** the first restore, build, Godot import or probe. Use the same process
+for its children. Exit it before manual play or GitHub operations. Never reuse a player profile.
 
 ```powershell
-uv run sf2 verify engine
-uv run sf2 verify adapter
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$run = Join-Path $operatorRoot 'local/runs/issue-N/attempt-1'
+& ./src/sf2tool/worktree.ps1 -RunDirectory $run
 ```
 
-- `verify engine` restores in locked mode, builds, and tests
-  `remake/tests/Sf2.Remake.Engine.Tests/Sf2.Remake.Engine.Tests.csproj` (copying
-  `remake/content/authored/*.json`; zero private inputs required).
-- `verify adapter` restores in locked mode and builds `remake/game/Sf2.Remake.Godot.csproj` in
-  **Release** without tests or native Godot.
-- For an affected product project or a **Debug** Godot launch, run from `remake/` (honoring
-  `global.json`):
+Set `$operatorRoot` to the absolute operator project directory first. For public-only work
+add `-Public` after setting [tool paths](quickstart.md#path-b--develop-or-run-public-authored-scenarios).
+Keep the shared absolute `DOTNET_CLI_HOME` and existing absolute `DOTNET_BIN`. Setup selects
+checkout-local NuGet caches, forces `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`, and isolates
+AppData, TEMP and saves. The launcher owns its own fresh child run, logs and save location.
+Use the pinned SDK and Godot Mono from [tool selection](../../docs/operations/local-private-inputs.md#selections).
+Leave user PATH and player settings alone.
+
+Run the selected check only. `uv run --locked sf2 verify engine` runs behavior tests and
+`uv run --locked sf2 verify adapter` builds Release. Neither needs a private game package.
+A native observation needs Debug. Build from `remake/` for the pinned SDK. Stop on a nonzero
+exit. Run the last command only for first use or changed project resources, including PO files.
 
 ```powershell
 Push-Location remake
 try {
-    $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
     & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode
     & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
 } finally { Pop-Location }
+& $env:GODOT_BIN --headless --path remake/game --editor --import --quit --log-file (Join-Path $run 'import.log')
 ```
 
-On a fresh checkout (or after tracked resource/PO updates), run the one-time headless Godot
-resource import (`& $env:GODOT_BIN --headless --path remake/game --editor --import --quit`) before
-launching the editor or `debug_dev.py`. `Sf2.Remake.sln` contains the four production projects and
-`Engine.Tests`; the legacy test projects and reference host were retired at M5.
-
----
+Check import diagnostics even on exit zero. Reuse a valid build and an owned instance for
+unchanged inputs. Confirm process, module and actual selection before sending commands.
+A missing or failed import cannot be repaired by launching stale output.
 
 ## Repository Planner
 
@@ -320,50 +310,25 @@ private/generated inputs, tools, `.godot/`, `bin/`, `obj/`, exports, and receipt
 
 ### Minimum sufficient feature acceptance
 
-Main-gate and the dispatcher define the ticket's changed behavior and minimum checks before a
-worker starts. Ordinary chapter work uses **Standard** rigor: a small actual-engine behavior check,
-the real reader when composition changes, and a short running-adapter observation only where a new
-display/input binding or observed defect requires it. Reuse existing results. A coupled release or
-data-loss risk can justify High rigor for that named boundary, not for every chapter dependency.
+Choose the smallest check that distinguishes correct behavior from the reported failure.
 
-Validate exploration and battle independently with compatible, project-authored controlled starts.
-Supply the party, levels, equipment, resources, flags, position and retained state needed for that
-check through existing fixture/start APIs. They need not come from a real predecessor save or a
-naturally played campaign. Keep production rules intact and distinguish initialized state from
-actions actually observed. Do not require an exploration check to win a battle, a battle check to
-replay town entry, or either to reproduce a fixed full-route command/RNG trace. An after-scene may
-start at its accepted outcome boundary; when the changed outcome transition is itself under test,
-use a short controlled battle that exercises that transition.
+| Change | Evidence |
+| --- | --- |
+| Rule or transition | A small real engine case at a controlled start. Exercise the transition itself. |
+| Package or composition | Read the affected inputs through the production consumer. |
+| Presentation, input, timing | Observe the relevant live state and next input in one short route. |
+| Persistence | Check the affected save and restore. Use a new process for a cold-start claim. |
+| Documentation | Check changed claims, links and commands directly. |
 
-Verify persistence, cross-chapter inheritance and cold startup only when the ticket changes that
-contract or diagnoses a concrete failure there. Select one representative affected save/restore
-case; require a new process for a product cold-start claim, not for every unchanged codec consumer.
-An unchanged battle-save/field-save chain is not a default chapter gate. Natural end-to-end play,
-full victories, all branches and enemy × language × viewport matrices are separate milestone work,
-not automatically inherited implementation requirements. A remaining untested dimension does not
-block the agreed slice merely because an older plan listed it.
-
-Use the actual observation API and record the small received state that explains a failed assertion.
-Correct routine callers/fixtures and rerun only the affected segment within the ticket's delegated
-execution authority; no fresh approval is needed for each same-outcome correction. Stop on a real
-product failure or unsafe process state, and narrow repeated uninformative observations instead of
-replaying the entire chapter. Retain completed failures and do not label missing evidence as passed.
-This policy replaces older chapter-specific mandatory native chains, exact inherited-save demands
-and agent-imposed per-attempt permission gates. Applicable planner/CI and private-input protections
-remain in force; runtime or test requirements are not waived simply to hide a product defect.
+Use separate short starts for exploration and battle unless their handoff changed. Skip
+unrelated journeys, seed comparisons, full victories and language or viewport matrices.
+Retain completed failures and correct the affected case. Reuse valid evidence after unrelated
+edits. Do not report unobserved behavior as passed.
 
 ### Collection cost
 
-Before a large or expanded capture/comparison, apply the
-[scale-planning owner](../../docs/operations/bounded-inspection-and-review.md#plan-before-scaling):
-declare the claim, minimum sufficient granularity, cardinalities, algorithmic cost, resource
-budgets, stages, concurrency, and publication headroom; pilot before scaling; evaluate native
-collection and offline comparison separately.
-
-Start ordinary CPU/memory/progress sampling around 1 Hz while retaining necessary semantic and
-actual-consumption events at their originating boundaries (with occurrence/order identity). Bound
-any per-frame motion/camera/draw evidence to a named interval and byte budget. Preserve diagnostics
-and replan when observed costs materially exceed the estimate.
+Routine work requires no estimates or sampling. Apply [scale planning](../../docs/operations/bounded-inspection-and-review.md#plan-before-scaling)
+only for bulk or materially expanded captures. Preserve the specific events supporting the claim.
 
 ## Optional Private .NET Checks
 

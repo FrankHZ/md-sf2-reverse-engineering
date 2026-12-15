@@ -46,46 +46,21 @@
 
 在仓库根目录用 PowerShell 执行。不要提交本机路径，也不要修改系统注册表 `PATH`。
 
-**方式 1 — 纯公开检出（没有 `local/private-inputs.ps1`）：** 直接在当前窗口指定三个绝对路径：
+仅使用公开内容时，在新的 PowerShell 7 窗口指定以下绝对路径。
 
 ```powershell
 $env:DOTNET_BIN = '<dotnet.exe 的绝对路径>'
 $env:DOTNET_CLI_HOME = '<共享 dotnet-cli-home 的绝对路径>'
 $env:GODOT_BIN = '<Godot_v4.7.2-stable_mono_win64.exe 的绝对路径>'
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-
-uv sync --locked
+& ./src/sf2tool/worktree.ps1 -Public
 ```
 
-**方式 2 — 已配置的本机工作区：** 若本机已登记忽略文件 `local/private-inputs.ps1`，直接加载即可：
-
-```powershell
-. ./local/private-inputs.ps1
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-uv sync --locked
-```
+已登记本机模板的协作者可以直接运行 `& ./src/sf2tool/worktree.ps1` 加载工作区配置。
 
 ### 3. 运行引擎单测并编译 Debug 适配器
 
-以下两条命令均使用锁定模式，**不依赖任何私密输入**，用于核验引擎单元测试与 **Release** 适配器编译：
-
-```powershell
-uv run sf2 verify engine
-uv run sf2 verify adapter
-```
-
-由于 `uv run sf2 verify adapter` 编译的是 **Release** 配置（且直接运行 `$env:GODOT_BIN` 或 `debug_dev.py` 都不会自动编译 C#），启动 Godot 之前必须在 `remake/` 目录下构建 **Debug** 宿主。首次在新检出运行（尚无 `remake/game/.godot/` 导入缓存，或受追踪资源/PO 变更后）还需执行一次无头资源导入（详见[宿主设置（英文源）](verification/host.md)）：
-
-```powershell
-Push-Location remake
-try {
-    & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode
-    & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
-} finally { Pop-Location }
-
-# 首次在新检出启动（或受追踪资源/PO 更新后）执行一次导入：
-& $env:GODOT_BIN --headless --path remake/game --editor --import --quit
-```
+在独立 PowerShell 7 进程按[受控构建步骤](development-and-verification.md#locked-net-workflow)配置隔离目录并编译 Debug。只在首次使用或资源变化时导入。完成后退出该进程，人工试玩另开窗口。
+公开场景沿用上面三个路径，在受控命令中加 `-Public`。公开单测和 Release 编译按需选用。
 
 ### 4. 启动公开自制场景试玩
 
@@ -112,30 +87,13 @@ python remake/tools/debug_dev.py --port 42332 --run-dir '<Git 仓库外的全新
 
 ### 1. 恢复本机工作区配置（私密素材只读）
 
-按[本地私密输入（英文源）](../../docs/operations/local-private-inputs.md#fresh-worktree-setup)从本机登记模板恢复被忽略的 `./local/private-inputs.ps1`（切勿手改权威私密素材目录 `private-media/` 或共享只读输入）：
-
-```powershell
-. ./local/private-inputs.ps1
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-uv sync --locked
-```
+按[本地配置说明](../../docs/operations/local-private-inputs.md#fresh-worktree-setup)登记模板。人工试玩在新窗口运行 `& ./src/sf2tool/worktree.ps1`。
 
 受追踪的四角色运行时选包文件 [`remake/docs/content/metadata/selection.json`](content/metadata/selection.json)（`gameplay`、`opening`、`entry`、`display-catalog`）会基于 `$env:SF2_SHARED_INPUT_ROOT` 自动解析完整私密战役资源。
 
 ### 2. 编译 Debug 适配器（及首次资源导入）
 
-```powershell
-Push-Location remake
-try {
-    & $env:DOTNET_BIN restore game/Sf2.Remake.Godot.csproj --locked-mode
-    & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore
-} finally { Pop-Location }
-
-# 首次在新检出启动（或受追踪资源/PO 更新后）执行一次导入：
-& $env:GODOT_BIN --headless --path remake/game --editor --import --quit
-```
-
-*（仅需核验 Release 编译而不启动 Godot 时，运行 `uv run sf2 verify adapter` 即可。）*
+在独立 PowerShell 7 进程按[受控构建步骤](development-and-verification.md#locked-net-workflow)配置隔离目录并编译 Debug。只在首次使用或资源变化时导入。完成后退出该进程，人工试玩另开窗口。
 
 ### 3. 普通人工试玩启动（与调试入口分开）
 

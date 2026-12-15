@@ -7,44 +7,15 @@ or a substitute for owning evidence.
 
 ## Plan before Scaling
 
-Before a new or materially expanded bulk run, record a concise engineering plan in the owning
-Issue or design surface. Durable requirements and acceptance boundaries belong in their tracked
-owners. Scale the rigor to the work: a small bounded task needs a few concrete estimates, not a new
-framework, manifest, monitoring service or human approval ceremony. Use existing dispatch and review.
-Apply the [product workflow's engineering judgment](./github-project-governance.md#product-constraint-workflow):
-estimates support design and total effort; explicit resource limits still constrain expansion.
+Ordinary changes, focused checks and short observations need no workload estimates, process
+sampling or budget report. Use the existing owner and normal limits.
 
-1. **Question and granularity.** Name the claim, selected scope, required occurrences and context.
-   Choose the minimum sufficient events, changes, counters or samples. Justify each additional
-   per-frame, per-object or per-variant dimension; a convenient callback is not a data-volume plan.
-2. **Cardinality and complexity.** Estimate records as duration × rate × subjects × variants where
-   applicable, then bytes per record and input/intermediate/output sizes. Include distinct keys and
-   skew, nested scans, sorting, repeated serialization/copies and per-row database work. A keyed
-   requirement/use join can still cost `sum(R_k * U_k)`: an index reduces lookup cost, not the number
-   of pairs. Streaming, SQLite and bounded queues alone establish neither affordable total time nor
-   storage. Prefer scope selection before import/materialization and reuse existing reductions.
-3. **Budgets and execution.** Estimate compute, elapsed time, peak memory, I/O, logical and physical
-   storage, network and API/model costs where relevant; mark non-applicable costs. Include sources,
-   transactions/journals, sort/spill buffers, report companions and publication copies. Plan stages,
-   batch sizes and concurrency against shared capacity, retaining explicit headroom. State assumptions,
-   uncertainty and thresholds for pausing expansion and replanning before resources are exhausted.
-4. **Lifecycle.** Identify immutable raw evidence, reusable descriptors, derived reports and
-   recomputable scratch, with exact owners and locations. Store facts once where practical and use
-   references or streamed reductions. Define the new run's scratch disposal boundary in advance;
-   this grants no cleanup authority over existing evidence, inputs, failure records or other runs.
-   A published result must retain its declared dependencies and remain readable after permitted
-   scratch disposal.
-5. **Calibrate and stage.** Prefer existing relevant measurements; if key estimates are unknown,
-   use a representative small pilot covering skew and the costly stages, including publication.
-   Extrapolate with uncertainty and validate the main assumptions before full scale. A short native
-   frame-time measurement does not validate offline full-route join or storage cost. Do not run the
-   full expensive job merely to learn a cardinality available from counts or a small sample.
-6. **Respond to measurements.** Record bounded stage progress through existing output. When actual
-   growth or throughput materially differs, preserve diagnostics and revise the algorithm, scope,
-   staging or concurrency. Do not blindly wait, raise limits or restart. Compression can protect
-   physical headroom but does not fix logical amplification. Report any missing required evidence
-   explicitly; a budget or a smaller selection never turns an incomplete claim into PASS. Existing
-   process-control, input-preservation and cleanup authority still applies.
+For new or materially expanded bulk work, record the claim and smallest sufficient sample,
+input/intermediate/output volumes, algorithmic time and space, peak memory, storage, network,
+compute, runtime and relevant service costs. Include concurrent copies and rollback headroom.
+Use existing measurements or a small pilot where uncertain. Choose stages, limits and concurrency.
+Preserve failures and adjust before scaling if measurements invalidate assumptions. A bounded
+sample proves only the observed scope.
 
 ### Package growth and temporary copies
 
@@ -1020,48 +991,21 @@ or a transcript that embeds it.
 
 ## Handoff Contract
 
-A worker-to-root, root-to-main-gate, or correction handoff is concise and self-contained. Record the
-execution task's current handoff on its Issue and link the PR; a bounded subagent reports to that
-executor, which consolidates the result. Include:
+Use one PR for scope, evidence and known limits. Link it from the Issue. Keep private locations,
+task IDs, live processes and any retention conditions in the local handoff. Report blockers
+without waiting for a PR. Include decisive failures and the correction, omitting raw transcripts.
 
-1. repository, worktree, branch, exact base, head, merge base, and candidate tree;
-2. PR URL and number when a PR exists, plus its Draft/open, mergeable, and check state;
-3. clean worktree status and explicit proof that the local candidate head equals the pushed remote
-   topic head;
-4. exact changed paths, classified by owner and purpose;
-5. dependencies, active-lane/shared-file relationships, and required rebase order;
-6. the bounded evidence or decision summary with Confirmed, Inferred, and Unknown labels where
-   research claims are involved;
-7. affected planner partitions and every reproduced command with PASS, FAIL, SKIPPED, or unavailable
-   status plus the exact reason;
-8. private/generated/tracked-boundary result;
-9. findings first, ordered P0, P1, then P2, with an exact path and line, Git object, fixture, address,
-   or command result;
-10. residual risks and meaningful test gaps;
-11. ACCEPT, ACCEPT-WITH-FOLLOW-UP, CORRECTION-REQUIRED, or REJECT, plus the smallest correction owner
-   and path scope when applicable; and
-12. the Issue, execution task identity, next stopping condition, owned process state, and any local
-   environment/result retention needs. Keep absolute private paths in the local handoff, not public
-   Issue/PR text. Task retirement follows [Project governance](./github-project-governance.md#worktree-selection-and-retirement).
-
-Exact base, head, and tree identify Git objects but do not prove that the reviewed handoff matches the
-pushed remote candidate. For a PR handoff, reproduce the freeze before review:
+Verify the clean checkout, exact base and candidate, changed paths, dependencies, private
+boundary and check conclusions. The local, pushed and PR heads must agree.
 
 ```powershell
 git status --short --branch
-git rev-parse HEAD
-git rev-parse '@{upstream}'
-gh pr view --json number,url,state,isDraft,mergeable,headRefOid,statusCheckRollup
+git rev-parse HEAD '@{upstream}'
+gh pr view --json url,state,isDraft,mergeable,headRefOid,statusCheckRollup
 ```
 
-The local and upstream object IDs must match, and `headRefOid` must name that same head. Record the
-actual check conclusions rather than only saying that checks exist. Before a worker-to-root handoff
-has a PR or remote topic, mark PR identity, PR state, and remote equality **NotApplicable**, with the
-reason; do not invent remote state.
-
-Do not attach raw prompts, accumulated chat history, repeated progress commentary, complete command
-transcripts, or entire large artifacts. A command's relevant failure excerpt is evidence; unrelated
-successful output is summarized.
+For a stale tracking ref, confirm the remote head directly. Record the review decision on the
+reviewed head. Follow [governance](github-project-governance.md#completion-intake) for integration.
 
 ## Consolidated Independent Review
 

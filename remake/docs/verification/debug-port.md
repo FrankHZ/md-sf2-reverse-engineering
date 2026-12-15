@@ -34,7 +34,7 @@ to exit cleanly; interrupting the launcher stops only its own process tree. Clos
 and rejected startup remain in the run's logs; an unshown window is not evidence of success.
 
 ```powershell
-. ./local/private-inputs.ps1
+# Continue in the controlled build shell, with its isolated profile.
 # $operatorRoot is the configured absolute operator project root.
 $runs = Join-Path $operatorRoot 'local/runs/debug-review'
 python remake/tools/debug_dev.py --port 42332 --run-dir "$runs/debug-save-01" --save $seedCopy
@@ -130,7 +130,8 @@ In the **game launch shell**, select a fresh non-Git save location; keep it dist
 the install and any existing player roots. For example, in PowerShell:
 
 ```powershell
-$env:SF2_SAVE_ROOT = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) ('Temp/sf2-debug-' + [guid]::NewGuid())
+# $run is the fresh attempt directory from the controlled launch.
+$env:SF2_SAVE_ROOT = Join-Path $run 'saves'
 $env:SF2_SAVE_NAMESPACE = 'debug-control'
 $env:SF2_DEBUG_PORT = '42332'
 & $env:GODOT_BIN --audio-driver Dummy --path remake/game -- --load-save $seedCopy

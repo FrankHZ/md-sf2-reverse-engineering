@@ -3,7 +3,7 @@
 - Status: **Accepted**; trial closed, task-based routing adopted
 - Proposal date: 2026-09-05
 - Decision date: 2026-09-06
-- Routing update: 2026-11-20
+- Routing update: 2026-12-14
 - Scope: task model routing and handoffs after the bounded trial
 
 ## Context
@@ -20,78 +20,17 @@ cross-Issue planning and independent integration; Issues and repository owners h
 
 ## Current Routing
 
-| Responsibility | Default model / reasoning |
-| --- | --- |
-| Main-gate | `gpt-6.2-astra` / `high` |
-| Bounded design, implementation, research, documentation and audit workers | `gpt-6.2-sol` / `high` |
-| Large redesign or cross-layer architectural refactoring | `gpt-6.2-astra` / `high` |
-
-Select the model at dispatch from the actual engineering responsibility. Work that substantially
-changes ownership, interfaces or a mechanism across layers starts with Astra; it need not first
-fail on Sol. An audit that only inspects existing architecture, or bounded implementation against
-an accepted design, retains the Sol default. An explicit user selection takes precedence.
-
-Main-gate directly owns preliminary investigation, Issue preparation, complete worker dispatch,
-completion intake and independent integration under the
-[mainline routing rules](../operations/github-project-governance.md#mainline-stubs-and-the-dispatcher).
-There is no standing dispatcher role or dispatcher goal. Workers report directly to main-gate.
-Main-gate keeps the agreed scope stable during execution and does not add requirements or coach
-implementation mid-slice. A dispatcher requires a new explicit user request to be enabled.
-
-If a running Sol slice grows into substantial redesign or architectural refactoring, continue the
-same task with Astra at a safe boundary. Preserve its checkout, code, decisions, completed checks
-and failures; do not restart the investigation. Judge the choice by total engineering and review
-time, not model-call cost alone. A model change does not expand the approved scope.
-
-For other work, escalate a worker to `gpt-6.2-astra` / `high` for a specific reasoning problem the worker
-could not resolve. Give main-gate the unresolved question, relevant evidence and approaches
-already tried. Report a missing input, unaccepted dependency or permission limit as a blocker to
-its owner. Use the evidence already available to justify escalation.
-
-For an unresolved instruction-restriction interpretation without an actual tool/approval rejection,
-the user-selected reassessment model is `gpt-6-astra` / `high`, in the same task. Follow the
-[operations recovery boundary](../operations/github-project-governance.md#recovery), preserving
-applicable constraints and the current result. This exception does not change the ordinary worker
-default or the engineering-reasoning escalation above.
-
-At dispatch, use the preferred model and reasoning level only when the callable tool and human
-authorization permit that selection. If the tool requires an explicit human model choice and none
-was supplied, omit the model override and use the user's configured application default. Repository
-defaults are routing preferences, not permission to bypass tool constraints. An unavailable override
-or unobservable host setting alone does not block an otherwise authorized dispatch. Record the
-requested setting, actual setting when observable, and any selection limit in the existing handoff;
-do not claim that a prompt asking for a model proves which model ran.
-Apply an escalation through a supported continuation of the same task. Preserve the checkout,
-commits, completed checks and failures. Repeat a check or acquisition only when its evidence needs
-renewing under the existing verification rules. Confirm the requested setting with tool or host
-evidence when available, and report any selection or verification limit in the handoff.
-
-The project-specific Terra reverse-engineering role and model fallback are retired. Bounded research
-subtasks follow the worker default above. The accountable owner may execute a slice directly.
-Where older ADR 0004 or Phase 2 wording prescribes a model or mandatory worker, this routing controls.
-ADR 0004's evidence, Worker Acceptance Checklist, handoff, and independent acceptance requirements
-remain binding for Phase 2 work. Main-gate-authored changes also require independent review before integration.
+Default to GPT-6.3 Astra with high reasoning for new authorized tasks. Use xhigh for difficult
+cross-system reasoning when warranted. Explicit user choices take precedence. Report unavailable
+options accurately. These are project preferences. The historical trial below makes no claims
+about newer models.
 
 ## Task Lifecycle and Recovery
 
-The user-authorized Issue-based workflow replaces the former manual creation of replacement role
-sessions. Main-gate may create an execution task for an authorized, scoped Issue under
-[GitHub Project Governance](../operations/github-project-governance.md#task-lifecycle), which owns
-dispatch, recovery, worktree selection and retirement. This does not authorize arbitrary new work,
-bulk archival or cleanup. Model defaults above are independent of task lifetime.
-
-Keep same-outcome implementation and review corrections in the same task. Recover a failed task with
-the compact current-state anchor required by `AGENTS.md`, after its old writer has stopped. Require a
-read-only Git/ownership check before mutation. New work starts from accepted `main`; recovery preserves
-the existing candidate and results instead of discarding them or replaying completed instructions.
-
-After compaction or a progress-report interruption, reconcile the latest instruction with live Git,
-completed command results, and owned process state before resuming. The current-state anchor
-supersedes replayed history. Use read-only checks to distinguish completed, pending, and superseded
-work; do not execute an operation again to discover whether it already finished. A completed status
-report does not pause or replace an unfinished slice. Repeated old instructions and a same-tree merge
-commit do not invalidate completed gates. Preserve failures and use the existing dependency-based
-verification rules for actual new changes.
+[Governance](../operations/github-project-governance.md#task-lifecycle) owns dispatch,
+recovery and independent review. Keep the executor through corrections. Reconcile live Git
+and existing results after interruption. A model change neither grants permissions nor
+requires repeating accepted work.
 
 ### Closed Smoke Experiment
 
