@@ -95,37 +95,37 @@
       "source": "docs/design/synthesis/analyses/battle05-07-interest.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle05-07-interest.md",
-      "sourceSha256": "1d16475654f03ec8790dc3917e5c91f2de6e3b78effaf780935b669b589076a3",
-      "mirrorSha256": "8430f79738a712d013644826b57d6a4463cc1b7e75f49f86da9136db6ee6321e",
+      "sourceSha256": "2a7786e550560defd6149345a3fc1600312f2460007ecea30f0dea4b970457fa",
+      "mirrorSha256": "434b6fc44a05c113fb2fd7303812b15098764ecfb6bc6eb982cb0d0235099a28",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-01"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle08-11-interest.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle08-11-interest.md",
-      "sourceSha256": "bb6ec6d06487715d3385b9c67a3af6608ad6efbbbccbf62956eda89e19b4227b",
-      "mirrorSha256": "948598a99262745e3c42c9328e7520e52ae7abd45ed241c6769b474b05a2ff80",
+      "sourceSha256": "d3fc0dd636fbf8fab6d2d1ad82151e95398a6ac0732fba4ed3bc4b32c37e3b39",
+      "mirrorSha256": "329a0bc04232ef4f27730bebba2d8f0186f31cfafd59f1f1a2a65f72895fb122",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-02"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle12-14-interest.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle12-14-interest.md",
-      "sourceSha256": "3fbe1d74cac8f40a072cac62eb248dc5da48eb721c813a81b91924df251f787a",
-      "mirrorSha256": "d55f0430eabbba7fa671172a41b240a2360965fce8d5fb8dfbf20e14cdbd378d",
+      "sourceSha256": "0fa565b14fb24c8b5a80cdc0a905168ef08f825dfd356f7ea16f4187fddaab11",
+      "mirrorSha256": "169c5975c94afbc11c8ad580139fd2ffbb401d2c76b0337f4aaf96ea02d14860",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-01"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle15-17-interest.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle15-17-interest.md",
-      "sourceSha256": "c09828e8d462de09fb61e0cf4ea49bfae876c0a2309ff9be0b8f8975a91f5713",
-      "mirrorSha256": "139842a0ac5778bda6f2cd0a3cde8a9fe3d2d5282d23e7233223a48a34d989bb",
+      "sourceSha256": "a8fb0b88526d7faa5676fa87f27a72ab075e1ba4553b9ff6276d1d13a8d9a4f0",
+      "mirrorSha256": "89cc4cc461ef888864cb7116043e2d42729dde1371ea7168b4e8e855e749ef33",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-02"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle18-20-interest.md",

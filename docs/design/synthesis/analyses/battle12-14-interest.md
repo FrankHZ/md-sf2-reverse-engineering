@@ -5,6 +5,122 @@
 [Battle08–11](battle08-11-interest.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**Can the front line hold until the leader falls?** At the volcano,
+killing the Archer can end the fight. Chasing Archers in Polca can leave
+the healer exposed to a Zombie. In the desert, even after killing the
+previous leader type, someone still has to face four Golems.
+
+These **Inferred** choices assume first visits on Normal with all three
+allies active and promotion deferred at Lv20. Give Bowie a Long Sword, Sarah a Bronze Rod and Jaha a Hand
+Axe at the volcano, then a Middle Axe. Cells show ally HP / equipped ATT /
+DEF, damage and hits to defeat. The [two projections](#comparison-setup)
+count ordinary landed singles from full HP at effective 0% land effect
+without healing or special effects. Reach and turn order depend on play.
+
+## Battle12 compared with Battle11
+
+**Bypassing the guards pays off if the party can reach the Death Archer.**
+The cave Hobgoblin and this Archer both use `LEADER` orders. Here, with
+Bowie alive, killing Archer 128 queues the remaining enemies for removal
+during death processing. That gives a reason to bypass five Hobgoblins,
+but getting Bowie close can still cost the fight.
+
+The Archer shoots at exactly two squares. Lv9 Bowie needs 4–5 hits to
+remove its 27 HP and falls to two arrows. Avoiding that distance and
+bringing help improves the odds of a rush.
+Even keeping other enemies busy costs Jaha. Against the same
+Lv9 Jaha, a cave Dwarf needed 2–3 hits at 8–10 damage each. An Evil Cloud
+needs just two at 11–13.
+
+**Watch the Death Monk assigned to follow the Archer.** At 18 HP or less
+the living Archer meets the healing cutoff. The Monk knows `HEAL 2`, but
+this AI branch requires at least 5 MP to pass the check and then positions
+for `HEAL 1` (range 0–1, power 15). If the Monk can get adjacent and heal
+the Archer, count the hits needed again.
+
+| Matchup | `L_ref` Lv9 | `L_grind` Lv16 |
+| --- | --- | --- |
+| Bowie → Death Archer | 25/27/13 · 6–8 damage · 4–5 hits | 36/36/21 · 13–17 damage · 2–3 hits |
+| Death Archer → Bowie | 25/27/13 · 13–15 damage · 2 hits | 36/36/21 · 7 damage · 6 hits |
+| Evil Cloud → Jaha | 19/26/17 · 11–13 damage · 2 hits | 27/32/27 · 3 damage · 9 hits |
+
+[Battle11 original roster](../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md#ten-enemies-base-definitions-and-no-repeat-substitution) ·
+[Battle12 roster, spells and regions](../../../research/chapters/eastern-parmecia/battle12-initialization-and-first-control.md) ·
+[Monk healing choice](../../../research/chapters/eastern-parmecia/battle12-initialization-and-first-control.md#all-twelve-enemies-and-complete-selected-definitions) ·
+[Leader clear](../../../research/chapters/eastern-parmecia/battle12-outcomes-through-bedoe-entry.md#battle12-outcome-and-return-order)
+
+## Battle13 compared with Battle12
+
+**In Polca, give Sarah a chance to live until she can act again.** All
+four Archers are ordinary enemies now. The same clear depends on Master
+Mage 128 in the southwest, followed by an Archer and a Black Monk.
+Lv10 Bowie needs only 3–4 hits to drop the Mage. If he breaks away,
+who will keep the five Zombies off Sarah?
+Gerhalt joins in the scene but needs to be alive and among the first twelve
+active members to deploy. Peter can take orders on eligible turns if the
+forced-AI flag has cleared and he is deployed. Neutral Luke has no turn on
+the first visit.
+
+A Zombie can deal 21 in a single ordinary hit, enough to fell full-HP
+Lv10 Sarah. Let Jaha of the same level take that hit and ATT 32 meets
+DEF 19 for 11–13 damage. With 21 HP he survives at least one, leaving a
+chance for help if someone can act before the second. Closing ranks risks
+sharing the Mage's `BLAZE 2` (range 1–2, radius 1). Even when Lv20 Jaha
+takes only 1 from the Black Monk's ordinary attack, physical DEF cannot
+stop area fire.
+
+| Matchup | `L_ref` Lv10 | `L_grind` Lv20 |
+| --- | --- | --- |
+| Bowie → Master Mage | 26/28/14 · 8–10 damage · 3–4 hits | 42/40/25 · 18–22 damage · 2 hits |
+| Zombie → Sarah | 20/20/11 · 17–21 damage · 1–2 hits | 31/27/18 · 12–14 damage · 3 hits |
+| Black Monk → Jaha | 21/31/19 · 12–14 damage · 2 hits | 32/40/32 · 1 damage · 32 hits |
+
+[Battle13 roster, control and terrain](../../../research/chapters/eastern-parmecia/battle13-initialization-and-first-control.md) ·
+[Gerhalt's scene and admission](../../../research/chapters/eastern-parmecia/bedoe-return-through-battle13-admission.md) ·
+[Leader clear](../../../research/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md#battle13-outcome-selection-and-return)
+
+## Battle14 compared with Battle13
+
+**Who takes the next Golem in the desert?** Neither the Master Mage nor
+Golem 128 can trigger a sweep. Bowie must survive all fifteen enemies.
+The four Golems are slow (MOV 4). If they can be drawn apart, there may
+be time to switch defenders or heal before the next arrives. Actual routes
+and any special movement penalty on sand are **Unknown**.
+
+A Golem has only 24 HP, three fewer than a Zombie, but DEF rises from
+20 to 24. Lv11 Bowie deals 8–10 per hit to a Zombie and needs 3–4 hits.
+He needs four against a Golem and falls to two himself. Even Lv11 Jaha
+with a Middle Axe needs 3–4. He too falls in two (ATT 35 against DEF 20 deals 13–15),
+so check who can help before sending him in.
+If both defer promotion to Lv20, each needs two hits against a Golem and
+Bowie also needs two against a Zombie. Remaining HP and nearby support
+then matter more in choosing a defender.
+
+| Matchup | `L_ref` Lv11 | `L_grind` Lv20 |
+| --- | --- | --- |
+| Golem → Bowie | 28/30/15 · 16–20 damage · 2 hits | 42/40/25 · 8–10 damage · 5–6 hits |
+| Bowie → Golem | 28/30/15 · 6 damage · 4 hits | 42/40/25 · 12–16 damage · 2 hits |
+| Jaha → Golem | 22/32/20 · 6–8 damage · 3–4 hits | 32/40/32 · 12–16 damage · 2 hits |
+
+[Battle14 region request, roster and terrain](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) ·
+[Battle10 terrain selection](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md) ·
+[Battle14 clear and drop](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md#terminal-power-stick-victory-and-retreats)
+
+**Confirmed repeat boundary.** Mage 131 holds an Iron Rod on first entry.
+The Power Stick drop requires the enemy to carry it.
+With Battle14 incomplete, the desert helper
+requests it without a random draw. The ordered Map70 admission still selects
+Battle10 first if its unlock is held. After Battle14 completion, a request
+depends on the step counter and a random draw. If admitted with completion
+set, fresh initialization can substitute definitions by Bowie's effective
+level, the base enemy's movement category and RNG. At ordinary effective
+levels below 24 the selector keeps base types, including both samples here.
+At 24+ it can change the stats, spells and items while keeping placement
+orders and regions. A replacement at slot 131 can supply the Power Stick.
+The airborne exclusion overread leaves the set of Cloud replacements in
+natural play **Unknown**. Battles12 and 13 are outside the upgrade list.
+[Completed repeat selection](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md#completed-repeats-and-actual-enemy-upgrade-selection)
+
 ## Comparison setup
 
 Compare fresh first visits on Normal, from Mount Volcano to Polca and the
@@ -13,6 +129,12 @@ uses `floor(base ATT × 5 / 4)` plus equipped ATT. Counts describe enemy
 placements grouped by type. Each encounter's operating area uses a separate
 terrain payload decoded into a 48×48 array. Exact routes, contact tile effects
 and natural AI timing are **Unknown**.
+
+| Battle | **Confirmed** first-visit roster |
+| --- | --- |
+| 12 | **5/12 placements of new types**: 1 Death Archer **27/28/19**, 1 Evil Cloud **22/30/18**, 3 Death Monks **23/27/14**. **7/12 retained types**: 5 Hobgoblins **21/25/19** (up from 1) and 2 Witches **21/19/12** (unchanged). The 2 Dark Dwarves, 2 Hunter Goblins and 3 Vampire Bats leave. |
+| 13 | **7/16 placements of new types**: 1 Master Mage **28/25/18**, 1 Black Monk **30/33/18**, 5 Zombies **27/32/20**. **9/16 retained types** at unchanged stats: 4 Death Archers (up from 1), 2 Evil Clouds (up from 1), 3 Hobgoblins (down from 5). The Witches and Death Monks leave. |
+| 14 | **4/15 placements of a new type**, all Golems **24/35/24**. **11/15 retained types** at unchanged stats: 4 Zombies (down from 5), 2 Death Archers (down from 4), 2 Evil Clouds, 1 Master Mage and 2 Black Monks (up from 1). All Hobgoblins leave. |
 
 ### Two legal levels and ordinary equipment
 
@@ -76,103 +198,3 @@ and round up for the fewest and most hits. Each cell gives ally
 defender. The calculation uses legal attack range, with healing, status,
 criticals, doubles and counters held out. [Integer resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [Damage floor and land effects](../themes/battle-numbers.md#2-physical-damage-terrain-land-effect-and-follow-ups)
-
-## Battle12 compared with Battle11
-
-**Inferred.** The volcano makes the cave's solitary Hobgoblin a regular
-formation member and puts a higher-HP ranged enemy in the clear slot. The
-new Cloud pushes ordinary ATT higher, while enemy healing and a leader
-clear can change which enemies need to be fought.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **5/12 placements of new types**: 1 Death Archer **27/28/19**, 1 Evil Cloud **22/30/18**, 3 Death Monks **23/27/14**. **7/12 retained types**: 5 Hobgoblins **21/25/19** (up from 1) and 2 Witches **21/19/12** (unchanged). The 2 Dark Dwarves, 2 Hunter Goblins and 3 Vampire Bats leave. |
-| Stat step and special enemy | Battle11's maxima were **24/27/19**, from different enemies. Battle12's ordinary maxima are **23/30/19**, and the Death Archer raises overall HP to 27. The Archer keeps the Hunters' exact distance-2 attack and adds 6 ATT. The spell-free Evil Cloud hovers, resists ice strongly and is weak to fire and wind. |
-| Magic | Two Witches keep `FREEZE 1`. Three Death Monks add `HEAL 2` (5 MP, range 0–2, radius 0, power 15) and `BLAST 1` (2 MP, range 1, radius 0, power 6). Each has 13 MP. The Bats' `BLAZE 2` and poison critical leave with them. |
-| Clear | Death Archer 128 has the `LEADER` AI commandset. Battle11 already used that commandset but required all ten enemies. Here, with Bowie alive, the defeated wrapper and nonzero leader row queue the surviving enemies for death processing. Their removal from the count permits victory. |
-| Map and terrain | Map52 uses a 32×32 mountain area and a fixed mountain background, replacing Map48's 27×32 cave area and cave background. The four activation regions now include paired primary and secondary gates for the Cloud, one Witch and one Hobgoblin. One Monk follows the living Archer slot. Special movement restrictions and actual approaches are **Unknown**. |
-
-[Battle11 original roster](../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md#ten-enemies-base-definitions-and-no-repeat-substitution) ·
-[Battle12 roster, spells and regions](../../../research/chapters/eastern-parmecia/battle12-initialization-and-first-control.md) ·
-[Leader clear](../../../research/chapters/eastern-parmecia/battle12-outcomes-through-bedoe-entry.md#battle12-outcome-and-return-order)
-
-| Matchup | `L_ref` Lv9 | `L_grind` Lv16 |
-| --- | --- | --- |
-| Bowie → Death Archer | 25/27/13 · 6–8 damage · 4–5 hits | 36/36/21 · 13–17 damage · 2–3 hits |
-| Death Archer → Bowie | 25/27/13 · 13–15 damage · 2 hits | 36/36/21 · 7 damage · 6 hits |
-| Evil Cloud → Jaha | 19/26/17 · 11–13 damage · 2 hits | 27/32/27 · 3 damage · 9 hits |
-
-**Inferred.** At the low sample, the Archer reaches Bowie's full-HP threshold
-in two landed shots. Against the same Lv9 Jaha, the former Dark Dwarf's ATT 27
-takes 2–3 hits (8–10 damage) versus exactly two for the Cloud. Death Monk
-healing can change the number of actions needed to defeat the Archer.
-
-## Battle13 compared with Battle12
-
-**Inferred.** The village keeps the mountain's archers and hovering Clouds,
-adds five hard-hitting Zombies, and moves the leader clear to a fire caster.
-The scene also changes which allies can take orders from the player.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **7/16 placements of new types**: 1 Master Mage **28/25/18**, 1 Black Monk **30/33/18**, 5 Zombies **27/32/20**. **9/16 retained types** at unchanged stats: 4 Death Archers (up from 1), 2 Evil Clouds (up from 1), 3 Hobgoblins (down from 5). The Witches and Death Monks leave. |
-| Stat step and special enemy | Ordinary maxima rise from **23/30/19** to **30/33/20**. The five Zombies carry ATT 32, a poison critical and a status-immunity flag. The Black Monk replaces the Death Monk's **23/27/14** with **30/33/18** and MP 13 → 19. |
-| Magic | The Black Monk keeps `HEAL 2` and `BLAST 1`. The 14-MP Master Mage reintroduces `BLAZE 2` after its absence in 12 (6 MP, range 1–2, radius 1, power 10), replacing the Witches' single-target `FREEZE 1` with area fire. |
-| Clear and party | Master Mage 128 has `LEADER` AI and its defeat can trigger the same Bowie-alive leader cleanup as 12. The Polca confrontation joins Gerhalt. He can be placed if active, alive and within the twelve member iterations. The earlier Volcanon script clears Peter's forced-AI bit. An active, placed Peter can take manual orders on eligible turns after that write. Luke is neutral and takes no combat turn on the first visit. Defeat and Egress return to Bedoe. |
-| Map and terrain | Map13 switches to a 32×32 village area, a fixed town background and three activation regions. The ally templates are in the northeast and the Mage is southwest with an Archer and Monk following its slot. Those are formation and order facts. A path through the town or a special obstacle remains **Unknown**. |
-
-[Battle13 roster, control and terrain](../../../research/chapters/eastern-parmecia/battle13-initialization-and-first-control.md) ·
-[Gerhalt's scene and admission](../../../research/chapters/eastern-parmecia/bedoe-return-through-battle13-admission.md) ·
-[Leader clear](../../../research/chapters/eastern-parmecia/battle13-outcomes-through-polca-raft-grant.md#battle13-outcome-selection-and-return)
-
-| Matchup | `L_ref` Lv10 | `L_grind` Lv20 |
-| --- | --- | --- |
-| Bowie → Master Mage | 26/28/14 · 8–10 damage · 3–4 hits | 42/40/25 · 18–22 damage · 2 hits |
-| Zombie → Sarah | 20/20/11 · 17–21 damage · 1–2 hits | 31/27/18 · 12–14 damage · 3 hits |
-| Black Monk → Jaha | 21/31/19 · 12–14 damage · 2 hits | 32/40/32 · 1 damage · 32 hits |
-
-**Inferred.** At Lv10 Sarah can fall to one ordinary Zombie hit at full HP. At Lv20
-Jaha reaches the 1-damage floor against the
-Monk's ordinary hit. The Monk's critical and attack spell and the Mage's
-area spell still use additional resolution rules.
-
-## Battle14 compared with Battle13
-
-**Inferred.** The desert mostly reuses the village roster and adds a slower,
-harder physical opponent. The full clear gives all four Golems a role in the
-victory condition. Later encounters can change enemy types and loadouts.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **4/15 placements of a new type**, all Golems **24/35/24**. **11/15 retained types** at unchanged stats: 4 Zombies (down from 5), 2 Death Archers (down from 4), 2 Evil Clouds, 1 Master Mage and 2 Black Monks (up from 1). All Hobgoblins leave. |
-| Stat step and magic | Against the prior ordinary maxima **30/33/20**, this field reaches **30/35/24**. The Golem has MOV 4 and 3 less HP than the Zombie, with shorter movement and higher ATT and DEF. The second Black Monk adds another source of `HEAL 2`/`BLAST 1`. The ordinary Master Mage keeps `BLAZE 2`. |
-| Clear and item | Golem 128 uses `ATTACKER2`. The leader-presence row is zero, so victory requires clearing all counted enemies with Bowie alive and surviving allies. The Power Stick drop rule names slot 131, whose first-visit Master Mage holds an Iron Rod. The rule requires the named item in the actual enemy inventory. |
-| Map and terrain | The desert reuses overworld Map70 from Battle10. Its 32×32 operating area at map offset (15,26) overlaps Battle10's area at (0,0) and selects its own terrain payload. It has three activation regions and no fixed movement points. Two Golems and a Cloud check the paired regions 0/1. A special sand movement penalty and actual routes are **Unknown** here. |
-
-[Battle14 region request, roster and terrain](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) ·
-[Battle10 terrain selection](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md) ·
-[Battle14 clear and drop](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md#terminal-power-stick-victory-and-retreats)
-
-**Confirmed repeat boundary.** With Battle14 incomplete, the desert helper
-requests it without a random draw. The ordered Map70 admission still selects
-Battle10 first if its unlock is held. After Battle14 completion, a request
-depends on the step counter and a random draw. If admitted with completion
-set, fresh initialization can substitute definitions by Bowie's effective
-level, the base enemy's movement category and RNG. At ordinary effective
-levels below 24 the selector keeps base types, including both samples here.
-At 24+ it can change the stats, spells and items while keeping placement
-orders and regions. A replacement at slot 131 can supply the Power Stick.
-The airborne exclusion overread leaves the set of Cloud replacements in
-natural play **Unknown**. Battles12 and 13 are outside the upgrade list.
-[Completed repeat selection](../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md#completed-repeats-and-actual-enemy-upgrade-selection)
-
-| Matchup | `L_ref` Lv11 | `L_grind` Lv20 |
-| --- | --- | --- |
-| Golem → Bowie | 28/30/15 · 16–20 damage · 2 hits | 42/40/25 · 8–10 damage · 5–6 hits |
-| Bowie → Golem | 28/30/15 · 6 damage · 4 hits | 42/40/25 · 12–16 damage · 2 hits |
-| Jaha → Golem | 22/32/20 · 6–8 damage · 3–4 hits | 32/40/32 · 12–16 damage · 2 hits |
-
-**Inferred.** At Lv11 the Golem takes Bowie four ordinary hits despite its
-lower HP. The same Bowie takes 3–4 against a Zombie (8–10 damage). At Lv20
-the two targets both take two hits at effective 0% land effect. The low
-sample makes the Golem's DEF increase more visible.

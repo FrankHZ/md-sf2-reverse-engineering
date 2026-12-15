@@ -4,6 +4,105 @@
 [逐战索引](battle-design-index.md) ·
 [成长基准](battle-growth-baseline.md)
 
+**一把更好的剑能让 Bowie 更早结束战斗吗？** 殿堂有两台 Arrow Launcher，得先认准首领。
+在河道，提前砍伤 Kraken 头部可能让它更早出手。到了 Hassan 西路，
+换剑能省下好几击，却没法再靠击倒一个敌人就取胜。
+
+这里按编号对照 Normal 首战。乘筏可以先遇 Kraken，西路也不要求先拿到木板或剑。
+以下**推断**假设队员已出战且暂缓转职，殿堂与河道用贝多装备，西路另试 Hassan 早期武器。
+[路线、装备与成长投影](#对比口径)列出各档条件。表内依次是我方 HP / 装备后 ATT / DEF、
+伤害与击倒所需命中数。只算满血、有效地形效果 0% 下的普通单击，不计治疗、法术和特殊效果。
+
+## Battle15 对比 Battle14
+
+**殿堂里，两台机器的箭一样危险，击倒它们的收益却不同。** 沙漠要求全灭。
+首领在 (14,5) 开场，另一台在 (21,13)。若 Bowie 存活，击倒首领（128 号）后，
+战斗会在处理敌人死亡时清掉其余敌人。
+若只能打到另一台，击倒它能少挨一路箭，仍得设法接近首领。
+
+两台都只能射击恰好相隔两格的目标。把 Sarah 固定在 Lv14，沙漠的 Death Archer 和这里的机器都能两箭击倒她，
+但第一箭后她最少分别剩 10 HP 和 3 HP。若她还要给 Bowie 治疗，先看能否避开射距，
+也别漏算飞来的 Gargoyle。到了 Lv23，旧弓手要 5–6 箭，机器仍只要三箭。
+
+Lv14 Bowie 用长剑打掉机器的 33 HP 要 4–5 击。若已在 Hassan 买到并装备钢剑，
+ATT 从 33 升至 37，对 DEF 24 每击 11–13 点，三击就够。换剑减少了所需的命中数，
+却不能保证 Sarah 在这期间安全。
+
+| 对比 | `L_ref` Lv14 | `L_grind` Lv23 |
+| --- | --- | --- |
+| Battle14 Death Archer → Sarah | 24/23/14 · 26 MP · 12–14 伤害 · 2 击 | 34/29/20 · 36 MP · 6–8 伤害 · 5–6 击 |
+| Arrow Launcher → Sarah | 24/23/14 · 26 MP · 17–21 伤害 · 2 击 | 34/29/20 · 36 MP · 13–15 伤害 · 3 击 |
+| Bowie → Arrow Launcher | 32/33/18 · 7–9 伤害 · 4–5 击 | 47/44/28 · 16–20 伤害 · 2–3 击 |
+
+首胜后还得在探索中留出背包空位，从北侧 (14,2) 的宝箱取木板，到 Ribble 树前使用才能开路取剑。
+木板箱与陷阱箱彼此独立。美版战斗菜单在场内无法搜索 Power Water 陷阱箱，隐藏 Golem 开场也不在十五敌之内。
+
+[沙漠阵容与结果（英文源）](../../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) ·
+[殿堂阵容（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#formation-definitions-and-hidden-golem) ·
+[美版陷阱边界（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#chest-triggered-spawn-and-power-water-drop) ·
+[殿堂胜利条件（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#terminal-victory-retreat-and-normal-suspend) ·
+[木板、树洞和剑（英文源）](../../../../research/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)
+
+## Battle16 对比 Battle15
+
+**河道里，先砍头部一剑会改变它何时行动。** 若 Bowie 存活，击倒 128 号头部可以清掉肢体，
+等死亡处理把敌人数降为零就能取胜。满血头部按 `SWARM` 行动时，只要 HP 为 0 的敌人
+还不到五个就会等待。任意五个都算。若头部已经受伤，当次检查就能跳过等待。
+它每轮有两个行动条目，轮到每一项时仍要分别判断。
+
+Lv14 Bowie 用长剑打头部每击只有 4 点，要九击才够。若队友跟不上，试探性的一剑反而可能
+让头部在第五条肢体倒下前就出手。可以先处理逼近的腿和射程 1–2 的臂，
+但也要在第五条肢体倒下前给支援者留好位置。三条腿按普通方式行动，另外五条腿和两条臂
+各有自己的等待门槛，头部等待时也可能已有肢体在进攻。
+
+下表只比较物理攻击。Lv14 Jaha 能挨住腿的一击，却可能被头部一击打倒。
+头部的物理攻击和单体吐息 `AQUA 1` 都能打到 1–3 格。未混乱、两种攻击都能选且无道具候选时，
+头部优先用吐息（0 MP，威力 13）。物理伤害表无法预告它实际会打谁、打几次。
+
+| 对比 | `L_ref` Lv14 | `L_grind` Lv22 |
+| --- | --- | --- |
+| 腿 → Jaha | 25/34/24 · 12–14 伤害 · 2–3 击 | 34/42/34 · 4 伤害 · 9 击 |
+| 头部 → Jaha | 25/34/24 · 20–26 伤害 · 1–2 击 | 34/42/34 · 12–16 伤害 · 3 击 |
+| Bowie → 头部 | 32/33/18 · 4 伤害 · 9 击 | 45/43/27 · 12–14 伤害 · 3 击 |
+
+[Kraken 部位与射程（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#all-eleven-enemy-rows-and-three-complete-definitions) ·
+[等待（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#zero-regions-exact-defeated-count-and-swarm-waiting) ·
+[移动（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#complete-streams-live-arm-orders-and-movement) ·
+[行动条目（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#head-sprite-identity-round-generation-and-control-endpoint) ·
+[河道演出（英文源）](../../../../research/chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md) ·
+[胜利判定（英文源）](../../../../research/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md#outcome-selection-and-return-state)
+
+## Battle17 对比 Battle16
+
+**Hassan 西路，试试用新武器对付两只 Soulsower。** 它们的 DEF 32 比头部还高 3 点，
+即使击倒 128 号那只，Bowie 也得活到十四敌全灭。先把目标固定在一只满血的 Soulsower（27 HP），
+比较同一等级换武器能省几击。
+
+| 装备 | Lv15 伤害 / 命中数 | Lv23 伤害 / 命中数 |
+| --- | --- | --- |
+| Bowie 长剑 | 2 / 14 | 10–12 / 3 |
+| Bowie 钢剑 | 6 / 5 | 12–16 / 2–3 |
+| Bowie 阿喀琉斯之剑（先完成取剑分支并装备） | 7–9 / 3–4 | 15–19 / 2 |
+| Jaha 中斧 | 3 / 9 | 9–11 / 3 |
+| Jaha 力量斧 | 7 / 4 | 13–15 / 2–3 |
+
+Lv15 在 Hassan 换钢剑能省九击，换力量斧能省五击。到了 Lv23，两件升级武器都可能仍需三击。
+再看下表，用钢剑与力量斧，连对照用的 Kraken 腿也按西路的 Jaha 属性计算。
+Lv15 Jaha 打倒 Soulsower 要四击，自己挨两击就倒，敌人暴击还可能附带 `STUN`。
+若没有同伴能接手攻击或及时治疗，单靠换斧仍难撑完这场交锋。
+选支援位置还要避开两台 Arrow Launcher 的两格射击，提防两名 Master Mage 的范围火焰。
+
+| 对比 | `L_ref` Lv15 | `L_grind` Lv23 |
+| --- | --- | --- |
+| Battle16 腿 → Jaha | 26/39/25 · 11–13 伤害 · 2–3 击 | 35/47/36 · 2 伤害 · 18 击 |
+| Soulsower → Jaha | 26/39/25 · 14–18 伤害 · 2 击 | 35/47/36 · 7 伤害 · 5 击 |
+| Bowie → Soulsower | 34/38/19 · 6 伤害 · 5 击 | 47/48/28 · 12–16 伤害 · 2–3 击 |
+
+[西路阵容（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#all-fourteen-enemy-rows-and-six-complete-bases) ·
+[激活区（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#both-regions-exact-projections-and-assigned-standby) ·
+[重战替换（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#f517-and-actual-repeat-definition-selection) ·
+[胜利条件（英文源）](../../../../research/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md#end-conditions-and-firstrepeated-outcome-returns)
+
 ## 对比口径
 
 采用美版原版 Normal 难度的首次战斗阵容。14 → 15、15 → 16、16 → 17
@@ -23,6 +122,12 @@ Battle09 的解锁标志仍在，还会优先选择 Battle09。因此可以先�
 已布置的存活敌人计，“保留”按敌种归类。每战各有地形载荷，解码到 48×48
 数组。战斗活动区和战斗背景由各自的表项选择。活动区与布阵表确定开场结构，
 实际通路、首次接敌和接敌格的地形效果均为 **未知**。
+
+| 战斗 | **已确认**的首次阵容 |
+| --- | --- |
+| 15 | **新增 6/15**：4 只 Gargoyle **29/38/23**、2 台 Arrow Launcher **33/35/24**。**保留敌种占 9/15**：5 只 Golem **24/35/24**（多 1）、2 名 Master Mage **28/25/18**（多 1）、2 名 Black Monk **30/33/18**（数量相同）。原来的 4 只 Zombie **27/32/20**、2 只 Evil Cloud **22/30/18**、2 名 Death Archer **27/28/19** 退场。 |
+| 16 | **11/11 全新，保留 0**：8 条 Kraken 腿 **24/38/26**、2 条 Kraken 臂 **30/42/28**、单列头部 **35/50/29**。普通肢体的 HP/ATT/DEF 上限为 **30/42/28**，殿堂普通敌人为 **33/38/24**。腿的 38 ATT 已追平 Gargoyle。 |
+| 17 | **相对 Battle16 全新 14/14，保留 0**。其中十二个位置复用 Battle15 的敌种和数值：4 只 Gargoyle **29/38/23**、2 只 Golem **24/35/24**、2 台 Arrow Launcher **33/35/24**、2 名 Master Mage **28/25/18**、2 名 Black Monk **30/33/18**。另外两只为 Soulsower **27/43/32**。 |
 
 ### 两档等级参照
 
@@ -91,98 +196,3 @@ Sarah 在 Lv14–15 会 `HEAL 2`，在 Lv22–23 会 `HEAL 3`，两档均会
 向上取整，得到所需命中次数。表中次数排除治疗、状态、暴击、连击、反击和法术伤害。
 [整数结算（英文源）](../../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [伤害下限与地形效果](../themes/battle-numbers.md#2-物理伤害地形防御与追击)
-
-## Battle15 对比 Battle14
-
-**推断。** 古代殿堂保留沙漠战的法术档位，新增更强的两格射击和
-飞行近战敌人。胜利条件从全灭变为首领清场。沿首胜路线，木板来自
-战后单独的探索宝箱交互。
-
-| 变化 | 已确认的首次战斗事实 |
-| --- | --- |
-| 阵容 | **新增 6/15**：4 只 Gargoyle **29/38/23**、2 台 Arrow Launcher **33/35/24**。**保留敌种占 9/15**：5 只 Golem **24/35/24**（多 1）、2 名 Master Mage **28/25/18**（多 1）、2 名 Black Monk **30/33/18**（数量相同）。原来的 4 只 Zombie **27/32/20**、2 只 Evil Cloud **22/30/18**、2 名 Death Archer **27/28/19** 退场。 |
-| 数值变化 | Arrow Launcher 用钢箭接替 Death Archer 的铁箭，同样只能射两格，增加 **6 HP / 7 ATT / 5 DEF**。Gargoyle 能飞行，且以 38 ATT 成为最高。各项全阵上限由 **30/35/24 → 33/38/24**。 |
-| 法术 | 14 MP 的 Master Mage 从一名增到两名，均会 `BLAZE 2`（6 MP，射程 1–2，半径 1，威力 10）。两名 19 MP 的 Black Monk 延续 `HEAL 2`（5 MP，射程 0–2，半径 0，威力 15）和 `BLAST 1`（2 MP，射程 1，半径 0，威力 6）。 |
-| 胜利条件 | 128 号 Arrow Launcher 使用 `LEADER` AI。独立的首领规则在败敌钩子读到 Bowie 存活且 128 号 HP 为 0 时清除剩余敌人。Battle14 要求 Bowie 存活并全灭。 |
-| 室内与陷阱 | Map50 的 32×24 古代殿堂活动区接替 Map70 的 32×32 沙漠活动区，战斗背景由大地图改为固定神殿背景。殿堂有两处激活区和一处固定移动点。Power Water 宝箱的隐藏 Golem 入战时在场外且 HP 为 0，没有区域生成条件。美版战斗菜单用错坐标表的步长，场内没有可让该箱出现 Search 选项的位置。若以其他方式进入有物品的宝箱处理且成功初始化，Golem 会携带 Power Water，当前搜索动作会派发其对开箱者的攻击。实际领到道具还须满足单独的击杀掉落条件。 |
-| 木板 | 首胜返回殿堂。北侧 (14,2) 的宝箱在探索时提供木板（Wooden Panel），背包须有空位。在 Ribble 树前正确使用会开启另一侧入口并消耗一块木板。剑的宝箱位于 Ribble 侧房间。木板与战斗陷阱各有独立宝箱标志和交互。 |
-
-[沙漠阵容与结果（英文源）](../../../../research/chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md) ·
-[殿堂阵容（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#formation-definitions-and-hidden-golem) ·
-[美版陷阱边界（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#chest-triggered-spawn-and-power-water-drop) ·
-[殿堂胜利条件（英文源）](../../../../research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#terminal-victory-retreat-and-normal-suspend) ·
-[木板、树洞和剑（英文源）](../../../../research/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md)
-
-| 对比 | `L_ref` Lv14 | `L_grind` Lv23 |
-| --- | --- | --- |
-| Battle14 Death Archer → Sarah | 24/23/14 · 26 MP · 12–14 伤害 · 2 击 | 34/29/20 · 36 MP · 6–8 伤害 · 5–6 击 |
-| Arrow Launcher → Sarah | 24/23/14 · 26 MP · 17–21 伤害 · 2 击 | 34/29/20 · 36 MP · 13–15 伤害 · 3 击 |
-| Bowie → Arrow Launcher | 32/33/18 · 7–9 伤害 · 4–5 击 | 47/44/28 · 16–20 伤害 · 2–3 击 |
-
-**推断。** 高档算例拉开了远程压力。Arrow Launcher 击倒同等级的
-Sarah 要命中三次，旧 Death Archer 要五到六次。击倒首领那一台会走独立清场规则。
-自然施法选择与接敌地形为 **未知**。
-
-## Battle16 对比 Battle15
-
-**推断。** 河道战将压力集中在一个头部和十条肢体上。头部的行动门槛
-和额外回合影响它何时可能构成威胁。击倒头部可以按殿堂战同类的首领规则清除肢体。
-
-| 变化 | 已确认的首次战斗事实 |
-| --- | --- |
-| 阵容 | **11/11 全新，保留 0**：8 条 Kraken 腿 **24/38/26**、2 条 Kraken 臂 **30/42/28**、单列头部 **35/50/29**。普通肢体的 HP/ATT/DEF 上限为 **30/42/28**，殿堂普通敌人为 **33/38/24**。腿的 38 ATT 已追平 Gargoyle。 |
-| 攻击与法术射程 | 臂的攻击射程为 1–2，头部为 1–3。腿的通用空手射程为 1，AI 构建候选时用 0–1。殿堂法术退场，头部的 `AQUA 1` 是单目标吐息，消耗 0 MP，射程 1–3，威力 13。头部未混乱、物理与吐息都可选且没有道具候选时，攻击选择器优先吐息。 |
-| 等待与行动 | 三条腿使用普通攻击者 AI。另五条腿、两条臂和头部使用 `SWARM`。仍满 HP 时，HP 为 0 的敌人数低于各自门槛就等待。头部的门槛是任意五名敌人为 HP0。受伤可绕过当前一次检查。只有头部每轮有两个行动条目（先手计算基数 25 和 20），走到普通 AI 时各自仍受等待检查。 |
-| 胜利条件 | 独立的首领存在规则指向 128 号头部。Bowie 存活时，败敌钩子及后续死亡处理可将存活肢体移出剩余敌人数统计。HP0 人数门槛控制 AI。死亡处理后剩余敌人数为 0 时才判定胜利。 |
-| 河道与移动 | Map49 采用 30×30 的活动区和固定河道背景。入战演出表现木筏与河怪相遇。没有激活区，所有部位都是水栖。普通水栖移动只允许水地形。Kraken 为攻击站位做的反向寻路另有费用表，可在最终路径检查前考虑其他地形。实际路线和施法位置为 **未知**。 |
-
-[Kraken 部位与射程（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#all-eleven-enemy-rows-and-three-complete-definitions) ·
-[等待（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#zero-regions-exact-defeated-count-and-swarm-waiting) ·
-[移动（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#complete-streams-live-arm-orders-and-movement) ·
-[行动条目（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md#head-sprite-identity-round-generation-and-control-endpoint) ·
-[河道演出（英文源）](../../../../research/chapters/southern-travel-creed/south-parmecia-through-kraken-battle16-entry.md) ·
-[胜利判定（英文源）](../../../../research/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md#outcome-selection-and-return-state)
-
-| 对比 | `L_ref` Lv14 | `L_grind` Lv22 |
-| --- | --- | --- |
-| 腿 → Jaha | 25/34/24 · 12–14 伤害 · 2–3 击 | 34/42/34 · 4 伤害 · 9 击 |
-| 头部 → Jaha | 25/34/24 · 20–26 伤害 · 1–2 击 | 34/42/34 · 12–16 伤害 · 3 击 |
-| Bowie → 头部 | 32/33/18 · 4 伤害 · 9 击 | 45/43/27 · 12–14 伤害 · 3 击 |
-
-**推断。** Lv14 Jaha 可能被头部一次高伤害普通命中击倒。
-到了 Lv22，腿每击只造成 4 点伤害，头部每次普通命中仍可造成 12–16 点。
-头部实际行动、法术目标及队伍如何达到胜利判定为 **未知**。
-
-## Battle17 对比 Battle16
-
-**推断。** Hassan 西侧回到常规敌阵。头部的 50 ATT 和额外行动
-退场。Soulsower 的 DEF 和 ATT 都比两种肢体高。再次需要全灭，远射、范围
-法术和治疗重新分布在敌阵中。
-
-| 变化 | 已确认的首次战斗事实 |
-| --- | --- |
-| 阵容 | **相对 Battle16 全新 14/14，保留 0**。其中十二个位置复用 Battle15 的敌种和数值：4 只 Gargoyle **29/38/23**、2 只 Golem **24/35/24**、2 台 Arrow Launcher **33/35/24**、2 名 Master Mage **28/25/18**、2 名 Black Monk **30/33/18**。另外两只为 Soulsower **27/43/32**。 |
-| 数值与特殊攻击 | 相对 Kraken 肢体，普通阵容各项上限由 **30/42/28 → 33/43/32**。Soulsower 比臂多 **1 ATT / 4 DEF**、少 3 HP，暴击可施加 `STUN`，DEF 还比头部高 3。 |
-| 法术与胜利 | `AQUA 1` 退场。两名法师和两名僧侣恢复殿堂战的 `BLAZE 2`、`HEAL 2` 与 `BLAST 1`。Bowie 须存活且十四名敌人都须清除。128 号是 Soulsower，没有首领清场。 |
-| 地形与再入战 | 恢复大地图战斗背景。与 Battle09 共用 Map69，采用不同的 30×32 活动区，原点 (0,31)，并各有独立地形载荷。布阵表定义两个激活区。此战只把区域 0 分配给一组 Golem 和 Soulsower。表内是首战基础阵容，完成后重新初始化可替换敌种。 |
-
-[西路阵容（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#all-fourteen-enemy-rows-and-six-complete-bases) ·
-[激活区（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#both-regions-exact-projections-and-assigned-standby) ·
-[重战替换（英文源）](../../../../research/chapters/southern-travel-creed/battle17-initialization-and-first-control.md#f517-and-actual-repeat-definition-selection) ·
-[胜利条件（英文源）](../../../../research/chapters/southern-travel-creed/hassan-departure-and-battle17-outcomes.md#end-conditions-and-firstrepeated-outcome-returns)
-
-下表采用 Battle17 的钢剑和力量斧配置。Kraken 腿一行也用 Battle17 的 Jaha 属性，以便单独比较敌人。
-
-| 对比 | `L_ref` Lv15 | `L_grind` Lv23 |
-| --- | --- | --- |
-| Battle16 腿 → Jaha | 26/39/25 · 11–13 伤害 · 2–3 击 | 35/47/36 · 2 伤害 · 18 击 |
-| Soulsower → Jaha | 26/39/25 · 14–18 伤害 · 2 击 | 35/47/36 · 7 伤害 · 5 击 |
-| Bowie → Soulsower | 34/38/19 · 6 伤害 · 5 击 | 47/48/28 · 12–16 伤害 · 2–3 击 |
-
-**推断。** Hassan 的普通商店升级即可缓解高 DEF 带来的压力。以下依次列
-Lv15 / Lv23。Bowie 沿用长剑时造成 2 / 10–12 点伤害，需要 14 / 3 击。
-改用表中的钢剑后，需要 5 / 2–3 击。Jaha 沿用中斧时造成 3 / 9–11 点
-伤害，需要 9 / 3 击。换力量斧后，伤害增至 7 / 13–15 点，所需命中降至
-4 / 2–3 击。若 Bowie 先走完分支并装备阿喀琉斯之剑，伤害为 7–9 / 15–19 点，
-需要 3–4 / 2 击。实际分支顺序、Soulsower 的首批目标与升级重战后的阵容
-为**未知**。

@@ -5,16 +5,134 @@
 [Battle05–07](battle05-07-interest.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**Should the toughest enemy in the cave be the first to fall?** From North
+Cliff to the Dark Cave, start by asking which ally is in danger. Someone
+who can take an arrow for the party may put the healer beside him at risk.
+
+**Inferred tactics** for first visits on Normal assume all three allies are
+active and unpromoted with Short Sword, Short Rod and Short Axe at the cliff. From the road
+to Ribble, assume Middle Sword and Hand Axe with Sarah keeping her rod.
+The [two growth projections](#comparison-setup) use full HP and ordinary
+landed singles at effective 0% land effect unless specified. Cells give
+ally HP / equipped ATT / DEF, damage and hits to defeat. Healing, special
+effects and turn order are separate questions.
+
+## Battle08 compared with Battle07
+
+**Who could end up exactly two squares from a Hunter?** Only the two Dark
+Smokes reached ATT 22 in the tower. Nine of eleven enemies do here. None
+have extra turns, but three Hunter Goblins shoot at exactly two squares.
+The neutral worker has zero HP and no turn on the first visit.
+Measure Bowie's exposure from where a Hunter can stand to shoot.
+
+Against Battle07's highest ordinary ATT of 18, the same Lv6 Bowie takes
+3–4 hits to fall. The Hunter below needs just two. If Bowie can stand on
+land setting 2, each arrow does 7–9 damage and it takes three. If only
+Lv13 Jaha is exposed, each arrow deals just 1. Check the two Witches as
+well before swapping defenders. Their single-target `FREEZE 1` bypasses
+physical DEF at range 1–2.
+
+| Defender | `L_ref` Lv6 | `L_grind` Lv13 |
+| --- | --- | --- |
+| Bowie | 20/17/10 · 10–12 damage · 2 hits | 31/25/17 · 5 damage · 7 hits |
+| Sarah | 16/14/8 · 17 MP · 12–14 damage · 2 hits | 23/19/13 · 25 MP · 7–9 damage · 3–4 hits |
+| Jaha | 16/19/14 · 6–8 damage · 2–3 hits | 24/25/23 · 1 damage · 24 hits |
+
+[Battle07 roster](battle05-07-interest.md#battle07-compared-with-battle06) ·
+[Battle08 roster, terrain and worker](../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) ·
+[Clear condition](../../../research/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md#outcomes-rows-and-return-fields) ·
+[Spell damage](../themes/battle-numbers.md#3-spell-damage-elemental-resistance-and-healing)
+
+## Battle09 compared with Battle08
+
+**Closing ranks around Sarah on the road to Ribble can expose her escorts.**
+Two new Vampire Bats fly and one physical hit can take all 17 of Lv7 Sarah's
+HP. Even clear of melee, check who stands beside her. Each Bat starts with
+8 MP, enough for one `BLAZE 2` (6 MP, range 1–2, radius 1). Spacing can
+limit how many allies burn together. A close critical can still poison.
+
+Who can help finish a Bat before its next action? Lv7
+Jaha deals 4 per Short Axe hit and needs five to remove 20 HP. Even a
+Hand Axe takes 3–4. A joined, active Peter still acts under AI control
+while his forced-AI flag holds. A plan that needs him to finish a specific
+Bat on command can fail.
+
+| Matchup | `L_ref` Lv7 | `L_grind` Lv13 |
+| --- | --- | --- |
+| Bat → Bowie | 21/21/11 · 13–15 damage · 2 hits | 31/28/17 · 7–9 damage · 4–5 hits |
+| Bat → Sarah | 17/15/9 · 18 MP · 13–17 damage · 1–2 hits | 23/19/13 · 25 MP · 11–13 damage · 2–3 hits |
+| Jaha → Bat | 17/24/15 · 6–8 damage · 3–4 hits | 24/29/23 · 11–13 damage · 2 hits |
+
+[Battle09 roster, Peter and terrain](../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) ·
+[Castle join](../../../research/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md#membership-ai-and-the-two-follower-mechanisms) ·
+[Clear condition](../../../research/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md#battle09-outcome-and-first-exploration-return)
+
+## Battle10 compared with Battle09
+
+**East of Ribble, should Jaha pursue a Bat or stay with a Dark Dwarf?**
+Three Bats can now cast area fire. Committing Jaha to a Dwarf may leave
+nobody to help kill the Bat threatening Sarah. Once she is safe, compare
+who can dispatch either of the two new Dwarves.
+
+Against 21 HP and DEF 17, Lv7 Jaha needs three Hand Axe hits and Bowie
+needs six with a Middle Sword. At Lv13 both take 2–3, so proximity can
+decide the assignment. Neither calculation relies on optional May joining
+and deploying or on the Power Ring held unequipped by Witch 129. A
+qualifying kill can trigger the drop. Its destination depends on the
+actor's survival, inventory room and rare Deals capacity.
+
+| Attacker | `L_ref` Lv7 | `L_grind` Lv13 |
+| --- | --- | --- |
+| Bowie | 21/21/11 · 4 damage · 6 hits | 31/28/17 · 9–11 damage · 2–3 hits |
+| Jaha | 17/24/15 · 7 damage · 3 hits | 24/29/23 · 10–12 damage · 2–3 hits |
+
+[Battle10 roster and formation](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#twelve-enemies-and-five-base-definitions) ·
+[May's recruitment](../../../research/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md#membership-active-capacity-ai-and-current-following) ·
+[Ring custody](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#power-ring-conditional-action-drop-custody) ·
+[Clear condition](../../../research/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md#battle10-outcomes-and-immediate-return)
+
+## Battle11 compared with Battle10
+
+**In the cave, separate staying power from the danger to Jaha.** The Lv9
+Hobgoblin has the same 21 HP as a Dwarf but DEF 19 instead of 17. Lv7
+Bowie deals just 2 per hit, turning six hits into eleven. Killing the
+Hobgoblin with its `LEADER` orders leaves the others in play. All four
+battles require Bowie to survive a full clear.
+
+Turn the comparison around. The Dwarf has ATT 27 against the Hobgoblin's
+25. If both can reach a full-HP Lv7 Jaha, two Dwarf hits always drop him
+under these conditions. The Hobgoblin may need a third. If either can be
+removed now but there is only time for one, target the Dwarf first.
+A Bat still threatening Sarah
+can reverse that priority. Cave visibility, routes and first contact are
+**Unknown**.
+
+| Matchup | `L_ref` Lv7 | `L_grind` Lv13 |
+| --- | --- | --- |
+| Dwarf → Jaha | 17/24/15 · 10–12 damage · 2 hits | 24/29/23 · 4 damage · 6 hits |
+| Hobgoblin → Jaha | 17/24/15 · 8–10 damage · 2–3 hits | 24/29/23 · 2 damage · 12 hits |
+| Bowie → Hobgoblin | 21/21/11 · 2 damage · 11 hits | 31/28/17 · 7–9 damage · 3 hits |
+
+[Battle11 roster and cave area](../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) ·
+[Cave presentation boundary](../../../research/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md#plane-b-helper-and-darkness-evidence-boundary) ·
+[Clear condition](../../../research/chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md#outcomes-and-the-separate-cave-return)
+
 ## Comparison setup
 
 Follow first visits on Normal in campaign order, from North Cliff through the
 roads to and east of Ribble, then into the Dark Cave. Enemy triplets give
 **HP / final ATT / DEF**. Final ATT includes the Normal difficulty adjustment
-and equipped items. Counts refer to live enemy placements at entry. The map
-dimensions describe the operating area. Each encounter selects its own terrain
+and equipped items. Counts refer to live enemy placements at entry. Each encounter selects its own terrain
 payload decoded into a 48×48 array. Formation and activation records give
 starting positions and region gates. Exact routes, contact tile effects and
 natural AI timing are **Unknown**.
+
+| Battle | **Confirmed** first-visit roster |
+| --- | --- |
+| 08 | **11/11 new, 0 retained**. 4 Goblins **18/22/13**, 3 Hunter Goblins **24/22/12**, 2 Green Oozes **17/22/12**, 2 Witches **21/19/12**. The eight ordinary Galam troops and both Dark Smokes leave. |
+| 09 | **2/11 new** Vampire Bats **20/26/16**. **9/11 retained**: 3 Goblins, 2 Hunters, 2 Oozes and 2 Witches, all with the same stats. One Goblin and one Hunter give up their places to the Bats. |
+| 10 | **2/12 new** Dark Dwarves **21/27/17**. **10/12 retained types**: 3 Bats (+1), 3 Goblins, 2 Hunters and 2 Witches. Both Green Oozes leave. |
+| 11 | **1/10 new** Hobgoblin **21/25/19**. **9/10 retained**: 3 Bats, 2 Dwarves, 2 Hunters and 2 Witches, with the same counts and stats. All 3 Goblins leave. |
 
 ### Two level references
 
@@ -95,136 +213,3 @@ describe a full-HP threshold for landed singles. They carry no probability
 of hitting or surviving a turn.
 [Integer resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [Final damage floor](../themes/battle-numbers.md#2-physical-damage-terrain-land-effect-and-follow-ups)
-
-## Battle08 compared with Battle07
-
-**Inferred.** North Cliff replaces the whole enemy roster. More of the field has
-ordinary physical ATT in the Dark Smoke's range, while the previous encounter's
-extra turns and Silence give way to fixed-distance arrows and cold damage.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **11/11 new, 0 retained**. 4 Goblins **18/22/13**, 3 Hunter Goblins **24/22/12**, 2 Green Oozes **17/22/12**, 2 Witches **21/19/12**. The eight ordinary Galam troops and both Dark Smokes leave. |
-| Stat step | Battle07's ordinary roster maxima were **16/18/11**. Even the lowest per-stat values among the new types are **17/19/12**. The two former Smokes were **18/22/13** with extra turns. Nine of eleven new enemies match their ATT 22, but all eleven have ordinary turn counts. Hunters shoot at exactly distance 2 and have higher double/counter rates than ordinary Goblins. |
-| Magic | Two Witches replace the prior roster's `BLAZE 1`, `HEAL 1` and `DISPEL 1` options with `FREEZE 1`. Each has 10 MP, enough for three 3-MP casts at range 1–2, radius 0 and base power 10. The spell damages a single target and bypasses physical DEF. |
-| Rescue and clear | Slot 128 is a Hunter with the `LEADER` AI commandset. The first-visit worker is an HP0 neutral with no turn. Victory requires clearing all eleven enemies with Bowie alive. |
-| Map and terrain | Map72 changes the tower interior to an overworld encounter with map-dependent battle backgrounds. The 32×30 North Cliff area starts the force on the west side and has four activation regions. The cliff and worker identify the setting. Whether the cliff imposes a special movement restriction is **Unknown**. |
-
-[Battle07 roster](battle05-07-interest.md#battle07-compared-with-battle06) ·
-[Battle08 roster, terrain and worker](../../../research/chapters/eastern-parmecia/battle08-initialization-and-first-control.md) ·
-[Clear condition](../../../research/chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md#outcomes-rows-and-return-fields) ·
-[Spell damage](../themes/battle-numbers.md#3-spell-damage-elemental-resistance-and-healing)
-
-**Hunter Goblin → ally.** At its legal range of 2 the Hunter uses ATT 22.
-Cells show ally **HP / equipped ATT / DEF** (Sarah also lists MP), then damage
-per ordinary landed hit and hits to defeat.
-
-| Defender | `L_ref` Lv6 | `L_grind` Lv13 |
-| --- | --- | --- |
-| Bowie | 20/17/10 · 10–12 damage · 2 hits | 31/25/17 · 5 damage · 7 hits |
-| Sarah | 16/14/8 · 17 MP · 12–14 damage · 2 hits | 23/19/13 · 25 MP · 7–9 damage · 3–4 hits |
-| Jaha | 16/19/14 · 6–8 damage · 2–3 hits | 24/25/23 · 1 damage · 24 hits |
-
-**Inferred.** Against the same Lv6 Bowie and 0% land effect, Battle07's
-highest ordinary ATT (18) takes 3–4 landed hits. Here, ATT 22 takes two, or
-three at land setting 2 (7–9 damage). A Lv13 Jaha projection can largely
-absorb ordinary arrows, while `FREEZE 1` still targets a different defense
-rule. Natural contact positions and cast choices are **Unknown**.
-
-## Battle09 compared with Battle08
-
-**Inferred.** The road to Ribble keeps most of North Cliff's roster. The
-Vampire Bats create a distinct threat through flight, fire coverage and physical
-pressure. Peter changes the potential allied lineup and who selects his actions.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **2/11 new** Vampire Bats **20/26/16**. **9/11 retained**: 3 Goblins, 2 Hunters, 2 Oozes and 2 Witches, all with the same stats. One Goblin and one Hunter give up their places to the Bats. |
-| Stat step and special attacks | The Bats raise the ATT and DEF maxima by +4 and +3, while the Hunters keep the 24 HP maximum. Bats fly and their critical can inflict poison. They have an ordinary turn count. |
-| Magic | The two `FREEZE 1` Witches return. Each Bat has 8 MP and `BLAZE 2` (6 MP, range 1–2, radius 1, base power 10). One rank-2 cast fits per Bat at entry, with a lower rank possible under the remaining MP and ordinary casting gates. Its area increases the number of possible targets compared with `FREEZE 1`. |
-| Peter and clear | The castle join sets Peter's force-AI bit. If he is joined and active, he places as an ally; a reached turn with that bit retained uses ally AI. His map follower flag alone establishes only the follower state. All eleven enemies must fall with Bowie alive. |
-| Map and terrain | Map69 uses a 48×32 overworld area and map-dependent backgrounds. The party starts in the northwest with enemies farther east and south. There are two activation regions and no fixed movement point in the formation. |
-
-[Battle09 roster, Peter and terrain](../../../research/chapters/eastern-parmecia/battle09-initialization-and-first-control.md) ·
-[Castle join](../../../research/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md#membership-ai-and-the-two-follower-mechanisms) ·
-[Clear condition](../../../research/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md#battle09-outcome-and-first-exploration-return)
-
-**Bat ↔ allies.** The Bat has ATT 26, DEF 16 and 20 HP. Each cell gives the
-ally's **HP / equipped ATT / DEF** (Sarah also lists MP), then damage and
-hits in the indicated direction.
-
-| Matchup | `L_ref` Lv7 | `L_grind` Lv13 |
-| --- | --- | --- |
-| Bat → Bowie | 21/21/11 · 13–15 damage · 2 hits | 31/28/17 · 7–9 damage · 4–5 hits |
-| Bat → Sarah | 17/15/9 · 18 MP · 13–17 damage · 1–2 hits | 23/19/13 · 25 MP · 11–13 damage · 2–3 hits |
-| Jaha → Bat | 17/24/15 · 6–8 damage · 3–4 hits | 24/29/23 · 11–13 damage · 2 hits |
-
-**Inferred.** A high roll can fell Lv7 Sarah in one landed physical hit. At
-Lv7, Jaha's Hand Axe moves the Bat from five hits with the Short Axe (4
-damage) to 3–4. The spell area and poison threat persist across both levels.
-Actual use of Peter, Bat actions and target clustering are **Unknown**.
-
-## Battle10 compared with Battle09
-
-**Inferred.** The eastward fight adds a third flying caster and two Dark
-Dwarves with higher physical stats. The optional recruit in Ribble and a
-conditional Power Ring drop distinguish this battle even without a new spell.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **2/12 new** Dark Dwarves **21/27/17**. **10/12 retained types**: 3 Bats (+1), 3 Goblins, 2 Hunters and 2 Witches. Both Green Oozes leave. |
-| Stats and magic | The Dwarves raise the ATT and DEF maxima by one each. They use Short Axes and have no spells. Three Bats now each have 8 MP for `BLAZE 2` and both Witches retain 10 MP and `FREEZE 1`. |
-| May | The optional Ribble interaction joins May. With room she can become active, and living deployment depends on actual party state. Joining is independent of Battle10 admission. |
-| Ring and clear | Witch 129 starts with the Power Ring held unequipped and ATT 19. A qualifying ally action that kills slot 129 while it holds the Ring can trigger the once-only drop. With a live actor and a free inventory slot it goes to that actor; otherwise it can enter rare Deals subject to capacity. Victory still requires all twelve enemies with Bowie alive. |
-| Map and terrain | Map70 keeps overworld backgrounds in a new 32×32 area. The force starts in the west; three activation regions and one fixed movement point are defined. No distinct terrain hazard is established in the selected evidence. |
-
-[Battle10 roster and formation](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#twelve-enemies-and-five-base-definitions) ·
-[May's recruitment](../../../research/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md#membership-active-capacity-ai-and-current-following) ·
-[Ring custody](../../../research/chapters/eastern-parmecia/battle10-initialization-and-first-control.md#power-ring-conditional-action-drop-custody) ·
-[Clear condition](../../../research/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md#battle10-outcomes-and-immediate-return)
-
-**Ally → Dark Dwarf.** The Dwarf has 21 HP and DEF 17. Each cell gives
-the ally's **HP / equipped ATT / DEF**, then damage and hits against the Dwarf.
-
-| Attacker | `L_ref` Lv7 | `L_grind` Lv13 |
-| --- | --- | --- |
-| Bowie | 21/21/11 · 4 damage · 6 hits | 31/28/17 · 9–11 damage · 2–3 hits |
-| Jaha | 17/24/15 · 7 damage · 3 hits | 24/29/23 · 10–12 damage · 2–3 hits |
-
-**Inferred.** At Lv7, the hand-axe Jaha projection needs half as many hits
-as Bowie to remove a Dwarf under the stated conditions. The encounter adds
-physical resistance and another source of area damage without a new spell
-rank. May's deployment, actual Ring receipt and spell timing remain **Unknown**.
-
-## Battle11 compared with Battle10
-
-**Inferred.** The cave removes the weakest remaining melee type and adds one
-higher-level, high-DEF Hobgoblin. The Dwarves still hit harder. The main
-change in setting is the cave area and presentation, with the Bat and Witch
-spell pressure intact.
-
-| Change | Confirmed first-visit facts |
-| --- | --- |
-| Roster | **1/10 new** Hobgoblin **21/25/19**. **9/10 retained**: 3 Bats, 2 Dwarves, 2 Hunters and 2 Witches, with the same counts and stats. All 3 Goblins leave. |
-| Stats and magic | The Lv9 Hobgoblin's Middle Axe adds 13 ATT after difficulty adjustment. The Hobgoblin raises the DEF maximum by two, while the Dwarves still lead at ATT 27 and the Hunters at 24 HP. Three Bats and two Witches keep the same spell ranks, costs and MP as Battle10. |
-| Clear | Hobgoblin 128 has the `LEADER` AI commandset. Victory requires all ten enemies with Bowie alive. No Power Ring drop or other selected enemy drop row carries over. |
-| Map and terrain | Map48 selects its own 27×32 cave area at the exact admission trigger, with the force starting south of the northern Hobgoblin group. It has four activation regions and a fixed cave battle background. The before scene aligns the secondary plane with the camera target. The resulting darkness, visibility and any associated movement constraints remain **Unknown**. |
-
-[Battle11 roster and cave area](../../../research/chapters/eastern-parmecia/battle11-initialization-and-first-control.md) ·
-[Cave presentation boundary](../../../research/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md#plane-b-helper-and-darkness-evidence-boundary) ·
-[Clear condition](../../../research/chapters/eastern-parmecia/battle11-outcomes-through-polca-arrival.md#outcomes-and-the-separate-cave-return)
-
-**Hobgoblin and Dwarf ↔ allies.** The Hobgoblin has 21 HP, ATT 25 and DEF 19.
-Each cell gives the ally's **HP / equipped ATT / DEF**, then damage and hits.
-
-| Matchup | `L_ref` Lv7 | `L_grind` Lv13 |
-| --- | --- | --- |
-| Dwarf → Jaha | 17/24/15 · 10–12 damage · 2 hits | 24/29/23 · 4 damage · 6 hits |
-| Hobgoblin → Jaha | 17/24/15 · 8–10 damage · 2–3 hits | 24/29/23 · 2 damage · 12 hits |
-| Bowie → Hobgoblin | 21/21/11 · 2 damage · 11 hits | 31/28/17 · 7–9 damage · 3 hits |
-
-**Inferred.** The Lv7 Bowie estimate needs eleven landed hits against the
-Hobgoblin versus six against a Dwarf. In the other direction the Dwarf crosses
-Jaha's full-HP threshold sooner. The Hobgoblin's higher level chiefly marks
-durability in this comparison. Natural cave visibility, routes and first
-contact remain **Unknown**.
