@@ -232,6 +232,8 @@ required. An eligible Battle27 still takes priority on the next scan.
 
 [From Moun’s gate to the wreck](../chapters/moun-nazca-grans/chapter-overview.md) follows the search for survivors.
 If you’ve already boarded and the ship won’t move, [start at the cockpit](../chapters/moun-nazca-grans/chapter-overview.md#m7-why-do-i-only-get-advice).
+After the crash, [follow Geshp across Grans](../chapters/moun-nazca-grans/road-to-granseal.md) or go straight to
+[Zynk’s second chance](../chapters/moun-nazca-grans/road-to-granseal.md#m17-who-leaves-at-the-drawbridge).
 
 #### Jaro's defection, Frayja's joining and Moun's survivors
 

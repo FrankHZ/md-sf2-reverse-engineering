@@ -34,10 +34,9 @@ To pick up the purpose of the journey, find the relevant part of [Story Progress
 | [Northern travel through first Pacalon](synthesis/chapters/northern-travel-mitula/chapter-overview.md) | What's still missing when you return to North Cliff to open the way? |
 | [Mitula and the return to rainy Pacalon](synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md) | Why seek out Frayja once the rain returns? |
 | [Moun and the Nazca Ship](synthesis/chapters/moun-nazca-grans/chapter-overview.md) | Why won’t the ship fly even with the Sky Orb aboard? |
+| [The road to Granseal](synthesis/chapters/moun-nazca-grans/road-to-granseal.md) | What opens the road past Geshp, and who can still join on the way? |
 
-After the crash, continue with
-[the road to Roft and the return to Grans](synthesis/themes/story-progression.md#boarding-launch-and-the-interrupted-voyage)
-and [the final confrontations and ending](synthesis/themes/story-progression.md#final-confrontations-and-ending).
+Continue with [the final confrontations and ending](synthesis/themes/story-progression.md#final-confrontations-and-ending).
 
 ## Representative design-to-implementation traces
 

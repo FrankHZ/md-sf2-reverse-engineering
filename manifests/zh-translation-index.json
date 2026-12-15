@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "a3ed5a9fb2cf57e4f2e929e32fbb0d16eb9f936e0c5702af41659ff8ab2a5892",
-      "mirrorSha256": "1d1aaaa8eff2bdc0c859be5dbb705471b37a3f643bfd46b32513394eb885302c",
+      "sourceSha256": "c235460dadd2cddd201bcbbf04095e02eb66638958e1bdab617c8d2f9e1f79f3",
+      "mirrorSha256": "d6a15117ff1bf6b3afbba34a2fef86c146383112eefcd458b031adf89de6413b",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -233,8 +233,17 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/moun-nazca-grans/chapter-overview.md",
-      "sourceSha256": "173d87b37eb8c47d0800572c8ce34f9b78b1ac97b8405c5f6153c6b42669ece9",
-      "mirrorSha256": "36613bde0c9195d9a6bb01be12f864210c74eef40fc148b277f5f705b83f5607",
+      "sourceSha256": "bf80a5c96235333d8dfed13cd9c431cd7c8f47ee59061f29b65fdbe93fa5ae48",
+      "mirrorSha256": "52b8487779e86152ff40f412cd2cdffe3d005089aeb3432f6e1652d5f8021d14",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
+    },
+    {
+      "source": "docs/design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/chapters/moun-nazca-grans/road-to-granseal.md",
+      "sourceSha256": "2ec0a74c4c0ce2587e89a9a4e79431838d9f1720cad365e5802c1f347f275860",
+      "mirrorSha256": "2ab456c86e375b409914a5ff42c4e251602271a0a15a95e76b1356bccefc828e",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -332,8 +341,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
-      "sourceSha256": "8ee606f5afcf9ec455398019d1301614ec8f05b7a552b9fc0f2e9a0e9242be42",
-      "mirrorSha256": "88d486a9b50191ff8ae8e7ee33cc97e05b94abd3c0362dd43cf6def6799b1c2a",
+      "sourceSha256": "21c8d013009f9caf516aae9767529e05252f5dc31bfcba8ce8d76ab1eec75a33",
+      "mirrorSha256": "69a4cef870146be4ff23e7c246c974c30e3121b248cffbc39c256232d3881b29",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },

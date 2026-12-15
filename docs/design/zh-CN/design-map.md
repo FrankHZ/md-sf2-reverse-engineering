@@ -29,8 +29,9 @@
 | [北方旅行至首次 Pacalon](synthesis/chapters/northern-travel-mitula/chapter-overview.md) | 重回北崖，开路还缺什么？ |
 | [寻找 Mitula，雨后重返 Pacalon](synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md) | 雨已经下了，为什么还要去找 Frayja？ |
 | [Moun 与 Nazca 的飞船](synthesis/chapters/moun-nazca-grans/chapter-overview.md) | 拿着天空宝珠，为什么还开不动飞船？ |
+| [重返格兰希尔](synthesis/chapters/moun-nazca-grans/road-to-granseal.md) | 怎样突破 Geshp 的拦截，路上还有谁能补招？ |
 
-坠船后，接着读[前往 Roft，重回 Grans](synthesis/themes/story-progression.md#nazcaroft-与各自旅行选择)和[最终对决与结局](synthesis/themes/story-progression.md#最终对决与结局)。
+接着读[最终对决与结局](synthesis/themes/story-progression.md#最终对决与结局)。
 
 ## 典型规则链路示例
 
