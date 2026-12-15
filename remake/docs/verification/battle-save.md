@@ -120,6 +120,12 @@ A held writer lock allowed explicit retry without inspection. Denied New Game an
 kept the live session. Only explicit recovery installed the intact backup. A close notification
 during explicit-file publication retained the guard, including with a different embedded slot.
 
+A short controlled mount stopped the castle caller at the completion wait after a denied
+explicit-file overwrite. At `5f252f4f`, close → Back lost the NoDestination choices. The corrected
+menu guards Quit and restores Inspect and Quit after Back, denied read and successful inspection.
+The same session, wait and revision survived each return. Only explicit completion inspection
+advanced the revision. Quit exited after reconciliation and in the no-pending control.
+
 In a disposable Debug build only, failing final readback after Move showed the new record on
 inspection. Throwing at the attempted Move before installation showed Empty. Neither case retried.
 These headless Godot observations use host input and close notifications. Physical OS close and
