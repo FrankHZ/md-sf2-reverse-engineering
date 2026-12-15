@@ -312,10 +312,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
-      "sourceSha256": "ff519d10dda1057b3c54c345b4bf0cec8a267e1aca05b504ccf3d0715e4b196c",
-      "mirrorSha256": "a9acf9b99627c5b67d03ad42149331890a656d41508b315a9563b866391bafe7",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "sourceSha256": "36cc3520ce55a9978104004b686a4c6ce19d8a6661b4177803319b7bcbce3bd3",
+      "mirrorSha256": "8c7c9fb98f141880b673641ec19706eb2792f0cfae576c7a30afc7d5ef6c868f",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/tactical-battle-loop.md",
