@@ -106,8 +106,7 @@ public sealed partial class GameRoot
             }
             var prepared = _preparedNewGame;
             var store = Store(prepared.Started!.Session.Definition);
-            var written = await LoadEntry(() => store.Write(_newSlot, _newSlotSeen!, prepared.Save!), publishing: true,
-                publicationObserved: result => { if (result.Error == "save-publication-uncertain") _saveNeedsInspection = true; });
+            var written = await PublishSlot(store, _newSlot, () => store.Write(_newSlot, _newSlotSeen!, prepared.Save!));
             if (!written.Success)
             {
                 if (written.Error == "save-publication-uncertain")
@@ -115,7 +114,7 @@ public sealed partial class GameRoot
                     ClearPreparedNewGame();
                     _slots!.Cancel = CancelNewGame;
                     _slots.ShowChoices("new-game-publication-uncertain", GameText.Get("new.uncertain"),
-                        (GameText.Get("entry.inspect"), () => { CancelNewGame(); ShowContinue(); }), (GameText.Get("entry.cancel"), CancelNewGame));
+                        (GameText.Get("entry.inspect"), InspectPublication), (GameText.Get("entry.cancel"), CancelNewGame));
                 }
                 else NewGameError(written.Error!);
                 return;

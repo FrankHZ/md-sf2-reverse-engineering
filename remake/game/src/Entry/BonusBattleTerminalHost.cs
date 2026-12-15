@@ -14,7 +14,7 @@ public sealed partial class GameRoot
     private void ProcessBonusTerminal()
     {
         if (_session?.Current is not { StopReason: SessionStopReason.BattleEnded, BattleResult: not null,
-            Story.EnteringBattle.ResetAfterBonus: not null } current || _bonusTerminal?.Session == current.SessionId) return;
+            Story.EnteringBattle.ResetAfterBonus: not null } current || _slots is not null) return;
         OpenSavePanel();
         var panel = _slots!;
         var session = _session;
@@ -25,7 +25,7 @@ public sealed partial class GameRoot
         {
             if (!Owns()) return;
             quitting = true;
-            QuitGame();
+            FinishConfirmedQuit();
         }
         _bonusTerminal = (current.SessionId, Quit);
         if (_seedFile is not null || _outputFile is not null || !_startup.HasProfile)
@@ -66,7 +66,7 @@ public sealed partial class GameRoot
                 if (!Owns()) return;
                 RemoveSavePanel();
                 _savedSession = null; _savedRevision = -1; _endingWrite = null;
-                _battleSaveCaller = false; _fieldEntryFailure = null; _saveNeedsInspection = false;
+                _battleSaveCaller = false; _fieldEntryFailure = null;
                 ReleaseSession(); GameText.ClearWorld();
                 _openingPointerBarrier = true;
                 ShowEntry(assets); assets = null;

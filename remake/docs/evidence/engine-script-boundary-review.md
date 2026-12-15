@@ -169,6 +169,9 @@ guard on storage failure. Share it with New Game. On disposable storage compare 
 replacement of 7, failed readback after creating 7 and a pre-move failure. Check Back,
 Inspect, unrelated pages, cancellation and window close. No blind retry or forced restore.
 
+**Disposition.** [#2876 reproduction and repair](../verification/battle-save.md#slot-inspection)
+confirm the cross-page failure under controlled replacement denial and record the corrected behavior.
+
 ### P2 · Renaming an outcome program changes the clock
 
 **Confirmed.** P `remake_exploration_battles.py:471,551–572` emits `source-outcome-return`

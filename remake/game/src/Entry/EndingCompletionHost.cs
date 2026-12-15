@@ -11,9 +11,16 @@ public sealed partial class GameRoot
 
     private void ProcessEndingCompletion()
     {
-        if (_exploration is null || !_exploration.CanProcess() || _session?.Current is not
-            { Story.Ending.Phase: EndingPhase.Completion, Story.Wait: EndingServiceWait wait } current ||
-            _endingWrite == (current.SessionId, wait.Token)) return;
+        if (_slots is not null || _exploration is null || !_exploration.CanProcess() || _session?.Current is not
+            { Story.Ending.Phase: EndingPhase.Completion, Story.Wait: EndingServiceWait wait } current) return;
+        if (_endingWrite == (current.SessionId, wait.Token))
+        {
+            // Quit inspection can replace the panel. The same wait retains its delivered
+            // failure, so restore its choices without recording completion again.
+            if (current.Story.Ending.Completion != CompletionResult.Pending)
+                ShowCompletionChoices(current.Story.Ending.Completion);
+            return;
+        }
         _endingWrite = (current.SessionId, wait.Token);
         ResolveEndingCompletion(inspect: false);
     }
@@ -40,12 +47,17 @@ public sealed partial class GameRoot
             if (_slots is not null) CloseSavePanel();
             return;
         }
+        ShowCompletionChoices(result);
+    }
+
+    private void ShowCompletionChoices(CompletionResult result)
+    {
         OpenSavePanel();
         bool retry = result is CompletionResult.Missing or CompletionResult.WriteFailed;
         _slots!.Cancel = () => { };
         _slots.ShowChoices("ending-completion", GameText.Get("completion." + result.ToString().ToLowerInvariant()),
             (GameText.Get(retry ? "entry.retry" : "entry.inspect"), () => ResolveEndingCompletion(!retry)),
-            (GameText.Get("entry.quit"), QuitGame));
+            (GameText.Get("entry.quit"), FinishConfirmedQuit));
         DisarmInput();
     }
 }
