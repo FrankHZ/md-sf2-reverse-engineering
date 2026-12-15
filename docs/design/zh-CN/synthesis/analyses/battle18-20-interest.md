@@ -4,14 +4,110 @@
 [逐场索引](battle-design-index.md) ·
 [成长基准](battle-growth-baseline.md)
 
+**什么时候值得让全队掩护鲍伊，绕过眼前的敌人？** 神殿里，队友替他挡下一击，就可能换来一次谁也替不了的进攻。精灵村外，队友自己补上这一击，反倒可能更早取胜。到了鹰身女妖之池，绕过去的敌人迟早还得打。
+
+以下**推断**按美版普通难度首战比较。
+低档用未转职的剑士，高档假定 Lv20 普通转职后练到英雄 Lv3，两档鲍伊都装备阿喀琉斯之剑。
+表中从满血算起，只计普通命中，物理攻击按防守方有效地形效果 0% 算，不计治疗和特殊效果。
+击数不代表行动顺序。
+[路线、装备与成长假设](#对比口径)
+
+## Battle18 对比 Battle17
+
+西路要全歼，神殿的十四名敌人却可以只击倒塔洛斯（Taros）。
+前提是鲍伊活着。
+要用普通攻击打伤这位首领，得由鲍伊装备阿喀琉斯之剑并选择攻击。
+把剑放在背包里、改用别的武器或施法都过不了这道检查。
+[三场战例](battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色)讲了怎么掩护他接近。
+这里算一算，**接近以后，还要掩护多久？**
+
+塔洛斯有 49 HP、43 ATT、32 DEF，不能移动，每轮却有两次行动机会。
+普通攻击够到 1–2 格，还能用剑施放 `BOLT 2`，射程 1–3 格、半径 2、威力 16。
+他的 MP 虽为零，用剑却不耗 MP，剑也不会因此损坏。
+以下鲍伊对雷属性既无抗性也无弱点。
+
+| 对阵 | `L_ref` 鲍伊 `SDMN` Lv15（34 HP、41 ATT、19 DEF） | `L_grind` 鲍伊 `HERO` Lv3（46 HP、49 ATT、30 DEF） |
+| --- | --- | --- |
+| 鲍伊用阿喀琉斯之剑 → 塔洛斯 | 7–9 伤害 · 6–7 击 | 13–17 伤害 · 3–4 击 |
+| 塔洛斯物理攻击 → 鲍伊 | 18–24 伤害 · 2 击 | 11–13 伤害 · 4–5 击 |
+| 塔洛斯道具 `BOLT 2` → 鲍伊 | 单次 12–16 伤害 | 单次 12–16 伤害 |
+
+低档鲍伊只有 34 HP，两下普通攻击至少造成 36 点伤害，自己却要命中六七次。
+若护卫会截住治疗者，宁可先打通支援路线。
+高档鲍伊连挨三下普通攻击最多损失 39 HP，自己三击就有机会取胜。
+这时若治疗跟得上，留下护卫直取首领更有吸引力。
+
+但三次雷击最多能造成 48 点伤害，超过高档鲍伊的 46 HP。
+队友挤在鲍伊身边，还可能一起中招。
+决定谁跟上时，既要让治疗够得着鲍伊，也要看能否避免两人同时挨雷击。
+塔洛斯和身边三名护卫都不必等五个区域触发，不能指望他们等全队站好。
+
+[布阵、道具攻击和用剑门槛（英文源）](../../../../research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md) ·
+[首领清场（英文源）](../../../../research/chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md#outcome-selection-and-shared-battle-boundary)
+
+## Battle19 对比 Battle18
+
+这回不必把最后一击留给鲍伊。十五敌中有三名 Orc，只有开场在 `(14,19)` 的那名倒下时，才可能在鲍伊存活的情况下清场。若只能先打到另一名 Orc，**花几次攻击来开路才划算？**
+
+| 对阵 | `L_ref` 鲍伊 `SDMN` Lv16（43 ATT） | `L_grind` 鲍伊 `HERO` Lv3（49 ATT） |
+| --- | --- | --- |
+| 鲍伊 → Soulsower（27 HP、32 DEF） | 9–11 伤害 · 3 击 | 13–17 伤害 · 2–3 击 |
+| 鲍伊 → Orc（30 HP、37 DEF） | 6 伤害 · 5 击 | 10–12 伤害 · 3 击 |
+
+Orc 和 Soulsower 都有 43 ATT。
+低档鲍伊对付前者却要多打两下。
+若两者都威胁着队友，先解决较快倒下的 Soulsower，可以早些腾出人手。
+若首领已在几名队员的攻击范围内，就有机会赶在治疗前合力击倒它。
+合围时也要留点间距。
+Dark Madam 的 `FREEZE 2` 和上一战 Master Mage 的 `BLAZE 2` 射程都是 1–2 格，半径都是 1，对相应属性中性的目标，每人承受的伤害却从 8–10 升到 10–12。
+
+两名 High Priest 会 `HEAL 3`，射程 0–3 格，基础治疗量 30，足以补回 Orc 的全部损失。能否施放、用哪一阶，还要看距离、目标和 MP。
+
+高档鲍伊仍要打 Orc 三下。
+若已回 Hassan 买到并装备 Broad Sword，英雄的 ATT 从 49 升到 52，每击 13–15，只有两击都打出 15 才能独自两击取胜。
+仍值得留人补击。
+若想拿第一名 High Priest 携带的 Shining Ball，还得先满足击倒他的掉落条件，首领清场不会代收。
+
+[布阵、法术、区域与 Shining Ball（英文源）](../../../../research/chapters/southern-travel-creed/battle19-initialization-and-first-control.md) ·
+[首领清场与精灵村分岔（英文源）](../../../../research/chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md)
+
+## Battle20 对比 Battle19
+
+池边十二名敌人都得击倒，鲍伊也得活着。首次入战的 Elric 是中立救援对象，战斗 HP 为 0，不计入活敌。首次获胜后他才加入，有空位才出战。现在值得掩护的可能是能烧伤 Harpy 的卡辛。
+
+五只会飞的 Harpy 中有两只在我方起点以北。
+把鲍伊的属性固定在本战，再看上一战的 Gargoyle，就能看出单独追击有多危险。
+卡辛一行按一只弱火的 Harpy 计算，两阶火焰都能打到 1–2 格外，半径为 1。
+
+| 对阵 | `L_ref` Lv17 | `L_grind` 有效 Lv23 / 显示 Lv3 |
+| --- | --- | --- |
+| Battle19 Gargoyle（38 ATT）→ 鲍伊（`SDMN` 37 HP / 22 DEF 或 `HERO` 46 HP / 30 DEF） | 12–16 伤害 · 3–4 击 | 6–8 伤害 · 6–8 击 |
+| Harpy（48 ATT）→ 同档鲍伊 | 20–26 伤害 · 2 击 | 14–18 伤害 · 3–4 击 |
+| 卡辛 → Harpy（32 HP） | `MAGE`，36 MP · `BLAZE 2`（6 MP）· 10–12 伤害 · 3–4 击 · 最多施放 6 次 | `WIZ`，43 MP · `BLAZE 3`（10 MP）· 18–22 伤害 · 2 击 · 最多施放 4 次 |
+
+高档鲍伊挨 Harpy 三下就可能倒。
+巫师卡辛靠转职加成和更高阶的火焰，两次就能烧掉一只满血 Harpy。
+可满 MP 也只够放四次 `BLAZE 3`，若每次只烧一只，最多独力解决两只。
+让队友补击能省下 MP，范围施法则要先看会擦伤谁。
+
+十二敌开场都已在场。
+两只 Harpy 正常行动，另三只满血时分别等到击倒数达到 1、2、3。
+受伤就能绕过等待，回满后重新检查。
+只统计前 11 个敌位中 HP 归零的数量，单独击倒末位那只门槛为 1 的 Harpy，不会推进另两只的计数。
+若范围魔法只能打伤几只待命的 Harpy，先合力解决一只，可能比同时招来几只更安全。
+施法者也要留意彼此间距，Harpy 选择 `DISPEL 1` 时，范围内至少要有两名符合条件的施法者才可能通过评分。
+
+[布阵、中立 Elric、等待与支援（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) ·
+[全歼与入队（英文源）](../../../../research/chapters/southern-travel-creed/battle20-outcomes-and-elric-recruitment.md)
+
 ## 对比口径
 
-以下比较采用美版原版普通难度的首次战斗，按 17 至 20 的编号逐场对照。
+本篇比较采用美版原版普通难度的首次战斗，按 17 至 20 的编号逐场对照。
 [西南 Parmecia 分岔（英文源）](../../../../research/chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md#independent-map68-entrance-to-map23)
 允许队伍在赢得 Battle19 之前进入精灵村。Battle20 由鹰身女妖之池另行触发。
 [池边入战（英文源）](../../../../research/chapters/southern-travel-creed/harpy-pond-approach-through-battle20-entry.md)
 
-**已确认。** 敌群按开场已布置的活敌计数，等待行动的敌人也计入。「新增」指上一编号槽位未出现的敌种。
+**已确认。** 敌群按开场已布置的活敌计数，等待行动的敌人也计入。
 HP / ATT / DEF 中的 ATT 已计入普通难度和装备。已通关的 Battle19 在重新开战时可以替换敌种。
 本文采用首次战斗的原有敌群。
 [普通难度与装备](battle15-17-interest.md#对比口径) ·
@@ -50,88 +146,6 @@ HP / ATT / DEF 中的 ATT 已计入普通难度和装备。已通关的 Battle19
 接敌时的地形效果以及 AI 行动顺序均为**未知**。
 [物理结算（英文源）](../../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [法术结算（英文源）](../../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
-
-## Battle18 对比 Battle17
-
-**已确认。** 普通敌种沿用上一战，区别在于多了一名首领。
-[塔洛斯定性样例](battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色)
-介绍备战条件和支援鲍伊的问题。本页补充限定条件下的数值对比。
-
-| 变化 | 首次战斗事实 |
-| --- | --- |
-| 敌群 | **14 → 14**。塔洛斯是唯一新增单位（**1/14**，7%）。13 名普通敌人均为旧种（3 只 Gargoyle、3 只 Golem、2 台 Arrow Launcher、2 名 Master Mage、2 只 Soulsower、1 名 Black Monk）。比 Battle17 多一只 Golem，少一只 Gargoyle 和一名 Black Monk。普通敌群的 HP / ATT / DEF 各项最高值仍为 **33 / 43 / 32**。 |
-| 法术 | 两名 14 MP 的 Master Mage 沿用 `BLAZE 2`（6 MP，射程 1–2，作用半径 1）。一名 19 MP 的 Black Monk 仍会 `HEAL 2` 和 `BLAST 1`。塔洛斯为 0 MP，也没有已学法术。他的武器提供 1–2 格物理射程，还可作为道具发动 `BOLT 2`（射程 1–3，半径 2，威力 16，无 MP 消耗）。敌人使用这把剑时，该流程不会损坏它。 |
-| 首领与胜利 | 塔洛斯的 HP / ATT / DEF 为 **49 / 43 / 32**，MOV 为 0，每轮有两个行动条目。在直接攻击他的通常流程中，须由装备阿喀琉斯之剑的鲍伊选择「攻击」才可造成伤害。仅携带剑、向他施法或换用别的武器都过不了起始门槛。该规则属于本战的伤害判定。鲍伊存活时，击倒塔洛斯可触发首领清场。Battle17 要求全歼。 |
-| 地形 | 从 Map69 的 30×32 野外战区进入 Map12 的 26×32 神殿战区，交战画面采用固定神殿背景。我方模板集中在南端，塔洛斯和三个近卫在北端，其余敌人分布于中间和两侧。五个区域可激活指定敌群。塔洛斯及其近卫无需等待区域激活。 |
-
-[布阵、道具攻击和用剑门槛（英文源）](../../../../research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md) ·
-[首领清场（英文源）](../../../../research/chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md#outcome-selection-and-shared-battle-boundary)
-
-| 对阵 | `L_ref` 鲍伊 `SDMN` Lv15（34 HP、41 ATT、19 DEF） | `L_grind` 鲍伊 `HERO` Lv3（46 HP、49 ATT、30 DEF） |
-| --- | --- | --- |
-| 鲍伊用阿喀琉斯之剑 → 塔洛斯 | 7–9 伤害 · 6–7 击 | 13–17 伤害 · 3–4 击 |
-| 塔洛斯物理攻击 → 鲍伊 | 18–24 伤害 · 2 击 | 11–13 伤害 · 4–5 击 |
-| 塔洛斯道具 `BOLT 2` → 鲍伊 | 单次 12–16 伤害 | 单次 12–16 伤害 |
-
-**推断。** 高档的代表 DEF 降低了物理威胁。鲍伊两档都无雷抗，道具施放的伤害区间相同。
-较高的 ATT 减少了满足用剑条件后的命中需求。攻击力更高的其他武器依然无法通过直接伤害门槛。
-表中的击数只描述命中后的伤害累积。
-
-## Battle19 对比 Battle18
-
-**已确认。** 普通前排变硬，已学法术提升，塔洛斯的特殊伤害门槛退出。首领沿用普通 Orc 的属性与装备，
-另有击倒首领触发清场的规则。
-
-| 变化 | 首次战斗事实 |
-| --- | --- |
-| 敌群 | **14 → 15**。新增 **6/15**（40%），为 3 名 Orc、2 名 High Priest、1 名 Dark Madam。单列首领后，普通敌群中新增 **5/14**。沿用旧种 **9/15**，为 4 只 Soulsower、3 只 Gargoyle、2 台 Arrow Launcher。塔洛斯、Golem、Master Mage 和 Black Monk 退出。Orc 为 **30 / 43 / 37**，与 Soulsower 的 ATT 相同，DEF 高 **5**。普通敌人的最高 DEF 从 32 升到 37。 |
-| 法术 | 一名 17 MP 的 Dark Madam 用 `FREEZE 2`（7 MP）接替两名 Master Mage 的 `BLAZE 2`（6 MP），射程同为 1–2，半径同为 1。对无对应属性抗性的目标，每目标普通伤害从火系 **8–10** 变为冰系 **10–12**。两名 29 MP 的 High Priest 接替一名 19 MP 的 Black Monk。`HEAL 3`（10 MP）的单体标称治疗量 **15 → 30**，射程 **0–2 → 0–3**。`BLAST 2`（5 MP）对无风抗目标的伤害从 **6** 变为 **6–8**，原先相邻单体的 `BLAST 1`（2 MP）升级为射程 1–2、半径 1。 |
-| 首领与掉落 | 鲍伊存活时，击倒首领 Orc 可清场。第一名 High Priest 携带 Shining Ball，符合条件的行动击杀可触发一次性掉落，首领清场不会代收。常规开场入包时，道具上声明的 AI 使用标记会被清除，Shining Ball 与祭司已学的攻击法术是两回事。 |
-| 地形 | Map68 的 48×32 野外战区比神殿更宽。我方模板贴近东侧，首领组位于中部偏西，其他敌人散布在两者之间和周围。三个区域从西缘向东延伸不同距离，用来激活指定敌人。我方模板都在这些区域以东。 |
-
-[布阵、法术、区域与 Shining Ball（英文源）](../../../../research/chapters/southern-travel-creed/battle19-initialization-and-first-control.md) ·
-[首领清场与精灵村分岔（英文源）](../../../../research/chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md)
-
-同档内固定鲍伊的属性与阿喀琉斯之剑，对比两种敌人。
-
-| 对阵 | `L_ref` 鲍伊 `SDMN` Lv16（43 ATT） | `L_grind` 鲍伊 `HERO` Lv3（49 ATT） |
-| --- | --- | --- |
-| 鲍伊 → Soulsower（27 HP、32 DEF） | 9–11 伤害 · 3 击 | 13–17 伤害 · 2–3 击 |
-| 鲍伊 → Orc（30 HP、37 DEF） | 6 伤害 · 5 击 | 10–12 伤害 · 3 击 |
-
-**推断。** 低档击倒 Orc 要五击。高档下 Orc 固定需要三击，而 Soulsower 最快两击便会倒下。
-英雄鲍伊若装备可选的 Broad Sword
-（52 ATT），对 Orc 可打 13–15 伤害，需 2–3 击。前排最高 ATT 仍为 43，
-敌方可用更高阶治疗，实际施放阶数取决于 MP 和治疗目标。这个治疗选项和覆盖更广的风系攻击都会增加压力。
-
-## Battle20 对比 Battle19
-
-**已确认。** 鹰身女妖之池回到全歼胜利。Harpy 接替 Gargoyle 和 Soulsower，飞行敌人的单击更重，
-其中三只带有条件等待。
-
-| 变化 | 首次战斗事实 |
-| --- | --- |
-| 敌群 | **15 → 12**。新增五只 Harpy（**5/12**，42%），沿用旧种七名（2 名 Orc、2 名 Dark Madam、2 名 High Priest、1 台 Arrow Launcher）。四只 Soulsower、三只 Gargoyle 全部退出。飞行的 Harpy 为 **32 / 48 / 38**，比 Gargoyle 高 **3 HP / 10 ATT / 15 DEF**。它的暴击可施毒，且弱火、弱风。 |
-| 法术 | 17 MP、掌握 `FREEZE 2` 的 Dark Madam 从一名增至两名。两名 High Priest 沿用 `HEAL 3` 和 `BLAST 2`。每只 Harpy 有 10 MP，掌握 `DISPEL 1`（5 MP，射程 1–2，半径 1）。AI 在支援指令中考虑沉默，范围评分至少要覆盖两名符合条件的施法者。能否执行到该指令并找到有效施法位置取决于当时的状态。 |
-| Harpy 等待条件 | 开场 **12** 名敌人已布置且 HP 大于 0。三只满血 Harpy 分别在击倒数未达 **1、2、3** 时等待。原版只检查前 **11** 个敌人槽位是否为 HP0。门槛为 1 的那只恰在被漏计的末槽，单独击倒它无法推进另外两只的门槛。受伤可绕过等待，回到满血便重新检查门槛。另两只用普通攻击 AI。本战没有由区域触发的增援。 |
-| 胜利与 Elric | 鲍伊存活时须清除全部十二名敌人。首次战斗 中池边的 Elric 是中立营救对象，战斗单位 HP 为 0，不计入活敌。首次胜利的救援剧情会让他加入队伍，有出战空位时才编入出战队伍。 |
-| 地形 | Map51 的 18×26 战区使用固定山谷背景。中立 Elric 的场景位于北侧我方布阵附近的水中。两只 Harpy 布置在我方模板以北，多数敌人在更南边。本战没有激活区域。水池场景与布阵只给出初始布局，实际步行路线和接敌位置仍待确定。 |
-
-[布阵、中立 Elric、等待与支援（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) ·
-[全歼与入队（英文源）](../../../../research/chapters/southern-travel-creed/battle20-outcomes-and-elric-recruitment.md)
-
-Gargoyle 一行沿用本战鲍伊的代表属性，以便比较两种敌人。卡辛的伤害按单只 Harpy 的火弱点结算。
-
-| 对阵 | `L_ref` Lv17 | `L_grind` 有效 Lv23 / 显示 Lv3 |
-| --- | --- | --- |
-| Battle19 Gargoyle → 鲍伊（`SDMN` 37 HP / 22 DEF 或 `HERO` 46 HP / 30 DEF） | 12–16 伤害 · 3–4 击 | 6–8 伤害 · 6–8 击 |
-| Harpy → 同档鲍伊 | 20–26 伤害 · 2 击 | 14–18 伤害 · 3–4 击 |
-| 卡辛 → Harpy（32 HP） | `MAGE`，36 MP · `BLAZE 2`（6 MP）· 10–12 伤害 · 3–4 击 · 最多施放 6 次 | `WIZ`，43 MP · `BLAZE 3`（10 MP）· 18–22 伤害 · 2 击 · 最多施放 4 次 |
-
-**推断。** 两档中 Harpy 击倒鲍伊所需的命中次数都少于旧敌 Gargoyle。
-巫师卡辛靠更高的火系法术阶数和转职加成，两次命中就能打掉一只满血 Harpy。
-同样以满 MP 开始，他能施放的最高阶法术次数有所减少。实际等待何时解除、选择哪项法术、
-能否同时命中多个目标仍为**未知**。
 
 ## 来源简表
 

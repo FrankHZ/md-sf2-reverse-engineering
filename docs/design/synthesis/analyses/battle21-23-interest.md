@@ -4,6 +4,111 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**Who gets safer when one enemy falls?** At Devil's Tail two Skeletons hit equally hard, but only one
+defeat can save the entire party. On the Chessboard, relieving the front line could expose the healer
+to an arrow. In the Burrow, count who can get next to Bowie.
+
+These **Inferred** comparisons use first visits on US Normal. In each fight the leader's defeat can
+clear the field if Bowie survives. The [levels and equipment](#comparison-setup) are separate samples
+for each encounter. [Damage and hit counts](#two-level-strength-comparison) assume full HP, ordinary
+singles, effective 0% defender land effect and no healing. A hit count gives no turn schedule.
+
+## Battle21 compared with Battle20
+
+At the pond some Harpies waited on defeats. Here both Harpies depend on regions. The party starts to
+the east outside all four regions. Before passing a nearby enemy to reach the western Skeleton, check
+who might respond to that advance.
+
+The Skeleton starting at `(7,23)` is the leader. The one at `(21,17)` can drop a Broad Sword. Both
+have 30 HP, 54 ATT and 40 DEF, weaknesses to fire and wind and strong ice resistance. What does it
+cost to leave the second one in reach of Bowie?
+
+At 37 HP Bowie falls to two hits from either a Skeleton or a Harpy. At 54 HP four Harpy hits cost at
+most 36 HP, while four Skeleton hits deal 52–60 damage. If the leader is distant, removing the
+Skeleton threatening Bowie also gives the party a chance at the sword. If the leader is in reach,
+defeating it could skip that fight. Cleanup skips both the other Skeleton's sword and a Dark Madam's
+Protect Ring. Each requires its own qualifying kill for the one-time drop.
+
+[Formation, region gates and drops](../../../research/chapters/southern-travel-creed/battle21-initialization-and-first-control.md) ·
+[Leader clear](../../../research/chapters/southern-travel-creed/battle21-outcomes-and-devils-tail-return.md#actual-outcome-routing)
+
+## Battle22 compared with Battle21
+
+The [three-battle comparison](battle-design-analysis-pilot.md) explains why even wounding a waiting
+piece can bring it into play. Try a closer choice. **If the count is zero and either Pawn can be
+finished, which goes first?** Coordinates identify pieces by their opening squares only.
+
+- Finish the Pawn from `(11,6)` and the front line loses one adjacent attacker. The count stays at zero.
+- Finish the Pawn from `(13,6)` for the same immediate relief and the count reaches 1. The Knight from `(11,5)`, Rook from `(23,5)` and Pawn from `(19,6)` can now act even at full HP if still alive. The Knight reaches 1–2 tiles and the Rook shoots 2–3. If the Rook can find a firing square on its turn, a healer behind the front line may be exposed.
+
+All sixteen pieces start on the board with no activation regions. Only defeats in slots 128–138
+count. The other five Pawns occupy 139–143. Of the nine waiting pieces, three wait for 1 defeat, four
+for 3 and two for 6. Damage bypasses the wait and full healing restores the check. Crossing a
+threshold grants no extra attack. A piece still needs its turn and a reachable target.
+
+Can Bowie take out the Rook first? At Hero Lv6 he spends all 16 MP on two casts of `BOLT 1` against
+its lightning weakness for 34–42 damage. A fresh 40 HP Rook could have 6 HP left, and the first hit
+alone can free a waiting Rook. Without someone to finish it, moving the healer out of reach may be
+safer.
+
+Bunching up to avoid arrows can expose several allies to a Queen’s `FREEZE 2`. Its enhanced damage
+per ice-neutral target is 13–15 against the previous Dark Madam’s 10–12.
+
+Sustained pressure on the King can end all those exchanges. But he has 55 HP, 40 DEF and two turn
+entries per round, with Bishops able to heal. The Swordsman alone needs ten hits against him versus
+four or five against a Knight (48 HP, 34 DEF). The Hero needs five or six against the King with the
+Achilles Sword (52 ATT), four or five with a Broad Sword (55 ATT). Check who can follow up before
+sending the first attacker in.
+
+[Pieces, spell adjustment and waiting](../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md) ·
+[Leader clear](../../../research/chapters/southern-travel-creed/battle22-outcomes-and-desktop-return.md#outcome-selection-and-actual-wrapper-returns)
+
+## Battle23 compared with Battle22
+
+Finishing a nearby Rat releases no new wave. Chasing it could cross the one region governing six Rats
+or Bubbling Oozes. Willard and his two Rat escorts already bypass that check. Willard has two turn
+entries per round.
+
+At 42 HP even one hit each from a Rat and Willard is lethal to Bowie, at least 25 plus 29 damage. If
+allies cannot finish Willard in time, remove a Rat that can get adjacent. At 56 HP the same pair
+costs at most 36 HP, making it easier to concentrate attacks on Willard.
+
+Leave space for healing too. An Ooze can choose a physical attack or `AQUA 2`, a single adjacent ice
+breath with power 15 that costs no MP and bypasses the usual Silence check. Against ice-neutral Bowie
+it deals 13–15 in either sample. Extra HP buys the additional margin. Keeping the Ooze away from a
+wounded ally could free an attack for the leader.
+
+[Formation, region and AQUA decision](../../../research/chapters/southern-travel-creed/battle23-initialization-and-first-control.md) ·
+[Willard cleanup](../../../research/chapters/southern-travel-creed/battle23-outcomes-and-burrow-return.md#post-action-checks-and-leader-cleanup)
+
+## Two-level strength comparison
+
+**Inferred.** Stats and damage use the [comparison setup](#comparison-setup). Each physical hit is a
+landed
+ordinary single at effective 0% defender land effect. Each spell uses the named rank and
+target's elemental resistance. Hit counts start at full HP and omit criticals, follow-ups,
+status and healing. The Battle20 Harpy row uses Battle21 Bowie to isolate the enemy change.
+[Physical resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
+[Spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
+
+| Battle and matchup | `L_ref` | `L_grind` |
+| --- | --- | --- |
+| 21 Bowie (HP / DEF) | `SDMN` Lv17 · 37 / 22 | `HERO` Lv7 · 54 / 39 |
+| Battle20 Harpy (48 ATT) → Bowie | 20–26 damage · 2 hits | 7–9 damage · 6–8 hits |
+| Skeleton → Bowie | 24–32 damage · 2 hits | 13–15 damage · 4–5 hits |
+| 22 Bowie (equipped ATT / MP) | `SDMN` Lv19 · 46 / 13 | `HERO` Lv6 · 55 / 16 |
+| Bowie → Knight | 10–12 damage · 4–5 hits | 17–21 damage · 3 hits |
+| Bowie → King | 6 damage · 10 hits | 13–15 damage · 4–5 hits |
+| Bowie `BOLT 1` → lightning-weak Rook | Unlearned | 17–21 damage · 2–3 hits · 16 MP allows up to 2 casts |
+| 23 Bowie (HP / DEF) | `HERO` Lv1 · 42 / 25 | `HERO` Lv8 · 56 / 41 |
+| Rat (56 ATT) → Bowie | 25–31 damage · 2 hits | 13–15 damage · 4–5 hits |
+| Willard (62 ATT) → Bowie | 29–37 damage · 2 hits | 17–21 damage · 3–4 hits |
+| Bubbling Ooze `AQUA 2` → ice-neutral Bowie | 13–15 damage · 3–4 hits | 13–15 damage · 4–5 hits |
+
+**Unknown.** Natural arrival levels, promotion timing, rolled stats, purchases, reachable
+paths, contact land effect, AI decisions and actual turn order remain open. The crops,
+combat background modes and formations describe the initial field.
+
 ## Comparison setup
 
 The comparisons follow numbered slots 20 through 23 on first-visit US retail Normal.
@@ -13,7 +118,7 @@ admissions, with the Cotton Balloon route between them.
 [Desktop through Burrow](../chapters/southern-travel-creed/chapter-overview.md)
 
 **Confirmed.** Roster counts use living placements at fresh entry, including units that wait
-to act. “New” means a type absent from the previous slot. HP / ATT / DEF uses final Normal ATT
+to act. HP / ATT / DEF uses final Normal ATT
 after difficulty and equipment. Battle21 can substitute enemies on completed fresh re-entry.
 [Normal ATT and roster convention](battle18-20-interest.md#comparison-setup) ·
 [Battle21 repeat selection](../../../research/chapters/southern-travel-creed/battle21-initialization-and-first-control.md#f521-and-conditional-repeat-selection)
@@ -47,84 +152,6 @@ Battle18. This comparison assumes that visit and purchase by the sampled encount
 Battle21's conditional Broad Sword drop is a separate source for subsequent fights.
 [Sword acquisition](../../../research/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) ·
 [Hassan and weapon eligibility](battle18-20-interest.md#comparison-setup)
-
-## Battle21 compared with Battle20
-
-**Confirmed.** Devil's Tail keeps most enemy types and changes the objective from full clear
-to leader clear.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **12 → 12**. Two Skeletons are new (**2/12**, 17%), one as leader. The other is **1/11** of the ordinary roster. Ten placements retain types: 3 Orcs, 2 Harpies, 2 Dark Madams, 2 High Priests and 1 Arrow Launcher. There is one more Orc and there are three fewer Harpies. At **30 / 54 / 40**, a Skeleton has 6 more ATT and 2 more DEF than a Harpy, with 2 less HP. It is weak to fire and wind and strongly resists ice. |
-| Magic | The two 17-MP Madams keep `FREEZE 2`, and the two 29-MP Priests keep `HEAL 3` and `BLAST 2`. Two 10-MP Harpies retain `DISPEL 1` (5 MP), now with region-based standby in place of the pond's defeat-count waiting. Skeletons have no learned spells. |
-| Leader and drops | Defeating the first Skeleton while Bowie lives can clear the field. The second Skeleton's Broad Sword and one Dark Madam's Protect Ring have separate one-time action drops. Leader cleanup does not award them. The ring starts unequipped after inventory insertion, so that Madam keeps DEF 31. |
-| Terrain | The 32×42 Map67 overworld crop replaces the 18×26 pond with its fixed valley background. The fight uses map-dependent combat backgrounds. The party templates lie to the east, with the leader group farther west. Four regions gate selected enemies. The starting templates are outside all four. |
-
-[Formation, region gates and drops](../../../research/chapters/southern-travel-creed/battle21-initialization-and-first-control.md) ·
-[Leader clear](../../../research/chapters/southern-travel-creed/battle21-outcomes-and-devils-tail-return.md#actual-outcome-routing)
-
-## Battle22 compared with Battle21
-
-**Confirmed.** The chess army replaces the whole enemy roster. Longer physical reach
-and stronger attack spells arrive alongside defeat-count waiting. The
-[qualitative Chessboard pilot](battle-design-analysis-pilot.md) covers its setup and
-conditional responses.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **12 → 16**, all new (**16/16**, 100%): 6 Pawns, 3 Queens, 2 each of Knights, Rooks and Bishops, and the King. Pawns have **36 / 53 / 37**. Knights have **48 / 51 / 34** and Power Spear range 1–2. Rooks have **40 / 48 / 31** and Robin Arrow range 2–3, up from the old Launcher's fixed distance 2. |
-| Magic | Three 26-MP Queens and two 36-MP Bishops carry the same ranks as Madams and Priests. Their enhanced attack magic raises neutral noncritical `FREEZE 2` from **10–12** to **13–15** per target and `BLAST 2` from **6–8** to **8–10**. The King adds enhanced `BLAZE 2` (6 MP, range 1–2, radius 1) for **10–12** on a fire-neutral target. Bishops know `HEAL 3`. Their actual healing rank depends on MP and the candidate. |
-| Waiting | All **16** pieces start alive and placed. Nine full-HP pieces can wait below **1, 3 or 6** defeats (3, 4 and 2 pieces respectively). The original counter checks HP0 only in slots **128–138**. The five placed enemies in **139–143** do not increase the count when defeated. Damage bypasses the wait. Full healing restores the check. Seven pieces use other orders. All waiting pieces already have round entries. |
-| Leader and terrain | The King has **55 / 55 / 40**, 28 MP and two turn entries per round. His defeat with Bowie alive can trigger leader cleanup. The 30×30 Map22 crop has a fixed Chessboard background and no activation regions. Two enemy rows face the party's broad line across the board. The observing Ponpei and maid have 0 combatant HP and do not enter the enemy count. |
-
-[Pieces, spell adjustment and waiting](../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md) ·
-[Leader clear](../../../research/chapters/southern-travel-creed/battle22-outcomes-and-desktop-return.md#outcome-selection-and-actual-wrapper-returns)
-
-## Battle23 compared with Battle22
-
-**Confirmed.** Rats and Willard raise the physical attack ceiling in the Burrow. The
-chess army's area spells give way to an adjacent ice-element breath.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **16 → 12**, all new (**12/12**, 100%): five Rats **41 / 56 / 32**, six Bubbling Oozes **32 / 47 / 35** and Willard **50 / 62 / 36**. Rats exceed the Pawns' ATT by 3 but have 5 less DEF. Willard has 7 more ATT than the King, with 5 less HP and 4 less DEF. |
-| Magic | Oozes learn `AQUA 2` (0 MP, range 1, radius 0, power 15, ice element). They can cast it with empty MP, and its cast bypasses the ordinary spell-silence check. The attack AI can pick a physical attack when both are available. Their physical critical can inflict Silence. Willard and Rats have no learned spells. |
-| Leader and terrain | Willard has two turn entries per round and no defeat-count wait. With Bowie alive, Willard's defeat can trigger the battle's leader cleanup. The 27×16 Map27 crop uses the fixed Burrow background. The party starts from the west templates and Willard is east of center. One region gates six Rats or Oozes. Willard and his two adjacent Rat escorts bypass that region gate. |
-
-[Formation, region and AQUA decision](../../../research/chapters/southern-travel-creed/battle23-initialization-and-first-control.md) ·
-[Willard cleanup](../../../research/chapters/southern-travel-creed/battle23-outcomes-and-burrow-return.md#post-action-checks-and-leader-cleanup)
-
-## Two-level strength comparison
-
-**Inferred.** Stats and damage use the assumptions above. Each physical hit is a landed
-ordinary single at effective 0% defender land effect. Each spell uses the named rank and
-target's elemental resistance. Hit counts start at full HP and omit criticals, follow-ups,
-status and healing. The Battle20 Harpy row uses Battle21 Bowie to isolate the enemy change.
-[Physical resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
-[Spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
-
-| Battle and matchup | `L_ref` | `L_grind` |
-| --- | --- | --- |
-| 21 Bowie (HP / DEF) | `SDMN` Lv17 · 37 / 22 | `HERO` Lv7 · 54 / 39 |
-| Battle20 Harpy → Bowie | 20–26 damage · 2 hits | 7–9 damage · 6–8 hits |
-| Skeleton → Bowie | 24–32 damage · 2 hits | 13–15 damage · 4–5 hits |
-| 22 Bowie (equipped ATT / MP) | `SDMN` Lv19 · 46 / 13 | `HERO` Lv6 · 55 / 16 |
-| Bowie → Knight | 10–12 damage · 4–5 hits | 17–21 damage · 3 hits |
-| Bowie → King | 6 damage · 10 hits | 13–15 damage · 4–5 hits |
-| Bowie `BOLT 1` → lightning-weak Rook | Unlearned | 17–21 damage · 2–3 hits · 16 MP allows up to 2 casts |
-| 23 Bowie (HP / DEF) | `HERO` Lv1 · 42 / 25 | `HERO` Lv8 · 56 / 41 |
-| Rat → Bowie | 25–31 damage · 2 hits | 13–15 damage · 4–5 hits |
-| Willard → Bowie | 29–37 damage · 2 hits | 17–21 damage · 3–4 hits |
-| Bubbling Ooze `AQUA 2` → ice-neutral Bowie | 13–15 damage · 3–4 hits | 13–15 damage · 4–5 hits |
-
-At the higher Battle21 reference, the Skeleton needs 4–5 landed blows to fell Bowie, where
-the Harpy needs 6–8. In Battle22, Hero Bowie keeping Achilles Sword would need 5–6
-landed hits on the King. Broad Sword lowers that to 4–5. In the Burrow, higher DEF
-reduces Rat and Willard damage. Extra HP is what raises the hit count against `AQUA 2`.
-
-**Unknown.** Natural arrival levels, promotion timing, rolled stats, purchases, reachable
-paths, contact land effect, AI decisions and actual turn order remain open. The crops,
-combat background modes and formations describe the initial field.
 
 ## Source notes
 

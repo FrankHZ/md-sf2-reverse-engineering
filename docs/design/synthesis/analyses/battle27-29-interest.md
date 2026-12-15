@@ -4,6 +4,108 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**If someone rushes the leader now, can help arrive in time?** North of Pacalon, check how much HP a
+flying Wyvern can take before help arrives. On the bridge it may pay to pass defenders if the party
+can finish the Wizard in one push. At the shrine, count the opportunities for enemies to heal the
+damage back.
+
+Entering the fight outside the shrine does not require clearing the bridge. All three leaders can
+trigger cleanup on defeat with Bowie alive. These **Inferred** first-visit comparisons on US Normal
+assume ordinary promotion at Swordsman Lv20 and a Great Sword bought and equipped in Pacalon. The
+[two Hero projections](#comparison-setup) start the [damage examples](#two-level-strength-comparison)
+at full HP and MP. Physical singles use effective 0% defender land effect. Exclude healing and
+special effects. Actual reach and turn order remain open.
+
+## Battle27 compared with Battle26
+
+The ambush had one Lizardman. The northern road has three among sixteen enemies. Only the one
+starting at `(15,19)` is the leader. Before passing the other two to head north, keep healing within
+reach of the vanguard. Four activation regions and two flying Wyverns complicate the approach.
+
+At 48 HP Bowie could survive two physical hits from the previous fight's Lesser Demon for a minimum
+of 46 damage. Two from a Wyvern deal at least 60 damage. A first hit of 40 leaves just 8 HP, low
+enough for even a breath attack to finish him. Look for a position from which the healer can help on
+their next turn before advancing.
+
+At 65 HP and 51 DEF Bowie loses at most 63 HP to three physical hits from a Wyvern. But `FLAME 1`
+still deals 16–20 against a fire-neutral target. It hits one adjacent target at power 16, costs no MP
+and bypasses the usual Silence check. The Wyvern can choose a physical attack instead. If healing
+will be late and adjacency is unavoidable, consider turning back to focus on it. Its ice weakness and
+strong fire resistance also matter when choosing a spell.
+
+[Formation, terrain and enemy definitions](../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) ·
+[Leader clear](../../../research/chapters/northern-travel-mitula/battle27-outcomes-through-tristan-admission.md#conditional-terminal-handling)
+
+## Battle28 compared with Battle27
+
+Three Wyverns remain on the bridge. The rescue adds shaking and sounds of impact. Before splitting
+up, check the objective. The woman is a neutral with 0 combatant HP. Cameela appears later and a
+projectile crosses the scene after battle. These scenes cause no bridge collapse, HP loss or
+countdown. Among sixteen enemies, the **Wizard** starting at `(11,24)` can end the fight early.
+
+A nearby Worm gives a more immediate reason to hurry. Three of four Worms use sentry orders with no
+standalone move command. If exposed, Bowie falls in two hits at Lv4 and three or four at Lv12.
+Against the Wizard's 37 HP and 40 DEF, a Great Sword at Lv4 deals 16–20. Two hits could leave 5 HP,
+so have help ready. The higher sample deals 22–28 for a two-hit finish. Keeping the Buster Sword
+gives 13–17 at 57 ATT for three hits or 19–25 at 65 ATT for two. Upgrading saves no hits in the
+higher sample.
+
+Before spreading attacks, check whether the Master Monk can get close. With 39 MP it knows `HEAL 4`,
+a full single-target recovery at range 0–1 for 20 MP. From its initial learned rank it can select
+that rank for a candidate missing at least 29 HP. The
+[MP check for rank selection](../../../research/battle/battle-ai.md#healing-spell-level-decision)
+differs from the actual cost and a casting position must still be found. If the Wizard survives two
+Great Sword hits at Lv4 it has already lost at least 32 HP. Finishing those last few points could
+save the party from starting over.
+
+[Bridge entry, battle and scenes](../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md)
+
+## Battle29 compared with Battle28
+
+Among fifteen enemies outside the shrine, the priest revealed as a Dark Knight is the leader. He has
+50 HP and 48 DEF. Three Master Monks can heal, one starting beside him. Two Great Sword hits in the
+higher sample deal 36–44, enough to open the possibility of full healing while leaving the Knight
+alive. If nobody can cover the remaining 6–14 HP in time, consider disrupting the healer first.
+
+**Upgrade the sword or cast lightning?** Against this lightning-neutral target check how many hits an
+upgrade saves.
+
+- At the lower level a Buster Sword (59 ATT) deals 9–11 for five or six hits. A Great Sword (62 ATT) deals 12–14 for four or five. `BOLT 1` deals 13–17 per cast, but spending all 16 MP buys only 26–34 damage. Someone still has to finish the job.
+- At the higher level the Buster Sword (67 ATT) deals 15–19 for three or four hits. The Great Sword (70 ATT) deals 18–22 for three. `BOLT 2` deals 16–20 and costs 15 of 19 MP, leaving 4. In melee against the leader alone the sword saves MP. Lightning's range of 1–3 and radius of 2 become attractive if melee is out of reach or the cast can catch supporting enemies too.
+
+The Dark Knight and both Orc Lords need adjacency to use their lances. If several casters advance
+together, remember all three Master Monks and both Orc Lords know `DISPEL 1`. At least two eligible
+casters in the area can invite a Silence attempt. Keep enough distance to limit that risk while
+concentrating fire.
+
+[Opening, source roster and terrain](../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) ·
+[Leader clear](../../../research/chapters/northern-travel-mitula/battle29-outcomes-and-shrine-exterior-route.md#conditional-terminal-and-escape-returns)
+
+## Two-level strength comparison
+
+**Inferred.** Physical rows show ordinary landed singles at effective 0% defender land
+effect. Spell rows specify elemental resistance. Start at full HP and omit criticals,
+follow-ups, status and healing. Hold the Battle27 Bowie profile fixed for the Demon/Wyvern
+comparison. The bridge uses the same anchors and equipment.
+[Physical resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
+[Spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
+
+| Battle and matchup | `L_ref` | `L_grind` |
+| --- | --- | --- |
+| 27–28 Bowie (HP / ATT / DEF) | `HERO` Lv4 · 48 / 60 / 32 | `HERO` Lv12 · 65 / 68 / 51 |
+| 27 Battle26 Lesser Demon (61 ATT) → Bowie | 23–29 damage · 2–3 hits | 8–10 damage · 7–9 hits |
+| 27 Wyvern (72 ATT) → Bowie | 30–40 damage · 2 hits | 17–21 damage · 4 hits |
+| 27 Wyvern `FLAME 1` → fire-neutral Bowie | 16–20 damage · 3 hits | 16–20 damage · 4–5 hits |
+| 28 Worm (75 ATT) → Bowie | 33–43 damage · 2 hits | 18–24 damage · 3–4 hits |
+| 28 Bowie → Wizard | 16–20 damage · 2–3 hits | 22–28 damage · 2 hits |
+| 29 Bowie (equipped ATT / MP) | `HERO` Lv6 · 62 / 16 | `HERO` Lv14 · 70 / 19 |
+| 29 Bowie → Dark Knight | 12–14 damage · 4–5 hits | 18–22 damage · 3 hits |
+| 29 Bowie's highest `BOLT` → lightning-neutral Dark Knight | `BOLT 1` (8 MP) · 13–17 damage | `BOLT 2` (15 MP) · 16–20 damage |
+
+**Unknown.** Natural route, arrival levels, rolled growth, purchases, reachable paths,
+land effect at contact, actual casts and turn order remain open. The crops, terrain
+selectors and formations describe the starting fields.
+
 ## Comparison setup
 
 Compare numbered slots 26 through 29 at first fresh entry in US retail Normal.
@@ -13,8 +115,7 @@ Battle29 admission path.
 [Tristan route](../../../research/chapters/northern-travel-mitula/battle27-outcomes-through-tristan-admission.md) ·
 [Bridge entrance selection](../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md#both-entrances-unlock-and-ordered-admission)
 
-**Confirmed.** Count living enemy placements at entry. “New” means a type absent from
-the previous slot. HP / ATT / DEF uses final Normal ATT after difficulty and equipment.
+**Confirmed.** Count living enemy placements at entry. HP / ATT / DEF uses final Normal ATT after difficulty and equipment.
 The random-battle upgrade table omits Battles27–29. Each roster keeps its definition gear, with no placement-added items or battle-specific action drops.
 [Normal ATT and roster convention](battle24-26-interest.md#comparison-setup)
 
@@ -45,78 +146,6 @@ Battle27. The sample assumes a purchase and equip at that counter. Earlier Buste
 Sword (+26 ATT, Hero eligible) remains a legal alternative.
 [Pacalon stock](../../../research/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md#shop-catalogs-and-priest-boundary) ·
 [Earlier Buster Sword](battle24-26-interest.md#comparison-setup)
-
-## Battle27 compared with Battle26
-
-**Confirmed.** The road north of Pacalon adds a flying breath attacker and keeps the
-Lizardman leader clear.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **15 → 16**. Two Wyverns are new (**2/16**, 12.5%). The other 14 placements are 4 Dark Snipers, 3 Lizardmen, 3 Dark Soldiers, 3 Dark Bishops and 1 Wizard. Lesser Demons leave. The Wyvern's **46 / 72 / 39** is **+6 / +11 / +2** over a Lesser Demon. Its critical can poison. It is weak to ice and strongly resists fire. |
-| Breath and magic | A Wyvern has 0 MP and `FLAME 1` (0 MP, range 1, radius 0, fire power 16). The normal unconfused enemy attack selector can admit it at 0 MP. It still competes with a physical attack, and its definition bypasses the usual spell-silence check. Enhanced fire damage is **16–20** per fire-neutral target without a critical. The Wizard keeps `BLAZE 3` and three Bishops carry `AURA 1` and `BLAST 3`. |
-| Clear and terrain | The first Lizardman's defeat with Bowie alive can clear the field. There is no fresh neutral. Map74 uses a 32×48 crop at (2,16), its own terrain and terrain-based combat backgrounds. The party templates cluster at the south end. Four regions gate selected groups on the way toward the leader's northern position. |
-
-[Formation, terrain and enemy definitions](../../../research/chapters/northern-travel-mitula/battle27-initialization-and-opening.md) ·
-[Leader clear](../../../research/chapters/northern-travel-mitula/battle27-outcomes-through-tristan-admission.md#conditional-terminal-handling)
-
-## Battle28 compared with Battle27
-
-**Confirmed.** The bridge keeps Wyverns, adds high-ATT Worms and changes the leader
-to a caster. Its rescue scenes and combat each have their own conditions.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **16 → 16**. Nine placements use types absent from Battle27 (**9/16**, 56%): 4 Worms, 4 returning Lesser Demons and 1 Master Monk. Seven placements retain types: 3 Wyverns and 1 each of Wizard, Dark Soldier, Lizardman and Dark Sniper. Worms have **45 / 75 / 40** and poison criticals. |
-| Magic | The 39-MP Master Monk replaces the Bishops' area healing with learned `HEAL 4` (20 MP, range 0–1, single-target full recovery) and `DISPEL 1` (5 MP, range 1–2, radius 1). With the initial learned rank, the healing rank selector can choose rank 4 for a candidate missing at least 29 HP. Its MP lookup uses a different key from the spell's cost, and a reachable cast still has to be found. `DISPEL 1` can pass the support filter. Lesser Demons restore `BLAZE 3`. Their learned `BOOST 2` remains excluded by that filter. |
-| Bridge and scenes | Two Map74 warps, at (50,31) and (52,31), can enter the bridge under its own unlock. The 26×38 Map47 crop has dedicated terrain, a fixed bridge backdrop and three activation regions. The party templates are in the northwest, and three Worms, a Lizardman and a Dark Sniper use a sentry stream with no standalone move command. The rescue scene uses quake and hit-sound requests, and a post-battle scene moves a visual projectile. The scripts supply no bridge collapse, HP damage or countdown. |
-| Victory | The opening woman is a 0-HP neutral in battle and is outside the living enemy count. The Wizard has **37 / 59 / 40**. His defeat with Bowie alive can clear the field. Cameela appears in the later scene. |
-
-[Bridge entry, battle and scenes](../../../research/chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md)
-
-## Battle29 compared with Battle28
-
-**Confirmed.** The shrine approach adds two heavy melee types to a roster that keeps the
-bridge's breath and healing spells.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **16 → 15**. The Dark Knight and two Orc Lords are new (**3/15**, 20%). The other twelve are 4 Worms, 3 Wyverns, 3 Master Monks and 2 Wizards. The Dark Knight has **50 / 76 / 48** with a Chrome Lance. Orc Lords have **46 / 73 / 44** with Heavy Lances. Both weapons are adjacent, even though the two weapon types differ. |
-| Magic | Three Master Monks retain `HEAL 4` and `DISPEL 1`. The two Orc Lords have 13 MP and also learn `DISPEL 1`. Its ordinary support scoring needs at least two qualifying casters in the candidate area. The two Wizards retain `BLAZE 3`; three Wyverns keep `FLAME 1`. |
-| Leader and terrain | The priest in the opening scene is revealed as a Dark Knight. The fresh roster places Dark Knight in the first enemy slot, and his defeat with Bowie alive can trigger leader cleanup. Master Monks are supporting enemies. Map0's 32×38 shrine-exterior crop has separate terrain, a fixed shrine backdrop and four activation regions. The party templates are south of the Dark Knight and his nearby support. |
-
-[Opening, source roster and terrain](../../../research/chapters/northern-travel-mitula/battle29-initialization-and-opening.md) ·
-[Leader clear](../../../research/chapters/northern-travel-mitula/battle29-outcomes-and-shrine-exterior-route.md#conditional-terminal-and-escape-returns)
-
-## Two-level strength comparison
-
-**Inferred.** Physical rows show ordinary landed singles at effective 0% defender land
-effect. Spell rows specify elemental resistance. Start at full HP and omit criticals,
-follow-ups, status and healing. Hold the Battle27 Bowie profile fixed for the Demon/Wyvern
-comparison. The bridge uses the same anchors and equipment.
-[Physical resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
-[Spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
-
-| Battle and matchup | `L_ref` | `L_grind` |
-| --- | --- | --- |
-| 27–28 Bowie (HP / ATT / DEF) | `HERO` Lv4 · 48 / 60 / 32 | `HERO` Lv12 · 65 / 68 / 51 |
-| 27 Battle26 Lesser Demon → Bowie | 23–29 damage · 2–3 hits | 8–10 damage · 7–9 hits |
-| 27 Wyvern → Bowie | 30–40 damage · 2 hits | 17–21 damage · 4 hits |
-| 27 Wyvern `FLAME 1` → fire-neutral Bowie | 16–20 damage · 3 hits | 16–20 damage · 4–5 hits |
-| 28 Worm → Bowie | 33–43 damage · 2 hits | 18–24 damage · 3–4 hits |
-| 28 Bowie → Wizard | 16–20 damage · 2–3 hits | 22–28 damage · 2 hits |
-| 29 Bowie (equipped ATT / MP) | `HERO` Lv6 · 62 / 16 | `HERO` Lv14 · 70 / 19 |
-| 29 Bowie → Dark Knight | 12–14 damage · 4–5 hits | 18–22 damage · 3 hits |
-| 29 Bowie's highest `BOLT` → lightning-neutral Dark Knight | `BOLT 1` (8 MP) · 13–17 damage | `BOLT 2` (15 MP) · 16–20 damage |
-
-Bowie's higher DEF reduces the Wyvern's physical damage while the breath keeps its
-damage range. The bridge's Wizard takes fewer landed hits than the Dark Knight at their
-respective references. At the higher Battle29 reference, the earlier Buster Sword
-would take 3–4 landed hits on the Dark Knight, compared with 3 for the Great Sword.
-
-**Unknown.** Natural route, arrival levels, rolled growth, purchases, reachable paths,
-land effect at contact, actual casts and turn order remain open. The crops, terrain
-selectors and formations describe the starting fields.
 
 ## Source notes
 

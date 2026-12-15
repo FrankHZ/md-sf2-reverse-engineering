@@ -4,13 +4,107 @@
 [逐场索引](battle-design-index.md) ·
 [成长基准](battle-growth-baseline.md)
 
+**前排被缠住，后排又在射程内，该先帮谁？** 北路和洞窟都得全歼。花几次行动去砍最难打的敌人，就可能让远处的射手多打几次。等队伍回到 Map72，才有机会靠集中攻击一个目标，让所有射手一起停手。
+
+以下**推断**按美版普通难度首战比较。
+假定鲍伊在剑士 Lv20 普通转职，并已买到、装备 Buster Sword。
+北路和洞窟用同一组英雄 Lv2 与 Lv10 的属性，伏击战低档改为 Lv3。
+按满血、普通单击、防守方有效地形效果 0% 算，不计治疗，不预设谁先出手。
+[两档伤害](#两档强度对比) · [等级与购剑条件](#对比口径)
+
+## Battle24 对比 Battle23
+
+鼠巢里，让伤员离开 Ooze 身边就能避开它当下的吐息。
+北路上，即使鲍伊挡在前面，三名 Dark Sniper 仍能用 Hyper Cannon 射击 2–3 格外的队员。
+五只飞行的 Lesser Demon 会 `BLAZE 3`，两名 Dark Bishop 会 `BLAST 3`。
+两种法术的射程都是 1–2 格，半径都是 1，对相应属性中性的目标分别造成 14–18 点火伤、13–15 点风伤。
+退到鲍伊身后一格，仍可能和他一起挨打。
+
+让鲍伊多往前走一步，能换来多少安全距离？低档鲍伊有 44 HP，挨 Lesser Demon 两次普通攻击就倒。
+高档有 61 HP，得挨五次。
+但对无火抗的鲍伊，火伤没变。
+高档也可能四次就倒。
+一只满 MP 的 Lesser Demon 有 21 MP，每次耗 10 MP，最多放两次。
+若几只都有机会施法，就不能只看面前那一只还剩多少 MP。
+
+让伤员离开射程，同时让治疗者够得着他。
+若两者难以兼顾，优先打掉能越过前排威胁他的敌人。
+第一名 Dark Bishop 虽按首领方式行动，击倒他也不能跳过其余敌人，鲍伊须活到十六敌全灭。
+优先打 Bishop 的理由在于阻止治疗。
+
+敌人 HP 降到三分之二或以下时，Bishop 可能找到机会施放 `AURA 1`（7 MP，射程 0–3，半径 1，强化后威力 18），同时救回几名伤兵。
+第二名携带的 Blizzard 另有掉落条件，通常的道具攻击选取不会用到它。
+
+[布阵、法术与道具规则（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-initialization-and-first-control.md) ·
+[全歼胜利（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-outcomes-through-north-cliff-preparation.md#actual-end-checks-and-battle24-discriminators)
+
+## Battle25 对比 Battle24
+
+洞窟仍有两名 Bishop 和三只 Lesser Demon。Dark Sniper 却从三名增到四名。假如射手已经能打到治疗者，值得让鲍伊先砍倒挡路的 Dark Soldier 吗？
+
+这名士兵有 35 HP、46 DEF，只有贴身才能用 Large Axe。
+换作 30 HP、40 DEF 的 Skeleton，低档鲍伊两三击就能解决，打士兵却要四五击。
+即使高档鲍伊也分别要两击和三击。
+若能避开斧头、先够到射手，就可以把士兵留到稍后。
+若士兵已经贴住伤员，或堵住队友赶去救援的路，合力清掉它才值得。
+
+士兵虽排在敌阵第一位，鲍伊仍须活到十五敌全灭。绕过它或许能给后排解围，却省不掉最后这场交手。Fairy Tear 宝箱得等战后另外开启。
+
+[布阵、法术和北洞战区（英文源）](../../../../research/chapters/northern-travel-mitula/battle25-initialization-and-first-control.md) ·
+[全歼与返回洞窟（英文源）](../../../../research/chapters/northern-travel-mitula/battle25-outcomes-through-ketto-entry.md#actual-termination-and-battle25-outcome-joins)
+
+## Battle26 对比 Battle25
+
+回到 Map72，别照搬北路的走法。北路战区从 `(1,32)` 开始，大小为 32×30。伏击战区从 `(28,0)` 开始，大小为 36×32，地形也不同。
+
+对峙时露面的 Geshp 没有参战，Higins 开场是战斗 HP 为 0 的中立角色，首次获胜后才获救入队。
+十五敌中，击倒 `(22,7)` 起步的 **Lizardman** 才能在鲍伊存活时触发首领清场。
+
+这名首领有 40 HP、67 ATT、45 DEF，弱冰。
+低档鲍伊用 Buster Sword 要四五击，若仍装备 Broad Sword（ATT +22，合计 52），每击 7 点，得六击。
+可他自己挨两击就倒。
+高档换剑从 59 ATT 升到 63，击数由三四击降到三击，自己也可能第三击就倒。
+即便能接近，仍得看队友能否补击或治疗。
+
+首领、旁边的 Wizard 和 Dark Bishop 都不用等区域触发。
+Wizard 有 37 MP，若只放 `BLAZE 3`，最多三次。
+若支援跟不上，先解除火焰或远处射手对后排的威胁，再围攻首领。
+若支援已到，直接打倒首领能省下逐个清敌的工夫，代价是错过第一名 Bishop 尚未触发的 Black Ring 掉落。
+
+[敌阵、中立对象和战区（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-initialization-and-roster.md) ·
+[区域与行动（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-activation-and-first-turn-dispatch.md#per-row-activation-writes) ·
+[Geshp 对峙（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-admission-and-geshp-confrontation.md) ·
+[清场、掉落和营救（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-outcomes-and-higins-recruitment.md)
+
+## 两档强度对比
+
+**推断。** 物理算例采用防守方有效地形效果 0% 时命中的普通单击，法术按指定阶数和目标抗性结算。
+击数从满 HP 起算，省略暴击、追击、状态及治疗。对比 Rat 和 Lesser Demon 时固定 Battle24 的鲍伊属性。
+[物理结算（英文源）](../../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
+[法术结算（英文源）](../../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
+
+| 战斗与对阵 | `L_ref` | `L_grind` |
+| --- | --- | --- |
+| 24–25 鲍伊（HP / ATT / DEF） | `HERO` Lv2 · 44 / 55 / 27 | `HERO` Lv10 · 61 / 63 / 46 |
+| 24 Battle23 Rat（56 ATT）→ 鲍伊 | 23–29 伤害 · 2 击 | 8–10 伤害 · 7–8 击 |
+| 24 Lesser Demon（61 ATT）→ 鲍伊 | 26–34 伤害 · 2 击 | 13–15 伤害 · 5 击 |
+| 24 Lesser Demon `BLAZE 3` → 无火抗的鲍伊 | 14–18 伤害 · 3–4 击 | 14–18 伤害 · 4–5 击 |
+| 25 鲍伊 → Skeleton | 13–15 伤害 · 2–3 击 | 19–23 伤害 · 2 击 |
+| 25 鲍伊 → Dark Soldier | 7–9 伤害 · 4–5 击 | 13–17 伤害 · 3 击 |
+| 26 鲍伊（HP / ATT / DEF） | `HERO` Lv3 · 46 / 56 / 30 | `HERO` Lv10 · 61 / 63 / 46 |
+| 26 鲍伊 → Lizardman | 9–11 伤害 · 4–5 击 | 14–18 伤害 · 3 击 |
+| 26 Lizardman → 鲍伊 | 29–37 伤害 · 2 击 | 17–21 伤害 · 3–4 击 |
+
+**未知。** 实际到场等级、随机成长、买了哪些装备、最初行动、实际施法、路径，以及接敌时的地形效果仍待确定。
+战区和区域资料描述初始场地与激活条件。
+
 ## 对比口径
 
-以下按 23 至 26 的编号逐场对比，采用美版原版普通难度的首次入战。
+本篇按 23 至 26 的编号逐场对比，采用美版原版普通难度的首次入战。
 北行路线在 Battle24 前返回新格兰希尔，打开北洞后进入 Battle25，再经 Ketto 一带遇到 Battle26 的伏击。
 [章节路线](../chapters/northern-travel-mitula/chapter-overview.md)
 
-**已确认。** 按开场已布置的活敌计数。「新增」指上一编号槽位未出现的敌种。
+**已确认。** 按开场已布置的活敌计数。
 HP / ATT / DEF 中的 ATT 已计入难度和装备。Battle24、Battle26 通关后重新入战可替换敌人，
 Battle25 沿用基础敌群。
 [Battle24 重战替换（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-initialization-and-first-control.md#f524-and-actual-repeat-selection) ·
@@ -37,78 +131,9 @@ Battle25 沿用基础敌群。
 假定鲍伊从 Creed 返回后，在新格兰希尔买到 Buster Sword（ATT +26，英雄可装备）。
 地下室事件后使用的武器柜台是零基索引 8，Battle24 前即可买到。新格兰希尔早期柜台是索引 2。
 Battle26 前也可在 Ketto 购入，需先完成商人搬迁，再到索引 9 的柜台购买。
-三战的两档算例均沿用同一把已购买的剑。
+三战表格中的两档鲍伊都装备这把剑。
 [返回新格兰希尔（英文源）](../../../../research/chapters/northern-travel-mitula/new-granseal-return-and-astral-following.md) ·
 [Ketto 商人（英文源）](../../../../research/chapters/northern-travel-mitula/ketto-interactions-and-merchant-relocation.md)
-
-## Battle24 对比 Battle23
-
-**已确认。** 巢穴里的首领与相邻吐息退场，北路敌军带来范围法术和更远的武器射程，胜利改为全歼。
-
-| 变化 | 首次战斗事实 |
-| --- | --- |
-| 敌群 | **12 → 16**，全部换新（**16/16**，100%）：6 只 Skeleton、5 只飞行的 Lesser Demon、3 名 Dark Sniper 和 2 名 Dark Bishop。Lesser Demon 为 **40 / 61 / 37**，比 Rat 高 5 ATT、5 DEF，少 1 HP。Dark Sniper 为 **38 / 53 / 37**，Hyper Cannon 射程为 2–3。 |
-| 已学法术 | 两名 38 MP 的 Dark Bishop 掌握 `AURA 1`（7 MP，射程 0–3，半径 1）和 `BLAST 3`（8 MP，射程 1–2，半径 1）。治疗 AI 可考虑 HP 不超过三分之二的存活同伴，并寻找可施法的位置。强化 `AURA 1` 在按缺失 HP 封顶前的威力为 18。五只 21 MP 的 Lesser Demon 掌握 `BLAZE 3`（10 MP，射程 1–2，半径 1）和 `BOOST 2`（5 MP）。攻击指令可选 `BLAST 3` 或 `BLAZE 3`，对无对应抗性的目标每次非暴击分别造成 **13–15** 风伤和 **14–18** 火伤。普通支援指令只接受 `DISPEL 1` 和 `MUDDLE 2`，已学的 `BOOST 2` 过不了筛选。 |
-| 持有的 Blizzard | 第二名 Dark Bishop 携带 Blizzard，符合条件的行动击杀可触发掉落。开场入包会清掉 AI 使用标记，已装备的 Flail 还会让普通攻击道具扫描在到达 Blizzard 槽位前终止。可用时，Blizzard 无需 MP，使用后消耗一次，对相邻单体发动威力 33 的冰属性攻击。主教的已学法术与此道具分开处理。 |
-| 胜利与地形 | 第一名 Dark Bishop 使用首领 AI，但鲍伊存活时仍须清除全部 16 名敌人。Map72 的战区从 (1,32) 起，大小 32×30，有独立的战斗地形，交战背景随地形选取。我方布阵模板在西边，第一名主教在东北侧。三个区域会激活指定敌人。 |
-
-[布阵、法术与道具规则（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-initialization-and-first-control.md) ·
-[全歼胜利（英文源）](../../../../research/chapters/northern-travel-mitula/battle24-outcomes-through-north-cliff-preparation.md#actual-end-checks-and-battle24-discriminators)
-
-## Battle25 对比 Battle24
-
-**已确认。** 北洞沿用敌方法术阶数和全歼条件。新增的 Dark Soldier 抬高了物理属性上限，
-持远程武器的 Dark Sniper 多了一名。
-
-| 变化 | 首次战斗事实 |
-| --- | --- |
-| 敌群 | **16 → 15**。Dark Soldier 是唯一新增敌种（**1/15**，7%）。其余 14 名为 5 只 Skeleton、4 名 Dark Sniper、3 只 Lesser Demon 和 2 名 Dark Bishop。Dark Soldier 为 **35 / 63 / 46**，比 Skeleton 高 **5 / 9 / 6**。Large Axe 攻击相邻目标。 |
-| 法术 | 主教与恶魔沿用北路的攻击和治疗法术阶数。17 MP 的 Dark Soldier 掌握 `ATTACK 1`，但和 `BOOST 2` 一样过不了普通支援指令的筛选。北洞敌群未携带 Blizzard。 |
-| 胜利与地形 | 鲍伊存活时需清除全部 15 名敌人。只击倒首槽的 Dark Soldier，其他敌人仍在场。Map48 从 (28,0) 起取 32×32 战区，与先前的西部洞窟战区分开，使用独立地形和固定洞窟背景。我方布阵模板集中在东南，三个区域会激活指定敌人。战后可在探索中另行搜索 Fairy Tear 宝箱。 |
-
-[布阵、法术和北洞战区（英文源）](../../../../research/chapters/northern-travel-mitula/battle25-initialization-and-first-control.md) ·
-[全歼与返回洞窟（英文源）](../../../../research/chapters/northern-travel-mitula/battle25-outcomes-through-ketto-entry.md#actual-termination-and-battle25-outcome-joins)
-
-## Battle26 对比 Battle25
-
-**已确认。** 返回 Map72 后换了战区，也恢复首领清场。Geshp 出现在对峙场景中，本战首领为 Lizardman。
-
-| 变化 | 首次战斗事实 |
-| --- | --- |
-| 敌群 | **15 → 15**。新增 Lizardman 和 Wizard（**2/15**，13%）。其余 13 名为 4 名 Dark Soldier、4 只 Lesser Demon、3 名 Dark Sniper 和 2 名 Dark Bishop，Skeleton 退出。Lizardman 为 **40 / 67 / 45**，比 Dark Soldier 高 4 ATT、5 HP，低 1 DEF，且弱冰。 |
-| 法术与戒指 | Wizard 为 **37 / 59 / 40**，有 37 MP，掌握强化 `BLAZE 3`。若满 MP 只施放三阶法术，Wizard 可用三次，Lesser Demon 可用两次。第一名 Dark Bishop 持有可条件掉落一次的 Black Ring。戒指入包时未装备，所以主教没有获得 ATT 加成。首领清场不会代收戒指。 |
-| 胜利与营救 | 鲍伊存活时，击倒 Lizardman 可清场。Geshp 在首次战斗中没有敌人槽位。Higins 开场为 HP0 的中立对象，不计入活敌。首次胜利后的营救剧情会让他加入队伍。 |
-| 地形 | Map72 从 (28,0) 起取 36×32 战区，读取独立地形，背景与 Battle24 一样随地形选取。我方布阵模板位于首领组西南。三个区域会激活指定敌人，Lizardman、Wizard 和其旁的主教无需等待区域激活。 |
-
-[敌阵、中立对象和战区（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-initialization-and-roster.md) ·
-[Geshp 对峙（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-admission-and-geshp-confrontation.md) ·
-[清场、掉落和营救（英文源）](../../../../research/chapters/northern-travel-mitula/battle26-outcomes-and-higins-recruitment.md)
-
-## 两档强度对比
-
-**推断。** 物理算例采用防守方有效地形效果 0% 时命中的普通单击，法术按指定阶数和目标抗性结算。
-击数从满 HP 起算，省略暴击、追击、状态及治疗。对比 Rat 和 Lesser Demon 时固定 Battle24 的鲍伊属性。
-[物理结算（英文源）](../../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
-[法术结算（英文源）](../../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
-
-| 战斗与对阵 | `L_ref` | `L_grind` |
-| --- | --- | --- |
-| 24–25 鲍伊（HP / ATT / DEF） | `HERO` Lv2 · 44 / 55 / 27 | `HERO` Lv10 · 61 / 63 / 46 |
-| 24 Battle23 Rat → 鲍伊 | 23–29 伤害 · 2 击 | 8–10 伤害 · 7–8 击 |
-| 24 Lesser Demon → 鲍伊 | 26–34 伤害 · 2 击 | 13–15 伤害 · 5 击 |
-| 24 Lesser Demon `BLAZE 3` → 无火抗的鲍伊 | 14–18 伤害 · 3–4 击 | 14–18 伤害 · 4–5 击 |
-| 25 鲍伊 → Skeleton | 13–15 伤害 · 2–3 击 | 19–23 伤害 · 2 击 |
-| 25 鲍伊 → Dark Soldier | 7–9 伤害 · 4–5 击 | 13–17 伤害 · 3 击 |
-| 26 鲍伊（HP / ATT / DEF） | `HERO` Lv3 · 46 / 56 / 30 | `HERO` Lv10 · 61 / 63 / 46 |
-| 26 鲍伊 → Lizardman | 9–11 伤害 · 4–5 击 | 14–18 伤害 · 3 击 |
-| 26 Lizardman → 鲍伊 | 29–37 伤害 · 2 击 | 17–21 伤害 · 3–4 击 |
-
-Battle24 高档样例的 DEF 更高，Lesser Demon 的 `BLAZE 3` 伤害区间相同。
-即使鲍伊已换剑，Dark Soldier 仍比 Skeleton 耐打。Battle26 若沿用 Broad Sword（ATT +22），
-击倒 Lizardman 两档各需 6 击和 3–4 击，Buster Sword 则各需 4–5 击和 3 击。
-
-**未知。** 实际到场等级、随机成长、买了哪些装备、最初行动、实际施法、路径，以及接敌时的地形效果仍待确定。
-战区和区域资料描述初始场地与激活条件。
 
 ## 来源简表
 
