@@ -22,6 +22,8 @@
 要找回此行的目的，从[剧情推进](synthesis/themes/story-progression.md)选一段读。
 想回头找漏掉的同伴？先查[招募与随行](synthesis/chapters/recruitment-and-following.md)，看看还来不来得及。
 
+道具到手，路还没开？查[剧情道具与载具](synthesis/chapters/story-items-and-vehicles.md)，看去哪里用，用完还剩什么。
+
 | 走到哪里 | 接着查什么 |
 | --- | --- |
 | [Grans 开篇](synthesis/chapters/grans-opening/chapter-overview.md) | 进了加拉姆地牢，怎么逃回格兰希尔？ |
