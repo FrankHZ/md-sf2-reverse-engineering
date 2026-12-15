@@ -8,11 +8,10 @@ from sf2tool.compression import decode_stack_compressed
 from sf2tool.paths import repo_path
 from sf2tool.remake_battle33_content import encoded
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     include_approach_programs,
-    write_candidate,
 )
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_ending_content import ending_inputs
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_programs import OriginalPrograms
@@ -96,9 +95,7 @@ def prepare_kiss(args):
     )
     previous = copy_candidate(base, output)
     mount_prepared_audio(music, 41, output, world["presentation"])
-    return write_candidate(
+    receipt = write_candidate(
         output, package, catalog, added, previous, growth_budget=27 * 1024**2
-    ) | {
-        "battle": 43,
-        "map": 20,
-    }
+    )
+    return dict(battle=43, **receipt, map=20)

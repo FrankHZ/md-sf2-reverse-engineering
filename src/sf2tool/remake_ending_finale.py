@@ -10,7 +10,8 @@ from sf2tool.remake_asset_build import (
     ACCEPTED_UPSTREAM_COMMIT,
     ACCEPTED_UPSTREAM_REPOSITORY,
 )
-from sf2tool.remake_battle34_content import copy_candidate, fresh_output, write_candidate
+from sf2tool.remake_battle34_content import fresh_output
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_ending_content import ending_inputs
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_programs import OriginalPrograms
@@ -146,12 +147,10 @@ def prepare_finale(args):
     previous = copy_candidate(base, output)
     mount_prepared_audio(music, command, output, world["presentation"])
     catalog = relative_file(base, "world.zh-CN.json").read_bytes()
-    return write_candidate(
+    receipt = write_candidate(
         output, package, catalog, added, previous, growth_budget=32 * 1024**2
-    ) | {
-        "battle": 43,
-        "map": 20,
-    }
+    )
+    return dict(battle=43, **receipt, map=20)
 
 
 def prepare_peter_staging(base, catalog, output):
@@ -226,7 +225,6 @@ def prepare_peter_staging(base, catalog, output):
     catalog_bytes = catalog.read_bytes()
     previous = copy_candidate(base, output) + len(catalog_bytes)
     result = write_candidate(output, package, catalog_bytes, [], previous, growth_budget=64 * 1024)
-    del result["battle"]
     return result | dict(map=20, program=scene_id, insertAt=insert_at, insertedInstructions=2)
 
 

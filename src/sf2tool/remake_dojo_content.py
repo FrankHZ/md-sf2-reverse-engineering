@@ -3,12 +3,11 @@
 from sf2tool.paths import repo_path
 from sf2tool.remake_battle33_content import encoded, prepared_family
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     include_approach_programs,
     nazca_predecessor,
-    write_candidate,
 )
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_content import map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_localization import _require
@@ -78,4 +77,5 @@ def prepare_dojo(args):
                                      texts, names))
     _require(len(catalog) <= 512 * 1024, "Dojo catalog reader budget")
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous)
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=34, **receipt)

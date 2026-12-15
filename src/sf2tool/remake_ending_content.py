@@ -12,13 +12,12 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     fresh_output,
     include_approach_programs,
-    write_candidate,
 )
 from sf2tool.remake_battle35_content import mount_actors
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_exploration_programs import OriginalPrograms
@@ -97,8 +96,9 @@ def prepare(args):
              "expected prepared Mitula music")
     previous = copy_candidate(base, output)
     mount_prepared_audio(music, command, output, world["presentation"])
-    return write_candidate(output, package, catalog, programs, previous,
-                           growth_budget=24 * 1024**2) | {"battle": 43, "map": 3}
+    receipt = write_candidate(output, package, catalog, programs, previous,
+                              growth_budget=24 * 1024**2)
+    return dict(battle=43, **receipt, map=3)
 
 
 def prepare_epilogue(args):
@@ -150,9 +150,8 @@ def prepare_epilogue(args):
     catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
                                      [*range(3910, 3942), 4033, 4034],
                                      {("name.ally", i) for i in (0, 2, 28)}))
-    return write_candidate(output, package, catalog, added, copy_candidate(base, output)) | {
-        "battle": 43, "map": 19,
-    }
+    receipt = write_candidate(output, package, catalog, added, copy_candidate(base, output))
+    return dict(battle=43, **receipt, map=19)
 
 
 def prepare_council(args):
@@ -204,9 +203,8 @@ def prepare_council(args):
     names = {("name.ally", i) for i in (0, 1, 2, 3, 4, 7, 10, 11, 28)}
     catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
                                      texts, names))
-    return write_candidate(output, package, catalog, added, copy_candidate(base, output)) | {
-        "battle": 43, "map": 19,
-    }
+    receipt = write_candidate(output, package, catalog, added, copy_candidate(base, output))
+    return dict(battle=43, **receipt, map=19)
 
 
 def prepare_chamber(args):
@@ -261,9 +259,8 @@ def prepare_chamber(args):
              424, 427, 430, *range(4055, 4061)]
     catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
                                      texts, {("name.ally", 0)}))
-    return write_candidate(output, package, catalog, added, copy_candidate(base, output)) | {
-        "battle": 43, "map": 20,
-    }
+    receipt = write_candidate(output, package, catalog, added, copy_candidate(base, output))
+    return dict(battle=43, **receipt, map=20)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import struct
 
 from sf2tool.compression import decode_stack_compressed
 from sf2tool.paths import repo_path
-from sf2tool.remake_battle34_content import copy_candidate, write_candidate
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_ending_content import ending_inputs
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_programs import OriginalPrograms
@@ -139,6 +139,7 @@ def prepare_credits(args):
     )
     include_sources(package, args.upstream, compiler.sources)
     catalog = relative_file(base, "world.zh-CN.json").read_bytes()
-    return write_candidate(
+    receipt = write_candidate(
         output, package, catalog, [frontier], copy_candidate(base, output), growth_budget=32 * 1024
-    ) | {"battle": 43, "map": 20}
+    )
+    return dict(battle=43, **receipt, map=20)
