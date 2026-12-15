@@ -20,6 +20,7 @@
 在 Polca 跟市长谈了三次就离开，回来得从头谈。要是留下来谈完第四次，以后出镇就有木筏可找。
 [地图设计原则](synthesis/themes/map-design-principles.md)解释这次离开会丢掉什么进度。
 要找回此行的目的，从[剧情推进](synthesis/themes/story-progression.md)选一段读。
+想回头找漏掉的同伴？先查[招募与随行](synthesis/chapters/recruitment-and-following.md)，看看还来不来得及。
 
 | 走到哪里 | 接着查什么 |
 | --- | --- |

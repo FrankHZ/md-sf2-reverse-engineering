@@ -12,6 +12,8 @@ Start with [the summons](#grans-opening-and-departure), or pick up the journey i
 or [at the final tower](#final-confrontations-and-ending). Spoilers through the ending.
 These are story connections inferred from [documented local events](../../../research/story-content-coverage.md#four-different-frontiers). Some stops are optional.
 
+Already travelling together but still waiting to give orders? [Look up a companion by name](../chapters/recruitment-and-following.md) to see when they join and whether you can come back for them.
+
 ### Grans opening and departure
 
 Say no to the messenger and the castle can wait. Say yes and Sarah and Chester join Bowie.

@@ -25,6 +25,7 @@ Leave Polca after three talks with the mayor and you have to start the conversat
 Stay for the fourth, secure the raft and you can find it outside town on later departures.
 [Map Design Principles](synthesis/themes/map-design-principles.md) explains what survives the trip.
 To pick up the purpose of the journey, find the relevant part of [Story Progression](synthesis/themes/story-progression.md).
+Looking for someone you left behind? Check [recruitment and following](synthesis/chapters/recruitment-and-following.md) before you turn back.
 
 | Where are you? | What do you need to find out? |
 | --- | --- |

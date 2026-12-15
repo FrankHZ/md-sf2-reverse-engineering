@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "55ebab3874ac159a988126c905a25163da61b5e103092d50dd952ecc4a0df8d0",
-      "mirrorSha256": "3845b794ce9379ba8c26bdbd18618ed721906a47c5afaacbbcad1707eab2d5c7",
+      "sourceSha256": "0322c2e8d50d553f8a06ba9030d074d356bf1d71f67c6d899871b7f1740ad1c1",
+      "mirrorSha256": "9f02149249f34ab36828abdd8e67754ab33a766408aae576ff672deb8236e7db",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -286,6 +286,15 @@
       "translatedDate": "2026-12-15"
     },
     {
+      "source": "docs/design/synthesis/chapters/recruitment-and-following.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/chapters/recruitment-and-following.md",
+      "sourceSha256": "ac161516d8deb636b4fe77f95e160037487e26d33d5a6040c43868330aad4df0",
+      "mirrorSha256": "56b24d6aeac8a803d56b1f5b00d90bd266f7debc37bf01fa424a04c706564e38",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
+    },
+    {
       "source": "docs/design/synthesis/chapters/southern-travel-creed/chapter-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
@@ -359,8 +368,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/story-progression.md",
-      "sourceSha256": "f72bfbc1ae9734fa48dea1f3a099f7085fa88591d3099bcaecca4ab7a17664f2",
-      "mirrorSha256": "5b31da4849113564eb2b1f41f15a9d5927f2e0ed53c63b20b5f36207c071fc69",
+      "sourceSha256": "8e01bb9c7afb91160740a1ab5e1e7678f1cf803d33e99200cef3e458377e5232",
+      "mirrorSha256": "a3fb75db9dd9ff2566b4ac9b5df53f0ae74c09c0c4739b2218c32d537e69b405",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
