@@ -3,7 +3,7 @@
 [中文](../../zh-CN/synthesis/analyses/battle02-first-contact.md) ·
 [Seven-battle coverage audit](pre-voyage-battle-model-coverage.md)
 
-**Inferred design response:** when the southern Huge Rat reaches `(10,13)`, Jaha can
+**Inferred:** if the southern Huge Rat reaches `(10,13)`, Jaha can
 step from `(12,13)` to the adjacent **plains** tile `(11,13)` and attack. Sarah can
 then take the vacated `(12,13)` and heal him from one cell away. Moving Jaha around
 to the **path** tile `(10,12)` reaches the same target, but removes his defensive
@@ -13,12 +13,9 @@ after the second hostile hit. Neither placement forces the Rat to target Jaha.
 
 ## Scope and reference party
 
-**Standard rigor:** [Issue #1725](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1725)
-joins accepted original data into one conditional first-contact choice and one
-position comparison. Acceptance covers cells, movement costs, range, integer
-damage, healing and action windows in English and Chinese. This is a paper
-calculation, without a new collection tool, balance change or natural-play claim.
-It extends the [Battle02 calibration](pre-voyage-battle-model-coverage.md#one-paper-calibration-for-battle02).
+The [tactical loop](../themes/tactical-battle-loop.md) follows this choice through the action menu.
+Here we check both paths, the [damage](../themes/battle-numbers.md) and the timing of the second hit.
+Start with the [Battle02 calibration](pre-voyage-battle-model-coverage.md#one-paper-calibration-for-battle02).
 
 Use `private-battle02-controlled-party` in
 [`battle01-to-battle02-party.json`](../../../../remake/reference/inputs/battle01-to-battle02-party.json),
@@ -96,13 +93,12 @@ damage, and unchanged stats. **Confirmed rules; Inferred conditional results:**
 | Rat → A Jaha on plains | `12−7=5; floor(5*230/256)=4; 4−0−0=4` | Jaha `9→5→1→0`: third landed hit defeats |
 | Rat → B Jaha on path | `12−7=5; floor(5*256/256)=5; 5−0−0=5` | Jaha `9→4→0`: second landed hit defeats |
 
-With two successful Jaha attacks, the Rat's opening movement is followed by one
-Rat attack and Jaha's finishing blow. A leaves Jaha at 5 HP, B at 4; neither
+If the Rat stays there and attacks Jaha once between his two successful attacks,
+Jaha's second blow finishes it. A leaves Jaha at 5 HP, B at 4; neither
 requires immediate healing against this Rat alone. The useful contrast is
 **one missed Jaha attack**: a dodge skips damage, so the Rat can still have 5 HP
 after Jaha's second attempt. If it attacks again before recovery, A survives to
-receive HEAL1 and B does not. This is a contingency, not a guaranteed miss or
-a claim about its probability. No additional special hit is assumed.
+receive HEAL1 and B does not. The chance of that miss remains **Unknown** here.
 
 ## When does Sarah actually get a window?
 
@@ -135,8 +131,8 @@ spending a Sarah action. See the [healing contract](../../contracts/battle/spell
 same outgoing damage and attack opportunity as the three-step path detour,
 while preserving an extra ordinary incoming-hit margin. Move Sarah into
 range before the damage window, then spend HEAL1 after damage if Jaha cannot
-finish safely. A cast costs 3 MP and a support action; finishing the 5-HP Rat
-with Jaha instead removes its future attacks. This case does not assume another
+finish safely. A cast costs 3 MP and a support action. Finishing the 5-HP Rat
+with Jaha removes its future attacks. This case does not assume another
 Level 1 ally can finish it: their listed ATT 8/9 is much lower than Jaha's 14.
 
 This is not a safe pocket or a forced tank formation. From `(10,13)` the Rat
@@ -162,14 +158,11 @@ the isolated two-hit margin.
 and targets, other enemies' reached positions, dodge/follow-up outcomes and a
 continuous original playthrough producing this contact. Neither the named
 controlled party nor source-local route legality establishes those observations.
-These gaps do not prevent the conditional choice; they prevent calling it a
-guaranteed opening or a complete Battle02 solution.
+Check the actual positions again before spending Sarah's next action.
 
 ## Reproduce and review the operands
 
-**Confirmed review surface:** initialization research, reference party, navigation,
-physical and healing contracts agree at the bounded quantities used here. Their
-fixtures `sf2-battlefield-static-v1`, `sf2-battle-terrain-decode-v1` and
+The shared fixtures `sf2-battlefield-static-v1`, `sf2-battle-terrain-decode-v1` and
 `sf2-heal1-self-recovery-v1` cover shared rules/decoding or controlled healing,
 not a composed Battle02 natural encounter. Read their payloads at
 [`battlefield-static-v1.json`](../../../../tests/fixtures/h2/battlefield-static-v1.json),
@@ -192,7 +185,7 @@ Run from the checkout root, with registered inputs selected:
 
 ```powershell
 . ./local/private-inputs.ps1
-uv run sf2 rom verify
+& uv run --locked sf2 rom verify
 @'
 import json, os
 from pathlib import Path
@@ -215,7 +208,7 @@ for name, path in paths.items():
     costs = {1:2, 2:2, 3:2 if name == 'rat' else 3}
     print(name, ts, 'cost', sum(costs[t] for t in ts))
 print('terrain ROM span', hex(a), hex(b), 'bytes', b-a)
-'@ | uv run python -X utf8 -
+'@ | & uv run --locked python -X utf8 -
 ```
 
 Expected: Rat types `[3,1,1,1,1,1]` cost 12; Jaha A `[1]` cost 2;

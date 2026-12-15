@@ -31,10 +31,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-analysis-pilot.md",
-      "sourceSha256": "5360ccf0cd51032aeaaa04c4ba13c8b1c6b64eca1ba45a1263185af0422cbce3",
-      "mirrorSha256": "c145c7a713814f3762e9dfd6f0ee0dc82ba89c695878424dfc2f39b954ce302d",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "sourceSha256": "8c8d41b95a43cd9b9755e7d6bdda02d0bbeb86625e53fce8b55d00ca458d496a",
+      "mirrorSha256": "f22beea1a2ef56b0975003810ffce004fdf28798dac4ad496f497458a2a8d0d3",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle-design-index.md",
@@ -49,47 +49,47 @@
       "source": "docs/design/synthesis/analyses/battle-growth-baseline.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-growth-baseline.md",
-      "sourceSha256": "bc15807f4f682f26a246199e93aa49bf49b9f2fe0d381dde47980f7aab05bb9a",
-      "mirrorSha256": "bc992f53608388d558268c279a81da6dd1e397c23517375177422bcce8e59ce8",
+      "sourceSha256": "450700fc0b4c1e45acc698592de6bc71708b78d96a3bbcc97b903c3464a8ae1b",
+      "mirrorSha256": "48ea161ea3d3097a8a05cd62ef99caa675a4ec9aadb1ed6b8c64015e89560165",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-02"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle-interest-pilot.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-interest-pilot.md",
-      "sourceSha256": "b026e9b1402cf1615a7996ea735b172ecbf8bf3f77bf90e1784ec8d6a50f22d4",
-      "mirrorSha256": "7b9f44d83a9e92c67db65bde2dba66adf177e065f21e2d486cfe1f153a2a1ede",
+      "sourceSha256": "776533025ab234388eb0f5905c70424f849841fabb04e50def9c61007afd12f7",
+      "mirrorSha256": "6e7352e94e279b58b9cb9bab1726d42e6c13f6f933fc87888a34e4b2f709f972",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-01"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle02-first-contact.md",
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle02-first-contact.md",
-      "sourceSha256": "aecbdd448822c26bd32745b626923b7ffb32597456851bb7252f22e28a6e2947",
-      "mirrorSha256": "98cba396a7338a3142595f974ae02ab1701ce9586dbc2066dc99fb4641632d09",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-20"
+      "sourceSha256": "fbb55ecd0da83419cc629e6d6077fcf57c87423044cb983327164b4afea4972e",
+      "mirrorSha256": "862e6b3b8dc3bfe8bb835fc3acbb322615d4800f08f59f03764a88bc67851006",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle03-first-flier.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle03-first-flier.md",
-      "sourceSha256": "80a159956bbbd3b05849aa42e47a8c7d6c024fea0b3cd989fbdd4677c9663acb",
-      "mirrorSha256": "20b34cced730f156956d62b1322e74a0f6d5f015028e6882a745a63dd116a0b1",
+      "sourceSha256": "172cff2955d49a07bfbd121933ef16fe0518c3d9db663a0b0eb6ba4a835cbd8b",
+      "mirrorSha256": "db4cf21e2a7f109c61da7532cb199217397aeb6b2041d1bb60b3621d948ec56f",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-11-29"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle04-galam-ambush.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle04-galam-ambush.md",
-      "sourceSha256": "93f3839cee109260990f2e5a1637dd45cf5cf530222dc9aef4ad7ae1890c08de",
-      "mirrorSha256": "01831f657446b1fa5e788774bc02747b17823288054c9dacec0a3f0149d0ad0a",
+      "sourceSha256": "cf1df8f7b6fd92074df82116b337da9c786b6ba62acad32b199d6b5fabb29c87",
+      "mirrorSha256": "3ae65e9dfea80bbe6dc97b355b9168acb1843d3a45b723ee439a27e98aa04f54",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-11-29"
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle05-07-interest.md",

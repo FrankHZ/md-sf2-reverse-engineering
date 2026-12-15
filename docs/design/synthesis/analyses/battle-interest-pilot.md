@@ -4,6 +4,11 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+In [Battle02](battle02-first-contact.md), a better tile buys Jaha time to wait for healing.
+**Inferred:** in Battle03 ask who can take the Bat's second hit if Sarah is late. In Battle04
+turn that question around. How many attacks will it take to stop an Archer while the rest
+of the enemy line can hit as hard as that Bat?
+
 ## Comparison setup
 
 Compare first visits on Normal with the same three unpromoted allies at two displayed levels.
@@ -33,7 +38,7 @@ harder than the Battle02 Rat. The other five retain their earlier type and stats
 | --- | --- |
 | Roster and strength | **1/6 new** Huge Bat at **11/15/8** (HP/final ATT/DEF). **5/6 retained types**: 2 Huge Rats at **10/12/8** and 3 Oozes at **9/11/6**. Relative to Battle02, one Bat replaces one Ooze in the roster. The Bat has +1 HP and +3 ATT over the Rat, with the same DEF. |
 | Flight, Sleep and clear | The Bat crosses rough ground without ground movement slowdowns. Its critical can inflict Sleep. All enemies attack at melee range and cast no spells. The party gains no spell on entry. Kazin joins combat later. Victory requires defeating all six enemies. |
-| Terrain and placement | The Grans road fight has a 22×30 battle operating area, compared with 22×18 in Battle02. The party starts southeast. The southwest Bat and the ground group to the northwest approach from different directions. |
+| Terrain and placement | The Grans road fight has a 22×30 battle operating area, compared with 22×18 in Battle02. The party starts southeast. The Bat starts to the southwest and the ground group lies northwest. |
 
 [Battle02 initialization and roster](../../../research/chapters/grans-opening/battle02-initialization-and-first-control.md) ·
 [Battle03 analysis](battle03-first-flier.md)
@@ -50,8 +55,9 @@ followed by damage taken per ordinary hit and hits to defeat the ally at the sta
 **Inferred.** The level-1 anchor puts all three within two ordinary Bat hits on 0% land effect.
 It is a low-end comparison: the existing post-Battle02 controlled snapshot has Bowie/Sarah/Jaha
 at levels 3/2/3, and its Jaha survives two such hits. Lv6 nearly removes the Bat's ordinary damage
-against Jaha, while its flight and Sleep critical remain. The level gap can therefore conceal
-the encounter's most distinctive threat. [Controlled party comparison](battle03-first-flier.md#3-decision-changing-numbers-why-the-bat-shifts-risk)
+against Jaha, while its flight and Sleep critical remain. At Lv1, line up a finishing
+attack or healing before the second hit. As Jaha grows stronger, check whether the Bat can reach Sarah instead.
+Even at Lv6 she takes 7 per hit to his 1. [Controlled party comparison](battle03-first-flier.md#3-decision-changing-numbers-why-the-bat-shifts-risk)
 
 ## Battle04 compared with Battle03
 
@@ -82,5 +88,7 @@ at the stated land effect.
 DEF 10 on a 0% tile, making Kazin's new spell a distinct source of damage. That advantage is
 sensitive to ally ATT: by Lv9, Bowie reaches the spell's ordinary damage or higher with the
 same weapon. Sarah also has `HEAL 2` at Lv9, so the physical table captures only part of the
-change in party capability. The two levels show which damage thresholds shift. The exact-range
-bow and the northwest opening remain features of the encounter at either level.
+change in party capability. If Kazin can cast, one 6-damage spell leaves 9 HP. With no other
+damage or healing, Lv2 Jaha then needs two hits of 5. Lv9 Jaha needs just one hit of 10–12.
+The bow still shoots at exactly distance 2. Check where the Archer can move and fire before
+committing enough allies to finish it.
