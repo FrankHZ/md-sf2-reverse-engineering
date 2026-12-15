@@ -3,9 +3,10 @@
 [Issue #2435](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2435) owns this bounded
 inventory and its implementation slices. Rigor is **High** under the
 [campaign agreement](remaining-campaign-risk-baseline.md): an omitted destination is not by
-itself permission to open it. The current campaign ends at Battle26/first Pacalon. This inventory
-separates a playable-stage omission, a future gate, an unusable source row and an unresolved
-callback. The [tactical-base owner](tactical-base-design.md) owns slice A and its verification.
+itself permission to open it. The original inventory stopped at Battle26/first Pacalon. The
+[current campaign](campaign-ending-publication.md) extends through the Witch farewell and
+Battle00 terminal. The inventory distinguishes playable omissions, later gates, unusable
+source rows and unresolved callbacks. The [tactical-base owner](tactical-base-design.md) owns slice A and its verification.
 The umbrella Issue remains open.
 
 ## Accepted scope and remaining work
@@ -14,7 +15,9 @@ The selected gameplay successor retains the accepted Map46 visit, Hassan residen
 untimed Fairy Woods and the repaired F762 Elven Village return. The current role is resolved
 through [selection.json](../content/metadata/selection.json); historical package names below
 identify the deliveries that introduced each capability, not a request to select an older package.
-The later [empty Search admission](campaign-field-search.md) also preserves those capabilities.
+The later [empty Search admission](campaign-field-search.md) preserves those capabilities.
+The selected [Magic Tunnel](magic-tunnel-access.md) also connects Maps50 and 66 to Map63
+with the bridge, pipe and recruitment enabled. The original counts below describe the earlier audit.
 
 The [Map21/Map44 default-zone audit](#map21-and-map44-default-zone-reachability) found no
 ordinary trigger for either retained callback in the selected gameplay. Neither needs a repair
@@ -50,17 +53,18 @@ the package are not runtime evidence.
 
 ## Transition inventory
 
-Rows below use zero-based source-table ordinals. **Confirmed** means source/table or previously
+Rows use zero-based source-table ordinals. Stage and queue labels refer to the original
+first-Pacalon audit except where a later delivery is identified. **Confirmed** means source/table or previously
 accepted static component analysis, unless explicitly labeled as remake observation.
 
-| Source seam | Classification at the current boundary | Owner / next action |
+| Source seam | Classification and later deliveries | Owner / next action |
 | --- | --- | --- |
 | Map7 row0 (19,2) → Map46 | Accepted optional-room visit. No F802 predicate; F707 first settled year-later control and later supported castle visits share the door. | Slice A supplies the ordinary round trip, force population/Talk/Search, music and v6 save. [Base owner](tactical-base-design.md). |
 | Map23 row3 (31,24) → Map24 | [Untimed Fairy Woods](fairy-woods.md) supplies the accepted ordinary invitation, actual Battle44, hidden foes, retry and return, introduced in `fairy-woods-v1` and retained by the selected successor. | #2470 is closed for the non-timed flow and ordinary save boundary. Timers and best records are explicitly deferred to #2471; they are not prerequisites for this branch. [Original trial](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md). |
 | Map41 row4 (6,7) → Map28 | Force Sword/head-opening route, not an early southern-shrine doorway. The central approach requires the F508 marker; F930 and the Force Sword Use caller own the head replacement. | Keep late route gated. [Original component analysis](pre-voyage-optional-locations.md#southern-shrine-and-excluded-connections). Early lance/head interaction remains distinct from the southern exterior. |
-| Map50 row0 (27,3) → Map63 | The selected entrance remains a frontier. F999 opens the door at (27,6) on load. Battle15 aftermath alone leaves it shut. The Ribble under-tree region is separate. | [Paired landing and bridge approach](magic-tunnel-access.md#what-the-first-visit-can-reach) · [Shared storage and admission](../../../docs/research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#both-map50-admissions-and-shared-storage). |
+| Map50 row0 (27,3) → Map63 | The selected pair admits the southern entrance. F999 opens the door at (27,6) on load. Battle15 aftermath alone leaves it shut. The Ribble under-tree region is separate. | [Paired landing and bridge approach](magic-tunnel-access.md#what-the-first-visit-can-reach) · [Shared storage and admission](../../../docs/research/chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md#both-map50-admissions-and-shared-storage). |
 | Map60 row22 Y26 → Map56 | Later tower-ascent component. Current F506 route connects the first five areas to Map58; F999 controls the later portal/layout changes. | Retain exclusion. [Tower component analysis](pre-voyage-optional-locations.md#southern-shrine-and-excluded-connections). |
-| Map66 row0 (40,7) → Map63 and row9 Y0 → Map77 | [Early geography](pre-voyage-optional-locations.md#southern-shrine-and-excluded-connections) excludes both from the opening. The later [Map77 scroll](battle38-geshp.md#map77-south-scroll-and-the-geshp-opening) is connected. The player reached (40,8) with F999. Row0 has no flag test. | [Current controlled visit](magic-tunnel-access.md#reproduce-the-interruption) confirms unavailable feedback and recovery. [Field access design](magic-tunnel-access.md#decision-for-the-next-managed-candidate) keeps Battle00 separate. |
+| Map66 row0 (40,7) → Map63 and row9 Y0 → Map77 | [Early geography](pre-voyage-optional-locations.md#southern-shrine-and-excluded-connections) excludes both from the opening. The later [Map77 scroll](battle38-geshp.md#map77-south-scroll-and-the-geshp-opening) is connected. The player reached (40,8) with F999. Row0 has no flag test. | The [old interruption](magic-tunnel-access.md#reproduce-the-interruption) remains on rollback. The [selected pair](campaign-ending-publication.md#battle31-records-across-the-pair) admits the northern entrance and keeps Battle00 separate. |
 | Map71 row2 Y0 → Map74 | Next mainline northern region beyond first Pacalon. The scroll and subsequent zone/Battle27 admission are separate steps. | Continue the existing campaign stage, not a side-room fix. [Pacalon departure](../../../docs/research/chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md). |
 | Map5 rows4 (4,64) and5 (22,11), MAP_CURRENT pair | Unusable source shape: row4 trigger Y64 and row5 destination Y64 lie outside the64×64 map. The source marks the latter unusable. | Preserve the explicit unsupported boundary. Do not wrap coordinates or widen the map. |
 | Maps2/70/72 → Map71 replaced by Map78 on F530 | Later post-Battle30 population/region branch; three conditional omitted destinations. | Separate future campaign stage. Keep current F530-clear transfers. |
