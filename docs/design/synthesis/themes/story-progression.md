@@ -338,9 +338,12 @@ Battle38 complete and Battle39 unfinished.
 
 ### Final confrontations and ending
 
+[Follow the Force Sword from the shrine to the rescue of Elis](../chapters/final-confrontations-ending/chapter-overview.md),
+or go straight to [why the party must face Zeon at once](../chapters/final-confrontations-ending/chapter-overview.md#t8-why-cant-you-leave-with-elis).
+
 #### Attract the leader, extract the Sword, then use it
 
-The way back into the tower starts with a familiar problem. [Distracting the guardian](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map42-attraction-extraction-and-mandatory-inventory)
+The way back into the tower starts with a familiar problem. [Following the jewel’s light](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map42-attraction-extraction-and-mandatory-inventory)
 can change the path, but leaves the Force Sword in place. The quick investigation describes it.
 Choose **Search from the field menu** to pull it free. At Devils Head, face up at the mouth
 and [use the sword](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map41-opening-and-lemon-recruitment). Unlike the fight with Taros, there is no reason to equip Bowie for
@@ -356,7 +359,7 @@ Confirm a save if you want to change where a retreat will take you.
 #### The stairway, Galam and the later Zeon scan
 
 Back where Elis was taken, the [first victory over Galam](../../../research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#complete-aftermath-in-narrative-order) can unlock the fight
-with Zeon. There is still a return to exploration before the next encounter. Even [beating Zeon](../../../research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md#victory-defeat-retreat-and-repeated-completion)
+with Zeon. The field reloads but the next fight can start before you take a step. Even [beating Zeon](../../../research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md#victory-defeat-retreat-and-repeated-completion)
 leaves the rescue unfinished. In the [scene that follows](../../../research/chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md), Peter removes the jewel and
 Lemon takes Galam away. Astral sees that Elis is breathing. Mitula says she has been poisoned. She calls for both jewels to seal
 Zeon again. Bowie carries Elis out.
@@ -380,8 +383,8 @@ the Minister has already given both hints. Neither hint is required. Say yes and
 #### Battle39's result and the shrine approach
 
 At [Battle39](../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md), Bowie falling takes priority over a simultaneous win. Killing the Hydra can
-[clear survivors](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#terminal-detection-and-selected39-hooks) without awarding their drops. [Shrine entry](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map-connections-and-complete-local-data) is separate. The distraction
-needs the crash record and an unused scene. Extraction tests neither distraction, victory nor
+[clear survivors](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#terminal-detection-and-selected39-hooks) without awarding their drops. [Shrine entry](../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map-connections-and-complete-local-data) is separate. The jewel draws
+Bowie once after the crash. Pulling the sword free requires neither that scene nor victory nor
 Lemon. It uses the same forced replacement as the Orb. Its record blocks another claim even if
 the weapon is missing. Use at (6,8) facing up records the opening before the separate recruitment.
 

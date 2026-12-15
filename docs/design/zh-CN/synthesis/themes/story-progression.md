@@ -192,9 +192,11 @@ Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。
 
 ### 最终对决与结局
 
+接着读[从拔出神力之剑到救回 Elis](../chapters/final-confrontations-ending/chapter-overview.md)，也可以直接看[为什么刚打赢 Galam 就得迎战 Zeon](../chapters/final-confrontations-ending/chapter-overview.md#t8-见到-elis为什么还走不了)。
+
 #### 神殿进路与三种剑相关操作
 
-这回要打开通往古塔的路，又得分清拿到剑和用对剑。[引开守卫](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map42-attraction-extraction-and-mandatory-inventory)能改变路线，Force Sword 还插在原处。快捷调查只能看出剑嵌在那里，得从**场地菜单选搜索**才能拔剑。到了 Devils Head，在嘴前面朝上[使用这把剑](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map41-opening-and-lemon-recruitment)。这次跟打塔罗斯时不同，鲍伊不用装备它。开门不消耗剑，Lemon 若还没加入就会在此加入，不需要 Chaz。重访时通道已经打开，不会补做招募。
+这回要打开通往古塔的路，又得分清拿到剑和用对剑。[跟着宝石的光走](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map42-attraction-extraction-and-mandatory-inventory)能找到通道，神力之剑还插在原处。快捷调查只能看出剑嵌在那里，得从**场地菜单选搜索**才能拔剑。到了 Devils Head，在嘴前面朝上[使用这把剑](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map41-opening-and-lemon-recruitment)。这次跟打塔罗斯时不同，鲍伊不用装备它。开门不消耗剑，Lemon 若还没加入就会在此加入，不需要 Chaz。重访时通道已经打开，不会补做招募。
 
 #### 迷宫、Odd Eye 与塔中服务
 
@@ -202,7 +204,7 @@ Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。
 
 #### 阶梯、Galam 与 Zeon
 
-回到当年失去 Elis 的地方，[首次战胜 Galam 后的对峙](../../../../research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#complete-aftermath-in-narrative-order)可以解锁 Zeon。队伍先回到探索，之后才会再遇敌。即使[打倒 Zeon](../../../../research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md#victory-defeat-retreat-and-repeated-completion)，救人这件事仍没完。[接下来的场景](../../../../research/chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md)里，彼得取下宝石，Lemon 带走 Galam。阿斯特拉尔发现 Elis 还有呼吸，Mitula 说她中了毒。她索要两颗宝石重新封印 Zeon，鲍伊抱着 Elis 撤离。
+回到当年失去 Elis 的地方，[首次战胜 Galam 后的对峙](../../../../research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#complete-aftermath-in-narrative-order)可以解锁 Zeon。场地会重新载入，可能还没迈出一步就得接战。即使[打倒 Zeon](../../../../research/chapters/final-confrontations-ending/battle43-outcomes-and-ending-admission.md#victory-defeat-retreat-and-repeated-completion)，救人这件事仍没完。[接下来的场景](../../../../research/chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md)里，彼得取下宝石，Lemon 带走 Galam。阿斯特拉尔发现 Elis 还有呼吸，Mitula 说她中了毒。她索要两颗宝石重新封印 Zeon，鲍伊抱着 Elis 撤离。
 
 #### Granseal 居民、Astral 护送与议事
 
@@ -215,7 +217,7 @@ Tristan 居民指点队伍穿过洞穴去神殿。去桥上救人是条支路。
 <details>
 <summary>重返古塔、结局分支与隐藏战斗</summary>
 
-[Battle39](../../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) 同时满足胜败条件时，鲍伊倒下优先。击倒 Hydra 能[清掉残敌](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#terminal-detection-and-selected39-hooks)，被清掉的敌人不会交出掉落物。[进神殿](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map-connections-and-complete-local-data)另走入口。引开守卫要有坠船记录且场景没用过。[拔剑](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)不查引开、胜利或 Lemon，用与 Orb 相同的强制换物规则。有拔剑记录就不会重发。面朝上在 (6,8) 用剑，先记开门再招募。
+[Battle39](../../../../research/chapters/final-confrontations-ending/battle39-opening-and-first-control.md) 同时满足胜败条件时，鲍伊倒下优先。击倒 Hydra 能[清掉残敌](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#terminal-detection-and-selected39-hooks)，被清掉的敌人不会交出掉落物。[进神殿](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#map-connections-and-complete-local-data)另走入口。坠船后宝石会引导鲍伊一次。[拔剑](../../../../research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md)不查是否受过引导、是否胜利或 Lemon 是否加入，用与 Orb 相同的强制换物规则。有拔剑记录就不会重发。面朝上在 (6,8) 用剑，先记开门再招募。
 
 迷宫里面[向右](../../../../research/chapters/final-confrontations-ending/devils-head-labyrinth-and-battle40-admission.md#default-zone-callback-and-the-two-direction-scripts)走向右下，其余朝向走向左下，多等一会。[路径变化](../../../../research/chapters/final-confrontations-ending/devils-head-labyrinth-and-battle40-admission.md#working-layout-copies-f100-and-ordered-exits)只在当前布局有效。[Battle40](../../../../research/chapters/final-confrontations-ending/devils-head-labyrinth-and-battle40-admission.md#map54-admission-fallback-and-reentry-interface) 看坠船时的解锁，不查解谜或持剑。战后按告别前保存的位置[返回](../../../../research/chapters/final-confrontations-ending/battle40-outcomes-and-odd-eye-aftermath.md#ordinary-exploration-rebuild-and-exits)，再胜跳过告别。
 

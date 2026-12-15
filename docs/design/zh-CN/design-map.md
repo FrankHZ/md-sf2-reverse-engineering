@@ -30,8 +30,9 @@
 | [寻找 Mitula，雨后重返 Pacalon](synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md) | 雨已经下了，为什么还要去找 Frayja？ |
 | [Moun 与 Nazca 的飞船](synthesis/chapters/moun-nazca-grans/chapter-overview.md) | 拿着天空宝珠，为什么还开不动飞船？ |
 | [重返格兰希尔](synthesis/chapters/moun-nazca-grans/road-to-granseal.md) | 怎样突破 Geshp 的拦截，路上还有谁能补招？ |
+| [神力之剑与古塔](synthesis/chapters/final-confrontations-ending/chapter-overview.md) | 打倒 Hydra，塔门为什么还关着？击败 Zeon，Elis 为什么还在沉睡？ |
 
-接着读[最终对决与结局](synthesis/themes/story-progression.md#最终对决与结局)。
+接着读[封印后的格兰希尔](synthesis/themes/story-progression.md#granseal-居民astral-护送与议事)。
 
 ## 典型规则链路示例
 

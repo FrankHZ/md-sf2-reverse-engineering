@@ -81,7 +81,7 @@ Geshp 扬言要带 Red Baron 回来。能走动时，队伍还在花阵里。北
 
 ## M20. 去神殿的路怎么开？
 
-朝古代神殿走，踏进下一处埋伏。**这里看的是有没有打赢 Geshp。** 书里记的是线索，读过书或在 Yeel 招到人都不会开战。只要 Geshp 已败，神殿前这一仗还没打完，走到这里就有机会进入 [Battle39](../../themes/story-progression.md#神殿进路与三种剑相关操作)。
+朝古代神殿走，踏进下一处埋伏。**这里看的是有没有打赢 Geshp。** 书里记的是线索，读过书或在 Yeel 招到人都不会开战。只要 Geshp 已败，神殿前这一仗还没打完，走到这里就有机会进入 [Battle39](../final-confrontations-ending/chapter-overview.md#t1-打赢后人在哪里)。打赢 Hydra 后，[去哪儿找神力之剑？](../final-confrontations-ending/chapter-overview.md#t2-为什么剑还插在石头里)
 
 ## 事件反查
 
