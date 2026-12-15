@@ -213,8 +213,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/eastern-parmecia/chapter-overview.md",
-      "sourceSha256": "43b3134d1f14efd6e5dd76410fa6f207d0c832d0893b9d28bb75718b96eaf71b",
-      "mirrorSha256": "018d630fd5cea6e071de50e7cf8632f015d00c5ecc299c0ffdd8dd3c3391b222",
+      "sourceSha256": "9bfc31e3600a9b8e25919de661e0d09cc5a103e59ec82d40fe286883db799e1b",
+      "mirrorSha256": "2d7888ec7a9c4c9dea78d4057c246a5d702cf74179d0dedb59273607d8ccf51f",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
@@ -233,8 +233,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/chapters/northern-travel-mitula/chapter-overview.md",
-      "sourceSha256": "5deec52bedcf87b3bb31cfc79150a9355621d9efd06c8eceff84b28f943adf97",
-      "mirrorSha256": "635f0d6c35e57ccb07081881ec7103537d6e625560125befd815a7b90ffe3d1d",
+      "sourceSha256": "6369101136aff8aab20c92970a41dec4000c5ff560d66eb1d655a0cd4fb1d149",
+      "mirrorSha256": "de61ad23261323e7b4b583643ebd495da8fe5c732d576ccbbbd22d009db75aff",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
     },
