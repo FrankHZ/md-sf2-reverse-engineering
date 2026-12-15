@@ -25,7 +25,7 @@ internal static class FieldCommands
             var party = recovery ? FieldRecovery.Prepare(definition, current, command, out effect, out effective, out growth, out clearedStatus)
                 : FieldInventory.Prepare(definition, current, command);
             if (effect == FieldRecoveryEffect.MapEvent && command is FieldUseItem use &&
-                FieldItemEvents.Match(current, (byte)(use.ExpectedWord & 127)) is { } entry)
+                FieldItemEvents.Match(definition, current, (byte)(use.ExpectedWord & 127)) is { } entry)
             {
                 List<SessionObservation> observations = [];
                 var story = current.Story.Copy(entry.Program, continuation: ProgramContinuation.FieldInput,

@@ -10,7 +10,8 @@ because field visits, saves and the ending share a map. [#2923](https://github.c
 connects the two entrance loops. [#2925](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2925)
 enables both bridge switches. [#2929](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2929)
 adds the two pipe journeys to the [audio-bound bridge](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2928)
-in an unselected managed candidate. Publication remains separate
+in an unselected managed candidate. [#2937](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2937)
+adds [Talk and Use](#interaction-candidate) in a further unselected candidate. Publication remains separate
 under [#2435](campaign-optional-area-coverage.md#transition-inventory).
 
 ## Reproduce the interruption
@@ -88,9 +89,9 @@ It uses [compile_maps](../../../src/sf2tool/remake_exploration_maps.py) for both
 By default all four specific 0x1400 markers retain their callback and stop before movement.
 `--bridge` admits the two rows sharing Map63_ZoneEvent0 as source zones in both setups.
 The reader matches both switch rows to the callback's F256 branch or both stops to the
-unavailable stub. Only `--scene` enables both pipe rows alongside the bridge. Claude's Talk
-still gives unavailable feedback. The [interaction preflight](#talk-and-arm-preflight)
-checks both Talk and Use before any recruitment change.
+unavailable stub. Both `--scene` and `--interaction` enable the two pipe rows alongside
+the bridge. Only `--interaction` enables recruitment. The
+[interaction preflight](#talk-and-arm-preflight) describes the preceding pipe candidate.
 
 [ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
 retains the single reset route, region, area and program checks.
@@ -164,7 +165,7 @@ on the old board and both setups of each candidate.
 
 ### Bridge candidate
 
-Append `--bridge` to the producer command with a fresh output. This mode and `--scene` mount
+Append `--bridge` to the producer command with a fresh output. All three enabled modes mount
 command 78 from the registered [retail preparation library](../content/asset-production-guide.md)
 at `media/retail-preparation/v1/retail-v1/sfx/78` under the shared input root. Preparation
 fails if either input file is missing or the command or WAV digest is wrong. Against the
@@ -277,7 +278,7 @@ Use ordinary field commands and observe state, audio and layout rows 40, 44, 48 
   two leaked ObjectDB instances.
 
 **Unknown.** Dummy playback does not establish audible or hardware fidelity. Continuous
-natural access, ordinary F400 reach, successful recruitment, visual fidelity
+natural access, ordinary F400 reach, native recruitment, visual fidelity
 and cold Continue remain unverified. A natural F400 witness requires a separate field
 outcome design.
 
@@ -320,82 +321,66 @@ round trip through `OpeningSaveJson` and `SaveRecordRestore.Restore` as in
 `MitulaReturnTests.ColdRestore` retained position, facing, interaction target and Arm
 count. South reached (21,27). West twice, North three, West seven, North three and West
 twice returned through the pipe to (8,7). North reached (8,6) with control.
-Post-join saves, native Continue and a continuous Moun journey remain **Unknown**.
+These preflight results apply only to the pipe candidate.
 
-### Minimum change for a later candidate
+### Interaction candidate
 
-**Proposed.** Admit both callers together in a successor to the pipe candidate. Keep the
-existing menu, party services and save format. Protect the following boundaries before
-selection.
+Use `--interaction` with the [producer command](#acceptance-and-counterexamples).
+The [item compiler](../../../src/sf2tool/remake_exploration_items.py) admits the Map63
+lookup and the two removals leading to `cs_5CBB4`. Both callers pass
+[include_approach_programs](../../../src/sf2tool/remake_battle34_content.py).
+[BindBonusField](../../src/Sf2.Remake.Content/Scenarios/ExplorationPopulationReader.cs)
+requires the pipe, working Talk and the guarded Use row in both setups. The preceding
+11-event forms keep the unavailable callback. The selected board stays inert.
 
-- **Producer and reader.** [prepare](../../../src/sf2tool/remake_magic_tunnel_content.py)
-  leaves `Map63_EntityEvent0` unavailable and selects no item tables. Enable that callback,
-  remove its feedback override and include Map63 in `itemEventMaps`. The
-  [item compiler](../../../src/sf2tool/remake_exploration_items.py) already reads guarded
-  rows, but its inventory service allowlist omits both Map63 callers. Bind only the reviewed
-  lookup and removal forms. Check both paths to `cs_5CBB4` for unresolved native calls
-  with [include_approach_programs](../../../src/sf2tool/remake_battle34_content.py).
-  [compile_maps](../../../src/sf2tool/remake_exploration_maps.py) inserts item rows before
-  entity rows. [BindBonusField](../../src/Sf2.Remake.Content/Scenarios/ExplorationPopulationReader.cs)
-  currently requires 11 events with unavailable Talk at index 4 in **both** setups.
-  Admit the complete paired variant with the specific guarded row and working Talk in both.
-  Reject partial mixtures. Preserve the board, stop, bridge and pipe forms. Keep ordinary
-  F400 blocked even with F500 and [Battle00](#decision-for-the-next-managed-candidate)
-  exclusive to the ending with its original crop, suspend refusal and terminal returns.
-- **Dispatch.** [PrivateFieldPreparation](../../src/Sf2.Remake.Content/Scenarios/PrivateFieldPreparation.cs)
-  admits carry through the Moun pickup. A `UseItem` row adds `MapEvent` for that item across
-  the world. [FieldCommands](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldCommands.cs)
-  checks [member, slot and exact word](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldInventory.cs)
-  through [FieldRecovery](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldRecovery.cs).
-  Match 117 only on Map63 at the player's tile (21,26), Up, F29 clear. Wrong tile,
-  facing, map or held F29 should give no-effect feedback without consumption. Reject
-  stale selections and keep Caravan Use separate.
-  [Talk](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationInteractionQuery.cs)
-  uses the live setup and a reachable non-follower. Item matching reads the loaded events
-  with live flags, so retain the F29 guard even before population rebuild. Verify both
-  [caller returns](../../src/Sf2.Remake.Application/Runtime/Exploration/MapEventDispatcher.cs)
-  close windows and release input after the item caller's arrival wait where applicable.
-- **One removal.** Follow the [pinned custody rules](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#party-wide-search-and-physical-removal).
-  F835 records acquisition and cannot authorize recruitment. Count joined members,
-  including reserves and dead members. Exclude the depot and unjoined actors. With no
-  Arm found, Talk takes 4177–4178. Both successful paths must remove once before 4179,
-  then share the [awakening and join](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#awakening-membership-and-immediate-following).
-  [Find and Remove](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldItemEvents.cs)
-  scan ascending member IDs, then slots from occupied count minus one down to zero,
-  comparing the low seven bits. With two Arms on an earlier holder, selecting a later holder removes the
-  earlier holder's highest matching slot and shifts later words left. The menu must never
-  debit again. [Ribble](../../tests/Sf2.Remake.Engine.Tests/RibbleItemEventTests.cs) covers
-  shared removal.
-- **Inferred risk.** With only `[127, 117, 127, 127]`, the menu scans all four slots
-  but Find checks only slot 0. Remove then returns unchanged. The original Use handler
-  ignores failure, so matching the row alone could allow recruitment without payment.
-  Require the same lookup before removal on Use. This proposal deliberately excludes
-  that unchecked source case. Natural sparse packs remain **Unknown**.
-- **Join and visit.** Reuse [join_service](../../../src/sf2tool/remake_exploration_joins.py),
-  [ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
-  and [MapPartyMembership.Join](../../src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs).
-  Join sets F29 without healing. The counted lists precede the conditional F61 write.
-  With room, expect F61. At 12 active, leave F61 unchanged, normally making 29 a reserve.
-  [addNewFollower](../../../src/sf2tool/remake_exploration_programs.py) attaches the
-  existing physical actor to the last current slot independently of deployment.
-  Prevent repeat consumption or duplicate following. Check busy capture
-  refusal through removal, join and follower installation. A settled
-  [visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
-  should retain the loaded body, aliases and follower, as in the
-  [Creed cases](../../tests/Sf2.Remake.Engine.Tests/CreedRecruitmentTests.cs).
-  Distinguish preserved CURRENT population from a fresh visit or pipe rebuild, where
-  [held F29 omits the resident](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#revisit-interruption-and-alternate-state)
-  and the ordinary follower table lacks 29. An interruption after removal or after join
-  does not imply rollback or follower repair.
+**Confirmed against #2929.** Of 260 files, only `world.json` and `world.zh-CN.json`
+changed. The world adds one source and five programs, replaces the Talk stub and
+updates both Map63 event lists. The registered full-text corpus and name table supply
+4177–4183, item 117 and class 30 through `extend_catalog`. Ally 29 and 446 were already
+present. The bundled catalog admitted without diagnostics. The actual waits resolved
+in English and zh-CN, including the member and class operands of 446. For 4177 the
+explicit speaker had no portrait with sprite 176. A controlled start at the same tile
+using `ms-empty` to bypass pose init gave sprite 58 and portrait 29. The preflight also
+found the icon pair, portrait animation, speech 74/75, command 78 and MUSIC_JOIN.
+Playback and native presentation remain unverified for this candidate.
 
-**Confirmed dependencies.** The reader supplied the Arm icon pair, sprites 176 and 58,
-portrait 29 with eyes and mouth, audio commands 74, 75 and 78, and MUSIC_JOIN.
-Sprite 176 maps to speech 74 with no portrait, while 58 maps to portrait 29 and speech 75.
-Check the explicit [absent-Arm speaker](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#talk-and-explicit-item-use-custody-and-result)
-against [portrait selection](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationPortraitRunner.cs)
-on both poses. Asset presence does not prove playback. World tokens include 4177–4183,
-446 and 73/422. The bundled catalog admitted with zero diagnostics, but among those keys
-only 446 has a zh-CN row. Ally 29 resolves in Chinese. Item 117 and class 30 fall back
-to English. Bind the missing interaction lines and names and verify 446 with its actual
-operands. The existing unmatched Use path displays `prepare.no-effect` instead of playing
-the original 73/422 sequence.
+**Use policy.** [FieldCommands](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldCommands.cs)
+checks member, slot and complete word before dispatch. Adding the row makes Use available
+for 117 across the world. It matches the occupied tile (21,26) on Map63, Up, F29 clear.
+Only this row sets `requiresPartyItem`. On the first matching row,
+[Find](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldItemEvents.cs) must find a
+joined holder. Failure takes the ordinary `field-no-effect` path without trying another row.
+This intentionally closes the [unchecked removal case](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#party-wide-search-and-physical-removal).
+With only `[127, 117, 127, 127]`, the menu offers slot 1 but Find checks only slot 0.
+Natural sparse packs remain **Unknown**. Unmatched Use retains `prepare.no-effect`.
+The source 73/422 sequence and Caravan Use are outside this change.
+
+**Confirmed with controlled New Game parties.** Run
+[MagicTunnelInteractionTests](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelInteractionTests.cs)
+with `SF2_PRIVATE_MAGIC_TUNNEL_INTERACTION` set to the candidate and
+`FullyQualifiedName~MagicTunnelInteractionTests`. Run the scene, bridge and access
+filters in separate processes with this output, excluding `ControlledTalk` along with
+`SouthernDoor` from the main access filter. Run `MagicTunnelAccessTests.ControlledTalk`
+on #2929 and the separate `OldBoard` filter with the selected roles as above.
+
+- From the [northern short start](#talk-and-arm-preflight), ordinary Talk and menu Use
+  each removed the dead reserve's single Arm before 4179 with F835 clear. F29 stayed
+  clear through 4183. At 446 the counted lists showed 29 joined and outside the active
+  prefix. F61 was set with room. Both callers closed the windows and returned input.
+- With 12 active, selecting 22 left its Arm intact and changed member 7's
+  `[117, 0, 117, 1]` to `[117, 0, 1, 127]`. F61 stayed clear. In both deployment cases
+  the same resident followed the previous last slot. Repeated Use had no effect and
+  the follower could no longer be targeted. Capture was busy during 4179, 446 and
+  the item arrival wait after following began.
+- A settled v6 round trip retained the original body, slot alias, follower and payment.
+  Movement resumed. A direct CURRENT transfer retained the chain. Walking back through
+  the pipe selected the F29 setup, removed the physical resident and retained membership.
+  No rollback or follower repair after an interruption is implied.
+- F835 alone, depot-only custody, an unjoined holder and the sparse pack took 4177–4178
+  on Talk. Wrong map, tile, facing, held F29 and the sparse pack gave no effect on Use.
+  Invalid members, empty slots and stale words were rejected. The predecessor retained
+  unavailable Talk and unsupported Use. The bridge, both pipe directions, ordinary F400
+  refusal and ending-only Battle00 checks passed.
+
+A continuous journey from Moun, native Continue and formal selection remain outside
+this managed check.
