@@ -278,7 +278,7 @@ Use ordinary field commands and observe state, audio and layout rows 40, 44, 48 
   two leaked ObjectDB instances.
 
 **Unknown.** Dummy playback does not establish audible or hardware fidelity. Continuous
-natural access, ordinary F400 reach, native recruitment, visual fidelity
+natural access, ordinary F400 reach, visual fidelity
 and cold Continue remain unverified. A natural F400 witness requires a separate field
 outcome design.
 
@@ -342,7 +342,7 @@ in English and zh-CN, including the member and class operands of 446. For 4177 t
 explicit speaker had no portrait with sprite 176. A controlled start at the same tile
 using `ms-empty` to bypass pose init gave sprite 58 and portrait 29. The preflight also
 found the icon pair, portrait animation, speech 74/75, command 78 and MUSIC_JOIN.
-Playback and native presentation remain unverified for this candidate.
+See [Native interaction](#native-interaction) for playback and field input.
 
 **Use policy.** [FieldCommands](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldCommands.cs)
 checks member, slot and complete word before dispatch. Adding the row makes Use available
@@ -384,3 +384,10 @@ on #2929 and the separate `OldBoard` filter with the selected roles as above.
 
 A continuous journey from Moun, native Continue and formal selection remain outside
 this managed check.
+
+### Native interaction
+
+**Confirmed in the unselected candidate.** [Native QA for #2939](../evidence/magic-tunnel-interaction.md)
+found that English Talk and Simplified Chinese Item → Use each consumed the dead reserve's
+single Arm by 4179. Both showed the recruit and class at 446, completed the join music
+and returned control with Claude following. Talk with F835 alone left the party unchanged.
