@@ -47,6 +47,14 @@ Format-v7 battle packages and format-v8 exploration packages (embedding a format
 - **Blocking waits & batching:** A blocking instruction keeps its PC until its exact `WaitToken` completes; stale or wrong tokens/revisions reject. Elapsed 60 Hz batches stop at newly reached wait/input boundaries and never drain a new dialogue or choice automatically.
 - **Entity motion & timers:** `OriginalMapTraversal` owns area, collision, and stair rules (`384` fixed units/tile, movement before action dispatch). `ac_moveRel` redispatches immediately; directional shorthands wait for arrival. Source `wait-timer` compares signed low bytes (`esc00_wait`), while legacy `wait`/`ticks` keep unsigned comparisons. True source jump-to-idle compiles to terminal `idle` (no active-script Busy); source cutscene waits check script-idle whereas ordinary field movement checks physical completion.
 
+[ExplorationPresentationReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationPresentationReader.cs)
+decodes each `present` row into a `PresentCue`. When the program reaches the cue,
+[PresentationCueRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/PresentationCueRunner.cs)
+resolves live entities, music and display state and selects the wait or full fade.
+[ProgramRunner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
+owns the cursor, callers, observations and failure prefix. A full fade enters through
+`MapTransfer.BeginFade`, which commits its own wait once and bypasses the ordinary instruction commit.
+
 ### Exploration Start Setup
 
 `MapTransfer.Build` selects the map setup from start flags in declaration order (last set flag wins, including an alias back to default), and `ExplorationDispatcher.Initialize` uses that exact selected setup for default `OnLoad` (including setups with no `OnLoad`). An explicit `EntryProgram` replaces default entry at instruction zero without replacing population (`FieldInput` continuation vs. `MapLoaded` for omitted entry). Ordinary New Game captures its initial `new-game` bootstrap before running `OnLoad`; `SettledFieldSnapshot.Build` (v6 Continue) restores the exact captured visit without running `OnLoad`.

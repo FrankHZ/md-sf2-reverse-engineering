@@ -826,25 +826,7 @@ internal static class ExplorationContentReader
                 return new FieldDissolve(Position(row.GetProperty("from")), Position(row.GetProperty("to")));
             case "segment-boundary": Object(row, opcode, "op"); return new DialogueSegmentBoundary();
             case "wait-ticks": Object(row, opcode, "op", "ticks"); return new WaitProgramTicks(Number(row, "ticks", 0, 65535));
-            case "present":
-                ObjectOptional(row, opcode, ["op", "kind", "resource", "entity", "position"], "fullBlack", "durationTicks", "soundCommand");
-                Require(Text(row, "kind") is not (nameof(PresentationCueKind.EndingKiss) or nameof(PresentationCueKind.EndingCredits)) && Enum.GetNames<PresentationCueKind>().Contains(Text(row, "kind")), "presentation-cue", "program.kind", true);
-                FullBlackFade? fullBlack = null;
-                int? soundCommand = row.TryGetProperty("soundCommand", out _) ? Number(row, "soundCommand", 65, 120) : null;
-                if (soundCommand is not null)
-                    Require(Text(row, "kind") == "Sound" && row.GetProperty("resource").ValueKind == JsonValueKind.Null,
-                        "sound-command-binding", "program.soundCommand", true);
-                if (row.TryGetProperty("fullBlack", out var full))
-                {
-                    Object(full, "fullBlack", "period");
-                    Require(Text(row, "kind") is "FadeIn" or "FadeOut" && Text(row, "resource") == "black",
-                        "full-black-fade-binding", "program.fullBlack", true);
-                    fullBlack = new(full.GetProperty("period").ValueKind == JsonValueKind.Null ? null : (byte)Number(full, "period", 1, 255));
-                }
-                return new PresentCue(Enum.Parse<PresentationCueKind>(Text(row, "kind")), row.GetProperty("resource").ValueKind == JsonValueKind.Null ? null : Text(row, "resource"),
-                    row.GetProperty("entity").ValueKind == JsonValueKind.Null ? null : new EntityRef(Id(row, "entity")),
-                    row.GetProperty("position").ValueKind == JsonValueKind.Null ? null : Position(row.GetProperty("position")), fullBlack,
-                    row.TryGetProperty("durationTicks", out _) ? Number(row, "durationTicks", 1, 65535) : null, soundCommand);
+            case "present": return ExplorationPresentationReader.Read(row);
             case "queue-warp":
                 Object(row, opcode, "op", "map", "position", "facing");
                 return new QueueMapWarp(new(Id(row, "map")), Position(row.GetProperty("position")), (byte)Number(row, "facing", 0, 3));

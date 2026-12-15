@@ -48,6 +48,36 @@ public sealed class SceneMusicContextTests
         Assert.NotNull(Send(session, new CompleteMusic(music.Generation, music.Cue)).Failure);
     }
 
+    [Fact]
+    public void MidWaitConfirmStillNeedsTheLastServiceGroupAndRestoresMusicOnce()
+    {
+        var session = Start("scene-music-context");
+        Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        Accept(session, new AdvanceSimulation(session.Current.Story.Wait!.Token));
+        var sound = Assert.IsType<PresentationWait>(session.Current.Story.Wait);
+        Accept(session, new CompletePresentation(sound.Token, sound.Cue.Kind));
+        var wait = Assert.IsType<MusicWait>(session.Current.Story.Wait);
+        long start = session.Current.Story.SimulationTick;
+        Accept(session, new AdvanceSimulation(wait.Token));
+        var mid = session.Current;
+        Assert.True(CompleteJoinMusicWait.CanConfirm(mid, session.Definition.Exploration!));
+        var confirm = new CompleteJoinMusicWait(wait.Token);
+        Assert.Equal("join-music-confirm-unavailable", Send(session, confirm).Failure?.Code);
+        Assert.Same(mid, session.Current);
+
+        Accept(session, new AdvanceSimulation(wait.Token, 8));
+        var result = Accept(session, confirm);
+        Assert.Equal(start + 3, result.Snapshot.Story.SimulationTick);
+        Assert.Single(result.Observations, row => row.Kind == "music-delivery-skipped");
+        Assert.Equal("area-b", result.Snapshot.Story.Music!.Cue);
+        Assert.Empty(result.Snapshot.Story.Music.Previous);
+        var previous = Assert.IsType<PresentationWait>(result.Snapshot.Story.Wait);
+        Assert.Equal(PresentationCueKind.PreviousMusic, previous.Cue.Kind);
+        Assert.NotEqual(wait.Token, previous.Token);
+        Assert.NotNull(Send(session, confirm).Failure);
+        Assert.Same(result.Snapshot, session.Current);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
