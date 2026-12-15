@@ -232,6 +232,15 @@ Ordinary authored encounters should remain independent of spelling. Verify both 
 all four positions after appearance, death, return and next selection, then actual conversion
 and retry. Do not globally forbid shared presentation identity.
 
+**Disposition.** [#2878](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2878)
+reproduced the collision in `HiddenSpawnSessionTests` on `95c9f2ee`. After North, Stay
+and both waits, only the renamed input resolved to `leader, leader, leader, sentry`.
+With [conversion visuals bound at admission](../application/battle32-jaro-moun-approach.md#conversion-visuals),
+both names keep separate keys for leader (2,3), returner (2,2), hidden (3,3) and
+sentry (6,6). After both kills only the returner reappears, and the leader can move
+south again. These are controlled session observations. Native rendering and natural
+campaign reach remain **Unknown**.
+
 ### P2 · A region program can re-enable fallback labels for live sprites
 
 **Confirmed.** A `BattleRoundContinuation:32–42` marks the selected row played and retains

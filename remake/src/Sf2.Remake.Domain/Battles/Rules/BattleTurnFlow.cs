@@ -31,8 +31,9 @@ internal static class BattleTurnFlow
         var initial = new EngineBattleState(definition, actors, start.MainSeed, start.ThinkingSeed, 0, [], 0, start.Gold, start.NewBattle,
             regions: definition.Initialization is null ? null : new(new bool[16], 0), itemCustody: start.ItemCustody, visuals: start.Visuals, deathCredit: start.DeathCredit);
         if (start.NewBattle is not null) initial = BattleInitializationRules.Initialize(initial, start);
-        if (definition.Encounter == "battle-32" && initial.Visuals is null)
+        if (definition.RequiresConversionVisuals && initial.Visuals is null)
         {
+            // Conversion needs a complete alias table for battle restore, including reserves.
             var placed = initial.Actors.Where(a => a.Position is not null && a.Hp > 0).ToArray();
             var physical = placed.Select((actor, slot) => new BattleVisual(slot, actor.Actor, actor.Position!, 3)).ToArray();
             var aliases = initial.Actors.ToDictionary(a => a.Actor, a => Array.FindIndex(placed, p => p.Actor == a.Actor));

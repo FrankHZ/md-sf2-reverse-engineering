@@ -194,12 +194,14 @@ public sealed class Battle32ContentTests
             Assert.Equal(original.FieldDeath!.EnemySprites[live.Actor], scene.FieldDeath!.EnemySprites[live.Actor]);
             Assert.All(scene.Enemies[live.Actor].Frames.Concat(scene.Enemies[live.Actor].WeaponFrames), id => Assert.True(scene.Rasters.ContainsKey(id)));
             var flags = Flags.Concat([23]).ToArray();
+            retry = BattleMapLayout.Install(retry, BattleMapLayout.Select(definition, retry.Definition), flags);
             var story = session.Current.Story.Copy(null, flags: flags,
                 partyLists: MapPartyMembership.Rebuild(flags,definition.Exploration!.PartyFlags!),
                 fieldPlayer: session.Current.Story.FieldPlayer! with { RetainedEnemy143 = value });
             var ready = retry.With(round:1,queue:[new(new("ally-0"),20),new(null,255)],cursor:0);
             var cold = ColdBattle(session,ready,new("ally-0"),story);
             Assert.Equal((byte)62,cold.Current.Battle.Actors.Single(a => a.ProcessingOrder == 143).Deployment.SourceEnemy);
+            if (!clear) Assert.Equal(live.Actor, cold.Current.Battle.Visuals!.Resolve(live.Actor).Appearance);
             Accept(cold,new Confirm());
         }
     }

@@ -340,7 +340,10 @@ public sealed class BattleDefinition
         source.Terrain, deployments ?? source.Deployments, source.Spells.Values, source.Rewards, initialization ?? source.Initialization,
         outcome ?? source.Outcome, source.HealingItems.Values, source.SourceMapRegion, retreatSpells ?? source.RetreatSpells.Values,
         retreatItems ?? source.RetreatItems.Values, source.TarosEffectiveness, source.LeaderCleanup, drops ?? source.ItemDrops, source.PrismLaser,
-        give ?? source.Give, discard ?? source.Discard, source.Poison, source.AttackSpells.Values, source.SupportSpells.Values, search ?? source.Search, source.AttackItems.Values, source.SupportItems.Values) { }
+        give ?? source.Give, discard ?? source.Discard, source.Poison, source.AttackSpells.Values, source.SupportSpells.Values, search ?? source.Search, source.AttackItems.Values, source.SupportItems.Values)
+    {
+        RequiresConversionVisuals = source.RequiresConversionVisuals;
+    }
     internal BattleDefinition WithOutcome(BattleOutcomeDefinition outcome, IEnumerable<RetreatSpellDefinition>? retreatSpells = null,
         IEnumerable<RetreatItemDefinition>? retreatItems = null) => new(this, outcome: outcome, retreatSpells: retreatSpells, retreatItems: retreatItems);
     internal BattleDefinition WithDeployments(IEnumerable<BattleDeploymentDefinition> deployments)
@@ -367,6 +370,7 @@ public sealed class BattleDefinition
     public IReadOnlyDictionary<byte, RetreatItemDefinition> RetreatItems { get; }
     public BattleRewardDefinition? Rewards { get; }
     public BattleInitializationDefinition? Initialization { get; }
+    internal bool RequiresConversionVisuals { get; init; }
     public BattleOutcomeDefinition? Outcome { get; }
     public BattleMapRegion? SourceMapRegion { get; }
     public TarosEffectiveness? TarosEffectiveness { get; }
