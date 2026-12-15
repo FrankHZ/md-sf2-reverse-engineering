@@ -21,10 +21,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/game-vision.md",
-      "sourceSha256": "d4700dee4d1b2816d656128a39dd58e36beb9b80cc6a723ea45cc9a3e043cf7d",
-      "mirrorSha256": "6f861d6a37d01e6fa61907f0bb988e49fa02d2b86c3808898065a84e34dd2129",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-24"
+      "sourceSha256": "9d51db7b07585e6200e0bbf116b31e81f4971945c84c8b44b4df4de837f4dedc",
+      "mirrorSha256": "a342d1e08768a070083b40b27c71359e659fab0a9b26f9d9e5703f5e97049660",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/analyses/battle-design-analysis-pilot.md",
@@ -253,10 +253,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/gameplay-overview.md",
-      "sourceSha256": "455c05172690589793966a467dc43f4faa3942afea5891cebc3cec8686058e05",
-      "mirrorSha256": "d36064022597e680ec13edb789aec966c15d2fed3ecd3059f9d91958d93a4831",
-      "glossarySha256": "900c006ca73a287cff6037bac9cdd45930ae9dc18906bc5ae5bdf419f9ba52cd",
-      "translatedDate": "2026-11-24"
+      "sourceSha256": "abaf814374919f965476800a28106dd5a5461fe7e773774b1ac14fc20dcde9d2",
+      "mirrorSha256": "145ba9e2439993d48487942efb2a0ec0eb2ad1b6b858eca03a1736422b68f8b2",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/art-and-audio.md",
@@ -322,10 +322,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/synthesis/themes/tactical-battle-loop.md",
-      "sourceSha256": "729ba31164a7633b32d67d5fa58d9417951f7a3b07afa314dc664e0c2d25c4f2",
-      "mirrorSha256": "a16bc6fcbd6d89a4d7a18424d4ccc37d3d5f819908b1d95f3301b9bbada72232",
-      "glossarySha256": "7058949fbf0d2e1e6fea19864efdc3e4dd0adc9d38efb585235b77f8a9489be1",
-      "translatedDate": "2026-11-28"
+      "sourceSha256": "f24efc9b6e3991335ecdaac321623fa7c95e8dfaf4888bfb727fe10098a4b32c",
+      "mirrorSha256": "30cb82f04bdc9c21430a78bdc54de79cd56be59f89ce58b1826fb36da7e8fb2f",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-15"
     },
     {
       "source": "docs/design/synthesis/themes/ui-and-modernization.md",
