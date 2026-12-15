@@ -35,6 +35,27 @@ internal static class ExplorationPopulationReader
         var init = new ProgramLocation("ms-map63-initfunction", 0);
         var toggle = programs.SingleOrDefault(p => p.Id == "map63-zoneevent0")?.Instructions;
         bool bridge = toggle is [BranchFlag { Flag: 256, WhenSet: true }, ..];
+        var talk = programs.SingleOrDefault(p => p.Id == "map63-entityevent0")?.Instructions;
+        bool interaction = talk is [BranchFlag { Flag: 29, WhenSet: true,
+                Target: { Program: "map63-defaultentityevent", Instruction: 0 } },
+            BranchHasItem { Item: 117, WhenPresent: true, Target: { Program: "loc-5c9d2", Instruction: 0 } }, ..];
+        Require(interaction || talk is [UnsupportedInstruction], "bonus-field-binding", "map.setup");
+        if (interaction)
+        {
+            var use = programs.SingleOrDefault(p => p.Id == "map63-itemevent0")?.Instructions;
+            var payment = programs.SingleOrDefault(p => p.Id == "loc-5c9d2")?.Instructions;
+            var scene = new CallProgram(new("cs-5cbb4", 0), ActivateEntities: true);
+            var join = programs.SingleOrDefault(p => p.Id == scene.Target.Program)?.Instructions;
+            Require(pipe is not null &&
+                payment is [RemovePartyItem { Item: 117 }, var fromTalk,
+                    JumpProgram { Target: { Program: "map63-defaultentityevent", Instruction: 0 } }] && fromTalk == scene &&
+                use is [BranchFlag { Flag: 29, WhenSet: true, Target: { Program: "loc-5ca4c", Instruction: 0 } },
+                    RemovePartyItem { Item: 117 }, var fromUse,
+                    JumpProgram { Target: { Program: "map63-defaultitemevent1", Instruction: 0 } }] && fromUse == scene &&
+                join is [.., AddExplorationFollower { Entity.Value: "entity-29" }, EndProgram { SourceMapScript: true }] &&
+                join.OfType<JoinPartyMember>().ToArray() is [{ Member: 29 }] &&
+                !join.Any(op => op is RemovePartyItem or UnsupportedInstruction), "bonus-field-binding", "map.setup");
+        }
         bool PipeCallback(int index, string script) =>
             programs.SingleOrDefault(p => p.Id == $"map63-zoneevent{index}")?.Instructions is { } body &&
             (pipe is null ? body is [UnsupportedInstruction] :
@@ -67,13 +88,18 @@ internal static class ExplorationPopulationReader
                 { Kind: ExplorationEventKind.SourceZone, RequiredMarker: 0x1400, RequiredFlag: null, Unavailable: null,
                     SourceInit: { } init } && e.Program == new ProgramLocation($"map63-zoneevent{callback}", 0) &&
                 e.X == x && e.Y == y && events[^1].SourceInit is { } standard && init.Actions.SequenceEqual(standard.Actions));
-            return events.Count == 11 && Warp(37, 58, "map-66", 40, 8, 3) && Warp(8, 51, "map-50", 27, 3, 3) &&
+            int resident = interaction ? 5 : 4;
+            return events.Count == (interaction ? 12 : 11) && Warp(37, 58, "map-66", 40, 8, 3) && Warp(8, 51, "map-50", 27, 3, 3) &&
                 Warp(17, 2, "map-63", 37, 40, 3, MapLoadMode.Preserve) && Warp(37, 40, "map-63", 17, 2, 2, MapLoadMode.Preserve) &&
                 Zone(15, 55, 0, bridge) && Zone(13, 42, 0, bridge) &&
                 Zone(10, 21, 2, pipe is not null) && Zone(8, 7, 3, pipe is not null) &&
-                events[4] is { Kind: ExplorationEventKind.Interact, Entity.Value: "entity-29", RequiredFlag: null,
-                    Program: { Program: "map63-entityevent0", Instruction: 0 }, Unavailable: not null } &&
-                events[5] is { Kind: ExplorationEventKind.Interact, Entity: null, RequiredFlag: null,
+                (!interaction || events[4] is { Kind: ExplorationEventKind.UseItem, Item: 117, X: 21, Y: 26,
+                    ItemFacing: 1, RequiredFlag: 29, RequiredFlagValue: false, RequiresPartyItem: true,
+                    Program: { Program: "map63-itemevent0", Instruction: 0 } }) &&
+                events[resident] is { Kind: ExplorationEventKind.Interact, Entity.Value: "entity-29", RequiredFlag: null,
+                    EntityFlags: 0, Program: { Program: "map63-entityevent0", Instruction: 0 } } &&
+                (events[resident].Unavailable is null) == interaction &&
+                events[resident + 1] is { Kind: ExplorationEventKind.Interact, Entity: null, RequiredFlag: null,
                     Program: { Program: "map63-defaultentityevent", Instruction: 0 } } &&
                 events[^1] is { Kind: ExplorationEventKind.SourceZone, X: null, Y: null, RequiredMarker: 0x1400,
                     RequiredFlag: null, Program: { Program: "map63-defaultzoneevent", Instruction: 0 } };

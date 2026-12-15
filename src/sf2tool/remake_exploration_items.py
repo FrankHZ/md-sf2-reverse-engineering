@@ -4,6 +4,10 @@ import re
 
 from sf2tool.h2.battle_global_data import _tokens
 
+_TUNNEL = "disasm/data/maps/entries/map63/mapsetups/"
+_TALK = _TUNNEL + "s2_entityevents.asm"
+_USE = _TUNNEL + "s5_itemevents.asm"
+
 
 def item_events(compiler, folder, setup, resources):
     relative = folder + "s5_itemevents.asm"
@@ -40,7 +44,15 @@ def item_events(compiler, folder, setup, resources):
         no_effect = guard == ["chkFlg", "bne.s"] and [
             r["opcode"] for r in compiler.source_operations(relative, handler[1]["operandText"])
         ] == ["rts"]
-        if (
+        # This caller clears d6 on repeat before falling through to the default return.
+        tunnel = relative == _USE and symbol == "Map63_ItemEvent0"
+        if tunnel:
+            repeat = compiler.source_operations(relative, "loc_5CA4C")
+            if ([(r["opcode"], r["operandText"]) for r in handler[:2]]
+                    != [("chkFlg", "29"), ("bne.s", "loc_5CA4C")]
+                    or [(r["opcode"], r["operandText"]) for r in repeat] != [("clr.w", "d6")]):
+                raise ValueError("unsupported tunnel item guard")
+        elif (
             not lookup
             and not no_effect
             and not (
@@ -62,6 +74,7 @@ def item_events(compiler, folder, setup, resources):
                 "facing": None if facing == 255 else facing,
                 "requiredFlag": None if lookup else compiler.number(handler[0]["operandText"]),
                 "requiredValue": False,
+                **({"requiresPartyItem": True} if tunnel else {}),
                 "program": {
                     "program": compiler.compile(symbol).lower().replace("_", "-"),
                     "instruction": 0,
@@ -135,7 +148,21 @@ def inventory_operation(compiler, relative, op, args, registers, rows, index):
     if (cliff and op == "move.w" and len(args) == 2 and args[0].startswith("#ITEM_")
             and args[1] == "((DIALOGUE_NAME_INDEX_1-$1000000)).w"):
         return {"op": "name-dialogue-item", "item": compiler.number(args[0][1:])}, index
-    if op != "jsr" or relative not in (
+    if relative == _USE and op == "clr.w" and args == ["d6"] and len(rows) == 1:
+        # The event row already excludes F29. No native result register is needed.
+        return {"op": "end"}, index
+    if relative in (_TALK, _USE) and op == "jsr":
+        if relative == _TALK and args == ["j_GetItemInventoryLocation"]:
+            if (registers.get("d1") != 117 or rows[index + 1]["operandText"] != "loc_5C9D2"
+                    or rows[index + 1]["opcode"] != "bne.s"):
+                raise ValueError("unsupported tunnel item lookup")
+        elif args == ["RemoveItemFromInventory"]:
+            if (registers.get("d0") != 117 or rows[index]["opcode"] != "script"
+                    or rows[index]["operandText"] != "cs_5CBB4"):
+                raise ValueError("unsupported tunnel removal or continuation")
+        else:
+            return None
+    elif op != "jsr" or relative not in (
         map_path + "map06/mapsetups/s2_entityevents_701.asm",
         map_path + "map08/mapsetups/s5_itemevents.asm",
         map_path + "map09/mapsetups/s2_entityevents.asm",

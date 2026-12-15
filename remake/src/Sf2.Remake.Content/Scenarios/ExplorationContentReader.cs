@@ -500,11 +500,15 @@ internal static class ExplorationContentReader
         string kind = Text(row, "kind");
         if (kind == "use-item")
         {
-            Object(row, "event", "kind", "item", "x", "y", "facing", "requiredFlag", "requiredValue", "program");
+            ObjectOptional(row, "event", ["kind", "item", "x", "y", "facing", "requiredFlag", "requiredValue", "program"],
+                "requiresPartyItem");
             return new(ExplorationEventKind.UseItem, Number(row, "x", 0, 63), Number(row, "y", 0, 63), null,
                 RequiredLocation(row.GetProperty("program")), RequiredFlag: NullableNumber(row, "requiredFlag", 65535),
                 RequiredFlagValue: Boolean(row, "requiredValue"), Item: (byte)Number(row, "item", 0, 126),
-                ItemFacing: (byte?)NullableNumber(row, "facing", 3));
+                ItemFacing: (byte?)NullableNumber(row, "facing", 3))
+            {
+                RequiresPartyItem = row.TryGetProperty("requiresPartyItem", out _) && Boolean(row, "requiresPartyItem")
+            };
         }
         if (kind == "interact")
         {

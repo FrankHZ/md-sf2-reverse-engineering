@@ -37,15 +37,27 @@ public sealed class MagicTunnelAccessTests
         var map = exploration.Maps[Tunnel];
         var other = map.Setups.Values.Single();
         var pipe = exploration.Maps.Values.SingleOrDefault(m => m.SceneOnly);
-        foreach (var setups in new ExplorationSetupDefinition[][]
-        {
+        List<ExplorationSetupDefinition[]> incomplete =
+        [
             [], [other with { OnLoad = null }], [other with { Events = other.Events.Skip(1).ToArray() }],
             [other with { Events = other.Events.Where(e => e.X != 8 || e.Y != 7).ToArray() }],
             [other with { Events = other.Events.Select(e => e is { X: 13, Y: 42 } ? e with
                 { Kind = ExplorationEventKind.SourceZone, SourceInit = null, Unavailable = null } : e).ToArray() }],
             [other with { Events = other.Events.Select(e => e is { X: 10, Y: 21 } ? e with
                 { Kind = ExplorationEventKind.SourceZone, SourceInit = pipe is null ? other.Events[^1].SourceInit : null, Unavailable = null } : e).ToArray() }]
-        })
+        ];
+        if (other.Events[4].Kind == ExplorationEventKind.UseItem)
+        {
+            var use = other.Events[4];
+            foreach (var broken in new[] { use with { RequiresPartyItem = false }, use with { RequiredFlag = null },
+                use with { RequiredFlagValue = true }, use with { ItemFacing = null }, use with { Item = 116 },
+                use with { X = 20 }, use with { Program = other.Events[5].Program } })
+                incomplete.Add([other with { Events = other.Events.Select(e => e == use ? broken : e).ToArray() }]);
+            incomplete.Add([other with { Events = other.Events.Where(e => e != use).ToArray() }]);
+            incomplete.Add([other with { Events = other.Events.Select(e => e == other.Events[5]
+                ? e with { Unavailable = "Unavailable" } : e).ToArray() }]);
+        }
+        foreach (var setups in incomplete)
         {
             var partial = new ExplorationMapDefinition(Tunnel, map.Layout, map.Traversal, map.Entities, map.Events,
                 map.OnLoad, map.Battle, setup: map.Setup, population: map.Population, layoutEvents: map.LayoutEvents,
@@ -217,6 +229,19 @@ public sealed class MagicTunnelAccessTests
         Assert.Equal(party.ActiveAllies, after.ActiveAllies);
         Assert.Equal(party.Actors, after.Actors);
         Assert.Same(party.ItemCustody, after.ItemCustody);
+
+        var holder = new ActorRef("ally-7");
+        var world = Candidate.Value;
+        var actors = party.Actors.Select(a => a.Actor == holder
+            ? FieldInventory.WithLoadout(a, new([117, 127, 127, 127], a.SourceLoadout!.Spells)) : a);
+        var start = new ExplorationStartInput(Tunnel, new("entity-0"), new(21, 26), 1, 32,
+            NorthFlags, party.WithResources(actors, 60));
+        var old = Assert.IsType<SessionStarted>(GameSession.Start(world.Definition, start)).Session;
+        Complete(old);
+        Assert.Null(Assert.Single(old.QueryFieldActions(holder).Items).Use);
+        var before = old.Current;
+        Assert.Equal("field-item-effect-unsupported", Send(old, new FieldUseItem(holder, 0, 117)).Failure?.Code);
+        Assert.Same(before, old.Current);
     }
 
     [PrivateInputFact(Bundle)]

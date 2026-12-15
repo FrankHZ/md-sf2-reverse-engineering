@@ -5,7 +5,14 @@ import json
 from pathlib import Path
 
 from sf2tool.paths import repo_path
+from sf2tool.remake_asset_build import (
+    ACCEPTED_ROM_SHA256,
+    ACCEPTED_UPSTREAM_COMMIT,
+    ACCEPTED_UPSTREAM_REPOSITORY,
+)
+from sf2tool.remake_battle33_content import encoded
 from sf2tool.remake_battle34_content import (
+    extend_catalog,
     fresh_output,
     include_approach_programs,
     mount_field_maps,
@@ -20,7 +27,8 @@ from sf2tool.remake_private_package import include_sources, mount_prepared_audio
 from sf2tool.remake_promotion_appearances import read_json
 
 
-def prepare(upstream, output, *, bridge=False, scene=False):
+def prepare(upstream, output, *, bridge=False, scene=False, interaction=False):
+    scene = scene or interaction
     bridge = bridge or scene
     root = shared_root()
     selected = debug_environment(read_selection(), root)
@@ -44,10 +52,12 @@ def prepare(upstream, output, *, bridge=False, scene=False):
         later.remove("Map63_ZoneEvent2")
         later.remove("Map63_ZoneEvent3")
         _require("map-64" not in maps, "pipe already mounted")
+    if interaction:
+        later.remove("Map63_EntityEvent0")
     unavailable = {name.lower().replace("_", "-") for name in later}
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
-    selection.update(maps=[50, 63, 66], eventMaps=[63], itemEventMaps=[], searchMaps=[],
-                     unavailablePrograms=later)
+    selection.update(maps=[50, 63, 66], eventMaps=[63], itemEventMaps=[63] if interaction else [],
+                     searchMaps=[], unavailablePrograms=later)
     if scene:
         selection["maps"].append(64)
     compiler = map_compiler(canonical, upstream, selection, [63])
@@ -62,7 +72,7 @@ def prepare(upstream, output, *, bridge=False, scene=False):
                 # Preserve the marker and callback for pre-move feedback.
                 event["kind"] = "warp-frontier"
                 del event["actions"]
-            elif event["kind"] == "interact" and event["entity"] == "entity-29":
+            elif not interaction and event["kind"] == "interact" and event["entity"] == "entity-29":
                 event["unavailable"] = "This interaction is unavailable."
     field["setups"] = [dict(id="ms-map63-flag29", **{
         key: alternate[key] for key in ("entities", "events", "population", "input", "onLoad")
@@ -83,7 +93,18 @@ def prepare(upstream, output, *, bridge=False, scene=False):
     board.update({key: value for key, value in field.items()
                   if key not in ("battle", "layout", "areas")})
     include_sources(package, upstream, compiler.sources)
-    catalog = Path(selected["SF2_DISPLAY_CATALOG"]).read_bytes()
+    catalog_path = Path(selected["SF2_DISPLAY_CATALOG"])
+    if interaction:
+        source = root / "sources/localization/v1/full-text"
+        inputs = argparse.Namespace(corpus=source / "source.jsonl",
+                                    names=source / "names.zh-CN.jsonl")
+        pin = dict(repository=ACCEPTED_UPSTREAM_REPOSITORY, commit=ACCEPTED_UPSTREAM_COMMIT,
+                   romSha256=ACCEPTED_ROM_SHA256)
+        catalog = encoded(extend_catalog(
+            catalog_path, package, pin, inputs, [446, *range(4177, 4184)],
+            {("name.ally", 29), ("name.item", 117), ("name.class", 30)}))
+    else:
+        catalog = catalog_path.read_bytes()
     previous = copy_candidate(base, output)
     if bridge:
         mount_prepared_audio(root / "media/retail-preparation/v1/retail-v1/sfx/78",
@@ -96,8 +117,9 @@ if __name__ == "__main__":
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--interaction", action="store_true", help="Include pipe, Talk and Use")
     mode.add_argument("--scene", action="store_true", help="Enable the bridge and both pipe scenes")
     mode.add_argument("--bridge", action="store_true", help="Enable both bridge switches")
     args = parser.parse_args()
-    receipt = prepare(args.upstream, args.output, bridge=args.bridge, scene=args.scene)
+    receipt = prepare(**vars(args))
     print(json.dumps(receipt, indent=2))
