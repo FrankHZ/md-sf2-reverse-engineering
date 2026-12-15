@@ -1,11 +1,14 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Godot;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
+using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.GodotAdapter.Battles;
 using Sf2.Remake.GodotAdapter.Input;
 
@@ -19,8 +22,16 @@ public partial class BattleRasterObservation : Node
     {
         try
         {
-            Observe();
-            GD.Print("BATTLE-RASTER-OBSERVATION PASS");
+            if (OS.GetCmdlineUserArgs().Contains("--region-board"))
+            {
+                ObserveRegionBoard();
+                GD.Print("REGION-BOARD-OBSERVATION PASS");
+            }
+            else
+            {
+                Observe();
+                GD.Print("BATTLE-RASTER-OBSERVATION PASS");
+            }
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
@@ -172,6 +183,121 @@ public partial class BattleRasterObservation : Node
         sprite.Free();
         owner.Free();
         ObserveEffectRegions();
+    }
+
+    private void ObserveRegionBoard()
+    {
+        var path = ProjectSettings.GlobalizePath("res://../content/authored/jaro-conversion.json");
+        var document = JsonNode.Parse(System.IO.File.ReadAllBytes(path))!;
+        var actors = document["start"]!["actors"]!.AsArray();
+        actors[0]!["positionOverride"] = new JsonObject { ["x"] = 0, ["y"] = 5 };
+        actors[3]!["hp"] = 0; // Unrelated casualty with a retained physical slot.
+        ObserveConversion(absent: false);
+        actors[3]!["hp"] = 100;
+        actors[1]!["hp"] = 0; // Even at zero HP, a copied position still gives a normal projection.
+        ObserveConversion(absent: false);
+        actors[2]!["hp"] = 0;
+        actors[2]!["positionOverride"] = null;
+        ObserveConversion(absent: true);
+        document["battleStory"]!["programs"]![0]!["instructions"]![1]!["entity"] = "leader";
+        ObserveConversion(absent: true, speakerOnly: true);
+
+        void ObserveConversion(bool absent, bool speakerOnly = false)
+        {
+            var reader = AuthoredScenarioPackageReader.FromDocumentBytes(JsonSerializer.SerializeToUtf8Bytes(document));
+            var authored = (ScenarioReadAccepted)reader.Read();
+            var started = (SessionStarted)GameSession.Start(authored.Definition, authored.Start);
+            var session = started.Session;
+            var map = new BattleMapViewport { Size = new(960, 800) };
+            var labels = new BattleMapViewport { Size = map.Size };
+            AddChild(map);
+            AddChild(labels);
+            map.Build(session.Current.Battle, RegionSprites(authored), "original");
+            labels.Build(session.Current.Battle, authored.Definition, "original");
+
+            var result = started.Result;
+            int x = absent ? 4 : 3;
+            for (int step = 0; step <= 3; step++)
+            {
+                Check(result.Failure is null, result.Failure?.Code ?? "");
+                var current = result.Snapshot;
+                var ally = current.Battle.GetActor(new("ally-jaro"));
+                Check(ally.Hp == actors[1]!["hp"]!.GetValue<int>() && (ally.Position is null) == absent &&
+                    current.Battle.Visuals!.Resolve(ally.Actor).Appearance.Value == "enemy-jaro", "143 to 23 alias and vitals");
+                var projection = BattleSnapshotProjection.Project(result, null, authored.Origin, null);
+                foreach (var board in new[] { map, labels })
+                {
+                    board.Present(projection, current, false, null);
+                    board.AdvanceCamera(0.6);
+                    var focus = step < 3 && !speakerOnly ? new MapPosition(x, 2) : new MapPosition(0, 5);
+                    Check(board.CameraFocus.LastOrDefault() == focus, "region camera and player focus");
+                }
+                bool requested = step < 3 && (!speakerOnly || step > 0);
+                ExpectActor(map, labels, "leader", 0, 5, true);
+                ExpectActor(map, labels, "enemy-jaro", x, 2, !absent, absent && requested);
+                ExpectActor(map, labels, "ally-jaro", 0, 0, false);
+                ExpectActor(map, labels, "sentry", 6, 2, actors[3]!["hp"]!.GetValue<int>() > 0);
+                if (step == 0)
+                    Check((int)map.GetNode<Sprite2D>("Board/MapSprite_leader").GetMeta("walkingFrame") == 1,
+                        "live sprite advances during the camera wait");
+                if (step == 3)
+                {
+                    Check(current.BattleRound is null && current.Selection?.Actor.Value == "leader" &&
+                        ally.ActivationWord == 4 && current.Story.CameraEntitySlot is null, "return to player control");
+                    break;
+                }
+                SessionCommand command = current.Story.Wait switch
+                {
+                    PresentationWait wait when step == 0 => new CompletePresentation(wait.Token, wait.Cue.Kind),
+                    DialogueWait dialogue when step > 0 => new Acknowledge(dialogue.Token),
+                    _ => throw new InvalidOperationException("expected camera then two dialogue waits"),
+                };
+                result = session.Submit(new(current.SessionId, current.Revision, null, command));
+            }
+            map.Free();
+            labels.Free();
+        }
+    }
+
+    private static void ExpectActor(BattleMapViewport map, BattleMapViewport labels, string key,
+        int x, int y, bool projected, bool retained = false)
+    {
+        const int cell = Maps.WorldViewportLayout.CellSize;
+        var sprite = map.GetNode<Sprite2D>("Board/MapSprite_" + key);
+        Check(sprite.Visible == projected && sprite.IsVisibleInTree() == projected &&
+            (!projected || sprite.Texture is not null && sprite.Position == new Vector2((x + .5f) * cell, (y + .5f) * cell)),
+            key + " sprite");
+        CheckLabel(map, retained);
+        CheckLabel(labels, projected || retained);
+
+        void CheckLabel(BattleMapViewport board, bool visible)
+        {
+            var label = board.GetNode<Label>("Board/Actor_" + key);
+            Check(label.Visible == visible && label.IsVisibleInTree() == visible &&
+                (!visible || label.Position == new Vector2(x * cell + 2, y * cell + 4)), key + " label");
+        }
+    }
+
+    private static ScenarioDefinition RegionSprites(ScenarioReadAccepted authored)
+    {
+        var idle = Raster(48, 24, Colors.Red);
+        var animated = Raster(96, 48, Colors.Blue);
+        var visuals = new ExplorationVisuals(new Dictionary<MapId, ExplorationMapVisual>(),
+            new Dictionary<int, ExplorationSpriteVisual>
+            {
+                [0] = new(0, [idle, idle, idle], null, 0),
+                [255] = new(255, [animated, animated, animated], null, 0),
+            }, new Dictionary<int, ExplorationPortraitVisual>(), new Dictionary<string, ExplorationAudio>());
+        var world = (ExplorationDefinition)Activator.CreateInstance(typeof(ExplorationDefinition), Private, null,
+            [Array.Empty<ExplorationMapDefinition>(), Array.Empty<StoryProgram>(), null, null, null, visuals, null, null, null], null)!;
+        var sprites = new BattleSceneDefinition(authored.Start.Encounter, "", "", new Dictionary<string, ExplorationRaster>(),
+            new Dictionary<BattleClassRule, BattleSceneActorVisual>(), new Dictionary<ActorRef, BattleSceneActorVisual>(),
+            new Dictionary<int, string>(), [], FieldDeath: new(
+                new Dictionary<int, int> { [0] = 255, [23] = 0 },
+                new Dictionary<ActorRef, int> { [new("enemy-jaro")] = 0, [new("sentry")] = 0 }, []));
+        return (ScenarioDefinition)Activator.CreateInstance(typeof(ScenarioDefinition), Private, null,
+            [authored.Definition.Package, authored.Definition.Encounters.Values, null, world, sprites, null, null, null,
+                BattleStartOrigin.Controlled], null)!;
     }
 
     private static void ObserveEffectRegions()

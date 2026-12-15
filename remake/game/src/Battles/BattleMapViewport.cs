@@ -392,16 +392,14 @@ internal sealed partial class BattleMapViewport : Control
                 sprite.SetMeta("mapsprite", id); sprite.SetMeta("facing", facing); sprite.SetMeta("walkingFrame", frame);
             }
         }
-        // A dead converted ally can still be the source camera/text subject. Preserve
-        // the existing physical slot throughout the scene, without a gameplay revival.
+        // A region camera or speaker can still reference an off-board physical slot.
         if (current.BattleRound is { Program: true } && _battleVisuals is not null)
-            foreach (var visual in _battleVisuals.Visuals.Values)
-                if (_markers.TryGetValue(visual.Appearance, out var retained) && !retained.Visible)
-                {
-                    retained.Visible = true; retained.Position = new(visual.Position.X * CellSize + 2, visual.Position.Y * CellSize + 4);
-                    retained.PresentFacing(visual.Facing); retained.Modulate = Colors.LightCoral;
-                    retained.SetMeta("physicalAppearance", visual.Appearance.Value);
-                }
+        {
+            if (current.Story.CameraEntitySlot is { } camera) RetainSubject(camera);
+            if (current.Story.TextWindow is OpenTextWindow { Speaker: { } speaker } &&
+                _battleVisuals.Aliases.TryGetValue(new(speaker.Value), out int slot))
+                RetainSubject(slot);
+        }
         _storyCamera = false;
         var target = candidate;
         var targetMarker = target is null ? null : projection.Markers.FirstOrDefault(marker => marker.Actor == target);
@@ -410,6 +408,19 @@ internal sealed partial class BattleMapViewport : Control
                 ? [targetMarker.Position] : current.Selection is { } selection ? [selection.Preview.Destination] : projection.Focus;
         ProjectMovement();
         if (current.BattleRound is not { Program: true } || !PresentStoryCamera(current)) Frame();
+    }
+
+    private void RetainSubject(int slot)
+    {
+        if (_battleVisuals is null || !_battleVisuals.Visuals.TryGetValue(slot, out var visual) ||
+            !_markers.TryGetValue(visual.Appearance, out var marker) || marker.Visible ||
+            _sprites.GetValueOrDefault(visual.Appearance) is { Visible: true }) return;
+
+        marker.Position = new(visual.Position.X * CellSize + 2, visual.Position.Y * CellSize + 4);
+        marker.PresentFacing(visual.Facing);
+        marker.Modulate = Colors.LightCoral;
+        marker.SetMeta("physicalAppearance", visual.Appearance.Value);
+        marker.Show();
     }
 
     internal bool PresentStoryCamera(SessionSnapshot current)
