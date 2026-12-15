@@ -110,6 +110,8 @@ internal static class ProgramRunner
                     if (current.Story.Display is { } display &&
                         (display.Scene is not null || display.Visibility != FullFadeVisibility.BaseRestored || display.Current != display.Base))
                         throw new BattleRuleException("field-display-not-visible", "story.display", true);
+                    if (current.Exploration?.Definition.SceneOnly == true)
+                        throw new BattleRuleException("scene-only-map", "map", true);
                     // WaitForEvent replaces the player's script on successful control return.
                     // Setup belongs to its next entity service; physical motion survives here.
                     if (current.Exploration is { } world && (world.Population is not null || world.Definition.Caravan is not null) &&

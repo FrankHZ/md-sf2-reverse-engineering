@@ -146,9 +146,16 @@ internal static class ExplorationContentReader
                     return new WriteFlag(Number(flag, "flag", 0, 65535), Boolean(flag, "value"));
                 }) : null, palette, geometry.Views, setups, routes, row.TryGetProperty("caravan", out var caravan)
                     ? CaravanContentReader.Read(caravan, entities, new(Id(start, "player")), battle) : null,
-                search: row.TryGetProperty("search", out var search) ? FieldSearchReader.Read(search, texts) : null) { ChurchSavepoint = savepoint };
-            maps.Add(encounter?.ResetAfterBonus is null ? map : ExplorationPopulationReader.BindBonusField(map, programs));
+                search: row.TryGetProperty("search", out var search) ? FieldSearchReader.Read(search, texts) : null) { ChurchSavepoint = savepoint,
+                    SceneOnly = !authored && id.Value == "map-64" };
+            maps.Add(map);
         }
+        var pipe = maps.SingleOrDefault(map => map.SceneOnly);
+        Require(pipe is null || maps.Any(m => m.Map.Value == "map-63" && m.Battle?.ResetAfterBonus is not null),
+            "pipe-scene-binding", "world.maps");
+        for (int i = 0; i < maps.Count; i++)
+            if (maps[i].Battle?.ResetAfterBonus is not null)
+                maps[i] = ExplorationPopulationReader.BindBonusField(maps[i], programs, pipe);
         Require(paletteBindings.Keys.All(mapIds.Contains), "unknown-map-palette", "start.mapPalettes");
         Require(maps.Count > 0, "empty-world", "world.maps");
         CaravanContentReader.Bind(maps, programs, new(Id(start, "player")), authored);

@@ -36,6 +36,7 @@ public sealed class MagicTunnelAccessTests
         var exploration = world.Definition.Exploration!;
         var map = exploration.Maps[Tunnel];
         var other = map.Setups.Values.Single();
+        var pipe = exploration.Maps.Values.SingleOrDefault(m => m.SceneOnly);
         foreach (var setups in new ExplorationSetupDefinition[][]
         {
             [], [other with { OnLoad = null }], [other with { Events = other.Events.Skip(1).ToArray() }],
@@ -43,14 +44,14 @@ public sealed class MagicTunnelAccessTests
             [other with { Events = other.Events.Select(e => e is { X: 13, Y: 42 } ? e with
                 { Kind = ExplorationEventKind.SourceZone, SourceInit = null, Unavailable = null } : e).ToArray() }],
             [other with { Events = other.Events.Select(e => e is { X: 10, Y: 21 } ? e with
-                { Kind = ExplorationEventKind.SourceZone, SourceInit = other.Events[^1].SourceInit, Unavailable = null } : e).ToArray() }]
+                { Kind = ExplorationEventKind.SourceZone, SourceInit = pipe is null ? other.Events[^1].SourceInit : null, Unavailable = null } : e).ToArray() }]
         })
         {
             var partial = new ExplorationMapDefinition(Tunnel, map.Layout, map.Traversal, map.Entities, map.Events,
                 map.OnLoad, map.Battle, setup: map.Setup, population: map.Population, layoutEvents: map.LayoutEvents,
                 entryFlags: map.EntryFlags, basePalette: map.BasePalette, setups: setups);
             Assert.Equal("bonus-field-binding", Assert.Throws<ScenarioJson.AdmissionIssue>(() =>
-                ExplorationPopulationReader.BindBonusField(partial, exploration.Programs.Values)).Failure.Code);
+                ExplorationPopulationReader.BindBonusField(partial, exploration.Programs.Values, pipe)).Failure.Code);
         }
         foreach (int flag in new[] { 402, 403, 404, 406, 438, 439, 415 })
         {
@@ -166,7 +167,7 @@ public sealed class MagicTunnelAccessTests
             Assert.Same(population, At(s, 63, 17, 2, 2).Population);
             if (!joined) Assert.Equal(176, s.Current.Exploration!.Entities[Resident].Sprite);
             Step(s, West, 9);
-            Stop(s, South);
+            if (!s.Definition.Exploration!.Maps.ContainsKey(new("map-64"))) Stop(s, South);
             Step(s, East, 9);
             Assert.Same(population, At(s, 63, 37, 40, 3).Population);
             Assert.Contains(256, s.Current.Story.Flags);
