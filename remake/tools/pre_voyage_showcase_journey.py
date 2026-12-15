@@ -7,7 +7,7 @@ from collections import deque
 from contextlib import suppress
 from pathlib import Path
 
-from debug_client import connect
+from debug_client import add_identity, connect, identity
 from pre_voyage_showcase import map16, movement, observe, require, wait
 from pre_voyage_showcase_field import (
     castle_quake,
@@ -813,13 +813,14 @@ def main():
         type=Path,
         help="fresh pre-save receipt for continuous, existing receipt for cold",
     )
+    add_identity(parser)
     args = parser.parse_args()
     if not 0 <= args.reading_hold <= 10:
         parser.error("choose a reading hold between 0 and 10 seconds")
     if (args.start in ("continuous", "cold")) != (args.battle_witness is not None):
         parser.error("continuous and cold require a battle witness path")
     try:
-        with connect(args.port) as game:
+        with connect(args.port, identity(args)) as game:
             print(json.dumps(game.request("hello")["data"]), flush=True)
             if args.start == "continuous":
                 continuous(game, args.reading_hold, args.battle_witness)

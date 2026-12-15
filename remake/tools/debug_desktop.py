@@ -9,7 +9,7 @@ from ctypes import wintypes
 
 
 def run_background(command, cwd, environment, stdout, stderr, *,
-                   own_suspended=None, timeout=None, stop_event=None, exit_evidence=None):
+                   on_start=None, own_suspended=None, timeout=None, stop_event=None, exit_evidence=None):
     """Borrow a suspended root; optionally retain owned exit snapshots in a caller dict.
 
     Snapshots distinguish natural completion from cleanup, including on exceptions.
@@ -198,6 +198,8 @@ def run_background(command, cwd, environment, stdout, stderr, *,
             if not kernel.CloseHandle(process.thread):
                 raise ctypes.WinError(ctypes.get_last_error())
             process.thread = None
+        if on_start is not None:
+            on_start(process.pid)
         # Finite waits return to Python so Ctrl+C can stop our hidden process tree.
         while True:
             if own_suspended is not None:

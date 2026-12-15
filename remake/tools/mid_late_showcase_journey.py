@@ -7,8 +7,9 @@ import sys
 import threading
 import time
 from pathlib import Path
+from uuid import UUID
 
-from debug_client import connect
+from debug_client import Identity, connect
 from mid_late_showcase_routes import STARTS
 from pre_voyage_showcase import movement, observe, require, wait
 from pre_voyage_showcase_field import confirm_battle_reading, field_tile, mark, player, walk
@@ -82,12 +83,7 @@ def launch(run, first):
     sys.path.insert(0, str(ROOT / "src"))
     from sf2tool.bounded_process import _WindowsJobObject
     from sf2tool.dotnet_environment import shared_dotnet_environment
-    from sf2tool.remake_media_selection import (
-        DEFAULT_SELECTION,
-        debug_environment,
-        read_selection,
-        shared_root,
-    )
+    from debug_identity import bind_readers, reader_environment
 
     require(run.is_absolute(), "absolute run directory required")
     require(
@@ -98,8 +94,8 @@ def launch(run, first):
     )
     run.mkdir(parents=True)
     env = shared_dotnet_environment(os.environ, ROOT)
-    env.update(debug_environment(read_selection(DEFAULT_SELECTION), shared_root(None)))
-    env.pop("SF2_PRIVATE_CONTROLLED_START", None)
+    bind_readers(env, reader_environment())
+    (run / "launch").write_text(env["SF2_DEBUG_LAUNCH"], encoding="ascii")
     env.pop("SF2_HOST_UI_START", None)
     env["SF2_SAVE_ROOT"] = str(run.parent / "saves")
     env["SF2_SAVE_NAMESPACE"] = "issue2859"
@@ -832,15 +828,13 @@ def main():
         return launch(args.run, args.case if args.action == "first" else None)
     require(bool(args.module), "play needs --module from the deployed adapter PE")
     work = SCRATCH / args.run.name
-    with connect(int(os.environ["SF2_DEBUG_PORT"])) as client:
-        hello = client.request("hello")["data"]
-        require(
-            hello["pid"] == int((work / "pid").read_text(encoding="ascii"))
-            and hello["module"] == args.module
-            and not hello["exported"],
-            "wrong host",
-        )
-        print(hello, flush=True)
+    expected = Identity(
+        int((work / "pid").read_text(encoding="ascii")),
+        UUID(args.module),
+        UUID((args.run / "launch").read_text(encoding="ascii")),
+    )
+    with connect(int(os.environ["SF2_DEBUG_PORT"]), expected) as client:
+        print(client.request("hello")["data"], flush=True)
         logs = args.run.parent
         start = work / "landing.json"
         if not start.exists():

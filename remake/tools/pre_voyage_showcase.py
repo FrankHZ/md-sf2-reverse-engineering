@@ -3,7 +3,7 @@
 import argparse
 import time
 
-from debug_client import connect
+from debug_client import add_identity, connect, identity
 
 
 def require(ok, message):
@@ -153,9 +153,10 @@ if __name__ == "__main__":
     parser.add_argument("port", type=int)
     parser.add_argument("start", choices=("battle01", "map16"))
     parser.add_argument("--reading-hold", type=float, default=0, help="extra seconds per settled pilot shot")
+    add_identity(parser)
     args = parser.parse_args()
     try:
-        with connect(args.port) as game:
+        with connect(args.port, identity(args)) as game:
             print(game.request("hello")["data"], flush=True)
             resume(game, 1 if args.start == "battle01" else 2, args.reading_hold)
             if args.start == "battle01":

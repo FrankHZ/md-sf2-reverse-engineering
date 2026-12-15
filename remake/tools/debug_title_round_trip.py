@@ -3,7 +3,7 @@
 import argparse
 import time
 
-from debug_client import connect
+from debug_client import add_identity, connect, identity
 
 
 def wait_host(client, ready):
@@ -54,9 +54,10 @@ def round_trip(client):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", type=int)
+    add_identity(parser)
     args = parser.parse_args()
     try:
-        with connect(args.port) as game:
+        with connect(args.port, identity(args)) as game:
             round_trip(game)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Title round trip failed: {error}\n")

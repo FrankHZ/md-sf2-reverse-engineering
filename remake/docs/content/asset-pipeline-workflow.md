@@ -62,7 +62,7 @@ their owning tables or reader code and reference their keys.
 | Information | Who writes it | How it is used |
 | --- | --- | --- |
 | Family identity, intended IDs/groups, Original/HD policy, source/rights class, recipe with relevant tools/parameters and intended consumers | Family owner in the existing [inventory](asset-inventory.md), [music command table](music-command-inventory.md) or maintained binding/producer. Add missing machine-readable expectations only for the family under implementation. | Supplies intent, including expected but missing assets. A private manifest can supply a pinned source key. Changes to source meaning or permission need review. |
-| Accepted gameplay, opening, entry and catalog shared-relative roots | Release owner in [selection.json](metadata/selection.json). Change only affected role/version values. | Debug setup, resolver, projection and Windows build read the same four values once per launch/build. Machine configuration supplies the shared root and tool locations. A checkout on an older code commit can select its own retained revision. |
+| Accepted gameplay, opening, entry and catalog shared-relative roots | Release owner in [selection.json](metadata/selection.json). Change only affected role/version values. | The default private Debug launcher, resolver, projection and Windows build read the same four values once per launch/build. [Debug candidates and named overrides](../verification/debug-port.md#development-default) are explicit exceptions. Machine configuration supplies the shared root and tool locations. A checkout on an older code commit can select its own retained revision. |
 | Current semantic bindings, variants, consumer and selected relative resource | Generate the sorted [current-media.tsv](metadata/current-media.tsv) from that selection, supported Content structures and declared expectations. Commit the generated diff with the selection. | Lookup key is family + semantic ID + binding context where coverage differs. Record Original and HD availability separately, mode-independent audio, missing and inapplicable states distinctly. Join the family key to its source/rights and production rule. |
 | Private payload records | Existing private manifests, prepared indexes and candidate receipts | Exact input identity, tool revision/parameters, palette/frame operands, captures, full local paths and byte checks stay private. Use a reviewed private revision or existing input identity to reference them. |
 
@@ -137,7 +137,9 @@ candidate without touching the tracked table.
    regenerate the public projection. Move each verified role into its fresh final version by
    same-volume rename. Keep it unselected while other roles are being staged. Then integrate one
    tracked change selecting the entire set and its generated metadata after the private owner
-   confirms availability. Each consumer reads one Git selection. Mixing roots from two reads of
+   confirms availability. Restart private Debug after a switch. The launcher replaces inherited
+   media paths and checks the effective startup bindings via the [Debug handshake](../verification/debug-port.md#verify-the-operating-connection).
+   A direct Godot shell must reload the selection itself. Each consumer reads one Git selection. Mixing roots from two reads of
    a changing checkout is unsupported. A crash before integration leaves the prior selection
    usable. Restart by verifying any unselected final directory against the same candidate before
    reusing it. A conflicting existing version needs a fresh name.
