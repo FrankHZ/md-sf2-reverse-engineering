@@ -7,14 +7,8 @@
 Use this entry to pick the **smallest active host/input check** for an affected Godot behavior.
 This is not a blanket acceptance checklist.
 
-- **Environment, `cwd` & Debug build:** From the **repository root**, load `./local/private-inputs.ps1`
-  (or set public tool paths per [Quickstart Path B](../quickstart.md#path-b--develop-or-run-public-authored-scenarios))
-  and force `$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'`. Build the Debug adapter from **`remake/`**
-  (`Push-Location remake; & $env:DOTNET_BIN build game/Sf2.Remake.Godot.csproj --configuration Debug --no-restore; Pop-Location`,
-  or pass `remake/game/Sf2.Remake.Godot.csproj` from the repository root). On a fresh checkout, run
-  first-use Godot import from the **repository root**:
-  `& $env:GODOT_BIN --headless --path remake/game --editor --import --quit`
-  ([Locked .NET Workflow](../development-and-verification.md#locked-net-workflow)).
+- Before the first SDK command or import use the [controlled Debug shell](../development-and-verification.md#locked-net-workflow).
+  Keep its isolated environment through the probe. Stop on failed restore, build or import.
 - **Background default & save isolation:** Use `remake/tools/debug_dev.py` (hidden Windows desktop,
   silent `Dummy` audio, fresh `--run-dir` outside Git) or headless probes by default; opt into
   `--foreground` / `--audio` only when physical focus, visible rendering, saved `Run in background = Off`
