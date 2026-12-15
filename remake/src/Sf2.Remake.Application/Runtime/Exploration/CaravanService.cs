@@ -1,5 +1,6 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime.Battles;
+using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
 
@@ -114,6 +115,9 @@ internal static class CaravanService
                     else
                     {
                         changed = MapPartyMembership.Deploy(current.Story.Flags, layout, wait.Member.Value, relief.Member);
+                        // Deploy rebuilds the list from the proposed flags, so active 23 also guarantees F55.
+                        Require(SettledFieldRegisters.CanRetainActiveList(layout, changed.Lists.Active,
+                            field.Party.RetainedEnemy143, changed.Flags));
                         next = next with { Phase = CaravanPhase.Result, Result = CaravanResult.Joined };
                     }
                     break;

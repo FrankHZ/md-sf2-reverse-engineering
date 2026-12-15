@@ -91,9 +91,9 @@ for navigation and the [visual language](../godot/ui-design-language.md) for sha
 
 | Operation | Available when | Result | Back / return |
 | --- | --- | --- | --- |
-| Choose a reserve in Join | A live reserve record supplies the member | A defeated reserve opens confirmation. A living reserve joins directly below capacity or opens Relief at capacity. | Cancel on the reserve list returns to the root. |
-| Confirm defeated reserve | The selected reserve is still defeated and available | Deploy below capacity or choose Relief at capacity. | Decline or Cancel restarts reserve selection. |
-| Choose Relief | The reserve remains eligible and the active party is full (12) | Exchange active flags. Selecting Bowie gives a refusal with no exchange. | Cancel returns to reserve selection. |
+| Choose a reserve in Join | A live reserve record supplies the member | A defeated reserve opens confirmation. A living reserve joins directly below capacity or opens Relief at or above capacity. | Cancel on the reserve list returns to the root. |
+| Confirm defeated reserve | The selected reserve is still defeated and available | Deploy below capacity or choose Relief at or above capacity. | Decline or Cancel restarts reserve selection. |
+| Choose Relief | The reserve remains eligible and at least 12 members are active | Exchange active flags. Bowie cannot leave. With 13 active, Jaro must stay active. | Cancel returns to reserve selection. |
 | Choose active member in Purge | The member is active and available | Move the member to reserve immediately. Bowie gives the leader refusal. | Cancel on the active list returns to the root. |
 | Continue or Cancel on result | A formation result is visible | Return to the active operation's initial selection. No reserve returns to the root. | Cancel uses the same return; a completed deployment change persists. |
 
@@ -101,6 +101,10 @@ for navigation and the [visual language](../godot/ui-design-language.md) for sha
   ally across deployment changes. The next battle derives formation from active flags and
   retained resources. There is no arbitrary reorder action. An unavailable carried record
   refuses the selection. Stale or rejected choices preserve both members.
+- **After [Battle32](battle32-jaro-moun-approach.md) conversion.** At 13 active, choosing Jaro
+  for Relief gives the existing member selection error and leaves the reserve selected.
+  Choose another nonleader or cancel. To exchange Jaro, first use Purge on another nonleader
+  to return to 12, then use Join. Purge can also move Jaro directly to reserve.
 - **Status & evidence.** Implemented. **Confirmed** for bounded engine branches and ordinary
   NPC Join/Purge and Creed full-party Relief.
   [Formation and caller records](../evidence/field-program-verification-records.md#caravan-formation-and-caller-records) ·
