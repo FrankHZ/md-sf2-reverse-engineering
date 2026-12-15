@@ -11,7 +11,7 @@ campaign assets to build the engine or play the public authored scenarios.
 | --- | --- | --- |
 | **Play an exported local Windows build** | An unpacked local candidate folder (`Sf2Remake.exe` + adjacent files) | [Path A · Packaged Player](#path-a--play-an-exported-windows-build) |
 | **Develop or test public authored scenarios** | Git checkout + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono (no private inputs) | [Path B · Public Authored Developer](#path-b--develop-or-run-public-authored-scenarios) |
-| **Play/develop the full private campaign or build a Windows candidate** | Track B tools + local ignored `local/private-inputs.ps1` + configured shared media root | [Path C · Private Campaign Collaborator](#path-c--work-with-the-full-private-campaign) |
+| **Play/develop the selected private campaign or build a Windows candidate** | Track B tools + local ignored `local/private-inputs.ps1` + configured shared media root | [Path C · Private Campaign Collaborator](#path-c--work-with-the-full-private-campaign) |
 
 ---
 
@@ -37,11 +37,24 @@ No Git, Python, .NET SDK, or Godot editor is required.
 5. **Read the controls:** Open [Player Guide](player-guide.md) (or in-game **Settings → Controls
    → Help**) for default keys, controller labels, remapping, and Save/Load rules.
 
-> **Current playable boundary:** The private Windows candidate has **no hard pre-voyage demo
-> wall**; the connected main story currently reaches **Battle26, first drought-state Pacalon town
-> and castle, and Map71 departure** (`Battle27` and later chapters are not yet playable; see
-> [Capability Status](capability-status.md#campaign-feature-trace)). Private local candidates
-> grant no public redistribution rights.
+### Which chapters can I play?
+
+**Your Windows build** uses the `content/` beside the executable. Check `sourceCommit` and
+`sourceDirty` in [`candidate.json`](windows-local-candidate.md#identify-your-build) and confirm
+any content overrides with the builder. A change to the repository never updates this folder.
+Use a fresh private export to change versions. Redistribution is prohibited.
+
+**The repository** [selects four roles](content/metadata/selection.json). The
+[current publication](application/campaign-ending-publication.md) includes Battle27,
+the Witch farewell and the Battle00 bonus terminal.
+
+**What was played?** Separate [Battle27 runs](application/battle27-tristan-approach.md#bounded-reproduction-and-actual-results)
+in Godot reached Movement and returned to Map74 after a controlled victory. Some later segments
+were tested only in managed sessions. A [short Godot visit](application/battle00-terminal-design.md#connected-verification)
+reached Battle00, used EGRESS and returned to title. The [chapter trace](capability-status.md#campaign-feature-trace)
+and [remaining risks](application/remaining-campaign-risk-baseline.md#risks-in-blocking-order)
+leave natural wins across the campaign, one continuous late-game save and the full ending in
+Godot unverified.
 
 ---
 
@@ -115,7 +128,8 @@ Register the [local template](../../docs/operations/local-private-inputs.md#fres
 The tracked four-role runtime selection in
 [`remake/docs/content/metadata/selection.json`](content/metadata/selection.json) (`gameplay`,
 `opening`, `entry`, `display-catalog`) resolves all private campaign packages relative to
-`$env:SF2_SHARED_INPUT_ROOT`.
+`$env:SF2_SHARED_INPUT_ROOT`. See [recovery limits](content/asset-pipeline-workflow.md#from-the-selected-roles-back-to-custody)
+before rebuilding missing packages.
 
 ### 2. Build the Debug adapter (and first-use Godot import)
 
@@ -167,7 +181,7 @@ Use the exact repeatable packager documented in
 [Private Local Windows Candidate](windows-local-candidate.md#build-and-run):
 
 ```powershell
-uv run python -m sf2tool.remake_windows_package `
+uv run --locked python -m sf2tool.remake_windows_package `
   --templates "$env:SF2_SHARED_INPUT_ROOT/toolchains/godot-4.7.2/Godot_v4.7.2-stable_mono_export_templates.tpz" `
   --output "$PWD/local/windows-candidate-<label>"
 ```

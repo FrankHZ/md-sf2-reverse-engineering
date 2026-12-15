@@ -6,11 +6,11 @@ Original research, runtime implementation, and reference verification have separ
 
 ## Current Status
 
-One common `GameSession` runs configurable public authored battle/exploration packages and the
-connected private campaign (currently playable through `Battle26`, first drought-state Pacalon
-town and castle, and `Map71` departure, with no pre-voyage demo wall; see
-[Capability Status](./docs/capability-status.md#campaign-feature-trace) for exact coverage and
-remaining gaps). Content admits reusable immutable definitions and separate controlled starts.
+One common `GameSession` runs public authored scenarios and the private campaign.
+The [selected roles](./docs/application/campaign-ending-publication.md#resolved-content)
+include content through the Witch farewell and Battle00 terminal. Check the
+[Windows export](./docs/windows-local-candidate.md#identify-your-build) separately.
+Content admits reusable immutable definitions and separate controlled starts.
 Domain supplies deterministic movement, admitted actions, progression and rules; Application owns
 program execution, waits, automatic turns, staged effects and return. Godot submits semantic
 input and presents current state. Production has no Reference or verification dependency.
@@ -30,20 +30,11 @@ full-game parity and public distribution remain outside that acceptance. The
 [retained evidence route](./docs/evidence/retained-comparisons.md) preserves failed comparisons,
 source/provenance and the retired reference implementation without turning them into current run plans.
 
-The private ordinary opening carries the party through Battles01–07, the Galam escape,
-optional Kiwi recruitment, tower aftermath, earthquake town and docks departure. Map73's first-arrival
-init reaches usable Map14 control. The [deck, Battle08 and founding route](docs/application/battle08-new-granseal.md)
-continues to the New Granseal castle entry. [Peter, Ribble and eastern Parmecia](docs/application/new-granseal-east-shrine.md)
-covers two more battles, the cave approach and the separate shrine entrance. The [Dark Caves, Polca and Bedoe route](docs/application/dark-caves-bedoe.md) continues through Battles11–12 to the return confrontation. The [Battle13 and first raft route](docs/application/polca-first-raft.md) continues to Polca’s river landing. [Kraken and Hassan](docs/application/kraken-hassan.md) reaches the first Hassan savepoint from that berth. The [Harpy Pond rescue](docs/application/battle20-elric.md) adds Elric and bilingual Map51 saves. The [Fairy Cave route](docs/application/fairy-cave.md) continues both saves through the four chests and the return to Devil’s Tail. [Battle21](docs/application/battle21-devils-tail.md) follows both parties through their first victory to a playable Map67 save. The [mansion](docs/application/creed-mansion-entry.md) and [Desktop arrival](docs/application/desktop-arrival.md) continue both journeys to a cold-restorable save before King Ponpei. Field recipe 5 on gameplay
-revision 4 restores the earlier seven-, nine-, ten- and eleven-member field saves. Earlier
-revision1–3 worlds retain their own compatible slots. Explicit Save/Continue supports the existing
-opening recipes plus the Battle07 Map58 safe point, year-later castle, Ribble, eastern overworld battle returns and the conditional East Shrine visit. The
-[battle persistence boundary](docs/application/battle-save-and-continue.md) also supports explicit
-system-menu Save/return or Save and Quit at settled player Movement in Battles01–07, then ordinary
-title Continue in a fresh process at that actor's saved turn.
-The [campaign agreement](docs/application/pre-voyage-campaign.md) owns preparation, ordinary launch,
-continuous input observations, completed failures and remaining acceptance boundaries. Independent
-main-gate review and human/aesthetic acceptance are not implied by the local route result.
+For a chapter such as [Battle27](docs/application/battle27-tristan-approach.md#bounded-reproduction-and-actual-results),
+use the [campaign trace](docs/capability-status.md#campaign-feature-trace) to distinguish managed
+sessions, controlled Godot visits and ordinary player input. The
+[remaining risks](docs/application/remaining-campaign-risk-baseline.md#risks-in-blocking-order)
+include natural victories and carrying one party and save through the late campaign and restart.
 
 The [current Godot presentation](./docs/godot/presentation.md) includes continuous exploration/Talk,
 a shared 1920×1080 world at 96px per cell, story dialogue, battle movement ranges, HP/MP cards,
@@ -105,7 +96,7 @@ configuring your shell and building Debug
 | Profile | Current input boundary | Claim |
 | --- | --- | --- |
 | `public-authored` | explicit `--authored-package <path>`; validated configurable authored scenario | connected semantic battle/exploration subset; no private inputs, original fidelity, or export claim |
-| `private-local-new-game` | ordinary title → New Game or Continue with admitted private content, no checkpoint | fresh opening party/progress, confirmed initial save, custom protagonist name, unified v6 field saves, and reusable Battle Save/Continue across the connected campaign (`Battle01`–`Battle26` / first Pacalon; see [Capability Status](./docs/capability-status.md#campaign-feature-trace)) |
+| `private-local-new-game` | ordinary title → New Game or Continue with admitted private content, no checkpoint | fresh opening party/progress, confirmed initial save, custom protagonist name and compatible saves at [supported points](docs/application/battle-save-and-continue.md). See the [campaign trace](./docs/capability-status.md#campaign-feature-trace) for observed restores. |
 | `private-local-controlled-start` | explicit battle/exploration/campaign start plus selected private inputs | controlled diagnostic starts for named scenes and encounters; initial party/accounting/seeds remain explicit controlled inputs, not natural-route evidence |
 
 Profile selection is explicit and content remains validated. Private startup cannot silently fall back

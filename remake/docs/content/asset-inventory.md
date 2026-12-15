@@ -10,12 +10,9 @@ immutable role publication, the tracked [four-role selection](metadata/selection
 per-resource lookup ([current-media.tsv](metadata/current-media.tsv)). The
 [music command inventory](music-command-inventory.md) tracks each BGM command.
 
-> **Current selection vs. historical rows:** Current four-role consumers (current Debug launcher
-> setup, `remake_media_metadata` projection, and new Windows exports) resolve
-> [selection.json](metadata/selection.json) under `media/`; already-exported installations and
-> explicitly pinned older launchers retain their own content. Earlier `derived/issue2xxx` rows in
-> [Registered selections](#registered-selections) remain as provenance for their historical
-> observations and are not current launch selections.
+> **Current inputs.** Resolve the [published roles](../application/campaign-ending-publication.md#resolved-content)
+> from the same revision as the table. Check an [installed Windows build](../windows-local-candidate.md#identify-your-build)
+> separately. Versioned observations below apply to their named inputs.
 
 **Standard scope.** [#2163](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2163)
 covers every presentation resource family, the two named private campaign selections and their
@@ -42,7 +39,7 @@ admission passed with producing scratch unavailable; it does not claim a new nat
 
 ## Tristan selected resource boundary
 
-The selected [Tristan/caves pair](../application/tristan-first-visit-and-caves.md#formal-selected-pair)
+The `tristan-v1` [Tristan/caves pair](../application/tristan-first-visit-and-caves.md#formal-selected-pair)
 adds Map15/35 terrain, Map15's two-phase animation and Original directional sprites218/223,
 with existing Original fallback in HD. Animation blocks use the existing24-pixel Original /
 96-pixel HD contract. It reuses all selected scene/audio banks, including the78 legal new-stock
@@ -73,20 +70,10 @@ and entry are unchanged. Publication does not update an existing player installa
 
 ## Registered selections
 
-The [local Windows candidate recipe](../windows-local-candidate.md) packages the current complete
-Kiwi gameplay successor with independently selected #2324 opening, #2255 Witch and #2266 catalogs.
-Its closure and executable remain private; packaging does not alter asset provenance or rights.
-
-All identifiers here are relative to the configured shared data root. Select current launch
-inputs from the [pre-voyage package locations](#pre-voyage-package-locations). The earlier
-packages below identify the scope of their recorded observations. Keep the selected world,
-scenes, external resources and six `opening-inputs` together.
-
-The independent opening selection is `media/opening/hd-v1/opening/opening.json`.
-Its Map42 HD bank and actor/portrait resources come from the accepted #2252 opening; the
-successor adds127 Map65 blocks,166 contexts, nine finite color banks and complete183/187 HD
-direction strips. [Preparation and actual-consumer boundary](hd-rollout.md#opening-terrain-and-palette-banks-2324)
-remain separate from campaign, Witch and catalog selection and from human visual acceptance.
+Use [selection.json](metadata/selection.json) for a new default launch or export. Follow
+[recovery and rollback](asset-pipeline-workflow.md#from-the-selected-roles-back-to-custody)
+before substituting a predecessor. Keep the selected world, scenes, external resources and
+six `opening-inputs` together. The packages below identify earlier observations.
 [Ordinary package selection](presentation-assets.md#reuse-a-closed-private-package)
 
 | Selection | Purpose and resource boundary |
@@ -111,8 +98,8 @@ remain separate from campaign, Witch and catalog selection and from human visual
 
 For the [single-volume target layout](../../../docs/operations/local-private-inputs.md#single-volume-local-layout),
 organize promoted packages by consumer role and immutable version. Historical selections identify the inputs for their recorded observations.
-The table below distinguishes the four runtime roles from the remaining preparation inputs. Use issue and PR references
-as provenance in the package record. Reserve a separate namespace for short-lived acceptance runs.
+See [pre-voyage locations](#pre-voyage-package-locations) for preparation inputs and older versions.
+Record issue and PR provenance separately from temporary acceptance runs.
 
 This inventory and its linked resource owners record family and selected example metadata, including
 purpose, source and rights boundary, variants, shared-relative location, current consumers and
@@ -131,18 +118,15 @@ superseded packages and generated review data once their remaining consumers hav
 
 ### Pre-voyage package locations
 
-The paths in this table are relative to the configured shared input root. The `media/` junction
-points to the canonical checkout's ignored `private-media/`. Media packages keep their content
-documents with the relative image and audio payloads. Debug and Windows input discovery select the four runtime roles under this junction.
-Atlas, indexed opening and retail preparation also use this junction. The three independent Git
-repositories use real directories under the shared root. The middle column identifies historical reproductions. Use the current column for production
-and the operator’s registered installation for delivery recovery.
+Paths are relative to the shared input root. The `media/` junction exposes canonical private
+media. This table locates inputs for the named recipes and historical reproductions.
+Check [selection.json](metadata/selection.json) for active versions.
 
-| Selection and consumers | Previous location | Current selection |
+| Package and purpose | Previous location | Recipe input or location |
 | --- | --- | --- |
 | Aqua v1 (#2315), Kiwi preparation and exact-version reproduction | `derived/issue2315/aqua-v1` | [Build into checkout scratch on demand](presentation-assets.md#aqua-successor-2315) |
-| Kiwi v1 (#2316), Windows export and ordinary development launch | `derived/issue2316/kiwi-v1` | `media/gameplay/kiwi-v1` |
-| HD opening v1 (#2324), ordinary startup and single-act debug | `derived/issue2324/opening-hd-v1` | `media/opening/hd-v1` |
+| Kiwi v1 (#2316), pre-voyage gameplay and voyage producer input | `derived/issue2316/kiwi-v1` | `media/gameplay/kiwi-v1` |
+| HD opening v1 (#2324), source-order input to [opening staging](asset-production-guide.md#program-only-opening-preparation) | `derived/issue2324/opening-hd-v1` | `media/opening/hd-v1` |
 | Indexed opening (#2252), input to the HD opening producer | `derived/issue2252/pre-voyage-opening-v1/opening` | `media/opening/indexed-v1` |
 | Atlas v1 (#2314), stable input to the Aqua producer | `derived/issue2314/atlas-v1` | `media/gameplay/atlas-v1` |
 | Witch entry v1 (#2255), ordinary entry and its Chinese overlay | `derived/issue2255/witch-entry-v1` | `media/entry/witch-v1` |
@@ -199,11 +183,11 @@ explain the selected families and their provenance.
 
 | Semantic identity and purpose | Source and variant | Shared selection and consumer |
 | --- | --- | --- |
-| Map42 shrine, Map65 storm, effects 183 and 187. Opening terrain, actor and effect projection. | Pinned USA scene, tileset and palette identities. Original banks and prepared HD banks travel together. Both are private source-derived material. | `media/opening/hd-v1/opening/opening.json` selects scene-specific inputs for the opening reader and the Windows exporter. [Opening terrain and effect bindings](hd-rollout.md#opening-terrain-and-palette-banks-2324) |
+| Map42 shrine, Map65 storm, effects 183 and 187. Opening terrain, actor and effect projection. | Pinned USA scene, tileset and palette identities. Original banks and prepared HD banks travel together. Both are private source-derived material. | [Staged opening](../application/camera-composition-review.md#selected-opening-publication) uses `opening/opening.json` under the selected role. Find Map65 at `opening/opening/world.json#world.presentation.maps[map-65]` in the table. [Opening terrain and effect bindings](hd-rollout.md#opening-terrain-and-palette-banks-2324) |
 | `identity-icon.item.0.normal`, `identity-icon.item.0.selected`. Medical Herb field inventory states. | Original private 16×24 icons and palette-preserving HD 64×96 derivatives. | The selected gameplay world declares both variants. The field identity reader and Settings select admitted resources. [Preparation and icon bindings](hd-art-pilot.md#local-publication-and-replay-1703) |
-| AQUA ranks 1–2 and Kiwi growth. Close-up battle effects. | Pinned retail effect selectors and Original palettes. HD rasters are private derivatives from the pinned graphics checkout. | Kiwi's world and encounter scene inputs carry both sets for current run and export. Prepare using the retail effects library and the accepted Atlas base via Aqua. [AQUA and Kiwi](presentation-assets.md#kiwi-successor-2316) |
+| AQUA ranks 1–2 and Kiwi growth. Close-up battle effects. | Pinned retail effect selectors and Original palettes. HD rasters are private derivatives from the pinned graphics checkout. | Check `battle-raster` consumers in the selected gameplay scenes. Prepare using the retail effects library and the accepted Atlas base via Aqua. [AQUA and Kiwi](presentation-assets.md#kiwi-successor-2316) |
 | Music commands 10 and 28. Witch and title playback. | Prepared original-driver audio under the private source boundary. Selection is independent of the Original/HD graphics setting. | Entry audio resources resolve relative to `media/entry/witch-v1/entry.json`. The ordinary entry and Windows content closure keep them with the entry document. [Entry and command identities](music-command-inventory.md#non-silent-commands) |
-| Music command 12 and SFX command 109. Scene music and encounter notification. | Command 12 uses private original PCM in pre-voyage. Command 109 uses the authored finite encounter cue. The original waveform has its own evidence boundary. | Kiwi's world selects the resources consumed by session audio. The export follows that world's relative WAV paths. [Music](music-command-inventory.md#non-silent-commands) · [Encounter cue](music-command-inventory.md#silent-slots-and-the-modern-encounter-cue) |
+| Music command 12 and SFX command 109. Scene music and encounter notification. | Command 12 uses private original PCM in pre-voyage. Command 109 uses the authored finite encounter cue. The original waveform has its own evidence boundary. | See gameplay `music` and `sfx` rows for session audio bindings. The export follows that world's relative WAV paths. [Music](music-command-inventory.md#non-silent-commands) · [Encounter cue](music-command-inventory.md#silent-slots-and-the-modern-encounter-cue) |
 
 For preparation, the retail library provides the indexed art and audio, the selected base world
 provides inherited scene bindings and the pinned graphics tools produce HD variants. Only the
@@ -245,13 +229,10 @@ and placeholder choices explicit where they share a semantic ID.
 
 ## Open resource and consumer checks
 
-- Keep original cue 12 and the L1 Map3 bank together in the next complete package that
-  needs both pre-voyage fidelity and later progression. Use the registered PGNT package
-  for its existing witness. [#1957 progression](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1957)
-- Bind prepared cue 15 with the first admitted later caller that requests it, such as
-  Roft, and observe cue delivery and return. The compiled Map72 request follows the
-  init terminator. [Music row](music-command-inventory.md#non-silent-commands) ·
-  [#1818 campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818)
+- For the historical [PGNT witness](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1957),
+  keep the cue 12 placeholder distinct from the selected `MUSIC_SAD_THEME_2/12/c4`.
+- The selected `MUSIC_SAD_THEME_3/15/c0` row binds cue 15. Check [Roft](../application/battle35-roft-return.md)
+  for the caller. Map72's request after the init terminator supplies no playback evidence.
 - Check original cue 12 continuous playback across ordinary invaded-house stairs through
   audio handoff ownership. [#2165 audio initialization](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2165)
 - Take placeholder attack effects and missing original summon presentation through their specific
@@ -1504,7 +1485,7 @@ loading the predecessor for the HD preservation comparison.
 
 **Confirmed.** Independent review found that v1 retained body HD but dropped selected weapon HD
 after renaming its frame keys. The expanded production consumer fails on immutable v1; both v1
-bundles and all completed failures remain available. The current complete package is
+bundles and all completed failures remain available. The corrected #2274 package is
 `derived/issue2274/equipment-v2`, with reproduction/consumer/native receipts in `review-v2`.
 The producer inherits HD by accepted item/frame, checks duplicate donors agree and never uses a
 different item's shared selector or palette. The116 unique accepted item/frame donors include
@@ -1538,7 +1519,7 @@ v3/v4) and `blaze-dragon` (four resources composing eight sprites). These are18 
 with4× HD where missing; accepted predecessor variants are preserved. v4 selects the union
 of large and dragon groups atomically, so one missing HD part falls back to Original for all10.
 
-All26 current scene bindings pass the production reader. The complete175-file closure is
+All 26 scene bindings in #2293 passed the production reader. The complete 175-file closure is
 369,705,232 bytes, maximum scene6,439,791 bytes. Existing maps, body/weapon variants, previous
 spell families, audio and opening inputs compare unchanged. Native bounded witnesses verify
 actual textures, draw extents, actor frames and return separately from these static checks.

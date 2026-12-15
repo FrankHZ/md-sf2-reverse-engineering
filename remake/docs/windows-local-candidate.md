@@ -4,6 +4,18 @@
 > ([中文上手指南](quickstart.zh-CN.md)) and [Player Guide](player-guide.md)
 > ([中文操作手册](player-guide.zh-CN.md)).
 
+## Identify your build
+
+1. Open `candidate.json` beside `Sf2Remake.exe`. Record `sourceCommit` and `sourceDirty`.
+   The `files` list gives paths and sizes. It does not record role versions or overrides.
+2. For a clean default export, check `remake/docs/content/metadata/selection.json` at that
+   commit. Confirm the actual inputs with the builder if the report is missing, the tree
+   was dirty or overrides are possible. Until then the exact selection is **Unknown**.
+3. Compare with the [published roles](application/campaign-ending-publication.md#resolved-content)
+   and [chapter evidence](capability-status.md#campaign-feature-trace). The executable reads
+   its adjacent `content/`. Changing Git revisions or staging new roles leaves existing
+   installations unchanged. Unpack a fresh export separately to switch.
+
 ## Build and run
 
 ### 1. Build a repeatable local Windows Release candidate
@@ -18,7 +30,7 @@ tracked `remake/` sources so Godot export metadata never dirties your checkout.
 . ./local/private-inputs.ps1
 $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
 uv sync --locked
-uv run python -m sf2tool.remake_windows_package `
+uv run --locked python -m sf2tool.remake_windows_package `
   --templates "$env:SF2_SHARED_INPUT_ROOT/toolchains/godot-4.7.2/Godot_v4.7.2-stable_mono_export_templates.tpz" `
   --output "$PWD/local/windows-candidate-<label>"
 ```
@@ -71,12 +83,13 @@ under [#1825](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1825)
 Windows x86_64 candidate. Acceptance requires a repeatable Release export, closed runtime inputs,
 relocated clean-environment execution, ordinary New Game and cold Continue, and one battle.
 
-- **Playable campaign scope:** The candidate carries the complete selected gameplay world without
-  enforcing a hard pre-voyage demo wall; current main-story coverage extends through `Battle26`,
-  first drought-state Pacalon, and `Map71` departure (see
-  [Capability Status](capability-status.md#campaign-feature-trace),
-  [Map14 departure](application/map14-plank-deck.md), and
-  [Battle Save and Continue](application/battle-save-and-continue.md)).
+- **Campaign scope.** A default export takes its inputs from the build revision. The
+  [current selection](application/campaign-ending-publication.md) includes Battle27, the
+  Witch farewell and Battle00. [Recovery checks](content/asset-pipeline-workflow.md#from-the-selected-roles-back-to-custody)
+  covered rebuilding the staged opening from retained HD input and reading selected campaign
+  data. They establish neither a full rebuild from source nor a new Windows playthrough.
+  [Continuous late play and restart](application/remaining-campaign-risk-baseline.md#risks-in-blocking-order)
+  remain unverified.
 - **Local-only distribution boundary:** Original content, private records, binaries, ZIPs, and
   logs remain local. A successful local export grants **no public distribution, CI publication,
   signing, or installer rights**.

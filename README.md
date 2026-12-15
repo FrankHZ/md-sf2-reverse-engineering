@@ -21,11 +21,11 @@ sequential delivery plan.
 
 The private continuous Map 3 → Battle01 victory and usable-return milestone is accepted at the
 [current composed boundary](./docs/design/synthesis/milestones/map3-battle01-readiness.md#accepted-current-milestone).
-The private bilingual campaign continues through Creed, the mine and New Granseal to Battle24.
-Both parties can open North Cliff, recruit Rohde and continue from a save at the cave entrance.
-The next chapter starts there. [North Cliff](./remake/docs/application/north-cliff-rohde.md) ·
-[Capability trace](./remake/docs/capability-status.md#campaign-feature-trace) ·
-[Campaign agreement](./remake/docs/application/remaining-campaign-risk-baseline.md)
+The [private selection](./remake/docs/application/campaign-ending-publication.md) includes the
+Witch farewell and Battle00 terminal. The [campaign trace](./remake/docs/capability-status.md#campaign-feature-trace)
+records which segments were played and how. For an existing Windows export, start with the
+[Quickstart](./remake/docs/quickstart.md) or [中文上手指南](./remake/docs/quickstart.zh-CN.md)
+to identify your build.
 
 Current presentation includes continuous exploration with contextual Talk, a shared 1920×1080 world
 with 96px cells, blue/gold story dialogue, reachable battle tiles, image-based HP/MP cards, battle
