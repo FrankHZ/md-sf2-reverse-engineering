@@ -6,7 +6,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 
@@ -17,28 +16,27 @@ def resolution(value: str) -> str:
 
 
 def launch_environment(args):
-    environment = os.environ.copy()
-    if (
-        args.selection
-        or args.shared_root
-        or (environment.get("SF2_SHARED_INPUT_ROOT") and not args.scenario)
-    ):
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-        from sf2tool.remake_media_selection import (
-            DEFAULT_SELECTION,
-            debug_environment,
-            read_selection,
-            shared_root,
-        )
+    from debug_identity import bind_readers, reader_environment
 
-        selected = debug_environment(
-            read_selection(args.selection or DEFAULT_SELECTION), shared_root(args.shared_root)
+    environment = os.environ.copy()
+    readers = reader_environment(args.selection, args.shared_root, public=bool(args.scenario))
+    for key in getattr(args, "override", ()):
+        if key not in readers:
+            raise ValueError("--override requires a media reader name")
+        path = Path(environment.get(key, ""))
+        if not path.is_absolute() or not path.is_file():
+            raise ValueError(f"--override needs an existing absolute file in {key}")
+        readers[key] = str(path)
+    # The two controlled readers are outside the four-role selection.
+    if getattr(args, "field", None):
+        readers["SF2_PRIVATE_CONTROLLED_START"] = environment.get(
+            "SF2_PRIVATE_CONTROLLED_START", ""
         )
-        for key, value in selected.items():
-            if args.selection or args.shared_root:
-                environment[key] = value
-            else:
-                environment.setdefault(key, value)
+    if getattr(args, "battle", None):
+        readers["SF2_PRIVATE_BATTLEFIELD_CONTENT"] = environment.get(
+            "SF2_PRIVATE_BATTLEFIELD_CONTENT", ""
+        )
+    bind_readers(environment, readers)
     return environment
 
 
@@ -92,7 +90,11 @@ def main():
         default="1920x1080",
         help="client resolution WIDTHxHEIGHT (default: 1920x1080)",
     )
-    parser.add_argument("--selection", type=Path, help="use exactly this four-role media selection")
+    parser.add_argument("--selection", type=Path, help="resolve this four-role media selection")
+    parser.add_argument(
+        "--override", action="append", default=[], metavar="READER",
+        help="take only this media reader from the environment (repeat for multiple files)",
+    )
     parser.add_argument("--shared-root", type=Path, help="root for shared-relative media roles")
     parser.add_argument(
         "--fixture-slot", type=Path, help="copy this numbered seed into a fresh --entry --journey"
@@ -120,7 +122,16 @@ def main():
     executable = os.environ.get("GODOT_BIN", "")
     if not Path(executable).is_absolute() or not Path(executable).is_file():
         parser.error("load the checkout's private-input configuration with GODOT_BIN first")
-    environment = launch_environment(args)
+    if executable.endswith("_console.exe"):
+        executable = executable.removesuffix("_console.exe") + ".exe"
+        if not Path(executable).is_file():
+            parser.error("missing native Godot executable beside the console wrapper")
+    try:
+        environment = launch_environment(args)
+    except OSError:
+        parser.error("cannot read media selection")
+    except ValueError as error:
+        parser.error(str(error))
     options = []
     for value, option in (
         (args.save, "--load-save"),
@@ -131,7 +142,7 @@ def main():
     ):
         if value is not None:
             if not value.is_file():
-                parser.error(f"missing input: {value}")
+                parser.error(f"missing input for {option}")
             options.extend((option, str(value.resolve())))
     if args.opening_act is not None:
         opening = Path(environment.get("SF2_PRIVATE_OPENING_CONTENT", ""))
@@ -198,10 +209,11 @@ def main():
             ("--write-movie", str(run / "movie.ogv"), "--fixed-fps", "60", "--quit-after", "54000")
         )
     command.extend(("--", *options))
-    print(
-        f"Debug port {args.port}; audio {'enabled' if args.audio else 'silent'}; logs in {run}",
-        flush=True,
-    )
+
+    def report_pid(pid):
+        launch = environment["SF2_DEBUG_LAUNCH"]
+        print(f"Debug port {args.port} --pid {pid} --launch {launch}", flush=True)
+
     with (
         (run / "stdout.log").open("w", encoding="utf-8") as stdout,
         (run / "stderr.log").open("w", encoding="utf-8") as stderr,
@@ -209,14 +221,22 @@ def main():
         if not args.foreground:
             from debug_desktop import run_background
 
-            return run_background(command, root / "game", environment, stdout, stderr)
-        return subprocess.call(
+            return run_background(
+                command, root / "game", environment, stdout, stderr, on_start=report_pid
+            )
+        with subprocess.Popen(
             command,
             cwd=root / "game",
             env=environment,
             stdout=stdout,
             stderr=stderr,
-        )
+        ) as process:
+            try:
+                report_pid(process.pid)
+                return process.wait()
+            except BaseException:
+                process.kill()
+                raise
 
 
 if __name__ == "__main__":

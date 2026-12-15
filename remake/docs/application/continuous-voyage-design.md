@@ -51,18 +51,19 @@ The existing skip executor stops at the authored `segment-boundary` immediately 
 
 ## Reproduce the private candidate
 
-Load the checkout's registered private configuration and locked build environment. Prepare a **fresh** ignored destination outside the registered source. Supply each role by its normal member paths. For example, from the repository root in PowerShell:
+Use the [controlled build shell](../development-and-verification.md#locked-net-workflow) with the registered private configuration and current Debug adapter. Supply a disposable copy of the registered #2357 `docks-ready.json` as `$seedCopy`, a fresh owned port and a new external run directory. Prepare a **fresh** ignored destination outside the registered source. From the repository root in PowerShell:
 
 ```powershell
-. ./local/private-inputs.ps1
 $source = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/gameplay/kiwi-v1'
 $package = Join-Path $PWD 'local/issue2406/review-campaign'
 uv run --locked python -m sf2tool.remake_voyage_content $source $package
 $env:SF2_PRIVATE_EXPLORATION_CONTENT = Join-Path $package 'world.json'
 $env:SF2_PRIVATE_BATTLE_SCENE_CONTENT = Join-Path $package 'main-scenes.json'
+& uv run --locked python remake/tools/debug_dev.py --save $seedCopy --port $freshPort --run-dir $freshRun `
+  --override SF2_PRIVATE_EXPLORATION_CONTENT --override SF2_PRIVATE_BATTLE_SCENE_CONTENT
 ```
 
-Use the registered opening, entry and display-catalog roles with the two gameplay overrides above. Supplying an explicit overriding media selection to the launcher would select that package instead. Use the current compiled adapter, a disposable copy of the registered #2357 `docks-ready.json`, an isolated run directory and muted background [debug launch](../development-and-verification.md). Walk legally to (11,14), face and talk to the captain. For the ordinary route, try No, Back and Yes and advance the readings. For mapped Cancel and held acceleration use the linked input observer with explicit `SF2_DIALOGUE_SKIP_CASE=dock-voyage-skip` or `dock-voyage-hold`, and the same legal approach. The legacy `dock-skip` variant checks the selected old campaign. The six-member branch starts from the controlled castle-quake fixture with F6/F38 clear and reaches the dock via the quake. That setup is an injected starting boundary.
+The two explicit overrides replace only those readers after selection. All others use the selected paths. Follow the [operating connection check](../verification/debug-port.md#verify-the-operating-connection). Walk legally to (11,14), face and talk to the captain. For the ordinary route, try No, Back and Yes and advance the readings. For mapped Cancel and held acceleration use the linked input observer with explicit `SF2_DIALOGUE_SKIP_CASE=dock-voyage-skip` or `dock-voyage-hold`, and the same legal approach. The legacy `dock-skip` variant checks the selected old campaign. The six-member branch starts from the controlled castle-quake fixture with F6/F38 clear and reaches the dock via the quake. That setup is an injected starting boundary.
 
 **Confirmed:** From the registered gameplay role `media/gameplay/kiwi-v1`, the previously accepted `voyage-v1` candidate's 168 campaign members total 369,962,725 bytes. Only `world.json` changes (99,453,497 bytes, SHA-256 `85e1e1dab6b54635f42c99a3d4bc6b0395b36468650201f2073051674cf832aa`). The other 167 compare byte-for-byte. Reading the candidate and the three retained roles through media inventory yielded 2,821 rows. Publish only the fresh producer output. The working sample directory also contains failed pilot files and diagnostic variants. Before a selection change, retain the former package. Revert the gameplay selection and its matching inventory together if independent review rejects the route. [Media selection](../content/metadata/selection.json)
 

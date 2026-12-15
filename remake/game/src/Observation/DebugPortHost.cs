@@ -13,6 +13,20 @@ public sealed partial class GameRoot
     private DebugPort? _debugPort;
     private bool _debugDispatch, _debugBackgroundClock;
     private int _debugFrames;
+    private Guid? _verifiedLaunch;
+
+    // Only echo the launch ID if the actual startup snapshot matches every intended reader.
+    private Guid? VerifyDebugLaunch()
+    {
+        if (!Guid.TryParseExact(System.Environment.GetEnvironmentVariable("SF2_DEBUG_LAUNCH"), "D", out var launch) ||
+            System.Environment.GetEnvironmentVariable("SF2_DEBUG_READERS") is not { } json) return null;
+        try
+        {
+            var expected = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+            return expected is not null && _startup.MatchesDebugReaders(expected) ? launch : null;
+        }
+        catch (JsonException) { return null; }
+    }
 
     private void StartDebugPort()
     {
@@ -23,6 +37,7 @@ public sealed partial class GameRoot
         try
         {
             _debugPort = new DebugPort(port);
+            _verifiedLaunch = VerifyDebugLaunch();
             _debugBackgroundClock = Selected("SF2_DEBUG_BACKGROUND_CLOCK") == "1";
         }
         catch (SocketException error)
@@ -54,7 +69,8 @@ public sealed partial class GameRoot
         {
             case ["hello"]:
                 data = JsonSerializer.Serialize(new { version = 2, pid = System.Environment.ProcessId,
-                    module = typeof(GameRoot).Module.ModuleVersionId, exported = OS.HasFeature("local_candidate") });
+                    module = typeof(GameRoot).Module.ModuleVersionId, exported = OS.HasFeature("local_candidate"),
+                    verifiedLaunch = _verifiedLaunch });
                 break;
             case ["observe", "host"]:
                 data = JsonSerializer.Serialize(new { focused = GetWindow().HasFocus(),

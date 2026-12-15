@@ -98,33 +98,19 @@ routine extra import is needed.
 
 ### W2 · P1 · Bind commands to the process and the intended role set
 
-**Confirmed. New acceptance gap.** The [endpoint guide](../../remake/docs/verification/debug-port.md)
-lines 32–42 and 141–167 reuses an example port across launches. A second bind can fail with
-a warning while the game continues (`remake/game/src/Observation/DebugPortHost.cs:17–30`).
-Hello supplies PID, module and export mode at lines 55–57. `debug_client.py:27–36` checks
-only protocol version. `debug_title_round_trip.py:37–60` can then issue input to an older v2
-listener in a compatible state. A previous read-only hello in another connection does not
-identify the new connection. **Inferred** consequence is wrong-instance input or a false pass.
-No misdirected run was established.
+**Confirmed (#2881).** A bind failure leaves the game running and an older v2 listener can
+still answer. The [Debug owner](../../remake/docs/verification/debug-port.md#verify-the-operating-connection)
+now requires the owned native PID, deployed module, export mode and an independently issued
+launch ID on the operating connection. The host confirms the ID only for matching effective
+reader paths. Read-only identification remains possible. Keep the launch/build record.
+Neither PID nor MVID proves HEAD.
 
-There is a separate selection risk even with the right binary. The ordinary shell in
-`quickstart.md:179–186` sets process variables. After a switch, the implicit Debug path uses
-`setdefault` (`debug_dev.py:19–42`). In a path-only replay of the #2853 switch, **eight of twelve**
-reader paths still named the rollback gameplay. Inheriting just the old world left one mismatched
-path. Explicit selection replaced all twelve in both cases. This is intentional for specialist
-overrides such as [voyage preparation](../../remake/docs/application/continuous-voyage-design.md)
-lines 53–65. It contradicts an unconditional reading of `asset-pipeline-workflow.md:65,135–142`.
-A Windows export can follow the tracked selection while an implicit Debug session reads older
-inputs. Reader admission of an arbitrary mixture remains **Unknown**.
-
-**Owner and check.** In the Debug guide and verification callers require a fresh owned port,
-check bind errors, and compare hello on the operating connection with the owned native PID,
-start/build record, module and export mode before input. A PID or MVID alone cannot prove HEAD.
-Use explicit `--selection` for a selected-content claim and compare effective reader paths.
-Name intentional overrides separately. Existing good examples include
-[inspection identity](godot-live-inspection.md#identify-and-preserve-the-target) and #2854.
-Verify an identity mismatch stops before input using an owned disposable start when next needed,
-and replay the path-only comparison below. Preserve the opt-in candidate path.
+The path-only replay below now matches all twelve readers after the #2853
+switch with full or single-path contamination and on rollback. The default private launcher
+replaces inherited media paths. [Voyage preparation](../../remake/docs/application/continuous-voyage-design.md#reproduce-the-private-candidate)
+names its two exceptions. In an isolated authored start, missing or wrong identity left the
+menu closed, matching identity opened it and changing one reader before native startup
+withheld launch confirmation. Reader admission and exported gameplay remain outside this check.
 
 ### W3 · P2 · Make the selected publication reproducible on the assigned volume
 

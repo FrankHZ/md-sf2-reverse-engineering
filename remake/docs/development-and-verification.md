@@ -30,7 +30,9 @@ receipts to this page.
 Use the [C# loopback debug port](verification/debug-port.md) for an explicitly enabled development
 or exported game. Development runs use the [explicit debug launch entry](verification/debug-port.md#development-default):
 select a save or E2E target, default to silent background launch, and opt into `--foreground` or
-`--audio` only when needed.
+`--audio` only when needed. For actions supply the launcher’s native `--pid` and `--launch`
+plus the deployed PE's `--module` per the [connection check](verification/debug-port.md#verify-the-operating-connection).
+Use `--exported` for a relocated candidate.
 
 Choose a focused subsystem verification recipe only for an affected behavior:
 [host/input](verification/host.md), [battle/rules/scenes](verification/battles.md),

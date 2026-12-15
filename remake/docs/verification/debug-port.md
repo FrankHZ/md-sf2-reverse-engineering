@@ -22,6 +22,19 @@ and building the Debug adapter. It requires one explicit target and a fresh disp
 directory outside Git checkouts. All paths supplied to the launcher resolve from the caller's working directory;
 the Godot project resolves from the launcher's checkout. Each run owns its stdout/stderr. The default also owns a fresh save namespace and settings. The launcher stays attached until the game exits.
 
+Private starts resolve all twelve readers from the current [four roles](../content/metadata/selection.json)
+and `SF2_SHARED_INPUT_ROOT` at each launch. Use `--selection` and/or an absolute `--shared-root`
+for a candidate. Only a named `--override READER` takes a media path from the calling environment
+after resolution. Repeat it for [partial overrides](../application/continuous-voyage-design.md#reproduce-the-private-candidate)
+and record the exceptions. Each must name an existing absolute file. An authored `--scenario`
+starts with empty media paths unless explicitly supplied. The independent controlled inputs
+`SF2_PRIVATE_CONTROLLED_START` for `--field` and `SF2_PRIVATE_BATTLEFIELD_CONTENT` for `--battle`
+are retained only for their respective targets.
+
+Choose a fresh owned port each time. Replace the examples below if occupied. A launcher PID
+receipt proves process creation only. Inspect both game logs for bind warnings and startup
+errors. Stop on any conflict or identity mismatch and retain the failed receipt.
+
 On Windows, launch defaults to a separate, unshown native desktop: it does not activate a
 window on the user's desktop and still runs the real renderer and semantic port. Ordinary
 background scenario launches enable `runInBackground` in a per-run settings copy.
@@ -39,7 +52,7 @@ and rejected startup remain in the run's logs; an unshown window is not evidence
 $runs = Join-Path $operatorRoot 'local/runs/debug-review'
 python remake/tools/debug_dev.py --port 42332 --run-dir "$runs/debug-save-01" --save $seedCopy
 # Or start directly at an authored E2E scenario:
-python remake/tools/debug_dev.py --port 42332 --run-dir "$runs/debug-scenario-01" --scenario remake/content/authored/harbor-arrival.json
+python remake/tools/debug_dev.py --port 42333 --run-dir "$runs/debug-scenario-01" --scenario remake/content/authored/harbor-arrival.json
 ```
 
 `--save` uses the ordinary seed reader and restore validation, without mounting the opening,
@@ -64,16 +77,14 @@ Opening/title/Witch validation is a deliberate exception: select `--entry` expli
 add `--audio` only if listening is part of acceptance. For example:
 
 ```powershell
-python remake/tools/debug_dev.py --port 42332 --run-dir "$runs/debug-entry-01" --entry --foreground --audio
+python remake/tools/debug_dev.py --port 42334 --run-dir "$runs/debug-entry-01" --entry --foreground --audio
 ```
 
-To inspect a single opening act, select the complete registered opening package with
-`SF2_PRIVATE_OPENING_CONTENT` and the ordinary entry selections. Use the same checkout-local
-configuration and Debug build as above.
+For a single opening act use the complete selected opening package and ordinary entry roles.
 
 ```powershell
-python remake/tools/debug_dev.py --opening-act 2 --port 42332 --run-dir "$runs/storm-act2"
-python remake/tools/debug_client.py 42332 "observe host" "observe state"
+python remake/tools/debug_dev.py --opening-act 2 --port 42335 --run-dir "$runs/storm-act2"
+python remake/tools/debug_client.py 42335 "observe host" "observe state"
 ```
 
 Acts 1 through 4 are indexed in their ordinary sequence order. Each launches with the
@@ -99,9 +110,9 @@ run names each time. For campaign-field construction use the [progression table]
 
 ```powershell
 $fixture = Join-Path $operatorRoot 'local/player-data/fixtures/battle01-movement/slot1.json'
-python remake/tools/debug_dev.py --entry --journey --fixture-slot $fixture --port 42332 --run-dir "$runs/battle-take"
+python remake/tools/debug_dev.py --entry --journey --fixture-slot $fixture --port 42336 --run-dir "$runs/battle-take"
 # After Quit, from the same checkout:
-python remake/tools/debug_dev.py --entry --continue-journey "$runs/battle-take" --port 42332 --run-dir "$runs/battle-cold"
+python remake/tools/debug_dev.py --entry --continue-journey "$runs/battle-take" --port 42337 --run-dir "$runs/battle-cold"
 ```
 
 Default background Continue keeps the playback clock running for this launch, even if
@@ -121,37 +132,69 @@ paused on focus loss and a submitted Left completed during an explicit
 `clock run 120` grant. In both launches Settings displayed Off and was editable.
 The original preference and slot files matched byte for byte after both continuations.
 
+### Verify the operating connection
+
+In a second shell set `$nativePid` and `$launchId` from the **launcher's** printed receipt.
+Read the deployed adapter MVID from the **build**, and retain the build and revision record.
+Never fill expectations from a listener's reply. For example, for the entry launch above:
+
+```powershell
+$dll = 'remake/game/.godot/mono/temp/bin/Debug/Sf2.Remake.Godot.dll'
+$bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $dll).Path)
+$module = [Reflection.Assembly]::Load($bytes).ManifestModule.ModuleVersionId
+$owned = @('--pid', $nativePid, '--launch', $launchId, '--module', $module)
+& python remake/tools/debug_client.py 42334 hello 'observe host'
+& python remake/tools/debug_title_round_trip.py 42334 @owned
+```
+
+The round trip skips the opening, checks title music, visits Witch and returns to title.
+Pass the same options after the commands or start arguments of `debug_client.py`,
+`pre_voyage_showcase.py` and `pre_voyage_showcase_journey.py`, e.g.
+`& python remake/tools/debug_client.py 42333 'menu open' @owned` with that scenario's own
+receipt. The [mid/late driver](../evidence/mid-late-showcase-e2e.md) reads its own PID and
+launch ID for `play` and still takes `--module`. On **every** operating connection the client
+requires v2, PID, module, expected export mode and the verified launch ID before input.
+Without expectations only `hello` and `observe` are available through this client.
+
+The launcher sets a fresh UUID and a private expectation containing only the twelve media
+and two controlled reader paths. The host compares every value to the actual startup snapshot
+after packaged setup, treating Windows slash variants alike. It returns the UUID on agreement
+and null otherwise. This checks selected paths at launch. Content admission, file bytes,
+source revision and gameplay reach need separate evidence. The client guard prevents accidental
+misdirection. The loopback protocol remains unauthenticated.
+
 ### Direct endpoint and export setup
 
-From the checkout, after [development setup](../development-and-verification.md#locked-net-workflow)
-and a Debug adapter build, load the usual content selections (including Witch assets
-for the title example). For an export, use the [relocated candidate](../windows-local-candidate.md).
-In the **game launch shell**, select a fresh non-Git save location; keep it distinct from
-the install and any existing player roots. For example, in PowerShell:
+Raw Godot starts with just `SF2_DEBUG_PORT` allow read-only use of the maintained client.
+For development actions use the launcher above. For a [relocated export](../windows-local-candidate.md),
+use the installed native executable and its adjacent content. Run from the checkout in a
+[controlled shell](../development-and-verification.md#locked-net-workflow) with a fresh
+profile, an unused port and the absolute path of the owned executable in `$exportExe`.
+This foreground example starts at the opening. Keep the export's own content setup active.
 
 ```powershell
-# $run is the fresh attempt directory from the controlled launch.
-$env:SF2_SAVE_ROOT = Join-Path $run 'saves'
-$env:SF2_SAVE_NAMESPACE = 'debug-control'
-$env:SF2_DEBUG_PORT = '42332'
-& $env:GODOT_BIN --audio-driver Dummy --path remake/game -- --load-save $seedCopy
-# For the relocated export, keep the variables and pass the same arguments:
-# & $exportExe --audio-driver Dummy -- --load-save $seedCopy
+$env:SF2_DEBUG_PORT = '42338'
+@"
+import os, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, "remake/tools")
+from debug_identity import bind_readers, export_readers
+
+exe = Path(sys.argv[1]).resolve(strict=True)
+env = os.environ.copy()
+readers = export_readers(exe.parent / "content")
+bind_readers(env, readers)
+for key in readers:
+    del env[key]  # PackagedStartup supplies these. Keep only the independent expectation.
+with subprocess.Popen([exe, "--audio-driver", "Dummy"], env=env) as game:
+    print("--pid", game.pid, "--launch", env["SF2_DEBUG_LAUNCH"], flush=True)
+    sys.exit(game.wait())
+"@ | & uv run --locked python -X utf8 - $exportExe
 ```
 
-From a second shell use Python 3 and the checkout's standalone client. Both builds
-serve the same commands while another application owns the foreground.
-
-```powershell
-python remake/tools/debug_client.py 42332 hello 'observe host'
-# Only for an explicitly selected --entry scenario:
-# python remake/tools/debug_title_round_trip.py 42332
-```
-
-The round trip starts at opening or title, takes the ordinary skip to the title,
-checks title music, enters the Witch greeting, skips it and takes Back to title.
-Select complete Witch and opening content. Exit the game to close the listener.
-Clear `SF2_DEBUG_PORT` before the next launch to disable it.
+Use the deployed Release assembly for `$dll` in the identity recipe above and append
+`--exported` to the client arguments. Exit the game to close the listener.
+Clear `SF2_DEBUG_PORT` before the next launch.
 
 ## Wire contract (version 2)
 
@@ -165,7 +208,7 @@ An error has `ok:false` and an `error` code.
 
 | Request | Preconditions and result |
 | --- | --- |
-| `hello` | Version, PID, adapter module ID and exported-build flag. |
+| `hello` | Version, PID, adapter module ID, exported-build flag and nullable `verifiedLaunch`. |
 | `observe host` | Focus, effective `runInBackground`, `backgroundClockForced` for the current debug launch, remaining authorized frames, physical gameplay hold and release barrier, opening, entry and system-menu selection. |
 | `observe state`, `observe scene`, `observe audio` | Live opening/field/battle projection, battle scene or gameplay audio. An absent view returns null. Large projections are limited to the reply budget. |
 | `observe slots`, `observe name`, `observe settings` | Read the matching modal projection. |
