@@ -584,18 +584,16 @@ internal static class ProgramRunner
                     case WaitProgramTicks ticks when ticks.Ticks > 0:
                         story = current.Story.Copy(cursor, new TickWait(token, ticks.Ticks)); break;
                     case WaitProgramTicks: break;
-                    case PresentCue { Kind: PresentationCueKind.CameraWait } when current.Story.TextSettings is not null && current.BattleRound is not { Program: true }:
-                        ExplorationTextRunner.ValidateContext(current);
-                        story = current.Story.Copy(cursor, new ViewWait(token, !current.Story.LogicalView!.Scrolling));
-                        break;
-                    case PresentCue { Kind: PresentationCueKind.SoundWait } when story.TextSettings is not null:
-                        story = current.Story.Copy(cursor, ExplorationMusicRunner.Begin(current, token));
-                        break;
-                    // ExplorationLoop reveals after setup only if the base and current pair differ.
-                    case PresentCue { Kind: PresentationCueKind.FadeIn, Resource: "black", FullBlack: null }
-                        when story.Continuation == ProgramContinuation.OutcomeMapLoaded && cursor.Program == "source-outcome-return" &&
-                        cursor.Instruction > 0 && program.Instructions[cursor.Instruction - 1] is ReturnBattleMap &&
-                        story.Display is { } returnedDisplay && returnedDisplay.Base == returnedDisplay.Current:
+                    case PresentCue cue:
+                        if (PresentationCueRunner.SkipsReturnFade(cue, current.Story, cursor, program)) break;
+                        current = PresentationCueRunner.SnapColors(current, cue);
+                        (active, story, var fade) = PresentationCueRunner.Begin(definition, current, cue, token);
+                        if (fade is { } color)
+                        {
+                            current = MapTransfer.BeginFade(current, story, cue.Kind,
+                                FullFadePurpose.Script, cue.FullBlack?.Period, observations, color);
+                            continue;
+                        }
                         break;
                     case EndingInstruction operation:
                         story = EndingWitchRunner.Begin(current, operation.Operation, token, definition.Exploration!.Visuals!.EndingWitch!);
@@ -606,54 +604,6 @@ internal static class ProgramRunner
                         story = EndingCreditsRunner.Begin(current.Story, token); break;
                     case PlayEndingKiss:
                         story = current.Story.Copy(cursor, new EndingKissWait(token, EndingKissPhase.AwaitMount, 0)); break;
-                    case PresentCue cue:
-                        if (current.Story.Display is { Colors: { } colors } colored &&
-                            (cue.Kind == PresentationCueKind.FlashWhite || MapTransfer.IsPalette(cue)))
-                            current = current.WithStory(current.Story.Copy(current.Story.Cursor,
-                                display: colored with { Colors = colors.SnapToBase(current.Story.SimulationTick) }));
-                        if (cue.Kind == PresentationCueKind.FlashWhite)
-                        {
-                            MapTransfer.ValidateFlash(cue);
-                            if (current.Story.Display is { } flashDisplay)
-                                MapTransfer.ValidateDisplay(flashDisplay with { Scene = null });
-                        }
-                        if (cue.FullBlack is not null && current.Active is not ActiveExploration)
-                            throw new BattleRuleException("full-fade-context", "program.presentation", true);
-                        if (cue.FullBlack is not null || current.Active is ActiveExploration &&
-                            current.Story.Display is not null && MapTransfer.IsPalette(cue))
-                        {
-                            MapTransfer.ValidateCue(cue);
-                            current = MapTransfer.BeginFade(current, current.Story, cue.Kind,
-                                FullFadePurpose.Script, cue.FullBlack?.Period, observations,
-                                cue.Resource == "white" ? FullFadeColor.White : FullFadeColor.Black);
-                            continue;
-                        }
-                        if (cue.Entity is { } reference) cue = cue with { Entity = Entity(current, reference).Entity };
-                        bool boundNod = cue is { Kind: PresentationCueKind.Gesture, Resource: "nod", Entity: not null } &&
-                            current.Story.TextSettings is not null;
-                        if (boundNod) ExplorationTextRunner.ValidateContext(current);
-                        GestureRestore? restore = null;
-                        if (cue is { Kind: PresentationCueKind.Gesture, Resource: "nod" or "shake-head", Entity: { } nodding })
-                            active = EditEntity(current, nodding, entity => entity with { Motion = entity.Motion with { AnimationCounter = 255 } });
-                        if (cue is { Kind: PresentationCueKind.Gesture, Resource: "shiver", Entity: { } shivering })
-                        {
-                            var entity = Entity(current, shivering);
-                            var world = current.Exploration!;
-                            restore = new(entity.Motion.AnimationCounter, world.SpriteSize);
-                            active = new ActiveExploration(world.WithEntities(world.AllEntities.Select(row => row.Slot == entity.Slot
-                                ? row with { Motion = row.Motion with { AnimationCounter = 255 } } : row), spriteSize: 21));
-                        }
-                        var music = current.Story.Music;
-                        if (current.Story.TextSettings is not null || current.Story.MapMusicPending)
-                        {
-                            if (cue.Kind == PresentationCueKind.Sound)
-                                music = ExplorationMusicRunner.Request(definition.Exploration!, current, cue.Resource, token);
-                            else if (cue.Kind == PresentationCueKind.PreviousMusic)
-                                music = ExplorationMusicRunner.Previous(definition.Exploration!, current, token);
-                            else if (cue.Kind is (PresentationCueKind.SoundFade or PresentationCueKind.SoundCut) && music is not null)
-                                music = music with { EndStep = null, ActualDone = false, PreviousEligible = false };
-                        }
-                        story = current.Story.Copy(cursor, boundNod ? new NodWait(token, cue.Entity!.Value) : new PresentationWait(token, cue, restore), music: music); break;
                     case ResizeEntity resize:
                         var sized = Entity(current, resize.Entity);
                         long refresh = checked(sized.SpriteRequest + 1);
@@ -883,7 +833,7 @@ internal static class ProgramRunner
             throw new BattleRuleException("program-entity", "program.entity", true);
         return result;
     }
-    private static ActiveExploration EditEntity(SessionSnapshot current, EntityRef entity, Func<ExplorationEntity, ExplorationEntity> edit) =>
+    internal static ActiveExploration EditEntity(SessionSnapshot current, EntityRef entity, Func<ExplorationEntity, ExplorationEntity> edit) =>
         new(current.Exploration!.WithEntity(edit(Entity(current, entity))));
 
     private static ActiveSessionState JoinResources(ScenarioDefinition definition, SessionSnapshot current, JoinPartyMember join)

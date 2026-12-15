@@ -266,7 +266,7 @@ public sealed class DialogueSegmentSkipTests
             foreach (var instruction in Parse("""
                 [{"op":"present","kind":"FadeOut","resource":"black","entity":null,"position":null},
                  {"op":"scene-map","map":"stage","camera":{"x":0,"y":0}},
-                 {"op":"present","kind":"FadeIn","resource":"black","entity":null,"position":null},
+                 {"op":"present","kind":"FadeIn","resource":"black","entity":null,"position":null,"fullBlack":{"period":2}},
                  {"op":"set-flag","flag":149,"value":true}]
                 """).AsArray()) instructions.Add(instruction!.DeepClone());
             instructions.Add(Parse(queued
@@ -304,6 +304,41 @@ public sealed class DialogueSegmentSkipTests
         Assert.Contains(150, skipped.Current.Story.Flags);
         Assert.True(skipped.Current.CanWaitAtInput);
         Equivalent(normal.Current, skipped.Current);
+
+        long tick = normal.Current.Story.SimulationTick;
+        Accept(normal, new WaitAtInput());
+        Accept(skipped, new WaitAtInput());
+        Assert.Equal(tick + 1, normal.Current.Story.SimulationTick);
+        Equivalent(normal.Current, skipped.Current);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InvalidFlashStopsAtTheReachedCueAfterOneFlagWrite(bool skip)
+    {
+        var session = Start("harbor-arrival", document =>
+        {
+            var body = document["world"]!["programs"]![0]!["instructions"]!.AsArray();
+            body.Insert(2, Parse("""{"op":"set-flag","flag":171,"value":true}"""));
+            body.Insert(3, Parse("""
+                {"op":"present","kind":"FlashWhite","resource":"white-pulses","durationTicks":7,"entity":null,"position":null}
+                """));
+        });
+        Accept(session, new Interact(new("ferryman")));
+        var reading = Assert.IsType<DialogueWait>(session.Current.Story.Wait);
+        long tick = session.Current.Story.SimulationTick;
+        if (skip) Begin(session);
+        var result = Send(session, skip ? new AdvanceDialogueSegmentSkip() : new Acknowledge(reading.Token));
+
+        Assert.Equal("flash-pulse-binding", result.Failure?.Code);
+        Assert.Equal(SessionStopReason.Unsupported, session.Current.StopReason);
+        Assert.Equal(3, session.Current.Story.Cursor!.Value.Instruction);
+        Assert.Equal(tick, session.Current.Story.SimulationTick);
+        Assert.Contains(171, session.Current.Story.Flags);
+        Assert.Single(result.Observations, row => row.Detail == nameof(WriteFlag));
+        Assert.Null(session.Current.Story.Wait);
+        Assert.Null(session.Current.Story.SegmentSkip);
     }
 
     [Fact]
