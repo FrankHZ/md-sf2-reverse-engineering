@@ -4,17 +4,78 @@
 [Per-battle index](battle-design-index.md) ·
 [Growth baseline](battle-growth-baseline.md)
 
+**Who can advance with Bowie, and who can cover him?** At the shrine, a healer close behind him can take the same lightning strike.
+In Pacalon, different ice casters can still reach allies who spread out. On the road to Moun, even the list of allies can change mid-fight.
+
+In all three fights, defeating the leader can clear the field if Bowie survives.
+These **inferences** assume fresh entry on US retail Normal, ordinary promotion at Swordsman Lv20
+and a purchased, equipped Great Sword. The [two levels](#comparison-setup) compare the cost of the same choice.
+[Hit counts](#two-level-strength-comparison) start at full HP with ordinary hits, 0% effective land effect,
+neutral spell resistance and no healing. Turn order depends on play.
+
+## Battle30 compared with Battle29
+
+Outside the shrine, the danger was enemies healing away your progress. Inside, can your own healer act safely?
+There are still 15 living enemies. The force starts south of Zalbard's group.
+Zalbard (80 HP, 91 ATT, 50 DEF) gets two turn entries per round.
+He can aim `BOLT 2` at range 1–3 and catch allies within radius 2.
+Even leaving a tile between the lead fighter and the healer can expose both.
+
+At the lower level Bowie has 54 HP. Lightning alone costs 16–20 HP, but an adjacent physical hit costs 40–52.
+If both land before a heal, they deal **at least 56**. At the higher level Bowie has 69 HP and that pair
+deals **at most 56**. Surviving both can free an ally to attack first.
+Other turns may intervene and Zalbard need never choose that sequence.
+
+Watch the two flying Harpy Queens too. Their `FREEZE 2` has range 1–2, radius 1 and deals 13–15.
+Their physical criticals can silence. A third Queen listed with Mithril starts off-field at zero HP
+with neither region trigger set, so the normal fresh spawn check fails.
+A drop would still require actual possession and a qualifying action kill.
+
+[Formation, Zalbard and shrine](../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) ·
+[Hidden spawn and turns](../../../research/chapters/northern-travel-mitula/battle30-activation-and-first-turn-dispatch.md) ·
+[Victory and Mithril](../../../research/chapters/northern-travel-mitula/battle30-outcomes-and-mitula-scene.md)
+
+## Battle31 compared with Battle30
+
+After Mitula's rescue, return to rain-soaked Pacalon. Among the 15 living enemies the Harpy Queens double to four.
+A Necromancer adds `FREEZE 3` at range 1–3, radius 1 for 18–22.
+If three of the four fliers can each land `FREEZE 2` on the same target and the Necromancer follows,
+even spells that hit nobody else add up to **57–67**, enough to fell lower-level Bowie.
+After spreading out, count how many casters can still reach the lead fighter.
+
+If you can avoid that overlap, go straight for the Great Axe wielder.
+With 60 HP and 48 DEF, the Devil Soldier takes 4–5 sword hits from lower-level Bowie against Zalbard's 7–8.
+If you need healing on the way, check the active party.
+Frayja follows from the castle and appears in the opening. He cannot fight here and joins only at the start of Battle33.
+
+[Pacalon and enemy formation](../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) ·
+[Clear and return](../../../research/chapters/northern-travel-mitula/battle31-outcomes-and-battle32-admission.md) ·
+[Frayja following](../../../research/chapters/northern-travel-mitula/pacalon-return-frayja-and-battle31-admission.md#independent-state-lifetimes-and-interrupted-prefixes) ·
+[Later recruitment](../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md)
+
+## Battle32 compared with Battle31
+
+The axe needed adjacency. Bow Master's Assault Shell reaches 2–3 tiles.
+With only 46 HP but 87 ATT and 53 DEF the leader still takes 4–5 lower-level sword hits while two arrows can fell Bowie.
+Even if you slip inside the weapon's minimum range, check whether four Chrome Lance Pegasus Knights can close
+or two Necromancers can cover the archer with `FREEZE 3`.
+
+Battle27's Map74 field and terrain return. Here the two regions govern Jaro's defection.
+The fresh formation starts outside both, with Jaro among 16 living enemies.
+Either region can trigger the scene while its shared flag is clear.
+After conversion, allied Jaro takes the enemy's place with his own HP and stats and fights under AI control.
+That leaves 15 enemies if the others survive. You cannot order him to land the finishing hit.
+
+If Bow Master is within reach, the leader clear works even without the defection.
+Completing the first victory scene recruits Jaro, releases AI control and moves him to reserve.
+
+[Enemy definitions and shared terrain](../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) ·
+[Region admission and conversion](../../../research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md) ·
+[Victory and Jaro's join](../../../research/chapters/moun-nazca-grans/battle32-outcomes-and-moun-entry.md)
+
 ## Comparison setup
 
-Compare numbered slots 29 through 32 at first fresh entry in US retail Normal.
-The shrine interior follows the exterior, restored Pacalon follows Mitula's rescue,
-and the road to Moun follows Pacalon. Actual entry depends on the story and map
-conditions in the linked research owners.
-
-**Confirmed.** Count living enemy placements before scene-driven changes. “New” means
-a type absent from the previous slot's living roster. HP / ATT / DEF uses final Normal
-ATT after difficulty and equipment. Battle30's hidden row is separate. Battle32 uses
-the coherent fresh case in which Jaro is still unjoined.
+**Confirmed.** Count living enemies before scripted changes on fresh US retail Normal entry, keeping hidden slots separate. Jaro starts unjoined in Battle32. Enemy ATT includes difficulty and equipment.
 [Normal ATT and roster convention](battle27-29-interest.md#comparison-setup)
 
 **Inferred comparison levels.** Use the [lower weighted median and EXP taper](battle-growth-baseline.md#use-the-two-comparison-levels).
@@ -41,59 +102,11 @@ have `BOLT 2` from effective Lv31.
 [Promotion and spell learning](battle-growth-baseline.md#two-ordinary-promotion-samples) ·
 [Pacalon stock](../../../research/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md#shop-catalogs-and-priest-boundary)
 
-## Battle30 compared with Battle29
-
-**Confirmed.** Mitula's inner shrine replaces the exterior leader with Zalbard and
-introduces flying ice casters while keeping the leader-clear rule.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **15 → 15** live enemies. New **4/15** (27%): Zalbard, one Gargoyle and two Harpy Queens. The other eleven are five Dark Knights, two Orc Lords, two Wizards, one Master Monk and one Wyvern. Worms leave. Harpy Queens have **53 / 81 / 39** and a silence critical. |
-| Magic and boss | Zalbard has **80 / 91 / 50**, 65 MP and two turn entries per round. He learns enhanced `BOLT 2` (15 MP, range 1–3, radius 2). It can deal **16–20** noncritical damage per lightning-neutral target. The attack selector can admit it with enough MP and a reachable target. Each 20-MP Harpy Queen learns enhanced `FREEZE 2` (7 MP, range 1–2, radius 1), for **13–15** noncritical damage per ice-neutral target. |
-| Hidden row and victory | A third Harpy Queen is declared in a hidden slot with a Mithril operand. It starts off-field with 0 HP. Both region triggers are absent, so normal spawn admission rejects it in the unchanged fresh state. The Mithril drop needs that enemy to actually hold it and a qualifying action kill. Zalbard's defeat with Bowie alive can clear the remaining living enemies. |
-| Terrain | The 24×34 Map1 crop uses the fixed shrine-interior background and its own battle terrain. The party templates start south of Zalbard's group. Four regions gate selected enemies. |
-
-[Formation, Zalbard and shrine](../../../research/chapters/northern-travel-mitula/battle30-initialization-and-opening.md) ·
-[Hidden spawn and turns](../../../research/chapters/northern-travel-mitula/battle30-activation-and-first-turn-dispatch.md) ·
-[Victory and Mithril](../../../research/chapters/northern-travel-mitula/battle30-outcomes-and-mitula-scene.md)
-
-## Battle31 compared with Battle30
-
-**Confirmed.** Restored Pacalon replaces the boss's wide lightning attack with more
-ice casters and a heavily armed Devil Soldier.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **15 → 15**, all initially alive. New **3/15** (20%): Devil Soldier, Dark Bishop and Necromancer. The other twelve are four Harpy Queens, three Dark Knights, three Orc Lords and two Master Monks. The Devil Soldier has **60 / 84 / 48** with a Great Axe. Zalbard, the Gargoyle, Wizards and Wyvern leave. |
-| Magic | Four Harpy Queens carry `FREEZE 2`. The Necromancer has **47 / 75 / 44**, 42 MP and enhanced `FREEZE 3` (12 MP, range 1–3, radius 1), for **18–22** noncritical damage per ice-neutral target. The Dark Bishop restores `AURA 1` and `BLAST 3`. The Devil Soldier's learned `BOOST 2` fails the ordinary support filter. |
-| Clear and Frayja | Defeating the Devil Soldier with Bowie alive can clear the field. Victory also follows when the living on-field enemy count reaches zero with Bowie alive. Frayja follows from the castle sequence and appears in the opening. This grants neither combat membership nor a new join on victory. His formal join is in the later Battle33 opening. |
-| Terrain | Map2 uses a 48×32 crop, town background and separate terrain, with four activation regions. The fresh party formation is separate from the temporary opening scene. |
-
-[Pacalon and enemy formation](../../../research/chapters/northern-travel-mitula/battle31-initialization-and-opening.md) ·
-[Clear and return](../../../research/chapters/northern-travel-mitula/battle31-outcomes-and-battle32-admission.md) ·
-[Frayja following](../../../research/chapters/northern-travel-mitula/pacalon-return-frayja-and-battle31-admission.md#independent-state-lifetimes-and-interrupted-prefixes) ·
-[Later recruitment](../../../research/chapters/moun-nazca-grans/battle33-initialization-and-opening.md)
-
-## Battle32 compared with Battle31
-
-**Confirmed.** The road trades Harpy Queens for Pegasus Knights and adds a ranged leader
-and a region-triggered defection.
-
-| Change | First-visit facts |
-| --- | --- |
-| Roster | **15 → 16** enemies before conversion. New **9/16** (56%): Bow Master, four Pegasus Knights, three Cerberus and enemy Jaro. The other seven are three Devil Soldiers, two Necromancers and two Master Monks. Bow Master is **46 / 87 / 53** with Assault Shell range 2–3. Pegasus Knight is **65 / 81 / 37** with an adjacent Chrome Lance. |
-| Magic | The two Necromancers retain `FREEZE 3`. Master Monks keep `HEAL 4` and `DISPEL 1`. Cerberus has **51 / 87 / 44** and the same enhanced 0-MP `FLAME 1` used by the earlier Wyverns. |
-| Jaro and victory | With the shared scene latch clear, either activated region 0 or 1 can admit the defection. When the fresh conversion completes, enemy Jaro leaves the counted field and ally Jaro takes the position with his own HP and stats. He joins and becomes active under AI control. The other fifteen original enemies remain if otherwise untouched. Defeating Bow Master with Bowie alive can trigger leader cleanup even without the conversion. The complete first-victory scene formally joins Jaro, clears his AI control and leaves him in reserve. |
-| Terrain | Map74 uses the same 32×48 crop at (2,16) as Battle27, and slot32's terrain pointer also selects BattleTerrain27. Battle32 has a different formation, two region shapes and the defection scene. The fresh ally templates start outside both regions. Already-joined or resumed states can retain the old enemy slot, so they do not imply the fresh count. |
-
-[Enemy definitions and shared terrain](../../../research/chapters/moun-nazca-grans/battle32-initialization-and-opening.md) ·
-[Region admission and conversion](../../../research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md) ·
-[Victory and Jaro's join](../../../research/chapters/moun-nazca-grans/battle32-outcomes-and-moun-entry.md)
-
 ## Two-level strength comparison
 
 **Inferred.** Physical rows use landed ordinary singles at effective 0% defender land
-effect. Spell damage uses the named rank and elemental resistance. Hit counts start at
+effect. Spell damage uses the named rank and elemental resistance. Bow Master’s 87 ATT against lower-level Bowie’s 46 DEF starts at 41 damage. Two rolls can each subtract up to 5.
+Hit counts start at
 full HP and omit criticals, follow-ups, status and healing.
 [Physical resolution](../../contracts/battle/combat-resolution.md#confirmed-resolution-pipeline) ·
 [Spell resolution](../../contracts/battle/spell-resolution.md#confirmed-damage-pipeline)
@@ -109,9 +122,7 @@ full HP and omit criticals, follow-ups, status and healing.
 | 32 Bow Master → Bowie | 31–41 damage · 2 hits | 21–27 damage · 3–4 hits |
 | 32 Bowie → Bow Master | 11–13 damage · 4–5 hits | 15–19 damage · 3–4 hits |
 
-Higher DEF reduces Zalbard's physical damage while his lightning keeps the same damage
-range. At the higher sample, Bow Master still needs only 3–4 landed shots to fell Bowie.
-Its range 2–3 reaches farther than the Devil Soldier's adjacent axe.
+Zalbard has 65 MP. Even spending it all on `BOLT 2` at 15 MP per cast allows only four casts. Four hits of 16 leave higher-level Bowie with 5 HP. The fifth hit in the table would require extra MP.
 
 **Unknown.** Natural arrival levels, rolled growth, purchases, routes through each
 field, terrain at contact, actual casts and turn order remain open. In Battle32, these
