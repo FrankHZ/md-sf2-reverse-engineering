@@ -17,7 +17,8 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class MagicTunnelSceneTests
 {
     private const string Bundle = "SF2_PRIVATE_MAGIC_TUNNEL_SCENE";
-    private static readonly Lazy<ExplorationReadAccepted> Candidate = new(() => Battle42OutcomeTests.ReadWorld(Bundle).World);
+    private static readonly Lazy<ExplorationReadAccepted> Candidate =
+        new(() => ReadTunnel(Bundle).World);
     private static readonly MapId Pipe = new("map-64");
     private static readonly EntityRef Resident = new("entity-29");
 

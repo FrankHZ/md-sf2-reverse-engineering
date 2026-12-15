@@ -2338,6 +2338,7 @@ map-terrain	map-60	original+hd	gameplay	gameplay/world.json#world.presentation.m
 map-terrain	map-61	original	gameplay	gameplay/world.json#world.presentation.maps[map-61]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-62	original	gameplay	gameplay/world.json#world.presentation.maps[map-62]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-63	original	gameplay	gameplay/world.json#world.presentation.maps[map-63]	asset-inventory.md#pre-voyage-static-terrain-2175
+map-terrain	map-64	original	gameplay	gameplay/world.json#world.presentation.maps[map-64]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-65	original+hd	opening	opening/opening/world.json#world.presentation.maps[map-65]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-66	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-66] + gameplay/hd/terrain/map-66.json	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-67	original	gameplay	gameplay/world.json#world.presentation.maps[map-67]	asset-inventory.md#pre-voyage-static-terrain-2175
@@ -2854,6 +2855,7 @@ sfx	SFX_DIALOG_BLEEP_6_TIMER_D2/74/d2	mode-independent	gameplay	gameplay/world.j
 sfx	SFX_DIALOG_BLEEP_7_TIMER_D2/75/d2	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_DIALOG_BLEEP_7_TIMER_D2]	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_DIALOG_BLEEP_7_TIMER_D2/75/d2	mode-independent	opening	opening/opening/world.json#world.presentation.audio[SFX_DIALOG_BLEEP_7_TIMER_D2]	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_DIALOG_BLEEP_8_TIMER_CB/76/cb	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_DIALOG_BLEEP_8_TIMER_CB]	presentation-assets.md#prepare-and-mount-retail-resources
+sfx	SFX_DOOR_OPEN_HIGH_PITCH_TIMER_CB/78/cb	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_DOOR_OPEN_HIGH_PITCH_TIMER_CB] + gameplay/audio-4e-cb/command-4e-timer-cb.wav	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_DOOR_OPEN_TIMER_BD/92/bd	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_DOOR_OPEN_TIMER_BD]	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_DOOR_OPEN_TIMER_C4/92/c4	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_DOOR_OPEN_TIMER_C4]	presentation-assets.md#prepare-and-mount-retail-resources
 sfx	SFX_DOOR_OPEN_TIMER_CB/92/cb	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[SFX_DOOR_OPEN_TIMER_CB]	presentation-assets.md#prepare-and-mount-retail-resources

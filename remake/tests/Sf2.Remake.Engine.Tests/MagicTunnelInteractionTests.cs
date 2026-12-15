@@ -17,7 +17,7 @@ public sealed class MagicTunnelInteractionTests
 {
     private const string Bundle = "SF2_PRIVATE_MAGIC_TUNNEL_INTERACTION";
     private static readonly Lazy<(ExplorationReadAccepted World, DisplayCatalog Catalog)> Candidate =
-        new(() => Battle42OutcomeTests.ReadWorld(Bundle));
+        new(() => ReadTunnel(Bundle));
     private static readonly ActorRef Carrier = new("ally-22"), Earlier = new("ally-7"), Recruit = new("ally-29");
     private static readonly EntityRef Resident = new("entity-29");
 

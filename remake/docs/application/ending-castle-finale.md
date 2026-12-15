@@ -10,7 +10,7 @@ The zone tail-jumps to `witchend:0`, where the session reports the named unsuppo
 
 ## Selected native boundary
 
-**Confirmed.** The late-search rollback ending was observed from the ordinary Map20 bedside
+**Confirmed.** The earlier late-search ending was observed from the ordinary Map20 bedside
 start at (19,53), through North, the default Yes, the kiss picture and credits. The separate
 castle load and population complete under black. The first visible field submission at
 1920×1080 and 3456×1944 frames Astral, the King and the Minister with the camera detached
@@ -32,7 +32,7 @@ clip fit the scene at both sizes.
 
 ## Peter staging candidate
 
-**Selected gameplay (#2852).** The parked Peter waits for the fifth companion entrance.
+**Peter staging (#2852), retained in both the selected and rollback pairs.** The parked Peter waits for the fifth companion entrance.
 After the black population load, the program runs a flag branch and an asynchronous
 idle installation at indices 4–5. When F67 is clear the branch skips the install and
 Peter runs his initial resident actions. When F67 is set, installing idle replaces
@@ -40,11 +40,12 @@ the live follow link on the same physical slot. Peter retains his alias, members
 position and speed. The existing HP-guarded placement and the entrance and jump streams
 still own his later motion. This is remake choreography. Original runtime timing
 remains **Unknown**.
-[Canonical publication and readback](campaign-ending-publication.md) ·
+[Peter publication and readback](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06cbee21c90059eb801e762ec64fa389f8bef69f/remake/docs/application/campaign-ending-publication.md#battle31-records-across-the-pair) ·
+[Current pair](campaign-ending-publication.md) ·
 [Corrected candidate evidence](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849)
 
 For a new derivation using the program-only producer, resolve the
-[late-search rollback selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cbe920af7824ffe195d938f3207ea1c2bf41a1b6/remake/docs/content/metadata/selection.json).
+[unstaged late-search predecessor](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/cbe920af7824ffe195d938f3207ea1c2bf41a1b6/remake/docs/content/metadata/selection.json).
 Use its gameplay directory as `$base` and its separate display catalog file as `$catalog`.
 Follow the [controlled launch](../development-and-verification.md#locked-net-workflow) from
 the checkout root. In a 2 GiB Job, write the closed pair to a fresh task-owned `$scratch`

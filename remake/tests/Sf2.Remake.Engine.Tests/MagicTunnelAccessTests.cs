@@ -2,6 +2,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Application.Runtime.Persistence;
+using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Content.Persistence;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
@@ -16,8 +17,12 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class MagicTunnelAccessTests
 {
+    internal static (ExplorationReadAccepted World, DisplayCatalog Catalog) ReadTunnel(string variable) =>
+        Battle42OutcomeTests.ReadWorld(variable, Environment.GetEnvironmentVariable(variable + "_CATALOG"));
+
     private const string Bundle = "SF2_PRIVATE_MAGIC_TUNNEL";
-    private static readonly Lazy<ExplorationReadAccepted> Candidate = new(() => Battle42OutcomeTests.ReadWorld(Bundle).World);
+    private static readonly Lazy<ExplorationReadAccepted> Candidate =
+        new(() => ReadTunnel(Bundle).World);
     private static readonly MapId Tunnel = new("map-63");
     private static readonly EntityRef Resident = new("entity-29");
     internal static readonly int[] NorthFlags = [0, 7, 32, 39, 65, 67, 70, 71, 76, 80, 488, 515, 534, 537, 538, 910, 999];
@@ -81,7 +86,8 @@ public sealed class MagicTunnelAccessTests
         // Retain only a detached record while the predecessor's media is loaded.
         static SaveRecord TunnelRecord()
         {
-            var visit = ColdRestore(StartAt(Battle42OutcomeTests.ReadWorld(Bundle).World, 63, new(37, 57), NorthFlags, 1, 56));
+            var world = ReadTunnel(Bundle).World;
+            var visit = ColdRestore(StartAt(world, 63, new(37, 57), NorthFlags, 1, 56));
             var capture = visit.CaptureFieldSnapshot(visit.Current.SessionId, visit.Current.Revision);
             Assert.Null(capture.Error);
             return OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(

@@ -16,7 +16,8 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class MagicTunnelBridgeTests
 {
     private const string Bundle = "SF2_PRIVATE_MAGIC_TUNNEL_BRIDGE";
-    private static readonly Lazy<ExplorationReadAccepted> Candidate = new(() => Battle42OutcomeTests.ReadWorld(Bundle).World);
+    private static readonly Lazy<ExplorationReadAccepted> Candidate =
+        new(() => ReadTunnel(Bundle).World);
 
     [PrivateInputFact(Bundle)]
     public void WalkingAcrossTheBridgeTriggersTheOtherEndAndClosingBlocksTheReturn()

@@ -1,8 +1,10 @@
 # Magic Tunnel access from northern Grans
 
-**Confirmed in the selected package.** North at Map66 (40,8) offers unavailable-destination feedback.
-The move stops before Map63 admission. Replacing the event alone would hit a second guard
-because the selected Map63 serves only Battle00.
+**Confirmed in the [selected pair](campaign-ending-publication.md).** North at Map66 (40,8)
+enters Map63. The Map50 approach requires the open door. Both bridge switches, pipe travel,
+Talk and Item → Use are available. Map64 is scene-only. Only the ending starts Battle00.
+The [rollback pair](campaign-ending-publication.md#rollback) stops before Map63 field
+admission and rejects tunnel visits on restore.
 
 [Issue #2921](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2921) covers diagnosis
 and design under the [campaign agreement](remaining-campaign-risk-baseline.md). High rigor applies
@@ -10,15 +12,15 @@ because field visits, saves and the ending share a map. [#2923](https://github.c
 connects the two entrance loops. [#2925](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2925)
 enables both bridge switches. [#2929](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2929)
 adds the two pipe journeys to the [audio-bound bridge](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2928)
-in an unselected managed candidate. [#2937](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2937)
-adds [Talk and Use](#interaction-candidate) in a further unselected candidate. Publication remains separate
-under [#2435](campaign-optional-area-coverage.md#transition-inventory).
+in the pipe candidate. [#2937](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2937)
+adds [Talk and Use](#interaction-candidate). [#2941](campaign-ending-publication.md#resolved-content)
+selects that pair under [#2435](campaign-optional-area-coverage.md#transition-inventory).
 
 ## Reproduce the interruption
 
 The [Galam play report](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2435#issuecomment-7506958786)
 records the late position and F999 at `90b2226d`. The observer did not step north. At
-`38f0807854637139117d1b89e92e9ef25f1dd205`, resolve [selection.json](../content/metadata/selection.json)
+`38f0807854637139117d1b89e92e9ef25f1dd205`, resolve [the historical selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/38f0807854637139117d1b89e92e9ef25f1dd205/remake/docs/content/metadata/selection.json)
 with [read_selection and debug_environment](../../../src/sf2tool/remake_media_selection.py).
 All 12 files resolved across gameplay `campaign-ending-peter-staged-v1`, opening `hd-staged-v1`,
 entry `witch-v1` and display catalog `campaign-zh-cn-ending-late-search-v1`. Only gameplay
@@ -53,15 +55,15 @@ give six no-scroll rows. Neither entrance tests F999. [Early geography](pre-voya
 excludes the southern and north-Yeel approaches even with F611. F999 opens Galam's north gate
 in another component.
 
-**Confirmed in selected data.** Map66 has the Y0 scroll to Map77. A passable layout path
+**Confirmed in the predecessor data.** Map66 has the Y0 scroll to Map77. A passable layout path
 connects (40,8) to the edge at X57. The [tested X31 scroll](battle38-geshp.md#map77-south-scroll-and-the-geshp-opening)
 alone cannot establish that journey.
 
-**Inferred walking routes.** The second column uses selected layouts with
+**Inferred walking routes.** The second column uses the predecessor layouts with
 [FieldLayout.Load](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldLayout.cs) and
 [OriginalMapTraversal.TryMove](../../src/Sf2.Remake.Domain/Maps/OriginalMapTraversal.cs).
 Search four directions from each landing, stopping each branch on the next warp or zone
-marker. Ignore actors and scripts. These are candidate inputs for a field implementation.
+marker. Ignore actors and scripts. These routes informed the controlled starts below.
 
 | Original requests and facing on arrival | First markers and interaction limits |
 | --- | --- |
@@ -132,13 +134,18 @@ Collision reads the live words. A later scripted layout reload cannot reconstruc
 
 ## Acceptance and counterexamples
 
-From a [controlled shell](../development-and-verification.md#locked-net-workflow) with registered
-selection, pass the pinned upstream and a fresh ignored checkout-local output directory.
+For the current pair use the [canonical readback](campaign-ending-publication.md#reproducing-the-readback).
+The following derivations are historical. All modes read the checkout's selection directly
+and require an inert Map63. Use a configured checkout at
+`06cbee21c90059eb801e762ec64fa389f8bef69f` with its Peter-staged gameplay and Late Search
+catalog. From a [controlled shell](../development-and-verification.md#locked-net-workflow)
+pass the pinned upstream and a fresh ignored checkout-local output directory.
 
 ```powershell
 & uv run --locked python -m sf2tool.remake_magic_tunnel_content --upstream $upstream --output $output
 ```
 
+Leave each bundle's optional `_CATALOG` unset for closed candidates.
 Set `SF2_PRIVATE_MAGIC_TUNNEL` to the result. For the predecessor comparison set
 `SF2_PRIVATE_MAGIC_TUNNEL_BOARD` to the original gameplay directory and `SF2_DISPLAY_CATALOG`
 to the original selected catalog file. Run [MagicTunnelAccessTests](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelAccessTests.cs)
@@ -198,7 +205,7 @@ nor collision repaired the mismatch.
 Use `--scene` in place of `--bridge` with a fresh output. Against the audio-bound bridge
 only `world.json` changes. Both setups enable the two pipe callbacks. Eight new programs
 and Map64 with its prepared visual are added. The [map binding](../../../src/sf2tool/remake_battle34_content.py)
-checks the same registered preparation and canonical geometry. The original selection stays in use.
+checks the same registered preparation and canonical geometry. This derivation leaves its input selection unchanged.
 
 The [two source scripts](../../../docs/research/chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md#both-pipe64-scene-directions)
 use native white fades and a final plane B Y clear. These lower to the existing fades
@@ -240,7 +247,7 @@ campaign access.
 
 ### Native pipe return
 
-**Confirmed in the unselected candidate.** [Native QA for #2931](../evidence/magic-tunnel-scene-return.md)
+**Confirmed on #2929 before publication.** [Native QA for #2931](../evidence/magic-tunnel-scene-return.md)
 observed both white transitions per journey, a rotating player, opposite scroll
 directions and continued shrine playback. Both landings restored camera follow
 and accepted another step. Arrival facing varied. The
@@ -331,7 +338,7 @@ lookup and the two removals leading to `cs_5CBB4`. Both callers pass
 [include_approach_programs](../../../src/sf2tool/remake_battle34_content.py).
 [BindBonusField](../../src/Sf2.Remake.Content/Scenarios/ExplorationPopulationReader.cs)
 requires the pipe, working Talk and the guarded Use row in both setups. The preceding
-11-event forms keep the unavailable callback. The selected board stays inert.
+11-event forms keep the unavailable callback. The rollback board stays inert.
 
 **Confirmed against #2929.** Of 260 files, only `world.json` and `world.zh-CN.json`
 changed. The world adds one source and five programs, replaces the Talk stub and
@@ -361,7 +368,7 @@ with `SF2_PRIVATE_MAGIC_TUNNEL_INTERACTION` set to the candidate and
 `FullyQualifiedName~MagicTunnelInteractionTests`. Run the scene, bridge and access
 filters in separate processes with this output, excluding `ControlledTalk` along with
 `SouthernDoor` from the main access filter. Run `MagicTunnelAccessTests.ControlledTalk`
-on #2929 and the separate `OldBoard` filter with the selected roles as above.
+on #2929 and the separate `OldBoard` filter with the rollback roles as above.
 
 - From the [northern short start](#talk-and-arm-preflight), ordinary Talk and menu Use
   each removed the dead reserve's single Arm before 4179 with F835 clear. F29 stayed
@@ -382,12 +389,11 @@ on #2929 and the separate `OldBoard` filter with the selected roles as above.
   unavailable Talk and unsupported Use. The bridge, both pipe directions, ordinary F400
   refusal and ending-only Battle00 checks passed.
 
-A continuous journey from Moun, native Continue and formal selection remain outside
-this managed check.
+This managed check did not establish continuous travel from Moun or native Continue.
 
 ### Native interaction
 
-**Confirmed in the unselected candidate.** [Native QA for #2939](../evidence/magic-tunnel-interaction.md)
+**Confirmed on #2937 before publication.** [Native QA for #2939](../evidence/magic-tunnel-interaction.md)
 found that English Talk and Simplified Chinese Item → Use each consumed the dead reserve's
 single Arm by 4179. Both showed the recruit and class at 446, completed the join music
 and returned control with Claude following. Talk with F835 alone left the party unchanged.
