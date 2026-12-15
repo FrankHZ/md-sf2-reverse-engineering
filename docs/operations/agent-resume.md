@@ -21,7 +21,8 @@ Skip SDK and private setup for ordinary text inspection.
 Read the [campaign agreement](../../remake/docs/application/remaining-campaign-risk-baseline.md)
 and [capability trace](../../remake/docs/capability-status.md#campaign-feature-trace) for the playable boundary.
 [Source coverage](../research/source-coverage.md) owns original-game evidence and open questions.
-The [Goals view](https://github.com/users/FrankHZ/projects/1/views/1) and linked Issues hold current work.
+Find current work in [repository Issues](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues)
+and follow linked PRs for delivery and review.
 
 ## Route by Task Ownership
 

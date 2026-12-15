@@ -1,4 +1,4 @@
-# GitHub Project Governance
+# Issue Governance
 
 This guide governs goal tracking, Issue dispatch and independent integration.
 
@@ -6,51 +6,36 @@ This guide governs goal tracking, Issue dispatch and independent integration.
 
 Tracked repository documents and exact Git objects remain the durable source of truth for mission,
 evidence, accepted behavior, and working rules, per `AGENTS.md` and the
-[root README](../../README.md). The GitHub Project and Issues hold **coordination state only**:
-what work exists, who owns it, its status, dependencies, and blockers. They never define original
-evidence, accepted behavior, or engine semantics, and they are never evidence for a claim about the
-original game.
+[root README](../../README.md). Start with [repository Issues](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues)
+for current work and follow linked PRs for delivery and review.
 
 | Information | Owning surface |
 | --- | --- |
-| What work exists, who owns it, status, dependencies, blockers | GitHub Issues and Project |
+| What work exists, who owns it, status, dependencies, blockers | GitHub Issues |
 | Implementation diff, review, CI, merge result | Pull requests and exact Git objects |
 | Original-game facts, contracts, architecture, decisions, reproduction | Tracked documents and executable contracts |
 | Accepted behavior and Unknowns | Tracked documents and executable contracts |
 | Transient discussion | Issue and PR comments; durable conclusions move to the owning document |
 
-Issues and the Project are not evidence, and evidence documents do not schedule people. A repository
-document must not be edited just to sync a task status; a Project status never validates an
-original-game claim. This coordination-location rule supersedes older instructions
-that require scheduling or session handoffs to live in tracked documents. It does not supersede
-Git/worktree ownership, private-input protections, verification scope or independent acceptance.
+Issues track coordination only. They cannot establish original-game facts, accepted behavior
+or engine semantics. Do not edit repository documents just to mirror task status.
+This rule supersedes older instructions to keep schedules or session handoffs in tracked
+documents. Git/worktree ownership, private-input protections, verification scope and independent
+acceptance still apply.
 Accepted capability matrices and coverage denominators remain technical knowledge, not task queues.
-
-## Project
-
-The private [Goals view](https://github.com/users/FrankHZ/projects/1/views/1) shows open
-parent Issues with `Work Type = Epic`. It displays the title and status. Add a goal when it
-becomes a project commitment and change its status when the goal itself changes:
-
-| Status | When to use it |
-| --- | --- |
-| `Backlog` | Queued, paused, or waiting for playtest or another dependency. Record a material dependency on the Issue. |
-| `In Progress` | The goal is a current focus. |
-| `Done` | The goal's acceptance owner has accepted the outcome. Setting Done closes the Issue and removes it from the open Goals view. |
-
-Child Issues carry scope, dependencies and blockers. Their linked PRs carry delivery and review.
-Keep automatic sub-issue addition off and let executors work from Issues. No per-slice board
-updates or extra fields are required. [All items](https://github.com/users/FrankHZ/projects/1/views/6)
-retains the existing cards for lookup. Canceled or superseded goals keep their Issue close reason.
 
 ## Work Items
 
 ### Epic / Milestone
 
 A milestone or epic parent records the target, linked evidence owners, and the explicit acceptance
-boundary. Completing child slices does not by itself complete the milestone acceptance; only the
-named acceptance owner closes it. Prefer the existing accepted targets, e.g. the ADR 0009/0010
-Map 3–Battle 01 milestone; do not renumber the historical phases.
+boundary. Child Issues carry scope, dependencies and blockers. Their linked PRs carry delivery
+and review. Completing child slices alone does not complete the parent. Only the named acceptance
+owner can accept the outcome and explicitly close the parent as completed. Preserve the Issue
+close reason for canceled or superseded goals.
+
+Prefer existing accepted targets such as the ADR 0009/0010 Map 3–Battle 01 milestone.
+Do not renumber the historical phases.
 
 ### Product Constraint Workflow
 
@@ -133,8 +118,7 @@ for every task. For an executable Issue, select one primary work type:
 | `design` | A product/interaction decision or demo to approve before implementation. Change the type when the Issue advances to an agreed implementation deliverable. |
 
 `epic` marks a long-lived coordinating parent, separately from work type. A mixed parent may omit a
-primary type; its executable children carry their own types. It does not replace the Project's
-existing `Work Type = Epic` field or automatically add cards to the Project.
+primary type. Its executable children carry their own types.
 
 Usually add one or two relevant area labels: `area:ui`, `area:gameplay`, `area:persistence`,
 `area:media`, `area:tooling`, or `area:localization`. Use the directly affected owner, not every
@@ -142,8 +126,8 @@ transitive consumer. A cross-project parent may omit areas. The existing `duplic
 `question`, `wontfix`, `help wanted` and `good first issue` labels remain dispositions or assistance
 markers; they are not substitutes for work type or an Issue's close reason.
 
-Keep priority in the existing Issue priority statement and scheduling state in the Project/Issue
-workflow. Do not create parallel priority, worker/model, dispatch-phase or review-status label sets.
+Keep priority and scheduling state on the Issue. Do not create parallel priority, worker/model,
+dispatch-phase or review-status label sets.
 A documentation edit accompanying a bug fix does not make that Issue `documentation`; a bilingual
 page does not automatically need `area:localization` unless language maintenance is the task.
 Backfill active Issues during triage; do not mass-relabel closed history. Inspect and preserve
@@ -311,7 +295,7 @@ Preserve the candidate. Avoid test locks, changes to global permissions or blind
 ### Migration and Backfill
 
 Migrate coordination state into Issues when a lane owner confirms it; do not mass-import history.
-Completed PRs may be summarized by linked references, not duplicated as cards. Unknowns stay in
+Link completed PRs without duplicating them as tasks. Unknowns stay in
 their owning documents; only Unknowns that gate a current slice become Issues. A PR that documents
 or re-runs a completed slice is history, not an open task. Accepted main remains the baseline for
 new work regardless of import order.
@@ -320,4 +304,4 @@ new work regardless of import order.
 
 When an owning document changes a conclusion, update the affected open Issues the same way the
 document update is reviewed, rather than leaving a stale queue. When a slice is superseded or
-blocked, the Issue (not a side channel) records it with the named blocker. Update the goal on the Project when its priority as a current focus or its acceptance changes.
+blocked, the Issue (not a side channel) records it with the named blocker.

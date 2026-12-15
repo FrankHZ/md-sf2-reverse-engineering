@@ -229,7 +229,7 @@ explicit output directory; they must never patch the canonical ROM in place.
 ## Branch, Worktree, and Review Workflow
 
 Main-gate dispatches authorized, bounded Issues into fresh execution tasks under
-[Project governance](./docs/operations/github-project-governance.md#task-lifecycle). Keep corrections
+[Issue governance](./docs/operations/github-project-governance.md#task-lifecycle). Keep corrections
 to the same outcome in that task. Roles and reusable environments may outlive individual tasks.
 
 `main` is the serialized integration branch. Start a short-lived topic from accepted `origin/main` in
@@ -268,8 +268,8 @@ contract. Distributable remake builds must use project-authored placeholders or 
 
 ## Roadmap
 
-Current work is selected through [Issues and the Project](./docs/operations/github-project-governance.md),
-with independent acceptance for each bounded outcome:
+Start with [repository Issues](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues) for current work.
+Follow linked PRs for delivery and [independent acceptance](./docs/operations/github-project-governance.md#completion-intake).
 
 - [Research coverage](./docs/research/source-coverage.md) owns evidence gaps and cadence;
   [story coverage](./docs/research/story-content-coverage.md#four-different-frontiers) separates static,
