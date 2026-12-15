@@ -1,13 +1,13 @@
 # Magic Tunnel access from northern Grans
 
-**Confirmed in the remake.** North at Map66 (40,8) offers unavailable-destination feedback.
+**Confirmed in the selected package.** North at Map66 (40,8) offers unavailable-destination feedback.
 The move stops before Map63 admission. Replacing the event alone would hit a second guard
 because the selected Map63 serves only Battle00.
 
 [Issue #2921](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2921) covers diagnosis
 and design under the [campaign agreement](remaining-campaign-risk-baseline.md). High rigor applies
-because field visits, saves and the ending share a map. Implementation and publication remain
-separate decisions under [#2435](campaign-optional-area-coverage.md#transition-inventory).
+because field visits, saves and the ending share a map. [#2923](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2923)
+connects the two entrance loops in an unselected candidate. Publication remains separate under [#2435](campaign-optional-area-coverage.md#transition-inventory).
 
 ## Reproduce the interruption
 
@@ -77,63 +77,65 @@ does not implement recruitment.
 
 ## Decision for the next managed candidate
 
-Keep one Map63 and one EndGame route. Derive field permission from a validated field binding.
-Duplicating the map would split layout, music and save identity. Map ID, F999 or a battle
-route alone would admit the inert board.
+The [candidate producer](../../../src/sf2tool/remake_magic_tunnel_content.py) preserves the
+[bonus board](../../../src/sf2tool/remake_battle00_content.py), visual, music and map identity.
+It uses [compile_maps](../../../src/sf2tool/remake_exploration_maps.py) for both F29 setups and
+[open_warps](../../../src/sf2tool/remake_battle36_content.py) for one matching frontier per entrance.
+All four specific 0x1400 markers retain their callback and use the pre-move unavailable response.
+Claude's Talk also stops with feedback. Pipe travel, bridge changes, Arm use and recruitment remain
+outside this candidate. F256 cannot reconstruct the bridge after a later scripted layout reload.
 
-1. **Content.** In a successor producer under `src/sf2tool/`, retain the board and visual from
-   [connect](../../../src/sf2tool/remake_battle00_content.py). Use [compile_maps](../../../src/sf2tool/remake_exploration_maps.py)
-   for population, F29 setups, init, entry flags and four exits. Replace exactly the two
-   matching source frontiers with [open_warps](../../../src/sf2tool/remake_battle36_content.py).
-   First prove both entrance loops and CURRENT in an unselected candidate. Keep pipe and
-   bridge callbacks explicit unsupported boundaries until implemented. No silent passage
-   or publication with those stops.
-2. **Admission.** In [ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
-   keep `ReadBonus`, single-route and board-area checks. For a reset route accept either the
-   existing inert board or a complete field binding. Require population, both linked setups with
-   init and matching exits, zone bindings, entry flags and palette for the latter. Reject partial bindings.
-   Carry that result through [ExplorationMapDefinition.BindSetup](../../src/Sf2.Remake.Application/Content/Scenarios/ExplorationDefinition.cs).
-   Use the same predicate at start and [MapTransfer](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs)
-   `Build` and `Apply` (including preview). Today the reader rejects a start and
-   `RequireField` rejects either path with `board-only-map` if any route has `ResetAfterBonus`.
-   Retain that error for the old board. Check scroll destinations separately since `Scroll` bypasses both.
-   Scene loads and battle board installation have their own callers.
-3. **Restore.** Version 6 [settled visits](../../src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs)
-   rebuild through [FieldVisitSnapshot](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
-   and [FieldVisitBindings.Map](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldVisitBindings.cs)
-   without starting or transferring. Check the saved body and map population there, including
-   the separate `ReloadDefaultEntities` lookup. Compatibility and landing checks alone cannot establish field permission.
-   Preserve the wire format. Test with save-eligible New Game carry. Controlled origin fails
-   the settled party contract.
-4. **Battle authority.** Preserve [BattleEntry](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs)
-   exclusions in `Selects` and `Continue(MapLoaded)`. Only [BonusBattleEntry](../../src/Sf2.Remake.Application/Runtime/Exploration/BonusBattleEntry.cs)
-   consumes the ending request. [BattleMapLayout.Install](../../src/Sf2.Remake.Application/Runtime/Battles/BattleMapLayout.cs)
-   loads the selected setup before cropping (0,12), 32×36. Keep field edits out of that board.
-   Preserve [terminal returns](battle00-terminal-design.md#caller-and-return-authority), blocked
-   suspend and [battle restore](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSaveStory.cs)
-   requiring a field outcome.
+[ExplorationContentReader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
+retains the single reset route, region, area and program checks.
+[BindBonusField](../../src/Sf2.Remake.Content/Scenarios/ExplorationPopulationReader.cs)
+accepts the inert board or validates the population, resident, init, exits and stops in both setups,
+palette, layout events and entry writes. [BindSetup](../../src/Sf2.Remake.Application/Content/Scenarios/ExplorationDefinition.cs)
+carries field permission. Start, [transfer and scroll](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs)
+and [v6 visit and population bindings](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldVisitBindings.cs)
+apply the same guard. The old board returns `board-only-map`. Ordinary F400 returns
+`unsupported-field-bonus` even with F500. Move preview rejects either before consuming input.
+
+[BattleEntry](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs) excludes the reset
+route from ordinary selection and map-load continuation. Only
+[BonusBattleEntry](../../src/Sf2.Remake.Application/Runtime/Exploration/BonusBattleEntry.cs)
+consumes the ending request. [BattleMapLayout.Install](../../src/Sf2.Remake.Application/Runtime/Battles/BattleMapLayout.cs)
+loads the selected setup before cropping (0,12), 32×36. The
+[terminal returns](battle00-terminal-design.md#caller-and-return-authority), blocked suspend,
+[battle restore](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSaveStory.cs)
+and save format are unchanged.
 
 ## Acceptance and counterexamples
 
-Use focused private cases in `remake/tests/Sf2.Remake.Engine.Tests/MagicTunnelAccessTests.cs`.
+From a [controlled shell](../development-and-verification.md#locked-net-workflow) with registered
+selection, pass the pinned upstream and a fresh ignored checkout-local output directory.
 
-- Drive the table in both directions. Require the next move after each arrival, including
-  stepping off and back onto paired triggers without bouncing. Verify both F29 setups, party,
-  custody, refuge, music and visible field control. Keep the Map50 door closed without F999.
-  Fresh entry clears F256 and rebuilds.
-  CURRENT retains population, F256 and working copies while running init. A later pipe load
-  can replace the layout while retaining F256. Deriving bridge geometry from F256 fails here.
-- Restore a settled visit and walk out without replaying init. Reject the same body against
-  the old board, including direct start and transfer attempts. Reject an incomplete variant.
-  Keep the existing ending request, crop, combat input and reset with either setup.
-- Preserve Battle15 interception on F415 and [all six Map66 unlocks](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md#independent-ordered-checkbattle-and-stopping-interface),
-  including F438/F439. The earlier hub list omits these two. Original CheckBattle can select
-  even a completed row. Ordinary Map63 entry never sets F400. If supplied F400, original
-  MainLoop can select Battle00 even with F500. Stop that unsupported field case explicitly
-  in field admission before consuming the move, and reject that state on start or restore.
-  A natural witness would require a separate field outcome design.
-  Never attach the ending reset to it.
+```powershell
+& uv run --locked python -m sf2tool.remake_magic_tunnel_content --upstream $upstream --output $output
+```
 
-**Unknown.** Continuous natural access from earlier chapters, ordinary F400 reach, live tunnel
-interactions, native presentation and cold Continue remain unverified. Only the Map66 interruption
-and recovery above ran in a session.
+Set `SF2_PRIVATE_MAGIC_TUNNEL` to the result. For the predecessor comparison set
+`SF2_PRIVATE_MAGIC_TUNNEL_BOARD` to the original gameplay directory and `SF2_DISPLAY_CATALOG`
+to the original selected catalog file. Run [MagicTunnelAccessTests](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelAccessTests.cs)
+in separate test processes with filters `FullyQualifiedName~MagicTunnelAccessTests&FullyQualifiedName!~OldBoard`
+and `FullyQualifiedName~MagicTunnelAccessTests.OldBoard`. Retain only the detached save across
+reader loads under a 2 GiB job limit. The party comes from New Game with controlled field positions
+and flags. Controlled-origin parties cannot satisfy the settled save contract.
+
+**Confirmed in managed sessions.** Both entrance loops and both CURRENT directions in the table
+returned visible input with music and allowed the next move. North works without F999. The southern
+door stays shut with F515 alone. Both F29 setups survived a v6 round trip. A changed resident sprite
+survived restore and returned to the init pose on CURRENT. A seeded layout cell and F256 survived
+CURRENT with the installed population. Leaving cleared F256 and re-entry restored the original cell.
+The near pipe and switch stopped movement. Controlled Talk beyond the pipe left F29 clear.
+F400 with F500 rejected North at the same snapshot and West succeeded.
+
+At the transfer boundary F415 and [all six Map66 unlocks](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md#independent-ordered-checkbattle-and-stopping-interface)
+including F438 and F439 intercepted return before ordinary arrival. Incomplete bindings failed.
+The old board rejected the candidate save, direct start, transfer, scroll preview and population
+references. [Farewell](../../tests/Sf2.Remake.Engine.Tests/Ending/BonusBattleJourneyTests.cs)
+installed the original crop and exercised combat input, suspend refusal and terminal outcomes
+on the predecessor and both candidate setups.
+
+**Unknown.** Continuous natural access, ordinary F400 reach, interactions beyond these stops,
+native presentation and cold Continue remain unverified. A natural F400 witness requires a
+separate field outcome design.

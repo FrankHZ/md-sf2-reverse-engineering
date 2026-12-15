@@ -48,9 +48,9 @@ internal sealed record FieldVisitSnapshot(FieldMapBody Body, FieldPopulationSour
                 world.GraphicBindings.ToDictionary(pair => pair.Key, pair => pair.Value.Source)), current.Story.Raft);
     }
 
-    internal ExplorationState Rebuild(ExplorationDefinition content, BattleStartInput party)
+    internal ExplorationState Rebuild(ExplorationDefinition content, BattleStartInput party, IReadOnlyList<int>? flags = null)
     {
-        var bindings = new FieldVisitBindings(content);
+        var bindings = new FieldVisitBindings(content, flags ?? []);
         var map = bindings.Map(Body);
         var (population, residents) = bindings.Population(Population);
         var slots = Actors.Select(actor => actor.Slot).ToHashSet();

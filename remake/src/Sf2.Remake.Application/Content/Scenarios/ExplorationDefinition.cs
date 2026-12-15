@@ -221,6 +221,25 @@ public sealed class ExplorationMapDefinition
         BasePalette = basePalette; ViewAreas = Array.AsReadOnly((viewAreas ?? []).ToArray());
         Setups = new ReadOnlyDictionary<MapSetupId, ExplorationSetupDefinition>((setups ?? []).ToDictionary(value => value.Id));
     }
+
+    // Only the content reader can establish this after checking the complete setup family.
+    private bool BonusFieldBound { get; set; }
+
+    internal ExplorationMapDefinition WithBonusField()
+    {
+        var field = (ExplorationMapDefinition)MemberwiseClone();
+        field.BonusFieldBound = true;
+        return field;
+    }
+
+    internal void RequireField(IReadOnlyList<int> flags, string field = "map")
+    {
+        if (Battle?.ResetAfterBonus is null) return;
+        if (!BonusFieldBound) throw new BattleRuleException("board-only-map", field, true);
+        if (Battle.UnlockedFlag is { } unlock && flags.Contains(unlock))
+            throw new BattleRuleException("unsupported-field-bonus", field, true);
+    }
+
     private MapSetupId? BoundSetup { get; init; }
     internal FieldMapBody Body => new(Map, BoundSetup ?? Setup?.DefaultSetup);
     public BattleSceneMapCopy? BattleSceneCopy { get; private set; }
@@ -297,7 +316,7 @@ public sealed class ExplorationMapDefinition
         return new(Map, Layout, Traversal, content.Entities, content.Events, content.OnLoad, Battle,
             content.InputProgram, population: content.Population, layoutEvents: LayoutEvents, overlays: OverlayOffsets,
             entryFlags: EntryFlags, basePalette: BasePalette, viewAreas: ViewAreas, battles: Battles, caravan: Caravan,
-            search: content.Search) { BoundSetup = selected, ChurchSavepoint = ChurchSavepoint };
+            search: content.Search) { BoundSetup = selected, BonusFieldBound = BonusFieldBound, ChurchSavepoint = ChurchSavepoint };
     }
 }
 

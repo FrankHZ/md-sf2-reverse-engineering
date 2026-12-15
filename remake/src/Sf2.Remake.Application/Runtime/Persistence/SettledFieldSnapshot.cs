@@ -49,7 +49,7 @@ internal sealed record SettledFieldSnapshot(SaveCompatibility Compatibility, Fie
         OpeningSave.RequireCompatibility(Compatibility, OpeningSave.FieldCompatibility(definition, rules),
             "field-snapshot-incompatible", "fieldSnapshot.incompatible");
         var party = Party.Rebuild(definition, Registers.Flags, Registers.Names);
-        var world = Visit.Rebuild(definition.Exploration!, party);
+        var world = Visit.Rebuild(definition.Exploration!, party, Registers.Flags);
         var story = Registers.Rebuild(definition, world, Visit.Berth);
         _ = rules.Bind(definition.Encounters.Values, party.Actors);
         // Reserve the fresh music generation, if any, before a later command issues tokens.

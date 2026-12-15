@@ -90,9 +90,9 @@ public sealed class BonusBattleJourneyTests
 
     [PrivateInputFact(Bundle)]
     public void FarewellEntersTheBoardWithTheLiveParty() =>
-        ExerciseDirectFarewell(Battle42OutcomeTests.ReadWorld(Bundle).World);
+        ExerciseDirectFarewell(Battle42OutcomeTests.ReadWorld(Bundle).World, boardOnly: true);
 
-    private static void ExerciseDirectFarewell(ExplorationReadAccepted world)
+    internal static void ExerciseDirectFarewell(ExplorationReadAccepted world, bool boardOnly = false, bool? joined = null)
     {
         var def = world.Definition;
         var map = def.Exploration!.Maps[new("map-20")];
@@ -109,7 +109,7 @@ public sealed class BonusBattleJourneyTests
         });
         var party = new BattleStartInput(carried.Encounter, actors, 0x12345678, 0x9abcdef0, 61,
             carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
-        int[] flags = [0, 1, 2, 7, 28, 32, 33, 39, 67, 80, 89, 90, 105, 543];
+        int[] flags = [0, 1, 2, 7, 28, 32, 33, 39, 67, 80, 89, 90, 105, 543, .. joined == true ? new[] { 29 } : []];
         var start = new ExplorationStartInput(map.Map, new("entity-0"), new(19, 53), 1, 32, flags, party,
             entryProgram: new("witchend", 0), display: new(3, map.BasePalette!, new(0, 0), FullFadeVisibility.Black),
             textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-56"))
@@ -160,14 +160,24 @@ public sealed class BonusBattleJourneyTests
         Assert.DoesNotContain(45, limited.Snapshot.Story.Flags);
         var board = def.Exploration.Maps[new("map-63")];
         Assert.Null(BattleEntry.First(def, black.Story, board, session.Rules));
-        Assert.Equal("board-only-map", Assert.Throws<BattleRuleException>(() =>
-            MapTransfer.Build(board, start.Player, new(15, 27), 3, 32, party, flags)).Code);
+        if (boardOnly)
+            Assert.Equal("board-only-map", Assert.Throws<BattleRuleException>(() =>
+                MapTransfer.Build(board, start.Player, new(15, 27), 3, 32, party, flags)).Code);
+        if (joined is not null)
+        {
+            var visit = MapTransfer.Build(board, start.Player, new(37, 57), 1, 32, party, flags);
+            Assert.Equal(joined.Value ? "ms-map63-flag29" : "ms-map63", visit.Definition.Body.Setup!.Value);
+        }
         Accept(session, draw);
         var loaded = session.Current;
         Assert.Equal(black.SessionId, loaded.SessionId);
         Assert.Equal((black.Exploration!.Party.MainSeed, black.Exploration.Party.ThinkingSeed),
             (loaded.Battle.MainSeed, loaded.Battle.ThinkingSeed));
         Assert.NotNull(loaded.Story.EnteringBattle?.ResetAfterBonus);
+        Assert.Equal((32, 36), (loaded.Battle.Definition.Width, loaded.Battle.Definition.Height));
+        for (int y = 0; y < 36; y++)
+            for (int x = 0; x < 32; x++)
+                Assert.Equal(board.Layout[x, y + 12], loaded.Battle.Layout![x, y]);
         Assert.Null(loaded.Story.FieldPlayer);
         Assert.Equal(12, loaded.Battle.Actors.Count(a => !a.IsAlly && a.Position is not null));
         Assert.Equal(83, loaded.Battle.GetActor(new("ally-0")).Hp);
@@ -176,7 +186,7 @@ public sealed class BonusBattleJourneyTests
         Assert.Equal((0, 9, 3, 27), ((int)bowie.Status, bowie.Kills ?? -1, bowie.Defeats ?? -1, bowie.Exp ?? -1));
         Assert.Null(bowie.Progress!.CurrentStats);
         Assert.Equal(4, bowie.SourceLoadout!.Items[1]);
-        Assert.Equal(new[] { 2, 28 }, loaded.Story.PartyLists!.Reserve);
+        Assert.Equal(joined == true ? new[] { 2, 28, 29 } : [2, 28], loaded.Story.PartyLists!.Reserve);
         var reserve = loaded.Battle.GetActor(new("ally-2"));
         Assert.Equal((0, 0, 4), ((int)reserve.Hp, (int)reserve.Mp, (int)reserve.Status));
         Assert.Null(reserve.Position);

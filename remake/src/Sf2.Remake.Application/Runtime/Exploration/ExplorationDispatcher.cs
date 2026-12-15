@@ -631,7 +631,14 @@ internal static class ExplorationDispatcher
                 current = ProgramRunner.Commit(current, current.Active, current.Story, observations, "battle-entry-unavailable", route.Encounter);
                 return FieldSearch.Feedback(current, new(FieldSearchKind.Unavailable, []), prior: observations);
             }
-            if (warp.Program is null) MapTransfer.Validate(definition, current, preview.World, warp, rules);
+            if (warp.Program is null)
+            {
+                try { MapTransfer.Validate(definition, current, preview.World, warp, rules); }
+                catch (BattleRuleException error) when (error.Code is "board-only-map" or "unsupported-field-bonus")
+                {
+                    return Reject(current, error.Code, error.Field);
+                }
+            }
         }
         else if (!preview.Outcome.Moved && !preview.Outcome.DoorOpened && preview.Outcome.VehicleEvent is null && preview.Outcome.Event?.Kind != ExplorationEventKind.SourceZone)
             return ProgramRunner.Result(ProgramRunner.Stop(ProgramRunner.Commit(current,
