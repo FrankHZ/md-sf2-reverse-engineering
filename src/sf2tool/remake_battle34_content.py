@@ -19,6 +19,7 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene, prepared_family
 from sf2tool.remake_battle34_programs import CREW_SOURCE
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_battles import compile_routes
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
@@ -463,34 +464,8 @@ def prepare_approach(args):
     for key, leaf in transports.items():
         source = args.approach if key == "battleScenes" else relative_file(args.encounter, leaf)
         shutil.copyfile(source, target / leaf)
-    return write_candidate(output, package, catalog, programs, previous)
-
-
-def copy_candidate(base, output):
-    output.mkdir(parents=True)
-    previous = 0
-    for source in base.rglob("*"):
-        if not source.is_file():
-            continue
-        previous += source.stat().st_size
-        relative = source.relative_to(base)
-        if relative.as_posix() in ("world.json", "world.zh-CN.json"):
-            continue
-        target = output / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(relative_file(base, relative.as_posix()), target)
-    return previous
-
-
-def write_candidate(output, package, catalog, programs, previous, *, growth_budget=16 * 1024**2):
-    (output / "world.zh-CN.json").write_bytes(catalog)
-    with (output / "world.json").open("x", encoding="utf-8", newline="\n") as stream:
-        json.dump(package, stream, ensure_ascii=False, separators=(",", ":"))
-    total = sum(path.stat().st_size for path in output.rglob("*") if path.is_file())
-    _require(total - previous <= growth_budget, "approach candidate growth budget exceeded")
-    return dict(battle=34, newPrograms=len(programs), candidateBytes=total,
-                growthBytes=total - previous, worldBytes=(output / "world.json").stat().st_size,
-                catalogBytes=len(catalog))
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=34, **receipt)
 
 
 def read_nazca_candidate(base):
@@ -545,7 +520,8 @@ def prepare_outcome(args):
     for scene in scenes:
         relative_file(output, scene)
     bind_field_item_icons(world["presentation"], args.library, output, scenes, {orb})
-    return write_candidate(output, package, catalog, programs, previous)
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=34, **receipt)
 
 
 def prepare_boarding(args):
@@ -588,7 +564,8 @@ def prepare_boarding(args):
                                      sorted(texts), names))
     _require(len(catalog) <= 512 * 1024, "boarding catalog reader budget")
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous)
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=34, **receipt)
 
 
 def prepared_nazca_ship(library, pin, layout):
@@ -645,7 +622,8 @@ def prepare_ship_resource(args):
     sprites.append(dict(sprite=253, portrait=None, speech=0, composite=composite))
     catalog = relative_file(base, "world.zh-CN.json").read_bytes()
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, [], previous)
+    receipt = write_candidate(output, package, catalog, [], previous)
+    return dict(battle=34, **receipt)
 
 
 def prepare_departure(args):
@@ -686,7 +664,8 @@ def prepare_departure(args):
                                      texts, {("name.item", use["item"]), ("name.ally", 0)}))
     _require(len(catalog) <= 512 * 1024, "departure catalog reader budget")
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous)
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=34, **receipt)
 
 
 def prepare_shootdown_opening(args):
@@ -733,7 +712,8 @@ def prepare_shootdown_opening(args):
                                      range(3699, 3737), {("name.ally", 0), ("name.ally", 7)}))
     _require(len(catalog) <= 512 * 1024, "shootdown catalog reader budget")
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous)
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=34, **receipt)
 
 
 def mount_shootdown_scene(compiler, world, symbol, effects):
@@ -794,7 +774,8 @@ def prepare_prism_volley(args):
                          and wav.readframes(wav.getnframes()) ==
                          base64.b64decode(inline["pcm16"], validate=True),
                          "prepared volley audio differs from retained PCM: " + name)
-    return write_candidate(output, package, catalog, added, previous)
+    receipt = write_candidate(output, package, catalog, added, previous)
+    return dict(battle=34, **receipt)
 
 
 def prepare_crash(args):
@@ -831,7 +812,8 @@ def prepare_crash(args):
              "expected prepared intro lightning at TimerB $CC")
     previous = copy_candidate(base, output)
     mount_prepared_audio(lightning, command, output, world["presentation"])
-    return write_candidate(output, package, catalog, added, previous)
+    receipt = write_candidate(output, package, catalog, added, previous)
+    return dict(battle=34, **receipt)
 
 
 def prepare_post_crash(args):
@@ -862,7 +844,8 @@ def prepare_post_crash(args):
                                      {("name.ally", 0), ("name.ally", 26)}))
     _require(len(catalog) <= 512 * 1024, "post-crash catalog reader budget")
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, added, previous)
+    receipt = write_candidate(output, package, catalog, added, previous)
+    return dict(battle=34, **receipt)
 
 
 def main():

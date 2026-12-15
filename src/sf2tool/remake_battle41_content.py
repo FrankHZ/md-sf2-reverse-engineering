@@ -15,16 +15,15 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     fresh_output,
     include_approach_programs,
     mount_field_maps,
     prepare_battlefield,
-    write_candidate,
 )
 from sf2tool.remake_battle35_content import mount_actors
 from sf2tool.remake_battle36_content import open_warps
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
@@ -70,8 +69,9 @@ def prepare(args):
     catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
                                      range(3604, 3613), {("name.ally", 0), ("name.ally", 7)}))
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous,
-                           growth_budget=1024**2) | {"battle": 41, "map": 56}
+    receipt = write_candidate(output, package, catalog, programs, previous,
+                              growth_budget=1024**2)
+    return dict(battle=41, **receipt, map=56)
 
 
 def prepare_standalone(args):
@@ -174,7 +174,8 @@ def prepare_entry(args):
     target.mkdir()
     for source in inputs.values():
         shutil.copyfile(source, target / source.name)
-    return write_candidate(output, package, catalog, programs, previous) | {"battle": 41, "map": 56}
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=41, **receipt, map=56)
 
 
 def prepare_outcome(args):
@@ -200,8 +201,9 @@ def prepare_outcome(args):
     catalog = encoded(extend_catalog(relative_file(base, "world.zh-CN.json"), package, pin, args,
                                      (), {("name.item", 97)}))
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous,
-                           growth_budget=1024**2) | {"battle": 41, "map": 56}
+    receipt = write_candidate(output, package, catalog, programs, previous,
+                              growth_budget=1024**2)
+    return dict(battle=41, **receipt, map=56)
 
 
 def prepare_stairway(args):
@@ -249,8 +251,9 @@ def prepare_stairway(args):
     include_sources(package, args.upstream, compiler.sources)
     catalog = relative_file(base, "world.zh-CN.json").read_bytes()
     size = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, [], size,
-                           growth_budget=1024**2) | {"battle": 41, "map": 60}
+    receipt = write_candidate(output, package, catalog, [], size,
+                              growth_budget=1024**2)
+    return dict(battle=41, **receipt, map=60)
 
 
 if __name__ == "__main__":

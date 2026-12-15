@@ -12,12 +12,11 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     fresh_output,
     include_approach_programs,
-    write_candidate,
 )
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_exploration_programs import OriginalPrograms
@@ -127,7 +126,6 @@ def compose(args):
                              sorted(texts), {("name.ally", i) for i in (0, 26, 28)})
     previous = copy_candidate(base, output)
     receipt = write_candidate(output, package, encoded(catalog), programs, previous)
-    del receipt["battle"]
     _require(receipt["candidateBytes"] <= 700 * 1024**2, "late Galam candidate budget")
     return dict(maps=GALAM, **receipt)
 

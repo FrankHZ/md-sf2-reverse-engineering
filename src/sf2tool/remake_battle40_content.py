@@ -16,16 +16,15 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     fresh_output,
     include_approach_programs,
     mount_field_maps,
     prepare_battlefield,
-    write_candidate,
 )
 from sf2tool.remake_battle35_content import mount_actors
 from sf2tool.remake_battle36_content import open_warps
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
@@ -170,7 +169,7 @@ def prepare_regions(args):
     shutil.copytree(standalone, bundle)
     size = bind_battlefield(bundle, programs, field)
     total = sum(p.stat().st_size for p in bundle.rglob("*") if p.is_file())
-    return receipt | dict(battle=40, battlefieldBytes=size, standaloneBytes=total)
+    return dict(battle=40, **receipt, battlefieldBytes=size, standaloneBytes=total)
 
 
 def prepare_entry(args):
@@ -220,7 +219,8 @@ def prepare_entry(args):
     target.mkdir()
     for source in inputs.values():
         shutil.copyfile(source, target / source.name)
-    return write_candidate(output, package, catalog, programs, previous) | {"battle": 40}
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=40, **receipt)
 
 
 def prepare_outcome(args):
@@ -252,8 +252,9 @@ def prepare_outcome(args):
                                      range(3065, 3083), {("name.ally", 0), ("name.ally", 7),
                                                          ("name.item", 7), ("name.item", 68)}))
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous,
-                           growth_budget=1024**2) | {"battle": 40}
+    receipt = write_candidate(output, package, catalog, programs, previous,
+                              growth_budget=1024**2)
+    return dict(battle=40, **receipt)
 
 
 if __name__ == "__main__":

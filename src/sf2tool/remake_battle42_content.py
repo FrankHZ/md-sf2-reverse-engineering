@@ -15,14 +15,13 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     fresh_output,
     include_approach_programs,
     prepare_battlefield,
-    write_candidate,
 )
 from sf2tool.remake_battle35_content import mount_actors
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
@@ -162,7 +161,8 @@ def prepare_entry(args):
     target.mkdir()
     for source in inputs.values():
         shutil.copyfile(source, target / source.name)
-    return write_candidate(output, package, catalog, programs, previous) | {"battle": 42, "map": 59}
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=42, **receipt, map=59)
 
 
 def prepare_outcome(args):
@@ -200,8 +200,9 @@ def prepare_outcome(args):
                  "expected prepared music: " + cue)
         mount_prepared_audio(directory, command, output, world["presentation"])
     # The two prepared WAVs occupy 37.7 MiB together.
-    return write_candidate(output, package, catalog, programs, previous,
-                           growth_budget=40 * 1024**2) | {"battle": 42, "map": 59}
+    receipt = write_candidate(output, package, catalog, programs, previous,
+                              growth_budget=40 * 1024**2)
+    return dict(battle=42, **receipt, map=59)
 
 
 if __name__ == "__main__":

@@ -14,14 +14,13 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     fresh_output,
     mount_field_maps,
     prepare_battlefield,
     project_area,
-    write_candidate,
 )
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter, savepoints
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_programs import OriginalPrograms
@@ -140,7 +139,8 @@ def connect(args):
     directory.mkdir()
     for path in inputs.values():
         shutil.copyfile(path, directory / path.name)
-    return write_candidate(output, package, catalog, [after], previous) | dict(battle=0, map=63)
+    receipt = write_candidate(output, package, catalog, [after], previous)
+    return dict(battle=0, **receipt, map=63)
 
 
 if __name__ == "__main__":

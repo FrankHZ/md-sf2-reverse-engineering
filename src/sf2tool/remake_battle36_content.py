@@ -15,15 +15,14 @@ from sf2tool.remake_asset_build import (
 )
 from sf2tool.remake_battle33_content import encoded, mount_scene, prepared_family
 from sf2tool.remake_battle34_content import (
-    copy_candidate,
     extend_catalog,
     fresh_output,
     include_approach_programs,
     prepare_battlefield,
-    write_candidate,
 )
 from sf2tool.remake_battle35_content import mount_actors
 from sf2tool.remake_battle_scene_content import battle_scene_backdrops
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_battles import compile_routes, prepare_encounter
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
@@ -212,7 +211,8 @@ def prepare_entry(args):
     target.mkdir()
     for source in inputs.values():
         shutil.copyfile(source, target / source.name)
-    return write_candidate(output, package, catalog, programs, previous) | {"battle": 36}
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=36, **receipt)
 
 
 def prepare_outcome(args):
@@ -245,7 +245,8 @@ def prepare_outcome(args):
                                      range(2953, 2956), {sword}))
     _require(len(catalog) <= 512 * 1024, "outcome catalog reader budget")
     previous = copy_candidate(base, output)
-    return write_candidate(output, package, catalog, programs, previous) | {"battle": 36}
+    receipt = write_candidate(output, package, catalog, programs, previous)
+    return dict(battle=36, **receipt)
 
 
 if __name__ == "__main__":

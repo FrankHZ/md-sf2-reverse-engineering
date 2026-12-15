@@ -6,7 +6,8 @@ import hashlib
 from sf2tool.compression import decode_stack_compressed
 from sf2tool.paths import repo_path
 from sf2tool.remake_battle33_content import encoded
-from sf2tool.remake_battle34_content import copy_candidate, extend_catalog, write_candidate
+from sf2tool.remake_battle34_content import extend_catalog
+from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_ending_content import ending_inputs
 from sf2tool.remake_exploration_content import checked_canonical
 from sf2tool.remake_exploration_scene import sound_operation
@@ -139,11 +140,12 @@ def prepare_witch(args):
         (238, 239, 465),
         {("name.ally", 0)},
     )
-    return write_candidate(
+    receipt = write_candidate(
         output,
         package,
         encoded(catalog),
         [program],
         copy_candidate(base, output),
         growth_budget=128 * 1024,
-    ) | {"battle": 0, "map": 63}
+    )
+    return dict(battle=0, **receipt, map=63)
