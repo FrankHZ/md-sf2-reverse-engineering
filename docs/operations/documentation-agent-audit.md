@@ -235,7 +235,7 @@ with the [guide](../../remake/docs/player-guide.md) and [中文手册](../../rem
 Check where control resumes after walking, Record or ordinary battle Save.
 [BattleSaveRegionTests](../../remake/tests/Sf2.Remake.Engine.Tests/BattleSaveRegionTests.cs)
 covers v2, a live layout change saved as v7, invalid length rejection and the next action.
-[BonusBattleJourneyTests](../../remake/tests/Sf2.Remake.Engine.Tests/BonusBattleJourneyTests.cs)
+[BonusBattleJourneyTests](../../remake/tests/Sf2.Remake.Engine.Tests/Ending/BonusBattleJourneyTests.cs)
 checks `bonus-battle-suspend` on both query and capture. The
 [codec owner](../../remake/docs/application/battle-save-and-continue.md#future-shape-protection-and-binary-rollback)
 separates current records from the historical Creed examples.

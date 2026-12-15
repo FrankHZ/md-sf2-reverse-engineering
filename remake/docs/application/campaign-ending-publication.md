@@ -72,7 +72,7 @@ Both records retained joined and active allies 0, 1, 2 and 7, their carried stat
 deal and once flag, all 19 flags and the Map15 refuge.
 
 **Confirmed, canonical castle behavior.** The three `Staged` cases in
-[EndingFinaleTests](../../tests/Sf2.Remake.Engine.Tests/EndingFinaleTests.cs) each passed with
+[EndingFinaleTests](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingFinaleTests.cs) each passed with
 zero skips from a view formed solely from the new canonical gameplay and existing catalog.
 They cover F67 set, F67 clear and the HP0 entrance guard. The original producer's `candidate`
 and `produced` directories were absent. Windows denied actual read attempts on both exclusively
