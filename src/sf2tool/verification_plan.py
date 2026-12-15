@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 from sf2tool.h3.bootstrap import COMMAND_LAUNCHES
 from sf2tool.paths import repo_path
 from sf2tool.verification_engine_paths import (
+    ASSET_INPUTS,
     ENGINE_WIRING_PATHS,
     H4_TOOL_PATHS,
     REMAKE_PRODUCER_PATHS,
@@ -219,14 +220,14 @@ PARTITIONS = (
         "engine-unit",
         "remake",
         "Actual engine behavior unit tests and their product build.",
-        ("uv run sf2 verify engine",),
+        ("uv run --locked sf2 verify engine",),
         external_gates=("Public checks / engine-unit",),
     ),
     VerificationPartition(
         "adapter-build",
         "remake",
         "Product adapter compilation without native Godot or legacy tests.",
-        ("uv run sf2 verify adapter",),
+        ("uv run --locked sf2 verify adapter",),
         external_gates=("Public checks / adapter-build",),
     ),
     VerificationPartition(
@@ -253,16 +254,6 @@ PARTITIONS = (
         "affected",
         "Python tooling and focused regression tests.",
         ("uv run pytest",),
-    ),
-    VerificationPartition(
-        "remake-dotnet",
-        "remake",
-        "Locked restore, build, and pure-C# tests for the remake solution.",
-        (
-            "dotnet restore remake/Sf2.Remake.sln --locked-mode",
-            "dotnet build remake/Sf2.Remake.sln --configuration Release --no-restore",
-            "dotnet test remake/Sf2.Remake.sln --configuration Release --no-build --no-restore",
-        ),
     ),
     VerificationPartition(
         "h1-original",
@@ -310,7 +301,6 @@ PARTITIONS = (
 PARTITIONS_BY_ID = {partition.partition_id: partition for partition in PARTITIONS}
 H2_PARTITION_IDS = tuple(H2_COMMAND_GROUPS)
 H3_PARTITION_IDS = tuple(H3_PROFILE_PARTITIONS.values())
-REMAKE_PARTITION_IDS = ("remake-dotnet",)
 EVIDENCE_PARTITION_IDS = ("h1-original", *H2_PARTITION_IDS, *H3_PARTITION_IDS)
 ARTIFACT_PREFIXES = (
     "manifests/extractions/",
@@ -628,13 +618,24 @@ def _select_dependents(selected: dict[str, dict[str, set[str]]], root: Path, pat
     return matched
 
 
+def _select_consumers(selected: dict[str, dict[str, set[str]]], path: str) -> None:
+    _select_all(selected, public_partitions_for_path(path), path)
+    if path in ASSET_INPUTS:
+        _selection_entry(
+            selected,
+            "tooling-python",
+            path,
+            ("uv run --locked pytest tests/python/test_remake_assets.py",),
+        )
+
+
 def _plan_engine_paths(
     paths: tuple[str, ...], include_partitions: tuple[str, ...]
 ) -> dict[str, object]:
     selected: dict[str, dict[str, set[str]]] = {}
     _select_all(selected, include_partitions, "explicit --include-partition")
     for path in paths:
-        _select_all(selected, public_partitions_for_path(path), path)
+        _select_consumers(selected, path)
     return {**_selection_rows(selected, set()), "scope": "engine"}
 
 
@@ -697,7 +698,7 @@ def plan_paths(
     _select_all(selected, include_partitions, "explicit --include-partition")
 
     for normalized in normalized_paths:
-        _select_all(selected, public_partitions_for_path(normalized), normalized)
+        _select_consumers(selected, normalized)
         if normalized in REMAKE_PRODUCER_PATHS or normalized in RETIRED_ENGINE_TEST_PATHS:
             continue
         if normalized in {"src/sf2tool/bizhawk_debug_bridge.py", "tools/debug_bridge.lua"}:
@@ -705,51 +706,13 @@ def plan_paths(
                 selected,
                 "tooling-python",
                 normalized,
-                ("uv run pytest tests/python/test_bizhawk_debug_bridge.py",),
+                ("uv run --locked pytest tests/python/test_bizhawk_debug_bridge.py",),
             )
             if normalized.endswith(".py"):
                 _select_dependents(selected, root, normalized)
             continue
 
-        if normalized == "remake/presentation-toolchain.json":
-            _selection_entry(
-                selected,
-                "tooling-python",
-                normalized,
-                ("uv run pytest tests/python/test_remake_assets.py",),
-            )
-            continue
-
-        if normalized.startswith("remake/"):
-            continue
-
-        if normalized == "src/sf2tool/remake_assets.py":
-            _selection_entry(
-                selected,
-                "tooling-python",
-                normalized,
-                ("uv run pytest tests/python/test_remake_assets.py",),
-            )
-            _selection_entry(selected, "remake-dotnet", normalized)
-            continue
-
-        if normalized == "src/sf2tool/remake_asset_build.py":
-            _selection_entry(
-                selected,
-                "tooling-python",
-                normalized,
-                ("uv run pytest tests/python/test_remake_assets.py",),
-            )
-            continue
-
-        if normalized == "tests/python/test_remake_assets.py":
-            _selection_entry(
-                selected,
-                "tooling-python",
-                normalized,
-                (f"uv run pytest {normalized}",),
-            )
-            _selection_entry(selected, "remake-dotnet", normalized)
+        if normalized.startswith("remake/") or normalized in ASSET_INPUTS:
             continue
 
         if normalized.startswith("src/sf2tool/h2/") and normalized.endswith(".py"):
@@ -819,7 +782,9 @@ def plan_paths(
             continue
 
         if normalized.startswith("tests/python/") and normalized.endswith(".py"):
-            commands = (f"uv run pytest {normalized}",) if (root / normalized).is_file() else None
+            commands = (
+                (f"uv run --locked pytest {normalized}",) if (root / normalized).is_file() else None
+            )
             _selection_entry(
                 selected,
                 "tooling-python",
@@ -838,7 +803,7 @@ def plan_paths(
             _select_all(selected, EVIDENCE_PARTITION_IDS, f"shared harness input: {normalized}")
             continue
 
-        if normalized == "src/sf2tool/cli.py":
+        if normalized in {"src/sf2tool/cli.py", "src/sf2tool/cli_rom.py"}:
             _selection_entry(selected, "tooling-python", normalized)
             _select_all(
                 selected,

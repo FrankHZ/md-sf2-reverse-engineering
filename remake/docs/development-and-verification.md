@@ -191,12 +191,12 @@ A missing or failed import cannot be repaired by launching stale output.
 On a clean committed head, inspect current gate selection without executing gates:
 
 ```powershell
-uv run sf2 verify plan --base origin/main --head HEAD
+uv run --locked sf2 verify plan --base origin/main --head HEAD
 ```
 
 The [planner](../../src/sf2tool/verification_plan.py) automatically selects `engine-unit` and/or
 `adapter-build` for ordinary product/test paths without the old solution or always-run `public-core`.
-Non-research documentation and retired engine-test paths add no execution. Controlled inputs under
+Ordinary documentation and retired engine-test paths add no execution. Controlled inputs under
 `remake/reference/inputs/` select `engine-unit`. Shared product/build inputs select downstream builds.
 
 The planner and the Actions `scope` job use the same [public path policy](../../src/sf2tool/verification_engine_paths.py).
@@ -206,12 +206,20 @@ commands. Those commands have their own inputs and do not expand the set of publ
 
 | Changed input | Affected public checks |
 | --- | --- |
-| Hassan, Fairy Woods, tactical base, voyage and other registered game payload producers | `engine-unit`, `adapter-build`, `research-public`. Their programs, map and battle data, visuals, or catalog bindings are read by the existing game consumers. |
+| Game payload producers, including the shared candidate writer, ending stages and return visits | `engine-unit`, `adapter-build`, `research-public`. Game readers consume their programs, map and battle data, visuals or catalog bindings. |
+| Presentation asset builder, pack definitions and `presentation-toolchain.json` | `engine-unit`, `adapter-build`, `research-public`. The local plan also selects `tests/python/test_remake_assets.py`. Editing only that test uses the ordinary Python test route. |
 | Delivery, role resolution, relative media index and private inventory tooling | `research-public`. These paths package, select, or inspect existing payloads. |
 | Application, Domain, Content, or product content inputs | `engine-unit`, `adapter-build`, `private-admission-build`. The standalone admission tool builds against Content. |
 | Adapter sources / engine tests / standalone private admission or live inspector | Only the respective consumer job. |
 | Workflow and public path policy | All six affected jobs. Both the dispatcher and its output contract can change. |
-| Ordinary docs / research or contract docs / media metadata | No affected jobs for ordinary docs. `research-public` for research, contracts and media metadata. |
+| Document index, research or contract docs, media metadata | `research-public` checks required links in `docs/README.md` via `sf2 design-contracts test`. Ordinary docs select no jobs. |
+| `remake/tools/debug_dev.py` or `remake/tools/showcase_starts/*.json` alone | No managed build. Check the affected launch arguments or controlled start directly. |
+
+For launcher options run `uv run --locked python remake/tools/debug_dev.py --help` and exercise
+the changed argument or environment selection. For a start, parse the changed JSON and compare
+its map, position, party and flags with the [scenario](application/pre-voyage-campaign.md#showcase-starts-and-continuity)
+or [mid/late route](evidence/mid-late-showcase-e2e.md). A gameplay claim also needs the
+[controlled Debug observation](verification/host.md).
 
 Public checks use authored/public inputs. A passing build does not run the private producer,
 validate a local package closure, or observe native gameplay. Follow the owning reproduction and
@@ -219,15 +227,13 @@ private acceptance instructions for those claims. For the four game payload exam
 consumer is the private world/battle/catalog reader. Their individual receipts remain in the
 [Hassan](application/polca-optional-interactions.md), [Fairy Woods](application/fairy-woods.md),
 [tactical base](application/tactical-base-design.md) and [voyage](application/continuous-voyage-design.md)
-owners. The old Hassan-only workflow ran public research checks while the local planner selected
-product consumers as well. Both selectors now include the game consumer jobs without the
-standalone tool builds for these producer paths.
+owners.
 
 Shared CLI/harness/planner changes retain conservative research selection by default. For a declared
 engine-only wiring change in those shared modules, inspect the actual diff and use:
 
 ```powershell
-uv run sf2 verify plan --scope engine --base origin/main --head HEAD
+uv run --locked sf2 verify plan --scope engine --base origin/main --head HEAD
 ```
 
 That explicit scope adds `research-public` lint/traceability/index checks for the wiring and rejects

@@ -185,27 +185,27 @@ design document cannot be used to prove the research it cites.
 
 ## Setup and Verification
 
-Python 3.12+ is the maintained tooling language. `uv` owns dependency resolution and execution.
+Use Python 3.12+ and follow [fresh worktree setup](./docs/operations/local-private-inputs.md#fresh-worktree-setup)
+in PowerShell 7. Help, planning and the [engine and adapter checks](./remake/docs/development-and-verification.md#locked-net-workflow)
+need no ROM. For documentation use [direct checks](./remake/docs/development-and-verification.md#scope).
+
+For original research, [select the shared toolchain and legally owned USA ROM](./docs/operations/local-private-inputs.md#selections)
+before running these commands in the configured shell. On first use, `init` prepares the pinned
+writable SF2DISASM checkout. If you override the registered ROM, pass the same `--rom-path` to
+each ROM consumer, including `init` and `verify`. The override lasts for one command.
 
 ```powershell
-uv sync --locked
-uv run sf2 init --rom-path <path-to-a-legally-owned-USA-ROM>
-uv run sf2 verify
+uv run --locked sf2 init
+uv run --locked sf2 verify
 ```
 
-The existing normal `uv run sf2 verify` command runs research/public checks and private input/toolchain
-provenance stages. Research slices pair it with their owning narrow H2/H3 command. For remake or
-documentation work, use the [current verification scope](./remake/docs/development-and-verification.md#scope):
-`uv run sf2 verify engine`, affected adapter compilation/direct observations, or direct document checks.
-The scoped CI/planner no longer selects the old whole-solution gate for engine-only changes.
-
-Useful research/navigation commands, selected only for the relevant work, include:
+Pair normal research verification with the affected H2/H3 command. For navigation and planning:
 
 ```powershell
-uv run sf2 design-contracts test
-uv run sf2 research-index list --summary
-uv run sf2 verify plan --base origin/main --head HEAD
-uv run sf2 texture --help
+uv run --locked sf2 design-contracts test
+uv run --locked sf2 research-index list --summary
+uv run --locked sf2 verify plan --base origin/main --head HEAD
+uv run --locked sf2 texture --help
 ```
 
 The texture commands and [technical graphics owner](./docs/research/presentation/technical-graphics.md) describe
