@@ -147,13 +147,18 @@ The bound profile's responsibility order is:
 | Low-priority entity repair | After drawing that actor, repaint high-priority B then A pixels only under its transformed opaque ink. Do not repaint its transparent rectangle: that would erase earlier high-priority actors. |
 | Pose and image | Direction/animation half, `FlagsB & 3` orientation, render size, gesture/head shift, mirror and effect change the ink or destination. Ordering cannot correct the wrong sprite or anchor. |
 
-At delivery completion, `mosaic-out` and `slide-out` suppress actor image
-submission for the current map, physical slot and sprite request. `wipe-out`
-retains its cropped projection at the same boundary. Battle-entry skip delivers
-the same terminal projection without advancing the effect timeline. A new sprite
-request refreshes the slot. `mosaic-in` can also restore the image for the current
-request. The [Battle30 draw evidence](../evidence/battle30-mosaic-disappearance.md)
-covers the disappearance and subsequent population reload.
+On completion, `mosaic-out` and `slide-out` suppress the image for the actor's current
+[physical allocation](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationState.cs)
+and sprite request. Motion, scenery changes, layout reset and terrain reload preserve
+that allocation. A new sprite request or a fresh occupant of the slot can draw again,
+even when a rebuilt population repeats the actor's values. The adapter keeps one blank
+per slot at most. This identity lasts only within the live session.
+
+Preparing either mosaic direction, `slide-in` or either wipe direction clears the blank.
+`wipe-out` keeps its separate cropped result for the current map, slot and request.
+Battle-entry skip uses the same preparation and completion without playing the timeline.
+See [Battle30](../evidence/battle30-mosaic-disappearance.md) and the
+[Granseal scenery change](../evidence/camera-composition-audit.md#corrected-granseal-return).
 
 Field pickup glints sit immediately after the main plane's low tiles. The active view selects B
 for layer zero and A for nonzero. The 5×5 source-pixel star begins at source pixel (10,4)

@@ -99,13 +99,20 @@ public sealed class CastleSceneLifecycleTests
         var (definition, party) = Content();
         var session = Start(definition, party, new(6, 37), [605, 608, 66]);
         var current = session.Current;
-        var guard = current.Exploration!.Entities[new("entity-128")];
+        var initial = current.Exploration!;
+        var guard = initial.Entities[new("entity-128")];
         foreach (var mode in new[] { MapLoadMode.Preserve, MapLoadMode.Preserve, MapLoadMode.Rebuild })
         {
             current = Enter(definition, current, new("map-20"), new(25, 50), mode);
-            Assert.False(current.Exploration!.TryResolveEntity(new("entity-130"), out _));
-            Assert.Equal(guard.Position, current.Exploration.Entities[guard.Entity].Position);
-            Assert.True(current.Exploration.Entities[guard.Entity].Visible);
+            var arrived = current.Exploration!;
+            Assert.False(arrived.TryResolveEntity(new("entity-130"), out _));
+            Assert.NotEqual(initial.PlayerEntity.Position, arrived.PlayerEntity.Position);
+            Assert.Equal(mode == MapLoadMode.Preserve,
+                initial.AllocationOf(initial.PlayerEntity) == arrived.AllocationOf(arrived.PlayerEntity));
+            var resident = arrived.Entities[guard.Entity];
+            Assert.Equal(guard, resident);
+            Assert.Equal(mode == MapLoadMode.Preserve, initial.AllocationOf(guard) == arrived.AllocationOf(resident));
+            Assert.True(resident.Visible);
             Assert.Equal(SessionStopReason.PlayerInput, current.StopReason);
         }
         current = Enter(definition, current, new("map-21"), new(3, 16), MapLoadMode.Rebuild);

@@ -45,7 +45,7 @@ group equivalent responsibilities across the campaign through the ending and its
 | Same captain, **only with** `--mod continuous-voyage@1`. [Continuous voyage](continuous-voyage-design.md) | Yes calls `grans-to-parmecia`. Follow ship 132 across `voyage-sea`, dissolve at dock, landfall and hold. Skip Map73 and rejoin the hold program. | Retained [paired route evidence](../evidence/voyage-mod-journey.md#ordinary-input-and-handoff) and historical continuous-only sample. Same playable hold. Quake timing and early coast exposure stay with #2406. |
 | Sky Orb cockpit Use → first Map59, Prism fire, crash and Map37/55/75. [Nazca](battle34-nazca-voyage.md#ship-crash-and-return-to-the-alternate-map37-setup) | Follow the composite ship into the Map75 impact. The posted Map37 visit runs the F999 crew setup, reloads at (6,6), brings Peter to Bowie and releases the detached view. | [Earlier connected route](../evidence/mid-late-showcase-e2e.md#nazca) plus [current two-size cabin check](../evidence/camera-composition-audit.md#nazca-cabin). Both actors remain in frame across the cut to walking. Exterior impact framing remains Unknown. |
 | Map66 or open Map50 approach → Map63. [Magic Tunnel](magic-tunnel-access.md) | Field follow across bridge changes and Claude interaction. Pipe zones (8,7) and (10,21) take the party to scene-only Map64 under white. The camera detaches and the rear scrolls in either direction. Return to Map63, follow slot 0, then separate the followers on the next step. | [#2934 native 1080p wrap and return](../evidence/magic-tunnel-scene-return.md#wrapped-rear-submissions) and [both compositions](../evidence/voyage-mod-journey.md#tunnel-payment-and-restart). Wide pipe playback and exact arrival facing remain Unknown. Battle00 uses separate admission. |
-| Battle43 F543 → Map59/Map3 → castle invitation and council. [Granseal return](ending-granseal-return.md) | Track Bowie carrying Elis, then detach under black and reset the terrain for 3908–3909. Check retained actors before the populated town, then the first step. | [Extra effect during narration](../evidence/camera-composition-audit.md#evacuation-and-granseal) and [managed tower party](ending-granseal-return.md#one-party-from-the-tower-through-credits). [Council visit](../evidence/mid-late-showcase-e2e.md#council) covers decline, acceptance and walking. |
+| Battle43 F543 → Map59/Map3 → castle invitation and council. [Granseal return](ending-granseal-return.md) | Track Bowie carrying Elis, then detach under black and reset the terrain for 3908–3909. Check retained actors before the populated town, then the first step. | [Corrected blank stage and return to walking](../evidence/camera-composition-audit.md#corrected-granseal-return) and [managed tower party](ending-granseal-return.md#one-party-from-the-tower-through-credits). [Council visit](../evidence/mid-late-showcase-e2e.md#council) covers decline, acceptance and walking. |
 | Royal chamber bedside choice → picture and earlier-module credits. [Ending choice](ending-granseal-return.md#the-bedside-choice-and-picture) · [Credits](ending-credits-design.md) | Check field control on decline. On acceptance, check field and actor layer coverage during the picture and credits removal as the chamber zone resumes under black. | Retained named native and managed observations. Final-binary credits and natural all-campaign arrival remain **Unknown**. |
 | Credits removal → Map20 castle finale. [Castle finale](ending-castle-finale.md#selected-native-boundary) · [Native evidence](../evidence/ending-castle-camera-composition.md) | Detached origin (19,33) from credits removal through the first visible court, royal procession and companion jumps, then black return into `WitchEnd`. | **Confirmed** at 1920×1080 and 3456×1944 in the late-search baseline. The selected finale keeps the camera and legal clip and parks Peter until his fifth entrance to resolve the early F67 follower overlap. [Selected gameplay](campaign-ending-publication.md) · [Native staging evidence](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849) The adjacent Piano-to-Castle replacement is resolved in the [finale music observation](../evidence/ending-castle-music.md#corrected-visit). |
 | `WitchEnd` farewell and jewels → Battle00 → Title. [Farewell](ending-witch-design.md#verified-remake-boundary) · [Bonus battle](battle00-terminal-design.md#connected-verification) | The farewell and jewels use dedicated screens. Check delivery and removal of those layers, then board camera ownership on Battle00 mount and entry input on return to Title. | **Confirmed** retained controlled native farewell projection and managed continuation. See the bonus battle owner for its connected route and Title handoff. |
@@ -105,24 +105,24 @@ group equivalent responsibilities across the campaign through the ending and its
 
 ## Closeout decision
 
-**Keep #2424 open for one repair.** The [two controlled returns](../evidence/camera-composition-audit.md#field-returns-on-the-selected-build)
-both restored movement. At the time jump, however, a previously removed effect reappeared
-over the blank stage at 3908 and 3909. Its full rectangle clears the near-4K dialogue panel.
-The clean target switch on Map59 and the corresponding Map65 control provide no reason
-to change `ScenePalette` selection. The failure follows retained sprite state across maps.
+**Recommend closing #2424 after acceptance of [#3015](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3015).**
+The [original failure](../evidence/camera-composition-audit.md#evacuation-and-granseal)
+came from looking up an actor's blank image by scenery. The
+[projection contract](../godot/display-composition-contract.md#field-world-priority-is-not-one-number)
+now follows the physical allocation and sprite request. A new population can reuse the
+same slot and values. No camera or script changes were needed.
 
-Repair [ExplorationPresentation](../../game/src/Exploration/ExplorationPresentation.cs).
-Keep the sprite hidden after mosaic-out while the same actor and sprite request survive
-a scenery-only load. Allow a new sprite or effect request to restore it. Check slot reuse
-before dropping map identity from any key. Parking 128 in the ending script would mask
-the lost state for one caller. Changing framing would leave the same draw in the scene.
+The [F543 replay](../evidence/camera-composition-audit.md#corrected-granseal-return)
+confirmed both mosaic entrances and exits. The empty stage stayed clear at the first
+sampled positive fade and during 3908 and 3909 at both window sizes. Woman 136 remained
+available for 3909. Slot 0 took the first south step after the rebuild.
+[Visible slot reuse](../evidence/camera-composition-audit.md#same-slot-controls)
+was checked separately from the offscreen Granseal replacement.
 
-For acceptance, repeat the [F543 initializer](../evidence/camera-composition-audit.md#evacuation-and-granseal)
-through the first south step. Require both mosaic entrances and removals, no 178 draw
-during the Map3 reveal or at either text wait, retained Woman 136 for 3909,
-and the fresh population with slot 0 taking input. Check a replacement in the same slot
-can still draw. Compare both sizes at the same waits. Preserve the working Nazca handoff and the selected opening and castle
-repairs. No further blocker surfaced in the reviewed groups. #2406 remains separate.
+The reviewed groups have no remaining confirmed blocker. Keep the Nazca handoff,
+opening staging, castle repair and current `ScenePalette` selection. Unobserved routes
+and subjective comfort retain the limits in the table. Voyage pacing and coast visibility
+remain with [#2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406).
 
 ## First implementation slice
 
