@@ -8,6 +8,7 @@ of the continuous voyage should give the same captain a different Yes route. Res
 to return to the original for new play. Existing campaigns keep their own requirements.
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
+The [private pair](#prepare-the-private-pair-offline) can be separated for offline review.
 The selected campaign still runs the continuous voyage. Campaign loading, the default switch, save
 compatibility and distribution remain separate decisions.
 
@@ -105,7 +106,7 @@ Review the complete dependency difference, including later Map66 events and batt
 encounters, catalog and media. Reapply the delta and compare the four effective rows and untouched
 references with the starting campaign. Keep ordinary playback as a separate gate.
 
-**Unknown:** The regenerated default on current code, including plane movement, quake framing, skip,
+**Unknown:** Playback of the regenerated default, including plane movement, quake framing, skip,
 transfer and restore, has no observation in this design. First close any missing label or asset by
 re-lowering only its source closure or preparing the missing donor. Then observe the ordinary route.
 Selecting all of `kiwi-v1` would discard later work. Map66 already differs in events and battles.
@@ -200,15 +201,51 @@ an empty `replacePrograms`. Across the selection only one document may replace `
 a Boolean flag value and a final return. Keep `addPrograms` and `addMaps` empty. Only run reviewed
 scripts since a replacement can write other story flags.
 
-### Proposed private example
+### Prepare the private pair offline
 
-The first private example uses `continuous-voyage` version 1 against a **new**, explicitly versioned
-original-route base, with `field-program-v1` and `paired-terrain-v1`. Use the table above as its two
-`replacePrograms`, one `addPrograms` and one `addMaps` entries. Obtain the private rows locally from
-the reviewed descendant. The existing producer's `voyage_program` and `chart_layout` supply the recipe
-when re-authoring. Validate their source assumptions before using their slices. Never distribute
-the resulting extracted layouts, program fragments, images, audio, catalog or saves. Only project-owned
-or explicitly licensed examples and the format description belong in public materials.
+Run from the checkout root with [registered inputs](../../../docs/operations/local-private-inputs.md#fresh-worktree-setup).
+Choose a fresh ignored directory under this checkout's `local/`. Keep both files private.
+Never distribute the resulting extracted layouts, program fragments, images, audio, catalog or saves.
+Only project-owned or explicitly licensed examples and the format description belong in public materials.
+
+```powershell
+& ./src/sf2tool/worktree.ps1
+& uv run --locked python -m sf2tool.remake_voyage_content --split-mod local/voyage-review
+```
+
+The [producer](../../../src/sf2tool/remake_voyage_content.py) resolves the
+[selected roles](metadata/selection.json). It requires gameplay `campaign-ending-tunnel-v1` and
+compares the restored callers, their program closure and the four route maps with `kiwi-v1`.
+Map66 keeps the selected events and battles. The existing `SOURCE OUTPUT` mode still authors
+a full package. Split mode accepts only the output directory and writes two files after validation.
+Existing destinations fail. After interrupted writes, discard the partial pair and use a fresh directory.
+
+| Relative file | Offline contract |
+| --- | --- |
+| `base/world.json` | Original Yes call and first Map73 arrival, with both source labels and execution settings intact. Bind this exact derived world as `campaign-ending-tunnel-original-v1` outside the world schema. Keep the existing package, revision, provenance, tunnel and ending. |
+| `mods/continuous-voyage-1.json` | Format 1, `continuous-voyage` version 1, exact base above, no requirements, `field-program-v1` and `paired-terrain-v1`. Only the [four operations](#make-one-reversible-content-change) are present. |
+
+Move the pair together for comparison. Resolve unchanged world-relative references against the
+selected **gameplay** directory using [world_dependencies](../../../src/sf2tool/remake_command_menu.py)
+with the selected world path. Use [package_arguments](../../../src/sf2tool/remake_media_selection.py)
+for the other roles. The pair alone cannot run. No media, catalog, launcher or save is staged.
+
+For independent readback, index the two arrays by unique ID. Require exactly the two existing
+replacement targets and two fresh additions. Substitute only `instructions`. Restore the additions
+at the positions observed in the selected input **for comparison only**. No array positions travel in
+the Mod. Compare the complete compact UTF-8 document with the selected bytes, including all untouched
+rows, order and metadata. This comparison retains base labels. During future admission the effective
+replacement must suppress its program source label as described above. Neither replacement nor addition
+declares program provenance or a file binding. The reviewed program includes required
+[`refresh-sprite` action operands](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
+named `source` and layout copy coordinates named `source`. Preserve them exactly as checked by the
+recipe and original closure. They confer no file access or authority to supply a new source label.
+
+**Confirmed offline.** The reconstructed document matched all 105,617,314 selected bytes, including
+44 encounters and the ending presentation. Both routes reached the same 53 possible text IDs with
+selected catalog entries. The 250 world-relative dependencies resolved against the same gameplay role.
+This checks registered inputs and a fixed recipe. Admission of a supplied file, typed references,
+HD neighborhoods, token validity, actual playback and save compatibility remain separate gates.
 
 ### Resolve a selection or explain why it failed
 
@@ -384,13 +421,13 @@ No hot switching, automatic migration, plugin store, updater, editor or arbitrar
 
 ## Cost and reproducible evidence
 
-**Confirmed:** The two private world files measured 99,370,095 and 105,535,071 bytes. The current
-program and map alone serialize to 59,751 and 23,931 compact bytes. The two replacement callers
-are under 2 KiB combined. The [existing package evidence](../application/continuous-voyage-design.md#selected-publication)
-records shared immutable assets. The present four-role estimate is about 660.5 MB for planning.
-This design read selected objects only. No candidate, native run or shared publication was made.
+**Confirmed offline.** The producer reads one full world at a time, retaining the relevant older
+rows for comparison. The baseline measured 105,533,749 bytes and the delta 84,724 bytes under the
+256 KiB limit. The [selected publication](../application/campaign-ending-publication.md#resolved-content)
+owns the immutable inputs and their role assignments. Keep offline runs serial. Rebudget any
+full-package staging separately, including temporary output, installation and rollback.
 
-**Inferred:** A compact delta should fit 100 KiB. For B base bytes, D selected bytes and R references,
+**Inferred for future admission.** For B base bytes, D selected bytes and R references,
 one indexed composition and link pass should cost O(B + D + R) time with O(D + number of row IDs)
 extra storage over existing parsing, plus ordering at most eight Mods. This excludes path-sensitive
 dialogue traversal. Bound that work to changed roots and report unresolved paths. Pilot one serial
@@ -399,14 +436,6 @@ additional admission time against a matched unchanged read. Measure with existin
 and working-set counters. Absolute startup time and memory remain **Unknown**. Stop for review on
 a second world decode, exceeded limits or unexplained peak. The private reader caps the world at
 128 MiB. Keep the authored reader's 4 MiB limit.
-
-For a later offline pilot allow one independent rewritten world and small delta, about 110 MiB of
-new payload if unchanged immutable members can be reused under publication rules. Otherwise budget
-a full extra pair plus temporary output and rollback before staging. Reserve separate headroom for
-installation, ZIP, logs, caches and previous release. Measure available space and one producer's
-elapsed time and peak memory before extending the run. No parallel whole-world builds. Replan on
-size drift or unsuitable sharing. The prior disk overrun and renderer costs are separate from this
-estimate. Retain failures and release owned scratch to main-gate after review.
 
 ### Reproduce the bounded comparison
 
