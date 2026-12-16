@@ -21,9 +21,14 @@ public sealed class BattleItemCustody
     public IReadOnlyList<byte> OnceFlags { get; }
     public IReadOnlyDictionary<byte, byte> Deals { get; }
     internal BattleItemCustody Mark(byte flag) => new(OnceFlags.Append(flag), Deals, Depot);
-    internal BattleItemCustody AddDeal(byte item) => new(OnceFlags,
-        Deals.Where(pair => pair.Key != item).Append(new KeyValuePair<byte, byte>(item,
-            (byte)Math.Min(15, Deals.GetValueOrDefault(item) + 1))).ToDictionary(), Depot);
+    internal BattleItemCustody AddDeal(byte item) => new(OnceFlags, AddDeal(Deals, item), Depot);
+
+    internal static IReadOnlyDictionary<byte, byte> AddDeal(IReadOnlyDictionary<byte, byte> deals, byte item)
+    {
+        byte count = (byte)Math.Min(15, deals.GetValueOrDefault(item) + 1);
+        return deals.Where(pair => pair.Key != item).Append(new KeyValuePair<byte, byte>(item, count))
+            .ToDictionary().AsReadOnly();
+    }
 
     internal BattleItemCustody RemoveDeal(byte item)
     {
