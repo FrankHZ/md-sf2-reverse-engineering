@@ -49,10 +49,10 @@ internal sealed class PrivateBattleContentReader(string placementPath, string sc
     internal ScenarioReadAccepted Read() => Read(placementPath, scenePath, terrainPath, staticPath, enemyPath, goldPath, scenesPath);
 
     // Select source identities before opening/restore builds the immutable party and battle catalogs.
-    internal static IEnumerable<byte> FieldItems(JsonElement world)
+    internal static IEnumerable<byte> FieldItems(EffectiveFieldRows rows)
     {
-        foreach (var program in Array(world, "programs"))
-            foreach (var instruction in Array(program, "instructions"))
+        foreach (var program in rows.Programs.Values)
+            foreach (var instruction in Array(program.Body, "instructions"))
                 if (Text(instruction, "op") is "try-add-actor-item" or "try-add-party-item" or "receive-mandatory-item")
                     yield return (byte)Number(instruction, "item", 0, 126);
                 else if (Text(instruction, "op") == "shop")
@@ -61,7 +61,7 @@ internal sealed class PrivateBattleContentReader(string placementPath, string sc
                         Require(value.ValueKind == JsonValueKind.Number && value.TryGetByte(out byte id) && id < 127, "shop-stock", "shop.stock");
                         yield return value.GetByte();
                     }
-        foreach (var map in Array(world, "maps"))
+        foreach (var map in rows.Maps.Values)
         {
             var configurations = map.TryGetProperty("setups", out _) ? Array(map, "setups").Prepend(map) : [map];
             foreach (var setup in configurations)

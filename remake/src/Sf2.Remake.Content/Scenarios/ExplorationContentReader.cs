@@ -21,7 +21,7 @@ internal static class ExplorationContentReader
 
     internal static ExplorationReadAccepted Read(string package, JsonElement world, JsonElement start, ScenarioReadAccepted battle,
         ExplorationProvenance? provenance = null, bool authored = false, string? worldDirectory = null,
-        FieldProgramReplacement? replacement = null)
+        FieldProgramReplacement? replacement = null, EffectiveFieldRows? rows = null, Action<string>? setStage = null)
     {
         ObjectOptional(world, "world", ["maps", "programs", "texts"], "partyFlags", "textFont", "growth", "memberNames", "presentation", "gameplayRevision");
         MapPartyFlagLayout? partyFlags = null;
@@ -40,30 +40,8 @@ internal static class ExplorationContentReader
             Require(value.Length is > 0 and <= 8192, "text-length", "world.texts");
             Require(texts.TryAdd(Number(text, "id", 0, 65535), value), "duplicate-text", "world.texts");
         }
-        var programs = new List<StoryProgram>();
-        var programIds = new HashSet<string>();
-        foreach (var row in Array(world, "programs"))
-        {
-            ObjectOptional(row, "program", ["id", "instructions"], "source", "entitiesRunning");
-            string id = Id(row, "id");
-            Require(programIds.Add(id), "duplicate-program", "program.id");
-            var body = replacement?.Id == id ? replacement.Instructions : null;
-            var instructions = body ?? Array(row, "instructions")
-                .Select(instruction => ReadInstruction(instruction, battle.Definition.PrivateDefinitions)).ToArray();
-            Require(instructions.Length is >= 1 and <= 65536, "program-length", "program.instructions");
-            string? source = body is null && row.TryGetProperty("source", out _) ? Text(row, "source") : null;
-            // Earlier pre-voyage exports encoded both source commands as reloads.
-            // In these pinned bodies the first map reload is csc36, subsequent ones are csc46.
-            if (!authored && source is ("disasm/data/maps/entries/map20/mapsetups/scripts_1.asm:cs_53C42" or
-                "disasm/data/maps/entries/map17/mapsetups/s6_initfunction.asm:cs_5249E"))
-            {
-                int first = System.Array.FindIndex(instructions, instruction => instruction is ReloadSceneMap);
-                if (first >= 0 && instructions[first] is ReloadSceneMap { ResetLayout: false, Camera: { X: 0, Y: 0 } } legacy)
-                    instructions[first] = legacy with { ResetLayout = true };
-            }
-            programs.Add(new(id, instructions, source,
-                !row.TryGetProperty("entitiesRunning", out _) || Boolean(row, "entitiesRunning")));
-        }
+        rows ??= new(world);
+        var programs = rows.ReadPrograms(battle.Definition.PrivateDefinitions, authored, replacement);
         Require(start.ValueKind == JsonValueKind.Object, "object-required", "exploration-start");
         var paletteBindings = new Dictionary<MapId, PalettePair>();
         if (start.TryGetProperty("mapPalettes", out _))
@@ -74,13 +52,10 @@ internal static class ExplorationContentReader
                     "duplicate-map-palette", "start.mapPalettes");
             }
         var maps = new List<ExplorationMapDefinition>();
-        var mapIds = new HashSet<MapId>();
-        foreach (var row in Array(world, "maps"))
+        foreach (var (id, row) in rows.Maps)
         {
             ObjectOptional(row, "map", ["id", "layout", "areas", "entities", "events", "onLoad", "battle", "setup"],
                 "input", "setups", "caravan", "battles", "basePalette", "population", "entryFlags", "layoutEvents", "search", "churchSavepoint");
-            var id = new MapId(Id(row, "id"));
-            Require(mapIds.Add(id), "duplicate-map", "world.maps");
             PalettePair? palette = null;
             if (row.TryGetProperty("basePalette", out var embedded)) palette = ReadPair(embedded);
             if (paletteBindings.TryGetValue(id, out var bound))
@@ -160,7 +135,7 @@ internal static class ExplorationContentReader
         for (int i = 0; i < maps.Count; i++)
             if (maps[i].Battle?.ResetAfterBonus is not null)
                 maps[i] = ExplorationPopulationReader.BindBonusField(maps[i], programs, pipe);
-        Require(paletteBindings.Keys.All(mapIds.Contains), "unknown-map-palette", "start.mapPalettes");
+        Require(paletteBindings.Keys.All(rows.Maps.ContainsKey), "unknown-map-palette", "start.mapPalettes");
         Require(maps.Count > 0, "empty-world", "world.maps");
         CaravanContentReader.Bind(maps, programs, new(Id(start, "player")), authored);
         if (!authored)
@@ -173,9 +148,10 @@ internal static class ExplorationContentReader
             programs.AddRange(RaftRuntime.Programs(new(Id(start, "player"))));
         Require(partyFlags is not null || !programs.Any(program => program.Instructions.Any(op => op is OpenCaravan)),
             "caravan-party-layout", "world.partyFlags");
+        setStage?.Invoke("visuals");
         var visuals = world.TryGetProperty("presentation", out var presentation)
             ? ExplorationAssetReader.Read(presentation, worldDirectory) : null;
-        if (!authored && visuals is not null && mapIds.Contains(PrivateVoyageSceneContent.Chart))
+        if (!authored && visuals is not null && rows.Maps.ContainsKey(PrivateVoyageSceneContent.Chart))
             visuals = PrivateVoyageSceneContent.Bind(visuals);
         var definition = new ExplorationDefinition(maps, programs, texts, provenance, partyFlags, visuals,
             world.TryGetProperty("memberNames", out _) ? Array(world, "memberNames").Select(name =>
@@ -185,7 +161,9 @@ internal static class ExplorationContentReader
             }) : null, texts.Select(pair => new KeyValuePair<int, IReadOnlyList<ExplorationTextToken>>(pair.Key, ExplorationTextTokens.Read(pair.Value))),
             world.TryGetProperty("textFont", out var font) ? ReadFont(font) : null)
         { GameplayRevision = world.TryGetProperty("gameplayRevision", out _) ? Number(world, "gameplayRevision", 1, int.MaxValue) : 1 };
+        setStage?.Invoke("link");
         ExplorationProgramLinker.Link(definition);
+        setStage?.Invoke("start");
         if (!authored) definition.Guidance = PrivateFieldGuidance.Bind(definition);
         ObjectOptional(start, "exploration-start", ["map", "player", "position", "facing", "speed", "flags"],
             "textSettings", "display", "mapPalettes", "program", "entityPhases");
@@ -562,7 +540,7 @@ internal static class ExplorationContentReader
 
     internal static StoryInstruction ReadInstruction(JsonElement row) => ReadInstruction(row, null);
 
-    private static StoryInstruction ReadInstruction(JsonElement row, PrivateBattleDefinitions? source)
+    internal static StoryInstruction ReadInstruction(JsonElement row, PrivateBattleDefinitions? source)
     {
         string opcode = Text(row, "op");
         if (ScenePaletteReader.Instruction(row, opcode) is { } palette) return palette;

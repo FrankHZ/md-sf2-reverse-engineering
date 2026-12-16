@@ -8,7 +8,7 @@ of the continuous voyage should give the same captain a different Yes route. Res
 to return to the original for new play. Existing campaigns keep their own requirements.
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
-The [private pair](#prepare-the-private-pair-offline) can be separated for offline review.
+The [private pair](#prepare-the-private-pair-offline) supports [controlled Content reads](#read-the-private-pair-internally).
 The selected campaign still runs the continuous voyage. Campaign loading, the default switch, save
 compatibility and distribution remain separate decisions.
 
@@ -234,7 +234,7 @@ For independent readback, index the two arrays by unique ID. Require exactly the
 replacement targets and two fresh additions. Substitute only `instructions`. Restore the additions
 at the positions observed in the selected input **for comparison only**. No array positions travel in
 the Mod. Compare the complete compact UTF-8 document with the selected bytes, including all untouched
-rows, order and metadata. This comparison retains base labels. During future admission the effective
+rows, order and metadata. This comparison retains base labels. During controlled admission the effective
 replacement must suppress its program source label as described above. Neither replacement nor addition
 declares program provenance or a file binding. The reviewed program includes required
 [`refresh-sprite` action operands](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
@@ -244,8 +244,32 @@ recipe and original closure. They confer no file access or authority to supply a
 **Confirmed offline.** The reconstructed document matched all 105,617,314 selected bytes, including
 44 encounters and the ending presentation. Both routes reached the same 53 possible text IDs with
 selected catalog entries. The 250 world-relative dependencies resolved against the same gameplay role.
-This checks registered inputs and a fixed recipe. Admission of a supplied file, typed references,
-HD neighborhoods, token validity, actual playback and save compatibility remain separate gates.
+This checks registered inputs and a fixed recipe. Content admission checks the resulting pair separately.
+
+### Read the private pair internally
+
+Use the internal overload of [OpeningNewGameReader.Read](../../src/Sf2.Remake.Content/Scenarios/OpeningNewGameReader.cs)
+for a controlled comparison. Construct the reader with the existing selected gameplay world path,
+opening battle inputs, seeds and main scenes. Pass a [PrivateVoyageMod](../../src/Sf2.Remake.Content/Scenarios/PrivateVoyageMod.cs)
+with the absolute derived world path, reviewed base SHA-256, dedicated absolute Mod directory,
+reviewed Mod SHA-256 and either no releases or one `FieldModRelease("continuous-voyage", 1)`.
+Keep both expected digests outside the pair. The trusted caller supplies them from independent
+offline review, never by hashing the files it is about to admit. Review binds the exact base
+to its source callers, donors and hold entry and the exact Mod to every nested operand.
+Even reformatting requires fresh review. Other recipes remain closed.
+
+The selected world path anchors encounters and visual dependencies. Only the derived world is
+decoded in this overload. [EffectiveFieldRows](../../src/Sf2.Remake.Content/Scenarios/EffectiveFieldRows.cs)
+indexes borrowed definitions by ID and keeps original settings separate from replacement bodies.
+The item scan and typed reader use that same set. The existing binder and linker check the result.
+A rejected read returns no scenario. Bind the selected display catalog separately against each
+accepted definition through `DisplayCatalogReader.Read`.
+
+**Confirmed at admission.** The empty list restores the two source calls. Enabling the Mod restores
+the selected callers, voyage program and chart with both donors. Clearing the list restores the
+source route. Both definitions admit the tunnel, ending and selected catalog without translation
+diagnostics. The public parameterless read still opens the selected publication. Player launch,
+ordinary playback, save identity and distribution remain outside this comparison.
 
 ### Resolve a selection or explain why it failed
 
@@ -427,7 +451,7 @@ rows for comparison. The baseline measured 105,533,749 bytes and the delta 84,72
 owns the immutable inputs and their role assignments. Keep offline runs serial. Rebudget any
 full-package staging separately, including temporary output, installation and rollback.
 
-**Inferred for future admission.** For B base bytes, D selected bytes and R references,
+**Admission budget.** For B base bytes, D selected bytes and R references,
 one indexed composition and link pass should cost O(B + D + R) time with O(D + number of row IDs)
 extra storage over existing parsing, plus ordering at most eight Mods. This excludes path-sensitive
 dialogue traversal. Bound that work to changed roots and report unresolved paths. Pilot one serial

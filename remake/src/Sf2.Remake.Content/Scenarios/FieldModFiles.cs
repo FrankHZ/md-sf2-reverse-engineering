@@ -6,11 +6,11 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class FieldModFiles
 {
-    internal static byte[] Read(string root, string basePath, FieldModRelease mod, int remaining)
+    internal static byte[] Read(string root, string basePath, FieldModRelease mod, int remaining, string? gameplayPath = null)
     {
         string field = $"read.{mod}.file";
         if (!OperatingSystem.IsWindows())
-            throw Error("mod-platform", field, "Use a local Windows directory for the public example.");
+            throw Error("mod-platform", field, "Use a local Windows directory for Mods.");
         try
         {
             if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root) ||
@@ -18,7 +18,8 @@ internal static class FieldModFiles
                 throw new IOException();
             string directory = Path.TrimEndingDirectorySeparator(root.Replace('/', '\\'));
             if (Path.GetFullPath(directory) != directory || new DriveInfo(directory).DriveType != DriveType.Fixed ||
-                directory.Equals(Path.GetDirectoryName(Path.GetFullPath(basePath)), StringComparison.OrdinalIgnoreCase))
+                directory.Equals(Path.GetDirectoryName(Path.GetFullPath(basePath)), StringComparison.OrdinalIgnoreCase) ||
+                gameplayPath is not null && directory.Equals(Path.GetDirectoryName(Path.GetFullPath(gameplayPath)), StringComparison.OrdinalIgnoreCase))
                 throw new IOException();
             for (DirectoryInfo? parent = new(directory); parent is not null; parent = parent.Parent)
                 if ((parent.Attributes & FileAttributes.ReparsePoint) != 0 ||

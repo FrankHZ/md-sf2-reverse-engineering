@@ -1,0 +1,41 @@
+using System.Text.Json;
+using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Content.Scenarios;
+using Xunit;
+
+namespace Sf2.Remake.Engine.Tests;
+
+public sealed class VoyageModTests
+{
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemDiscoveryAndTypedProgramsUseTheSameBodiesAndSettings(bool enabled)
+    {
+        var world = JsonElement.Parse("""
+            {"programs":[
+              {"id":"ms-map73-initfunction","instructions":[{"op":"end"}]},
+              {"id":"map44-1fb-entityevent7","source":"dock","entitiesRunning":false,
+               "instructions":[{"op":"receive-mandatory-item","item":7},{"op":"end"}]}
+            ],"maps":[]}
+            """);
+        var rows = new EffectiveFieldRows(world);
+        if (enabled)
+            PrivateVoyageMod.Apply(rows, JsonElement.Parse("""
+                {"replacePrograms":[
+                  {"id":"map44-1fb-entityevent7","instructions":[{"op":"receive-mandatory-item","item":9},{"op":"end"}]},
+                  {"id":"ms-map73-initfunction","instructions":[{"op":"end"}]}
+                ],"addPrograms":[{"id":"grans-to-parmecia",
+                    "instructions":[{"op":"receive-mandatory-item","item":13},{"op":"end"}]}],
+                  "addMaps":[{"id":"voyage-sea","search":{"chests":[{"itemWord":260}],"otherItems":[]}}]}
+                """));
+
+        Assert.Equal<byte>(enabled ? [9, 13, 4] : [7], PrivateBattleContentReader.FieldItems(rows));
+        var programs = rows.ReadPrograms(null, authored: false).ToDictionary(p => p.Id);
+        var captain = programs["map44-1fb-entityevent7"];
+        Assert.False(captain.EntitiesRunning);
+        Assert.Equal(enabled ? null : "dock", captain.Source);
+        Assert.Equal(new ReceiveMandatoryItem(enabled ? (byte)9 : (byte)7), captain.Instructions[0]);
+        Assert.Equal(enabled, programs.ContainsKey("grans-to-parmecia"));
+    }
+}
