@@ -1,4 +1,6 @@
-# Managed voyage from the evacuation docks
+# Voyage from the evacuation docks
+
+## Managed journey
 
 **Confirmed for [#2989](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2989).**
 The [reviewed pair](../content/modding-design.md#read-the-private-pair-internally) changed the
@@ -11,7 +13,7 @@ The selected gameplay role was `campaign-ending-tunnel-v1`. It supplied the unch
 encounter and scene dependencies. Only the derived world and explicitly requested Mod used the
 offline review. The installed selection did not change.
 
-## What the session did
+### What the session did
 
 Each launch used [OpeningNewGameReader](../../src/Sf2.Remake.Content/Scenarios/OpeningNewGameReader.cs)
 with seeds 123 and 456 and a fresh frozen selection. Supply the resulting definition and initialized
@@ -61,7 +63,7 @@ At matched F6 the entire saved visit matched between routes. Other differences w
 composition, simulation tick and, with Kiwi, both RNG streams. Each restore preserved its own
 seeds. The repeated empty selection matched every field of the first arrival record.
 
-## Cold restore and the next two boundaries
+### Cold restore and the next two boundaries
 
 **Confirmed in separate processes.** For each first arrival capture the current session ID and
 revision with `CaptureFieldSnapshot`. Serialize a v6 `FieldSnapshotRecord` (slot 1, sequence 1,
@@ -85,7 +87,7 @@ returned `save-composition-mismatch`.
    Both ran `cs-50806` readings 2288–2291 with F705 clear and reached Map7 (11,10) Up
    with F705 set. Stop at transfer. This independent start skips Battle08.
 
-## Repeat the engine checks
+### Repeat the engine checks
 
 On Windows use the [controlled SDK setup](../development-and-verification.md#locked-net-workflow)
 and a fresh run directory. Set `SF2_PRIVATE_VOYAGE_CAMPAIGN` to the absolute registered gameplay
@@ -110,6 +112,98 @@ foreach ($case in 'OriginalWithKiwi','OriginalWithoutKiwi','ContinuousWithKiwi',
 [The tests](../../tests/Sf2.Remake.Engine.Tests/VoyageModJourneyTests.cs) use ordinary wait
 delivery, round-trip the hold with the same admitted definition and stop at the plank question.
 The fresh-reader, deck and town observations above are separate checks. Public runs skip the
-private cases. **Unknown:** Natural campaign reach, original hardware behavior, native rendering,
+private cases. These checks leave natural reach, original hardware behavior, rendering,
 skip delivery and [#2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406)
-artistic acceptance. No launcher, selection or distribution change is implied.
+artistic acceptance **unknown**. No launcher, selection or distribution change is implied.
+
+## Native Debug from a dock save
+
+**Confirmed for [#2991](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2991).**
+The selection changed the captain's Yes route. Both routes restored control in the hold
+with Kiwi present. A temporary Debug host fixed the selection before entry. The ordinary host
+still uses the selected publication when the selection is null.
+
+### Reproduce the controlled entry
+
+Use [604f7965](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/604f79654e8240873b13f606e0e11df073f157ca)
+and the [four registered roles](../content/metadata/selection.json). From the checkout root use
+the [locked Windows setup](../development-and-verification.md#locked-net-workflow), SDK 10.0.405
+and separate disposable profiles, logs, saves and ports. Run serially in Windows Jobs
+(2 GiB for SDK and readers, 4 GiB for Godot). Keep the Mod on disk for all three starts.
+
+1. In a clean Git export of the remake and its test fixtures, use a temporary test observer
+   to invoke the journey test's `Read` and `Dock` with members
+   0–6 once per selection. Capture **before** moving and write slot 1 as above. The decoded
+   v6 payloads matched after excluding only `data.compatibility.composition`. Use the empty
+   record again on the third launch. Never edit an existing save.
+2. Add a temporary Debug factory under the exported game's probes. Build the selection
+   [from the independent review](../content/modding-design.md#read-the-private-pair-internally)
+   and construct `new GameRoot { Name = "GameRoot", CampaignSelection = selection }` before
+   adding it to the tree. This replaces the observer's instantiation of the single root node
+   in [Main](../../game/Main.tscn). Keep [GameRoot._Ready](../../game/src/GameRoot.cs),
+   [preparation](../../game/src/Entry/EntryPreparationHost.cs) and
+   [seed restore](../../game/src/Entry/OpeningPersistenceHost.cs) intact. Build Debug once
+   and import. The tracked game and engine inputs matched the source after line-ending
+   normalization.
+3. Launch on an unshown Windows desktop with Godot 4.7.2 Mono, OpenGL Compatibility,
+   Dummy audio, `--script` for the observer and `-- --load-save` plus `--input-settings`.
+   Use English, instant text, Original and background play. At each start verify
+   [v2 hello](../verification/debug-port.md#verify-the-operating-connection) against the
+   owned PID, deployed module, unexported mode and reader-bound launch ID before input.
+4. Reuse the [dock observer](../../game/probes/engine_dialogue_segment_skip_observation.gd)
+   predicates with v2 field and story commands instead of mapped key events. Record
+   `SessionResultObserved` by sequence and sample `ReadCaptureState(false, false)` plus
+   audio after draw on map, wait, token or cursor change or after six process frames.
+   Use `observe state` for full stops and camera observation. This samples draw submissions
+   and playback receipts. It does not test keyboard focus, measure frame timing or establish
+   what a player saw or heard.
+
+### Ordinary input and handoff
+
+Both full runs used `field left` from (12,14), then `field interact` at (11,14) Left.
+They used `story confirm` at reading waits. At the released choice on 1009, `story back` and, on
+a new Talk, `story right` then `story confirm` (No) each gave 1010 and the same tile,
+facing and flags. The third Talk took Yes. Both retained the captain return address at 9
+on the call stack. The first suspended child was a `ViewWait` at instruction 2.
+
+| Explicit selection | Native evidence after Yes |
+| --- | --- |
+| Empty | `cs-54578:2`. Map66 drew entity 0 moving from (34,33) to (40,28). A pending Map73 (26,13) Right warp and `map-transferred` preceded `cs-503a6` with return to `ms-map73-initfunction:2`. At 2213 and 2230 the camera stayed at (−108,−15) while the background plane X changed from −117.875 to 908. Entity 132 now drew the ship. `cs-50426` loaded Map14 at 84 and 166. |
+| `continuous-voyage` v1 | `grans-to-parmecia:2`. One `voyage-sea` scene from instruction 95 until Map14 at 300. No Map73 transfer. The camera targeted slot 9, ship 132. Visible samples included (10,33), (19,29), (32,30), (45,30), (52,30) and (55,30). Camera X advanced from 24 to 1056 between those endpoint samples. The hold entered `cs-50426:165` with return to `grans-to-parmecia:383` inside the captain call. |
+| Cleared | A fresh Talk and Yes restored `cs-54578:2`. The observer requested a tree quit after confirming the branch. |
+
+Both sea routes showed quake offsets from −5 to +5. Ship sprite 211 used a 24-pixel
+Original source drawn at 96×96. Only the Mod recorded
+[dissolves](../../game/src/Exploration/ExplorationPresentation.Transition.cs), at 93, 297
+and 381. Dock to chart, chart to shore and shore to hold each submitted outgoing, blend
+and arrived samples with mix 0, strictly intermediate and 1. The middle had no further
+scene load or dissolve. Both first populated Map14 draw samples had 13 visible actors
+and no visible sprite 211.
+
+The 58 ordered text ID and speaker pairs matched, including retries. After Yes these
+were 1013–1020 and 2213–2254. Kiwi spoke 2221, 2223 and 2225, entity 129 gave 2230,
+and entity 4 spoke 2254 in `cs-50624` with F700 clear. Audio receipts 1–193 included starts for Boss Attack,
+lightning, Town, falling and the door in that order. No Main Theme start appeared in
+these dock runs. Both reached Map14 (40,8) Left with 12 visible actors, F74/F640 clear,
+F507/F700 set, Sarah at 11 HP, 10 MP and status 2, and 1,778 gold. `field down` reached
+(40,9). Both exited through system menu Quit and confirmation.
+
+### Launch receipts and limits
+
+The same Debug module `076b3c38-12a4-4435-9ce3-e26ae2b811de` ran on .NET 10.0.16.
+Empty, enabled and cleared used PIDs 21052, 2604 and 1000. Each had one completed,
+retained preparation read and a 1920×1080 client and viewport. No sampled session,
+presentation or audio failure occurred. All exited 0 with zero active Job processes.
+
+The first cleared run recorded the branch but closed the trace before disconnecting
+the result signal. A late callback logged `Parameter "f" is null` in the observer's
+`store_buffer` path. Disconnecting before close and repeating only that short run
+(PID 29832, same module) preserved the branch and removed that error. It also exited 0.
+All four launches warned about two ObjectDB instances at shutdown. Verbose output on
+the enabled and corrected cleared runs identified `AudioStreamWAV` and
+`AudioStreamPlaybackWAV`. Verbose launches also logged `NVAPI_EXECUTABLE_ALREADY_IN_USE`
+at startup. The cause of these diagnostics remains open.
+
+This covers ordinary semantic input from the controlled save. Native F6-clear,
+Shift, fresh Esc, HD, near-4K and [artistic review](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406)
+remain outside this result. It does not change the installed selection or authorize rollout.

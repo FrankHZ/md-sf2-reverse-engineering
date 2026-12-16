@@ -109,7 +109,11 @@ references with the starting campaign. Keep ordinary playback as a separate gate
 
 **Confirmed in managed play.** The [dock journeys](../evidence/voyage-mod-journey.md) reached the
 populated hold and restored current saves with each selection. Both F6 branches retained their
-speakers. **Unknown:** Native plane movement, quake framing, transition delivery and skip behavior.
+speakers. [Native Debug with Kiwi](../evidence/voyage-mod-journey.md#native-debug-from-a-dock-save)
+also reached the hold with both choices. The empty list scrolled the Map73 background.
+The Mod followed ship 132 across one chart and submitted three dissolves. Clearing the list
+restored the original Yes call. This covers ordinary semantic input in Original at 1080p.
+Skip behavior, other display settings and artistic acceptance remain open.
 Selecting all of `kiwi-v1` would discard later work. Map66 already differs in events and battles.
 
 ### References that travel with the script
