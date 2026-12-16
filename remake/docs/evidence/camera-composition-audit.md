@@ -5,10 +5,164 @@
 
 ## Selected role inventory
 
-**Confirmed, static.** Selection and source were read at
+**Confirmed, static** at `11fa514c883c411ce8617c6f0dd8b8697622be7a`, tree
+`e99d06a93d36448bb7812c960f6e13714441f49e`. Resolve the [selection](../content/metadata/selection.json)
+with [debug_identity.reader_environment](../../tools/debug_identity.py) after worktree setup.
+Use the [same graph walk](#stage-a-inventory) and compare parsed rows by ID with the
+registered Stage A world. Compare visual rows by map. Read in place in a 2 GiB Job.
+
+- The 7,162,097 B `hd-staged-v1` world still has two maps and seven programs.
+  Intro2 instructions 9/10 now reload before fading. Intro3 still fades before reloading.
+  [Cache removal](opening-camera-cache-removal.md) owns the ordinary-entry, resize and Skip comparison.
+  `witch-v1` has no presentation maps. `campaign-zh-cn-ending-tunnel-v1` supplies display text.
+- `campaign-ending-tunnel-original-v1` (105,533,749 B world) has 77 map definitions,
+  77 visual rows, 44 encounters and 1,993 programs with 30,371 instructions.
+  Events/on-load/setups/battle/battles/search yield 535/76/608/41/23/14 unique references
+  respectively. Their union of 1,015 roots reaches 1,871 bodies over 1,204 distinct edges.
+  Encounter records again contributed no matching references. Admission is checked separately.
+- Map64 was added and `voyage-sea` left the base. Map50/63/66 definitions changed.
+  Map64 adds the only new visual binding. All common visual rows compare equal, including
+  scene palettes on 54/55/59/66/76. The 26 added programs belong to the tunnel.
+  `endcutscene` changes [Peter's staging](ending-castle-camera-composition.md#corrected-candidate-2849).
+  `map44-1fb-entityevent7` and `ms-map73-initfunction` change the crossing.
+  `grans-to-parmecia` is absent from the base. The [#3002 registered launch](voyage-mod-journey.md#registered-launches)
+  and [route comparison](voyage-mod-journey.md#route-and-landing-evidence) separate empty and
+  explicit Mod lists. The [#2942 tunnel publication](../application/campaign-ending-publication.md#tunnel-predecessor)
+  precedes the default change. Neither Nazca nor the evacuation required a program substitution.
+
+## Field returns on the selected build
+
+Use the same source and roles above, no Mod or overrides. The
+[locked Debug workflow](../development-and-verification.md#locked-net-workflow) ran in an
+isolated Git archive of the tracked remake game, source and build inputs with SDK 10.0.405.
+Locked restore, single-node build without reuse or shared compilation, and headless import
+exited 0. Import log had no error or warning. Build console diagnostics were unavailable.
+Use [debug_dev.py](../../tools/debug_dev.py) with `--campaign-field`, `--settings`,
+`--resolution 3456x1944`, a fresh port and a separate disposable profile per launch.
+Both used zh-CN, instant text, Original graphics, Dummy audio and the unshown desktop.
+Launch the registered Godot 4.7.2 Mono GUI executable in a 4 GiB Job from suspension.
+Check [v2 identity](../verification/debug-port.md#verify-the-operating-connection) before input.
+The verified launch and PID matched each root and the PE MVID was
+`8af305b5-d083-4d10-94cc-8f5bcd521ddb`. CodeView and portable PDB matched at
+`c242f3f8-ed32-4aad-a5cd-f2e46521e6b9`, stamp 3531593454.
+
+Prepare format 1 with a controlled boundary and the [field helper](../../tools/mid_late_showcase_routes.py).
+Add `textSettings` (messageSpeed 2, mouthControl 0, viewSpeed 0). Party lists below are
+joined and active unless noted. The controlled reader initializes stats, packs and display.
+These starts test the initializer and its outgoing handoff. They do not reproduce a preceding
+warp's black state, the incoming inventory or natural battle results.
+
+In a temporary SceneTree script load the ordinary Main scene, attach to
+`ExplorationSessionView.ResourceDrawObserved` on node addition and read
+[`ReadCaptureState(false,false)`](../../game/src/Exploration/ExplorationSessionView.Observation.cs).
+Keep compact samples on wait changes and at held inputs. Require matching map, revision,
+tick and token with `cameraProjection`. Use the drawn main plane, legal screen, visible
+actors, brightness and panel. Check the owned HWND on its own desktop with per-monitor-v2
+`GetClientRect` and `GetDpiForWindow`. Resize to 1920×1080 on the named waits and at
+control, then restore the larger window. Both physical clients matched the gameplay
+viewport at DPI 216 with 4× world scale. Send ordinary `story confirm` on text waits.
+
+Rectangles below use viewport pixels (x,y,width,height). Actor positions give the top left
+of a 96×96 submission. For the bottom panel the observed UI rectangle (240,744,1440,304)
+maps via [PresentationCanvas](../../game/src/UI/PresentationCanvas.cs) to
+(432,1339.2,2592,547.2) at 1.8×. The second visit also read the transformed panel directly.
+Check full subject containment and panel intersection separately. Neither proves final pixels,
+subjective comfort or the exact first scanout.
+
+### Nazca cabin
+
+**Confirmed.** PID 32232. Start Map37 (8,12) Down with `NAZCA` and `CRASH` from the
+helper, F256 clear. [Earlier Orb route](mid-late-showcase-e2e.md#nazca) owns approach,
+crash and cold resume. [Source](../../../docs/research/chapters/moun-nazca-grans/post-crash-ship-and-nazca-overworld-return.md#first-post-crash-scene-and-return-to-event-waiting)
+and [chapter](../application/battle34-nazca-voyage.md#post-crash-ship-and-nazca-overworld-return)
+place the reload at (6,6) and follow on initializer return. The controlled mount submitted
+bright terrain before its own fade. Draws 5/6 crossed zero to positive brightness at
+unchanged A origin (−168,33). Peter spoke 3359–3363. The two dialogue resize pairs held
+tokens 68 and 879. Both actors fit the clip and cleared the panel at both sizes.
+
+| State | 3456×1944 | 1920×1080 |
+| --- | --- | --- |
+| Detached 3359 → 3363 | Draws 6623 → 7161. Clip (672,0,2784,1788). Bowie (1440,988), Peter (1920,988) → (1632,988). | 6712 → 7239. Full clip. Bowie (672,556), Peter (1152,556) → (864,556). |
+| Input, slot 0 | 7317. Clip (192,12,3072,1920). Bowie (960,1132), Peter (1152,1132). | 7459. Full clip. Bowie (768,412), Peter (960,412). |
+| Right, input again | 7565. Bowie (1056,1132), A (−48,−3). | 7657. Bowie (816,412), A (12,177). |
+
+The near-4K cut shifts both actors by (−480,+144) after the dialogue closes. The whole
+32×20 room now fits and centers. Both stay two cells apart until the step. Invert the
+[actor projection](../../game/src/Exploration/ExplorationPresentation.cs) as
+`(origin + topLeft / 4 + (0,8)) / 24`. Both sizes give (8,12) → (9,12).
+**Inferred.** This is a distinct shot for handing control to Bowie. The evidence supports
+keeping the cut. The 1080p control sample follows a resize, so it cannot measure the
+instantaneous 1080p cut.
+
+### Evacuation and Granseal
+
+**Confirmed failure.** PID 9808. Start Map59 (12,11) Up with members
+0,1,2,3,4,7,8,20,22,25,26,27 and extra flags 28,29,80,384,385,399,491–493,
+541–543,902–904,910,930,999. F443 and F640 are clear. The F543 initializer calls
+`cs-615e6`. Advance 3760–3909 with ordinary confirms. This exercises the two actual
+mosaic removals before the time jump. Starting directly at the narration loses that history.
+[Inherited party and admission](../application/ending-granseal-return.md#one-party-from-the-tower-through-credits)
+· [Source sequence](../../../docs/research/chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md)
+
+- **Evacuation.** At 3907 (token 35840) Bowie carrying Elis, Astral and Peter drew at
+  (1824,976), (1728,976), (1824,880) within (480,144,2592,1800) on draw 53659.
+  At 1080p draw 53773 they drew at (1056,544), (960,544), (1056,448) in the full clip.
+  All three cleared the bottom panel. Across detached → slot 0 on Map59 (53886 → 53889)
+  B stayed (−120,−39) after subtracting quake −3 then +3. The carrying sprite 174 stayed
+  at (1824,988) after the same correction. It moved south with both companions still
+  in view at the fade (54142). The target switch on this palette map adds no sampled jump.
+- **Scenery change.** The first sampled Map3 draw submitted populated B under black (54197).
+  Reset reduced both plane counts to zero (54199). At the first sampled positive fade
+  (54203), the sole intersecting actor was **Effect3**, entity 128, physical slot 1,
+  sprite 178 at (10,8). It persisted through the reload and both bright waits below.
+  3908 has no speaker. 3909 addresses retained Woman 136 offscreen. Neither requests
+  this effect. F384/F385 were still set.
+
+| Client | 3908 / 3909 draw | Legal clip | Effect rectangle | Dialogue rectangle |
+| --- | --- | --- | --- | --- |
+| 3456×1944 | 54342 / 54679 | (1248,444,2208,1500) | (2208,1180,96,96) | (432,1382.4,2592,504) |
+| 1920×1080 | 54468 / 54819 | (480,12,1440,1068) | (1440,748,96,96) | (240,768,1440,280) |
+
+Resize held tokens 36149 and 36405 respectively. Both waits had brightness 1, zero
+white opacity and zero A/B draws. The entire sprite rectangle clears the wide panel.
+At 1080p only its top 20 pixels clear the panel. This measures exposed geometry.
+Actual 1080p ink above the panel is **Unknown**. As a negative check for a transparent
+placeholder, count nonblack texels with positive alpha in each 24×24 half of sprite 178's
+three Original `rgba8` direction strips in place. All six have ink (98–323 texels).
+
+**Cause and controls.** In the selected script the last two requests for 128 are motion at
+767 and `mosaic-out` at 771. The effect is absent from the Map59 draw list at 3836 and
+3907. [MapTransfer.LoadScene](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs)
+retains the actors across `cs-62658:6`. Reset and reload retain them too.
+[CompleteEntityEffect and Draw](../../game/src/Exploration/ExplorationPresentation.cs)
+key the completed blank by map, slot and sprite request. Changing scenery alone defeats
+the lookup. The [Battle30 control](battle30-mosaic-disappearance.md) establishes why a
+finished mosaic keeps the actor but drops the image. The later ordinary Granseal rebuild
+legitimately replaces slot 1 with sprite 195, outside the clip. Hardware output is **Unknown**.
+
+**Control recovered.** On draw 55341 the rebuilt room had 924 B submissions, F543 held,
+F384/F385 clear and only Bowie in view. Slot 0 at (56,3) Down took `field down` to (56,4).
+At 3456×1944 the clip was (1200,492,1056,960) and Bowie moved (1680,748) → (1680,844).
+At 1080p the clip was (432,60,1056,960) and he moved (912,316) → (912,412).
+Both sizes showed field input. The projection fault ends before this step.
+
+### Diagnostics and limits
+
+The first external window read returned Win32 1400 off the hidden desktop. Joining the
+owned desktop resolved it. A Nazca `observe state` request returned `observation-too-large`.
+The in-tree draw callback supplied the geometry in the same visit. Both system-menu Quit
+requests ended with native exit 0 and zero active Job processes. Nazca stderr was empty.
+The second exit warned of two leaked ObjectDB instances. No sampled presentation failure
+or gameplay exception accompanied the extra draw. No screenshots, saves or media copies.
+HD, mapped keys, Skip, Accelerate, pause/focus, Continue and full-route timing were outside
+these two visits. The linked earlier observations retain their own coverage.
+
+## Stage A inventory
+
+The remaining sections record the earlier visit. **Confirmed, static** at
 `a0c6a36c4b98252010dc51cef5d52a26138518e9`, tree
 `4d2984c9ccea571c9eba78f87b4efdfcb8b414b9`.
-[Selection](../content/metadata/selection.json) resolves the following registered roles.
+[Stage A selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/a0c6a36c4b98252010dc51cef5d52a26138518e9/remake/docs/content/metadata/selection.json) resolved the following registered roles.
 Names below are registry-relative. The original-side comparison uses the
 [US retail baseline](../../../docs/operations/local-private-inputs.md) and the
 [pinned opening contract](../../../docs/research/presentation/special-screens.md#boot-story-sequence)
@@ -63,15 +217,15 @@ and reaches `witchend:0` with an empty caller stack. The successor managed run a
 reaches the farewell through that handoff. [Castle scene and managed reproduction](../application/ending-castle-finale.md#source-and-managed-behavior) ·
 [Successor observations](../application/ending-witch-design.md#verified-remake-boundary)
 
-**Unknown:** the first visible castle frame, actor clipping during the entrances,
-and the actual final black draw and turnover to the farewell at near 4K. Check these
-at the castle field projection when the ending is next reviewed. The retained native
-farewell starts from a controlled black Map20 state and establishes delivery within the
+**Unknown at Stage A:** the first visible castle frame, actor clipping during the entrances,
+and the actual final black draw and turnover to the farewell at near 4K. Later [castle observations](ending-castle-camera-composition.md#native-composition-and-handoff)
+and [Peter correction](ending-castle-camera-composition.md#corrected-candidate-2849) address these separately.
+The retained native farewell starts from a controlled black Map20 state and establishes delivery within the
 dedicated screen. The castle finale has a separate world-camera boundary.
 
 ## Opening actor reveal and follow
 
-**Confirmed, current remake.** The normal single-act entry mounts the ordinary
+**Confirmed at Stage A.** The normal single-act entry mounts the ordinary
 `GameRoot.BeginOpening` path, with the selected complete opening role, Original graphics,
 the Dummy audio driver, and a hidden native Win32 window. Logical A/B positions in the tables
 are fixed-point units. Origins are source pixels. Actor top-left positions are in the
@@ -79,7 +233,7 @@ live Godot viewport. All selected rows used scale 4 and quake 0. These are rende
 submissions joined to their live state by revision and wait token. The earliest reportable
 draw is bounded by that join and the probe sampling.
 
-| Phase | Current Intro2 logical B, target | Delivered plane-B origin / king `entity-128` | Basis |
+| Phase | Stage A Intro2 logical B, target | Delivered plane-B origin / king `entity-128` | Basis |
 | --- | --- | --- | --- |
 | Reset, one black tick (instruction 8) | (0,0), detached | (−120,−3) / (1632,556) | Tick 3. Zero B draws, brightness 0. Screen coordinates can change here while the stage is black. |
 | Actor-only fade (9) | (0,0), detached | (48,45) / (960,364) | Ticks 4–52. Zero B draws, brightness 0 → 1. The rendered origin differs from the logical fallback (−120,−3). |
@@ -89,10 +243,10 @@ draw is bounded by that join and the probe sampling.
 Five staged actors (128, 129, 130, 131, 132) intersect the legal screen on the Intro2 fade
 and the text wait. The parked slot 0 at (63,63) is outside that reveal. Actor rectangle
 visibility in the draw facts means intersection with the clip, independently of the black
-fade multiplier. The retained cache accounts for current actor continuity; this does
-not identify a visible current Intro2 regression.
+fade multiplier. The Stage A cache accounts for actor continuity; this does
+not identify a visible Intro2 regression.
 
-**Confirmed, current remake.** At Intro3's analogous prefix, the initial (21,1) scene
+**Confirmed at Stage A.** At Intro3's analogous prefix, the initial (21,1) scene
 uses declared area (15,0)–(32,12). Its reset selects (0,0)–(14,15). The cache requires area
 equality and does not apply. At instruction 8, ticks 4–52, B stays logical (0,0) and drawn
 (−120,−3), zero terrain draws, and Slade's rectangle (2976,652) is outside the clip as
@@ -105,7 +259,7 @@ submitted 1,704 B tiles while black, and the sequence then reached Slade follow.
 
 ### Separating target mode from palette projection
 
-**Confirmed, current remake.** On the populated portion of Intro2, contrast the last
+**Confirmed at Stage A.** On the populated portion of Intro2, contrast the last
 detached wait before instruction 89's `camera-entity` request with the first matching
 draw for its follow wait. This holds the Map65 visual resource, cast, logical plane
 origins, active area and pre-switch viewport constant. The historical no-unification
@@ -132,7 +286,8 @@ were reviewed from accepted sources and their named observations without rerunni
 
 ### Native reproduction and exits
 
-Use the [locked Debug build](../development-and-verification.md#locked-net-workflow), the
+Use the Stage A source and roles with SDK 10.0.204. Follow the
+[locked Debug build](../development-and-verification.md#locked-net-workflow), the
 [development launcher](../verification/debug-port.md#development-default), read-only selected
 roles and a fresh external directory per process. Use registered Godot
 `4.7.2.stable.mono.official.ed1daf0bf` and the GUI executable from that installation so the
@@ -213,9 +368,9 @@ five tracked import descriptors, which were excluded from the document delivery.
 - Requested 3586×2115 failed as a large-client sample due to the decorated-window
   work-area fallback. Its correctly recorded 1600×900 result was retained. A
   fresh 3456×1944 window supplied the intended large-client comparison.
-- Current ordinary four-act entry, current HD renderer geometry, exact visual
+- At Stage A, ordinary four-act entry on that build, HD renderer geometry, exact visual
   comfort, live resize, pause/focus/Accelerate, mapped held-input release and cold
-  Continue remain **Unknown** for this review. The retained ordinary-entry receipt
+  Continue remained **Unknown** for that run. The retained ordinary-entry receipt
   covered Intro1 → Intro2, Intro3 → Intro4, natural completion, Shift and Skip on
   the earlier build. That is a separate evidence boundary.
   [Historical storm fade and reload](opening-session-lifecycle-records.md#storm-actor-fade-and-reload-2346)
