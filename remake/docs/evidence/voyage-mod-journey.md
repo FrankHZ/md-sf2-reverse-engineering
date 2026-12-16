@@ -28,6 +28,11 @@ entry art. The first Debug launch rejected a mixed-slash root until the register
 was normalized. An early menu command in the predecessor run was unavailable. Waiting for
 input before Save succeeded. Some exits warned of ObjectDB leaks. Cause unknown.
 
+Two failed early launches outlived their outer Job and overlapped the single export.
+After stopping both, the final Debug and relocated checks bound each suspended native
+process directly and exited with zero active Job processes. The original export’s exclusive
+use and process-tree memory limit remain unverified.
+
 These checks cover launch, identification and compatibility. Use the Issue delivery for
 the exact build and relocated export receipts. The route, mapped input and later starts
 below retain their own revisions and limits. No migration, full campaign or new presentation

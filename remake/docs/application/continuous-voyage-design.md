@@ -1,8 +1,8 @@
 # Continuous world-map voyage
 
-The [selected gameplay role](../content/metadata/selection.json) still carries the continuous voyage from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The `voyage-v2` publication and its `kiwi-v1` producer input below describe that route's provenance. Already exported installations and running sessions keep their own content. The arrival correction was independently accepted in #2431. The uninterrupted presentation requirement applies to the middle sea passage. [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
+The [registered campaign](../content/modding-design.md) defaults to the original crossing. Only `--mod continuous-voyage@1` selects the continuous voyage from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The `voyage-v2` publication and its `kiwi-v1` producer input below describe that route's provenance. Already exported installations and running sessions keep their own content. The arrival correction was independently accepted in #2431. The uninterrupted presentation requirement applies to the middle sea passage. [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
 
-**Proposed:** The [Modding design](../content/modding-design.md) makes the original route the future default and this replacement an explicit Mod. No selection changes with this proposal. [Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) remains open for pacing and composition. The technical observations below do not establish player acceptance.
+[Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) remains open for pacing and composition. The technical observations below do not establish player acceptance.
 
 ## Map and story
 
@@ -51,7 +51,15 @@ The existing skip executor stops at the authored `segment-boundary` immediately 
 
 ## Reproduce the private candidate
 
-Use the [controlled build shell](../development-and-verification.md#locked-net-workflow) with the registered private configuration and current Debug adapter. Supply a disposable copy of the registered #2357 `docks-ready.json` as `$seedCopy`, a fresh owned port and a new external run directory. Prepare a **fresh** ignored destination outside the registered source. From the repository root in PowerShell:
+This is a historical experiment. Use a separate checkout of
+[39a246d2](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/39a246d2d6f70c2b3797c92a3f5693fbcce6d146)
+for the producer, launcher, four-role selection and Debug adapter together. Build that revision
+in a [controlled shell](../development-and-verification.md#locked-net-workflow) with its registered
+private configuration. The [current campaign entry](../verification/debug-port.md#development-default)
+rejects this partial replacement even with an older selection file. Keep the candidate and any
+unmarked test records separate from installations and player profiles.
+
+Supply a disposable copy of the registered #2357 `docks-ready.json` as `$seedCopy`, a fresh owned port and a new external run directory. Prepare a **fresh** ignored destination outside the registered source. From the repository root in PowerShell:
 
 ```powershell
 $source = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media/gameplay/kiwi-v1'

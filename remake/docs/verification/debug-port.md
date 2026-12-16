@@ -22,14 +22,22 @@ and building the Debug adapter. It requires one explicit target and a fresh disp
 directory outside Git checkouts. All paths supplied to the launcher resolve from the caller's working directory;
 the Godot project resolves from the launcher's checkout. Each run owns its stdout/stderr. The default also owns a fresh save namespace and settings. The launcher stays attached until the game exits.
 
-Private starts resolve all twelve readers from the current [four roles](../content/metadata/selection.json)
-and `SF2_SHARED_INPUT_ROOT` at each launch. Use `--selection` and/or an absolute `--shared-root`
-for a candidate. Only a named `--override READER` takes a media path from the calling environment
-after resolution. Repeat it for [partial overrides](../application/continuous-voyage-design.md#reproduce-the-private-candidate)
-and record the exceptions. Each must name an existing absolute file. An authored `--scenario`
-starts with empty media paths unless explicitly supplied. The independent controlled inputs
-`SF2_PRIVATE_CONTROLLED_START` for `--field` and `SF2_PRIVATE_BATTLEFIELD_CONTENT` for `--battle`
-are retained only for their respective targets.
+Private starts replace inherited media paths with twelve readers resolved from the
+[four roles](../content/metadata/selection.json) under `SF2_SHARED_INPUT_ROOT`.
+For `--entry`, `--opening-act`, `--save` and `--campaign-field`, the registered campaign
+defaults to the original crossing. Append `--mod continuous-voyage@1` for the continuous route.
+For an unmarked save from the previous build use the [complete predecessor](../application/campaign-ending-publication.md#rollback)
+via `--selection` and omit `--mod`. Use a separate run for each choice. The adapter checks
+all twelve paths against the registered root. An alternate root or partial replacement
+that changes those bindings fails before the port opens. To reproduce the
+[historical two-reader experiment](../application/continuous-voyage-design.md#reproduce-the-private-candidate),
+use the pinned pre-switch tools and adapter together.
+
+Standalone `--scenario`, `--field` and `--battle` do not accept `--mod`. An authored scenario
+starts with empty media paths unless explicitly supplied. Standalone runs can select a set
+with `--selection` and an absolute `--shared-root`. Each `--override READER` takes an existing absolute file from the named environment variable
+after resolution. Repeat for each exception and record it. Only `--field` retains
+`SF2_PRIVATE_CONTROLLED_START` and only `--battle` retains `SF2_PRIVATE_BATTLEFIELD_CONTENT`.
 
 Choose a fresh owned port each time. Replace the examples below if occupied. A launcher PID
 receipt proves process creation only. Inspect both game logs for bind warnings and startup

@@ -156,9 +156,11 @@ available until those consumers are switched.
 The [Debug launcher](../verification/debug-port.md#development-default) and
 [Windows input resolver](../windows-local-candidate.md#build-and-run) use the tracked
 [four-role selection](metadata/selection.json). Its four values select the runtime versions under `media/`.
-A private Debug launch fills unset media variables after loading the checkout configuration.
-Explicit `--selection` or `--shared-root` chooses the whole set for that process. An authored
-scenario retains its original inputs unless media is requested explicitly.
+The private Debug launcher replaces inherited reader paths. Campaign entry accepts only
+the registered set or its [complete predecessor](../application/campaign-ending-publication.md#rollback)
+under the configured root. A partial candidate cannot replace campaign readers.
+Standalone targets retain their own input options. An authored scenario starts without
+private media unless explicitly requested.
 
 For a direct Godot launch from the checkout root, set the reader inputs in the same shell.
 Use an isolated save namespace for verification.
