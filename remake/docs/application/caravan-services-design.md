@@ -114,6 +114,9 @@ for navigation and the [visual language](../godot/ui-design-language.md) for sha
 
 ## Current depot implementation
 
+The [proposed shared stacks](#shared-stacks-and-transfers) change both entrances. The pages
+below describe the current Caravan service.
+
 - **Callers / entry.** Depot on the service root opens Look, Deposit, Retrieve and Drop.
   Retrieve is the source Derive action.
 - **Regions & fields.** The title shows stored count out of 64. The list pages below share
@@ -348,7 +351,8 @@ Offer Look, Deposit and Retrieve on the same `BattleItemCustody.Depot`. Keep irr
 and the rest of the Caravan root with the real service. A Depot-only NPC callback could reuse
 the service return but would require an actor and a visit before the first transfer. Neither
 [existing caller](#caravan-entry-and-exit) is present at startup. No new map content, flags,
-vehicle access, formation, recruitment, battle access or save format.
+vehicle access, formation, recruitment or battle access. Both entrances use the proposed
+[stack and damage rules](#shared-stacks-and-transfers).
 
 **Confirmed in current code.** [PrivateBattleContentReader.Initialize](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleContentReader.cs)
 builds the New Game party with Bowie active and known empty custody. [BattleItemCustody](../../src/Sf2.Remake.Domain/Battles/State/BattleItemCustody.cs)
@@ -375,34 +379,78 @@ reaches that house. Compatible Continue uses the restored party as-is.
    Real `OpenCaravan` keeps its advanced cursor. Depot Back restores its root and only root
    Back [resumes the caller](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanService.cs) once.
 4. Bind the [shared controls](../godot/field-and-shop.md#proposed-adventure-depot) and localized
-   feedback after the command and transfer checks. Keep persistence under the owners above.
+   feedback after the transfer and [save checks](#save-compatibility-for-stacks).
+
+### Original Depot bug and remake correction
+
+**Confirmed by static inspection.** The [USA source](#evidence-and-the-first-consumers)
+stores only the low seven bits on Deposit and exchange. The [damage flag](../domain/equipment-use-repair-design.md#damage-destruction-and-custody)
+is lost. A worn damaged Power Ring (`0x8093`) returns as intact item 19. The current remake
+reproduces this in [CaravanInventory.Deposit and Derive](../../src/Sf2.Remake.Domain/Battles/Rules/CaravanInventory.cs)
+with `word & 127`. The [Battle10 drop](new-granseal-east-shrine.md#observed-boundaries)
+puts a breakable Ring in reach before Caravan acquisition. A natural pre-Taros damage sequence
+remains **Unknown**.
+
+**Product decision.** Treat free repair through storage as an original bug. Permit damaged
+items at both entrances and preserve their full item state. Equipping belongs to the holder.
+Storing worn gear removes it from the wearer. Retrieval never auto-equips. In remake words
+a worn damaged Power Ring (403) stores and returns as 275, still damaged. Its next completed Use
+destroys it unless [repaired](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction).
+
+### Shared stacks and transfers
+
+Keep one ordered Depot with **64 stack slots**. Member packs still hold four individual items.
+Each stack records the complete unequipped item word and a positive integer quantity.
+Merge only exact matches, currently ID plus damage. Two Herbs share one row. Intact and
+damaged Power Rings occupy separate rows. Reject count overflow without changing stock.
+
+- Both callers use the same joined, initialized holders, including reserves. Recheck the
+  member, slot and expected word. Refuse worn cursed gear on either outgoing path. Allow
+  unworn curses and unsellable items in storage. Clear only equipped (128), preserving
+  [damage (256)](../../src/Sf2.Remake.Domain/Battles/Rules/BattleInventory.cs). Refresh the
+  former wearer's stats on both Deposit and exchange.
+- Move one copy per action. Increment a matching stack in place or append a new one.
+  Remove depleted rows and preserve the order of survivors. Validate the stored index,
+  expected word and count under the live revision and token. Retrieve to the first free
+  pack slot. Caravan Drop keeps its confirmation, unsellable refusal and rare Deals rules
+  for **one** discarded copy. Deals remains separate from storage.
+- At 64/64, Deposit still opens. Move the full check from `CaravanDepotService.Start` to
+  the selected slot. Reject a new stack when all rows are occupied.
+  With a full pack, stage withdrawal before testing the return. Taking the last copy frees
+  a row. Taking one of several frees none, so only an existing stack can accept the return
+  at capacity. Compact the pack and add the selected copy. Publish both stores together.
+  Cancel, stale selection or refusal leaves both unchanged.
+
+### Save compatibility for stacks
+
+Implement the shared custody and transfer rules first. Before exposing either revised menu,
+update [field snapshots](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs),
+[battle continuity](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationData.cs) and
+the [record types](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) and codecs together.
+Compare and restore ordered words and quantities through battle entry, return and cold Continue.
+
+- Keep v1 New Game's required empty list. Apply [current admission](#depot-custody-and-save-compatibility)
+  to old records **before** grouping. Convert each valid v6 field or v2/4/5/7 battle ID to
+  one intact copy, grouping in first-seen order. For example, `[0,19,0]` becomes Herb ×2,
+  Power Ring ×1. Lost damage cannot be inferred. Keep party resources, OnceFlags and Deals
+  unchanged. Leave source slots untouched on read.
+- Use distinct new top-level versions for field and battle writes so current readers report
+  `save-version` before binding. Retain battle layout, counters and class terms as applicable.
+  Require the stack list even when empty. Reject duplicate stack keys, invalid quantities,
+  more than 64 rows, unknown bits, equipped or empty words, unsupported IDs and impossible
+  damage. Keep composition, backup and overwrite protections. Never flatten to legacy IDs.
 
 ### Transfers and progression
 
-Reuse [CaravanInventory](../../src/Sf2.Remake.Domain/Battles/Rules/CaravanInventory.cs) and
-the existing joined, initialized holders, including reserves. Validate the live slot and full
-word or stored index and expected ID. Deposit compacts and appends. Retrieve removes that
-occurrence and fills the first free slot. At four held items require a legal return slot.
-Remove the selected stored index before appending the outgoing ID, even at 64/64. Publish
-both stores together. Cancel before transfer, stale input and refusal change neither.
-
-Both outgoing paths currently mask with `& 127`. They refuse equipped cursed gear but allow
-unworn curses and ordinary equipped or unsellable items. Retrieval restores neither equipped
-(128) nor [broken (256)](../../src/Sf2.Remake.Domain/Battles/Rules/BattleInventory.cs).
-**Adventure only** would add two refusals after live validation and before either Deposit
-or the outgoing half of exchange commits.
-
-- Refuse damaged items even when unworn. Otherwise a damaged Power Ring could return intact
-  for free anywhere, bypassing [Shop Repair](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction).
-  The real service retains its existing loss of damage. Stored IDs cannot recover those bits.
-- Refuse the Achilles Sword (61) until Taros falls (F518 set). [Rohde](ribble-sword-rohde.md) checks joined
-  packs on first proposal. After No, the player can say Yes without another check. Even after
-  agreement the player could store it. [F418 can force Battle18 on Map12 entry](../content/campaign-flags-parmecia.md#hassan-the-shrines-and-taros)
-  before another menu. [Normal attacks against Taros](../../src/Sf2.Remake.Domain/Gameplay/Sf2/TarosEffectiveness.cs)
-  need Bowie wielding it. Allow retrieval of existing stock. Give and Equip remain the player's
-  responsibility. In battle there is no withdrawal. [EGRESS or defeat](taros-caravan.md#observed-in-the-running-remake)
-  can restore field access. The risk is a forced detour. Sale, discard and existing saves
-  keep their current rules.
+Adventure refuses the Achilles Sword (61) on both Deposit and exchange return until Taros
+falls (F518 set). [Rohde](ribble-sword-rohde.md) checks joined packs on first proposal.
+After No, the player can say Yes without another check. Storing the Sword before or after
+agreement would be risky because [F418 can force Battle18 on Map12 entry](../content/campaign-flags-parmecia.md#hassan-the-shrines-and-taros)
+before another menu. [Normal attacks against Taros](../../src/Sf2.Remake.Domain/Gameplay/Sf2/TarosEffectiveness.cs)
+need Bowie wielding it. Allow retrieval of existing stock. Give and Equip remain the player's
+responsibility. In battle there is no withdrawal. [EGRESS or defeat](taros-caravan.md#observed-in-the-running-remake)
+can restore field access. The risk is a forced detour. Sale, discard and existing saves
+keep their current rules.
 
 Allow the Wooden Panel (112). [FieldItemEvents](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldItemEvents.cs)
 searches joined packs only. At [Ribble](ribble-sword-rohde.md#observed-in-the-remake) retrieve
@@ -412,21 +460,26 @@ copy and sets F731. Depot copies never satisfy Use or pay for the event.
 ### Proposed acceptance
 
 - At first New Game control, deposit Bowie's Herb from [slot 2](../../../docs/design/synthesis/milestones/map3-battle01-readiness.md).
-  Back out, Save, Quit and cold Continue v6. Expect `[199,127,127,127]` and stock `[0]`.
+  Back out, Save, Quit and cold Continue. Expect `[199,127,127,127]` and Herb ×1.
   Retrieve once for `[199,0,127,127]` and empty stock. Preserve gold, flags, membership,
-  Deals and OnceFlags. Keep F65 clear. Load a compatible existing slot without resetting it.
-  Reject missing v1/v6 depot, explicit null and mismatched composition. Accept an otherwise
-  valid battle record with omitted depot and verify empty stock.
-- At 64/64 refuse Deposit. With a full pack, cancel then exchange the second of two separated
-  identical IDs. Only its index disappears and the return goes last. Reject stale tokens,
-  indices and slots. Check worn curse and both exclusions on each outgoing path, the Panel
-  retry and the Sword after F518. Deposit calls `RefreshStats` while Retrieve uses
-  `WithLoadout` alone. **Unknown** whether retained `CurrentStats` can leave stale bonuses.
-  Check derived stats after swapping out worn gear and after restore.
-- From a save-eligible pre-Taros Continue, deposit a spare item. Carry it through Battle18
+  Deals and OnceFlags. Keep F65 clear.
+- Check the old duplicate example, legacy battle omission, required v1/v6 fields, null,
+  mismatched composition and malformed stacks. A new primary with an old backup must
+  remain protected in the previous reader.
+- At 64/64, Herb ×2 accepts a third Herb but a new type fails. With a full pack, exchanging one
+  of several Herbs for a new type must fail. Repeat with a singleton and succeed.
+  A matching return can merge in either case. Cancel and stale operands preserve both
+  stores. Caravan Drop reduces a stack by one.
+- Test direct Deposit and exchange with a worn damaged Power Ring beside an intact copy.
+  Start with two stored Herbs and an intact Ring. Expect ATT to fall by 5 below the cap
+  and gold to stay unchanged. Cold field Continue must retain Herb ×2 and separate Ring
+  words 19 and 275. The current exchange skips Deposit's `RefreshStats`. Check retained
+  `CurrentStats` cannot keep a bonus. Test worn curse and Sword refusals on both paths,
+  the Panel retry and the Sword after F518.
+- From a save-eligible pre-Taros Continue, store a damaged Power Ring. Carry it through Battle18
   Save/Continue and controlled victory. [Exit to Map68](caravan-travel.md#from-the-shrine-road-to-the-far-bank),
-  retrieve via the aligned vehicle and check Adventure for the same removal. At Map26 check
-  NPC Back and a single exit. Reject entry during movement, dialogue, trade and combat.
+  retrieve word 275 via the aligned vehicle and check Adventure for the same removal.
+  At Map26 check NPC Back and a single exit. Reject entry during movement, dialogue, trade and combat.
   Reject Drop and formation commands even with a current Adventure Depot token.
   Check both languages and [focus recovery](../godot/field-and-shop.md#proposed-adventure-depot).
   These are future checks. No full campaign replay or native result is implied.
