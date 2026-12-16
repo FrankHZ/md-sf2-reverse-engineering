@@ -59,17 +59,13 @@ Preserve that fallback and draw order exactly in Normal. The scorer has no scrip
 | --- | --- |
 | Entry | `PrivateBattleContentReader` seeds zero. `OpeningNewGame.RequireBootstrap` and `OpeningRestore.InitialStart` require zero, manual allies, automatic enemies and the exact opening flags. `SettledFieldSnapshot.Build` rejects nonzero difficulty or control overrides before returning the field. |
 | Admission | [Validate and EnemyAttack](../../src/Sf2.Remake.Domain/Battles/Rules/BattleInitializationRules.cs) each require zero. `ControlledBattleStartReader` parses a byte, then domain admission rejects nonzero. [SourceAllyAi](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceAllyAi.cs) independently rejects positive difficulty, on both source-controlled and temporary MUDDLE ally turns. Relaxing just entry can strand the player. |
-| Stats | Fresh initialized enemies use Q once (source ≤204), then `BattleEquipment.EffectiveAttack` when equipped. [Spawn validation and reset](../../src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs) and [drop removal](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyItemDropRules.cs) also consume difficulty. `BattleActorState.With` retains enemy ATT across status refresh. Drop removal supplies the adjusted base to recompute remaining gear. |
+| Stats | Fresh initialized enemies use Q once (source ≤204), then `BattleEquipment.EffectiveAttack` when equipped. [Spawn validation and reset](../../src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs) also consume difficulty. `BattleActorState.With` retains enemy ATT across status refresh. [Recovery item payment](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs) and [drops](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyItemDropRules.cs) pass the battle start policy to [RemoveItem](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs) to recompute initialized enemy ATT with remaining gear. |
 | Readback | [BattleContinuationRestore](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationRestore.cs) requires zero and both controls off. `Actor` and `DormantAttack` explicitly use zero for initialized and failed respawn checks. Preserve fresh hidden inventory, applied status counters, cleared carry exceptions and [retained slot 143](../../src/Sf2.Remake.Domain/Battles/State/RetainedEnemySlot.cs). A future numeric mode must settle byte limits, equipment caps and carried ATT across different battles first. |
 
-**Inferred existing risk, independent of targeting.** At [Battle43 slot 143](battle43-zeon.md#roster-and-field),
-let an active Blue Shaman use Healing Rain with Zeon at half HP. Its
-[base 64 and Holy Staff](../../../docs/research/chapters/final-confrontations-ending/battle43-initialization.md#definition-copies-holdings-and-refreshed-current-values)
-give 80 + 29 = 109 ATT. Unlike a drop, [item consumption](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs)
-calls `RemoveItem` without the adjusted base, predicting 64 + 29 = 93.
-[`ValidateItem` → `ValidateState`](../../src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs)
-expects 109 and could refuse the turn. Check that single action and readback before any numeric
-extension. Runtime reach is **Unknown**. Keep this separate from the targeting change.
+**Confirmed** at [Battle43 slot 143](battle43-zeon.md#blue-shaman-using-healing-rain).
+The Blue Shaman keeps 109 ATT through Healing Rain and Continue. The
+[recovery regression](../../tests/Sf2.Remake.Engine.Tests/RecoveryItemSessionTests.cs)
+also checks a controlled start without a policy, where the same gear gives 93 ATT.
 
 ## One change to attack selection
 

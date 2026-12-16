@@ -174,7 +174,7 @@ internal sealed class Sf2ItemAction : IBattleActionRule
         else
         {
             effects.Add(new("item-consumed", actorRef, actor.SourceLoadout!.Items[slot], slot));
-            paidActor = BattleEquipment.RemoveItem(actor, slot).With(position: destination);
+            paidActor = BattleEquipment.RemoveItem(actor, slot, battle.StartPolicy).With(position: destination);
         }
         var paid = checkedBattle.With(actors: checkedBattle.Actors.Select(a => a.Actor == actorRef ? paidActor : a), mainSeed: seed);
         var award = actor.IsAlly ? BattleProgressionRules.Award(progression, paid, paidActor, BattleActionKind.Item, reactions)
