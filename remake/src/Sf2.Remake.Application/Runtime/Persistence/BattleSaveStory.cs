@@ -57,7 +57,8 @@ internal static class BattleSaveStory
             story.Display! with { }, story.LogicalText! with { }, story.LogicalView! with { }, story.Speaker,
             story.EntityServices, story.WindowFixPending, story.SaveAnchor is null ? null : story.SaveAnchor with { },
             new(music.Map.Value, music.Area, music.Cue, Array.AsReadOnly(music.Previous.ToArray())),
-            new(player.Player.Value, player.Speed, Array.AsReadOnly((player.RetainedAllies ?? []).Select(BattleContinuationValues.Carried).ToArray()), player.RetainedEnemy143?.Save()),
+            new(player.Player.Value, player.Speed, Array.AsReadOnly((player.RetainedAllies ?? []).Select(BattleContinuationValues.Carried).ToArray()),
+                player.RetainedEnemy143?.Save(), player.NextEnemyTargeting),
             SavedRaft.Capture(story.Raft));
     }
 
@@ -70,6 +71,7 @@ internal static class BattleSaveStory
         Require(value.TextCursor is >= 0 and <= 65535 && value.TextSettings is { MessageSpeed: <= 3, ViewSpeed: 0 } &&
             value.Display is { Period: > 0, Visibility: FullFadeVisibility.BaseRestored, Base.Valid: true } &&
             value.Display.Current == value.Display.Base && value.LogicalText is { Open: false, Moving: false } && !value.LogicalView.Scrolling, "display");
+        Require(Enum.IsDefined(value.Player.NextEnemyTargeting), "options");
         Require(!string.IsNullOrWhiteSpace(value.Player.Entity) && value.Player.Speed is > 0 and <= 384 && value.Player.RetainedAllies.Count <= 30, "player");
         var music = value.Music;
         var world = definition.Exploration!;
@@ -127,7 +129,8 @@ internal static class BattleSaveStory
             music: new(1, music.Cue, Array.AsReadOnly(music.Previous.ToArray()), new(music.Map), music.Area, null, Battle: true),
             stepCounter: value.StepCounter, egressMap: new(value.EgressMap), fieldPlayer: new(new(value.Player.Entity), value.Player.Speed,
                 Array.AsReadOnly(retained.Select(BattleContinuationValues.Carried).ToArray()), value.Player.RetainedEnemy143 is { } enemy
-                    ? RetainedEnemySlot.Restore(enemy, definition.Encounters) : null), saveAnchor: value.SaveAnchor, names: value.Names,
+                    ? RetainedEnemySlot.Restore(enemy, definition.Encounters) : null, value.Player.NextEnemyTargeting),
+            saveAnchor: value.SaveAnchor, names: value.Names,
             raft: value.Raft?.Restore(world));
     }
 

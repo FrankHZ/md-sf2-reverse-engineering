@@ -6,6 +6,32 @@ real process exit, fresh title Continue at that turn and equivalent later play. 
 engine and B's codec/store evidence; they do not replace those checks with another comparator.
 Independent integration belongs to main-gate.
 
+## Journey targeting and rollback
+
+[Session offers](../../tests/Sf2.Remake.Engine.Tests/EnemyTargetingSessionTests.cs) and
+[save pairs](../../tests/Sf2.Remake.Engine.Tests/EnemyTargetingSaveTests.cs) cover the
+[engine option](../application/enemy-difficulty.md#continue-and-rollback). Run those cases
+with `CompositionSaveTests`, `NewGameSetupTests`, `SettledFieldSnapshotTests` and
+`BattleSaveReturnTests`. Compare the next command after detached restore and the field
+choice after victory, defeat or a paid exit.
+
+**Confirmed in managed processes.** Build the three managed projects and
+[`LocalSaveStore`](../../game/src/Persistence/LocalSaveStore.cs) from the current checkout
+and separately from `c64fa04ad40edf75ed07617840f7eb4529e30819`. Keep the two readers in
+different processes. With the same slot, sequence, UTC date, content and seeds, Normal
+bootstrap, field and battle records matched byte for byte. On disposable outputs write
+v1 then v10, v8 then v11 and v9 then v12. The older reader reported `save-version`,
+refused recovery and all three replacement operations, and preserved both files in each
+pair. Moving the extended record into the backup position also blocked replacement.
+
+The current reader mounted each extended primary. An unsupported strategy or mismatched
+campaign composition blocked recovery and replacement with unchanged files. Checksum
+damage allowed explicit recovery of the original backup bytes. A separate configured
+`OpeningRestoreReader` process continued a Focused v10 bootstrap and accepted
+`AdvanceSimulation`. A separate process loaded two field choices and four battle
+pairs from authored fixtures. A field step or battle Confirm succeeded with unchanged
+slot bytes. These checks cover managed storage and session behavior. Host interaction remains with #3021.
+
 ## Method and reproduction
 
 Reuse the owning worktree, configured private inputs, existing imported Debug project and registered

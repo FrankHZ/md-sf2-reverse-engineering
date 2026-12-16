@@ -349,8 +349,11 @@ if ($LASTEXITCODE) { throw 'Locked restore failed' }
 
 ## Finite early enemy spell decisions
 
-The [enemy targeting design](../application/enemy-difficulty.md) covers the proposed journey option.
-Only Normal is implemented.
+[Enemy targeting](../application/enemy-difficulty.md#one-change-to-attack-selection) defaults to
+Normal. On routed New Game battles Focused uses script 2 for opposing targets of automatic
+`source-orders` enemies, including spell areas and move orders. Only Focused saturates a center
+at 127 before signed comparison. Numeric difficulty stays zero. Ally turns and confused
+own-side attacks still use their ordinary scoring.
 
 **Implemented bounded capability, Standard rigor:** activated source enemies can choose BLAZE1 and
 HEAL1 through the same selected action rules, movement continuation, MP publication, effects,

@@ -149,7 +149,8 @@ internal static class BattleEntry
         var retained = world.Party.Actors.Where(actor => !encounter.Deployments.Any(row => row.Actor == actor.Actor)).ToArray();
         var player = new FieldPlayerBinding(world.Player,
             world.Population is null ? world.PlayerEntity.Motion.XSpeed : (ushort)32,
-            retained.Length == 0 ? null : Array.AsReadOnly(retained), RetainedEnemySlot.Capture(battle, enemyCarry));
+            retained.Length == 0 ? null : Array.AsReadOnly(retained), RetainedEnemySlot.Capture(battle, enemyCarry),
+            input.NewBattle?.EnemyTargeting ?? EnemyTargeting.Normal);
         return ProgramRunner.Commit(current, new ActiveBattle(battle, null),
             story.Copy(selected.LoadProgram, flags: flags, partyLists: partyLists, continuation: ProgramContinuation.BattleLoadFinished,
                 fieldPlayer: player),

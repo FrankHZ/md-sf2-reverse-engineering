@@ -1,6 +1,9 @@
 # Enemy targeting for a journey
 
-**Design for [#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404) · Unimplemented.**
+**[Journey option](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).**
+[Rules, session and saves](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3020)
+are implemented. [Picker and player trial](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3021)
+remain pending.
 **High rigor** because a bad save transition can strand a journey at entry or on an automatic
 turn. Offer **Enemy strategy** at New Game and in System. Default every new journey to Normal.
 Apply the choice to the next fresh battle and keep it with that journey.
@@ -44,7 +47,7 @@ only applies to non-confused allies. The consecutive equal branches let every se
 Q(a) = floor(5a/4). Only Super repeats it on the stored result. For base 7 this gives 8 or
 10 before gear. Natural frequency and relative challenge are **Unknown**.
 
-**Confirmed by inspection** at `45a41fbb7731fc78cb9429dce9332d14c39eb0df`.
+**Normal baseline confirmed by inspection** at `45a41fbb7731fc78cb9429dce9332d14c39eb0df`.
 [Private placement](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
 binds ordinary enemies to `source-orders`. [Score](../../src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalTargetRules.cs)
 uses the live high nibble for both attacks. Nibble 1 gets script 2 and 3 gets script 4.
@@ -52,9 +55,9 @@ uses the live high nibble for both attacks. Nibble 1 gets script 2 and 3 gets sc
 high nibble.
 Preserve that fallback and draw order exactly in Normal. The scorer has no script 1.
 
-| Boundary | What currently constrains the release |
+| Boundary | Numeric difficulty constraints |
 | --- | --- |
-| Entry | `NewGameOptions` carries only a name. `PrivateBattleContentReader` seeds zero. `OpeningNewGame.RequireBootstrap` and `OpeningRestore.InitialStart` require zero, manual allies, automatic enemies and the exact opening flags. `FieldPartySnapshot.Rebuild` only bounds difficulty to 0–3 and forwards control flags. A decodable field can therefore fail at the next battle. |
+| Entry | `PrivateBattleContentReader` seeds zero. `OpeningNewGame.RequireBootstrap` and `OpeningRestore.InitialStart` require zero, manual allies, automatic enemies and the exact opening flags. `SettledFieldSnapshot.Build` rejects nonzero difficulty or control overrides before returning the field. |
 | Admission | [Validate and EnemyAttack](../../src/Sf2.Remake.Domain/Battles/Rules/BattleInitializationRules.cs) each require zero. `ControlledBattleStartReader` parses a byte, then domain admission rejects nonzero. [SourceAllyAi](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceAllyAi.cs) independently rejects positive difficulty, on both source-controlled and temporary MUDDLE ally turns. Relaxing just entry can strand the player. |
 | Stats | Fresh initialized enemies use Q once (source ≤204), then `BattleEquipment.EffectiveAttack` when equipped. [Spawn validation and reset](../../src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs) and [drop removal](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyItemDropRules.cs) also consume difficulty. `BattleActorState.With` retains enemy ATT across status refresh. Drop removal supplies the adjusted base to recompute remaining gear. |
 | Readback | [BattleContinuationRestore](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationRestore.cs) requires zero and both controls off. `Actor` and `DormantAttack` explicitly use zero for initialized and failed respawn checks. Preserve fresh hidden inventory, applied status counters, cleared carry exceptions and [retained slot 143](../../src/Sf2.Remake.Domain/Battles/State/RetainedEnemySlot.cs). A future numeric mode must settle byte limits, equipment caps and carried ATT across different battles first. |
@@ -70,9 +73,8 @@ extension. Runtime reach is **Unknown**. Keep this separate from the targeting c
 
 ## One change to attack selection
 
-Add a closed `EnemyTargeting` value (Normal 0, Focused 1) to
 [NewBattleStartPolicy](../../src/Sf2.Remake.Domain/Battles/State/BattleInitializationDefinition.cs)
-with an internal initializer. Keep legacy `Difficulty` zero throughout. Reject unknown choices
+has an internally initialized `EnemyTargeting` value (Normal 0, Focused 1). Keep legacy `Difficulty` zero throughout. Reject unknown choices
 and non-Normal controlled policies. Preserve private JSON rejection of extra keys, nonzero
 difficulty and control overrides. Leave null-policy comparisons alone. Never encode the choice
 in flags, control bits or Debug actions.
@@ -118,13 +120,17 @@ station before resolution. Later RNG and damage can differ.
 
 | Transition | Single owner at that point |
 | --- | --- |
-| New Game | Add the defaulted choice to `NewGameOptions`. [Prepare](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) validates the unmodified source bootstrap and the option separately. Copy the policy onto the candidate party before Initialize → CaptureNewGame → RestoreNewGame. Keep F0/F32/F80. Only successful initial publication replaces the live session. |
+| New Game | `NewGameOptions` defaults to Normal. [Prepare](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) validates the unmodified source bootstrap and the option separately. Copy the policy onto the candidate party before Initialize → CaptureNewGame → RestoreNewGame. Keep F0/F32/F80. Only successful initial publication replaces the live session. |
 | Field → battle | `Exploration.Party.NewBattle.EnemyTargeting` is the next choice. Preserve it in party copies. [BattleEntry.Continue](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs) takes it after the before program when building the routed input. `BattleTurnFlow.Start` freezes it in `EngineBattleState.StartPolicy`. Encounter defaults supply actors. Intro skips, repeat replacements and dormant spawns never reselect targeting. |
 | Ordinary battle | Seed `Story.FieldPlayer.NextEnemyTargeting` from that same input. Only this return binding can change. An edit leaves the battle object and its policy untouched. Entry and defeated-program field projections are temporary. They cannot override the return choice. |
-| Victory, defeat, paid EGRESS or Wing | Both [BattleOutcome.Begin and ReturnFromRetreat](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs) currently copy the active policy. Substitute the return choice on that copy **before** `OutcomeReturnRules.Start`. Keep the existing party equality check, recovery, `AfterDeath` replacement and flag order. Field carry now owns the choice again, before `ProgramRunner` clears the binding or follows a queued warp. |
+| Victory, defeat, paid EGRESS or Wing | Both [BattleOutcome.Begin and ReturnFromRetreat](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs) use `ReturnParty` to copy the policy with the return choice **before** `OutcomeReturnRules.Start`. Keep the existing party equality check, recovery, `AfterDeath` replacement and flag order. Field carry now owns the choice again, before `ProgramRunner` clears the binding or follows a queued warp. |
 | Next admission | A fresh retry, random repeat, Fairy Woods or [42 → 43](battle42-galam.md#galams-outcome-and-the-map59-return) counts even without field input. Resuming a save, retrying a failed command or loading a board does not. [Battle00](battle00-terminal-design.md#entry-from-endgame) consumes the ending party's choice through the bonus request and fresh entry. It has no field binding, suspend or next battle. Show the active choice read-only and return to title normally. |
 
-Expose eligibility, current and next values on the session. Route `SetEnemyTargeting` through
+Call `GameSession.QueryEnemyTargeting()` for the
+[offer](../../src/Sf2.Remake.Application/Runtime/EnemyTargetingCommand.cs)
+after music observation. The offer has `Allowed`, `Error`, `ThisBattle` (null on field) and
+`NextBattle` (null on the terminal board). Keep the offer through confirmation. On explicit
+Apply, send `new CommandEnvelope(offer.SessionId, offer.Revision, offer.Actor, new SetEnemyTargeting(choice))` through
 [GameSession.Submit](../../src/Sf2.Remake.Application/Runtime/GameSession.cs). Recheck session,
 revision, selected actor (null on field), value and eligibility before dispatch to simulation.
 Require New Game origin in both modes and `BeforeBattleRouted` in battle. Use
@@ -158,11 +164,11 @@ in every format. Reject unsupported old nonzero values and controls before mount
 settled fields. Gate settled values in `SettledFieldSnapshot.Build` to keep the bootstrap's
 `save-initial-boundary` diagnostic. Never map a raw 1 to Focused. Missing legacy required data, retired recipes and v3 stay rejected.
 
-* Select versions in [SaveRecord](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) and
-  [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs), including the hardcoded v1 write.
-  Update [OpeningSaveJson](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs), both wire
-  mappers and restore dispatch together. Omit new keys on old shapes. Check their presence
-  against version before defaulting, including explicit zero in a mixed pair.
+* [SaveRecord](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) selects versions.
+  [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) uses `OpeningSaveRecord.VersionFor`
+  for the bootstrap. [OpeningSaveJson](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs)
+  checks [member presence and codes](../../src/Sf2.Remake.Content/Persistence/EnemyTargetingWire.cs)
+  against the version before binding, including explicit zero in a mixed pair.
   Use legacy depot conversion only for v6 and pre-v9 battles. Keep v9 and v12 on the same
   current stacks, battle kind, class terms, layout and recipe checks. Treat missing extended
   members, contradictory versions and unknown strategy codes as protected unsupported data. Keep strict duplicate, null, malformed and checksum handling.
@@ -180,6 +186,8 @@ settled fields. Gate settled values in `SettledFieldSnapshot.Build` to keep the 
   Use a compatible reader or an untouched old slot for rollback. Never convert on load.
 
 ## One picker in both places
+
+Planned host behavior for #3021.
 
 Reuse [SaveSlotView](../../game/src/Entry/SaveSlotView.cs) choices, reading region and mapped
 input under the existing pause. Show both explanations above two rows. Focus the selected

@@ -23,6 +23,9 @@ internal static class BattleInitializationRules
         }
         if (policy is null) return;
         Require(Enum.IsDefined(policy.Origin), "start-origin", "start.newBattle");
+        Require(Enum.IsDefined(policy.EnemyTargeting) &&
+            (policy.Origin == BattleStartOrigin.NewGame || policy.EnemyTargeting == EnemyTargeting.Normal),
+            "enemy-targeting", "start.newBattle.enemyTargeting", true);
         if (policy.Origin == BattleStartOrigin.Controlled)
             Require(!string.IsNullOrWhiteSpace(policy.Declaration) && !string.IsNullOrWhiteSpace(policy.EvidenceOwner) &&
                 !string.IsNullOrWhiteSpace(policy.BridgeBoundary), "controlled-provenance", "start.newBattle");

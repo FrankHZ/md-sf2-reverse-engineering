@@ -22,15 +22,21 @@ internal static class PhysicalTargetRules
             : doubled <= 18 ? (byte)(19 - doubled) : (byte)1;
     }
 
+    internal static bool Focused(EngineBattleState battle, BattleActorState actor, OffensiveTargetSide side) =>
+        side == OffensiveTargetSide.Opponents && !actor.IsAlly && actor.Control == BattleControl.Automatic &&
+        actor.AiStrategy == SourceEnemyAi.Strategy && battle.StartPolicy is
+            { Origin: BattleStartOrigin.NewGame, BeforeBattleRouted: true, EnemyTargeting: EnemyTargeting.Focused };
+
     internal static byte Score(BattleActorState actor, BattleActorState target, byte movement,
-        int potentialDamage, ref uint thinking, List<BattleEffect> effects)
+        int potentialDamage, bool focused, ref uint thinking, List<BattleEffect> effects)
     {
         int remaining = Math.Max(0, target.Hp - potentialDamage);
+        var column = focused ? 1 : actor.ActivationWord >> 12;
         // Normal PRIORITYMOD_3 selects script4. Its lethality/one-fifth test
         // draws neither channel. Existing ordinary script3 uses thinking only.
-        if (!actor.IsAlly && (actor.ActivationWord >> 12) == 3)
+        if (!actor.IsAlly && column == 3)
             return (byte)(1 + (remaining == 0 ? 15 : 0) + (unchecked((ushort)(5 * remaining)) <= target.MaxHp ? 1 : 0));
-        if (!actor.IsAlly && (actor.ActivationWord >> 12) == 1)
+        if (!actor.IsAlly && column == 1)
             return (byte)(1 + (remaining == 0 ? 15 : 0) + (unchecked((ushort)(3 * remaining)) <= target.Hp ? 1 : 0)
                 + (unchecked((ushort)(5 * remaining)) <= target.MaxHp ? 1 : 0) + (actor.LastTarget == target.Actor ? 2 : 0));
         var draw = BattleRandom.NextThinkingWord((ushort)(thinking >> 16), 3);

@@ -47,6 +47,7 @@ internal static class EnemySpellDecision
     {
         var actor = battle.GetActor(actorRef);
         var side = BattleOffense.AutomaticSide(actor);
+        bool focused = PhysicalTargetRules.Focused(battle, actor, side);
         var known = actor.Spells.FirstOrDefault(spell => actor.IsAlly || side == OffensiveTargetSide.OwnSide
             ? AllyAttackFamily(spell) : spell.Value is "blaze" or "freeze" or "bolt" or "blast" or "aqua" or "flame" or "snow" or "oddeye" or "demon");
         if (known != default && !battle.Definition.AttackSpells.ContainsKey(known))
@@ -144,8 +145,9 @@ internal static class EnemySpellDecision
                     .OrderBy(unit => BattleRange.SpellScoreOrder(candidate.Target.Position!, unit.Position!)))
                     total += PhysicalTargetRules.Score(actor, affected, (byte)cost,
                         Sf2AttackSpellAction.PotentialDamage(actor, affected, effect, rawPower: true),
-                        ref thinking, effects);
-                byte priority = unchecked((byte)total);
+                        focused, ref thinking, effects);
+                // Select compares signed bytes. A crowded Focused center can exceed 127.
+                byte priority = focused ? (byte)Math.Min(sbyte.MaxValue, total) : unchecked((byte)total);
                 priorities[i] = new((byte)cost, priority, Sf2ClassRules.SourceClass(candidate.Target.Definition.ClassRule));
                 effects.Add(new($"ai-{label}-candidate", actorRef, cost, priority, Target: candidate.Target.Actor));
             }

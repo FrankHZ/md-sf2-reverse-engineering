@@ -14,9 +14,9 @@ internal static class EnemyPhysicalDecision
         return search.Choice is { } attack ? BattleOffense.Choose(current, actorRef, attack) : null;
     }
 
-    // Admitted ordinary script3/4 decision, using the caller's temporary grid when supplied.
+    // Use the caller's temporary grid when supplied.
     // CalculateTargetPriorityForAttack clears ATTACK1/2/3's extra parameter; the priority
-    // script is selected from activation/difficulty, not that command parameter.
+    // script is selected from activation and journey policy, not that command parameter.
     internal static Search Score(
         EngineBattleState current, ActorRef actorRef, IPhysicalActionRule physical, OffensiveTargetSide side,
         WeightedMovementGrid? selectedGrid = null,
@@ -36,6 +36,7 @@ internal static class EnemyPhysicalDecision
                 candidates.Add((target, position, grid.CostAt(position)!.Value));
         }
         if (candidates.Count == 0) return new(null, current, [], false);
+        bool focused = PhysicalTargetRules.Focused(current, actor, side);
         var priorities = new PhysicalTargetPriority[candidates.Count];
         var decisions = new List<BattleEffect>();
         uint thinking = current.ThinkingSeed;
@@ -50,7 +51,7 @@ internal static class EnemyPhysicalDecision
                 if (damage < 0) throw new InvalidOperationException("Invalid physical estimate.");
                 return damage;
             });
-            byte priority = PhysicalTargetRules.Score(actor, candidate.Target, (byte)candidate.Cost, potential, ref thinking, decisions);
+            byte priority = PhysicalTargetRules.Score(actor, candidate.Target, (byte)candidate.Cost, potential, focused, ref thinking, decisions);
             priorities[index] = new((byte)candidate.Cost, priority, Sf2ClassRules.SourceClass(candidate.Target.Definition.ClassRule));
             decisions.Add(new("ai-candidate", actorRef, candidate.Cost, priority, Target: candidate.Target.Actor));
         }

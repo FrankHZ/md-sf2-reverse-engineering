@@ -13,7 +13,7 @@ internal static class OpeningRestore
         Require(data.Depot is { Count: 0 }, "save-initial-boundary");
         var carry = new FieldPartySnapshot(data.Encounter, data.Allies, data.ActiveAllies, data.MainSeed,
             data.ThinkingSeed, data.Gold, data.OnceFlags, data.Deals, new SavedDepot.Current(new([])), data.Difficulty,
-            data.AllyAutoBattle, data.OpponentControl);
+            data.AllyAutoBattle, data.OpponentControl) { EnemyTargeting = data.EnemyTargeting };
         var party = carry.Rebuild(definition, data.Flags, data.Names);
         var visuals = definition.Exploration!.Visuals;
         Require(data.Music is { Previous.Count: 0, Cue: not null } && visuals is not null &&

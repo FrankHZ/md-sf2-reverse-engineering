@@ -37,6 +37,27 @@ public sealed class SettledFieldSnapshotTests
     }
 
     [Fact]
+    public void ChurchRecordsTheFieldChoiceOnlyOnPublication()
+    {
+        var (definition, input) = OpeningFixture.Create();
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, input)).Session;
+        EngineTestContent.Accept(session, new SetEnemyTargeting(EnemyTargeting.Focused));
+        var before = session.Current;
+        var rejected = session.RecordChurchSnapshot(before.SessionId, before.Revision, data =>
+        {
+            Assert.Equal(11, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, data).FormatVersion);
+            return false;
+        });
+        Assert.NotNull(rejected.Data);
+        Assert.Same(before, session.Current);
+        var cold = RecordAndContinue(session);
+        Assert.Equal(EnemyTargeting.Focused, cold.QueryEnemyTargeting().NextBattle);
+        EngineTestContent.Accept(cold, new SetEnemyTargeting(EnemyTargeting.Normal));
+        var ordinary = cold.CaptureFieldSnapshot(cold.Current.SessionId, cold.Current.Revision);
+        Assert.Equal(8, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, ordinary.Data!).FormatVersion);
+    }
+
+    [Fact]
     public void SaleCrossingOneMillionCanBeRecordedAndSpentAfterContinue()
     {
         var party = OpeningFixture.Create().Start.Party;

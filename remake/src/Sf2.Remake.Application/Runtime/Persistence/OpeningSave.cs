@@ -92,7 +92,10 @@ internal static class OpeningSave
             Array.AsReadOnly(story.Flags.ToArray()), story.StepCounter.Value, story.EgressMap.Value, story.TextCursor,
             story.TextSettings with { }, story.Display!.Period, music, carry.Difficulty,
             carry.AllyAutoBattle, carry.OpponentControl)
-            { Names = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(story.Names.ToDictionary(pair => pair.Key, pair => pair.Value)) };
+        {
+            EnemyTargeting = carry.EnemyTargeting,
+            Names = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(story.Names.ToDictionary(pair => pair.Key, pair => pair.Value))
+        };
     }
 
     internal static SavedMusic Music(ScenarioDefinition definition, SessionSnapshot current)

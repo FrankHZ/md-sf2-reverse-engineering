@@ -38,9 +38,12 @@ public sealed class BattleStartInput
 
     // Same carried party only. Supplied values replace even when null (unknown).
     private BattleStartInput Copy(IEnumerable<BattleActorStartInput> actors, uint mainSeed, uint thinkingSeed,
-        uint? gold, IEnumerable<ActorRef>? activeAllies, BattleItemCustody? custody) =>
-        new(Encounter, actors, mainSeed, thinkingSeed, gold, NewBattle, activeAllies, custody,
+        uint? gold, IEnumerable<ActorRef>? activeAllies, BattleItemCustody? custody, NewBattleStartPolicy? policy = null) =>
+        new(Encounter, actors, mainSeed, thinkingSeed, gold, policy ?? NewBattle, activeAllies, custody,
             StoryFlags, Visuals, RetainedSourceSlots, DeathCredit, RetainedEnemy143);
+
+    internal BattleStartInput WithEnemyTargeting(EnemyTargeting choice) =>
+        Copy(Actors, MainSeed, ThinkingSeed, Gold, ActiveAllies, ItemCustody, NewBattle! with { EnemyTargeting = choice });
 
     internal BattleStartInput WithSeeds(uint mainSeed, uint thinkingSeed) =>
         Copy(Actors, mainSeed, thinkingSeed, Gold, ActiveAllies, ItemCustody);

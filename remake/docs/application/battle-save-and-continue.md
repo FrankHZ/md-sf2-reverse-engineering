@@ -38,7 +38,7 @@ owns review, implementation dispatch and integration. No unresolved product choi
 `GameSession.QueryBattleSave`, revision-bound `CaptureBattleSave` and detached `RestoreBattle`
 consume [BattleSaveData](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSaveData.cs) and
 [BattleContinuationData](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationData.cs).
-The existing field v1 API remains separate. Battle recipe revision1 uses the existing package,
+The settled field API remains separate. Battle recipe revision1 uses the existing package,
 gameplay, rules and field-compatibility identity plus a distinct battle recipe revision.
 The immutable admitted scenario owns encounter definitions and the map/ordinal return route;
 the payload carries live actors, queue/cursor, both seeds, AI/region state, death credit, custody,
@@ -76,8 +76,8 @@ using the [locked SDK/environment workflow](../development-and-verification.md#l
 return/undo delivery, changed actor/order, duplicate/dead queue entries, zero/high-bit seeds,
 next AI/round draws, promoted orders, paid healing/items, committed equipment/discard, kill/drop/EXP,
 poison credit, region-script once flags, visual aliases and repeated restore. Focused legal victory,
-defeat and Angel Wing suffixes compare carried resources/return operands and use the existing field
-v1 save/restore consumer at the supported returned recipe. `BattleEndPositionTests` runs defeated
+defeat and Angel Wing suffixes compare carried resources/return operands and use the settled field
+snapshot after return. `BattleEndPositionTests` runs defeated
 Begin/Resume/death/outcome with and without a battle visual table; invalid supplied aliases still fail.
 
 With registered private inputs, `BattleSaveProfileTests` reads the existing seven-encounter world
@@ -115,14 +115,19 @@ the next ordinary movement after detaching the returned visit, including berth-b
 and verify the current landing remains independent of the prior return anchor and the Egress
 register.
 
-Battle v9 requires a [stack list](caravan-services-design.md#save-compatibility-for-stacks) and
+A battle stores the frozen [enemy targeting](enemy-difficulty.md#continue-and-rollback)
+in `battle.options` and the return choice in `story.player`. When either is Focused, v12
+requires both operands. Two Normal choices use v9 and omit both. Restore rebuilds the
+queue and policy directly. Only a fresh entry consumes the return choice.
+
+Both v9 and v12 require a [stack list](caravan-services-design.md#save-compatibility-for-stacks) and
 an explicit `hasClassTerms` flag. It keeps the existing timed status and refresh operands.
 Readers still accept the base-class v2, explicit-class v4, timed v5 and layout-bearing v7 shapes. Continue checks the installed save identity
 and exact roster before publishing the saved actor partition and retained allies. Return routes and
 the battle's optional prior field `SaveAnchor` remain part of the current battle contract.
 
 A settled map-backed battle compares all 4,096 live words with a fresh layout built from
-the saved map, flags, crop and placed leader. Equal words omit `layoutWords` in v9. Otherwise
+the saved map, flags, crop and placed leader. Equal words omit `layoutWords` in v9 and v12. Otherwise
 the writer stores the unsigned word array. Continue installs these words directly and returns
 the saved queued actor to Movement. A region wait is busy. Stored layouts require a bound map
 and exactly 4,096 valid words. V7 requires this field and earlier versions exclude it.
@@ -312,15 +317,15 @@ Version2 has required
 `formatVersion`, `slot`, `sequence`, `savedAt`, `kind: "battle-player-input"` and `data` keys.
 [BattleSaveWire](../../src/Sf2.Remake.Content/Persistence/BattleSaveWire.cs) maps only A's finite
 battle/story progress, with no CLR type discriminator, path, definitions or computed view property.
-All keys are required, including names. Every nullable operand is explicitly
+Version 2 requires all keys, including names. Every nullable operand is explicitly
 `{"present":false}` or `{"present":true,"value":...}`; unknown death credit, known-no-ally credit,
 zero and absence remain distinct. No JSON null is admitted. Custody flags must already be distinct
 and sorted; duplicate deal identities reject before their constructor could normalize them.
 
 The existing base64/SHA-256 envelope checks the exact decoded payload bytes. The 1 MiB encoded-file
 and depth32 limits, duplicate/unknown/missing-key rejection and UTC/slot/positive-sequence header
-checks also apply to [field v6/v8](opening-session-lifecycle.md#reader-and-writer-cutover). After envelope/checksum validation, the untyped top-level version
-and the battle kind or v1 bootstrap recipe are classified before typed payload binding or null/key inspection of that payload.
+checks also apply to [field v6/v8/v11](opening-session-lifecycle.md#reader-and-writer-cutover). After envelope/checksum validation, the untyped top-level version
+and the battle kind or v1/v10 bootstrap recipe are classified before typed payload binding or null/key inspection of that payload.
 Unknown versions/kinds produce `save-version`/`save-kind`, even with unfamiliar/null payload data;
 they do not become a malformed old payload eligible for downgrade. Invalid JSON or excessive depth
 still rejects at the common bounded JSON reader.
@@ -331,7 +336,7 @@ content: its `initializeParty:false` path calls the existing `PrivateBattleConte
 not growth initialization. No battle entry, AI, round generation or route program runs. The payload
 selects no input file or rule implementation. Failed admission returns no mountable session.
 
-[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) accepts v1 New Game bootstrap, settled field
+[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) accepts v1/v10 New Game bootstrap, settled field
 and battle records with one validator. All use one slot lock, sequence calculation, same-directory temp,
 WriteThrough/flush, validated temp readback, atomic Move/Replace and validated final readback.
 Readbacks also compare exact bytes, in addition to sequence; this is an inexpensive transaction
@@ -438,10 +443,11 @@ checksum after changing the version or adding the unknown member. The bundle ret
 ### Future shape protection and binary rollback
 
 The Creed and regional-format comparisons below are historical. Current early dispatch accepts
-v1 `new-game`, v6/v8 settled field and v2/v4/v5/v7/v9 battle. Retired regional v1 tags and v3 versions
+v1/v10 `new-game`, v6/v8/v11 settled field and v2/v4/v5/v7/v9/v12 battle. Retired regional v1 tags and v3 versions
 report `save-version`. The bootstrap requires names and depot. Removed regional keys report
 `save-shape` through strict binding. Both diagnostics protect the primary even with a valid
 backup. An unsupported backup also blocks ordinary slot writes.
+See the [targeting rollback check](../verification/battle-save.md#journey-targeting-and-rollback).
 
 **Confirmed** with the reader and `LocalSaveStore` at `ab64d26ba530db6ccc63d2a328f32c0176af8a0c`
 on disposable slots. The v8 field primary with a v6 backup and the v9 battle primary with

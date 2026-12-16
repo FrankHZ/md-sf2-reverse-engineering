@@ -147,6 +147,7 @@ public sealed class EnemySpellDecisionTests
         battle = battle.With(actors: battle.Actors.Select(actor => actor.Actor == Mage
             ? actor.With(status: confused ? (ushort)0x18 : (ushort)0, activationWord: 0x3001)
             : actor.Actor == victim ? actor.With(hp: 6) : actor));
+        if (confused) battle = EnemyTargetingTests.Routed(battle);
         var (end, events) = MuddleConfusedTurnTests.Play(battle, Mage, Scout, 1680);
         var candidate = Assert.Single(events, e => e.Kind == "ai-spell-candidate");
         Assert.Equal(victim, candidate.Target);

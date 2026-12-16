@@ -10,7 +10,7 @@ public sealed record SavedBattleActor(string Actor, MapPosition? Position, MapPo
     byte? SecondaryOrder, string? LastTarget, BattleActorProgress? Progress, BattleSourceLoadout? Loadout, ushort? LastRefreshCounters = null);
 public sealed record SavedBattleTurn(string? Actor, byte AlteredAgility);
 public sealed record SavedBattleOptions(byte Difficulty, bool AllyAutoBattle, bool OpponentControl,
-    ushort? MissingCandidateAllyWord);
+    ushort? MissingCandidateAllyWord, EnemyTargeting EnemyTargeting = EnemyTargeting.Normal);
 public sealed record SavedBattleRegions(IReadOnlyList<bool> Flags, ushort Tested);
 public sealed record SavedBattleVisuals(IReadOnlyDictionary<string, int> Aliases, IReadOnlyList<BattleVisual> Records);
 
@@ -77,7 +77,8 @@ internal static class BattleContinuationValues
             Progress(actor.Progress), Loadout(actor.SourceLoadout),
             actor.LastRefreshBits is { } bits ? (ushort)(bits & BattleStatCounters.Mask) : null)).ToArray()), battle.MainSeed, battle.ThinkingSeed,
             battle.Round, Array.AsReadOnly(battle.Queue.Select(t => new SavedBattleTurn(t.Actor?.Value, t.AlteredAgility)).ToArray()),
-            battle.Cursor, battle.Gold.Value, new(policy.Difficulty, policy.AllyAutoBattle, policy.OpponentControl, policy.MissingCandidateAllyWord),
+            battle.Cursor, battle.Gold.Value, new(policy.Difficulty, policy.AllyAutoBattle, policy.OpponentControl,
+                policy.MissingCandidateAllyWord, policy.EnemyTargeting),
             battle.Regions is null ? null : new(Array.AsReadOnly(battle.Regions.Flags.ToArray()), battle.Regions.Tested),
             battle.DeathCredit is null ? null : battle.DeathCredit with { },
             new(battle.ItemCustody.OnceFlags, battle.ItemCustody.Deals, new SavedDepot.Current(battle.ItemCustody.Depot)), battle.Visuals is null ? null :

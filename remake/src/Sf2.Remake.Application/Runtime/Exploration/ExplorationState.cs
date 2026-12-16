@@ -124,7 +124,7 @@ public sealed record PortraitWork(short Blink = 20, short Mouth = 6, bool EyesCl
 public sealed record OpenPortraitWindow(int Portrait, byte Flags, PortraitWork? Work = null) : PortraitWindow;
 public sealed record FieldReturnAnchor(MapId Map, MapPosition Position, byte Facing);
 internal sealed record FieldPlayerBinding(EntityRef Player, ushort Speed, IReadOnlyList<BattleActorStartInput>? RetainedAllies = null,
-    RetainedEnemySlot? RetainedEnemy143 = null);
+    RetainedEnemySlot? RetainedEnemy143 = null, EnemyTargeting NextEnemyTargeting = EnemyTargeting.Normal);
 public enum ProgramContinuation { FieldInput, MapLoaded, BeforeBattleFinished, BattleLoadFinished, BattleStartFinished, VictoryProgramFinished, DefeatProgramFinished, OutcomeMapLoaded, DefeatedProgramFinished, Ending, BonusVictory, BonusDefeat }
 
 public sealed class StoryState

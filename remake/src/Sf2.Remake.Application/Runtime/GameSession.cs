@@ -68,6 +68,8 @@ public sealed class GameSession
         }
     }
 
+    public EnemyTargetingSelection QueryEnemyTargeting() => EnemyTargetingCommand.Query(Current, Rules);
+
     public BattleSaveAvailability QueryBattleSave(ObserveBattleMusic? observedMusic = null) =>
         BattleSave.Query(Definition, Current, Rules, observedMusic);
     public BattleSaveCapture CaptureBattleSave(Guid session, long revision) => BattleSave.Capture(Definition, Current, Rules, session, revision);
@@ -226,6 +228,12 @@ public sealed class GameSession
         }
         if (envelope.Command is not AdvanceSimulation && envelope.Actor != current.Selection?.Actor)
             return BattleCommandDispatcher.Reject(current, "wrong-actor", "actor");
+        if (envelope.Command is SetEnemyTargeting targeting)
+        {
+            var changed = EnemyTargetingCommand.Submit(current, Rules, targeting);
+            _current = changed.Snapshot;
+            return changed;
+        }
         if (envelope.Command is DebugWinBattle)
         {
             var victory = DebugBattleVictory.Submit(Definition, current, Rules);
