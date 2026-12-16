@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -19,6 +21,7 @@ from sf2tool.remake_media_selection import (
     package_arguments,
     read_selection,
     shared_root,
+    unique_keys,
 )
 from sf2tool.remake_private_package import (
     OPENING_INPUTS,
@@ -60,9 +63,68 @@ def inputs(campaign: Path, entry: Path, opening: Path, catalog: Path) -> dict[Pa
     return files
 
 
-def build(args: argparse.Namespace) -> None:
+WORLD = Path("content/world.json")
+MOD = Path("mods/continuous-voyage-1.json")
+
+
+def reviewed_inputs(review: Path, files: dict[Path, Path]) -> tuple[str, str]:
+    # The operator supplies the independent review. Never mint pins from candidate bytes.
+    receipt = relative_file(review, "reviewed-inputs.json")
+    pins = json.loads(receipt.read_bytes(), object_pairs_hook=unique_keys)
+    if (
+        not isinstance(pins, dict)
+        or set(pins) != {"accepted", "base", "mod", "version", "baseSha256", "modSha256"}
+        or pins["base"] != "campaign-ending-tunnel-original-v1"
+        or pins["mod"] != "continuous-voyage"
+        or type(pins["version"]) is not int
+        or pins["version"] != 1
+        or not isinstance(pins["accepted"], str)
+        or not re.fullmatch("[A-Fa-f0-9]{40}", pins["accepted"])
+        or any(
+            not isinstance(pins[key], str) or not re.fullmatch("[A-Fa-f0-9]{64}", pins[key])
+            for key in ("baseSha256", "modSha256")
+        )
+    ):
+        raise ValueError("expected the independent review for the supported campaign and release")
+    selection = DEFAULT_SELECTION.relative_to(REPO_ROOT).as_posix()
+    accepted = subprocess.run(
+        ["git", "show", f"{pins['accepted']}:{selection}"], cwd=REPO_ROOT, capture_output=True
+    )
+    if accepted.returncode or json.loads(accepted.stdout) != read_selection():
+        raise ValueError("the reviewed revision must be available with matching selected roles")
+
+    anchor = files[WORLD]
+    base = relative_file(review, "candidate/base/world.json")
+    mod = relative_file(review, "candidate/" + MOD.as_posix())
+    if not 0 < mod.stat().st_size <= 256 * 1024 or not (
+        0 < base.stat().st_size <= 128 * 1024**2 - mod.stat().st_size
+    ):
+        raise ValueError("campaign inputs exceed reader limits")
+    files[WORLD], files[MOD] = base, mod
+    expected = pins["baseSha256"], pins["modSha256"]
+    verify_review(files, expected)
+
+    # Both worlds must close over exactly the same selected gameplay siblings.
+    def dependencies(source: Path) -> set[str]:
+        return world_dependencies(json.loads(source.read_bytes()), anchor)
+
+    if dependencies(base) != dependencies(anchor):
+        raise ValueError("reviewed base dependencies differ from the gameplay role")
+    return expected
+
+
+def verify_review(files: dict[Path, Path], expected: tuple[str, str]) -> None:
+    for relative, digest in zip((WORLD, MOD), expected, strict=True):
+        with files[relative].open("rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest() != digest.lower():
+                raise ValueError(f"independent review mismatch for {relative.as_posix()}")
+
+
+def build(args: argparse.Namespace, review: Path | None = None) -> None:
     started = time.monotonic()
-    if any(not value.is_absolute() for value in vars(args).values()):
+    if any(not value.is_absolute() for value in vars(args).values()) or (
+        review is not None and not review.is_absolute()
+    ):
         raise ValueError("all input and output paths must be absolute")
     destination = private_output(args.output)
     zip_path = Path(str(destination) + ".zip")
@@ -71,12 +133,9 @@ def build(args: argparse.Namespace) -> None:
     log_root = REPO_ROOT / "local/windows-package" / (destination.name + "-logs")
     if log_root.exists():
         raise ValueError("candidate name already has retained build logs; choose a new name")
-    files = inputs(
-        args.campaign,
-        args.entry,
-        args.opening,
-        args.catalog,
-    )
+    content = inputs(args.campaign, args.entry, args.opening, args.catalog)
+    files = {Path("content") / name: source for name, source in content.items()}
+    expected = reviewed_inputs(review, files) if review is not None else None
     environment = shared_dotnet_environment(os.environ, REPO_ROOT)
     godot = Path(environment.get("GODOT_BIN", ""))
     if not godot.is_absolute() or not godot.is_file():
@@ -124,13 +183,13 @@ def build(args: argparse.Namespace) -> None:
         (templates / "version.txt").write_text(version, encoding="utf-8")
     environment["APPDATA"] = str(profile)
     destination.mkdir(parents=True)
-    content = destination / "content"
-    content.mkdir()
     for relative, source in files.items():
-        target = content / relative
+        target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
-    verify(files, content)
+    verify(files, destination)
+    if expected:
+        verify_review({name: destination / name for name in (WORLD, MOD)}, expected)
     # Godot publish rewrites RID-specific NuGet locks and creates import UIDs.
     # A disposable source copy keeps those export side effects out of the checkout.
     source_root = log_root / "source"
@@ -146,6 +205,16 @@ def build(args: argparse.Namespace) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(REPO_ROOT / name, target)
     project = source_root / "remake/game"
+    if expected:
+        # Only fixed-length hex reaches C# in this disposable project.
+        (project / "src/Entry/ReviewedCampaign.cs").write_text(
+            "namespace Sf2.Remake.GodotAdapter.Entry;\n"
+            "internal static partial class CampaignLaunch\n{\n"
+            "    static partial void Bind(ref (string Base, string Mod)? pins) =>\n"
+            f'        pins = ("{expected[0]}", "{expected[1]}");\n'
+            "}\n",
+            encoding="utf-8",
+        )
 
     def run(name: str, command: list[str]) -> None:
         with (log_root / name).open("wb") as log:
@@ -249,16 +318,30 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selection", type=Path, default=DEFAULT_SELECTION)
     parser.add_argument("--shared-root", type=Path)
+    parser.add_argument(
+        "--reviewed-campaign", type=Path, help="absolute offline review directory for composition"
+    )
     for name in ("campaign", "entry", "opening", "catalog"):
         parser.add_argument("--" + name, type=Path, help="explicit override for this role")
     for name in ("templates", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     try:
         args = parser.parse_args()
+        if args.reviewed_campaign is not None and (
+            args.selection != DEFAULT_SELECTION
+            or args.campaign
+            or args.entry
+            or args.opening
+            or args.catalog
+        ):
+            raise ValueError("reviewed campaigns require the tracked four roles without overrides")
         paths = runtime_arguments(
             args.selection, args.shared_root, args.campaign, args.entry, args.opening, args.catalog
         )
-        build(argparse.Namespace(**paths, templates=args.templates, output=args.output))
+        build(
+            argparse.Namespace(**paths, templates=args.templates, output=args.output),
+            args.reviewed_campaign,
+        )
     except (ValueError, OSError, KeyError, zipfile.BadZipFile, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"Windows candidate failed: {error}\n")
 
