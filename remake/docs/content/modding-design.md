@@ -113,7 +113,14 @@ speakers. [Native Debug with Kiwi](../evidence/voyage-mod-journey.md#native-debu
 also reached the hold with both choices. The empty list scrolled the Map73 background.
 The Mod followed ship 132 across one chart and submitted three dissolves. Clearing the list
 restored the original Yes call. This covers ordinary semantic input in Original at 1080p.
-Skip behavior, other display settings and artistic acceptance remain open.
+
+[Mapped Shift and Esc in HD](../evidence/voyage-mod-journey.md#mapped-input-in-hd) also reached
+hold control at 3586×2115 with Kiwi. Shift accelerated automatic work and stopped at the choice.
+Esc at boarding stopped at Map73 admission for the empty list and at the landing order on the
+continuous chart. A fresh Esc completed each passage. The chart drew the
+unbuilt coast and delivered the bow to (55,30) before the populated shore. Physical keyboard
+delivery and artistic acceptance remain open.
+
 Selecting all of `kiwi-v1` would discard later work. Map66 already differs in events and battles.
 
 ### References that travel with the script

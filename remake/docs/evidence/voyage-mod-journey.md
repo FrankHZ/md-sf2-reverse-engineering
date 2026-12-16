@@ -207,3 +207,126 @@ at startup. The cause of these diagnostics remains open.
 This covers ordinary semantic input from the controlled save. Native F6-clear,
 Shift, fresh Esc, HD, near-4K and [artistic review](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406)
 remain outside this result. It does not change the installed selection or authorize rollout.
+
+## Mapped input in HD
+
+**Confirmed for [#2993](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2993).**
+Use the [same controlled entry](#reproduce-the-controlled-entry) and matching F6-set v6 dock
+record for each selection. Only the two voyage documents changed between the build source
+above and [f58cc533](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/f58cc5333afd77aa9c37a5ccbbf5b25bebb875f8).
+Reuse the imported Debug game and factory. Adapt the temporary GDScript observer and its
+launch and analysis helpers as follows.
+
+- Start a fresh process per input and selection. Set `graphicsMode` to `hd` and
+  `accelerationMultiplier` to 3 in the disposable settings. Keep the standard bindings,
+  English, instant text and background play. Exclude gamepads as in the
+  [landing observation](../application/continuous-voyage-design.md#arrival-and-the-unbuilt-coast).
+- Request `--resolution 3586x2115`. The first attempt (PID 22780) actually started play at
+  1600×900 with a 1920×1080 viewport. The observer stopped before input and exited 1 with
+  zero active Job processes. After [window setup](../../game/src/Entry/WindowSupportHost.cs)
+  and restore, set the root window size to 3586×2115 and allow eight process frames.
+  Check v2 identity, `observe host` client and `observe state` viewport before sending keys.
+- Use the [dock probe](../../game/probes/engine_dialogue_segment_skip_observation.gd)
+  helpers `_press`, `shift_event` and `cancel_event` on the focused private desktop.
+  These inject Godot `InputEventKey` events through `Input.parse_input_event`. The port
+  only observes. This exercises game mappings without a physical keyboard.
+  Press Left from (12,14), Enter to Talk at (11,14) Left and Enter at reading waits.
+  Keep 1009 open for eight process frames. Check the same choice token and released
+  controls before a fresh Enter for Yes.
+- Keep ordered session observations for program entry, scene loads, dissolves, transfers
+  and skip stops. After draw, record changes to flags, text and speaker, camera, visible
+  ship and actor count, plus new audio receipts and any errors. On the chart use
+  `begin_landfall_observation` at 2230 before continuing.
+
+### Holding Shift
+
+Hold from Talk through the choice. Both runs kept 1009 at 1× with Shift held and release
+required. Release cleared the latch. After Yes, hold again during eligible automatic work,
+release for readings and confirm individually. At 1013 the held key again showed 1× and
+required release. For a pace sample, release mid-script for ten process frames, then resume.
+The [field clock](../../game/src/Exploration/ExplorationSessionView.Clock.cs) advanced as
+follows within one `NodWait` per selection. Each interval spans four process frames.
+The samples measure simulation progress per frame, without estimating wall-clock speed.
+
+| Selection | Wait token | Held at 3× | Released at 1× |
+| --- | --- | --- | --- |
+| Empty | 663 | 362 → 377 | 389 → 393 |
+| Continuous | 662 | 361 → 375 | 387 → 391 |
+
+All 52 text ID and speaker pairs matched across these two runs, from 1008 and 1009
+through 1013–1020 and 2213–2254. Each recorded 167 contiguous playback receipts, including
+starts for Boss Attack, lightning, Town, falling and the door in that order. Neither started
+the Main Theme. Neither requested a skip.
+
+### Two fresh Esc presses
+
+Use ordinary Enter through Yes and up to the reading at 1020. Press and hold Esc there.
+Record the actual `dialogue-skip-stopped` detail separately from the first reading that
+accepts input after the stop. The two routes agree with the
+[segment contract](../application/dialogue-skip-design.md#current-coverage).
+
+| Selection | First stop | Next reading with Esc still down | Fresh Esc stopped at |
+| --- | --- | --- | --- |
+| Empty | `warp-admission` on Map66, before `map-transferred` | Map73, 2213, token 4210, tick 2666 | `field-input` |
+| Continuous | `segment-boundary` on the chart | `voyage-sea`, 2230, token 8188, tick 4514 | `field-input` |
+
+At that next reading, wait five frames, inject a pressed Esc echo and wait three frames.
+Each reading kept its token and tick with no active skip. Both `dialogueSkipRequiresRelease`
+and `skipRequiresRelease` stayed set. Release and sample both clear on the same reading
+before pressing again. Each run recorded exactly two requests. Keep the second press down
+through first control, send another echo and wait five frames. Neither moved the party nor
+opened a menu. Release cleared both guards before ordinary movement.
+
+Both Esc runs recorded 155 contiguous audio receipts with the same five cue starts in order
+as Shift. Text delivery can finish between draws during skip. The empty Esc draw samples
+omitted 2236, so they cannot establish every skipped line or speaker.
+
+### Route and landing evidence
+
+All four first suspended Yes calls retained the captain return at 9. Ship 211 used an HD
+96-pixel source drawn at 96×96 wherever sampled visible. Both sea routes recorded quake
+offsets from −5 to +5.
+
+- **Empty.** `cs-54578:2` led to Map66. Entity 0 moved from (34,33) to (40,28).
+  The pending Map73 (26,13) Right transfer led to `cs-503a6` returning to
+  `ms-map73-initfunction:2`. Entity 132 drew the ship there. At the first draws sampled
+  with 2213 and 2230, camera (−316.25,−144.5) stayed fixed. Background X advanced
+  from −326.125 to 699.75 with Shift and to 721.5 with Esc. `cs-50426` loaded Map14 at
+  84 and 166. There were no dissolves.
+- **Continuous.** `grans-to-parmecia:2` led to one chart at 95, then Map14 at 300.
+  No Map73 transfer occurred. Camera slot 9 followed ship 132 from (10,33) to (55,30).
+  Camera and background X changed from 0 to 639.5 between the first and last visible ship
+  samples. The hold entered `cs-50426:165` with return to `grans-to-parmecia:383`.
+  Only 93, 297 and 381 issued dissolves. Dock to chart, chart to shore and shore to hold
+  each recorded outgoing, blend and arrived draws with mix 0, strictly intermediate and 1.
+
+At 2230 both chart runs drew contextual block 513 at (52,35), the unbuilt site.
+At first contact the motion cell and projected ship both reached (55,30) facing Right.
+The [HD bow point](../application/continuous-voyage-design.md#arrival-and-the-unbuilt-coast)
+at local (90,58) fell inside the submitted shore tile for block 505. Both blocks used
+96-pixel sources. The last visible chart ship remained at (55,30).
+
+| Continuous | First contact frame | Client point | Last ship frame | First populated Map14 frame |
+| --- | --- | --- | --- | --- |
+| Shift | 23995 | (2812,936) | 24173 | 24181 |
+| Esc | 23095 | (2839,936) | 23119 | 23138 |
+
+### Control and diagnostics
+
+All four first populated Map14 samples had 13 visible actors and no visible ship.
+F74 cleared first, then F640. F700 stayed clear through the crossing and was set at
+Map14 (40,8) Left with 12 visible actors. F6 and F507 remained set. After release,
+Shift runs were back at 1×. In every case Down reached (40,9) facing Down.
+
+Shift (empty PID 32160, continuous 15388) and Esc (empty 3840, continuous 18524)
+each reported the same Debug module above, one completed retained preparation read,
+no connected gamepads and a 3586×2115 client and viewport. The observer disconnected
+the result signal and quit the tree after the step. All four exited 0 with zero active
+Job processes. No session, presentation, audio or script error was observed.
+All logged the startup NVAPI diagnostic above and unclaimed string names on exit.
+Continuous Shift also reported the two WAV objects at shutdown. Their cause remains open.
+
+These observations cover controlled input, simulation and draw submissions. Physical input, perceived
+motion and sound, [artistic acceptance](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406),
+native play without Kiwi and other input/display combinations remain unverified here.
+The installed selection and player launch path are unchanged.
