@@ -35,7 +35,7 @@ public sealed class EndingReturnTests
             _ => a,
         });
         var party = new BattleStartInput(carried.Encounter, members, carried.MainSeed, carried.ThinkingSeed, 61,
-            carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
+            carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, new([new(0, 1)])));
         int[] flags = [0, 7, 28, 32, 39, 80, 399, 491, 492, 493, 541, 542, 543,
             902, 903, 904, 910, 930, 999, .. extraFlags];
         var palette = world.Definition.Exploration!.Maps[map].BasePalette!;

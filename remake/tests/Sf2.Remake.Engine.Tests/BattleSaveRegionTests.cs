@@ -40,7 +40,7 @@ public sealed class BattleSaveRegionTests
         var initial = BattleSaveFixture.Capture(definition, BattleSaveFixture.At(battle, original.Story));
         static SaveRecord Wire(BattleSaveData data) => OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(
             new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data)), 1);
-        var legacy = Wire(initial);
+        var legacy = CaravanDepotPersistenceTests.LegacyBattle(initial, 2);
         Assert.Equal(2, legacy.FormatVersion);
         var session = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, legacy, RuleCompositions.Sf2())).Session;
         Assert.Equal((ushort)0, session.Current.Battle.Layout![1, 1]);
@@ -61,7 +61,11 @@ public sealed class BattleSaveRegionTests
         Assert.Equal((ushort)0xC400, session.Current.Battle.Layout![1, 1]);
         Assert.Equal((ushort)0x8412, Sf2.Remake.Application.Runtime.Exploration.FieldLayout.Load(map, saved.Story.Flags)[1, 1]);
         var record = Wire(saved);
-        Assert.Equal(7, record.FormatVersion);
+        Assert.Equal(9, record.FormatVersion);
+        var previous = CaravanDepotPersistenceTests.LegacyBattle(saved, 7);
+        Assert.Equal(7, previous.FormatVersion);
+        var old = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, previous, session.Rules)).Session;
+        Assert.Equal(session.Current.Battle.Layout.Words, old.Current.Battle.Layout!.Words);
         Assert.Throws<SaveFormatException>(() => Wire(saved with { LayoutWords = [1] }));
         var resumed = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, session.Rules)).Session;
         Assert.NotEqual(session.Current.SessionId, resumed.Current.SessionId);

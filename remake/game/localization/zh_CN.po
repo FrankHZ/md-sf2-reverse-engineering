@@ -3530,6 +3530,15 @@ msgstr "这项马车服务尚未支持。"
 msgid "depot.title"
 msgstr "仓库 · {0}/64"
 
+msgid "depot.stack"
+msgstr "{0} ×{1}"
+
+msgid "depot.storage"
+msgstr "入库时解除装备，保留损坏状态。"
+
+msgid "depot.overflow"
+msgstr "这堆物品的数量已达上限。"
+
 msgid "depot.look"
 msgstr "查看"
 
@@ -3714,7 +3723,7 @@ msgid "depot.result.empty"
 msgstr "仓库是空的。"
 
 msgid "depot.result.full"
-msgstr "仓库已满。"
+msgstr "仓库已满，请选择能叠放的物品。"
 
 msgid "depot.result.empty-pack"
 msgstr "这名队员没有携带物品。"

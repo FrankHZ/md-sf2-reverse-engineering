@@ -57,7 +57,7 @@ public sealed class ShopServiceTests
     [Fact]
     public void DealsFiltersCurrentStockAndBuysLastCopyExactlyOnceAtListPrice()
     {
-        var custody = new BattleItemCustody([4], new Dictionary<byte, byte> { [0] = 2, [56] = 0, [61] = 1, [99] = 2 }, [50]);
+        var custody = new BattleItemCustody([4], new Dictionary<byte, byte> { [0] = 2, [56] = 0, [61] = 1, [99] = 2 }, new([new(50, 1)]));
         var session = Session(77, [127, 127, 127, 127], custody: custody);
         Choose(session, ShopAction.Deals);
         Assert.Equal(new byte[] { 61 }, Wait(session).AvailableStock(Party(session).ItemCustody));
@@ -72,7 +72,7 @@ public sealed class ShopServiceTests
         Assert.Equal(0u, bought.Gold);
         Assert.Equal(new ushort[] { 61, 127, 127, 127 }, Owner(session).SourceLoadout!.Items);
         Assert.Equal(new byte[] { 4 }, bought.ItemCustody!.OnceFlags);
-        Assert.Equal(new byte[] { 50 }, bought.ItemCustody.Depot);
+        Assert.Equal(new DepotStack(50, 1), Assert.Single(bought.ItemCustody.Depot));
         Assert.Equal(2, bought.ItemCustody.Deals[0]);
         Assert.Equal(2, bought.ItemCustody.Deals[99]);
         Assert.Equal(0, bought.ItemCustody.Deals.GetValueOrDefault((byte)61));

@@ -57,7 +57,7 @@ internal static class FieldSnapshotWire
             actor.RenderSize, actor.Priority, actor.Shadowless)).ToArray();
         return new(record.Slot, record.Sequence, record.SavedAt,
             new(new(data.Compatibility, new(visit.Body, population, visit.Player, actors, visit.Aliases, visit.CurrentEntities,
-                visit.Layout, visit.Roof, visit.SpriteSize, visit.Graphics, visit.Berth), data.Party, data.Registers)));
+                visit.Layout, visit.Roof, visit.SpriteSize, visit.Graphics, visit.Berth), data.Party, data.Registers))) { FormatVersion = record.FormatVersion };
     }
 
     private static Source EncodeOrigin(FieldEntityOrigin origin) => origin switch

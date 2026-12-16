@@ -28,7 +28,7 @@ public sealed class GransealChamberTests
         var actors = carried.Actors.Select(a => a.Actor.Value == "ally-7"
             ? FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)) : a);
         var party = new BattleStartInput(carried.Encounter, actors, carried.MainSeed, carried.ThinkingSeed,
-            61, carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
+            61, carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, new([new(0, 1)])));
         int[] flags = [0, 1, 2, 3, 4, 7, 8, 11, 28, 32, 39, 80, 399, 543, .. council ? new[] { 981, 982 } : []];
         var palette = world.Definition.Exploration!.Maps[map].BasePalette!;
         var start = new ExplorationStartInput(map, Id(0), new(x, y), facing, 32, flags, party,

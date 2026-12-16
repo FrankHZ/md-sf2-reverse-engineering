@@ -118,7 +118,7 @@ func church_record() -> void:
     witness("church-record-slots")
     await save_slot(true, false)
     var record := payload(FileAccess.get_file_as_string(slot_path.get_base_dir().path_join("slot2.json")))
-    check(record.formatVersion == 6 and record.data.registers.egressMap == "map-3" and
+    check(record.formatVersion == 8 and record.data.registers.egressMap == "map-3" and
         399.0 in record.data.registers.flags, "ordinary Record publishes current refuge registers")
 
 func run() -> void:
@@ -143,7 +143,7 @@ func run() -> void:
     if case_name in ["continue", "church"]:
         var before := FileAccess.get_file_as_string(slot_path)
         var stored := payload(before)
-        if not check(stored.formatVersion == 6, "continue uses a fresh current field slot"):
+        if not check(stored.formatVersion == 8, "continue uses a fresh current field slot"):
             finish(); return
         if not await title_continue(): finish(); return
         var capture = load("res://probes/OpeningStartupControl.cs").new()

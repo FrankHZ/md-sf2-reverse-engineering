@@ -32,7 +32,8 @@ internal static class BattleContinuationRestore
         var battle = new EngineBattleState(definition, actors, data.MainSeed, data.ThinkingSeed, data.Round,
             data.Queue.Select(t => new TurnOrderEntry<ActorRef>(t.Actor is null ? null : new ActorRef(t.Actor), t.AlteredAgility)),
             data.Cursor, data.Gold, policy, data.Regions is null ? null : new(data.Regions.Flags, data.Regions.Tested),
-            itemCustody: new(data.Custody.OnceFlags, data.Custody.Deals, data.Custody.Depot), deathCredit: data.DeathCredit is null ? null : data.DeathCredit with { }, visuals: visuals);
+            itemCustody: new(data.Custody.OnceFlags, data.Custody.Deals, data.Custody.Depot.RequireStacks()),
+            deathCredit: data.DeathCredit is null ? null : data.DeathCredit with { }, visuals: visuals);
         Require(actors.Where(actor => MuddleRules.Present(actor.Status) && actor.Hp > 0 && actor.Position is not null)
             .All(actor => SilenceRules.SupportedInBattle(actor.Status, definition.Poison) &&
                 MuddleRules.CanTurn(battle, actor, actor.Status)),

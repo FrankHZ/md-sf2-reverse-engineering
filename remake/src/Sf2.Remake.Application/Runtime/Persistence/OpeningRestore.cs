@@ -10,8 +10,9 @@ internal static class OpeningRestore
     {
         Require(data.Recipe == OpeningSaveData.NewGameRecipe, "save-version");
         OpeningSave.RequireCompatibility(data.Compatibility, OpeningSave.FieldCompatibility(definition, rules), "save-incompatible");
+        Require(data.Depot is { Count: 0 }, "save-initial-boundary");
         var carry = new FieldPartySnapshot(data.Encounter, data.Allies, data.ActiveAllies, data.MainSeed,
-            data.ThinkingSeed, data.Gold, data.OnceFlags, data.Deals, data.Depot, data.Difficulty,
+            data.ThinkingSeed, data.Gold, data.OnceFlags, data.Deals, new SavedDepot.Current(new([])), data.Difficulty,
             data.AllyAutoBattle, data.OpponentControl);
         var party = carry.Rebuild(definition, data.Flags, data.Names);
         var visuals = definition.Exploration!.Visuals;
@@ -25,7 +26,7 @@ internal static class OpeningRestore
     private static ExplorationStartInput InitialStart(ScenarioDefinition definition, OpeningSaveData data, BattleStartInput party)
     {
         if (data.Map != "map-3" || data.X != 56 || data.Y != 3 || data.Facing != 3 ||
-            !data.Flags.Order().SequenceEqual(new[] { 0, 32, 80 }) || data.Gold != 0 || data.OnceFlags.Count != 0 || data.Deals.Count != 0 || data.Depot.Count != 0 ||
+            !data.Flags.Order().SequenceEqual(new[] { 0, 32, 80 }) || data.Gold != 0 || data.OnceFlags.Count != 0 || data.Deals.Count != 0 ||
             data.StepCounter != 0 || data.EgressMap is not ("map-0" or "map-3") || data.TextCursor != 0 || data.FadePeriod != 3 ||
             data.TextSettings != new ExplorationTextSettings(2, 0, 0) || data.Difficulty != 0 || data.AllyAutoBattle || data.OpponentControl ||
             !data.ActiveAllies.SequenceEqual(new[] { "ally-0" }) ||

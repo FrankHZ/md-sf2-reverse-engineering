@@ -37,7 +37,7 @@ public sealed class Battle42EntryTests
         var members = carried.Actors.Select(a => a.Actor.Value == "ally-7"
             ? FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)) : a);
         var party = new BattleStartInput(carried.Encounter, members, carried.MainSeed, carried.ThinkingSeed, 61,
-            carried.NewBattle, carried.ActiveAllies, new BattleItemCustody([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
+            carried.NewBattle, carried.ActiveAllies, new BattleItemCustody([18], new Dictionary<byte, byte> { [97] = 1 }, new([new(0, 1)])));
         var map = world.Definition.Exploration!.Maps[Stairs];
         var start = new ExplorationStartInput(Stairs, new("entity-0"), new(8, 52), 1, 32,
             [0, 7, 28, 32, 39, 67, 70, 71, 76, 80, 399, 491, 541, 902, 903, 904, 910, 930, 999, .. flags],
@@ -71,7 +71,7 @@ public sealed class Battle42EntryTests
         Assert.Equal(61u, battle.Gold);
         Assert.Contains((byte)18, battle.ItemCustody!.OnceFlags);
         Assert.Equal(1, battle.ItemCustody.Deals[97]);
-        Assert.Equal(new byte[] { 0 }, battle.ItemCustody.Depot);
+        Assert.Equal(new DepotStack(0, 1), Assert.Single(battle.ItemCustody.Depot));
         Assert.Equal(Refuge, state.Story.EgressMap);
         var elis = Assert.Single(s.Definition.ScenesFor(battle.Definition)!.FieldDeath!.Neutrals!);
         Assert.Equal(new NeutralBattleSprite(204, 13, 15, 3, 542, LyingLeft: true), elis);

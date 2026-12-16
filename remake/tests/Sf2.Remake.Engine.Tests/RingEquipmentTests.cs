@@ -110,21 +110,21 @@ public sealed class RingEquipmentTests
         EngineTestContent.Accept(session, new ChooseDepot(DepotWait(), DepotAction.Deposit));
         EngineTestContent.Accept(session, new SelectCaravanMember(DepotWait(), 0));
         EngineTestContent.Accept(session, new SelectDepotSlot(DepotWait(), 1, 126));
-        Assert.Equal(new byte[] { 126 }, session.Current.Exploration!.Party.ItemCustody!.Depot);
+        Assert.Equal(new DepotStack(126, 1), Assert.Single(session.Current.Exploration!.Party.ItemCustody!.Depot));
         EngineTestContent.Accept(session, new ContinueCaravan(DepotWait()));
         EngineTestContent.Accept(session, new BackCaravan(DepotWait()));
         EngineTestContent.Accept(session, new ChooseDepot(DepotWait(), DepotAction.Look));
         var stored = session.Current.Exploration.Party;
-        EngineTestContent.Accept(session, new SelectDepotItem(DepotWait(), 0, 126));
+        EngineTestContent.Accept(session, new SelectDepotItem(DepotWait(), 0, new(126, 1)));
         var look = Assert.IsType<CaravanWait>(session.Current.Story.Wait);
         Assert.Equal(CaravanPhase.DepotLook, look.Phase);
         Assert.Same(stored, session.Current.Exploration.Party);
-        Assert.Equal("depot.description.chirrup-sandals", CaravanDepotQuery.Look(definition, session.Current, look.Item!.Value).DescriptionKey);
+        Assert.Equal("depot.description.chirrup-sandals", CaravanDepotQuery.Look(definition, session.Current, (byte)(look.Stack!.Value.Word & 127)).DescriptionKey);
         Assert.Null(CaravanDepotQuery.Look(definition, session.Current, 19).DescriptionKey);
         EngineTestContent.Accept(session, new ContinueCaravan(DepotWait()));
         EngineTestContent.Accept(session, new BackCaravan(DepotWait()));
         EngineTestContent.Accept(session, new ChooseDepot(DepotWait(), DepotAction.Derive));
-        EngineTestContent.Accept(session, new SelectDepotItem(DepotWait(), 0, 126));
+        EngineTestContent.Accept(session, new SelectDepotItem(DepotWait(), 0, new(126, 1)));
         EngineTestContent.Accept(session, new SelectCaravanMember(DepotWait(), 0));
         Assert.Empty(session.Current.Exploration.Party.ItemCustody!.Depot);
         Assert.Equal(new ushort[] { 178, 126, 127, 127 }, session.Current.Exploration.Party.Actors[0].SourceLoadout!.Items);
@@ -191,13 +191,13 @@ public sealed class RingEquipmentTests
         Assert.Equal(donor.Attack - 5, withoutRing.Attack);
         Assert.Equal(2, BattleEquipment.Physical(withoutRing)!.MaximumRange);
 
-        var custody = new BattleItemCustody([], new Dictionary<byte, byte>(), [20, 20]);
-        var deposited = CaravanInventory.Deposit(donor.SourceLoadout!, custody, 0, 147, cursed: false);
+        var depot = new DepotStacks([new(20, 2)]);
+        var deposited = CaravanInventory.Deposit(donor.SourceLoadout!, depot, 0, 147, cursed: false);
         Assert.Equal(withoutRing.SourceLoadout.Items, deposited.Pack.Items);
-        Assert.Equal(new byte[] { 20, 20, 19 }, deposited.Custody.Depot);
-        var received = CaravanInventory.Derive(deposited.Pack, deposited.Custody, 2, 19);
+        Assert.Equal(new DepotStack[] { new(20, 2), new(19, 1) }, deposited.Depot);
+        var received = CaravanInventory.Derive(deposited.Pack, deposited.Depot, 1, new(19, 1));
         Assert.Equal(new ushort[] { 178, 21, 19, 127 }, received.Pack.Items);
-        Assert.Equal(new byte[] { 20, 20 }, received.Custody.Depot);
+        Assert.Equal(depot, received.Depot);
     }
 
     [Fact]
@@ -234,14 +234,14 @@ public sealed class RingEquipmentTests
     }
 
     [Theory]
-    [InlineData(0, null, 2)]
-    [InlineData(0xD000, (ushort)0x5000, 5)]
-    public void DamagedRingAndAppliedAttackSurviveColdContinue(ushort status, ushort? applied, int version)
+    [InlineData(0, null)]
+    [InlineData(0xD000, (ushort)0x5000)]
+    public void DamagedRingAndAppliedAttackSurviveColdContinue(ushort status, ushort? applied)
     {
         var (definition, live) = WithPack([403, 178, 127, 127], status, applied);
         var saved = BattleSaveFixture.Capture(definition, live);
         var written = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, saved);
-        Assert.Equal(version, written.FormatVersion);
+        Assert.Equal(9, written.FormatVersion);
         var record = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(written), 1);
         var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session;
         BattleSaveFixture.EqualBattle(live.Battle, cold.Current.Battle);

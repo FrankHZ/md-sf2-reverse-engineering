@@ -3530,6 +3530,15 @@ msgstr "This Caravan service is not available yet."
 msgid "depot.title"
 msgstr "Depot · {0}/64"
 
+msgid "depot.stack"
+msgstr "{0} ×{1}"
+
+msgid "depot.storage"
+msgstr "Stored gear is unequipped. Damage remains."
+
+msgid "depot.overflow"
+msgstr "This stack cannot hold another item."
+
 msgid "depot.look"
 msgstr "Look"
 
@@ -3714,7 +3723,7 @@ msgid "depot.result.empty"
 msgstr "The depot is empty."
 
 msgid "depot.result.full"
-msgstr "The depot is full."
+msgstr "No free slot. Choose an item that stacks."
 
 msgid "depot.result.empty-pack"
 msgstr "This member carries no items."

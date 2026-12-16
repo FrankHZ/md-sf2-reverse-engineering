@@ -52,7 +52,7 @@ public sealed class NorthCliffTests
                 return actor with { Hp = actor.Actor == reserve.Actor ? (ushort)0 : actor.Hp,
                     SourceLoadout = loadout, Progress = actor.Progress! with { SourceLoadout = loadout } };
             });
-            var party = FieldInventory.Replace(world.Party, actors, world.Party.ItemCustody!.WithDepot([114]));
+            var party = FieldInventory.Replace(world.Party, actors, world.Party.ItemCustody!.WithDepot(new([new(114, 1)])));
             var start = new SessionSnapshot(original.SessionId, original.Revision, original.ObservationSequence,
                 new ActiveExploration(world.WithParty(party)), original.Story.Copy(new("map72-zoneevent3", 0),
                     flags: original.Story.Flags.Except([524, 67])), original.StopReason);
@@ -63,7 +63,7 @@ public sealed class NorthCliffTests
             Assert.DoesNotContain(750, after.Story.Flags);
             Assert.DoesNotContain(256, after.Story.Flags);
             Assert.Equal(expected, after.Exploration!.Party.Actors.Single(a => a.Actor == reserve.Actor).SourceLoadout!.Items);
-            Assert.Equal(new byte[] { 114 }, after.Exploration.Party.ItemCustody!.Depot);
+            Assert.Equal(new DepotStack(114, 1), Assert.Single(after.Exploration.Party.ItemCustody!.Depot));
             if (!success) Assert.Equal((byte)116, after.Story.DialogueItem);
         }
     }

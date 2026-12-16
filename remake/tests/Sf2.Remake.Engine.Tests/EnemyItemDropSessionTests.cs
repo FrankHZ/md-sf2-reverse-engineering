@@ -22,7 +22,15 @@ public sealed class EnemyItemDropSessionTests
     [InlineData(true)]
     public void OrdinaryCommandsCommitReceiptOrSilentDealsThenRetainCustodyThroughWalkingRetry(bool full)
     {
-        var session = Enter(full);
+        var input = Assert.IsType<ExplorationReadAccepted>(Reader(Document(full ? "battle-drops-full" : "battle-drops")).Read());
+        var start = input.Start;
+        var stock = new DepotStacks([new(0, 2), new(19, 1), new(275, 1)]);
+        var carried = start.Party.WithResources(start.Party.Actors, start.Party.Gold,
+            start.Party.ItemCustody!.WithDepot(stock));
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(input.Definition,
+            OpeningFixture.At(start, start.Map, start.Position, start.Facing, party: carried), RuleCompositions.Sf2())).Session;
+        Accept(session, new Interact(new("ferryman"))); SettleField(session);
+        Assert.Equal(stock, session.Current.Battle.ItemCustody!.Depot);
         Guid identity = session.Current.SessionId;
         var before = session.Current.Battle;
         _ = session.QueryBattleChoices(); _ = session.QueryBattleChoices();
@@ -30,6 +38,7 @@ public sealed class EnemyItemDropSessionTests
         var prepared = Attack(session);
         Assert.Null(prepared.Failure);
         var custody = session.Current.Battle.ItemCustody!;
+        Assert.Equal(stock, custody.Depot);
         Assert.Equal(new byte[] { 24 }, custody.OnceFlags);
         Assert.Equal(full ? 15 : 14, custody.Deals[110]); Assert.Equal(3, custody.Deals[61]);
         Assert.Equal((ushort)1, session.Current.Battle.GetActor(Enemy).Hp);

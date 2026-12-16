@@ -48,7 +48,8 @@ internal sealed record SettledFieldSnapshot(SaveCompatibility Compatibility, Fie
     {
         OpeningSave.RequireCompatibility(Compatibility, OpeningSave.FieldCompatibility(definition, rules),
             "field-snapshot-incompatible", "fieldSnapshot.incompatible");
-        var party = Party.Rebuild(definition, Registers.Flags, Registers.Names);
+        var saved = Party with { Depot = DepotRestore.Admit(definition, Party.Depot) };
+        var party = saved.Rebuild(definition, Registers.Flags, Registers.Names);
         var world = Visit.Rebuild(definition.Exploration!, party, Registers.Flags);
         var story = Registers.Rebuild(definition, world, Visit.Berth);
         _ = rules.Bind(definition.Encounters.Values, party.Actors);
@@ -56,7 +57,7 @@ internal sealed record SettledFieldSnapshot(SaveCompatibility Compatibility, Fie
         var snapshot = new SessionSnapshot(Guid.NewGuid(), 0, story.Music?.Generation ?? 0,
             new ActiveExploration(world), story, SessionStopReason.PlayerInput);
         var rebuilt = Read(definition, snapshot, rules);
-        Require(Visit.SameValues(rebuilt.Visit) && Party.SameValues(rebuilt.Party) &&
+        Require(Visit.SameValues(rebuilt.Visit) && saved.SameValues(rebuilt.Party) &&
             Registers.SameValues(rebuilt.Registers), "reconstruction-mismatch");
         return new(snapshot, [], SessionStopReason.PlayerInput);
     }

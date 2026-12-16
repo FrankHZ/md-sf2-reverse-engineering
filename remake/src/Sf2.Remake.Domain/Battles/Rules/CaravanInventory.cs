@@ -29,48 +29,6 @@ internal static class CaravanInventory
         return (remaining, terms.Rare ? BattleItemCustody.AddDeal(deals, item) : deals.ToDictionary().AsReadOnly());
     }
 
-    // Live custody still stores individual IDs until the service and save formats switch together.
-    internal static (BattleSourceLoadout Pack, BattleItemCustody Custody) Deposit(
-        BattleSourceLoadout pack, BattleItemCustody custody, int slot, ushort expectedWord, bool cursed)
-    {
-        if (custody.Depot.Count == 64)
-            throw new BattleRuleException("depot-full", "depot");
-        ushort word = Outgoing(pack, slot, expectedWord, cursed);
-        var stored = custody.WithDepot(custody.Depot.Append((byte)(word & 127)));
-        return (BattleInventory.Remove(pack, slot), stored);
-    }
-
-    internal static (BattleSourceLoadout Pack, BattleItemCustody Custody) Derive(
-        BattleSourceLoadout pack, BattleItemCustody custody, int index, byte expectedItem,
-        int? returnSlot = null, ushort? expectedReturn = null, bool cursed = false)
-    {
-        byte item = Selected(custody, index, expectedItem);
-        var (received, returned) = Receive(pack, item, returnSlot, expectedReturn, cursed);
-        var stored = custody.Depot.ToList();
-        stored.RemoveAt(index);
-        if (returned is { } word)
-            stored.Add((byte)(word & 127));
-        return (received, custody.WithDepot(stored));
-    }
-
-    internal static BattleItemCustody Drop(BattleItemCustody custody, int index, byte expectedItem,
-        BattleDiscardItem terms)
-    {
-        byte item = Selected(custody, index, expectedItem);
-        CheckDrop(item, terms);
-        var stored = custody.Depot.ToList();
-        stored.RemoveAt(index);
-        var changed = custody.WithDepot(stored);
-        return terms.Rare ? changed.AddDeal(item) : changed;
-    }
-
-    internal static byte Selected(BattleItemCustody custody, int index, byte expectedItem)
-    {
-        if (index < 0 || index >= custody.Depot.Count || custody.Depot[index] != expectedItem)
-            throw new BattleRuleException("depot-stale-item", "depot.index");
-        return expectedItem;
-    }
-
     private static void CheckDrop(byte item, BattleDiscardItem terms)
     {
         if (terms.ItemId != item)

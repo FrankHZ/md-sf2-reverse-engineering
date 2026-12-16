@@ -42,8 +42,10 @@ public static class OpeningSaveJson
             } } },
         MaxDepth = 32,
     };
-    private static readonly JsonSerializerOptions BattleOptions = CreateBattleOptions();
-    private static readonly JsonSerializerOptions SnapshotOptions = CreateSnapshotOptions();
+    private static readonly JsonSerializerOptions BattleOptions = CreateBattleOptions(false);
+    private static readonly JsonSerializerOptions SnapshotOptions = CreateSnapshotOptions(false);
+    private static readonly JsonSerializerOptions LegacyBattleOptions = CreateBattleOptions(true);
+    private static readonly JsonSerializerOptions LegacySnapshotOptions = CreateSnapshotOptions(true);
 
     private static void ConfigureCompatibility(JsonTypeInfo info)
     {
@@ -81,13 +83,14 @@ public static class OpeningSaveJson
         info.Properties.Add(unknown);
     }
 
-    private static JsonSerializerOptions CreateSnapshotOptions()
+    private static JsonSerializerOptions CreateSnapshotOptions(bool legacy)
     {
         var options = new JsonSerializerOptions(Options)
         {
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { FieldSnapshotWire.Configure, ConfigureCompatibility, RejectUnknownMembers } },
         };
+        options.Converters.Add(new DepotConverter(legacy));
         options.Converters.Add(new BattlePositionConverter());
         options.Converters.Add(new FieldSnapshotWire.MapConverter());
         options.Converters.Add(new FieldSnapshotWire.SetupConverter());
@@ -96,9 +99,10 @@ public static class OpeningSaveJson
         return options;
     }
 
-    private static JsonSerializerOptions CreateBattleOptions()
+    private static JsonSerializerOptions CreateBattleOptions(bool legacy)
     {
         var options = new JsonSerializerOptions(Options);
+        options.Converters.Add(new DepotConverter(legacy));
         options.Converters.Add(new BattlePositionConverter());
         options.Converters.Add(new PresenceConverter<byte>());
         options.Converters.Add(new PresenceConverter<ushort>());
@@ -114,6 +118,32 @@ public static class OpeningSaveJson
         options.Converters.Add(new PresenceConverter<BattleSaveWire.Anchor>());
         options.Converters.Add(new RetainedEnemyConverter());
         return options;
+    }
+
+    private sealed class DepotConverter(bool legacy) : JsonConverter<SavedDepot>
+    {
+        public override SavedDepot Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+        {
+            if (!legacy)
+                return new SavedDepot.Current(new(JsonSerializer.Deserialize<DepotStack[]>(ref reader, options)
+                    ?? throw new JsonException()));
+            // Preserve order and duplicates until restore checks the installed campaign.
+            var items = JsonSerializer.Deserialize<List<byte>>(ref reader, options);
+            if (items is null) throw new JsonException();
+            if (items.Count > DepotStacks.Capacity || items.Any(item => item >= 127))
+            {
+                // Preserve v6 semantic rejection. A valid backup cannot repair this primary.
+                if (options == LegacySnapshotOptions) throw new SaveFormatException("save-depot");
+                throw new JsonException();
+            }
+            return new SavedDepot.Legacy(items.AsReadOnly());
+        }
+
+        public override void Write(Utf8JsonWriter writer, SavedDepot value, JsonSerializerOptions options)
+        {
+            if (value is not SavedDepot.Current current) throw new SaveFormatException("save-version");
+            JsonSerializer.Serialize(writer, current.Stacks, options);
+        }
     }
 
     // Field and battle recipes share the same finite actor wire representation.
@@ -135,7 +165,8 @@ public static class OpeningSaveJson
                 new NewGameRecord(opening.FormatVersion, opening.Slot, opening.Sequence, opening.SavedAt, opening.Data), Options),
             FieldSnapshotRecord snapshot when snapshot.FormatVersion == FieldSnapshotRecord.CurrentVersion =>
                 JsonSerializer.SerializeToUtf8Bytes(FieldSnapshotWire.Encode(snapshot), SnapshotOptions),
-            BattleSaveRecord battle when battle.FormatVersion is 2 or 4 or 5 or 7 => JsonSerializer.SerializeToUtf8Bytes(BattleSaveWire.Encode(battle), BattleOptions),
+            BattleSaveRecord battle when battle.FormatVersion == BattleSaveRecord.CurrentVersion =>
+                JsonSerializer.SerializeToUtf8Bytes(BattleSaveWire.Encode(battle), BattleOptions),
             _ => throw new SaveFormatException("save-version"),
         };
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new Envelope(Convert.ToBase64String(payload),
@@ -164,22 +195,24 @@ public static class OpeningSaveJson
             var format = SingleMember(root, "formatVersion");
             if (format.ValueKind != JsonValueKind.Number || !format.TryGetInt32(out int version))
                 throw new SaveFormatException("save-version");
-            if (version is not (1 or 2 or 4 or 5 or 7 or FieldSnapshotRecord.CurrentVersion)) throw new SaveFormatException("save-version");
+            if (version is not (1 or 2 or 4 or 5 or 6 or 7 or FieldSnapshotRecord.CurrentVersion or BattleSaveRecord.CurrentVersion)) throw new SaveFormatException("save-version");
             if (version == 1) RequireNewGamePayload(root);
             // An unsupported battle kind is also an unavailable reader, never a corrupt older save.
-            if (version is 2 or 4 or 5 or 7)
+            if (version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion)
             {
                 var kind = SingleMember(root, "kind");
                 if (kind.ValueKind != JsonValueKind.String || kind.GetString() != "battle-player-input")
                     throw new SaveFormatException("save-kind");
-                if (version != 7 && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
+                if (version is 2 or 4 or 5 && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
                     data.TryGetProperty("layoutWords", out _)) throw new SaveFormatException("save-battle-layout");
             }
             SaveRecord record = version switch
             {
                 1 => Bind<OpeningSaveRecord>(payload, Options),
-                FieldSnapshotRecord.CurrentVersion => FieldSnapshotWire.Decode(Bind<FieldSnapshotWire.Record>(payload, SnapshotOptions)),
-                _ => BattleSaveWire.Decode(Bind<BattleSaveWire.Record>(payload, BattleOptions)),
+                6 or FieldSnapshotRecord.CurrentVersion => FieldSnapshotWire.Decode(Bind<FieldSnapshotWire.Record>(payload,
+                    version == 6 ? LegacySnapshotOptions : SnapshotOptions)),
+                _ => BattleSaveWire.Decode(Bind<BattleSaveWire.Record>(payload,
+                    version == BattleSaveRecord.CurrentVersion ? BattleOptions : LegacyBattleOptions)),
             };
             if (record.Slot <= 0 || slot.HasValue && record.Slot != slot || record.Sequence < 1 || record.SavedAt.Offset != TimeSpan.Zero)
                 throw new SaveFormatException("save-header");

@@ -24,6 +24,7 @@ internal sealed partial class CaravanServiceView : Control
     private CaravanWait? _wait;
     private long _revision;
     private int _index;
+    private ushort? _focusedDepotWord;
     private bool _release = true;
     private string _title = "", _hint = "";
     private string? _language, _error;
@@ -75,6 +76,12 @@ internal sealed partial class CaravanServiceView : Control
             _wait = wait;
             _language = GameText.Language;
             Build(wait);
+            if (changed && wait.Phase == CaravanPhase.DepotIndex && _focusedDepotWord is { } word)
+            {
+                int row = _options.FindIndex(option =>
+                    option.Command is SelectDepotItem item && item.Expected.Word == word);
+                if (row >= 0) _index = row;
+            }
         }
 
         _interaction.ReleaseIfNeutral();
@@ -87,7 +94,7 @@ internal sealed partial class CaravanServiceView : Control
         _page.Present(_title + (_error is null ? "" : "\n" + _error), _hint,
             _options.Select(row => (row.Text, row.Command switch
             {
-                SelectDepotItem item => IdentityIcons.Item(item.ExpectedItem),
+                SelectDepotItem item => IdentityIcons.Item(item.Expected.Word),
                 SelectDepotSlot slot => IdentityIcons.Item(slot.ExpectedWord),
                 SelectCaravanItemSlot { ExpectedWord: { } word } => IdentityIcons.Item(word),
                 _ => (string?)null,
@@ -161,6 +168,8 @@ internal sealed partial class CaravanServiceView : Control
     private void Choose(CaravanCommand command)
     {
         _focus[_wait!.Phase] = _index;
+        if (_wait.Phase == CaravanPhase.DepotIndex && _options[_index].Command is SelectDepotItem selected)
+            _focusedDepotWord = selected.Expected.Word;
         _release = true;
         _interaction.Suspend();
         var result = _submit(command, _revision);
@@ -169,6 +178,8 @@ internal sealed partial class CaravanServiceView : Control
         {
             _error = GameText.Get(result.Failure.Code switch
             {
+                "depot-full" => "depot.result.full",
+                "depot-overflow" => "depot.overflow",
                 "depot-equipped-curse" or "caravan-equipped-curse" or "equipped-curse" => "depot.cursed",
                 "caravan-item-not-usable" => "caravan.items.not-usable",
                 "field-item-effect-unsupported" => "caravan.items.unsupported",

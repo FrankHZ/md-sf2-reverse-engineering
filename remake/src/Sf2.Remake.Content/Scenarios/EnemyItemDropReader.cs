@@ -88,7 +88,7 @@ internal static class EnemyItemDropReader
                 depot.Add(item.GetByte());
             }
         }
-        Require(depot.Count <= 64, "depot-capacity", "itemCustody.depot");
-        return new(flags, deals, depot);
+        Require(depot.Count <= DepotStacks.Capacity, "depot-capacity", "itemCustody.depot");
+        return new(flags, deals, DepotStacks.FromIds(depot));
     }
 }

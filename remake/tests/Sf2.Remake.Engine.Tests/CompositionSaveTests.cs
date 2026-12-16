@@ -22,8 +22,8 @@ public sealed class CompositionSaveTests
 
     [Theory]
     [InlineData(1)]
-    [InlineData(6)]
-    [InlineData(2)]
+    [InlineData(8)]
+    [InlineData(9)]
     public void OnlyTheAdmittedCompositionCanResumeAndTakeInput(int format)
     {
         SaveComposition?[] choices = [null, Original, Enabled];
@@ -51,7 +51,7 @@ public sealed class CompositionSaveTests
                         EngineTestContent.Accept(session, new AdvanceSimulation(wait.Token));
                         Assert.Equal(wait.Remaining - 1, Assert.IsType<TickWait>(session.Current.Story.Wait).Remaining);
                         break;
-                    case 6:
+                    case 8:
                         EngineTestContent.Accept(session, new Move(ExplorationDirection.South));
                         Assert.False(session.Current.CanWaitAtInput);
                         break;
@@ -62,6 +62,27 @@ public sealed class CompositionSaveTests
                 }
             }
         }
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(8, 6)]
+    [InlineData(9, 2)]
+    public void LegacyDepotAdmissionKeepsBootstrapAndCompositionGuards(int format, int legacy)
+    {
+        var original = Capture(format, Enabled);
+        SaveRecord Read(string? rows) => OpeningSaveJson.ReadRecord(
+            CaravanDepotPersistenceTests.Rewrite(original, legacy, rows), 1);
+        Assert.Equal("save-null-value", Assert.Throws<SaveFormatException>(() => Read("null")).Code);
+        if (format == 1)
+        {
+            Assert.Equal("save-version", Assert.Throws<SaveFormatException>(() => Read(null)).Code);
+            Assert.Equal("save-initial-boundary", Assert.IsType<SessionStartFailed>(
+                SaveRecordRestore.Restore(Definition(format, Enabled), Read("[0]"), Rules)).Failure.Code);
+        }
+        var saved = Read(format == 1 ? "[]" : "[0,19,0]");
+        Assert.Equal("save-composition-mismatch", Assert.IsType<SessionStartFailed>(
+            SaveRecordRestore.Restore(Definition(format, Original), saved, Rules)).Failure.Code);
     }
 
     [Fact]
@@ -86,8 +107,8 @@ public sealed class CompositionSaveTests
 
     [Theory]
     [InlineData(1)]
-    [InlineData(6)]
-    [InlineData(2)]
+    [InlineData(8)]
+    [InlineData(9)]
     public void ChecksummedButIncompleteOrMixedIdentitiesCannotBeMounted(int format)
     {
         var envelope = JsonNode.Parse(OpeningSaveJson.WriteRecord(Capture(format, Enabled)))!;
@@ -120,7 +141,7 @@ public sealed class CompositionSaveTests
     }
 
     private static ScenarioDefinition Definition(int format, SaveComposition? composition) =>
-        Bind(format == 2 ? BattleSaveFixture.Create().Definition : OpeningFixture.Create().Definition, format, composition);
+        Bind(format == 9 ? BattleSaveFixture.Create().Definition : OpeningFixture.Create().Definition, format, composition);
 
     private static ScenarioDefinition Bind(ScenarioDefinition basis, int format, SaveComposition? composition)
     {
@@ -142,7 +163,7 @@ public sealed class CompositionSaveTests
 
     private static SaveRecord Capture(int format, SaveComposition? composition)
     {
-        if (format == 2)
+        if (format == 9)
         {
             var (battle, current) = BattleSaveFixture.Create();
             return new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch,
@@ -150,7 +171,7 @@ public sealed class CompositionSaveTests
         }
         var (basis, start) = OpeningFixture.Create();
         var definition = Bind(basis, format, composition);
-        if (format == 6)
+        if (format == 8)
         {
             var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, start, Rules)).Session;
             var capture = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);

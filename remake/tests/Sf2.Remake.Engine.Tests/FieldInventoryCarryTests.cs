@@ -18,7 +18,7 @@ public sealed class FieldInventoryCarryTests
             [new(0, FieldRecoveryEffect.NoEffect), new(3, FieldRecoveryEffect.CurePoison)]);
         var s = CaravanServiceTests.Session(pack: pack, equipment: true, preparation: preparation,
             privateDefinitions: source, status: _ => 2,
-            custody: new([4], new Dictionary<byte, byte> { [61] = 2 }, [50, 61]));
+            custody: new([4], new Dictionary<byte, byte> { [61] = 2 }, new([new(50, 1), new(61, 1)])));
         if (caravan)
             Accept(s, new ChooseCaravan(Wait(s).Token, CaravanAction.Item));
         else

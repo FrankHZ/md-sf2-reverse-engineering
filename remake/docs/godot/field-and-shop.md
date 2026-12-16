@@ -64,15 +64,16 @@ geometry and errors, followed by independent main-gate review.
 ### Proposed Adventure Depot
 
 [Adventure Depot proposal](../application/caravan-services-design.md#proposed-adventure-depot)
-for [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403), pending design
-review. Keep the four current rows in order. Append Depot / 仓库 (`caravan.depot`) after Search.
+for [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403).
+Caravan already uses the stack list, one-copy prompts and receipts. The Adventure entrance
+remains pending. Keep the four current rows in order. Append Depot / 仓库 (`caravan.depot`) after Search.
 Use the same focus, scroll, Confirm/click and Cancel/right-click rules as the enclosing list.
 
 - **Entry.** At settled walking input, explain that items must be retrieved before use.
   Empty and full storage still open. If Adventure is available but the party is riding,
   settling or lacks custody or bindings, let focus read the reason without submitting.
   Close Adventure to let movement settle. No separate shortcut through Member or System.
-- **Shared Depot pages.** Both entrances show occupied stack slots / 64. Include quantity
+- **Shared Depot pages.** The title shows occupied stack slots / 64. Include quantity
   and damage state in numbered rows, Look, transfer prompts and receipts. Keep intact and
   damaged copies distinct. For example, two Herbs occupy one slot and read Herb ×2.
   The Caravan Drop confirmation names one copy and its state. Keep focus on the surviving

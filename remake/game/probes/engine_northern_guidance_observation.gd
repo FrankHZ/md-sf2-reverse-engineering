@@ -127,14 +127,14 @@ func save_from_shrine() -> bool:
     await tap("confirm")
     if not await slot_stage("saved"): return false
     var record := post_payload()
-    if not post_ok(int(record.get("formatVersion", -1)) == 6 and int(record.get("sequence", -1)) == 1,
+    if not post_ok(int(record.get("formatVersion", -1)) == 8 and int(record.get("sequence", -1)) == 1,
         "production Save published a current numbered record"): return false
     await tap("confirm")
     return await projected("reached-shrine-gate", "shrine-boundary-revisit", "zh-CN", "field restored after Save")
 
 func cold_continue() -> bool:
     var record := post_payload()
-    if not post_ok(int(record.get("formatVersion", -1)) == 6 and int(record.get("sequence", -1)) == 1,
+    if not post_ok(int(record.get("formatVersion", -1)) == 8 and int(record.get("sequence", -1)) == 1,
         "cold process receives the previous product publication"): return false
     var saved := FileAccess.get_file_as_string(slot_path)
     await tap("confirm")

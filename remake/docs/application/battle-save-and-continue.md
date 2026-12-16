@@ -115,18 +115,19 @@ the next ordinary movement after detaching the returned visit, including berth-b
 and verify the current landing remains independent of the prior return anchor and the Egress
 register.
 
-Battle v2/v4/v5 retain their existing wire fields, including current base-class binding for v2,
-explicit class terms for v4 and timed counters for v5. Continue checks the installed save identity
+Battle v9 requires a [stack list](caravan-services-design.md#save-compatibility-for-stacks) and
+an explicit `hasClassTerms` flag. It keeps the existing timed status and refresh operands.
+Readers still accept the base-class v2, explicit-class v4, timed v5 and layout-bearing v7 shapes. Continue checks the installed save identity
 and exact roster before publishing the saved actor partition and retained allies. Return routes and
 the battle's optional prior field `SaveAnchor` remain part of the current battle contract.
 
 A settled map-backed battle compares all 4,096 live words with a fresh layout built from
-the saved map, flags, crop and placed leader. Equal words keep the existing writer. When they
-differ, battle v7 stores the unsigned word array and an explicit class-terms flag. Continue
-installs these words directly and returns the saved queued actor to Movement. A region wait
-is busy. V7 rejects a missing map, bad word count or out-of-range word. Older wire versions
-exclude the layout field. The connected region test reads a legacy record, applies a live
-copy, writes and reads v7, then compares the next Stay in detached and uninterrupted sessions.
+the saved map, flags, crop and placed leader. Equal words omit `layoutWords` in v9. Otherwise
+the writer stores the unsigned word array. Continue installs these words directly and returns
+the saved queued actor to Movement. A region wait is busy. Stored layouts require a bound map
+and exactly 4,096 valid words. V7 requires this field and earlier versions exclude it.
+The connected region test reads v2, applies a live copy, verifies both v7 and v9 layouts and
+compares the next Stay in detached and uninterrupted sessions.
 [Region save case](../../tests/Sf2.Remake.Engine.Tests/BattleSaveRegionTests.cs)
 
 ## Continuing across historical opening rosters
@@ -318,7 +319,7 @@ and sorted; duplicate deal identities reject before their constructor could norm
 
 The existing base64/SHA-256 envelope checks the exact decoded payload bytes. The 1 MiB encoded-file
 and depth32 limits, duplicate/unknown/missing-key rejection and UTC/slot/positive-sequence header
-checks also apply to [field v6](opening-session-lifecycle.md#reader-and-writer-cutover). After envelope/checksum validation, the untyped top-level version
+checks also apply to [field v6/v8](opening-session-lifecycle.md#reader-and-writer-cutover). After envelope/checksum validation, the untyped top-level version
 and the battle kind or v1 bootstrap recipe are classified before typed payload binding or null/key inspection of that payload.
 Unknown versions/kinds produce `save-version`/`save-kind`, even with unfamiliar/null payload data;
 they do not become a malformed old payload eligible for downgrade. Invalid JSON or excessive depth
@@ -437,28 +438,24 @@ checksum after changing the version or adding the unknown member. The bundle ret
 ### Future shape protection and binary rollback
 
 The Creed and regional-format comparisons below are historical. Current early dispatch accepts
-v1 `new-game`, v6 settled field and v2/v4/v5/v7 battle. Retired regional v1 tags and v3 versions
+v1 `new-game`, v6/v8 settled field and v2/v4/v5/v7/v9 battle. Retired regional v1 tags and v3 versions
 report `save-version`. The bootstrap requires names and depot. Removed regional keys report
 `save-shape` through strict binding. Both diagnostics protect the primary even with a valid
 backup. An unsupported backup also blocks ordinary slot writes.
 
-**High rigor; [#1889](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1889).**
-This bounded correction addresses [A3](../evidence/creed-stage1-engine-save-audit.md#a3--p2-older-readers-classify-a-new-optional-save-field-as-corruption):
-preserve valid progress when the selected reader cannot understand its wire shape. Reuse the codec,
-two-slot store and compatibility labels. No migration framework, original SRAM support, new campaign
-admission or lifecycle repair is included; #1716 remains separate. Main-gate owns independent acceptance.
+**Confirmed** with the reader and `LocalSaveStore` at `ab64d26ba530db6ccc63d2a328f32c0176af8a0c`
+on disposable slots. The v8 field primary with a v6 backup and the v9 battle primary with
+a v2 backup each returned `save-version`. Recovery and ordinary replacement both refused.
+The four files retained their exact bytes. Continue with a reader that supports the newer
+record. There is no downgrade writer.
 
-`OpeningSaveJson.Write`/`WriteRecord` now emit **field version3 whenever `FieldScene` is populated**,
-including when the caller supplies an in-memory v1 record. V3 has the same field header/order and
-typed data as v1, with `formatVersion: 3`; no battle `kind` is added. The pre-cutover reader accepts field v1/v3 and battle v2/v4/v5. The current reader also
-accepts battle v7 with live layout words and [field v6](opening-session-lifecycle.md#reader-and-writer-cutover). Previously accepted Creed scene-bearing v1 files still restore
-normally without rewriting. Scene-free outside/mine writes remain v1 and omit `fieldScene` through
-`WhenWritingNull`; an explicit null is a constructed input, not their normal writer output.
-
-The existing early version dispatch protects these **new v3 bytes** from the pre-Creed reader.
-Future incompatible writes must similarly use an unsupported top-level format/kind before typed
-payload binding. Recipe/gameplay revisions govern semantic compatibility after binding; increasing
-one cannot protect an old reader that already treats a new property as malformed.
+The historical [#1889](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1889)
+correction used High rigor because [A3](../evidence/creed-stage1-engine-save-audit.md#a3--p2-older-readers-classify-a-new-optional-save-field-as-corruption)
+could expose a newer primary to destructive backup recovery. The Creed writer used v3 for
+populated `FieldScene` and v1 without that member for scene-free outside/mine records.
+It accepted older scene-bearing v1 files without rewriting them. The pre-Creed reader rejected
+v3 before binding. Recipe revisions alone cannot protect a new shape from an older reader.
+See the [current cutover](opening-session-lifecycle.md#reader-and-writer-cutover).
 
 For a supported version, unknown members in the envelope or typed payload now raise `save-shape`,
 including nested records and battle presence values/wrappers. The serializer's existing metadata
@@ -523,8 +520,8 @@ executables compatible.
 ### Codec and publication acceptance
 
 Direct acceptance invokes the real codec, `SaveRecordRestore` and linked production store from a
-disposable console driver, with A's small `BattleSaveFixture.Create`/`Capture` and existing
-`OpeningRestoreTests.Fixture` supplying inputs. Reproduce a deterministic roundtrip by writing
+disposable console driver, with A's small `BattleSaveFixture.Create`/`Capture` and the [Depot fixtures](../../tests/Sf2.Remake.Engine.Tests/CaravanDepotPersistenceTests.cs)
+supplying inputs. Reproduce a deterministic roundtrip by writing
 `new BattleSaveRecord(1, 2, DateTimeOffset.UnixEpoch, data)`, reading with `ReadRecord`, restoring
 against the fixture's definition, recapturing through the returned `GameSession`, and requiring
 identical encoded bytes with the same header. Envelope mutations recompute the existing checksum
@@ -533,7 +530,7 @@ required unknown accounting, wrong compatibility/route and size/depth failures r
 owners. No codec/probe test suite or production fault platform is added.
 
 Under an explicitly configured **new external disposable root/namespace**, directly call store
-Write(v1), Write(v2), Write(v1), inspect sequences and both bytes, corrupt/remove primary and call
+Write(v1), Write(v9), Write(v8), inspect sequences and both bytes, corrupt/remove primary and call
 Recover. Open `slot1.lock` with FileShare.None for lock contention; hold primary with FileShare.Read
 without Delete sharing to reach a real Windows replacement-attempt failure. The existing validator
 delegate can admit the temp, then use an incompatible configured definition at final readback to
