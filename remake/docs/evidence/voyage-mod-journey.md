@@ -409,3 +409,73 @@ in both runs.
 
 These managed checks stop before Witch End playback or the bonus battle. Natural progression
 between starts, native presentation and a player-facing default change remain outside this evidence.
+
+## Relocated Windows candidate
+
+**Confirmed for [#2997](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2997).**
+The [reviewed build](../windows-local-candidate.md#reviewed-campaign-build) at
+[9dd0aebd](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/9dd0aebdfc5b5f3a4feef0a4d9933b9713e1db9d)
+restored both compositions through the exported main scene. Restarting without the option
+restored the original call. No factory, observer script, live edit or save migration was used.
+
+### Build and admission checks
+
+- Use the registered roles and the [independent review](#repeat-the-engine-checks). The ordinary
+  mapping matched all 286 inputs at [5ea7872a](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/5ea7872a2cf501abdb1fce8a1012b896016dcd63).
+  Calling the ordinary Release adapter's resolver directly left the default null and returned
+  `unsupported-mod-launch` for the explicit request. No second ordinary export was needed.
+- The reviewed export delivered 287 inputs (698,578,046 bytes). Compare every input with its
+  source and the ZIP with the inventory and staged files. The clean export contained 482 files
+  plus `candidate.json`. The ZIP measured 577,720,833 bytes. The build budget was 5,611,211,642
+  bytes. SDK and reader Jobs used 2 GiB, export and native Jobs 4 GiB, all serial.
+- The first export at [865f6005](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/865f6005db10b06a1e44e6756daa272c3f58fcc9)
+  retained absolute PDB paths in all four production DLLs despite removal of the PDB files.
+  Disabling debug symbols for the reviewed export left only `Reproducible` in each PE debug
+  directory. Scanning the new candidate for the host checkout, review storage, user, shared
+  input and CLI home roots in UTF-8 and UTF-16LE found no matches.
+- Temporary build inputs with a missing review, duplicate field, wrong identity or changed
+  base or Mod bytes failed before export. On the relocated executable, withhold the Mod,
+  then try a copy with one trailing space and finally extract the exact ZIP member.
+  The first two explicit launches gave `mod-file` and `mod-mismatch`. Version 2 gave
+  `unsupported-release`. A missing argument, zero version and traversal ID gave
+  `invalid-release`. A repeated option, exploration-only start and save output inside
+  the installation gave `duplicate-startup-option`, `conflicting-startup-options` and
+  `conflicting-startup-path`. Check the startup log before the debug port opens.
+
+### Restore and choose Yes
+
+Use the [dock record procedure](#reproduce-the-controlled-entry) through step 1 only.
+Include Kiwi. Decode each envelope's Base64 payload and compare after removing only
+`data.compatibility.composition`. The first comparison looked for `data` on the envelope and
+failed. After decoding, both payloads matched apart from the independently checked identities.
+
+Unpack outside Git to a path with spaces. Start in another directory on an unshown desktop
+with OS-only PATH, developer variables removed, disposable profiles, settings, saves, logs
+and a new port per run. Use the [export identity check](../verification/debug-port.md#direct-endpoint-and-export-setup)
+before input, OpenGL Compatibility, Dummy audio, Original, English, instant text and background
+play. Pass `-- --input-settings <settings> --load-save <record>` and append the option only on
+the middle run. Keep the script installed throughout. All three 1920×1080 launches reported
+exported mode, matching launch and PID, and deployed module `52267e95-e258-4ddc-a201-71094bd64291`.
+
+From Map44 (12,14), send `field left`, wait at (11,14) Left, then `field interact`.
+Use `story confirm` at readings and again at released choice 1009 at
+`map44-1fb-entityevent7:7`. Every sampled branch had that caller's return at 9.
+
+| PID | Record and option | First sampled child after Yes |
+| --- | --- | --- |
+| 24532 | Empty, omitted | `cs-54578:2`, ViewWait |
+| 30928 | Enabled, `--mod continuous-voyage@1` | `grans-to-parmecia:3`, FieldTextWait |
+| 25308 | Empty, omitted | `cs-54578:3`, FieldTextWait |
+
+Request window close and confirm Quit at the branch. No later crossing is claimed.
+An empty record with the Mod enabled (14520) and an enabled record with the option omitted
+while the Mod was exclusively locked (11684) both showed the matching-content error with
+Quit and no session. The slot projection exposes the message only. Every seed retained its
+bytes and no profile save appeared.
+
+The first missing-file run observed the rejection but its close helper found multiple windows.
+The Job stopped it with exit 1. Targeting the owned game-sized window fixed that observation.
+The repeat and all other completed launch checks exited 0 with zero active Job processes.
+The three dock launches warned of two, two and four ObjectDB instances at shutdown. The cause
+remains unknown. These checks cover short controlled restores and semantic input on one host.
+They leave first-run entry, physical input, presentation quality and rollout unverified here.

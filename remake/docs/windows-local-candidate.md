@@ -8,6 +8,8 @@
 
 1. Open `candidate.json` beside `Sf2Remake.exe`. Record `sourceCommit` and `sourceDirty`.
    The `files` list gives paths and sizes. It does not record role versions or overrides.
+   The [reviewed build](#reviewed-campaign-build) lists `mods/continuous-voyage-1.json`.
+   Editing the report cannot authorize a script.
 2. For a clean default export, check `remake/docs/content/metadata/selection.json` at that
    commit. Confirm the actual inputs with the builder if the report is missing, the tree
    was dirty or overrides are possible. Until then the exact selection is **Unknown**.
@@ -44,9 +46,32 @@ uv run --locked python -m sf2tool.remake_windows_package `
   explicit role takes priority; supplying all four runs standalone without `selection.json`).
 - **Prerequisites & disk budget:** Requires the [pinned .NET SDK](development-and-verification.md#locked-net-workflow),
   matching Godot `4.7.2.stable.mono` editor and export
-  templates, ~4.74 GB+ free disk space for staging, ZIP, and validation headroom, and serial
-  execution. No template download, system `PATH` change, or shared input mutation occurs.
+  templates and serial execution. Reserve the builder's reported disk budget for staging, ZIP
+  and validation (5.62 GB for the reviewed example). No template download, system `PATH`
+  change or shared input mutation occurs.
   Debug symbols (`*.pdb`) and probe classes are excluded from the output.
+
+### Reviewed campaign build
+
+For [#2997](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2997), build a separate
+candidate to choose the captain's Yes route at launch. Leave existing installs in place.
+Use the [controlled Windows setup](development-and-verification.md#locked-net-workflow), a clean
+commit and a fresh output. Set `$review` to the absolute directory containing the **independent**
+`reviewed-inputs.json` and the [offline pair](content/modding-design.md#prepare-the-private-pair-offline)
+under `candidate/`. Keep the review, disposable source, logs and ZIP private.
+
+```powershell
+& uv run --locked python -m sf2tool.remake_windows_package `
+  --templates "$env:SF2_SHARED_INPUT_ROOT/toolchains/godot-4.7.2/Godot_v4.7.2-stable_mono_export_templates.tpz" `
+  --reviewed-campaign $review --output "$PWD/local/windows-candidate-<fresh-label>"
+```
+
+The review must identify the supported base, release and both expected SHA-256 values. Its
+`accepted` Git object must be available with the same tracked roles. Use no role overrides.
+The builder compares both dependency sets, replaces only `content/world.json`, copies the Mod
+to a sibling of `content/` and verifies the staged bytes. It compiles the two pins into the
+disposable adapter build. This assumes a trusted operator, review, role inputs and binaries.
+It provides no signing or protection against a modified executable.
 
 ### 2. Unpack and run `Sf2Remake.exe`
 
@@ -57,6 +82,26 @@ entries together:
 - `Sf2Remake.pck` (production resources and bundled fonts)
 - `data_Sf2.Remake.Godot_windows_x86_64/` (self-contained .NET 10 runtime and four production assemblies)
 - `content/` (closed runtime gameplay, opening, entry, and catalog payload)
+
+For the reviewed build also keep `mods/` beside the executable. Use a fresh isolated profile
+as described below. From the unpacked folder, start one process at a time.
+
+```powershell
+& .\Sf2Remake.exe                                  # Original route
+& .\Sf2Remake.exe -- --mod continuous-voyage@1     # Continuous route
+```
+
+Restart without `--mod` to clear the choice. The empty list ignores the Mod file and has its own
+save identity. Keep each record with its matching build and selection. For a rejected launch,
+check the startup code and log. Restore the reviewed files or remove the option and relaunch.
+The reviewed host accepts one exact release. It supports ordinary entry, `--load-save` and
+`--private-campaign-start`. Keep explicit starts, settings and save files outside the install.
+Standalone authored, battle and exploration starts use the ordinary build. An ordinary build
+retains its previous campaign and rejects `--mod`.
+
+See the [export observations](evidence/voyage-mod-journey.md#relocated-windows-candidate).
+To resume earlier saves, return to the retained matching ordinary build and profile.
+Clearing a Mod does not convert an unmarked record.
 
 Packaged startup resolves content relative to `Sf2Remake.exe`, independent of working directory
 and developer content variables.
