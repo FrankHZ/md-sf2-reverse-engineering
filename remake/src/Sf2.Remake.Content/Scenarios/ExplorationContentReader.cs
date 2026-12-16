@@ -10,16 +10,18 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class ExplorationContentReader
 {
-    internal static ExplorationReadAccepted ReadAuthored(JsonElement root)
+    internal static ExplorationReadAccepted ReadAuthored(JsonElement root, FieldProgramReplacement? replacement = null)
     {
         Object(root, "document", "formatVersion", "package", "battle", "world", "start");
         _ = Number(root, "formatVersion", 8, 8);
         var battle = AuthoredScenarioPackageReader.DecodeBattle(root.GetProperty("battle"), allowLeaderCleanup: true);
         Require(battle.Definition.BattleStory is null, "world-battle-story", "battle.battleStory", true);
-        return Read(Id(root, "package"), root.GetProperty("world"), root.GetProperty("start"), battle, authored: true);
+        return Read(Id(root, "package"), root.GetProperty("world"), root.GetProperty("start"), battle, authored: true, replacement: replacement);
     }
 
-    internal static ExplorationReadAccepted Read(string package, JsonElement world, JsonElement start, ScenarioReadAccepted battle, ExplorationProvenance? provenance = null, bool authored = false, string? worldDirectory = null)
+    internal static ExplorationReadAccepted Read(string package, JsonElement world, JsonElement start, ScenarioReadAccepted battle,
+        ExplorationProvenance? provenance = null, bool authored = false, string? worldDirectory = null,
+        FieldProgramReplacement? replacement = null)
     {
         ObjectOptional(world, "world", ["maps", "programs", "texts"], "partyFlags", "textFont", "growth", "memberNames", "presentation", "gameplayRevision");
         MapPartyFlagLayout? partyFlags = null;
@@ -45,9 +47,11 @@ internal static class ExplorationContentReader
             ObjectOptional(row, "program", ["id", "instructions"], "source", "entitiesRunning");
             string id = Id(row, "id");
             Require(programIds.Add(id), "duplicate-program", "program.id");
-            var instructions = Array(row, "instructions").Select(instruction => ReadInstruction(instruction, battle.Definition.PrivateDefinitions)).ToArray();
+            var body = replacement?.Id == id ? replacement.Instructions : null;
+            var instructions = body ?? Array(row, "instructions")
+                .Select(instruction => ReadInstruction(instruction, battle.Definition.PrivateDefinitions)).ToArray();
             Require(instructions.Length is >= 1 and <= 65536, "program-length", "program.instructions");
-            string? source = row.TryGetProperty("source", out _) ? Text(row, "source") : null;
+            string? source = body is null && row.TryGetProperty("source", out _) ? Text(row, "source") : null;
             // Earlier pre-voyage exports encoded both source commands as reloads.
             // In these pinned bodies the first map reload is csc36, subsequent ones are csc46.
             if (!authored && source is ("disasm/data/maps/entries/map20/mapsetups/scripts_1.asm:cs_53C42" or

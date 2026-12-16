@@ -11,6 +11,7 @@ namespace Sf2.Remake.Content.Scenarios;
 public sealed class AuthoredScenarioPackageReader : IScenarioSource
 {
     private readonly Func<byte[]> _read;
+    private readonly FieldModSelection? _selection;
     public AuthoredScenarioPackageReader(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -19,12 +20,19 @@ public sealed class AuthoredScenarioPackageReader : IScenarioSource
     private AuthoredScenarioPackageReader(byte[] bytes) { _read = () => bytes; }
     public static AuthoredScenarioPackageReader FromDocumentBytes(IEnumerable<byte> bytes) => new(bytes.ToArray());
 
+    public static AuthoredScenarioPackageReader HarborArrival(string path, string modRoot, params FieldModRelease[] mods) =>
+        mods.Length == 0 ? new(path) : new(path, new FieldModSelection(path, modRoot, mods));
+
+    private AuthoredScenarioPackageReader(string path, FieldModSelection selection) : this(path) =>
+        _selection = selection;
+
     public ScenarioReadResult Read()
     {
         try
         {
             byte[] bytes = _read();
             Require(bytes.Length <= 4 * 1024 * 1024, "document-size", "document");
+            if (_selection is not null) return _selection.Read(bytes);
             using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 32 });
             var root = document.RootElement;
             return root.ValueKind == JsonValueKind.Object && root.TryGetProperty("formatVersion", out var version) &&

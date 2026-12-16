@@ -7,8 +7,9 @@ The player decision is settled. A fresh campaign should follow the original stor
 of the continuous voyage should give the same captain a different Yes route. Restart with an empty selection
 to return to the original for new play. Existing campaigns keep their own requirements.
 
-The implementation, default switch and distribution remain separate decisions. Today the selected campaign
-still runs the continuous voyage. No Mod loader or compatible new save format is claimed here.
+The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
+The selected campaign still runs the continuous voyage. Campaign loading, the default switch, save
+compatibility and distribution remain separate decisions.
 
 ## What the player selects
 
@@ -138,7 +139,9 @@ Keep the private reader profile. Do not expose source-checked entries such as th
 [castle init](../../src/Sf2.Remake.Content/Scenarios/PrivateCastleSceneContent.cs) as replaceable targets.
 An addition supplies a whole new row. No byte offsets, JSON paths, wildcard edits or arbitrary redirects.
 
-This **proposed** public example changes the ferryman's ledger in the project's
+### Try the public harbor example
+
+This example changes the ferryman's ledger in the project's
 [harbor-arrival](../../content/authored/harbor-arrival.json) format-8 world. The Yes path still calls
 `ledger` from `acceptance`, sets F12, returns, sets F13 and transfers to `yard-map`. The replacement
 inserts a short wait before F12. No extracted content is needed.
@@ -162,6 +165,42 @@ inserts a short wait before F12. No extracted content is needed.
   "addMaps": []
 }
 ```
+
+Save the JSON above as **`harbor-pause-1.json`** (UTF-8 without a BOM) in a dedicated directory on
+a local Windows fixed drive. Keep that directory separate from the base, outputs and saves. Pass
+its absolute path as `modRoot` and the path of the tracked `harbor-arrival.json` as `harborPath`.
+Use the [Content reader](../../src/Sf2.Remake.Content/Scenarios/AuthoredScenarioPackageReader.cs)
+from C# with the Application runtime.
+
+```csharp
+var reader = AuthoredScenarioPackageReader.HarborArrival(
+    harborPath, modRoot, new FieldModRelease("harbor-pause", 1));
+var start = GameSession.Start(reader);
+
+// For a new session with the original timing, leave the file in place and clear the selection.
+var original = GameSession.Start(AuthoredScenarioPackageReader.HarborArrival(harborPath, modRoot));
+```
+
+The [session test](../../tests/Sf2.Remake.Engine.Tests/FieldProgramModTests.cs) shows the commands.
+Decline to regain control on the quay with no flags set. Talk again and accept. After the ferryman
+moves, advance eight simulation ticks in `ledger` to set F12. The caller waits two more ticks,
+sets F13 and transfers to `yard-map`. Try changing `ticks` to 3 before starting another session.
+The original has only the caller's two ticks. Each read admits its selected files once. A running
+session keeps its admitted program. For diagnostics call `reader.Read()` and inspect
+`ScenarioReadRejected.Failure` for the code, field and repair action.
+
+**Current limits.** Only this explicit API admits Mods. The ordinary reader and launcher ignore
+them. The [selection](../../src/Sf2.Remake.Content/Scenarios/FieldModSelection.cs) pins the SHA-256
+of the exact reviewed LF file for `harbor-arrival-v1`. Even reformatting changes that identity.
+The [Windows file checks](../../src/Sf2.Remake.Content/Scenarios/FieldModFiles.cs) verify the opened
+handle and exact filename. Other platforms reject nonempty selections. Follow the limits and
+dependency rules below. Each document requires exactly `field-program-v1`. A dependency may have
+an empty `replacePrograms`. Across the selection only one document may replace `ledger`, using
+`wait-ticks`, `set-flag` and `return`. Use the existing unsigned 16-bit tick and flag ranges,
+a Boolean flag value and a final return. Keep `addPrograms` and `addMaps` empty. Only run reviewed
+scripts since a replacement can write other story flags.
+
+### Proposed private example
 
 The first private example uses `continuous-voyage` version 1 against a **new**, explicitly versioned
 original-route base, with `field-program-v1` and `paired-terrain-v1`. Use the table above as its two
