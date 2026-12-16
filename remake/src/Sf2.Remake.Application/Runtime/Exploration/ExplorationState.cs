@@ -281,6 +281,19 @@ public sealed record ExplorationEntity(EntityRef Entity, EntityMotionState Motio
 }
 public sealed record EntityFollower(int LeaderSlot, int OffsetX, int OffsetY, bool WaitForDestination = true);
 
+// Live session identity only. A new allocation can repeat every value of a prior actor.
+public readonly record struct EntityAllocation
+{
+    private readonly object _source;
+    private readonly int _slot;
+
+    internal EntityAllocation(object source, int slot) => (_source, _slot) = (source, slot);
+
+    public bool Equals(EntityAllocation other) => _slot == other._slot && ReferenceEquals(_source, other._source);
+    public override int GetHashCode() =>
+        HashCode.Combine(_slot, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_source));
+}
+
 public sealed class ExplorationState
 {
     internal ExplorationState(ExplorationMapDefinition definition, WorkingMapLayout layout, EntityRef player,
@@ -307,6 +320,8 @@ public sealed class ExplorationState
     public ExplorationMapDefinition Definition { get; }
     public ExplorationPopulation? Population { get; }
     internal FieldPopulationSource PopulationSource { get; }
+    // Copies retain the origin. Projected combatants have no origin and share their field population's lifetime.
+    public EntityAllocation AllocationOf(ExplorationEntity entity) => new((object?)entity.Origin ?? PopulationSource, entity.Slot);
     public MapId Map => Definition.Map;
     public WorkingMapLayout Layout { get; }
     public MapBlockCopyLifecycleState RoofState { get; }

@@ -44,7 +44,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
     private readonly ExplorationVisuals? _visuals;
     private MapBlockTextures _mapTextures = new();
     private readonly Dictionary<(int Sprite, int Direction, int Half, bool Nod, int HeadShift, int Orientation, int Size, bool Hd, bool Shadowless, string? Graphics, int PaletteOffset), ImageTexture> _sprites = [];
-    private readonly HashSet<(MapId Map, int Slot, long Request)> _blankSprites = [];
+    private readonly Dictionary<int, (EntityAllocation Allocation, long Request)> _blankSprites = [];
     private readonly HashSet<(MapId Map, int Slot, long Request)> _wipedSprites = [];
     private readonly Dictionary<(int Portrait, bool Mirror, bool Eyes, bool Mouth, bool Hd), ImageTexture> _portraits = [];
     private readonly Dictionary<ImageTexture, IReadOnlyList<Rect2>> _spriteInk = [];
@@ -193,7 +193,7 @@ internal sealed partial class ExplorationPresentation : IDisposable
                     (_visuals is not null || world.Definition.Caravan is null)))
                 {
                     _ = Sprite(entity, false, world.Map);
-                    _blankSprites.RemoveWhere(key => key.Map == world.Map && key.Slot == entity.Slot);
+                    _blankSprites.Remove(entity.Slot);
                     _wipedSprites.RemoveWhere(key => key.Map == world.Map && key.Slot == entity.Slot);
                     _spriteMounts++;
                     completions.Add(new EntitySpriteReady(entity.Slot, entity.SpriteRequest));
@@ -378,17 +378,21 @@ internal sealed partial class ExplorationPresentation : IDisposable
         if (cue.Resource is not ("mosaic-in" or "mosaic-out" or "slide-in" or "slide-out" or "wipe-in" or "wipe-out" or "flash-white") ||
             cue.Entity is not { } reference)
             throw new InvalidOperationException("effect-binding");
-        _ = Sprite(world.Entities[reference], false, world.Map);
+        var entity = world.Entities[reference];
+        _ = Sprite(entity, false, world.Map);
         SetSpriteWiped(world, reference, false);
         // csc22 loads the sprite raster before applying its effect.
         if (cue.Resource is "mosaic-in" or "mosaic-out" or "slide-in" or "wipe-in" or "wipe-out")
-            SetSpriteBlank(world, reference, false);
+            _blankSprites.Remove(entity.Slot);
     }
 
     private void CompleteEntityEffect(ExplorationState world, PresentCue cue)
     {
         if (cue.Resource is "slide-out" or "mosaic-out")
-            SetSpriteBlank(world, cue.Entity!.Value, true);
+        {
+            var entity = world.Entities[cue.Entity!.Value];
+            _blankSprites[entity.Slot] = (world.AllocationOf(entity), entity.SpriteRequest);
+        }
         else if (cue.Resource == "wipe-out")
             SetSpriteWiped(world, cue.Entity!.Value, true);
     }
@@ -398,13 +402,6 @@ internal sealed partial class ExplorationPresentation : IDisposable
         var entity = world.Entities[reference];
         var key = (world.Map, entity.Slot, entity.SpriteRequest);
         if (wiped) _wipedSprites.Add(key); else _wipedSprites.Remove(key);
-    }
-
-    private void SetSpriteBlank(ExplorationState world, EntityRef reference, bool blank)
-    {
-        var entity = world.Entities[reference];
-        var key = (world.Map, entity.Slot, entity.SpriteRequest);
-        if (blank) _blankSprites.Add(key); else _blankSprites.Remove(key);
     }
 
     internal void PrepareSettledField(SessionSnapshot current)
@@ -577,7 +574,8 @@ internal sealed partial class ExplorationPresentation : IDisposable
             foreach (var entity in world.AllEntities.Where(entity => entity.Visible).OrderBy(entity => entity.Priority)
                 .ThenBy(entity => entity.Motion.Y).ThenBy(entity => entity.Slot))
             {
-                if (_blankSprites.Contains((world.Map, entity.Slot, entity.SpriteRequest))) continue;
+                if (_blankSprites.TryGetValue(entity.Slot, out var blank) &&
+                    blank == (world.AllocationOf(entity), entity.SpriteRequest)) continue;
                 if (entity.Sprite is { } compositeSpriteId && _visuals.Sprites[compositeSpriteId].Composite is { } composite)
                 { DrawShip(entity, composite, actorOrigin, pass++, actors, drawnActors); continue; }
                 bool? highPriority = view is null ? null : High(entity);

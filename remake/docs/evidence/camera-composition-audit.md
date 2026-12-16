@@ -134,8 +134,8 @@ three Original `rgba8` direction strips in place. All six have ink (98–323 tex
 767 and `mosaic-out` at 771. The effect is absent from the Map59 draw list at 3836 and
 3907. [MapTransfer.LoadScene](../../src/Sf2.Remake.Application/Runtime/Exploration/MapTransfer.cs)
 retains the actors across `cs-62658:6`. Reset and reload retain them too.
-[CompleteEntityEffect and Draw](../../game/src/Exploration/ExplorationPresentation.cs)
-key the completed blank by map, slot and sprite request. Changing scenery alone defeats
+[CompleteEntityEffect and Draw at the failing revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/11fa514c883c411ce8617c6f0dd8b8697622be7a/remake/game/src/Exploration/ExplorationPresentation.cs)
+keyed the completed blank by map, slot and sprite request. Changing scenery alone defeated
 the lookup. The [Battle30 control](battle30-mosaic-disappearance.md) establishes why a
 finished mosaic keeps the actor but drops the image. The later ordinary Granseal rebuild
 legitimately replaces slot 1 with sprite 195, outside the clip. Hardware output is **Unknown**.
@@ -156,6 +156,96 @@ The second exit warned of two leaked ObjectDB instances. No sampled presentation
 or gameplay exception accompanied the extra draw. No screenshots, saves or media copies.
 HD, mapped keys, Skip, Accelerate, pause/focus, Continue and full-route timing were outside
 these two visits. The linked earlier observations retain their own coverage.
+
+### Corrected Granseal return
+
+**Confirmed on the native adapter for [#3015](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3015).**
+Use the same four roles, no Mod, and the [F543 start](#evacuation-and-granseal) above.
+The baseline for the repair was `89b7f6a2be8b6d3931da260099446689874e8ac7`.
+Repeat the [draw observation](#field-returns-on-the-selected-build) through Down.
+Also read slot 1 and Woman 136 from `entities`, the active cue, and each change of
+`cameraProjection.actors[].mosaicBlock` around `cs-615e6` instructions 658–672 and 761–775.
+Match map, revision, simulation tick and wait token before keeping a draw.
+
+The ordinary zh-CN Original visit used PID 5932, verified v2 launch, PE module
+`30454ee9-0b98-488b-a18f-b386889e1bc2` and matching CodeView and portable PDB
+`7684c9b1-319b-4e57-9603-8b205d67ba5e` (stamp 2297944998).
+Both entrances drew blocks 8, 6, 4, 2, 1 and both exits drew 1, 2, 4, 6, 8.
+Slot 1 retained actor 128, sprite 178 and acknowledged request 1.
+
+| Entrance | Exit | First sampled absence after exit |
+| --- | --- | --- |
+| 661, draws 21498–21543 | 668, draws 21920–21960 | 21973 at 669 |
+| 764, draws 25397–25436 | 771, draws 25951–25990 | 26003 at 772 |
+
+At 3836 and 3907 the draw list omitted 178. At 3907 the same three evacuation
+subjects cleared the dialogue at the positions recorded above (draws 53055 and 53170).
+Map3 loaded under black (53598). Reset cleared both planes (53600).
+The first sampled positive brightness was 0.10 on draw 53605. Both planes still
+had zero draws, no actor intersected the clip and slot 1 had no submission.
+Through the reload and both waits, the simulation still held 128 at (10,8) with
+visibility set. No sampled draw of the retained population on Map3 included 178.
+
+| Actual client and viewport | 3908, token 36149 | 3909, token 36405 | Field input → Down |
+| --- | --- | --- | --- |
+| 3456×1944 | 53736 | 54090 | 54877 → 55188 |
+| 1920×1080 | 53877 | 54233 | 54997 → 55301 |
+
+At both sizes (DPI 216, world scale 4), the narration clips and panel rectangles
+matched the failing visit. Brightness was 1, white opacity 0, both planes empty
+and no actors in view. 3908 had no speaker. 3909 kept Woman 136 in slot 11 at
+(63,63). At field input the new population had slot 1, sprite 195, request 1
+back in the projection **outside** the clip. Only Bowie was in view. F543 held,
+F384/F385 cleared and slot 0 took `field down` from (56,3) to (56,4) with the
+same screen positions as before the repair.
+
+The two additional offscreen speakers flagged in the dialogue samples also match
+the failing visit. Galam speaks after disappearing (3843) and Mitula before entering
+(3860). The overlaps at 3816 and 3819 pair Elis with the cloud and Lemon with the
+flame. These agree with the [staging sequence](../../../docs/research/chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md).
+
+### Same-slot controls
+
+**Confirmed at the presentation boundary.** The
+[castle test](../../tests/Sf2.Remake.Engine.Tests/CastleSceneLifecycleTests.cs)
+checks that same-map Preserve keeps the moving player's allocation and the guard's.
+Rebuild replaces both even though the guard is value-equal.
+[AllocationOf](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationState.cs)
+uses the physical slot and the reference identity of its origin. Combat projections
+lack an actor origin, so they use the population source created by
+[Assemble](../../src/Sf2.Remake.Application/Runtime/Battles/BattleFieldProjection.cs).
+The [adapter](../../game/src/Exploration/ExplorationPresentation.cs) also checks the
+sprite request. Neither a copied pose nor an alias is a reliable allocation key.
+
+For a visible control, use the [Map0 initializer](battle30-mosaic-disappearance.md#reproduce)
+at (14,12) without Auto Victory. Stop at field input. A separate temporary Debug build
+(PID 3572, verified module `b8667728-b059-4350-b682-0c52560149a5`) used an independent
+`ExplorationPresentation` on a temporary Control at 1920×1080. Use the live definition,
+viewport, settings and party. In the Control's draw callback, call `Draw` on separate
+snapshots, then read slot 0 from `CameraCompactProjection.actors`. Deliver the stated
+cues directly via `PrepareEntityEffect` and `CompleteEntityEffect` or
+[SkipDelivery](../../game/src/Exploration/ExplorationPresentation.EntrySkip.cs).
+These checks exercise terminal draws, without claiming a natural skip entry.
+
+- Two calls to `MapTransfer.Build` produced value-equal players with sprite 0, request 0.
+  The first drew, disappeared on mosaic-out and stayed absent across a facing change.
+  The second drew in the same slot. Mosaic-in restored the first.
+- Skipped slide-out and slide-in removed and restored the draw. Skipped mosaic-out
+  removed it. Skipped wipe-out submitted a crop and wipe-in cleared the crop.
+  Normal slide-out removed the draw. Servicing request 1 restored it.
+  After another mosaic-out, `SceneEntities.Reload` and servicing request 8 also
+  produced a visible submission.
+- Use `BattleFieldProjection.Entity` with the same slot, position and sprite. Assemble
+  two populations. Mosaic-out held across a motion copy in the first. The second drew.
+
+Locked Debug and Release adapter builds, PrivateAdmission Release, the castle tests
+and headless imports passed with SDK 10.0.405. The initial symbol check compared
+checkout LF against archived CRLF for one file. All 168 adapter source checksums matched
+the compiled archive. The checkout text matched after normalizing line endings.
+A PowerShell sample read needed case-sensitive keys for `Visible` and `visible` before
+the first confirm. The same instance continued. Both visits exited via Quit with code 0,
+empty Jobs and a warning about two leaked ObjectDB instances each. Neither showed
+a presentation failure or gameplay exception. No screenshots or subjective evaluation.
 
 ## Stage A inventory
 
