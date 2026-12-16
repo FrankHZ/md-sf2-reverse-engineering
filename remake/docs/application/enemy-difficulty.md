@@ -1,236 +1,318 @@
-# Enemy targeting for a journey
+# Battle difficulty for a journey
 
-**[Journey option](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).**
-[Rules, session and saves](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3020)
-and the [shared picker](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3021)
-are implemented. The [short trial](../verification/host.md#enemy-strategy-trial) is ready for player feedback.
-**High rigor** because a bad save transition can strand a journey at entry or on an automatic
-turn. Offer **Enemy strategy** at New Game and in System. Default every new journey to Normal.
-Apply the choice to the next fresh battle and keep it with that journey.
+**Implemented** at `d12513df58dfd0d5dc20ca13913b598072432841` for
+[#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).
+[Rules and saves](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3020) and
+[the shared picker](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3021)
+offer Normal and Focused. The [native trial](../verification/host.md#enemy-strategy-trial)
+covered both languages and a mixed Continue on that build.
 
-| Choice | Shared player explanation |
-| --- | --- |
-| Normal | Enemies pick targets as usual. Some prefer nearby foes. |
-| Focused | Some enemies favor targets they can defeat or badly hurt. They also favor their last target. Stats stay the same. |
-
-Focused reuses an existing score and can change the chosen victim at equal stats. A stat-only
-option misses that decision. Reproducing all four retail presets would affect ally turns and
-require another attack adjustment. Keep commands, ally control, stats, formations and rewards
-unchanged. Defer numeric modes and balance claims.
+**Proposed in [#3031](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3031).**
+**High rigor** because a changed score can shift later random draws and a bad restore can
+strand the next automatic turn. Preserve existing journeys first. Offer exactly **Normal**
+(default), **Hard**, **Super**, **Ouch** at New Game and in System. Keep Focused for tests
+and readback only. Preserve player control, formations, rewards and the next-battle boundary. No global
+preference, difficulty flags, Debug shortcut, extra switch or new AI commands.
 
 ## Evidence and current limits
 
 **Confirmed static** for the [USA baseline](../../../README.md#pinned-original-baseline).
-Read `git -C $upstream show c834c652b6862bc5679fd7f69a38a7093206efc6:disasm/<path>`
-in SF2DISASM. Under `code/gameflow/battle/`, `getdifficulty.asm:GetDifficulty` reads
-F78 + 2 × F79. See [New](../../../docs/design/contracts/system/save-system.md#confirmed-new-game-runtime-matrix),
+In SF2DISASM use `git -C $upstream show c834c652b6862bc5679fd7f69a38a7093206efc6:disasm/<path>`.
+Under `code/gameflow/battle/`, `getdifficulty.asm:GetDifficulty` reads
+[F78 + 2 × F79](../../../docs/design/contracts/system/save-system.md#confirmed-new-game-runtime-matrix).
+See `sf2enums.asm`,
 [`pt_TargetPriorityScripts`](../../../docs/research/battle/battle-ai.md#difficulty-and-activation-script-matrix)
 in `ai/command/attack/prioritizetargets.asm` and
 [`AdjustEnemyBaseAttForDifficulty`](../../../docs/research/chapters/grans-opening/battle02-initialization-and-first-control.md#enemy-refresh-entity-load-and-activation)
 in `battleloop/initializecombatants.asm`.
 
-| Retail value (`sf2enums.asm`) | Attack scripts for columns 0 / 1 / 2 / 3 | Base ATT before equipment |
-| --- | --- | --- |
-| 0 Normal | 1 / 2 / 3 / 4 | Q(a) |
-| 1 Hard | 1 / 2 / 1 / 4 | Q(a) |
-| 2 Super | 2 / 2 / 2 / 2 | Q(Q(a)) |
-| 3 Ouch | 2 / 2 / 2 / 2 | Q(a) |
+| USA value | Column 0 | 1 | 2 (also allies) | 3 | Enemy base ATT before gear |
+| --- | --- | --- | --- | --- | --- |
+| 0 Normal | 1 | 2 | 3 | 4 | Q(a) |
+| 1 Hard | 1 | 2 | 1 | 4 | Q(a) |
+| 2 Super | 2 | 2 | 2 | 2 | Q(Q(a)) |
+| 3 Ouch | 2 | 2 | 2 | 2 | Q(a) |
 
-Physical scoring takes the high activation nibble. Offensive spells take its low two bits
-and sum over recipients. Allies force column 2. Only four columns per row are defined.
-For enemies, script 1 gives 1 plus 15 for predicted death and 2 for the last target.
-Script 2 adds the two inclusive HP tests below. Script 3 draws under 3. Zero scores
-16 for a predicted kill or 1 otherwise. The other results favor cheaper movement.
-Script 4 gives 1 plus 15 for death and 1 at or below one fifth of maximum. The separate
-[class adjustment](../../../docs/design/contracts/battle/battle-ai-decision.md#priority-is-a-scoring-model-not-resolution)
-only applies to non-confused allies. The consecutive equal branches let every setting reach
-Q(a) = floor(5a/4). Only Super repeats it on the stored result. For base 7 this gives 8 or
-10 before gear. Natural frequency and relative challenge are **Unknown**.
+* The index is four times difficulty plus column. For enemies take the **live** activation
+  word's high nibble `h` for physical attacks, `h & 3` for spells. Values 4–15 on the
+  physical path can cross rows or leave the 16 pointers. Both ally paths force column 2.
+  Confusion changes the target side. The command's attack parameter does not select a column.
+  `data/stats/enemies/enemydefs.asm` has 103 definitions, maximum base ATT 109, all modifiers
+  0–3. Dark Smoke 86 and Willard 90 have 0. A successful `ResetSpawningEnemyStats` restores
+  the incoming activation word after initialization, so a hidden spawn can also score with 0.
+* Let `r = max(0, HP − estimate)`, `L = 1 + 15 × [r = 0]` and `P = 2 × [same target]`.
+  Script **1** scores L + P. **2** adds [3r ≤ HP] and [5r ≤ max HP] to that score.
+  **3** draws under 3 per score. Zero gives L. Otherwise take 19 minus the doubled
+  movement cost (byte), minimum 1. **4** gives L + [5r ≤ max HP]. Compare the low
+  16 bits of each HP product unsigned. Use the [terrain and resistance estimates](../../../docs/research/battle/battle-ai.md#attack-potential-damage-model).
+  Each spell center sums its recipients' scores before the signed byte comparison.
+* Scripts 1 and 2 read `AI_LAST_TARGET_TABLE[attacker & 0x7F]`. In `ai/command/attack.asm`
+  only enemies write it. Attacks and spells remember the target. Items remember the user.
+  [Class adjustment](../../../docs/design/contracts/battle/battle-ai-decision.md#priority-is-a-scoring-model-not-resolution)
+  in `ai/command/attack/adjusttargetpriority.asm` adds a mover-table entry only for non-confused allies.
+  A previous target of Sarah (1) selects Mage. `code/common/stats/combatantstats_1.asm:GetClass`
+  reads offset 10. The enemy copy puts `spellPower` there (`sf2macros.asm`, regular 0 or
+  enhanced 99). Index 99 exceeds each 32-byte table in `data/battles/global/aipriority.asm`.
+* Both consecutive equal branches allow the first `Q(a) = floor(5a/4)` on every setting.
+  Only Super rereads the stored byte and repeats Q. Under `code/common/stats/`,
+  `combatantstats_2.asm:SetBaseAtt` uses `combatantstats_3.asm:SetCombatantByte`.
+  `updatecombatantstats.asm:InitializeCurrentStats` copies base ATT. An equipment increase
+  goes through `IncreaseCurrentAtt` and `IncreaseAndClampByte` with cap 200.
 
-**Normal baseline confirmed by inspection** at `45a41fbb7731fc78cb9429dce9332d14c39eb0df`.
-[Private placement](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
-binds ordinary enemies to `source-orders`. [Score](../../src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalTargetRules.cs)
-uses the live high nibble for both attacks. Nibble 1 gets script 2 and 3 gets script 4.
-**All other enemy values, including 0, and all allies get script 3.** A hidden reset can retain a zero
-high nibble.
-Preserve that fallback and draw order exactly in Normal. The scorer has no script 1.
+Natural reach, out-of-table results in play and relative challenge remain **Unknown**.
 
-| Boundary | Numeric difficulty constraints |
-| --- | --- |
-| Entry | `PrivateBattleContentReader` seeds zero. `OpeningNewGame.RequireBootstrap` and `OpeningRestore.InitialStart` require zero, manual allies, automatic enemies and the exact opening flags. `SettledFieldSnapshot.Build` rejects nonzero difficulty or control overrides before returning the field. |
-| Admission | [Validate and EnemyAttack](../../src/Sf2.Remake.Domain/Battles/Rules/BattleInitializationRules.cs) each require zero. `ControlledBattleStartReader` parses a byte, then domain admission rejects nonzero. [SourceAllyAi](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceAllyAi.cs) independently rejects positive difficulty, on both source-controlled and temporary MUDDLE ally turns. Relaxing just entry can strand the player. |
-| Stats | Fresh initialized enemies use Q once (source ≤204), then `BattleEquipment.EffectiveAttack` when equipped. [Spawn validation and reset](../../src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs) also consume difficulty. `BattleActorState.With` retains enemy ATT across status refresh. [Recovery item payment](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs) and [drops](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyItemDropRules.cs) pass the battle start policy to [RemoveItem](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs) to recompute initialized enemy ATT with remaining gear. |
-| Readback | [BattleContinuationRestore](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationRestore.cs) requires zero and both controls off. `Actor` and `DormantAttack` explicitly use zero for initialized and failed respawn checks. Preserve fresh hidden inventory, applied status counters, cleared carry exceptions and [retained slot 143](../../src/Sf2.Remake.Domain/Battles/State/RetainedEnemySlot.cs). A future numeric mode must settle byte limits, equipment caps and carried ATT across different battles first. |
+**Confirmed in the current engine.** [Private placement](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
+admits modifiers through 15. [Score](../../src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalTargetRules.cs)
+uses the whole high nibble for both attacks. Normal gives enemy scripts **3 / 2 / 3 / 4**,
+3 for other values and 3 for all allies. It lacks script 1. Focused substitutes script 2 and
+caps area scores at 127 only for automatic `source-orders` enemies attacking opponents in
+routed New Game battles. Both choices use one Q per initialization. Raw `Difficulty`
+must stay zero at bootstrap, entry, [ally AI](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceAllyAi.cs) and restore.
 
-**Confirmed** at [Battle43 slot 143](battle43-zeon.md#blue-shaman-using-healing-rain).
-The Blue Shaman keeps 109 ATT through Healing Rain and Continue. The
-[recovery regression](../../tests/Sf2.Remake.Engine.Tests/RecoveryItemSessionTests.cs)
-also checks a controlled start without a policy, where the same gear gives 93 ATT.
+**Confirmed in the controlled [#3026 case](battle43-zeon.md#blue-shaman-using-healing-rain).** At Battle43
+slot 143 the old payment preview produced 93 and failed validation. One Healing Rain now
+restores Zeon from 250 to 500, leaves the Holy Staff and one Rain, ATT 109 and drop bit 19
+clear. Peter's Movement survived a cold v9 read, identical recapture and Confirm.
+The [controlled case without a policy](../../tests/Sf2.Remake.Engine.Tests/RecoveryItemSessionTests.cs)
+still expects 93. Natural use and actual drop remain unverified.
 
 ## One change to attack selection
 
-[NewBattleStartPolicy](../../src/Sf2.Remake.Domain/Battles/State/BattleInitializationDefinition.cs)
-has an internally initialized `EnemyTargeting` value (Normal 0, Focused 1). Keep legacy `Difficulty` zero throughout. Reject unknown choices
-and non-Normal controlled policies. Preserve private JSON rejection of extra keys, nonzero
-difficulty and control overrides. Leave null-policy comparisons alone. Never encode the choice
-in flags, control bits or Debug actions.
+**Design from here on.** Extend the single [`EnemyTargeting` value](../../src/Sf2.Remake.Domain/Battles/State/BattleInitializationDefinition.cs).
+Use stable wire codes **0 LegacyNormal, 1 Focused, 2 Normal, 3 Hard, 4 Super, 5 Ouch**.
+Map to USA rows by name. Keep raw bootstrap, controlled and absent old choices at 0. Leave
+`difficulty: 0`, both control overrides false and the private input schema unchanged. This
+keeps old column-0 draws intact without a second policy or a migration on Continue.
 
-Use Focused only on a routed New Game battle for an automatic `source-orders` enemy targeting
-opponents. Pass the same decision from the live policy to [physical candidates](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyPhysicalDecision.cs)
-and [offensive spell recipients](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemySpellDecision.cs),
-including move-order attacks, offensive breaths and the Taros sword spell. Reuse the
-script 2 branch of `PhysicalTargetRules.Score` regardless of nibble. With r = max(0, HP − estimate),
-score **1 + 15 if lethal + 1 if 3r ≤ HP + 1 if 5r ≤ max HP + 2 if last target**.
-Each bonus is independent. Retain the existing 16-bit HP products, physical terrain estimate
-and raw resisted spell power.
+In `NewGame` battles with `BeforeBattleRouted`, select the script by attack kind in
+[physical](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyPhysicalDecision.cs) and
+[ranged](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemySpellDecision.cs) scoring. Pass it to
+the shared scorer in place of the Focused boolean. Use the two existing behaviors above
+unchanged for codes 0 and 1. For the four new choices apply the USA table as follows.
 
-Sum each spell center in an integer. For Focused only, saturate at 127 before byte conversion.
-Eight predicted deaths can score 144. The signed comparison in `Select` would treat that as
-−112 and can leave no winner. Saturated centers tie. Preserve Normal's signed behavior.
-Select on the resulting priority before the output cap of 15. Retain existing class, movement and order
-ties, category rolls, action preflight, `BattleOffense.Choose` memory and actual damage rules.
-Leave confused own-side attacks, all ally decisions, healing, support, standby, pursuit, swarm
-gates, lasers, rocks and authored strategies alone. Different targets can still change later play.
+* Use automatic `source-orders` attacks, including [move orders](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceMoveOrderAi.cs),
+  breaths and the Taros sword spell. Preserve activation, standby, follow and swarm gates.
+  For physical `h > 3` keep the current script 3 fallback to avoid reading another row.
+  At `0x5001` Normal draws for physical but uses script 2 for spells. LegacyNormal
+  draws for both. Never rewrite activation to select a script.
+* Include existing `SourceAllyAi` turns (including Jaro) and temporary MUDDLE turns.
+  Rank 1 keeps opposing targets. Rank 2 uses the active row against its own side for
+  either faction. Focused keeps old scoring for own-side attacks and all allies.
+  Preserve action limits, protected slots, self guard, no-winner fallback and pursuit.
+  Leave manual input, authored AI, lasers, rocks, healing and support unchanged.
+* Keep [`BattleOffense.Choose`](../../src/Sf2.Remake.Domain/Battles/Rules/BattleOffense.cs)
+  writes, including item-slot self memory and no guarded or ally write. For ally i
+  read the last target of enemy slot 128 + i if present, else none. Compare full
+  identities per recipient. On scripts 1/2 add the index-0 bonus for non-confused allies
+  against regular-power enemies (+4 Regular, +3 Flying/Archer/Mage, Sarah forces Mage).
+  For enhanced enemies (99), skip the invalid lookup and give no class bonus. Reuse the
+  [`EnhancedSpellPower` flag](../../src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs).
+* Score eligible item spells, learned spells and physical attacks in existing order,
+  reversing reachable candidates and keeping `SpellScoreOrder` within each center.
+  Use resisted raw spell power. Only script 3 consumes **scoring** RNG, on the thinking
+  stream. Preserve category rolls, AQUA1 bypass, sword category and preflight.
+  For the four choices cap summed centers at 127 before byte conversion, reusing Focused's
+  protection. Eight 18s would otherwise compare as −112 and can leave no winner.
+  Saturated centers tie. Preserve signed selection, the raw maximum cohort, existing
+  class and movement ties, then the output cap of 15. Damage resolution stays separate.
 
 ### Hand check at decision entry
 
-In a routed journey fixture use open terrain, no protection or resistance. An active
-column-2, commandset-6 melee enemy at (4,3) has ATT 8, Move 2 and no last target. In array order,
-A at (3,3) has 12/12 HP,
-B at (7,3) has 4/12 HP. Both have DEF 4. Score B then A. From thinking `0x00EF5678`,
-[range 3](../../src/Sf2.Remake.Domain/Battles/Rules/BattleRandom.cs) returns 1 then 2.
-Both draws use 19 − twice the weighted station cost, minimum 1.
+Reuse the [routed duel](../../tests/Sf2.Remake.Engine.Tests/EnemyTargetingTests.cs) at fixed
+current ATT 8 to isolate scoring. An active column-2, commandset-6 enemy at (4,3), Move 2,
+has no last target. A at (3,3) has 12/12 HP and B at (7,3) has 4/12 HP. Both have DEF 4. Use open
+terrain without resistance. Score B then A. Compare the chosen station before resolution.
 
-| Case | Normal, B / A | Focused, B / A |
-| --- | --- | --- |
-| Physical only, cost 4 / 0, estimate 4 | 11 / 19 → A from (4,3) | 18 / 1 → B from (6,3) |
-| Add BLAZE1 with 2 MP, cost 2 / 0, power 6 | 15 / 19 → A from (4,3) | 18 / 1 → B from (5,3) |
+| Attack | Normal and LegacyNormal | Hard | Super, Ouch and Focused |
+| --- | --- | --- | --- |
+| Melee only, costs 4/0, estimate 4 | 11/19 → A from (4,3) | 16/1 → B from (6,3) | 18/1 → B from (6,3) |
+| Add BLAZE1, 2 MP, costs 2/0, power 6 | 15/19 → A from (4,3) | 16/1 → B from (5,3) | 18/1 → B from (5,3) |
 
-The first case ends scoring at `0x02EF5678` in Normal with no main draw. In the second,
-spell scores precede physical scores (next thinking results 0 and 1). Main `0x10000000`
-gives 4 under 6, choosing the spell in both modes. Focused takes no thinking draws for
-these scores. Keep AQUA1's bypass and the sword's category rule. Compare the action and
-station before resolution. Later RNG and damage can differ.
+[Thinking](../../src/Sf2.Remake.Domain/Battles/Rules/BattleRandom.cs) `0x00EF5678` gives
+1, 2 under 3, ending at `0x02EF5678` for melee alone with no main draw. With BLAZE1
+these rolls score spells, then 0, 1 score melee. Main `0x10000000` gives 4 under 6 and
+selects the spell in every case. Only Normal and LegacyNormal draw for scoring here.
+
+* Change just h to 0. Normal now scores 16/1 and takes B without a draw. LegacyNormal
+  still takes A. At h = 3 both give 17/1 and ignore memory.
+* At h = 2 give B **6/10**, estimate 4 and last target B. Remaining 2 meets both
+  equalities. Hard scores 3, Ouch 5. To separate their **choices**, remove memory
+  and swap the targets' positions. Hard ties 1/1 and takes the costlier A. Ouch
+  takes B, 3/1. At fresh base 9, Ouch gives 11 ATT and Super gives 9 → 11 → 13.
+  Truncating only at the end would give 14.
+* On Hard a Regular ally scoring a nonlethal hit without a repeat bonus against a
+  regular-power enemy gets 1 + 4 = 5. If the paired slot remembers Sarah, expect 4.
+  A confused ally hitting a teammate with no repeat scores 1.
+
+### Enemy ATT through a battle
+
+Keep [`EnemyAttack`](../../src/Sf2.Remake.Domain/Battles/Rules/BattleInitializationRules.cs)
+as the single adjustment from the selected immutable definition. Use the frozen choice
+for validation, initialization and [spawn reset](../../src/Sf2.Remake.Domain/Battles/Rules/BattleSpawnRules.cs).
+Check each Q in a wider integer before narrowing. One pass admits a ≤ 204. Super admits
+a ≤ 163 (163 → 203 → 253). Reject 164 → 205 → 256 before equipment, even if gear would cap
+it. Before accepting Super at New Game, Apply or restore, check the bound enemies
+and repeat candidates so an unsupported mod cannot strand a journey on entry.
+
+* Bind [repeat replacements](../../src/Sf2.Remake.Domain/Gameplay/Sf2/RepeatEnemySelection.cs)
+  first. With no equipment definition keep the adjusted byte, even above 200. Otherwise
+  use [`EffectiveAttack`](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs)
+  with its 200 cap before and during ordered gear effects. Base 129 yields 201 bare on
+  Super and 200 through that equipment path. Keep enemy ATT on status refresh.
+* Keep constructor ATT and the existing empty/carried pack until successful hidden
+  appearance. A blocked reset keeps prior ATT and inventory. A successful appearance
+  or respawn starts from definition and placement gear under **this** battle's choice.
+  Never feed current ATT back into Q. Preserve activation, memory and drop custody.
+* [Recovery payment](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs) and
+  [drops](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyItemDropRules.cs) already pass
+  the start policy to `RemoveItem`. Recompute initialized enemy ATT from the same base
+  rule and remaining equipment. Keep ally, uninitialized, no-equipment and null-policy
+  paths intact. On Super expect 64 → 80 → 100 + 29 = 129 through Rain. For the
+  [hidden spear case](../../tests/Sf2.Remake.Engine.Tests/EnemyTargetingSaveTests.cs)
+  expect 11 → 13 → 16, 21 equipped and 16 after the drop (18 → 13 on Focused).
+* In [continuation](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationRestore.cs)
+  pass the active choice to `Actor` and `DormantAttack` in place of hardcoded zero.
+  Check saved ATT, including dead initialized units and failed mode-3 respawns. Preserve
+  fresh hidden, cleared carry and last-refresh exceptions. Never rerun initialization.
+
+**One cross-battle exception.** [Joined Jaro's Battle32](battle32-jaro-moun-approach.md#retained143-implementation-authority)
+skips slot 143. Its saved ATT can come from a different rule. A cap can hide which base
+to use after removal. In a synthetic case, 152 with +10 shows 200 either way, then 190
+or 200 without that weapon. Keep one `superBase` bit with
+[slot 143](../../src/Sf2.Remake.Domain/Battles/State/RetainedEnemySlot.cs)
+to record whether its last initialization used two passes. Preserve it through skip, failed reset,
+payment, drop and absent-slot clear. Fresh hidden starts false. Successful reset or
+overwrite takes the initializing battle's rule. Use that bit for this retained actor's
+ATT only. Its decisions use the current row. Preserve the entry copy in the player
+binding separately from the live actor. Validate each against its source and loadout,
+including the cleared exception. Reject a mismatched ATT even if the other rule fits.
 
 ## When a choice takes effect
 
-| Transition | Single owner at that point |
+Keep the existing journey handoffs. Require one of 2–5 for player choices, including
+[New Game](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) and
+[Apply](../../src/Sf2.Remake.Application/Runtime/EnemyTargetingCommand.cs). Keep 0 and 1
+for restore and explicit internal fixtures. Reject unknown values everywhere. Controlled
+policies require 0 and null-policy comparisons retain their current scoring.
+
+| Boundary | Owner and effect |
 | --- | --- |
-| New Game | `NewGameOptions` defaults to Normal. [Prepare](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) validates the unmodified source bootstrap and the option separately. Copy the policy onto the candidate party before Initialize → CaptureNewGame → RestoreNewGame. Keep F0/F32/F80. Only successful initial publication replaces the live session. |
-| Field → battle | `Exploration.Party.NewBattle.EnemyTargeting` is the next choice. Preserve it in party copies. [BattleEntry.Continue](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs) takes it after the before program when building the routed input. `BattleTurnFlow.Start` freezes it in `EngineBattleState.StartPolicy`. Encounter defaults supply actors. Intro skips, repeat replacements and dormant spawns never reselect targeting. |
-| Ordinary battle | Seed `Story.FieldPlayer.NextEnemyTargeting` from that same input. Only this return binding can change. An edit leaves the battle object and its policy untouched. Entry and defeated-program field projections are temporary. They cannot override the return choice. |
-| Victory, defeat, paid EGRESS or Wing | Both [BattleOutcome.Begin and ReturnFromRetreat](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs) use `ReturnParty` to copy the policy with the return choice **before** `OutcomeReturnRules.Start`. Keep the existing party equality check, recovery, `AfterDeath` replacement and flag order. Field carry now owns the choice again, before `ProgramRunner` clears the binding or follows a queued warp. |
-| Next admission | A fresh retry, random repeat, Fairy Woods or [42 → 43](battle42-galam.md#galams-outcome-and-the-map59-return) counts even without field input. Resuming a save, retrying a failed command or loading a board does not. [Battle00](battle00-terminal-design.md#entry-from-endgame) consumes the ending party's choice through the bonus request and fresh entry. It has no field binding, suspend or next battle. Show the active choice read-only and return to title normally. |
+| New Game | Default `NewGameOptions` to 2. Validate the unmodified bootstrap (including F0/F32/F80) first. Copy the choice to the candidate party before Initialize → CaptureNewGame → RestoreNewGame. Replace the session only on successful publication. |
+| Field → battle | `Exploration.Party.NewBattle.EnemyTargeting` owns the next choice. [BattleEntry.Continue](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs) copies it after the before program. `BattleTurnFlow.Start` freezes `EngineBattleState.StartPolicy`. Intro skips never reselect. |
+| Ordinary battle | Seed `Story.FieldPlayer.NextEnemyTargeting` from the same input. Only this return value can change. Temporary field projections cannot replace it. |
+| Victory, defeat, paid EGRESS or Wing | Both [outcome paths](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs) use `ReturnParty` before `OutcomeReturnRules.Start`. Preserve party equality, recovery, `AfterDeath` replacement and flag order. Return the next choice to field carry before clearing the binding or following a warp. |
+| Next entry | Fresh retry, repeat, Fairy Woods and [42 → 43](battle42-galam.md#galams-outcome-and-the-map59-return) consume it even without field input. Resume, command retry and board loading keep the active rule. [Battle00](battle00-terminal-design.md#entry-from-endgame) takes the ending party's choice, shows only the active value and has no next battle or suspend. |
 
-Call `GameSession.QueryEnemyTargeting()` for the
-[offer](../../src/Sf2.Remake.Application/Runtime/EnemyTargetingCommand.cs)
-after music observation. The offer has `Allowed`, `Error`, `ThisBattle` (null on field) and
-`NextBattle` (null on the terminal board). Keep the offer through confirmation. On explicit
-Apply, send `new CommandEnvelope(offer.SessionId, offer.Revision, offer.Actor, new SetEnemyTargeting(choice))` through
-[GameSession.Submit](../../src/Sf2.Remake.Application/Runtime/GameSession.cs). Recheck session,
-revision, selected actor (null on field), value and eligibility before dispatch to simulation.
-Require New Game origin in both modes and `BeforeBattleRouted` in battle. Use
-`SettledFieldSnapshot.HasStableControl` on field and
-[BattleSave.RequireStable](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSave.cs)
-(player Movement at origin with return binding). Refuse busy, controlled and terminal callers.
-Reuse stability checks independently of storage, audio and save capture.
-
-Change only the party policy via `WithParty` and a lossless `BattleStartInput` copy, or `FieldPlayerBinding`
-via `Story.Copy`. Publish one revision and observation. Reject stale input unchanged. Same value
-is a no-op. Reopening edits the last accepted next choice, including switching back. Never advance
-time, draw RNG, regenerate queues, revive actors, restage actions, pay costs or grant rewards.
-Measure this delta after System opens since existing music observation can publish its own revision.
-Keep the saved revision unchanged until explicit Save or successful mount.
+Query `GameSession.QueryEnemyTargeting()` after music observation. Keep the offer until
+[Submit](../../src/Sf2.Remake.Application/Runtime/GameSession.cs) with its session ID, revision,
+actor (null on field) and `SetEnemyTargeting`. Recheck those values, New Game origin and
+`SettledFieldSnapshot.HasStableControl` or routed
+[`BattleSave.RequireStable`](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleSave.cs)
+(player Movement at origin with return binding). Refuse stale, busy, controlled and terminal
+edits unchanged. Publish only a lossless `WithParty` or `Story.Copy` update, one revision and
+one observation. Same code is a no-op. LegacyNormal → Normal is a real change. No time,
+RNG, queue, actor, cost, reward or slot changes. Save explicitly to persist.
 
 ## Continue and rollback
 
-Retain [current and legacy formats](opening-session-lifecycle.md#reader-and-writer-cutover)
-for Normal. Use fresh top-level versions for extended writes so older binaries reject them
-before binding. This avoids exposing a newer primary to
-[corruption recovery](battle-save-and-continue.md#future-shape-protection-and-binary-rollback).
+Keep the [existing recipes](opening-session-lifecycle.md#reader-and-writer-cutover).
+Use new top-level versions for all four choices, including new Normal. Otherwise the
+previous reader could play the wrong rule or offer recovery over newer progress.
 
-| Record | Read existing formats without new members | Extended write and required members under `data` |
+| Record and members under `data` | Existing reads | New format |
 | --- | --- | --- |
-| Initial | v1 `new-game` → Normal | v10 same recipe, `enemyTargeting` = 1 |
-| Settled field / Church | v6, v8 → Normal | v11 based on v8, `party.enemyTargeting` = 1 |
-| Player Movement | v2/4/5/7/9 → Normal now and next | v12 based on v9, `battle.options.enemyTargeting` and `story.player.nextEnemyTargeting` each 0 or 1, at least one 1 |
+| Initial `enemyTargeting` | v1 `new-game` with choice absent → 0, v10 requires 1 | v13 requires 2–5 |
+| Settled field / Church `party.enemyTargeting` | v6/8 absent → 0, v11 requires 1 | v14 requires 2–5 |
+| Movement `battle.options.enemyTargeting`, `story.player.nextEnemyTargeting` | v2/4/5/7/9 both absent → 0/0, v12 requires 0/1, 1/0 or 1/1 | v15 requires active 0–5 and next 2–5 |
 
-Write v1/v8/v9 when all relevant values are Normal. Keep `difficulty: 0` and controls false
-in every format. Reject unsupported old nonzero values and controls before mounting, including
-settled fields. Gate settled values in `SettledFieldSnapshot.Build` to keep the bootstrap's
-`save-initial-boundary` diagnostic. Never map a raw 1 to Focused. Missing legacy required data, retired recipes and v3 stay rejected.
-
-* [SaveRecord](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) selects versions.
-  [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) uses `OpeningSaveRecord.VersionFor`
-  for the bootstrap. [OpeningSaveJson](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs)
-  checks [member presence and codes](../../src/Sf2.Remake.Content/Persistence/EnemyTargetingWire.cs)
-  against the version before binding, including explicit zero in a mixed pair.
-  Use legacy depot conversion only for v6 and pre-v9 battles. Keep v9 and v12 on the same
-  current stacks, battle kind, class terms, layout and recipe checks. Treat missing extended
-  members, contradictory versions and unknown strategy codes as protected unsupported data. Keep strict duplicate, null, malformed and checksum handling.
-* Carry the values through `OpeningSaveData`, `FieldPartySnapshot`, `SavedBattleOptions` and
-  `SavedBattlePlayer`. Validate typed restore inputs too. Include both in capture/rebuild equality
-  (`BattleContinuationValues`, `BattleSaveStory`). [BattleRestore](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleRestore.cs)
-  restores the actual queue, cursor, units, memory, seeds and Movement without fresh entry.
-  Keep `SaveCompatibility` identical, including rule/recipe revisions, provenance and legacy
-  versus composed base and ordered mod identities. Strategy belongs to progress.
-* Continue and System Load use the configured no-init reader and detached restore. Read-only
-  inspection never migrates bytes. Preserve the mounted journey on cancellation, mismatch,
-  failed validation or publication. Keep `MountSession` audio/view preflight before release. Keep
-  explicit recovery for missing/corrupt primaries with a valid backup. Unsupported versions, semantic failures and composition mismatches cannot use
-  recovery. Preserve blocked backups and the existing confirmed incompatible-copy exception.
-  Use a compatible reader or an untouched old slot for rollback. Never convert on load.
+* On explicit write use v1/8/9 for all-zero choices, v10/11/12 for legacy choices
+  containing 1. After applying Hard to 1/0, Save writes **v15 1/3**. The next field
+  Save writes **v14 3**. Never write a current preset with a pending legacy choice.
+  In v14/15 require `superBase` on each saved slot-143 enemy (`SavedBattleActor` in
+  retained carry and on the board), absent elsewhere and in old formats. Old carry
+  implies false. Check binding against the resolved deployment. Ordinary 143 must agree
+  with the frozen rule and initialization state. On skip, match the entry origin until
+  a successful reset. Preserve the bit in copies, projection, capture and equality.
+* Update [version selection](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs)
+  including `OpeningSaveRecord.VersionFor` used by [local storage](../../game/src/Persistence/LocalSaveStore.cs).
+  Check [presence and codes](../../src/Sf2.Remake.Content/Persistence/EnemyTargetingWire.cs)
+  before [typed binding](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs).
+  Require both battle values even at zero. Extend [battle wire](../../src/Sf2.Remake.Content/Persistence/BattleSaveWire.cs)
+  and the shared carry converter. Keep v14/15 on current stacks, class terms, kind, recipe
+  and layout checks. Only v6 and pre-v9 battles use legacy depot conversion.
+* Keep `OpeningSaveData`, `FieldPartySnapshot`, `SavedBattleOptions` and `SavedBattlePlayer`
+  consistent through capture, typed validation and equality. Preserve `save-initial-boundary`,
+  settled field control checks and rejection of v3 and retired recipes. Refuse invalid
+  writes. Treat unknown codes, missing required choices and contradictory versions
+  as protected `save-version`. Keep checksum, malformed, null and duplicate diagnostics.
+  Preserve `SaveCompatibility`, provenance, rules, recipes,
+  base identity and ordered mods. Difficulty belongs to progress.
+* Continue and System Load use the configured no-init reader and detached
+  [restore](../../src/Sf2.Remake.Application/Runtime/Persistence/BattleRestore.cs).
+  Restore the actual actors, memory, queue, cursor, seeds and Movement. Inspection never
+  migrates bytes. Keep audio/view preflight and the mounted journey on failure or Cancel.
+  Preserve [rollback protection](battle-save-and-continue.md#future-shape-protection-and-binary-rollback).
+  Only missing/corrupt primaries allow explicit repair from a valid backup. Unsupported
+  versions or choices, semantic failures and composition mismatches block recovery.
+  Preserve protected backups and the [confirmed incompatible-copy exception](battle-save-and-continue.md#overwriting-an-incompatible-primary).
+  Roll back with an untouched older slot or a compatible reader.
 
 ## One picker in both places
 
-[EnemyTargetingHost](../../game/src/Entry/EnemyTargetingHost.cs) reuses
-[SaveSlotView](../../game/src/Entry/SaveSlotView.cs) choices, reading region and mapped
-input under the existing pause. Show both explanations above two rows. Focus the selected
-choice, mark it separately from hover and let Up/Down move focus. Confirm or a completed click
-chooses a draft. Cancel or right-click returns. Keep Left/Right and wheel for overflow.
-Disarm held input between panels, suspend pointer on resize or focus loss and require fresh
-activation. No write on navigation.
+Use **Difficulty** and the same four rows in [New Game](../../game/src/Entry/NewGameSetupHost.cs)
+and [System](../godot/host-ui.md#enemy-strategy). Give the focused row a short explanation
+in the [shared reading area](../../game/src/Entry/EnemyTargetingHost.cs).
+Localize the same meanings in English and Simplified Chinese.
 
-* Witch and replacement New Game share [BeginNewGame](../../game/src/Entry/NewGameSetupHost.cs).
-  Reset to Normal there. Use slot → physical-keyboard name → picker → final Start.
-  Picker Back returns to naming. Final Back returns to the selected row. Retain slot/name and
-  draft within setup. The New Game hint names the default and when to choose.
-  Both confirmation variants show name, slot, selected strategy and overwrite consequences.
-  Invalidate prepared data/audio on edits. Reuse the attempt's seeds on retry. Cancellation
-  abandons the draft and restores the caller.
-* **Enemy strategy** follows Settings in [System](../godot/host-ui.md#enemy-strategy).
-  Keep Settings initially selected. Disable with a reason outside eligible base control,
-  including inspection and movement preview. Display **Next battle** and, in combat,
-  **This battle** separately. After choosing, show the proposed next value and “Save to keep
-  this change” with Back focused and Apply explicit. Back returns to the picker. Apply rechecks
-  the captured offer. On failure show the reason and refresh. Apply or picker Cancel returns
-  to the same System row with committed values. Resume preserves the underlying cursor.
-  Keep `InputSettings` and the title Settings page independent. No new binding or preference.
+| Row | Player explanation |
+| --- | --- |
+| Normal | Enemies use varied tactics. Some prefer nearby targets. |
+| Hard | More enemies favor a finishing blow or their last target. Attack stays the same as Normal. |
+| Super | Enemies favor finishing blows, heavy hits and repeat targets. Their base Attack gets a second boost before equipment. |
+| Ouch | Same targeting as Super, with Normal's base Attack. |
+
+* Witch and replacement setup reset to Normal. Keep slot → keyboard name → picker →
+  final Start with name, slot, choice and overwrite warning. Back retraces those steps
+  retaining drafts. Invalidate prepared data/audio on edits and keep retry seeds.
+* Keep Settings initially selected with Difficulty next. Show **Next battle** on field,
+  **This battle** and **Next battle** separately in combat. Explain disabled states.
+  Label 0 **Normal (legacy)** and 1 **Focused (test)** as read-only status wherever
+  present. Focus and mark the pending row if selectable. Otherwise focus Normal with
+  **no** selected row. Navigation never writes. Confirm/click drafts a choice. Show the
+  proposed change, “From the next battle” and “Save to keep this change”. Focus Back
+  and require explicit Apply. Back returns to the draft. Cancel/right-click out
+  preserves both codes. On failure explain and refresh. On exit restore the System
+  row and preserve the underlying cursor.
+* Reuse pause, [mapped input](../godot/input-remapping.md), separate focus and selection,
+  overflow scrolling, release guards and pointer suspension on resize or focus loss.
+  No preference in title Settings or `InputSettings`.
 
 ## Implementation order and release checks
 
-1. **Domain and session.** Prove the hand check via `EnemySpellDecisionTests` and source orders,
-   including a move order, threshold equality, previous target and a crowded center. Keep Normal
-   columns 0–3, controlled refusals, Jaro and MUDDLE ally turns. On Focused entry exercise an
-   equipped spawn and drop, then read back ATT and once flags. Assert the command delta and
-   victory, defeat, paid retreat, re-entry, a queued successor and bonus entry.
-2. **Persistence before exposure.** Extend `NewGameSetupTests`, `SettledFieldSnapshotTests`,
-   `BattleSaveReturnTests` and `CompositionSaveTests` at their respective boundaries. Cold-load
-   both bootstrap and field choices and all four battle pairs. Take the next real input.
-   Pair an extended primary with a valid old backup under the preceding reader and check refused
-   recovery and unchanged bytes. Contrast checksum damage, unsupported selection and wrong mods.
-3. **Host and trial.** Coordinate shared UI and both PO files against the accepted host head.
-   Update `GameText.Keys`, EN/zh-CN confirmations, [opening](opening-session-lifecycle.md),
-   menu, save and player guides ([English](../player-guide.md), [Chinese](../player-guide.zh-CN.md))
-   together. Use [installed mappings](../godot/input-remapping.md). Check both locales, large text, keyboard,
-   remapped pad and mouse on the two surfaces, including Back, held input and failed Load.
-   Inspect state, focus, geometry and errors.
+1. After design review, [#3032](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3032)
+   owns rules, session and storage. Extend the existing targeting tests at the decision,
+   command and save boundaries. Prove the duel, a move order, crowded area, ally and
+   confused turns, reset/drop/Rain, cap and overflow. Change difficulty across retained
+   143 in both directions and reject wrong ATT. Check the exact command delta, victory,
+   defeat, paid retreat, re-entry, queued successor and bonus.
+2. Cold-read bootstrap, field/Record and battle saves. Cover the four legacy pairs,
+   all four presets, mixed transitions, re-save and actual next input. Use a short routed
+   campaign entry. Repeat the [older-reader check](../verification/battle-save.md#journey-targeting-and-rollback)
+   with v13–15 against the two-choice build, newer primary then newer backup. Expect
+   refusal and unchanged bytes. Contrast checksum damage, unsupported codes and wrong
+   mods. Update rule and persistence owners. Keep the current two-choice release
+   intact until the host can submit and display the new set together.
+3. [#3033](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3033) owns the
+   shared picker, `GameText`, catalogs, capability matrix, trial, [English](../player-guide.md)
+   and [Chinese](../player-guide.zh-CN.md) guides. Replace the binary row index and
+   the non-Focused label fallback. Verify exactly four rows, default, Back,
+   overwrite, disabled and failed Load paths with both languages, large text, keyboard,
+   mouse and mapped pad. Inspect state, focus, geometry and errors.
 
-**Short trial.** Follow the [host route](../verification/host.md#enemy-strategy-trial) in a
-disposable profile to verify a Focused New Game and cold Continue of its initial slot. For a one-step battle comparison reuse the [Map40 slot 7 preparation](../verification/host.md#numbered-save-location-and-activity-2477).
-Capture the settled journey at (14,13) **before** stepping north. Continue that field slot,
-apply Focused and step north into Battle01. At Movement cancel a change, then apply Normal.
-Save separately and cold Continue. Expect Focused now, Normal next, identical actor and cursor.
-Confirm the action menu, then verify the return choice using the existing
-[short outcome cases](../verification/battle-save.md#method-and-reproduction). Compare targets
-with the routed fixture above. Natural entry timing and exact seeds can vary.
+**Short trial.** In a disposable profile start Super and Continue its initial slot.
+For a one-step comparison use the [Map40 preparation](../verification/host.md#numbered-save-location-and-activity-2477)
+at (14,13) with a legacy Focused field save. Apply Ouch and step north into Battle01.
+Reload the original, cancel the same draft and step north. At Movement apply Hard,
+save separately and cold Continue. Expect Focused now, Hard next, the same actor
+and cursor. Confirm opens the action menu. Check the return choice with
+the [short outcome cases](../verification/battle-save.md#method-and-reproduction).
