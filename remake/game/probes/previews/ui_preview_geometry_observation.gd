@@ -324,8 +324,8 @@ func test_shop_preview() -> void:
     if not await wait_until(func(): return state().get("shop", {}).get("visible", false), "Shop menu open", 600):
         return
     var meta := preview_meta()
-    check(int(meta.sceneCount) == 16 and meta.assetMode == "campaign",
-        "Shop runs on 16-scene dropdown with campaign assets (count=%s mode=%s)" % [str(meta.sceneCount), str(meta.assetMode)])
+    check(int(meta.sceneCount) == 17 and meta.assetMode == "campaign",
+        "Shop runs on 17-scene dropdown with campaign assets (count=%s mode=%s)" % [str(meta.sceneCount), str(meta.assetMode)])
     for lang in ["zh-CN", "en"]:
         await set_language(lang)
         for preset in CANVASES:
@@ -439,7 +439,7 @@ func test_shop_preview() -> void:
                 "Members -> Field shared-session switch opens FieldMenu", 360):
                 check(demo.get_node("ProductionViewport/GameRoot").get_instance_id() == shop_host_id,
                     "Members -> Field reused the same live GameRoot session")
-            # Switching from PartyMenuOpen (FieldMenu / Members) -> 15/16 System Menu must show SystemMenuView
+            # Switching from PartyMenuOpen (FieldMenu / Members) -> System Menu must show SystemMenuView
             demo.call("SelectSceneById", "system")
             if await wait_until(func():
                 if preview_meta().get("sceneLoading", false): return false
@@ -760,7 +760,7 @@ func test_other_campaign_scenes() -> void:
                 "Battle Main 1-unit jitter after keyboard move does not steal selection")
         await switch_canvas(CANVASES[1])
 
-    # Settings auto-opened from System Menu, then return via 15/16 System Menu (same path as ‹ / dropdown)
+    # Settings auto-opened from System Menu, then return via System Menu (same path as ‹ / dropdown)
     demo.call("SelectSceneById", "settings")
     if await wait_until(func():
         if preview_meta().get("sceneLoading", false): return false

@@ -105,8 +105,8 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 & $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
-Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --members`,
-`-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --inspect`, `-- --results`,
+Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --map-feedback`,
+`-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
 `-- --authored-only` to force public authored packages when private media is configured (under
 `--script` probe runs, `DesignPreview` stays on synchronous public authored packages unless
@@ -121,8 +121,14 @@ fresh `user://design-preview` directory. The preview keeps preferences in memory
 
 ### Battle damage and recovery
 
-Choose **Battle: Damage & Recovery** in the dropdown, or use the direct Godot command above
-with `-- --authored-only --map-feedback --lang zh-CN`. The [controlled encounter](../../../docs/verification/battle-ui.md#battle-animation-settings)
+Choose **Battle: Damage & Recovery** in the dropdown, or launch it from the repository root
+with the environment above.
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab map-feedback --lang zh-CN
+```
+
+The [controlled encounter](../../../docs/verification/battle-ui.md#battle-animation-settings)
 uses the production battle controls and numbered board. Tap each key separately.
 
 1. From Mage's Movement press **Enter, F, Enter, Enter**. Center takes **−5**.
