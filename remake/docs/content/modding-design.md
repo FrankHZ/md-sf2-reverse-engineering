@@ -121,6 +121,11 @@ continuous chart. A fresh Esc completed each passage. The chart drew the
 unbuilt coast and delivered the bow to (55,30) before the populated shore. Physical keyboard
 delivery and artistic acceptance remain open.
 
+[Independent managed starts](../evidence/voyage-mod-journey.md#magic-tunnel-and-staged-finale)
+confirmed that both selections retain Claude's recruitment and a playable Magic Tunnel
+save after restart. Both also preserve Peter's fifth entrance and reach the `witchend:0`
+handoff. These starts leave the intervening campaign untested.
+
 Selecting all of `kiwi-v1` would discard later work. Map66 already differs in events and battles.
 
 ### References that travel with the script
