@@ -10,8 +10,9 @@ to return to the original for new play. Existing campaigns keep their own requir
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
 The [private pair](#prepare-the-private-pair-offline) supports [controlled host reads](#read-the-private-pair-internally).
 [Save identity and slot protection](#which-campaign-can-open-a-save) apply to those internal reads.
-The selected campaign still runs the continuous voyage. Player selection, the default switch and
-distribution remain separate decisions.
+The [reviewed Windows candidate](../windows-local-candidate.md#reviewed-campaign-build)
+supports the empty list and one explicit release at launch. The selected campaign still runs
+the continuous voyage. The general default switch and distribution remain separate decisions.
 
 ## What the player selects
 
@@ -207,8 +208,8 @@ The original has only the caller's two ticks. Each read admits its selected file
 session keeps its admitted program. For diagnostics call `reader.Read()` and inspect
 `ScenarioReadRejected.Failure` for the code, field and repair action.
 
-**Current limits.** Only this explicit API admits Mods. The ordinary reader and launcher ignore
-them. The [selection](../../src/Sf2.Remake.Content/Scenarios/FieldModSelection.cs) pins the SHA-256
+**Current limits.** Only this explicit API admits harbor Mods. The private launch option
+cannot select them. The [selection](../../src/Sf2.Remake.Content/Scenarios/FieldModSelection.cs) pins the SHA-256
 of the exact reviewed LF file for `harbor-arrival-v1`. Even reformatting changes that identity.
 The [Windows file checks](../../src/Sf2.Remake.Content/Scenarios/FieldModFiles.cs) verify the opened
 handle and exact filename. Other platforms reject nonempty selections. Follow the limits and
@@ -285,8 +286,7 @@ accepted definition through `DisplayCatalogReader.Read`.
 **Confirmed at admission.** The empty list restores the two source calls. Enabling the Mod restores
 the selected callers, voyage program and chart with both donors. Clearing the list restores the
 source route. Both definitions admit the tunnel, ending and selected catalog without translation
-diagnostics. Omitting the selection still opens the selected publication. Player launch and
-distribution remain separate.
+diagnostics. Omitting the selection still opens the selected publication.
 
 ### Resolve a selection or explain why it failed
 
@@ -337,7 +337,14 @@ private payloads. Never fall back silently to an empty or partial list.
 
 ## One effective world from preparation through play
 
-**Implemented for controlled launches.** In managed adapter code, initialize
+**Reviewed Windows launch.** [CampaignLaunch](../../game/src/Entry/CampaignLaunch.cs)
+binds the build's independent pins and resolves the user request once before preparation.
+The installed world is both the verified base and the anchor for siblings. A separate
+`mods/` directory stays outside preparation's recursive file checks. An invalid selection stops
+at entry before preferences or campaign preparation. [Relocated observations](../evidence/voyage-mod-journey.md#relocated-windows-candidate)
+cover ordinary Talk and Yes after a direct seed restore.
+
+**Controlled launches.** In managed adapter code, initialize
 [`GameRoot.CampaignSelection`](../../game/src/GameRoot.cs) when constructing the host. The ordinary
 host leaves it null. An explicit empty selection uses the reviewed base and carries a save identity.
 A rejected request retains its failure for that launch. Repair the inputs and construct a fresh
@@ -420,7 +427,8 @@ rechecks both files under the writer lock. Only a missing or corrupt primary per
 promotion of a compatible backup. The host reuses the matching-content and protected-slot messages.
 See the [disk checks](../verification/battle-save.md#campaign-composition).
 
-**Player policy.** Launch selection and the display of required and installed versions remain proposed.
+**Player policy.** Launch selection is available in the reviewed candidate. Display of required
+and installed versions remains proposed.
 
 | Player action | Result |
 | --- | --- |

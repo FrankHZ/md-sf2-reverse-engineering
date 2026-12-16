@@ -77,40 +77,47 @@ public sealed partial class GameRoot : Node
             return;
         }
         GetTree().AutoAcceptQuit = false;
+        void Reject(string code, string message) =>
+            RejectLaunch(new(SessionFailureKind.ContentError, code, "startup", message));
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         var arguments = OS.GetCmdlineUserArgs();
         for (int index = 0; index < arguments.Length; index++)
         {
             string option = arguments[index];
-            if (option is not ("--authored-package" or "--private-battle-start" or "--private-exploration-start" or "--private-campaign-start" or "--input-settings" or "--load-save" or "--save-output" or "--opening-act"))
-            { Fail("unknown-startup-option", "Unknown game option."); return; }
+            if (option is not ("--authored-package" or "--private-battle-start" or "--private-exploration-start" or "--private-campaign-start" or "--input-settings" or "--load-save" or "--save-output" or "--opening-act" or "--mod"))
+            { Reject("unknown-startup-option", "Unknown game option."); return; }
             if (options.ContainsKey(option))
-            { Fail("duplicate-startup-option", "Each game option may appear only once."); return; }
+            { Reject("duplicate-startup-option", "Each game option may appear only once."); return; }
             if (++index >= arguments.Length || string.IsNullOrWhiteSpace(arguments[index]) || arguments[index].StartsWith("--", StringComparison.Ordinal))
-            { Fail("missing-startup-path", "The selected game option requires a path."); return; }
+            {
+                if (option == "--mod") Reject("invalid-release", "Supply --mod id@version or remove --mod.");
+                else Reject("missing-startup-path", "The selected game option requires a path.");
+                return;
+            }
             options.Add(option, arguments[index]);
         }
         bool diagnostic = options.Keys.Any(key => key is "--authored-package" or "--private-battle-start" or
             "--private-exploration-start" or "--private-campaign-start");
-        if (diagnostic && options.Keys.Count(key => key != "--input-settings") != 1)
-        { Fail("conflicting-startup-options", "Select one session entry."); return; }
+        if (diagnostic && options.Keys.Count(key => key is not ("--input-settings" or "--mod")) != 1)
+        { Reject("conflicting-startup-options", "Select one session entry."); return; }
         if (options.TryGetValue("--opening-act", out var act))
         {
             if (options.ContainsKey("--load-save") || options.ContainsKey("--save-output") || act is not ("1" or "2" or "3" or "4"))
-            { Fail("invalid-opening-act", "Select an opening act from 1 to 4 as the sole startup target."); return; }
+            { Reject("invalid-opening-act", "Select an opening act from 1 to 4 as the sole startup target."); return; }
             _openingAct = act[0] - '0';
         }
         try { ConfigureSaveFiles(options); }
         catch (Exception error) when (error is ArgumentException or System.IO.IOException or NotSupportedException)
         {
-            GameText.Initialize(OS.GetLocaleLanguage() == "zh" ? "zh-CN" : "en");
-            Fail("invalid-save-paths", "Use distinct save files outside the player namespace and settings files.");
+            Reject("invalid-save-paths", "Use distinct save files outside the player namespace and settings files.");
             return;
         }
+        if (CampaignLaunch.Resolve(_startup, options, ref _campaignSelection) is { } failure)
+        { RejectLaunch(failure); return; }
         try { LoadPreferences(options.GetValueOrDefault("--input-settings")); }
         catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException or
             System.Text.Json.JsonException or ArgumentException or NotSupportedException)
-        { Fail("invalid-input-settings", "Cannot read the versioned input settings."); return; }
+        { Reject("invalid-input-settings", "Cannot read the versioned input settings."); return; }
 
         InitializeWindowSupport();
         StartDebugPort();
@@ -130,8 +137,16 @@ public sealed partial class GameRoot : Node
         }
     }
 
-    // Controlled composition is supplied only when constructing a new host.
-    internal FrozenCampaignSelection? CampaignSelection { get; init; }
+    // Argument failures precede preferences, localization and every campaign reader.
+    private void RejectLaunch(SessionFailure failure)
+    {
+        GameText.Initialize(OS.GetLocaleLanguage() == "zh" ? "zh-CN" : "en");
+        GD.PrintErr($"Startup rejected: {failure.Code} ({failure.Field}). {failure.Message}");
+        Fail(failure);
+    }
+
+    private FrozenCampaignSelection? _campaignSelection;
+    internal FrozenCampaignSelection? CampaignSelection { get => _campaignSelection; init => _campaignSelection = value; }
     private StartupSelection _startup = null!;
     private string Selected(string name) => _startup[name];
     private string? Optional(string name) => Selected(name) is { Length: > 0 } path ? path : null;
