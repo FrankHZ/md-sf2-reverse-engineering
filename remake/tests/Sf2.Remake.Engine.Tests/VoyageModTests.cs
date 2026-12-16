@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Content.Persistence;
 using Sf2.Remake.Content.Scenarios;
 using Xunit;
 
@@ -7,6 +8,24 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class VoyageModTests
 {
+    [Fact]
+    public void AllCampaignReadersKeepTheLaunchFailureAfterTheCallerChangesItsRequest()
+    {
+        string world = Path.Combine(Path.GetTempPath(), "gameplay", "world.json");
+        string basis = Path.Combine(Path.GetTempPath(), "base", "world.json");
+        FieldModRelease[] request = [new("continuous-voyage", 2)];
+        var selection = new FrozenCampaignSelection(world, basis, "", "", "", request);
+        request[0] = new("continuous-voyage", 1);
+
+        IScenarioSource[] sources = [
+            new OpeningRestoreReader(world, "", "", "", "", "", "", selection: selection),
+            new OpeningNewGameReader(world, "", "", "", "", "", "", 42, 19, selection: selection),
+            PrivateExplorationReader.CampaignStart(world, "", "", "", "", "", "", "", null, selection)
+        ];
+        foreach (var source in sources)
+            Assert.Equal("unsupported-release", Assert.IsType<ScenarioReadRejected>(source.Read()).Failure.Code);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

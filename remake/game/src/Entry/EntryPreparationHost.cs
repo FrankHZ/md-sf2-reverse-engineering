@@ -16,9 +16,9 @@ public sealed partial class GameRoot
         string[] paths = [Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), Selected("SF2_PRIVATE_BATTLE01_DATA"),
             Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"), Selected("SF2_PRIVATE_STATIC_DATA"),
             Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"), Selected("SF2_PRIVATE_BATTLE_SCENE_CONTENT")];
-        return new EntrySource(() => _entryPreparation.Read(paths, () => MeasureEntryRead(() =>
+        return new EntrySource(() => _entryPreparation.Read(paths, CampaignSelection, () => MeasureEntryRead(() =>
             new OpeningRestoreReader(paths[0], paths[1], paths[2], paths[3], paths[4], paths[5], paths[6],
-                paths[7].Length == 0 ? null : paths[7]).Read())));
+                paths[7].Length == 0 ? null : paths[7], CampaignSelection).Read())));
     }
 
     private void StartEntryPreparation()

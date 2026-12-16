@@ -8,7 +8,7 @@ of the continuous voyage should give the same captain a different Yes route. Res
 to return to the original for new play. Existing campaigns keep their own requirements.
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
-The [private pair](#prepare-the-private-pair-offline) supports [controlled Content reads](#read-the-private-pair-internally).
+The [private pair](#prepare-the-private-pair-offline) supports [controlled host reads](#read-the-private-pair-internally).
 [Save identity and slot protection](#which-campaign-can-open-a-save) apply to those internal reads.
 The selected campaign still runs the continuous voyage. Player selection, the default switch and
 distribution remain separate decisions.
@@ -249,18 +249,18 @@ This checks registered inputs and a fixed recipe. Content admission checks the r
 
 ### Read the private pair internally
 
-Use the internal overload of [OpeningNewGameReader.Read](../../src/Sf2.Remake.Content/Scenarios/OpeningNewGameReader.cs)
-for a controlled comparison. Construct the reader with the existing selected gameplay world path,
-opening battle inputs, seeds and main scenes. Pass a [PrivateVoyageMod](../../src/Sf2.Remake.Content/Scenarios/PrivateVoyageMod.cs)
-with the absolute derived world path, reviewed base SHA-256, dedicated absolute Mod directory,
-reviewed Mod SHA-256 and either no releases or one `FieldModRelease("continuous-voyage", 1)`.
+For a controlled launch, construct one
+[FrozenCampaignSelection](../../src/Sf2.Remake.Content/Scenarios/FrozenCampaignSelection.cs)
+before creating the host. Supply the absolute selected gameplay world path, absolute derived
+world path, reviewed base SHA-256, dedicated absolute Mod directory, reviewed Mod SHA-256
+and either no releases or one `FieldModRelease("continuous-voyage", 1)`.
 Keep both expected digests outside the pair. The trusted caller supplies them from independent
 offline review, never by hashing the files it is about to admit. Review binds the exact base
 to its source callers, donors and hold entry and the exact Mod to every nested operand.
 Even reformatting requires fresh review. Other recipes remain closed.
 
 The selected world path anchors encounters and visual dependencies. Only the derived world is
-decoded in this overload. [EffectiveFieldRows](../../src/Sf2.Remake.Content/Scenarios/EffectiveFieldRows.cs)
+decoded for an explicit selection. [EffectiveFieldRows](../../src/Sf2.Remake.Content/Scenarios/EffectiveFieldRows.cs)
 indexes borrowed definitions by ID and keeps original settings separate from replacement bodies.
 The item scan and typed reader use that same set. The existing binder and linker check the result.
 A rejected read returns no scenario. Bind the selected display catalog separately against each
@@ -269,7 +269,7 @@ accepted definition through `DisplayCatalogReader.Read`.
 **Confirmed at admission.** The empty list restores the two source calls. Enabling the Mod restores
 the selected callers, voyage program and chart with both donors. Clearing the list restores the
 source route. Both definitions admit the tunnel, ending and selected catalog without translation
-diagnostics. The public parameterless read still opens the selected publication. Player launch,
+diagnostics. Omitting the selection still opens the selected publication. Player launch,
 ordinary playback and distribution remain outside this comparison.
 
 ### Resolve a selection or explain why it failed
@@ -321,16 +321,22 @@ private payloads. Never fall back silently to an empty or partial list.
 
 ## One effective world from preparation through play
 
-**Confirmed:** The existing readers have an early dependency and multiple callers. The proposed
-insertion points below keep their order and their separate jobs.
+**Implemented for controlled launches.** In managed adapter code, initialize
+[`GameRoot.CampaignSelection`](../../game/src/GameRoot.cs) when constructing the host. The ordinary
+host leaves it null. An explicit empty selection uses the reviewed base and carries a save identity.
+A rejected request retains its failure for that launch. Repair the inputs and construct a fresh
+selection and host to try again. No launcher, environment or save field supplies review authority.
 
-1. Freeze the request and validated Mod bytes before [entry preparation](../../game/src/Entry/EntryPreparationHost.cs).
-   [EntryContentPreparation](../../game/src/Entry/EntryContentPreparation.cs) retains a result for
-   the selected paths. Tie it to that immutable selection for the host lifetime. [New Game](../../game/src/Entry/NewGameSetupHost.cs)
-   also performs a separate seeded read through [OpeningNewGameReader](../../src/Sf2.Remake.Content/Scenarios/OpeningNewGameReader.cs).
-   Use the same selection for that read, [OpeningRestoreReader](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs),
-   slot inspection, recovery and controlled campaign starts. Keep seed initialization separate.
-   Pin the same resolved inputs on each read and refuse changed base inputs. No live reload.
+1. Content freezes the bounded request and admits the selected Mod file once. It retains the parsed
+   document and composition together. [Entry preparation](../../game/src/Entry/EntryPreparationHost.cs)
+   and slot inspection, recovery and Continue share the [restore reader](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs).
+   The [cache](../../game/src/Entry/EntryContentPreparation.cs) requires the same selection instance
+   and unchanged gameplay file stamps. Stream the derived world through the reviewed digest
+   check before publishing or reusing a result. Discard a stale result and allow retry after a
+   transient base failure. [New Game](../../game/src/Entry/NewGameSetupHost.cs) serializes its independent
+   [seeded admission](../../src/Sf2.Remake.Content/Scenarios/OpeningNewGameReader.cs) with preparation.
+   It and controlled `CampaignStart` take the same frozen selection. Each admission verifies the
+   actual base bytes before decoding. Changing or removing a Mod cannot change a running host.
 2. In [PrivateExplorationReader.Read](../../src/Sf2.Remake.Content/Scenarios/PrivateExplorationReader.cs),
    validate base identity and resolve program and map row sequences **before**
    [PrivateBattleContentReader.FieldItems](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleContentReader.cs).
@@ -363,11 +369,11 @@ identify a Mod set. [Settled capture](../../src/Sf2.Remake.Application/Runtime/P
 excludes active story work. A [field visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
 still references population, actions, cursors and graphic instructions. A valid offset can name different work.
 
-**Implemented for controlled reads.** Pass the same independently reviewed selection to the internal
+**Implemented for controlled reads.** Pass the same independently reviewed selection to the
 New Game and [restore](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs) readers.
 Admission binds [the identity](../../src/Sf2.Remake.Application/Runtime/Persistence/SaveComposition.cs)
-to world provenance, which survives party initialization and field bindings. The public parameterless
-reads still use the installed world. No save selects files.
+to world provenance, which survives party initialization and field bindings. Readers constructed without a selection
+still use the installed world. No save selects files.
 
 [OpeningSaveJson](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs) checks the shared
 [compatibility record](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSaveData.cs) inside
