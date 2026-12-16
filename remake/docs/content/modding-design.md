@@ -9,8 +9,8 @@ to return to the original for new play. Existing campaigns keep their own requir
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
 The [private pair](#prepare-the-private-pair-offline) supports [controlled Content reads](#read-the-private-pair-internally).
-[Save identity](#which-campaign-can-open-a-save) is available for those internal reads. The selected
-campaign still runs the continuous voyage. Slot protection, player selection, the default switch and
+[Save identity and slot protection](#which-campaign-can-open-a-save) apply to those internal reads.
+The selected campaign still runs the continuous voyage. Player selection, the default switch and
 distribution remain separate decisions.
 
 ## What the player selects
@@ -390,7 +390,15 @@ code separate from corruption and ordinary incompatible-overwrite handling.
 [Session tests](../../tests/Sf2.Remake.Engine.Tests/CompositionSaveTests.cs) cover all three record
 families through the next input using controlled states. This establishes no natural voyage reach.
 
-**Player and slot policy still proposed.**
+**Implemented for controlled slots.** [Slot inspection](../../game/src/Entry/OpeningPersistenceHost.cs)
+validates both files through the configured campaign. A mismatched primary blocks Continue, overwrite
+and recovery even with a matching backup. A mismatched backup blocks writes and recovery while a
+matching primary remains playable. [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs)
+rechecks both files under the writer lock. Only a missing or corrupt primary permits explicit
+promotion of a compatible backup. The host reuses the matching-content and protected-slot messages.
+See the [disk checks](../verification/battle-save.md#campaign-composition).
+
+**Player policy.** Launch selection and the display of required and installed versions remain proposed.
 
 | Player action | Result |
 | --- | --- |
@@ -400,12 +408,6 @@ families through the next input using controlled states. This establishes no nat
 | Enable, disable, lose, edit, reorder or upgrade Mods | Compare resolved identities. Harmless request reordering resolves identically. Any mismatch blocks Continue even outside the changed scene. Show required and installed IDs/versions and flag changed bytes. Restore the exact files and relaunch, or start in a fresh slot. |
 | Open an unmarked historical record | Preserve it and direct the player to the retained compatible pre-cutover build and content. Never assume it belongs to the new empty list or to the Mod. A separate proven migration can relax this later. |
 
-Use [slot inspection](../../game/src/Entry/OpeningPersistenceHost.cs) and
-[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) for both primary and backup. Classify
-selection mismatch separately from corruption and the existing incompatible-overwrite option.
-For this policy, block writes to a mismatched slot, including rotation of a mismatched backup. No
-automatic recovery, deletion or rewriting. Keep normal recovery for corruption with a compatible
-backup. Validate before mounting, writing or promoting. Never let the save choose files.
 **Unknown:** Which legacy installations can recover individual historical records. Preserve the
 last working pair and verify recovery on disposable copies before offering a cutover.
 

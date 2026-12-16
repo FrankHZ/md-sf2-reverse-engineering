@@ -144,6 +144,39 @@ NoDestination. In both languages, close request → Back and close request → I
 revision and pending protection stayed unchanged. Explicit Inspect on the completion panel advanced
 the revision once and retained the message. The other five results were checked at lookup only.
 
+### Campaign composition
+
+**Confirmed on Windows ([#2985](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2985)).**
+Use a disposable directory outside Git for each [controlled read](../content/modding-design.md#read-the-private-pair-internally).
+Run the Release adapter's managed methods with one `OpeningRestoreReader` definition per process.
+Use the reviewed empty list, the enabled voyage and the ordinary installed world. Bind each definition
+to [GameRoot.ValidateRecord](../../game/src/Entry/OpeningPersistenceHost.cs) and give that validator to
+[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs). Cross the two composed New Game
+records with an unmarked control made by encoding the enabled data with the legacy profile and no
+composition. Repeat with numbered slot 7 and an explicit output (embedded slot 11). For a direct
+seed, decode with `ReadSeed` and restore against the independently admitted definition.
+
+| Files or action | Observed result |
+| --- | --- |
+| Mismatched primary, matching backup | Page and read returned `save-composition-mismatch`. No continuable primary, overwrite, displaced copy or recovery. |
+| Mismatched backup | A matching primary remained readable. Missing, damaged and normally replaceable primaries remained protected. No rotation or promotion. |
+| Matching pair | Empty-slot write and second write succeeded. Sequence advanced to 2 and the backup held the exact first record. A foreign candidate failed validation. |
+| Replace the backup after inspection | The old choice failed comparison. Write and recovery returned `save-record-changed` for a foreign replacement. A different valid matching backup also stopped a stale write. |
+| Missing or malformed primary, matching backup | Inspection left both paths untouched. Explicit recovery copied the exact backup, preserved it and restored a session accepting `WaitAtInput` at revision 4 → 5. |
+| Same composition, changed rule revision | Only the ordinary `save-incompatible` control qualified for confirmed replacement. Publication preserved the displaced bytes separately and retained the backup. |
+
+Compare directory names and every file byte before and after each refusal. With the normal lock from
+the first save, all 144 refused writes and recoveries left identical directories. On a separate
+explicit pair without a lock, inspection created nothing. Calling Write directly despite the block
+created only the empty `.lock` used to serialize writers.
+
+For English and Simplified Chinese, supply the tracked PO rows to the managed `GameText` lookup.
+The real mismatch reached `Label`, `SlotStatus` and `Explain`. Both languages identified incompatible
+content or rules, confirmed file retention and formatted the backup and protected-slot messages.
+In the host source, `ShowHistory` checks `WriteError` before Save confirmation or New Game naming.
+The mismatch reaches `ShowBlockedWrite` and never qualifies as an incompatible-primary overwrite.
+Native UI, launch selection and historical player files were outside this check.
+
 ## Exit warning attribution
 
 **Confirmed, bounded current comparison:** verbose Save and Quit exits0 with exactly one
