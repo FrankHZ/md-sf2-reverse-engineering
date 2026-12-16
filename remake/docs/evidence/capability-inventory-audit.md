@@ -26,8 +26,10 @@ only. The highest-impact questions concern restoring saves and finishing a battl
    through credits. A [native bedside visit](mid-late-showcase-e2e.md#bedside-and-witch)
    failed after line 465. The [music fix](ending-castle-music.md#farewell-to-battle00)
    and [terminal return](../application/battle00-terminal-design.md#connected-verification)
-   have distinct starts. To test the missing native link, repeat bedside Yes
-   through the repaired handoff and first Battle00 command in one client.
+   have distinct starts. A [subsequent native visit](ending-castle-music.md#bedside-to-battle00-in-one-native-session)
+   carried the bedside music history through the repaired handoff. It ended at the
+   first Battle00 action menu after a one-tile move. The three outcomes and
+   return to title still rely on the separate terminal checks.
 3. **Native shutdown.** [#2577](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577) retains a Map36 crash. On recurrence, preserve
    build identity, cold entry and ordinary Quit diagnostics. The [two clean exits](host-verification-records.md#map36-ordinary-quit-2577)
    leave the cause unresolved.

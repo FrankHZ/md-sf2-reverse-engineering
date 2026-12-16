@@ -160,3 +160,64 @@ reported six ObjectDB instances at exit. Their identities are **Unknown**.
 The initial 1280×720 startup timed out before the probe (exit 4, empty Job).
 The one-time import exited 0 with safe-save and dialog diagnostics while the five
 tracked import descriptors were guarded. Their bytes remained unchanged.
+
+### Bedside to Battle00 in one native session
+
+**Confirmed.** The [#3027 visit](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3027)
+started at the [#2859 bedside](mid-late-showcase-e2e.md#bedside-and-witch) after the
+music correction. Godot 4.7.2 Mono Debug ran code `0605d112a6be510cf40d85a461e0812dc2c887c2`.
+The v2 hello matched native PID 28192, adapter MVID `5b2979f4-9073-46d1-94fb-2875a9bcfa7a`
+and the launch bound to the twelve selected readers. All four PE CodeView records matched
+their portable PDBs. The PDB checksums matched the tracked sources.
+Session `4b30f8bb-b6ea-43e5-bae7-d19355e3f811` kept the same host through the
+first action menu.
+
+| Revision | Input, script and audio observations |
+| --- | --- |
+| 6–2521 | Castle started and gave way to Town in Map20 area 2. Up from (19,53) facing Right faded Town and opened Chinese 4014 at (19,52). Confirm accepted the visible default Yes. |
+| 2609–5873 | Ending started at the Sound request (token 2609). The kiss picture was visible in the draw readback. Ending continued into the credits. |
+| 20505–20805 | Ending emitted `finished` during the roll. The detached credits reported staff cursor 222 and a final portrait of member 27. |
+| 20810–20815 | The wrapper requested Piano in area 2. Audio receipt 16 started command 17 / Timer B C9 at revision and token 20810. At `endcutscene:2` Piano was playing in area 1 with generation 20810 and previous cues Ending, Town, Castle. |
+| 23490–24740 | After the castle entity and nod waits, `witchend:0` had no callers. Piano was playing at 36.41 s on the old Witch draw. Chinese 238 and the white draw preceded `ending-completion` (Confirmed at 24739) and the restored Witch. |
+| 24944–27480 | Chinese 239 and seven jewel patch draws led to the fade request at `endgame:5`. Receipt 17 began the fade at 83.69 s. Receipt 18 stopped Piano during LongHold. |
+| 27420–49120 | LongHold began at simulation tick 16597. Chinese 465 appeared at tick 27397 after 10,800 services. After playback stopped, the logical Piano binding persisted in area 1 through BlackDraw. |
+| 49120–49133 | `endgame:9` reached BlackDraw. Submission (49121), bonus request (49122), selection of `battle-0` (49123) and initialization (49125) led to Map63 with F400 and `ResetAfterBonus`. Shrine started at 49126, before `battle-loaded`. |
+| 49163–49166 | Round 1 gave ally 27 Movement at (18,30). Up moved the unit to (18,29). Movement finished at 49165. Confirm emitted `action-choice` (sequence 49228) with the Main menu visible and Shrine playing. |
+
+The board reported Normal targeting, difficulty 0, twelve allies and twelve enemies.
+The two bonus request observations shared sequence 49122.
+Audio receipts 1–29 were contiguous. Piano started once and Castle never restarted.
+No session failure, audio error or native exception appeared. The profile gained only
+the version-1 completion marker with `endingCompleted` true. Its bytes and modification
+time matched from publication through exit. The numbered slot and backup sentinels
+and settings retained their pre-launch bytes and modification times.
+
+Controlled `SceneTree.Quit(0)` returned 0 with empty stderr and zero Job processes.
+The 4 GiB Job peaked at 2,216,726,528 bytes. The move was still a preview at
+ActionChoice. The player did not spend the turn. The [three outcomes and title return](../application/battle00-terminal-design.md#connected-verification)
+retain their separate starts. Natural arrival, victory and audio fidelity remain **Unknown**.
+
+#### Reproduce the bedside handoff
+
+Use the [controlled launch](../development-and-verification.md#locked-net-workflow)
+and the [background desktop](../verification/debug-port.md#development-default)
+with a fresh external profile. Build a clean source copy if existing Debug outputs
+are reserved. Select the [four roles](../content/metadata/selection.json) in place,
+with the registered original crossing and no `--mod`. Use the
+[bedside start](../../tools/mid_late_showcase_routes.py) from `STARTS["bedside"]`
+as the input for `--campaign-field`. Add `formatVersion: 1` and a nonempty
+`controlledBoundary` at the root. Set `start.textSettings` to messageSpeed 2,
+mouthControl 0 and viewSpeed 0. The campaign reader starts this twelve-member
+party with zero gold. The earlier showcase used a different entry with 60 gold.
+
+Use zh-CN, instant text, original graphics, `SF2_DEBUG_BACKGROUND_CLOCK=1`,
+Dummy audio and a 1600×900 window. Place distinct disposable sentinels in
+`sf2-opening/slot1.json` and `slot1.bak` before launch. Leave the completion
+record absent. On the normal `Main.tscn` host, [observe post-draw state](#reproduction-and-run-boundary)
+and subscribe to both views' `SessionResultObserved`. Verify hello and the
+bedside session before `field up`. Use `story confirm` for Yes and reading
+prompts. Let the ending clock run. Collect `observe audio` by receipt sequence
+and check `observe state` through the transfer. At Movement, use `battle up`
+from (18,30) or choose a legal adjacent tile for the current actor. Wait for
+movement to finish, then use `battle confirm`.
+Compare the session ID and profile again. No mid-session mount, skip or assisted victory.
