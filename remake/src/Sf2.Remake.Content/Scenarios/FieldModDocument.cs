@@ -10,13 +10,40 @@ internal sealed record FieldProgramReplacement(string Id, StoryInstruction[] Ins
 internal sealed record FieldModDocument(FieldModRelease Release, FieldModRelease[] Requires, FieldProgramReplacement? Replacement)
 {
     internal static FieldModDocument Parse(byte[] bytes, FieldModRelease expected)
+        => Read(bytes, expected, "harbor-arrival-v1", (root, requires) => Harbor(root, expected, requires));
+
+    private static FieldModDocument Harbor(JsonElement root, FieldModRelease expected, FieldModRelease[] requires)
+    {
+        var capabilities = Array(root, "capabilities").Take(2).ToArray();
+        string? capability = capabilities.Length == 1 && capabilities[0].ValueKind == JsonValueKind.String
+            ? capabilities[0].GetString() : null;
+        Require(capability == "field-program-v1", "mod-capability",
+            $"capabilities (expected field-program-v1, got {(FieldModRelease.ValidId(capability) ? capability : "invalid list")})", true);
+        Require(!Array(root, "addPrograms").Any(), "unsupported-addition", "addPrograms", true);
+        Require(!Array(root, "addMaps").Any(), "unsupported-addition", "addMaps", true);
+
+        FieldProgramReplacement? replacement = null;
+        foreach (var row in Array(root, "replacePrograms"))
+        {
+            Object(row, "replacePrograms", "id", "instructions");
+            string target = Identifier(row, "id");
+            Require(target == "ledger", "unexported-target", $"replacePrograms.{target}");
+            Require(replacement is null, "target-conflict", "replacePrograms");
+            var body = Array(row, "instructions").Select(Instruction).ToArray();
+            Require(body.Length is >= 1 and <= 65536, "program-length", "instructions");
+            replacement = new(target, body);
+        }
+        return new(expected, requires, replacement);
+    }
+
+    internal static T Read<T>(byte[] bytes, FieldModRelease expected, string expectedBase,
+        Func<JsonElement, FieldModRelease[], T> admit)
     {
         string field = $"read.{expected}";
         try
         {
-            using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions
+            var root = JsonElement.Parse(bytes, new JsonDocumentOptions
                 { MaxDepth = 32, AllowDuplicateProperties = false });
-            var root = document.RootElement;
             Object(root, "document", "format", "id", "version", "base", "requires", "capabilities",
                 "replacePrograms", "addPrograms", "addMaps");
             int format = Number(root, "format", 1, int.MaxValue);
@@ -24,15 +51,7 @@ internal sealed record FieldModDocument(FieldModRelease Release, FieldModRelease
             var release = ReleaseOf(root);
             Require(release == expected, "release-mismatch", $"release (expected {expected}, got {release})");
             string basis = Identifier(root, "base");
-            Require(basis == "harbor-arrival-v1", "base-mismatch", $"base (expected harbor-arrival-v1, got {basis})");
-            var capabilities = Array(root, "capabilities").Take(2).ToArray();
-            string? capability = capabilities.Length == 1 && capabilities[0].ValueKind == JsonValueKind.String
-                ? capabilities[0].GetString() : null;
-            Require(capability == "field-program-v1", "mod-capability",
-                $"capabilities (expected field-program-v1, got {(FieldModRelease.ValidId(capability) ? capability : "invalid list")})", true);
-            Require(!Array(root, "addPrograms").Any(), "unsupported-addition", "addPrograms", true);
-            Require(!Array(root, "addMaps").Any(), "unsupported-addition", "addMaps", true);
-
+            Require(basis == expectedBase, "base-mismatch", $"base (expected {expectedBase}, got {basis})");
             var requires = new List<FieldModRelease>();
             foreach (var row in Array(root, "requires"))
             {
@@ -43,19 +62,7 @@ internal sealed record FieldModDocument(FieldModRelease Release, FieldModRelease
                 requires.Add(dependency);
             }
 
-            FieldProgramReplacement? replacement = null;
-            foreach (var row in Array(root, "replacePrograms"))
-            {
-                Object(row, "replacePrograms", "id", "instructions");
-                string target = Identifier(row, "id");
-                Require(target == "ledger", "unexported-target", $"replacePrograms.{target}");
-                Require(replacement is null, "target-conflict", "replacePrograms");
-                field += ".ledger";
-                var body = Array(row, "instructions").Select(Instruction).ToArray();
-                Require(body.Length is >= 1 and <= 65536, "program-length", "instructions");
-                replacement = new(target, body);
-            }
-            return new(expected, requires.ToArray(), replacement);
+            return admit(root, requires.ToArray());
         }
         catch (AdmissionIssue issue)
         {
@@ -88,7 +95,7 @@ internal sealed record FieldModDocument(FieldModRelease Release, FieldModRelease
         }
         catch (AdmissionIssue issue)
         {
-            throw new AdmissionIssue(issue.Failure with { Field = $"instructions[{index}].{issue.Failure.Field}" });
+            throw new AdmissionIssue(issue.Failure with { Field = $"ledger.instructions[{index}].{issue.Failure.Field}" });
         }
     }
 }

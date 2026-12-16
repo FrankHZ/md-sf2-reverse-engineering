@@ -26,21 +26,41 @@ public sealed class PrivateExplorationReader : IScenarioSource
         => new(worldPath, new PrivateBattleContentReader(placementPath, scenePath, terrainPath, staticPath, enemyPath, goldPath,
             0x90430000, 0x8c340000, battleSceneContentPath), startPath: startPath);
 
-    public ScenarioReadResult Read()
+    public ScenarioReadResult Read() => Read(null);
+
+    internal ScenarioReadResult Read(PrivateVoyageMod? voyage)
     {
+        string stage = "base";
+        ScenarioReadRejected Failure(string code, string field) =>
+            Rejected(code, voyage is null ? field : $"mods.{stage}.{field}");
         try
         {
-            // The measured seven-map/expanded-audio input is about 127.44 million bytes.
-            // Reject oversized files before allocating their full contents, and recheck after read.
-            Require(new FileInfo(path).Length <= 128 * 1024 * 1024, "document-size", "world");
-            byte[] bytes = File.ReadAllBytes(path);
+            // The selected gameplay path remains the anchor for encounters and visuals.
+            string input = voyage is null ? path : voyage.BasePath;
+            if (voyage is not null)
+                Require(Path.IsPathFullyQualified(input) && Path.IsPathFullyQualified(path), "private-input-selection", "world");
+            Require(new FileInfo(input).Length <= 128 * 1024 * 1024, "document-size", "world");
+            byte[] bytes = File.ReadAllBytes(input);
             Require(bytes.Length <= 128 * 1024 * 1024, "document-size", "world");
+            var mod = voyage?.Read(bytes, path);
             using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 32 });
             var root = document.RootElement;
             ObjectOptional(root, "private-world", "encounters", ["formatVersion", "profile", "package", "provenance", "world"]);
             var world = root.GetProperty("world");
             int version = Number(root, "formatVersion", 1, 2);
-            byte[] fieldItems = version == 2 ? PrivateBattleContentReader.FieldItems(world).Distinct().ToArray() : [];
+            if (voyage is not null)
+                Require(version == 2 && Id(root, "package") == "private-battle01-to-battle02" &&
+                    Number(world, "gameplayRevision", 1, int.MaxValue) == 4, "base-mismatch", "world");
+            var rows = new EffectiveFieldRows(world);
+            if (mod is { } delta)
+            {
+                stage = $"compose.{PrivateVoyageMod.Voyage}";
+                PrivateVoyageMod.Apply(rows, delta);
+                Require(world.TryGetProperty("presentation", out _), "voyage-donors", "voyage.terrain");
+            }
+            stage = "items";
+            byte[] fieldItems = version == 2 ? PrivateBattleContentReader.FieldItems(rows).Distinct().ToArray() : [];
+            stage = "party";
             var party = partySource is PrivateBattleScenarioReader controlledParty ? controlledParty.Read(fieldItems) : partySource?.Read();
             if (party is ScenarioReadRejected rejected) return rejected;
             if (newGame is not null)
@@ -51,8 +71,10 @@ public sealed class PrivateExplorationReader : IScenarioSource
             }
             Require(party is ScenarioReadAccepted { Definition.PrivateDefinitions: not null }, "private-party-required", "party");
             var admitted = (ScenarioReadAccepted)party!;
+            stage = "encounters";
             if (root.TryGetProperty("encounters", out var encounters))
                 admitted = PrivateWorldEncounterReader.Read(encounters, path, admitted, newGame, fieldItems);
+            stage = "provenance";
             Require(Text(root, "profile") == "private-local-controlled-start", "profile", "profile");
             var provenance = root.GetProperty("provenance");
             Object(provenance, "provenance", "repository", "commit", "romSha256", "sources", "controlledBoundary");
@@ -94,9 +116,12 @@ public sealed class PrivateExplorationReader : IScenarioSource
                 startBoundary = Text(controlled, "controlledBoundary");
             }
             else start = PrivateBattleContentReader.Start();
-            var result = ExplorationContentReader.Read(Id(root, "package"), root.GetProperty("world"), start, admitted,
+            void SetStage(string phase) => stage = mod is null ? phase : $"{phase}.{PrivateVoyageMod.Voyage}";
+            SetStage("world");
+            var result = ExplorationContentReader.Read(Id(root, "package"), world, start, admitted,
                 new(expected.Repository, expected.Commit, Text(provenance, "romSha256"), sources, Text(provenance, "controlledBoundary") + " Start: " + startBoundary),
-                worldDirectory: Path.GetDirectoryName(Path.GetFullPath(path)));
+                worldDirectory: Path.GetDirectoryName(Path.GetFullPath(path)), rows: rows, setStage: voyage is null ? null : SetStage);
+            stage = "start";
             if (result.Definition.Exploration!.Visuals is { } visuals)
                 foreach (var scene in result.Definition.EncounterScenes.Values)
                     if (scene.FieldDeath is { } field)
@@ -110,18 +135,23 @@ public sealed class PrivateExplorationReader : IScenarioSource
                 ? newGame.Initialize(result, startDocument is null ? null : startBoundary)
                 : newGame.Definitions(result);
         }
-        catch (AdmissionIssue error) { return new ScenarioReadRejected(error.Failure); }
+        catch (AdmissionIssue error)
+        {
+            var failure = error.Failure;
+            return new ScenarioReadRejected(voyage is null || failure.Field.StartsWith("mods.", StringComparison.Ordinal)
+                ? failure : failure with { Field = $"mods.{stage}.{failure.Field}" });
+        }
         catch (BattleRuleException error)
         { return new ScenarioReadRejected(new(error.Unsupported ? SessionFailureKind.UnsupportedCapability : SessionFailureKind.ContentError,
-            error.Code, error.Field, error.Code.Replace('-', ' '))); }
-        catch (IOException) { return Rejected("content-read", "world"); }
-        catch (UnauthorizedAccessException) { return Rejected("content-read", "world"); }
-        catch (JsonException) { return Rejected("json-syntax", "world"); }
+            error.Code, voyage is null ? error.Field : $"mods.{stage}.{error.Field}", error.Code.Replace('-', ' '))); }
+        catch (IOException) { return Failure("content-read", "world"); }
+        catch (UnauthorizedAccessException) { return Failure("content-read", "world"); }
+        catch (JsonException) { return Failure("json-syntax", "world"); }
         catch (PrivateBattleEncounterReader.EncounterReadException error)
-        { return Rejected("private-definition-input", error.Diagnostic.Field); }
-        catch (InvalidOperationException) { return Rejected("invalid-definition", "world"); }
-        catch (KeyNotFoundException) { return Rejected("missing-definition-field", "world"); }
-        catch (FormatException) { return Rejected("invalid-definition-field", "world"); }
-        catch (ArgumentException) { return Rejected("invalid-input-selection", "world"); }
+        { return Failure("private-definition-input", error.Diagnostic.Field); }
+        catch (InvalidOperationException) { return Failure("invalid-definition", "world"); }
+        catch (KeyNotFoundException) { return Failure("missing-definition-field", "world"); }
+        catch (FormatException) { return Failure("invalid-definition-field", "world"); }
+        catch (ArgumentException) { return Failure("invalid-input-selection", "world"); }
     }
 }

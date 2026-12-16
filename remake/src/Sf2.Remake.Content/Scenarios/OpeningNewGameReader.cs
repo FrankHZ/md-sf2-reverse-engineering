@@ -7,7 +7,9 @@ public sealed class OpeningNewGameReader(string worldPath, string placementPath,
     string staticPath, string enemyPath, string goldPath, uint mainSeed, uint thinkingSeed,
     string? battleSceneContentPath = null) : IScenarioSource
 {
-    public ScenarioReadResult Read() => new PrivateExplorationReader(worldPath,
+    public ScenarioReadResult Read() => Read(null);
+
+    internal ScenarioReadResult Read(PrivateVoyageMod? voyage) => new PrivateExplorationReader(worldPath,
         new PrivateBattleContentReader(placementPath, scenePath, terrainPath, staticPath, enemyPath, goldPath,
-            mainSeed, thinkingSeed, battleSceneContentPath)).Read();
+            mainSeed, thinkingSeed, battleSceneContentPath)).Read(voyage);
 }

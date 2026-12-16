@@ -19,18 +19,16 @@ internal sealed class FieldModSelection(string basePath, string root, FieldModRe
     // Authority for the ledger export is the reviewed format-8 file, never an input's package name.
     private const string HarborSha256 = "034D41E528536D57D741C64BEA28C34BAB55DC91256DDB827F57A51F26E9FFD8";
 
-    private const int MaxFiles = 8;
+    internal const int MaxFiles = 8;
     private readonly FieldModRelease[] _selected = [.. mods.Take(MaxFiles + 1)];
 
-    internal ExplorationReadAccepted Read(byte[] bytes)
+    internal static Dictionary<string, int> Validate(FieldModRelease[] selected)
     {
-        if (Convert.ToHexString(SHA256.HashData(bytes)) != HarborSha256)
-            throw Error("base-mismatch", "base", "Restore the reviewed harbor-arrival-v1 file.");
-        if (_selected.Length > MaxFiles)
+        if (selected.Length > MaxFiles)
             throw Error("selection-size", "selection", "Select at most eight releases.");
 
         var versions = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var mod in _selected)
+        foreach (var mod in selected)
         {
             if (!FieldModRelease.ValidId(mod.Id) || mod.Version < 1)
                 throw Error("invalid-release", "selection", "Use a valid ID and a positive release number.");
@@ -38,6 +36,14 @@ internal sealed class FieldModSelection(string basePath, string root, FieldModRe
                 throw Error("duplicate-selection", "selection", $"Select only one of {mod.Id}@{versions[mod.Id]} and {mod}.");
         }
 
+        return versions;
+    }
+
+    internal ExplorationReadAccepted Read(byte[] bytes)
+    {
+        if (!Matches(bytes, HarborSha256))
+            throw Error("base-mismatch", "base", "Restore the reviewed harbor-arrival-v1 file.");
+        var versions = Validate(_selected);
         int remaining = 1024 * 1024;
         var pending = new List<FieldModDocument>();
         foreach (var mod in _selected.OrderBy(m => m.Id, StringComparer.Ordinal))
@@ -77,6 +83,9 @@ internal sealed class FieldModSelection(string basePath, string root, FieldModRe
                 "Correct the replacement and reload.", issue.Failure.Kind);
         }
     }
+
+    internal static bool Matches(byte[] bytes, string reviewedSha256) =>
+        Convert.ToHexString(SHA256.HashData(bytes)).Equals(reviewedSha256, StringComparison.OrdinalIgnoreCase);
 
     internal static AdmissionIssue Error(string code, string field, string repair,
         SessionFailureKind kind = SessionFailureKind.ContentError) =>
