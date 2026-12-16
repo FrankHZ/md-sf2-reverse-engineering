@@ -28,6 +28,9 @@ public static class OpeningSaveJson
                 {
                     if (sparseStats) property.ShouldSerialize = (_, value) => value is not null;
                     property.IsRequired = !(sparseStats ||
+                        info.Type == typeof(OpeningSaveData) && property.Name == "enemyTargeting" ||
+                        info.Type == typeof(BattleSaveWire.Options) && property.Name == "enemyTargeting" ||
+                        info.Type == typeof(BattleSaveWire.Player) && property.Name == "nextEnemyTargeting" ||
                         info.Type == typeof(BattleSaveWire.Actor) && property.Name == "lastRefreshCounters" ||
                         info.Type == typeof(BattleSaveWire.Data) && property.Name is "hasClassTerms" or "layoutWords" ||
                         info.Type == typeof(SavedAlly) && property.Name is "baseMove" or "currentStats" ||
@@ -163,9 +166,9 @@ public static class OpeningSaveJson
         {
             OpeningSaveRecord opening when opening.IsCurrent => JsonSerializer.SerializeToUtf8Bytes(
                 new NewGameRecord(opening.FormatVersion, opening.Slot, opening.Sequence, opening.SavedAt, opening.Data), Options),
-            FieldSnapshotRecord snapshot when snapshot.FormatVersion == FieldSnapshotRecord.CurrentVersion =>
+            FieldSnapshotRecord snapshot when snapshot.IsCurrent =>
                 JsonSerializer.SerializeToUtf8Bytes(FieldSnapshotWire.Encode(snapshot), SnapshotOptions),
-            BattleSaveRecord battle when battle.FormatVersion == BattleSaveRecord.CurrentVersion =>
+            BattleSaveRecord battle when battle.IsCurrent =>
                 JsonSerializer.SerializeToUtf8Bytes(BattleSaveWire.Encode(battle), BattleOptions),
             _ => throw new SaveFormatException("save-version"),
         };
@@ -195,10 +198,9 @@ public static class OpeningSaveJson
             var format = SingleMember(root, "formatVersion");
             if (format.ValueKind != JsonValueKind.Number || !format.TryGetInt32(out int version))
                 throw new SaveFormatException("save-version");
-            if (version is not (1 or 2 or 4 or 5 or 6 or 7 or FieldSnapshotRecord.CurrentVersion or BattleSaveRecord.CurrentVersion)) throw new SaveFormatException("save-version");
-            if (version == 1) RequireNewGamePayload(root);
+            if (version is 1 or OpeningSaveRecord.TargetingVersion) RequireNewGamePayload(root);
             // An unsupported battle kind is also an unavailable reader, never a corrupt older save.
-            if (version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion)
+            else if (version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion)
             {
                 var kind = SingleMember(root, "kind");
                 if (kind.ValueKind != JsonValueKind.String || kind.GetString() != "battle-player-input")
@@ -206,13 +208,17 @@ public static class OpeningSaveJson
                 if (version is 2 or 4 or 5 && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
                     data.TryGetProperty("layoutWords", out _)) throw new SaveFormatException("save-battle-layout");
             }
+            else if (version is not (6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion))
+                throw new SaveFormatException("save-version");
+
+            EnemyTargetingWire.RequireShape(root, version);
             SaveRecord record = version switch
             {
-                1 => Bind<OpeningSaveRecord>(payload, Options),
-                6 or FieldSnapshotRecord.CurrentVersion => FieldSnapshotWire.Decode(Bind<FieldSnapshotWire.Record>(payload,
-                    version == 6 ? LegacySnapshotOptions : SnapshotOptions)),
+                1 or OpeningSaveRecord.TargetingVersion => Bind<OpeningSaveRecord>(payload, Options),
+                6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion =>
+                    FieldSnapshotWire.Decode(Bind<FieldSnapshotWire.Record>(payload, version == 6 ? LegacySnapshotOptions : SnapshotOptions)),
                 _ => BattleSaveWire.Decode(Bind<BattleSaveWire.Record>(payload,
-                    version == BattleSaveRecord.CurrentVersion ? BattleOptions : LegacyBattleOptions)),
+                    version is 2 or 4 or 5 or 7 ? LegacyBattleOptions : BattleOptions)),
             };
             if (record.Slot <= 0 || slot.HasValue && record.Slot != slot || record.Sequence < 1 || record.SavedAt.Offset != TimeSpan.Zero)
                 throw new SaveFormatException("save-header");

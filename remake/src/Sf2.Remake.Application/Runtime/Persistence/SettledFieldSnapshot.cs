@@ -48,6 +48,7 @@ internal sealed record SettledFieldSnapshot(SaveCompatibility Compatibility, Fie
     {
         OpeningSave.RequireCompatibility(Compatibility, OpeningSave.FieldCompatibility(definition, rules),
             "field-snapshot-incompatible", "fieldSnapshot.incompatible");
+        Require(Party is { Difficulty: 0, AllyAutoBattle: false, OpponentControl: false }, "party-control");
         var saved = Party with { Depot = DepotRestore.Admit(definition, Party.Depot) };
         var party = saved.Rebuild(definition, Registers.Flags, Registers.Names);
         var world = Visit.Rebuild(definition.Exploration!, party, Registers.Flags);

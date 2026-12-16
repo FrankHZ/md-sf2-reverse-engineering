@@ -12,7 +12,8 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
     byte Difficulty, bool AllyAutoBattle, bool OpponentControl, ushort? MissingCandidateAllyWord = null,
     SavedRetainedEnemySlot? RetainedEnemy143 = null)
 {
-    internal EnemyTargeting EnemyTargeting { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public EnemyTargeting EnemyTargeting { get; init; }
 
     internal static FieldPartySnapshot Capture(ScenarioDefinition definition, BattleStartInput party)
     {

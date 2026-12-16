@@ -95,6 +95,7 @@ public sealed class BattleSaveReturnTests
         }
         var live = BattleSaveFixture.At(battle, story.Copy(null, fieldPlayer: story.FieldPlayer! with
             { Player = new(authoredPlayer ? "authored-player" : "entity-0"),
+                NextEnemyTargeting = authoredPlayer ? EnemyTargeting.Normal : EnemyTargeting.Focused,
                 RetainedAllies = story.FieldPlayer.RetainedAllies!.Select(a => a with
                     { Absent = false, Status = parked && a.Hp == 0 ? (ushort)(a.Status | 0x30) : a.Status }).ToArray() }));
         var saved = BattleSaveFixture.Capture(definition, live);
@@ -107,6 +108,7 @@ public sealed class BattleSaveReturnTests
         Assert.True(control.CanWaitAtInput); Assert.True(resumed.CanWaitAtInput);
         Assert.Equal(berth, resumed.Story.Raft);
         Assert.Equal(stock, resumed.Exploration!.Party.ItemCustody!.Depot);
+        Assert.Equal(live.Story.FieldPlayer!.NextEnemyTargeting, resumed.Exploration.Party.NewBattle!.EnemyTargeting);
         if (kind == BattleOutcomeKind.Victory)
         {
             Assert.Contains(64, resumed.Story.Flags);
@@ -144,7 +146,8 @@ public sealed class BattleSaveReturnTests
             var wire = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(new FieldSnapshotRecord(
                 1, 1, DateTimeOffset.UnixEpoch, new(visit))), 1);
             var detached = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, wire, rules)).Session.Current;
-            Assert.Equal(fallen.Status, detached.Exploration!.Party.Actors.Single(a => a.Actor == fallen.Actor).Status);
+            Assert.Equal(resumed.Exploration.Party.NewBattle.EnemyTargeting, detached.Exploration!.Party.NewBattle!.EnemyTargeting);
+            Assert.Equal(fallen.Status, detached.Exploration.Party.Actors.Single(a => a.Actor == fallen.Actor).Status);
             Assert.Equal(0, detached.Exploration.Party.Actors.Single(a => a.Actor == fallen.Actor).Hp);
             Assert.Null(detached.Story.OutcomeReturn);
             Assert.Null(detached.Story.SaveAnchor);

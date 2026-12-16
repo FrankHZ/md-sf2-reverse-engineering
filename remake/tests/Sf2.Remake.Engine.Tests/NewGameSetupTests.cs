@@ -169,6 +169,11 @@ public sealed class NewGameSetupTests
     {
         Assert.Equal("enemy-targeting", GameSession.PrepareNewGame(new UnreadableSource(),
             new("Nova", (EnemyTargeting)2), RuleCompositions.Sf2()).Failure!.Code);
+        var (world, start) = OpeningFixture.Create();
+        var preselected = OpeningFixture.At(start, start.Map, start.Position, start.Facing,
+            party: start.Party.WithEnemyTargeting(EnemyTargeting.Focused));
+        Assert.Equal("new-game-initial-boundary", GameSession.PrepareNewGame(
+            new FixedOpeningSource(new(world, preselected)), new(), RuleCompositions.Sf2()).Failure!.Code);
         var (definition, data) = InitialFixture(EnemyTargeting.Focused);
         var busy = Restored(definition, data);
         var before = busy.Current;

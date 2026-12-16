@@ -13,7 +13,8 @@ internal static class BattleContinuationRestore
         Require(data.Queue.Count is > 0 and <= 64 && data.Cursor >= 0 && data.Cursor < data.Queue.Count && data.Round > 0 &&
             data.Queue.All(t => t.Actor is null || data.Actors.Any(a => a.Actor == t.Actor)) &&
             data.Queue.Take(data.Cursor + 1).All(t => t.Actor is not null), "queue");
-        Require(data.Gold <= 9999999 && data.Options.Difficulty == 0 && !data.Options.AllyAutoBattle && !data.Options.OpponentControl, "options");
+        Require(data.Gold <= 9999999 && data.Options.Difficulty == 0 && !data.Options.AllyAutoBattle && !data.Options.OpponentControl &&
+            Enum.IsDefined(data.Options.EnemyTargeting), "options");
         Require((definition.Initialization is null) == (data.Regions is null) &&
             (data.Regions is null || data.Regions.Flags.Count == 16), "regions");
         Require(data.DeathCredit?.Ally is not { } credit || definition.Deployments.Any(d => d.Actor == credit && d.Faction == BattleFaction.Ally), "death-credit");
@@ -27,7 +28,7 @@ internal static class BattleContinuationRestore
         Require(actors.All(a => a.LastTarget is null || actors.Any(other => other.Actor == a.LastTarget)), "last-target");
         var policy = new NewBattleStartPolicy("battle-continuation", "", "", data.Options.Difficulty,
             false, true, true, data.Options.AllyAutoBattle, data.Options.OpponentControl, data.Options.MissingCandidateAllyWord)
-            { Origin = BattleStartOrigin.NewGame, BeforeBattleRouted = true };
+            { Origin = BattleStartOrigin.NewGame, BeforeBattleRouted = true, EnemyTargeting = data.Options.EnemyTargeting };
         var visuals = Visuals(data.Visuals, actors, definition);
         var battle = new EngineBattleState(definition, actors, data.MainSeed, data.ThinkingSeed, data.Round,
             data.Queue.Select(t => new TurnOrderEntry<ActorRef>(t.Actor is null ? null : new ActorRef(t.Actor), t.AlteredAgility)),

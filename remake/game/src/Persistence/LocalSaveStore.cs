@@ -117,7 +117,7 @@ internal sealed class LocalSaveStore
     internal static SaveFile ReadSeed(string path) => ReadFile(path, null, null);
 
     internal SlotWrite Write(int slot, SlotRead seen, OpeningSaveData data) =>
-        Publish(slot, seen, new OpeningSaveRecord(1, slot, 1, DateTimeOffset.UtcNow, data));
+        Publish(slot, seen, new OpeningSaveRecord(OpeningSaveRecord.VersionFor(data), slot, 1, DateTimeOffset.UtcNow, data));
     internal SlotWrite Write(int slot, SlotRead seen, FieldSnapshotData data) =>
         Publish(slot, seen, new FieldSnapshotRecord(slot, 1, DateTimeOffset.UtcNow, data));
     internal SlotWrite Write(int slot, SlotRead seen, BattleSaveData data) =>
