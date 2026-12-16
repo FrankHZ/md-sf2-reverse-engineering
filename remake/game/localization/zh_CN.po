@@ -389,6 +389,30 @@ msgstr "显示全文"
 msgid "entry.press-start"
 msgstr "按键开始"
 
+msgid "entry.campaign"
+msgstr "当前组合 · {0}"
+
+msgid "entry.no-mods"
+msgstr "未启用 Mod"
+
+msgid "save.unmarked"
+msgstr "无组合标记"
+
+msgid "save.required"
+msgstr "需要 {0}"
+
+msgid "save.legacy"
+msgstr "旧存档已保留。请用存档时的游戏版本和内容重新打开。"
+
+msgid "save.changed"
+msgstr "Mod 版本相同，但文件内容不同。"
+
+msgid "save.restart"
+msgstr "文件已保留。请换回存档时的组合和文件，再重新启动游戏。"
+
+msgid "save.primary"
+msgstr "主档 · {0}"
+
 msgid "entry.normal"
 msgstr "普通难度"
 

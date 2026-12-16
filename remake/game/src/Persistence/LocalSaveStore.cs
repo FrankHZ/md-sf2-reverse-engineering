@@ -2,11 +2,13 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Content.Persistence;
+using Sf2.Remake.Content.Scenarios;
 
 namespace Sf2.Remake.GodotAdapter.Persistence;
 
 internal sealed record SaveFile(SaveRecord? Record, string? Error, byte[]? Bytes = null, long Length = 0, long Modified = 0)
 {
+    internal CampaignIdentity? RequiredCampaign { get; init; }
     internal bool Matches(SaveFile other) => Error == other.Error && Length == other.Length && Modified == other.Modified &&
         (Bytes is null ? other.Bytes is null : other.Bytes is not null && Bytes.AsSpan().SequenceEqual(other.Bytes));
 }
@@ -195,7 +197,10 @@ internal sealed class LocalSaveStore
             if (input.ReadByte() != -1) return new(null, "save-storage-unavailable");
             var record = OpeningSaveJson.ReadRecord(bytes, slot);
             string? error = validate?.Invoke(record);
-            return new(error is null ? record : null, error, bytes);
+            return new(error is null ? record : null, error, bytes)
+            {
+                RequiredCampaign = error == "save-composition-mismatch" ? CampaignIdentity.RequiredBy(record) : null,
+            };
         }
         catch (FileNotFoundException) { return new(null, null); }
         catch (DirectoryNotFoundException) { return new(null, null); }

@@ -87,7 +87,11 @@ internal sealed partial class SaveSlotView : Control
         if (Input is not null && _reading?.GetVScrollBar().Visible == true) _hint.Text += "\n" + GameText.Get("host.menu-reading", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right));
     }
 
-    internal void ShowDetail(string detail) { _detail.Text = detail; _detail.Show(); }
+    internal void ShowDetail(string detail, bool campaignMismatch = false)
+    {
+        if (campaignMismatch) _title.Text = GameText.Get("slot.matching");
+        _detail.Text = detail; _detail.Show();
+    }
 
     internal void ShowLoading(string message, Action? back)
     {

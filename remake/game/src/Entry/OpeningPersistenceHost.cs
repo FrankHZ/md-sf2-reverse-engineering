@@ -6,6 +6,7 @@ using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Content.Persistence;
+using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.GodotAdapter.Audio;
 using Sf2.Remake.GodotAdapter.Entry;
 using Sf2.Remake.GodotAdapter.Persistence;
@@ -14,7 +15,7 @@ namespace Sf2.Remake.GodotAdapter;
 
 public sealed partial class GameRoot
 {
-    // Share the compatibility wording, never the incompatible-primary overwrite permission.
+    private CampaignIdentity? CurrentCampaign => CampaignSelection?.Identity;
     private const string CompositionMismatch = "save-composition-mismatch";
     private SaveSlotView? _slots;
     private Guid? _savedSession;
@@ -179,6 +180,7 @@ public sealed partial class GameRoot
         if (page.Index > 0) choices.Add((GameText.Get("slot.previous"), () => ChangePage(-1), null));
         if (page.Index + 1 < page.Count) choices.Add((GameText.Get("slot.next"), () => ChangePage(1), null));
         string heading = _outputFile is null ? message : message + "\n" + GameText.Get("slot.output", System.IO.Path.GetFileName(_outputFile));
+        if (CurrentCampaign is { } current) heading += "\n" + GameText.CurrentCampaign(current);
         _slots!.Cancel = cancel;
         _slots.ShowChoices(state, heading, choices.Select(choice => (choice.Label, choice.Choose)).ToArray());
         // Only a published Continue row is a receipt. Save/New Game, menu focus checks
@@ -218,12 +220,15 @@ public sealed partial class GameRoot
     {
         bool backupBlocks = read.Error is null || read.HasIncompatiblePrimary;
         string reason = SlotStatus(blocked);
-        if (backupBlocks) reason = GameText.Get("slot.backup-status", reason);
+        if (blocked == CompositionMismatch)
+            reason = backupBlocks ? CampaignError(read.Previous.RequiredCampaign, "slot.backup-status")
+                : CampaignError(read.Main.RequiredCampaign, "save.primary");
+        else if (backupBlocks) reason = GameText.Get("slot.backup-status", reason);
         string message = GameText.Get(read.CanRecover ? "save.slot-recoverable" : "save.slot-protected", reason);
         var backChoice = (GameText.Get("entry.back"), back);
         _slots!.Cancel = back;
         _slots.ShowChoices("error", message, create is { } fresh ? [backChoice, fresh] : [backChoice]);
-        _slots.ShowDetail(GameText.Get("save.details", blocked));
+        _slots.ShowDetail(GameText.Get("save.details", blocked), campaignMismatch: blocked == CompositionMismatch);
         DisarmInput();
     }
 
@@ -260,15 +265,24 @@ public sealed partial class GameRoot
         if (_slots is not { } slots) return;
         _slots = null; _hostUi.RemoveChild(slots); slots.QueueFree();
     }
-    private void SaveError(string code)
+
+    private string CampaignError(CampaignIdentity? required, string? role = null)
+    {
+        var current = CurrentCampaign;
+        string reason = GameText.RequiredCampaign(current, required);
+        if (role is not null) reason = GameText.Get(role, reason);
+        return GameText.CurrentCampaign(current) + "\n" + reason + "\n" + GameText.Get(required is null ? "save.legacy" : "save.restart");
+    }
+
+    private void SaveError(string code, string? message = null)
     {
         bool uncertain = code == "save-publication-uncertain";
         _slots!.Cancel = BackFromSavePanel;
         string back = GameText.Get(_seedFile is not null && _session is null && _entry is null ? "entry.quit" : "entry.back");
-        _slots.ShowChoices(uncertain ? "save-uncertain" : "error", Explain(code),
+        _slots.ShowChoices(uncertain ? "save-uncertain" : "error", message ?? Explain(code),
             uncertain ? [(GameText.Get("entry.inspect"), InspectPublication),
                 (back, BackFromSavePanel)] : [(back, BackFromSavePanel)]);
-        _slots.ShowDetail(GameText.Get("save.details", code));
+        _slots.ShowDetail(GameText.Get("save.details", code), campaignMismatch: code == CompositionMismatch);
     }
     private void QuitFromMenu() { CloseSavePanel(); RequestQuit(); }
     private static string Explain(string code) => code switch
@@ -345,7 +359,7 @@ public sealed partial class GameRoot
         catch (OperationCanceledException) { }
     }
 
-    private static string Label(int slot, SlotRead read, ScenarioDefinition definition, bool forContinue = false)
+    private string Label(int slot, SlotRead read, ScenarioDefinition definition, bool forContinue = false)
     {
         string label = read.Primary switch
         {
@@ -355,10 +369,14 @@ public sealed partial class GameRoot
                 SaveLocationNames.Field(definition, snapshot.Data.Landing)),
             BattleSaveRecord battle => RecordLabel(battle, battle.Data.Story.Names,
                 SaveLocationNames.Battle(definition, battle.Data.Battle.Encounter)),
+            _ when read.Error == CompositionMismatch => GameText.Get("slot.status", slot,
+                GameText.Get("save.primary", GameText.RequiredCampaign(CurrentCampaign, read.Main.RequiredCampaign))),
             _ => GameText.Get("slot.status", slot, SlotStatus(read.Error ?? (read.Backup is not null || read.BackupError is not null
                 ? "save-primary-missing" : null))),
         };
         if (read.CanRecover) return label + GameText.Get("slot.backup-review");
+        if (read.BackupError == CompositionMismatch)
+            return label + "\n" + GameText.Get("slot.backup-status", GameText.RequiredCampaign(CurrentCampaign, read.Previous.RequiredCampaign));
         if (read.BackupError is { } backupError && (!forContinue || read.Primary is null || backupError == "save-storage-unavailable"))
             return label + " · " + GameText.Get("slot.backup-status", SlotStatus(backupError));
         return label;
@@ -507,13 +525,15 @@ public sealed partial class GameRoot
             if (read.BackupError is { } backupError && read.Error is null)
             {
                 _slots!.Cancel = CloseSavePanel;
-                string reason = backupError == CompositionMismatch ? Explain(backupError) : SlotStatus(backupError);
-                _slots.ShowChoices("error", GameText.Get("slot.backup-status", reason),
+                string message = backupError == CompositionMismatch ? CampaignError(read.Previous.RequiredCampaign, "slot.backup-status")
+                    : GameText.Get("slot.backup-status", SlotStatus(backupError));
+                _slots.ShowChoices("error", message,
                     (GameText.Get("entry.back"), CloseSavePanel));
-                _slots.ShowDetail(GameText.Get("save.details", backupError));
+                _slots.ShowDetail(GameText.Get("save.details", backupError), campaignMismatch: backupError == CompositionMismatch);
                 return;
             }
-            SaveError(read.Error ?? "save-slot-empty");
+            SaveError(read.Error ?? "save-slot-empty", read.Error == CompositionMismatch
+                ? CampaignError(read.Main.RequiredCampaign, "save.primary") : null);
         }
         catch (OperationCanceledException) { }
         catch (ArgumentException error) { SaveError(error.Message); }
@@ -532,7 +552,13 @@ public sealed partial class GameRoot
                     throw new ArgumentException("save-content-changed");
                 return SaveRecordRestore.Restore(definition, saved, RuleCompositions.ForGame());
             });
-            if (result is SessionStartFailed failed) { SaveError(failed.Failure.Code); return; }
+            if (result is SessionStartFailed failed)
+            {
+                SaveError(failed.Failure.Code, failed.Failure.Code == CompositionMismatch
+                    ? CampaignError(CampaignIdentity.RequiredBy(saved))
+                    : null);
+                return;
+            }
             // The admitted initial recipe runs ordinary on-load and starts fresh-map playback.
             // Settled savepoints instead restore their saved music/history generation.
             await MountSession((SessionStarted)result, restoring: saved is not OpeningSaveRecord { Data.Recipe: "new-game" },

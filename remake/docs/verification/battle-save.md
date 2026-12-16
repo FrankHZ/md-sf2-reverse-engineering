@@ -177,6 +177,35 @@ In the host source, `ShowHistory` checks `WriteError` before Save confirmation o
 The mismatch reaches `ShowBlockedWrite` and never qualifies as an incompatible-primary overwrite.
 Native UI, launch selection and historical player files were outside this check.
 
+#### Entry and mismatch text
+
+**Confirmed on Windows ([#2999](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2999)).**
+Use the [isolated Debug factory](../evidence/voyage-mod-journey.md#reproduce-the-controlled-entry)
+with the reviewed pair, the four registered roles and a fresh disposable profile per launch.
+Import both PO files. In the temporary observer, verify the loaded module and readers in process,
+leave the debug port off, skip the opening and start at the entry menu. Inspect the visible
+`EntryHint`, slot message, buttons and detail in Original at 1080p with Dummy audio.
+
+Encode a prepared New Game with seeds 1 and 2. For each disposable variant set its embedded slot,
+change only the compatibility fields below and rebuild the envelope checksum. Keep normal lock
+files. Run with the empty selection in English and the enabled selection in Simplified Chinese.
+
+- Entry and Continue showed the reviewed base with “No Mods” or `continuous-voyage@1`. A separate
+  uncomposed English launch retained “Normal difficulty” and the ordinary Continue prompt.
+- Swap the two compositions. Slot 1 had a foreign primary and matching backup. Slot 2 reversed
+  them. Slot 3 had only the foreign backup. Continue attributed each mismatch to its file.
+  Slot 2 restored through `SaveRecordRestore`. New Game identified its protected backup.
+- Slot 4 used the legacy profile without a marker. Slot 5 used a changed digest at version 1
+  or an explicit version 2. The rows distinguished these cases. Slot 6 combined an invalid
+  ID with an unknown backup profile and showed only the existing safe errors.
+- Write and recovery refused all six pairs in each run. File names and bytes matched before
+  and after. With `--load-save` (slot 11), both directions showed current and required content.
+  Changed bytes produced “Same Mod version, different file.” The legacy control advised
+  “请用存档时的游戏版本和内容重新打开。” The invalid ID stayed hidden. Each seed was unchanged.
+
+Entry runs logged two ObjectDB instances at exit, including the uncomposed control. No screenshot,
+physical input, exported build or story replay was used for this text check.
+
 ## Exit warning attribution
 
 **Confirmed, bounded current comparison:** verbose Save and Quit exits0 with exactly one

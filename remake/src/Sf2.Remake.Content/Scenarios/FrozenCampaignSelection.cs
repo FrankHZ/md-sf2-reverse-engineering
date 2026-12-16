@@ -1,9 +1,35 @@
 using System.Security.Cryptography;
+using Sf2.Remake.Application.Runtime.Persistence;
+using Sf2.Remake.Content.Persistence;
 using Sf2.Remake.Application.Content.Scenarios;
 using static Sf2.Remake.Content.Scenarios.FieldModSelection;
 using static Sf2.Remake.Content.Scenarios.ScenarioJson;
 
 namespace Sf2.Remake.Content.Scenarios;
+
+// Display only. Keep file digests and the rest of a rejected record out of the UI.
+public sealed class CampaignIdentity
+{
+    private readonly SaveComposition _composition;
+    internal CampaignIdentity(SaveComposition composition) => _composition = composition;
+    public string Base => _composition.Base;
+    public IEnumerable<FieldModRelease> Mods => _composition.Mods.Select(mod => new FieldModRelease(mod.Id, mod.Version));
+
+    public bool HasChangedFiles(CampaignIdentity current) => _composition.Mods.Any(saved =>
+        current._composition.Mods.Any(mod => mod.Id == saved.Id && mod.Version == saved.Version && mod.Sha256 != saved.Sha256));
+
+    public static CampaignIdentity? RequiredBy(SaveRecord record)
+    {
+        var compatibility = record switch
+        {
+            OpeningSaveRecord opening => opening.Data.Compatibility,
+            FieldSnapshotRecord field => field.Data.Snapshot.Compatibility,
+            BattleSaveRecord battle => battle.Data.Compatibility,
+            _ => null,
+        };
+        return compatibility?.Composition is { } saved ? new(saved) : null;
+    }
+}
 
 // Controlled host input. Only an independent review can supply the expected identities.
 // A rejected request stays rejected for this launch, even if files subsequently appear.
@@ -13,6 +39,7 @@ public sealed class FrozenCampaignSelection
     private readonly string _baseSha256;
     internal string BasePath { get; }
     internal PrivateVoyageMod? Admission { get; }
+    public CampaignIdentity? Identity => Admission is null ? null : new(Admission.Composition);
     public ScenarioReadRejected? Rejection { get; }
 
     public FrozenCampaignSelection(string gameplayPath, string basePath, string baseSha256,

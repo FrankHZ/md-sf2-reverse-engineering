@@ -424,11 +424,16 @@ validates both files through the configured campaign. A mismatched primary block
 and recovery even with a matching backup. A mismatched backup blocks writes and recovery while a
 matching primary remains playable. [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs)
 rechecks both files under the writer lock. Only a missing or corrupt primary permits explicit
-promotion of a compatible backup. The host reuses the matching-content and protected-slot messages.
-See the [disk checks](../verification/battle-save.md#campaign-composition).
+promotion of a compatible backup.
 
-**Player policy.** Launch selection is available in the reviewed candidate. Display of required
-and installed versions remains proposed.
+**Player feedback.** The entry menu and slot list show the frozen base and ordered releases, or
+“No Mods” for an explicit empty selection. An ordinary launch without a selection adds no heading.
+On a composition mismatch, the slot identifies the primary or backup. The error compares the
+current campaign with the decoded requirement, flags changed bytes under the same release and
+explains how to restart. An unmarked save points back to its compatible game and content.
+Explicit loads use the same explanation. Only the [read-only identity](../../src/Sf2.Remake.Content/Scenarios/FrozenCampaignSelection.cs)
+survives rejection for display. A rejected record stays unavailable.
+See the [disk and native checks](../verification/battle-save.md#campaign-composition).
 
 | Player action | Result |
 | --- | --- |

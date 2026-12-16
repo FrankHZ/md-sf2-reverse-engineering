@@ -147,6 +147,20 @@ internal static partial class GameText
         entryCatalog = _entryAdmission, entryError = _entryError,
         nameDiagnostics = Diagnostics.Where(issue => issue.Contains(":name.", StringComparison.Ordinal)).ToArray() };
     internal static string[] Diagnostics => _diagnostics.Order(StringComparer.Ordinal).ToArray();
+    private static string Campaign(CampaignIdentity identity) =>
+        identity.Base + " · " + string.Join(", ", identity.Mods.Select(mod => mod.ToString()).DefaultIfEmpty(Get("entry.no-mods")));
+
+    internal static string CurrentCampaign(CampaignIdentity? current) =>
+        Get("entry.campaign", current is null ? Get("save.unmarked") : Campaign(current));
+
+    internal static string RequiredCampaign(CampaignIdentity? current, CampaignIdentity? required)
+    {
+        if (required is null) return Get("save.unmarked");
+        string text = Get("save.required", Campaign(required));
+        if (current is not null && required.HasChangedFiles(current)) text += "\n" + Get("save.changed");
+        return text;
+    }
+
     internal static string Get(string key, params object[] args)
     {
         string? template;

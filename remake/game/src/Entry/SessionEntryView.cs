@@ -4,6 +4,7 @@ using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.GodotAdapter.Input;
 using Sf2.Remake.GodotAdapter.UI;
 using Sf2.Remake.Content.Localization;
+using Sf2.Remake.Content.Scenarios;
 
 namespace Sf2.Remake.GodotAdapter.Entry;
 
@@ -15,6 +16,7 @@ public sealed partial class SessionEntryView : Control
     internal bool HasContinueDialogue => _assets?.Content.Dialogue.ContainsKey("225") == true;
     internal StartupSelection Selection { private get; init; } = null!;
     internal EntryPresentationAssets? Prepared { private get; set; }
+    internal CampaignIdentity? Campaign { get; init; }
     internal bool Replacement { get; init; }
     private EntryPresentationAssets? _assets;
     private EntryBackdrop _backdrop = null!;
@@ -274,6 +276,8 @@ public sealed partial class SessionEntryView : Control
         _read.Text = !Revealed ? GameText.Get("entry.reveal") : _dialogue.MoreBelow ? GameText.Get("entry.more") : GameText.Get("entry.continue");
         string info = _page == -2 && !Reading && CheckingSaves ? GameText.Get("entry.loading") :
             _page == -2 && !_read.Visible && _selection == 0 && !_buttons[0].Disabled ? GameText.Get("entry.normal") : "";
+        if (Campaign is not null && _page == -2 && !_read.Visible && !CheckingSaves)
+            info = (info + "\n" + GameText.CurrentCampaign(Campaign)).TrimStart();
         if (_input?.Settings.ShowDebugDiagnostics == true)
         {
             if (GameText.Language != "en" && _entryDisplay?.Reason is { } reason)
