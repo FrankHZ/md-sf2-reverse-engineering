@@ -68,7 +68,10 @@ internal sealed partial class SaveSlotView : Control
         _column.AddChild(_coverage);
         _interaction.Suspend();
         Resized += ArrangeWindow; ArrangeWindow();
+        GetWindow().SizeChanged += SuspendPointer;
     }
+
+    public override void _ExitTree() => GetWindow().SizeChanged -= SuspendPointer;
 
     private void ArrangeWindow()
     {
@@ -108,7 +111,9 @@ internal sealed partial class SaveSlotView : Control
         _coverage.Text = string.Join("\n", new[] { GameText.Fallback("slot.", includeKey: true), GameText.Fallback("save.", includeKey: true),
             GameText.Fallback("new.", includeKey: true), GameText.Fallback("entry.", includeKey: true) }.Where(text => text != ""));
         _coverage.Visible = _coverage.Text != "";
-        _title.Text = state switch { "save-slots" => GameText.Get("slot.title.save"), "confirm-save" => GameText.Get("slot.title.confirm"),
+        bool targeting = state is "enemy-targeting" or "confirm-enemy-targeting";
+        _title.Visible = !OverEntry || targeting;
+        _title.Text = targeting ? GameText.Get("system.strategy") : state switch { "save-slots" => GameText.Get("slot.title.save"), "confirm-save" => GameText.Get("slot.title.confirm"),
             "saved" => GameText.Get("slot.title.saved"), "confirm-quit" => GameText.Get("slot.title.quit"), "error" => GameText.Get("slot.title.error"),
             "recover-backup" => GameText.Get("slot.title.recover"), _ => GameText.Get("slot.title.default") };
         _message.AddThemeColorOverride("font_color", state.Contains("error") || state.Contains("uncertain")
@@ -116,7 +121,7 @@ internal sealed partial class SaveSlotView : Control
         RefreshInputHints();
         foreach (var button in _buttons) { button.GetParent().RemoveChild(button); button.QueueFree(); }
         _buttons.Clear(); _actions.Clear(); _selected = 0;
-        _confirmationActions.Visible = state is "error" or "recover-backup" or "confirm-save";
+        _confirmationActions.Visible = targeting || state is "error" or "recover-backup" or "confirm-save";
         var actions = _confirmationActions.Visible ? _confirmationActions : _column;
         if (_confirmationActions.Visible && _reading is not null) _reading.ScrollVertical = 0;
         foreach (var (label, action) in choices)
@@ -150,7 +155,13 @@ internal sealed partial class SaveSlotView : Control
         else return false;
         return true;
     }
-    internal void SuspendPointer() => _interaction.Suspend();
+    internal void SuspendPointer()
+    {
+        _interaction.Suspend();
+        // Native buttons keep their own in-progress left click across viewport changes.
+        foreach (var button in _buttons)
+            if (button.ButtonPressed && !button.Disabled) { button.Disabled = true; button.Disabled = false; }
+    }
     public override void _Process(double delta)
     {
         if (!IsVisibleInTree() || !GetWindow().HasFocus()) { _interaction.Suspend(); return; }

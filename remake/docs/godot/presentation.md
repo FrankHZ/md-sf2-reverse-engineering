@@ -223,8 +223,8 @@ client of **1600×900**:
   | Cancel or a completed right click | Initial greeting, normal action page, or Continue prompt | Greeting and normal actions return to Title. The Continue prompt returns to the Witch actions. Continue history and recovery have their own [Back rules](host-ui.md#access-by-caller). |
 
 - **States.** The save check initially focuses Continue if there is a compatible primary, and
-  New Game otherwise. Continue still permits inspecting diagnostic and recovery rows. Normal
-  difficulty appears with the focused, available New Game action. Settings returns to its
+  New Game otherwise. Continue still permits inspecting diagnostic and recovery rows. New Game
+  explains the Normal default and when to choose a strategy. Settings returns to its
   Witch caller. A held input or an unfinished pointer gesture cannot activate the next page.
 - **Status & evidence.** Implemented. **Confirmed** for bounded English/Chinese presentation,
   default focus and the named Continue sequence. Human reading comfort remains **Unknown**.
@@ -265,7 +265,7 @@ client of **1600×900**:
   | --- | --- | --- |
   | Choose a destination | An empty or writable row, or Create, is offered | Opens naming without writing. A protected row follows the host [refusal path](host-ui.md#protected-slot-and-storage-error). Picker Back returns to the Witch or replacement page. |
   | Physical keyboard editing | Name page is active | Edits the draft. Controller events cannot edit or submit it. |
-  | Enter or Use name click | Draft passes validation | Opens final confirmation with the same destination and chosen name. |
+  | Enter or Use name click | Draft passes validation | Opens Enemy strategy with the same destination and chosen name. |
   | Escape or Back click | Name page is active | Returns to history with the draft and destination selection retained where available. |
 
 - **States.** Empty uses the displayed default. Up to seven characters from the supported ASCII
@@ -276,14 +276,20 @@ client of **1600×900**:
   [Current naming method](../verification/host.md#new-game-name-and-final-start) ·
   [Earlier layout and input record](../evidence/presentation-agreement-records.md#production-entry-and-field-dialogue-1606)
 
+### Enemy strategy
+
+After naming, the [shared picker](host-ui.md#enemy-strategy) occupies the Witch column.
+It starts on Normal for every new journey. Back returns to naming. Confirm opens Final Start
+without writing the slot. The picker remembers the draft until setup ends.
+
 ### Final Start
 
-- **Callers / entry.** Use name from a valid name draft.
-- **Regions & fields.** The final prompt names the hero and destination, says Normal difficulty,
+- **Callers / entry.** Choose a strategy after naming.
+- **Regions & fields.** The final prompt names the hero, destination and enemy strategy
   and describes the opening return or incompatible-copy consequence and when unsaved progress
   is lost. The write protections are shared with [Save confirmation](host-ui.md#save-confirmation-and-overwrite).
 - **Actions.** Confirm on initially selected Back, mapped Cancel or the Back button returns to
-  the editor with the draft. Selecting Start and save checks the window and detached content,
+  the chosen strategy. Selecting Start and save checks the window and detached content,
   then writes the initial save. Only confirmed publication mounts ordinary Map3 play. The
   previous session stays paused during replacement.
 - **States.** Loading accepts one operation. A detached read can return after it drains, while

@@ -310,9 +310,10 @@ Use ordinary play with a fresh play slot and a gameplay client of at least 1600�
 
 ## 2. New Game, name and slot choice
 
-[Destination, name and Final Start specification](presentation.md#new-game-setup) ·
+[Destination, name, strategy and Final Start specification](presentation.md#new-game-setup) ·
 [Shared history and Back by caller](host-ui.md#access-by-caller) ·
-[Naming and final Start checks](../verification/host.md#new-game-name-and-final-start)
+[Naming and final Start checks](../verification/host.md#new-game-name-and-final-start) ·
+[Enemy strategy in both menus](../verification/host.md#enemy-strategy-trial)
 
 ## 3. Exploration: world, speech, choices and Search
 

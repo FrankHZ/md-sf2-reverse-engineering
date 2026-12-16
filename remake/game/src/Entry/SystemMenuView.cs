@@ -1,4 +1,5 @@
 using Godot;
+using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.GodotAdapter.Input;
 using Sf2.Remake.GodotAdapter.Localization;
 using Sf2.Remake.GodotAdapter.UI;
@@ -42,10 +43,10 @@ internal sealed partial class SystemMenuView : Control
         _scroll.GetVScrollBar().VisibilityChanged += SyncScrollHint;
         _rows = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", RowSeparation); _scroll.AddChild(_rows);
-        string[] names = ["Save", "Load", "Settings", "NewGame", "Quit"];
+        string[] names = ["Save", "Load", "Settings", "EnemyTargeting", "NewGame", "Quit"];
         for (int index = 0; index < names.Length; index++)
         {
-            if (index == 3) _rows.AddChild(UiPrimitives.Divider(top: 4, bottom: 4));
+            if (index == 4) _rows.AddChild(UiPrimitives.Divider(top: 4, bottom: 4));
             var button = UiPrimitives.ChoiceButton("System" + names[index], minHeight: 64f, ignoreMouse: true);
             _rows.AddChild(button); _buttons.Add(button);
         }
@@ -114,20 +115,26 @@ internal sealed partial class SystemMenuView : Control
     }
 
     internal void Present(bool save, string saveReason, bool settings, bool newGame,
-        Action showSave, Action showLoad, Action showSettings, Action showEntry, Action quit)
+        EnemyTargetingSelection targeting, Action showSave, Action showLoad, Action showSettings,
+        Action showStrategy, Action showEntry, Action quit)
     {
         _interaction.Suspend();
-        _actions = [showSave, showLoad, showSettings, showEntry, quit];
+        _actions = [showSave, showLoad, showSettings, showStrategy, showEntry, quit];
         _saveAllowed = save; _saveReason = saveReason;
         _settingsAllowed = settings; _newGameAllowed = newGame;
         _title.Text = GameText.Get("system.title");
-        string[] keys = ["entry.save-menu", "entry.load-menu", "ui.settings.title", "entry.new-menu", "entry.quit-menu"];
-        bool[] allowed = [save, save, settings, newGame, true];
+        string[] keys = ["entry.save-menu", "entry.load-menu", "ui.settings.title", "system.strategy", "entry.new-menu", "entry.quit-menu"];
+        bool[] allowed = [save, save, settings, targeting.Allowed, newGame, true];
         for (int index = 0; index < _buttons.Count; index++)
         {
             _buttons[index].Text = GameText.Get(keys[index]);
             _buttons[index].Disabled = !allowed[index];
         }
+        var strategy = _buttons[3];
+        // An unsupported start has no editable journey. A terminal battle still has a live policy.
+        if (targeting.Error != "enemy-targeting-unavailable" || targeting is { ThisBattle: not null, NextBattle: null })
+            strategy.Text += "\n" + GameText.StrategySummary(targeting.ThisBattle, targeting.NextBattle);
+        if (targeting.Error is { } reason) strategy.Text += "\n" + GameText.StrategyError(reason);
         RefreshInputHints();
         Select(_selected);
     }

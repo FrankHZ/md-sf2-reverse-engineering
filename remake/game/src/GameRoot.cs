@@ -432,6 +432,7 @@ public sealed partial class GameRoot : Node
         CancelMenuPress();
         _exploration?.InvalidateMenuPointers();
         _battle?.InvalidateViewportPointers();
+        _slots?.SuspendPointer();
         _systemMenu?.SuspendPointer();
         _settings?.SuspendPointer();
     }
@@ -478,10 +479,14 @@ public sealed partial class GameRoot : Node
             "field-visit-mode" => GameText.Get("system.save-reason"),
             var code => Explain(code),
         };
+        var targeting = _session!.QueryEnemyTargeting();
+        // Inspection leaves the underlying Movement offer intact.
+        if (targeting.Allowed && _battle?.Inspecting == true)
+            targeting = targeting with { Error = "enemy-targeting-inspection" };
         _systemMenu.Present(save.Error is null && _fieldEntryFailure is null,
             _fieldEntryFailure is { } error ? Explain(error) : save.Error is null ? "" : saveReason, CanOpenSettings,
             _session!.Current.CanWaitAtInput && _exploration?.PartyMenuOpen != true,
-            ShowSave, ShowInGameLoad, ShowSettings, ShowEntry, RequestQuit);
+            targeting, ShowSave, ShowInGameLoad, ShowSettings, () => EditEnemyTargeting(targeting), ShowEntry, RequestQuit);
     }
     private void CoverSystemMenu() { _systemMenu?.SuspendPointer(); _systemMenu?.Hide(); }
     private void ReturnToSystemMenu()

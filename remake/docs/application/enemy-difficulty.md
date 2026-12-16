@@ -2,16 +2,16 @@
 
 **[Journey option](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).**
 [Rules, session and saves](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3020)
-are implemented. [Picker and player trial](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3021)
-remain pending.
+and the [shared picker](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3021)
+are implemented. The [short trial](../verification/host.md#enemy-strategy-trial) is ready for player feedback.
 **High rigor** because a bad save transition can strand a journey at entry or on an automatic
 turn. Offer **Enemy strategy** at New Game and in System. Default every new journey to Normal.
 Apply the choice to the next fresh battle and keep it with that journey.
 
 | Choice | Shared player explanation |
 | --- | --- |
-| Normal | Enemies use their usual targeting. Some favor nearby targets. |
-| Focused | Enemies favor attacks likely to finish a target or leave it badly hurt. They also favor their previous target. Stats stay the same. |
+| Normal | Enemies pick targets as usual. Some prefer nearby foes. |
+| Focused | Some enemies favor targets they can defeat or badly hurt. They also favor their last target. Stats stay the same. |
 
 Focused reuses an existing score and can change the chosen victim at equal stats. A stat-only
 option misses that decision. Reproducing all four retail presets would affect ally turns and
@@ -187,9 +187,8 @@ settled fields. Gate settled values in `SettledFieldSnapshot.Build` to keep the 
 
 ## One picker in both places
 
-Planned host behavior for #3021.
-
-Reuse [SaveSlotView](../../game/src/Entry/SaveSlotView.cs) choices, reading region and mapped
+[EnemyTargetingHost](../../game/src/Entry/EnemyTargetingHost.cs) reuses
+[SaveSlotView](../../game/src/Entry/SaveSlotView.cs) choices, reading region and mapped
 input under the existing pause. Show both explanations above two rows. Focus the selected
 choice, mark it separately from hover and let Up/Down move focus. Confirm or a completed click
 chooses a draft. Cancel or right-click returns. Keep Left/Right and wheel for overflow.
@@ -199,11 +198,11 @@ activation. No write on navigation.
 * Witch and replacement New Game share [BeginNewGame](../../game/src/Entry/NewGameSetupHost.cs).
   Reset to Normal there. Use slot → physical-keyboard name → picker → final Start.
   Picker Back returns to naming. Final Back returns to the selected row. Retain slot/name and
-  draft within setup. Replace the fixed `entry.normal` hint with the default and choice cue.
+  draft within setup. The New Game hint names the default and when to choose.
   Both confirmation variants show name, slot, selected strategy and overwrite consequences.
   Invalidate prepared data/audio on edits. Reuse the attempt's seeds on retry. Cancellation
   abandons the draft and restores the caller.
-* Add **Enemy strategy** after Settings in [System](../godot/host-ui.md#system-menu).
+* **Enemy strategy** follows Settings in [System](../godot/host-ui.md#enemy-strategy).
   Keep Settings initially selected. Disable with a reason outside eligible base control,
   including inspection and movement preview. Display **Next battle** and, in combat,
   **This battle** separately. After choosing, show the proposed next value and “Save to keep
@@ -231,8 +230,8 @@ activation. No write on navigation.
    remapped pad and mouse on the two surfaces, including Back, held input and failed Load.
    Inspect state, focus, geometry and errors.
 
-**Short trial.** In a disposable profile, verify a Focused New Game and cold Continue of its
-initial slot. For a one-step battle comparison reuse the [Map40 slot 7 preparation](../verification/host.md#numbered-save-location-and-activity-2477).
+**Short trial.** Follow the [host route](../verification/host.md#enemy-strategy-trial) in a
+disposable profile to verify a Focused New Game and cold Continue of its initial slot. For a one-step battle comparison reuse the [Map40 slot 7 preparation](../verification/host.md#numbered-save-location-and-activity-2477).
 Capture the settled journey at (14,13) **before** stepping north. Continue that field slot,
 apply Focused and step north into Battle01. At Movement cancel a change, then apply Normal.
 Save separately and cold Continue. Expect Focused now, Normal next, identical actor and cursor.

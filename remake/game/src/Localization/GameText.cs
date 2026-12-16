@@ -173,6 +173,23 @@ internal static partial class GameText
         { Diagnose("display-operands", key); return "Message unavailable (display-operands)."; }
         return string.Format(CultureInfo.InvariantCulture, template, args);
     }
+    internal static string Strategy(EnemyTargeting choice) =>
+        Get(choice == EnemyTargeting.Focused ? "system.strategy-focused" : "system.strategy-normal");
+
+    internal static string StrategySummary(EnemyTargeting? active, EnemyTargeting? next) =>
+        string.Join("   •   ", new[] {
+            active is { } current ? Get("system.strategy-this", Strategy(current)) : null,
+            next is { } future ? Get("system.strategy-next", Strategy(future)) : null,
+        }.OfType<string>());
+
+    internal static string StrategyError(string code) => Get(code switch
+    {
+        "enemy-targeting-inspection" => "system.strategy-inspection",
+        "enemy-targeting-busy" => "system.strategy-busy",
+        "enemy-targeting-unavailable" => "system.strategy-unavailable",
+        _ => "system.strategy-retry",
+    });
+
     internal static Candidate Prepare(string language)
     {
         if (language is not ("en" or "zh-CN")) throw new ArgumentException();
