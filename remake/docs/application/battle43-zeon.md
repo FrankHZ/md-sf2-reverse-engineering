@@ -88,6 +88,34 @@ selector chooses background 27. Other enemies use 26. The ally keeps ground 26, 
 compiled view hides it for flying or hovering allies and scenes without an ally. The case
 exercises the same selector the view calls. [Scene selector](../../src/Sf2.Remake.Application/Content/Scenarios/BattleSceneDefinition.cs) · [Adapter](../../game/src/Battles/BattleSceneView.cs)
 
+### Blue Shaman using Healing Rain
+
+**Confirmed in a controlled managed session** for [#3026](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3026).
+On [the failing revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/0aa97e67aff8bbed68a891e5952dc9357fab14ff),
+the automatic turn stopped at `action-rule-invariant` in `rules.item.prepare`.
+The selected item's payment produced 64 + 29 = 93 ATT in the discarded preview.
+[`ValidateItem` → `ValidateState`](../../src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs)
+expected the [initialized 80 plus 29](../../../docs/research/chapters/final-confrontations-ending/battle43-initialization.md#definition-copies-holdings-and-refreshed-current-values)
+because the staff stayed equipped.
+
+To reproduce with the [registered selection](../content/metadata/selection.json) and reviewed pins,
+use [ReadCampaign](../../tests/Sf2.Remake.Engine.Tests/Ending/InheritedEndingJourneyTests.cs)
+with no Mods and seeds 123/456. Use the [AtStairs](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs)
+party with Bowie's agility set to 56 and extra flags 443, 493 and 542. Step north.
+At Bowie's Movement, bind Map59 area 0 battle music, set Zeon to 250/500 HP
+and activate slot 143 (word `0x3001`, status zero). Capture and restore this start
+with the generated queue intact. Choose Stay and settle the ordinary turns.
+
+With the [payment fix](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs) and Normal
+targeting, the Shaman's `source-orders` AI chose Rain on self. One `item-consumed` removed
+item 8 from zero-based slot 1. The action reached 16 enemies and restored Zeon to 500 HP.
+The Shaman kept 109 ATT, 60 MP and words 225, 8, 127, 127. Drop bit 19 stayed clear.
+`CaptureBattleSave` and `OpeningSaveJson` saved Peter's Movement at (14,16).
+In a fresh process [OpeningRestoreReader](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs)
+and `SaveRecordRestore` restored the v9 record. Recapture matched byte for byte
+with the same envelope, and Confirm opened ActionChoice.
+Natural reach, native presentation and the actual drop award remain **Unknown**.
+
 ## The Guard's line and Arch Demon's spell
 
 **Confirmed:** A second local session preserves all enemy positions, stats and equipment

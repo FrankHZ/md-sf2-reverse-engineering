@@ -67,6 +67,42 @@ public sealed class RecoveryItemSessionTests
     }
 
     [Theory]
+    [InlineData(true, 109)]
+    [InlineData(false, 93)]
+    public void EquippedEnemyPaysForRainAndReturnsControlWithTheSameAttack(bool newBattle, byte expectedAttack)
+    {
+        var (_, current) = BattleSaveFixture.Create();
+        var b = current.Battle;
+        var d = b.Definition;
+        var id = d.Initialization!.SourceCombatants[128];
+        var row = b.GetActor(id).Deployment;
+        var healer = row with
+        {
+            SourceEnemy = 102,
+            Initialization = row.Initialization! with { AiCommandset = 4 },
+            Definition = new(id, BattleClassRule.Ordinary, 2, 500, 60, 64, 4, 5, false, 2, [],
+                row.Definition.Physical, sourceLoadout: new([225, 8, 8, 127], [63, 63, 63, 63]),
+                equipment: new(64, [new(97, "Holy Staff", 0, 29, 1, 1)], allowChanges: false)),
+        };
+        var definition = new BattleDefinition(d.Encounter, d.Map, d.Width, d.Height, d.Terrain,
+            d.Deployments.Select(unit => unit.Actor == id ? healer : unit), [], d.Rewards, d.Initialization, d.Outcome, [Rain]);
+        // Slot 128 at half HP triggers the ordinary healer decision on its own turn.
+        var active = new BattleActorState(healer, 250, 60, null, healer.Position, null, null,
+            attack: newBattle ? (byte)109 : null, activationWord: 0x2001);
+        var battle = new EngineBattleState(definition, b.Actors.Select(a => a.Actor == id ? active : a),
+            b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold, newBattle ? b.StartPolicy : null,
+            b.Regions, itemCustody: b.ItemCustody, deathCredit: b.DeathCredit);
+
+        var next = BattleSaveFixture.Stay(BattleSaveFixture.At(battle, current.Story));
+        var paid = next.Battle.GetActor(id);
+        Assert.Equal(500, paid.Hp);
+        Assert.Equal(60, paid.Mp);
+        Assert.Equal(new ushort[] { 225, 8, 127, 127 }, paid.SourceLoadout!.Items);
+        Assert.Equal(expectedAttack, paid.Attack);
+        Assert.Equal(BattleSelectionStage.Movement, next.Selection!.Stage);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void RainReplaysLivingPlacedSourceAlliesOnceFromSelfCenter(bool full)

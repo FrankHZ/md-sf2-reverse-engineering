@@ -116,11 +116,16 @@ public static class BattleEquipment
     }
 
     // RemoveItemBySlot shifts following words and refreshes from the live base.
-    internal static BattleActorState RemoveItem(BattleActorState actor, int slot, byte? initializedBaseAttack = null)
+    internal static BattleActorState RemoveItem(BattleActorState actor, int slot, NewBattleStartPolicy? startPolicy = null)
     {
         var loadout = BattleInventory.Remove(actor.SourceLoadout!, slot);
-        return actor.With(sourceLoadout: loadout, refreshStats: true, attack: actor.Definition.Equipment is null ? actor.Attack :
-            EffectiveAttack(initializedBaseAttack ?? actor.BaseAttack, actor.Status, actor.Definition, loadout));
+        if (actor.Definition.Equipment is null) return actor.With(sourceLoadout: loadout, refreshStats: true);
+
+        // Enemy initialization adjusts the base before the remaining equipment contributes.
+        byte basis = !actor.IsAlly && actor.Initialized && startPolicy is not null
+            ? BattleInitializationRules.EnemyAttack(actor.Definition.Attack, startPolicy.Difficulty) : actor.BaseAttack;
+        return actor.With(sourceLoadout: loadout, refreshStats: true,
+            attack: EffectiveAttack(basis, actor.Status, actor.Definition, loadout));
     }
 
     public static int EquippedSlot(BattleActorDefinition definition, BattleSourceLoadout? loadout) =>

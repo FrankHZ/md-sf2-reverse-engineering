@@ -34,15 +34,17 @@ only. The highest-impact questions concern restoring saves and finishing a battl
 
 ### Battle43 Healing Rain
 
-**Inferred risk.** The runtime result is **Unknown**. If validation rejects this enemy turn, the
-Zeon fight could stall under either strategy. [Slot 143](../application/battle43-zeon.md#roster-and-field) is the
+**At the reviewed revision** the risk was **Inferred** and the runtime result **Unknown**.
+The [controlled follow-up](../application/battle43-zeon.md#blue-shaman-using-healing-rain)
+confirmed the refusal in Normal and verified the fix through cold Continue. The original
+audit identified a possible stall under either strategy. [Slot 143](../application/battle43-zeon.md#roster-and-field) is the
 Blue Shaman with Holy Staff and two copies of Healing Rain. With Zeon at 250/500 HP, an active, unconfused
 [HEALER5](../../src/Sf2.Remake.Domain/Gameplay/Sf2/SourceMoveOrderAi.cs) tries
 [healing](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemySpellDecision.cs) before attacking.
 
 - [Initialization](../application/enemy-difficulty.md#evidence-and-current-limits) gives
-  80 + 29 = 109 ATT. [Item payment](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs)
-  calls [RemoveItem](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs)
+  80 + 29 = 109 ATT. [Item payment at review](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/bbc2329975c283ac85f884984b77042b68f5350a/remake/src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2ItemAction.cs#L177)
+  called [RemoveItem](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs)
   without the adjusted base, predicting 64 + 29 = 93.
 - [ValidateItem → ValidateState](../../src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs)
   refreshes the expected loadout via [With](../../src/Sf2.Remake.Domain/Battles/State/EngineBattleState.cs),
@@ -50,9 +52,8 @@ Blue Shaman with Holy Staff and two copies of Healing Rain. With Zeon at 250/500
   independently expects the initialized value with remaining gear.
 - [Roster checks](../../tests/Sf2.Remake.Engine.Tests/Battle43ContentTests.cs) cover holdings.
   The [Rain action fixture](../../tests/Sf2.Remake.Engine.Tests/FairyWoodsTests.cs) uses an
-  unequipped caster. Check one ordinary slot-143 turn at that threshold. Compare ATT during
-  validation. If the turn completes, check healing, one item consumed and the next Movement
-  save and restore.
+  unequipped caster. The [equipped regression](../../tests/Sf2.Remake.Engine.Tests/RecoveryItemSessionTests.cs)
+  now exercises the automatic turn with and without a start policy.
 
 ## Player choices and discovery
 
