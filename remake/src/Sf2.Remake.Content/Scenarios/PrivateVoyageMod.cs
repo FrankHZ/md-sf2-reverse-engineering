@@ -7,29 +7,25 @@ namespace Sf2.Remake.Content.Scenarios;
 
 // Internal review only. Both pins come from independent review of the offline
 // round trip, never from the selected files, their headers or a save.
-internal sealed class PrivateVoyageMod(string basePath, string baseSha256, string modRoot,
-    string modSha256, params FieldModRelease[] selection)
+internal sealed record PrivateVoyageMod(JsonElement? Delta, int Size, SaveComposition Composition)
 {
-    private const string Base = "campaign-ending-tunnel-original-v1";
+    internal const string Base = "campaign-ending-tunnel-original-v1";
     internal static readonly FieldModRelease Voyage = new("continuous-voyage", 1);
-    private readonly FieldModRelease[] _selected = [.. selection.Take(FieldModSelection.MaxFiles + 1)];
-    internal string BasePath => basePath;
 
-    internal (JsonElement? Delta, SaveComposition Composition) Read(byte[] bytes, string gameplayPath)
+    internal static PrivateVoyageMod Freeze(string gameplayPath, string basePath, string modRoot,
+        string modSha256, FieldModRelease[] selected)
     {
-        if (!Matches(bytes, baseSha256))
-            throw Error("base-mismatch", "base", $"Restore the reviewed {Base} world.");
-        Validate(_selected);
-        if (_selected.Length == 0) return (null, new(Base, []));
-        if (_selected.Length != 1 || _selected[0] != Voyage)
+        Validate(selected);
+        if (selected.Length == 0) return new(null, 0, new(Base, []));
+        if (selected.Length != 1 || selected[0] != Voyage)
             throw Error("unsupported-release", "selection", $"Select only {Voyage} or clear the selection.");
-        byte[] data = FieldModFiles.Read(modRoot, basePath, Voyage, 128 * 1024 * 1024 - bytes.Length, gameplayPath);
+        byte[] data = FieldModFiles.Read(modRoot, basePath, Voyage, 1024 * 1024, gameplayPath);
         // This pin covers every nested action, map cell and operand, including the
         // shared hold entry. Typed instruction support alone grants no authority.
         if (!Matches(data, modSha256))
             throw Error("mod-mismatch", $"read.{Voyage}.file", $"Restore the reviewed {Voyage} or clear the selection.");
         // Matches verified this exact digest against the same bytes passed to Parse.
-        return (Parse(data), new(Base, [new(Voyage.Id, Voyage.Version, modSha256.ToUpperInvariant())]));
+        return new(Parse(data), data.Length, new(Base, [new(Voyage.Id, Voyage.Version, modSha256.ToUpperInvariant())]));
     }
 
     internal static JsonElement Parse(byte[] data) =>

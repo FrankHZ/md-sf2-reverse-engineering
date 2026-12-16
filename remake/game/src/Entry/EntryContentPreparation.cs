@@ -1,4 +1,5 @@
 using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Content.Scenarios;
 
 namespace Sf2.Remake.GodotAdapter.Entry;
 
@@ -10,26 +11,36 @@ internal sealed class EntryContentPreparation : IDisposable
     private ScenarioReadResult? _result;
     private FileStamp[]? _files;
     private string[]? _selection;
+    private FrozenCampaignSelection? _campaign;
     private int _disposed;
     internal bool IsDisposed => Volatile.Read(ref _disposed) != 0;
     internal bool HasResult => _result is not null;
     private sealed record FileStamp(string Path, long Length, long Modified);
 
-    internal ScenarioReadResult Read(string[] paths, Func<ScenarioReadResult> read)
+    internal ScenarioReadResult Read(string[] paths, FrozenCampaignSelection? campaign, Func<ScenarioReadResult> read)
     {
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed != 0, this);
             var before = Snapshot(paths);
-            if (_result is not null && _selection!.SequenceEqual(paths) && _files!.SequenceEqual(before)) return _result;
-            _result = null; _files = null; _selection = null;
-            var result = read();
+            var result = _result;
+            if (result is null || !ReferenceEquals(_campaign, campaign) ||
+                !_selection!.SequenceEqual(paths) || !_files!.SequenceEqual(before))
+            {
+                _result = null; _files = null; _selection = null; _campaign = null;
+                result = read();
+                ObjectDisposedException.ThrowIf(_disposed != 0, this);
+                if (!before.SequenceEqual(Snapshot(paths))) throw new ArgumentException("save-content-changed");
+            }
+            // The derived base is outside the gameplay package. It can change during
+            // admission as well as between reads, even with the same file stamp.
+            if (result is ExplorationReadAccepted && campaign?.CheckBase() is { } rejection)
+            { _result = null; result = rejection; }
             ObjectDisposedException.ThrowIf(_disposed != 0, this);
-            if (!before.SequenceEqual(Snapshot(paths))) throw new ArgumentException("save-content-changed");
             // A transient admission failure (for example an exclusive file lock) must
             // remain retryable even when file metadata has not changed.
             if (result is ExplorationReadAccepted)
-            { _files = before; _selection = paths; _result = result; }
+            { _files = before; _selection = paths; _campaign = campaign; _result = result; }
             if (_disposed != 0) { _result = null; throw new OperationCanceledException(); }
             return result;
         }

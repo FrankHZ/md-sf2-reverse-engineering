@@ -120,10 +120,7 @@ public sealed partial class GameRoot : Node
             BeginSource(new PrivateExplorationReader(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), explorationStart,
                 PrivateBattle(Selected("SF2_PRIVATE_CONTROLLED_START"))));
         else if (options.TryGetValue("--private-campaign-start", out string? campaignStart))
-            BeginSource(PrivateExplorationReader.CampaignStart(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), campaignStart,
-                Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
-                Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"),
-                Optional("SF2_PRIVATE_BATTLE_SCENE_CONTENT")));
+            BeginSource(CampaignSource(campaignStart));
         else if (options.TryGetValue("--authored-package", out string? authored)) BeginSource(new AuthoredScenarioPackageReader(authored));
         else
         {
@@ -133,9 +130,16 @@ public sealed partial class GameRoot : Node
         }
     }
 
+    // Controlled composition is supplied only when constructing a new host.
+    internal FrozenCampaignSelection? CampaignSelection { get; init; }
     private StartupSelection _startup = null!;
     private string Selected(string name) => _startup[name];
     private string? Optional(string name) => Selected(name) is { Length: > 0 } path ? path : null;
+    private IScenarioSource CampaignSource(string startPath) =>
+        PrivateExplorationReader.CampaignStart(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), startPath,
+            Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
+            Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"),
+            Optional("SF2_PRIVATE_BATTLE_SCENE_CONTENT"), CampaignSelection);
     private PrivateBattleScenarioReader PrivateBattle(string selectedStart, string? battlefieldContentPath = null) => new(
         Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
         Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"), selectedStart,

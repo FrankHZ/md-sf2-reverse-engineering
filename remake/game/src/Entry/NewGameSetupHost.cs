@@ -78,6 +78,12 @@ public sealed partial class GameRoot
         DisarmInput();
     }
 
+    private IScenarioSource NewGameSource(uint mainSeed, uint thinkingSeed) =>
+        new OpeningNewGameReader(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"),
+            Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
+            Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"),
+            mainSeed, thinkingSeed, Optional("SF2_PRIVATE_BATTLE_SCENE_CONTENT"), CampaignSelection);
+
     private async void CommitNewGame()
     {
         if (_entryLoading || _committing || !EnsureWindowSupport()) return;
@@ -91,10 +97,7 @@ public sealed partial class GameRoot
                     byte[] seeds = System.Security.Cryptography.RandomNumberGenerator.GetBytes(8);
                     _newMainSeed = BitConverter.ToUInt32(seeds, 0); _newThinkingSeed = BitConverter.ToUInt32(seeds, 4);
                 }
-                var source = new OpeningNewGameReader(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"),
-                    Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
-                    Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"),
-                    _newMainSeed.Value, _newThinkingSeed!.Value, Optional("SF2_PRIVATE_BATTLE_SCENE_CONTENT"));
+                var source = NewGameSource(_newMainSeed.Value, _newThinkingSeed!.Value);
                 var name = new NewGameOptions(_nameDraft);
                 var initializedSource = new EntrySource(() => MeasureEntryRead(source.Read));
                 _preparedNewGame = await LoadEntry(() => _entryPreparation.Exclusive(() =>
