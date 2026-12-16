@@ -192,6 +192,8 @@ func journey() -> void:
         await frames(8)
         helper.call("SetNewGameSeeds",host)
         await press(KEY_ENTER)
+        if not await wait_slot("enemy-targeting"): return
+        await press(KEY_ENTER)
         if not await wait_slot("confirm-new-game"): return
         await press(KEY_DOWN); await press(KEY_ENTER)
     var deadline := Time.get_ticks_msec()+60000

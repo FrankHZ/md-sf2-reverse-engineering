@@ -413,8 +413,8 @@ msgstr "File kept. Restart with the same campaign and Mod files used for this sa
 msgid "save.primary"
 msgstr "Primary · {0}"
 
-msgid "entry.normal"
-msgstr "Normal difficulty"
+msgid "entry.strategy"
+msgstr "Choose enemy strategy after naming. Default: Normal."
 
 msgid "entry.replacement"
 msgstr "Start a new game? Current unsaved progress will be discarded."
@@ -768,10 +768,10 @@ msgid "slot.tooltip"
 msgstr "{0} • Back: {1}"
 
 msgid "new.confirm"
-msgstr "Start as {0} in Slot {1}? Normal difficulty.\nYour first save resumes at the opening. If you overwrite a valid save, it becomes the backup. Unsaved progress is lost only after the new save succeeds."
+msgstr "Start as {0} in Slot {1}?\nEnemy strategy: {2}\nYour first save resumes at the opening. If you overwrite a valid save, it becomes the backup. Unsaved progress is lost only after the new save succeeds."
 
 msgid "new.confirm-incompatible"
-msgstr "Start as {0} in Slot {1}? Normal difficulty.\nThis save uses incompatible content or rules. A copy of the old save will be kept. Unsaved progress is lost only after the new save succeeds."
+msgstr "Start as {0} in Slot {1}?\nEnemy strategy: {2}\nThis save uses incompatible content or rules. A copy of the old save will be kept. Unsaved progress is lost only after the new save succeeds."
 
 msgid "new.start"
 msgstr "Start and save to Slot {0}"
@@ -1493,6 +1493,42 @@ msgstr "Menu"
 
 msgid "system.title"
 msgstr "Game Menu"
+
+msgid "system.strategy"
+msgstr "Enemy strategy"
+
+msgid "system.strategy-normal"
+msgstr "Normal"
+
+msgid "system.strategy-focused"
+msgstr "Focused"
+
+msgid "system.strategy-selected"
+msgstr "{0} (selected)"
+
+msgid "system.strategy-help"
+msgstr "{0}\nEnemies pick targets as usual. Some prefer nearby foes.\n\n{1}\nSome enemies favor targets they can defeat or badly hurt. They also favor their last target. Stats stay the same."
+
+msgid "system.strategy-this"
+msgstr "This battle: {0}"
+
+msgid "system.strategy-next"
+msgstr "Next battle: {0}"
+
+msgid "system.strategy-save"
+msgstr "Takes effect next battle. Save to keep this change."
+
+msgid "system.strategy-inspection"
+msgstr "Close inspection to change strategy."
+
+msgid "system.strategy-busy"
+msgstr "Return to free movement or your unit’s starting tile."
+
+msgid "system.strategy-unavailable"
+msgstr "Only available in journeys with another battle ahead."
+
+msgid "system.strategy-retry"
+msgstr "Strategy unchanged. Open Enemy strategy again."
 
 msgid "system.resume"
 msgstr "Resume Game"

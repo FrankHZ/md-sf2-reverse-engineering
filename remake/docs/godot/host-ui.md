@@ -50,10 +50,10 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   selected on each new opening. Opening the pointer cover can retain a battle choice or story
   reader while denying commands whose underlying boundary is busy.
 - **Regions & fields.** The centered panel widens to 960 logical units (matching Settings) and
-  fits its content vertically up to 920 logical units. The five actions sit cleanly at the top
-  (Save, Load and Settings separated by a subtle rule from New Game and Quit) without section
-  headings or interleaved reason paragraphs. Unavailable commands remain visibly disabled; when
-  one or more actions are unavailable or no controller Menu binding is free, a single deduplicated
+  fits its content vertically up to 920 logical units. Save, Load, Settings and
+  [Enemy strategy](#enemy-strategy) sit above a divider separating New Game and Quit.
+  Unavailable commands remain visibly disabled. The strategy row carries its own reason.
+  When other commands are unavailable or no controller Menu binding is free, a deduplicated
   36-unit notice block (`SystemMenuNotice`) explains why below the actions (sharing one line for
   Save/Load and merging simultaneous Settings/New Game notices) and hides completely when all
   actions are available and a controller Menu binding is free. Only genuinely long overflow activates the bounded scroll region. The
@@ -75,7 +75,26 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   See [native System Menu overflow](../verification/host.md#native-system-menu-overflow-2457),
   [host cases](../verification/host.md#finite-host-menu-cases) and
   [#2554](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457).
-  The [enemy strategy picker](../application/enemy-difficulty.md#one-picker-in-both-places) is designed and **unimplemented**.
+
+### Enemy strategy
+
+[EnemyTargetingHost](../../game/src/Entry/EnemyTargetingHost.cs) uses the same
+`SaveSlotView` choices in [New Game](presentation.md#enemy-strategy) and System.
+Both descriptions scroll above the two choices. The selected label marks the draft
+while Up/Down or pointer movement changes focus. Confirm or a completed click chooses.
+Left/Right and wheel read overflow. Cancel or right-click returns one page.
+
+System shows **Next battle** and, during combat, **This battle**. It queries the
+[session offer](../application/enemy-difficulty.md#when-a-choice-takes-effect) after
+the usual music observation. Enable only at settled field control or player Movement
+at origin in a routed journey. Inspection also blocks edits. The terminal battle only
+shows its active strategy.
+
+The confirmation shows the proposed next value and save reminder, with Back selected.
+Back reopens that draft. Apply submits the original offer once and leaves the saved
+revision alone. A refusal shows its reason. Dismissal, list Cancel and successful
+Apply refresh the System row from the session. Resume restores the underlying cursor.
+[Short trial](../verification/host.md#enemy-strategy-trial)
 
 ### Session replacement
 
@@ -448,7 +467,7 @@ for their input-version limits.
 | Caller | Eligibility and entry | Cancel / Back and successful outcome |
 | --- | --- | --- |
 | Title → Witch → Continue | The Witch initially focuses Continue when a primary is admitted, or New Game otherwise. Continue enters history through the Witch's reading sequence where supplied. A missing or invalid primary can still be examined from Continue. | History Back, refusal Back or recovery Cancel returns to the Witch. A valid primary or explicit recovery follows the remaining Witch dialogue where present, then mounts the saved field or battle. |
-| Witch New Game or System → New Game → replacement entry | The settled Witch or admitted replacement entry opens the write picker. Select a writable destination, choose the name and confirm Start. The replacement entry also offers Settings and keeps the live caller paused. | Name Back retains the draft and returns to the selected destination. Final confirmation Back returns to the editor. Cancel from the picker returns to the Witch or replacement entry. Back from replacement restores New Game in System. Successful Start creates the new journey. |
+| Witch New Game or System → New Game → replacement entry | The settled Witch or admitted replacement entry opens the write picker. Select a writable destination, choose the name and strategy, then confirm Start. The replacement entry also offers Settings and keeps the live caller paused. | Name Back retains the draft and returns to the selected destination. Final confirmation Back returns to strategy, then to the editor. Cancel from the picker returns to the Witch or replacement entry. Back from replacement restores New Game in System. Successful Start creates the new journey. |
 | Settled field → System Save / Load, or mapped direct field Save | The live field offer checks the admitted visit, representable state/bindings and settled leader/followers, story, display and music. Menu-entry settlement may complete a moving field before admission. Busy text, choices, service, transition or story work retain their reasons. Safe Settings can be available separately. | System history Back or terminal error Back restores Save or Load. Direct Save Back returns to the field. Save and return acknowledges success then resumes walking. Load mounts the selected session. |
 | Church Record | The explicit service caller completes its existing parent sequence before using field Save admission. | Back or Save and return goes to the field from the completed service. Save and Quit exits only after publication. |
 | Battle → System Save / Load | The live battle offer requires an admitted journey at settled player Movement at the acting unit's origin. Provenance, encounter/return route, actor/queue, story and music predicates still apply. Movement preview, ActionChoice, list/target, confirmation, playback and enemy/round/outcome work can be covered but refuse Save and Load. | System child Back restores its command. Resume retains the phase, actor and candidate. Save and return resumes that battle. Load mounts the selected snapshot at its own entry boundary. |
@@ -466,17 +485,17 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
 
 - **Callers / entry.** An admitted Save, Record or battle Options Quit opens confirmation
   after selecting a writable numbered destination or Create. New Game confirms its destination
-  after naming, through the same slot presenter.
+  after naming and strategy selection through the same slot presenter.
 - **Regions & fields.** Slot number and write consequence, separate actions and mapped footer.
   A compatible overwrite identifies the previous primary as the backup. An explicitly
   incompatible primary shows the preserved-copy consequence. New Game names the protagonist
-  and slot at final Start, shows Normal difficulty and explains the first save and overwrite
+  and slot at final Start, shows the chosen strategy and explains the first save and overwrite
   consequence. The existing journey remains until successful replacement.
 - **Actions.** Save confirmation starts on Cancel. Cancel restores the chosen slot and page.
   Save and return or Save and Quit rechecks and publishes. On success, Save and return opens
   the [saved acknowledgement](#saved-acknowledgement). Save and Quit exits unless another
-  slot requires [inspection](#quit). Final New Game confirmation starts on Back to the name
-  editor. Start publishes a new journey only after successful admission.
+  slot requires [inspection](#quit). Final New Game confirmation starts on Back to the
+  strategy picker. Start publishes a new journey only after successful admission.
 - **States.** Held Confirm drains across the transition. A changed slot, stale capture or
   storage failure shows a diagnostic. Publication uncertainty blocks [that destination](#protected-slot-and-storage-error)
   and Quit. The existing backup is kept when a compatible reader classifies the

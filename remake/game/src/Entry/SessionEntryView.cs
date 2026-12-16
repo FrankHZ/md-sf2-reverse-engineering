@@ -275,7 +275,7 @@ public sealed partial class SessionEntryView : Control
         _actionScroll.Visible = _page != -1;
         _read.Text = !Revealed ? GameText.Get("entry.reveal") : _dialogue.MoreBelow ? GameText.Get("entry.more") : GameText.Get("entry.continue");
         string info = _page == -2 && !Reading && CheckingSaves ? GameText.Get("entry.loading") :
-            _page == -2 && !_read.Visible && _selection == 0 && !_buttons[0].Disabled ? GameText.Get("entry.normal") : "";
+            _page == -2 && !_read.Visible && _selection == 0 && !_buttons[0].Disabled ? GameText.Get("entry.strategy") : "";
         if (Campaign is not null && _page == -2 && !_read.Visible && !CheckingSaves)
             info = (info + "\n" + GameText.CurrentCampaign(Campaign)).TrimStart();
         if (_input?.Settings.ShowDebugDiagnostics == true)

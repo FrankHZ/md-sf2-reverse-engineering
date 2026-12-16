@@ -486,13 +486,54 @@ at the transitions. For the bounded native typography and storage sample, use `r
 | Check | Input and expected observation |
 | --- | --- |
 | Selection and name | Choose an empty row. Confirm the picker has published nothing. Observe the visible default for a blank draft. Type an unsupported character or an overlength draft. Enter must leave the inline refusal and the editable draft. Test the same boundary with Simplified Chinese installed. |
-| Back and fresh Start | Type a valid name, Escape to history, choose the same destination and read the draft. Enter opens Final Start with Back selected. Confirm Back first and verify the draft and slot bytes. Return to the prompt and use a fresh input to select Start and save. Verify the saved name and one mounted Map3 session with usable input. |
+| Back and fresh Start | Type a valid name, Escape to history, choose the same destination and read the draft. Enter opens Enemy strategy. Confirm a row to open Final Start with Back selected. Confirm Back to verify the strategy draft, then return to naming and verify the name and slot bytes. Return to the prompt and use a fresh input to select Start and save. Verify the saved name and one mounted Map3 session with usable input. |
 | Overwrite or refusal | Use the registered disposable occupant from the history method. Check the named destination, planned consequence, and unchanged bytes after Back. Follow the [protection and recovery method](#slot-protection-and-recovery) for protected occupants. |
 | Entry work and cover | Observe the loading projection and ownership during a detached read. Exercise Back only while cancellable. On the write route, watch for continued ownership during publication and the typed refusal if the selected case fails. Compare the old session identity on an aborted replacement and check that a returning held gesture cannot advance the next page. |
 
 [Initial Save lifecycle](../application/opening-session-lifecycle.md#slot-name-and-initial-save-design-1443) ·
 [Earlier entry drivers and their limits](../evidence/host-verification-records.md#earlier-entry-observers) ·
 [Confirmation timing record](../evidence/presentation-agreement-records.md#entry-confirmation-observation)
+
+## Enemy strategy trial
+
+Use the [isolated Debug setup](../development-and-verification.md#locked-net-workflow) and
+[entry journey launcher](debug-port.md#launch-and-operate) with the registered four roles and
+no Mods. Set `$runs` to the assigned external task root. Quit each instance before starting the next.
+For a hands-on trial from the checkout root use a fresh pair of directories.
+
+```powershell
+& python -X utf8 remake/tools/debug_dev.py --entry --journey --foreground --port 42336 --run-dir "$runs/strategy"
+& python -X utf8 remake/tools/debug_dev.py --entry --continue-journey "$runs/strategy" --foreground --port 42336 --run-dir "$runs/resume"
+```
+
+1. Skip the opening with E. Press Enter at Title, then E to reach the Witch menu.
+   Choose New Game, a slot and a name. Enter opens **Enemy strategy** with Normal selected.
+   Down, Enter chooses Focused. Confirm Back to review it. Confirm again, then Down, Enter
+   starts and saves. In the second instance, Continue that slot. At free movement press
+   Escape. Settings starts selected. The next row shows **Next battle: Focused**.
+2. For the one-step route, add `--fixture-slot $fixture` to a fresh first launch. Prepare
+   `slot1.json` at the [tower approach](#numbered-save-location-and-activity-2477) **before**
+   stepping north. Pass the registered empty-Mod `FrozenCampaignSelection` and reviewed pins
+   to both `OpeningNewGameReader` and `OpeningRestoreReader`. An unmarked helper save fails
+   the campaign check. Use seeds 305441741 and 305397760, initialized party and custody,
+   60 gold, Map3 refuge, Map40 (14,13), facing 0, speed 32 and the slot 7 flags. Write the
+   settled `CaptureFieldSnapshot` as a `FieldSnapshotRecord` with `OpeningSaveJson.WriteRecord`.
+   Continue, open Enemy strategy, choose Focused, then Down and Apply. Escape resumes.
+   One Up enters Battle01.
+3. At Movement, open the row. Choose Normal. Back twice cancels and leaves both values
+   Focused. Repeat and Apply. Save to slot 2. In a fresh instance Continue slot 2, check
+   **This battle: Focused** and **Next battle: Normal**, resume, then Enter opens ActionChoice.
+
+**Confirmed in native Debug** with a 1600×900 client, English and Simplified Chinese,
+synthetic keyboard, mouse and pad input (East Confirm, South Back). In this controlled
+start both runs restored round 1, ally-2 at (7,18), queue cursor 0 and the captured
+battle data. Inspection and movement preview disabled the row. Controlled campaign
+startup was also read-only. The [dedicated preview](../../game/probes/previews/README.md)
+showed the Witch column with distinct selected and focused rows and the disabled strategy
+below Settings over the F4 battle via F10. After adjusting Chinese line breaks the picker
+fit seven lines above both buttons and the mapped footer at the fixed 36/29 sizes.
+The connected journey supplies the editable battle example. Physical controller feel,
+player preference and natural battle frequency remain unverified.
 
 ## Entry and host reading-size cases
 

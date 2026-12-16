@@ -74,6 +74,7 @@ func ordinary_new_game() -> void:
     await key(KEY_ENTER); await key(KEY_E); await key(KEY_ENTER)
     if await wait_slots("new-game-slots"):
         await key(KEY_ENTER); await frames(4); await key(KEY_ENTER)
+        if await wait_slots("enemy-targeting"): await key(KEY_ENTER)
         if await wait_slots("confirm-new-game"): await key(KEY_DOWN); await key(KEY_ENTER)
     for i in range(1800):
         if find("ExplorationSessionView") != null: break

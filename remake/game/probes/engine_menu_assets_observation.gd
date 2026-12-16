@@ -257,6 +257,8 @@ func run() -> void:
         await key(KEY_ENTER); await key(KEY_E); await key(KEY_ENTER)
         if not await wait_panel("new-game-slots"): finish(); return
         await key(KEY_ENTER); await key(KEY_ENTER)
+        if not await wait_panel("enemy-targeting"): finish(); return
+        await key(KEY_ENTER)
         check(panel().get("state") == "confirm-new-game", "New Game final confirmation")
         await key(KEY_DOWN); await key(KEY_ENTER)
         if not await wait_field(): finish(); return

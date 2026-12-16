@@ -636,13 +636,12 @@ func run() -> void:
         await set_guidance(false)
         var preferences := FileAccess.get_file_as_string(preference_path)
         check(not FileAccess.file_exists(slot_path.replace("slot1.json", "slot2.json")), "New Game uses an empty owned second slot")
-        await key(KEY_F10)
-        for i in range(5):
-            if selected_menu() == "NewGame": break
-            await key(KEY_DOWN)
-        await key(KEY_ENTER); await key(KEY_UP); await key(KEY_ENTER)
+        await tap("menu")
+        await choose_system_action("NewGame")
+        await key(KEY_UP); await key(KEY_ENTER)
         if await wait_slots("new-game-slots"):
             await key(KEY_DOWN); await key(KEY_ENTER); await frames(4); await key(KEY_ENTER)
+            if await wait_slots("enemy-targeting"): await key(KEY_ENTER)
             if await wait_slots("confirm-new-game"): await key(KEY_DOWN); await key(KEY_ENTER)
         for i in range(1800):
             if state().get("sessionId") != previous_session: break
@@ -828,7 +827,7 @@ func post_menu(action: String) -> bool:
     if not await post_until(func(): return not selected_menu().is_empty(), "System Menu opens at real field input"): return false
     var button := find("System" + action) as Button
     if not post_ok(button != null and not button.disabled, action + " is enabled"): return false
-    for step in range(5):
+    for step in range(6):
         if selected_menu() == action:
             post_sample("system-" + action)
             await tap("confirm")

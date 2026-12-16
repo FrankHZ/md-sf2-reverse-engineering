@@ -41,7 +41,8 @@ func pad(button: int) -> void:
         Input.parse_input_event(e); await frames()
 
 func mouse(control: Control, pressed: bool) -> void:
-    var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.position = control.get_global_rect().get_center(); e.pressed = pressed
+    var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = pressed
+    e.position = root.get_final_transform() * control.get_global_transform_with_canvas() * (control.size / 2)
     Input.parse_input_event(e); await frames()
 
 func find(name_: String) -> Node: return host.find_child(name_, true, false)
@@ -55,13 +56,13 @@ func state() -> Dictionary:
     if view == null or not (view as Control).is_visible_in_tree(): view = find("BattleSessionView")
     return observation(view, "ReadObservationJson")
 func selected_menu() -> String:
-    for name_ in ["Save", "Load", "Settings", "NewGame", "Quit"]:
+    for name_ in ["Save", "Load", "Settings", "EnemyTargeting", "NewGame", "Quit"]:
         var button := find("System" + name_) as Button
         if button != null and button.is_visible_in_tree() and button.theme_type_variation == "EntrySelectedButton": return name_
     return ""
 
 func choose_system_action(id: String) -> void:
-    for i in range(5):
+    for i in range(6):
         if selected_menu() == id:
             await key(KEY_ENTER)
             return
@@ -322,11 +323,13 @@ func battle_flow() -> void:
     for phase in ["Movement", "ActionChoice"]:
         if phase == "ActionChoice": await key(KEY_ENTER)
         check(state().stage == phase, "actual phase " + phase)
-        await key(KEY_F10)
+        var entry_button := find("SystemMenuEntry") as Control
+        await mouse(entry_button, true); await mouse(entry_button, false)
         var before := state(); await frames(15)
         check(state().revision == before.revision, phase + " paused")
         check(not (find("SystemSettings") as Button).disabled, phase + " offers general Settings")
         check((find("SystemSave") as Button).disabled == (phase != "Movement"), phase + " exact save predicate")
+        check((find("SystemEnemyTargeting") as Button).disabled == (phase != "Movement"), phase + " strategy eligibility")
         sample("battle-" + phase); geometry("SystemMenuWindow")
         await recover("SystemMenuWindow")
         if phase == "Movement":
@@ -338,7 +341,7 @@ func battle_flow() -> void:
             geometry("SlotWindow"); sample("real-battle-saved")
             await key(KEY_ENTER)
             check(state().stage == "Movement" and state().actor == before.actor, "battle save returns to actual actor Movement")
-            await key(KEY_F10)
+            await reading_input("menu")
             before = state()
         await edge(KEY_ESCAPE, true); await frames(12)
         check(state().revision == before.revision and state().stage == phase, "held Cancel cannot advance " + phase)
@@ -356,8 +359,9 @@ func story_flow() -> void:
         await process_frame; OS.delay_msec(1)
     var initial := state()
     check(initial.get("wait") in ["FieldTextWait", "DialogueWait", "W1TextWait", "ChoiceWait"], "actual story reading boundary")
-    await key(KEY_F10)
-    for name_ in ["Save", "Load", "Settings", "NewGame"]:
+    var entry_button := find("SystemMenuEntry") as Control
+    await mouse(entry_button, true); await mouse(entry_button, false)
+    for name_ in ["Save", "Load", "Settings", "EnemyTargeting", "NewGame"]:
         check((find("System" + name_) as Button).disabled, "story prohibits " + name_)
     var story_notice := find("SystemMenuNotice") as Label
     check(story_notice != null and story_notice.is_visible_in_tree() and not story_notice.text.is_empty()
@@ -568,6 +572,9 @@ func reading_storage(directory: String) -> void:
     await reading_input("confirm")
     if not await reading_wait(func(): return find("NameEntryView") != null, "Name Back preserves slot route"): return
     await key(KEY_ENTER)
+    if not await reading_slot("enemy-targeting"): return
+    reading_sample("enemy-targeting", find("SaveSlotView") as Control)
+    await reading_input("confirm")
     if not await reading_slot("confirm-new-game"): return
     reading_sample("new-confirmation", find("SaveSlotView") as Control)
     check(slots().selected == 0, "Confirmation starts on safe Back")
@@ -579,6 +586,8 @@ func reading_storage(directory: String) -> void:
         return
     check(("覆" in slots().message or "替换" in slots().message or "replace" in slots().message.to_lower()
         or "overwrite" in slots().message.to_lower()), "Existing slot confirmation describes replacement")
+    await reading_input("cancel")
+    if not await reading_slot("enemy-targeting"): return
     await reading_input("cancel")
     await key(KEY_ESCAPE)
     if not await reading_slot("new-game-slots"): return

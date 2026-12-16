@@ -72,9 +72,15 @@ func entry_copy() -> void:
     if mode == "entry-fallback":
         check(greeting.displayLocale == "en" and greeting.displayFallback != null,"English story remains readable with recorded reason"); return
     await press(KEY_E); await frames()
-    check(hint.text == ("普通难度" if chinese else "Normal difficulty") and hint.is_visible_in_tree(),"New Game shows its difficulty")
+    var cue := "命名后可选敌人策略，默认为普通。" if chinese else "Choose enemy strategy after naming. Default: Normal."
+    var campaign := hint.text.trim_prefix(cue).strip_edges()
+    check(hint.text.begins_with(cue) and hint.is_visible_in_tree(), "New Game explains when to choose and the default")
     await press(KEY_DOWN); await frames()
-    check(not hint.is_visible_in_tree(),"Continue does not advertise New Game difficulty")
+    if campaign.is_empty():
+        check(not hint.is_visible_in_tree(), "Continue hides the New Game hint")
+    else:
+        check(campaign.begins_with("当前组合 · " if chinese else "Current · ") and hint.text == campaign
+            and hint.is_visible_in_tree(), "Continue retains only the current campaign")
     await press(KEY_UP); await press(KEY_ENTER)
     if not await wait_slots("new-game-slots"): return
     var slot_hint := control("SlotHint") as Label
@@ -95,12 +101,17 @@ func entry_copy() -> void:
     await type_name("ABCDEFGH"); await press(KEY_ENTER)
     check(control("NameEntryView") != null and "7" in control("NameError").text,"Invalid name retains editor and seven-character limit")
     await type_name("Ada"); await press(KEY_ENTER)
+    if not await wait_slots("enemy-targeting"): return
+    check(("属性不变" if chinese else "Stats stay the same") in slot_state().message,"Strategy describes targeting")
+    await press(KEY_DOWN); await press(KEY_ENTER)
     if not await wait_slots("confirm-new-game"): return
     var confirmation := slot_state()
     observe("final confirmation",confirmation.message)
-    check(confirmation.selected == 0 and "Ada" in confirmation.message and "1" in confirmation.message and
+    check(confirmation.selected == 0 and ("集火" if chinese else "Focused") in confirmation.message and "Ada" in confirmation.message and "1" in confirmation.message and
         ("备份" if chinese else "backup") in confirmation.message and ("未保存" if chinese else "Unsaved") in confirmation.message,"Initial save names slot, backup and lost progress; Back is selected")
     await press(KEY_ENTER); await frames()
+    check(slot_state().state == "enemy-targeting" and slot_state().selected == 1, "Focused draft retained")
+    await press(KEY_ESCAPE)
     check(control("NameInput").text == "Ada","Back retains the name without writing")
 
 func ready_field() -> bool:

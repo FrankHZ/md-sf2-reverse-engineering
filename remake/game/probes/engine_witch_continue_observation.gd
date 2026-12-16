@@ -138,6 +138,9 @@ func route() -> void:
         await press(KEY_ENTER)
         if not await until(func(): return host.find_child("NameEntryView", true, false) != null, "Name entry"): return
         await press(KEY_ENTER)
+        if not await until(func(): return slots().get("state") == "enemy-targeting", "Enemy strategy"): return
+        check(slots().selected == 0, "New journeys default to Normal")
+        await press(KEY_ENTER)
         if not await until(func(): return slots().get("state") == "confirm-new-game", "Initial save confirmation"): return
         await press(KEY_DOWN); await press(KEY_ENTER)
         if await until(func(): return progress().sessionId != null, "Fully initialized New Game mounts after save"):

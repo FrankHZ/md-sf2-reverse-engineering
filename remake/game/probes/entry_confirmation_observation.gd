@@ -72,14 +72,18 @@ func active_quit() -> void:
     if controlled=="":check(false,"active close needs an existing controlled field start");finish();return
     check(host.call("StartPreVoyageLocalizationObservation",controlled)=="started","real controlled field session mounted")
     await process_frame;await process_frame;await process_frame
-    await press(KEY_F10)
+    await preload("res://probes/settings_navigation.gd").tap(self, "menu")
     check(host.find_child("SystemMenuView",true,false)!=null,"ordinary system menu opens")
-    for i in range(3):await press(KEY_DOWN)
+    for i in range(6):
+        if host.find_child("SystemNewGame",true,false).theme_type_variation=="EntrySelectedButton":break
+        await press(KEY_DOWN)
     await press(KEY_ENTER)
     check(entry().replacement,"active session opens replacement entry")
     await press(KEY_UP);await press(KEY_ENTER)
     if OS.get_environment("SF2_ENTRY_CONFIRMATION_CASE")=="active-quit-write":
         await until_slots();await press(KEY_ENTER);await press(KEY_ENTER)
+        check(slot_state().get("state")=="enemy-targeting","replacement strategy")
+        await press(KEY_ENTER)
         await press(KEY_DOWN);await press(KEY_ENTER)
         for i in range(1200):
             if slot_state().get("message","").begins_with("Saving"):break
@@ -122,6 +126,8 @@ func boundaries() -> void:
         await press(KEY_ENTER);await until_slots();snap("slots")
         await press(KEY_ENTER)
         check(host.find_child("NameEntryView",true,false)!=null,"ordinary name opens")
+        await press(KEY_ENTER)
+        check(slot_state().get("state")=="enemy-targeting","ordinary strategy")
         await press(KEY_ENTER)
         check(slot_state().get("state")=="confirm-new-game","ordinary final confirmation")
         await press(KEY_DOWN)

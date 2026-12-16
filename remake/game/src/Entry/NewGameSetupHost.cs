@@ -1,4 +1,5 @@
 using Godot;
+using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.GodotAdapter.Localization;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Gameplay;
@@ -14,6 +15,7 @@ public sealed partial class GameRoot
 {
     private NameEntryView? _nameEntry;
     private string _nameDraft = "";
+    private EnemyTargeting _newTargeting;
     private int _newSlot = 1;
     private SlotRead? _newSlotSeen;
     private PreparedNewGame? _preparedNewGame;
@@ -24,6 +26,7 @@ public sealed partial class GameRoot
     private void BeginNewGame()
     {
         if (_entryLoading || _input is null || _slots is not null || _nameEntry is not null) return;
+        _newTargeting = EnemyTargeting.Normal;
         _nameDraft = ""; _newSlot = 1; _newMainSeed = _newThinkingSeed = null;
         OpenSavePanel(overEntry: true); ShowNewSlots();
     }
@@ -58,7 +61,7 @@ public sealed partial class GameRoot
     {
         ClearPreparedNewGame(); _slots!.Hide(); CloseName();
         _nameEntry = new NameEntryView { Name = "NameEntryView", Draft = _nameDraft,
-            Done = name => { _nameDraft = name; CloseName(); ConfirmNewGame(); },
+            Done = name => { _nameDraft = name; CloseName(); ChooseNewTargeting(); },
             Back = name => { _nameDraft = name; ShowNewSlots(); } };
         _hostUi.AddChild(_nameEntry); ApplyHostPause(); DisarmInput();
     }
@@ -68,13 +71,24 @@ public sealed partial class GameRoot
         _nameEntry = null; _hostUi.RemoveChild(view); view.QueueFree();
     }
 
+    private void ChooseNewTargeting()
+    {
+        ClearPreparedNewGame();
+        ShowTargetingPicker(_newTargeting, ShowName, choice =>
+        {
+            _newTargeting = choice;
+            ConfirmNewGame();
+        });
+    }
+
     private void ConfirmNewGame()
     {
-        _slots!.Show(); _slots.Cancel = ShowName;
+        _slots!.Cancel = ChooseNewTargeting;
         string name = _nameDraft.Length == 0 ? GameText.Get("name.default-value", DisplayNames.DefaultMember(0)) : _nameDraft;
-        string message = GameText.Get(_newSlotSeen!.HasIncompatiblePrimary ? "new.confirm-incompatible" : "new.confirm", name, _newSlot);
+        string message = GameText.Get(_newSlotSeen!.HasIncompatiblePrimary ? "new.confirm-incompatible" : "new.confirm",
+            name, _newSlot, GameText.Strategy(_newTargeting));
         _slots.ShowChoices("confirm-new-game", message,
-            (GameText.Get("entry.back"), ShowName), (GameText.Get("new.start", _newSlot), CommitNewGame));
+            (GameText.Get("entry.back"), ChooseNewTargeting), (GameText.Get("new.start", _newSlot), CommitNewGame));
         DisarmInput();
     }
 
@@ -98,10 +112,10 @@ public sealed partial class GameRoot
                     _newMainSeed = BitConverter.ToUInt32(seeds, 0); _newThinkingSeed = BitConverter.ToUInt32(seeds, 4);
                 }
                 var source = NewGameSource(_newMainSeed.Value, _newThinkingSeed!.Value);
-                var name = new NewGameOptions(_nameDraft);
+                var options = new NewGameOptions(_nameDraft, _newTargeting);
                 var initializedSource = new EntrySource(() => MeasureEntryRead(source.Read));
                 _preparedNewGame = await LoadEntry(() => _entryPreparation.Exclusive(() =>
-                    GameSession.PrepareNewGame(initializedSource, name, RuleCompositions.ForGame())));
+                    GameSession.PrepareNewGame(initializedSource, options, RuleCompositions.ForGame())));
                 if (_preparedNewGame.Failure is { } failure)
                 { _preparedNewGame = null; NewGameError(failure.Code); return; }
                 _preparedAudio = new SessionAudio(this, _preparedNewGame.Started!.Session.Definition.Exploration!);
