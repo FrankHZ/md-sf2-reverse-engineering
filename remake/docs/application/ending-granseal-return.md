@@ -16,6 +16,57 @@ and return. The Minister gives two hints, and Elis responds in her sleep. A loca
 bedside visit reaches the [choice, picture and credits entry](#the-bedside-choice-and-picture).
 [Castle invitation](#granseal-residents-and-the-castle-invitation) · [Royal council](#the-royal-council) · [Chamber](#exploring-the-royal-chamber)
 
+## One party from the tower through credits
+
+**Confirmed** in one managed [GameSession](../../tests/Sf2.Remake.Engine.Tests/Ending/InheritedEndingJourneyTests.cs)
+with the [selected roles](../content/metadata/selection.json). The production reader verified
+`campaign-ending-tunnel-original-v1` against the registered base pin, with an empty Mod list.
+The paired Chinese catalog resolved the bedside prompt. The only prepared state is Map60
+(8,52) Up, with seeds 123/456, 21 joined allies, 12 active and the Map56 refuge.
+`Tower` specifies the full local inputs. The [campaign flags](../content/campaign-flags-late-campaign.md#the-force-sword-and-devils-head)
+include Lemon's join and following, Zynk's departure, sword receipt, the opened gate and
+completed Battle41. No compatible disposable tower save was identified. Earlier travel,
+recruitment, growth and save history are controlled assumptions.
+
+| Action or handoff | Observed in the same session |
+| --- | --- |
+| Walk north with F999, F442 and F443 | Galam's 18 lines lead to movement input with F492. Bowie recovers from 63 HP and 2 MP to 80 and 8. Reserve Lemon goes from 1 HP to 72. Fallen Sarah stays at zero HP and MP. |
+| Use `DebugWinBattle` at each first controllable turn | The same 12 allies deploy twice. Galam's 41 lines and final nod lead to the F443 write, clear F442 and set F542. Map59 queues the warp before selecting Zeon. F493 precedes the second victory. Zeon's defeated hook and aftermath post Map59 (12,11) Up. The remaining follower flags F67/F70/F71 clear. Settlement clears F443 and sets F543. |
+| Follow the F543 initializer through lines 3760–3909 | The sealing tail clears both jewel flags (F384/F385). Sarah recovers to 11 HP and 10 MP with poison and 37 EXP intact. Walking resumes on Map3 at (56,3). |
+| Descend the house stairs, cross town, enter the school and accept Astral's invitation | F981 leads into Castle2F at (26,30). The council sets F982 and returns control at (29,10). Both sets of royal stairs and the Minister's two hints lead to (19,53) with F983/F984. |
+| Step north and confirm Yes at 4014 | All 64 picture passes finish. All 222 staff records and the 21 portraits finish in the same roll. The portrait sequence matches the live joined list, including the nine reserves. Credits return to the chamber zone, whose continuation advances from 8 to 9 as the finale wrapper starts Piano. |
+
+At the handoffs the test compares all 30 carried records, including packed items and
+equipment, spells, growth and battle accounting. Peter keeps the Force Sword and reserve
+Lemon keeps the Sky Orb. Gold stays at 1,778, with drop bit 18, deal 97, two units of depot
+item 0 and the refuge intact. No roster, warp, flags or program entry are supplied after start.
+
+The run stops at the finale call. [Castle playback](ending-castle-finale.md),
+[completion after a cold read](ending-witch-design.md#verified-remake-boundary) and
+[Battle00 outcomes](battle00-terminal-design.md#connected-verification) retain their own
+evidence. Natural victories, campaign save continuity and hardware timing remain **Unknown**.
+The [native credits boundary](ending-credits-design.md#verified-remake-boundary) is unchanged.
+
+### Reproduce the inherited ending
+
+Use the [controlled launch and locked Release build](../development-and-verification.md#locked-net-workflow)
+of Engine.Tests with the registered media and an absolute `$artifacts` directory. From the
+checkout root in that shell, run the filtered case alone under the same 2 GiB Job limit.
+Require one pass and zero skips.
+
+```powershell
+$PSNativeCommandUseErrorActionPreference = $true
+$media = & uv @('run','--locked','python','-m','sf2tool.remake_media_selection') | ConvertFrom-Json -AsHashtable
+foreach ($key in $media.Keys) { [Environment]::SetEnvironmentVariable($key, $media[$key], 'Process') }
+$env:SF2_PRIVATE_INHERITED_ENDING = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media'
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+Push-Location -LiteralPath remake
+try {
+    & $env:DOTNET_BIN @('test','tests/Sf2.Remake.Engine.Tests','-c','Release','--no-restore','--no-build',
+        '--artifacts-path',$artifacts,'--filter','FullyQualifiedName~InheritedEndingJourneyTests')
+} finally { Pop-Location }
+```
+
 ## What the player sees
 
 The eleven Map59 declarations include Peter, Lemon, Elis, Astral and Galam. Galam's
@@ -259,7 +310,7 @@ instructions, including the portrait hold at 991, and adds 25 program definition
 including the 31-instruction tail. It adds one setup, one walking sprite, one
 music binding and two source paths. The paired catalog adds 150 translations and
 reuses its names. All other maps, setups, routes, encounters, programs and media
-retain their prior values. Formal selection ends at Battle31. Moun EntrySkip
+retain their prior values. The formal selection at that earlier check ended at Battle31. Moun EntrySkip
 retains its independently qualified scope.
 
 Use the [locked Release build](../development-and-verification.md#locked-net-workflow)
