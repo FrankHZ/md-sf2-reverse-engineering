@@ -107,9 +107,9 @@ Review the complete dependency difference, including later Map66 events and batt
 encounters, catalog and media. Reapply the delta and compare the four effective rows and untouched
 references with the starting campaign. Keep ordinary playback as a separate gate.
 
-**Unknown:** Playback of the regenerated default, including plane movement, quake framing, skip,
-transfer and restore, has no observation in this design. First close any missing label or asset by
-re-lowering only its source closure or preparing the missing donor. Then observe the ordinary route.
+**Confirmed in managed play.** The [dock journeys](../evidence/voyage-mod-journey.md) reached the
+populated hold and restored current saves with each selection. Both F6 branches retained their
+speakers. **Unknown:** Native plane movement, quake framing, transition delivery and skip behavior.
 Selecting all of `kiwi-v1` would discard later work. Map66 already differs in events and battles.
 
 ### References that travel with the script
@@ -269,8 +269,8 @@ accepted definition through `DisplayCatalogReader.Read`.
 **Confirmed at admission.** The empty list restores the two source calls. Enabling the Mod restores
 the selected callers, voyage program and chart with both donors. Clearing the list restores the
 source route. Both definitions admit the tunnel, ending and selected catalog without translation
-diagnostics. Omitting the selection still opens the selected publication. Player launch,
-ordinary playback and distribution remain outside this comparison.
+diagnostics. Omitting the selection still opens the selected publication. Player launch and
+distribution remain separate.
 
 ### Resolve a selection or explain why it failed
 
