@@ -125,8 +125,12 @@ Its distinct controlled visit prepared a bound Piano context and mounted before
 BlackDraw delivery. The same session reached Battle00, walked Left and opened
 ActionChoice with the profile unchanged. That observation excludes the earlier
 bedside and uninterrupted Piano playback. The original failure above stands.
-**Unknown:** a new full bedside visit through the corrected transition, its
-actual battle outcome, terminal and Title. No second credits run was made.
+
+**Confirmed on a later build.** A [single native bedside session](ending-castle-music.md#bedside-to-battle00-in-one-native-session)
+carried Piano through the castle and Witch farewell, delivered the final black
+draw and reached Battle00 movement and ActionChoice. It stopped before combat
+resolution. [Outcomes and Title](../application/battle00-terminal-design.md#connected-verification)
+remain separate observations.
 
 ### Recruitment, Search and the tower
 
@@ -225,9 +229,10 @@ consolidate those inputs for replay. No claim of a second uninterrupted batch.
 
 
 The client now checks the identified #2863 exception in the bedside native
-log to stop that Job early. The exception guard and the prospective commands
-after bonus admission remain **Unknown** in execution. No extra ending replay
-was made to test the guard. Keep the failing process receipts intact.
+log to stop that Job early. The later bedside visit used the campaign-field
+entry and a separate observer. Execution of this driver's exception guard
+and post-admission commands remains **Unknown**. Keep the failing process
+receipts intact.
 
 ### Retention and checks
 
