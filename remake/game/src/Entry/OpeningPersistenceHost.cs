@@ -14,6 +14,8 @@ namespace Sf2.Remake.GodotAdapter;
 
 public sealed partial class GameRoot
 {
+    // Share the compatibility wording, never the incompatible-primary overwrite permission.
+    private const string CompositionMismatch = "save-composition-mismatch";
     private SaveSlotView? _slots;
     private Guid? _savedSession;
     private long _savedRevision = -1;
@@ -277,7 +279,7 @@ public sealed partial class GameRoot
         "save-seed-missing" => GameText.Get("save.error.seed-missing"),
         "save-location-unavailable" => GameText.Get("save.error.location"),
         "save-profile-unavailable" or "save-battle-profile-unavailable" or "save-battle-route-unavailable" => GameText.Get("save.error.profile"),
-        var incompatible when SlotRead.IsIncompatible(incompatible) => GameText.Get("save.error.compatibility"),
+        var error when error == CompositionMismatch || SlotRead.IsIncompatible(error) => GameText.Get("save.error.compatibility"),
         "save-version" or "save-kind" or "save-shape" or "save-battle-recipe-version" => GameText.Get("slot.unsupported"),
         var corrupt when SlotRead.IsCorrupt(corrupt) => GameText.Get("slot.damaged"),
         "save-publication-uncertain" => GameText.Get("save.error.uncertain"),
@@ -368,7 +370,7 @@ public sealed partial class GameRoot
 
     private static string SlotStatus(string? error) => error switch
     {
-        var incompatible when SlotRead.IsIncompatible(incompatible) => GameText.Get("slot.matching"),
+        var code when code == CompositionMismatch || SlotRead.IsIncompatible(code) => GameText.Get("slot.matching"),
         "save-version" or "save-kind" or "save-shape" or "save-battle-recipe-version" => GameText.Get("slot.unsupported"),
         var corrupt when SlotRead.IsCorrupt(corrupt) => GameText.Get("slot.damaged"),
         "save-storage-unavailable" => GameText.Get("slot.unreadable"),
@@ -505,7 +507,8 @@ public sealed partial class GameRoot
             if (read.BackupError is { } backupError && read.Error is null)
             {
                 _slots!.Cancel = CloseSavePanel;
-                _slots.ShowChoices("error", GameText.Get("slot.backup-status", SlotStatus(backupError)),
+                string reason = backupError == CompositionMismatch ? Explain(backupError) : SlotStatus(backupError);
+                _slots.ShowChoices("error", GameText.Get("slot.backup-status", reason),
                     (GameText.Get("entry.back"), CloseSavePanel));
                 _slots.ShowDetail(GameText.Get("save.details", backupError));
                 return;
