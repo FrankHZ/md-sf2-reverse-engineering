@@ -123,7 +123,7 @@ new action starts. The same selection lasts through target switches, chained str
 counters and the scene's return.
 
 **Regions & fields.** With Battle animations Off, the battlefield, live participant cards
-and result reader stay visible. The action skips close-up art, slides and music transitions.
+and any required reader stay visible. The action skips close-up art, slides and music transitions.
 Battlefield music continues and result sounds use the battle-effects bus.
 
 **Actions.** Apply or cancel the setting through the [host](host-ui.md#settings-applied-during-battle).
@@ -148,7 +148,9 @@ Use the first presentation of each compact `Reaction` token, after
 Read the current recipient's battle cell and the result reader's `Amount` there. A lethal hit
 keeps the reported damage, healing uses the capped recovery, and a numeric zero stays zero.
 Keep the cell through knockout. Reproject it with the camera in the scaled battle UI, leave
-room for the cards and Menu, and move the number below the unit at the top edge.
+room for the cards and Menu, and move the number below or beside a crowded unit.
+A short line points back to a cell under Menu. The native Label handles text and scaling.
+The two small drawn marks need the projected cell edges, independent of the label width.
 Host cover freezes the beat. Reflow and repeated presentation cannot start another beat.
 
 | Delivery | Reading and input |

@@ -89,6 +89,7 @@ public sealed partial class BattleSessionView : Control
         {
             var uiSubject = UI.PresentationCanvas.WorldRectToUi(GetViewportRect(), rectangle);
             _hudSubject = uiSubject;
+            _scene?.ProjectFeedback();
             _menu?.AvoidSubject(uiSubject);
             _inspection?.ArrangeHover(rectangle);
         };
@@ -97,7 +98,7 @@ public sealed partial class BattleSessionView : Control
         ui.AddChild(_hud); _hud.AddChild(_equipmentIcon); _hud.AddChild(_transactionIcon); _hud.AddChild(_returnIcon); _hud.Choices.Hide();
         _menu = new BattleCommandMenu { Name = "CommandMenu" };
         ui.AddChild(_menu);
-        _scene = new BattleSceneView { Name = "BattleScene", PresentationRoot = ui }; AddChild(_scene);
+        _scene = new BattleSceneView { Name = "BattleScene", PresentationRoot = ui, Map = _map }; AddChild(_scene);
         _give = new BattleGiveView { Name = "BattleGive" }; ui.AddChild(_give);
         _discard = new BattleDiscardView { Name = "BattleDiscard" }; ui.AddChild(_discard);
         _search = new BattleSearchView { Name = "BattleSearch" }; ui.AddChild(_search);
@@ -526,6 +527,7 @@ public sealed partial class BattleSessionView : Control
         _hud.SetHint(_hud.MoreBelow ? GameText.Get("battle.read-more", _input.CompactHint(GameAction.Confirm)) : _help);
         if (!_inspection.Active)
         {
+            if (_scene.CompactFocus(current.BattleScene) is { } cell) projection = projection with { Focus = [cell] };
             try { _map.Present(projection, current, movementFocus, candidate); }
             catch (InvalidOperationException resourceError)
             {

@@ -274,21 +274,41 @@ and private HEAL comparison belong to the
 Use the [Debug launcher](debug-port.md#development-default) with `--scenario` and a format-1
 `--settings` override for each run. Compare identical prepared copies of
 [attack-spells.json](../../content/authored/attack-spells.json). Set `battleAnimations: false`
-in one override and omit it in the other. Set Mage to (3,2), HP20 and EXP0, Guard to (2,2)
+in one override and `battleAnimations: true` in the other. Set Mage to (3,2), HP20 and EXP0, Guard to (2,2)
 with item word 0, Center to HP11 and Wing to HP6. Add the Practice Leaf definition from
 [localization-pilot.json](../../content/authored/localization-pilot.json). Center, Wing and Reserve
 use the `stay` strategy. Keep Reserve alive. Attack Center, use Guard's item on Mage, then cast
-BLAZE 2 at Center on Mage's next turn. Read the waits with `observe scene`, acknowledge each
-current reader, and compare `observe state` at the next decision. Compare vitals, statuses,
-inventory, EXP, kills and gold. Disabled animation retains board, cards and reader with zero
-close-up textures.
+BLAZE 2 at Center on Mage's next turn. Read the waits with `observe scene`, confirm when
+`pacing.reading` is true, and compare `observe state` at the next decision. Compare vitals,
+statuses, inventory, EXP, kills and gold. Off keeps the board and cards, mounts readers only
+when needed and uses zero close-up textures.
+
+With Off, inspect `scene.mapFeedback` on each `Reaction` and compare its cell with the
+recipient in `fieldActors`. At normal speed expect about 0.7 seconds before the ordinary
+`automaticResult` completes without input. For the route above the sequence is Center −5,
+Mage +10, Wing −9 then Center −8. Both lethal numbers precede their death readers. At
+Guard's next turn Mage has HP30, MP14, EXP57 and two kills. Guard's Leaf slot is empty
+and the party has 114 gold. Open Main and go Back. In [battle-mp-drain.json](../../content/authored/battle-mp-drain.json) attack
+Raider and check for −7, the counter's −4 and a separate 5 MP reader without another mark.
+
+For corner placement use 26 rows of 44 open `p` cells, Guard (41,0), Mage (42,0), Center
+(43,0) and Wing (43,1). Turn Reduced Flash and hit/coin suppression on. Attack Center.
+Check the steady mark, the amount below Menu, the displaced actor card and the EXP reader.
+Use the [dedicated preview](../../game/probes/previews/README.md#battle-damage-and-recovery)
+for a visual check. Cover the number with F10, change Canvas and language, resume and
+compare the same token, amount and updated bounds. Switch scenes during a repeat.
+
+**Confirmed in DesignPreview.** The warm −5 in English at 1600×900 fit and cyan +10 in
+Simplified Chinese on the 3560×2089 canvas were legible with separate signs, clear inward
+marks and no card overlap. The authored sample uses numbered units. Native near-4K desktop
+placement, campaign art contrast and player preference remain unverified.
 
 For transactional and cold preferences, use
 [`engine_battle_animation_setting_observation.gd`](../../game/probes/engine_battle_animation_setting_observation.gd)
 with the [battle UI launcher](#launch-and-read-the-active-page), `--max-fps 120 --quit-after 6600`,
 `SF2_OBSERVATION_EXPECT_POLICY=sf2` and `SF2_EXPLORATION_OBSERVATION_OUTPUT`. Set
 `SF2_SAVE_ROOT` and a fresh `SF2_SAVE_NAMESPACE` starting with `issue2439-`. Seed the namespace's
-`sf2-preferences/input.json` with `{"formatVersion":1,"runInBackground":true}` and omit
+`sf2-preferences/input.json` with `{"formatVersion":1,"language":"en","runInBackground":true}` and omit
 `--input-settings`. Use `SF2_OBSERVATION_EXPECT_OUTCOME=victory` with
 [progression-outcome-victory.json](../../content/authored/progression-outcome-victory.json).
 Check Cancel, Apply, reset and cold preference selection. Check that a held Confirm does not
@@ -296,12 +316,13 @@ advance the next reader and that the ordered outcome releases same-session field
 
 For compact playback, copy [silence-watch.json](../../content/authored/silence-watch.json).
 Move Smoke to (3,1), set its strategy to `stay` and initial MP to 0, and add DISPEL 1 to
-Mage's spells. Start each route with saved Off from Apply, a fresh namespace and receipt.
+Mage's spells. Start each route with the English Off preference from Apply or set `battleAnimations: false`
+in the disposable preference above. Use a fresh namespace and receipt.
 
 | `SF2_OBSERVATION_EXPECT_OUTCOME` | Controlled input | Read and return |
 | --- | --- | --- |
-| `compact-reactions` | Mage HP20, main seed `0x000e1234`, original agility and extra-action settings. | Attack Smoke and read both hits and the counter before Priest's Movement. |
-| `compact-heal-return` | Mage HP18 and agility 60, Priest agility 100, Smoke `extraRoundAction` false, main seed `0x00001234`. | HEAL 1 on Mage. Read the action and recovery at the timed gates, then acknowledge EXP. Main and Back from Mage's Movement. |
+| `compact-reactions` | Mage HP20, main seed `0x000e1234`, original agility and extra-action settings. | Attack Smoke. Check automatic −5 and −2, the counter notice and Priest's Movement. |
+| `compact-heal-return` | Mage HP18 and agility 60, Priest agility 100, Smoke `extraRoundAction` false, main seed `0x00001234`. | HEAL 1 on Mage. Exercise fresh Wait and Confirm at the cast, observe +12 and automatic recovery at the timed gate, then acknowledge EXP. Main and Back from Mage's Movement. |
 | `compact-dispel` | Same HP, seed and extra-action setting, Mage agility 100 and Priest 60. | DISPEL 1 on Smoke. Read action, status and EXP. Main and Back from Priest's Movement. |
 
 The combined `compact-heal-status` timeout and missing phase stay in the

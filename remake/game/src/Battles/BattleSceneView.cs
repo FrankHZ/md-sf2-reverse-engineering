@@ -32,6 +32,7 @@ internal sealed partial class BattleSceneView : Control
     private bool PreparedAbsorb(BattleSceneState state) => Content is not null && AbsorbEffectView.Selector(state) is not null &&
         _audio?.CanSelectSceneEffects(_session.Current.Battle.GetActor(state.Actor).IsAlly ? 2 : 5, 89) == true;
     private Node2D _canvas = null!;
+    internal BattleMapViewport Map { get; init; } = null!;
     internal Control PresentationRoot { get; set; } = null!;
     private readonly Control _overlay = new() { Name = "SceneUi", MouseFilter = MouseFilterEnum.Ignore };
     private void SyncOverlay() => _overlay.Visible = IsVisibleInTree();
@@ -82,7 +83,7 @@ internal sealed partial class BattleSceneView : Control
         state.AttackSpell?.IsInstantDeath == true && !PreparedDesoul(state) || state.MuddleActionMessage is not null;
 
     private bool Suppressed(BattleSceneState state) => _settings.SuppressBattleHitCoinMessages && state.CanSuppressHitCoinMessage;
-    internal bool WaitingForInput => _state is { RequiresAcknowledgement: true } state && !Suppressed(state) &&
+    internal bool WaitingForInput => _state is { RequiresAcknowledgement: true } state && !AutomaticMessage(state) &&
         state.Healing is not { LogicalComplete: false, AtTimedInput: false };
 
     public override void _Ready()
@@ -107,7 +108,7 @@ internal sealed partial class BattleSceneView : Control
         _canvas.MoveChild(_detox, _enemy.GetIndex());
         PresentationRoot.AddChild(_overlay);
         _overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _overlay.AddChild(_actorCard); _overlay.AddChild(_targetCard);
+        _overlay.AddChild(_feedback); _overlay.AddChild(_actorCard); _overlay.AddChild(_targetCard);
         _overlay.AddChild(_messagePanel); _message = _messagePanel.Body; _message.AutoTranslateMode = AutoTranslateModeEnum.Disabled; _messagePanel.Choices.Hide();
         for (int i = 0; i < 3; i++)
         {
@@ -136,6 +137,7 @@ internal sealed partial class BattleSceneView : Control
     {
         var state = _session.Current.BattleScene;
         ArrangeCanvas();
+        if (_state?.Token != state?.Token) _feedback.Clear();
         if (state is null)
         {
             _messagePanel.Present(false, false, false, default, "", false);
@@ -155,8 +157,7 @@ internal sealed partial class BattleSceneView : Control
             if (!Compact) ProjectHealing(state);
             return;
         }
-        if (_state is null || state.Phase == BattleScenePhase.Initialize)
-            _compactAction = !_settings.BattleAnimations;
+        _compactAction = UseCompact(state);
         _messagePanel.ResetReading();
         _state = state; _elapsed = _revealed = 0; _frameIndex = _logicalReaction = -1; _completed = _sceneMusicStarted = false; _frames = []; _animationIndex = null;
         PresentStatus(state);
@@ -368,7 +369,7 @@ internal sealed partial class BattleSceneView : Control
     internal SessionCommand? Read(double delta)
     {
         if (_state is not { RequiresAcknowledgement: true } state || Error is not null || _completed ||
-            !IsVisibleInTree() || !CanProcess() || Suppressed(state)) return null;
+            !IsVisibleInTree() || !CanProcess() || AutomaticMessage(state)) return null;
         RefreshMessageHint(state);
         if (!Compact)
         {
@@ -401,7 +402,8 @@ internal sealed partial class BattleSceneView : Control
             return new CompletePresentation(state.Token, state.CompletionKind);
         }
         RefreshMessageHint(state);
-        _elapsed += delta;
+        // Preserve progress if a pan or resize temporarily moves the locked cell out of view.
+        if (_feedback.Cell is null || _feedback.Visible || Map.CameraSettled) _elapsed += delta;
         if (Compact) return ConsumeCompact(state);
         _attackSpell.AdvanceBlazeContinuation(delta);
         if (_desoul.Active && !state.RequiresAcknowledgement) _desoul.Advance(delta, cue => _audio?.PlayBattleEffect(cue));
@@ -601,9 +603,10 @@ internal sealed partial class BattleSceneView : Control
     internal SessionCommand? Acknowledge(GameAction action)
     {
         if (!IsVisibleInTree() || !CanProcess()) return null;
+        if (_state is { } current && AutomaticMessage(current)) return null;
         if (action == GameAction.Wait && _state is { Healing.AtTimedInput: true } waiting && Error is null)
             return new AdvanceSimulation(waiting.Token);
-        if (action != GameAction.Confirm || _state is not { RequiresAcknowledgement: true } state || Error is not null || _completed || Suppressed(state)) return null;
+        if (action != GameAction.Confirm || _state is not { RequiresAcknowledgement: true } state || Error is not null || _completed) return null;
         if (_message.VisibleCharacters >= 0 && _message.VisibleCharacters < _message.GetTotalCharacterCount())
         { _revealed = _message.GetTotalCharacterCount(); _message.VisibleCharacters = (int)_revealed; return null; }
         if (_messagePanel.ReadMore()) return null;
@@ -859,20 +862,22 @@ internal sealed partial class BattleSceneView : Control
     { var node = new Sprite2D { Name = name, Position = position, Centered = false }; _canvas.AddChild(node); return node; }
     private void PresentMessage(BattleSceneState state)
     {
-        _message.Text = Compact && !state.RequiresAcknowledgement && !IsTimedActionNotice(state) ? "" : Message(state);
+        bool hide = Compact && !state.RequiresAcknowledgement && !IsTimedActionNotice(state)
+            || AutomaticResult(state) && !state.IsHealingMessage;
+        _message.Text = hide ? "" : Message(state);
         _messagePanel.Present(!state.IsFieldDeath && _message.Text.Length > 0, false, false, default, "");
         RefreshMessageHint(state);
     }
     private void RefreshMessageHint(BattleSceneState state)
     {
         bool revealing = _message.VisibleCharacters >= 0 && _message.VisibleCharacters < _message.GetTotalCharacterCount();
-        string key = !state.RequiresAcknowledgement ? "battle.scene.in-progress" : revealing
+        string key = !state.RequiresAcknowledgement || AutomaticMessage(state) ? "battle.scene.in-progress" : revealing
             ? "field.reveal" : _messagePanel.MoreBelow ? "field.more"
             : state.Healing is { LogicalComplete: false, AtTimedInput: false }
             ? "battle.scene.in-progress" : "story.continue";
         string hint = key == "battle.scene.in-progress" ? GameText.Get(key) : GameText.Get(key, _input.CompactHint(GameAction.Confirm));
         var fallbacks = new List<string> { _messageFallback, GameText.Fallback(key, true, exact: true) };
-        if (state.Healing is { AtTimedInput: true })
+        if (state.Healing is { AtTimedInput: true } && !AutomaticMessage(state))
         {
             hint += "    " + GameText.Get("battle.scene.wait", _input.CompactHint(GameAction.Wait));
             fallbacks.Add(GameText.Fallback("battle.scene.wait", true, exact: true));
@@ -907,7 +912,8 @@ internal sealed partial class BattleSceneView : Control
         canvas = BattleMapViewport.Rectangle(new Rect2(_canvas.Position, _canvas.Scale * new Vector2(256, 224))),
         allyVisible = _ally.Visible, enemyVisible = _enemy.Visible, backgroundVisible = _background.Visible, groundVisible = _ground.Visible,
         actionKind = _state?.ActionKind, reactionKind = _state?.ReactionKind, supportSpell = _state?.SupportSpell, silencedSpell = _state?.SilencedSpell,
-        reactionAmount = _state?.Amount,
+        reactionAmount = _state?.Amount, mapFeedback = _feedback.Observe(),
+        automaticResult = _state is { } result && AutomaticResult(result),
         reactionTarget = _state?.Target?.Value,
         item = _state?.EquipmentItem?.ItemId ?? _state?.AttackItem?.ItemId ?? _state?.Item?.ItemId,
         equipmentWear = _state?.Wear.ToString(),
