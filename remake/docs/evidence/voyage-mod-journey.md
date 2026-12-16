@@ -330,3 +330,82 @@ These observations cover controlled input, simulation and draw submissions. Phys
 motion and sound, [artistic acceptance](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406),
 native play without Kiwi and other input/display combinations remain unverified here.
 The installed selection and player launch path are unchanged.
+
+## Magic Tunnel and staged finale
+
+**Confirmed for [#2995](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2995).**
+With either the empty list or `continuous-voyage` v1, Claude joined in the Magic Tunnel and
+remained a follower after a cold restore. An independent Map20 start reached the castle
+handoff with Peter entering fifth. Neither start depends on a playthrough from the docks.
+
+### Bind the two controlled starts
+
+Use a temporary Git export of [a8017d38](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/a8017d38745f9d2e90ebe2385e895e08faa94d30)
+with the remake and test fixtures. Use the [managed setup](#repeat-the-engine-checks),
+locked restore and Release build. Run one exact method per VSTest process, serially.
+The seven runs used SDK 10.0.405, .NET 10.0.16 and a 2 GiB Windows Job per command.
+
+1. Set `SF2_PRIVATE_MAGIC_TUNNEL_INTERACTION` and `SF2_PRIVATE_ENDING_FINALE_STAGED_WORLD`
+   to the registered `campaign-ending-tunnel-v1` directory. Set
+   `SF2_PRIVATE_MAGIC_TUNNEL_INTERACTION_CATALOG` and `SF2_PRIVATE_ENDING_FINALE_STAGED_CATALOG`
+   to the absolute `world.zh-CN.json` in the separate
+   [selected display role](../content/metadata/selection.json).
+2. In the copy of [Battle42OutcomeTests.ReadWorld](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs),
+   construct the selection exactly as in [VoyageModJourneyTests.Read](../../tests/Sf2.Remake.Engine.Tests/VoyageModJourneyTests.cs).
+   Take both pins only from the independent `reviewed-inputs.json`. Pass the selection last to
+   `OpeningNewGameReader` with unchanged gameplay paths, seeds 123 and 456 and main scenes.
+   For each restart use `OpeningRestoreReader` with the same paths and a fresh selection, omitting
+   the seeds. Require the separate catalog path and keep all original assertions.
+3. Check the admitted provenance on every read as in `Read`. The base was
+   `campaign-ending-tunnel-original-v1` with zero Mods or exactly the requested ID, version and
+   reviewed digest. Every catalog bound without error or diagnostics. Check reference equality
+   between the admitted definition and each started or successfully restored session's definition.
+
+### Tunnel payment and restart
+
+**Existing assertions.** Run [MagicTunnelInteractionTests](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelInteractionTests.cs)
+method `OrdinaryUseFromTheNorthernApproachCanPayWithTheSelectedReserveSlot` for each selection.
+From Map66 (40,8), the walk reached Map63 (10,21) and then (21,26) Up facing Claude.
+Using the Arm (117) emptied reserve ally 22's first slot by line 4179. F29 was still clear
+after 4183. At 446, F29 and F61 were set. Saving was busy at 4179, 446 and during zone arrival.
+Control returned at (21,26) with Claude active and following, his HP preserved and the
+carrier's pack empty. The original same-definition round trip and South input passed.
+
+**Additional observations.** In [MitulaReturnTests.ColdRestore](../../tests/Sf2.Remake.Engine.Tests/MitulaReturnTests.cs),
+after the existing settle loop and successful capture, check the snapshot composition against
+the session definition. Write the existing v6 bytes once per selection to separate disposable
+files before the helper reads them back. Keep slot 1, sequence 1 and Unix epoch.
+
+In three fresh processes use the [restore procedure](#cold-restore-and-the-next-two-boundaries)
+with those files. On success recapture immediately and serialize `record with { Data = capture.Data! }`.
+Both matching restores retained F29/F61, active Claude, his follower link and the empty pack before South.
+
+| Record | Restore selection | Result |
+| --- | --- | --- |
+| Empty | Empty | All 18,170 bytes identical. South reached Map63 (21,27) Down. |
+| Continuous | Continuous | All 18,322 bytes identical. South reached Map63 (21,27) Down. |
+| Empty | Continuous | `save-composition-mismatch` before play. |
+
+The first tunnel run with the empty list passed. The temporary runner then stopped on the localized VSTest
+summary. The log confirmed one passing method. Correcting the summary match let the remaining
+six runs proceed without replaying the first.
+
+### Peter's fifth entrance
+
+Run [EndingFinaleTests](../../tests/Sf2.Remake.Engine.Tests/Ending/EndingFinaleTests.cs)
+method `StagedPeterPausesTheLiveFollowerUntilTheFifthEntrance` separately for each selection.
+Check F67 at the controlled Map20 (19,53) start. The existing assertions gave the same result
+in both runs.
+
+- North, choice release and Confirm C led through the kiss and credits. The credits reached
+  `AwaitRemoval` at staff cursor 222.
+- Peter occupied follower slot 1. At `endcutscene` cursors 13, 27, 41 and 66 he remained a
+  single idle entity at (63,63) with following suspended. He was separate from entity 131
+  at 41 and 66. The entrances were 20 simulation ticks apart. Peter stayed parked through
+  the fourth, entered fifth at (23,37) with action 89, reached (23,38) and rose in both jumps.
+- Flags, joined and active lists, actors, gold, item custody and Map56 egress survived.
+  Both stopped at `CastleHold` with a black display, empty caller stack, no field input and
+  cursor `witchend:0`.
+
+These managed checks stop before Witch End playback or the bonus battle. Natural progression
+between starts, native presentation and a player-facing default change remain outside this evidence.
