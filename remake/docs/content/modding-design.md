@@ -1,6 +1,6 @@
 # Choosing campaign scripts with Mods
 
-**Proposed** for [#2855](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2855).
+**Local implementation** for [#2855](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2855).
 [Design #2856](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2856) ends with this decision and its
 acceptance plan. **High** because changing one call can strand a save, replay a story effect or skip a later chapter.
 The player decision is settled. A fresh campaign should follow the original story by default. An explicit choice
@@ -8,11 +8,12 @@ of the continuous voyage should give the same captain a different Yes route. Res
 to return to the original for new play. Existing campaigns keep their own requirements.
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
-The [private pair](#prepare-the-private-pair-offline) supports [controlled host reads](#read-the-private-pair-internally).
-[Save identity and slot protection](#which-campaign-can-open-a-save) apply to those internal reads.
-The [reviewed Windows candidate](../windows-local-candidate.md#reviewed-campaign-build)
-supports the empty list and one explicit release at launch. The selected campaign still runs
-the continuous voyage. The general default switch and distribution remain separate decisions.
+The [registered campaign](../application/campaign-ending-publication.md#resolved-content)
+uses the independently reviewed [private pair](#prepare-the-private-pair-offline).
+Private Debug and the [default Windows export](../windows-local-candidate.md#reviewed-campaign-build)
+freeze the original route or one explicit `--mod continuous-voyage@1` before preparation.
+[Save identity and slot protection](#which-campaign-can-open-a-save) apply to both.
+Public distribution remains outside this scope.
 
 ## What the player selects
 
@@ -60,9 +61,11 @@ splices are private authoring details. They are unsuitable as a stable patch lan
 
 ### Trace both routes from Talk
 
-**Confirmed:** Static comparison of retained `kiwi-v1` and the selected gameplay role gives the following
-graph. Numbers after program names are zero-based lowered instruction offsets. Neither this comparison
-nor the original static evidence proves a new default has run.
+**Confirmed:** The [bounded comparison](#reproduce-the-bounded-comparison) uses `kiwi-v1` for the
+source route and the [tunnel predecessor](../application/campaign-ending-publication.md#tunnel-predecessor)
+`campaign-ending-tunnel-v1` for the continuous route. The latter is the 105,617,314-byte
+world containing `grans-to-parmecia` and `voyage-sea`. Numbers after program names are zero-based
+lowered instruction offsets. Static evidence alone cannot establish which route ran.
 
 - Both enter Map44 setup `ms-map44-flag507` through the evacuation branch. Interact with `entity-138`
   at (10,14) → `map44-1fb-entityevent7:0` → prompt at 7. No/Back take `byte-5454a` and return
@@ -232,9 +235,9 @@ Only project-owned or explicitly licensed examples and the format description be
 ```
 
 The [producer](../../../src/sf2tool/remake_voyage_content.py) resolves the
-[selected roles](metadata/selection.json). It requires gameplay `campaign-ending-tunnel-v1` and
+[reviewed predecessor](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/a836c6d3ae17c2c47044b336a636d962abe5a68d/remake/docs/content/metadata/selection.json) even after the default switch. It requires gameplay `campaign-ending-tunnel-v1` and
 compares the restored callers, their program closure and the four route maps with `kiwi-v1`.
-Map66 keeps the selected events and battles. The existing `SOURCE OUTPUT` mode still authors
+Map66 keeps the predecessor’s events and battles. The existing `SOURCE OUTPUT` mode still authors
 a full package. Split mode accepts only the output directory and writes two files after validation.
 Existing destinations fail. After interrupted writes, discard the partial pair and use a fresh directory.
 
@@ -244,14 +247,14 @@ Existing destinations fail. After interrupted writes, discard the partial pair a
 | `mods/continuous-voyage-1.json` | Format 1, `continuous-voyage` version 1, exact base above, no requirements, `field-program-v1` and `paired-terrain-v1`. Only the [four operations](#make-one-reversible-content-change) are present. |
 
 Move the pair together for comparison. Resolve unchanged world-relative references against the
-selected **gameplay** directory using [world_dependencies](../../../src/sf2tool/remake_command_menu.py)
-with the selected world path. Use [package_arguments](../../../src/sf2tool/remake_media_selection.py)
+predecessor’s **gameplay** directory using [world_dependencies](../../../src/sf2tool/remake_command_menu.py)
+with the predecessor world path. Use [package_arguments](../../../src/sf2tool/remake_media_selection.py)
 for the other roles. The pair alone cannot run. No media, catalog, launcher or save is staged.
 
 For independent readback, index the two arrays by unique ID. Require exactly the two existing
 replacement targets and two fresh additions. Substitute only `instructions`. Restore the additions
-at the positions observed in the selected input **for comparison only**. No array positions travel in
-the Mod. Compare the complete compact UTF-8 document with the selected bytes, including all untouched
+at the positions observed in the predecessor **for comparison only**. No array positions travel in
+the Mod. Compare the complete compact UTF-8 document with that predecessor, including all untouched
 rows, order and metadata. This comparison retains base labels. During controlled admission the effective
 replacement must suppress its program source label as described above. Neither replacement nor addition
 declares program provenance or a file binding. The reviewed program includes required
@@ -259,16 +262,16 @@ declares program provenance or a file binding. The reviewed program includes req
 named `source` and layout copy coordinates named `source`. Preserve them exactly as checked by the
 recipe and original closure. They confer no file access or authority to supply a new source label.
 
-**Confirmed offline.** The reconstructed document matched all 105,617,314 selected bytes, including
-44 encounters and the ending presentation. Both routes reached the same 53 possible text IDs with
-selected catalog entries. The 250 world-relative dependencies resolved against the same gameplay role.
+**Confirmed offline.** The reconstructed document matched all 105,617,314 bytes of the predecessor’s
+`campaign-ending-tunnel-v1/world.json`, including 44 encounters and the ending presentation.
+Both routes reached the same 53 possible text IDs with selected catalog entries. The 250 world-relative dependencies resolved against the same gameplay role.
 This checks registered inputs and a fixed recipe. Content admission checks the resulting pair separately.
 
 ### Read the private pair internally
 
 For a controlled launch, construct one
 [FrozenCampaignSelection](../../src/Sf2.Remake.Content/Scenarios/FrozenCampaignSelection.cs)
-before creating the host. Supply the absolute selected gameplay world path, absolute derived
+before creating the host. Supply the absolute predecessor world path as the anchor, absolute derived
 world path, reviewed base SHA-256, dedicated absolute Mod directory, reviewed Mod SHA-256
 and either no releases or one `FieldModRelease("continuous-voyage", 1)`.
 Keep both expected digests outside the pair. The trusted caller supplies them from independent
@@ -284,9 +287,9 @@ A rejected read returns no scenario. Bind the selected display catalog separatel
 accepted definition through `DisplayCatalogReader.Read`.
 
 **Confirmed at admission.** The empty list restores the two source calls. Enabling the Mod restores
-the selected callers, voyage program and chart with both donors. Clearing the list restores the
+the predecessor’s callers, voyage program and chart with both donors. Clearing the list restores the
 source route. Both definitions admit the tunnel, ending and selected catalog without translation
-diagnostics. Omitting the selection still opens the selected publication.
+diagnostics. Only the predecessor uses the unmarked campaign launch.
 
 ### Resolve a selection or explain why it failed
 
@@ -337,18 +340,20 @@ private payloads. Never fall back silently to an empty or partial list.
 
 ## One effective world from preparation through play
 
-**Reviewed Windows launch.** [CampaignLaunch](../../game/src/Entry/CampaignLaunch.cs)
-binds the build's independent pins and resolves the user request once before preparation.
-The installed world is both the verified base and the anchor for siblings. A separate
-`mods/` directory stays outside preparation's recursive file checks. An invalid selection stops
-at entry before preferences or campaign preparation. [Relocated observations](../evidence/voyage-mod-journey.md#relocated-windows-candidate)
-cover ordinary Talk and Yes after a direct seed restore.
+**Ordinary campaign entry.** [GameRoot](../../game/src/GameRoot.cs) starts with a null
+`CampaignSelection`. Before preferences and preparation, [CampaignLaunch](../../game/src/Entry/CampaignLaunch.cs)
+freezes a selection for the registered campaign, even when the player omits `--mod`.
+Private Debug reads the registered pins. Windows uses the pins embedded at export.
+The installed world anchors its own dependencies. Only an explicit request reads the separate
+script. Both choices carry a save identity. The complete predecessor stays unmarked.
+The Windows `mods/` directory stays outside preparation's recursive file checks. An invalid
+selection stops before campaign preparation. See the [registered launches](../evidence/voyage-mod-journey.md#registered-launches)
+and [relocated Talk and Yes observations](../evidence/voyage-mod-journey.md#relocated-windows-candidate).
 
-**Controlled launches.** In managed adapter code, initialize
-[`GameRoot.CampaignSelection`](../../game/src/GameRoot.cs) when constructing the host. The ordinary
-host leaves it null. An explicit empty selection uses the reviewed base and carries a save identity.
-A rejected request retains its failure for that launch. Repair the inputs and construct a fresh
-selection and host to try again. No launcher, environment or save field supplies review authority.
+**Controlled construction.** A managed observer can instead initialize `GameRoot.CampaignSelection`
+with the [reviewed pair](#read-the-private-pair-internally) before adding the host to the tree.
+This supplies the frozen selection directly. Omit `--mod` on that host. A rejected request retains
+its failure for the launch. Repair the inputs and construct a fresh selection and host to retry.
 
 1. Content freezes the bounded request and admits the selected Mod file once. It retains the parsed
    document and composition together. [Entry preparation](../../game/src/Entry/EntryPreparationHost.cs)
@@ -392,7 +397,7 @@ identify a Mod set. [Settled capture](../../src/Sf2.Remake.Application/Runtime/P
 excludes active story work. A [field visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
 still references population, actions, cursors and graphic instructions. A valid offset can name different work.
 
-**Implemented for controlled reads.** Pass the same independently reviewed selection to the
+**Campaign reads.** Pass the same independently reviewed selection to the
 New Game and [restore](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs) readers.
 Admission binds [the identity](../../src/Sf2.Remake.Application/Runtime/Persistence/SaveComposition.cs)
 to world provenance, which survives party initialization and field bindings. Readers constructed without a selection
@@ -419,7 +424,7 @@ code separate from corruption and ordinary incompatible-overwrite handling.
 [Session tests](../../tests/Sf2.Remake.Engine.Tests/CompositionSaveTests.cs) cover all three record
 families through the next input using controlled states. This establishes no natural voyage reach.
 
-**Implemented for controlled slots.** [Slot inspection](../../game/src/Entry/OpeningPersistenceHost.cs)
+**Campaign slots.** [Slot inspection](../../game/src/Entry/OpeningPersistenceHost.cs)
 validates both files through the configured campaign. A mismatched primary blocks Continue, overwrite
 and recovery even with a matching backup. A mismatched backup blocks writes and recovery while a
 matching primary remains playable. [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs)
@@ -427,7 +432,7 @@ rechecks both files under the writer lock. Only a missing or corrupt primary per
 promotion of a compatible backup.
 
 **Player feedback.** The entry menu and slot list show the frozen base and ordered releases, or
-“No Mods” for an explicit empty selection. An ordinary launch without a selection adds no heading.
+“No Mods” for an explicit empty selection. A legacy launch adds no heading.
 On a composition mismatch, the slot identifies the primary or backup. The error compares the
 current campaign with the decoded requirement, flags changed bytes under the same release and
 explains how to restart. An unmarked save points back to its compatible game and content.
@@ -443,13 +448,12 @@ See the [disk and native checks](../verification/battle-save.md#campaign-composi
 | Enable, disable, lose, edit, reorder or upgrade Mods | Compare resolved identities. Harmless request reordering resolves identically. Any mismatch blocks Continue even outside the changed scene. Show required and installed IDs/versions and flag changed bytes. Restore the exact files and relaunch, or start in a fresh slot. |
 | Open an unmarked historical record | Preserve it and direct the player to the retained compatible pre-cutover build and content. Never assume it belongs to the new empty list or to the Mod. A separate proven migration can relax this later. |
 
-**Unknown:** Which legacy installations can recover individual historical records. Preserve the
+**Unknown:** Compatibility of arbitrary earlier records beyond the [controlled rollback](../evidence/voyage-mod-journey.md#registered-launches). Preserve the
 last working pair and verify recovery on disposable copies before offering a cutover.
 
 ## What must pass before changing the default?
 
-Each stage needs its own Issue, path ownership and review. These are candidate owners and stopping
-conditions. This document authorizes no production switch.
+These are the acceptance conditions for the local selection. See the [launch and rollback checks](../evidence/voyage-mod-journey.md#registered-launches) for the switch and its limits.
 
 1. **Prove the author boundary.** In Content's scenario readers, support the bounded program
    replacement above on `harbor-arrival`. Use a small actual-engine behavior test under
@@ -514,18 +518,19 @@ a second world decode, exceeded limits or unexplained peak. The private reader c
 
 ### Reproduce the bounded comparison
 
-At the pinned checkout with registered private inputs and locked tooling, run from the repository
-root. This sample uses the compact ordering in those two publications. It reads an 8 MiB prefix per
-world and decodes only named rows and reached program targets. Stop on layout drift. It is an
-inspection recipe, never an admission parser.
+Run from this checkout’s root with registered inputs and the accepted Git object
+`a836c6d3ae17c2c47044b336a636d962abe5a68d`. `voyage_predecessor()` resolves that revision’s
+four roles. The current original-route base omits `grans-to-parmecia` and `voyage-sea`.
+Read only the first 8 MiB of each historical world and the predecessor’s Chinese catalog.
+Stop on compact layout drift. This sample cannot establish admission.
 
 ```powershell
-. ./local/private-inputs.ps1
+& ./src/sf2tool/worktree.ps1
 @'
 import codecs, json
 from sf2tool.remake_localization import _program_texts
-from sf2tool.remake_media_selection import read_selection, package_arguments, shared_root
-paths = package_arguments(read_selection(), shared_root())
+from sf2tool.remake_media_selection import package_arguments, shared_root, voyage_predecessor
+paths = package_arguments(voyage_predecessor(), shared_root())
 zh = {r["id"] for r in json.loads(paths["catalog"].read_bytes())["texts"]}
 captain, init = "map44-1fb-entityevent7", "ms-map73-initfunction"
 added = ["grans-to-parmecia", "voyage-sea"]
@@ -550,17 +555,17 @@ def sample(folder, modern):
                                        {k: row(k) for k in [*range(1008,1021), *range(2213,2255)]})
     print(file.stat().st_size, len(texts), sorted(texts-zh), sorted(unresolved))
     return rows, texts
-old, a = sample(shared_root() / "media/gameplay/kiwi-v1", False)
-now, b = sample(paths["campaign"], True)
-print([k for k in common if old[k] != now[k]], a == b)
-print(sorted(k for k in old["map-66"].keys() | now["map-66"].keys()
-             if old["map-66"].get(k) != now["map-66"].get(k)))
+kiwi, a = sample(shared_root() / "media/gameplay/kiwi-v1", False)
+prior, b = sample(paths["campaign"], True)
+print([k for k in common if kiwi[k] != prior[k]], a == b)
+print(sorted(k for k in kiwi["map-66"].keys() | prior["map-66"].keys()
+             if kiwi["map-66"].get(k) != prior["map-66"].get(k)))
 for k in (captain, init):
-    for rows in (old, now):
+    for rows in (kiwi, prior):
         ops = rows[k]["instructions"]
         print(k, ops[8] if k == captain else ops)
-print([len(json.dumps(now[k], separators=(",", ":")).encode()) for k in added])
-'@ | & uv run --locked --no-dev python -X utf8 -
+print([len(json.dumps(prior[k], separators=(",", ":")).encode()) for k in added])
+'@ | & uv run --locked python -X utf8 -
 ```
 
 **Confirmed:** Both traversals returned the same 53 possible text IDs with no missing selected

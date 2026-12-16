@@ -15,7 +15,7 @@ from .remake_battle33_content import encoded
 from .remake_battle34_content import fresh_output
 from .remake_command_menu import world_dependencies
 from .remake_localization import _program_texts, _require
-from .remake_media_selection import package_arguments, read_selection, shared_root, unique_keys
+from .remake_media_selection import package_arguments, shared_root, unique_keys, voyage_predecessor
 
 MAP = "voyage-sea"
 PROGRAM = "grans-to-parmecia"
@@ -457,7 +457,7 @@ def _split(doc, original, shores, translated):
 
 
 def split_mod(output):
-    roles, root = read_selection(), shared_root()
+    roles, root = voyage_predecessor(), shared_root()
     _require(
         roles["gameplay"] == "media/gameplay/campaign-ending-tunnel-v1",
         "unsupported voyage baseline",
@@ -483,7 +483,7 @@ def split_mod(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--split-mod", action="store_true", help="separate the selected voyage into base and Mod"
+        "--split-mod", action="store_true", help="split the predecessor into base and Mod"
     )
     parser.add_argument("source", type=Path, nargs="?")
     parser.add_argument("output", type=Path)

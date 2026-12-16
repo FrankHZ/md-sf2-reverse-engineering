@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import subprocess
 from pathlib import Path, PureWindowsPath
 
 from sf2tool.paths import REPO_ROOT
@@ -19,6 +20,20 @@ OPENING_INPUTS = (
 METADATA = REPO_ROOT / "remake/docs/content/metadata"
 DEFAULT_SELECTION = METADATA / "selection.json"
 ROLES = ("gameplay", "opening", "entry", "display-catalog")
+
+VOYAGE_BASE = "campaign-ending-tunnel-original-v1"
+VOYAGE_ACCEPTED = "a836c6d3ae17c2c47044b336a636d962abe5a68d"
+
+
+def voyage_predecessor():
+    """The offline split and legacy builds consume the same reviewed four roles."""
+    name = DEFAULT_SELECTION.relative_to(REPO_ROOT).as_posix()
+    accepted = subprocess.run(
+        ["git", "show", f"{VOYAGE_ACCEPTED}:{name}"], cwd=REPO_ROOT, capture_output=True
+    )
+    if accepted.returncode:
+        raise ValueError("the reviewed voyage predecessor must be available")
+    return json.loads(accepted.stdout, object_pairs_hook=unique_keys)
 
 
 def unique_keys(pairs):
