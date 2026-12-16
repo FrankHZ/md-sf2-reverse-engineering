@@ -42,7 +42,8 @@ public sealed class PrivateExplorationReader : IScenarioSource
             Require(new FileInfo(input).Length <= 128 * 1024 * 1024, "document-size", "world");
             byte[] bytes = File.ReadAllBytes(input);
             Require(bytes.Length <= 128 * 1024 * 1024, "document-size", "world");
-            var mod = voyage?.Read(bytes, path);
+            var admission = voyage?.Read(bytes, path);
+            var mod = admission?.Delta;
             using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 32 });
             var root = document.RootElement;
             ObjectOptional(root, "private-world", "encounters", ["formatVersion", "profile", "package", "provenance", "world"]);
@@ -119,7 +120,8 @@ public sealed class PrivateExplorationReader : IScenarioSource
             void SetStage(string phase) => stage = mod is null ? phase : $"{phase}.{PrivateVoyageMod.Voyage}";
             SetStage("world");
             var result = ExplorationContentReader.Read(Id(root, "package"), world, start, admitted,
-                new(expected.Repository, expected.Commit, Text(provenance, "romSha256"), sources, Text(provenance, "controlledBoundary") + " Start: " + startBoundary),
+                new(expected.Repository, expected.Commit, Text(provenance, "romSha256"), sources, Text(provenance, "controlledBoundary") + " Start: " + startBoundary)
+                { Composition = admission?.Composition },
                 worldDirectory: Path.GetDirectoryName(Path.GetFullPath(path)), rows: rows, setStage: voyage is null ? null : SetStage);
             stage = "start";
             if (result.Definition.Exploration!.Visuals is { } visuals)

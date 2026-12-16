@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Sf2.Remake.Application.Runtime.Persistence;
+using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 
 namespace Sf2.Remake.Content.Persistence;
@@ -36,12 +37,37 @@ public static class OpeningSaveJson
                         info.Type == typeof(BattleSaveWire.Player) && property.Name == "retainedEnemy143" ||
                         info.Type == typeof(BattleSaveWire.Data) && property.Name == "enemyDefinitions");
                 }
+                ConfigureCompatibility(info);
                 RejectUnknownMembers(info);
             } } },
         MaxDepth = 32,
     };
     private static readonly JsonSerializerOptions BattleOptions = CreateBattleOptions();
     private static readonly JsonSerializerOptions SnapshotOptions = CreateSnapshotOptions();
+
+    private static void ConfigureCompatibility(JsonTypeInfo info)
+    {
+        if (info.Type != typeof(SaveCompatibility)) return;
+        // CheckKeys rejects explicit null. Only a legacy record may omit the member.
+        info.Properties.Single(p => p.Name == "composition").IsRequired = false;
+        info.OnDeserialized = value =>
+        {
+            var compatibility = (SaveCompatibility)value;
+            if (compatibility.Profile == SaveCompatibility.LegacyProfile && compatibility.Composition is null) return;
+            if (compatibility.Profile is not (SaveCompatibility.LegacyProfile or SaveCompatibility.ComposedProfile))
+                throw new SaveFormatException("save-version");
+            if (compatibility.Profile != SaveCompatibility.ComposedProfile ||
+                compatibility.Composition is not { } composition || !FieldModRelease.ValidId(composition.Base) ||
+                composition.Mods.Count > FieldModSelection.MaxFiles)
+                throw new SaveFormatException("save-composition");
+
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var mod in composition.Mods)
+                if (mod is null || !FieldModRelease.ValidId(mod.Id) || !ids.Add(mod.Id) || mod.Version < 1 ||
+                    mod.Sha256 is not { Length: 64 } || !mod.Sha256.All(char.IsAsciiHexDigitUpper))
+                    throw new SaveFormatException("save-composition");
+        };
+    }
 
     private static void RejectUnknownMembers(JsonTypeInfo info)
     {
@@ -60,7 +86,7 @@ public static class OpeningSaveJson
         var options = new JsonSerializerOptions(Options)
         {
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { FieldSnapshotWire.Configure, RejectUnknownMembers } },
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { FieldSnapshotWire.Configure, ConfigureCompatibility, RejectUnknownMembers } },
         };
         options.Converters.Add(new BattlePositionConverter());
         options.Converters.Add(new FieldSnapshotWire.MapConverter());

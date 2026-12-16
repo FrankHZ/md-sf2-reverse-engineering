@@ -340,6 +340,7 @@ public sealed class ExplorationProvenance
     public string RomSha256 { get; }
     public IReadOnlyList<EncounterSource> Sources { get; }
     public string ControlledBoundary { get; }
+    internal Runtime.Persistence.SaveComposition? Composition { get; init; }
 }
 
 public enum ExplorationTextTokenKind { Literal, Newline, MemberName, Wait1, Wait2, Unsupported, Delay1, ClassName, Clear, Delay3, ItemName, Delay2 }

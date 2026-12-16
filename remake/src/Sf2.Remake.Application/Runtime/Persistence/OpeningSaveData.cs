@@ -7,7 +7,15 @@ namespace Sf2.Remake.Application.Runtime.Persistence;
 
 // Progress only. Definitions, interpreter continuations, resources and paths never cross this boundary.
 public sealed record SaveCompatibility(string Profile, string Package, int GameplayRevision,
-    string Rules, int RuleRevision, int RecipeRevision, string Repository, string Commit, string Rom);
+    string Rules, int RuleRevision, int RecipeRevision, string Repository, string Commit, string Rom)
+{
+    internal const string LegacyProfile = "sf2-opening";
+    internal const string ComposedProfile = "sf2-opening-composed-v1";
+
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    internal SaveComposition? Composition { get; init; }
+}
 public sealed record SavedAlly(string Actor, byte Class, ushort Hp, byte Mp, byte Exp, ushort Kills,
     ushort Defeats, ushort Status, ushort Activation, bool Initialized, bool Absent,
     byte Level, ushort MaxHp, byte MaxMp, byte BaseAttack, byte Defense, byte Agility,
