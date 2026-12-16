@@ -205,7 +205,7 @@ func run() -> void:
     var tick = opened.simulationTick
     await frames(25)
     check(state().revision == revision and state().simulationTick == tick, "menu idle does not advance world")
-    check(opened.fieldMenu.menu.commands.size() == 4, "four labeled commands")
+    check(opened.fieldMenu.menu.commands.map(func(row): return row.id) == ["Member", "Magic", "Item", "Search", "Depot"], "Adventure command order")
     await press(confirm_key)
     var member := state("member")
     check(member.partyStatus.visible and not member.fieldMenu.visible, "Member uses existing Party Status")

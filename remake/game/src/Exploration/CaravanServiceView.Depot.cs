@@ -24,7 +24,7 @@ internal sealed partial class CaravanServiceView
         switch (wait.Phase)
         {
             case CaravanPhase.DepotMenu:
-                foreach (var action in Enum.GetValues<DepotAction>())
+                foreach (var action in Enum.GetValues<DepotAction>().Where(wait.Allows))
                     Add("depot." + action.ToString().ToLowerInvariant(), new ChooseDepot(wait.Token, action));
                 break;
             case CaravanPhase.DepotMember:

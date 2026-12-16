@@ -1,5 +1,6 @@
 using Godot;
 using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.GodotAdapter.Battles;
 using Sf2.Remake.GodotAdapter.Input;
 using Sf2.Remake.GodotAdapter.Localization;
@@ -10,8 +11,11 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 // Disposable focus and gestures only; session queries and consumers own every action.
 internal sealed partial class FieldMenuView : Control
 {
-    private readonly FieldServiceMenu _menu = new("field-menu", ("Member", "field-menu.member"),
-        ("Magic", "field-menu.magic"), ("Item", "field-menu.item"), ("Search", "field-menu.search")) { UseMenuArea = true };
+    internal const int DepotIndex = 4;
+    private readonly FieldServiceMenu _menu = new(
+        ("field-menu", "Member", "field-menu.member"), ("field-menu", "Magic", "field-menu.magic"),
+        ("field-menu", "Item", "field-menu.item"), ("field-menu", "Search", "field-menu.search"),
+        ("adventure-depot", "Depot", "caravan.depot")) { UseMenuArea = true };
     private readonly ColorRect _shade = UiPrimitives.Shade(StoryTheme.ShadeGameplay);
     internal required Control Entry { get; init; }
     internal required Label EntryBinding { get; init; }
@@ -22,7 +26,7 @@ internal sealed partial class FieldMenuView : Control
     private Action _close = null!, _begin = null!;
     private ExplorationVisuals? _visuals;
     private bool _configured, _requiresRelease = true;
-    private readonly bool[] _available = new bool[4];
+    private readonly bool[] _available = new bool[DepotIndex + 1];
     private int _index;
     private long _generation;
     internal void ProtectSubject(Rect2? subject) { _menu.ProtectedSubject = subject; }
@@ -39,24 +43,40 @@ internal sealed partial class FieldMenuView : Control
     }
     internal void Begin() { _generation++; _menu.Show(); _shade.Show(); Entry.Hide(); Suspend(); }
     internal void HideMenu() { _generation++; _menu.Hide(); _shade.Hide(); Suspend(); }
-    internal void Present(GameInput input, ExplorationVisuals? visuals, bool entry, bool party, bool preparation, bool search,
+    internal void Present(GameInput input, ExplorationVisuals? visuals, bool entry, bool party, bool preparation, bool search, DepotEntry depot,
         Action begin, Action<int> choose, Action close)
     {
         _input = input; _begin = begin; _choose = choose; _close = close;
         if (!_configured || !ReferenceEquals(_visuals, visuals))
         {
             _configured = true; _visuals = visuals; AssetError = null;
-            try { _menu.Configure(visuals?.FieldMenu, visuals?.HdFieldMenu); }
+            try { _menu.Configure("field-menu", visuals?.FieldMenu, visuals?.HdFieldMenu); }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException) { AssetError = error.Message; }
         }
         Entry.Visible = entry && !Open && AssetError is null;
         EntryBinding.Text = input.GameplayCancelHint() + " ·";
         EntryTitle.Text = GameText.Get("field-menu.title");
         _interaction.ReleaseIfNeutral(); if (!input.GameplayHeld) _requiresRelease = false;
-        for (int i = 0; i < 4; i++) _available[i] = i == 3 ? search : i == 0 ? party : preparation;
         if (!Open) return;
-        string key = new[] { "member", "magic", "item", "search" }[_index];
-        string reason = GameText.Get(_available[_index] ? "field-menu." + key + "-help" : "field-menu.unavailable");
+        _available[0] = party;
+        _available[1] = _available[2] = preparation;
+        _available[3] = search;
+        _available[DepotIndex] = depot == DepotEntry.Available;
+        string reason = GameText.Get(_index switch
+        {
+            DepotIndex => depot switch
+            {
+                DepotEntry.Available => "field-menu.depot-help",
+                DepotEntry.Riding => "field-menu.depot-riding",
+                DepotEntry.Unsettled => "field-menu.depot-settling",
+                _ => "field-menu.depot-unavailable",
+            },
+            _ when !_available[_index] => "field-menu.unavailable",
+            0 => "field-menu.member-help",
+            1 => "field-menu.magic-help",
+            2 => "field-menu.item-help",
+            _ => "field-menu.search-help",
+        });
         string hint = GameText.Get("prepare.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down), input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel));
         if (_menu.ReadingOverflow) hint += "\n" + GameText.Get("host.menu-reading", input.CompactHint(GameAction.Left), input.CompactHint(GameAction.Right));
         _menu.Present(input, _index, GameText.Get("field-menu.title"), reason, hint, _available);
@@ -67,7 +87,7 @@ internal sealed partial class FieldMenuView : Control
         _interaction.ResetForAction(); if (_requiresRelease || !Open) return;
         if (action == GameAction.Cancel) { _close(); return; }
         if (action is GameAction.Left or GameAction.Right) { _menu.Wheel(action == GameAction.Left ? -192 : 192); return; }
-        if (action is GameAction.Up or GameAction.Down) _index = MenuInteraction.StepIndex(_index, 4, action == GameAction.Up ? -1 : 1);
+        if (action is GameAction.Up or GameAction.Down) _index = MenuInteraction.StepIndex(_index, _available.Length, action == GameAction.Up ? -1 : 1);
         else if (action == GameAction.Confirm)
         { if (_available[_index]) { Suspend(); _choose(_index); } }
     }

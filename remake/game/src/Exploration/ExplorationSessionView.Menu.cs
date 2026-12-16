@@ -59,6 +59,11 @@ public sealed partial class ExplorationSessionView
     private void ChooseFieldMenu(int index)
     {
         if (_session?.Current.CanWaitAtInput != true) { CloseFieldMenu(); return; }
+        if (index == FieldMenuView.DepotIndex)
+        {
+            Send(new OpenAdventureDepot(), recoverable: true);
+            return;
+        }
         if (index == 3)
         {
             if (!_session.CanSearch) return;
@@ -75,13 +80,16 @@ public sealed partial class ExplorationSessionView
         var player = _session!.Current.Exploration?.PlayerEntity;
         _fieldMenu.ProtectSubject(player is null ? null : UI.PresentationCanvas.WorldRectToUi(GetViewportRect(), new Godot.Rect2(
             (new Godot.Vector2(player.Motion.X, player.Motion.Y) / 16 - WorldViewport.Origin) * 4, new(96, 96)).Grow(24)));
-        if (_fieldMenuActive && (_session!.Current.CanWaitAtInput != true || PresentationFailure is not null))
+        bool inDepot = _session.Current.Story.Wait is CaravanWait { FromAdventure: true };
+        if (inDepot && _fieldMenu.Open) _fieldMenu.HideMenu();
+        if (_fieldMenuActive && (!inDepot && !_session.Current.CanWaitAtInput || PresentationFailure is not null))
         { _fieldMenuActive = false; _fieldMenu.HideMenu(); _partyStatus.Hide(); _resumeAutomatic = true; }
-        if (_fieldMenuActive && !_partyStatus.Open && !_fieldMenu.Open) _fieldMenu.Begin();
+        if (_fieldMenuActive && !inDepot && !_partyStatus.Open && !_fieldMenu.Open) _fieldMenu.Begin();
         var party = _session!.QueryPartyDetails();
         bool preparation = party?.Members.Any(member => _session.QueryFieldActions(member.Carried.Actor).Error is null) == true;
         _fieldMenu.Present(_input, _session.Definition.Exploration?.Visuals, CanOpenFieldMenu && !_fieldMenuActive,
-            party is not null, preparation, _session.CanSearch, BeginFieldMenu, ChooseFieldMenu, CloseFieldMenu);
+            party is not null, preparation, _session.CanSearch,
+            _fieldMenu.Open ? _session.AdventureDepot : DepotEntry.Unavailable, BeginFieldMenu, ChooseFieldMenu, CloseFieldMenu);
         _guidance.Present(_session, guidance, WorldViewport, _session.Current.Exploration,
             !_partyStatus.Open && !_battleMounted && !MenuEntryPending &&
             !_handedOff && !_battleHandoffPending && PresentationFailure is null && CanProcess(),

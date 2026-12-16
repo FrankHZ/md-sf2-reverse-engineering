@@ -69,6 +69,41 @@ public sealed class CaravanWorldServiceTests
     private static void Accept(GameSession s, SessionCommand command) =>
         Assert.Null(s.Submit(new(s.Current.SessionId, s.Current.Revision, null, command)).Failure);
 
+    [Fact]
+    public void AdventureAndAlignedCaravanShareStockAcrossTheVehicleProgram()
+    {
+        var s = Start();
+        CaravanWait Wait() => Assert.IsType<CaravanWait>(s.Current.Story.Wait);
+        Accept(s, new OpenAdventureDepot());
+        Accept(s, new ChooseDepot(Wait().Token, DepotAction.Deposit));
+        Accept(s, new SelectCaravanMember(Wait().Token, 0));
+        Accept(s, new SelectDepotSlot(Wait().Token, 0, 0));
+        Accept(s, new ContinueCaravan(Wait().Token));
+        Accept(s, new BackCaravan(Wait().Token));
+        Accept(s, new BackCaravan(Wait().Token));
+        Assert.True(s.Current.CanWaitAtInput);
+        Accept(s, new Interact(new("entity-30")));
+        for (int i = 0; s.Current.Story.Wait is not CaravanWait && i < 2000; i++) Deliver(s);
+        Assert.False(Wait().FromAdventure);
+        Accept(s, new ChooseCaravan(Wait().Token, CaravanAction.Depot));
+        Accept(s, new ChooseDepot(Wait().Token, DepotAction.Derive));
+        Accept(s, new SelectDepotItem(Wait().Token, 0, new(0, 1)));
+        Accept(s, new SelectCaravanMember(Wait().Token, 0));
+        Accept(s, new ContinueCaravan(Wait().Token));
+        Accept(s, new ContinueCaravan(Wait().Token));
+        Accept(s, new BackCaravan(Wait().Token));
+        Assert.Equal(CaravanPhase.Menu, Wait().Phase);
+        var exit = new BackCaravan(Wait().Token);
+        Accept(s, exit);
+        for (int i = 0; !s.Current.CanWaitAtInput && i < 2000; i++) Deliver(s);
+        Assert.True(s.Current.CanWaitAtInput);
+        Assert.NotNull(s.Submit(new(s.Current.SessionId, s.Current.Revision, null, exit)).Failure);
+        Accept(s, new OpenAdventureDepot());
+        Accept(s, new ChooseDepot(Wait().Token, DepotAction.Look));
+        Assert.Equal("empty", Wait().DepotResult);
+        Assert.Equal((ushort)0, s.Current.Exploration!.Party.Actors[0].SourceLoadout!.Items[0]);
+    }
+
     private static GameSession Start()
     {
         var (basis, data) = OpeningFixture.Create(); var old = basis.Exploration!;
@@ -81,8 +116,11 @@ public sealed class CaravanWorldServiceTests
         var world = new ExplorationDefinition([map], CaravanPrograms.Create(new("entity-30"), new("entity-0"), service: true),
             provenance: old.Provenance, partyFlags: old.PartyFlags, visuals: visuals);
         var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values, exploration: world)
-            { SaveRecipeRevision = 1 };
-        var start = OpeningFixture.At(data, map.Map, new(26, 23), 3, flags: [0, 32, 65, 67, 69, 521], egress: new("map-9"));
+            { SaveRecipeRevision = 1, FieldPreparation = CaravanDepotPersistenceTests.Items };
+        var leader = data.Party.Actors[0];
+        var party = FieldInventory.Replace(data.Party, [leader with
+            { SourceLoadout = new([0, 127, 127, 127], leader.SourceLoadout!.Spells) }]);
+        var start = OpeningFixture.At(data, map.Map, new(26, 23), 3, flags: [0, 32, 65, 67, 69, 521], party: party, egress: new("map-9"));
         return Assert.IsType<SessionStarted>(GameSession.Start(definition, start, RuleCompositions.Sf2())).Session;
     }
 }

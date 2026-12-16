@@ -21,6 +21,7 @@ public sealed record CaravanWait(WaitToken Token, CaravanPhase Phase = CaravanPh
     CaravanItemAction? ItemAction = null, int? ItemSlot = null, ushort? ItemWord = null,
     int? ItemTarget = null, string? ItemResult = null) : ProgramWait(Token)
 {
+    public bool FromAdventure { get; init; }
     public FieldGrowthResult? FieldGrowth { get; init; }
 }
 public abstract record CaravanCommand(WaitToken Wait) : SessionCommand;

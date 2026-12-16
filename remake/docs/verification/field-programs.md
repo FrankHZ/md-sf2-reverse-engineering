@@ -711,6 +711,38 @@ The earlier private Galam and plain `shop_flow` recipes carry old assertions tha
 Repair to refuse at the root. The current presenter opens owner selection.
 [Historical Shop coverage](../evidence/field-program-verification-records.md#shop-service-records)
 
+## Adventure Depot
+
+Use the [registered four roles](debug-port.md#preparing-a-progression-start) with the
+[isolated Debug workflow](../development-and-verification.md#locked-net-workflow).
+Check [entry and returns](../application/caravan-services-design.md#application-entry-and-return)
+through the [shared controls](../godot/field-and-shop.md#adventure-depot).
+
+**Confirmed in the remake, #3007.** Ordinary English New Game reached Map3 (56,3).
+Wait for initial sprite requests to settle without walking. Adventure → Depot started on Look,
+with only Deposit and Retrieve below it. Back from the Herb slot and donor preserved both
+stores. Depositing slot 2 changed the pack from `[199,0,127,127]` to `[199,127,127,127]`.
+Save to a new slot and quit normally. Select that v8 slot on cold Continue, distinct from
+the v1 New Game record. A separate Simplified Chinese process opened Depot by pointer,
+appraised Herb ×1 and retrieved it. The original pack returned and storage was empty.
+Holding Back at Depot restored Adventure on row five with no tick. A fresh Back returned
+to walking. Gold, flags including clear F65, membership, Deals and OnceFlags were unchanged.
+
+For both languages, use separate disposable controlled v8 copies with pack `[199,61,403,127]`,
+Herb ×2 and intact Power Ring ×1 in storage, F518 clear. The Sword refusal retained the slot
+and both stores. Depositing the worn broken Ring produced a separate broken ×1 row (275).
+Back then Up reached Search, which submitted to `FieldSearchWait`.
+
+For engine changes select the affected cases in
+[CaravanDepotServiceTests](../../tests/Sf2.Remake.Engine.Tests/CaravanDepotServiceTests.cs)
+and [CaravanWorldServiceTests](../../tests/Sf2.Remake.Engine.Tests/CaravanWorldServiceTests.cs).
+They cover entry exclusions, stale and cross-service commands, both outgoing Sword and curse
+paths, stored Sword retrieval, held Panel use, damage and stats, NPC return and the aligned
+vehicle program. The vehicle retrieves an Adventure deposit and Adventure sees the removal.
+These are controlled starts. Natural travel from the opening through Taros, a continuous
+Battle18 to Map68 transfer and a fresh native Map26 visit remain unverified here.
+Reuse [stack and save checks](#connected-caravan-observation) for unchanged persistence.
+
 ## Caravan service verification
 
 Choose the affected [Caravan page](../application/caravan-services-design.md) and its immediate

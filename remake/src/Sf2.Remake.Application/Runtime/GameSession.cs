@@ -95,6 +95,7 @@ public sealed class GameSession
             return new SessionStartFailed(new(SessionFailureKind.ContentError, error.Code, error.Field, "Cannot restore this save: " + error.Code));
         }
     }
+    public DepotEntry AdventureDepot => CaravanDepotQuery.Entry(Definition, Current);
     public bool CanSearch => FieldSearch.Available(Current);
     public IReadOnlyList<MapPosition> QueryUnclaimedFieldItems() => FieldSearch.QueryUnclaimedItems(Definition, Current);
     public EntityRef? QueryExplorationInteraction() => ExplorationInteractionQuery.Query(Current, Definition);
@@ -230,6 +231,12 @@ public sealed class GameSession
             var victory = DebugBattleVictory.Submit(Definition, current, Rules);
             _current = victory.Snapshot;
             return victory;
+        }
+        if (envelope.Command is OpenAdventureDepot)
+        {
+            var opened = CaravanDepotService.Open(Definition, current);
+            _current = opened.Snapshot;
+            return opened;
         }
         if (envelope.Command is CaravanCommand caravan)
         {

@@ -65,6 +65,11 @@ internal sealed partial class CaravanServiceView : Control
         bool changed = _wait?.Token != wait.Token;
         if (changed)
         {
+            if (_wait is null && wait.FromAdventure)
+            {
+                _focus.Clear();
+                _focusedDepotWord = null;
+            }
             _revision = session.Current.Revision;
             _index = _focus.GetValueOrDefault(wait.Phase);
             _release = true;
@@ -178,6 +183,7 @@ internal sealed partial class CaravanServiceView : Control
         {
             _error = GameText.Get(result.Failure.Code switch
             {
+                "depot-sword-needed" => "depot.sword-needed",
                 "depot-full" => "depot.result.full",
                 "depot-overflow" => "depot.overflow",
                 "depot-equipped-curse" or "caravan-equipped-curse" or "equipped-curse" => "depot.cursed",

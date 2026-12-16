@@ -1772,6 +1772,21 @@ msgstr "Choose who will cast the spell."
 msgid "field-menu.item-help"
 msgstr "Use, give, equip or drop an item."
 
+msgid "field-menu.depot-help"
+msgstr "Store items or take them out. Retrieve an item before using it."
+
+msgid "field-menu.depot-riding"
+msgstr "Get off before opening the depot."
+
+msgid "field-menu.depot-settling"
+msgstr "Close Adventure and wait for the party to stop."
+
+msgid "field-menu.depot-unavailable"
+msgstr "Party or item data is unavailable."
+
+msgid "depot.sword-needed"
+msgstr "Keep the Achilles Sword with the party until Taros falls."
+
 msgid "field-menu.search-help"
 msgstr "Search the spot in front of you."
 

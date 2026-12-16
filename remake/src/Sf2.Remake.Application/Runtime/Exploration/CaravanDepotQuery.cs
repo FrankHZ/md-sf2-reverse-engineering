@@ -1,5 +1,6 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Application.Runtime.Exploration;
 
@@ -9,8 +10,37 @@ public sealed record DepotAppraisal(byte Item, string Name, string Kind, uint? S
     public string? DescriptionKey { get; init; }
 }
 
+public enum DepotEntry { Available, Unsettled, Riding, Unavailable }
+
 public static class CaravanDepotQuery
 {
+    public static bool Allows(this CaravanWait wait, DepotAction action) => Enum.IsDefined(action) && (!wait.FromAdventure ||
+        action is DepotAction.Look or DepotAction.Deposit or DepotAction.Derive);
+
+    internal static DepotEntry Entry(ScenarioDefinition definition, SessionSnapshot current)
+    {
+        if (!current.HasSettledFieldEntry) return DepotEntry.Unsettled;
+        var world = current.Exploration!;
+        if (world.TravelMode != FieldTravelMode.Walking) return DepotEntry.Riding;
+        if (world.Party.ItemCustody is not { } custody || definition.Exploration?.PartyFlags is not { } layout ||
+            (definition.PrivateDefinitions?.Items.Count ?? definition.FieldPreparation?.Items.Count ?? 0) == 0 ||
+            custody.Depot.Any(stack => !Supported(definition, stack.Word)))
+            return DepotEntry.Unavailable;
+
+        var joined = MapPartyMembership.Rebuild(current.Story.Flags, layout).Joined.ToHashSet();
+        var members = PartyDetailsQuery.Query(definition, current)!.Members;
+        if (joined.Count == 0 || joined.Count != members.Count) return DepotEntry.Unavailable;
+        foreach (var member in members)
+        {
+            if (member.Deployment?.Initialization?.AllyPartyMember is not { } index || !joined.Remove(index) ||
+                member.Carried.Initialized == false) return DepotEntry.Unavailable;
+            var pack = member.Carried.SourceLoadout ?? member.Carried.Progress?.SourceLoadout ?? member.Deployment.Definition.SourceLoadout;
+            if (pack?.Items.Count != 4 || pack.Items.Any(word => word > 511 || word != 127 && !Supported(definition, word)))
+                return DepotEntry.Unavailable;
+        }
+        return DepotEntry.Available;
+    }
+
     public static string Name(ScenarioDefinition definition, byte item) => Terms(definition, item).Name;
 
     public static DepotAppraisal Look(ScenarioDefinition definition, SessionSnapshot current, byte item)
