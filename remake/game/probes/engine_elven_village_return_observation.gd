@@ -107,8 +107,8 @@ func record_visit() -> void:
     await key(KEY_DOWN); await key(KEY_ENTER)
     if not await wait_slots("saved"): return
     var saved := decoded(FileAccess.get_file_as_string(slot_path))
-    check(saved.formatVersion == 6 and saved.data.registers.egressMap == "map-23" and
-        399.0 in saved.data.registers.flags, "church publishes a v6 record and updates the refuge")
+    check(saved.formatVersion == 8 and saved.data.registers.egressMap == "map-23" and
+        399.0 in saved.data.registers.flags, "church publishes a v8 record and updates the refuge")
     samples.append({"label":"church recorded", "format":saved.formatVersion, "body":saved.data.visit.body,
         "population":saved.data.visit.population, "actors":saved.data.visit.actors.size(), "gold":saved.data.party.gold})
     await key(KEY_ENTER); await settle("church Save return")

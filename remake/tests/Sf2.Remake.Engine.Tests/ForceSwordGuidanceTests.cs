@@ -172,7 +172,7 @@ public sealed class ForceSwordGuidanceTests
         var reserve = new ActorRef("ally-22");
         var actors = party.Actors.Select(a => a.Actor == reserve
             ? a with { Hp = 0, SourceLoadout = new([67, 127, 127, 127], []) } : a);
-        var depot = new BattleItemCustody([], new Dictionary<byte, byte>(), [67]);
+        var depot = new BattleItemCustody([], new Dictionary<byte, byte>(), new([new(67, 1)]));
         var carried = new BattleStartInput(party.Encounter, actors, party.MainSeed, party.ThinkingSeed,
             party.Gold, party.NewBattle, party.ActiveAllies, depot);
         GameSession Head(params int[] flags)
@@ -190,7 +190,7 @@ public sealed class ForceSwordGuidanceTests
         var closed = Head();
         Expect(closed, "explore-southern-ruins", null, "southern-ruins");
         var missing = Head(902);
-        Assert.Contains((byte)67, missing.Current.Exploration!.Party.ItemCustody!.Depot);
+        Assert.Contains(new DepotStack(67, 1), missing.Current.Exploration!.Party.ItemCustody!.Depot);
         Expect(missing, "locate-force-sword", "check-sword-custody", "devils-head");
         var held = Head(22);
         Assert.DoesNotContain(22, held.Current.Story.PartyLists!.Active);

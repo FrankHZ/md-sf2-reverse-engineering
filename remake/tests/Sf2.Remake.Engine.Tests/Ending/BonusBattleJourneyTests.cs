@@ -108,7 +108,7 @@ public sealed class BonusBattleJourneyTests
             _ => a
         });
         var party = new BattleStartInput(carried.Encounter, actors, 0x12345678, 0x9abcdef0, 61,
-            carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
+            carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, new([new(0, 1)])));
         int[] flags = [0, 1, 2, 7, 28, 32, 33, 39, 67, 80, 89, 90, 105, 543, .. joined == true ? new[] { 29 } : []];
         var start = new ExplorationStartInput(map.Map, new("entity-0"), new(19, 53), 1, 32, flags, party,
             entryProgram: new("witchend", 0), display: new(3, map.BasePalette!, new(0, 0), FullFadeVisibility.Black),

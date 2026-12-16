@@ -31,7 +31,7 @@ public sealed class MagicTunnelInteractionTests
             ? FieldInventory.WithLoadout(a with { Hp = 0 }, new(pack, a.SourceLoadout!.Spells))
             : duplicates && a.Actor == Earlier
                 ? FieldInventory.WithLoadout(a, new([117, 0, 117, 1], a.SourceLoadout!.Spells)) : a);
-        var party = original.WithResources(actors, 60, depot ? original.ItemCustody!.WithDepot([117]) : original.ItemCustody);
+        var party = original.WithResources(actors, 60, depot ? original.ItemCustody!.WithDepot(new([new(117, 1)])) : original.ItemCustody);
         List<int> flags = [.. NorthFlags, .. extra ?? []];
         if (joinedCarrier) flags.Add(22);
         if (full)

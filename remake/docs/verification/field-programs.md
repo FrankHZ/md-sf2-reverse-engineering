@@ -550,7 +550,7 @@ The official default comes from the [release selection](../content/metadata/sele
 | `purpose-desktop` | Map22 (25,11), Up, after the reward chest (F212/F522/F776–778) with F779 clear. Bowie holds Pegasus Wing, Warrior Pride, Silver Tank and Secret Book. Sarah holds Vigor Ball, Cotton Balloon, Medical Herb and an empty slot. The promotion materials are controlled inventory. |
 
 Use the [controlled progression start](debug-port.md#preparing-a-progression-start) as the
-field-input boundary. Prepare the disposable v6 seeds from the `OpeningNewGameReader`
+field-input boundary. Prepare the disposable v8 seeds from the `OpeningNewGameReader`
 party with seeds 305441741 and 305397760, its spell books, the slot overrides above and 60 gold.
 Begin with `entity-0`, speed 32, the admitted map base palette, New Game text settings, zero
 steps and Map3 refuge. Use the party's New Game policy for the settled record.
@@ -737,7 +737,7 @@ is included in Debug and excluded from `ExportRelease`.
 | Affected check | Input and observation |
 | --- | --- |
 | Formation | Inspect a reserve and its pack, deploy if appropriate, and acknowledge the result. Back to root, try Purge on Bowie and verify the refusal preserves deployment. Check return focus and that a held Confirm does not submit a second action. |
-| Depot | In a sample with room, deposit an occupied slot. Confirm that storage has the item and the actual donor pack has compacted. Use Retrieve with a full recipient to inspect the return-to-Depot prompt. Back from exchange and recipients, then verify the original stored item remains at the same index. |
+| Depot | Deposit the same item from two packs. Check the compacted slots, a single ×2 row and Look. Retrieve one copy and check focus on the remaining ×1 row. Check equipped and damage markers where available. Use Retrieve with a full recipient to inspect the return-to-Depot prompt. Back from exchange and recipients, then verify the original stored item remains at the same index. |
 | Item | Choose Give and select an admitted held item to open the target picker. Select a different member with a full pack to inspect the exchange prompt. Back to targets, then to the owner picker, and verify both packs remain intact. For Use, choose an admitted usable item and cancel at the target before any consumption. Compare the action-specific captions in English and Simplified Chinese. |
 | Caller return | Back through the submenu and root. Read the exit line and use fresh field input after release. If checking Save, use only the disposable preview output. |
 
@@ -804,8 +804,8 @@ Save/Continue and return. [Recorded formation, Depot and Item input ancestry](..
 
 Use the [locked filtered workflow](#focused-engine-behavior-filters-and-source-checks) for the
 affected `CaravanServiceTests` / `CaravanWorldServiceTests` (caller and formation),
-`CaravanInventoryTests` / `CaravanDepotServiceTests` / `CaravanDepotPersistenceTests`
-(storage and saves), or `CaravanItemTests` (carried effects and item actions).
+`DepotStackTests` / `CaravanInventoryTests` / `CaravanDepotServiceTests` / `CaravanDepotPersistenceTests`
+(storage and saves), `BattleSaveReturnTests` (detached outcomes), or `CaravanItemTests` (carried effects and item actions).
 The original pinned-source review and fixture routes stay with the
 [original-data boundary](../application/caravan-services-design.md#evidence-and-the-first-consumers).
 
@@ -1063,7 +1063,7 @@ setting active flags.
 | Initial disclosure | Start ordinary New Game into a disposable slot. Read the home goal, take the house exit and finish the mother caller. Compare before/after goal, hide during dialogue, and read the school goal on return. |
 | Prison and same-map transition | Use `start` Map17 (59,5), `entity-0`, Up (1), speed 32, flags 0–4, 32–36, 501–504, 611, 612, 650, 660. Check the actual doors, stairs warning, shortcut and tunnel/kitchen area change. |
 | Tower return, docks and boarding | In a compatible selection, Continue a disposable copy of the retained `battle07-return` Map58 slot. Compare the payload at attachment, take the ordinary return to the docks, choose No and Cancel before accepting, and check the cabin goal after input returns. Compare source and copied slot bytes across the observation. |
-| Yeel, locale and companion name | Copy the [post-Battle02 checkpoint](../../reference/inputs/yeel-to-battle03-start.json) under ignored `local/`. At (7,7) Up use F610/F502 set, F399 clear, and a seven-character `start.names["ally-4"]`. Compare the disclosed Hawel task with the uncovered case with F610 clear. Complete the actual F72 Talk, apply Simplified Chinese and check one paragraph, the exact name and no trailing newline. Take the real north exit and check the same objective with the unavailable-route detail on Map66 before F503. Use the [Yeel settled save](../application/opening-session-lifecycle.md#yeel-save-and-continue-observation) for the v6 publication, localized slot name and fresh attachment check. |
+| Yeel, locale and companion name | Copy the [post-Battle02 checkpoint](../../reference/inputs/yeel-to-battle03-start.json) under ignored `local/`. At (7,7) Up use F610/F502 set, F399 clear, and a seven-character `start.names["ally-4"]`. Compare the disclosed Hawel task with the uncovered case with F610 clear. Complete the actual F72 Talk, apply Simplified Chinese and check one paragraph, the exact name and no trailing newline. Take the real north exit and check the same objective with the unavailable-route detail on Map66 before F503. Use the [Yeel settled save](../application/opening-session-lifecycle.md#yeel-save-and-continue-observation) for the v8 publication, localized slot name and fresh attachment check. |
 | Hawel's house | Use the same checkpoint family at Map66 (6,6), Up, with F72/F503 set and F399/F403 clear. Follow the actual warp and house scene, then read the Ancient Shrine goal in one paragraph. For a completed Map43 revisit use F4/F612 set and F72 clear. |
 | Read-only Off | Admit a separate format-1 `--input-settings` with `modernGuidance: false`. Complete the Yeel invitation, check field and Adventure remain clear, and compare preference bytes. |
 

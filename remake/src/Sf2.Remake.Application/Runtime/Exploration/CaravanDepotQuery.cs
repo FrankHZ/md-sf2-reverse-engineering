@@ -42,6 +42,17 @@ public static class CaravanDepotQuery
             ?? throw new BattleRuleException("depot-item-unavailable", "depot.item", true);
     }
 
+    internal static bool Supported(ScenarioDefinition definition, ushort word)
+    {
+        byte item = (byte)(word & 127);
+        if (definition.PrivateDefinitions is { } source ? !source.Items.ContainsKey(item) :
+            definition.FieldPreparation?.Items.ContainsKey(item) != true)
+            return false;
+        return (word & BattleInventory.Broken) == 0 || definition.Encounters.Values
+            .SelectMany(encounter => encounter.Deployments)
+            .Any(row => row.Faction == BattleFaction.Ally && BattleEquipment.CanBeDamaged(row.Definition, item));
+    }
+
     internal static bool Cursed(ScenarioDefinition definition, ushort word) =>
         definition.PrivateDefinitions?.Items.GetValueOrDefault((byte)(word & 127))?.ItemTypeExpression
             .Split('|', StringSplitOptions.TrimEntries).Contains("CURSED") == true;

@@ -43,7 +43,7 @@ public sealed class Battle40OutcomeTests
         var actors = carried.Actors.Select(a => a.Actor == Peter
             ? FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)) : a);
         var party = new BattleStartInput(carried.Encounter, actors, carried.MainSeed, carried.ThinkingSeed, 61,
-            carried.NewBattle, carried.ActiveAllies, itemCustody: new([14], new Dictionary<byte, byte> { [25] = 1 }, [0]));
+            carried.NewBattle, carried.ActiveAllies, itemCustody: new([14], new Dictionary<byte, byte> { [25] = 1 }, new([new(0, 1)])));
         int[] flags = [0, 7, 28, 32, 39, 67, 70, 71, 76, 80, 387, 399, 440, 490, 539, 902, 910, 930];
         var start = new ExplorationStartInput(map.Map, new("entity-0"), new(16, 16), 1, 32,
             completed ? [.. flags, 388, 540] : flags, party,

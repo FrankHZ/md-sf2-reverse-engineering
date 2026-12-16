@@ -28,7 +28,7 @@ public sealed class SupportStatusCoreTests
         var data = BattleSaveFixture.Capture(definition, live);
         var bytes = OpeningSaveJson.WriteRecord(new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data));
         var record = OpeningSaveJson.ReadRecord(bytes, 1);
-        Assert.Equal(5, record.FormatVersion);
+        Assert.Equal(9, record.FormatVersion);
         var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session.Current;
         Assert.Equal(battle.Queue, cold.Battle.Queue);
         Assert.Equal(battle.Cursor, cold.Battle.Cursor);
@@ -206,16 +206,16 @@ public sealed class SupportStatusCoreTests
     }
 
     [Theory]
-    [InlineData(false, 0x1000, 2)]
-    [InlineData(true, 0x0400, 4)]
-    public void RetainedFieldMemberCannotCarryBattleCountersIntoSaveOrContinue(bool classes, ushort counters, int version)
+    [InlineData(false, 0x1000)]
+    [InlineData(true, 0x0400)]
+    public void RetainedFieldMemberCannotCarryBattleCountersIntoSaveOrContinue(bool classes, ushort counters)
     {
         var (definition, entry) = BattleSaveFixture.Create();
         var rules = RuleCompositions.Sf2();
         var data = BattleSaveFixture.Capture(definition, entry) with { HasClassTerms = classes };
         var record = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data);
         var wire = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(record), 1);
-        Assert.Equal(version, wire.FormatVersion);
+        Assert.Equal(9, wire.FormatVersion);
         Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, wire, rules));
 
         var player = data.Story.Player;
@@ -224,7 +224,7 @@ public sealed class SupportStatusCoreTests
         var result = GameSession.RestoreBattle(definition, invalid, rules);
         Assert.Equal("save-battle-retained-status", Assert.IsType<SessionStartFailed>(result).Failure.Code);
         var invalidRecord = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, invalid);
-        Assert.Equal(version, invalidRecord.FormatVersion);
+        Assert.Equal(9, invalidRecord.FormatVersion);
         Assert.Equal("save-battle-retained-status", Assert.Throws<SaveFormatException>(() =>
             OpeningSaveJson.WriteRecord(invalidRecord)).Code);
 

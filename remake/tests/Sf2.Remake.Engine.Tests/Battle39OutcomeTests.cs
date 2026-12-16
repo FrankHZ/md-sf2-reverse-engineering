@@ -45,7 +45,7 @@ public sealed class Battle39OutcomeTests
             : a);
         // Prior custody and an odd purse make resets and defeat rounding observable.
         var party = new BattleStartInput(carried.Encounter, actors, carried.MainSeed, carried.ThinkingSeed, 61,
-            carried.NewBattle, carried.ActiveAllies, itemCustody: new([14], new Dictionary<byte, byte> { [25] = 1 }, [0]));
+            carried.NewBattle, carried.ActiveAllies, itemCustody: new([14], new Dictionary<byte, byte> { [25] = 1 }, new([new(0, 1)])));
         int[] flags = [0, 7, 22, 24, 32, 39, 65, 67, 70, 76, 80, 399, 488, 489, 508, 537, 538, 611, 836, 910];
         var start = new ExplorationStartInput(map.Map, new("entity-0"), new(25, 27), 3, 32, flags, party,
             display: new(3, map.BasePalette!, map.BasePalette!, FullFadeVisibility.BaseRestored),

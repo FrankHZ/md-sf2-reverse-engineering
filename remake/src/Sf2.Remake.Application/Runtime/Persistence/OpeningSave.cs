@@ -83,7 +83,7 @@ internal static class OpeningSave
             story.Cursor != world.Definition.OnLoad || player.Motion.Layer != 0 || story.Raft is not null)
             throw new BattleRuleException("new-game-initial-boundary", "newGame");
         var carry = FieldPartySnapshot.Capture(definition, world.Party);
-        if (story.StepCounter is null || story.EgressMap is null || story.TextSettings is null)
+        if (world.Party.ItemCustody!.Depot.Count != 0 || story.StepCounter is null || story.EgressMap is null || story.TextSettings is null)
             throw new BattleRuleException("save-progress-unknown", "save.party");
         var music = Music(definition, current);
         return new(FieldCompatibility(definition, rules), OpeningSaveData.NewGameRecipe, world.Map.Value, player.Position.X, player.Position.Y,
@@ -92,8 +92,7 @@ internal static class OpeningSave
             Array.AsReadOnly(story.Flags.ToArray()), story.StepCounter.Value, story.EgressMap.Value, story.TextCursor,
             story.TextSettings with { }, story.Display!.Period, music, carry.Difficulty,
             carry.AllyAutoBattle, carry.OpponentControl)
-            { Depot = carry.Depot,
-                Names = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(story.Names.ToDictionary(pair => pair.Key, pair => pair.Value)) };
+            { Names = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(story.Names.ToDictionary(pair => pair.Key, pair => pair.Value)) };
     }
 
     internal static SavedMusic Music(ScenarioDefinition definition, SessionSnapshot current)

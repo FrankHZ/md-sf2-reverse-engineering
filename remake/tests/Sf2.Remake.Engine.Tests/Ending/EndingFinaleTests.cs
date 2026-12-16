@@ -72,7 +72,7 @@ public sealed class EndingFinaleTests
             _ => a,
         });
         var party = new BattleStartInput(carried.Encounter, actors, carried.MainSeed, carried.ThinkingSeed,
-            61, carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
+            61, carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, new([new(0, 1)])));
         int[] flags = [0, 1, 2, 3, 4, 7, 8, 10, 11, 28, 32, 39, 67, 80, 89, 399, 543, 981, 982];
         if (!follower) flags = flags.Where(flag => flag != 67).ToArray();
         var start = new ExplorationStartInput(map.Map, Id(0), new(19, 53), 1, 32, flags, party,

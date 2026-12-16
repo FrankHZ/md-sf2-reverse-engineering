@@ -50,7 +50,7 @@ public sealed class Battle42OutcomeTests
             ? a with { Hp = 80, Progress = a.Progress! with { MaxHp = 80, Defense = 100 } }
             : a.Actor == Peter ? FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)) : a);
         var party = new BattleStartInput(carried.Encounter, members, carried.MainSeed, carried.ThinkingSeed, 61,
-            carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, [0]));
+            carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, new([new(0, 1)])));
         int[] flags = [0, 7, 28, 32, 39, 67, 70, 71, 76, 80, 399, 491, 492, 541, 902, 903, 904, 910, 930, 999, .. entryFlags];
         var start = new ExplorationStartInput(Stairs, new("entity-0"), new(8, 52), 1, 32,
             flags, party,

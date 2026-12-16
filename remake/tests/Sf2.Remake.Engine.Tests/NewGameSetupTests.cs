@@ -100,7 +100,7 @@ public sealed class NewGameSetupTests
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)]
     public void InitialRecipeRejectsProgressOrUnsupportedOptions(int kind)
     {
         var (definition, data) = InitialFixture();
@@ -111,6 +111,7 @@ public sealed class NewGameSetupTests
             2 => data with { Difficulty = 1 },
             3 => data with { TextCursor = 1 },
             4 => data with { X = 55 },
+            6 => data with { Depot = [0] },
             _ => data with { Recipe = "map3-opening" },
         };
         var refused = Assert.IsType<SessionStartFailed>(GameSession.RestoreNewGame(definition, data, RuleCompositions.Sf2()));

@@ -27,7 +27,7 @@ public sealed class CaravanItemTests
              new(3, FieldRecoveryEffect.CurePoison), new(5, FieldRecoveryEffect.CurePoisonAndParalysis),
              new(125, FieldRecoveryEffect.MapEvent)]);
         var s = CaravanServiceTests.Session(pack: pack ?? (_ => new([50, 0, 61, 1], [])),
-            custody: new([2], new Dictionary<byte, byte> { [61] = 15 }, [50, 50, 61]),
+            custody: new([2], new Dictionary<byte, byte> { [61] = 15 }, new([new(50, 2), new(61, 1)])),
             preparation: preparation, equipment: equipment, failReturn: fail, status: status, privateDefinitions: source);
         Accept(s, new ChooseCaravan(Wait(s).Token, CaravanAction.Item));
         return s;

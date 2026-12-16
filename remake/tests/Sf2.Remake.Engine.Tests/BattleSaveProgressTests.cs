@@ -54,8 +54,12 @@ public sealed class BattleSaveProgressTests
         var record = new Sf2.Remake.Content.Persistence.BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, saved);
         var bytes = Sf2.Remake.Content.Persistence.OpeningSaveJson.WriteRecord(record);
         var wire = Sf2.Remake.Content.Persistence.OpeningSaveJson.ReadRecord(bytes, 1);
-        Assert.Equal(timed ? 5 : 4, wire.FormatVersion);
+        Assert.Equal(9, wire.FormatVersion);
         var session = Assert.IsType<SessionStarted>(Sf2.Remake.Content.Persistence.SaveRecordRestore.Restore(definition, wire, RuleCompositions.Sf2())).Session;
+        var previous = CaravanDepotPersistenceTests.LegacyBattle(saved, timed ? 5 : 4);
+        Assert.Equal(timed ? 5 : 4, previous.FormatVersion);
+        var old = Assert.IsType<SessionStarted>(Content.Persistence.SaveRecordRestore.Restore(definition, previous, session.Rules)).Session;
+        BattleSaveFixture.EqualBattle(session.Current.Battle, old.Current.Battle);
         var recaptured = BattleSaveFixture.Capture(definition, session.Current);
         Assert.True(recaptured.HasClassTerms);
         Assert.True(BattleContinuationValues.Same(saved.Battle, recaptured.Battle));

@@ -156,7 +156,7 @@ func attached(slot: int, expected: PackedByteArray) -> bool:
     if not require(envelope is Dictionary and not restored.is_empty(), "ordinary Continue attached from a real record"):
         return false
     var record: Dictionary = JSON.parse_string(Marshalls.base64_to_utf8(envelope.payload))
-    if not require(record.slot == slot and record.formatVersion == 6, "current field record belongs to selected slot"): return false
+    if not require(record.slot == slot and record.formatVersion == 8, "current field record belongs to selected slot"): return false
     if not await settled(): return false
     var visit: Dictionary = record.data.visit
     var actor_slot: int = visit.aliases[visit.player]

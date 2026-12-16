@@ -114,24 +114,24 @@ for navigation and the [visual language](../godot/ui-design-language.md) for sha
 
 ## Current depot implementation
 
-The [proposed shared stacks](#shared-stacks-and-transfers) change both entrances. The pages
-below describe the current Caravan service.
+Caravan uses [ordered stacks](#shared-stacks-and-transfers). The
+[Adventure entrance](#proposed-adventure-depot) remains separate work.
 
 - **Callers / entry.** Depot on the service root opens Look, Deposit, Retrieve and Drop.
   Retrieve is the source Derive action.
-- **Regions & fields.** The title shows stored count out of 64. The list pages below share
+- **Regions & fields.** The title shows occupied stack slots out of 64. The list pages below share
   the live order of storage and the focused member's pack. **?** indicates unavailable count.
 
 **Actions**
 
 | Operation | Available when | Result | Back / return |
 | --- | --- | --- | --- |
-| Choose [Deposit](#depot-deposit-donor-and-slots) | The action is visible whenever Depot is open | Open donor selection if storage has room. At 64 items show the full result. | Cancel on the donor list returns to Depot. |
-| Choose [Look, Retrieve or Drop](#depot-stored-list-look-and-drop) | The actions remain visible on empty storage | Open the numbered stored list or show the empty result. | Cancel on the stored list, or advance the full/empty result, to return to Depot. |
+| Choose [Deposit](#depot-deposit-donor-and-slots) | The action is visible whenever Depot is open | Open donor selection even at 64/64. Check capacity after slot selection. | Cancel on the donor list returns to Depot. |
+| Choose [Look, Retrieve or Drop](#depot-stored-list-look-and-drop) | The actions remain visible on empty storage | Open the numbered stored list or show the empty result. | Cancel on the stored list, or advance the empty result, to return to Depot. |
 | Cancel or right-click Depot | Depot menu owns input | Leave Depot | Restore Caravan root focus. |
 
-- **States.** The session's ordered `BattleItemCustody.Depot` owns stored items. Duplicates
-  occupy different indices. With unavailable custody the menu still opens and operations
+- **States.** The session's ordered `BattleItemCustody.Depot` owns stored items. Only identical
+  unequipped words share a row. With unavailable custody the menu still opens and operations
   refuse. The player can still return.
 - **Status & evidence.** Implemented. **Confirmed** for ordered storage, empty/full branches
   and bounded ordinary transfers.
@@ -140,21 +140,21 @@ below describe the current Caravan service.
 
 ### Depot Deposit donor and slots
 
-- **Callers / entry.** Choose Deposit with at least one free Depot position.
+- **Callers / entry.** Choose Deposit at any occupancy.
 - **Regions & fields.** The donor prompt lists joined members, including reserves, with the
   focused member's pack. Choosing a member with an initialized carried record and a non-empty pack
   opens an occupied-slot list. Each choice retains its actual slot number and shows the item,
-  its icon where available and its equipped marker. See the [shared pack fields](../godot/field-and-shop.md#field-item-slots-recipients-and-exchange).
+  its icon where available, quantity and equipped or damaged state. See the [shared pack fields](../godot/field-and-shop.md#field-item-slots-recipients-and-exchange).
 
 **Actions**
 
 | Operation | Available when | Result | Back / return |
 | --- | --- | --- | --- |
 | Choose donor | The joined member has an initialized carried record | Open that member's occupied slots or the empty-pack result. | Donor Back returns to Depot. |
-| Choose slot | An occupied slot is shown | Deposit immediately. Append identity to Depot, compact the donor's pack and show the result. | Slot Back returns to donor selection. Result Continue or Cancel restarts Deposit. |
+| Choose slot | An occupied slot is shown | Merge one copy or append a stack. Compact the donor's pack and refresh stats. A refusal keeps slot focus. | Slot Back returns to donor selection. Result Continue or Cancel restarts Deposit. |
 
 - **States.** Deposit refuses a worn cursed item at submission. Unsellable items can be
-  deposited. The stored item has its bare identity, with equipped and broken bits cleared.
+  deposited. Storage clears only the equipped bit. Damage persists.
   An empty donor result restarts donor selection when acknowledged.
 - **Status & evidence.** Implemented. **Confirmed** for bounded donor, reserve and capacity paths.
   [Depot checks](../verification/field-programs.md#connected-caravan-observation) ·
@@ -163,10 +163,10 @@ below describe the current Caravan service.
 ### Depot stored list, Look and Drop
 
 - **Callers / entry.** Choose Look, Retrieve or Drop with nonempty storage.
-- **Regions & fields.** The stored list shows one-based position, localized item name and
-  admitted icon. Look shows kind and estimated sale value (three quarters of price rounded down,
+- **Regions & fields.** The stored list shows one-based position, localized name, quantity,
+  damage and admitted icon. Look shows kind and estimated sale value (three quarters of price rounded down,
   or **?**), eligible joined members for recognized weapons and rings, and the admitted item
-  note where available. Drop confirmation names the item.
+  note where available. Drop confirmation identifies one copy and its state.
 
 **Actions**
 
@@ -175,7 +175,7 @@ below describe the current Caravan service.
 | Choose stored row for Look | A stored item and its terms resolve | Read the appraisal without transferring an item. | Continue or Cancel returns to the Look list. |
 | Choose stored row for Retrieve | A stored item and its terms resolve | Open [recipient selection](#depot-retrieve-recipient-and-exchange). | Recipient Back returns to the Retrieve list. |
 | Choose stored row for Drop | A stored item and its terms resolve | An unsellable item shows a refusal. Other items open confirmation. | Decline or Cancel returns to the Drop list without removal. |
-| Confirm Drop | The pending index and identity still match | Remove and compact the stored list. A rare discard increments Deals up to 15. | Continue or Cancel repeats Drop, with an empty result if the last item was removed. |
+| Confirm Drop | Index, word and quantity still match | Take one copy and remove a depleted row. A rare discard increments Deals up to 15. | Continue or Cancel repeats Drop, with an empty result if the last item was removed. |
 | Cancel on a stored list | Stored list owns input | Return to Depot | Restore the Depot command row. |
 
 - **States.** Unknown price and unavailable wider appraisal have explicit presentation.
@@ -198,10 +198,10 @@ below describe the current Caravan service.
 | Operation | Available when | Result | Back / return |
 | --- | --- | --- | --- |
 | Choose recipient | The joined member has an initialized carried record | With room, transfer the stored item immediately. With four held items, open exchange. | Cancel on recipients returns to the Retrieve list and keeps the stored item. |
-| Choose return slot | The opened recipient pack is full | Exchange immediately if the outgoing slot is legal. Remove the stored index and append the returned bare identity at the Depot tail. | Cancel on the slots returns to recipients, retaining the stored selection. |
+| Choose return slot | The opened recipient pack is full | Take one copy and test the return against the remaining rows. Commit both changes together and refresh the recipient’s stats. | Cancel on the slots returns to recipients, retaining the stored selection. |
 | Continue or Cancel after transfer | The receipt is visible | Repeat Retrieve with current storage. If it is empty, show the empty result. | Advance or cancel the empty result to return to Depot. |
 
-- **States.** A full Depot can still exchange because the selected index leaves first.
+- **States.** At capacity the last copy frees a row. Otherwise the returned item must stack.
   Equipped cursed return items refuse. Stale slot or index and rejected exchanges leave both
   stores untouched. A successful exchange compacts the recipient pack before adding the item.
 - **Status & evidence.** Implemented. **Confirmed** for scoped Retrieve, full-pack exchange
@@ -311,7 +311,7 @@ deployment and resources. The service keeps field commands gated and uses `Field
 ### Depot custody and save compatibility
 
 `CaravanInventory` prepares both stores before Application publishes a transfer. Selection uses the
-index or slot and expected identity or word, so duplicate items remain distinct. A subsequent
+stored index, word and quantity or the member slot and complete held word. A subsequent
 caller failure retains any committed transfer. Custody carries Depot with OnceFlags and Deals
 through [battle entry](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs),
 [return](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs) and Continue.
@@ -321,13 +321,15 @@ that progress.
 
 All [current writers](opening-session-lifecycle.md#reader-and-writer-cutover) include `depot`.
 The [codec](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs) distinguishes omission
-from explicit null. **Confirmed by static inspection** on `31cb9416`.
+from explicit null. The [restore check](../../src/Sf2.Remake.Application/Runtime/Persistence/DepotRestore.cs)
+resolves the saved items against the admitted campaign after the compatibility check.
 
 | Record | Restore boundary |
 | --- | --- |
 | v1 `new-game` | Requires names and depot. Omission reports `save-version`. [OpeningRestore](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningRestore.cs) requires empty stock before Map3 on-load. Regional v1 and v3 remain unsupported. |
-| v6 settled field | [FieldSnapshotWire.Configure](../../src/Sf2.Remake.Content/Persistence/FieldSnapshotWire.cs) requires `party.depot`. [FieldPartySnapshot](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs) captures and rebuilds the ordered IDs with the carried party. |
-| Battle v2/4/5/7 | Only here can an otherwise compatible record omit `battle.custody.depot`. [BattleSaveWire.Custody](../../src/Sf2.Remake.Content/Persistence/BattleSaveWire.cs) defaults that member to empty. Battle owns custody until field return. |
+| v6 settled field | [FieldSnapshotWire.Configure](../../src/Sf2.Remake.Content/Persistence/FieldSnapshotWire.cs) requires `party.depot` as individual IDs. |
+| Battle v2/4/5/7 | Only these versions may omit `battle.custody.depot` for an empty store. Present lists contain individual IDs. |
+| v8 settled field / v9 battle | Require ordered [stack rows](#save-compatibility-for-stacks) at the same respective paths. Battle owns custody until field return. |
 
 Reject explicit null, more than 64 entries, invalid IDs and identities outside the admitted
 campaign. Never repair the slot on read or turn unknown live custody into empty stock.
@@ -342,10 +344,9 @@ Original SRAM has no import route.
 [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403) under
 [#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369) is a remake proposal.
 **Standard** because field input, service returns and saved inventory must agree.
-[Domain tests](../../tests/Sf2.Remake.Engine.Tests/DepotStackTests.cs) exercise
-[stack transfers](#shared-stacks-and-transfers) in isolation. The
-[existing service](#current-depot-implementation), live custody and saves still use individual
-IDs. [Adventure entry and return](../godot/field-and-shop.md#proposed-adventure-depot) remain proposed.
+[Caravan transfers](#current-depot-implementation), battle continuity and [saves](#save-compatibility-for-stacks)
+use one stock. [Adventure entry and return](../godot/field-and-shop.md#proposed-adventure-depot)
+and its progression checks remain proposed for [#3007](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3007).
 
 **Decision.** Add Depot / 仓库 to Adventure at the first settled walking input in Bowie's
 house, Map3 (56,3), after ordinary New Game on-load. Keep it after Caravan acquisition.
@@ -353,7 +354,7 @@ Offer Look, Deposit and Retrieve on the same `BattleItemCustody.Depot`. Keep irr
 and the rest of the Caravan root with the real service. A Depot-only NPC callback could reuse
 the service return but would require an actor and a visit before the first transfer. Neither
 [existing caller](#caravan-entry-and-exit) is present at startup. No new map content, flags,
-vehicle access, formation, recruitment or battle access. Both entrances use the proposed
+vehicle access, formation, recruitment or battle access. Both entrances share the
 [stack and damage rules](#shared-stacks-and-transfers).
 
 **Confirmed in current code.** [PrivateBattleContentReader.Initialize](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleContentReader.cs)
@@ -387,9 +388,8 @@ reaches that house. Compatible Continue uses the restored party as-is.
 
 **Confirmed by static inspection.** The [USA source](#evidence-and-the-first-consumers)
 stores only the low seven bits on Deposit and exchange. The [damage flag](../domain/equipment-use-repair-design.md#damage-destruction-and-custody)
-is lost. A worn damaged Power Ring (`0x8093`) returns as intact item 19. The current remake
-reproduces this in [CaravanInventory.Deposit and Derive](../../src/Sf2.Remake.Domain/Battles/Rules/CaravanInventory.cs)
-with `word & 127`. The [Battle10 drop](new-granseal-east-shrine.md#observed-boundaries)
+is lost. A worn damaged Power Ring (`0x8093`) returns as intact item 19. [CaravanInventory.Deposit and Derive](../../src/Sf2.Remake.Domain/Battles/Rules/CaravanInventory.cs)
+preserve that flag in the remake. The [Battle10 drop](new-granseal-east-shrine.md#observed-boundaries)
 puts a breakable Ring in reach before Caravan acquisition. A natural pre-Taros damage sequence
 remains **Unknown**.
 
@@ -416,8 +416,7 @@ damaged Power Rings occupy separate rows. Reject count overflow without changing
   expected word and count under the live revision and token. Retrieve to the first free
   pack slot. Caravan Drop keeps its confirmation, unsellable refusal and rare Deals rules
   for **one** discarded copy. Deals remains separate from storage.
-- At 64/64, Deposit still opens. Move the full check from `CaravanDepotService.Start` to
-  the selected slot. Reject a new stack when all rows are occupied.
+- At 64/64, Deposit still opens. Check capacity at slot submission. Reject a new stack when all rows are occupied.
   With a full pack, stage withdrawal before testing the return. Taking the last copy frees
   a row. Taking one of several frees none, so only an existing stack can accept the return
   at capacity. Compact the pack and add the selected copy. Publish both stores together.
@@ -425,19 +424,18 @@ damaged Power Rings occupy separate rows. Reject count overflow without changing
 
 ### Save compatibility for stacks
 
-Implement the shared custody and transfer rules first. Before exposing either revised menu,
-update [field snapshots](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs),
-[battle continuity](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationData.cs) and
-the [record types](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) and codecs together.
-Compare and restore ordered words and quantities through battle entry, return and cold Continue.
+[Field snapshots](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs) and
+[battle continuity](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationData.cs) compare
+the ordered pairs. Each row has a required `word` (unequipped, including any damage) and
+`quantity` (1 through 2,147,483,647). An empty store is `[]`.
 
 - Keep v1 New Game's required empty list. Apply [current admission](#depot-custody-and-save-compatibility)
   to old records **before** grouping. Convert each valid v6 field or v2/4/5/7 battle ID to
   one intact copy, grouping in first-seen order. For example, `[0,19,0]` becomes Herb ×2,
   Power Ring ×1. Lost damage cannot be inferred. Keep party resources, OnceFlags and Deals
   unchanged. Leave source slots untouched on read.
-- Use distinct new top-level versions for field and battle writes so current readers report
-  `save-version` before binding. Retain battle layout, counters and class terms as applicable.
+- Write [field v8 and battle v9](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs).
+  The previous reader reports `save-version` before binding. Retain battle layout, counters and class terms as applicable.
   Require the stack list even when empty. Reject duplicate stack keys, invalid quantities,
   more than 64 rows, unknown bits, equipped or empty words, unsupported IDs and impossible
   damage. Keep composition, backup and overwrite protections. Never flatten to legacy IDs.
@@ -475,8 +473,8 @@ copy and sets F731. Depot copies never satisfy Use or pay for the event.
 - Test direct Deposit and exchange with a worn damaged Power Ring beside an intact copy.
   Start with two stored Herbs and an intact Ring. Expect ATT to fall by 5 below the cap
   and gold to stay unchanged. Cold field Continue must retain Herb ×2 and separate Ring
-  words 19 and 275. The current exchange skips Deposit's `RefreshStats`. Check retained
-  `CurrentStats` cannot keep a bonus. Test worn curse and Sword refusals on both paths,
+  words 19 and 275. [Service tests](../../tests/Sf2.Remake.Engine.Tests/CaravanDepotServiceTests.cs)
+  check both outgoing paths clear retained `CurrentStats`. Test worn curse and Sword refusals on both paths,
   the Panel retry and the Sword after F518.
 - From a save-eligible pre-Taros Continue, store a damaged Power Ring. Carry it through Battle18
   Save/Continue and controlled victory. [Exit to Map68](caravan-travel.md#from-the-shrine-road-to-the-far-bank),

@@ -8,7 +8,7 @@ using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Content.Persistence;
 
-// Finite battle wire recipe shared by versions 2, 4, 5 and 7. No runtime types, paths, computed properties or constructor defaults.
+// Finite battle wire recipe shared by versions 2, 4, 5, 7 and 9. No runtime types, paths, computed properties or constructor defaults.
 internal static class BattleSaveWire
 {
     internal sealed record Record(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt, string Kind, Data Data);
@@ -30,7 +30,7 @@ internal static class BattleSaveWire
     internal sealed record Credit(Presence<string> Ally);
     internal sealed record Custody(IReadOnlyList<byte> OnceFlags, IReadOnlyList<SavedDeal> Deals)
     {
-        public IReadOnlyList<byte> Depot { get; init; } = [];
+        public SavedDepot? Depot { get; init; }
     }
     internal sealed record Visual(int Slot, string Appearance, MapPosition Position, byte Facing);
     internal sealed record Visuals(IReadOnlyDictionary<string, int> Aliases, IReadOnlyList<Visual> Records);
@@ -67,7 +67,7 @@ internal static class BattleSaveWire
     internal static Record Encode(BattleSaveRecord record) => new(record.FormatVersion, record.Slot, record.Sequence, record.SavedAt,
         "battle-player-input", new(record.Data.Compatibility, record.Data.BattleRecipeRevision, record.Data.Route,
             Encode(record.Data.Battle, record.Data.HasClassTerms), Encode(record.Data.Story, record.Data.HasClassTerms), record.Data.EnemyDefinitions,
-            record.FormatVersion is 5 or 7 ? record.Data.HasClassTerms : null, record.Data.LayoutWords));
+            record.Data.HasClassTerms, record.Data.LayoutWords));
     internal static BattleSaveRecord Decode(Record record)
     {
         if (record.Kind != "battle-player-input") throw new SaveFormatException("save-kind");
@@ -78,18 +78,24 @@ internal static class BattleSaveWire
         if (record.Data.Story.Player.RetainedAllies.Any(a => (a.Status & BattleStatCounters.Mask) != 0))
             throw new SaveFormatException("save-battle-retained-status");
         bool timed = record.Data.Battle.Actors.Any(a => (a.Status & BattleStatCounters.Mask) != 0 || a.LastRefreshCounters.HasValue);
-        if (record.FormatVersion != 7 && timed != (record.FormatVersion == 5) ||
-            (record.FormatVersion is 5 or 7) != record.Data.HasClassTerms.HasValue ||
+        if (record.FormatVersion is 2 or 4 or 5 && timed != (record.FormatVersion == 5) ||
+            (record.FormatVersion is 5 or 7 or BattleSaveRecord.CurrentVersion) != record.Data.HasClassTerms.HasValue ||
             record.Data.Battle.Actors.Any(a => !BattleStatCounters.ValidSavedOperand(a.Status, a.LastRefreshCounters)))
             throw new SaveFormatException("save-battle-stat-counters");
-        if (record.FormatVersion == 7 && record.Data.LayoutWords?.Count != WorkingMapLayout.WordCount)
+        if ((record.FormatVersion == 7 || record.Data.LayoutWords is not null) &&
+            record.Data.LayoutWords?.Count != WorkingMapLayout.WordCount)
             throw new SaveFormatException("save-battle-layout");
         bool classes = record.Data.HasClassTerms ?? (record.FormatVersion == 4);
         var terms = record.Data.Battle.Actors.Select(a => a.Progress).Concat(record.Data.Story.Player.RetainedAllies.Select(a => a.Progress));
         if (terms.Where(p => p.Present).Any(p => p.Value.ClassId.HasValue != classes))
             throw new SaveFormatException("save-battle-class");
-        return new(record.Slot, record.Sequence, record.SavedAt, new(record.Data.Compatibility, record.Data.BattleRecipeRevision,
-            record.Data.Route, Decode(record.Data.Battle), Decode(record.Data.Story), record.Data.EnemyDefinitions) { HasClassTerms = classes, LayoutWords = record.Data.LayoutWords });
+        var depot = record.Data.Battle.Custody.Depot;
+        if (depot is null && record.FormatVersion == BattleSaveRecord.CurrentVersion)
+            throw new SaveFormatException("save-battle-custody");
+        return new(record.Slot, record.Sequence, record.SavedAt, new BattleSaveData(record.Data.Compatibility,
+            record.Data.BattleRecipeRevision, record.Data.Route, Decode(record.Data.Battle, depot ?? new SavedDepot.Legacy([])),
+            Decode(record.Data.Story), record.Data.EnemyDefinitions) { HasClassTerms = classes, LayoutWords = record.Data.LayoutWords })
+            { FormatVersion = record.FormatVersion };
     }
 
     private static Presence<T> Optional<T>(T? value) where T : struct => value.HasValue ? new(value.Value) : default;
@@ -123,17 +129,17 @@ internal static class BattleSaveWire
         Optional(b.Regions, r => r), Optional(b.DeathCredit, c => new Credit(String(c.Ally?.Value))),
         new(b.Custody.OnceFlags, b.Custody.Deals.Select(p => new SavedDeal(p.Key, p.Value)).ToArray()) { Depot = b.Custody.Depot },
         Optional(b.Visuals, v => new Visuals(v.Aliases, v.Records.Select(r => new Visual(r.Slot, r.Appearance.Value, r.Position, r.Facing)).ToArray())));
-    private static BattleContinuationData Decode(Battle b)
+    private static BattleContinuationData Decode(Battle b, SavedDepot depot)
     {
-        // The custody constructor sorts/deduplicates; reject noncanonical input before it can normalize it.
-        if (!b.Custody.OnceFlags.SequenceEqual(b.Custody.OnceFlags.Distinct().Order()) ||
+        if (b.Custody.OnceFlags.Any(flag => flag > 29) || b.Custody.Deals.Any(deal => deal.Item >= 127 || deal.Count > 15) ||
+            !b.Custody.OnceFlags.SequenceEqual(b.Custody.OnceFlags.Distinct().Order()) ||
             b.Custody.Deals.Select(d => d.Item).Distinct().Count() != b.Custody.Deals.Count)
             throw new SaveFormatException("save-battle-custody");
         return new(b.Encounter, b.Actors.Select(DecodeActor).ToArray(),
             b.MainSeed, b.ThinkingSeed, b.Round, b.Queue.Select(t => new SavedBattleTurn(String(t.Actor), t.AlteredAgility)).ToArray(),
             b.Cursor, b.Gold, new(b.Options.Difficulty, b.Options.AllyAutoBattle, b.Options.OpponentControl, Value(b.Options.MissingCandidateAllyWord)),
             Value(b.Regions, r => r), Value(b.DeathCredit, c => new BattleDeathCredit(c.Ally.Present ? new ActorRef(c.Ally.Value) : null)),
-            new(b.Custody.OnceFlags, b.Custody.Deals.ToDictionary(d => d.Item, d => d.Count), b.Custody.Depot),
+            new(Array.AsReadOnly(b.Custody.OnceFlags.ToArray()), b.Custody.Deals.ToDictionary(d => d.Item, d => d.Count).AsReadOnly(), depot),
             Value(b.Visuals, v => new SavedBattleVisuals(v.Aliases, v.Records.Select(r => new BattleVisual(r.Slot, new(r.Appearance), r.Position, r.Facing)).ToArray())));
     }
     private static Story Encode(SavedBattleStory s, bool classes) => new(s.Flags, s.Names, s.StepCounter, s.EgressMap, s.TextCursor,

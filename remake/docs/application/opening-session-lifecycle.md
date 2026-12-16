@@ -4,7 +4,7 @@
 > - **Related owners:** [Capability Status](../capability-status.md) · [Battle Save and Continue](battle-save-and-continue.md) · [Host UI](../godot/host-ui.md) · [Dialogue Segment Skip](dialogue-skip-design.md) · [Local Private Inputs](../../../docs/operations/local-private-inputs.md#player-profiles-fixtures-and-runs)
 > - **Historical single-slice observations, benchmarks, and legacy regional save logs:** [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md)
 
-This document owns the **current** remake session lifecycle from ordinary startup through Title, Witch entry, New Game, Save, In-game Load, Continue, and Quit, together with the **unified v6 settled field snapshot** contract, local save storage policy, and opening-originated field Prepare, Search, and Church boundaries.
+This document owns the **current** remake session lifecycle from ordinary startup through Title, Witch entry, New Game, Save, In-game Load, Continue, and Quit, together with the **unified v8 settled field snapshot** contract, local save storage policy, and opening-originated field Prepare, Search, and Church boundaries.
 
 > **Maintenance convention:** Update the current rule or boundary section here when lifecycle or persistence semantics change. Keep per-slice measurements, regional observation logs, and superseded wrapper recipes in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md) or the PR handoff.
 
@@ -21,7 +21,7 @@ Explicit **startup route selectors**—`--authored-package`, `--private-battle-s
 | **Pre-title 4-scene opening** ([OpeningSequenceHost.cs](../../game/src/Entry/OpeningSequenceHost.cs)) | Watch 4-act automatic sequence; hold Accelerate (`1.5×`–`3×`); Skip via mapped Equipment binding or pointer button | Disposable `OpeningOwner`; zero writes, zero RNG seeds/slots allocated, no campaign mutations; absent opening package falls straight to Title | Skip or natural finish clears owner/audio/palette, enforces held-input release, and hands off to Title; Quit exits cleanly |
 | **Title & Witch entry** ([SessionEntryView.cs](../../game/src/Entry/SessionEntryView.cs)) | Title Confirm/Equipment/pointer -> Witch greeting (`216`) -> Witch menu (`New Game`, `Continue`, `Settings`, `Quit`); Witch greeting Skip jumps to Witch menu; Back returns to Title | Background read prepares immutable content definitions off-thread without caching slots or sessions; no gameplay session mounted until explicit confirmation | Cancel/Back returns cleanly without rerunning pre-title opening; Settings edits preferences independently; Quit exits directly when no session is live |
 | **New Game setup** ([NewGameSetupHost.cs](../../game/src/Entry/NewGameSetupHost.cs)) | Choose numbered slot -> enter protagonist name (keyboard `LineEdit`, up to 7 ASCII chars) -> confirm start / overwrite | Detached candidate admission & audio preparation precede atomic initial `new-game` write; mounts Map3 once only after confirmed readback | Back retains name draft; pre-publication Cancel or rejected operations leave existing slot files untouched and preserve any paused live session; midway publication cannot cancel, close-after-publication discards the unmounted candidate without rolling back the written slot, and `save-publication-uncertain` cannot promise unchanged bytes and blocks blind retry |
-| **Live gameplay & System Menu** ([GameRoot.cs](../../game/src/GameRoot.cs)) | Explore/battle/prepare/Search/services; System Menu -> `Save`, `Load`, `Settings`, `Quit`; Church -> `Record` | Single live `GameSession`; Save/Record capture a revision-bound detached snapshot (**field v6** or a [battle snapshot](battle-save-and-continue.md#shared-snapshot-boundary)); in-game Load requires the same settled boundary | Admitted in-game scripted dialogue segments—including field story roots and field-presented battle outcome/return reading (where the return policy still publishes once and clears skip at handoff/stop boundaries)—support Cancel segment skip ([Dialogue Segment Skip](dialogue-skip-design.md#current-coverage)) without altering separate pre-title/Witch skip, explicit choices/services/receipts, or stop/release boundaries; dirty Load/Quit require explicit confirmation; rejected Save/Load/Attach preserves the live session and pre-publication slot bytes (while `save-publication-uncertain` cannot promise unchanged bytes and requires inspection) |
+| **Live gameplay & System Menu** ([GameRoot.cs](../../game/src/GameRoot.cs)) | Explore/battle/prepare/Search/services; System Menu -> `Save`, `Load`, `Settings`, `Quit`; Church -> `Record` | Single live `GameSession`; Save/Record capture a revision-bound detached snapshot (**field v8** or a [battle snapshot](battle-save-and-continue.md#shared-snapshot-boundary)); in-game Load requires the same settled boundary | Admitted in-game scripted dialogue segments—including field story roots and field-presented battle outcome/return reading (where the return policy still publishes once and clears skip at handoff/stop boundaries)—support Cancel segment skip ([Dialogue Segment Skip](dialogue-skip-design.md#current-coverage)) without altering separate pre-title/Witch skip, explicit choices/services/receipts, or stop/release boundaries; dirty Load/Quit require explicit confirmation; rejected Save/Load/Attach preserves the live session and pre-publication slot bytes (while `save-publication-uncertain` cannot promise unchanged bytes and requires inspection) |
 
 <a id="reachable-branch-disposition"></a>
 
@@ -102,9 +102,9 @@ Ordinary New Game follows **Witch New Game -> numbered slot -> protagonist name 
 | --- | --- |
 | **Allies & progression** | Persist every supported retained ally's ID, class, HP/MP, EXP, kills/defeats, status, init/absence, attained level/base growth/maxima, and learned spells; never regenerate attained growth on Continue. |
 | **Equipment & inventory** | Persist all 4 complete item words and spellbook consistency; recompute derived stats from admitted rules and validate against class/equipment limits. |
-| **Flags, membership & followers** | Persist `Story.Flags`, counted `Story.PartyLists` (v6), validated `ActiveAllies`, and the settled visit's physical slots, aliases, follower links, and follow phase. |
-| **Gold, Deals & receipts** | Persist gold, inventory, and `ItemCustody` (once-flags, Deals, depot). Field Search commits its source flag atomically with the grant/chest block; v6 retains settled `Story.ItemReceipt` and `DialogueItem` text registers. |
-| **Map, pose, layout & roof** | Content owns base maps/definitions. V6 binds exact loaded map/setup body, physical player pose/layer, sparse actor slots/aliases/retired records, working-layout diffs, active roof ordinal + saved-under words, and raft berth vs. local raft record. |
+| **Flags, membership & followers** | Persist `Story.Flags`, counted `Story.PartyLists`, validated `ActiveAllies`, and the settled visit's physical slots, aliases, follower links, and follow phase. |
+| **Gold, Deals & receipts** | Persist gold, inventory, and `ItemCustody` (once-flags, Deals, depot). Field Search commits its source flag atomically with the grant/chest block; the field snapshot retains settled `Story.ItemReceipt` and `DialogueItem` text registers. |
+| **Map, pose, layout & roof** | Content owns base maps/definitions. The snapshot binds the exact loaded map/setup body, physical player pose/layer, sparse actor slots/aliases/retired records, working-layout diffs, active roof ordinal + saved-under words, and raft berth vs. local raft record. |
 | **RNG, counters & Egress** | Persist both live RNG seeds, signed `StepCounter`, logical simulation tick, `Story.EgressMap`, `F399`, and battle-request flag (must be false). |
 | **Story execution** | Cursor, callers, waits, event caller, warps, battle entry/outcome, and skip must be absent at save; no interpreter tokens or continuations are serialized. |
 | **Logical display & audio** | Closed windows, settled view/camera area, base/restored palette and color remap, text cursor/settings, and music cue/history with fresh generation on Continue (`restore-music-phase` rejects advanced pending finite phases because logical step does not define a native PCM offset). |
@@ -112,7 +112,7 @@ Ordinary New Game follows **Witch New Game -> numbered slot -> protagonist name 
 
 ### Unified Settled Field Snapshots
 
-Ordinary field Save and Church Record use the **unified v6 settled field snapshot** (`#2045` / `#2049`), replacing regional whitelist recipes for all new field writes. [Battle Save and Continue](battle-save-and-continue.md#shared-snapshot-boundary) uses the same envelope, local store and recovery policy. Battle saves require settled player Movement at the acting unit’s starting tile.
+Ordinary field Save and Church Record use the **unified v8 settled field snapshot** (`#2045` / `#2049`), replacing regional whitelist recipes for all new field writes. [Battle Save and Continue](battle-save-and-continue.md#shared-snapshot-boundary) uses the same envelope, local store and recovery policy. Battle saves require settled player Movement at the acting unit’s starting tile.
 
 <a id="implemented-physical-visit-boundary"></a><a id="confirmed-capture-restore-and-attachment-path"></a>
 
@@ -120,7 +120,7 @@ Ordinary field Save and Church Record use the **unified v6 settled field snapsho
 
 1. **Settle and query (`GameRoot.RequestFieldEntry` -> `GameSession.QueryFieldSnapshot`):** Allows up to 120 ordinary services for unfinished player movement/sprite readiness, freezes dispatch, observes current field music (`ObserveFieldMusic`), and validates a detached candidate against the current session ID and revision without advancing clocks or RNG.
 2. **Capture and publish (`SettledFieldSnapshot` -> `OpeningPersistenceHost.ConfirmSave` -> `LocalSaveStore`):** Rechecks session ID and revision. Ordinary Save calls `CaptureFieldSnapshot`; Church Record calls `RecordChurchSnapshot`, which publishes the admitted refuge `EgressMap` and `F399` to live state **only after** `LocalSaveStore` confirms slot write and readback.
-3. **Restore (`SaveRecordRestore` -> `SettledFieldSnapshot.Build`):** Binds v6 directly against admitted content definitions without re-running map init, population allocation, flag writes, chest/step copies, roof activation, or rewards, then compares reconstructed values against the saved snapshot.
+3. **Restore (`SaveRecordRestore` -> `SettledFieldSnapshot.Build`):** Binds v6 or v8 directly against admitted content definitions without re-running map init, population allocation, flag writes, chest/step copies, roof activation, or rewards, then compares reconstructed values against the saved snapshot.
 4. **Detached mount (`GameRoot.MountSession`):** Prepares field audio and a disabled, hidden exploration view (resolving camera, initial map planes, and visible sprites) before adopting the new session and releasing the previous one; missing required resources reject before adoption and leave the previous session usable.
 
 **Physical visit and ambient action bindings ([FieldVisitSnapshot.cs](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs), [SettledFieldSnapshot.cs](../../src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs), [FieldVisitBindings.cs](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldVisitBindings.cs)):**
@@ -148,9 +148,13 @@ Continuing that bootstrap runs ordinary Map3 on-load once for the new session.
 
 | Producer | Current Continue input |
 | --- | --- |
-| Witch New Game | v1 with recipe `new-game`, the pre-on-load bootstrap including names and depot |
-| Field Save and Church Record | v6 settled field visit, including the saved physical cast, layout and registers |
-| Battle Save | v7 stores the live battle layout when it differs from the layout rebuilt from saved state. Without stored layout data, timed counters take precedence (v5), followed by explicit class terms (v4) and the base-class shape (v2). |
+| Witch New Game | v1 with recipe `new-game`, the pre-on-load bootstrap including names and an empty depot |
+| Field Save and Church Record | v8 settled field visit with physical cast, layout, registers and ordered Depot stacks |
+| Battle Save | v9 with ordered Depot stacks, class binding, timed counters where applicable and live layout words when reconstruction would differ. |
+
+Continue also admits v6 field and v2/4/5/7 battle records. [Depot admission](caravan-services-design.md#depot-custody-and-save-compatibility)
+checks the original ID list before grouping. Reading leaves the source bytes intact.
+A later Save uses the current version.
 
 The checksummed envelope and numbered store are shared. Regional v1 and all v3 records are
 unsupported. Retired v1 bootstrap operands are rejected before reconstruction. An otherwise
@@ -166,7 +170,7 @@ the normal menu and cold Continue the fresh record. See the
 
 ### Secondary-Layer Field Saves
 
-Current **v6** saves capture the physical player's layer (`0` primary, `2` secondary) and validate landing against the saved working layout. Historical `#1862` secondary-layer observations live in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md#secondary-layer-field-save-observations-1862).
+Current **v8** saves capture the physical player's layer (`0` primary, `2` secondary) and validate landing against the saved working layout. Historical `#1862` secondary-layer observations live in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md#secondary-layer-field-save-observations-1862).
 
 ### In-Game Load (#2286)
 
@@ -193,7 +197,7 @@ history and its paging controls.
 
 Each available record shows the protagonist's saved name and level, local time, and a separate
 activity and location line. The v1 New Game recipe uses its saved initial town pose and shows
-Exploring. A v6 field record uses its physical landing, including the actual map after a story
+Exploring. A settled field record uses its physical landing, including the actual map after a story
 substitution such as Granseal after the earthquake. A battle record uses the admitted encounter
 and shows In battle. Egress, camera position, script cursor, and the next objective do not supply
 the saved location. The history label reads the record already admitted by the store.

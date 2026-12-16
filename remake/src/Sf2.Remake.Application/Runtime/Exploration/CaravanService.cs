@@ -17,7 +17,7 @@ public enum CaravanPhase
 public enum CaravanResult { Joined, Purged, LeaderRequired, NoReserve, Unsupported }
 public sealed record CaravanWait(WaitToken Token, CaravanPhase Phase = CaravanPhase.Menu,
     CaravanAction? Action = null, int? Member = null, CaravanResult? Result = null,
-    DepotAction? DepotAction = null, int? DepotIndex = null, byte? Item = null, string? DepotResult = null,
+    DepotAction? DepotAction = null, int? DepotIndex = null, DepotStack? Stack = null, string? DepotResult = null,
     CaravanItemAction? ItemAction = null, int? ItemSlot = null, ushort? ItemWord = null,
     int? ItemTarget = null, string? ItemResult = null) : ProgramWait(Token)
 {

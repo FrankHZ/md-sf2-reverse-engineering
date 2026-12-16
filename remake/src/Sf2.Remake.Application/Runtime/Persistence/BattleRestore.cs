@@ -46,10 +46,18 @@ internal static class BattleRestore
             return progress with { ClassId = growth.ClassId };
         }
         var player = data.Story.Player;
-        data = data with { Battle = data.Battle with { Actors = data.Battle.Actors.Select(a =>
-                a with { Progress = RestoreClass(new(a.Actor), a.Progress) }).ToArray() },
+        var custody = data.Battle.Custody;
+        data = data with
+        {
+            Battle = data.Battle with
+            {
+                Custody = custody with { Depot = DepotRestore.Admit(definition, custody.Depot) },
+                Actors = data.Battle.Actors.Select(a =>
+                    a with { Progress = RestoreClass(new(a.Actor), a.Progress) }).ToArray(),
+            },
             Story = data.Story with { Player = player with { RetainedAllies = player.RetainedAllies.Select(a =>
-                a with { Progress = RestoreClass(a.Actor, a.Progress) }).ToArray() } } };
+                a with { Progress = RestoreClass(a.Actor, a.Progress) }).ToArray() } },
+        };
         var battle = BattleContinuationRestore.Build(encounter!, data.Battle);
         var map = BattleMapLayout.Select(definition, encounter!);
         if (data.LayoutWords is { } words)

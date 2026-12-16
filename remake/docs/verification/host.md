@@ -611,7 +611,7 @@ records and the corresponding language preference. The English session exercises
 continues the battle. Both measure the normal and near-4K clients without capturing images.
 
 For fixture preparation, use the selected `OpeningNewGameReader` and `OpeningRestoreReader` with
-game rules. Prepare v1 using `GameSession.PrepareNewGame`. Prepare v6 using settled field starts,
+game rules. Prepare v1 using `GameSession.PrepareNewGame`. Prepare v8 using settled field starts,
 ordinary presentation acknowledgements as needed, and `CaptureFieldSnapshot`. Capture the battle
 from the tower exterior at (14,13) by stepping north with Battle01 armed and its opening already
 seen. Advance to eligible player input and observe the looped battle music history. Serialize
@@ -622,12 +622,12 @@ Use a named protagonist `WWWWWWW`, level 1 and `2026-01-01T02:30:00Z` for all ei
 | Slot | Production record and controlled landing |
 | --- | --- |
 | 1 | v1 New Game, ordinary start |
-| 2 | v6 Granseal (32,13), F0/F32/F501/F600/F603/F609 |
-| 3 | v6 outside Granseal (29,32), slot 2 flags plus F502 |
-| 4 | v6 near Hawel (6,6), slot 3 flags plus F503/F612 |
-| 5–6 | v6 New Granseal overworld (29,53) and (62,49), F0/F32/F508/F700/F701/F702/F705/F706/F707 |
+| 2 | v8 Granseal (32,13), F0/F32/F501/F600/F603/F609 |
+| 3 | v8 outside Granseal (29,32), slot 2 flags plus F502 |
+| 4 | v8 near Hawel (6,6), slot 3 flags plus F503/F612 |
+| 5–6 | v8 New Granseal overworld (29,53) and (62,49), F0/F32/F508/F700/F701/F702/F705/F706/F707 |
 | 7 | Battle01 continuation from the Map40 approach, F0–2/F32–34/F401/F451/F600–605/F607/F608 |
-| 8 | v6 inside New Granseal (11,22), same flags as slots 5–6 |
+| 8 | v8 inside New Granseal (11,22), same flags as slots 5–6 |
 
 Prepare `issue2477-en` and `issue2477-zh` under the same disposable save root with their
 respective saved language preferences. Set `SF2_2477_LOCAL_TIME` to the OS local rendering of
@@ -656,7 +656,7 @@ Tristan as the refuge. Use sequence 1 and the Unix epoch timestamp. Add the rout
 | 4 | Map1 (10,31), shrine interior | F479/F480/F529/F530 |
 | 5 | Map35 (4,14), unknown-label control | — |
 
-Capture the v6 records with `CaptureFieldSnapshot`, serialize with `OpeningSaveJson.WriteRecord`,
+Capture the v8 records with `CaptureFieldSnapshot`, serialize with `OpeningSaveJson.WriteRecord`,
 and read and restore them with `OpeningSaveJson.ReadRecord`, `OpeningRestoreReader` and
 `SaveRecordRestore.Restore`. Check the restored landing and byte-identical recapture. The
 first two slots use `ms-map15` and `ms-map15-flag530`, respectively.

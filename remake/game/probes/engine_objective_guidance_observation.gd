@@ -890,7 +890,7 @@ func post_save() -> bool:
     await tap("confirm")
     if not await slot_stage("saved"): return false
     var record := post_payload()
-    if not post_ok(int(record.get("formatVersion", -1)) == 6 and int(record.sequence) == 1, "Ordinary Save published a numbered v6 slot"): return false
+    if not post_ok(int(record.get("formatVersion", -1)) == 8 and int(record.sequence) == 1, "Ordinary Save published a numbered v8 slot"): return false
     post_sample("pacalon-saved")
     samples[-1].record = {"version":int(record.formatVersion), "slot":int(record.slot),
         "sequence":int(record.sequence), "bytes":FileAccess.get_file_as_bytes(slot_path).size()}
@@ -910,8 +910,8 @@ func witch_text(id: int) -> bool:
 
 func post_continue() -> bool:
     var record := post_payload()
-    if not post_ok(int(record.get("formatVersion", -1)) == 6 and int(record.sequence) == 1,
-            "Fresh process uses the single published v6 slot"): return false
+    if not post_ok(int(record.get("formatVersion", -1)) == 8 and int(record.sequence) == 1,
+            "Fresh process uses the single published v8 slot"): return false
     var original := FileAccess.get_file_as_string(slot_path)
     var slot_label := "Slot %d · " % int(record.slot)
     await tap("confirm")

@@ -104,7 +104,7 @@ func save_field() -> bool:
     await key(KEY_ENTER)
     if not await wait_slots("saved"): return false
     var record := decoded_record()
-    if not require(record.get("formatVersion") == 6, "ordinary Save writes current v6"): return false
+    if not require(record.get("formatVersion") == 8, "ordinary Save writes current v8"): return false
     await key(KEY_ENTER)
     return await reached(func(): return find("SaveSlotView") == null and settled(state(), "map-27"), "ordinary Save returns to Map27")
 
@@ -151,7 +151,7 @@ func fresh() -> bool:
 func cold() -> bool:
     var before := FileAccess.get_file_as_string(slot_file())
     var record := decoded_record()
-    if not require(record.get("formatVersion") == 6, "cold process reads the disposable v6 record"): return false
+    if not require(record.get("formatVersion") == 8, "cold process reads the disposable v8 record"): return false
     if not await continue_field(): return false
     var restored := state()
     # JSON numbers are floats in Godot. Compare the saved flag IDs as integers.
@@ -160,7 +160,7 @@ func cold() -> bool:
     if not require(restored.flags == saved_flags, "Continue preserves every flag"): return false
     if not require(restored.gold == record.data.party.gold, "Continue preserves gold"): return false
     if not await search("map-27", "cold Continue Search"): return false
-    return require(FileAccess.get_file_as_string(slot_file()) == before, "Search leaves the v6 slot bytes intact")
+    return require(FileAccess.get_file_as_string(slot_file()) == before, "Search leaves the v8 slot bytes intact")
 
 func run() -> void:
     if output.is_empty() or not OS.get_environment("SF2_SAVE_NAMESPACE").begins_with("issue2511-") or case_name not in ["fresh", "cold"]:

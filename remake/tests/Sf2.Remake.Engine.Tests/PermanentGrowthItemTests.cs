@@ -194,7 +194,7 @@ public sealed class PermanentGrowthItemTests
         saved = saved with { Battle = saved.Battle with { Actors = actors },
             Story = saved.Story with { Player = saved.Story.Player with { RetainedAllies = [reserve] } } };
         var wire = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, saved)), 1);
-        Assert.Equal(timed ? 5 : 2, wire.FormatVersion);
+        Assert.Equal(9, wire.FormatVersion);
         var restored = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, wire, RuleCompositions.Sf2())).Session;
         var actor = restored.Current.Battle.GetActor(new(hero.Actor));
         Assert.Equal(8, actor.Move);

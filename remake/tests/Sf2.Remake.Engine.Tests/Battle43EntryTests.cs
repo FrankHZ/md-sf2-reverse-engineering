@@ -5,6 +5,7 @@ using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Content.Scenarios;
+using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.TestSupport;
 using Xunit;
@@ -48,7 +49,7 @@ public sealed class Battle43EntryTests
         Assert.Equal(61u, battle.Gold);
         Assert.Contains((byte)18, battle.ItemCustody!.OnceFlags);
         Assert.Equal(1, battle.ItemCustody.Deals[97]);
-        Assert.Equal(new byte[] { 0 }, battle.ItemCustody.Depot);
+        Assert.Equal(new DepotStack(0, 1), Assert.Single(battle.ItemCustody.Depot));
         Assert.Equal(new MapId("map-56"), state.Story.EgressMap);
         var elis = Assert.Single(session.Definition.ScenesFor(battle.Definition)!.FieldDeath!.Neutrals!);
         Assert.Equal(new NeutralBattleSprite(204, 11, 15, 3, 543, LyingLeft: true), elis);

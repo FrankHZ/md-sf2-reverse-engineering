@@ -72,8 +72,10 @@ public sealed class BattleSaveReturnTests
             maps.Add(new(new("unrelated"), other.Layout, other.Traversal, [], [], population: other.Population));
             world = new(maps, world.Programs.Values, provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals);
         }
-        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter ? encounter : e),
-            exploration: world, encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
+        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values.Select(e => e.Encounter == encounter.Encounter
+            ? encounter : Content.Scenarios.PrivateFieldPreparation.Equipment(e, RingEquipmentTests.Source())),
+            exploration: world, encounterStarts: basis.EncounterStarts.Values)
+            { SaveRecipeRevision = 1, FieldPreparation = CaravanDepotPersistenceTests.Items };
         var loadout = new BattleSourceLoadout([115, 127, 127, 127], [63, 63, 63, 63]);
         var actors = original.Battle.Actors.Select(a => a.Actor.Value switch
         {
@@ -81,8 +83,9 @@ public sealed class BattleSaveReturnTests
             "enemy" => a.With(hp: 1, position: new(5, 5), activationWord: 0x2061), _ => a,
         }).ToArray();
         var b = original.Battle;
+        var stock = new DepotStacks([new(0, 2), new(19, 1), new(275, 3)]);
         var battle = new EngineBattleState(encounter, actors, b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold,
-            b.StartPolicy, b.Regions, itemCustody: b.ItemCustody!.WithDepot([1, 0, 1]), deathCredit: b.DeathCredit);
+            b.StartPolicy, b.Regions, itemCustody: b.ItemCustody!.WithDepot(stock), deathCredit: b.DeathCredit);
         var story = original.Story;
         RaftBerth? berth = null;
         if (kind == BattleOutcomeKind.Victory)
@@ -103,7 +106,7 @@ public sealed class BattleSaveReturnTests
         var resumed = End(definition, restored.Current, kind);
         Assert.True(control.CanWaitAtInput); Assert.True(resumed.CanWaitAtInput);
         Assert.Equal(berth, resumed.Story.Raft);
-        Assert.Equal(new byte[] { 1, 0, 1 }, resumed.Exploration!.Party.ItemCustody!.Depot);
+        Assert.Equal(stock, resumed.Exploration!.Party.ItemCustody!.Depot);
         if (kind == BattleOutcomeKind.Victory)
         {
             Assert.Contains(64, resumed.Story.Flags);
@@ -185,7 +188,7 @@ public sealed class BattleSaveReturnTests
         Assert.Null(field.Error);
         var again = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, new(field.Data!), RuleCompositions.Sf2())).Session;
         Assert.Equal(berth, again.Current.Story.Raft);
-        Assert.Equal(new byte[] { 1, 0, 1 }, again.Current.Exploration!.Party.ItemCustody!.Depot);
+        Assert.Equal(stock, again.Current.Exploration!.Party.ItemCustody!.Depot);
         Assert.Equal(actual.Gold, again.Current.Exploration!.Party.Gold);
         Assert.Equal(actual.Actors.First().Kills, again.Current.Exploration.Party.Actors.First().Kills);
         Assert.Equal(actual.Actors.First().Status, again.Current.Exploration.Party.Actors.First().Status);
