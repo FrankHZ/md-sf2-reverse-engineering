@@ -9,8 +9,9 @@ to return to the original for new play. Existing campaigns keep their own requir
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
 The [private pair](#prepare-the-private-pair-offline) supports [controlled Content reads](#read-the-private-pair-internally).
-The selected campaign still runs the continuous voyage. Campaign loading, the default switch, save
-compatibility and distribution remain separate decisions.
+[Save identity](#which-campaign-can-open-a-save) is available for those internal reads. The selected
+campaign still runs the continuous voyage. Slot protection, player selection, the default switch and
+distribution remain separate decisions.
 
 ## What the player selects
 
@@ -269,7 +270,7 @@ accepted definition through `DisplayCatalogReader.Read`.
 the selected callers, voyage program and chart with both donors. Clearing the list restores the
 source route. Both definitions admit the tunnel, ending and selected catalog without translation
 diagnostics. The public parameterless read still opens the selected publication. Player launch,
-ordinary playback, save identity and distribution remain outside this comparison.
+ordinary playback and distribution remain outside this comparison.
 
 ### Resolve a selection or explain why it failed
 
@@ -362,21 +363,34 @@ identify a Mod set. [Settled capture](../../src/Sf2.Remake.Application/Runtime/P
 excludes active story work. A [field visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
 still references population, actions, cursors and graphic instructions. A valid offset can name different work.
 
-**Proposed:** Extend the shared [SaveCompatibility](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSaveData.cs)
-with a versioned composition value under a new save profile. Require the reviewed base ID and canonical
-ordered list of (ID, version, SHA-256 of the exact admitted file bytes), including an explicit empty
-list. Compare structurally. The digest prevents a different local script reusing an ID and version from
-silently acquiring an old save's authority. It is neither a signature nor a cache key. Even reformatting
-a file requires restoring the saved bytes for that campaign. No hashes of the whole media installation.
-Keep language and rendering settings outside the value.
+**Implemented for controlled reads.** Pass the same independently reviewed selection to the internal
+New Game and [restore](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs) readers.
+Admission binds [the identity](../../src/Sf2.Remake.Application/Runtime/Persistence/SaveComposition.cs)
+to world provenance, which survives party initialization and field bindings. The public parameterless
+reads still use the installed world. No save selects files.
 
-Carry the value inside the checksummed payload via [OpeningSaveJson](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs),
-including field and battle wire conversions. Preserve closed legacy decoding. Discriminate by profile,
-require the value for every new-profile record and reject mixed or malformed shapes. Omission means
-legacy only on the old profile. Keep old format dispatch for New Game v1, settled field v6 and battle
-v2/4/5/7. Compare at the common compatibility check before rebuilding any references through
-[SaveRecordRestore](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs). Ensure old readers reject
-new records. Do not infer identity from the slot, map, F700, timestamp or installation path.
+[OpeningSaveJson](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs) checks the shared
+[compatibility record](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSaveData.cs) inside
+the checksummed payload for New Game v1, settled field v6 and battle v2/4/5/7.
+
+| Profile | Required shape |
+| --- | --- |
+| `sf2-opening` | Existing fields only. Omit `composition` entirely. |
+| `sf2-opening-composed-v1` | Add `composition` with the reviewed `base` ID and ordered `mods` array. An explicit empty selection writes `[]`. Each entry has a unique `id`, positive integer `version` and uppercase hex `sha256` of the exact admitted file bytes. |
+
+The same ID and eight-file limits apply. Missing, null, mixed, duplicate or extra fields fail decoding.
+Older readers reject the added member. Reformatting a Mod changes its digest even under the same ID
+and version. The digest addresses accidental file substitution. It authenticates neither files nor saves.
+Language, rendering and installation paths stay outside the identity.
+
+[Restore](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) compares the ordered values before
+rebuilding party, visit or battle references. A valid record for another composition, including an
+unmarked legacy record against an explicit empty list, returns `save-composition-mismatch`. Keep this
+code separate from corruption and ordinary incompatible-overwrite handling.
+[Session tests](../../tests/Sf2.Remake.Engine.Tests/CompositionSaveTests.cs) cover all three record
+families through the next input using controlled states. This establishes no natural voyage reach.
+
+**Player and slot policy still proposed.**
 
 | Player action | Result |
 | --- | --- |

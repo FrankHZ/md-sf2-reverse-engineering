@@ -7,7 +7,9 @@ namespace Sf2.Remake.Content.Persistence;
 public sealed class OpeningRestoreReader(string worldPath, string placementPath, string scenePath, string terrainPath,
     string staticPath, string enemyPath, string goldPath, string? battleSceneContentPath = null) : IScenarioSource
 {
-    public ScenarioReadResult Read() => new PrivateExplorationReader(worldPath,
+    public ScenarioReadResult Read() => Read(null);
+
+    internal ScenarioReadResult Read(PrivateVoyageMod? voyage) => new PrivateExplorationReader(worldPath,
         new PrivateBattleContentReader(placementPath, scenePath, terrainPath, staticPath, enemyPath, goldPath,
-            0, 0, battleSceneContentPath), initializeParty: false).Read();
+            0, 0, battleSceneContentPath), initializeParty: false).Read(voyage);
 }

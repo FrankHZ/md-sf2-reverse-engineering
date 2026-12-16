@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Sf2.Remake.Application.Runtime.Persistence;
 using static Sf2.Remake.Content.Scenarios.ScenarioJson;
 using static Sf2.Remake.Content.Scenarios.FieldModSelection;
 
@@ -14,12 +15,12 @@ internal sealed class PrivateVoyageMod(string basePath, string baseSha256, strin
     private readonly FieldModRelease[] _selected = [.. selection.Take(FieldModSelection.MaxFiles + 1)];
     internal string BasePath => basePath;
 
-    internal JsonElement? Read(byte[] bytes, string gameplayPath)
+    internal (JsonElement? Delta, SaveComposition Composition) Read(byte[] bytes, string gameplayPath)
     {
         if (!Matches(bytes, baseSha256))
             throw Error("base-mismatch", "base", $"Restore the reviewed {Base} world.");
         Validate(_selected);
-        if (_selected.Length == 0) return null;
+        if (_selected.Length == 0) return (null, new(Base, []));
         if (_selected.Length != 1 || _selected[0] != Voyage)
             throw Error("unsupported-release", "selection", $"Select only {Voyage} or clear the selection.");
         byte[] data = FieldModFiles.Read(modRoot, basePath, Voyage, 128 * 1024 * 1024 - bytes.Length, gameplayPath);
@@ -27,7 +28,8 @@ internal sealed class PrivateVoyageMod(string basePath, string baseSha256, strin
         // shared hold entry. Typed instruction support alone grants no authority.
         if (!Matches(data, modSha256))
             throw Error("mod-mismatch", $"read.{Voyage}.file", $"Restore the reviewed {Voyage} or clear the selection.");
-        return Parse(data);
+        // Matches verified this exact digest against the same bytes passed to Parse.
+        return (Parse(data), new(Base, [new(Voyage.Id, Voyage.Version, modSha256.ToUpperInvariant())]));
     }
 
     internal static JsonElement Parse(byte[] data) =>

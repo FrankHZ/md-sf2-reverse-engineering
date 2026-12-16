@@ -12,14 +12,17 @@ internal static class OpeningSave
         var source = definition.Exploration?.Provenance;
         if (definition.SaveRecipeRevision is not { } revision || source is null || rules.Identity != "sf2")
             throw new BattleRuleException("save-profile-unavailable", "save.profile", true);
-        return new("sf2-opening", definition.Package, definition.Exploration!.GameplayRevision, rules.Identity, 1, revision,
-            source.Repository, source.Commit, source.RomSha256);
+        string profile = source.Composition is null ? SaveCompatibility.LegacyProfile : SaveCompatibility.ComposedProfile;
+        return new(profile, definition.Package, definition.Exploration!.GameplayRevision, rules.Identity, 1, revision,
+            source.Repository, source.Commit, source.RomSha256) { Composition = source.Composition };
     }
 
     internal static void RequireCompatibility(SaveCompatibility actual, SaveCompatibility expected, string mismatch,
         string mismatchField = "save.compatibility")
     {
         if (actual == expected) return;
+        if (actual.Composition != expected.Composition)
+            throw new BattleRuleException("save-composition-mismatch", "save.compatibility.composition");
         if (actual.RecipeRevision >= 1 && actual.RecipeRevision < expected.RecipeRevision &&
             actual == (expected with { RecipeRevision = actual.RecipeRevision }))
             throw new BattleRuleException("save-version", "save.compatibility", true);
