@@ -18,10 +18,13 @@ from sf2tool.paths import REPO_ROOT
 from sf2tool.remake_command_menu import world_dependencies
 from sf2tool.remake_media_selection import (
     DEFAULT_SELECTION,
+    VOYAGE_ACCEPTED,
+    VOYAGE_BASE,
     package_arguments,
     read_selection,
     shared_root,
     unique_keys,
+    voyage_predecessor,
 )
 from sf2tool.remake_private_package import (
     OPENING_INPUTS,
@@ -67,31 +70,43 @@ WORLD = Path("content/world.json")
 MOD = Path("mods/continuous-voyage-1.json")
 
 
-def reviewed_inputs(review: Path, files: dict[Path, Path]) -> tuple[str, str]:
-    # The operator supplies the independent review. Never mint pins from candidate bytes.
+def read_pins(document) -> tuple[str, str]:
+    keys = ("baseSha256", "modSha256")
+    if (
+        not isinstance(document, dict)
+        or set(document) != set(keys)
+        or any(
+            not isinstance(value, str) or not re.fullmatch("[A-Fa-f0-9]{64}", value)
+            for value in document.values()
+        )
+    ):
+        raise ValueError("expected both reviewed campaign identities")
+    return document["baseSha256"].lower(), document["modSha256"].lower()
+
+
+def reviewed_inputs(review: Path | None, files: dict[Path, Path]) -> tuple[str, str]:
+    # Only the registered publication supplies authority, including for an offline rebuild.
+    media = shared_root() / "media"
+    receipt = relative_file(media, f"reviews/{VOYAGE_BASE}/pins.json")
+    expected = read_pins(json.loads(receipt.read_bytes(), object_pairs_hook=unique_keys))
+    if review is None:
+        files[MOD] = relative_file(media, f"mods/{MOD.stem}/{MOD.name}")
+        verify_review(files, expected)
+        return expected
+
     receipt = relative_file(review, "reviewed-inputs.json")
     pins = json.loads(receipt.read_bytes(), object_pairs_hook=unique_keys)
     if (
         not isinstance(pins, dict)
         or set(pins) != {"accepted", "base", "mod", "version", "baseSha256", "modSha256"}
-        or pins["base"] != "campaign-ending-tunnel-original-v1"
+        or pins["accepted"] != VOYAGE_ACCEPTED
+        or pins["base"] != VOYAGE_BASE
         or pins["mod"] != "continuous-voyage"
         or type(pins["version"]) is not int
         or pins["version"] != 1
-        or not isinstance(pins["accepted"], str)
-        or not re.fullmatch("[A-Fa-f0-9]{40}", pins["accepted"])
-        or any(
-            not isinstance(pins[key], str) or not re.fullmatch("[A-Fa-f0-9]{64}", pins[key])
-            for key in ("baseSha256", "modSha256")
-        )
+        or read_pins({key: pins[key] for key in ("baseSha256", "modSha256")}) != expected
     ):
-        raise ValueError("expected the independent review for the supported campaign and release")
-    selection = DEFAULT_SELECTION.relative_to(REPO_ROOT).as_posix()
-    accepted = subprocess.run(
-        ["git", "show", f"{pins['accepted']}:{selection}"], cwd=REPO_ROOT, capture_output=True
-    )
-    if accepted.returncode or json.loads(accepted.stdout) != read_selection():
-        raise ValueError("the reviewed revision must be available with matching selected roles")
+        raise ValueError("offline review differs from the registered publication")
 
     anchor = files[WORLD]
     base = relative_file(review, "candidate/base/world.json")
@@ -101,7 +116,6 @@ def reviewed_inputs(review: Path, files: dict[Path, Path]) -> tuple[str, str]:
     ):
         raise ValueError("campaign inputs exceed reader limits")
     files[WORLD], files[MOD] = base, mod
-    expected = pins["baseSha256"], pins["modSha256"]
     verify_review(files, expected)
 
     # Both worlds must close over exactly the same selected gameplay siblings.
@@ -133,9 +147,19 @@ def build(args: argparse.Namespace, review: Path | None = None) -> None:
     log_root = REPO_ROOT / "local/windows-package" / (destination.name + "-logs")
     if log_root.exists():
         raise ValueError("candidate name already has retained build logs; choose a new name")
-    content = inputs(args.campaign, args.entry, args.opening, args.catalog)
+    # Classify the resolved inputs, never the spelling of --selection or its overrides.
+    previous = voyage_predecessor()
+    current = previous | {"gameplay": f"media/gameplay/{VOYAGE_BASE}"}
+    selected = dict(
+        campaign=args.campaign, entry=args.entry, opening=args.opening, catalog=args.catalog
+    )
+    root = shared_root()
+    composed = selected == package_arguments(current, root)
+    if not composed and (review or selected != package_arguments(previous, root)):
+        raise ValueError("select the registered campaign or its complete predecessor")
+    content = inputs(**selected)
     files = {Path("content") / name: source for name, source in content.items()}
-    expected = reviewed_inputs(review, files) if review is not None else None
+    expected = reviewed_inputs(review, files) if composed else None
     environment = shared_dotnet_environment(os.environ, REPO_ROOT)
     godot = Path(environment.get("GODOT_BIN", ""))
     if not godot.is_absolute() or not godot.is_file():
@@ -335,6 +359,7 @@ def main() -> None:
         args = parser.parse_args()
         if args.reviewed_campaign is not None and (
             args.selection != DEFAULT_SELECTION
+            or args.shared_root
             or args.campaign
             or args.entry
             or args.opening

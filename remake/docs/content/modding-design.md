@@ -1,6 +1,6 @@
 # Choosing campaign scripts with Mods
 
-**Proposed** for [#2855](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2855).
+**Local implementation** for [#2855](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2855).
 [Design #2856](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2856) ends with this decision and its
 acceptance plan. **High** because changing one call can strand a save, replay a story effect or skip a later chapter.
 The player decision is settled. A fresh campaign should follow the original story by default. An explicit choice
@@ -8,11 +8,12 @@ of the continuous voyage should give the same captain a different Yes route. Res
 to return to the original for new play. Existing campaigns keep their own requirements.
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
-The [private pair](#prepare-the-private-pair-offline) supports [controlled host reads](#read-the-private-pair-internally).
-[Save identity and slot protection](#which-campaign-can-open-a-save) apply to those internal reads.
-The [reviewed Windows candidate](../windows-local-candidate.md#reviewed-campaign-build)
-supports the empty list and one explicit release at launch. The selected campaign still runs
-the continuous voyage. The general default switch and distribution remain separate decisions.
+The [registered campaign](../application/campaign-ending-publication.md#resolved-content)
+uses the independently reviewed [private pair](#prepare-the-private-pair-offline).
+Private Debug and the [default Windows export](../windows-local-candidate.md#reviewed-campaign-build)
+freeze the original route or one explicit `--mod continuous-voyage@1` before preparation.
+[Save identity and slot protection](#which-campaign-can-open-a-save) apply to both.
+Public distribution remains outside this scope.
 
 ## What the player selects
 
@@ -232,7 +233,7 @@ Only project-owned or explicitly licensed examples and the format description be
 ```
 
 The [producer](../../../src/sf2tool/remake_voyage_content.py) resolves the
-[selected roles](metadata/selection.json). It requires gameplay `campaign-ending-tunnel-v1` and
+[reviewed predecessor](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/a836c6d3ae17c2c47044b336a636d962abe5a68d/remake/docs/content/metadata/selection.json) even after the default switch. It requires gameplay `campaign-ending-tunnel-v1` and
 compares the restored callers, their program closure and the four route maps with `kiwi-v1`.
 Map66 keeps the selected events and battles. The existing `SOURCE OUTPUT` mode still authors
 a full package. Split mode accepts only the output directory and writes two files after validation.
@@ -286,7 +287,7 @@ accepted definition through `DisplayCatalogReader.Read`.
 **Confirmed at admission.** The empty list restores the two source calls. Enabling the Mod restores
 the selected callers, voyage program and chart with both donors. Clearing the list restores the
 source route. Both definitions admit the tunnel, ending and selected catalog without translation
-diagnostics. Omitting the selection still opens the selected publication.
+diagnostics. Only the predecessor uses the unmarked campaign launch.
 
 ### Resolve a selection or explain why it failed
 
@@ -392,7 +393,7 @@ identify a Mod set. [Settled capture](../../src/Sf2.Remake.Application/Runtime/P
 excludes active story work. A [field visit](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs)
 still references population, actions, cursors and graphic instructions. A valid offset can name different work.
 
-**Implemented for controlled reads.** Pass the same independently reviewed selection to the
+**Campaign reads.** Pass the same independently reviewed selection to the
 New Game and [restore](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs) readers.
 Admission binds [the identity](../../src/Sf2.Remake.Application/Runtime/Persistence/SaveComposition.cs)
 to world provenance, which survives party initialization and field bindings. Readers constructed without a selection
@@ -419,7 +420,7 @@ code separate from corruption and ordinary incompatible-overwrite handling.
 [Session tests](../../tests/Sf2.Remake.Engine.Tests/CompositionSaveTests.cs) cover all three record
 families through the next input using controlled states. This establishes no natural voyage reach.
 
-**Implemented for controlled slots.** [Slot inspection](../../game/src/Entry/OpeningPersistenceHost.cs)
+**Campaign slots.** [Slot inspection](../../game/src/Entry/OpeningPersistenceHost.cs)
 validates both files through the configured campaign. A mismatched primary blocks Continue, overwrite
 and recovery even with a matching backup. A mismatched backup blocks writes and recovery while a
 matching primary remains playable. [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs)
@@ -427,7 +428,7 @@ rechecks both files under the writer lock. Only a missing or corrupt primary per
 promotion of a compatible backup.
 
 **Player feedback.** The entry menu and slot list show the frozen base and ordered releases, or
-“No Mods” for an explicit empty selection. An ordinary launch without a selection adds no heading.
+“No Mods” for an explicit empty selection. A legacy launch adds no heading.
 On a composition mismatch, the slot identifies the primary or backup. The error compares the
 current campaign with the decoded requirement, flags changed bytes under the same release and
 explains how to restart. An unmarked save points back to its compatible game and content.
@@ -443,13 +444,12 @@ See the [disk and native checks](../verification/battle-save.md#campaign-composi
 | Enable, disable, lose, edit, reorder or upgrade Mods | Compare resolved identities. Harmless request reordering resolves identically. Any mismatch blocks Continue even outside the changed scene. Show required and installed IDs/versions and flag changed bytes. Restore the exact files and relaunch, or start in a fresh slot. |
 | Open an unmarked historical record | Preserve it and direct the player to the retained compatible pre-cutover build and content. Never assume it belongs to the new empty list or to the Mod. A separate proven migration can relax this later. |
 
-**Unknown:** Which legacy installations can recover individual historical records. Preserve the
+**Unknown:** Compatibility of arbitrary earlier records beyond the [controlled rollback](../evidence/voyage-mod-journey.md#registered-launches). Preserve the
 last working pair and verify recovery on disposable copies before offering a cutover.
 
 ## What must pass before changing the default?
 
-Each stage needs its own Issue, path ownership and review. These are candidate owners and stopping
-conditions. This document authorizes no production switch.
+These are the acceptance conditions for the local selection. See the [launch and rollback checks](../evidence/voyage-mod-journey.md#registered-launches) for the switch and its limits.
 
 1. **Prove the author boundary.** In Content's scenario readers, support the bounded program
    replacement above on `harbor-arrival`. Use a small actual-engine behavior test under

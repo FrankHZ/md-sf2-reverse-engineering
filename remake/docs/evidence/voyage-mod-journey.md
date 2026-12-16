@@ -1,5 +1,38 @@
 # Voyage from the evacuation docks
 
+## Registered launches
+
+For [#3001](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3001) use the
+[registered four roles and independent review](../application/campaign-ending-publication.md#resolved-content)
+with the [locked setup](../development-and-verification.md#locked-net-workflow).
+Use separate profiles, ports and logs, one native Windows Job at a time, Dummy audio and
+[verify the launcher, readers and deployed module](../verification/debug-port.md#verify-the-operating-connection)
+before input. Use the main scene directly throughout. Keep the script installed.
+
+**Confirmed in Debug.** With a stale inherited world path, start `debug_dev.py --entry --journey`
+once without options and once with `--mod continuous-voyage@1`. Use English, instant text,
+skip the opening and Witch greeting, choose New Game, slot 1, BOWIE. Save and Quit from
+Map3 (56,3) to a separate slot. Decode each disposable envelope and check both the initial v1
+and settled v6 payloads. Both carried `campaign-ending-tunnel-original-v1` with exactly the
+requested list. Restart with `--save` on each initial file. Both matching choices reached
+(56,3). Both opposite choices showed current and required selections, Quit and no session.
+The inputs retained their bytes and no new slot appeared.
+
+Repeat New Game and cold restore with the Debug adapter and selection from
+`39a246d2d6f70c2b3797c92a3f5693fbcce6d146`. Both records omitted composition.
+The current adapter with that explicit selection also restored the initial file.
+The new default rejected it and directed the player back to the older version.
+Short headless starts rejected mixed readers, absent registration, the Mod on the predecessor
+and version 2. The public harbor start passed startup. The absent registration also lacked
+entry art. The first Debug launch rejected a mixed-slash root until the registered root
+was normalized. An early menu command in the predecessor run was unavailable. Waiting for
+input before Save succeeded. Some exits warned of ObjectDB leaks. Cause unknown.
+
+These checks cover launch, identification and compatibility. Use the Issue delivery for
+the exact build and relocated export receipts. The route, mapped input and later starts
+below retain their own revisions and limits. No migration, full campaign or new presentation
+acceptance is claimed. [#2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) remains open.
+
 ## Managed journey
 
 **Confirmed for [#2989](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2989).**

@@ -17,6 +17,24 @@ with the original output absent and retained JSON files unreadable. The previous
 
 ## Resolved content
 
+The [current selection](../content/metadata/selection.json) changes only gameplay to
+`media/gameplay/campaign-ending-tunnel-original-v1`. The [predecessor](#tunnel-predecessor)
+supplies the other three roles. Its gameplay directory remains intact. The new world is an
+independent copy of the reviewed original crossing (105,533,749 B). The other 258 files share
+immutable file identities within canonical media, including the extra Fairy Woods translation.
+The [hard-link preflight](../content/asset-pipeline-workflow.md#hard-link-preflight) applies.
+
+The custodian verifies the [offline pair](../content/modding-design.md#prepare-the-private-pair-offline)
+against the independent #2979 review for `a836c6d3ae17c2c47044b336a636d962abe5a68d`.
+Publish the 84,724 B script independently as `media/mods/continuous-voyage-1/continuous-voyage-1.json`.
+Project only the reviewed `baseSha256` and `modSha256` strings into the private JSON object
+`media/reviews/campaign-ending-tunnel-original-v1/pins.json`. Keep all three versions immutable.
+Never derive authority from installed bytes. The role-relative [media projection](../content/metadata/current-media.tsv)
+regenerates unchanged. Only the explicit release reads the script at play time.
+See [launch evidence](../evidence/voyage-mod-journey.md#registered-launches).
+
+### Tunnel predecessor
+
 Resolve the roles from the configured `SF2_SHARED_INPUT_ROOT`. The registered `media` junction
 leads to the canonical media root. Both new roles and their subdirectories are real directories.
 
@@ -75,6 +93,8 @@ were absent. Both attempts to read the retained candidate JSON failed with Windo
 The locks covered both reader runs and all cases in serial 2 GiB Jobs.
 
 ## Reproducing the readback
+
+Run the following historical tunnel checks at `39a246d2d6f70c2b3797c92a3f5693fbcce6d146`.
 
 Use PowerShell 7 at the configured checkout root with the matching selection and tests.
 Set `task` to a fresh absolute child of checkout `local/` so the reader's relative link
@@ -407,6 +427,16 @@ travel from Moun, native Continue and arbitrary historical save compatibility re
 **Unknown**. The [castle, music and Search limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06cbee21c90059eb801e762ec64fa389f8bef69f/remake/docs/application/campaign-ending-publication.md#evidence-limits) still apply.
 
 ## Rollback
+
+For unmarked records keep the working installation and profile together. To rebuild the immediate
+predecessor use accepted `39a246d2d6f70c2b3797c92a3f5693fbcce6d146` with its selection and inventory,
+the four roles below the [tunnel heading](#tunnel-predecessor) and the [Windows build command](../windows-local-candidate.md#build-and-run)
+in a fresh output. For a local compatibility check with the current tools, export that selection
+to ignored scratch and pass it to `debug_dev.py` or the packager with `--selection`. Omit `--mod`.
+Use separate profiles. Neither clearing the Mod nor enabling it can convert old saves.
+Keep the composed records and matching install available for switching back.
+
+### Earlier tunnel rollback
 
 Restore `selection.json` and `current-media.tsv` together from accepted
 `06cbee21c90059eb801e762ec64fa389f8bef69f`. Pair `campaign-ending-peter-staged-v1` with

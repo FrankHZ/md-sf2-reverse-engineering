@@ -41,9 +41,10 @@ uv run --locked python -m sf2tool.remake_windows_package `
   `.zip` and `local/windows-package/<name>-logs` must not already exist). For repeatable update
   builds, build from a clean committed source tree; `candidate.json` records the exact source
   commit, dirty status, template/editor versions, file inventory, and build time.
-- **Role overrides (optional):** Pass `--selection` and `--shared-root` to select another complete
-  four-role set, or pass explicit `--campaign`, `--entry`, `--opening`, or `--catalog` paths (each
-  explicit role takes priority; supplying all four runs standalone without `selection.json`).
+- **Selection:** The registered campaign is the default. For an explicit rollback pass
+  `--selection` with the [complete predecessor](application/campaign-ending-publication.md#rollback).
+  Role arguments must resolve to one of those complete sets under the configured root.
+  Mixed roles, arbitrary copies and alternate trust roots fail before export.
 - **Prerequisites & disk budget:** Requires the [pinned .NET SDK](development-and-verification.md#locked-net-workflow),
   matching Godot `4.7.2.stable.mono` editor and export
   templates and serial execution. Reserve the builder's reported disk budget for staging, ZIP
@@ -53,25 +54,18 @@ uv run --locked python -m sf2tool.remake_windows_package `
 
 ### Reviewed campaign build
 
-For [#2997](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2997), build a separate
-candidate to choose the captain's Yes route at launch. Leave existing installs in place.
-Use the [controlled Windows setup](development-and-verification.md#locked-net-workflow), a clean
-commit and a fresh output. Set `$review` to the absolute directory containing the **independent**
-`reviewed-inputs.json` and the [offline pair](content/modding-design.md#prepare-the-private-pair-offline)
-under `candidate/`. Keep the review, disposable source, logs and ZIP private.
+The command above builds both launch choices. It requires the
+[registered publication](application/campaign-ending-publication.md#resolved-content)
+and the accepted predecessor Git object. The builder checks the resolved roles, verifies both
+files against the independent pins, copies the Mod beside `content/` and verifies the staged bytes.
+Only the disposable adapter build embeds the pins. Keep its source, logs and ZIP private.
+The relocated executable needs no registration, Git checkout, candidate inputs or former gameplay
+directory. This assumes trusted local binaries and immutable installed roles. There is no signing.
 
-```powershell
-& uv run --locked python -m sf2tool.remake_windows_package `
-  --templates "$env:SF2_SHARED_INPUT_ROOT/toolchains/godot-4.7.2/Godot_v4.7.2-stable_mono_export_templates.tpz" `
-  --reviewed-campaign $review --output "$PWD/local/windows-candidate-<fresh-label>"
-```
-
-The review must identify the supported base, release and both expected SHA-256 values. Its
-`accepted` Git object must be available with the same tracked roles. Use no role overrides.
-The builder compares both dependency sets, replaces only `content/world.json`, copies the Mod
-to a sibling of `content/` and verifies the staged bytes. It compiles the two pins into the
-disposable adapter build. This assumes a trusted operator, review, role inputs and binaries.
-It provides no signing or protection against a modified executable.
+For offline comparison only, `--reviewed-campaign` still accepts the absolute #2979 directory
+with `reviewed-inputs.json` and the [offline pair](content/modding-design.md#prepare-the-private-pair-offline)
+under `candidate/`. Use the tracked roles without overrides. The review must match the registered
+pins, predecessor revision, base and release. The two worlds must close over the same dependencies.
 
 ### 2. Unpack and run `Sf2Remake.exe`
 
@@ -96,8 +90,8 @@ save identity. Keep each record with its matching build and selection. For a rej
 check the startup code and log. Restore the reviewed files or remove the option and relaunch.
 The reviewed host accepts one exact release. It supports ordinary entry, `--load-save` and
 `--private-campaign-start`. Keep explicit starts, settings and save files outside the install.
-Standalone authored, battle and exploration starts use the ordinary build. An ordinary build
-retains its previous campaign and rejects `--mod`.
+Standalone authored, battle and exploration starts use Debug or the retained legacy build.
+The legacy build rejects `--mod`.
 
 See the [export observations](evidence/voyage-mod-journey.md#relocated-windows-candidate).
 To resume earlier saves, return to the retained matching ordinary build and profile.
