@@ -72,14 +72,20 @@ Use the same focus, scroll, Confirm/click and Cancel/right-click rules as the en
   Empty and full storage still open. If Adventure is available but the party is riding,
   settling or lacks custody or bindings, let focus read the reason without submitting.
   Close Adventure to let movement settle. No separate shortcut through Member or System.
-- **Actions.** Show count / 64 and focus Look on first entry. Look opens a numbered list,
-  then appraisal. Deposit selects donor → occupied slot. Retrieve selects stored row →
-  recipient → return slot only for a full pack. Show the focused pack with equipped and damage
-  state. Identify the outgoing item and warn that equipment comes back unequipped.
-  Confirm the final selection to transfer immediately. Keep refusals on the same row with
-  a localized reason (curse, damage or Sword needed for Taros). Allow another slot or Back.
+- **Shared Depot pages.** Both entrances show occupied stack slots / 64. Include quantity
+  and damage state in numbered rows, Look, transfer prompts and receipts. Keep intact and
+  damaged copies distinct. For example, two Herbs occupy one slot and read Herb ×2.
+  The Caravan Drop confirmation names one copy and its state. Keep focus on the surviving
+  stack, or clamp to the nearest row after depletion.
+- **Actions.** Focus Look on first Adventure entry. Look opens the list, then appraisal.
+  Deposit selects donor → occupied slot, even at 64/64. Retrieve selects stack → recipient
+  → return slot only for a full pack. Show the focused pack and both items in an exchange.
+  Explain that worn gear returns unequipped and damage persists. Confirm the final choice
+  to move one copy immediately. If the return needs a new slot and none will be free,
+  keep the selection and explain why. Offer another slot or Back. Use the same feedback
+  for other refusals, with a specific reason such as a worn curse or the Sword needed for Taros.
 - **Return.** Follow the [Depot pages](../application/caravan-services-design.md#current-depot-implementation)
-  for nested Back, empty/full notices and repeat after receipts. Back before commitment
+  for nested Back, empty notices and repeat after receipts. Back before commitment
   steps up one selection. Dismissing a receipt never undoes a transfer. Restore phase focus,
   clamped after removals. Depot Back → Adventure on Depot → walking on the next Back.
   In the real service Depot Back still returns to Caravan. Require fresh input at each handoff.
