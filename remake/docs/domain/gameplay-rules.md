@@ -349,6 +349,9 @@ if ($LASTEXITCODE) { throw 'Locked restore failed' }
 
 ## Finite early enemy spell decisions
 
+The [enemy targeting design](../application/enemy-difficulty.md) covers the proposed journey option.
+Only Normal is implemented.
+
 **Implemented bounded capability, Standard rigor:** activated source enemies can choose BLAZE1 and
 HEAL1 through the same selected action rules, movement continuation, MP publication, effects,
 death cleanup and next-turn flow used by players. Decisions do not publish damage, recovery or MP.

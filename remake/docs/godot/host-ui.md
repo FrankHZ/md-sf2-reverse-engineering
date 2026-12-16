@@ -75,7 +75,7 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   See [native System Menu overflow](../verification/host.md#native-system-menu-overflow-2457),
   [host cases](../verification/host.md#finite-host-menu-cases) and
   [#2554](../evidence/host-verification-records.md#entry-and-host-reading-sizes-2457).
-  Enemy strategy and difficulty controls are **pending design** in [#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).
+  The [enemy strategy picker](../application/enemy-difficulty.md#one-picker-in-both-places) is designed and **unimplemented**.
 
 ### Session replacement
 
