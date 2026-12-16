@@ -206,6 +206,8 @@ def build(args: argparse.Namespace, review: Path | None = None) -> None:
         shutil.copyfile(REPO_ROOT / name, target)
     project = source_root / "remake/game"
     if expected:
+        # Removing PDB files alone leaves absolute CodeView paths in the assemblies.
+        environment.update(DebugType="none", DebugSymbols="false")
         # Only fixed-length hex reaches C# in this disposable project.
         (project / "src/Entry/ReviewedCampaign.cs").write_text(
             "namespace Sf2.Remake.GodotAdapter.Entry;\n"
@@ -261,6 +263,10 @@ def build(args: argparse.Namespace, review: Path | None = None) -> None:
     # Portable debug symbols contain build paths and are not runtime dependencies.
     for symbols in destination.rglob("*.pdb"):
         symbols.unlink()
+    if expected:
+        for assembly in destination.rglob("Sf2.Remake.*.dll"):
+            if str(source_root).encode() in assembly.read_bytes():
+                raise ValueError("production assembly retains a local build path")
     inventory = [
         {"path": path.relative_to(destination).as_posix(), "bytes": path.stat().st_size}
         for path in sorted(destination.rglob("*"))
