@@ -141,14 +141,19 @@ func _press(key: Key) -> void:
         return
     held_confirm_checked = true
     await _confirm_edge(true)
-    for i in 120:
-        if _active().get("scene", {}).get("phase") == "ResultMessage":
+    var saw_number := false
+    for i in 240:
+        var scene: Dictionary = _active().get("scene", {})
+        if scene.get("mapFeedback") != null:
+            saw_number = true
+        if scene.get("phase") == "DeathMessage":
             break
         await process_frame
     var result: Dictionary = _active().get("scene", {})
     await _confirm_edge(true, true)
-    _check(result.get("phase") == "ResultMessage" and _active().get("scene", {}).get("waitToken") ==
-        result.get("waitToken"), "held Confirm and echo leave the result for a fresh press")
+    _check(saw_number and result.get("phase") == "DeathMessage" and result.mapFeedback == null and
+        _active().get("scene", {}).get("waitToken") == result.get("waitToken"),
+        "held Confirm and echo let the damage finish and leave death for a fresh press")
     await _confirm_edge(false)
 
 func _finish() -> void:
@@ -245,10 +250,22 @@ func _read_action(next_actor: String) -> Array:
         if scene.phase != null and scene.fieldDeath == null and not seen.has(scene.waitToken):
             _check(scene.compact and state.boardVisible and not scene.closeUpCanvasVisible and
                 scene.textureCount == 0, "board owns presentation through " + scene.phase)
-            # The reader delivers only the action and recovery messages before input.
-            # An EXP or growth acknowledgement can deliver its own healing cursor.
-            var healing_message: bool = scene.healing != null and scene.phase in ["ActionMessage", "ResultMessage"]
-            if scene.requiresAcknowledgement and state.pacing.reading and scene.messagePanel.visible:
+            if scene.mapFeedback != null:
+                var mark: Dictionary = scene.mapFeedback
+                var unit: Dictionary = state.fieldActors.filter(func(a): return a.id == scene.reactionTarget)[0]
+                _check(scene.phase == "Reaction" and mark.visible and mark.cell.X == unit.x and
+                    mark.cell.Y == unit.y and not scene.messagePanel.visible and not state.pacing.reading,
+                    "one noninteractive number at the recipient's current cell")
+                seen[scene.waitToken] = true
+                samples.append({"label": "map-result", "kind": scene.actionKind, "target": scene.reactionTarget,
+                    "text": mark.text, "token": scene.waitToken, "cell": mark.cell})
+            elif scene.automaticResult:
+                _check(not state.pacing.reading, "numeric result never requests Confirm")
+                if scene.healing != null and scene.healing.AtTimedInput:
+                    seen[scene.waitToken] = true
+                    samples.append({"label": "auto-recovery", "token": scene.waitToken,
+                        "text": scene.message, "hint": scene.messagePanel.hint})
+            elif scene.requiresAcknowledgement and state.pacing.reading and scene.messagePanel.visible:
                 # Confirm reveals unfinished glyphs or pages before it can acknowledge a message.
                 if scene.visibleCharacters >= 0 and scene.visibleCharacters < scene.message.length():
                     await process_frame
@@ -256,7 +273,7 @@ func _read_action(next_actor: String) -> Array:
                 if scene.messagePanel.moreBelow:
                     await Nav.tap(self, "confirm")
                     continue
-                if healing_message and not scene.healing.Delivered:
+                if scene.phase == "ActionMessage" and scene.healing != null and not scene.healing.Delivered:
                     await process_frame
                     continue
                 seen[scene.waitToken] = true
@@ -269,7 +286,7 @@ func _read_action(next_actor: String) -> Array:
                     "compact": scene.compact, "closeUpTextures": scene.textureCount}
                 messages.append(message)
                 samples.append(message)
-                if timed and scene.phase == "ActionMessage" and not split_spell:
+                if timed and scene.phase == "ActionMessage":
                     await _exercise_heal_wait(scene)
                 await Nav.tap(self, "confirm")
             elif not scene.requiresAcknowledgement:
@@ -348,17 +365,21 @@ func _observe_single_spell(heal: bool) -> void:
     var lines := []
     for message in messages:
         lines.append([message.phase, message.text])
-    var result_line := "Recovery for Mage: 12 HP." if heal else "Smoke is silenced."
     var cast_line := "Priest casts HEAL, level 1." if heal else "Mage casts DISPEL level 1."
-    _check(lines == [
-        ["ActionMessage", cast_line],
-        ["ResultMessage", result_line],
-        ["RewardMessage", "%s gains %d EXP." % [caster.capitalize(), award]]
-    ], "read and confirmed the cast, target result and EXP in order")
+    var expected := [["ActionMessage", cast_line]]
+    if not heal:
+        expected.append(["ResultMessage", "Smoke is silenced."])
+    expected.append(["RewardMessage", "%s gains %d EXP." % [caster.capitalize(), award]])
+    _check(lines == expected, "only the cast, applicable status and EXP need input")
     if heal:
-        _check(messages.size() >= 2 and messages[0].timed and messages[1].timed,
-            "HEAL action and recovery each reached timed input")
+        _check(not messages.is_empty() and messages[0].timed and _numbers() == [["heal", "mage", "+12"]],
+            "timed HEAL cast and capped map recovery")
+        var auto := samples.filter(func(s): return s.get("label") == "auto-recovery")
+        _check(auto.size() == 1 and auto[0].text == "Recovery for Mage: 12 HP." and
+            not auto[0].hint.contains("Confirm") and not auto[0].hint.contains("Wait"),
+            "recovery work reaches timed input with a progress line")
     else:
+        _check(_numbers().is_empty(), "status produces no HP number")
         var smoke: Array = _board().statuses.filter(func(actor): return actor.actor == "smoke")
         _check(smoke.size() == 1 and int(smoke[0].status) == 768, "Smoke is silenced at Priest's Movement")
     var effect := ["hp", target, 18, 30] if heal else ["status", target, 0, 768]
@@ -392,14 +413,18 @@ func _quit_from_movement() -> void:
         await process_frame
     _check(false, "ordinary Quit did not exit the host")
 
+func _numbers() -> Array:
+    return samples.filter(func(s): return s.get("label") == "map-result").map(
+        func(s): return [s.kind, s.target, s.text])
+
 func _observe_counter() -> void:
     if not await _commit_attack_or_spell("smoke"):
         return
     var physical := await _read_action("priest")
     var lines: Array = physical.filter(func(m): return m.phase == "ResultMessage")
-    _check(lines.map(func(m): return [m.kind, m.target, int(m.amount)]) ==
-        [["physical-first", "smoke", 5], ["physical-counter", "mage", 2]],
-        "one readable hit then one readable counter result")
+    _check(lines.is_empty() and _numbers() ==
+        [["physical-first", "smoke", "−5"], ["physical-counter", "mage", "−2"]],
+        "one automatic hit then one automatic counter result")
     _check(physical.any(func(m): return m.kind == "physical-counter" and m.text.contains("counterattacks")),
         "counter notice identifies its actor")
     _check(facts == [
@@ -412,9 +437,8 @@ func _observe_heal_status() -> void:
     if not await _commit_attack_or_spell("mage", "heal"):
         return
     var timed: Array = (await _read_action("mage")).filter(func(m): return m.timed)
-    _check(timed.map(func(m): return m.phase) == ["ActionMessage", "ResultMessage"] and
-        timed[1].target == "mage" and timed[1].text.contains("12 HP"),
-        "HEAL action and result both reach timed input and confirm one recovery")
+    _check(timed.map(func(m): return m.phase) == ["ActionMessage"] and _numbers() == [["heal", "mage", "+12"]],
+        "HEAL cast reaches timed input and recovery completes automatically")
     if not _at_movement("mage", 1):
         return
     if not await _commit_attack_or_spell("smoke", "dispel", 1):

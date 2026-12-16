@@ -19,6 +19,7 @@ TAB_FLAGS = {
     "dialogue-choice": "--dialogue-choice",
     "church": "--church",
     "battle": "--battle",
+    "map-feedback": "--map-feedback",
     "members": "--members",
     "prepare": "--prepare",
     "shop": "--shop",

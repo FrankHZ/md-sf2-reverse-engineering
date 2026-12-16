@@ -2,6 +2,7 @@ using Godot;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.GodotAdapter.UI;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
@@ -11,6 +12,34 @@ internal sealed partial class BattleSceneView
     private bool _compactAction;
     private bool Compact => _compactAction && _state is { IsFieldDeath: false, IsAfterTurnNotice: false };
     internal bool KeepsBoardVisible => Compact || _state is not { IsFieldDeath: false, IsAfterTurnNotice: false };
+
+    private readonly BattleMapFeedback _feedback = new() { Name = "MapFeedback" };
+
+    // Keep compact playback on the participant instead of drifting back to map center
+    // between reactions. The setting is sampled at the start of the action only.
+    private bool UseCompact(BattleSceneState state) =>
+        _state is null || state.Phase == BattleScenePhase.Initialize ? !_settings.BattleAnimations : _compactAction;
+
+    internal MapPosition? CompactFocus(BattleSceneState? state)
+    {
+        if (state is not { IsFieldDeath: false, IsAfterTurnNotice: false, Target: { } target } || !UseCompact(state))
+            return null;
+        return _feedback.Cell ?? _session.Current.Battle.GetActor(target).Position;
+    }
+
+    private static bool HasHpNumber(BattleSceneState state) => state.ReactionKind switch
+    {
+        "Damage" => !state.IsCutoff,
+        "CurseRecoil" => true,
+        "Recovery" => state.Item?.Effect != HealingItemEffect.RestoreMp,
+        _ => false,
+    };
+
+    private bool AutomaticResult(BattleSceneState state) => Compact &&
+        state.Phase == BattleScenePhase.ResultMessage && HasHpNumber(state) &&
+        !state.Critical && !state.IsCurseRecoil;
+
+    private bool AutomaticMessage(BattleSceneState state) => Suppressed(state) || AutomaticResult(state);
 
     private static bool IsTimedActionNotice(BattleSceneState state) => state.Phase is
         BattleScenePhase.SleepMessage or BattleScenePhase.SilenceMessage or
@@ -26,23 +55,31 @@ internal sealed partial class BattleSceneView
             throw new InvalidOperationException("prism-private-presentation-unsupported");
 
         _sceneBlack.Hide();
+        if (state.Phase == BattleScenePhase.Reaction && HasHpNumber(state))
+        {
+            var cell = _session.Current.Battle.GetActor(state.Target!.Value).Position
+                ?? throw new InvalidOperationException("battle-reaction-position");
+            bool Occupied(int y) => _session.Current.Battle.Actors.Any(a =>
+                a.Position?.X == cell.X && a.Position.Y == y && BattleVisibility.OnBoard(_session.Current, a));
+            _feedback.Begin(cell, state.Amount, state.ReactionKind == "Recovery", Occupied(cell.Y - 1), Occupied(cell.Y + 1));
+        }
         PresentMessage(state);
-        _message.VisibleCharacters = _settings.TextMode == "instant" || !state.RequiresAcknowledgement ? -1 : 0;
+        _message.VisibleCharacters = _settings.TextMode == "instant" || !state.RequiresAcknowledgement || AutomaticResult(state) ? -1 : 0;
         PlayResultSound(state);
     }
 
     private SessionCommand? ConsumeCompact(BattleSceneState state)
     {
-        if (Suppressed(state))
+        // Preserve source work, including recovery text, before acknowledging a
+        // numeric result. Cast and other readers still own their timed input.
+        if (state.Healing is { LogicalComplete: false, AtTimedInput: false })
+            return new AdvanceSimulation(state.Token);
+        if (AutomaticMessage(state))
         {
             _completed = true;
             return new Acknowledge(state.Token);
         }
-
-        // Healing's source work still advances under the existing clock/input
-        // gates. The ordinary reader delivers the healing messages.
-        if (state.Healing is { LogicalComplete: false, AtTimedInput: false })
-            return new AdvanceSimulation(state.Token);
+        if (_feedback.Cell is not null && _elapsed < BattleMapFeedback.Duration) return null;
         if (state.RequiresAcknowledgement || IsTimedActionNotice(state) && _elapsed < 0.5)
             return null;
 
@@ -115,5 +152,24 @@ internal sealed partial class BattleSceneView
         if (_targetCard.Actor is { } target) _targetCard.Position = Compact
             ? new(area.Position.X + StoryTheme.GameplayInset, area.Position.Y + StoryTheme.GameplayInset)
             : Place(target, _targetCard.RequestedSize);
+        ProjectFeedback();
+    }
+
+    internal void ProjectFeedback()
+    {
+        if (_feedback.Cell is not { } cell) return;
+        var ui = PresentationCanvas.UiRect(this);
+        var rect = PresentationCanvas.WorldRectToUi(GetViewportRect(), Map.CellRect(cell));
+        _feedback.Project(rect, ui, _elapsed, _settings.ReducedFlash);
+        if (!_feedback.Visible) return;
+        // Only a reaction owns the mark. Its reader has retired, leaving both lower corners free.
+        Avoid(_actorCard);
+        Avoid(_targetCard);
+
+        void Avoid(BattleStatusCard card)
+        {
+            if (card.Visible && _feedback.Bounds.Intersects(card.GetRect()))
+                card.Position = new(card.Position.X, ui.End.Y - StoryTheme.GameplayInset - card.RequestedSize.Y);
+        }
     }
 }

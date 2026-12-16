@@ -123,20 +123,45 @@ new action starts. The same selection lasts through target switches, chained str
 counters and the scene's return.
 
 **Regions & fields.** With Battle animations Off, the battlefield, live participant cards
-and result reader stay visible. The action skips close-up art, slides and music transitions.
+and any required reader stay visible. The action skips close-up art, slides and music transitions.
 Battlefield music continues and result sounds use the battle-effects bus.
 
 **Actions.** Apply or cancel the setting through the [host](host-ui.md#settings-applied-during-battle).
-During playback use the same eligible Confirm and timed healing inputs. Finite notices keep
-their reading time. The same completion protocol hands off to the next continuation.
-
-**States.** The separate hit/coin preference still applies. Results, item, death, EXP, growth
-and gold retain their normal readers as eligible. Board movement, death, after-turn delivery
-and story keep their own owners.
+During playback use the eligible inputs below. Finite notices keep their reading time.
+Board movement, field death, after-turn delivery and story keep their own owners.
 
 **Status & evidence.** Implemented. **Confirmed**, bounded paired actions, cold preference,
 connected outcome, counter, timed healing and status. [Animation setting method](../verification/battle-ui.md#battle-animation-settings)
 · [Results and failures](../evidence/development-verification-records.md#battle-animation-setting-observations-2439).
+
+### Map feedback with animations Off (#2510)
+
+**First playable design.** Keep the combatants in view. After the action line, the affected
+unit gets a short pair of inward marks and a dark-outlined, body-size number. Warm `−12`
+means damage and cool `+8` means HP recovery. Hold close to the unit, lift slightly and fade
+over 0.7 seconds total at normal speed. Reduced Flash holds the marks and number steady.
+No screen flash, actor movement or new audio. One result at a time costs a little time on
+area spells but keeps adjacent targets, repeated strikes and counters unambiguous.
+
+Use the first presentation of each compact `Reaction` token, after
+[`ApplyReaction`](../../src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs).
+Read the current recipient's battle cell and the result reader's `Amount` there. A lethal hit
+keeps the reported damage, healing uses the capped recovery, and a numeric zero stays zero.
+Keep the cell through knockout. Reproject it with the camera in the scaled battle UI, leave
+room for the cards and Menu, and move the number below or beside a crowded unit.
+A short line points back to a cell under Menu. The native Label handles text and scaling.
+The two small drawn marks need the projected cell edges, independent of the label width.
+Host cover freezes the beat. Reflow and repeated presentation cannot start another beat.
+
+| Delivery | Reading and input |
+| --- | --- |
+| Ordinary damage or HP recovery | Complete the beat before advancing. Acknowledge only the matching numeric result automatically. No Confirm hint or input on this path. Speed may suppress eligible text independently of the map mark. |
+| Timed HEAL | Keep cast reading and fresh Wait/Confirm. Run recovery work on its existing clock with a supplementary progress line, then acknowledge at the first eligible input or logical completion. |
+| Critical hit or curse recoil | Show the damage and keep the explanatory reader. Cutoff, instant death, miss, ineffective, status and MP effects use their own messages without HP numbers. |
+| Other messages | Keep action, item, equipment, death, EXP, level, loot, choice and story waits. Gold follows the separate hit/coin preference. |
+
+Keep close-ups and their default unchanged. Use the [paired controlled routes](../verification/battle-ui.md#battle-animation-settings)
+for order, pause, placement, return and equal gameplay outcomes. Cadence and appearance await player review.
 
 ### Authored fallback reading sizes (#2457)
 

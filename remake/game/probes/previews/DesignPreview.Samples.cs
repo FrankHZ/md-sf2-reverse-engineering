@@ -17,6 +17,7 @@ public partial class DesignPreview
         Tab.Dialogue => Authored("localization-pilot"),
         Tab.Church => new SampleSource("localization-pilot", StartAtChurch),
         Tab.Inspect => InspectionSource(),
+        Tab.Battle when sample == Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedback),
         Tab.Battle => Authored("practice-yard"),
         Tab.Members when sample == Sample.Preparation => new SampleSource("localization-pilot", StartAtPreparation),
         Tab.Field when sample == Sample.Caravan => null,
@@ -54,6 +55,25 @@ public partial class DesignPreview
                     "preview", "The selected authored sample could not be prepared."));
             }
         }
+    }
+
+    private static void StartAtMapFeedback(JsonNode document)
+    {
+        // The paired battle UI route starts with adjacent Attack, Leaf and BLAZE 2 targets.
+        var placements = document["encounters"]![0]!["placements"]!.AsArray()
+            .ToDictionary(row => (string)row!["actor"]!, row => row!);
+        placements["mage"]["x"] = 3;
+        placements["guard"]["x"] = 2;
+        placements["guard"]["y"] = 2;
+        foreach (var row in placements.Values)
+            if ((string?)row["faction"] == "enemy") row["aiStrategy"] = "stay";
+        var start = document["start"]!["actors"]!.AsArray().ToDictionary(row => (string)row!["actor"]!, row => row!);
+        start["mage"]["hp"] = 20;
+        start["center"]["hp"] = 11;
+        start["wing"]["hp"] = 6;
+        document["items"] = ContentDocument("localization-pilot")["battle"]!["items"]!.DeepClone();
+        var guard = document["actors"]!.AsArray().Single(row => (string?)row!["id"] == "guard")!;
+        guard["items"]!.AsArray().Add(0);
     }
 
     private static void StartAtChurch(JsonNode document) =>

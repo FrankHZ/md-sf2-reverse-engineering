@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Settings }
+    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Settings, MapFeedback }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -35,6 +35,7 @@ public partial class DesignPreview : Control
         new("dialogue-choice", Tab.Dialogue, Sample.DialogueChoice, Outcome.Victory, "--dialogue-choice", null, "对白：是／否选择", "Dialogue: Yes / No"),
         new("church", Tab.Church, Sample.Default, Outcome.Victory, "--church", "F3", "教堂服务", "Church Service"),
         new("battle", Tab.Battle, Sample.Default, Outcome.Victory, "--battle", "F4", "战场操作", "Battle"),
+        new("map-feedback", Tab.Battle, Sample.MapFeedback, Outcome.Victory, "--map-feedback", null, "战场：伤害与回复", "Battle: Damage & Recovery"),
         new("members", Tab.Members, Sample.Default, Outcome.Victory, "--members", "F5", "队员状态", "Members"),
         new("prepare", Tab.Members, Sample.Preparation, Outcome.Victory, "--prepare", null, "队员整备（装备／交付／道具／魔法）", "Prepare (Equip / Give / Item / Magic)"),
         new("shop", Tab.Shop, Sample.Default, Outcome.Victory, "--shop", "F6", "商店服务", "Shop Service"),
@@ -86,6 +87,7 @@ public partial class DesignPreview : Control
     private int _switchGeneration;
     private Tab _tab;
     private Sample _sample;
+    private bool? _animationsBeforeFeedback;
     private Outcome _outcome;
     private int _sceneIndex;
     private bool _menuOpen;
@@ -536,6 +538,16 @@ public partial class DesignPreview : Control
                 _game.RemoveChild(_host);
                 _host.QueueFree();
             }
+            if (_animationsBeforeFeedback is { } previous)
+            {
+                _settings.BattleAnimations = previous;
+                _animationsBeforeFeedback = null;
+            }
+            if (nextSample == Sample.MapFeedback)
+            {
+                _animationsBeforeFeedback = _settings.BattleAnimations;
+                _settings.BattleAnimations = false;
+            }
             _assetMode = resolved.AssetMode;
             _caravanMode = resolved.CaravanMode;
 
@@ -600,7 +612,7 @@ public partial class DesignPreview : Control
         }
 
         bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
-        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results)
+        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results && sample != Sample.MapFeedback)
         {
             ScenarioReadResult? cached = null;
             bool ok = tab switch

@@ -49,6 +49,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 | F2 Dialogue: Reading / Yes & No | With registered campaign media, opens Map19 facing Astral (`entity-140`) with real portrait and localized text; **Yes / No** advances straight to the real portrait `ChoiceWait`. With `--authored-only`, uses `localization-pilot`. |
 | F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
 | F4 Battle | With registered campaign media, enters real Granseal Tower Battle01 (`map-57`) and auto-skips the opening pan straight to Turn 1 Movement. With `--authored-only`, opens Practice Yard. |
+| Battle: Damage & Recovery / 战场：伤害与回复 | Public [map feedback sample](#battle-damage-and-recovery). Battle animations start Off for this sample. Reset restarts the encounter and leaving it restores the previous preview preference. |
 | F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
 | F7 Field & Adventure | With registered campaign media, opens Granseal Map3 `FieldMenuView` (`Talk / Magic / Item / Search`). With `--authored-only`, opens the `shop-supplies` field sign sample. |
@@ -104,8 +105,8 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 & $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
-Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --members`,
-`-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --inspect`, `-- --results`,
+Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --map-feedback`,
+`-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
 `-- --authored-only` to force public authored packages when private media is configured (under
 `--script` probe runs, `DesignPreview` stays on synchronous public authored packages unless
@@ -117,6 +118,23 @@ initial UI language, and `-- --caravan-start <path>` overrides the tracked Map26
 [`localization-pilot.zh-CN.json`](../../../content/authored/localization-pilot.zh-CN.json) in the
 launching process. L switches the UI language. F1 uses one explicit save file in a
 fresh `user://design-preview` directory. The preview keeps preferences in memory. The public export excludes `probes/`.
+
+### Battle damage and recovery
+
+Choose **Battle: Damage & Recovery** in the dropdown, or launch it from the repository root
+with the environment above.
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab map-feedback --lang zh-CN
+```
+
+The [controlled encounter](../../../docs/verification/battle-ui.md#battle-animation-settings)
+uses the production battle controls and numbered board. Tap each key separately.
+
+1. From Mage's Movement press **Enter, F, Enter, Enter**. Center takes **−5**.
+2. Acknowledge EXP with **Enter**. From Guard's Movement press **Enter, I, Enter, Right, Enter, Enter**
+   to use Practice Leaf on Mage. Look for **+10**. Confirm EXP to return to Mage.
+3. **Reset** repeats the same start. **L** switches language. **F10** covers or resumes playback.
 
 ### Bounded geometry and workflow check
 
