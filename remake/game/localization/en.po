@@ -389,6 +389,30 @@ msgstr "Reveal"
 msgid "entry.press-start"
 msgstr "Press Start"
 
+msgid "entry.campaign"
+msgstr "Current · {0}"
+
+msgid "entry.no-mods"
+msgstr "No Mods"
+
+msgid "save.unmarked"
+msgstr "Unmarked campaign"
+
+msgid "save.required"
+msgstr "Requires {0}"
+
+msgid "save.legacy"
+msgstr "Older save kept. Reopen it with the game version and content you used to save."
+
+msgid "save.changed"
+msgstr "Same Mod version, different file."
+
+msgid "save.restart"
+msgstr "File kept. Restart with the same campaign and Mod files used for this save."
+
+msgid "save.primary"
+msgstr "Primary · {0}"
+
 msgid "entry.normal"
 msgstr "Normal difficulty"
 

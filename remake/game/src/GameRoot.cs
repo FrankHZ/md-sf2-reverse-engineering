@@ -165,7 +165,8 @@ public sealed partial class GameRoot : Node
     private void ShowEntry(EntryPresentationAssets? prepared)
     {
         if (_entry is not null) return;
-        var entry = new SessionEntryView { Name = "SessionEntryView", Selection = _startup, Prepared = prepared, Replacement = _session is not null,
+        var entry = new SessionEntryView { Name = "SessionEntryView", Selection = _startup, Prepared = prepared,
+            Campaign = CampaignSelection?.Identity, Replacement = _session is not null,
             NewGame = BeginNewGame, Cancel = CloseEntry, Quit = RequestQuit, Settings = ShowSettings,
             CheckContinueDefault = SeedOnly || _input is null ? null : CheckContinueDefault };
         entry.Continue = () => ShowContinue(loadSeed: SeedOnly, witch: entry.HasContinueDialogue ? entry : null);
