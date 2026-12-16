@@ -90,7 +90,9 @@ func field_sample(partial := false) -> void:
     for i in range(4):
         if state().fieldMenu.index == 2: break
         await key(KEY_DOWN)
-    commands("field", state().fieldMenu.menu.commands, "field-menu.", partial)
+    var adventure: Array = state().fieldMenu.menu.commands
+    check(adventure.size() == 5 and adventure[4].id == "Depot" and not adventure[4].art.mounted, "caption-only Depot")
+    commands("field", adventure.slice(0, 4), "field-menu.", partial)
     await key(KEY_ENTER); await key(KEY_ENTER)
     var step: Dictionary = state().partyStatus.preparation
     check(step.stage == "item-actions" and step.operations.visible, "Item opens real operations")

@@ -39,8 +39,8 @@ geometry and errors, followed by independent main-gate review.
 - **Callers / entry.** [Exploration controls](#exploration-controls). Admission requires a field
   input boundary and an available presentation, with no active Member page, pending host entry
   or battle handoff.
-- **Regions & fields.** A compact list beside the dimmed world shows Member, Magic, Item and
-  Search in that order. Each row has its caption, focus and availability, with command art
+- **Regions & fields.** A compact list beside the dimmed world shows Member, Magic, Item,
+  Search and Depot in that order. Each row has its caption, focus and availability, with command art
   when supplied. The selected row has help or an unavailable reason, with input and overflow
   cues in the footer. [Shared panels and states](ui-design-language.md#panels-and-states).
 
@@ -52,6 +52,7 @@ geometry and errors, followed by independent main-gate review.
 | Member | Party details query is available | Open Field Member with Prepare | Close restores the Member row. |
 | Magic / Item | At least one member has an admitted preparation query | Open Field Member on its spell / item pane with the corresponding primary action | Close restores the originating row. |
 | Search | The session admits Search at the faced cell | Close Adventure and submit [Search](#field-search) | The Search response owns dismissal. |
+| Depot | Settled walking with party and item data | Open [Depot](#adventure-depot) on Look | Back restores the Depot row. |
 | Cancel or right-click | List owns input | Close Adventure | Resume field control. |
 
 - **States.** Unavailable rows remain visible and focusable. Confirm or click on them leaves the
@@ -61,13 +62,13 @@ geometry and errors, followed by independent main-gate review.
   and caller return. [Current checks](../verification/field-programs.md#exploration-controls-and-adventure) ·
   [Field controls records](../evidence/field-program-verification-records.md#field-controls-and-adventure-records).
 
-### Proposed Adventure Depot
+<a id="proposed-adventure-depot"></a>
 
-[Adventure Depot proposal](../application/caravan-services-design.md#proposed-adventure-depot)
-for [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403).
-Caravan already uses the stack list, one-copy prompts and receipts. The Adventure entrance
-remains pending. Keep the four current rows in order. Append Depot / 仓库 (`caravan.depot`) after Search.
-Use the same focus, scroll, Confirm/click and Cancel/right-click rules as the enclosing list.
+### Adventure Depot
+
+[Adventure Depot](../application/caravan-services-design.md#adventure-depot) shares Caravan's
+stack list, one-copy prompts and receipts. Depot / 仓库 (`caravan.depot`) follows Search.
+It uses the enclosing list's focus, scroll, Confirm/click and Cancel/right-click rules.
 
 - **Entry.** At settled walking input, explain that items must be retrieved before use.
   Empty and full storage still open. If Adventure is available but the party is riding,
@@ -90,18 +91,15 @@ Use the same focus, scroll, Confirm/click and Cancel/right-click rules as the en
   steps up one selection. Dismissing a receipt never undoes a transfer. Restore phase focus,
   clamped after removals. Depot Back → Adventure on Depot → walking on the next Back.
   In the real service Depot Back still returns to Caravan. Require fresh input at each handoff.
-- **Adapter.** [FieldMenuView](../../game/src/Exploration/FieldMenuView.cs) assumes four rows.
-  Extend availability, help and navigation together. Give the caption its own
-  `FieldServiceMenu` command group so [mounted art](../../game/src/UI/MenuRasterTextures.cs)
-  still binds just the four existing commands. Reuse [CaravanServiceView](../../game/src/Exploration/CaravanServiceView.Depot.cs)
-  with Adventure's allowed actions. [PresentFieldMenu](../../game/src/Exploration/ExplorationSessionView.Menu.cs)
-  currently clears Adventure when `CanWaitAtInput` falls. Hide the list during this wait
-  and restore it only on successful Adventure Depot exit. Keep field time, host Menu and
-  Save blocked throughout. A failed open leaves Adventure focused.
-- **Future check.** Exercise English and Simplified Chinese with mapped and pointer input.
-  Verify readable feedback, focus and return without input leakage in Original and HD using
-  [fixed 36/29 roles](ui-design-language.md#fixed-reading-sizes). Legacy `largeText` absent,
-  true or false gives the same reading sizes. Visual layout and art remain deferred.
+- **Adapter.** [FieldMenuView](../../game/src/Exploration/FieldMenuView.cs) gives Depot a
+  separate caption group. The first four commands retain their mounted art.
+  [CaravanServiceView](../../game/src/Exploration/CaravanServiceView.Depot.cs) filters actions
+  by caller. [PresentFieldMenu](../../game/src/Exploration/ExplorationSessionView.Menu.cs)
+  hides Adventure during the direct wait and restores it on return. Field time, host Menu and
+  Save stay blocked. A failed open leaves Adventure focused.
+- **Status & evidence.** Implemented. [Bounded English and Simplified Chinese observations](../verification/field-programs.md#adventure-depot)
+  cover feedback and return. Visual refinement, dedicated command art and a full graphics
+  and text preference matrix remain outside this check.
 
 ## Field Search
 

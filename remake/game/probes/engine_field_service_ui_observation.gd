@@ -75,11 +75,14 @@ func commands(menu: Dictionary, label: String, centered := true) -> void:
     check(is_equal_approx(float(menu.rect.x), ui_size.x - inset_x - 32.0 - float(menu.rect.width))
         and is_equal_approx(float(menu.rect.y), 128.0), label + " right service region")
     var y: float = -1
-    for row in menu.list.rows:
+    for index in range(menu.list.rows.size()):
+        var row: Dictionary = menu.list.rows[index]
         check(row.rect.y > y and row.rect.height >= 80, label + " ordered tall rows")
         y = row.rect.y
         check(row.labelRect.x - row.rect.x == 108, label + " fixed caption column")
-        if OS.get_environment("SF2_FIELD_UI_ART") == "1": check(row.art.mounted, label + " required original command art")
+        if menu.commands[index].id == "Depot":
+            check(not row.art.mounted, label + " caption-only Depot")
+        elif OS.get_environment("SF2_FIELD_UI_ART") == "1": check(row.art.mounted, label + " required original command art")
         if row.art.mounted: check(row.art.scale == 3 and row.art.width == 24 and row.art.height == 24, label + " original source art at3x")
 
 func signature(s: Dictionary) -> Array:

@@ -13,7 +13,7 @@ public sealed class CaravanServiceTests
     internal static GameSession Session(int active = 12, int count = 14, int? dead = null, bool failReturn = false,
         BattleItemCustody? custody = null, Func<int, BattleSourceLoadout>? pack = null,
         FieldPreparationDefinition? preparation = null, PrivateBattleDefinitions? privateDefinitions = null,
-        bool equipment = false, Func<int, byte>? status = null)
+        bool equipment = false, Func<int, byte>? status = null, bool walking = false, bool tarosDefeated = false)
     {
         var basis = FieldInventoryTests.Session();
         var source = basis.Definition.Encounters.Values.Single();
@@ -37,9 +37,10 @@ public sealed class CaravanServiceTests
                 SourceLoadout: row.Definition.SourceLoadout)), 123, 456, 789,
             activeAllies: deployments.Take(active).Select(row => row.Actor), itemCustody: custody ?? new([], new Dictionary<byte, byte>()));
         var flags = Enumerable.Range(0, count).Concat(Enumerable.Range(32, active)).Append(70).Append(787);
+        if (tarosDefeated) flags = flags.Append(518);
         var session = Assert.IsType<SessionStarted>(GameSession.Start(new("formation-test", [battle], privateDefinitions, exploration: world) { FieldPreparation = preparation ?? basis.Definition.FieldPreparation },
             new ExplorationStartInput(map.Map, new("player"), new(2, 2), 1, 32, flags, party))).Session;
-        Accept(session, new Interact(npc));
+        if (!walking) Accept(session, new Interact(npc));
         return session;
     }
     private static CaravanWait Wait(GameSession session) => Assert.IsType<CaravanWait>(session.Current.Story.Wait);

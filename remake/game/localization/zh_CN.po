@@ -1772,6 +1772,21 @@ msgstr "选择施法的队员。"
 msgid "field-menu.item-help"
 msgstr "使用、装备或丢弃道具，也可交给队友。"
 
+msgid "field-menu.depot-help"
+msgstr "存入或取出道具。使用前须先取回背包。"
+
+msgid "field-menu.depot-riding"
+msgstr "请先下车或下船，再打开仓库。"
+
+msgid "field-menu.depot-settling"
+msgstr "请先关闭冒险菜单，等队伍停稳。"
+
+msgid "field-menu.depot-unavailable"
+msgstr "缺少队伍或道具信息，无法打开仓库。"
+
+msgid "depot.sword-needed"
+msgstr "击败塔罗斯前，请把阿喀琉斯之剑留在队员背包里。"
+
 msgid "field-menu.search-help"
 msgstr "调查面前的位置。"
 

@@ -114,8 +114,8 @@ for navigation and the [visual language](../godot/ui-design-language.md) for sha
 
 ## Current depot implementation
 
-Caravan uses [ordered stacks](#shared-stacks-and-transfers). The
-[Adventure entrance](#proposed-adventure-depot) remains separate work.
+Caravan and [Adventure](#adventure-depot) use the same [ordered stacks](#shared-stacks-and-transfers).
+Adventure offers Look, Deposit and Retrieve. Only Caravan offers Drop.
 
 - **Callers / entry.** Depot on the service root opens Look, Deposit, Retrieve and Drop.
   Retrieve is the source Derive action.
@@ -128,11 +128,11 @@ Caravan uses [ordered stacks](#shared-stacks-and-transfers). The
 | --- | --- | --- | --- |
 | Choose [Deposit](#depot-deposit-donor-and-slots) | The action is visible whenever Depot is open | Open donor selection even at 64/64. Check capacity after slot selection. | Cancel on the donor list returns to Depot. |
 | Choose [Look, Retrieve or Drop](#depot-stored-list-look-and-drop) | The actions remain visible on empty storage | Open the numbered stored list or show the empty result. | Cancel on the stored list, or advance the empty result, to return to Depot. |
-| Cancel or right-click Depot | Depot menu owns input | Leave Depot | Restore Caravan root focus. |
+| Cancel or right-click Depot | Depot menu owns input | Leave Depot | Restore the originating Adventure or Caravan row. |
 
 - **States.** The session's ordered `BattleItemCustody.Depot` owns stored items. Only identical
-  unequipped words share a row. With unavailable custody the menu still opens and operations
-  refuse. The player can still return.
+  unequipped words share a row. With unavailable custody Caravan allows Back but refuses transfers.
+  Adventure disables its Depot row.
 - **Status & evidence.** Implemented. **Confirmed** for ordered storage, empty/full branches
   and bounded ordinary transfers.
   [Depot rules and persistence](#depot-custody-and-save-compatibility) ·
@@ -339,14 +339,16 @@ ordered Mods for composed saves. An empty Mod list still has a base. [Legacy ins
 retain their own identity and [slot protections](battle-save-and-continue.md#future-shape-protection-and-binary-rollback).
 Original SRAM has no import route.
 
-## Proposed Adventure Depot
+<a id="proposed-adventure-depot"></a>
+
+## Adventure Depot
 
 [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403) under
-[#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369) is a remake proposal.
+[#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369) is a remake enhancement.
 **Standard** because field input, service returns and saved inventory must agree.
 [Caravan transfers](#current-depot-implementation), battle continuity and [saves](#save-compatibility-for-stacks)
-use one stock. [Adventure entry and return](../godot/field-and-shop.md#proposed-adventure-depot)
-and its progression checks remain proposed for [#3007](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3007).
+use one stock. [Adventure entry and return](../godot/field-and-shop.md#adventure-depot)
+and its progression checks are implemented for [#3007](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3007).
 
 **Decision.** Add Depot / 仓库 to Adventure at the first settled walking input in Bowie's
 house, Map3 (56,3), after ordinary New Game on-load. Keep it after Caravan acquisition.
@@ -362,27 +364,27 @@ builds the New Game party with Bowie active and known empty custody. [BattleItem
 already supplies the empty list. The [ordinary start](../evidence/voyage-mod-journey.md#registered-launches)
 reaches that house. Compatible Continue uses the restored party as-is.
 
-### Application changes after acceptance
+<a id="application-changes-after-acceptance"></a>
 
-1. Add a field entry query and matching session command through
-   [GameSession.Submit](../../src/Sf2.Remake.Application/Runtime/GameSession.cs). Recheck
-   [HasSettledFieldEntry](../../src/Sf2.Remake.Application/Runtime/SessionContract.cs), walking,
-   known custody, party flag layout, initialized joined members and item terms.
-   Block entry during movement, services, story waits, pending warps, battle handoff or combat.
-   Save eligibility and a vehicle program are unnecessary.
-2. Open a fresh `CaravanWait` directly at `DepotMenu` with action Depot and an explicit Adventure
-   origin. Keep the field cursor null and caller stack empty. Preserve origin even when
-   [CaravanDepotService](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanDepotService.cs)
-   rebuilds waits in `Start` and `Menu`. Use the existing session/revision, wait token and phase
-   checks, renewing the token on transitions. Reject out-of-scope commands including Drop.
-   The wait excludes other field actions. Skip greetings, farewells, music changes and parking.
-3. At Depot Back clear only the Adventure wait, commit and return `PlayerInput` explicitly
-   ([ProgramRunner.Commit](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
-   alone defaults to simulation). Restore Adventure without a tick or script resume.
-   Real `OpenCaravan` keeps its advanced cursor. Depot Back restores its root and only root
-   Back [resumes the caller](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanService.cs) once.
-4. Bind the [shared controls](../godot/field-and-shop.md#proposed-adventure-depot) and localized
-   feedback after the transfer and [save checks](#save-compatibility-for-stacks).
+### Application entry and return
+
+[GameSession.AdventureDepot](../../src/Sf2.Remake.Application/Runtime/GameSession.cs) and
+`OpenAdventureDepot` use the same [entry query](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanDepotQuery.cs).
+Submission rechecks [settled input](../../src/Sf2.Remake.Application/Runtime/SessionContract.cs),
+walking mode, known custody, party flags, initialized joined packs and item terms. Movement,
+story or service waits, pending warps and battle handoff or combat exclude entry. Neither
+Save eligibility nor a vehicle program is required.
+
+[CaravanDepotService](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanDepotService.cs)
+starts at `DepotMenu`. The field cursor stays null and the caller stack stays empty. The
+`FromAdventure` bit survives new wait tokens, repeat prompts and nested Back. The presenter
+and command handler share the action list policy. Session, revision, token, phase and live
+operands still govern each submission. Adventure never enters formation, Item or Drop.
+
+At direct Depot Back a single commit clears the wait and restores `PlayerInput` without
+ticks, parking, dialogue, music changes or a script resume. With a real `OpenCaravan`,
+Depot Back restores the service root and only root Back
+[resumes its caller](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanService.cs).
 
 ### Original Depot bug and remake correction
 
@@ -457,7 +459,12 @@ searches joined packs only. At [Ribble](ribble-sword-rohde.md#observed-in-the-re
 it first, then Use a held slot at (15,19) or (16,19) facing Up. The event removes one joined
 copy and sets F731. Depot copies never satisfy Use or pay for the event.
 
-### Proposed acceptance
+<a id="proposed-acceptance"></a>
+
+### Acceptance cases
+
+See [entry checks and limits](../verification/field-programs.md#adventure-depot)
+for the bounded observations. These cases also describe the broader integration target.
 
 - At first New Game control, deposit Bowie's Herb from [slot 2](../../../docs/design/synthesis/milestones/map3-battle01-readiness.md).
   Back out, Save, Quit and cold Continue. Expect `[199,127,127,127]` and Herb ×1.
@@ -482,7 +489,7 @@ copy and sets F731. Depot copies never satisfy Use or pay for the event.
   At Map26 check NPC Back and a single exit. Reject entry during movement, dialogue, trade and combat.
   Reject Drop and formation commands even with a current Adventure Depot token.
   Check both languages and [focus recovery](../godot/field-and-shop.md#proposed-adventure-depot).
-  These are future checks. No full campaign replay or native result is implied.
+  The continuous Battle18 to Map68 case remains a separate integration check.
 
 <a id="recommended-implementation-tickets"></a>
 

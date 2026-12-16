@@ -59,7 +59,7 @@ func search(map: String, label: String) -> bool:
     if not require(settled(before, map), label + ": ordinary control"): return false
     await key(KEY_X)
     if not await reached(func(): return state().get("fieldMenu", {}).get("visible", false), label + ": ordinary field menu"): return false
-    for _step in range(3):
+    for _step in range(state().fieldMenu.menu.commands.size()):
         if state().fieldMenu.index == 3: break
         await key(KEY_UP)
     var menu: Dictionary = state().fieldMenu

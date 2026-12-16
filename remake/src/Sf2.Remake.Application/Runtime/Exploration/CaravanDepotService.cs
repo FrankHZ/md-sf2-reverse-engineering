@@ -4,6 +4,7 @@ using Sf2.Remake.Domain.Battles;
 
 namespace Sf2.Remake.Application.Runtime.Exploration;
 
+public sealed record OpenAdventureDepot : SessionCommand;
 public enum DepotAction { Look, Deposit, Derive, Drop }
 public sealed record ChooseDepot(WaitToken Wait, DepotAction Action) : CaravanCommand(Wait);
 public sealed record SelectDepotItem(WaitToken Wait, int Index, DepotStack Expected) : CaravanCommand(Wait);
@@ -11,6 +12,18 @@ public sealed record SelectDepotSlot(WaitToken Wait, int Slot, ushort ExpectedWo
 
 internal static class CaravanDepotService
 {
+    internal static SessionResult Open(ScenarioDefinition definition, SessionSnapshot current)
+    {
+        if (CaravanDepotQuery.Entry(definition, current) != DepotEntry.Available)
+            return BattleCommandDispatcher.Reject(current, "depot-unavailable", "field");
+        List<SessionObservation> observations = [];
+        var wait = new CaravanWait(new(current.ObservationSequence + 1), CaravanPhase.DepotMenu,
+            CaravanAction.Depot) { FromAdventure = true };
+        var opened = ProgramRunner.Commit(current, current.Active, current.Story.Copy(null, wait),
+            observations, "adventure-depot-opened");
+        return ProgramRunner.Result(opened, observations);
+    }
+
     internal static SessionResult Submit(ScenarioDefinition definition, SessionSnapshot current,
         CaravanCommand command, CaravanWait wait)
     {
@@ -20,6 +33,12 @@ internal static class CaravanDepotService
         if (command is BackCaravan && wait.Phase == CaravanPhase.DepotMenu)
         {
             List<SessionObservation> returned = [];
+            if (wait.FromAdventure)
+            {
+                var exited = ProgramRunner.Commit(current, current.Active, current.Story.Copy(null),
+                    returned, "adventure-depot-closed");
+                return ProgramRunner.Result(ProgramRunner.Stop(exited, SessionStopReason.PlayerInput), returned);
+            }
             var closed = ProgramRunner.Commit(current, current.Active,
                 current.Story.Copy(current.Story.Cursor, new CaravanWait(next.Token)), returned, "caravan-selection");
             return ProgramRunner.Result(closed, returned);
@@ -29,8 +48,8 @@ internal static class CaravanDepotService
             var custody = party.ItemCustody ?? throw new BattleRuleException("depot-unavailable", "party.itemCustody", true);
             switch (command)
             {
-                case ChooseDepot choose when wait.Phase == CaravanPhase.DepotMenu && Enum.IsDefined(choose.Action):
-                    next = Start(next.Token, choose.Action, custody);
+                case ChooseDepot choose when wait.Phase == CaravanPhase.DepotMenu && wait.Allows(choose.Action):
+                    next = Start(next, choose.Action, custody);
                     break;
                 case SelectCaravanMember selected when wait.Phase == CaravanPhase.DepotMember:
                     var donor = Member(definition, current, selected.Member);
@@ -40,7 +59,7 @@ internal static class CaravanDepotService
                     break;
                 case SelectDepotSlot selected when wait.Phase == CaravanPhase.DepotSlot:
                     var member = Member(definition, current, wait.Member!.Value);
-                    CheckItem(selected.ExpectedWord);
+                    CheckOutgoing(selected.ExpectedWord);
                     var deposited = CaravanInventory.Deposit(Loadout(member), custody.Depot, selected.Slot,
                         selected.ExpectedWord, CaravanDepotQuery.Cursed(definition, selected.ExpectedWord));
                     party = FieldInventory.Replace(party, [FieldInventory.WithLoadout(member, deposited.Pack, refresh: true)],
@@ -82,21 +101,21 @@ internal static class CaravanDepotService
                         next = next with { Phase = CaravanPhase.DepotResult, DepotResult = "dropped" };
                     }
                     else
-                        next = Start(next.Token, DepotAction.Drop, custody);
+                        next = Start(next, DepotAction.Drop, custody);
                     break;
                 case ContinueCaravan when wait.Phase is CaravanPhase.DepotResult or CaravanPhase.DepotLook:
                     next = wait.DepotResult == "empty"
-                        ? Menu(next.Token) : Start(next.Token, wait.DepotAction!.Value, custody);
+                        ? Menu(next) : Start(next, wait.DepotAction!.Value, custody);
                     break;
                 case BackCaravan:
                     next = wait.Phase switch
                     {
-                        CaravanPhase.DepotSlot => Start(next.Token, DepotAction.Deposit, custody),
-                        CaravanPhase.DepotRecipient or CaravanPhase.DepotConfirm or CaravanPhase.DepotLook => Start(next.Token, wait.DepotAction!.Value, custody),
+                        CaravanPhase.DepotSlot => Start(next, DepotAction.Deposit, custody),
+                        CaravanPhase.DepotRecipient or CaravanPhase.DepotConfirm or CaravanPhase.DepotLook => Start(next, wait.DepotAction!.Value, custody),
                         CaravanPhase.DepotExchange => next with { Phase = CaravanPhase.DepotRecipient, Member = null },
                         CaravanPhase.DepotResult => wait.DepotResult == "empty"
-                            ? Menu(next.Token) : Start(next.Token, wait.DepotAction!.Value, custody),
-                        _ => Menu(next.Token),
+                            ? Menu(next) : Start(next, wait.DepotAction!.Value, custody),
+                        _ => Menu(next),
                     };
                     break;
                 default:
@@ -107,6 +126,13 @@ internal static class CaravanDepotService
                 current.Story.Copy(current.Story.Cursor, next), observations,
                 ReferenceEquals(party, field.Party) ? "caravan-selection" : "caravan-depot");
             return ProgramRunner.Result(changed, observations);
+
+            void CheckOutgoing(ushort word)
+            {
+                CheckItem(word);
+                if (wait.FromAdventure && (word & 127) == 61 && !current.Story.Flags.Contains(518))
+                    throw new BattleRuleException("depot-sword-needed", "item.word");
+            }
 
             BattleDiscardItem CheckItem(ushort word)
             {
@@ -121,7 +147,7 @@ internal static class CaravanDepotService
                 var stack = wait.Stack!.Value;
                 _ = CaravanDepotQuery.Terms(definition, (byte)(stack.Word & 127));
                 if (word is { } returned)
-                    CheckItem(returned);
+                    CheckOutgoing(returned);
                 var retrieved = CaravanInventory.Derive(Loadout(recipient), custody.Depot, wait.DepotIndex!.Value,
                     stack, slot, word, word is { } outgoing && CaravanDepotQuery.Cursed(definition, outgoing));
                 party = FieldInventory.Replace(party, [FieldInventory.WithLoadout(recipient, retrieved.Pack, refresh: slot.HasValue)],
@@ -137,11 +163,12 @@ internal static class CaravanDepotService
         }
     }
 
-    private static CaravanWait Menu(WaitToken token) => new(token, CaravanPhase.DepotMenu, CaravanAction.Depot);
+    private static CaravanWait Menu(CaravanWait next) =>
+        new(next.Token, CaravanPhase.DepotMenu, CaravanAction.Depot) { FromAdventure = next.FromAdventure };
 
-    private static CaravanWait Start(WaitToken token, DepotAction action, BattleItemCustody custody)
+    private static CaravanWait Start(CaravanWait next, DepotAction action, BattleItemCustody custody)
     {
-        var wait = Menu(token) with { DepotAction = action };
+        var wait = Menu(next) with { DepotAction = action };
         if (action == DepotAction.Deposit)
             return wait with { Phase = CaravanPhase.DepotMember };
         return custody.Depot.Count == 0
