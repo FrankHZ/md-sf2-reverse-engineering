@@ -8,10 +8,10 @@
 
 **High rigor.** The opening role, campaign stages, persistence boundaries and shared renderer have
 different owners. A change to a shared projection rule can affect several chapters even when the
-reported scene is small. Stage A inventories the selected routes by camera behavior, verifies
-representative seams, and chooses the first implementation slice. It ends with an independent
-design review. Each implementation slice earns acceptance at its ordinary entry and control
-handoff. Human judgment of readability, pacing and comfort remains **Unknown** until checked.
+reported scene is small. The closeout checks the current selection against the campaign trace, accepted repairs and two native returns to field input.
+[Scope and exclusions](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3013)
+keep voyage design with #2406 and exclude new content, full playthroughs and screenshots.
+Human judgment of readability, pacing and comfort remains **Unknown** until checked.
 
 A scene should put the speaker, important action or landmark where the player can track it while
 preserving intelligible screen geography. Stage actor placements, camera changes and dialogue
@@ -33,17 +33,19 @@ group equivalent responsibilities across the campaign through the ending and its
 | Ordinary entry and owner | Composition and transition to check | Coverage |
 | --- | --- | --- |
 | Startup, Intro1, Map42, before Title. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Slade follow, explicit room origins, black reload, palette reveal. Track the first populated draw and the handoff to Intro2. | Confirmed static; retained complete opening and cross-act first draw. |
-| Startup, Intro2, Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Staged actors revealed on a reset layout, blank dialogue at 4202, second black cut to populated castle, later detached pan → guard follow → detached pan. Keep the speaker and storm actions in the intended view. | Confirmed cached baseline and live projection, including ordinary Intro1 → Intro2, near-4K resize, and Original Skip. [Native comparison](../evidence/opening-camera-cache-removal.md) |
-| Startup, Intro3 and Intro4, Map42 and Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Intro3 opens on a reset layout for 4215, loads the jewel room, follows Slade and reloads for escape. Intro4 uses palette changes, named actor follows and detached pans. Validate the first populated draw after black and fresh input at Title. | Confirmed current Intro3 reset/reload and first populated draws. Retained full sequence and Intro3 → Intro4 first draw. Intro3 uses a separate reset area and reveals Slade after its later reload. |
-| Title, Witch New Game/Continue, and menus. [Opening lifecycle](opening-session-lifecycle.md#current-lifecycle-and-state-authority) | Dedicated entry canvas. First field camera belongs to the mounted field or restored board, after the entry owner releases input. | World camera inapplicable to Title, Witch and standalone Settings. This run reached Title and the Witch menu, and retained New Game/Continue checks own the field mount. |
+| Startup, Intro2, Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Staged actors revealed on a reset layout, blank dialogue at 4202, second black cut to populated castle, later detached pan → guard follow → detached pan. Keep the speaker and storm actions in the intended view. | Confirmed historical cached baseline and selected cache-free projection, including ordinary Intro1 → Intro2, near-4K resize, and Original Skip. [Native comparison](../evidence/opening-camera-cache-removal.md) |
+| Startup, Intro3 and Intro4, Map42 and Map65. [Opening lifecycle](opening-session-lifecycle.md#pre-title-opening-title-and-witch-entry) | Intro3 opens on a reset layout for 4215, loads the jewel room, follows Slade and reloads for escape. Intro4 uses palette changes, named actor follows and detached pans. Validate the first populated draw after black and fresh input at Title. | Confirmed Stage A Intro3 reset/reload and first populated draws. Retained full sequence and Intro3 → Intro4 first draw. Intro3 uses a separate reset area and reveals Slade after its later reload. |
+| Title, Witch New Game/Continue, and menus. [Opening lifecycle](opening-session-lifecycle.md#current-lifecycle-and-state-authority) | Dedicated entry canvas. First field camera belongs to the mounted field or restored board, after the entry owner releases input. | World camera inapplicable to Title, Witch and standalone Settings. Earlier visits reached Title and the Witch menu. [Registered launches](../evidence/voyage-mod-journey.md#registered-launches) cover New Game, restore and composition mismatch. |
 | Walk, Talk/Search, setup callbacks, and rooms. [Pre-voyage](pre-voyage-campaign.md) · [Optional locations](pre-voyage-optional-locations.md) · [Tristan caves](tristan-first-visit-and-caves.md) · [Late Galam evidence](../verification/field-programs.md#late-galam-guidance) | Ordinary clamped player follow, door/interior area and layer selection, with trigger scripts allowed to take and return the camera. Examine first destination draw, settled actor visibility and a legal step. Search and services normally leave camera authority with the world. | Confirmed static; retained map/room and save/restore observations at named starts. Unlisted setups and natural whole-route timing remain Unknown. |
 | Automatic events, scripted interactions and special field rooms. [Map20 exorcism](../evidence/map20-exorcism-composition.md) · [Dark Caves](dark-caves-bedoe.md#dark-cave-aperture-projection) · [Creed consultation](creed-restoration.md#shrine-plane-reproduction) | Source-coordinate pans or actor follow, blank narration with retained offscreen actors, roof/copy/reload, an aperture or bounded packed rear. Confirm the first visible actor or tile and read/choice windows. E.g. at Map20 text 2212 the narration needs black and no visible retained cast. | Confirmed static; retained native Map20, Dark Caves and Map34 seams. Map34 source-row fix is accepted. |
-| Battle approach through ordinary movement/zone/choice; then board input. [Session and programs](session-and-programs.md#bound-before-battle-scene-and-windows) · [Campaign trace](../capability-status.md#campaign-feature-trace) | Field-staged actors and camera before load; scripted board camera, focus or inspection after mount. Check first board draw, action availability and supported fast entry separately from story skip. | Confirmed static from map hooks and encounter links; retained chapter samples, including Battle29. Tactical close-up owns a separate canvas and has no field camera. |
-| Victory, defeat and paid escape through field return. [Battle08](battle08-new-granseal.md#acceptance-evidence) · [Battle21](battle21-devils-tail.md) · [Staged return](../godot/presentation.md#staged-battle-return) | A board-relative or declared map-space origin can be correct. Map74/Map47, the Mitula branch and other later chapter returns use their owning scene bounds; establish first return draw, player follow and next input with receipt/state changes applied once. | Confirmed static, retained native and managed examples. Accepted Battle08/21 coordinate distinction and Map00/Battle29 source-coverage fix are controls. |
+| Battle approach through ordinary movement/zone/choice; then board input. [Session and programs](session-and-programs.md#bound-before-battle-scene-and-windows) · [Campaign trace](../capability-status.md#campaign-feature-trace) | Field-staged actors and camera before load; scripted board camera, focus or inspection after mount. Check first board draw, action availability and supported fast entry separately from story skip. | Confirmed static from map hooks and encounter links; retained chapter samples, including Battle29. [Region camera and speaker fallback](../evidence/engine-script-boundary-review.md#p2--a-region-program-can-re-enable-fallback-labels-for-live-sprites) keeps one representation of a requested subject. Tactical close-up owns a separate canvas and has no field camera. |
+| Victory, defeat and paid escape through field return. [Battle08](battle08-new-granseal.md#acceptance-evidence) · [Battle21](battle21-devils-tail.md) · [Staged return](../godot/presentation.md#staged-battle-return) | A board-relative or declared map-space origin can be correct. Map74/Map47, the Mitula branch and other later chapter returns use their owning scene bounds; establish first return draw, player follow and next input with receipt/state changes applied once. | Confirmed static, retained native and managed examples. Accepted Battle08/21 coordinate distinction and Map00/Battle29 source-coverage fix are controls. [Battle42](battle42-galam.md#return-reveal-and-script-fades) distinguishes the executed return reveal from a script fade. |
 | Raft, Kraken and Caravan. [First raft](polca-first-raft.md) · [Kraken/Hassan](kraken-hassan.md) · [Caravan travel](caravan-travel.md) | Board/unboard, park nontravel actors, follow the moving owner, transition between water/land and board. Check actual controlled actor and first step after dismount or return. | Confirmed static with bounded retained route evidence; broader vehicle services outside the admitted sample. |
-| Captain's Yes/No at Map44 → sea chart → Map14. [Continuous voyage](continuous-voyage-design.md) | Landmarks and dialogue anchor the two endpoint dissolves; entity 132 drives the middle sea camera. Look at the Grans shore during the quake, open water before the opposite shore, the grounded hull, then the populated hold and first player step. | Confirmed retained technical landfall, Escape boundary and hold evidence. Latest human feedback on quake timing and early coast exposure belongs to [#2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406#issuecomment-7250789497). |
-| Sky Orb cockpit Use → Nazca cutaways, Prism fire, crash and Map37/55/75. [Battle34 and Nazca](battle34-nazca-voyage.md) | Track scripted actors and composite ship across several map and palette changes. Check the decision to depart, important targets during the volley, first cabin draw and ordinary crash-site control. | Confirmed selected static. Retained chapter-segment observations cover staging and route; continuous native near-4K composition is Unknown. |
-| Battle43 F543 → Map59/Map3 → castle invitation and council. [Granseal return](ending-granseal-return.md) | Camera follows the escape, then resets terrain for the time jump; city and council re-enter ordinary world ownership. Check first populated Map3 draw, choice/refusal and next movement. | Confirmed selected static and retained managed continuation. Wide native evacuation and narration composition remain Unknown. |
+| Captain at Map44 (11,14) Left, **default**. [Route comparison](../evidence/voyage-mod-journey.md#what-the-session-did) | No/Back return to the dock. Yes calls `cs-54578`, stages Map66 and posts Map73. Ship 132 and scrolling scenery share the sea shot in `cs-503a6`. `cs-50426` loads Map14. | Retained ordinary and [mapped HD](../evidence/voyage-mod-journey.md#route-and-landing-evidence) visits. Fixed sampled camera with moving rear, no landmark dissolve. The hold restores control at (40,8), then Down to (40,9). |
+| Same captain, **only with** `--mod continuous-voyage@1`. [Continuous voyage](continuous-voyage-design.md) | Yes calls `grans-to-parmecia`. Follow ship 132 across `voyage-sea`, dissolve at dock, landfall and hold. Skip Map73 and rejoin the hold program. | Retained [paired route evidence](../evidence/voyage-mod-journey.md#ordinary-input-and-handoff) and historical continuous-only sample. Same playable hold. Quake timing and early coast exposure stay with #2406. |
+| Sky Orb cockpit Use → first Map59, Prism fire, crash and Map37/55/75. [Nazca](battle34-nazca-voyage.md#ship-crash-and-return-to-the-alternate-map37-setup) | Follow the composite ship into the Map75 impact. The posted Map37 visit runs the F999 crew setup, reloads at (6,6), brings Peter to Bowie and releases the detached view. | [Earlier connected route](../evidence/mid-late-showcase-e2e.md#nazca) plus [current two-size cabin check](../evidence/camera-composition-audit.md#nazca-cabin). Both actors remain in frame across the cut to walking. Exterior impact framing remains Unknown. |
+| Map66 or open Map50 approach → Map63. [Magic Tunnel](magic-tunnel-access.md) | Field follow across bridge changes and Claude interaction. Pipe zones (8,7) and (10,21) take the party to scene-only Map64 under white. The camera detaches and the rear scrolls in either direction. Return to Map63, follow slot 0, then separate the followers on the next step. | [#2934 native 1080p wrap and return](../evidence/magic-tunnel-scene-return.md#wrapped-rear-submissions) and [both compositions](../evidence/voyage-mod-journey.md#tunnel-payment-and-restart). Wide pipe playback and exact arrival facing remain Unknown. Battle00 uses separate admission. |
+| Battle43 F543 → Map59/Map3 → castle invitation and council. [Granseal return](ending-granseal-return.md) | Track Bowie carrying Elis, then detach under black and reset the terrain for 3908–3909. Check retained actors before the populated town, then the first step. | [Extra effect during narration](../evidence/camera-composition-audit.md#evacuation-and-granseal) and [managed tower party](ending-granseal-return.md#one-party-from-the-tower-through-credits). [Council visit](../evidence/mid-late-showcase-e2e.md#council) covers decline, acceptance and walking. |
 | Royal chamber bedside choice → picture and earlier-module credits. [Ending choice](ending-granseal-return.md#the-bedside-choice-and-picture) · [Credits](ending-credits-design.md) | Check field control on decline. On acceptance, check field and actor layer coverage during the picture and credits removal as the chamber zone resumes under black. | Retained named native and managed observations. Final-binary credits and natural all-campaign arrival remain **Unknown**. |
 | Credits removal → Map20 castle finale. [Castle finale](ending-castle-finale.md#selected-native-boundary) · [Native evidence](../evidence/ending-castle-camera-composition.md) | Detached origin (19,33) from credits removal through the first visible court, royal procession and companion jumps, then black return into `WitchEnd`. | **Confirmed** at 1920×1080 and 3456×1944 in the late-search baseline. The selected finale keeps the camera and legal clip and parks Peter until his fifth entrance to resolve the early F67 follower overlap. [Selected gameplay](campaign-ending-publication.md) · [Native staging evidence](../evidence/ending-castle-camera-composition.md#corrected-candidate-2849) The adjacent Piano-to-Castle replacement is resolved in the [finale music observation](../evidence/ending-castle-music.md#corrected-visit). |
 | `WitchEnd` farewell and jewels → Battle00 → Title. [Farewell](ending-witch-design.md#verified-remake-boundary) · [Bonus battle](battle00-terminal-design.md#connected-verification) | The farewell and jewels use dedicated screens. Check delivery and removal of those layers, then board camera ownership on Battle00 mount and entry input on return to Title. | **Confirmed** retained controlled native farewell projection and managed continuation. See the bonus battle owner for its connected route and Title handoff. |
@@ -52,8 +54,8 @@ group equivalent responsibilities across the campaign through the ending and its
 ## Projection and ownership decisions
 
 - **Opening camera.** The selected program places the Intro2 camera before the actor-only fade.
-  The renderer now projects both live logical planes through
-  the later terrain load and the detached-to-follow switch. The existing settled-black modulation
+  The renderer no longer caches `OpeningFadeView`. Both live logical planes remain authoritative
+  through the later terrain load and the detached-to-follow switch. The existing settled-black modulation
   across positive Map65 loads serves a separate first-draw requirement and retains its owner.
   [Opening camera projection](../../game/src/Exploration/ExplorationPresentation.cs) ·
   [Palette delivery](../../game/src/Exploration/ExplorationPresentation.Palette.cs)
@@ -62,10 +64,9 @@ group equivalent responsibilities across the campaign through the ending and its
   `ScenePalette`; other actor targets use the Godot field camera and legal clamping. The
   Map65 explicit-to-guard switch with unchanged first-frame A/B coordinates supplies an actual
   control for preserving the logical origin across target modes. Retained Map00 evidence
-  exercises legal clamped input with no scene palette. The current resource test is a coupling
-  point, with no accepted general change to all five campaign palette maps. Keep it for this
-  slice. Consider moving the selection to an explicitly admitted camera policy only after a
-  legal example needs the same script semantics with different palette resources. Define the
+  exercises legal clamped input with no scene palette. Keep this rule for the five
+  campaign palette maps. Revisit the coupling only when a legal example needs the same
+  script semantics with different palette resources. Define the
   first affected pair of projection and fallback paths before changing selection.
   [Camera logic](session-and-programs.md#source-bound-camera) ·
   [Retained Map00 evidence](../evidence/battle29-left-edge.md)
@@ -95,34 +96,38 @@ group equivalent responsibilities across the campaign through the ending and its
   input independently of mere delivery of a battle-load or return completion.
   [Session handoff](session-and-programs.md#camera-nods-scenes-entity-retirement-and-connected-handoffs) ·
   [Presentation](../godot/presentation.md#staged-battle-return)
-- **Voyage transition.** Keep the existing landmark dissolve, retained outgoing draw and
-  finite cleanup. The authored chart and route carry the middle passage. The selected late
-  campaign inherits the accepted voyage replacement and its two corrected landfall and
-  pre-construction boundaries. Human feedback concerns a late quake viewed while tracking
-  the departing ship and a too-early stationary east coast at near 4K. Preserve the feedback
-  as two open observations with unknown report-build identity and source comparison. The
-  voyage owner leads any further route, timing or map change. [Voyage owner](continuous-voyage-design.md#visible-handoff-and-player-input) ·
-  [Reopened feedback](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406#issuecomment-7250789497)
+- **Voyage transition.** Keep the outgoing draw only for authored landmark transitions.
+  The [registered selection](campaign-ending-publication.md#resolved-content) restores the
+  original route by default. The [Mod](continuous-voyage-design.md#visible-handoff-and-player-input)
+  owns its chart and timing. Leave the late quake and early stationary east coast with
+  [#2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406#issuecomment-7250789497).
+  Neither the historical report build nor player approval of those beats is established.
 
-## Implementation order
+## Closeout decision
 
-1. **Opening actor reveal.** The selected opening reloads before the first visible fade,
-   and the renderer projects the live pose. [Native comparison](../evidence/opening-camera-cache-removal.md)
-2. **Target switches and visible staging elsewhere.** Triage through a speaker/landmark at an
-   ordinary field or battle handoff and at two actual viewport sizes. Start with a legal visible
-   mismatch. Prefer adjusting the map, actor staging or camera command. Use the known narrow
-   room and packed-rear counterexamples to decide when existing projection semantics are wrong.
-3. **Voyage and ending follow-up.** The Grans crossing already has a separate design review
-   triggered by specific player feedback. Keep it with #2406. For Nazca and the other
-   ending scenes, sample an ordinary input handoff only if a safe framing or ownership gap
-   is found. Their current chapter admissions define the available starting states. For the
-   castle, the selected gameplay applies F67 staging within the existing finale program.
-   [Castle staging](ending-castle-finale.md#peter-staging-candidate)
+**Keep #2424 open for one repair.** The [two controlled returns](../evidence/camera-composition-audit.md#field-returns-on-the-selected-build)
+both restored movement. At the time jump, however, a previously removed effect reappeared
+over the blank stage at 3908 and 3909. Its full rectangle clears the near-4K dialogue panel.
+The clean target switch on Map59 and the corresponding Map65 control provide no reason
+to change `ScenePalette` selection. The failure follows retained sprite state across maps.
+
+Repair [ExplorationPresentation](../../game/src/Exploration/ExplorationPresentation.cs).
+Keep the sprite hidden after mosaic-out while the same actor and sprite request survive
+a scenery-only load. Allow a new sprite or effect request to restore it. Check slot reuse
+before dropping map identity from any key. Parking 128 in the ending script would mask
+the lost state for one caller. Changing framing would leave the same draw in the scene.
+
+For acceptance, repeat the [F543 initializer](../evidence/camera-composition-audit.md#evacuation-and-granseal)
+through the first south step. Require both mosaic entrances and removals, no 178 draw
+during the Map3 reveal or at either text wait, retained Woman 136 for 3909,
+and the fresh population with slot 0 taking input. Check a replacement in the same slot
+can still draw. Compare both sizes at the same waits. Preserve the working Nazca handoff and the selected opening and castle
+repairs. No further blocker surfaced in the reviewed groups. #2406 remains separate.
 
 ## First implementation slice
 
-**Decision.** For Intro2, retain the actor-only reveal and use the current declared reload at
-Map65 (7,2) before `FadeIn`. The observed prefix shows that this reload retains the blank working layout. Use the existing order
+**Implemented.** Intro2 reloads Map65 at (7,2) before `FadeIn` and retains the blank
+working layout for the actor-only reveal. The program runs
 `reset → one black tick → reload at the staged pose → fade in → one tick → dialogue`.
 The second cut and positive terrain load still occur under black at the current narrative
 boundary. The native comparison checks the pre-fade pose, area, roof, palette and draw.
@@ -145,7 +150,7 @@ moving the two instructions. It reuses the map, actor, audio, catalog and HD res
 
 ## Selected opening publication
 
-**Confirmed.** [#2843](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2843) publishes
+**Confirmed at publication.** [#2843](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2843) publishes
 the [accepted #2841 candidate](../evidence/opening-camera-composition.md) as the immutable
 `media/opening/hd-staged-v1` role. The four-role selection supplies this revision to subsequent
 ordinary launches and new Windows deliveries. Running sessions, installed deliveries and explicit
@@ -159,8 +164,8 @@ its own file identity. The other 12 members share their identities with the byte
 predecessor and candidate kept their file identities, lengths and modification times. Reversing
 the instruction swap restores equality with the entire parsed source-order world.
 
-Both selections close 12 Debug bindings and 285 Windows inputs, including all 13 opening
-members. Both Windows input sets total 698,459,980 B. Gameplay, entry and display catalog
+At publication both selections closed 12 Debug bindings and 285 Windows inputs, including all 13 opening
+members. Both Windows input sets totaled 698,459,980 B. Gameplay, entry and display catalog
 resolved to the same files in both selections. Private regeneration and the public metadata
 check passed. The role-relative table has 3,218 data rows and compares byte for byte with
 the predecessor table. [Selection](../content/metadata/selection.json) ·
