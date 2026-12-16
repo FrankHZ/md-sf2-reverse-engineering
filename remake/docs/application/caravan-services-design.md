@@ -310,14 +310,126 @@ deployment and resources. The service keeps field commands gated and uses `Field
 `CaravanInventory` prepares both stores before Application publishes a transfer. Selection uses the
 index or slot and expected identity or word, so duplicate items remain distinct. A subsequent
 caller failure retains any committed transfer. Custody carries Depot with OnceFlags and Deals
-through field and battle state, return and Continue. Equipment, unrelated actor resources
-and story/transport continuity stay under their existing owners. A growth action publishes its
-main RNG draws with the same commit, and the save retains that progress.
+through [battle entry](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs),
+[return](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs) and Continue.
+Equipment, unrelated actor resources and story/transport continuity stay under their existing
+owners. A growth action publishes its main RNG draws with the same commit, and the save retains
+that progress.
 
-New field-v1 and battle-v2 saves write `depot`. Missing depot in compatible older remake payloads
-decodes as empty. Admission rejects explicit null, invalid/out-of-range or unadmitted identities
-and more than 64 entries without rewriting the source slot. Order and duplicates survive. Live
-unavailable custody continues to refuse storage operations. Original SRAM has no import route.
+All [current writers](opening-session-lifecycle.md#reader-and-writer-cutover) include `depot`.
+The [codec](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs) distinguishes omission
+from explicit null. **Confirmed by static inspection** on `31cb9416`.
+
+| Record | Restore boundary |
+| --- | --- |
+| v1 `new-game` | Requires names and depot. Omission reports `save-version`. [OpeningRestore](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningRestore.cs) requires empty stock before Map3 on-load. Regional v1 and v3 remain unsupported. |
+| v6 settled field | [FieldSnapshotWire.Configure](../../src/Sf2.Remake.Content/Persistence/FieldSnapshotWire.cs) requires `party.depot`. [FieldPartySnapshot](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs) captures and rebuilds the ordered IDs with the carried party. |
+| Battle v2/4/5/7 | Only here can an otherwise compatible record omit `battle.custody.depot`. [BattleSaveWire.Custody](../../src/Sf2.Remake.Content/Persistence/BattleSaveWire.cs) defaults that member to empty. Battle owns custody until field return. |
+
+Reject explicit null, more than 64 entries, invalid IDs and identities outside the admitted
+campaign. Never repair the slot on read or turn unknown live custody into empty stock.
+[OpeningSave.RequireCompatibility](../../src/Sf2.Remake.Application/Runtime/Persistence/OpeningSave.cs)
+still applies to all three routes. Match profile and revisions, including the exact base and
+ordered Mods for composed saves. An empty Mod list still has a base. [Legacy installations](campaign-ending-publication.md#rollback)
+retain their own identity and [slot protections](battle-save-and-continue.md#future-shape-protection-and-binary-rollback).
+Original SRAM has no import route.
+
+## Proposed Adventure Depot
+
+[#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403) under
+[#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369) is a remake proposal.
+**Standard** because field input, service returns and saved inventory must agree. This stage
+ends at design. [Interaction and return](../godot/field-and-shop.md#proposed-adventure-depot)
+cover the new entry. The [existing service](#current-depot-implementation) remains available.
+
+**Decision.** Add Depot / 仓库 to Adventure at the first settled walking input in Bowie's
+house, Map3 (56,3), after ordinary New Game on-load. Keep it after Caravan acquisition.
+Offer Look, Deposit and Retrieve on the same `BattleItemCustody.Depot`. Keep irreversible Drop
+and the rest of the Caravan root with the real service. A Depot-only NPC callback could reuse
+the service return but would require an actor and a visit before the first transfer. Neither
+[existing caller](#caravan-entry-and-exit) is present at startup. No new map content, flags,
+vehicle access, formation, recruitment, battle access or save format.
+
+**Confirmed in current code.** [PrivateBattleContentReader.Initialize](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleContentReader.cs)
+builds the New Game party with Bowie active and known empty custody. [BattleItemCustody](../../src/Sf2.Remake.Domain/Battles/State/BattleItemCustody.cs)
+already supplies the empty list. The [ordinary start](../evidence/voyage-mod-journey.md#registered-launches)
+reaches that house. Compatible Continue uses the restored party as-is.
+
+### Application changes after acceptance
+
+1. Add a field entry query and matching session command through
+   [GameSession.Submit](../../src/Sf2.Remake.Application/Runtime/GameSession.cs). Recheck
+   [HasSettledFieldEntry](../../src/Sf2.Remake.Application/Runtime/SessionContract.cs), walking,
+   known custody, party flag layout, initialized joined members and item terms.
+   Block entry during movement, services, story waits, pending warps, battle handoff or combat.
+   Save eligibility and a vehicle program are unnecessary.
+2. Open a fresh `CaravanWait` directly at `DepotMenu` with action Depot and an explicit Adventure
+   origin. Keep the field cursor null and caller stack empty. Preserve origin even when
+   [CaravanDepotService](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanDepotService.cs)
+   rebuilds waits in `Start` and `Menu`. Use the existing session/revision, wait token and phase
+   checks, renewing the token on transitions. Reject out-of-scope commands including Drop.
+   The wait excludes other field actions. Skip greetings, farewells, music changes and parking.
+3. At Depot Back clear only the Adventure wait, commit and return `PlayerInput` explicitly
+   ([ProgramRunner.Commit](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
+   alone defaults to simulation). Restore Adventure without a tick or script resume.
+   Real `OpenCaravan` keeps its advanced cursor. Depot Back restores its root and only root
+   Back [resumes the caller](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanService.cs) once.
+4. Bind the [shared controls](../godot/field-and-shop.md#proposed-adventure-depot) and localized
+   feedback after the command and transfer checks. Keep persistence under the owners above.
+
+### Transfers and progression
+
+Reuse [CaravanInventory](../../src/Sf2.Remake.Domain/Battles/Rules/CaravanInventory.cs) and
+the existing joined, initialized holders, including reserves. Validate the live slot and full
+word or stored index and expected ID. Deposit compacts and appends. Retrieve removes that
+occurrence and fills the first free slot. At four held items require a legal return slot.
+Remove the selected stored index before appending the outgoing ID, even at 64/64. Publish
+both stores together. Cancel before transfer, stale input and refusal change neither.
+
+Both outgoing paths currently mask with `& 127`. They refuse equipped cursed gear but allow
+unworn curses and ordinary equipped or unsellable items. Retrieval restores neither equipped
+(128) nor [broken (256)](../../src/Sf2.Remake.Domain/Battles/Rules/BattleInventory.cs).
+**Adventure only** would add two refusals after live validation and before either Deposit
+or the outgoing half of exchange commits.
+
+- Refuse damaged items even when unworn. Otherwise a damaged Power Ring could return intact
+  for free anywhere, bypassing [Shop Repair](../domain/equipment-use-repair-design.md#implemented-ring-loop-and-ordinary-reproduction).
+  The real service retains its existing loss of damage. Stored IDs cannot recover those bits.
+- Refuse the Achilles Sword (61) until Taros falls (F518 set). [Rohde](ribble-sword-rohde.md) checks joined
+  packs on first proposal. After No, the player can say Yes without another check. Even after
+  agreement the player could store it. [F418 can force Battle18 on Map12 entry](../content/campaign-flags-parmecia.md#hassan-the-shrines-and-taros)
+  before another menu. [Normal attacks against Taros](../../src/Sf2.Remake.Domain/Gameplay/Sf2/TarosEffectiveness.cs)
+  need Bowie wielding it. Allow retrieval of existing stock. Give and Equip remain the player's
+  responsibility. In battle there is no withdrawal. [EGRESS or defeat](taros-caravan.md#observed-in-the-running-remake)
+  can restore field access. The risk is a forced detour. Sale, discard and existing saves
+  keep their current rules.
+
+Allow the Wooden Panel (112). [FieldItemEvents](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldItemEvents.cs)
+searches joined packs only. At [Ribble](ribble-sword-rohde.md#observed-in-the-remake) retrieve
+it first, then Use a held slot at (15,19) or (16,19) facing Up. The event removes one joined
+copy and sets F731. Depot copies never satisfy Use or pay for the event.
+
+### Proposed acceptance
+
+- At first New Game control, deposit Bowie's Herb from [slot 2](../../../docs/design/synthesis/milestones/map3-battle01-readiness.md).
+  Back out, Save, Quit and cold Continue v6. Expect `[199,127,127,127]` and stock `[0]`.
+  Retrieve once for `[199,0,127,127]` and empty stock. Preserve gold, flags, membership,
+  Deals and OnceFlags. Keep F65 clear. Load a compatible existing slot without resetting it.
+  Reject missing v1/v6 depot, explicit null and mismatched composition. Accept an otherwise
+  valid battle record with omitted depot and verify empty stock.
+- At 64/64 refuse Deposit. With a full pack, cancel then exchange the second of two separated
+  identical IDs. Only its index disappears and the return goes last. Reject stale tokens,
+  indices and slots. Check worn curse and both exclusions on each outgoing path, the Panel
+  retry and the Sword after F518. Deposit calls `RefreshStats` while Retrieve uses
+  `WithLoadout` alone. **Unknown** whether retained `CurrentStats` can leave stale bonuses.
+  Check derived stats after swapping out worn gear and after restore.
+- From a save-eligible pre-Taros Continue, deposit a spare item. Carry it through Battle18
+  Save/Continue and controlled victory. [Exit to Map68](caravan-travel.md#from-the-shrine-road-to-the-far-bank),
+  retrieve via the aligned vehicle and check Adventure for the same removal. At Map26 check
+  NPC Back and a single exit. Reject entry during movement, dialogue, trade and combat.
+  Reject Drop and formation commands even with a current Adventure Depot token.
+  Check both languages and [focus recovery](../godot/field-and-shop.md#proposed-adventure-depot).
+  These are future checks. No full campaign replay or native result is implied.
 
 <a id="recommended-implementation-tickets"></a>
 
