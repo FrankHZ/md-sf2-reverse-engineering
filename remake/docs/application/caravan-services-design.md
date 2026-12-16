@@ -341,9 +341,11 @@ Original SRAM has no import route.
 
 [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403) under
 [#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369) is a remake proposal.
-**Standard** because field input, service returns and saved inventory must agree. This stage
-ends at design. [Interaction and return](../godot/field-and-shop.md#proposed-adventure-depot)
-cover the new entry. The [existing service](#current-depot-implementation) remains available.
+**Standard** because field input, service returns and saved inventory must agree.
+[Domain tests](../../tests/Sf2.Remake.Engine.Tests/DepotStackTests.cs) exercise
+[stack transfers](#shared-stacks-and-transfers) in isolation. The
+[existing service](#current-depot-implementation), live custody and saves still use individual
+IDs. [Adventure entry and return](../godot/field-and-shop.md#proposed-adventure-depot) remain proposed.
 
 **Decision.** Add Depot / 仓库 to Adventure at the first settled walking input in Bowie's
 house, Map3 (56,3), after ordinary New Game on-load. Keep it after Caravan acquisition.

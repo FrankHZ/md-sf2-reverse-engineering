@@ -21,13 +21,15 @@ internal static class BattleInventory
         return new(words, loadout.Spells);
     }
 
+    internal static ushort Unequipped(ushort word) => (ushort)(word & 0x17F);
+
     internal static BattleSourceLoadout Add(BattleSourceLoadout loadout, ushort word)
     {
         var words = loadout.Items.ToArray();
         int slot = Array.FindIndex(words, value => (value & 127) == 127);
         if (slot < 0) throw new BattleRuleException("give-full", "target.items");
         // Source AddItem keeps identity/broken, and clears equipped on the moved word.
-        words[slot] = (ushort)(word & 0x17F);
+        words[slot] = Unequipped(word);
         return new(words, loadout.Spells);
     }
 }
