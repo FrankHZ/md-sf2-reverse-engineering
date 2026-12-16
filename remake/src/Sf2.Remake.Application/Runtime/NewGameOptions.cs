@@ -1,7 +1,9 @@
+using Sf2.Remake.Domain.Battles;
+
 namespace Sf2.Remake.Application.Runtime;
 
 // The ordinary product start is Normal. Empty input retains the immutable source default.
-public sealed record NewGameOptions(string ProtagonistName = "");
+public sealed record NewGameOptions(string ProtagonistName = "", EnemyTargeting EnemyTargeting = EnemyTargeting.Normal);
 
 public static class NewGameName
 {

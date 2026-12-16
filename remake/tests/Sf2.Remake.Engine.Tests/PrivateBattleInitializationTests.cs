@@ -22,6 +22,15 @@ public sealed class PrivateBattleInitializationTests
             Input(product with { SkipIntro = true }))).Failure.Code);
         var routed = product with { BeforeBattleRouted = true };
         Assert.IsType<SessionStarted>(GameSession.Start(scenario, Input(routed)));
+        Assert.IsType<SessionStarted>(GameSession.Start(scenario, Input(routed with { EnemyTargeting = EnemyTargeting.Focused })));
+        foreach (var invalid in new[] { start.NewBattle with { EnemyTargeting = EnemyTargeting.Focused },
+            routed with { EnemyTargeting = (EnemyTargeting)2 } })
+            Assert.Equal("enemy-targeting", Assert.IsType<SessionStartFailed>(GameSession.Start(scenario, Input(invalid))).Failure.Code);
+        var controlled = Assert.IsType<SessionStarted>(GameSession.Start(scenario, start)).Session;
+        Assert.False(controlled.QueryEnemyTargeting().Allowed);
+        var prior = controlled.Current;
+        Assert.NotNull(Send(controlled, new SetEnemyTargeting(EnemyTargeting.Focused)).Failure);
+        Assert.Same(prior, controlled.Current);
         Assert.Equal("difficulty", Assert.IsType<SessionStartFailed>(GameSession.Start(scenario,
             Input(routed with { Difficulty = 1 }))).Failure.Code);
         Assert.Equal("control-mode", Assert.IsType<SessionStartFailed>(GameSession.Start(scenario,

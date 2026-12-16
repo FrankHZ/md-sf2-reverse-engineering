@@ -44,13 +44,18 @@ public sealed class Battle42OutcomeTests
 
     internal static GameSession AtStairs(ExplorationReadAccepted world, params int[] entryFlags)
     {
-        var map = world.Definition.Exploration!.Maps[Stairs];
         var carried = world.Start.Party;
         var members = carried.Actors.Select(a => a.Actor == Bowie
             ? a with { Hp = 80, Progress = a.Progress! with { MaxHp = 80, Defense = 100 } }
             : a.Actor == Peter ? FieldInventory.WithLoadout(a, BattleInventory.Add(a.SourceLoadout!, 67)) : a);
         var party = new BattleStartInput(carried.Encounter, members, carried.MainSeed, carried.ThinkingSeed, 61,
             carried.NewBattle, carried.ActiveAllies, itemCustody: new([18], new Dictionary<byte, byte> { [97] = 1 }, new([new(0, 1)])));
+        return AtStairs(world, party, entryFlags);
+    }
+
+    private static GameSession AtStairs(ExplorationReadAccepted world, BattleStartInput party, int[] entryFlags)
+    {
+        var map = world.Definition.Exploration!.Maps[Stairs];
         int[] flags = [0, 7, 28, 32, 39, 67, 70, 71, 76, 80, 399, 491, 492, 541, 902, 903, 904, 910, 930, 999, .. entryFlags];
         var start = new ExplorationStartInput(Stairs, new("entity-0"), new(8, 52), 1, 32,
             flags, party,
@@ -120,11 +125,37 @@ public sealed class Battle42OutcomeTests
                 Assert.Equal(map.Layout[12 + x, sourceY + y], actual[10 + x, 3 + y]);
     }
 
+    [PrivateInputFact("SF2_DISPLAY_CATALOG")]
+    public void NextBattleSwitchFollowsTheQueuedWarpWithoutAFieldCommand()
+    {
+        var world = ReadSelected();
+        var path = PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG");
+        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(path), world.Definition);
+        Assert.Null(catalog.Error);
+        var session = AtStairs(world, 442);
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Focused));
+        Accept(session, new Move(North));
+        Complete(session, until: s => s.CanDebugWinBattle);
+        Assert.Equal("battle-42", session.Current.Battle.Definition.Encounter);
+        var active = session.Current.Battle;
+        Assert.Equal(EnemyTargeting.Focused, session.QueryEnemyTargeting().NextBattle);
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Normal));
+        Assert.Same(active, session.Current.Battle);
+        Assert.Equal(EnemyTargeting.Focused, active.StartPolicy!.EnemyTargeting);
+        ReachZeon(session, catalog.Catalog!);
+        Assert.Equal(EnemyTargeting.Normal, session.QueryEnemyTargeting().ThisBattle);
+        Assert.Equal(EnemyTargeting.Normal, session.QueryEnemyTargeting().NextBattle);
+    }
+
     [PrivateInputFact(Battle43EntryTests.Bundle)]
     public void GalamsAftermathSettlesTheMovedBattleAnchorAndHandsControlToZeon()
     {
         var world = Battle43EntryTests.Candidate.Value;
-        var session = Enter(world: world.World);
+        ReachZeon(Enter(world: world.World), world.Catalog);
+    }
+
+    private static void ReachZeon(GameSession session, DisplayCatalog catalog)
+    {
         ReachBowie(session);
         var from = session.Current.Battle.GetActor(Bowie).Position!;
         FinishMovement(session, Accept(session, new Move(North)));
@@ -141,7 +172,7 @@ public sealed class Battle42OutcomeTests
         var win = Accept(session, new DebugWinBattle());
         Assert.Contains(win.Observations, e => e.Kind == "outcome-program-started" && e.Detail == "Victory");
         Assert.Equal(anchor, session.Current.Story.OutcomeReturn);
-        ReadAftermath(session, world.Catalog);
+        ReadAftermath(session, catalog);
 
         Complete(session, until: s => s.Story.Wait is NodWait { Entity.Value: "entity-0" });
         var nod = (NodWait)session.Current.Story.Wait!;
@@ -318,7 +349,27 @@ public sealed class Battle42OutcomeTests
     [PrivateInputFact(Bundle)]
     public void UnfinishedEgressPaysEightMpAndReturnsToTheTowerChurch()
     {
-        var session = Enter();
+        PayEgress(Enter());
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_BATTLE_SCENE_CONTENT", "SF2_PRIVATE_EXPLORATION_CONTENT")]
+    public void PaidEgressCarriesTheNextChoiceIntoAFreshRetry()
+    {
+        var world = ReadSelected();
+        var session = Enter(world: world);
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Focused));
+        PayEgress(session);
+        Assert.Equal(EnemyTargeting.Focused, session.QueryEnemyTargeting().NextBattle);
+        // Relocate the actual returned party to the stairs for a short repeat admission.
+        var retry = AtStairs(world, session.Current.Exploration!.Party, [442]);
+        Accept(retry, new Move(North));
+        Complete(retry, until: s => s.CanDebugWinBattle);
+        Assert.Equal("battle-42", retry.Current.Battle.Definition.Encounter);
+        Assert.Equal(EnemyTargeting.Focused, retry.QueryEnemyTargeting().ThisBattle);
+    }
+
+    private static void PayEgress(GameSession session)
+    {
         ReachBowie(session);
         var before = session.Current;
         var spell = new SpellRef("egress", 1);

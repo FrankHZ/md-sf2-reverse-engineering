@@ -4,6 +4,7 @@ namespace Sf2.Remake.Domain.Battles;
 
 public enum BattleMover { Regular, Healer, Centaur, Hovering, Stealth, Flying, Archer, Mage, StealthArcher, CentaurArcher, Aquatic, BrassGunner }
 public enum BattleRegionProgram { None, Required, Authored }
+public enum EnemyTargeting { Normal = 0, Focused = 1 }
 public enum BattleStartOrigin { Controlled, NewGame }
 public sealed record BattleRegionProgramRow(byte Region, int PlayedFlag, string Program);
 
@@ -13,6 +14,7 @@ public sealed record NewBattleStartPolicy(string Declaration, string EvidenceOwn
     bool AllyAutoBattle, bool OpponentControl, ushort? MissingCandidateAllyWord)
 {
     public BattleStartOrigin Origin { get; init; }
+    public EnemyTargeting EnemyTargeting { get; internal init; }
     internal bool RefreshCarriedParty { get; init; }
     // Produced only by the common map/battle sequencer after the before-battle route returns.
     public bool BeforeBattleRouted { get; internal init; }

@@ -45,7 +45,7 @@ public sealed class MuddleAllyTurnTests
             d["terrains"]![0]!["rows"]![2] = "pppppppppp";
         });
         before = Status(before, Mage, 0x10);
-        var (after, events) = Play(before, Mage, mainWord: 1700);
+        var (after, events) = Play(EnemyTargetingTests.Routed(before), Mage, mainWord: 1700);
         Assert.Equal(Smoke, Assert.Single(events, e => e.Kind == "ai-spell-target").Target);
         var category = Assert.Single(events, e => e.Kind == "rng-ai-attack-category");
         Assert.Equal((ushort?)2, category.RandomValue);

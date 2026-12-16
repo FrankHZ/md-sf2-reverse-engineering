@@ -12,6 +12,8 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
     byte Difficulty, bool AllyAutoBattle, bool OpponentControl, ushort? MissingCandidateAllyWord = null,
     SavedRetainedEnemySlot? RetainedEnemy143 = null)
 {
+    internal EnemyTargeting EnemyTargeting { get; init; }
+
     internal static FieldPartySnapshot Capture(ScenarioDefinition definition, BattleStartInput party)
     {
         var actors = party.Actors.Select(actor =>
@@ -35,7 +37,8 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             party.Gold.Value, Array.AsReadOnly(party.ItemCustody.OnceFlags.ToArray()),
             Array.AsReadOnly(party.ItemCustody.Deals.Select(pair => new SavedDeal(pair.Key, pair.Value)).ToArray()),
             new SavedDepot.Current(party.ItemCustody.Depot), party.NewBattle.Difficulty,
-            party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord, party.RetainedEnemy143?.Save());
+            party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord, party.RetainedEnemy143?.Save())
+        { EnemyTargeting = party.NewBattle.EnemyTargeting };
     }
 
     internal BattleStartInput Rebuild(ScenarioDefinition definition,
@@ -50,7 +53,7 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             ActiveAllies.Distinct().Count() == ActiveAllies.Count && Allies.Select(a => a.Actor).Distinct().Count() == Allies.Count &&
             OnceFlags.All(flag => flag <= 29) && OnceFlags.Distinct().Count() == OnceFlags.Count &&
             Deals.All(deal => deal.Item < 127 && deal.Count <= 15) && Deals.Select(d => d.Item).Distinct().Count() == Deals.Count, "save-duplicates-or-range");
-        Require(Gold <= BattleRewards.MaxGold && Difficulty <= 3, "save-range");
+        Require(Gold <= BattleRewards.MaxGold && Difficulty <= 3 && Enum.IsDefined(EnemyTargeting), "save-range");
         Require(definition.Encounters.ContainsKey(Encounter), "save-encounter");
         if (definition.PrivateDefinitions is { } source)
             Require(Allies.SelectMany(actor => actor.Items).All(word => source.Items.ContainsKey((byte)(word & 127))) &&
@@ -73,7 +76,7 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             Allies.SingleOrDefault(actor => actor.Actor == leader) is { Hp: > 0, Absent: false, Initialized: true }, "save-leader");
         return new BattleStartInput(Encounter, actors, MainSeed, ThinkingSeed, Gold,
             new("opening-new-game", "source-initialization", "", Difficulty, false, true, true,
-                AllyAutoBattle, OpponentControl, MissingCandidateAllyWord) { Origin = BattleStartOrigin.NewGame },
+                AllyAutoBattle, OpponentControl, MissingCandidateAllyWord) { Origin = BattleStartOrigin.NewGame, EnemyTargeting = EnemyTargeting },
             ActiveAllies.Select(id => new ActorRef(id)),
             new(OnceFlags, Deals.ToDictionary(deal => deal.Item, deal => deal.Count), Depot.RequireStacks()),
             retainedEnemy143: carried);

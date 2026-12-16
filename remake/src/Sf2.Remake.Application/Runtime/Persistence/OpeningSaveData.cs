@@ -37,6 +37,7 @@ public sealed record OpeningSaveData(SaveCompatibility Compatibility, string Rec
     short StepCounter, string EgressMap, int TextCursor, ExplorationTextSettings TextSettings,
     byte FadePeriod, SavedMusic Music, byte Difficulty, bool AllyAutoBattle, bool OpponentControl)
 {
+    internal EnemyTargeting EnemyTargeting { get; init; }
     internal const string NewGameRecipe = "new-game";
     public IReadOnlyList<byte> Depot { get; init; } = [];
     public IReadOnlyDictionary<string, string> Names { get; init; } = new Dictionary<string, string>();

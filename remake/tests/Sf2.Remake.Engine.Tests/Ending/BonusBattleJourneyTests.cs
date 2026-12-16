@@ -96,7 +96,7 @@ public sealed class BonusBattleJourneyTests
     {
         var def = world.Definition;
         var map = def.Exploration!.Maps[new("map-20")];
-        var carried = world.Start.Party;
+        var carried = world.Start.Party.WithEnemyTargeting(EnemyTargeting.Focused);
         var actors = carried.Actors.Select(a => a.Actor.Value switch
         {
             "ally-0" => a with { Mp = 1, Hp = 2, Status = 4, Kills = 9, Defeats = 3, Exp = 27,
@@ -207,6 +207,13 @@ public sealed class BonusBattleJourneyTests
         Assert.NotNull(Send(session, draw).Failure);
         Assert.Equal(loaded.Revision, session.Current.Revision);
         ReachMovement(session);
+        var choice = session.QueryEnemyTargeting();
+        Assert.Equal(EnemyTargeting.Focused, choice.ThisBattle);
+        Assert.Null(choice.NextBattle);
+        Assert.False(choice.Allowed);
+        var before = session.Current;
+        Assert.NotNull(Send(session, new SetEnemyTargeting(EnemyTargeting.Normal)).Failure);
+        Assert.Same(before, session.Current);
         Assert.Equal("bonus-battle-suspend", session.QueryBattleSave().Error);
         Assert.Equal("bonus-battle-suspend", session.CaptureBattleSave(session.Current.SessionId, session.Current.Revision).Error);
         BonusBattleOutcomeTests.Exercise(session);
