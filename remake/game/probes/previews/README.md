@@ -45,7 +45,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 
 | Scene (dropdown / key) | Production entry and default assets |
 | --- | --- |
-| F1 Title & Witch | `SessionEntryView` at the actual title with registered entry/opening media. Start opens the Witch greeting and menu. New Game, name, Enemy strategy, final Start and Continue use the actual entry host and one isolated preview file. |
+| F1 Title & Witch | `SessionEntryView` at the actual title with registered entry/opening media. Start opens the Witch greeting and menu. New Game, name, Difficulty, final Start and Continue use the actual entry host and one isolated preview file. |
 | F2 Dialogue: Reading / Yes & No | With registered campaign media, opens Map19 facing Astral (`entity-140`) with real portrait and localized text; **Yes / No** advances straight to the real portrait `ChoiceWait`. With `--authored-only`, uses `localization-pilot`. |
 | F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
 | F4 Battle | With registered campaign media, enters real Granseal Tower Battle01 (`map-57`) and auto-skips the opening pan straight to Turn 1 Movement. With `--authored-only`, opens Practice Yard. |
@@ -56,7 +56,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 | F11 Caravan | Top-level scene in the dropdown: loads Map26 from registered `selection.json` + [`caravan-map26-start.json`](caravan-map26-start.json) and auto-enters `CaravanServiceView` (`Esc` exits back to Map26). See [Caravan sample](#caravan-sample). |
 | F8 Battle Inspect | With registered campaign media, opens real Battle01 and auto-enters `BattleInspectionView`. With `--authored-only` or `--authored-package <path>`, uses Practice Yard or the supplied package. |
 | F9 Results (Victory / Defeat / Retreat) | Listed directly as three scenes in the dropdown; uses the fast 1-turn outcome packages so Victory, Defeat and Retreat return routes remain immediately inspectable. |
-| F10 System / Settings | Covers the live session with `SystemMenuView`. **Enemy strategy** follows Settings and shows the journey's current and next choice where applicable. **Settings** opens `SettingsView` directly (`Esc` returns to `SystemMenuView`). |
+| F10 System / Settings | Covers the live session with `SystemMenuView`. **Difficulty** follows Settings and shows the journey's current and next choice where applicable. **Settings** opens `SettingsView` directly (`Esc` returns to `SystemMenuView`). |
 
 For a larger F8 roster, append `-- --inspect --authored-package <absolute member-large.json>`
 using the [14-member recipe](../../../docs/godot/battle-ui-composition.md#reproduce-the-shared-roster).
