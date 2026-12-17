@@ -22,7 +22,7 @@ internal static class SaveLocationNames
         "map-6" => "guidance.new-granseal",
         "map-7" => "guidance.new-castle",
         "map-19" or "map-20" or "map-21" => "guidance.granseal-castle",
-        "map-40" or "map-57" or "map-58" or "map-60" => "guidance.ancient-tower",
+        "map-40" or "map-57" or "map-58" or "map-60" or "map-56" or "map-59" => "guidance.ancient-tower",
         "map-5" => "save.destination.yeel-field",
         "map-43" => "save.destination.hawel-field",
         "map-16" or "map-17" => "save.destination.galam-field",
@@ -45,7 +45,8 @@ internal static class SaveLocationNames
         "map-69" => "slot.place.south-parmecia",
         "map-70" when NearEntrance(map, position, "map-62") => "slot.place.east-shrine-approach",
         "map-70" => "guidance.eastern-parmecia",
-        "map-71" or "map-72" or "map-78" => "save.destination.north-parmecia",
+        "map-74" when NearEntrance(map, position, "map-31") => "guidance.moun-approach",
+        "map-71" or "map-72" or "map-74" or "map-78" => "save.destination.north-parmecia",
         "map-68" when NearEntrance(map, position, "map-23") => "slot.place.outside-elven-village",
         "map-68" => "save.destination.southwest-parmecia",
         "map-8" => "guidance.ribble",
@@ -77,9 +78,25 @@ internal static class SaveLocationNames
         "map-2" => "guidance.pacalon",
         "map-36" => "save.destination.pacalon-castle",
         "map-46" => "slot.place.tactical-base",
+        "map-47" => "guidance.northern-bridge",
+        "map-35" => "guidance.tristan-caves",
         "map-15" => "guidance.tristan",
         "map-0" => "slot.place.mitula-shrine-exterior",
         "map-1" => "guidance.mitula-shrine",
+        "map-31" or "map-39" => "guidance.moun",
+        // PrivateNazcaGuidance separates the two shores of Map75.
+        "map-75" when position.X is >= 42 and <= 63 && position.Y is >= 14 and <= 28 => "guidance.nazca",
+        "map-75" when position.X is >= 0 and <= 18 && position.Y is >= 13 and <= 33 => "guidance.western-road",
+        "map-55" => "guidance.nazca",
+        "map-37" => "guidance.nazca-ship",
+        "map-45" => "slot.place.dojo",
+        "map-76" => "guidance.western-road",
+        "map-38" => "guidance.roft",
+        "map-53" => "guidance.prism-field",
+        "map-77" => "slot.place.grans-countryside",
+        "map-28" => "slot.place.labyrinth",
+        "map-54" => "slot.place.beyond-labyrinth",
+        "map-63" => "slot.place.magic-tunnel",
         _ => "slot.place.unknown",
     };
 
@@ -90,7 +107,8 @@ internal static class SaveLocationNames
             entry.X is int x && entry.Y is int y && Math.Abs(position.X - x) + Math.Abs(position.Y - y) <= 4);
 
     internal static string Battle(ScenarioDefinition definition, string encounter) =>
-        GameText.Get(definition.PrivateDefinitions is null ? "slot.place.unknown" : encounter switch
+        GameText.Get(definition.PrivateDefinitions is null || !definition.Encounters.ContainsKey(encounter)
+            ? "slot.place.unknown" : encounter switch
         {
             "battle-1" or "battle-7" => "guidance.ancient-tower",
             "battle-2" => "slot.place.road-to-yeel",
@@ -116,10 +134,21 @@ internal static class SaveLocationNames
             "battle-24" => "save.destination.north-parmecia",
             "battle-25" => "guidance.north-cave",
             "battle-26" => "save.destination.north-parmecia",
+            "battle-27" => "slot.place.north-of-pacalon",
+            "battle-28" => "guidance.northern-bridge",
             "battle-29" => "slot.place.mitula-shrine-exterior",
             "battle-30" => "guidance.mitula-shrine",
             "battle-31" => "guidance.pacalon",
             "battle-32" => "guidance.moun-approach",
+            "battle-33" => "guidance.moun",
+            "battle-34" => "guidance.nazca",
+            "battle-35" => "slot.place.road-to-roft",
+            "battle-36" => "guidance.prism-field",
+            "battle-37" => "guidance.galam-road",
+            "battle-38" => "slot.place.grans-countryside",
+            "battle-39" => "slot.place.southern-approach",
+            "battle-40" => "slot.place.beyond-labyrinth",
+            "battle-41" or "battle-42" or "battle-43" => "guidance.ancient-tower",
             "battle-44" => "slot.place.fairy-woods",
             _ => "slot.place.unknown",
         });

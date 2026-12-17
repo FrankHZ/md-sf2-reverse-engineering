@@ -215,6 +215,8 @@ display names and the map's fixed entrance rows. It uses these conservative rule
 | Grans countryside and the New Granseal overworld | A tile within four orthogonal steps of the respective town entrance reads Outside Granseal or Outside New Granseal. The same rule recognizes the Hawel approach and Galam drawbridge in Grans. The eastern part of the New Granseal overworld at X45 or higher reads East of New Granseal. These are display bounds for the routes in the accepted package. The remainder reads Grans countryside or Western Parmecia. |
 | Field approaches in southern Parmecia, eastern Parmecia and southwest Parmecia | The same entrance rule can name the immediate approaches to Ribble, Hassan, East Shrine and Elven Village. The rest uses the wider region. |
 | Shared caves and shrines | Position separates the Dark Caves and North Cave, the Ancient Hall and Ribble's tree chamber, and the southern shrine and Devil's Head. The recorded map and packed area's coordinates govern the name. |
+| Map75 | The [Nazca and crash approaches](../../src/Sf2.Remake.Content/Scenarios/PrivateNazcaGuidance.cs) are separate. X42–63, Y14–28 reads Nazca. X0–18, Y13–33 reads Western road. Other coordinates stay unknown. |
+| Cabin, tunnel and tower | Both Map37 visits read Nazca Ship. Ordinary Map63 visits read [Magic Tunnel](magic-tunnel-access.md), including the area shared with Battle00. That battle cannot be saved. Map59 field control and both regular battles there read Ancient Tower. Scene-only travel supplies no landing. |
 | Battlefields on shared maps | The encounter identifies the battlefield. For instance, the Yeel road, Hawel approach and Granseal road battles share one field map. |
 | Location without an admitted name | The row shows Location unknown in the selected language. Incompatible, unsupported and damaged records keep their own status rows. |
 
@@ -223,7 +225,9 @@ The [Grans optional locations](pre-voyage-optional-locations.md#selected-locatio
 [cave areas](battle25-north-cave.md), [Ribble chamber](ribble-sword-rohde.md), and
 [battle location index](../../../docs/design/synthesis/analyses/battle-design-index.md)
 own the corresponding location evidence. The [host observation](../godot/host-ui.md#numbered-save-location-observation-2477)
-exercises the record display and ordinary inputs.
+exercises the record display and ordinary inputs. The [late location checks](../verification/host.md#late-save-locations-3028)
+cover both languages. On the southern road and beyond the labyrinth, names describe the
+surroundings without revealing the shrine's identity, a future opponent or a reward.
 
 ---
 

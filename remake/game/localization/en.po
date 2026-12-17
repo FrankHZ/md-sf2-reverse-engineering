@@ -710,6 +710,27 @@ msgstr "Southeastern desert"
 msgid "slot.place.road-from-hassan"
 msgstr "Road from Hassan"
 
+msgid "slot.place.north-of-pacalon"
+msgstr "North of Pacalon"
+
+msgid "slot.place.dojo"
+msgstr "Dojo"
+
+msgid "slot.place.road-to-roft"
+msgstr "Road to Roft"
+
+msgid "slot.place.southern-approach"
+msgstr "Road to the southern ruins"
+
+msgid "slot.place.labyrinth"
+msgstr "Labyrinth"
+
+msgid "slot.place.beyond-labyrinth"
+msgstr "Beyond the labyrinth"
+
+msgid "slot.place.magic-tunnel"
+msgstr "Magic Tunnel"
+
 msgid "slot.level"
 msgstr "Lv. {0}"
 
