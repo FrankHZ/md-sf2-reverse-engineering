@@ -19,6 +19,7 @@ public static class OpeningSaveJson
     private sealed record NewGameRecord(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt, OpeningSaveData Data);
     private static readonly JsonSerializerOptions Options = new()
     {
+        Converters = { new MithrilOrdersConverter() },
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { info =>
@@ -35,7 +36,7 @@ public static class OpeningSaveJson
                         info.Type == typeof(BattleSaveWire.Data) && property.Name is "hasClassTerms" or "layoutWords" ||
                         info.Type == typeof(SavedAlly) && property.Name is "baseMove" or "currentStats" ||
                         info.Type == typeof(BattleSaveWire.Progress) && property.Name is "classId" or "baseMove" or "currentStats" ||
-                        info.Type == typeof(BattleSaveWire.Custody) && property.Name == "depot" ||
+                        info.Type == typeof(BattleSaveWire.Custody) && property.Name is "depot" or "mithrilOrders" ||
                         info.Type == typeof(BattleSaveWire.Story) && property.Name == "raft" ||
                         info.Type == typeof(BattleSaveWire.Player) && property.Name == "retainedEnemy143" ||
                         info.Type == typeof(BattleSaveWire.Data) && property.Name == "enemyDefinitions");
@@ -123,6 +124,18 @@ public static class OpeningSaveJson
         return options;
     }
 
+    private sealed class MithrilOrdersConverter : JsonConverter<MithrilOrders>
+    {
+        public override MithrilOrders Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+        {
+            var orders = new MithrilOrders(JsonSerializer.Deserialize<ushort[]>(ref reader, options) ?? throw new JsonException());
+            return orders.IsEmpty ? throw new SaveFormatException("save-version") : orders;
+        }
+
+        public override void Write(Utf8JsonWriter writer, MithrilOrders value, JsonSerializerOptions options) =>
+            JsonSerializer.Serialize(writer, value.ToArray(), options);
+    }
+
     private sealed class DepotConverter(bool legacy) : JsonConverter<SavedDepot>
     {
         public override SavedDepot Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
@@ -200,7 +213,8 @@ public static class OpeningSaveJson
                 throw new SaveFormatException("save-version");
             if (version is 1 or OpeningSaveRecord.TargetingVersion or OpeningSaveRecord.DifficultyVersion) RequireNewGamePayload(root);
             // An unsupported battle kind is also an unavailable reader, never a corrupt older save.
-            else if (version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or BattleSaveRecord.DifficultyVersion)
+            else if (version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or
+                BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion)
             {
                 var kind = SingleMember(root, "kind");
                 if (kind.ValueKind != JsonValueKind.String || kind.GetString() != "battle-player-input")
@@ -208,14 +222,16 @@ public static class OpeningSaveJson
                 if (version is 2 or 4 or 5 && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
                     data.TryGetProperty("layoutWords", out _)) throw new SaveFormatException("save-battle-layout");
             }
-            else if (version is not (6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion or FieldSnapshotRecord.DifficultyVersion))
+            else if (version is not (6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion or
+                FieldSnapshotRecord.DifficultyVersion or FieldSnapshotRecord.MithrilVersion))
                 throw new SaveFormatException("save-version");
 
             EnemyTargetingWire.RequireShape(root, version);
             SaveRecord record = version switch
             {
                 1 or OpeningSaveRecord.TargetingVersion or OpeningSaveRecord.DifficultyVersion => Bind<OpeningSaveRecord>(payload, Options),
-                6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion or FieldSnapshotRecord.DifficultyVersion =>
+                6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion or
+                    FieldSnapshotRecord.DifficultyVersion or FieldSnapshotRecord.MithrilVersion =>
                     FieldSnapshotWire.Decode(Bind<FieldSnapshotWire.Record>(payload, version == 6 ? LegacySnapshotOptions : SnapshotOptions)),
                 _ => BattleSaveWire.Decode(Bind<BattleSaveWire.Record>(payload,
                     version is 2 or 4 or 5 or 7 ? LegacyBattleOptions : BattleOptions)),

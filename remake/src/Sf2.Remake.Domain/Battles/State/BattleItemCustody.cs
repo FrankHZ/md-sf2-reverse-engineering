@@ -6,8 +6,10 @@ namespace Sf2.Remake.Domain.Battles;
 // exploration party. Null at either boundary means unobserved, never an empty store.
 public sealed class BattleItemCustody
 {
-    internal BattleItemCustody(IEnumerable<byte> onceFlags, IReadOnlyDictionary<byte, byte> deals, DepotStacks? depot = null)
+    internal BattleItemCustody(IEnumerable<byte> onceFlags, IReadOnlyDictionary<byte, byte> deals,
+        DepotStacks? depot = null, MithrilOrders? mithrilOrders = null)
     {
+        MithrilOrders = mithrilOrders ?? MithrilOrders.None;
         Depot = depot ?? new([]);
         OnceFlags = Array.AsReadOnly(onceFlags.Distinct().Order().ToArray());
         Deals = new ReadOnlyDictionary<byte, byte>(deals.ToDictionary(pair => pair.Key, pair => pair.Value));
@@ -15,11 +17,14 @@ public sealed class BattleItemCustody
             throw new ArgumentOutOfRangeException(nameof(deals));
     }
     public DepotStacks Depot { get; }
-    internal BattleItemCustody WithDepot(DepotStacks depot) => new(OnceFlags, Deals, depot);
+    internal MithrilOrders MithrilOrders { get; }
+    internal BattleItemCustody WithMithrilOrders(MithrilOrders orders) => new(OnceFlags, Deals, Depot, orders);
+    internal BattleItemCustody WithDepot(DepotStacks depot, IReadOnlyDictionary<byte, byte>? deals = null) =>
+        new(OnceFlags, deals ?? Deals, depot, MithrilOrders);
     public IReadOnlyList<byte> OnceFlags { get; }
     public IReadOnlyDictionary<byte, byte> Deals { get; }
-    internal BattleItemCustody Mark(byte flag) => new(OnceFlags.Append(flag), Deals, Depot);
-    internal BattleItemCustody AddDeal(byte item) => new(OnceFlags, AddDeal(Deals, item), Depot);
+    internal BattleItemCustody Mark(byte flag) => new(OnceFlags.Append(flag), Deals, Depot, MithrilOrders);
+    internal BattleItemCustody AddDeal(byte item) => new(OnceFlags, AddDeal(Deals, item), Depot, MithrilOrders);
 
     internal static IReadOnlyDictionary<byte, byte> AddDeal(IReadOnlyDictionary<byte, byte> deals, byte item)
     {
@@ -35,7 +40,7 @@ public sealed class BattleItemCustody
         var deals = Deals.ToDictionary();
         if (count == 1) deals.Remove(item);
         else deals[item] = (byte)(count - 1);
-        return new(OnceFlags, deals, Depot);
+        return new(OnceFlags, deals, Depot, MithrilOrders);
     }
 }
 

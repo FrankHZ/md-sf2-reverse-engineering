@@ -14,6 +14,7 @@ internal sealed class MithrilOrders : ReadOnlyCollection<ushort>
             throw new ArgumentOutOfRangeException(nameof(slots));
     }
 
+    internal bool IsEmpty => this.All(word => word == 0);
     internal int FirstOpenSlot => IndexOf(0);
 
     internal MithrilOrders WithSlot(int slot, ushort weapon)

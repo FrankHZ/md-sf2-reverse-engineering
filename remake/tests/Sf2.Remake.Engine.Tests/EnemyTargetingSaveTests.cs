@@ -102,7 +102,7 @@ public sealed class EnemyTargetingSaveTests
         var before = new EngineBattleState(definition, b.Actors.Select(a => a.Actor == id ? dormant :
             choice == Super && a.ProcessingOrder == 128 ? a.With(attack: 8) : a),
             b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold, b.StartPolicy! with { EnemyTargeting = choice },
-            b.Regions, itemCustody: b.ItemCustody, deathCredit: b.DeathCredit);
+            b.Regions, itemCustody: b.ItemCustody!.WithMithrilOrders(new([0, 43, 0, 69])), deathCredit: b.DeathCredit);
         var spawned = BattleSpawnRules.Reset(before, 129, dormant);
         Assert.Equal(equipped, spawned.Attack);
         var live = before.With(actors: before.Actors.Select(a => a.Actor == id ? spawned : a));
@@ -112,6 +112,7 @@ public sealed class EnemyTargetingSaveTests
         Assert.Equal(bare, rebuilt.GetActor(id).Attack);
         Assert.Equal(33, rebuilt.GetActor(hero).SourceLoadout!.Items[0]);
         Assert.Equal(new byte[] { 2, 4 }, rebuilt.ItemCustody!.OnceFlags);
+        Assert.Equal(before.ItemCustody!.MithrilOrders, rebuilt.ItemCustody.MithrilOrders);
     }
 
     [Theory]

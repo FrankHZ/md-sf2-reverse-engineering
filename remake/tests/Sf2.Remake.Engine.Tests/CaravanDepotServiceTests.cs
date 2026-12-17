@@ -60,9 +60,9 @@ public sealed class CaravanDepotServiceTests
     private static void Action(GameSession s, DepotAction a) => Accept(s, new ChooseDepot(Wait(s).Token, a));
     private static void Back(GameSession s) => Accept(s, new BackCaravan(Wait(s).Token));
     private static void Continue(GameSession s) => Accept(s, new ContinueCaravan(Wait(s).Token));
-    private static GameSession Start(bool fail = false)
+    private static GameSession Start(bool fail = false, BattleItemCustody? custody = null)
     {
-        var s = CaravanServiceTests.Session(failReturn: fail, pack: i => i == 13 ? new([0, 0, 61, 127], []) : new([50, 0, 61, 1], []));
+        var s = CaravanServiceTests.Session(failReturn: fail, custody: custody, pack: i => i == 13 ? new([0, 0, 61, 127], []) : new([50, 0, 61, 1], []));
         Accept(s, new ChooseCaravan(Wait(s).Token, CaravanAction.Depot));
         return s;
     }
@@ -70,7 +70,8 @@ public sealed class CaravanDepotServiceTests
     [Fact]
     public void ReserveDepositDuplicateRetrieveExchangeAndDropPreserveUnrelatedState()
     {
-        var s = Start();
+        var orders = new MithrilOrders([0, 69, 0, 69]);
+        var s = Start(custody: new([], new Dictionary<byte, byte>(), mithrilOrders: orders));
         var before = s.Current;
         Action(s, DepotAction.Deposit);
         Accept(s, new SelectCaravanMember(Wait(s).Token, 13));
@@ -101,6 +102,7 @@ public sealed class CaravanDepotServiceTests
         Accept(s, new AnswerCaravan(Wait(s).Token, true));
         Assert.Empty(s.Current.Exploration.Party.ItemCustody!.Depot);
         Assert.Equal(1, s.Current.Exploration.Party.ItemCustody.Deals[61]);
+        Assert.Equal(orders, s.Current.Exploration.Party.ItemCustody.MithrilOrders);
         Assert.Equal(before.Story.Flags, s.Current.Story.Flags);
         Assert.Equal(before.Exploration!.Party.MainSeed, s.Current.Exploration.Party.MainSeed);
         Assert.Equal(before.Exploration.Party.ThinkingSeed, s.Current.Exploration.Party.ThinkingSeed);

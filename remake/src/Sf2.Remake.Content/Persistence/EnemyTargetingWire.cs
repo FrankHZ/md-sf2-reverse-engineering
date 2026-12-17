@@ -12,26 +12,34 @@ internal static class EnemyTargetingWire
         var party = Member(data, "party");
         var battle = Member(data, "battle");
         var player = Member(Member(data, "story"), "player");
+        static bool HasOrders(JsonElement owner) => Member(owner, "mithrilOrders").ValueKind != JsonValueKind.Undefined;
+        if (HasOrders(party) != (version == FieldSnapshotRecord.MithrilVersion) ||
+            HasOrders(Member(battle, "custody")) != (version == BattleSaveRecord.MithrilVersion))
+            throw new SaveFormatException("save-version");
+
+        var next = party.ValueKind == JsonValueKind.Object ? Choice(party) : Choice(player, "nextEnemyTargeting");
         bool valid = version switch
         {
             1 => Choice(data) is null,
             OpeningSaveRecord.TargetingVersion => Choice(data) == 1,
             OpeningSaveRecord.DifficultyVersion => Choice(data) is >= 2 and <= 5,
-            6 or FieldSnapshotRecord.CurrentVersion => Choice(party) is null,
-            FieldSnapshotRecord.TargetingVersion => Choice(party) == 1,
-            FieldSnapshotRecord.DifficultyVersion => Choice(party) is >= 2 and <= 5,
-            _ => (Choice(Member(battle, "options")), Choice(player, "nextEnemyTargeting")) switch
+            6 or FieldSnapshotRecord.CurrentVersion => next is null,
+            FieldSnapshotRecord.TargetingVersion => next == 1,
+            FieldSnapshotRecord.DifficultyVersion => next is >= 2 and <= 5,
+            FieldSnapshotRecord.MithrilVersion => next is >= 0 and <= 5,
+            _ => (Choice(Member(battle, "options")), next) switch
             {
                 (null, null) => version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion,
-                (1, 0 or 1) or (0, 1) => version == BattleSaveRecord.TargetingVersion,
-                (>= 0 and <= 5, >= 2 and <= 5) => version == BattleSaveRecord.DifficultyVersion,
+                (1, 0 or 1) or (0, 1) => version is BattleSaveRecord.TargetingVersion or BattleSaveRecord.MithrilVersion,
+                (0, 0) => version == BattleSaveRecord.MithrilVersion,
+                (>= 0 and <= 5, >= 2 and <= 5) => version is BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion,
                 _ => false,
             },
         };
         if (!valid) throw new SaveFormatException("save-version");
 
         var carry = Member(Member(party.ValueKind == JsonValueKind.Object ? party : player, "retainedEnemy143"), "actor");
-        bool modern = version is FieldSnapshotRecord.DifficultyVersion or BattleSaveRecord.DifficultyVersion;
+        bool modern = next >= 2;
         if (carry.ValueKind == JsonValueKind.Object) RequireOrigin(carry, modern, required: modern);
         // The bound deployment identifies board slot 143 during detached restore.
         if (Member(battle, "actors") is { ValueKind: JsonValueKind.Array } actors)

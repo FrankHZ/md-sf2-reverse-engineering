@@ -33,6 +33,8 @@ internal static class BattleSaveWire
     internal sealed record Custody(IReadOnlyList<byte> OnceFlags, IReadOnlyList<SavedDeal> Deals)
     {
         public SavedDepot? Depot { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public MithrilOrders? MithrilOrders { get; init; }
     }
     internal sealed record Visual(int Slot, string Appearance, MapPosition Position, byte Facing);
     internal sealed record Visuals(IReadOnlyDictionary<string, int> Aliases, IReadOnlyList<Visual> Records);
@@ -84,7 +86,8 @@ internal static class BattleSaveWire
             throw new SaveFormatException("save-battle-retained-status");
         bool timed = record.Data.Battle.Actors.Any(a => (a.Status & BattleStatCounters.Mask) != 0 || a.LastRefreshCounters.HasValue);
         if (record.FormatVersion is 2 or 4 or 5 && timed != (record.FormatVersion == 5) ||
-            (record.FormatVersion is 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or BattleSaveRecord.DifficultyVersion) != record.Data.HasClassTerms.HasValue ||
+            (record.FormatVersion is 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or
+                BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion) != record.Data.HasClassTerms.HasValue ||
             record.Data.Battle.Actors.Any(a => !BattleStatCounters.ValidSavedOperand(a.Status, a.LastRefreshCounters)))
             throw new SaveFormatException("save-battle-stat-counters");
         if ((record.FormatVersion == 7 || record.Data.LayoutWords is not null) &&
@@ -95,7 +98,8 @@ internal static class BattleSaveWire
         if (terms.Where(p => p.Present).Any(p => p.Value.ClassId.HasValue != classes))
             throw new SaveFormatException("save-battle-class");
         var depot = record.Data.Battle.Custody.Depot;
-        if (depot is null && record.FormatVersion is BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or BattleSaveRecord.DifficultyVersion)
+        if (depot is null && record.FormatVersion is BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or
+                BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion)
             throw new SaveFormatException("save-battle-custody");
         return new(record.Slot, record.Sequence, record.SavedAt, new BattleSaveData(record.Data.Compatibility,
             record.Data.BattleRecipeRevision, record.Data.Route, Decode(record.Data.Battle, depot ?? new SavedDepot.Legacy([])),
@@ -133,7 +137,8 @@ internal static class BattleSaveWire
         new(b.Options.Difficulty, b.Options.AllyAutoBattle, b.Options.OpponentControl, Optional(b.Options.MissingCandidateAllyWord),
             targeting ? b.Options.EnemyTargeting : null),
         Optional(b.Regions, r => r), Optional(b.DeathCredit, c => new Credit(String(c.Ally?.Value))),
-        new(b.Custody.OnceFlags, b.Custody.Deals.Select(p => new SavedDeal(p.Key, p.Value)).ToArray()) { Depot = b.Custody.Depot },
+        new(b.Custody.OnceFlags, b.Custody.Deals.Select(p => new SavedDeal(p.Key, p.Value)).ToArray())
+        { Depot = b.Custody.Depot, MithrilOrders = b.Custody.MithrilOrders.IsEmpty ? null : b.Custody.MithrilOrders },
         Optional(b.Visuals, v => new Visuals(v.Aliases, v.Records.Select(r => new Visual(r.Slot, r.Appearance.Value, r.Position, r.Facing)).ToArray())));
     private static BattleContinuationData Decode(Battle b, SavedDepot depot)
     {
@@ -146,7 +151,8 @@ internal static class BattleSaveWire
             b.Cursor, b.Gold, new(b.Options.Difficulty, b.Options.AllyAutoBattle, b.Options.OpponentControl, Value(b.Options.MissingCandidateAllyWord),
                 b.Options.EnemyTargeting ?? EnemyTargeting.Normal),
             Value(b.Regions, r => r), Value(b.DeathCredit, c => new BattleDeathCredit(c.Ally.Present ? new ActorRef(c.Ally.Value) : null)),
-            new(Array.AsReadOnly(b.Custody.OnceFlags.ToArray()), b.Custody.Deals.ToDictionary(d => d.Item, d => d.Count).AsReadOnly(), depot),
+            new(Array.AsReadOnly(b.Custody.OnceFlags.ToArray()), b.Custody.Deals.ToDictionary(d => d.Item, d => d.Count).AsReadOnly(), depot)
+            { MithrilOrders = b.Custody.MithrilOrders ?? MithrilOrders.None },
             Value(b.Visuals, v => new SavedBattleVisuals(v.Aliases, v.Records.Select(r => new BattleVisual(r.Slot, new(r.Appearance), r.Position, r.Facing)).ToArray())));
     }
     private static Story Encode(SavedBattleStory s, bool classes, bool targeting) => new(s.Flags, s.Names, s.StepCounter, s.EgressMap, s.TextCursor,

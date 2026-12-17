@@ -57,11 +57,19 @@ their feature owners.
 
 ### Save compatibility
 
+The table covers New Game and writes with no outstanding Mithril orders.
+
 | Record | Four difficulties | Legacy writes | Additional formats read as legacy Normal |
 | --- | --- | --- | --- |
 | Initial New Game | v13 | v1 Normal, v10 Focused | None. Only the `new-game` recipe is valid. |
 | Settled field or Church Record | v14 | v8 Normal, v11 Focused | v6 |
 | Regular battle Movement | v15 when next is 2–5, including a legacy active battle | v9 for two legacy Normal values, v12 for a legacy pair including Focused | v2, v4, v5, v7 |
+
+**Paid Mithril orders** select field or Church v16 and battle v17 until the last weapon is
+collected. These formats carry four slots and explicit targeting choices, including legacy
+zero. Older formats restore with empty orders. [Managed checks](verification/battle-save.md#paid-mithril-orders)
+use controlled starts. The [smith service](application/dwarven-village-smithing.md#smith-service)
+is still unavailable in play.
 
 [Format selection](../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) and
 [read rules](application/enemy-difficulty.md#continue-and-rollback) also require compatible

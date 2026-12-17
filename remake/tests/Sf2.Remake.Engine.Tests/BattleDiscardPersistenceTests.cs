@@ -15,7 +15,7 @@ public sealed class BattleDiscardPersistenceTests
 {
     [Theory]
     [InlineData(0)] [InlineData(1)]
-    public void EquippedOrRareDropSurvivesV2RecordRestoreVictoryAndFieldSave(int slot)
+    public void EquippedOrRareDropSurvivesRecordRestoreVictoryAndFieldSave(int slot)
     {
         var (basis, initial) = BattleSaveFixture.Create(); var old = initial.Battle;
         var encounter = ConnectedBattleDiscardTests.Bind(old.Definition);
@@ -28,7 +28,7 @@ public sealed class BattleDiscardPersistenceTests
                 progress: a.Progress! with { SourceLoadout = loadout }, sourceLoadout: loadout, activationWord: 0)
             : a.Actor.Value == "enemy" ? a.With(hp: 1, position: new(5, 5), activationWord: 0x2061) : a);
         var battle = new EngineBattleState(encounter, actors, old.MainSeed, old.ThinkingSeed, old.Round, old.Queue, old.Cursor, old.Gold,
-            old.StartPolicy, old.Regions, itemCustody: old.ItemCustody, deathCredit: old.DeathCredit);
+            old.StartPolicy, old.Regions, itemCustody: old.ItemCustody!.WithMithrilOrders(new([0, 69, 43, 0])), deathCredit: old.DeathCredit);
         var story = initial.Story.Copy(null, fieldPlayer: initial.Story.FieldPlayer! with
             { RetainedAllies = initial.Story.FieldPlayer.RetainedAllies!.Select(a => a with { Absent = false }).ToArray() });
         var data = BattleSaveFixture.Capture(definition, BattleSaveFixture.At(battle, story));
@@ -61,6 +61,7 @@ public sealed class BattleDiscardPersistenceTests
         var reloaded = Assert.IsType<SessionStarted>(GameSession.RestoreField(definition, new(field.Data!), session.Rules)).Session;
         Assert.Equal(expected, reloaded.Current.Exploration!.Party.Actors.Single(a => a.Actor == donor.Actor).SourceLoadout!.Items);
         Assert.Equal(expectedDeals, reloaded.Current.Exploration.Party.ItemCustody!.Deals);
+        Assert.Equal(battle.ItemCustody!.MithrilOrders, reloaded.Current.Exploration.Party.ItemCustody.MithrilOrders);
         Assert.Equal(old.ItemCustody.OnceFlags, reloaded.Current.Exploration.Party.ItemCustody.OnceFlags);
     }
 }

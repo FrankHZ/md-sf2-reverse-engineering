@@ -242,8 +242,10 @@ public sealed class Battle32RulesTests
     [InlineData(true, true)]
     [InlineData(true, true, EnemyTargeting.Super, EnemyTargeting.Ouch)]
     [InlineData(false, false, EnemyTargeting.Hard, EnemyTargeting.Super)]
+    [InlineData(false, false, EnemyTargeting.Super, EnemyTargeting.Hard, true)]
+    [InlineData(false, false, EnemyTargeting.Normal, EnemyTargeting.Normal, true)]
     public void PaidRetreatFieldColdReadResourceChangeAndFormationPreserveTheSourceSlot(bool muddled, bool clear,
-        EnemyTargeting origin = EnemyTargeting.Normal, EnemyTargeting next = EnemyTargeting.Normal)
+        EnemyTargeting origin = EnemyTargeting.Normal, EnemyTargeting next = EnemyTargeting.Normal, bool orders = false)
     {
         var (basis, context, _, target, carry) = CarryContext(origin: origin);
         if (muddled)
@@ -286,6 +288,7 @@ public sealed class Battle32RulesTests
             : a.ProcessingOrder == 143 ? carry.Rebuild(encounter.Deployments.Single(d => d.ProcessingOrder == 143)) : a).ToArray();
         var battle = new EngineBattleState(encounter, actors, 1, 2, 1, [new(leader.Actor, 20), new(null, 255)], 0, 400,
             context.Battle.StartPolicy, new(new bool[16], 0), itemCustody: context.Battle.ItemCustody);
+        if (orders) battle = battle.With(itemCustody: battle.ItemCustody!.WithMithrilOrders(new([69, 0, 43, 0])));
         var flags = context.Story.Flags.Concat([23, 386]).ToArray();
         var story = context.Story.Copy(null, flags: flags, partyLists: MapPartyMembership.Rebuild(flags, definition.Exploration!.PartyFlags!),
             fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry, NextEnemyTargeting = next });
@@ -312,6 +315,7 @@ public sealed class Battle32RulesTests
         var entering = cold.Current.WithStory(cold.Current.Story.Copy(null, enteringBattle: route, continuation: ProgramContinuation.BattleStartFinished));
         var retry = BattleEntry.Continue(definition, entering, [], RuleCompositions.Sf2());
         var retained = retry.Battle.Actors.Single(a => a.ProcessingOrder == 143);
+        Assert.Equal(battle.ItemCustody!.MithrilOrders, retry.Battle.ItemCustody!.MithrilOrders);
         Assert.Equal(next, retry.Battle.StartPolicy!.EnemyTargeting);
         Assert.Equal(origin == EnemyTargeting.Super, retained.SuperBase);
         Assert.Equal(carry.Actor.Attack, retained.Attack);
@@ -382,8 +386,12 @@ public sealed class Battle32RulesTests
     [InlineData(true, EnemyTargeting.Super, EnemyTargeting.Hard)]
     [InlineData(false, EnemyTargeting.UsaNormal, EnemyTargeting.Super)]
     [InlineData(true, EnemyTargeting.UsaNormal, EnemyTargeting.Super)]
+    [InlineData(false, EnemyTargeting.Super, EnemyTargeting.Hard, true)]
+    [InlineData(false, EnemyTargeting.Normal, EnemyTargeting.Normal, true)]
+    [InlineData(false, EnemyTargeting.Normal, EnemyTargeting.Focused, true, EnemyTargeting.Ouch)]
     public void JoinedRetryRetainsOverwrittenOrClearedSlotThroughBattleCodec(bool clear,
-        EnemyTargeting origin = EnemyTargeting.Normal, EnemyTargeting active = EnemyTargeting.Normal)
+        EnemyTargeting origin = EnemyTargeting.Normal, EnemyTargeting active = EnemyTargeting.Normal,
+        bool orders = false, EnemyTargeting? next = null)
     {
         var (definition, context, source, target, carry) = CarryContext(origin: origin);
         if (clear) carry = carry.Clear();
@@ -406,9 +414,10 @@ public sealed class Battle32RulesTests
         Assert.False(scanned.Regions!.Flags[2]);
         var leader = initialized.Actors.First(a => a.IsAlly);
         var ready = initialized.With(round: 1, queue: [new(leader.Actor, 20), new(null, 255)], cursor: 0);
+        if (orders) ready = ready.With(itemCustody: ready.ItemCustody!.WithMithrilOrders(new([0, 43, 0, 69])));
         var savedFlags = context.Story.Flags.Concat([23, 386]).ToArray();
         var story = context.Story.Copy(null, flags: savedFlags, partyLists: MapPartyMembership.Rebuild(savedFlags, definition.Exploration!.PartyFlags!),
-            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry, NextEnemyTargeting = active });
+            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry, NextEnemyTargeting = next ?? active });
         var before = BattleSaveFixture.At(ready, story);
         var saved = BattleSaveFixture.Capture(definition, before);
         Assert.Equal(3, saved.BattleRecipeRevision);
@@ -419,8 +428,10 @@ public sealed class Battle32RulesTests
         Assert.Equal(origin == EnemyTargeting.Super, restored.SuperBase);
         Assert.Equal(origin == EnemyTargeting.Super ? 6 : 5, restored.Attack);
         Assert.Equal(active, cold.QueryEnemyTargeting().ThisBattle);
-        Assert.Equal(active == EnemyTargeting.Normal ? 9 : 15, record.FormatVersion);
-        if (active != EnemyTargeting.Normal)
+        Assert.Equal(next ?? active, cold.QueryEnemyTargeting().NextBattle);
+        Assert.Equal(orders ? 17 : active == EnemyTargeting.Normal ? 9 : 15, record.FormatVersion);
+        Assert.Equal(ready.ItemCustody!.MithrilOrders, cold.Current.Battle.ItemCustody!.MithrilOrders);
+        if ((next ?? active) >= EnemyTargeting.UsaNormal)
         {
             var entry = saved.Story.Player.RetainedEnemy143!;
             var board = saved.Battle.Actors.Single(a => a.Actor == actor.Actor.Value);
