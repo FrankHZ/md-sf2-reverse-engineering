@@ -19,7 +19,7 @@ from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_hd_actors import encode
 from sf2tool.remake_localization import _require, _world_row
 from sf2tool.remake_map3_hd import block_images
-from sf2tool.remake_media_selection import debug_environment, read_selection, shared_root
+from sf2tool.remake_media_selection import debug_environment, shared_root, village_predecessor
 from sf2tool.remake_pre_voyage_terrain import phase_blocks
 from sf2tool.remake_private_package import include_sources, relative_file
 from sf2tool.remake_promotion_appearances import read_json
@@ -104,7 +104,7 @@ def smith_catalog(world, inputs, service):
 
 def prepare(upstream, output, smithing=False):
     root = shared_root()
-    selected = debug_environment(read_selection(), root)
+    selected = debug_environment(village_predecessor(), root)
     base = Path(selected["SF2_PRIVATE_EXPLORATION_CONTENT"])
     output = fresh_output(output, root.resolve(), upstream.resolve())
     canonical = checked_canonical(root / "derived/canonical-map-import.json", upstream)

@@ -8,7 +8,7 @@
 
 1. Open `candidate.json` beside `Sf2Remake.exe`. Record `sourceCommit` and `sourceDirty`.
    The `files` list gives paths and sizes. It does not record role versions or overrides.
-   The [reviewed build](#reviewed-campaign-build) lists `mods/continuous-voyage-1.json`.
+   The [reviewed build](#reviewed-campaign-build) lists `mods/continuous-voyage-2.json`.
    Editing the report cannot authorize a script.
 2. For a clean default export, check `remake/docs/content/metadata/selection.json` at that
    commit. Confirm the actual inputs with the builder if the report is missing, the tree
@@ -41,8 +41,9 @@ uv run --locked python -m sf2tool.remake_windows_package `
   `.zip` and `local/windows-package/<name>-logs` must not already exist). For repeatable update
   builds, build from a clean committed source tree; `candidate.json` records the exact source
   commit, dirty status, template/editor versions, file inventory, and build time.
-- **Selection:** The registered campaign is the default. For an explicit rollback pass
+- **Selection:** The registered campaign is the default. For the unmarked build pass
   `--selection` with the [complete predecessor](application/campaign-ending-publication.md#rollback).
+  To recover the intervening marked tunnel build, use its own tools, selection and @1 script.
   Role arguments must resolve to one of those complete sets under the configured root.
   Mixed roles, arbitrary copies and alternate trust roots fail before export.
 - **Prerequisites & disk budget:** Requires the [pinned .NET SDK](development-and-verification.md#locked-net-workflow),
@@ -62,10 +63,12 @@ Only the disposable adapter build embeds the pins. Keep its source, logs and ZIP
 The relocated executable needs no registration, Git checkout, candidate inputs or former gameplay
 directory. This assumes trusted local binaries and immutable installed roles. There is no signing.
 
-For offline comparison only, `--reviewed-campaign` still accepts the absolute #2979 directory
-with `reviewed-inputs.json` and the [offline pair](content/modding-design.md#prepare-the-private-pair-offline)
-under `candidate/`. Use the tracked roles without overrides. The review must match the registered
-pins, predecessor revision, base and release. The two worlds must close over the same dependencies.
+For offline comparison, pass the absolute #3055 review directory to `--reviewed-campaign`.
+Use the tracked roles without overrides. The review supplies `reviewed-inputs.json` and
+`mods/continuous-voyage-2.json`. Its identities must match the registered pins and the
+[reviewed revision](evidence/dwarven-village-voyage.md#bind-the-readers). The selected
+world and catalog stay together. For the earlier #2979 pair use the
+[matching builder](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/37be10d84c8438038b01035553841c2229f74a0e/remake/docs/windows-local-candidate.md#reviewed-campaign-build).
 
 ### 2. Unpack and run `Sf2Remake.exe`
 
@@ -82,7 +85,7 @@ as described below. From the unpacked folder, start one process at a time.
 
 ```powershell
 & .\Sf2Remake.exe                                  # Original route
-& .\Sf2Remake.exe -- --mod continuous-voyage@1     # Continuous route
+& .\Sf2Remake.exe -- --mod continuous-voyage@2     # Continuous route
 ```
 
 Restart without `--mod` to clear the choice. The empty list ignores the Mod file and has its own
@@ -93,7 +96,7 @@ The reviewed host accepts one exact release. It supports ordinary entry, `--load
 Standalone authored, battle and exploration starts use Debug or the retained legacy build.
 The legacy build rejects `--mod`.
 
-See the [export observations](evidence/voyage-mod-journey.md#relocated-windows-candidate).
+See the [relocated village checks](evidence/dwarven-village-publication.md#relocated-windows-build).
 To resume earlier saves, return to the retained matching ordinary build and profile.
 Clearing a Mod does not convert an unmarked record.
 

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
@@ -15,48 +16,52 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class VoyageModJourneyTests
 {
-    private const string Campaign = "SF2_PRIVATE_VOYAGE_CAMPAIGN";
-    private const string Review = "SF2_PRIVATE_VOYAGE_REVIEW";
+    internal const string Media = "SF2_PRIVATE_VOYAGE_MEDIA";
+    private const string Campaign = "campaign-ending-village-original-v1";
 
-    [PrivateInputFact(Campaign, Review)]
+    [PrivateInputFact(Media)]
     public void OriginalWithKiwi() => Sail(false, true);
 
-    [PrivateInputFact(Campaign, Review)]
+    [PrivateInputFact(Media)]
     public void OriginalWithoutKiwi() => Sail(false, false);
 
-    [PrivateInputFact(Campaign, Review)]
+    [PrivateInputFact(Media)]
     public void ContinuousWithKiwi() => Sail(true, true);
 
-    [PrivateInputFact(Campaign, Review)]
+    [PrivateInputFact(Media)]
     public void ContinuousWithoutKiwi() => Sail(true, false);
 
-    private static ExplorationReadAccepted Read(bool enabled)
+    internal static (ExplorationReadAccepted World, DisplayCatalog Catalog) Read(bool enabled, string mediaVariable = Media)
     {
-        var root = PrivateInputFactAttribute.RequireInput(Campaign);
-        var review = PrivateInputFactAttribute.RequireInput(Review);
-        var pins = JsonElement.Parse(File.ReadAllBytes(Path.Combine(review, "reviewed-inputs.json")));
-        string Role(string name) => Path.Combine(root, "opening-inputs", $"SF2_PRIVATE_{name}.json");
-        var world = Path.Combine(root, "world.json");
-        var selection = new FrozenCampaignSelection(world, Path.Combine(review, "candidate", "base", "world.json"),
-            pins.GetProperty("baseSha256").GetString()!, Path.Combine(review, "candidate", "mods"),
-            pins.GetProperty("modSha256").GetString()!, enabled ? [new("continuous-voyage", 1)] : []);
-        var source = new OpeningNewGameReader(world, Role("BATTLE01_DATA"), Role("BATTLE01_SCENE"),
-            Role("BATTLE01_TERRAIN"), Role("STATIC_DATA"), Role("ENEMY_DATA"), Role("ENEMY_GOLD"),
-            123, 456, Path.Combine(root, "main-scenes.json"), selection);
+        var media = PrivateInputFactAttribute.RequireInput(mediaVariable);
+        media = Directory.ResolveLinkTarget(media, true)?.FullName ?? media;
+        string Input(string key) => PrivateInputFactAttribute.RequireInput("SF2_PRIVATE_" + key);
+        var world = Input("EXPLORATION_CONTENT");
+        var pins = JsonElement.Parse(File.ReadAllBytes(Path.Combine(media, "reviews", Campaign, "pins.json")));
+        var selection = new FrozenCampaignSelection(world, world, pins.GetProperty("baseSha256").GetString()!,
+            Path.Combine(media, "mods", "continuous-voyage-2"), pins.GetProperty("modSha256").GetString()!,
+            enabled ? [new("continuous-voyage", 2)] : []);
+        var source = new OpeningNewGameReader(world, Input("BATTLE01_DATA"), Input("BATTLE01_SCENE"),
+            Input("BATTLE01_TERRAIN"), Input("STATIC_DATA"), Input("ENEMY_DATA"), Input("ENEMY_GOLD"),
+            123, 456, Input("BATTLE_SCENE_CONTENT"), selection);
         var read = source.Read();
         Assert.True(read is ExplorationReadAccepted, (read as ScenarioReadRejected)?.Failure.ToString());
         var admitted = (ExplorationReadAccepted)read;
         var identity = admitted.Definition.Exploration!.Provenance!.Composition;
         Assert.NotNull(identity);
-        Assert.Equal("campaign-ending-tunnel-original-v1", identity.Base);
+        Assert.Equal(Campaign, identity.Base);
         if (enabled)
         {
             var mod = Assert.Single(identity.Mods);
-            Assert.Equal(("continuous-voyage", 1), (mod.Id, mod.Version));
+            Assert.Equal(("continuous-voyage", 2), (mod.Id, mod.Version));
             Assert.Equal(pins.GetProperty("modSha256").GetString(), mod.Sha256, ignoreCase: true);
         }
         else Assert.Empty(identity.Mods);
-        return admitted;
+        var path = PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG");
+        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(path), admitted.Definition);
+        Assert.Null(catalog.Error);
+        Assert.Empty(catalog.Catalog!.Diagnostics);
+        return (admitted, catalog.Catalog);
     }
 
     private static GameSession Dock(ExplorationReadAccepted admitted, int[] members)
@@ -82,7 +87,7 @@ public sealed class VoyageModJourneyTests
 
     private static void Sail(bool enabled, bool kiwi)
     {
-        var admitted = Read(enabled);
+        var (admitted, _) = Read(enabled);
         int[] members = Enumerable.Range(0, kiwi ? 7 : 6).ToArray();
         var s = Dock(admitted, members);
         Walk(s, ExplorationDirection.West);

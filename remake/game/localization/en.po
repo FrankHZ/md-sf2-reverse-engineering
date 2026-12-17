@@ -731,6 +731,9 @@ msgstr "Beyond the labyrinth"
 msgid "slot.place.magic-tunnel"
 msgstr "Magic Tunnel"
 
+msgid "slot.place.dwarven-village"
+msgstr "Dwarven Village"
+
 msgid "slot.level"
 msgstr "Lv. {0}"
 

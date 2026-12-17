@@ -5,12 +5,11 @@ using static Sf2.Remake.Content.Scenarios.FieldModSelection;
 
 namespace Sf2.Remake.Content.Scenarios;
 
-// Internal review only. Both pins come from independent review of the offline
-// round trip, never from the selected files, their headers or a save.
+// Both pins come from independent review, never from the selected files or a save.
 internal sealed record PrivateVoyageMod(JsonElement? Delta, int Size, SaveComposition Composition)
 {
-    internal const string Base = "campaign-ending-tunnel-original-v1";
-    internal static readonly FieldModRelease Voyage = new("continuous-voyage", 1);
+    internal const string Base = "campaign-ending-village-original-v1";
+    internal static readonly FieldModRelease Voyage = new("continuous-voyage", 2);
 
     internal static PrivateVoyageMod Freeze(string gameplayPath, string basePath, string modRoot,
         string modSha256, FieldModRelease[] selected)

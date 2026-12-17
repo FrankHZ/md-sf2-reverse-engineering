@@ -3,18 +3,17 @@
 A party with the Dry Stone should be able to open the crossing, explore the village, pay for a
 weapon, leave and collect it on return. [This branch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042)
 uses **High rigor** because the paid result, pack and RNG must agree across field and
-battle saves, and a different campaign must never claim them. The current milestone checks
-[both voyages and save protection](../evidence/dwarven-village-voyage.md) before selection.
-The private smith candidate also has
-[bilingual interaction and cold Continue evidence](../evidence/dwarven-village-smith.md#native-service-and-cold-continue).
-The [access-only control](../evidence/dwarven-village-access.md) still opens the village
-with the smith unavailable. Both remain unselected. Dry Stone use still stops the registered
-campaign. Main-gate owns independent acceptance, formal selection and release.
+battle saves, and a different campaign must never claim them. The [selected campaign](campaign-ending-publication.md#resolved-content)
+opens Map29 and accepts orders. [Publication and recovery](../evidence/dwarven-village-publication.md)
+cover both launch choices alongside [save protection](../evidence/dwarven-village-voyage.md)
+and [bilingual interaction](../evidence/dwarven-village-smith.md#native-service-and-cold-continue).
+The [access-only control](../evidence/dwarven-village-access.md) remains a separate producer
+output with an unavailable smith. Main-gate owns independent acceptance and release.
 
 ## Where play stops
 
 **Confirmed in managed play at [e04ec80e](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/e04ec80e1f950d03ae4b35a56624a64d5b31ca20).**
-The [registered roles](../content/metadata/selection.json) gave `campaign-ending-tunnel-original-v1`,
+The [then registered roles](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/e04ec80e1f950d03ae4b35a56624a64d5b31ca20/remake/docs/content/metadata/selection.json) gave `campaign-ending-tunnel-original-v1`,
 zero Mods and a separate zh-CN catalog with no diagnostics (world 105,533,749 bytes,
 catalog 362,446). Both [controlled starts](#repeat-the-entry-check) reached walking input
 at revision 1 on Map77 (43,42) Left. F156 and F80 were set, F437 and F900 clear.
@@ -57,7 +56,7 @@ for consumed dialogue and missing names. Use the existing service localization f
 
 **Confirmed USA static** in the [item caller and scene](../../../docs/research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md#dry-stone-caller-scene-and-changed-layout-lifetime)
 and [Map29 tables and callers](../../../docs/research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md).
-These are proposed checks for a private map candidate. Leave orders and save formats untouched.
+The following checks describe the earlier access-only candidate.
 
 1. Build only the Map77 changes and Map29 on the selected base. Follow the
    [tunnel producer](../../../src/sf2tool/remake_magic_tunnel_content.py) with the checked
@@ -229,13 +228,11 @@ instead of `count - 1`. A later equipment or presentation failure preserves comm
   requires a next choice of 2–5. Only a next choice of 2–5 requires `superBase` on
   slot 143. [Managed checks](../verification/battle-save.md#paid-mithril-orders) cover
   slot protection on rollback.
-- [Since #3002](campaign-ending-publication.md#resolved-content) the default and
-  `continuous-voyage@1` share a pinned base. [One ID names one immutable base](../content/modding-design.md#resolve-a-selection-or-explain-why-it-failed).
-  For private review use the existing separate base-path input with independent candidate
-  pins. Keep candidate saves isolated. For release give the changed world a new base ID
-  and the optional script its next version with only the required base/version header
-  changes. Keep the captain and Map73 replacements, voyage program, chart, terrain
-  donors and `cs-50426:165` continuation unchanged.
+- The [current default](campaign-ending-publication.md#resolved-content) and
+  `continuous-voyage@2` share the village base. [One ID names one immutable base](../content/modding-design.md#resolve-a-selection-or-explain-why-it-failed).
+  The optional script differs from @1 only in the required base and version header.
+  It retains the captain and Map73 replacements, voyage program, chart, terrain
+  donors and `cs-50426:165` continuation.
   The [offline split](../../../src/sf2tool/remake_voyage_content.py) starts from the older
   continuous package. Avoid replaying it over later work. Update only the affected
   [base and Mod checks](../../src/Sf2.Remake.Content/Scenarios/PrivateVoyageMod.cs),
@@ -248,7 +245,7 @@ instead of `count - 1`. A later equipment or presentation failure preserves comm
   explicit `continuous-voyage@2`. Both kept paid orders through Depot, Deals, field
   saves and Battle37. Talking again after the last delivery granted nothing.
   Preserve these [slot guarantees](../evidence/dwarven-village-voyage.md#rollback-and-slot-protection)
-  when testing the installed release.
+  for every new release.
   Verify old empty records with matching content and reject a crossed base, ordered
   Mod list, release or digest with `save-composition-mismatch`. A foreign primary blocks load, replacement
   and recovery. A matching primary can load over a foreign backup, which blocks

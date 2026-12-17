@@ -1,37 +1,46 @@
 # Campaign publication and rollback
 
-The [four-role selection](../content/metadata/selection.json) opens the [Magic Tunnel](magic-tunnel-access.md)
-from Maps66 and 50, including both bridge switches, pipe travel and recruitment. It retains
-[Peter's fifth entrance](ending-castle-finale.md#peter-staging-candidate), [late field Search](campaign-field-search.md#late-field-search),
-the Witch farewell and Battle00 terminal. Subsequent launches using this selection pick up
-both roles together. Running clients, pinned launchers and installed Windows deliveries
-refresh separately.
+The [selected campaign](../content/metadata/selection.json) includes the
+[Dwarven Village and smith](dwarven-village-smithing.md), the [Magic Tunnel](magic-tunnel-access.md),
+[Peter's fifth entrance](ending-castle-finale.md#peter-staging-candidate),
+[late Search](campaign-field-search.md#late-field-search), Witch farewell and Battle00.
+Running clients, pinned launchers and installed Windows deliveries refresh separately.
 
-**High rigor.** [#2941](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2941)
-ties immutable local inputs, compatibility and rollback to one decision. The new pair must
-match the [accepted #2937 candidate](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/2938)
-byte for byte. Both pairs must close Debug and Windows bindings and pass production readback
-with the original output absent and retained JSON files unreadable. The previous
-[Peter publication](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06cbee21c90059eb801e762ec64fa389f8bef69f/remake/docs/application/campaign-ending-publication.md#resolved-content) and
-[selected opening](camera-composition-review.md#selected-opening-publication) retain their own evidence.
+**High rigor.** [#3057](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3057)
+binds a paid transaction to a specific campaign across launch, save and restore.
+Main-gate accepts the [complete release](../evidence/dwarven-village-publication.md)
+after independent review of the registered inputs, isolated readback, launch choices,
+relocated export and rollback. Reuse the [managed compatibility evidence](../evidence/dwarven-village-voyage.md)
+and [native transactions](../evidence/dwarven-village-smith.md#native-service-and-cold-continue).
+A full journey, save migration and replacement of existing installations are outside this decision.
 
 ## Resolved content
 
-The [current selection](../content/metadata/selection.json) changes only gameplay to
-`media/gameplay/campaign-ending-tunnel-original-v1`. The [predecessor](#tunnel-predecessor)
-supplies the other three roles. Its gameplay directory remains intact. The new world is an
-independent copy of the reviewed original crossing (105,533,749 B). The other 258 files share
-immutable file identities within canonical media, including the extra Fairy Woods translation.
-The [hard-link preflight](../content/asset-pipeline-workflow.md#hard-link-preflight) applies.
+Resolve all four directories below `SF2_SHARED_INPUT_ROOT/media` together.
+Keep the registered junction and immutable directories below it.
 
-The custodian verifies the [offline pair](../content/modding-design.md#prepare-the-private-pair-offline)
-against the independent #2979 review for `a836c6d3ae17c2c47044b336a636d962abe5a68d`.
-Publish the 84,724 B script independently as `media/mods/continuous-voyage-1/continuous-voyage-1.json`.
-Project only the reviewed `baseSha256` and `modSha256` strings into the private JSON object
-`media/reviews/campaign-ending-tunnel-original-v1/pins.json`. Keep all three versions immutable.
-Never derive authority from installed bytes. The role-relative [media projection](../content/metadata/current-media.tsv)
-regenerates unchanged. Only the explicit release reads the script at play time.
-See [launch evidence](../evidence/voyage-mod-journey.md#registered-launches).
+| Role | Relative directory | Debug paths | Windows files |
+| --- | --- | ---: | ---: |
+| gameplay | `gameplay/campaign-ending-village-original-v1` | 8 | 258 |
+| display-catalog | `display-catalog/campaign-zh-cn-ending-village-v1` | 1 | 1 |
+| opening | `opening/hd-staged-v1` | 1 | 13 |
+| entry | `entry/witch-v1` | 2 | 14 |
+
+The original crossing is the default. Only `--mod continuous-voyage@2` enables the script at
+`mods/continuous-voyage-2/continuous-voyage-2.json`. Both choices require the independent
+`reviews/campaign-ending-village-original-v1/pins.json`. The [Windows builder](../windows-local-candidate.md#reviewed-campaign-build)
+embeds those two pins and stages the script beside the four roles. The Debug reader checks
+all twelve paths. Restore the complete matching set after a mismatch. Never derive authority
+from installed files or change a save's declared composition.
+
+### Marked tunnel build
+
+Keep the [previous selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/37be10d84c8438038b01035553841c2229f74a0e/remake/docs/content/metadata/selection.json)
+with `gameplay/campaign-ending-tunnel-original-v1`, `display-catalog/campaign-zh-cn-ending-tunnel-v1`,
+unchanged opening and entry, `reviews/campaign-ending-tunnel-original-v1/pins.json` and
+`mods/continuous-voyage-1/continuous-voyage-1.json`. Its [offline pair](../content/modding-design.md#prepare-the-private-pair-offline)
+comes from the unmarked tunnel release. Keep both versions for recovery and as separate producer inputs.
+The following tunnel evidence applies to its named historical pairs.
 
 ### Tunnel predecessor
 
@@ -428,7 +437,14 @@ travel from Moun, native Continue and arbitrary historical save compatibility re
 
 ## Rollback
 
-For unmarked records keep the working installation and profile together. To rebuild the immediate
+For a marked tunnel save, restart the matching installation or rebuild from
+`37be10d84c8438038b01035553841c2229f74a0e` with its selection, inventory and
+[registered inputs](#marked-tunnel-build) in fresh output. Use the original profile and
+the saved choice (omit the option or pass `--mod continuous-voyage@1`). Verify a disposable
+copy first. The village build rejects this marked selection, including with an empty list.
+Keep its village profiles separate for switching back.
+
+For unmarked records keep the working installation and profile together. To rebuild that
 predecessor use accepted `39a246d2d6f70c2b3797c92a3f5693fbcce6d146` with its selection and inventory,
 the four roles below the [tunnel heading](#tunnel-predecessor) and the [Windows build command](../windows-local-candidate.md#build-and-run)
 in a fresh output. For a local compatibility check with the current tools, export that selection

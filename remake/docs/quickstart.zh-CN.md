@@ -25,8 +25,8 @@
    - `content/`
    - 当前版本另有 `mods/`
 2. **双击 `Sf2Remake.exe`** 默认走原版渡海。要启用连续渡海，在 PowerShell 运行
-   `& .\Sf2Remake.exe -- --mod continuous-voyage@1`。去掉参数重启即可恢复原版。
-   两种组合请分槽存档。无组合标记的旧档请用[旧构建、原内容和对应档案](application/campaign-ending-publication.md#rollback)回读。
+   `& .\Sf2Remake.exe -- --mod continuous-voyage@2`。去掉参数重启即可恢复原版。
+   每个战役版本和渡海选项请分开使用存档目录。旧档不会自动迁移，请用[原构建、原内容和对应存档](application/campaign-ending-publication.md#rollback)回读。带组合标记的隧道版可选原版渡海或 `continuous-voyage@1`。
 3. **存档与设置位置：** 默认情况下，偏好设置与编号存档保存在 `%LOCALAPPDATA%/Sf2Remake/saves/local-candidate/`（内分 `sf2-preferences/` 与 `sf2-opening/`）。复制安装目录**不会**一并复制存档。
 4. **可选——跨构建共用一份玩家档案：** 若想沿用已有玩家档案（`<operator-root>/local/player-data/saves/<profile>`），在启动命令行里先设置 `SF2_SAVE_ROOT` 为其上级 `saves` 目录、`SF2_SAVE_NAMESPACE` 为 `<profile>`（或在仓库内使用 `remake/tools/select_save_profile.ps1`），再启动 `Sf2Remake.exe`。切勿把存档目录设在安装目录或 Git 仓库内部。
 5. **查看键位与操作：** 阅读[玩家操作手册](player-guide.zh-CN.md)，或在游戏内打开 **设置 → 操作 → 操作帮助（Settings → Controls → Help）**。
@@ -125,7 +125,7 @@ $media = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-
 foreach ($k in $media.Keys) { [Environment]::SetEnvironmentVariable($k, $media[$k], 'Process') }
 
 & $env:GODOT_BIN --path remake/game
-# 如需连续渡海，在上一行命令末尾加 -- --mod continuous-voyage@1
+# 如需连续渡海，在上一行命令末尾加 -- --mod continuous-voyage@2
 ```
 
 普通启动不会开启本地调试端口（`SF2_DEBUG_PORT` 未设置），且**调试自动胜利（Debug Auto Victory）**默认关闭。
@@ -145,7 +145,7 @@ python remake/tools/debug_dev.py --port 42332 --run-dir '<runs>/save-check' --sa
 python remake/tools/debug_dev.py --port 42332 --run-dir '<runs>/slade-check' --campaign-field remake/tools/showcase_starts/slade-join.json --foreground
 
 # 完整片头 → 标题 → 女巫入口检查
-# 连续渡海可在 --entry、--save 或 --campaign-field 命令末尾直接加 --mod continuous-voyage@1
+# 连续渡海可在 --entry、--save 或 --campaign-field 命令末尾直接加 --mod continuous-voyage@2
 python remake/tools/debug_dev.py --port 42332 --run-dir '<runs>/entry-check' --entry --foreground --audio
 ```
 

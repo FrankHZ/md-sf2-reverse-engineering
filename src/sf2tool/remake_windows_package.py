@@ -18,7 +18,6 @@ from sf2tool.paths import REPO_ROOT
 from sf2tool.remake_command_menu import world_dependencies
 from sf2tool.remake_media_selection import (
     DEFAULT_SELECTION,
-    VOYAGE_ACCEPTED,
     VOYAGE_BASE,
     package_arguments,
     read_selection,
@@ -67,7 +66,7 @@ def inputs(campaign: Path, entry: Path, opening: Path, catalog: Path) -> dict[Pa
 
 
 WORLD = Path("content/world.json")
-MOD = Path("mods/continuous-voyage-1.json")
+MOD = Path("mods/continuous-voyage-2.json")
 
 
 def read_pins(document) -> tuple[str, str]:
@@ -99,35 +98,27 @@ def reviewed_inputs(review: Path | None, files: dict[Path, Path]) -> tuple[str, 
     if (
         not isinstance(pins, dict)
         or set(pins) != {"accepted", "base", "mod", "version", "baseSha256", "modSha256"}
-        or pins["accepted"] != VOYAGE_ACCEPTED
+        or pins["accepted"] != "c987abbdfcf4d596a87ce6888b9c7380491a6a21"
         or pins["base"] != VOYAGE_BASE
         or pins["mod"] != "continuous-voyage"
         or type(pins["version"]) is not int
-        or pins["version"] != 1
+        or pins["version"] != 2
         or read_pins({key: pins[key] for key in ("baseSha256", "modSha256")}) != expected
     ):
         raise ValueError("offline review differs from the registered publication")
 
-    anchor = files[WORLD]
-    base = relative_file(review, "candidate/base/world.json")
-    mod = relative_file(review, "candidate/" + MOD.as_posix())
-    if not 0 < mod.stat().st_size <= 256 * 1024 or not (
-        0 < base.stat().st_size <= 128 * 1024**2 - mod.stat().st_size
-    ):
-        raise ValueError("campaign inputs exceed reader limits")
-    files[WORLD], files[MOD] = base, mod
+    # The village review contains the script only. Its world is already the selected role.
+    files[MOD] = relative_file(review, MOD.as_posix())
     verify_review(files, expected)
-
-    # Both worlds must close over exactly the same selected gameplay siblings.
-    def dependencies(source: Path) -> set[str]:
-        return world_dependencies(json.loads(source.read_bytes()), anchor)
-
-    if dependencies(base) != dependencies(anchor):
-        raise ValueError("reviewed base dependencies differ from the gameplay role")
     return expected
 
 
 def verify_review(files: dict[Path, Path], expected: tuple[str, str]) -> None:
+    mod_size = files[MOD].stat().st_size
+    if not 0 < mod_size <= 256 * 1024 or not (
+        0 < files[WORLD].stat().st_size <= 128 * 1024**2 - mod_size
+    ):
+        raise ValueError("campaign inputs exceed reader limits")
     for relative, digest in zip((WORLD, MOD), expected, strict=True):
         with files[relative].open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != digest.lower():
@@ -149,7 +140,10 @@ def build(args: argparse.Namespace, review: Path | None = None) -> None:
         raise ValueError("candidate name already has retained build logs; choose a new name")
     # Classify the resolved inputs, never the spelling of --selection or its overrides.
     previous = voyage_predecessor()
-    current = previous | {"gameplay": f"media/gameplay/{VOYAGE_BASE}"}
+    current = previous | {
+        "gameplay": f"media/gameplay/{VOYAGE_BASE}",
+        "display-catalog": "media/display-catalog/campaign-zh-cn-ending-village-v1",
+    }
     selected = dict(
         campaign=args.campaign, entry=args.entry, opening=args.opening, catalog=args.catalog
     )

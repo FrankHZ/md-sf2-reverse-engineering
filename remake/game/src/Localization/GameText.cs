@@ -132,6 +132,7 @@ internal static partial class GameText
         RegisterGuidance();
         Arguments.Add("smith.title", 1);
         Arguments.Add("smith.empty", 0);
+        Arguments.Add("slot.place.dwarven-village", 0);
     }
 
     private static Candidate? _current;
