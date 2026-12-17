@@ -67,11 +67,17 @@ Blue Shaman with Holy Staff and two copies of Healing Rain. With Zeon at 250/500
   under [#2424](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2424) leaves sea
   pacing and framing to [#2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406).
   Assess the optional crossing separately from its [technical handoff](voyage-mod-journey.md#route-and-landing-evidence).
-- **Player guide conflicts.** The [English](../player-guide.md) and [Chinese](../player-guide.zh-CN.md)
-  guides describe a Battle29 endpoint and omit [Adventure Depot](../godot/field-and-shop.md#adventure-depot)
-  from the action list. The [optional-content summary](../application/remaining-campaign-risk-baseline.md#optional-content-and-ownership)
-  still lists Claude as open despite [recruitment and cold restore](voyage-mod-journey.md#tunnel-payment-and-restart).
-  Align those descriptions with the chapter trace and [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403) when editing their owners.
+- **Player guides and optional recruitment.** At the reviewed revision, the [English](../player-guide.md)
+  and [Chinese](../player-guide.zh-CN.md) guides stopped at Battle29 and omitted
+  [Adventure Depot](../godot/field-and-shop.md#adventure-depot) from the action list.
+  [#3040](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/3040) addressed
+  [#3029](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3029) in both guides,
+  clarifying campaign coverage through the ending and Depot access from the first free walk.
+  The [optional-content summary](../application/remaining-campaign-risk-baseline.md#optional-content-and-ownership)
+  also listed Claude recruitment as open at review. [#3030](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3030)
+  distinguishes [managed cold restore after recruitment](voyage-mod-journey.md#tunnel-payment-and-restart)
+  from [native Continue in #3028](../verification/host.md#late-save-locations-3028) on a separate
+  Hard tunnel visit without Mods. Native Continue after recruitment remains **Unknown**.
 - **Save destinations.** [Map37](mid-late-showcase-e2e.md#nazca) showed an unknown place
   but resumed successfully. At the reviewed revision Map63, Battles27–28 and Battles33–43
   also lacked labels. [#3028 verification](../verification/host.md#late-save-locations-3028)
