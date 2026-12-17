@@ -289,10 +289,10 @@
       "source": "docs/design/synthesis/chapters/recruitment-and-following.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/chapters/recruitment-and-following.md",
-      "sourceSha256": "ac161516d8deb636b4fe77f95e160037487e26d33d5a6040c43868330aad4df0",
-      "mirrorSha256": "56b24d6aeac8a803d56b1f5b00d90bd266f7debc37bf01fa424a04c706564e38",
+      "sourceSha256": "473e60fc13387d96085d89f123204dcec5e92860afad91d9d12a0864850384ff",
+      "mirrorSha256": "d688f448ce79aa717f46c96cdcea765a3a2efd1813529f43819d47c349fa0561",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-15"
+      "translatedDate": "2026-12-17"
     },
     {
       "source": "docs/design/synthesis/chapters/southern-travel-creed/chapter-overview.md",
@@ -308,10 +308,10 @@
       "source": "docs/design/synthesis/chapters/story-items-and-vehicles.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/chapters/story-items-and-vehicles.md",
-      "sourceSha256": "3531362fe594a4a61082f91507ed044b37287739cbde790dd9de38de878b9415",
-      "mirrorSha256": "fa78067a31077be1c7b83d10efe24b52c1f3235bc80c086549b86aca8f01caba",
+      "sourceSha256": "eef59e0b33adb5d4c823116745b8506b7c191881eea89859fa947c7bd502fd70",
+      "mirrorSha256": "7b9cc2c478dac02222b24fcb89a73d4392c049b1f47f80f244fa20a61aea22fd",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-15"
+      "translatedDate": "2026-12-17"
     },
     {
       "source": "docs/design/synthesis/gameplay-overview.md",
