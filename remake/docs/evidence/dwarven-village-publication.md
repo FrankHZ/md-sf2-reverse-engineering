@@ -30,7 +30,9 @@ payloads, reproduction, isolated builds, export, ZIP, relocation and logs.
    Project only the two reviewed digest strings to fresh pins. Verify before and after
    rename. Never overwrite a version or link a retained candidate.
 3. **Confirmed.** All 260 files matched the reviewed bundle (660,638,735 B). No file
-   identity was shared with that bundle. Rerunning the [producer](../../../src/sf2tool/remake_dwarven_village_content.py)
+   identity was shared with that bundle. Final readback found the same identities, sizes
+   and modification times on all 814 protected paths, including both earlier releases.
+   Rerunning the [producer](../../../src/sf2tool/remake_dwarven_village_content.py)
    with `--smithing` from the marked tunnel roles reproduced all 260 files exactly.
    [Offline split](../content/modding-design.md#prepare-the-private-pair-offline) still
    starts from the unmarked predecessor. Live and offline `remake_media_metadata`
@@ -45,6 +47,24 @@ payloads, reproduction, isolated builds, export, ZIP, relocation and logs.
    `VoyageModTests`, `OriginalWithKiwi`, `ContinuousWithKiwi`, `MithrilVillageTests`
    and `InheritedEndingJourneyTests`. Seven cases passed with no skips.
    The access-only unavailable-smith case still needs its separate control.
+
+After [controlled setup](../development-and-verification.md#locked-net-workflow), bind
+the engine cases in PowerShell. Use the absolute checkout-local Python for the
+[Job launcher](../application/campaign-ending-publication.md#reproducing-the-readback)
+and run one case filter per process from `remake/` with the same Release artifacts.
+
+```powershell
+$bindings = & uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json -AsHashtable
+foreach ($key in $bindings.Keys) { [Environment]::SetEnvironmentVariable($key, $bindings[$key], 'Process') }
+$env:SF2_PRIVATE_VOYAGE_MEDIA = Join-Path $env:SF2_SHARED_INPUT_ROOT 'media'
+$env:SF2_PRIVATE_INHERITED_ENDING = $env:SF2_PRIVATE_VOYAGE_MEDIA
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+```
+
+For the old review-only reader variables use the pinned
+[tunnel tests](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/37be10d84c8438038b01035553841c2229f74a0e/remake/tests/Sf2.Remake.Engine.Tests)
+and the corresponding historical review. The current smith case uses the same
+registered reader as the voyage checks.
 
 ## Debug and save locations
 
@@ -89,6 +109,9 @@ The first headless launch reached window recovery at 64×64. Use the hidden desk
 above. After the first successful cold read the temporary driver timed out at Quit.
 It selected the New Game row. Select Quit at index 5 in the current system menu.
 Both failed instances were reaped. Subsequent positive launches exited normally.
+The first village walk used Debug module `f78d824b-e2c2-40b3-91cc-04aae82ba19f`.
+The location fix and reimport used `25c3e33e-5e80-422a-ab57-918f77ba8191`.
+The rollback module was `183e1874-ba26-4cf8-90ca-1631875a79f8`.
 
 ## Relocated Windows build
 
@@ -97,3 +120,25 @@ Verify the report, all mapped inputs and ZIP members by direct comparison. Extra
 a fresh real directory outside Git. Run from a different directory with only system
 PATH, no developer roots and the [export reader expectation](../verification/debug-port.md#direct-endpoint-and-export-setup).
 Use the saved default village and @2 crossing records separately.
+
+**Confirmed** on clean [aa89fe37](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/aa89fe37576620ccbdf61b736e84a79909117555).
+The private build reserved 5,611,454,699 B. Its 287 inputs (698,659,065 B) included
+286 role files and the script. All 482 reported files (919,642,047 B) and
+`candidate.json` matched the extracted ZIP (577,796,319 B compressed). The first
+temporary launcher used the wrong case for `SYSTEMROOT` and stopped before process
+creation. The corrected environment used a system-only PATH and isolated user directory.
+
+Both relocated starts reported the deployed Release module
+`cf35a7e0-dce2-4fc4-b949-ab3b2578a768`, verified launch ID, expected PID, export
+mode and a loaded `coreclr.dll` inside the unpacked runtime. With no option, the
+village save restored at Map29 (37,5), F900 set. East reached (38,5). With
+`--mod continuous-voyage@2`, Map77 (43,42) restored with F900 clear and East
+reached (44,42). Both exited 0. The @1 option failed with `unsupported-release`
+before the port opened. Rejected launches were stopped after reading their startup
+diagnostics. The retained inputs remained locked through export, unpack and launches
+in separate attempts. Each Job drained to zero active processes.
+
+Godot reported two ObjectDB instances at exit on both positive exports and on both
+old and new Debug field runs. Their types here are **Unknown**. No screenshot or
+audio quality claim, player installation test or native replay from the docks is
+included in this check.
