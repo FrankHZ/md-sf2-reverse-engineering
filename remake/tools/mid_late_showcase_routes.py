@@ -22,6 +22,7 @@ LATE = [0, 1, 2, 3, 4, 7, 8, 20, 22, 25, 26, 27]
 CRASH = [65, 67, 70, 76, 436, 440, 442, 443, 534, 836, 999]
 
 STARTS = {
+    "prism": {"start": {"showcase": "prism"}},
     "village": json.loads(
         Path(__file__)
         .with_name("showcase_starts")

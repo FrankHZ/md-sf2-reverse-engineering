@@ -38,6 +38,8 @@ public sealed partial class GameRoot
             new FileInfo(inputPath).Length > 65536) return "observation-input";
         using var document = JsonDocument.Parse(File.ReadAllBytes(inputPath));
         var start = document.RootElement.GetProperty("start");
+        if (start.TryGetProperty("showcase", out var showcase) && showcase.GetString() == "prism")
+            return StartPrismShowcase();
         var read = new OpeningNewGameReader(Selected("SF2_PRIVATE_EXPLORATION_CONTENT"),
             Selected("SF2_PRIVATE_BATTLE01_DATA"), Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"),
             Selected("SF2_PRIVATE_STATIC_DATA"), Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"),
@@ -155,6 +157,27 @@ public sealed partial class GameRoot
         BeginSource(new LocalizationObservationSource(new ExplorationReadAccepted(admitted.Definition, controlled)));
         return _session is null ? "observation-mount-failed" : "started";
     }
+    // One prepared party at admission, before the first turn. Keep the campaign's
+    // formation, reserve, equipment, encounter rules and selected presentation.
+    private string StartPrismShowcase()
+    {
+        if (CampaignSelection?.Identity is not { } campaign || campaign.Mods.Any()) return "prism-campaign";
+        var read = NewGameSource(123, 456).Read();
+        if (read is not ExplorationReadAccepted world) return ((ScenarioReadRejected)read).Failure.Code;
+        var seed = world.Definition.EncounterStarts["battle-36"];
+        var party = world.Start.Party;
+        var bowie = party.Actors.Single(a => a.Actor.Value == "ally-0");
+        var prepared = new BattleActorStartInput(bowie.Actor, 80, bowie.Mp, 0, 0, 0, 0, null,
+            bowie.Progress! with { Level = 30, MaxHp = 80, Defense = 100, Agility = 100 }, bowie.SourceLoadout);
+        var actors = seed.Actors.Select(a => a.Actor == prepared.Actor ? prepared : a);
+        var policy = new NewBattleStartPolicy("prism-showcase", "mid-late-showcase-e2e", "Prepared Battle36 formation.",
+            0, true, true, true, false, false, 0);
+        var battle = new BattleStartInput(seed.Encounter, actors, 123, 456, 60, policy, [prepared.Actor],
+            itemCustody: party.ItemCustody, deathCredit: seed.DeathCredit);
+        BeginSource(new LocalizationObservationSource(new ScenarioReadAccepted(world.Definition, battle)));
+        return _session is null ? "observation-mount-failed" : "started";
+    }
+
     private sealed class LocalizationObservationSource(ScenarioReadResult read) : IScenarioSource
     {
         public ScenarioReadResult Read() => read;

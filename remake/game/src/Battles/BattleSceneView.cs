@@ -165,6 +165,14 @@ internal sealed partial class BattleSceneView : Control
         try
         {
             _burstRock.Hide(); _laser.Hide(); _aura.Hide();
+            if (state.Laser is not null && !state.IsFieldDeath)
+            {
+                if (Content is null && _session.Definition.PrivateDefinitions is not null)
+                    throw new InvalidOperationException("battle-scene-content-required");
+                if (Content is { } scenes && (scenes.Encounter != "battle-36" ||
+                    scenes.Encounter != _session.Current.Battle.Definition.Encounter))
+                    throw new InvalidOperationException("prism-private-presentation-unsupported");
+            }
             if (Compact) { PresentCompact(state); return; }
             ResetRasterEffects(state);
             if (_detox.Active && state.Phase is BattleScenePhase.ActorExit or BattleScenePhase.Reward or BattleScenePhase.End)
@@ -226,7 +234,6 @@ internal sealed partial class BattleSceneView : Control
             }
             if (state.Laser is not null && !state.IsFieldDeath)
             {
-                if (Content is not null) throw new InvalidOperationException("prism-private-presentation-unsupported");
                 foreach (var node in new CanvasItem[] { _background, _backgroundWrap, _ground, _ally, _enemy, _weapon }) node.Hide();
                 foreach (var sprite in _fairyBodies.Concat(_fairyWings).Concat(_fairyDust)) sprite.Hide();
                 _sceneBlack.Show(); _laser.Present(state, _session.Current.Battle);

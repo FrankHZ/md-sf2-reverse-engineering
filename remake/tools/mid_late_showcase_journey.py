@@ -23,7 +23,12 @@ from pre_voyage_showcase_journey import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRATCH = ROOT / "local" / "issue2859-mid-late-showcase-e2e"
+
+
+def scratch(case):
+    issue = "issue3061-prism-showcase" if case == "prism" else "issue2859-mid-late-showcase-e2e"
+    return ROOT / "local" / issue
+
 
 # v2 cannot activate Assist or Debug. Borrow the existing ordinary key helper
 # for exactly these two Settings rows. The empty-host mount runs once at Title.
@@ -77,13 +82,14 @@ func run() -> void:
 """
 
 
-def launch(run, first):
+def launch(run, first, compact):
     import debug_desktop
 
     sys.path.insert(0, str(ROOT / "src"))
+    from debug_identity import bind_readers, reader_environment
+
     from sf2tool.bounded_process import _WindowsJobObject
     from sf2tool.dotnet_environment import shared_dotnet_environment
-    from debug_identity import bind_readers, reader_environment
 
     require(run.is_absolute(), "absolute run directory required")
     require(
@@ -101,7 +107,7 @@ def launch(run, first):
     env["SF2_SAVE_NAMESPACE"] = "issue2859"
     env["SF2_DEBUG_BACKGROUND_CLOCK"] = "1"
     profile = run.parent / "saves" / "issue2859"
-    work = SCRATCH / run.name
+    work = scratch(first) / run.name
     work.mkdir(parents=True)
     for key in ("TEMP", "APPDATA", "LOCALAPPDATA"):
         (work / key).mkdir()
@@ -119,6 +125,7 @@ def launch(run, first):
                     "runInBackground": True,
                     "textMode": "instant",
                     "graphicsMode": "original",
+                    "battleAnimations": not compact,
                 }
             ),
             encoding="utf-8",
@@ -821,13 +828,16 @@ def main():
     parser.add_argument("action", choices=["first", "cold", "play"])
     parser.add_argument("case", choices=STARTS)
     parser.add_argument("--module", help="expected Debug adapter PE MVID for client actions")
+    parser.add_argument("--compact", action="store_true", help="Prism with battle animations off")
     args = parser.parse_args()
+    if args.compact and args.case != "prism":
+        parser.error("--compact is for prism only")
     if args.action in ("first", "cold"):
         if args.action == "cold":
             require(args.case in {"village", "nazca"}, "case has no checkpoint")
-        return launch(args.run, args.case if args.action == "first" else None)
+        return launch(args.run, args.case if args.action == "first" else None, args.compact)
     require(bool(args.module), "play needs --module from the deployed adapter PE")
-    work = SCRATCH / args.run.name
+    work = scratch(args.case) / args.run.name
     expected = Identity(
         int((work / "pid").read_text(encoding="ascii")),
         UUID(args.module),
@@ -843,6 +853,11 @@ def main():
         require(json.loads(start.read_text(encoding="utf-8")) == STARTS[args.case], "case mismatch")
         if observe(client, "host")["opening"]["active"]:
             client.request("opening skip")
+        if args.case == "prism":
+            from mid_late_showcase_prism import prism
+
+            prism(client, args.compact)
+            return
         initial = STARTS[args.case]["start"]
         state = wait(
             client,

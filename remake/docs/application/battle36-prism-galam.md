@@ -15,7 +15,12 @@ paid EGRESS to the recorded Roft church.
 On the [published pair](campaign-ending-publication.md), the [late Galam visit](galam-late-return.md)
 connects the post-Red-Baron south crossing to town, the drawbridge and Geshp’s first menu. Natural
 victory, natural Battle Sword acquisition, ordinary defeat, Angel Wing retreat, inherited saves,
-cold Continue, native projection and audio remain **Unknown** here.
+cold Continue, native chapter entry and return, and audio remain **Unknown** here.
+The [native short case](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers)
+starts directly in the selected campaign encounter with a prepared solo Bowie.
+It covers flower 134 firing north, ordered hits on Bowie and Dragonewt 139 and the next
+action menu with battle animations on and off. The campaign start retains opening gear.
+The standalone rule case below uses a Short Sword.
 The [entry evidence](../../../docs/research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md)
 and [outcome and Galam evidence](../../../docs/research/chapters/moun-nazca-grans/battle36-outcomes-and-galam-return.md)
 own the original routes.
