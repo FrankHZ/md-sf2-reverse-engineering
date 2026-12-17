@@ -731,6 +731,9 @@ msgstr "迷宫彼端"
 msgid "slot.place.magic-tunnel"
 msgstr "魔法隧道"
 
+msgid "slot.place.dwarven-village"
+msgstr "矮人村"
+
 msgid "slot.level"
 msgstr "等级 {0}"
 

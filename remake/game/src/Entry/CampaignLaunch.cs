@@ -66,18 +66,18 @@ internal static partial class CampaignLaunch
 
     private static ((string Base, string Mod)? Pins, string ModRoot) DevelopmentInputs(StartupSelection startup)
     {
-        const string current = "campaign-ending-tunnel-original-v1";
+        const string current = "campaign-ending-village-original-v1";
         string root = Environment.GetEnvironmentVariable("SF2_SHARED_INPUT_ROOT") ?? "";
         if (!Path.IsPathFullyQualified(root)) throw new IOException();
         string media = Path.Combine(Path.GetFullPath(root), "media");
-        bool Matches(string gameplay) => PackagedStartup.Readers(Path.Combine(media, "gameplay", gameplay),
+        bool Matches(string gameplay, string catalog) => PackagedStartup.Readers(Path.Combine(media, "gameplay", gameplay),
             Path.Combine(media, "entry", "witch-v1"), Path.Combine(media, "opening", "hd-staged-v1"),
-            Path.Combine(media, "display-catalog", "campaign-zh-cn-ending-tunnel-v1")).All(pair =>
+            Path.Combine(media, "display-catalog", catalog)).All(pair =>
                 Path.IsPathFullyQualified(startup[pair.Key]) &&
                 Path.GetFullPath(startup[pair.Key]).Equals(pair.Value, StringComparison.OrdinalIgnoreCase));
 
-        if (Matches("campaign-ending-tunnel-v1")) return (null, "");
-        if (!Matches(current)) throw new IOException();
+        if (Matches("campaign-ending-tunnel-v1", "campaign-zh-cn-ending-tunnel-v1")) return (null, "");
+        if (!Matches(current, "campaign-zh-cn-ending-village-v1")) throw new IOException();
 
         // Resolve only the registered media junction. Mod admission rejects directory aliases below it.
         string canonical = Directory.ResolveLinkTarget(media, true)?.FullName ?? media;
@@ -86,7 +86,7 @@ internal static partial class CampaignLaunch
         if (values.ValueKind != JsonValueKind.Object || values.EnumerateObject().Count() != 2) throw new JsonException();
         string Pin(string name) => values.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
             value.GetString() is { Length: 64 } hex && hex.All(char.IsAsciiHexDigit) ? hex : throw new JsonException();
-        return ((Pin("baseSha256"), Pin("modSha256")), Path.Combine(canonical, "mods", "continuous-voyage-1"));
+        return ((Pin("baseSha256"), Pin("modSha256")), Path.Combine(canonical, "mods", "continuous-voyage-2"));
     }
 
     private static SessionFailure Error(string code, string action) =>

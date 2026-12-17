@@ -1,10 +1,7 @@
-using System.Text.Json;
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
-using Sf2.Remake.Content.Localization;
-using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.TestSupport;
@@ -19,32 +16,13 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class InheritedEndingJourneyTests
 {
     private const string Media = "SF2_PRIVATE_INHERITED_ENDING";
-    private const string Campaign = "campaign-ending-tunnel-original-v1";
     private static readonly int[] Joined = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18, 19, 22, 23, 24, 28];
     private static readonly int[] Active = [0, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 19];
 
     private static ExplorationReadAccepted ReadCampaign()
     {
-        var media = PrivateInputFactAttribute.RequireInput(Media);
-        string Input(string key) => PrivateInputFactAttribute.RequireInput("SF2_PRIVATE_" + key);
-        var world = Input("EXPLORATION_CONTENT");
-        var pins = JsonElement.Parse(File.ReadAllBytes(Path.Combine(media, "reviews", Campaign, "pins.json")));
-        var selection = new FrozenCampaignSelection(world, world, pins.GetProperty("baseSha256").GetString()!,
-            Path.Combine(media, "mods", "continuous-voyage-1"), pins.GetProperty("modSha256").GetString()!, []);
-        var read = new OpeningNewGameReader(world, Input("BATTLE01_DATA"), Input("BATTLE01_SCENE"),
-            Input("BATTLE01_TERRAIN"), Input("STATIC_DATA"), Input("ENEMY_DATA"), Input("ENEMY_GOLD"),
-            123, 456, Input("BATTLE_SCENE_CONTENT"), selection).Read();
-        Assert.True(read is ExplorationReadAccepted, (read as ScenarioReadRejected)?.Failure.ToString());
-        var admitted = (ExplorationReadAccepted)read;
-        var identity = admitted.Definition.Exploration!.Provenance!.Composition;
-        Assert.NotNull(identity);
-        Assert.Equal(Campaign, identity.Base);
-        Assert.Empty(identity.Mods);
-        var path = PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG");
-        var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(path), admitted.Definition);
-        Assert.Null(catalog.Error);
-        Assert.Empty(catalog.Catalog!.Diagnostics);
-        Assert.Equal("zh-CN", catalog.Catalog.Resolve(4014, admitted.Definition.Exploration, [], reflow: true).EffectiveLocale);
+        var (admitted, catalog) = VoyageModJourneyTests.Read(false, Media);
+        Assert.Equal("zh-CN", catalog.Resolve(4014, admitted.Definition.Exploration!, [], reflow: true).EffectiveLocale);
         return admitted;
     }
 

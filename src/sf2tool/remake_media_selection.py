@@ -21,7 +21,7 @@ METADATA = REPO_ROOT / "remake/docs/content/metadata"
 DEFAULT_SELECTION = METADATA / "selection.json"
 ROLES = ("gameplay", "opening", "entry", "display-catalog")
 
-VOYAGE_BASE = "campaign-ending-tunnel-original-v1"
+VOYAGE_BASE = "campaign-ending-village-original-v1"
 VOYAGE_ACCEPTED = "a836c6d3ae17c2c47044b336a636d962abe5a68d"
 
 
@@ -34,6 +34,11 @@ def voyage_predecessor():
     if accepted.returncode:
         raise ValueError("the reviewed voyage predecessor must be available")
     return json.loads(accepted.stdout, object_pairs_hook=unique_keys)
+
+
+def village_predecessor():
+    """Both village producers extend the marked tunnel world and its original catalog."""
+    return voyage_predecessor() | {"gameplay": "media/gameplay/campaign-ending-tunnel-original-v1"}
 
 
 def unique_keys(pairs):

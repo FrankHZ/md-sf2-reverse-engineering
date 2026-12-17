@@ -94,6 +94,7 @@ internal static class SaveLocationNames
         "map-38" => "guidance.roft",
         "map-53" => "guidance.prism-field",
         "map-77" => "slot.place.grans-countryside",
+        "map-29" => "slot.place.dwarven-village",
         "map-28" => "slot.place.labyrinth",
         "map-54" => "slot.place.beyond-labyrinth",
         "map-63" => "slot.place.magic-tunnel",

@@ -2299,6 +2299,7 @@ map-terrain	map-25	original	gameplay	gameplay/world.json#world.presentation.maps
 map-terrain	map-26	original	gameplay	gameplay/world.json#world.presentation.maps[map-26]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-27	original	gameplay	gameplay/world.json#world.presentation.maps[map-27]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-28	original	gameplay	gameplay/world.json#world.presentation.maps[map-28]	asset-inventory.md#pre-voyage-static-terrain-2175
+map-terrain	map-29	original	gameplay	gameplay/world.json#world.presentation.maps[map-29]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-3	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-3] + gameplay/hd/terrain/map-3.json	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-30	original	gameplay	gameplay/world.json#world.presentation.maps[map-30]	asset-inventory.md#pre-voyage-static-terrain-2175
 map-terrain	map-31	original	gameplay	gameplay/world.json#world.presentation.maps[map-31]	asset-inventory.md#pre-voyage-static-terrain-2175
@@ -3206,6 +3207,7 @@ terrain-animation	map-1	original+hd	gameplay	gameplay/world.json#world.presentat
 terrain-animation	map-14	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-14].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-15	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-15].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-16	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-16].tileAnimation	presentation-assets.md#animated-map-tiles
+terrain-animation	map-29	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-29].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-3	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-3].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-4	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-4].tileAnimation	presentation-assets.md#animated-map-tiles
 terrain-animation	map-41	original+hd	gameplay	gameplay/world.json#world.presentation.maps[map-41].tileAnimation	presentation-assets.md#animated-map-tiles

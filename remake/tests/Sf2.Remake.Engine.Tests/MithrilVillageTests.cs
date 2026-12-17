@@ -15,32 +15,12 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class MithrilVillageTests
 {
-    private const string Bundle = "SF2_PRIVATE_MITHRIL_WORLD";
     private static readonly ActorRef Carrier = new("ally-22"), Customer = new("ally-24");
     private static readonly EntityRef Smith = new("entity-128");
 
-    // The unselected reader has no campaign mark. Keep every save under a review-only identity.
-    private static ScenarioDefinition Review(ScenarioDefinition basis)
-    {
-        var world = basis.Exploration!;
-        var source = world.Provenance!;
-        Assert.Null(source.Composition);
-        var provenance = new ExplorationProvenance(source.Repository, source.Commit, source.RomSha256,
-            source.Sources, source.ControlledBoundary) { Composition = new("mithril-3051-review-v1", []) };
-        var field = new ExplorationDefinition(world.Maps.Values, world.Programs.Values, world.Texts, provenance,
-            world.PartyFlags, world.Visuals, world.MemberNames, world.TextTokens, world.TextFont)
-            { GameplayRevision = world.GameplayRevision, Guidance = world.Guidance };
-        return new(basis.Package, basis.Encounters.Values, basis.PrivateDefinitions, field, basis.BattleScenes,
-            basis.EncounterStarts.Values, basis.EncounterScenes.Values, basis.BattleStory, basis.StartOrigin)
-        {
-            FieldPreparation = basis.FieldPreparation, SaveRecipeRevision = basis.SaveRecipeRevision,
-            DefeatFallback = basis.DefeatFallback, Battlefield = basis.Battlefield,
-        };
-    }
-
     private static GameSession StartVisit(ExplorationReadAccepted read)
     {
-        var definition = Review(read.Definition);
+        var definition = read.Definition;
         var map = definition.Exploration!.Maps[new("map-29")];
         var party = read.Start.Party.WithActiveAllies([new("ally-0"), new("ally-7")])
             .WithEnemyTargeting(EnemyTargeting.Normal);
@@ -59,11 +39,10 @@ public sealed class MithrilVillageTests
         return s;
     }
 
-    [PrivateInputFact(Bundle)]
+    [PrivateInputFact(VoyageModJourneyTests.Media)]
     public void PayRestoreLeaveReturnCollectAndWalk()
     {
-        var (world, catalog) = Battle42OutcomeTests.ReadWorld(Bundle);
-        Assert.Empty(catalog.Diagnostics);
+        var (world, catalog) = VoyageModJourneyTests.Read(false);
         var s = StartVisit(world);
         var field = s.Definition.Exploration!;
         for (byte id = 0; id < 127; id++)

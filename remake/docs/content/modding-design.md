@@ -9,9 +9,9 @@ to return to the original for new play. Existing campaigns keep their own requir
 
 The [public harbor example](#try-the-public-harbor-example) is available through Content on Windows.
 The [registered campaign](../application/campaign-ending-publication.md#resolved-content)
-uses the independently reviewed [private pair](#prepare-the-private-pair-offline).
+uses the [reviewed village world and script](../evidence/dwarven-village-publication.md).
 Private Debug and the [default Windows export](../windows-local-candidate.md#reviewed-campaign-build)
-freeze the original route or one explicit `--mod continuous-voyage@1` before preparation.
+freeze the original route or one explicit `--mod continuous-voyage@2` before preparation.
 [Save identity and slot protection](#which-campaign-can-open-a-save) apply to both.
 Public distribution remains outside this scope.
 
@@ -269,7 +269,12 @@ This checks registered inputs and a fixed recipe. Content admission checks the r
 
 ### Read the private pair internally
 
-For a controlled launch, construct one
+For the current village build use [the same registered world for both paths](../evidence/dwarven-village-publication.md#independent-readback)
+and version 2. Keep the offline split above fixed on the unmarked predecessor. The village
+producer starts from that split's marked tunnel release. Only the version and base header of
+the script change for the reviewed village package.
+
+To repeat the #2979 comparison with the [tunnel build](../application/campaign-ending-publication.md#marked-tunnel-build), construct one
 [FrozenCampaignSelection](../../src/Sf2.Remake.Content/Scenarios/FrozenCampaignSelection.cs)
 before creating the host. Supply the absolute predecessor world path as the anchor, absolute derived
 world path, reviewed base SHA-256, dedicated absolute Mod directory, reviewed Mod SHA-256

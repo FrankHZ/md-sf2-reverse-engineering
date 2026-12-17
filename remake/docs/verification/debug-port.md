@@ -25,8 +25,9 @@ the Godot project resolves from the launcher's checkout. Each run owns its stdou
 Private starts replace inherited media paths with twelve readers resolved from the
 [four roles](../content/metadata/selection.json) under `SF2_SHARED_INPUT_ROOT`.
 For `--entry`, `--opening-act`, `--save` and `--campaign-field`, the registered campaign
-defaults to the original crossing. Append `--mod continuous-voyage@1` for the continuous route.
-For an unmarked save from the previous build use the [complete predecessor](../application/campaign-ending-publication.md#rollback)
+defaults to the original crossing. Append `--mod continuous-voyage@2` for the continuous route.
+For marked tunnel saves use the matching older adapter, four roles and original choice (empty or `@1`).
+For an unmarked save use the [complete predecessor](../application/campaign-ending-publication.md#rollback)
 via `--selection` and omit `--mod`. Use a separate run for each choice. The adapter checks
 all twelve paths against the registered root. An alternate root or partial replacement
 that changes those bindings fails before the port opens. To reproduce the

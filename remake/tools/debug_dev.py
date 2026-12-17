@@ -90,7 +90,7 @@ def main():
         default="1920x1080",
         help="client resolution WIDTHxHEIGHT (default: 1920x1080)",
     )
-    parser.add_argument("--mod", action="append", help="enable continuous-voyage@1 for this launch")
+    parser.add_argument("--mod", action="append", help="enable continuous-voyage@2 for this launch")
     parser.add_argument("--selection", type=Path, help="resolve this four-role media selection")
     parser.add_argument(
         "--override", action="append", default=[], metavar="READER",

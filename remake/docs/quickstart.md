@@ -27,9 +27,10 @@ No Git, Python, .NET SDK, or Godot editor is required.
    - `content/`
    - `mods/` for the current campaign
 2. **Launch `Sf2Remake.exe`** for the original crossing. For the continuous crossing, run
-   `& .\Sf2Remake.exe -- --mod continuous-voyage@1` in PowerShell. Restart without the option
-   to return to the original. Use separate slots. Keep unmarked saves with the
-   [previous build and profile](application/campaign-ending-publication.md#rollback).
+   `& .\Sf2Remake.exe -- --mod continuous-voyage@2` in PowerShell. Restart without the option
+   to return to the original. Use separate profiles for each campaign and crossing. Keep
+   pre-village saves with their [matching build and profile](application/campaign-ending-publication.md#rollback).
+   The marked tunnel build uses the original crossing or `continuous-voyage@1`. Saves do not migrate.
 3. **Where your saves and settings live:** By default, the exported build stores preferences and
    numbered saves under `%LOCALAPPDATA%/Sf2Remake/saves/local-candidate/` (`sf2-preferences/` and
    `sf2-opening/`). Copying the install folder does **not** copy your saves.
@@ -152,7 +153,7 @@ $media = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-
 foreach ($k in $media.Keys) { [Environment]::SetEnvironmentVariable($k, $media[$k], 'Process') }
 
 & $env:GODOT_BIN --path remake/game
-# Alternatively append -- --mod continuous-voyage@1 to the command above.
+# Alternatively append -- --mod continuous-voyage@2 to the command above.
 ```
 
 Ordinary play leaves the Debug port disabled (`SF2_DEBUG_PORT` unset) and **Debug Auto Victory**
@@ -160,7 +161,7 @@ Off.
 
 ### 4. Launch an explicit Debug target (isolated from real saves)
 
-For the continuous voyage add `--mod continuous-voyage@1` directly to `--entry`, `--save` or
+For the continuous voyage add `--mod continuous-voyage@2` directly to `--entry`, `--save` or
 `--campaign-field` launches. The [registered publication](application/campaign-ending-publication.md#resolved-content)
 supplies the trusted configuration for both routes.
 
