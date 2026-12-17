@@ -288,9 +288,9 @@ shared physical art.
 
 ### Audio coverage interpretation
 
-The [music command inventory](music-command-inventory.md) joins prepared clips to the two
-registered selections and the consumer evidence for each command. Use it to interpret the
-inherited preparation counts. Command 12 is original in the current pre-voyage package
+The [music command inventory](music-command-inventory.md#how-to-read-the-table) distinguishes
+the two historical packages from [current bindings](metadata/current-media.tsv) and links
+consumer evidence for each command. Command 12 is original in the pre-voyage package
 and remains a placeholder in the older PGNT selection. Command 109 retains its accepted
 modern encounter notification. [Command 12 provenance](../godot/audio.md#invasion-map3-sad-theme)
 

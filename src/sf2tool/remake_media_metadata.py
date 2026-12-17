@@ -243,6 +243,8 @@ def entry_images(document, root):
 
 
 def recipe_for(kind, identity):
+    if kind == "music" and identity == "MUSIC_STOP/32/c8":
+        return "music-command-inventory.md#silent-slots-and-the-modern-encounter-cue"
     if kind == "battle-raster":
         if identity.startswith("kiwi-flame/"):
             return "presentation-assets.md#kiwi-successor-2316"
