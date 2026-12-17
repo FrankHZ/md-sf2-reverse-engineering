@@ -30,6 +30,8 @@ public sealed class CompositionSaveTests
     [InlineData(13)]
     [InlineData(14)]
     [InlineData(15)]
+    [InlineData(16)]
+    [InlineData(17)]
     public void OnlyTheAdmittedCompositionCanResumeAndTakeInput(int format)
     {
         SaveComposition?[] choices = [null, Original, Enabled];
@@ -59,7 +61,7 @@ public sealed class CompositionSaveTests
                         EngineTestContent.Accept(session, new AdvanceSimulation(wait.Token));
                         Assert.Equal(wait.Remaining - 1, Assert.IsType<TickWait>(session.Current.Story.Wait).Remaining);
                         break;
-                    case 8 or 11 or 14:
+                    case 8 or 11 or 14 or 16:
                         EngineTestContent.Accept(session, new Move(ExplorationDirection.South));
                         Assert.False(session.Current.CanWaitAtInput);
                         break;
@@ -149,7 +151,7 @@ public sealed class CompositionSaveTests
     }
 
     private static ScenarioDefinition Definition(int format, SaveComposition? composition) =>
-        Bind(format is 9 or 12 or 15 ? BattleSaveFixture.Create().Definition : OpeningFixture.Create().Definition, format, composition);
+        Bind(format is 9 or 12 or 15 or 17 ? BattleSaveFixture.Create().Definition : OpeningFixture.Create().Definition, format, composition);
 
     private static ScenarioDefinition Bind(ScenarioDefinition basis, int format, SaveComposition? composition)
     {
@@ -171,6 +173,7 @@ public sealed class CompositionSaveTests
 
     private static EnemyTargeting Choice(int format) => format switch
     {
+        16 or 17 => EnemyTargeting.Normal,
         >= 13 => EnemyTargeting.Super,
         >= 10 => EnemyTargeting.Focused,
         _ => EnemyTargeting.Normal,
@@ -178,9 +181,12 @@ public sealed class CompositionSaveTests
 
     internal static SaveRecord Capture(int format, SaveComposition? composition)
     {
-        if (format is 9 or 12 or 15)
+        if (format == 16) return MithrilOrderSaveTests.Field(Definition(format, composition), Choice(format), 0);
+        if (format is 9 or 12 or 15 or 17)
         {
             var (battle, current) = BattleSaveFixture.Create();
+            if (format == 17)
+                return MithrilOrderSaveTests.Battle(Bind(battle, format, composition), current, Choice(format), Choice(format), 1);
             if (format is 12 or 15)
                 current = current.WithStory(current.Story.Copy(null, fieldPlayer:
                     current.Story.FieldPlayer! with { NextEnemyTargeting = Choice(format) }));

@@ -97,7 +97,7 @@ internal static class CaravanDepotService
                         var stack = wait.Stack!.Value;
                         var removed = CaravanInventory.Drop(custody.Depot, custody.Deals, wait.DepotIndex!.Value, stack,
                             CaravanDepotQuery.Terms(definition, (byte)(stack.Word & 127)));
-                        party = FieldInventory.Replace(party, [], new(custody.OnceFlags, removed.Deals, removed.Depot));
+                        party = FieldInventory.Replace(party, [], custody.WithDepot(removed.Depot, removed.Deals));
                         next = next with { Phase = CaravanPhase.DepotResult, DepotResult = "dropped" };
                     }
                     else

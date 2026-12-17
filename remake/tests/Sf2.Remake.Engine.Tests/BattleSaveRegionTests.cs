@@ -67,6 +67,12 @@ public sealed class BattleSaveRegionTests
         var old = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, previous, session.Rules)).Session;
         Assert.Equal(session.Current.Battle.Layout.Words, old.Current.Battle.Layout!.Words);
         Assert.Throws<SaveFormatException>(() => Wire(saved with { LayoutWords = [1] }));
+        var pending = session.Current.Battle.With(itemCustody: session.Current.Battle.ItemCustody!.WithMithrilOrders(new([69, 0, 0, 0])));
+        var paid = Wire(BattleSaveFixture.Capture(definition, BattleSaveFixture.At(pending, session.Current.Story)));
+        Assert.Equal(17, paid.FormatVersion);
+        var continued = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, paid, session.Rules)).Session;
+        Assert.Equal(pending.Layout!.Words, continued.Current.Battle.Layout!.Words);
+        Assert.Equal(pending.ItemCustody!.MithrilOrders, continued.Current.Battle.ItemCustody!.MithrilOrders);
         var resumed = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, session.Rules)).Session;
         Assert.NotEqual(session.Current.SessionId, resumed.Current.SessionId);
         Assert.Equal(session.Current.Battle.Layout.Words, resumed.Current.Battle.Layout!.Words);

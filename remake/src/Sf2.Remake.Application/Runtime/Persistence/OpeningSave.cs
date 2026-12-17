@@ -83,7 +83,8 @@ internal static class OpeningSave
             story.Cursor != world.Definition.OnLoad || player.Motion.Layer != 0 || story.Raft is not null)
             throw new BattleRuleException("new-game-initial-boundary", "newGame");
         var carry = FieldPartySnapshot.Capture(definition, world.Party);
-        if (world.Party.ItemCustody!.Depot.Count != 0 || story.StepCounter is null || story.EgressMap is null || story.TextSettings is null)
+        if (!carry.MithrilOrders.IsEmpty || world.Party.ItemCustody!.Depot.Count != 0 ||
+            story.StepCounter is null || story.EgressMap is null || story.TextSettings is null)
             throw new BattleRuleException("save-progress-unknown", "save.party");
         var music = Music(definition, current);
         return new(FieldCompatibility(definition, rules), OpeningSaveData.NewGameRecipe, world.Map.Value, player.Position.X, player.Position.Y,

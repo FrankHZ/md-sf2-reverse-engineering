@@ -3,8 +3,8 @@
 A party with the Dry Stone should be able to open the crossing, explore the village, pay for a
 weapon, leave and collect it on return. [This branch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042)
 uses **High rigor** because the paid result, pack and RNG must agree across field and
-battle saves, and a different campaign must never claim them. The current milestone covers the smith rules
-before live service and persistence.
+battle saves, and a different campaign must never claim them. The current milestone covers the
+smith rules and paid-order persistence. The live service and campaign selection remain open.
 Main-gate reviews compatibility and rollback before selection.
 
 The [verified but unselected candidate](../evidence/dwarven-village-access.md) opens the village
@@ -122,8 +122,9 @@ without enabling payment in play.
 packs, gold, readiness and the live offer before calling either rule. Slot and word equality
 cannot distinguish a later identical order in the same slot. Check the revision and wait even
 for identical words. Publish the returned values together with refreshed actor state and any
-F80 change. Handle optional equipment after delivery. The service, content and save requirements
-below remain open.
+F80 change. Handle optional equipment after delivery. Service and content integration remain open.
+The [save checks](../verification/battle-save.md#paid-mithril-orders) use controlled results
+from these rules.
 
 Use the [service order](../../../docs/design/contracts/party/service-interactions.md#blacksmith-source-boundary),
 [weapon catalog](../../../docs/design/contracts/party/item-definition-data.md#mithril-catalog) and
@@ -139,7 +140,7 @@ in English and Chinese. Keep the hidden roll out of the order prompt. Only the m
 session, revision, wait and offer may answer. Block walking and other services.
 On exit resume the entity wrapper once, restore 128's facing, close windows and return control.
 
-**Orders.** Carry `MithrilOrders` in [BattleItemCustody](../../src/Sf2.Remake.Domain/Battles/State/BattleItemCustody.cs).
+**Orders.** `MithrilOrders` lives in [BattleItemCustody](../../src/Sf2.Remake.Domain/Battles/State/BattleItemCustody.cs).
 Each slot holds zero or one bare output ID. Preserve holes and duplicates. Store no person,
 timer or extra ready bit. Snapshot occupied slots at Talk. F80 set offers each such slot
 once in ascending order. Clear means pending, with no delivery. Waiting, stairs and another
@@ -185,25 +186,29 @@ instead of `count - 1`. A later equipment or presentation failure preserves comm
 
 ## Saves and release
 
-- Keep the single custody value through every Deals, Depot and drop update, battle entry,
+- Order slots survive Deals, Depot and drop updates, battle entry,
   [return](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleOutcome.cs), paid retreat
-  and defeat. Carry slots through [field party](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs)
+  and defeat. Both [field party](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs)
   and [battle custody](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationData.cs)
-  capture, equality and rebuild. Preserve F80 and F900 in story flags. Save only at existing
-  settled field, Church Record and regular battle Movement boundaries. Reject capture
-  during service, transition or optional equip. [Restore](../../src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs)
+  include every slot in capture, equality and rebuild. F80 and F900 stay in story flags.
+  Only settled field, Church Record and regular battle Movement can save orders.
+  Keep capture blocked during service, transition or optional equip. [Restore](../../src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs)
   reconstructs the visit directly. No fresh entry, payment, draw or delivery on load.
   Original [SRAM coverage](../../../docs/research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md#existing-observations-and-serialization-boundary)
   establishes stored bytes only.
-- Propose two new [record versions](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs)
-  for nonempty orders, one field and one battle. Require exactly four slots with at least one
-  admitted result. Reject missing, extra, flagged or foreign values. Keep New Game and
-  empty writes unchanged. Only [accepted older shapes](../capability-status.md#save-compatibility)
-  may omit orders. Read those as empty without rewriting the slot. Preserve Depot conversion,
-  targeting pairs, retained enemy and layout rules. Extend [shape validation](../../src/Sf2.Remake.Content/Persistence/EnemyTargetingWire.cs)
-  and [wire dispatch](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs) together.
-  Older readers must protect new versions as `save-version` before binding. This avoids
-  losing paid orders to a reader that cannot represent them.
+- [Field v16 and battle v17](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) require
+  `data.party.mithrilOrders` and `data.battle.custody.mithrilOrders` respectively. Each array
+  holds exactly four words including at least one admitted weapon. Zero means an empty slot.
+  The [reader](../../src/Sf2.Remake.Content/Persistence/OpeningSaveJson.cs) rejects missing,
+  duplicate, misplaced or extra fields and invalid words. [Earlier formats](../capability-status.md#save-compatibility)
+  omit orders and restore empty without rewriting the slot. Collecting the last item returns
+  the next write to the ordinary format. New Game cannot carry orders.
+- Both versions [require explicit targeting](../../src/Sf2.Remake.Content/Persistence/EnemyTargetingWire.cs),
+  including legacy Normal (0) and Focused (1). Field stores the next choice. Battle stores
+  both active and next. A legacy active choice can lead to any of 0–5. An active 2–5
+  requires a next choice of 2–5. Only a next choice of 2–5 requires `superBase` on
+  slot 143. [Managed checks](../verification/battle-save.md#paid-mithril-orders) cover
+  slot protection on rollback.
 - [Since #3002](campaign-ending-publication.md#resolved-content) the default and
   `continuous-voyage@1` share a pinned base. [One ID names one immutable base](../content/modding-design.md#resolve-a-selection-or-explain-why-it-failed).
   For private review use the existing separate base-path input with independent candidate

@@ -25,10 +25,12 @@ public sealed record FieldSnapshotRecord(int Slot, long Sequence, DateTimeOffset
     public const int CurrentVersion = 8;
     public const int TargetingVersion = 11;
     public const int DifficultyVersion = 14;
-    private static int VersionFor(FieldSnapshotData data) => data.Snapshot.Party.EnemyTargeting switch
-    {
-        EnemyTargeting.Normal => CurrentVersion, EnemyTargeting.Focused => TargetingVersion, _ => DifficultyVersion,
-    };
+    public const int MithrilVersion = 16;
+    private static int VersionFor(FieldSnapshotData data) =>
+        !data.Snapshot.Party.MithrilOrders.IsEmpty ? MithrilVersion : data.Snapshot.Party.EnemyTargeting switch
+        {
+            EnemyTargeting.Normal => CurrentVersion, EnemyTargeting.Focused => TargetingVersion, _ => DifficultyVersion,
+        };
     internal bool IsCurrent => Enum.IsDefined(Data.Snapshot.Party.EnemyTargeting) && FormatVersion == VersionFor(Data);
     internal bool CanRestore => IsCurrent || FormatVersion == 6 && VersionFor(Data) == CurrentVersion;
 }
@@ -38,7 +40,8 @@ public sealed record BattleSaveRecord(int Slot, long Sequence, DateTimeOffset Sa
     public const int CurrentVersion = 9;
     public const int TargetingVersion = 12;
     public const int DifficultyVersion = 15;
-    private static int VersionFor(BattleSaveData data) =>
+    public const int MithrilVersion = 17;
+    private static int VersionFor(BattleSaveData data) => !data.Battle.Custody.MithrilOrders.IsEmpty ? MithrilVersion :
         (data.Battle.Options.EnemyTargeting, data.Story.Player.NextEnemyTargeting) switch
         {
             (EnemyTargeting.Normal, EnemyTargeting.Normal) => CurrentVersion,
@@ -47,7 +50,7 @@ public sealed record BattleSaveRecord(int Slot, long Sequence, DateTimeOffset Sa
         };
     internal bool IsCurrent => FormatVersion == VersionFor(Data) &&
         Enum.IsDefined(Data.Battle.Options.EnemyTargeting) && Enum.IsDefined(Data.Story.Player.NextEnemyTargeting) &&
-        (Data.Battle.Options.EnemyTargeting < EnemyTargeting.UsaNormal || FormatVersion == DifficultyVersion);
+        (Data.Battle.Options.EnemyTargeting < EnemyTargeting.UsaNormal || Data.Story.Player.NextEnemyTargeting >= EnemyTargeting.UsaNormal);
     internal bool CanRestore => IsCurrent || FormatVersion is 2 or 4 or 5 or 7 && VersionFor(Data) == CurrentVersion;
 }
 

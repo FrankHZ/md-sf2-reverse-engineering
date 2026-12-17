@@ -29,7 +29,10 @@ public abstract record SavedDepot
         this is Current a && other is Current b && a.Stacks.SequenceEqual(b.Stacks);
 }
 
-public sealed record SavedBattleCustody(IReadOnlyList<byte> OnceFlags, IReadOnlyDictionary<byte, byte> Deals, SavedDepot Depot);
+public sealed record SavedBattleCustody(IReadOnlyList<byte> OnceFlags, IReadOnlyDictionary<byte, byte> Deals, SavedDepot Depot)
+{
+    internal MithrilOrders MithrilOrders { get; init; } = MithrilOrders.None;
+}
 
 public sealed record BattleContinuationData(string Encounter, IReadOnlyList<SavedBattleActor> Actors,
     uint MainSeed, uint ThinkingSeed, int Round, IReadOnlyList<SavedBattleTurn> Queue, int Cursor,
@@ -55,6 +58,7 @@ internal static class BattleContinuationValues
             SameProgress(p.First.Progress, p.Second.Progress) && SameLoadout(p.First.Loadout, p.Second.Loadout)) &&
         (left.Regions is null || right.Regions is null ? left.Regions == right.Regions :
             left.Regions.Tested == right.Regions.Tested && left.Regions.Flags.SequenceEqual(right.Regions.Flags)) &&
+        left.Custody.MithrilOrders.SequenceEqual(right.Custody.MithrilOrders) &&
         left.Custody.Depot.SameValues(right.Custody.Depot) &&
         left.Custody.OnceFlags.SequenceEqual(right.Custody.OnceFlags) && left.Custody.Deals.OrderBy(p => p.Key).SequenceEqual(right.Custody.Deals.OrderBy(p => p.Key)) &&
         (left.Visuals is null || right.Visuals is null ? left.Visuals == right.Visuals :
@@ -87,7 +91,8 @@ internal static class BattleContinuationValues
                 policy.MissingCandidateAllyWord, policy.EnemyTargeting),
             battle.Regions is null ? null : new(Array.AsReadOnly(battle.Regions.Flags.ToArray()), battle.Regions.Tested),
             battle.DeathCredit is null ? null : battle.DeathCredit with { },
-            new(battle.ItemCustody.OnceFlags, battle.ItemCustody.Deals, new SavedDepot.Current(battle.ItemCustody.Depot)), battle.Visuals is null ? null :
+            new(battle.ItemCustody.OnceFlags, battle.ItemCustody.Deals, new SavedDepot.Current(battle.ItemCustody.Depot))
+            { MithrilOrders = battle.ItemCustody.MithrilOrders }, battle.Visuals is null ? null :
             new(new System.Collections.ObjectModel.ReadOnlyDictionary<string, int>(battle.Visuals.Aliases.ToDictionary(p => p.Key.Value, p => p.Value)),
                 Array.AsReadOnly(battle.Visuals.Visuals.Values.Select(v => v with { }).ToArray())));
     }

@@ -112,6 +112,14 @@ internal static class FieldSnapshotWire
                 info.Properties.RemoveAt(i);
                 continue;
             }
+            if (info.Type == typeof(FieldPartySnapshot))
+            {
+                if (property.Name == "enemyTargeting")
+                    property.ShouldSerialize = (party, value) => value is not EnemyTargeting.Normal ||
+                        !((FieldPartySnapshot)party).MithrilOrders.IsEmpty;
+                if (property.Name == "mithrilOrders")
+                    property.ShouldSerialize = (_, value) => value is MithrilOrders { IsEmpty: false };
+            }
             property.IsRequired = info.Type switch
             {
                 _ when info.Type == typeof(Source) => property.Name == "kind",
@@ -120,7 +128,7 @@ internal static class FieldSnapshotWire
                 _ when info.Type == typeof(SettledFieldRegisters) => property.Name is not ("entityServices" or "itemReceipt" or
                     "dialogueItem" or "speaker" or "partyLists" or "cameraTarget" or "cameraEntitySlot" or "colors"),
                 _ when info.Type == typeof(FieldMapBody) => property.Name != "setup",
-                _ when info.Type == typeof(FieldPartySnapshot) => property.Name is not ("missingCandidateAllyWord" or "retainedEnemy143" or "enemyTargeting"),
+                _ when info.Type == typeof(FieldPartySnapshot) => property.Name is not ("missingCandidateAllyWord" or "retainedEnemy143" or "enemyTargeting" or "mithrilOrders"),
                 _ when info.Type == typeof(LogicalViewAxis) => property.Name != "destination",
                 _ when info.Type == typeof(SavedAlly) => property.Name is not ("baseMove" or "currentStats"),
                 _ when info.Type == typeof(BattleCurrentStats) => false,

@@ -85,7 +85,7 @@ public sealed class BattleSaveReturnTests
         var b = original.Battle;
         var stock = new DepotStacks([new(0, 2), new(19, 1), new(275, 3)]);
         var battle = new EngineBattleState(encounter, actors, b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold,
-            b.StartPolicy, b.Regions, itemCustody: b.ItemCustody!.WithDepot(stock), deathCredit: b.DeathCredit);
+            b.StartPolicy, b.Regions, itemCustody: b.ItemCustody!.WithDepot(stock).WithMithrilOrders(new([69, 0, 69, 0])), deathCredit: b.DeathCredit);
         var story = original.Story;
         RaftBerth? berth = null;
         if (kind == BattleOutcomeKind.Victory)
@@ -108,6 +108,7 @@ public sealed class BattleSaveReturnTests
         Assert.True(control.CanWaitAtInput); Assert.True(resumed.CanWaitAtInput);
         Assert.Equal(berth, resumed.Story.Raft);
         Assert.Equal(stock, resumed.Exploration!.Party.ItemCustody!.Depot);
+        Assert.Equal(battle.ItemCustody!.MithrilOrders, resumed.Exploration.Party.ItemCustody.MithrilOrders);
         Assert.Equal(live.Story.FieldPlayer!.NextEnemyTargeting, resumed.Exploration.Party.NewBattle!.EnemyTargeting);
         if (kind == BattleOutcomeKind.Victory)
         {

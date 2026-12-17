@@ -6,6 +6,39 @@ real process exit, fresh title Continue at that turn and equivalent later play. 
 engine and B's codec/store evidence; they do not replace those checks with another comparator.
 Independent integration belongs to main-gate.
 
+## Paid Mithril orders
+
+**Confirmed with public managed fixtures.** [Order cases](../../tests/Sf2.Remake.Engine.Tests/MithrilOrderSaveTests.cs)
+start with three Mithril, equipped word 178, 16,234 G and main seed `0x0000BEEF`.
+Three HERO payments leave 1,234 G, `0x0501BEEF` and slots `[69,69,69,0]`. The pending
+start has F80 clear. A separate ready start takes slot 1, leaving `[69,0,69,0]`.
+Field, Church Record and Movement reads keep F80, F900, pack, both seeds and targeting.
+Recapture reproduces the bytes. South or Confirm takes input. Collecting all three
+returns the tested Focused field and mixed Normal/Hard battle to v11 and v15.
+[Battle32](../../tests/Sf2.Remake.Engine.Tests/Battle32RulesTests.cs) covers retained
+143 through paid retreat, field restore and reentry, plus Movement with legacy and modern
+choices. [Region activation](../../tests/Sf2.Remake.Engine.Tests/BattleSaveRegionTests.cs)
+retains the changed layout. [Returns](../../tests/Sf2.Remake.Engine.Tests/BattleSaveReturnTests.cs)
+keep orders through victory, defeat and paid escape.
+
+**Windows rollback check.** Under the [locked workflow](../development-and-verification.md#locked-net-workflow),
+build the tests and a temporary console linking [LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs)
+separately for the candidate and [predecessor](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/db1a22de44d70a30d98c8150b455525d7fc331de).
+Use [CompositionSaveTests](../../tests/Sf2.Remake.Engine.Tests/CompositionSaveTests.cs)
+`Capture` and `Definition` with `Original` via nonpublic static reflection. Validate
+with `SaveRecordRestore.Restore`.
+For slot 1, sequence 1 and Unix epoch, v1 and v8–15 matched the predecessor byte for byte.
+In disposable stores write v8 then v16 and v9 then v17. A fresh candidate process loaded
+each newer primary, reproduced the same bytes using the original header and accepted
+South or Confirm with unchanged files. Use the selected actor for battle Confirm.
+
+Pair each newer record with a matching older one in both file orders. The predecessor
+reported `save-version` for the newer file. With the candidate, repeat using `Enabled`
+for the newer record against `Original`. This gave `save-composition-mismatch`. In both
+checks the matching primary remained readable when the other record was the backup.
+Recovery and all three writes failed and both files stayed byte-identical. These checks
+exclude native input, live smith conversations and selection of a new campaign.
+
 ## Journey targeting and rollback
 
 [Session offers](../../tests/Sf2.Remake.Engine.Tests/EnemyTargetingSessionTests.cs) and

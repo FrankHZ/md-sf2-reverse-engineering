@@ -12,7 +12,7 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
     byte Difficulty, bool AllyAutoBattle, bool OpponentControl, ushort? MissingCandidateAllyWord = null,
     SavedRetainedEnemySlot? RetainedEnemy143 = null)
 {
-    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public MithrilOrders MithrilOrders { get; init; } = MithrilOrders.None;
     public EnemyTargeting EnemyTargeting { get; init; }
 
     internal static FieldPartySnapshot Capture(ScenarioDefinition definition, BattleStartInput party)
@@ -39,7 +39,7 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             Array.AsReadOnly(party.ItemCustody.Deals.Select(pair => new SavedDeal(pair.Key, pair.Value)).ToArray()),
             new SavedDepot.Current(party.ItemCustody.Depot), party.NewBattle.Difficulty,
             party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord, party.RetainedEnemy143?.Save(party.NewBattle.EnemyTargeting))
-        { EnemyTargeting = party.NewBattle.EnemyTargeting };
+        { EnemyTargeting = party.NewBattle.EnemyTargeting, MithrilOrders = party.ItemCustody.MithrilOrders };
     }
 
     internal BattleStartInput Rebuild(ScenarioDefinition definition,
@@ -61,7 +61,8 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
         Require(definition.Encounters.ContainsKey(Encounter), "save-encounter");
         if (definition.PrivateDefinitions is { } source)
             Require(Allies.SelectMany(actor => actor.Items).All(word => source.Items.ContainsKey((byte)(word & 127))) &&
-                Deals.All(deal => source.Items.ContainsKey(deal.Item)), "save-item-identity");
+                Deals.All(deal => source.Items.ContainsKey(deal.Item)) &&
+                MithrilOrders.All(word => word == 0 || source.Items.ContainsKey((byte)word)), "save-item-identity");
         var deployments = definition.Encounters.Values.SelectMany(encounter => encounter.Deployments)
             .Where(row => row.Faction == BattleFaction.Ally).GroupBy(row => row.Actor).ToDictionary(group => group.Key, group => group.First());
         Require(names is { Count: <= 30 } && names.All(pair => deployments.ContainsKey(new(pair.Key)) &&
@@ -82,12 +83,14 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             new("opening-new-game", "source-initialization", "", Difficulty, false, true, true,
                 AllyAutoBattle, OpponentControl, MissingCandidateAllyWord) { Origin = BattleStartOrigin.NewGame, EnemyTargeting = EnemyTargeting },
             ActiveAllies.Select(id => new ActorRef(id)),
-            new(OnceFlags, Deals.ToDictionary(deal => deal.Item, deal => deal.Count), Depot.RequireStacks()),
+            new(OnceFlags, Deals.ToDictionary(deal => deal.Item, deal => deal.Count), Depot.RequireStacks(), MithrilOrders),
             retainedEnemy143: carried);
     }
 
     internal bool SameValues(FieldPartySnapshot other) =>
-        this == (other with { Allies = Allies, ActiveAllies = ActiveAllies, OnceFlags = OnceFlags, Deals = Deals, Depot = Depot, RetainedEnemy143 = RetainedEnemy143 }) &&
+        this == (other with { Allies = Allies, ActiveAllies = ActiveAllies, OnceFlags = OnceFlags, Deals = Deals, Depot = Depot,
+            MithrilOrders = MithrilOrders, RetainedEnemy143 = RetainedEnemy143 }) &&
+        MithrilOrders.SequenceEqual(other.MithrilOrders) &&
         RetainedEnemySlot.SameSaved(RetainedEnemy143, other.RetainedEnemy143) &&
         ActiveAllies.SequenceEqual(other.ActiveAllies) && OnceFlags.SequenceEqual(other.OnceFlags) &&
         Deals.SequenceEqual(other.Deals) && Depot.SameValues(other.Depot) && Allies.Count == other.Allies.Count &&
