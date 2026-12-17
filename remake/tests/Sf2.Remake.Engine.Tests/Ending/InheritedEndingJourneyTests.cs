@@ -226,7 +226,7 @@ public sealed class InheritedEndingJourneyTests
         Yes(s, 3933);
     }
 
-    private static void VisitChamber(GameSession s)
+    internal static void VisitChamber(GameSession s)
     {
         Walk(s, South);
         Walk(s, West, 2);

@@ -709,6 +709,33 @@ cs_EndingKiss→PlayEndingCredits→PlayIntroOrEndCutscene→WitchEnd route),
 all indoor entity/description/item events, the kiss and ending implementations
 are deliberately unanalysed here; their names are not natural-reach evidence.
 
+### Who can reach the south exit
+
+**Confirmed statically** for the pinned US sources. With no persistent follower alias,
+`InitializeMapEntities` at $440CC allocates the fixed allies. In the field
+`GetAllyMapsprite` at $449C6 selects a blue flame at zero HP. It retains the row.
+The [initializer](#admission-and-actor-continuity) removes only absent Sheela, May and Chaz.
+The F982 table puts Zynk at (28,14), Chester at (29,13) and Rohde at (30,14).
+The first council moves the current actors during `cs_62D0E`, including
+[the last two approaches](#final-recommendation-and-royal-release).
+With player collision enabled, `HasSameDestinationAsOtherEntity` in
+`entityscriptengine_2.asm` checks occupied destinations without testing membership or HP.
+
+**Inferred** for those three positions. The hall and the south exit are disconnected.
+Reproduce with the [USA ROM](../../../../manifests/roms/sf2-us.json) and
+[canonical import](../../../../src/sf2tool/remake_exploration_content.py) checked against
+the pinned upstream. Decode Map19/20/21 layouts at $A5076/$A5E9C/$A63C4 with their
+block counts. All 4,096 words per map matched. Flood each start with
+[`_controller` and `_move`](../../../../src/sf2tool/h2/map3_battle01_admission.py),
+four directions and the union of main-layer areas per map. Allow both standing on
+and following each warp trigger, including CURRENT and wildcard X. Stop at other maps.
+Open both Map19 doors. Ignore all actors except the three positions and Map21's
+fixed guard (5,16). Even with these extra choices, (29,10) cannot reach (26,30)
+or the town exit. From (26,30) the royal stairs cannot be reached. With only the
+guard retained the stairs and bedside connect. Adding the pre-council Minister
+(27,51) cuts off the bedside again. The [managed walk](../../../../remake/docs/application/ending-granseal-return.md#walking-to-the-castle)
+checks both casts separately. Uninterrupted original play remains **Unknown**.
+
 ## Actual producer and consumer boundary
 
 **Confirmed:** the sole selected producer observation returned without exception,
