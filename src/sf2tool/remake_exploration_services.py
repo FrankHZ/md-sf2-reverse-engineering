@@ -103,7 +103,10 @@ def raw_display_text():
 
 def callback_text(relative, speaker, registers):
     text = raw_display_text()
-    if relative == "disasm/data/maps/entries/map20/mapsetups/s2_entityevents_543.asm":
+    if relative in (
+        "disasm/data/maps/entries/map20/mapsetups/s2_entityevents_543.asm",
+        "disasm/data/maps/entries/map21/mapsetups/s2_entityevents_543.asm",
+    ):
         text["useEventSpeaker"] = True
     elif relative == "disasm/data/maps/entries/map20/mapsetups/s3_zoneevents_543.asm":
         text["speaker"] = speaker
@@ -219,7 +222,8 @@ def callback_register(compiler, op, args, registers, rows, index):
 def castle_service(relative, op, args):
     council = "disasm/data/maps/entries/map19/mapsetups/s6_initfunction_543.asm"
     chamber = "disasm/data/maps/entries/map20/mapsetups/s6_initfunction_543.asm"
-    if relative not in (council, chamber):
+    tower = "disasm/data/maps/entries/map21/mapsetups/s6_initfunction_543.asm"
+    if relative not in (council, chamber, tower):
         return None
     if (relative == council and op == "move.b"
             and args == ["#-1", "((EXPLORATION_ENTITIES-$1000000)).w"]):

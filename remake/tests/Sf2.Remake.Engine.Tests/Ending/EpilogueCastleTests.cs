@@ -1,6 +1,7 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Domain.Maps;
 using Sf2.Remake.TestSupport;
 using Xunit;
@@ -15,7 +16,7 @@ public sealed class EpilogueCastleTests
 {
     private static GameSession Visit(int map, int x, int y, params int[] progress)
     {
-        var world = Candidate.Value;
+        var world = Candidate.Value.World;
         var id = new MapId($"map-{map}");
         var palette = world.Definition.Exploration!.Maps[id].BasePalette!;
         int[] flags = [0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 19, 26, 28, 32, 39, 80, 89, 399, 543, .. progress];
@@ -31,8 +32,74 @@ public sealed class EpilogueCastleTests
     }
 
     private const string Bundle = "SF2_PRIVATE_EPILOGUE_WORLD";
-    private static readonly Lazy<ExplorationReadAccepted> Candidate =
-        new(() => Battle42OutcomeTests.ReadWorld(Bundle).World);
+    private static readonly Lazy<(ExplorationReadAccepted World, DisplayCatalog Catalog)> Candidate =
+        new(() => Battle42OutcomeTests.ReadWorld(Bundle));
+
+    [PrivateInputFact(Bundle)]
+    public void WestTowerGuardSpeaksAfterTheRoyalStairsAndAllowsAReturn()
+    {
+        var s = Visit(20, 23, 38, 981, 982, 983, 984);
+        var flags = s.Current.Story.Flags;
+        Walk(s, North);
+        var castle = s.Current.Exploration!;
+        Assert.Equal("ms-map19-flag982", castle.Definition.Body.Setup!.Value);
+        Assert.Equal((new MapPosition(23, 3), (byte)2), (castle.PlayerEntity.Position, castle.PlayerEntity.Motion.Facing));
+        Walk(s, West, 5);
+        Walk(s, South);
+        Walk(s, West, 13);
+        Walk(s, North, 2);
+        Walk(s, East);
+        var field = s.Current.Exploration!;
+        Assert.Equal("ms-map20-flag543", field.Definition.Body.Setup!.Value);
+        Assert.Equal(new MapPosition(6, 37), field.PlayerEntity.Position);
+        Walk(s, West, 2);
+        field = s.Current.Exploration!;
+        Assert.Equal(new MapPosition(4, 37), field.PlayerEntity.Position);
+        Assert.Equal(0x410D, field.Layout[4, 37]);
+        Assert.Equal(0x50FF, field.Layout[3, 36]);
+        Accept(s, new Move(West));
+        Complete(s, until: state => state.Exploration?.Map.Value == "map-21" &&
+            state.Story.Wait is PresentationWait { Cue.Resource: "MUSIC_TOWN" });
+        Assert.Equal("MUSIC_TOWN", s.Current.Story.Music!.Cue);
+        Complete(s, until: state => state.Story.Wait is FullFadeWait { Kind: PresentationCueKind.FadeIn });
+        Complete(s);
+        Assert.Equal(FullFadeVisibility.BaseRestored, s.Current.Story.Display!.Visibility);
+        field = s.Current.Exploration!;
+        Assert.Equal("ms-map21-flag543", field.Definition.Body.Setup!.Value);
+        Assert.Equal((new MapPosition(3, 16), (byte)0), (field.PlayerEntity.Position, field.PlayerEntity.Motion.Facing));
+        var guard = field.Entities[new("entity-128")];
+        Assert.Equal(new MapPosition(5, 16), guard.Position);
+        Assert.Equal(206, guard.Sprite);
+        Assert.Equal(3, guard.Motion.Facing);
+        Walk(s, East);
+        Assert.Equal(new MapPosition(4, 16), s.Current.Exploration!.PlayerEntity.Position);
+        Walk(s, East);
+        Assert.Equal(new MapPosition(4, 16), s.Current.Exploration!.PlayerEntity.Position);
+        Assert.Equal(guard.Entity, s.QueryExplorationInteraction());
+        Accept(s, new Interact(guard.Entity));
+        foreach (int id in new[] { 568, 569 })
+        {
+            NazcaPostCrashContentTests.ReadLine(s, Candidate.Value.Catalog, id, guard.Entity);
+            var wait = Assert.IsType<FieldTextWait>(s.Current.Story.Wait);
+            var english = DisplayCatalog.Canonical(wait, s.Definition.Exploration!, reflow: true);
+            Assert.Equal("en", english.EffectiveLocale);
+            Assert.Null(english.Reason);
+            Assert.NotEmpty(english.Text);
+        }
+        Complete(s);
+        Assert.IsType<ClosedTextWindow>(s.Current.Story.TextWindow);
+        var restored = ColdRestore(s);
+        foreach (var visit in new[] { s, restored })
+        {
+            Walk(visit, West);
+            field = visit.Current.Exploration!;
+            Assert.Equal("ms-map20-flag543", field.Definition.Body.Setup!.Value);
+            Assert.Equal((new MapPosition(3, 36), (byte)0), (field.PlayerEntity.Position, field.PlayerEntity.Motion.Facing));
+            Walk(visit, East);
+            Assert.Equal(new MapPosition(4, 37), visit.Current.Exploration!.PlayerEntity.Position);
+            Assert.Equal(flags, visit.Current.Story.Flags);
+        }
+    }
 
     [PrivateInputFact(Bundle)]
     public void ControlledSouthExitReturnsToTheLaterCastWithoutReplayingCouncil()
