@@ -3,12 +3,13 @@
 A party with the Dry Stone should be able to open the crossing, explore the village, pay for a
 weapon, leave and collect it on return. [This branch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042)
 uses **High rigor** because the paid result, pack and RNG must agree across field and
-battle saves, and a different campaign must never claim them. The current milestone covers
-[bilingual smith interaction and cold Continue](../evidence/dwarven-village-smith.md#native-service-and-cold-continue)
-on the private smith candidate.
+battle saves, and a different campaign must never claim them. The current milestone checks
+[both voyages and save protection](../evidence/dwarven-village-voyage.md) before selection.
+The private smith candidate also has
+[bilingual interaction and cold Continue evidence](../evidence/dwarven-village-smith.md#native-service-and-cold-continue).
 The [access-only control](../evidence/dwarven-village-access.md) still opens the village
 with the smith unavailable. Both remain unselected. Dry Stone use still stops the registered
-campaign. Main-gate owns independent acceptance, compatibility across selections and release.
+campaign. Main-gate owns independent acceptance, formal selection and release.
 
 ## Where play stops
 
@@ -242,11 +243,12 @@ instead of `count - 1`. A later equipment or presentation failure preserves comm
   [launch](../../game/src/Entry/CampaignLaunch.cs) and [packaging](../../../src/sf2tool/remake_windows_package.py)
   bindings together with reviewed pins, gameplay, catalog and media projection. Keep entry,
   opening and the default empty selection. Reject a mixed install before play.
-- Before selection, cold-load disposable pending, partially collected, delivered and
-  interrupted battle records under matching recipes. Compare orders, F80, gold, packs,
-  equipment and seeds at restore, then exercise the next input. Check the first return and
-  a second Talk for duplication. Include an unrelated Depot transfer and a Deals mutation
-  while an order is outstanding.
+- [Managed preselection checks](../evidence/dwarven-village-voyage.md#orders-on-disk)
+  passed on `campaign-ending-village-original-v1` with the default empty list and
+  explicit `continuous-voyage@2`. Both kept paid orders through Depot, Deals, field
+  saves and Battle37. Talking again after the last delivery granted nothing.
+  Preserve these [slot guarantees](../evidence/dwarven-village-voyage.md#rollback-and-slot-protection)
+  when testing the installed release.
   Verify old empty records with matching content and reject a crossed base, ordered
   Mod list, release or digest with `save-composition-mismatch`. A foreign primary blocks load, replacement
   and recovery. A matching primary can load over a foreign backup, which blocks
