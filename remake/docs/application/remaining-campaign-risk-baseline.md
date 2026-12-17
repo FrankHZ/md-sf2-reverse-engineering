@@ -137,15 +137,18 @@ record the observations, original save inputs and scope.
 
 - **Stage 1.** [Rick’s Hassan Talk and deployment](hassan-rick-recruitment.md) are playable through ordinary battle action and cold Continue. The optional [untimed Fairy Woods challenge](fairy-woods.md), #2470, binds Map24/Battle44 invitation, hidden enemies, ordinary battle and returns. Its controlled acceptance does not establish a natural whole-campaign history. Timers and best records remain deferred to #2471. [Creed's initial offers/refusals](creed-recruitment.md) have ordinary native coverage, with F22 alternatives covered by controlled engine behavior. Later natural F22 revisits remain outside the recruitment observation. The [post-Creed F762 village visit](battle19-village.md#return-after-creed) has separate current-package coverage from a legal controlled predecessor. [Trial source](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md) · [Optional branch inventory](../../../docs/research/story-content-coverage.md#optional-content-and-branches)
 - **Stages 2 and 3.** The selected shrine and Tristan visits support optional Taya and rain-state Skreech under their distinct guards. Later chapters include the Moun Arm pickup, Dojo/Sheela and both Roft/Zynk joins from controlled visits.
-  Recruiting everyone in one journey remains **Unknown**. [Dwarven Village smithing](dwarven-village-smithing.md) remains unsupported.
+  Recruiting everyone in one journey remains **Unknown**.
   [Mitula](battle30-mitula-shrine.md) · [Moun](battle33-moun-restoration.md#second-entrance-and-restored-town-managed-consumers) · [Dojo](battle34-nazca-voyage.md#dojo-refuge-and-sheela-recruitment) · [Roft](battle35-roft-return.md#roft-on-foot) · [Original optional branches](../../../docs/research/story-content-coverage.md#optional-content-and-branches)
+- **Dwarven Village.** Both [selected crossings](campaign-ending-publication.md#resolved-content)
+  include [smithing](dwarven-village-smithing.md#smith-service). Controlled [village starts](../evidence/dwarven-village-voyage.md)
+  cover orders and cold restore on both. Natural travel from the mine through collection remains **Unknown**.
 - **Magic Tunnel and Claude.** The [selected campaign](magic-tunnel-access.md) allows entry to Map63
   from Map66 or through the open door on Map50. Both bridge switches and the two-way pipe work.
   [Talk and Item → Use](../evidence/magic-tunnel-interaction.md) both recruited Claude in native checks
   before selection. Each consumes one Arm from a [joined member’s pack](magic-tunnel-access.md#interaction-candidate).
   The pickup flag (F835) and Depot stock do not count.
   From controlled Map66 starts, [managed cold restores after Item → Use](../evidence/voyage-mod-journey.md#tunnel-payment-and-restart)
-  kept Claude following and the carrier’s pack empty. Each v6 save used its matching configuration
+  kept Claude following and the carrier’s pack empty. Each v6 save used its historical tunnel configuration
   (no Mods or `continuous-voyage` v1). [Native Continue](../verification/host.md#late-save-locations-3028)
   restored a separate Hard tunnel visit without Mods. Continuous travel from the Moun Arm pickup
   to Claude and native Continue after recruitment remain **Unknown**.

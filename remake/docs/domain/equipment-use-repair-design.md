@@ -756,7 +756,9 @@ under this owner; #2266 does not implement it.
 The reached shop/drop/grant join yields three scoped player effects including the conditional
 Indra Staff, plus Black Ring under its own issue. Later rows include the White Ring and Demon Rod
 beyond the Dry Stone crossing, Valkyrie on the Prism Flowers map, the later Mage Staff drop and
-smith weapons. A definition, enemy-held word or future ally start alone grants no player custody.
+smith weapons. The later village checks cover [Search grants](../evidence/dwarven-village-access.md#managed-play)
+and [delivery and optional equip](../evidence/dwarven-village-smith.md#native-service-and-cold-continue).
+A definition, enemy-held word or future ally start alone grants no player custody.
 [Ring rows](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/items/itemdefs.asm#L213-L281) ·
 [Indra row](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/items/itemdefs.asm#L943-L951) ·
 [Pacalon merchant](../application/pacalon-first-visit.md#town) ·

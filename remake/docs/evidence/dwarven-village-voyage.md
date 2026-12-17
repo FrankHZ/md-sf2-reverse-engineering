@@ -25,7 +25,7 @@ Leave the control copy intact.
 | --- | --- | --- |
 | `Base` | `campaign-ending-tunnel-original-v1` | `campaign-ending-village-original-v1` |
 | `Voyage` | `continuous-voyage` version 1 | `continuous-voyage` version 2 |
-| World, scenes, six opening inputs and zh-CN | [Registered roles](../application/campaign-ending-publication.md#resolved-content) | [Reviewed smith bundle](dwarven-village-smith.md#reproduce), 260 files, 660,638,735 B. World 105,610,413 B, catalog 366,800 B |
+| World, scenes, six opening inputs and zh-CN | [Then registered tunnel roles](../application/campaign-ending-publication.md#marked-tunnel-build) | [Reviewed smith bundle](dwarven-village-smith.md#reproduce), 260 files, 660,638,735 B. World 105,610,413 B, catalog 366,800 B |
 | Independent authority | Registered `pins.json` and reviewed @1 | Main-gate's `reviewed-inputs.json` for the pinned commit and adjacent `mods/continuous-voyage-2.json` |
 
 Read the registered and candidate scripts in place. The 84,725 B @2 file

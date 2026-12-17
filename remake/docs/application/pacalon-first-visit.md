@@ -82,8 +82,8 @@ south exit lands at Map71 (22,16), Down, before the Battle27 road.
 Pickups in both maps use the same ordered placement in joined packs. Repeated
 Search returns empty. The shared [field Search tests](../../tests/Sf2.Remake.Engine.Tests/FieldSearchTests.cs)
 exercise refusal, dropping an item and retry for both chest and non-chest
-markers. The new items can be carried. Pegasus promotion and Mithril forging
-remain outside the implemented services.
+markers. The new items can be carried. This visit did not cover Pegasus promotion or forging.
+Take Mithril to the [Dwarven Village smith](dwarven-village-smithing.md#smith-service) later.
 [Field Search rules](campaign-field-search.md)
 
 ## Church and Continue

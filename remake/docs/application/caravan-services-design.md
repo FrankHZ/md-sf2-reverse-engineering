@@ -499,7 +499,8 @@ for the bounded observations. These cases also describe the broader integration 
 [#1871](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1871) and
 [#1872](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1872) delivered the initial
 formation, Depot and Item slices. Later admitted callers and item effects are named on their
-pages above. Wider appraisal and Mithril smithing remain unsupported. Original behavior,
+pages above. Wider appraisal remains unsupported. Retrieve Mithril for the
+[smith in Map29](dwarven-village-smithing.md#smith-service). Original behavior,
 equipment lifecycles and later recruitment variants retain their respective source and
 capability owners. [Current campaign feature trace](../capability-status.md#campaign-feature-trace)
 

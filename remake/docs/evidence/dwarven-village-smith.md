@@ -80,7 +80,8 @@ failure after delivery. Neither cancellation nor that failure restores a spent o
 ## Reproduce
 
 Follow the [access build](dwarven-village-access.md#reproduction-and-save-boundary)
-with the same registered roles, verified base and voyage pins, clean upstream, canonical
+using the [smith revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/e755c551c1e768f00bddae57f1ef6d7c1a5e412d),
+[marked tunnel roles and pins](../application/campaign-ending-publication.md#marked-tunnel-build), clean upstream, canonical
 import, retail preparation and localization sources. Use an independent fresh output
 and append `--smithing` to the producer argument list. Keep the sibling `producer.json`.
 Use the locked SDK 10.0.405 and runtime 10.0.16 in the same serial 2 GiB Job setup.
@@ -101,7 +102,7 @@ on the same 260-file smith candidate, with the adapter changes against
 [e755c551](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/e755c551c1e768f00bddae57f1ef6d7c1a5e412d).
 The [view](../../game/src/Exploration/SmithServiceView.cs) owns message pages and focus.
 The [session](../../src/Sf2.Remake.Application/Runtime/Exploration/SmithService.cs) owns each
-transaction. The registered selection is unchanged.
+transaction. That check kept the registered tunnel selection in place.
 
 ### One paid order across two processes
 
@@ -156,7 +157,8 @@ name fallback for unrelated items 70 and 93. The four-member journey had no such
 ### Repeat the native check
 
 Use [controlled setup](../development-and-verification.md#locked-net-workflow)
-and an isolated tracked-source copy. Verify the registered roles, base digest and pins,
+and an isolated [native revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/c987abbdfcf4d596a87ce6888b9c7380491a6a21)
+copy. Verify the marked tunnel roles, base digest and pins,
 then use the [candidate](#candidate-comparison) for gameplay, six opening inputs, scenes
 and world display. Keep registered entry and opening. In the copy only, bind a separate
 test base ID and the candidate world digest to the empty selection. Use
