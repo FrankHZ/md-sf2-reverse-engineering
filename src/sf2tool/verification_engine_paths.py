@@ -49,6 +49,7 @@ REMAKE_PRODUCER_PATHS = frozenset(
         "src/sf2tool/remake_battle43_content.py",
         "src/sf2tool/remake_battle00_content.py",
         "src/sf2tool/remake_magic_tunnel_content.py",
+        "src/sf2tool/remake_dwarven_village_content.py",
         "src/sf2tool/remake_candidate.py",
         "src/sf2tool/remake_ending_content.py",
         "src/sf2tool/remake_ending_kiss.py",

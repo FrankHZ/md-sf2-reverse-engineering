@@ -7,6 +7,23 @@ from sf2tool.h2.battle_global_data import _tokens
 _TUNNEL = "disasm/data/maps/entries/map63/mapsetups/"
 _TALK = _TUNNEL + "s2_entityevents.asm"
 _USE = _TUNNEL + "s5_itemevents.asm"
+_STONE = "disasm/data/maps/entries/map77/mapsetups/s5_itemevents.asm"
+
+
+def _check_stone(compiler, handler):
+    # Both paths return handled. F900 controls the scene, not the item selector.
+    def operations(rows):
+        return [(row["opcode"], _tokens(row["operandText"])) for row in rows]
+
+    repeat = compiler.source_operations(_STONE, "byte_50AB6")
+    end = compiler.source_operations(_STONE, "loc_50ABA")
+    if (operations(handler) != [
+        ("move.w", ["#ITEM_DRY_STONE", "((DIALOGUE_NAME_INDEX_1-$1000000)).w"]),
+        ("txt", ["421"]), ("chkFlg", ["900"]), ("bne.s", ["byte_50AB6"]),
+        ("setFlg", ["900"]), ("script", ["cs_50ABE"]), ("bra.s", ["loc_50ABA"]),
+    ] or operations(repeat) != [("txt", ["422"])]
+            or operations(end) != [("moveq", ["#-1", "d6"]), ("rts", [])]):
+        raise ValueError("unsupported Dry Stone caller")
 
 
 def item_events(compiler, folder, setup, resources):
@@ -44,9 +61,12 @@ def item_events(compiler, folder, setup, resources):
         no_effect = guard == ["chkFlg", "bne.s"] and [
             r["opcode"] for r in compiler.source_operations(relative, handler[1]["operandText"])
         ] == ["rts"]
-        # This caller clears d6 on repeat before falling through to the default return.
         tunnel = relative == _USE and symbol == "Map63_ItemEvent0"
-        if tunnel:
+        stone = relative == _STONE and symbol == "Map77_ItemEvent0"
+        if stone:
+            _check_stone(compiler, handler)
+        elif tunnel:
+            # This caller clears d6 on repeat and falls through to the default return.
             repeat = compiler.source_operations(relative, "loc_5CA4C")
             if ([(r["opcode"], r["operandText"]) for r in handler[:2]]
                     != [("chkFlg", "29"), ("bne.s", "loc_5CA4C")]
@@ -65,6 +85,7 @@ def item_events(compiler, folder, setup, resources):
             )
         ):
             raise ValueError("unsupported map item event guard: " + symbol)
+        flag = None if lookup or stone else compiler.number(handler[0]["operandText"])
         events.append(
             {
                 "kind": "use-item",
@@ -72,7 +93,7 @@ def item_events(compiler, folder, setup, resources):
                 "x": x,
                 "y": y,
                 "facing": None if facing == 255 else facing,
-                "requiredFlag": None if lookup else compiler.number(handler[0]["operandText"]),
+                "requiredFlag": flag,
                 "requiredValue": False,
                 **({"requiresPartyItem": True} if tunnel else {}),
                 "program": {
@@ -145,8 +166,8 @@ def inventory_operation(compiler, relative, op, args, registers, rows, index):
                     "entity": None, "position": None}, index
         return sound_operation(args[0]), index
     cliff = relative == map_path + "map72/mapsetups/s3_zoneevents.asm"
-    if (cliff and op == "move.w" and len(args) == 2 and args[0].startswith("#ITEM_")
-            and args[1] == "((DIALOGUE_NAME_INDEX_1-$1000000)).w"):
+    if ((cliff or relative == _STONE) and op == "move.w" and len(args) == 2
+            and args[0].startswith("#ITEM_") and args[1] == "((DIALOGUE_NAME_INDEX_1-$1000000)).w"):
         return {"op": "name-dialogue-item", "item": compiler.number(args[0][1:])}, index
     if relative == _USE and op == "clr.w" and args == ["d6"] and len(rows) == 1:
         # The event row already excludes F29. No native result register is needed.
