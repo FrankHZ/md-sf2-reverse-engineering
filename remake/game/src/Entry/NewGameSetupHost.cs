@@ -26,7 +26,7 @@ public sealed partial class GameRoot
     private void BeginNewGame()
     {
         if (_entryLoading || _input is null || _slots is not null || _nameEntry is not null) return;
-        _newTargeting = EnemyTargeting.Normal;
+        _newTargeting = EnemyTargeting.UsaNormal;
         _nameDraft = ""; _newSlot = 1; _newMainSeed = _newThinkingSeed = null;
         OpenSavePanel(overEntry: true); ShowNewSlots();
     }
@@ -149,7 +149,12 @@ public sealed partial class GameRoot
     {
         _slots!.Show(); _slots.Cancel = CancelNewGame;
         bool review = error is "save-record-changed" or "save-seed-read-only";
-        _slots.ShowChoices("new-game-error", review ? Explain(error) : GameText.Get("new.error", error),
+        _slots.ShowChoices("new-game-error", error switch
+            {
+                "enemy-attack-domain" => GameText.StrategyError(error),
+                _ when review => Explain(error),
+                _ => GameText.Get("new.error", error),
+            },
             (GameText.Get("entry.back"), ShowNewSlots), (GameText.Get("entry.retry"), _newSlotSeen is null || _newMainSeed is null || review ? ShowNewSlots : CommitNewGame), (GameText.Get("entry.cancel"), CancelNewGame));
         if (review) _slots.ShowDetail(GameText.Get("save.details", error));
         DisarmInput();

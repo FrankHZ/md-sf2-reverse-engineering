@@ -414,7 +414,7 @@ msgid "save.primary"
 msgstr "主档 · {0}"
 
 msgid "entry.strategy"
-msgstr "命名后可选敌人策略，默认为普通。"
+msgstr "命名后可选难度，默认为普通。"
 
 msgid "entry.replacement"
 msgstr "开始新游戏？当前未保存的进度将被放弃。"
@@ -768,10 +768,10 @@ msgid "slot.tooltip"
 msgstr "{0}  •  返回：{1}"
 
 msgid "new.confirm"
-msgstr "以{0}开始新旅程，保存到槽位 {1}？\n敌人策略：{2}\n这份存档将从开场继续。被覆盖的有效存档会成为备份；新存档保存成功后，当前未保存的进度才会丢失。"
+msgstr "以{0}开始新旅程，保存到槽位 {1}？\n难度：{2}\n这份存档将从开场继续。被覆盖的有效存档会成为备份；新存档保存成功后，当前未保存的进度才会丢失。"
 
 msgid "new.confirm-incompatible"
-msgstr "以{0}开始新旅程，保存到槽位 {1}？\n敌人策略：{2}\n原存档的内容或规则不兼容。覆盖时会保留一份原存档；新存档保存成功后，当前未保存的进度才会丢失。"
+msgstr "以{0}开始新旅程，保存到槽位 {1}？\n难度：{2}\n原存档的内容或规则不兼容。覆盖时会保留一份原存档；新存档保存成功后，当前未保存的进度才会丢失。"
 
 msgid "new.start"
 msgstr "开始并保存到槽位 {0}"
@@ -1495,19 +1495,43 @@ msgid "system.title"
 msgstr "游戏菜单"
 
 msgid "system.strategy"
-msgstr "敌人策略"
+msgstr "难度"
 
 msgid "system.strategy-normal"
 msgstr "普通"
 
 msgid "system.strategy-focused"
-msgstr "集火"
+msgstr "集火（测试）"
 
 msgid "system.strategy-selected"
 msgstr "{0}（已选）"
 
-msgid "system.strategy-help"
-msgstr "{0}\n敌人照常选择目标，有些会就近攻击。\n\n{1}\n部分敌人偏向能击倒或重创的目标，\n也更常追击上次的目标。\n属性不变。"
+msgid "system.strategy-legacy"
+msgstr "普通（旧版）"
+
+msgid "system.strategy-hard"
+msgstr "困难"
+
+msgid "system.strategy-super"
+msgstr "超级"
+
+msgid "system.strategy-ouch"
+msgstr "残酷"
+
+msgid "system.strategy-normal-help"
+msgstr "敌人各有战术，有些会优先攻击附近的目标。"
+
+msgid "system.strategy-hard-help"
+msgstr "更多敌人会优先击倒对手，或追击上次的目标。攻击力与普通相同。"
+
+msgid "system.strategy-super-help"
+msgstr "敌人偏向能击倒或重创的目标，也会追击上次的目标。计算装备加成前，敌人的基础攻击力会额外提升。"
+
+msgid "system.strategy-ouch-help"
+msgstr "敌人的选敌方式与超级相同，基础攻击力与普通相同。"
+
+msgid "system.strategy-attack"
+msgstr "当前内容中的敌人攻击力过高，无法使用超级难度。请选择其他难度。"
 
 msgid "system.strategy-this"
 msgstr "本场：{0}"
@@ -1516,7 +1540,7 @@ msgid "system.strategy-next"
 msgstr "下场：{0}"
 
 msgid "system.strategy-save"
-msgstr "下场战斗生效。记得存档以保留更改。"
+msgstr "从下场战斗起应用此难度？请存档以保留更改。"
 
 msgid "system.strategy-inspection"
 msgstr "请先退出战场检视。"
@@ -1528,7 +1552,7 @@ msgid "system.strategy-unavailable"
 msgstr "仅在旅程中还有下场战斗时可更改。"
 
 msgid "system.strategy-retry"
-msgstr "策略未更改，请重新打开敌人策略。"
+msgstr "难度未更改，请重新打开难度菜单。"
 
 msgid "system.resume"
 msgstr "恢复游戏"

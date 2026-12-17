@@ -191,8 +191,9 @@ public sealed class CompositionSaveTests
         var definition = Bind(basis, format, composition);
         if (format is 8 or 11 or 14)
         {
-            var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, start, Rules)).Session;
-            if (format is 11 or 14) EngineTestContent.Accept(session, new SetEnemyTargeting(Choice(format)));
+            var field = OpeningFixture.At(start, start.Map, start.Position, start.Facing,
+                party: start.Party.WithEnemyTargeting(Choice(format)));
+            var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, field, Rules)).Session;
             var capture = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
             Assert.Null(capture.Error);
             return new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, capture.Data!);
@@ -207,9 +208,11 @@ public sealed class CompositionSaveTests
         var input = new ExplorationStartInput(start.Map, start.Player, start.Position, start.Facing, start.Speed,
             start.Flags, party, display: start.Display, textSettings: start.TextSettings, stepCounter: 0, egressMap: start.Map);
         var prepared = GameSession.PrepareNewGame(new Source(new(definition, input)),
-            new("Nova", Choice(format)), Rules);
+            new("Nova", format == 13 ? Choice(format) : EnemyTargeting.UsaNormal), Rules);
         Assert.Null(prepared.Failure);
-        return new OpeningSaveRecord(OpeningSaveRecord.VersionFor(prepared.Save!), 1, 1, DateTimeOffset.UnixEpoch, prepared.Save!);
+        // Legacy opening records are restore inputs only.
+        var data = format == 13 ? prepared.Save! : prepared.Save! with { EnemyTargeting = Choice(format) };
+        return new OpeningSaveRecord(OpeningSaveRecord.VersionFor(data), 1, 1, DateTimeOffset.UnixEpoch, data);
     }
 
     private sealed class Source(ExplorationReadAccepted admitted) : IScenarioSource

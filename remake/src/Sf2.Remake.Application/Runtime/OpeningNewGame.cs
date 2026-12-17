@@ -17,7 +17,7 @@ internal static class OpeningNewGame
         {
             if (NewGameName.Error(options.ProtagonistName) is { } invalid)
                 throw new BattleRuleException(invalid, "newGame.name");
-            if (!Enum.IsDefined(options.EnemyTargeting))
+            if (!EnemyTargetingCommand.IsPlayerChoice(options.EnemyTargeting))
                 throw new BattleRuleException("enemy-targeting", "newGame.enemyTargeting");
             var read = source.Read();
             if (read is ScenarioReadRejected rejected) return new(null, null, rejected.Failure);

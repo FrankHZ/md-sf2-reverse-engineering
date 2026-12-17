@@ -72,7 +72,7 @@ func entry_copy() -> void:
     if mode == "entry-fallback":
         check(greeting.displayLocale == "en" and greeting.displayFallback != null,"English story remains readable with recorded reason"); return
     await press(KEY_E); await frames()
-    var cue := "命名后可选敌人策略，默认为普通。" if chinese else "Choose enemy strategy after naming. Default: Normal."
+    var cue := "命名后可选难度，默认为普通。" if chinese else "Choose difficulty after naming. Default: Normal."
     var campaign := hint.text.trim_prefix(cue).strip_edges()
     check(hint.text.begins_with(cue) and hint.is_visible_in_tree(), "New Game explains when to choose and the default")
     await press(KEY_DOWN); await frames()
@@ -102,15 +102,20 @@ func entry_copy() -> void:
     check(control("NameEntryView") != null and "7" in control("NameError").text,"Invalid name retains editor and seven-character limit")
     await type_name("Ada"); await press(KEY_ENTER)
     if not await wait_slots("enemy-targeting"): return
-    check(("属性不变" if chinese else "Stats stay the same") in slot_state().message,"Strategy describes targeting")
-    await press(KEY_DOWN); await press(KEY_ENTER)
+    var choices := ["普通（已选）", "困难", "超级", "残酷"] if chinese else ["Normal (selected)", "Hard", "Super", "Ouch"]
+    check(slot_state().choices == choices and slot_state().selected == 0, "Four difficulties, Normal selected")
+    for fragment in (["附近", "攻击力与普通相同", "额外提升", "与超级相同"] if chinese else ["nearby", "same as on Normal", "extra boost", "as on Super"]):
+        check(fragment in slot_state().message and slot_state().choices == choices, "Explain focus without changing the draft")
+        await press(KEY_DOWN)
+    check(slot_state().selected == 0, "Difficulty wraps to Normal")
+    await press(KEY_DOWN); await press(KEY_DOWN); await press(KEY_ENTER)
     if not await wait_slots("confirm-new-game"): return
     var confirmation := slot_state()
     observe("final confirmation",confirmation.message)
-    check(confirmation.selected == 0 and ("集火" if chinese else "Focused") in confirmation.message and "Ada" in confirmation.message and "1" in confirmation.message and
+    check(confirmation.selected == 0 and ("超级" if chinese else "Super") in confirmation.message and "Ada" in confirmation.message and "1" in confirmation.message and
         ("备份" if chinese else "backup") in confirmation.message and ("未保存" if chinese else "Unsaved") in confirmation.message,"Initial save names slot, backup and lost progress; Back is selected")
     await press(KEY_ENTER); await frames()
-    check(slot_state().state == "enemy-targeting" and slot_state().selected == 1, "Focused draft retained")
+    check(slot_state().state == "enemy-targeting" and slot_state().selected == 2, "Super draft retained")
     await press(KEY_ESCAPE)
     check(control("NameInput").text == "Ada","Back retains the name without writing")
 

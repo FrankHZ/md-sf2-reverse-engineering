@@ -138,8 +138,8 @@ func route() -> void:
         await press(KEY_ENTER)
         if not await until(func(): return host.find_child("NameEntryView", true, false) != null, "Name entry"): return
         await press(KEY_ENTER)
-        if not await until(func(): return slots().get("state") == "enemy-targeting", "Enemy strategy"): return
-        check(slots().selected == 0, "New journeys default to Normal")
+        if not await until(func(): return slots().get("state") == "enemy-targeting", "Difficulty"): return
+        check(slots().selected == 0 and slots().choices.size() == 4, "New journeys default to Normal")
         await press(KEY_ENTER)
         if not await until(func(): return slots().get("state") == "confirm-new-game", "Initial save confirmation"): return
         await press(KEY_DOWN); await press(KEY_ENTER)

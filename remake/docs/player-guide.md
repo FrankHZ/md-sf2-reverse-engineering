@@ -13,8 +13,8 @@ This guide covers the controls and menus you need to start, play, and save your 
 - From Title, enter the Witch's menu and choose **New Game**. Choose an empty slot or an
   eligible overwrite destination. At the name page, use the keyboard to enter up to seven
   supported ASCII characters or leave it blank for the default. Choose **Use name**, then
-  **Enemy strategy**. Each new journey starts with **Normal** selected. Check the name,
-  strategy and destination before choosing **Start and save**. Play begins after the first save succeeds.
+  **Difficulty**. Each new journey starts with **Normal** selected. Check the name,
+  difficulty and destination before choosing **Start and save**. Play begins after the first save succeeds.
   [New Game screens](godot/presentation.md#new-game-setup)
 
 ---
@@ -113,16 +113,25 @@ items or use eligible field magic. Read the reason shown if an action is unavail
 ## System Menu, Settings & Modern Conveniences
 
 Press **System Menu** (`Escape` / `Start`) from settled exploration or base battle Movement.
-The menu shows Save, Load, Settings, Enemy strategy, New Game and Quit.
+The menu shows Save, Load, Settings, Difficulty, New Game and Quit.
 [System Menu](godot/host-ui.md#system-menu)
 
-**Enemy strategy** belongs to your journey. **Normal** keeps the usual targeting. With
-**Focused**, some enemies favor targets they can defeat or badly hurt and targets they
-attacked last. Stats stay the same.
+**Difficulty** belongs to your journey. Move the highlight to read about each choice.
 
-Choose a strategy, check **Next battle**, then select **Apply**. In battle, do this at the
-start of your unit's move. **This battle** stays as it was. Back lets you choose again.
+| Difficulty | What changes |
+| --- | --- |
+| Normal | Enemies use varied tactics. Some prefer nearby targets. |
+| Hard | More enemies try to finish off a target or attack the same one again. Attack stays at Normal. |
+| Super | Enemies favor finishing blows, heavy hits and repeat targets. Their base Attack gets an extra boost before equipment. |
+| Ouch | Enemies choose targets as on Super, with Normal's base Attack. |
+
+Choose a difficulty, check **Next battle**, then select **Apply**. In combat, open the menu
+before moving your unit. **This battle** stays as it was. Back lets you choose again.
 Back from the list discards your choice. **Save** to keep the change for Continue.
+
+Older saves can show **Normal (legacy)** or **Focused (test)**. Continue keeps those rules.
+The list opens on Normal with nothing marked. Applying any of the four choices replaces the
+old setting for future battles. Keep the old slot if you want to return to it.
 
 In **Settings**, Back from a category keeps your draft. Cancel during control capture ends
 that capture and returns to the control list. Choose **Apply** on the root Settings page to

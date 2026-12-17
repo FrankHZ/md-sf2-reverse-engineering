@@ -134,8 +134,8 @@ public sealed class Battle42OutcomeTests
         var path = PrivateInputFactAttribute.RequireInput("SF2_DISPLAY_CATALOG");
         var catalog = DisplayCatalogReader.Read(File.ReadAllBytes(path), world.Definition);
         Assert.Null(catalog.Error);
-        var session = AtStairs(world, 442);
-        Accept(session, new SetEnemyTargeting(EnemyTargeting.Focused));
+        var session = AtStairs(world with { Start = OpeningFixture.At(world.Start, world.Start.Map,
+            world.Start.Position, world.Start.Facing, party: world.Start.Party.WithEnemyTargeting(EnemyTargeting.Focused)) }, 442);
         Accept(session, new Move(North));
         Complete(session, until: s => s.CanDebugWinBattle);
         Assert.Equal("battle-42", session.Current.Battle.Definition.Encounter);

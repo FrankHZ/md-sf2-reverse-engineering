@@ -10,8 +10,8 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class EnemyTargetingSessionTests
 {
     [Theory]
-    [InlineData(false, EnemyTargeting.Focused)]
-    [InlineData(true, EnemyTargeting.Focused)]
+    [InlineData(false, EnemyTargeting.Ouch)]
+    [InlineData(true, EnemyTargeting.Ouch)]
     [InlineData(false, EnemyTargeting.UsaNormal)]
     [InlineData(true, EnemyTargeting.Super)]
     public void OnlyNextBattleChangesAndEveryRejectionPreservesTheSnapshot(bool battle, EnemyTargeting choice)
@@ -25,7 +25,8 @@ public sealed class EnemyTargetingSessionTests
         var apply = new CommandEnvelope(offer.SessionId, offer.Revision, offer.Actor, new SetEnemyTargeting(choice));
         Reject(apply with { SessionId = Guid.NewGuid() }, "stale-input");
         Reject(apply with { Actor = battle ? null : new ActorRef("wrong") }, "wrong-actor");
-        Reject(apply with { Command = new SetEnemyTargeting((EnemyTargeting)7) }, "enemy-targeting");
+        foreach (var invalid in new[] { EnemyTargeting.Normal, EnemyTargeting.Focused, (EnemyTargeting)7 })
+            Reject(apply with { Command = new SetEnemyTargeting(invalid) }, "enemy-targeting");
         var result = session.Submit(apply);
         Assert.Null(result.Failure);
         var after = session.Current;
@@ -53,11 +54,8 @@ public sealed class EnemyTargetingSessionTests
         Reject(apply, "stale-input");
         Assert.Empty(Accept(session, apply.Command).Observations);
         Assert.Same(after, session.Current);
-        if (choice >= EnemyTargeting.UsaNormal)
-        {
-            foreach (var legacy in new[] { EnemyTargeting.Normal, EnemyTargeting.Focused })
-                Reject(apply with { Command = new SetEnemyTargeting(legacy), ExpectedRevision = after.Revision }, "enemy-targeting");
-        }
+        foreach (var legacy in new[] { EnemyTargeting.Normal, EnemyTargeting.Focused })
+            Reject(apply with { Command = new SetEnemyTargeting(legacy), ExpectedRevision = after.Revision }, "enemy-targeting");
         Accept(session, new SetEnemyTargeting(EnemyTargeting.Hard));
         Assert.Equal(EnemyTargeting.Hard, session.QueryEnemyTargeting().NextBattle);
         if (battle)

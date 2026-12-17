@@ -60,7 +60,7 @@ Blue Shaman with Holy Staff and two copies of Healing Rain. With Zeon at 250/500
 ## Player choices and discovery
 
 - **New Game and battle feedback.** [#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404) and [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) have playable
-  first versions awaiting feedback. Check the [active and pending strategies](../verification/host.md#enemy-strategy-trial)
+  versions awaiting feedback. Check the [four difficulties and next-battle changes](../verification/host.md#difficulty-trial)
   and check [HP marks with animations Off](../verification/battle-ui.md#battle-animation-settings)
   against campaign art near 4K. [#3017](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3017) proposes windowed close-ups with animations On.
   [Camera closeout](../application/camera-composition-review.md#closeout-decision)

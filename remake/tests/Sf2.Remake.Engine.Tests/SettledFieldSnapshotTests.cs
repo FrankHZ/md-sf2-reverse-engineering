@@ -37,13 +37,15 @@ public sealed class SettledFieldSnapshotTests
     }
 
     [Theory]
-    [InlineData(EnemyTargeting.Focused, 11, EnemyTargeting.Normal, 8)]
+    [InlineData(EnemyTargeting.Normal, 8, EnemyTargeting.UsaNormal, 14)]
+    [InlineData(EnemyTargeting.Focused, 11, EnemyTargeting.Hard, 14)]
     [InlineData(EnemyTargeting.Super, 14, EnemyTargeting.UsaNormal, 14)]
     public void ChurchRecordsTheFieldChoiceOnlyOnPublication(EnemyTargeting choice, int version, EnemyTargeting change, int updated)
     {
         var (definition, input) = OpeningFixture.Create();
-        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, input)).Session;
-        EngineTestContent.Accept(session, new SetEnemyTargeting(choice));
+        var field = OpeningFixture.At(input, input.Map, input.Position, input.Facing,
+            party: input.Party.WithEnemyTargeting(choice));
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, field)).Session;
         var before = session.Current;
         var rejected = session.RecordChurchSnapshot(before.SessionId, before.Revision, data =>
         {
@@ -54,6 +56,12 @@ public sealed class SettledFieldSnapshotTests
         Assert.Same(before, session.Current);
         var cold = RecordAndContinue(session);
         Assert.Equal(choice, cold.QueryEnemyTargeting().NextBattle);
+        var restored = cold.Current;
+        foreach (var legacy in new[] { EnemyTargeting.Normal, EnemyTargeting.Focused })
+        {
+            Assert.Equal("enemy-targeting", EngineTestContent.Send(cold, new SetEnemyTargeting(legacy)).Failure!.Code);
+            Assert.Same(restored, cold.Current);
+        }
         EngineTestContent.Accept(cold, new SetEnemyTargeting(change));
         var ordinary = cold.CaptureFieldSnapshot(cold.Current.SessionId, cold.Current.Revision);
         Assert.Equal(updated, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, ordinary.Data!).FormatVersion);

@@ -3,9 +3,8 @@
 The [#3032 engine](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3032)
 implements four difficulty rows, journey changes and [save compatibility](#continue-and-rollback)
 for [#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).
-The [#3033 host](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3033)
-still needs to switch both pickers together. Until then the host explicitly supplies the
-[previous choices](../verification/host.md#enemy-strategy-trial). Do not release this intermediate host.
+The [shared picker](#one-picker-in-both-places) offers the four difficulties at both
+entry points and in System. [Short trial and live results](../verification/host.md#difficulty-trial)
 
 **High rigor** because a changed score can shift later random draws and a bad restore can
 strand the next automatic turn. Preserve existing journeys first. Offer exactly **Normal**
@@ -188,12 +187,12 @@ including the cleared exception. Reject a mismatched ATT even if the other rule 
 
 ## When a choice takes effect
 
-The two-choice host references `EnemyTargeting.Normal` (legacy 0) explicitly. The four rows are
-`UsaNormal` (2, the `NewGameOptions` default), `Hard`, `Super` and `Ouch`. Until the host
-cutover [New Game](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) still admits
-explicit 0/1 and [Apply](../../src/Sf2.Remake.Application/Runtime/EnemyTargetingCommand.cs)
-admits them only if the pending choice is also legacy. Applying 2–5 is one-way.
-At cutover restrict both player submissions to 2–5 and keep 0/1 for compatibility and tests.
+[New Game](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) and
+[Apply](../../src/Sf2.Remake.Application/Runtime/EnemyTargetingCommand.cs) share
+`IsPlayerChoice`. They admit only `UsaNormal` (2, the `NewGameOptions` default),
+`Hard`, `Super` and `Ouch`. This also applies to editing an older journey.
+`EnemyTargeting.Normal` (legacy 0) and Focused (1) remain available to restore and internal tests.
+
 Controlled policies require 0 and null-policy comparisons retain their current scoring.
 
 | Boundary | Owner and effect |
@@ -260,10 +259,8 @@ previous reader could play the wrong rule or offer recovery over newer progress.
 
 ## One picker in both places
 
-**Pending host work in #3033.**
-
 Use **Difficulty** and the same four rows in [New Game](../../game/src/Entry/NewGameSetupHost.cs)
-and [System](../godot/host-ui.md#enemy-strategy). Give the focused row a short explanation
+and [System](../godot/host-ui.md#difficulty). Give the focused row a short explanation
 in the [shared reading area](../../game/src/Entry/EnemyTargetingHost.cs).
 Localize the same meanings in English and Simplified Chinese.
 
@@ -290,7 +287,7 @@ Localize the same meanings in English and Simplified Chinese.
   overflow scrolling, release guards and pointer suspension on resize or focus loss.
   No preference in title Settings or `InputSettings`.
 
-## Implementation order and release checks
+## Release checks
 
 1. [#3032](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3032)
    owns rules, session and storage. Extend the existing targeting tests at the decision,
@@ -303,12 +300,10 @@ Localize the same meanings in English and Simplified Chinese.
    campaign entry. Repeat the [older-reader check](../verification/battle-save.md#journey-targeting-and-rollback)
    with v13–15 against the two-choice build, newer primary then newer backup. Expect
    refusal and unchanged bytes. Contrast checksum damage, unsupported codes and wrong
-   mods. Update rule and persistence owners. Keep the current two-choice release
-   intact until the host can submit and display the new set together.
+   mods. Use the [native trial](../verification/host.md#difficulty-trial) to verify the host with these records.
 3. [#3033](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3033) owns the
    shared picker, `GameText`, catalogs, capability matrix, trial, [English](../player-guide.md)
-   and [Chinese](../player-guide.zh-CN.md) guides. Replace the binary row index and
-   the non-Focused label fallback. Verify exactly four rows, default, Back,
+   and [Chinese](../player-guide.zh-CN.md) guides. Verify exactly four rows, default, Back,
    overwrite, disabled and failed Load paths with both languages, large text, keyboard,
    mouse and mapped pad. Inspect state, focus, geometry and errors.
 

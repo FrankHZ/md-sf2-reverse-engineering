@@ -310,10 +310,17 @@ Use ordinary play with a fresh play slot and a gameplay client of at least 1600�
 
 ## 2. New Game, name and slot choice
 
-[Destination, name, strategy and Final Start specification](presentation.md#new-game-setup) ·
+[Destination, name, difficulty and Final Start specification](presentation.md#new-game-setup) ·
 [Shared history and Back by caller](host-ui.md#access-by-caller) ·
 [Naming and final Start checks](../verification/host.md#new-game-name-and-final-start) ·
-[Enemy strategy in both menus](../verification/host.md#enemy-strategy-trial)
+[Difficulty in both menus](../verification/host.md#difficulty-trial)
+
+**Preview review.** At 1600×900 fit, F1 → New Game → name showed four separate buttons.
+With Chinese Super highlighted, Normal retained its selected label. With English Ouch
+highlighted, Super retained its label. Both explanations, focus outlines and the footer
+fit the Witch column at 36/29. F10 showed the disabled Difficulty row below Settings
+and a readable reason. Right scrolled the longer menu notices above the fixed footer.
+The connected trial covers the editable System panel.
 
 ## 3. Exploration: world, speech, choices and Search
 

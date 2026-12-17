@@ -21,6 +21,7 @@ internal sealed partial class SaveSlotView : Control
     private readonly List<Action> _actions = [];
     private readonly MenuInteraction _interaction = new();
     private int _selected;
+    private Func<int, string>? _describeChoice;
     private bool _loading;
     private Action? _loadingBack;
     internal Action? Cancel;
@@ -106,6 +107,7 @@ internal sealed partial class SaveSlotView : Control
     internal void ShowChoices(string state, string message, params (string Label, Action Action)[] choices)
     {
         _interaction.Suspend();
+        _describeChoice = null;
         _loading = false; _loadingBack = null; State = state; _message.Text = message;
         _detail.Hide(); _detail.Text = "";
         _coverage.Text = string.Join("\n", new[] { GameText.Fallback("slot.", includeKey: true), GameText.Fallback("save.", includeKey: true),
@@ -182,9 +184,19 @@ internal sealed partial class SaveSlotView : Control
         boundary: (State, _loading),
         onHover: Hover,
         onBack: () => Handle(GameAction.Cancel));
+    internal void DescribeChoices(int initial, Func<int, string> describe)
+    {
+        _describeChoice = describe;
+        Select(initial);
+    }
     internal void Select(int index)
     {
         _selected = index;
+        if (_describeChoice is not null)
+        {
+            _message.Text = _describeChoice(index);
+            _reading!.ScrollVertical = 0;
+        }
         for (int i = 0; i < _buttons.Count; i++)
             StoryTheme.Select(_buttons[i], i == index);
         if (_reading is not null && !_confirmationActions.Visible)

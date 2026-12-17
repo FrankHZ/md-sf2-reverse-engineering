@@ -8,16 +8,16 @@ public sealed partial class GameRoot
 {
     private void ShowTargetingPicker(EnemyTargeting selected, Action back, Action<EnemyTargeting> choose)
     {
+        EnemyTargeting[] rows = [EnemyTargeting.UsaNormal, EnemyTargeting.Hard, EnemyTargeting.Super, EnemyTargeting.Ouch];
         string Row(EnemyTargeting value) => value == selected
             ? GameText.Get("system.strategy-selected", GameText.Strategy(value)) : GameText.Strategy(value);
 
         _slots!.Show();
         _slots.Cancel = back;
-        _slots.ShowChoices("enemy-targeting", GameText.Get("system.strategy-help",
-            GameText.Strategy(EnemyTargeting.Normal), GameText.Strategy(EnemyTargeting.Focused)),
-            (Row(EnemyTargeting.Normal), () => choose(EnemyTargeting.Normal)),
-            (Row(EnemyTargeting.Focused), () => choose(EnemyTargeting.Focused)));
-        _slots.Select(selected == EnemyTargeting.Normal ? 0 : 1);
+        _slots.ShowChoices("enemy-targeting", "",
+            rows.Select(value => (Row(value), (Action)(() => choose(value)))).ToArray());
+        // A restored legacy value has no selected row. Start focus at Normal.
+        _slots.DescribeChoices(Math.Max(0, Array.IndexOf(rows, selected)), i => GameText.StrategyHelp(rows[i]));
         DisarmInput();
     }
 

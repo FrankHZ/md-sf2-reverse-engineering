@@ -173,7 +173,7 @@ func _run() -> void:
     check(JSON.parse_string(editor.call("ReadNameObservationJson")).draft == "Ada","Back retains name draft")
     await press(KEY_ENTER)
     if not await wait_slots("enemy-targeting"): finish(); return
-    check(slot_state().selected == 0, "Normal is the initial selection")
+    check(slot_state().selected == 0 and slot_state().choices.size() == 4, "Normal starts the four difficulties")
     form_geometry("SlotWindow"); capture("enemy-targeting")
     await joy(JOY_BUTTON_DPAD_DOWN)
     await press(KEY_ENTER)
@@ -183,12 +183,12 @@ func _run() -> void:
     var save_path := OS.get_environment("SF2_SAVE_ROOT").path_join(OS.get_environment("SF2_SAVE_NAMESPACE")).path_join("sf2-opening/slot1.json")
     var prior_save := FileAccess.get_file_as_string(save_path) if FileAccess.file_exists(save_path) else ""
     await press(KEY_ENTER); await frames()
-    check(slot_state().state == "enemy-targeting" and slot_state().selected == 1, "Back retains Focused")
+    check(slot_state().state == "enemy-targeting" and slot_state().selected == 1, "Back retains Hard")
     await press(KEY_ESCAPE)
-    check(host.find_child("NameEntryView",true,false) != null,"strategy Back returns editor")
+    check(host.find_child("NameEntryView",true,false) != null,"Difficulty Back returns editor")
     check((FileAccess.get_file_as_string(save_path) if FileAccess.file_exists(save_path) else "") == prior_save,"confirmation Back leaves destination unchanged")
     await press(KEY_ENTER); await frames()
-    check(slot_state().selected == 1, "Name confirmation retains strategy")
+    check(slot_state().selected == 1, "Name confirmation retains difficulty")
     await press(KEY_UP); await press(KEY_ENTER)
     await press(KEY_DOWN); await press(KEY_ENTER)
     for i in range(2400):
@@ -198,6 +198,9 @@ func _run() -> void:
         await process_frame
     check(view != null,"real final Start publishes initial save and mounts field")
     if view == null: capture("start-failure"); finish(); return
+    var envelope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+    var record: Dictionary = JSON.parse_string(Marshalls.base64_to_utf8(envelope.payload))
+    check(record.formatVersion == 13 and record.data.enemyTargeting == 2, "Start writes USA Normal")
     check(JSON.parse_string(host.call("ReadPersistenceObservationJson")).names != null,"named session mounted")
     sample("field")
     finish()

@@ -168,19 +168,20 @@ public sealed class NewGameSetupTests
     public void ChoiceIsValidatedBeforeContentAndAnOpeningWaitCannotChangeIt()
     {
         Assert.Equal(EnemyTargeting.UsaNormal, new NewGameOptions().EnemyTargeting);
-        Assert.Equal("enemy-targeting", GameSession.PrepareNewGame(new UnreadableSource(),
-            new("Nova", (EnemyTargeting)6), RuleCompositions.Sf2()).Failure!.Code);
+        foreach (var invalid in new[] { EnemyTargeting.Normal, EnemyTargeting.Focused, (EnemyTargeting)6 })
+            Assert.Equal("enemy-targeting", GameSession.PrepareNewGame(new UnreadableSource(),
+                new("Nova", invalid), RuleCompositions.Sf2()).Failure!.Code);
         var (world, start) = OpeningFixture.Create();
         var preselected = OpeningFixture.At(start, start.Map, start.Position, start.Facing,
             party: start.Party.WithEnemyTargeting(EnemyTargeting.Focused));
         Assert.Equal("new-game-initial-boundary", GameSession.PrepareNewGame(
             new FixedOpeningSource(new(world, preselected)), new(), RuleCompositions.Sf2()).Failure!.Code);
-        var (definition, data) = InitialFixture(EnemyTargeting.Focused);
-        var busy = Restored(definition, data);
+        var (definition, data) = InitialFixture();
+        var busy = Restored(definition, data with { EnemyTargeting = EnemyTargeting.Focused });
         var before = busy.Current;
         Assert.Equal(EnemyTargeting.Focused, busy.QueryEnemyTargeting().NextBattle);
         Assert.False(busy.QueryEnemyTargeting().Allowed);
-        Assert.NotNull(EngineTestContent.Send(busy, new SetEnemyTargeting(EnemyTargeting.Normal)).Failure);
+        Assert.Equal("enemy-targeting-busy", EngineTestContent.Send(busy, new SetEnemyTargeting(EnemyTargeting.UsaNormal)).Failure!.Code);
         Assert.Same(before, busy.Current);
     }
 
@@ -212,7 +213,7 @@ public sealed class NewGameSetupTests
             GameSession.RestoreField(definition, new(bad), rules)).Failure.Code);
     }
 
-    internal static (ScenarioDefinition, OpeningSaveData) InitialFixture(EnemyTargeting targeting = EnemyTargeting.Normal)
+    internal static (ScenarioDefinition, OpeningSaveData) InitialFixture()
     {
         var (basis, start) = OpeningFixture.Create();
         var world = basis.Exploration!;
@@ -232,10 +233,10 @@ public sealed class NewGameSetupTests
             new([], new Dictionary<byte, byte>()));
         var input = new ExplorationStartInput(start.Map, start.Player, start.Position, start.Facing, start.Speed,
             start.Flags, party, display: start.Display, textSettings: start.TextSettings, stepCounter: 0, egressMap: new("map-3"));
-        var prepared = GameSession.PrepareNewGame(new FixedOpeningSource(new(definition, input)), new("Nova", targeting), RuleCompositions.Sf2());
+        var prepared = GameSession.PrepareNewGame(new FixedOpeningSource(new(definition, input)), new("Nova"), RuleCompositions.Sf2());
         Assert.Null(prepared.Failure);
         Assert.IsType<TickWait>(prepared.Started!.Session.Current.Story.Wait);
-        Assert.Equal(targeting, prepared.Started.Session.QueryEnemyTargeting().NextBattle);
+        Assert.Equal(EnemyTargeting.UsaNormal, prepared.Started.Session.QueryEnemyTargeting().NextBattle);
         return (definition, Assert.IsType<OpeningSaveData>(prepared.Save));
     }
 

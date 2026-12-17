@@ -329,7 +329,7 @@ func battle_flow() -> void:
         check(state().revision == before.revision, phase + " paused")
         check(not (find("SystemSettings") as Button).disabled, phase + " offers general Settings")
         check((find("SystemSave") as Button).disabled == (phase != "Movement"), phase + " exact save predicate")
-        check((find("SystemEnemyTargeting") as Button).disabled == (phase != "Movement"), phase + " strategy eligibility")
+        check((find("SystemEnemyTargeting") as Button).disabled == (phase != "Movement"), phase + " difficulty eligibility")
         sample("battle-" + phase); geometry("SystemMenuWindow")
         await recover("SystemMenuWindow")
         if phase == "Movement":
@@ -573,6 +573,7 @@ func reading_storage(directory: String) -> void:
     if not await reading_wait(func(): return find("NameEntryView") != null, "Name Back preserves slot route"): return
     await key(KEY_ENTER)
     if not await reading_slot("enemy-targeting"): return
+    check(slots().selected == 0 and slots().choices.size() == 4, "Four difficulties with Normal focused")
     reading_sample("enemy-targeting", find("SaveSlotView") as Control)
     await reading_input("confirm")
     if not await reading_slot("confirm-new-game"): return
