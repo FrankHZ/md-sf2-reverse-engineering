@@ -66,7 +66,7 @@ internal static partial class CampaignLaunch
 
     private static ((string Base, string Mod)? Pins, string ModRoot) DevelopmentInputs(StartupSelection startup)
     {
-        const string current = "campaign-ending-village-original-v1";
+        const string current = "campaign-ending-epilogue-original-v1";
         string root = Environment.GetEnvironmentVariable("SF2_SHARED_INPUT_ROOT") ?? "";
         if (!Path.IsPathFullyQualified(root)) throw new IOException();
         string media = Path.Combine(Path.GetFullPath(root), "media");
@@ -86,7 +86,7 @@ internal static partial class CampaignLaunch
         if (values.ValueKind != JsonValueKind.Object || values.EnumerateObject().Count() != 2) throw new JsonException();
         string Pin(string name) => values.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
             value.GetString() is { Length: 64 } hex && hex.All(char.IsAsciiHexDigit) ? hex : throw new JsonException();
-        return ((Pin("baseSha256"), Pin("modSha256")), Path.Combine(canonical, "mods", "continuous-voyage-2"));
+        return ((Pin("baseSha256"), Pin("modSha256")), Path.Combine(canonical, "mods", "continuous-voyage-3"));
     }
 
     private static SessionFailure Error(string code, string action) =>

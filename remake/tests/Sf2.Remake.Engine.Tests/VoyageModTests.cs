@@ -13,9 +13,9 @@ public sealed class VoyageModTests
     {
         string world = Path.Combine(Path.GetTempPath(), "gameplay", "world.json");
         string basis = Path.Combine(Path.GetTempPath(), "base", "world.json");
-        FieldModRelease[] request = [new("continuous-voyage", 1)];
+        FieldModRelease[] request = [new("continuous-voyage", 2)];
         var selection = new FrozenCampaignSelection(world, basis, "", "", "", request);
-        request[0] = new("continuous-voyage", 2);
+        request[0] = new("continuous-voyage", 3);
 
         IScenarioSource[] sources = [
             new OpeningRestoreReader(world, "", "", "", "", "", "", selection: selection),

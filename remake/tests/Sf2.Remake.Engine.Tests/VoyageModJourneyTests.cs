@@ -17,7 +17,7 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class VoyageModJourneyTests
 {
     internal const string Media = "SF2_PRIVATE_VOYAGE_MEDIA";
-    private const string Campaign = "campaign-ending-village-original-v1";
+    private const string Campaign = "campaign-ending-epilogue-original-v1";
 
     [PrivateInputFact(Media)]
     public void OriginalWithKiwi() => Sail(false, true);
@@ -39,8 +39,8 @@ public sealed class VoyageModJourneyTests
         var world = Input("EXPLORATION_CONTENT");
         var pins = JsonElement.Parse(File.ReadAllBytes(Path.Combine(media, "reviews", Campaign, "pins.json")));
         var selection = new FrozenCampaignSelection(world, world, pins.GetProperty("baseSha256").GetString()!,
-            Path.Combine(media, "mods", "continuous-voyage-2"), pins.GetProperty("modSha256").GetString()!,
-            enabled ? [new("continuous-voyage", 2)] : []);
+            Path.Combine(media, "mods", "continuous-voyage-3"), pins.GetProperty("modSha256").GetString()!,
+            enabled ? [new("continuous-voyage", 3)] : []);
         var source = new OpeningNewGameReader(world, Input("BATTLE01_DATA"), Input("BATTLE01_SCENE"),
             Input("BATTLE01_TERRAIN"), Input("STATIC_DATA"), Input("ENEMY_DATA"), Input("ENEMY_GOLD"),
             123, 456, Input("BATTLE_SCENE_CONTENT"), selection);
@@ -53,7 +53,7 @@ public sealed class VoyageModJourneyTests
         if (enabled)
         {
             var mod = Assert.Single(identity.Mods);
-            Assert.Equal(("continuous-voyage", 2), (mod.Id, mod.Version));
+            Assert.Equal(("continuous-voyage", 3), (mod.Id, mod.Version));
             Assert.Equal(pins.GetProperty("modSha256").GetString(), mod.Sha256, ignoreCase: true);
         }
         else Assert.Empty(identity.Mods);

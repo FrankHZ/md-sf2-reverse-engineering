@@ -16,7 +16,7 @@ public sealed class EpilogueCastleTests
 {
     private static GameSession Visit(int map, int x, int y, params int[] progress)
     {
-        var world = Candidate.Value.World;
+        var world = Campaign.Value.World;
         var id = new MapId($"map-{map}");
         var palette = world.Definition.Exploration!.Maps[id].BasePalette!;
         int[] flags = [0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 19, 26, 28, 32, 39, 80, 89, 399, 543, .. progress];
@@ -31,11 +31,10 @@ public sealed class EpilogueCastleTests
         return opened.Session;
     }
 
-    private const string Bundle = "SF2_PRIVATE_EPILOGUE_WORLD";
-    private static readonly Lazy<(ExplorationReadAccepted World, DisplayCatalog Catalog)> Candidate =
-        new(() => Battle42OutcomeTests.ReadWorld(Bundle));
+    private static readonly Lazy<(ExplorationReadAccepted World, DisplayCatalog Catalog)> Campaign =
+        new(() => VoyageModJourneyTests.Read(false));
 
-    [PrivateInputFact(Bundle)]
+    [PrivateInputFact(VoyageModJourneyTests.Media)]
     public void WestTowerGuardSpeaksAfterTheRoyalStairsAndAllowsAReturn()
     {
         var s = Visit(20, 23, 38, 981, 982, 983, 984);
@@ -79,7 +78,7 @@ public sealed class EpilogueCastleTests
         Accept(s, new Interact(guard.Entity));
         foreach (int id in new[] { 568, 569 })
         {
-            NazcaPostCrashContentTests.ReadLine(s, Candidate.Value.Catalog, id, guard.Entity);
+            NazcaPostCrashContentTests.ReadLine(s, Campaign.Value.Catalog, id, guard.Entity);
             var wait = Assert.IsType<FieldTextWait>(s.Current.Story.Wait);
             var english = DisplayCatalog.Canonical(wait, s.Definition.Exploration!, reflow: true);
             Assert.Equal("en", english.EffectiveLocale);
@@ -101,7 +100,7 @@ public sealed class EpilogueCastleTests
         }
     }
 
-    [PrivateInputFact(Bundle)]
+    [PrivateInputFact(VoyageModJourneyTests.Media)]
     public void ControlledSouthExitReturnsToTheLaterCastWithoutReplayingCouncil()
     {
         var s = Visit(19, 26, 30, 981, 982, 983, 984);
@@ -131,7 +130,7 @@ public sealed class EpilogueCastleTests
         }
     }
 
-    [PrivateInputFact(Bundle)]
+    [PrivateInputFact(VoyageModJourneyTests.Media)]
     public void VisitingBeforeTheInvitationLeadsBackToAstralThenToTheBedside()
     {
         var s = Visit(3, 56, 3);
@@ -231,7 +230,7 @@ public sealed class EpilogueCastleTests
         Assert.Equal(new MapPosition(25, 50), s.Current.Exploration!.PlayerEntity.Position);
     }
 
-    [PrivateInputFact(Bundle)]
+    [PrivateInputFact(VoyageModJourneyTests.Media)]
     public void SwitchedExitRemainsUnavailable()
     {
         var s = Visit(19, 26, 30, 640, 981, 982);
