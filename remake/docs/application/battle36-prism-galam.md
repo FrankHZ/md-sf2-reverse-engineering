@@ -122,7 +122,7 @@ initialized enemies, eight directional Prism bindings, active Bowie and Peter, 6
 Dojo refuge. Confirm opens the action menu. The continuous northern route also retains the active
 members' carried items.
 
-**Confirmed:** Map77's default zone tests F537, sets F437 and requests a CURRENT reload. The
+**Confirmed on the Battle36 build:** Map77's default zone tests F537, sets F437 and requests a CURRENT reload. The
 Battle37 route retains its own unlock and completion flags and reports unavailable. The Dry Stone
 item row retains its occupied position (43,42), left facing and item selector at a named frontier.
 The Dwarven Village and southern regional exits also retain their frontier rows. Map53's north
@@ -130,7 +130,8 @@ and south exits bind back to Map77 (57,32) and (57,35), both facing down. Map53 
 null setup and an on-load program ending immediately in the Roft predecessor. The producer
 preserves that binding and the Nazca shootdown resources. The outcome candidate below exercises
 ordinary field arrival on Map53. Walking either exit from that return, Battle37, the Dry Stone
-branch, hardware timing, native visuals and audio, and suspended F88 entry remain **Unknown**.
+branch, hardware timing, native visuals and audio, and suspended F88 entry remain **Unknown** here.
+See [later village access](../evidence/dwarven-village-publication.md#debug-and-save-locations).
 
 ## Reproduce the world entry
 

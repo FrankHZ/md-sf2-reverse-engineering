@@ -228,6 +228,10 @@ the revision once and retained the message. The other five results were checked 
 
 ### Campaign composition
 
+The #2985 and #2999 checks below use the historical tunnel pair and its v1 script.
+For the village build see [both crossings and foreign slots](../evidence/dwarven-village-voyage.md#rollback-and-slot-protection)
+and [native mismatches](../evidence/dwarven-village-publication.md#debug-and-save-locations).
+
 **Confirmed on Windows ([#2985](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2985)).**
 Use a disposable directory outside Git for each [controlled read](../content/modding-design.md#read-the-private-pair-internally).
 Run the Release adapter's managed methods with one `OpeningRestoreReader` definition per process.

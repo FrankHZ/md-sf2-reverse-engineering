@@ -40,7 +40,7 @@ y42 were `1085 002E C086 0076` (hex). The occupied tile is in bounds and clear.
 `C086` blocks West. The F900 copy source (1,1) holds `0004`. A separate
 `1000` marker at (40,42) targets the unavailable `map-77-warp-0` with no destination.
 
-**Confirmed in the admitted definitions.** Map29 lacks a field and visual entry.
+**Confirmed in that tunnel build.** Map29 lacks a field and visual entry.
 Its local scripts and smith service are unbound. Sprites 192/208/226 and audio
 commands 37/93/109 exist. The three rewards, items 115 and 123, and all 26
 smith outputs have carry definitions and paired original icons. The outputs and Demon Rod
@@ -118,7 +118,7 @@ then returns the orders, pack and actual insertion index together. A full pack r
 [Focused cases](../../tests/Sf2.Remake.Engine.Tests/MithrilSmithTests.cs) exercise these rules.
 The [save checks](../verification/battle-save.md#paid-mithril-orders) use their controlled results.
 
-**Managed candidate.** [SmithService](../../src/Sf2.Remake.Application/Runtime/Exploration/SmithService.cs)
+**Managed service.** [SmithService](../../src/Sf2.Remake.Application/Runtime/Exploration/SmithService.cs)
 owns the visit. It checks the live offer, joined actors, custody, packs and current class.
 The same weapon or material can recur in the same slot. Keep the original session, revision
 and wait with each choice. Payment updates the party, RNG and flag together. Optional equipment
@@ -259,6 +259,10 @@ instead of `count - 1`. A later equipment or presentation failure preserves comm
 
 <details>
 <summary>Temporary managed caller and commands for the pinned revision</summary>
+
+For the original stop use [e04ec80e](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/e04ec80e1f950d03ae4b35a56624a64d5b31ca20)
+and its [marked tunnel inputs](campaign-ending-publication.md#marked-tunnel-build).
+For current checks reuse the starting state with the [village reader and pins](../evidence/dwarven-village-publication.md#independent-readback).
 
 Use [controlled setup](../development-and-verification.md#locked-net-workflow) from the checkout
 root with a fresh operator run. Use the locked worktree Python as `$python` and the

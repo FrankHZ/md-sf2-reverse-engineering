@@ -1,9 +1,14 @@
 # Voyage from the evacuation docks
 
+These are historical tunnel checks. Use each section's revision, roles and test variables.
+The [village build](dwarven-village-publication.md) defaults to the original crossing and
+takes `--mod continuous-voyage@2` for the optional route.
+
 ## Registered launches
 
 For [#3001](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3001) use the
-[registered four roles and independent review](../application/campaign-ending-publication.md#resolved-content)
+[marked tunnel build](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/31cb9416c05089bf9c21abba9c61a0b566e45bab)
+and [its roles and pins](../application/campaign-ending-publication.md#marked-tunnel-build)
 with the [locked setup](../development-and-verification.md#locked-net-workflow).
 Use separate profiles, ports and logs, one native Windows Job at a time, Dummy audio and
 [verify the launcher, readers and deployed module](../verification/debug-port.md#verify-the-operating-connection)
@@ -164,7 +169,7 @@ still uses the selected publication when the selection is null.
 ### Reproduce the controlled entry
 
 Use [604f7965](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/604f79654e8240873b13f606e0e11df073f157ca)
-and the [four registered roles](../content/metadata/selection.json). From the checkout root use
+and the [four registered roles](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/604f79654e8240873b13f606e0e11df073f157ca/remake/docs/content/metadata/selection.json). From the checkout root use
 the [locked Windows setup](../development-and-verification.md#locked-net-workflow), SDK 10.0.405
 and separate disposable profiles, logs, saves and ports. Run serially in Windows Jobs
 (2 GiB for SDK and readers, 4 GiB for Godot). Keep the Mod on disk for all three starts.
@@ -387,7 +392,7 @@ The seven runs used SDK 10.0.405, .NET 10.0.16 and a 2 GiB Windows Job per comma
    to the registered `campaign-ending-tunnel-v1` directory. Set
    `SF2_PRIVATE_MAGIC_TUNNEL_INTERACTION_CATALOG` and `SF2_PRIVATE_ENDING_FINALE_STAGED_CATALOG`
    to the absolute `world.zh-CN.json` in the separate
-   [selected display role](../content/metadata/selection.json).
+   [selected display role](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/a8017d38745f9d2e90ebe2385e895e08faa94d30/remake/docs/content/metadata/selection.json).
 2. In the copy of [Battle42OutcomeTests.ReadWorld](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs),
    construct the selection exactly as in [VoyageModJourneyTests.Read](../../tests/Sf2.Remake.Engine.Tests/VoyageModJourneyTests.cs).
    Take both pins only from the independent `reviewed-inputs.json`. Pass the selection last to

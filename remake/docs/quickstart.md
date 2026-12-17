@@ -10,6 +10,7 @@ campaign assets to build the engine or play the public authored scenarios.
 | Your goal | What you need | Jump to |
 | --- | --- | --- |
 | **Play an exported local Windows build** | An unpacked local candidate folder (`Sf2Remake.exe` + adjacent files) | [Path A · Packaged Player](#path-a--play-an-exported-windows-build) |
+| **Find the smith and collect a weapon** | The village campaign, either crossing | [Dwarven Village](#dwarven-village) |
 | **Develop or test public authored scenarios** | Git checkout + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono (no private inputs) | [Path B · Public Authored Developer](#path-b--develop-or-run-public-authored-scenarios) |
 | **Play/develop the selected private campaign or build a Windows candidate** | Track B tools + local ignored `local/private-inputs.ps1` + configured shared media root | [Path C · Private Campaign Collaborator](#path-c--work-with-the-full-private-campaign) |
 
@@ -28,13 +29,15 @@ No Git, Python, .NET SDK, or Godot editor is required.
    - `mods/` for the current campaign
 2. **Launch `Sf2Remake.exe`** for the original crossing. For the continuous crossing, run
    `& .\Sf2Remake.exe -- --mod continuous-voyage@2` in PowerShell. Restart without the option
-   to return to the original. Use separate profiles for each campaign and crossing. Keep
-   pre-village saves with their [matching build and profile](application/campaign-ending-publication.md#rollback).
-   The marked tunnel build uses the original crossing or `continuous-voyage@1`. Saves do not migrate.
+   to return to the original. **Both choices include the village.** Keep separate profiles.
+   Even before the docks, saves require the same campaign and crossing. For [older saves](application/campaign-ending-publication.md#rollback)
+   use the matching build, content and profile. Only the marked tunnel build takes
+   `continuous-voyage@1` for its optional crossing. Unmarked saves need their original installation.
+   Saves do not migrate.
 3. **Where your saves and settings live:** By default, the exported build stores preferences and
    numbered saves under `%LOCALAPPDATA%/Sf2Remake/saves/local-candidate/` (`sf2-preferences/` and
    `sf2-opening/`). Copying the install folder does **not** copy your saves.
-4. **Optional — share one manual profile across builds:** To reuse an existing player profile
+4. **Optional — reuse a matching manual profile:** To reuse an existing player profile
    folder (`<operator-root>/local/player-data/saves/<profile>`), set `SF2_SAVE_ROOT` to its parent
    `saves` folder and `SF2_SAVE_NAMESPACE` to `<profile>` in the launching shell before running
    `Sf2Remake.exe` (or run `remake/tools/select_save_profile.ps1` from a checkout). Never store
@@ -60,6 +63,39 @@ reached Battle00, used EGRESS and returned to title. The [chapter trace](capabil
 and [remaining risks](application/remaining-campaign-risk-baseline.md#risks-in-blocking-order)
 leave natural wins across the campaign, one continuous late-game save and the full ending in
 Godot unverified.
+
+---
+
+### Dwarven Village
+
+1. **Pick up the Dry Stone in the mine (Map30).** After Creed's mansion, go to Southwest
+   Parmecia (Map68). From (57,25) step north into the Dwarven Mine. When you get the Cannon,
+   face the tile at (8,10) and choose **Adventure → Search**. The mine has no passage to the village.
+2. **Open the crossing on Grans.** Bring the Stone and a piece of Mithril from Pacalon Castle
+   or elsewhere. Even reserves can carry them. For stored items use **Adventure → Depot → Retrieve**.
+   After the Red Baron fight, find the river in Grans countryside (Map77). **Stand at (43,42)
+   facing left.** Open **Item**, pick the carrier, choose **Use item** and confirm the Dry Stone.
+   When you can move again, walk left three steps. The road stays open and you keep the Stone.
+3. **Find the smith (Map29).** From the south gate (15,20), head north, then northwest to the
+   stairs at (8,10). On the other side go left past the villager, down and right onto the next stairs,
+   then go left and north to the stairs at (3,3). Wait if a villager blocks your path. In the workshop,
+   stand at (38,5) and face right to talk.
+4. **Place up to four outstanding orders.** Choose the carrier, one intact piece of Mithril
+   and a customer in an eligible promoted class such as HERO. The carrier and customer can differ.
+   Confirm **5,000 G** per order. The smith picks a weapon for that class at payment.
+   Reloading a save made afterward keeps that result.
+5. **Leave and return.** From (38,5) go left twice, up, left through the stairs, then up three
+   times to Grans. Step left to reenter and talk to the smith again. Waiting, changing floors,
+   talking again or loading a save won't finish the work. **Collect first.** Paying for another order delays *every*
+   unclaimed weapon until your next return.
+6. **Pick a recipient for each weapon.** Anyone with room can take it. The smith offers weapons
+   in slot order, skipping gaps. Back leaves that weapon for later. If a pack is full, pick
+   someone else or exit and make room. A compatible recipient can equip now. Others can carry it. If a curse prevents
+   you from removing your old weapon, the new one stays in the pack.
+
+[Mine pickup](application/dwarven-mine-cannon.md#acceptance-and-resources) ·
+[Route and saves](evidence/dwarven-village-publication.md#debug-and-save-locations) ·
+[Smith rules](application/dwarven-village-smithing.md#smith-service)
 
 ---
 

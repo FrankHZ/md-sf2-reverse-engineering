@@ -4,12 +4,12 @@
 first playable part of the [smithing agreement](../application/dwarven-village-smithing.md#next-candidate-for-the-crossing-and-village).
 **Confirmed in an unselected private candidate.** From Map77 (43,42) Left, use the
 carried Dry Stone, wait for input and walk West three times. The party enters Map29
-at (15,20) Up with the Stone. The smith has dismissible feedback only. Orders, release
-identity and selection remain with [#3042](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042).
+at (15,20) Up with the Stone. This access candidate gives only dismissible feedback at the smith.
+The [selected release](dwarven-village-publication.md) accepts orders under [#3042](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042).
 
 ## What changed
 
-The [registered predecessor](../application/campaign-ending-publication.md#resolved-content)
+The [registered predecessor](../application/campaign-ending-publication.md#marked-tunnel-build)
 at [e04ec80e](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/e04ec80e1f950d03ae4b35a56624a64d5b31ca20)
 committed Use and stopped at instruction zero. The next West returned `session-stopped`
 ([original failure and Depot control](../application/dwarven-village-smithing.md#where-play-stops)).
@@ -88,7 +88,8 @@ coordinates and the actual resources. The affected cases passed on retry.
 ## Reproduction and save boundary
 
 Use [controlled setup](../development-and-verification.md#locked-net-workflow) from the
-checkout root with the four registered roles, clean SF2DISASM
+[access revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/0156d3f445567eebaa13584e3a988b1df3709d52)
+checkout root with the four marked tunnel roles, clean SF2DISASM
 `c834c652b6862bc5679fd7f69a38a7093206efc6`, the checked USA canonical import, retail
 preparation and full-text source. Use a fresh absolute ignored task directory, an isolated
 operator run and one 2 GiB Windows Job at a time. Use the

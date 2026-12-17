@@ -9,6 +9,7 @@
 | 你想做什么 | 需要准备什么 | 直接跳转 |
 | --- | --- | --- |
 | **直接试玩已打包的本地 Windows 版** | 解压好的本地候选包目录（含 `Sf2Remake.exe` 及相邻资源） | [路线 A · 已打包玩家](#路线-a--试玩已打包的本地-windows-版) |
+| **找铁匠打造武器、取货** | 村庄版战役，两种渡海方式都可以 | [矮人村](#矮人村) |
 | **开发或测试公开自制场景** | Git 仓库 + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono（无需私密输入） | [路线 B · 公共样例开发者](#路线-b--开发或运行公开自制场景) |
 | **运行所选私密战役或打包 Windows 候选版** | 路线 B 工具 + 本机忽略配置 `local/private-inputs.ps1` + 已配置的共享素材根目录 | [路线 C · 私密内容协作者](#路线-c--使用完整私密战役与本地打包) |
 
@@ -26,9 +27,11 @@
    - 当前版本另有 `mods/`
 2. **双击 `Sf2Remake.exe`** 默认走原版渡海。要启用连续渡海，在 PowerShell 运行
    `& .\Sf2Remake.exe -- --mod continuous-voyage@2`。去掉参数重启即可恢复原版。
-   每个战役版本和渡海选项请分开使用存档目录。旧档不会自动迁移，请用[原构建、原内容和对应存档](application/campaign-ending-publication.md#rollback)回读。带组合标记的隧道版可选原版渡海或 `continuous-voyage@1`。
+   **两种走法都有矮人村。** 请分开使用存档目录。即使还没到码头，读档也要选相同的战役版本和渡海方式。
+   [旧档](application/campaign-ending-publication.md#rollback)请用原构建、原内容和对应存档目录。
+   只有带组合标记的隧道版用 `continuous-voyage@1` 开启连续渡海。无标记旧档请用原安装版本。存档不会跨版本或渡海方式迁移。
 3. **存档与设置位置：** 默认情况下，偏好设置与编号存档保存在 `%LOCALAPPDATA%/Sf2Remake/saves/local-candidate/`（内分 `sf2-preferences/` 与 `sf2-opening/`）。复制安装目录**不会**一并复制存档。
-4. **可选——跨构建共用一份玩家档案：** 若想沿用已有玩家档案（`<operator-root>/local/player-data/saves/<profile>`），在启动命令行里先设置 `SF2_SAVE_ROOT` 为其上级 `saves` 目录、`SF2_SAVE_NAMESPACE` 为 `<profile>`（或在仓库内使用 `remake/tools/select_save_profile.ps1`），再启动 `Sf2Remake.exe`。切勿把存档目录设在安装目录或 Git 仓库内部。
+4. **可选——沿用匹配的玩家档案：** 若想沿用已有玩家档案（`<operator-root>/local/player-data/saves/<profile>`），在启动命令行里先设置 `SF2_SAVE_ROOT` 为其上级 `saves` 目录、`SF2_SAVE_NAMESPACE` 为 `<profile>`（或在仓库内使用 `remake/tools/select_save_profile.ps1`），再启动 `Sf2Remake.exe`。切勿把存档目录设在安装目录或 Git 仓库内部。
 5. **查看键位与操作：** 阅读[玩家操作手册](player-guide.zh-CN.md)，或在游戏内打开 **设置 → 操作 → 操作帮助（Settings → Controls → Help）**。
 
 ### 我手里的版本能玩到哪里？
@@ -45,6 +48,29 @@
 另一次 [Godot 短程实测](application/battle00-terminal-design.md#connected-verification)进入 Battle00，使用 EGRESS 后返回标题。
 [分章实测记录](capability-status.md#campaign-feature-trace)和[待验证范围](application/remaining-campaign-risk-baseline.md#risks-in-blocking-order)
 仍未证实全程自然取胜、同一存档连续走完后期或在 Godot 中完整演出结局。
+
+---
+
+### 矮人村
+
+1. **先去矮人矿洞（Map30）拿 Dry Stone。** 离开克里德的宅邸后，回帕尔梅西亚西南部（Map68），
+   从 (57,25) 向上走一步进矿洞。拿大炮时，记得面向 (8,10) 那一格，选**探索菜单 → 搜索**。矿洞不通矮人村。
+2. **回格兰斯开路。** 把石头和秘银（Mithril，可在帕卡隆城堡找到）放在队员背包里，后备队员也行。存在仓库的先从**探索菜单 → 仓库 → 取出**。
+   打完赤色男爵，到格兰斯郊野（Map77）河边，**站在 (43,42) 面朝左**，打开**道具**，选持有人，再选**使用道具**，
+   确认 Dry Stone。等能走动了，向左走三步就进村了。路会一直开着，石头也还在。
+3. **进村找铁匠（Map29）。** 从南门 (15,20) 先向上，再往左上方走，踩 (8,10) 的楼梯。
+   换层后向左经过村民，再向下走，右转上楼梯。向左再向上，走 (3,3) 的楼梯。村民挡路就等他走开。
+   到铁匠铺后，站在 (38,5) 面朝右交谈。
+4. **最多留四单未领。** 依次选持有人、一块完好的秘银、符合条件的转职队员（如 HERO）。交材料和订武器的可以是两个人。
+   每件 **5,000 金币**。铁匠在收款时按顾客的职业选定武器。读取付款后保存的进度，成品也不会变。
+5. **出村再进。** 从 (38,5) 向左两步、上一步、左一步过楼梯，再向上三步回到格兰斯。向左一步重新进村，再找铁匠交谈。
+   原地等、换层、再交谈或读档都不会让武器完工。**先取完再补单**，一旦付款，所有未领的武器都要等下次回村才能拿。
+6. **逐件选领取人。** 谁有空位都能领。铁匠按订单格顺序交货，跳过空格。按返回可把这件留到以后再领。背包满了就换人，或退出对话腾一格。
+   能用这件武器的人可以当场装备，其他人可以只拿着。旧武器受诅咒卸不下来时，新武器会留在背包里。
+
+[矿洞拾取](application/dwarven-mine-cannon.md#acceptance-and-resources) ·
+[进村与存档](evidence/dwarven-village-publication.md#debug-and-save-locations) ·
+[铁匠规则](application/dwarven-village-smithing.md#smith-service)
 
 ---
 
