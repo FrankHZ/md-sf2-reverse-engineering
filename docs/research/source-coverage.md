@@ -21,8 +21,9 @@ completion.
 Use the right ledger for the question you are asking:
 
 - **Physical ROM offsets & split files:** [`rom-block-ledger.md`](./rom-block-ledger.md) (18
-  physical sections covering all `2,097,152` bytes, `164` documented disjoint subranges, `1,748`
-  split entries) and [`rom-split-families.md`](./rom-split-families.md).
+  physical sections covering all `2,097,152` bytes, `1,748` split entries),
+  [documented subranges and byte totals](./rom-block-ledger.md#documented-subranges) and
+  [split families](./rom-split-families.md).
 - **Chapter & conditional story evidence:** [`story-content-coverage.md`](./story-content-coverage.md)
   routes accepted static story accounts through Zeon, the epilogue, credits, and `Battle0`, keeping
   encounter/optional omissions explicit. Prose chapter accounts do **not** inflate the registered
@@ -49,9 +50,9 @@ evidence. It proves file-level symbol reach, **not** line, branch, or semantic c
 
 *Note on retired manual counters:* an earlier table row (`H2 ROM table ranges = 25`) was a manual
 July 2026 snapshot frozen at commit `75a291dd` (when H2 fixtures stood at `70`) covering only early
-core/enemy/item-auxiliary/sprite-dialogue ranges. Physical ROM range accounting now belongs to
-[`rom-block-ledger.md`](./rom-block-ledger.md) (`164` documented disjoint subranges across `18`
-sections) alongside the `103` H2 fixtures and `77` tracked `manifests/extractions/*.json` manifests.
+core/enemy/item-auxiliary/sprite-dialogue ranges. The [ROM ledger](./rom-block-ledger.md#documented-subranges)
+counts disjoint subranges across `18` sections separately from the `103` H2 fixtures and
+`77` tracked `manifests/extractions/*.json` manifests.
 
 ### Six Explicit Code-File Exceptions Outside Strict Symbol Reach (`381 / 387`)
 
@@ -86,7 +87,7 @@ the authoritative owner for each domain:
 
 | Domain | Authoritative research owners | Established static / bounded H3 scope | Retained **Unknown** / excluded boundary |
 | --- | --- | --- | --- |
-| **Original ROM rebuild & layout** | [`reproducible-original.md`](./reproducible-original.md) · [`rom-block-ledger.md`](./rom-block-ledger.md) · [`rom-split-families.md`](./rom-split-families.md) | Byte-identical USA ROM build (`H0`/`H1`), `18` physical sections, `164` documented subranges, `1,748` split entries. | Unreferenced/reserved byte semantics (e.g., `S17-ally-tail`); ROM layout is not runtime behavior. |
+| **Original ROM rebuild & layout** | [`reproducible-original.md`](./reproducible-original.md) · [`rom-block-ledger.md`](./rom-block-ledger.md) · [`rom-split-families.md`](./rom-split-families.md) | Byte-identical USA ROM build (`H0`/`H1`), `18` physical sections, `1,748` split entries and [documented subranges](./rom-block-ledger.md#documented-subranges). | Unreferenced/reserved byte semantics (e.g., `S17-ally-tail`); ROM layout is not runtime behavior. |
 | **Core stats, growth & party data** | [`static-core-data.md`](./party/static-core-data.md) · [`ally-growth.md`](./party/ally-growth.md) · [`enemy-promotions.md`](./party/enemy-promotions.md) · [`common-stats.md`](./party/common-stats.md) · [`ally-data-inventory.md`](./party/ally-data-inventory.md) · [`core-stats-data-inventory.md`](./party/core-stats-data-inventory.md) | Complete ally/class/item/spell/enemy/promotion/drop/gold/item-auxiliary/enemy-map-sprite inventories, `31` getters, `53` mutators, clamp & distance contracts. | Natural campaign reachability, full-transaction promotion/SRAM persistence, unused tail/corrupt-state reach. |
 | **Battle engine, AI, pathfinding & scenes** | [`runtime-rng-and-battle-math.md`](./battle/runtime-rng-and-battle-math.md) · [`battle-ai.md`](./battle/battle-ai.md) · [`battlefield-pathfinding.md`](./battle/battlefield-pathfinding.md) · [`battle-loop.md`](./battle/battle-loop.md) · [`battle-actions.md`](./battle/battle-actions.md) · [`battle-functions.md`](./battle/battle-functions.md) · [`battle-scene-engine.md`](./battle/battle-scene-engine.md) · [`battle-cutscenes.md`](./battle/battle-cutscenes.md) | File-level reach across all `183` files in `code/gameflow/battle`; combat/spell/EXP/status math, `48×48` pathfinding, AI filters/scoring/commandsets, `54`-site message corpus, scene/animation/cutscene inventories. | Deeper special-helper branches, full boss action trajectories, suspended battle persistence, VDP/frame playback timing. |
 | **Battle static data tables** | [`battle-global-data.md`](./battle/battle-global-data.md) · [`battle-cutscene-data.md`](./battle/battle-cutscene-data.md) · [`battle-spriteset-data.md`](./battle/battle-spriteset-data.md) · [`battle-routing-data.md`](./battle/battle-routing-data.md) · [`battle01-placement.md`](./chapters/grans-opening/battle01-placement.md) | Complete global battle, cutscene, spriteset, routing, and terrain tables (`slots 0–44`) with source/H1/ROM parity. | Table presence does not establish natural encounter order, mandatory play, or runtime consumer outcomes. |
