@@ -9,21 +9,42 @@ internal static class EnemyTargetingWire
     internal static void RequireShape(JsonElement root, int version)
     {
         var data = Member(root, "data");
+        var party = Member(data, "party");
+        var battle = Member(data, "battle");
+        var player = Member(Member(data, "story"), "player");
         bool valid = version switch
         {
-            1 or OpeningSaveRecord.TargetingVersion =>
-                Choice(data) == (version == 1 ? null : 1),
-            6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion =>
-                Choice(Member(data, "party")) == (version == FieldSnapshotRecord.TargetingVersion ? 1 : null),
-            _ => (Choice(Member(Member(data, "battle"), "options")),
-                  Choice(Member(Member(data, "story"), "player"), "nextEnemyTargeting")) switch
+            1 => Choice(data) is null,
+            OpeningSaveRecord.TargetingVersion => Choice(data) == 1,
+            OpeningSaveRecord.DifficultyVersion => Choice(data) is >= 2 and <= 5,
+            6 or FieldSnapshotRecord.CurrentVersion => Choice(party) is null,
+            FieldSnapshotRecord.TargetingVersion => Choice(party) == 1,
+            FieldSnapshotRecord.DifficultyVersion => Choice(party) is >= 2 and <= 5,
+            _ => (Choice(Member(battle, "options")), Choice(player, "nextEnemyTargeting")) switch
             {
-                (null, null) => version != BattleSaveRecord.TargetingVersion,
+                (null, null) => version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion,
                 (1, 0 or 1) or (0, 1) => version == BattleSaveRecord.TargetingVersion,
+                (>= 0 and <= 5, >= 2 and <= 5) => version == BattleSaveRecord.DifficultyVersion,
                 _ => false,
             },
         };
         if (!valid) throw new SaveFormatException("save-version");
+
+        var carry = Member(Member(party.ValueKind == JsonValueKind.Object ? party : player, "retainedEnemy143"), "actor");
+        bool modern = version is FieldSnapshotRecord.DifficultyVersion or BattleSaveRecord.DifficultyVersion;
+        if (carry.ValueKind == JsonValueKind.Object) RequireOrigin(carry, modern, required: modern);
+        // The bound deployment identifies board slot 143 during detached restore.
+        if (Member(battle, "actors") is { ValueKind: JsonValueKind.Array } actors)
+            foreach (var actor in actors.EnumerateArray()) RequireOrigin(actor, modern, required: false);
+    }
+
+    private static void RequireOrigin(JsonElement actor, bool modern, bool required)
+    {
+        var value = Member(actor, "superBase");
+        if (value.ValueKind == JsonValueKind.Null) throw new SaveFormatException("save-null-value");
+        if (value.ValueKind == JsonValueKind.Undefined && !required) return;
+        if (!modern || value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            throw new SaveFormatException("save-version");
     }
 
     private static JsonElement Member(JsonElement owner, string key) =>

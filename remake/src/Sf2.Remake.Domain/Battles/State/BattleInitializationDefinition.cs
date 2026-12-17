@@ -4,7 +4,8 @@ namespace Sf2.Remake.Domain.Battles;
 
 public enum BattleMover { Regular, Healer, Centaur, Hovering, Stealth, Flying, Archer, Mage, StealthArcher, CentaurArcher, Aquatic, BrassGunner }
 public enum BattleRegionProgram { None, Required, Authored }
-public enum EnemyTargeting { Normal = 0, Focused = 1 }
+// Normal is the original two-choice host's wire value. USA Normal has different scoring.
+public enum EnemyTargeting { Normal = 0, Focused = 1, UsaNormal = 2, Hard = 3, Super = 4, Ouch = 5 }
 public enum BattleStartOrigin { Controlled, NewGame }
 public sealed record BattleRegionProgramRow(byte Region, int PlayedFlag, string Program);
 

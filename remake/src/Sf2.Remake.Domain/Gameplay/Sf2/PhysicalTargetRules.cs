@@ -22,23 +22,60 @@ internal static class PhysicalTargetRules
             : doubled <= 18 ? (byte)(19 - doubled) : (byte)1;
     }
 
-    internal static bool Focused(EngineBattleState battle, BattleActorState actor, OffensiveTargetSide side) =>
-        side == OffensiveTargetSide.Opponents && !actor.IsAlly && actor.Control == BattleControl.Automatic &&
-        actor.AiStrategy == SourceEnemyAi.Strategy && battle.StartPolicy is
-            { Origin: BattleStartOrigin.NewGame, BeforeBattleRouted: true, EnemyTargeting: EnemyTargeting.Focused };
+    internal readonly record struct Scoring(int Script, bool CapCenter, ActorRef? Remembered, int AllyBonus);
+
+    internal static Scoring ForAttack(EngineBattleState battle, BattleActorState actor, OffensiveTargetSide side, bool spell)
+    {
+        bool source = actor.IsAlly
+            ? actor.Deployment.SourceAllyControl && actor.Control == BattleControl.Automatic || BattleControlRules.UsesTemporaryAllyAi(actor)
+            : actor.Control == BattleControl.Automatic && actor.AiStrategy == SourceEnemyAi.Strategy;
+        var choice = source && battle.StartPolicy is { Origin: BattleStartOrigin.NewGame, BeforeBattleRouted: true } policy
+            ? policy.EnemyTargeting : EnemyTargeting.Normal;
+        int column = actor.IsAlly ? 2 : (actor.ActivationWord ?? 0) >> 12;
+        if (choice == EnemyTargeting.Focused && !actor.IsAlly && side == OffensiveTargetSide.Opponents)
+            return new(2, true, actor.LastTarget, 0);
+        if (choice is EnemyTargeting.Normal or EnemyTargeting.Focused)
+            return new(column switch { 1 => 2, 3 => 4, _ => 3 }, false, actor.LastTarget, 0);
+
+        // Physical out-of-table columns retain the old fallback. Only spells mask the nibble.
+        if (spell) column &= 3;
+        int script = (choice, column) switch
+        {
+            (_, > 3) => 3,
+            (EnemyTargeting.Super or EnemyTargeting.Ouch, _) => 2,
+            (_, 0) or (EnemyTargeting.Hard, 2) => 1,
+            (_, 1) => 2,
+            (_, 3) => 4,
+            _ => 3,
+        };
+        if (!actor.IsAlly || script == 3) return new(script, true, actor.LastTarget, 0);
+
+        // Ally i reads enemy 128+i's memory. Only enemy actions write it.
+        var slots = battle.Definition.Initialization!.SourceCombatants;
+        int slot = slots.Single(row => row.Value == actor.Actor).Key;
+        var remembered = slots.TryGetValue(128 + slot, out var enemy) ? battle.GetActor(enemy).LastTarget : null;
+        bool mage = slots.TryGetValue(1, out var sarah) && remembered == sarah;
+        int bonus = MuddleRules.Confused(actor.Status) ? 0 :
+            !mage && Table(actor.Definition.Mover) == PhysicalPriorityTable.Regular ? 4 : 3;
+        return new(script, true, remembered, bonus);
+    }
 
     internal static byte Score(BattleActorState actor, BattleActorState target, byte movement,
-        int potentialDamage, bool focused, ref uint thinking, List<BattleEffect> effects)
+        int potentialDamage, Scoring scoring, ref uint thinking, List<BattleEffect> effects)
     {
         int remaining = Math.Max(0, target.Hp - potentialDamage);
-        var column = focused ? 1 : actor.ActivationWord >> 12;
-        // Normal PRIORITYMOD_3 selects script4. Its lethality/one-fifth test
-        // draws neither channel. Existing ordinary script3 uses thinking only.
-        if (!actor.IsAlly && column == 3)
-            return (byte)(1 + (remaining == 0 ? 15 : 0) + (unchecked((ushort)(5 * remaining)) <= target.MaxHp ? 1 : 0));
-        if (!actor.IsAlly && column == 1)
-            return (byte)(1 + (remaining == 0 ? 15 : 0) + (unchecked((ushort)(3 * remaining)) <= target.Hp ? 1 : 0)
-                + (unchecked((ushort)(5 * remaining)) <= target.MaxHp ? 1 : 0) + (actor.LastTarget == target.Actor ? 2 : 0));
+        int score = remaining == 0 ? 16 : 1;
+        if (scoring.Script != 3)
+        {
+            if (scoring.Script != 4)
+            {
+                if (scoring.Remembered == target.Actor) score += 2;
+                if (!target.IsAlly && !target.Definition.EnhancedSpellPower) score += scoring.AllyBonus;
+            }
+            if (scoring.Script == 2 && unchecked((ushort)(3 * remaining)) <= target.Hp) score++;
+            if (scoring.Script != 1 && unchecked((ushort)(5 * remaining)) <= target.MaxHp) score++;
+            return (byte)score;
+        }
         var draw = BattleRandom.NextThinkingWord((ushort)(thinking >> 16), 3);
         uint after = ((uint)draw.After << 16) | (thinking & 65535);
         effects.Add(new("thinking-rng", actor.Actor, thinking, after, 3, draw.Value, target.Actor));

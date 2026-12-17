@@ -19,16 +19,32 @@ public sealed class EnemyTargetingSaveTests
     [InlineData(Normal, Focused, 12)]
     [InlineData(Focused, Normal, 12)]
     [InlineData(Focused, Focused, 12)]
+    [InlineData(Normal, UsaNormal, 15)]
+    [InlineData(Focused, Hard, 15)]
+    [InlineData(UsaNormal, Super, 15)]
+    [InlineData(Hard, Ouch, 15)]
+    [InlineData(Super, Hard, 15)]
+    [InlineData(Ouch, UsaNormal, 15)]
     public void BothChoicesSurviveAColdReadWithoutReplayingEntry(EnemyTargeting active, EnemyTargeting next, int version)
     {
         var (definition, current) = BattleSaveFixture.Create();
         var battle = EnemyTargetingTests.Routed(current.Battle, active);
+        if (active == Super)
+            battle = battle.With(actors: battle.Actors.Select(a => a.ProcessingOrder == 128 ? a.With(attack: 8) : a));
         var story = current.Story.Copy(null, fieldPlayer: current.Story.FieldPlayer! with { NextEnemyTargeting = next });
         var live = BattleSaveFixture.At(battle, story);
         var data = BattleSaveFixture.Capture(definition, live);
         var bytes = OpeningSaveJson.WriteRecord(new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data));
         var saved = OpeningSaveJson.ReadRecord(bytes, 1);
         Assert.Equal(version, saved.FormatVersion);
+        if (version == 15)
+        {
+            var wrong = data.Battle.Actors.Select(actor => actor.Actor == "enemy"
+                ? actor with { Attack = active == Super ? (byte)7 : (byte)8, Hp = 0 } : actor).ToArray();
+            var changed = data with { Battle = data.Battle with { Actors = wrong } };
+            Assert.Equal("save-battle-attack", Assert.IsType<SessionStartFailed>(
+                GameSession.RestoreBattle(definition, changed, RuleCompositions.Sf2())).Failure.Code);
+        }
         var session = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(
             BattleSaveFixture.Create().Definition, saved, RuleCompositions.Sf2())).Session;
         Assert.NotEqual(live.SessionId, session.Current.SessionId);
@@ -43,7 +59,33 @@ public sealed class EnemyTargetingSaveTests
     }
 
     [Fact]
-    public void FocusedHiddenSpawnAndWeaponDropKeepAdjustedAttackAndCustody()
+    public void LegacyMixedJourneyAppliesHardWithoutChangingTheCurrentTurn()
+    {
+        var (definition, current) = BattleSaveFixture.Create();
+        var battle = EnemyTargetingTests.Routed(current.Battle);
+        var data = BattleSaveFixture.Capture(definition, BattleSaveFixture.At(battle, current.Story));
+        var legacy = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data);
+        Assert.Equal(12, legacy.FormatVersion);
+        var session = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition,
+            OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(legacy), 1), RuleCompositions.Sf2())).Session;
+        var before = session.Current;
+        var offer = session.QueryEnemyTargeting();
+        Assert.Equal(Focused, offer.ThisBattle);
+        Assert.Equal(Normal, offer.NextBattle);
+        Assert.Same(before, session.Current);
+        EngineTestContent.Accept(session, new SetEnemyTargeting(Hard));
+        Assert.Same(before.Active, session.Current.Active);
+        var saved = session.CaptureBattleSave(session.Current.SessionId, session.Current.Revision);
+        var updated = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, saved.Data!);
+        Assert.Equal(15, updated.FormatVersion);
+        Assert.Equal(Focused, updated.Data.Battle.Options.EnemyTargeting);
+        Assert.Equal(Hard, updated.Data.Story.Player.NextEnemyTargeting);
+    }
+
+    [Theory]
+    [InlineData(Focused, 18, 13)]
+    [InlineData(Super, 21, 16)]
+    public void HiddenSpawnAndWeaponDropKeepAdjustedAttackAndCustody(EnemyTargeting choice, byte equipped, byte bare)
     {
         var (_, current) = BattleSaveFixture.Create();
         var b = current.Battle;
@@ -57,16 +99,17 @@ public sealed class EnemyTargetingSaveTests
             d.Deployments.Select(row => row.Actor == id ? armed : row), [], d.Rewards, d.Initialization, d.Outcome,
             itemDrops: new(1, new Dictionary<ActorRef, byte> { [id] = 129 }, [new(1, 129, 33, 4)], [new(33, "Spear", true)]));
         var dormant = new BattleActorState(armed, 0, 0, null, null, null, null, activationWord: 0x201, initialized: false);
-        var before = new EngineBattleState(definition, b.Actors.Select(a => a.Actor == id ? dormant : a),
-            b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold, b.StartPolicy! with { EnemyTargeting = Focused },
+        var before = new EngineBattleState(definition, b.Actors.Select(a => a.Actor == id ? dormant :
+            choice == Super && a.ProcessingOrder == 128 ? a.With(attack: 8) : a),
+            b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold, b.StartPolicy! with { EnemyTargeting = choice },
             b.Regions, itemCustody: b.ItemCustody, deathCredit: b.DeathCredit);
         var spawned = BattleSpawnRules.Reset(before, 129, dormant);
-        Assert.Equal(18, spawned.Attack);
+        Assert.Equal(equipped, spawned.Attack);
         var live = before.With(actors: before.Actors.Select(a => a.Actor == id ? spawned : a));
         var drop = EnemyItemDropRules.Prepare(live, hero, id, true);
         var rebuilt = BattleContinuationRestore.Build(definition, BattleContinuationValues.Capture(drop.Battle));
-        Assert.Equal(Focused, rebuilt.StartPolicy!.EnemyTargeting);
-        Assert.Equal(13, rebuilt.GetActor(id).Attack);
+        Assert.Equal(choice, rebuilt.StartPolicy!.EnemyTargeting);
+        Assert.Equal(bare, rebuilt.GetActor(id).Attack);
         Assert.Equal(33, rebuilt.GetActor(hero).SourceLoadout!.Items[0]);
         Assert.Equal(new byte[] { 2, 4 }, rebuilt.ItemCustody!.OnceFlags);
     }
@@ -75,6 +118,9 @@ public sealed class EnemyTargetingSaveTests
     [InlineData(1, 10)]
     [InlineData(8, 11)]
     [InlineData(9, 12)]
+    [InlineData(1, 13)]
+    [InlineData(8, 14)]
+    [InlineData(9, 15)]
     public void ChoicePresenceAndVersionMustAgreeEvenWhenTheEnvelopeIsValid(int ordinary, int extended)
     {
         var record = CompositionSaveTests.Capture(extended, null);
@@ -100,7 +146,14 @@ public sealed class EnemyTargetingSaveTests
         }
         Reject(root => root["formatVersion"] = ordinary);
         Reject(root => Owner(root).Remove("enemyTargeting"));
-        Reject(root => Owner(root)["enemyTargeting"] = 2);
+        Reject(root => Owner(root)["enemyTargeting"] = extended >= 13 ? 6 : 2);
+        Reject(root => Owner(root)["enemyTargeting"] = null, "save-null-value");
+        if (extended >= 13)
+        {
+            Reject(root => root["formatVersion"] = extended - 3);
+            if (ordinary != 9) Reject(root => Owner(root)["enemyTargeting"] = 1);
+            else Reject(root => Player(root)["nextEnemyTargeting"] = 1);
+        }
         Reject(root => Owner(root)["enemyTargeting"] = "1");
         Reject(root =>
         {
@@ -110,6 +163,8 @@ public sealed class EnemyTargetingSaveTests
         });
         if (ordinary == 9)
         {
+            if (extended == 12)
+                Reject(root => root["data"]!["battle"]!["actors"]![0]!["superBase"] = false);
             Reject(root => Player(root).Remove("nextEnemyTargeting"));
             Reject(root => Player(root)["nextEnemyTargeting"] = -1);
             Reject(root => Player(root)["nextEnemyTargeting"] = 0);
@@ -122,7 +177,7 @@ public sealed class EnemyTargetingSaveTests
     }
 
     [Theory]
-    [InlineData(6)] [InlineData(8)] [InlineData(11)]
+    [InlineData(6)] [InlineData(8)] [InlineData(11)] [InlineData(14)]
     public void LegacyDifficultyAndControlBitsCannotEnterAFieldJourney(int version)
     {
         var record = Assert.IsType<FieldSnapshotRecord>(CompositionSaveTests.Capture(version == 6 ? 8 : version, null));
@@ -146,7 +201,11 @@ public sealed class EnemyTargetingSaveTests
         var (definition, current) = BattleSaveFixture.Create();
         var data = BattleSaveFixture.Capture(definition, current);
         var rules = RuleCompositions.Sf2();
-        const EnemyTargeting invalid = (EnemyTargeting)2;
+        var impossible = data with { Battle = data.Battle with { Options = data.Battle.Options with { EnemyTargeting = Hard } } };
+        Assert.IsType<SessionStartFailed>(GameSession.RestoreBattle(definition, impossible, rules));
+        Assert.Equal("save-version", Assert.Throws<SaveFormatException>(() => OpeningSaveJson.WriteRecord(
+            new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, impossible))).Code);
+        const EnemyTargeting invalid = (EnemyTargeting)6;
         Assert.IsType<SessionStartFailed>(GameSession.RestoreBattle(definition, data with
             { Battle = data.Battle with { Options = data.Battle.Options with { EnemyTargeting = invalid } } }, rules));
         Assert.IsType<SessionStartFailed>(GameSession.RestoreBattle(definition, data with

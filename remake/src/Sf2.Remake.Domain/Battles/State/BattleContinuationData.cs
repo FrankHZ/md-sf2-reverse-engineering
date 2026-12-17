@@ -7,7 +7,8 @@ namespace Sf2.Remake.Domain.Battles;
 public sealed record SavedBattleActor(string Actor, MapPosition? Position, MapPosition DeploymentPosition,
     byte Facing, ushort Hp, byte Mp, byte? Exp, ushort? Kills, ushort? Defeats, ushort Status,
     bool Initialized, byte Attack, ushort? ActivationWord, byte AiMemory, byte? PrimaryOrder,
-    byte? SecondaryOrder, string? LastTarget, BattleActorProgress? Progress, BattleSourceLoadout? Loadout, ushort? LastRefreshCounters = null);
+    byte? SecondaryOrder, string? LastTarget, BattleActorProgress? Progress, BattleSourceLoadout? Loadout, ushort? LastRefreshCounters = null,
+    bool? SuperBase = null);
 public sealed record SavedBattleTurn(string? Actor, byte AlteredAgility);
 public sealed record SavedBattleOptions(byte Difficulty, bool AllyAutoBattle, bool OpponentControl,
     ushort? MissingCandidateAllyWord, EnemyTargeting EnemyTargeting = EnemyTargeting.Normal);
@@ -65,17 +66,22 @@ internal static class BattleContinuationValues
     { Spells = Array.AsReadOnly(value.Spells.ToArray()), SourceLoadout = Loadout(value.SourceLoadout) };
     internal static BattleActorStartInput Carried(BattleActorStartInput value) => value with
     { Progress = Progress(value.Progress), SourceLoadout = Loadout(value.SourceLoadout) };
-    internal static BattleContinuationData Capture(EngineBattleState battle)
+    internal static SavedBattleActor CaptureActor(BattleActorState actor, bool saveOrigin) =>
+        new(actor.Actor.Value, actor.Position, actor.Deployment.Position, actor.Facing, actor.Hp, actor.Mp,
+            actor.Exp, actor.Kills, actor.Defeats, actor.Status, actor.Initialized, actor.Attack,
+            actor.ActivationWord, actor.AiMemory, actor.PrimaryOrder, actor.SecondaryOrder, actor.LastTarget?.Value,
+            Progress(actor.Progress), Loadout(actor.SourceLoadout),
+            actor.LastRefreshBits is { } bits ? (ushort)(bits & BattleStatCounters.Mask) : null,
+            saveOrigin && !actor.IsAlly && actor.ProcessingOrder == 143 ? actor.SuperBase : null);
+
+    internal static BattleContinuationData Capture(EngineBattleState battle, EnemyTargeting? next = null)
     {
         if (battle.Gold is null || battle.ItemCustody is null || battle.StartPolicy is null)
             throw new BattleRuleException("save-battle-progress-unknown", "save.battle");
         var policy = battle.StartPolicy;
-        return new(battle.Definition.Encounter, Array.AsReadOnly(battle.Actors.Select(actor => new SavedBattleActor(
-            actor.Actor.Value, actor.Position, actor.Deployment.Position, actor.Facing, actor.Hp, actor.Mp,
-            actor.Exp, actor.Kills, actor.Defeats, actor.Status, actor.Initialized, actor.Attack,
-            actor.ActivationWord, actor.AiMemory, actor.PrimaryOrder, actor.SecondaryOrder, actor.LastTarget?.Value,
-            Progress(actor.Progress), Loadout(actor.SourceLoadout),
-            actor.LastRefreshBits is { } bits ? (ushort)(bits & BattleStatCounters.Mask) : null)).ToArray()), battle.MainSeed, battle.ThinkingSeed,
+        bool saveOrigin = (next ?? policy.EnemyTargeting) >= EnemyTargeting.UsaNormal;
+        return new(battle.Definition.Encounter, Array.AsReadOnly(battle.Actors.Select(actor =>
+            CaptureActor(actor, saveOrigin)).ToArray()), battle.MainSeed, battle.ThinkingSeed,
             battle.Round, Array.AsReadOnly(battle.Queue.Select(t => new SavedBattleTurn(t.Actor?.Value, t.AlteredAgility)).ToArray()),
             battle.Cursor, battle.Gold.Value, new(policy.Difficulty, policy.AllyAutoBattle, policy.OpponentControl,
                 policy.MissingCandidateAllyWord, policy.EnemyTargeting),

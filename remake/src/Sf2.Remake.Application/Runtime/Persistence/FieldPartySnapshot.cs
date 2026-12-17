@@ -38,13 +38,15 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             party.Gold.Value, Array.AsReadOnly(party.ItemCustody.OnceFlags.ToArray()),
             Array.AsReadOnly(party.ItemCustody.Deals.Select(pair => new SavedDeal(pair.Key, pair.Value)).ToArray()),
             new SavedDepot.Current(party.ItemCustody.Depot), party.NewBattle.Difficulty,
-            party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord, party.RetainedEnemy143?.Save())
+            party.NewBattle.AllyAutoBattle, party.NewBattle.OpponentControl, party.NewBattle.MissingCandidateAllyWord, party.RetainedEnemy143?.Save(party.NewBattle.EnemyTargeting))
         { EnemyTargeting = party.NewBattle.EnemyTargeting };
     }
 
     internal BattleStartInput Rebuild(ScenarioDefinition definition,
         IReadOnlyList<int> flags, IReadOnlyDictionary<string, string> names)
     {
+        Require(RetainedEnemy143 is null || RetainedEnemy143.Actor.SuperBase.HasValue ==
+            (EnemyTargeting >= EnemyTargeting.UsaNormal), "save-retained-enemy-origin");
         var carried = RetainedEnemy143 is null ? null : RetainedEnemySlot.Restore(RetainedEnemy143, definition.Encounters);
         Require(!definition.Encounters.ContainsKey("battle-32") || !flags.Contains(23) || carried is not null, "save-retained-enemy-missing");
         Require(Allies is { Count: > 0 and <= 30 } && flags is { Count: <= 65536 } &&
@@ -55,6 +57,7 @@ internal sealed record FieldPartySnapshot(string Encounter, IReadOnlyList<SavedA
             OnceFlags.All(flag => flag <= 29) && OnceFlags.Distinct().Count() == OnceFlags.Count &&
             Deals.All(deal => deal.Item < 127 && deal.Count <= 15) && Deals.Select(d => d.Item).Distinct().Count() == Deals.Count, "save-duplicates-or-range");
         Require(Gold <= BattleRewards.MaxGold && Difficulty <= 3 && Enum.IsDefined(EnemyTargeting), "save-range");
+        Require(BattleInitializationRules.SupportsEnemyAttack(definition.Encounters.Values, EnemyTargeting), "enemy-attack-domain");
         Require(definition.Encounters.ContainsKey(Encounter), "save-encounter");
         if (definition.PrivateDefinitions is { } source)
             Require(Allies.SelectMany(actor => actor.Items).All(word => source.Items.ContainsKey((byte)(word & 127))) &&

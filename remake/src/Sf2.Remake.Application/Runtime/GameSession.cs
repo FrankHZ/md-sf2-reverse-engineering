@@ -230,7 +230,7 @@ public sealed class GameSession
             return BattleCommandDispatcher.Reject(current, "wrong-actor", "actor");
         if (envelope.Command is SetEnemyTargeting targeting)
         {
-            var changed = EnemyTargetingCommand.Submit(current, Rules, targeting);
+            var changed = EnemyTargetingCommand.Submit(Definition, current, Rules, targeting);
             _current = changed.Snapshot;
             return changed;
         }

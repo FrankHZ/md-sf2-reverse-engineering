@@ -24,7 +24,7 @@ public sealed class PrivateBattleInitializationTests
         Assert.IsType<SessionStarted>(GameSession.Start(scenario, Input(routed)));
         Assert.IsType<SessionStarted>(GameSession.Start(scenario, Input(routed with { EnemyTargeting = EnemyTargeting.Focused })));
         foreach (var invalid in new[] { start.NewBattle with { EnemyTargeting = EnemyTargeting.Focused },
-            routed with { EnemyTargeting = (EnemyTargeting)2 } })
+            routed with { EnemyTargeting = (EnemyTargeting)6 } })
             Assert.Equal("enemy-targeting", Assert.IsType<SessionStartFailed>(GameSession.Start(scenario, Input(invalid))).Failure.Code);
         var controlled = Assert.IsType<SessionStarted>(GameSession.Start(scenario, start)).Session;
         Assert.False(controlled.QueryEnemyTargeting().Allowed);
@@ -153,7 +153,26 @@ public sealed class PrivateBattleInitializationTests
     }
 
     [Theory]
+    [InlineData(9, 11, EnemyTargeting.Ouch)]
+    [InlineData(9, 13, EnemyTargeting.Super)]
+    [InlineData(163, 253, EnemyTargeting.Super)]
     [InlineData(7, 8)] [InlineData(11, 13)] [InlineData(204, 255)]
-    public void EnemyDifficultyZeroAddsTheTruncatedQuarterWithinItsAdmittedDomain(byte source, byte expected) =>
-        Assert.Equal(expected, BattleInitializationRules.EnemyAttack(source, 0));
+    public void EnemyBaseAttackTruncatesEachPass(byte source, byte expected, EnemyTargeting choice = EnemyTargeting.Normal) =>
+        Assert.Equal(expected, BattleInitializationRules.EnemyAttack(source, choice));
+
+    [Fact]
+    public void EquipmentCapsTheAdjustedByteOnlyAfterBothPassesFit()
+    {
+        byte Attack(byte value, bool gear)
+        {
+            var d = new BattleActorDefinition(new("enemy"), BattleClassRule.Ordinary, 1, 10, 0, value, 1, 1,
+                false, 2, [], equipment: gear ? new(value, []) : null);
+            return BattleInitializationRules.EquippedEnemyAttack(d, null, EnemyTargeting.Super);
+        }
+        Assert.Equal(201, Attack(129, false));
+        Assert.Equal(200, Attack(129, true));
+        Assert.Equal("enemy-attack-domain", Assert.Throws<BattleRuleException>(() => Attack(164, true)).Code);
+        Assert.Equal("enemy-attack-domain", Assert.Throws<BattleRuleException>(() =>
+            BattleInitializationRules.EnemyAttack(205, EnemyTargeting.Ouch)).Code);
+    }
 }

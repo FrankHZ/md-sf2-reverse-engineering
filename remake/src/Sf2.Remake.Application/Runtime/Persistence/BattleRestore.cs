@@ -13,6 +13,15 @@ internal static class BattleRestore
     {
         OpeningSave.RequireCompatibility(data.Compatibility, OpeningSave.FieldCompatibility(definition, rules),
             "save-battle-incompatible", "save.battle");
+        var active = data.Battle.Options.EnemyTargeting;
+        var next = data.Story.Player.NextEnemyTargeting;
+        Require(Enum.IsDefined(active) && Enum.IsDefined(next) &&
+            (active < EnemyTargeting.UsaNormal || next >= EnemyTargeting.UsaNormal), "options");
+        Require(BattleInitializationRules.SupportsEnemyAttack(definition.Encounters.Values, active) &&
+            BattleInitializationRules.SupportsEnemyAttack(definition.Encounters.Values, next), "enemy-attack-domain");
+        bool saveOrigin = next >= EnemyTargeting.UsaNormal;
+        Require(data.Story.Player.RetainedEnemy143 is not { } carry ||
+            carry.Actor.SuperBase.HasValue == saveOrigin, "retained-origin");
         var retained = data.Story.Player.RetainedEnemy143 is { } savedCarry
             ? RetainedEnemySlot.Restore(savedCarry, definition.Encounters) : null;
         Require(data.BattleRecipeRevision == (retained is not null ? 3 : data.EnemyDefinitions is null ? 1 : 2), "recipe-version");
@@ -37,6 +46,15 @@ internal static class BattleRestore
             Require(retained is not null, "retained-enemy-missing");
             encounter = retained!.Bind(encounter);
         }
+        var slot = encounter.Deployments.SingleOrDefault(d => d.Faction == BattleFaction.Enemy && d.ProcessingOrder == 143);
+        if (slot is null) Require(retained is null or { Cleared: true }, "retained-absent");
+        else if (slot.RetainedEnemy is null && (saveOrigin || retained is not null))
+        {
+            Require(retained is not null && retained.Encounter == encounter.Encounter &&
+                retained.Deployment.SourceEnemy == slot.SourceEnemy && retained.Deployment.Actor == slot.Actor &&
+                !retained.Cleared && retained.Actor.Initialized == (slot.Initialization!.SpawnMode < 2) &&
+                retained.Actor.SuperBase == (retained.Actor.Initialized && active == EnemyTargeting.Super), "retained-entry");
+        }
         var roster = BattleSaveStory.AllyDefinitions(definition);
         BattleActorProgress? RestoreClass(ActorRef actor, BattleActorProgress? progress)
         {
@@ -58,7 +76,7 @@ internal static class BattleRestore
             Story = data.Story with { Player = player with { RetainedAllies = player.RetainedAllies.Select(a =>
                 a with { Progress = RestoreClass(a.Actor, a.Progress) }).ToArray() } },
         };
-        var battle = BattleContinuationRestore.Build(encounter!, data.Battle);
+        var battle = BattleContinuationRestore.Build(encounter!, data.Battle, next);
         var map = BattleMapLayout.Select(definition, encounter!);
         if (data.LayoutWords is { } words)
         {
@@ -75,7 +93,7 @@ internal static class BattleRestore
         var selection = new BattleSelection(actor.Actor, BattleMovement.Preview(battle, actor.Actor, actor.Position!), BattleSelectionStage.Movement);
         var snapshot = new SessionSnapshot(Guid.NewGuid(), 0, 0, new ActiveBattle(battle, selection), story, SessionStopReason.PlayerInput);
         BattleSave.RequireStable(snapshot, rules);
-        Require(BattleContinuationValues.Same(data.Battle, BattleContinuationValues.Capture(battle)) &&
+        Require(BattleContinuationValues.Same(data.Battle, BattleContinuationValues.Capture(battle, next)) &&
             BattleSaveStory.Same(data.Story, BattleSaveStory.Capture(story)), "reconstruction-mismatch");
         return new(snapshot, [], SessionStopReason.PlayerInput);
     }

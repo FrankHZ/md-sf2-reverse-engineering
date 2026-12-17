@@ -5,7 +5,7 @@ namespace Sf2.Remake.Domain.Battles;
 
 internal static class BattleContinuationRestore
 {
-    internal static EngineBattleState Build(BattleDefinition definition, BattleContinuationData data)
+    internal static EngineBattleState Build(BattleDefinition definition, BattleContinuationData data, EnemyTargeting? next = null)
     {
         Require(data.Encounter == definition.Encounter && data.Actors.Count == definition.Deployments.Count &&
             data.Actors.Select(a => a.Actor).Distinct().Count() == data.Actors.Count &&
@@ -22,7 +22,8 @@ internal static class BattleContinuationRestore
         definition = definition.WithDeployments(definition.Deployments.Select(row =>
             row.ResolveClass(data.Actors.Single(a => a.Actor == row.Actor.Value).Progress?.ClassId)));
         var actors = definition.Deployments.Select(deployment => Actor(deployment,
-            data.Actors.Single(a => a.Actor == deployment.Actor.Value), definition)).ToArray();
+            data.Actors.Single(a => a.Actor == deployment.Actor.Value), definition, data.Options.EnemyTargeting,
+            (next ?? data.Options.EnemyTargeting) >= EnemyTargeting.UsaNormal)).ToArray();
         var occupied = actors.Where(a => a.Hp > 0 && a.Position is not null).Select(a => a.Position).ToArray();
         Require(occupied.Distinct().Count() == occupied.Length, "occupied");
         Require(actors.All(a => a.LastTarget is null || actors.Any(other => other.Actor == a.LastTarget)), "last-target");
@@ -42,7 +43,8 @@ internal static class BattleContinuationRestore
         return battle;
     }
 
-    private static BattleActorState Actor(BattleDeploymentDefinition deployment, SavedBattleActor saved, BattleDefinition battle)
+    private static BattleActorState Actor(BattleDeploymentDefinition deployment, SavedBattleActor saved,
+        BattleDefinition battle, EnemyTargeting active, bool saveOrigin)
     {
         bool clearedCarry = RetainedEnemyBinding.Admits(battle, deployment) && deployment.RetainedEnemy!.Cleared;
         Require(!clearedCarry || saved is { Hp: 0, Position: null, ActivationWord: 0, Initialized: false }, "retained-cleared-state");
@@ -56,17 +58,40 @@ internal static class BattleContinuationRestore
         ushort applied = saved.LastRefreshCounters ?? saved.Status;
         Require(deployment.Faction == BattleFaction.Ally || (saved.Status & BattleStatCounters.Attack) == 0, "attack-status");
         var loadout = BattleContinuationValues.Loadout(saved.Loadout);
+        bool slot = deployment.Faction == BattleFaction.Enemy && deployment.ProcessingOrder == 143;
+        Require(saved.SuperBase.HasValue == (slot && saveOrigin), "origin");
         if (deployment.Faction == BattleFaction.Ally)
-            Require(saved.Status == BattleEquipment.RefreshCurse(deployment.Definition, saved.Loadout, saved.Status), "curse-status");
-        byte ordinaryAttack = BattleEquipment.Attack(deployment.Definition, saved.Progress, saved.Loadout, applied);
-        if (deployment.Faction == BattleFaction.Enemy && (saved.Initialized || clearedCarry))
         {
-            byte initializedAttack = BattleInitializationRules.EnemyAttack(deployment.Definition.Attack, 0);
-            Require(saved.Attack == (deployment.Definition.Equipment is null ? initializedAttack :
-                BattleEquipment.EffectiveAttack(initializedAttack, 0, deployment.Definition, saved.Loadout)) ||
-                clearedCarry && saved.Attack == ordinaryAttack, "attack");
+            Require(saved.Status == BattleEquipment.RefreshCurse(deployment.Definition, saved.Loadout, saved.Status), "curse-status");
+            Require(saved.Attack == BattleEquipment.Attack(deployment.Definition, saved.Progress, saved.Loadout, applied), "attack");
         }
-        else Require(saved.Attack == ordinaryAttack || DormantAttack(deployment, saved), "attack");
+        else if (clearedCarry)
+        {
+            // Bind already validated the original deployment before clearing its spawn mode.
+            var entry = deployment.RetainedEnemy!.Entry;
+            Require(saved.Attack == entry.Attack && (saved.SuperBase ?? false) == (entry.SuperBase ?? false) &&
+                BattleContinuationValues.SameLoadout(saved.Loadout, entry.Loadout), "retained-cleared-state");
+        }
+        else
+        {
+            var choice = active;
+            if (slot && deployment.RetainedEnemy?.Entry is { } entry)
+            {
+                // Only a successful appearance or respawn can replace the retained base.
+                bool canReset = deployment.Initialization!.SpawnMode switch
+                {
+                    2 => !entry.Initialized && saved.Initialized,
+                    3 => (saved.ActivationWord & 0xF01) == 0x301,
+                    _ => false,
+                };
+                bool super = saved.SuperBase == true;
+                Require(super == (entry.SuperBase ?? false) || canReset && super == (active == EnemyTargeting.Super), "retained-origin");
+                if (!entry.Initialized && saved.Initialized)
+                    Require(canReset && super == (active == EnemyTargeting.Super), "retained-reset");
+                choice = super ? EnemyTargeting.Super : EnemyTargeting.Normal;
+            }
+            RequireEnemyAttack(deployment, saved, false, choice);
+        }
         if (deployment.Initialization is not null || deployment.SourceAllyControl)
             Require(saved.ActivationWord is not null, "activation-unknown");
         if (deployment.Faction == BattleFaction.Ally)
@@ -89,10 +114,34 @@ internal static class BattleContinuationRestore
             saved.Status, saved.ActivationWord, saved.AiMemory, BattleContinuationValues.Progress(saved.Progress),
             loadout, retainDeadPosition: true,
             primaryOrder: saved.PrimaryOrder, secondaryOrder: saved.SecondaryOrder, facing: saved.Facing, initialized: saved.Initialized,
-            appliedStatBits: saved.LastRefreshCounters is { } bits ? (ushort)(bits | (saved.Status & 1)) : null);
+            appliedStatBits: saved.LastRefreshCounters is { } bits ? (ushort)(bits | (saved.Status & 1)) : null,
+            superBase: saved.SuperBase == true);
     }
 
-    private static bool DormantAttack(BattleDeploymentDefinition deployment, SavedBattleActor saved)
+    internal static void RequireEnemyAttack(BattleDeploymentDefinition deployment, SavedBattleActor saved,
+        bool cleared, EnemyTargeting choice)
+    {
+        bool originMatches = saved.SuperBase is null || saved.SuperBase == (choice == EnemyTargeting.Super);
+        if (saved.Initialized || cleared)
+        {
+            byte expected = BattleInitializationRules.EquippedEnemyAttack(deployment.Definition, saved.Loadout, choice);
+            Require(originMatches && (saved.Attack == expected || cleared && saved.SuperBase != true &&
+                ConstructorAttack(deployment, saved)), "attack");
+        }
+        else Require(DormantAttack(deployment, saved, choice, originMatches), "attack");
+    }
+
+    private static bool ConstructorAttack(BattleDeploymentDefinition deployment, SavedBattleActor saved)
+    {
+        var definition = deployment.Definition;
+        if (saved.Attack == BattleEquipment.Attack(definition, saved.Progress, saved.Loadout)) return true;
+        return deployment.Initialization?.SpawnMode is 2 or 3 && saved.Loadout is { } loadout &&
+            loadout.Items.All(item => item == 127) && loadout.Spells.All(spell => spell == 63) &&
+            saved.Attack == BattleEquipment.Attack(definition, null, definition.SourceLoadout);
+    }
+
+    private static bool DormantAttack(BattleDeploymentDefinition deployment, SavedBattleActor saved,
+        EnemyTargeting choice, bool originMatches)
     {
         if (deployment.Faction != BattleFaction.Enemy || saved.Initialized ||
             deployment.Initialization is not { SpawnMode: 2 or 3 } source || saved.Progress is not null ||
@@ -100,14 +149,13 @@ internal static class BattleContinuationRestore
             return false;
         var definition = deployment.Definition;
         ushort mode = (ushort)(source.SpawnMode << 8);
-        // Fresh hidden slots retain constructor ATT while Initialize replaces their inventory.
-        // A failed first appearance changes only activation and the already-empty position/HP.
+        // Fresh slots retain constructor ATT. No carried pack means the constructor used
+        // placement gear before Initialize replaced the inventory with empty slots.
         bool fresh = saved.ActivationWord is { } word && (word == mode || word == (mode | 1) || word == (mode | 3)) &&
             saved.Status == 0 && saved.LastRefreshCounters is null && saved.Mp == definition.MaxMp &&
             saved.AiMemory == 0 && saved.LastTarget is null && saved.Facing == 3 &&
-            saved.PrimaryOrder == source.PrimaryOrder && saved.SecondaryOrder == source.SecondaryOrder &&
-            loadout.Items.All(item => item == 127) && loadout.Spells.All(spell => spell == 63);
-        if (fresh && saved.Attack == BattleEquipment.Attack(definition, null, baseline)) return true;
+            saved.PrimaryOrder == source.PrimaryOrder && saved.SecondaryOrder == source.SecondaryOrder;
+        if (fresh && saved.SuperBase != true && ConstructorAttack(deployment, saved)) return true;
         // A literal3 enemy can die and fail its next occupied reset. Its live book and
         // unconsumed placement items survive, together with the initialized ATT operand.
         if (source.SpawnMode != 3 || saved.ActivationWord is not { } active || (active & 0xF01) != (mode | 1) ||
@@ -119,9 +167,7 @@ internal static class BattleContinuationRestore
             if (index < 0) return false;
             remaining.RemoveRange(0, index + 1);
         }
-        byte attack = BattleInitializationRules.EnemyAttack(definition.Attack, 0);
-        return saved.Attack == (definition.Equipment is null ? attack :
-            BattleEquipment.EffectiveAttack(attack, 0, definition, loadout));
+        return originMatches && saved.Attack == BattleInitializationRules.EquippedEnemyAttack(definition, loadout, choice);
     }
 
     internal static void ValidateValues(SavedBattleActor saved, BattleActorDefinition definition)

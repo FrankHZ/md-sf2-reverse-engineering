@@ -5,7 +5,7 @@ namespace Sf2.Remake.Domain.Battles;
 // Only combatant143 has a cross-encounter lifetime in the admitted campaign.
 // The definition is immutable; the finite actor value is captured at a mode boundary.
 public sealed record SavedRetainedEnemySlot(string Encounter, byte? EnemyDefinition, SavedBattleActor Actor, bool Cleared);
-internal sealed record RetainedEnemyBinding(string Encounter, byte? EnemyDefinition, bool Cleared)
+internal sealed record RetainedEnemyBinding(string Encounter, byte? EnemyDefinition, bool Cleared, SavedBattleActor Entry)
 {
     internal static bool Admits(BattleDefinition battle, BattleDeploymentDefinition row) =>
         battle.Encounter == "battle-32" && row is { Faction: BattleFaction.Enemy, ProcessingOrder: 143, RetainedEnemy: { } source } &&
@@ -13,7 +13,12 @@ internal sealed record RetainedEnemyBinding(string Encounter, byte? EnemyDefinit
 }
 public sealed record RetainedEnemySlot(string Encounter, BattleDeploymentDefinition Deployment, SavedBattleActor Actor, bool Cleared = false)
 {
-    internal SavedRetainedEnemySlot Save() => new(Encounter, Deployment.SourceEnemy, Actor, Cleared);
+    internal SavedRetainedEnemySlot Save(EnemyTargeting next)
+    {
+        bool modern = next >= EnemyTargeting.UsaNormal;
+        Require(modern || Actor.SuperBase != true, "origin");
+        return new(Encounter, Deployment.SourceEnemy, Actor with { SuperBase = modern ? Actor.SuperBase ?? false : null }, Cleared);
+    }
 
     internal static RetainedEnemySlot Restore(SavedRetainedEnemySlot saved, IReadOnlyDictionary<string, BattleDefinition> encounters)
     {
@@ -23,7 +28,7 @@ public sealed record RetainedEnemySlot(string Encounter, BattleDeploymentDefinit
         if (row!.SourceEnemy != saved.EnemyDefinition)
             row = saved.EnemyDefinition is { } enemy ? row.Replacements?.GetValueOrDefault(enemy) : null;
         Require(row is not null && row.SourceEnemy == saved.EnemyDefinition && row.Actor.Value == saved.Actor.Actor, "source-definition");
-        var value = new RetainedEnemySlot(saved.Encounter, row!, saved.Actor, saved.Cleared);
+        var value = new RetainedEnemySlot(saved.Encounter, row!, saved.Actor with { SuperBase = saved.Actor.SuperBase ?? false }, saved.Cleared);
         value.Validate();
         return value;
     }
@@ -32,12 +37,8 @@ public sealed record RetainedEnemySlot(string Encounter, BattleDeploymentDefinit
     {
         var actor = battle.Actors.SingleOrDefault(a => !a.IsAlly && a.ProcessingOrder == 143);
         if (actor is null) return prior?.Clear();
-        bool retained = prior is not null && ReferenceEquals(actor.Definition, prior.Deployment.Definition);
-        var state = new SavedBattleActor(actor.Actor.Value, actor.Position, actor.Deployment.Position, actor.Facing,
-            actor.Hp, actor.Mp, actor.Exp, actor.Kills, actor.Defeats, actor.Status, actor.Initialized, actor.Attack,
-            actor.ActivationWord, actor.AiMemory, actor.PrimaryOrder, actor.SecondaryOrder, actor.LastTarget?.Value,
-            BattleContinuationValues.Progress(actor.Progress), BattleContinuationValues.Loadout(actor.SourceLoadout),
-            actor.LastRefreshBits is { } bits ? (ushort)(bits & BattleStatCounters.Mask) : null);
+        bool retained = prior is not null && actor.Deployment.RetainedEnemy is not null;
+        var state = BattleContinuationValues.CaptureActor(actor, saveOrigin: true);
         return new(retained ? prior!.Encounter : battle.Definition.Encounter,
             retained ? prior!.Deployment : actor.Deployment, state,
             retained && prior!.Cleared && !actor.Initialized && actor.Hp == 0 && actor.Position is null && actor.ActivationWord == 0);
@@ -56,6 +57,9 @@ public sealed record RetainedEnemySlot(string Encounter, BattleDeploymentDefinit
             "actor");
         BattleContinuationRestore.ValidateValues(Cleared ? Actor with { Initialized = true } : Actor, Deployment.Definition);
         Require(!Cleared || Actor is { Hp: 0, Position: null, ActivationWord: 0, Initialized: false }, "cleared-state");
+        Require(Actor.Initialized || Actor is { Hp: 0, Position: null }, "inactive-state");
+        BattleContinuationRestore.RequireEnemyAttack(Deployment, Actor, Cleared,
+            Actor.SuperBase == true ? EnemyTargeting.Super : EnemyTargeting.Normal);
         Require(Actor.Position is null || Actor.Position is { X: >= 0 and < 48, Y: >= 0 and < 48 }, "position");
         Require(Actor.PrimaryOrder is not null && Actor.SecondaryOrder is not null, "orders");
     }
@@ -69,7 +73,7 @@ public sealed record RetainedEnemySlot(string Encounter, BattleDeploymentDefinit
         var initialization = Deployment.Initialization!;
         if (Cleared) initialization = initialization with { PrimaryRegion = 15, SecondaryRegion = 15, SpawnMode = 0 };
         var carried = Deployment with { Position = current!.Position, Initialization = initialization,
-            RetainedEnemy = new(Encounter, Deployment.SourceEnemy, Cleared) };
+            RetainedEnemy = new(Encounter, Deployment.SourceEnemy, Cleared, Actor) };
         return target.WithDeployments(target.Deployments.Select(d => d.Actor == carried.Actor ? carried : d));
     }
 
@@ -84,7 +88,7 @@ public sealed record RetainedEnemySlot(string Encounter, BattleDeploymentDefinit
             Actor.LastTarget is { } target ? new ActorRef(target) : null, Actor.Attack, Actor.Status, Actor.ActivationWord,
             Actor.AiMemory, Actor.Progress, Actor.Loadout, retainDeadPosition: true, Actor.PrimaryOrder, Actor.SecondaryOrder,
             freshPhysical ? (byte)3 : Actor.Facing, Actor.Initialized,
-            Actor.LastRefreshCounters is { } bits ? (ushort)(bits | (Actor.Status & 1)) : null);
+            Actor.LastRefreshCounters is { } bits ? (ushort)(bits | (Actor.Status & 1)) : null, superBase: Actor.SuperBase == true);
     }
 
     internal static bool Skips(BattleDefinition battle, BattleStartInput start, BattleDeploymentDefinition row) =>

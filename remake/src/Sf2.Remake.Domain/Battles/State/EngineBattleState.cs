@@ -170,7 +170,7 @@ public sealed class BattleActorDefinition
     public ActorRef Actor { get; }
     public BattleClassRule ClassRule { get; }
     public ushort Resistance { get; }
-    private bool EnhancedSpellPower { get; }
+    internal bool EnhancedSpellPower { get; }
     internal int CastPower(int power) => EnhancedSpellPower ? power * 5 / 4 : power;
     public byte Level { get; }
     public ushort MaxHp { get; }
@@ -198,8 +198,10 @@ public sealed class BattleActorState
         MapPosition? position, ushort? kills, ushort? defeats, ActorRef? lastTarget = null,
         byte? attack = null, ushort status = 0, ushort? activationWord = null, byte aiMemory = 0,
         BattleActorProgress? progress = null, BattleSourceLoadout? sourceLoadout = null, bool retainDeadPosition = false,
-        byte? primaryOrder = null, byte? secondaryOrder = null, byte facing = 3, bool initialized = true, ushort? appliedStatBits = null, bool useInitialStats = false)
+        byte? primaryOrder = null, byte? secondaryOrder = null, byte facing = 3, bool initialized = true, ushort? appliedStatBits = null, bool useInitialStats = false,
+        bool superBase = false)
     { SourceLoadout = sourceLoadout ?? progress?.SourceLoadout ?? deployment.Definition.SourceLoadout;
+        SuperBase = superBase;
         Initialized = initialized; Deployment = deployment; Hp = hp; Mp = mp; Exp = exp; Position = hp == 0 && !retainDeadPosition ? null : position;
         Kills = kills; Defeats = defeats; LastTarget = lastTarget;
         Progress = progress is null ? null : progress with { SourceLoadout = SourceLoadout };
@@ -225,6 +227,8 @@ public sealed class BattleActorState
     public ActorRef Actor => Definition.Actor;
     public BattleActorProgress? Progress { get; }
     public byte Level => Progress?.Level ?? Definition.Level;
+    // Slot 143 can skip initialization in another battle with a different difficulty.
+    internal bool SuperBase { get; }
     public bool Initialized { get; }
     public ushort MaxHp => Initialized ? Progress?.MaxHp ?? Definition.MaxHp : (ushort)0;
     public byte MaxMp => Progress?.MaxMp ?? Definition.MaxMp;
@@ -280,7 +284,7 @@ public sealed class BattleActorState
             lastTarget ?? LastTarget, nextAttack, nextStatus, activationWord ?? ActivationWord, aiMemory ?? AiMemory,
             nextProgress, nextLoadout, retainDeadPosition: true,
             primaryOrder: primaryOrder ?? PrimaryOrder, secondaryOrder: secondaryOrder ?? SecondaryOrder, facing: facing ?? Facing, initialized: initialized ?? Initialized,
-            appliedStatBits: refreshStats ? null : AppliedStatBits, useInitialStats: !refreshStats && UsesInitialStats);
+            appliedStatBits: refreshStats ? null : AppliedStatBits, useInitialStats: !refreshStats && UsesInitialStats, superBase: SuperBase);
     }
 }
 

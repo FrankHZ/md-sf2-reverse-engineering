@@ -8,7 +8,7 @@ using Sf2.Remake.Domain.Maps;
 
 namespace Sf2.Remake.Content.Persistence;
 
-// Finite battle wire recipe shared by versions 2, 4, 5, 7 and 9. No runtime types, paths, computed properties or constructor defaults.
+// Finite battle wire recipe shared by all supported battle versions. No runtime types, paths, computed properties or constructor defaults.
 internal static class BattleSaveWire
 {
     internal sealed record Record(int FormatVersion, int Slot, long Sequence, DateTimeOffset SavedAt, string Kind, Data Data);
@@ -24,7 +24,8 @@ internal static class BattleSaveWire
         ushort Status, bool Initialized, byte Attack, Presence<ushort> ActivationWord, byte AiMemory,
         Presence<byte> PrimaryOrder, Presence<byte> SecondaryOrder, Presence<string> LastTarget,
         Presence<Progress> Progress, Presence<Loadout> Loadout,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ushort? LastRefreshCounters = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ushort? LastRefreshCounters = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SuperBase = null);
     internal sealed record Turn(Presence<string> Actor, byte AlteredAgility);
     internal sealed record Options(byte Difficulty, bool AllyAutoBattle, bool OpponentControl, Presence<ushort> MissingCandidateAllyWord,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EnemyTargeting? EnemyTargeting);
@@ -68,8 +69,8 @@ internal static class BattleSaveWire
 
     internal static Record Encode(BattleSaveRecord record) => new(record.FormatVersion, record.Slot, record.Sequence, record.SavedAt,
         "battle-player-input", new(record.Data.Compatibility, record.Data.BattleRecipeRevision, record.Data.Route,
-            Encode(record.Data.Battle, record.Data.HasClassTerms, record.FormatVersion == BattleSaveRecord.TargetingVersion),
-            Encode(record.Data.Story, record.Data.HasClassTerms, record.FormatVersion == BattleSaveRecord.TargetingVersion),
+            Encode(record.Data.Battle, record.Data.HasClassTerms, record.FormatVersion != BattleSaveRecord.CurrentVersion),
+            Encode(record.Data.Story, record.Data.HasClassTerms, record.FormatVersion != BattleSaveRecord.CurrentVersion),
             record.Data.EnemyDefinitions,
             record.Data.HasClassTerms, record.Data.LayoutWords));
     internal static BattleSaveRecord Decode(Record record)
@@ -83,7 +84,7 @@ internal static class BattleSaveWire
             throw new SaveFormatException("save-battle-retained-status");
         bool timed = record.Data.Battle.Actors.Any(a => (a.Status & BattleStatCounters.Mask) != 0 || a.LastRefreshCounters.HasValue);
         if (record.FormatVersion is 2 or 4 or 5 && timed != (record.FormatVersion == 5) ||
-            (record.FormatVersion is 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion) != record.Data.HasClassTerms.HasValue ||
+            (record.FormatVersion is 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or BattleSaveRecord.DifficultyVersion) != record.Data.HasClassTerms.HasValue ||
             record.Data.Battle.Actors.Any(a => !BattleStatCounters.ValidSavedOperand(a.Status, a.LastRefreshCounters)))
             throw new SaveFormatException("save-battle-stat-counters");
         if ((record.FormatVersion == 7 || record.Data.LayoutWords is not null) &&
@@ -94,7 +95,7 @@ internal static class BattleSaveWire
         if (terms.Where(p => p.Present).Any(p => p.Value.ClassId.HasValue != classes))
             throw new SaveFormatException("save-battle-class");
         var depot = record.Data.Battle.Custody.Depot;
-        if (depot is null && record.FormatVersion is BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion)
+        if (depot is null && record.FormatVersion is BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or BattleSaveRecord.DifficultyVersion)
             throw new SaveFormatException("save-battle-custody");
         return new(record.Slot, record.Sequence, record.SavedAt, new BattleSaveData(record.Data.Compatibility,
             record.Data.BattleRecipeRevision, record.Data.Route, Decode(record.Data.Battle, depot ?? new SavedDepot.Legacy([])),
@@ -122,11 +123,11 @@ internal static class BattleSaveWire
     private static Actor EncodeActor(SavedBattleActor a, bool classes) => new(a.Actor,
         Optional(a.Position, p => p), a.DeploymentPosition, a.Facing, a.Hp, a.Mp, Optional(a.Exp), Optional(a.Kills), Optional(a.Defeats),
         a.Status, a.Initialized, a.Attack, Optional(a.ActivationWord), a.AiMemory, Optional(a.PrimaryOrder), Optional(a.SecondaryOrder),
-        String(a.LastTarget), Optional(a.Progress, p => Encode(p, classes)), Optional(a.Loadout, Encode), a.LastRefreshCounters);
+        String(a.LastTarget), Optional(a.Progress, p => Encode(p, classes)), Optional(a.Loadout, Encode), a.LastRefreshCounters, a.SuperBase);
     private static SavedBattleActor DecodeActor(Actor a) => new(a.ActorId, Value(a.Position, p => p),
         a.DeploymentPosition, a.Facing, a.Hp, a.Mp, Value(a.Exp), Value(a.Kills), Value(a.Defeats), a.Status,
         a.Initialized, a.Attack, Value(a.ActivationWord), a.AiMemory, Value(a.PrimaryOrder), Value(a.SecondaryOrder),
-        String(a.LastTarget), Value(a.Progress, Decode), Value(a.Loadout, Decode), a.LastRefreshCounters);
+        String(a.LastTarget), Value(a.Progress, Decode), Value(a.Loadout, Decode), a.LastRefreshCounters, a.SuperBase);
     private static Battle Encode(BattleContinuationData b, bool classes, bool targeting) => new(b.Encounter, b.Actors.Select(a => EncodeActor(a, classes)).ToArray(),
         b.MainSeed, b.ThinkingSeed, b.Round, b.Queue.Select(t => new Turn(String(t.Actor), t.AlteredAgility)).ToArray(), b.Cursor, b.Gold,
         new(b.Options.Difficulty, b.Options.AllyAutoBattle, b.Options.OpponentControl, Optional(b.Options.MissingCandidateAllyWord),

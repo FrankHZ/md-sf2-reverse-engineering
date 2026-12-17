@@ -25,6 +25,8 @@ internal static class OpeningNewGame
                 throw new BattleRuleException("new-game-content-required", "newGame");
             var old = admitted.Start;
             RequireBootstrap(old);
+            if (!BattleInitializationRules.SupportsEnemyAttack(admitted.Definition.Encounters.Values, options.EnemyTargeting))
+                throw new BattleRuleException("enemy-attack-domain", "newGame.enemyTargeting");
             var leader = admitted.Definition.Encounters.Values.SelectMany(encounter => encounter.Deployments)
                 .FirstOrDefault(row => row.Faction == BattleFaction.Ally && row.Initialization?.AllyPartyMember == 0)?.Actor;
             if (leader is null) throw new BattleRuleException("new-game-leader-required", "newGame");

@@ -11,17 +11,25 @@ public sealed record OpeningSaveRecord(int FormatVersion, int Slot, long Sequenc
     : SaveRecord(FormatVersion, Slot, Sequence, SavedAt)
 {
     public const int TargetingVersion = 10;
-    public static int VersionFor(OpeningSaveData data) => data.EnemyTargeting == EnemyTargeting.Normal ? 1 : TargetingVersion;
-    internal bool IsCurrent => Data is { Recipe: OpeningSaveData.NewGameRecipe } && FormatVersion == VersionFor(Data);
+    public const int DifficultyVersion = 13;
+    public static int VersionFor(OpeningSaveData data) => data.EnemyTargeting switch
+    {
+        EnemyTargeting.Normal => 1, EnemyTargeting.Focused => TargetingVersion, _ => DifficultyVersion,
+    };
+    internal bool IsCurrent => Data is { Recipe: OpeningSaveData.NewGameRecipe } &&
+        Enum.IsDefined(Data.EnemyTargeting) && FormatVersion == VersionFor(Data);
 }
 public sealed record FieldSnapshotRecord(int Slot, long Sequence, DateTimeOffset SavedAt, FieldSnapshotData Data)
     : SaveRecord(VersionFor(Data), Slot, Sequence, SavedAt)
 {
     public const int CurrentVersion = 8;
     public const int TargetingVersion = 11;
-    private static int VersionFor(FieldSnapshotData data) =>
-        data.Snapshot.Party.EnemyTargeting == EnemyTargeting.Normal ? CurrentVersion : TargetingVersion;
-    internal bool IsCurrent => FormatVersion == VersionFor(Data);
+    public const int DifficultyVersion = 14;
+    private static int VersionFor(FieldSnapshotData data) => data.Snapshot.Party.EnemyTargeting switch
+    {
+        EnemyTargeting.Normal => CurrentVersion, EnemyTargeting.Focused => TargetingVersion, _ => DifficultyVersion,
+    };
+    internal bool IsCurrent => Enum.IsDefined(Data.Snapshot.Party.EnemyTargeting) && FormatVersion == VersionFor(Data);
     internal bool CanRestore => IsCurrent || FormatVersion == 6 && VersionFor(Data) == CurrentVersion;
 }
 public sealed record BattleSaveRecord(int Slot, long Sequence, DateTimeOffset SavedAt, BattleSaveData Data)
@@ -29,10 +37,17 @@ public sealed record BattleSaveRecord(int Slot, long Sequence, DateTimeOffset Sa
 {
     public const int CurrentVersion = 9;
     public const int TargetingVersion = 12;
+    public const int DifficultyVersion = 15;
     private static int VersionFor(BattleSaveData data) =>
-        data.Battle.Options.EnemyTargeting == EnemyTargeting.Normal && data.Story.Player.NextEnemyTargeting == EnemyTargeting.Normal
-            ? CurrentVersion : TargetingVersion;
-    internal bool IsCurrent => FormatVersion == VersionFor(Data);
+        (data.Battle.Options.EnemyTargeting, data.Story.Player.NextEnemyTargeting) switch
+        {
+            (EnemyTargeting.Normal, EnemyTargeting.Normal) => CurrentVersion,
+            (_, >= EnemyTargeting.UsaNormal) => DifficultyVersion,
+            _ => TargetingVersion,
+        };
+    internal bool IsCurrent => FormatVersion == VersionFor(Data) &&
+        Enum.IsDefined(Data.Battle.Options.EnemyTargeting) && Enum.IsDefined(Data.Story.Player.NextEnemyTargeting) &&
+        (Data.Battle.Options.EnemyTargeting < EnemyTargeting.UsaNormal || FormatVersion == DifficultyVersion);
     internal bool CanRestore => IsCurrent || FormatVersion is 2 or 4 or 5 or 7 && VersionFor(Data) == CurrentVersion;
 }
 
