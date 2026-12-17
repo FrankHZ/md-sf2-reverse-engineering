@@ -486,6 +486,13 @@ reports target list, displayed recipient, HP/amount, elapsed time and actual dra
 
 ## Authored Prism laser
 
+[Battle36](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers) uses this
+project-drawn close-up with the campaign's names and damage messages. With animations
+off, the same action announces the laser and projects each amount on its target's cell
+through ordinary compact feedback. Both modes require the selected scene and the
+current private encounter to agree on `battle-36`. Other private encounters stay
+unsupported. Authored scenarios without private content retain their existing path.
+
 `PrismLaserView` draws a deterministic ray in Godot primitives. The purple origin charges
 for 0.35 s, fires for 0.30 s and settles for 0.25 s. These durations belong to the authored
 presenter. Actual elapsed delivery releases the ActionAnimation token. See the

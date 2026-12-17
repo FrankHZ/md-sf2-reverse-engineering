@@ -1,8 +1,8 @@
 # Mid and late campaign showcase E2E
 
 [Video preparation #2859](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2859)
-uses short independent cases for the next video. Each starts at a declared controlled
-field predecessor on the [accepted selection](../content/metadata/selection.json).
+uses short independent cases for the next video. The field cases start at a declared controlled
+predecessor on the [accepted selection](../content/metadata/selection.json).
 Drive ordinary player input to a local result and verify the following control or
 transition. Standard rigor fits these bounded independent routes. Keep native ownership
 and save isolation strict, and distinguish prepared history from live results.
@@ -10,9 +10,114 @@ The current request supersedes the long campaign plan. It requires neither
 cross-case continuity nor grinding. Keep the earlier pilot and failures below
 as separate evidence. No recording, UI changes, balance or original parity claims.
 
+## Battle36 Prism Flowers
+
+[Video case #3061](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3061)
+uses one independent battle start. **Confirmed** on the [village release](../application/campaign-ending-publication.md#resolved-content),
+original crossing, empty Mod list, Godot 4.7.2 Mono, Debug, .NET SDK 10.0.405.
+The [Title probe](../../game/probes/PreVoyageLocalizationObservation.cs) requires
+the selected campaign identity and calls `NewGameSource(123, 456)` before mounting
+`battle-36`. Only Bowie deploys. His prepared level is 30 with 80 HP, DEF 100,
+AGI 100, no status and zero EXP, kills and defeats. The reader supplies his new-game
+gear, MP and other stats. The start uses 60 gold, seeds 123/456 and
+[controlled Normal 0](../application/enemy-difficulty.md#when-a-choice-takes-effect).
+New Game's USA Normal uses a different targeting policy. Formation, enemies,
+AI and battle scenes come from the campaign. There is no save, map approach,
+before program, Debug victory, mid-session edit or forced completion.
+
+### Replay and filming cues
+
+Use the [controlled setup](../development-and-verification.md#locked-net-workflow)
+and [two-terminal procedure](#reproduce-one-case) below with a fresh absolute
+operator task directory `$runs` for this case, a unique final component under
+`local/issue3061-prism-showcase` and an unused port. Read the module from
+the built DLL in the same source copy. Run uv from the checkout root.
+Set `$source` to the absolute root of the imported source copy. Keep its
+`remake/tools`, `remake/docs/content/metadata` and `src/sf2tool` alongside
+`remake/game`. Use NuGet caches beneath that copy's `local/`.
+
+```powershell
+$env:SF2_DEBUG_PORT = '43061'
+$driver = Join-Path $source 'remake/tools/mid_late_showcase_journey.py'
+$run = Join-Path $runs 'prism-on/prism-on'
+$dll = Join-Path $source 'remake/game/.godot/mono/temp/bin/Debug/Sf2.Remake.Godot.dll'
+$module = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes((Resolve-Path $dll))).ManifestModule.ModuleVersionId
+# A, native background desktop
+& uv run --locked python $driver $run first prism
+# B, once the opening is ready
+& uv run --locked python $driver $run play prism --module $module
+```
+
+For the map version use a new pair of directories and append `--compact` to
+both commands. The [client](../../tools/mid_late_showcase_prism.py) checks the
+turn queue, presenter, ordered HP and next input. Both modes use instant Chinese
+text, original graphics and Dummy audio. The v2 client checks PID, deployed MVID
+and reader-bound launch UUID before input.
+
+For **human foreground play** use a fresh controlled shell and disposable
+profile. Reuse the generated close-up driver and input from the first command
+after that process exits. The following uses the same source copy and a fresh
+`$manual` run directory configured by the worktree helper. Keep the controlled
+SDK selection. Only the operator starts this visible window. No recording or
+foreground check was performed here.
+
+```powershell
+$work = Join-Path $source 'local/issue3061-prism-showcase/prism-on'
+$selected = & uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-Json -AsHashtable
+foreach ($key in $selected.Keys) { [Environment]::SetEnvironmentVariable($key, $selected[$key], 'Process') }
+$env:SF2_DEBUG_PORT = $null
+$env:SF2_PRIVATE_CONTROLLED_START = $null
+$env:SF2_PRIVATE_BATTLEFIELD_CONTENT = $null
+$env:SF2_HOST_UI_START = Join-Path $work 'landing.json'
+$env:SF2_SHOWCASE_SETTING = Join-Path $manual 'unused'
+$prefs = Join-Path $manual 'input.json'
+'{"formatVersion":1,"language":"zh-CN","textMode":"instant","battleAnimations":true}' | Set-Content -Encoding utf8 $prefs
+& $env:GODOT_BIN --path (Join-Path $source remake/game) --audio-driver Dummy --resolution 1920x1080 `
+    --script (Join-Path $work 'journey.gd') -- --input-settings $prefs
+```
+
+1. Skip the opening to Title. The host mounts the formation once. At (19,5)
+   tap Left four times, waiting for each step, then Confirm and Stay (Space)
+   at (15,5). Wait for ordinary enemy movement.
+2. Confirm the Griffin and Dragonewt attacks and their one-point results.
+   **Hold here by leaving “棱镜花发射棱镜光束。” awaiting Confirm.** No pause
+   command is needed. Start the shot with one Confirm. The project-drawn
+   [ray](../godot/battle-scenes.md#authored-prism-laser) charges, fires north
+   and fades. The beam lasts about 0.30 s at normal speed.
+3. Confirm “鲍伊受到13点伤害。” then “龙蜥人受到16点伤害。” separately.
+   Confirm the Bow Knight attack and its one-point result. On round 2 Confirm
+   opens Bowie's Main action menu. Back returns to Movement. Quit via System.
+   With animations off, confirm only attack announcements. Damage numbers
+   play over the board and advance automatically.
+
+### Native evidence and limits
+
+**Confirmed** with the adapter built from the #3061 changes over `ca405e1f`.
+Both visits used module `7b14c9a8-3c2f-42ee-8847-6aab278ddd8a`.
+Round 1 queue cursor 9 selected enemy-6 (flower 134). Bowie was at (15,5).
+Enemy-11 (Dragonewt 139) moved from (14,10) to (15,6).
+
+| Visit | Projection | HP at the two results | Next control |
+| --- | --- | --- | --- |
+| Close-up, PID 10752 | Visible canvas, `fire`, `beamVisible=true`, origin (15,20), direction 1, focus ally-0, targets ally-0 then enemy-11 | (78,60) → (65,60) → (65,44), each message awaited Confirm | Round 2 Main and Back |
+| Compact, PID 26552 | No close-up or beam. Visible −13 at (15,5) and −16 at (15,6), both sampled at alpha 1 | (78,60) → (65,60) → (65,44) | Round 2 Main and Back |
+
+**Preserved failures.** With the same preparation before the presenter fix,
+PID 38656 (module `e861a5b2-4c28-478e-9e4d-ad72bf2d00a1`) reached
+`prism-private-presentation-unsupported` at Initialize, HP (78,60), beam hidden.
+Menu open was unavailable. The owned process was stopped (−1). On the corrected
+close-up run the old Quit helper failed after Back, targeting menu index 4.
+Selecting Quit at 5 on the same process worked. The compact run used the corrected
+exit path. Both corrected processes exited 0. Close-up stderr warned of six
+leaked ObjectDB instances at exit, cause **Unknown**. Compact stderr was empty.
+All three Jobs ended empty. Evidence is from live state and presenter observations.
+The [managed cases](../application/battle36-prism-galam.md#standalone-encounter)
+own the independent rule checks. Full victory, original audiovisual fidelity,
+physical input and uninterrupted campaign progress remain **Unknown** here.
+
 ## Short cases
 
-The [case inputs](../../tools/mid_late_showcase_routes.py) generate one existing
+For the original eight field cases, the [case inputs](../../tools/mid_late_showcase_routes.py) generate one existing
 pre-session input per process. Each case uses its own empty disposable profile,
 zh-CN, instant text, original graphics, Dummy audio and a single empty-host mount
 at Title. Joined and active lists are explicit. Other than the village JSON,

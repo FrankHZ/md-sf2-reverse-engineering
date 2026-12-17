@@ -1,11 +1,9 @@
 # Special Mechanics: Capability Gaps and Staged Extensions
 
-Status: **Proposed engineering design** for the remaining families; selected Battle02 EGRESS/Angel Wing,
-Taros physical-effectiveness and authored physical item-drop implementations are tracked by the
-[current agreements](../capability-status.md#taros-physical-effectiveness-implementation-agreement).
-This document is not blanket implementation authorization or an accepted fidelity profile. [Issue #1339](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1339) retains the completed design intake;
-this document owns the proposed boundaries and decisions. Original facts remain with the linked
-English research/contracts/synthesis owners. No original-game evidence is derived from remake code.
+[Design intake #1339](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1339)
+defines the staged extensions. The six chapter rows below track implementation and evidence.
+Proposals beyond those boundaries remain design options. Original behavior comes from the
+linked research and contracts.
 
 ## Current closure scope
 
@@ -19,16 +17,14 @@ adjacent-system dependencies into an unrestricted implementation queue.
 [#1369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1369) separately owns horizontal
 spell/equipment/status/service/persistence extensions. No DETOX or other horizontal work is included
 in current six-family closure without a concrete dependency assessment and separate scope decision.
-The current Jaro authored victory suffix is bounded by its [High-rigor agreement](gameplay-rules.md#authored-jaro-victory-recruitment).
-Actual Battle32/Moun, media/natural reach/timing and the remaining family compositions stay explicit;
 #638 remains paused and #1047 Unknowns are unchanged.
 
 ## Agreement and reading boundary
 
-**Standard rigor:** six bounded representative families have accepted sources and a concrete current
-engine. The intended result is an implementable dependency order and a first player-facing slice,
-not an exhaustive full-game gap census. Raise the selected implementation to High when it crosses
-party, scheduling and program/persistence owners; that does not authorize all those systems at once.
+**Standard rigor.** Each of the six bounded families crosses a rule and a chapter boundary.
+Use the chapter owners for observed outcomes, their failed attempts and remaining limits.
+The design sketches below describe how the parts fit together. The current milestone is
+independent assessment of the six rows, including the Battle36 projection and next input.
 
 Scope is Taros, Jaro, Prism Flowers, Fairy Woods, special exits/callers, and raft/Caravan travel, plus
 a dependency table for adjacent spells, equipment, economy, services and persistence. Each proposal
@@ -37,14 +33,7 @@ Godot projection and changed-state counterexamples. Existing finite seams take p
 abstraction. This owner describes design and scope navigation. Each implementation has its own bounded agreement
 and declared paths; this dependency map does not authorize research, translations or unrelated UI/UX.
 
-Acceptance is a complete source/consumer gap map, concrete extension sketches, smaller alternatives,
-explicit product decisions and one end-to-end recommendation. This design does not authorize later chapter imports, acquisition, saves or new comparators.
-Implementation agreements own their selected checks and direct observations; documentation changes
-use direct document/scope checks, the clean-head dependency plan and scoped CI. Main-gate retains
-independent review and integration authority.
-
-The inspected accepted baseline is `e97bde217537885663e795511688186a642afb3b`. Paths below refer to
-that baseline unless this document is deliberately revised with a later accepted implementation.
+Main-gate retains independent review and integration authority.
 **Confirmed** original claims below are static at their named owners, unless explicitly described
 as runtime observations. **Inferred** means a reasoned engineering consequence, not a new source
 fact. **Unknown** includes natural reach, original timing and persistence where the owner leaves
@@ -54,21 +43,19 @@ existing types. Existing accepted modern timing/input choices remain in force.
 ## Current support and the real gaps
 
 The [capability ledger](../capability-status.md) distinguishes implementation from milestone parity.
-The following static code reads and accepted implementation owners control over old local
-"integration pending" or "reached level-up unsupported" wording. No tests were rerun for this design.
+The rows distinguish managed behavior, native play and unobserved branches.
 
 | Capability | Current evidence and classification |
 | --- | --- |
 | Physical, HEAL, Herb, Stay; growth and ordinary victory/defeat | **Supported within admitted content.** [Action/progression seams](gameplay-rules.md#implemented-progression-and-outcome-policies), `BattleGrowthTests`, `Battle02OutcomeTests` and the [Battle02 return owner](../application/session-and-programs.md#battle02-outcomes-and-live-facing) include real growth, live party accounting, defeat cost and retry. Full-game item/effect coverage does not follow. |
-| Flying and physical sleep | **Supported bounded rules and delivery.** [Sleep/Flying tests](../../tests/Sf2.Remake.Engine.Tests/SleepAndFlyingTests.cs) and the [Yeel/Battle03 owner](../application/session-and-programs.md#yeel-guide-zone-request-and-sleep-continuation) cover movement, sleep construction, skip and recovery. SLEEP spell, Stun and other statuses are separate gaps. |
+| Flying and physical sleep | **Supported bounded rules and delivery.** [Sleep/Flying tests](../../tests/Sf2.Remake.Engine.Tests/SleepAndFlyingTests.cs) and the [Yeel/Battle03 owner](../application/session-and-programs.md#yeel-guide-zone-request-and-sleep-continuation) cover movement, sleep construction, skip and recovery. See the [capability ledger](../capability-status.md) for other status effects. |
 | Flags, conditional/call programs, followers, region activation and typed waits | **Supported primitives**, not missing infrastructure. [Program runner](../../src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs), [party flags](../../src/Sf2.Remake.Domain/Maps/MapPartyMembership.cs), [activation](../../src/Sf2.Remake.Domain/Battles/Rules/BattleActivationRules.cs). The [authored Jaro composition](../capability-status.md#authored-jaro-conversion-agreement) consumes a finite battle-region scene and two-actor conversion; the [authored hidden-enemy lifecycle](../capability-status.md#hidden-enemy-lifecycle-agreement) consumes modes2/3. |
-| Later ordinary map/dialogue bindings using only admitted operations | **Content/delivery gap only for those operations.** Reuse typed programs, selected maps and private preparation; do not infer an entire later encounter is content-only. Private encounter pins still admit the selected 1/2/3 boundary. |
-| Taros | **Authored physical-effectiveness rule/content/feedback implemented** at the [bounded owner](gameplay-rules.md#finite-taros-physical-effectiveness). Authored [leader cleanup](gameplay-rules.md#finite-enemy-leader-cleanup) is implemented through explicit source-slot binding and the existing outcome return. Authored physical drops, direct receipt/rare Deals fallback and session custody are implemented at the [finite drop owner](gameplay-rules.md#finite-physical-action-item-drops). Wider private encounter/aftermath remains a gap. The outcome reader still rejects unbound enemy leaders, private leader encounters and nonempty defeated programs. |
-| Jaro | **Authored finite composition implemented.** Region programs share StoryState and ProgramRunner; two logical actors retain resources while a visual alias is copied. Explicit source control consumes live bit2 and physical-only ally commandset6. The [authored victory suffix](gameplay-rules.md#authored-jaro-victory-recruitment) now joins, clears AI, leaves active membership and returns usable field control. Private Battle32/Moun remains unbound. |
-| Prism Flowers | **Bounded authored implementation.** The [finite laser owner](gameplay-rules.md#finite-prism-laser) implements chosen automatic action, live source-ordered hits, known-no-ally accounting and real authored delivery. Private Battle36, non15 activation, special/edge/debug inputs and original audio/visual timing remain gaps. |
-| Fairy Woods | **Authored spawn lifecycle implemented; private trial state/content gap.** Modes2/3 use finite dormant state, source integer regions and staged round appearances. Private Battle44, trial counter/snapshot/record lifecycle remain unbound. |
-| EGRESS / Angel Wing / Battle0 caller | Battle02 implements paid retreat through the [field return policy](../../src/Sf2.Remake.Application/Runtime/Exploration/IOutcomeReturnPolicy.cs). Connected Battle00 finishes the paid text, effect and close over the board, then offers Return to title or Quit. [EndGame caller](../application/battle00-terminal-design.md#connected-verification) |
-| Raft / Caravan | **Standalone authored Caravan implemented; raft/full-map travel unsupported.** The [session owner](../application/session-and-programs.md#caravan-boarding-travel-and-landing) covers finite mode1 control and typed events2/4 with live entities and current lists. Acquisition/services/persistence remain separate. |
+| Taros | [Battle18](../application/taros-caravan.md#observed-in-the-running-remake) covers ineffective and equipped hits, loss, paid exit and re-entry, first kill, Caravan acquisition and bilingual cold walking. See [repeat eligibility and the drop limit](#taros-effectiveness-cleanup-loot-and-acquisition). |
+| Jaro | [Battle32](../application/battle32-jaro-moun-approach.md#preserved-results-and-native-closure) binds region conversion, visual alias, allied AI and cold battle play. One attempt ended in defeat on Map2. Retrying the same save won, played recruitment (join, clear AI, leave active) and returned to Map74 with F23/F82/F532. Cold field input and the reversible Moun approach worked. Keep the observer failures and exit warnings. [Restoration](../application/battle33-moun-restoration.md) is a separate chapter. |
+| Prism Flowers | [Battle36](../application/battle36-prism-galam.md) binds both entrances, the roster and the leader objective. [Native action](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers) covers both sides, two projection modes and the next input. Separate managed cases cover assisted first and repeat victory, Geshp, Map53 walking and paid EGRESS. Natural victory, defeat/retry and original laser media remain **Unknown**. |
+| Fairy Woods | [Untimed Battle44](../application/fairy-woods.md#verification-boundary) covers invitation, hidden resets and reappearance, leader victory, Map23 input, Continue and fresh retry. Managed defeat and paid retreat return separately. Clock, timed result and records belong to [#2471](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2471). |
+| Special exits / Battle00 | [Battle02](#special-exits-payment-battle-return-and-session-end) covers paid EGRESS and Wing return and re-entry. [Connected EndGame](../application/battle00-terminal-design.md#connected-verification) preserves the incoming party, story and RNG, refuses Suspend and completes victory, defeat and paid retreats. Native Return to title and same-process Continue use the existing save. No bonus save, cold finished-bonus or natural full-boss claim. |
+| Raft / Caravan | [Polca](../application/polca-first-raft.md) and [mode 2 travel](../application/south-parmecia-raft.md) feed [Kraken and Hassan](../application/kraken-hassan.md), including loss, retreat, re-entry, landing and cold walking. [Caravan travel](../application/caravan-travel.md) covers mode 1 crossing, landing, walking Save, cold reboarding and sailing from the retained raft berth. See [Event 5](#transport-possession-mode-position-and-service-access). |
 
 Accepted merge evidence for the related ledger corrections is
 [ordinary policy composition](https://github.com/FrankHZ/md-sf2-reverse-engineering/commit/f08bcf9f),
@@ -104,8 +91,7 @@ an independently mutable controller.
 
 The [implementation agreement](../capability-status.md#taros-physical-effectiveness-implementation-agreement)
 and [rule owner](gameplay-rules.md#finite-taros-physical-effectiveness) now implement the smaller
-authored physical gate, followed by the bounded [leader-cleanup agreement](../capability-status.md#leader-cleanup-implementation-agreement). The table below retains the wider staged design; loot and
-chapter binding are still proposed. Source dodge/critical/follow-up/end-EXP ordering and later sleep
+authored physical gate, followed by the bounded [leader-cleanup agreement](../capability-status.md#leader-cleanup-implementation-agreement). The chapter and drop observations have different limits. Source dodge/critical/follow-up/end-EXP ordering and later sleep
 are preserved at the implementation owner; ineffective is not a zero-total-RNG or zero-end-EXP action.
 
 **Confirmed static sources:** [initial gate and its lifetime](../../../docs/research/chapters/southern-travel-creed/battle18-initialization-and-first-control.md#bowies-equipped-achilles-gate-and-its-lifetime),
@@ -151,18 +137,19 @@ dropped/received message pair; fallback is silent. Return/reentry carries live p
 once/Deals custody while fresh enemies regain their initial items. The authored implementation does
 not establish private Battle18 or natural acquisition. A leader sweep awards no action drops.
 
-First victory's after-program can use existing flag/conditional machinery for Caravan acquisition
-and Rohde-following removal once its actual scene operations are admitted. Repeat victory skips
-the scene and does not repair acquisition; defeat/retreat do not acquire it. These are content
-bindings after rule/scene support, not a reason to build transport before the combat gate.
+**Confirmed:** In the [shrine journey](../application/taros-caravan.md), the first victory played
+2528–2542 and left F65 and F518 set. Cold Continue accepted a step without replaying the scene.
+The [source contract](../../../docs/design/synthesis/chapters/southern-travel-creed/battle18-outcomes-and-caravan-acquisition.md)
+and [outcome policy](../../src/Sf2.Remake.Application/Gameplay/Sf2/Sf2OutcomeReturnPolicy.cs)
+gate the acquisition program on victory with F518 clear. A victory with F518 held skips that
+program and retains the common completion tail. Continue did not exercise a second victory.
+The [physical drop rule](gameplay-rules.md#finite-physical-action-item-drops) covers chance,
+once state and receipt or fallback. The journey did not observe a rare Taros Sword drop.
 
 Counterexamples for implementation: carried-but-unequipped Achilles; another actor with Achilles;
 different target definition in the same slot; changed battle; second/counter construction; both
 leader and enemy dead; Taros dead without an action drop; full/dead recipient; held once-bit with
 the same draw; first versus repeat completion. Original natural trajectories remain **Unknown**.
-Effectiveness, leader cleanup and finite physical receipt/custody now have authored implementations.
-Complete Taros chapter support still requires its private encounter/after-program bindings and
-independent acceptance; no generic damage-hook platform is proposed.
 
 ## Jaro: region programs and two logical actors sharing a visual
 
@@ -213,7 +200,8 @@ both regions true, absent region, already joined and each interruption prefix ar
 The [authored victory suffix](gameplay-rules.md#authored-jaro-victory-recruitment) now implements ordinary join23,
 AI-bit clear and active removal as separate story operations, followed by the shared join0/completion
 tail and usable field control. A region conversion is not required for that scene, and repeat victory
-skips the whole suffix. This does not bind actual Battle32/Moun or reproduce physical following. The smaller alternative
+skips the whole suffix. The [Battle32 chapter](../application/battle32-jaro-moun-approach.md#retained143-implementation-authority)
+binds the actual region and retained-slot case. Original physical following remains **Unknown**. The smaller alternative
 is ordinary joined/follower content with no battle conversion. That is useful later chapter content
 but fails this mechanism's result. Two actors plus a finite round continuation avoids a general
 faction-changing entity system and reduces alias/debug/recovery complexity. Preserve the source
@@ -231,7 +219,10 @@ battle/ordinal, separately from display facing. It must admit the actual automat
 required presentation resources; a LASER spell label or removal of a physical-only guard is not support.
 Keep the private 48-by-48 tactical storage boundary distinct from the rendered crop.
 
-The [authored implementation agreement](../capability-status.md#prism-laser-implementation-agreement) now implements this finite extension through `BattleAutomaticAction.ChosenAction`, `PrismLaser` and the existing scene/field consumers. The following sketch retains the wider design boundary:
+The [authored implementation agreement](../capability-status.md#prism-laser-implementation-agreement) now implements this finite extension through `BattleAutomaticAction.ChosenAction`, `PrismLaser` and the existing scene/field consumers. The [native Battle36 case](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers)
+exercises that same decision and delivery against the selected world. Non-15 activation,
+special inputs and edge cases beyond the chapter remain outside this observation.
+The following sketch retains the wider design boundary.
 
 ```csharp
 // Add ChosenAction to the existing automatic result; Target becomes focus, not the damage list.
@@ -376,9 +367,17 @@ incorrectly; a general outcome workflow framework adds no value over these finit
 **Confirmed static sources:** [map transport synthesis](../../../docs/design/synthesis/themes/map-design-principles.md#transport-acquisition-boarding-travel-and-landing),
 [raft boarding/selected exits](../../../docs/research/chapters/southern-travel-creed/polca-raft-boarding-through-south-parmecia-entry.md),
 and [Caravan boarding/travel/landing](../../../docs/research/chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md).
-Full raft event5 consumption, naturally traversed routes and durable transport persistence remain
-**Unknown** at these owners. Read the numeric consumers: mode1/opcode7 is Caravan and mode2/opcode8
-is raft despite the misleading source opcode names.
+The [later landing contract](../../../docs/design/synthesis/chapters/southern-travel-creed/battle16-outcomes-through-hassan-entry.md)
+confirms the original numeric dispatch and consumer statically. Mode 1/opcode 7 drives the
+Caravan. Mode 2/opcode 8 drives the raft. Despite the symbolic names, Event 5 saves the raft's
+departure berth before disembarkation and ends in walking mode. Natural original landfall
+and durable original storage remain **Unknown**.
+
+In the remake [ExplorationDispatcher](../../src/Sf2.Remake.Application/Runtime/Exploration/ExplorationDispatcher.cs)
+handles `VehicleEvent == 5` by saving the current map and player destination divided by 384
+and starting `RaftRuntime.Landing`. [Hassan](../application/kraken-hassan.md) observed the
+raft parked on Map69 (28,55), walking at (27,55), town entry and the restored berth.
+The following table describes the narrower authored Caravan world.
 
 The implemented finite Caravan subset reuses entity motion, physical/logical bindings, working layout,
 typed story/actions and existing waits. `FieldTravelMode` distinguishes walking from Caravan;
@@ -400,8 +399,7 @@ current list length/order/content, zero-speed/pending failure, current versus de
 walking versus travel bounds/counter/zone behavior, live HP-bound appearance and flag-selected action
 reinstall. Actual Godot uses authored markers and modern tick/draw delivery. It makes no original
 sprite, sound or timing claim. Full class-to-mapsprite behavior is an admitted class-specific appearance
-binding; save/load and original natural reach remain Unknown. Raft mode2/event5 is deferred, not a
-mirrored implementation. The broader transport extension remains Proposed beyond this finite subset.
+binding. The campaign travel and persistence observations above have their own scope.
 
 ## Dependencies and proposed order
 
@@ -464,7 +462,7 @@ full Map16 and later story remain outside this batch.
 Accepted foundations include authored AURA, ordinary physical equipment, Give/Drop, drops/Deals and
 poison, plus bounded opening Search, field preparation/DETOX, Church Raise/Cure and shared two-slot
 Save/Continue. Their actual admission/consumer limits remain in the [capability owner](../capability-status.md).
-Battle suspend, wider acquisition/services and original natural reach/timing remain deferred/Unknown.
+Current battle saves and wider services are tracked separately. Original natural reach and timing remain **Unknown**.
 
 
 Selected Battle02 EGRESS and Angel Wing use the finite payment/continuation and current agreements
@@ -476,18 +474,18 @@ proposal an architectural prerequisite for any rule.
 
 | Family / owner | Classification and smallest useful follow-up | Ordering reason |
 | --- | --- | --- |
-| Ordinary retreat | Rule + finite action/return extension; selected Battle02 binding. [Exit design](#special-exits-payment-battle-return-and-session-end). | **Implemented for Battle02 spell/item retreat.** Existing world, costs/returns and semantic action UI bound the work; wider maps/callers remain unsupported. |
+| Ordinary retreat | Rule + finite action/return extension; selected Battle02 binding. [Exit design](#special-exits-payment-battle-return-and-session-end). | **Implemented for Battle02 spell/item retreat.** Later callers select their own return rules. |
 | Item custody/full-pack fallback | Packed live loadout, finite authored physical drop/once/Deals custody and [standalone battle Give/full-pack exchange](gameplay-rules.md#authored-battle-give-and-exchange) plus [free battle discard/rare Deals](gameplay-rules.md#authored-battle-discard) are implemented; wider acquisition and service receipts still need their own policies. [Economy receipt routes](../../../docs/design/synthesis/themes/progression-and-economy.md#sources-receipts-and-the-capacity-decision), [Caravan/Deals contract](../../../docs/design/contracts/party/caravan-and-deals-state.md). | Before private Taros, shop/depot and mandatory receipts. Selected opening Search/receipts and field preparation are also implemented; wider Search restoration and story discard loops retain their own policies. |
 | Equipment curse/break/use | [Standalone authored weapon equip](gameplay-rules.md#authored-battle-weapon-equipment), live ATT/range/growth refresh, Herb consumption and selected Wing retreat supported; rings, curse refusal/status, break state, wider use effects and services remain Unsupported. [Equipment](../../../docs/design/synthesis/themes/progression-and-economy.md#carried-gear-becomes-an-equipped-contribution), [field effects](../../../docs/research/world/field-item-effects.md). | The authored ordinary-input route distinguishes carried/equipped Achilles at the existing Taros gate. Selected opening field preparation and shared Save/Continue are implemented; full acquisition and wider services remain separate outcomes. Reuse loadout/refresh; do not invent an equipment framework. |
-| Leader cleanup / Taros | Authored effectiveness, cleanup and physical drops are implemented; private encounter/aftermath gaps remain. [Taros design](#taros-effectiveness-cleanup-loot-and-acquisition). | Complete Taros chapter still waits for private encounter and actual aftermath bindings. Cleanup is reusable by Prism/Fairy objectives, not by Battle0. |
+| Leader cleanup / Taros | [Effectiveness, cleanup and drop custody](#taros-effectiveness-cleanup-loot-and-acquisition) feed Battle18. | The leader objective also applies to Battle36 and Battle44. Battle00 requires exhaustion. |
 | Attack/area spells, AURA, DETOX, BOOST/SLOW, MUDDLE and wider statuses | HEAL/physical sleep and [authored UnpromotedPriest AURA1–4](gameplay-rules.md#authored-aura-group-healing) are supported within their admitted scope, including ordered AURA recovery and shared healing EXP. Wider AURA classes/statuses/private presentation and other effects remain deferred. [Spell contract](../../../docs/design/contracts/battle/spell-resolution.md). | Add one concrete action family through existing preparation/reaction/after-turn owners. The finite [authored poison lifecycle](gameplay-rules.md#authored-poison-after-turn) now supplies fixed2 damage, ordered death/accounting and terminal/queue continuation for standalone status2; field DETOX clears admitted poison; battle DETOX and wider mixed-status admission remain deferred. Buffs require refresh/counter expiry; MUDDLE needs control/target semantics. Existing finite multi-target owners can inform these but are not a mandatory universal spell foundation. |
-| Prism laser | Finite authored decision/action, source-slot binding and visual delivery are implemented; private chapter/special-input gaps remain. [Laser design](#prism-flowers-decision-ray-versus-construction-hit-list). | Independent of broad spell/status completion. Complete Battle36 also requires its ordinary enemy capabilities, leader cleanup and story/resources; laser support alone is not chapter acceptance. |
-| Region programs / Jaro / ally AI | Implemented authored resumable round prefix, live control and visual aliases; [Jaro design](#jaro-region-programs-and-two-logical-actors-sharing-a-visual). | The authored victory suffix is implemented; actual Battle32/Moun remains a separate content/return consumer. Reuse party flags; no requirement to first build Caravan services. Ally AI is a new rule, not a faction toggle on physical enemy AI. |
-| Hidden spawn and trial record | Shared round continuation plus finite reset lifecycle; trial clock/result choice separate. [Fairy design](#fairy-woods-spawning-and-result-state-have-different-lifetimes). | Reuse accepted round-prefix work when available; otherwise introduce only its spawn consumer. Source geometry differences must be resolved before claiming Battle44 activation. Record persistence waits for saving; spawn work need not wait for scoring choice. |
-| Caravan travel / raft | Standalone authored Caravan state/controller and programs implemented; raft and full-map consumers deferred; [transport design](#transport-possession-mode-position-and-service-access). | Independent of full battle import when given explicit initial acquisition. Caravan's complete source consumer is the better first travel slice; raft landing awaits its named gap decision, not a guessed clone. |
-| Caravan party/depot/item/purge | Joined/active flags and slots exist; member selection/relief, 64-slot depot, exchange and service continuation absent. [Service contract](../../../docs/design/contracts/party/service-interactions.md#caravan-source-boundary), [custody](../../../docs/design/synthesis/themes/progression-and-economy.md#custody-storage-and-active-membership). | After one inventory receipt/store rule, implement one service result. Boarding is not required to design the transaction, but natural C-menu availability needs separate field binding. Preserve twelve-member ordinary guard and leader/curse refusals. |
+| Prism laser | [Decision, damage and projection](#prism-flowers-decision-ray-versus-construction-hit-list) bind Battle36 independently of broader spell coverage. | Victory and return use separate outcome logic. |
+| Region programs / Jaro / ally AI | [Battle32](#jaro-region-programs-and-two-logical-actors-sharing-a-visual) uses the round prefix, live control and visual aliases. | Recruitment depends on party flags and explicit join operations. |
+| Hidden spawn and trial record | [Battle44](#fairy-woods-spawning-and-result-state-have-different-lifetimes) uses the shared round continuation. | Reset and appearance do not require timed scoring. |
+| Caravan travel / raft | [Both modes](#transport-possession-mode-position-and-service-access) have campaign bindings. | Raft berth and Caravan population have different owners. |
+| Caravan party/depot/item/purge | [Caravan services](../application/caravan-services-design.md) own member changes and 64-slot custody. | Service access and vehicle movement have separate entry conditions. |
 | Church raise/cure/promote, shop and Mithril | Bounded Church Raise/Cure and shared Save are implemented; finite Galam F663 Buy/Sell is implemented; this early scope excluded promotion, wider shops and Mithril. The [village smith](../application/dwarven-village-smithing.md#smith-service) now handles paid orders. [Services](../../../docs/design/contracts/party/service-interactions.md), [promotion](../../../docs/design/synthesis/themes/progression-and-economy.md#church-recovery-promotion-and-saving), [Mithril orders](../../../docs/design/synthesis/themes/progression-and-economy.md#mithril-orders-placement-readiness-and-collection). | Reuse gold, loadout, class refresh and typed waits; add paid selection/cancel/commit for one service at a time. Promotion needs class/item eligibility and post-change resources; Mithril uses saved order slots, visit readiness and a draw at payment. |
-| Save/load/suspend | **Implemented bounded opening two-slot Save/Continue**, including failure/recovery and fresh-process reload; battle suspend and wider durable records remain Unsupported. [Save contract](../../../docs/design/contracts/system/save-system.md). An in-session return or RAM record alone still does not prove storage. | Separate High-rigor acceptance for versioned state, write failure/recovery and real reload. Needed for durable records/resume, not first retreat or in-session transport. Battle0 refusal remains possible without implementing suspend. |
+| Save/load/suspend | [Current saves](../capability-status.md#save-compatibility) include eligible battle and walking states. | Battle00 refuses Suspend. In-session return or a RAM record alone cannot prove storage. |
 | Battle0 terminal caller | [Caller and host verification](../application/battle00-terminal-design.md#connected-verification). | Managed victory, defeat and paid retreat complete the selected caller. Native EGRESS returns to title and Continue restores the existing primary. |
 
 ## Recommended first implementation: retreat and playable retry
@@ -576,9 +574,7 @@ work for this first slice.
 | Decision | Recommendation / impact | What can proceed without it |
 | --- | --- | --- |
 | Fairy Woods score semantics | Prefer explicit deterministic result snapshot; acknowledge logical-work scoring rather than real-time speed and source callback score. Requires product acceptance of the deviation and exact tick/start/stop policy. | Spawn/reset/region design and ordinary in-session result storage boundaries. |
-| Battle0 modern endpoint | [Terminal choice and startup lifetime](../application/battle00-terminal-design.md#same-process-title-and-storage) specify when the finished in-memory session is released. | Existing title, Continue, New Game and profile storage. |
 | Jaro malformed retained alias / ordinary capacity | Reject unsupported invalid aliases with preserved prefix; retain the named source over-capacity operation rather than silently normalize it. Any broader safety/deviation policy must be explicit. | Two-actor conversion, live control and normal valid alias/queue cases. |
-| First retreat presentation | Reuse available accepted semantic consumers/resources; any authored substitute needs a declared presentation boundary. No UI/art decision is selected by this design. | Action/payment/return rules and candidate path review. |
 
 None of these proposals reopen the accepted #514 source documentation, replace the modern clock,
 reclassify historical comparison failures or authorize implementation. Revisit this owner when a

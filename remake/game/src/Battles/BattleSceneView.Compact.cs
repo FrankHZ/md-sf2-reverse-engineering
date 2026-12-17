@@ -51,8 +51,6 @@ internal sealed partial class BattleSceneView
             throw new InvalidOperationException("battle-scene-content-required");
         if (Content is not null && state.Spell?.IsAura == true && state.Healing is null)
             throw new InvalidOperationException("aura-private-presentation-unsupported");
-        if (Content is not null && state.Laser is not null)
-            throw new InvalidOperationException("prism-private-presentation-unsupported");
 
         _sceneBlack.Hide();
         if (state.Phase == BattleScenePhase.Reaction && HasHpNumber(state))
