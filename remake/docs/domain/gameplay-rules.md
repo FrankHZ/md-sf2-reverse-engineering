@@ -349,11 +349,14 @@ if ($LASTEXITCODE) { throw 'Locked restore failed' }
 
 ## Finite early enemy spell decisions
 
-[Enemy targeting](../application/enemy-difficulty.md#one-change-to-attack-selection) defaults to
-Normal. On routed New Game battles Focused uses script 2 for opposing targets of automatic
-`source-orders` enemies, including spell areas and move orders. Only Focused saturates a center
-at 127 before signed comparison. Numeric difficulty stays zero. Ally turns and confused
-own-side attacks still use their ordinary scoring.
+[Journey difficulty](../application/enemy-difficulty.md#one-change-to-attack-selection) selects
+the scoring script in routed source battles. Normal uses 1/2/3/4 and Hard uses 1/2/1/4.
+Super and Ouch use 2 throughout the four valid columns. Allies use column 2, including
+temporary automatic turns. Only spells mask the activation nibble. Physical overflow
+falls back to script 3, the only script that consumes thinking draws for scoring.
+All four cap each area score at 127 before signed comparison. Legacy Normal and Focused
+retain the two-choice rules, including Focused's script 2 and cap only for automatic
+`source-orders` enemies attacking opponents. Raw difficulty remains zero.
 
 **Implemented bounded capability, Standard rigor:** activated source enemies can choose BLAZE1 and
 HEAL1 through the same selected action rules, movement continuation, MP publication, effects,
@@ -407,7 +410,7 @@ The accepted [Battle05](../../../docs/research/chapters/grans-opening/battle05-i
 and [Battle06](../../../docs/research/chapters/grans-opening/battle06-opening-and-first-control.md)
 owners distinguish static availability from natural first casts. Those natural routes/timing remain
 **Unknown**. This engine capability does not import Battle05/06, implement higher-rank enemy spells,
-item AI, all AI or non-Normal difficulty. DISPEL/SUPPORT and silence use the finite owner above.
+item AI or all AI. DISPEL/SUPPORT and silence use the finite owner above.
 
 [Enemy decision tests](../../tests/Sf2.Remake.Engine.Tests/EnemySpellDecisionTests.cs),
 [session tests](../../tests/Sf2.Remake.Engine.Tests/EnemySpellSessionTests.cs) and
@@ -753,8 +756,9 @@ consumers until a reachable attack exists. Source MOVE's existing unsupported co
 remains explicit; this slice does not replace that source branch or its failure contract.
 
 ATT-only ordinary enemy gear is immutable loadout metadata, not a player equipment menu. Fresh
-Normal initialization applies the existing source base-ATT adjustment, then the selected weapon
-contribution once (clamp200). Player equip/unequip stays free and refreshes the live base once;
+initialization adds a truncated quarter to source base ATT once, twice on Super, before
+applying equipment once. Reject byte overflow before applying the equipment cap of 200.
+Without an equipment definition the adjusted byte can exceed 200. Player equip/unequip stays free and refreshes the live base once;
 carried slot words, gold, growth and both RNG channels retain their existing transaction boundaries.
 `BattleEquipmentDefinition.InertItems` binds additional bare carried identities. Initialization and
 ordinary AI share that item admission; it grants no ATT/range contribution, equip choice or Use action.
@@ -994,12 +998,13 @@ are set before mode2's maxHP0 test. Mode3 has no maxHP test. Ordinary death pres
 maximum HP; it never invokes spawn reset.
 
 Reset tests the declared enemy bound and every retained coordinate, including self/dead occupants.
-Success reloads HP/MP, source attack plus difficulty0 quarter, status, loadout, placement and original
+Success reloads HP/MP, [adjusted attack](../application/enemy-difficulty.md#enemy-att-through-a-battle),
+status, loadout, placement and original
 orders, preserving the passed activation word and external `AiMemory`/`LastTarget` arrays. Refusal
 sets dormant/HP0 and absent placement without clearing activation or region history, so a later
 eligible reset may succeed. The complete reset list is committed before any appearance; subsequent
-candidates see earlier successful placements. Definition loadouts are restricted to unequipped Herb0
-or empty127 and source spell63; equipment/general difficulty refresh remains closed.
+candidates see earlier successful placements. The reset restores admitted placement gear
+and spells. A blocked reset retains the previous inventory and attack base.
 
 `SourceRegionGeometry` implements the source dominant-axis signed integer projection for coordinates
 0..47, where products fit the sign-extended low word. Division truncates toward zero. Triangles use
