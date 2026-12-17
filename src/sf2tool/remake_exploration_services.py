@@ -6,6 +6,8 @@ import re
 from typing import Any
 
 from sf2tool.h2.battle_global_data import _arguments, _tokens
+from sf2tool.h2.item_auxiliary import _parse_mithril
+from sf2tool.h2.menus import _blacksmith_static_contract
 from sf2tool.remake_exploration_scene import sound_operation
 
 
@@ -36,6 +38,27 @@ def labyrinth_zone(compiler, relative, symbol, rows):
         {"op": "branch-physical-facing", "slot": 0, "facing": 0, "whenEqual": False,
          "target": {"program": target.lower().replace("_", "-"), "instruction": 0}},
     ], len(prefix)
+
+
+def smith_service(compiler):
+    """Keep the original ordered, conditional draws, including repeated weapons."""
+    menus = _blacksmith_static_contract(compiler.upstream / "disasm/code/common/menus")
+    compiler.sources.update("disasm/" + path for path in menus["sourcePaths"])
+    place = menus["derived"]["place"]
+    eligible = "disasm/data/stats/allies/classes/blacksmitheligibleclasses.asm"
+    table = "disasm/data/stats/items/mithrilweapons.asm"
+    compiler.sources.update([eligible, table])
+    classes, = _arguments((compiler.upstream / eligible).read_text(encoding="utf-8"), "classes")
+    groups, rows, _, _ = _parse_mithril(
+        (compiler.upstream / table).read_text(encoding="utf-8"), compiler.equates
+    )
+    return dict(
+        op="smith", material=place["mithrilItem"], price=place["orderCost"],
+        eligible=[compiler.number("CLASS_" + code) for code in _tokens(classes)],
+        groups=[[entry["value"] for entry in group["classes"]] for group in groups],
+        weapons=[[dict(range=choice["denominator"], item=choice["item"]["value"])
+                  for choice in row["choices"]] for row in rows],
+    )
 
 
 def shop_service(compiler: Any, index: int) -> dict[str, Any]:
@@ -214,6 +237,8 @@ def menu_service(compiler, op, args, registers):
         return None
     if args == ["j_ShopMenu"] and "shop" in registers:
         result = shop_service(compiler, registers.pop("shop"))
+    elif op == "jmp" and args == ["j_BlacksmithMenu"]:
+        result = smith_service(compiler)
     elif args == ["j_ChurchMenu"]:
         result = church_service(compiler)
     elif args == ["j_CaravanMenu"]:

@@ -11,7 +11,7 @@ internal static class MithrilSmith
     internal const uint Price = 5000;
 
     // USA table_MithrilWeapons, in conditional draw order. Equal entries still take separate draws.
-    private static ReadOnlySpan<ushort> Ranges => [16, 8, 4, 1];
+    internal static ReadOnlySpan<ushort> Ranges => [16, 8, 4, 1];
     private static readonly ushort[][] Weapons =
     [
         [69, 68, 66, 65],  // HERO, BDBT
@@ -23,6 +23,9 @@ internal static class MithrilSmith
         [109, 108, 107, 65], // NINJ
         [31, 31, 30, 30],  // MMNK
     ];
+
+    internal static int RowCount => Weapons.Length;
+    internal static ReadOnlySpan<ushort> Row(int group) => Weapons[group];
 
     internal static bool IsWeapon(ushort word) => Weapons.Any(row => row.Contains(word));
 

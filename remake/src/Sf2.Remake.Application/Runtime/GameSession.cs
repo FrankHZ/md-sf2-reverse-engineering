@@ -252,6 +252,12 @@ public sealed class GameSession
             _current = serviced.Snapshot;
             return serviced;
         }
+        if (envelope.Command is SmithCommand smith)
+        {
+            var serviced = SmithService.Submit(Definition, current, smith, Rules);
+            _current = serviced.Snapshot;
+            return serviced;
+        }
         if (envelope.Command is ShopCommand shop)
         {
             var serviced = ShopService.Submit(Definition, current, shop, Rules);

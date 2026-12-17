@@ -14,13 +14,13 @@ internal static class PrivateServicePrograms
         for (int p = 0; p < callerCount; p++)
         {
             var caller = programs[p];
-            if (!caller.Instructions.Any(op => op is OpenChurch or OpenShop or OpenCaravan)) continue;
+            if (!caller.Instructions.Any(op => op is OpenChurch or OpenShop or OpenCaravan or OpenSmith)) continue;
             var instructions = caller.Instructions.ToArray();
             for (int i = 0; i < instructions.Length; i++)
             {
                 var service = instructions[i];
-                if (service is not (OpenChurch or OpenShop or OpenCaravan)) continue;
-                int text = service is OpenCaravan ? 2 : service is OpenChurch ? 110 : 158;
+                if (service is not (OpenChurch or OpenShop or OpenCaravan or OpenSmith)) continue;
+                int text = service switch { OpenCaravan => 2, OpenChurch => 110, OpenSmith => 194, _ => 158 };
                 string id = $"{caller.Id}-service-{i}";
                 Require(texts.ContainsKey(text) && ids.Add(id), "service-entry-binding", "world.programs");
                 if (service is OpenCaravan)
@@ -39,12 +39,21 @@ internal static class PrivateServicePrograms
                     instructions[i] = new CallProgram(new(id, 0));
                     continue;
                 }
-                programs.Add(new(id, [
-                    new OpenPortrait(null, UseEventSpeaker: true),
-                    new ShowText(TextDisplayMode.Single, null, UseEventSpeaker: true,
-                        WaitForAcknowledgement: false, ExplicitWindows: true, TextId: text),
-                    new CloseText(), new ClosePortrait(), service, new ReturnProgram()
-                ], caller.Source, caller.EntitiesRunning));
+                List<StoryInstruction> body = [];
+                Speak(text);
+                body.Add(service);
+                if (service is OpenSmith) Speak(198);
+                body.Add(new ReturnProgram());
+                programs.Add(new(id, body, caller.Source, caller.EntitiesRunning));
+
+                void Speak(int message)
+                {
+                    body.Add(new OpenPortrait(null, UseEventSpeaker: true));
+                    body.Add(new ShowText(TextDisplayMode.Single, null, UseEventSpeaker: true,
+                        WaitForAcknowledgement: false, ExplicitWindows: true, TextId: message));
+                    body.Add(new CloseText());
+                    body.Add(new ClosePortrait());
+                }
                 instructions[i] = new CallProgram(new(id, 0));
             }
             programs[p] = new(caller.Id, instructions, caller.Source, caller.EntitiesRunning);
