@@ -1,7 +1,7 @@
 # Dry Stone crossing and Dwarven Village access
 
 [Issue #3045](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3045) covers the
-first playable part of the [smithing agreement](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/25f8ff0c885568f37ab78f718e5c4c60af715648/remake/docs/application/dwarven-village-smithing.md#next-candidate-for-the-crossing-and-village).
+first playable part of the [smithing agreement](../application/dwarven-village-smithing.md#next-candidate-for-the-crossing-and-village).
 **Confirmed in an unselected private candidate.** From Map77 (43,42) Left, use the
 carried Dry Stone, wait for input and walk West three times. The party enters Map29
 at (15,20) Up with the Stone. The smith has dismissible feedback only. Orders, release
@@ -12,7 +12,7 @@ identity and selection remain with [#3042](https://github.com/FrankHZ/md-sf2-rev
 The [registered predecessor](../application/campaign-ending-publication.md#resolved-content)
 at [e04ec80e](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/e04ec80e1f950d03ae4b35a56624a64d5b31ca20)
 committed Use and stopped at instruction zero. The next West returned `session-stopped`
-([original failure and Depot control](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/25f8ff0c885568f37ab78f718e5c4c60af715648/remake/docs/application/dwarven-village-smithing.md#where-play-stops)).
+([original failure and Depot control](../application/dwarven-village-smithing.md#where-play-stops)).
 The [item compiler](../../../src/sf2tool/remake_exploration_items.py) checks the
 [USA caller](../../../docs/research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md#dry-stone-caller-scene-and-changed-layout-lifetime)
 including the shared handled return. It leaves F900 inside the program so both uses name item
@@ -111,7 +111,7 @@ project with `--no-restore --no-build -c Release`, the same artifacts path and
 `--filter FullyQualifiedName~DwarvenVillageAccessTests`. Require no skips. Those
 cases use in-process snapshot round trips.
 
-**Separate cold check.** Use the [temporary managed caller setup](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/25f8ff0c885568f37ab78f718e5c4c60af715648/remake/docs/application/dwarven-village-smithing.md#repeat-the-entry-check)
+**Separate cold check.** Use the [temporary managed caller setup](../application/dwarven-village-smithing.md#repeat-the-entry-check)
 and [composition test pattern](../../tests/Sf2.Remake.Engine.Tests/CompositionSaveTests.cs).
 Read one world per process. For the predecessor use its registered pins, `CheckBase`
 and empty Mod selection. For the closed candidate check the world against a separate

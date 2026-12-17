@@ -7,6 +7,9 @@ battle saves, and a different campaign must never claim them. This milestone est
 the entry failure and design. Accept the map first, then the service with persistence.
 Main-gate reviews compatibility and rollback before selection.
 
+The [verified but unselected candidate](../evidence/dwarven-village-access.md) opens the village
+without smith orders, while Dry Stone use still stops the registered campaign.
+
 ## Where play stops
 
 **Confirmed in managed play at [e04ec80e](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/e04ec80e1f950d03ae4b35a56624a64d5b31ca20).**
