@@ -486,7 +486,7 @@ at the transitions. For the bounded native typography and storage sample, use `r
 | Check | Input and expected observation |
 | --- | --- |
 | Selection and name | Choose an empty row. Confirm the picker has published nothing. Observe the visible default for a blank draft. Type an unsupported character or an overlength draft. Enter must leave the inline refusal and the editable draft. Test the same boundary with Simplified Chinese installed. |
-| Back and fresh Start | Type a valid name, Escape to history, choose the same destination and read the draft. Enter opens Enemy strategy. Confirm a row to open Final Start with Back selected. Confirm Back to verify the strategy draft, then return to naming and verify the name and slot bytes. Return to the prompt and use a fresh input to select Start and save. Verify the saved name and one mounted Map3 session with usable input. |
+| Back and fresh Start | Type a valid name, Escape to history, choose the same destination and read the draft. Enter opens Difficulty. Confirm a row to open Final Start with Back selected. Confirm Back to verify the difficulty draft, then return to naming and verify the name and slot bytes. Return to the prompt and use a fresh input to select Start and save. Verify the saved name and one mounted Map3 session with usable input. |
 | Overwrite or refusal | Use the registered disposable occupant from the history method. Check the named destination, planned consequence, and unchanged bytes after Back. Follow the [protection and recovery method](#slot-protection-and-recovery) for protected occupants. |
 | Entry work and cover | Observe the loading projection and ownership during a detached read. Exercise Back only while cancellable. On the write route, watch for continued ownership during publication and the typed refusal if the selected case fails. Compare the old session identity on an aborted replacement and check that a returning held gesture cannot advance the next page. |
 
@@ -494,7 +494,7 @@ at the transitions. For the bounded native typography and storage sample, use `r
 [Earlier entry drivers and their limits](../evidence/host-verification-records.md#earlier-entry-observers) ·
 [Confirmation timing record](../evidence/presentation-agreement-records.md#entry-confirmation-observation)
 
-## Enemy strategy trial
+## Difficulty trial
 
 Use the [isolated Debug setup](../development-and-verification.md#locked-net-workflow) and
 [entry journey launcher](debug-port.md#launch-and-operate) with the registered four roles and
@@ -507,26 +507,46 @@ For a hands-on trial from the checkout root use a fresh pair of directories.
 ```
 
 1. Skip the opening with E. Press Enter at Title, then E to reach the Witch menu.
-   Choose New Game, a slot and a name. Enter opens **Enemy strategy** with Normal selected.
-   Down, Enter chooses Focused. Confirm Back to review it. Confirm again, then Down, Enter
-   starts and saves. In the second instance, Continue that slot. At free movement press
-   Escape. Settings starts selected. The next row shows **Next battle: Focused**.
-2. For the one-step route, add `--fixture-slot $fixture` to a fresh first launch. Prepare
-   `slot1.json` at the [tower approach](#numbered-save-location-and-activity-2477) **before**
-   stepping north. Pass the registered empty-Mod `FrozenCampaignSelection` and reviewed pins
-   to both `OpeningNewGameReader` and `OpeningRestoreReader`. An unmarked helper save fails
-   the campaign check. Use seeds 305441741 and 305397760, initialized party and custody,
-   60 gold, Map3 refuge, Map40 (14,13), facing 0, speed 32 and the slot 7 flags. Write the
-   settled `CaptureFieldSnapshot` as a `FieldSnapshotRecord` with `OpeningSaveJson.WriteRecord`.
-   Continue, open Enemy strategy, choose Focused, then Down and Apply. Escape resumes.
-   One Up enters Battle01.
-3. At Movement, open the row. Choose Normal. Back twice cancels and leaves both values
-   Focused. Repeat and Apply. Save to slot 2. In a fresh instance Continue slot 2, check
-   **This battle: Focused** and **Next battle: Normal**, resume, then Enter opens ActionChoice.
+   Choose New Game, a slot and a name. Enter opens **Difficulty** with Normal selected.
+   Down twice highlights Super. Confirm, then confirm Back to review the draft.
+   Confirm again, then Down, Enter starts and saves. In the second process Continue
+   that slot. At free movement press Escape. Settings starts selected and the next
+   row shows **Next battle** Super. A replacement New Game starts on Normal again.
+2. For a one-step battle trial, add `--fixture-slot $fixture` to a fresh first launch.
+   Prepare `slot1.json` at the [tower approach](#numbered-save-location-and-activity-2477)
+   **before** stepping north. Use the registered empty-Mod `FrozenCampaignSelection`
+   and reviewed pins for `OpeningNewGameReader` and `OpeningRestoreReader`.
+   Use seeds 305441741 and 305397760, initialized party and custody, 60 gold, Map3
+   refuge, Map40 (14,13), facing 0, speed 32 and the slot 7 flags. In the fixture only,
+   use a copy of the initial party policy with `EnemyTargeting.Focused` (1). Write
+   `CaptureFieldSnapshot` as a v11 `FieldSnapshotRecord` via `OpeningSaveJson.WriteRecord`.
+   Continue, open Difficulty and check that no row is marked. Up wraps from Normal
+   to Ouch. Confirm, Down and Apply. Resume and step north. Check Ouch in Battle01.
+3. Load the original slot. Repeat the proposal but Back twice to cancel. Step north.
+   At Movement check Focused (test) for both values. Choose Hard and Apply. Save
+   separately in slot 2. In a fresh process Continue slot 2. Check **This battle**
+   Focused (test) and **Next battle** Hard. Resume and press Enter to open ActionChoice.
+
+**Confirmed in native Debug for #3033.** Registered four roles, no Mods, isolated saves,
+1600×900 and 1920×1080, English and Simplified Chinese. Synthetic keys, mouse and remapped
+pad (East Confirm, South Back) exercised four-row wrap, draft retention, Back, right-click,
+Apply, held Confirm, focus-loss signal and resize during a click. English Super wrote
+v13/4 and resumed at Map3. Ouch then wrote v14/5. Chinese replacement defaulted to
+Normal, kept its draft through slot Back and started Hard in a separate slot (v13/3).
+The one-step comparison gave Ouch versus Focused. The original v11 bytes stayed intact.
+Cold v15 (1/3) resumed round 1, ally-2 at (7,18), queue cursor 0. Enter opened ActionChoice.
+Inspection and move preview disabled editing. A changed or locked slot left the mounted
+session, revision and choices intact. Backup Cancel preserved play, explicit recovery
+restored the mixed battle. The English v8 field showed Normal (legacy) until explicit Apply.
+See [preview findings](../godot/ui-scene-review.md#2-new-game-name-and-slot-choice).
+Two runs reported 2 or 4 ObjectDB instances at exit. Their cause, physical controller feel
+and natural campaign frequency are unverified.
+
+### Earlier two-choice trial
 
 **Confirmed in native Debug** with a 1600×900 client, English and Simplified Chinese,
 synthetic keyboard, mouse and pad input (East Confirm, South Back). In this controlled
-start both runs restored round 1, ally-2 at (7,18), queue cursor 0 and the captured
+start both runs restored Focused active and legacy Normal next, round 1, ally-2 at (7,18), queue cursor 0 and the captured
 battle data. Inspection and movement preview disabled the row. Controlled campaign
 startup was also read-only. The [dedicated preview](../../game/probes/previews/README.md)
 showed the Witch column with distinct selected and focused rows and the disabled strategy
@@ -652,7 +672,8 @@ records and the corresponding language preference. The English session exercises
 continues the battle. Both measure the normal and near-4K clients without capturing images.
 
 For fixture preparation, use the selected `OpeningNewGameReader` and `OpeningRestoreReader` with
-game rules. Prepare v1 using `GameSession.PrepareNewGame`. Prepare v8 using settled field starts,
+game rules. For these historical fixtures use the prepared
+opening data with legacy choice 0 for v1. A fresh player Start writes v13. Prepare v8 using settled legacy field starts,
 ordinary presentation acknowledgements as needed, and `CaptureFieldSnapshot`. Capture the battle
 from the tower exterior at (14,13) by stepping north with Battle01 armed and its opening already
 seen. Advance to eligible player input and observe the looped battle music history. Serialize

@@ -173,8 +173,19 @@ internal static partial class GameText
         { Diagnose("display-operands", key); return "Message unavailable (display-operands)."; }
         return string.Format(CultureInfo.InvariantCulture, template, args);
     }
-    internal static string Strategy(EnemyTargeting choice) =>
-        Get(choice == EnemyTargeting.Focused ? "system.strategy-focused" : "system.strategy-normal");
+    private static string StrategyKey(EnemyTargeting choice) => choice switch
+    {
+        EnemyTargeting.Normal => "system.strategy-legacy",
+        EnemyTargeting.Focused => "system.strategy-focused",
+        EnemyTargeting.UsaNormal => "system.strategy-normal",
+        EnemyTargeting.Hard => "system.strategy-hard",
+        EnemyTargeting.Super => "system.strategy-super",
+        EnemyTargeting.Ouch => "system.strategy-ouch",
+        _ => throw new ArgumentOutOfRangeException(nameof(choice)),
+    };
+
+    internal static string Strategy(EnemyTargeting choice) => Get(StrategyKey(choice));
+    internal static string StrategyHelp(EnemyTargeting choice) => Get(StrategyKey(choice) + "-help");
 
     internal static string StrategySummary(EnemyTargeting? active, EnemyTargeting? next) =>
         string.Join("   •   ", new[] {
@@ -184,6 +195,7 @@ internal static partial class GameText
 
     internal static string StrategyError(string code) => Get(code switch
     {
+        "enemy-attack-domain" => "system.strategy-attack",
         "enemy-targeting-inspection" => "system.strategy-inspection",
         "enemy-targeting-busy" => "system.strategy-busy",
         "enemy-targeting-unavailable" => "system.strategy-unavailable",

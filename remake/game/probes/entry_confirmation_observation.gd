@@ -82,7 +82,7 @@ func active_quit() -> void:
     await press(KEY_UP);await press(KEY_ENTER)
     if OS.get_environment("SF2_ENTRY_CONFIRMATION_CASE")=="active-quit-write":
         await until_slots();await press(KEY_ENTER);await press(KEY_ENTER)
-        check(slot_state().get("state")=="enemy-targeting","replacement strategy")
+        check(slot_state().get("state")=="enemy-targeting" and slot_state().selected==0 and slot_state().choices.size()==4,"replacement difficulty defaults to Normal")
         await press(KEY_ENTER)
         await press(KEY_DOWN);await press(KEY_ENTER)
         for i in range(1200):
@@ -127,7 +127,7 @@ func boundaries() -> void:
         await press(KEY_ENTER)
         check(host.find_child("NameEntryView",true,false)!=null,"ordinary name opens")
         await press(KEY_ENTER)
-        check(slot_state().get("state")=="enemy-targeting","ordinary strategy")
+        check(slot_state().get("state")=="enemy-targeting" and slot_state().selected==0 and slot_state().choices.size()==4,"ordinary difficulty defaults to Normal")
         await press(KEY_ENTER)
         check(slot_state().get("state")=="confirm-new-game","ordinary final confirmation")
         await press(KEY_DOWN)

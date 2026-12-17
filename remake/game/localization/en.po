@@ -414,7 +414,7 @@ msgid "save.primary"
 msgstr "Primary · {0}"
 
 msgid "entry.strategy"
-msgstr "Choose enemy strategy after naming. Default: Normal."
+msgstr "Choose difficulty after naming. Default: Normal."
 
 msgid "entry.replacement"
 msgstr "Start a new game? Current unsaved progress will be discarded."
@@ -768,10 +768,10 @@ msgid "slot.tooltip"
 msgstr "{0} • Back: {1}"
 
 msgid "new.confirm"
-msgstr "Start as {0} in Slot {1}?\nEnemy strategy: {2}\nYour first save resumes at the opening. If you overwrite a valid save, it becomes the backup. Unsaved progress is lost only after the new save succeeds."
+msgstr "Start as {0} in Slot {1}?\nDifficulty: {2}\nYour first save resumes at the opening. If you overwrite a valid save, it becomes the backup. Unsaved progress is lost only after the new save succeeds."
 
 msgid "new.confirm-incompatible"
-msgstr "Start as {0} in Slot {1}?\nEnemy strategy: {2}\nThis save uses incompatible content or rules. A copy of the old save will be kept. Unsaved progress is lost only after the new save succeeds."
+msgstr "Start as {0} in Slot {1}?\nDifficulty: {2}\nThis save uses incompatible content or rules. A copy of the old save will be kept. Unsaved progress is lost only after the new save succeeds."
 
 msgid "new.start"
 msgstr "Start and save to Slot {0}"
@@ -1495,19 +1495,43 @@ msgid "system.title"
 msgstr "Game Menu"
 
 msgid "system.strategy"
-msgstr "Enemy strategy"
+msgstr "Difficulty"
 
 msgid "system.strategy-normal"
 msgstr "Normal"
 
 msgid "system.strategy-focused"
-msgstr "Focused"
+msgstr "Focused (test)"
 
 msgid "system.strategy-selected"
 msgstr "{0} (selected)"
 
-msgid "system.strategy-help"
-msgstr "{0}\nEnemies pick targets as usual. Some prefer nearby foes.\n\n{1}\nSome enemies favor targets they can defeat or badly hurt. They also favor their last target. Stats stay the same."
+msgid "system.strategy-legacy"
+msgstr "Normal (legacy)"
+
+msgid "system.strategy-hard"
+msgstr "Hard"
+
+msgid "system.strategy-super"
+msgstr "Super"
+
+msgid "system.strategy-ouch"
+msgstr "Ouch"
+
+msgid "system.strategy-normal-help"
+msgstr "Enemies use varied tactics. Some prefer nearby targets."
+
+msgid "system.strategy-hard-help"
+msgstr "More enemies go for a finishing blow or pursue their last target. Attack is the same as on Normal."
+
+msgid "system.strategy-super-help"
+msgstr "Enemies favor finishing blows, heavy hits and repeat targets. They get an extra boost to base Attack before equipment."
+
+msgid "system.strategy-ouch-help"
+msgstr "Enemies pick targets as on Super. Their base Attack is the same as on Normal."
+
+msgid "system.strategy-attack"
+msgstr "Enemy Attack is too high for Super with this content. Choose another difficulty."
 
 msgid "system.strategy-this"
 msgstr "This battle: {0}"
@@ -1516,10 +1540,10 @@ msgid "system.strategy-next"
 msgstr "Next battle: {0}"
 
 msgid "system.strategy-save"
-msgstr "Takes effect next battle. Save to keep this change."
+msgstr "Apply from the next battle? Save to keep this change."
 
 msgid "system.strategy-inspection"
-msgstr "Close inspection to change strategy."
+msgstr "Close inspection to change difficulty."
 
 msgid "system.strategy-busy"
 msgstr "Return to free movement or your unit’s starting tile."
@@ -1528,7 +1552,7 @@ msgid "system.strategy-unavailable"
 msgstr "Only available in journeys with another battle ahead."
 
 msgid "system.strategy-retry"
-msgstr "Strategy unchanged. Open Enemy strategy again."
+msgstr "Difficulty unchanged. Open Difficulty again."
 
 msgid "system.resume"
 msgstr "Resume Game"

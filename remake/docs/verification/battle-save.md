@@ -17,7 +17,7 @@ choice after victory, defeat or a paid exit.
 
 **Four-difficulty managed check (#3032).** Build the managed reader and `LocalSaveStore`
 separately at `d48e081af791077968d22a3070a28a96d909e17e` and the candidate. Use the
-[Map40 preparation](host.md#enemy-strategy-trial) with the registered pins and no mods.
+[Map40 preparation](host.md#difficulty-trial) with the registered pins and no mods.
 Keep disposable v10/13, v11/14 and v12/15 pairs with identical slot and UTC header values.
 In separate processes use each newer member as primary, then backup. The two-choice reader
 reported `save-version` in all six cases and refused repair and all three write operations.
@@ -36,7 +36,7 @@ observation returned `save-battle-story-busy`. Both field palette values remaine
 after [Galam's return](../application/battle43-zeon.md#from-galams-victory-to-zeons-first-action),
 so this Movement input did not qualify for suspend or another change. With the separate
 stairway entry (F443/F493/F542), Super → pending Hard, capture, restore and Confirm succeeded.
-The short campaign checks use managed commands. Native menu acceptance belongs to #3033.
+The short campaign checks use managed commands. The [native trial](host.md#difficulty-trial) covers v13 Start, v14 field Save and a mixed v15 battle Continue.
 
 **Two-choice baseline.** Build the three managed projects and
 [`LocalSaveStore`](../../game/src/Persistence/LocalSaveStore.cs) from the current checkout

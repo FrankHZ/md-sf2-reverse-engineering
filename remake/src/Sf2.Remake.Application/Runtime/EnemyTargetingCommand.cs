@@ -16,6 +16,9 @@ public sealed record EnemyTargetingSelection(Guid SessionId, long Revision, Acto
 
 internal static class EnemyTargetingCommand
 {
+    internal static bool IsPlayerChoice(EnemyTargeting choice) =>
+        choice is EnemyTargeting.UsaNormal or EnemyTargeting.Hard or EnemyTargeting.Super or EnemyTargeting.Ouch;
+
     internal static EnemyTargetingSelection Query(SessionSnapshot current, SessionRules rules)
     {
         var field = current.Exploration;
@@ -39,13 +42,10 @@ internal static class EnemyTargetingCommand
 
     internal static SessionResult Submit(ScenarioDefinition definition, SessionSnapshot current, SessionRules rules, SetEnemyTargeting command)
     {
-        if (!Enum.IsDefined(command.Choice))
+        if (!IsPlayerChoice(command.Choice))
             return BattleCommandDispatcher.Reject(current, "enemy-targeting", "command.choice");
         var offer = Query(current, rules);
         if (offer.Error is { } error) return BattleCommandDispatcher.Reject(current, error, "command");
-        // The two-choice host may still edit its own journeys until the picker cutover.
-        if (command.Choice < EnemyTargeting.UsaNormal && offer.NextBattle >= EnemyTargeting.UsaNormal)
-            return BattleCommandDispatcher.Reject(current, "enemy-targeting", "command.choice");
         if (!BattleInitializationRules.SupportsEnemyAttack(definition.Encounters.Values, command.Choice))
             return BattleCommandDispatcher.Reject(current, "enemy-attack-domain", "command.choice");
         if (offer.NextBattle == command.Choice) return new(current, [], current.StopReason);
