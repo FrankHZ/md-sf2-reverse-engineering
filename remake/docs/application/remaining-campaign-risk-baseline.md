@@ -2,8 +2,8 @@
 
 The [remaining campaign](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1818)
 has accepted chapter content through the Witch farewell and Battle00 terminal. The
-[current selection](../content/metadata/selection.json) pairs `campaign-ending-village-original-v1`
-with `campaign-zh-cn-ending-village-v1`. It includes the Dwarven Village and smith.
+[current selection](../content/metadata/selection.json) pairs `campaign-ending-epilogue-original-v1`
+with `campaign-zh-cn-ending-village-v1`. It includes the village, smith and [epilogue exits](ending-granseal-return.md#walking-to-the-castle).
 The [save and rollback table](#campaign-saves-and-rollback) distinguishes the two crossings
 and earlier releases.
 
@@ -59,7 +59,8 @@ selection, inventory, four roles and, for marked builds, reviewed pins and scrip
 
 | Save identity | Matching launch | Confirmed on controlled copies |
 | --- | --- | --- |
-| [Marked village](campaign-ending-publication.md#resolved-content) | Default original crossing or `--mod continuous-voyage@2`, as saved. | [Relocated Windows build](../evidence/dwarven-village-publication.md#relocated-windows-build) restored the default at Map29 (37,5) with F900 set and @2 at Map77 (43,42) with F900 clear. Both moved East. |
+| [Epilogue](campaign-ending-publication.md#resolved-content) | Default original crossing or `--mod continuous-voyage@3`, as saved. | [West tower](../evidence/epilogue-publication.md) on both choices. Witch Continue restored the default inside the tower. |
+| [Marked village](campaign-ending-publication.md#marked-village-build) | Default original crossing or `--mod continuous-voyage@2`, as saved. | [Relocated Windows build](../evidence/dwarven-village-publication.md#relocated-windows-build) restored the default at Map29 (37,5) with F900 set and @2 at Map77 (43,42) with F900 clear. Both moved East. |
 | [Marked tunnel](campaign-ending-publication.md#marked-tunnel-build) | Restart the tunnel build (`37be10d8`) with its default or `--mod continuous-voyage@1`, as saved. | [Isolated Debug rollback](../evidence/dwarven-village-publication.md#debug-and-save-locations) restored both tunnel choices and moved East. The village default rejected the tunnel default. |
 | [Unmarked tunnel](campaign-ending-publication.md#tunnel-predecessor) | Use the matching predecessor (`39a246d2`) without `--mod`. For a local check only, export its selection and pass `--selection` to `debug_dev.py` or the packager. | [Historical Debug checks](../evidence/voyage-mod-journey.md#registered-launches) restored the unmarked initial record. The marked tunnel default rejected it. |
 

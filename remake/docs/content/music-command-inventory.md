@@ -22,7 +22,7 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
   15 retail candidates absent from both packages.
 - For **current bindings**, filter [current-media.tsv](metadata/current-media.tsv) by
   `category=music` and read each consumer against [selection.json](metadata/selection.json)
-  at the same revision. With `campaign-ending-village-original-v1`, seven of those 15 commands
+  at the same revision. With `campaign-ending-epilogue-original-v1`, seven of those 15 commands
   (7, 14, 15, 17, 36, 40, 41) have `gameplay` bindings. The other eight (3, 11, 18, 21, 22,
   23, 24, 26) are `prepared-only` with consumer `unbound` and resource `-`. The
   [silent command 32](#silent-slots-and-the-modern-encounter-cue) is separate from both groups.

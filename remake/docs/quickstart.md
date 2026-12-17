@@ -10,7 +10,7 @@ campaign assets to build the engine or play the public authored scenarios.
 | Your goal | What you need | Jump to |
 | --- | --- | --- |
 | **Play an exported local Windows build** | An unpacked local candidate folder (`Sf2Remake.exe` + adjacent files) | [Path A · Packaged Player](#path-a--play-an-exported-windows-build) |
-| **Find the smith and collect a weapon** | The village campaign, either crossing | [Dwarven Village](#dwarven-village) |
+| **Find the smith and collect a weapon** | Either crossing in the current campaign | [Dwarven Village](#dwarven-village) |
 | **Develop or test public authored scenarios** | Git checkout + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono (no private inputs) | [Path B · Public Authored Developer](#path-b--develop-or-run-public-authored-scenarios) |
 | **Play/develop the selected private campaign or build a Windows candidate** | Track B tools + local ignored `local/private-inputs.ps1` + configured shared media root | [Path C · Private Campaign Collaborator](#path-c--work-with-the-full-private-campaign) |
 
@@ -28,10 +28,11 @@ No Git, Python, .NET SDK, or Godot editor is required.
    - `content/`
    - `mods/` for the current campaign
 2. **Launch `Sf2Remake.exe`** for the original crossing. For the continuous crossing, run
-   `& .\Sf2Remake.exe -- --mod continuous-voyage@2` in PowerShell. Restart without the option
-   to return to the original. **Both choices include the village.** Keep separate profiles.
+   `& .\Sf2Remake.exe -- --mod continuous-voyage@3` in PowerShell. Restart without the option
+   to return to the original. **Both include the village and the [epilogue castle routes](application/ending-granseal-return.md#walking-to-the-castle).** Keep separate profiles.
    Even before the docks, saves require the same campaign and crossing. For [older saves](application/campaign-ending-publication.md#rollback)
-   use the matching build, content and profile. Only the marked tunnel build takes
+   use the matching build, content and profile. The earlier village build uses
+   `continuous-voyage@2` and the marked tunnel build uses
    `continuous-voyage@1` for its optional crossing. Unmarked saves need their original installation.
    Saves do not migrate.
 3. **Where your saves and settings live:** By default, the exported build stores preferences and
@@ -189,7 +190,7 @@ $media = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-
 foreach ($k in $media.Keys) { [Environment]::SetEnvironmentVariable($k, $media[$k], 'Process') }
 
 & $env:GODOT_BIN --path remake/game
-# Alternatively append -- --mod continuous-voyage@2 to the command above.
+# Alternatively append -- --mod continuous-voyage@3 to the command above.
 ```
 
 Ordinary play leaves the Debug port disabled (`SF2_DEBUG_PORT` unset) and **Debug Auto Victory**
@@ -197,7 +198,7 @@ Off.
 
 ### 4. Launch an explicit Debug target (isolated from real saves)
 
-For the continuous voyage add `--mod continuous-voyage@2` directly to `--entry`, `--save` or
+For the continuous voyage add `--mod continuous-voyage@3` directly to `--entry`, `--save` or
 `--campaign-field` launches. The [registered publication](application/campaign-ending-publication.md#resolved-content)
 supplies the trusted configuration for both routes.
 

@@ -1,14 +1,15 @@
 # Campaign publication and rollback
 
 The [selected campaign](../content/metadata/selection.json) includes the
+[epilogue castle routes](ending-granseal-return.md#walking-to-the-castle),
 [Dwarven Village and smith](dwarven-village-smithing.md), the [Magic Tunnel](magic-tunnel-access.md),
 [Peter's fifth entrance](ending-castle-finale.md#peter-staging-candidate),
 [late Search](campaign-field-search.md#late-field-search), Witch farewell and Battle00.
 Running clients, pinned launchers and installed Windows deliveries refresh separately.
 
-**High rigor.** [#3057](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3057)
-binds a paid transaction to a specific campaign across launch, save and restore.
-Main-gate accepts the [complete release](../evidence/dwarven-village-publication.md)
+**High rigor.** The two epilogue exits change the save identity for both crossings.
+Keep the original crossing as default and preserve the previous build for rollback.
+Main-gate accepts the [complete release](../evidence/epilogue-publication.md)
 after independent review of the registered inputs, isolated readback, launch choices,
 relocated export and rollback. Reuse the [managed compatibility evidence](../evidence/dwarven-village-voyage.md)
 and [native transactions](../evidence/dwarven-village-smith.md#native-service-and-cold-continue).
@@ -21,17 +22,25 @@ Keep the registered junction and immutable directories below it.
 
 | Role | Relative directory | Debug paths | Windows files |
 | --- | --- | ---: | ---: |
-| gameplay | `gameplay/campaign-ending-village-original-v1` | 8 | 258 |
+| gameplay | `gameplay/campaign-ending-epilogue-original-v1` | 8 | 258 |
 | display-catalog | `display-catalog/campaign-zh-cn-ending-village-v1` | 1 | 1 |
 | opening | `opening/hd-staged-v1` | 1 | 13 |
 | entry | `entry/witch-v1` | 2 | 14 |
 
-The original crossing is the default. Only `--mod continuous-voyage@2` enables the script at
-`mods/continuous-voyage-2/continuous-voyage-2.json`. Both choices require the independent
-`reviews/campaign-ending-village-original-v1/pins.json`. The [Windows builder](../windows-local-candidate.md#reviewed-campaign-build)
+The original crossing is the default. Only `--mod continuous-voyage@3` enables the script at
+`mods/continuous-voyage-3/continuous-voyage-3.json`. Both choices require the independent
+`reviews/campaign-ending-epilogue-original-v1/pins.json`. The [Windows builder](../windows-local-candidate.md#reviewed-campaign-build)
 embeds those two pins and stages the script beside the four roles. The Debug reader checks
 all twelve paths. Restore the complete matching set after a mismatch. Never derive authority
 from installed files or change a save's declared composition.
+
+### Marked village build
+
+Keep [the village selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/1cfdc458a7e529f008b41fad074fea24b9e55b16/remake/docs/content/metadata/selection.json)
+with `gameplay/campaign-ending-village-original-v1`, the same catalog, opening and entry,
+`reviews/campaign-ending-village-original-v1/pins.json` and
+`mods/continuous-voyage-2/continuous-voyage-2.json`. This is the input to the
+[epilogue producer](ending-granseal-return.md#reproduce-the-unselected-castle-route).
 
 ### Marked tunnel build
 
@@ -436,6 +445,13 @@ travel from Moun, native Continue and arbitrary historical save compatibility re
 **Unknown**. The [castle, music and Search limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06cbee21c90059eb801e762ec64fa389f8bef69f/remake/docs/application/campaign-ending-publication.md#evidence-limits) still apply.
 
 ## Rollback
+
+For a village save, use its installation or rebuild at
+`1cfdc458a7e529f008b41fad074fea24b9e55b16` with its selection, inventory and
+[complete registered set](#marked-village-build) in fresh output. Use a disposable
+copy of its profile first, with no option or `--mod continuous-voyage@2` as saved.
+The epilogue build rejects village saves even on the default route. Preserve each
+build and profile for switching back. [Compatibility checks](../evidence/epilogue-publication.md#saves-and-rollback)
 
 For a marked tunnel save, restart the matching installation or rebuild from
 `37be10d84c8438038b01035553841c2229f74a0e` with its selection, inventory and
