@@ -3,8 +3,8 @@
 A party with the Dry Stone should be able to open the crossing, explore the village, pay for a
 weapon, leave and collect it on return. [This branch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042)
 uses **High rigor** because the paid result, pack and RNG must agree across field and
-battle saves, and a different campaign must never claim them. This milestone establishes
-the entry failure and design. Accept the map first, then the service with persistence.
+battle saves, and a different campaign must never claim them. The current milestone covers the smith rules
+before live service and persistence.
 Main-gate reviews compatibility and rollback before selection.
 
 The [verified but unselected candidate](../evidence/dwarven-village-access.md) opens the village
@@ -106,6 +106,25 @@ These are proposed checks for a private map candidate. Leave orders and save for
 
 ## Smith service
 
+**Implemented in Domain.** [MithrilOrders](../../src/Sf2.Remake.Domain/Battles/State/MithrilOrders.cs)
+copies exactly four words. Each must be zero or a bare result from the
+[pinned USA table](../../../docs/research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md#complete-class-mapping-and-sequential-rng).
+[MithrilSmith.Pay](../../src/Sf2.Remake.Domain/Battles/Rules/MithrilSmith.cs) checks the supplied
+four-word pack, selected slot and expected word, class, funds and order space before drawing.
+It returns the updated orders, written index, compacted pack, gold and main seed together.
+The thinking seed stays with the caller. `Collect` checks the slot and expected nonzero weapon,
+then returns the orders, pack and actual insertion index together. A full pack raises
+`give-full`. A rejected transaction leaves the inputs available for retry.
+[Focused cases](../../tests/Sf2.Remake.Engine.Tests/MithrilSmithTests.cs) exercise the rules
+without enabling payment in play.
+
+**Still to integrate.** Application must resolve known custody, joined members, current class,
+packs, gold, readiness and the live offer before calling either rule. Slot and word equality
+cannot distinguish a later identical order in the same slot. Check the revision and wait even
+for identical words. Publish the returned values together with refreshed actor state and any
+F80 change. Handle optional equipment after delivery. The service, content and save requirements
+below remain open.
+
 Use the [service order](../../../docs/design/contracts/party/service-interactions.md#blacksmith-source-boundary),
 [weapon catalog](../../../docs/design/contracts/party/item-definition-data.md#mithril-catalog) and
 [actual menu loops](../../../docs/research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md#smith-entry-party-list-and-order-classification).
@@ -120,8 +139,8 @@ in English and Chinese. Keep the hidden roll out of the order prompt. Only the m
 session, revision, wait and offer may answer. Block walking and other services.
 On exit resume the entity wrapper once, restore 128's facing, close windows and return control.
 
-**Orders.** Add four fixed slots to [BattleItemCustody](../../src/Sf2.Remake.Domain/Battles/State/BattleItemCustody.cs).
-Each holds zero or one bare output ID. Preserve holes and duplicates. Store no person,
+**Orders.** Carry `MithrilOrders` in [BattleItemCustody](../../src/Sf2.Remake.Domain/Battles/State/BattleItemCustody.cs).
+Each slot holds zero or one bare output ID. Preserve holes and duplicates. Store no person,
 timer or extra ready bit. Snapshot occupied slots at Talk. F80 set offers each such slot
 once in ascending order. Clear means pending, with no delivery. Waiting, stairs and another
 Talk cannot mature an order. With four slots still occupied, exit. Otherwise offer placement.
