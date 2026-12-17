@@ -170,6 +170,11 @@ internal sealed partial class FieldChoicePanel : Panel
         if ((changed || _focus != focus) && focus >= 0 && focus < choices.Count) _scroll.EnsureControlVisible(_rows[focus].Row);
         _focus = focus;
     }
+    internal void RevealSelection()
+    {
+        if (IsInstanceValid(this) && IsVisibleInTree() && _focus >= 0 && _focus < _rows.Count)
+            _scroll.EnsureControlVisible(_rows[_focus].Row);
+    }
     internal int Hit(Vector2 point) => _scroll.GetGlobalRect().HasPoint(point) ? _rows.FindIndex(r => r.Row.Visible && r.Row.GetGlobalRect().HasPoint(point)) : -1;
     internal Rect2 RowRect(int index) => _rows[index].Row.GetGlobalRect().Intersection(_scroll.GetGlobalRect());
     internal void Wheel(int step) { _scroll.ScrollVertical += step; InvalidatePointer(); }

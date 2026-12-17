@@ -127,7 +127,12 @@ internal static partial class GameText
         ["ui.settings.partial"] = "Chinese support is partial. Untranslated dialogue and names remain in English.",
         ["ui.settings.overlay"] = "Field translation unavailable (overlay-unavailable); English fallback. Preference retained.",
     };
-    static GameText() => RegisterGuidance();
+    static GameText()
+    {
+        RegisterGuidance();
+        Arguments.Add("smith.title", 1);
+        Arguments.Add("smith.empty", 0);
+    }
 
     private static Candidate? _current;
     private static DisplayCatalog? _overlay;
@@ -326,6 +331,15 @@ internal static partial class GameText
                     names.Add(new(i, member, CharacterNames.Member(session.Definition, new Dictionary<string, string>(), member),
                         actor is { } idActor ? session.Current.Story.Names.GetValueOrDefault(idActor.Value) : null, Actor: actor));
                 }
+        return BoundRow(id, source, names, reflow, end, canonicalOnly);
+    }
+
+    internal static DisplayResult Smith(SmithMessage message, ExplorationDefinition source) =>
+        BoundRow(message.Text, source, message.Names, reflow: true);
+
+    private static DisplayResult BoundRow(int id, ExplorationDefinition source, IReadOnlyList<DisplayNameBinding> names,
+        bool reflow, int end = int.MaxValue, bool canonicalOnly = false)
+    {
         // Legacy dialogue has no captured bare NAME/CLASS operand. Missing bindings use display-operands fallback.
         var row = canonicalOnly || Language == "en" || _overlay is null ? DisplayCatalog.Canonical(id, source, names, reflow, end) :
             _overlay.Resolve(id, source, names, reflow, end);

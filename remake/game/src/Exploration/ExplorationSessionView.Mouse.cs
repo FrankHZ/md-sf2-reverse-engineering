@@ -25,12 +25,13 @@ public sealed partial class ExplorationSessionView
 
     internal void HandlePointer(InputEvent input)
     {
-        if (_session?.Current.Story.Wait is ChurchWait or ShopWait or CaravanWait or MandatoryItemWait)
+        if (ServiceActive)
         {
             if (_handedOff || _battleHandoffPending || _skipRequiresRelease || !GetWindow().HasFocus() ||
                 !CanProcess() || !IsVisibleInTree() || PresentationFailure is not null)
             { SuspendServices(); return; }
-            if (_session.Current.Story.Wait is MandatoryItemWait) _mandatory.HandlePointer(input);
+            if (_session!.Current.Story.Wait is MandatoryItemWait) _mandatory.HandlePointer(input);
+            else if (_session.Current.Story.Wait is SmithWait) _smith.HandlePointer(input);
             else if (_session.Current.Story.Wait is ShopWait) _shop.HandlePointer(input);
             else if (_session.Current.Story.Wait is CaravanWait) _caravan.HandlePointer(input);
             else _church.HandlePointer(input); return;

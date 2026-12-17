@@ -252,7 +252,7 @@ public sealed partial class ExplorationSessionView
                 cachedViewport = Battles.BattleMapViewport.Rectangle(new Rect2(Vector2.Zero, WorldViewport.ViewportSize)),
                 bounds = Battles.BattleMapViewport.Rectangle(WorldViewport.Bounds),
                 legalScreen = Battles.BattleMapViewport.Rectangle(WorldViewport.Screen) },
-            battleMounted = _battleMounted, fieldMenu = _fieldMenu.Observe(), guidance = _guidance.Observe(), partyStatus = _partyStatus.Observe(), church = _church.Observe(), shop = _shop.Observe(), caravan = _caravan.Observe(), mandatoryItem = _mandatory.Observe(), returnNotice = _returnFeedback.Notice(_session!.Current),
+            battleMounted = _battleMounted, fieldMenu = _fieldMenu.Observe(), guidance = _guidance.Observe(), partyStatus = _partyStatus.Observe(), church = _church.Observe(), shop = _shop.Observe(), smith = _smith.Observe(), caravan = _caravan.Observe(), mandatoryItem = _mandatory.Observe(), returnNotice = _returnFeedback.Notice(_session!.Current),
             party = current?.Exploration?.Party.Actors, gold = current?.Exploration?.Party.Gold,
             itemCustody = current?.Exploration?.Party.ItemCustody,
             admittedParty = full && current?.Exploration is { } world ? new

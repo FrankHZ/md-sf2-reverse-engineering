@@ -3,12 +3,12 @@
 A party with the Dry Stone should be able to open the crossing, explore the village, pay for a
 weapon, leave and collect it on return. [This branch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042)
 uses **High rigor** because the paid result, pack and RNG must agree across field and
-battle saves, and a different campaign must never claim them. The current milestone is
-[managed smith service](../evidence/dwarven-village-smith.md) on a private candidate.
+battle saves, and a different campaign must never claim them. The current milestone covers
+[bilingual smith interaction and cold Continue](../evidence/dwarven-village-smith.md#native-service-and-cold-continue)
+on the private smith candidate.
 The [access-only control](../evidence/dwarven-village-access.md) still opens the village
 with the smith unavailable. Both remain unselected. Dry Stone use still stops the registered
-campaign. Native bilingual interaction, compatibility review and release remain with the
-host and main-gate before selection.
+campaign. Main-gate owns independent acceptance, compatibility across selections and release.
 
 ## Where play stops
 
@@ -133,12 +133,23 @@ The [producer](../../../src/sf2tool/remake_dwarven_village_content.py) lowers re
 table, classes and price against Domain. The existing service wrapper handles speech 194
 and 198, closes the windows and resumes the entity caller, restoring its facing.
 
-**Host input.** Read [SmithWait](../../src/Sf2.Remake.Application/Runtime/Exploration/SmithWait.cs)
-from `Current.Story.Wait`. Show `Messages` in order with each row's `Text` and `Names` through
-`DisplayCatalog.Canonical` or `Resolve`. Read gold and inventory with `QueryPartyDetails()`.
-Use `Offer` for the customer or recipient, material holder, price, mature weapon and actual
-delivery slot. Placement and pending messages reveal no weapon. Keep the projected token
-and offer with the command. Walking, other services and saving are blocked throughout.
+**Host input.** [SmithServiceView](../../game/src/Exploration/SmithServiceView.cs) projects
+[SmithWait](../../src/Sf2.Remake.Application/Runtime/Exploration/SmithWait.cs) from
+`Current.Story.Wait`. [GameText.Smith](../../game/src/Localization/GameText.cs) resolves each
+message with its captured name bindings and the field catalog. Continue or Back advances
+an intermediate page locally. Only the last page submits the original session, revision,
+wait and applicable offer. The parent suspends walking and acceleration. Saving stays busy
+through delivery and equipment.
+
+The [service panels](../../game/src/Exploration/FieldServiceMenu.cs) show the balance and
+focused pack from `QueryPartyDetails()`. Keep the holder's pack visible at payment and show
+the actual insertion slot after delivery. Only a mature offer names a weapon. An empty
+holder list gives one Back row. Up/Down and hover focus a row. Left/Right scroll and the
+wheel reads the pointed pane. Use the same mapped Confirm, Cancel and completed left/right
+clicks as the shop. [MenuInteraction](../../game/src/Input/MenuInteraction.cs) matches a
+press and release on the same clipped row and wait. Native focus alone cannot enforce
+that match or keep held input from advancing a replacement page. Require neutral input
+on handoff and discard presses on suspension or reflow.
 
 | Phase | Command |
 | --- | --- |
