@@ -1,6 +1,6 @@
 # Story Content Coverage
 
-Evidence date: 2026-10-23. **Confirmed:** accepted research owners describe a
+Original story assessment (2026-10-23). **Confirmed:** accepted research owners describe a
 conditional story spine from the Map3 opening through both continents, the return
 to Grans, Zeon, the epilogue, credits and Battle0's reset caller. That spine has
 explicit content gaps. The [Fairy Woods44 account](./chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md)
@@ -65,7 +65,7 @@ No dialogue transcript, source asset or private payload is reproduced here.
 | --- | --- | --- |
 | Original static story content | Chapter owners below reach ending/credits/Battle0 reset, with named gaps and conditional links. Global map/script/battle tables provide structural coverage separately. | Natural continuity, all optional content, all combat mechanics or whole-game semantic completion. |
 | Original runtime observations | The [accepted original frontier](../design/synthesis/milestones/map3-battle01-readiness.md#accepted-original-frontier) records controlled R1 through the savestate-linked messenger/castle/tower route, natural Battle01 admission, selected player/AI actions, natural victory, after-program return and stable Map57 field readiness. [PR504's native result](./chapters/grans-opening/map3-messenger-acceptance.md#native-victory-and-stable-field-readiness) and [PR526's ordinary-input result](./chapters/grans-opening/map3-messenger-acceptance.md#native-post-victory-ordinary-input-result-issue-515) establish these bounded observations and the subsequent one-step Down effect. | Natural visible New/load, uninterrupted wall-time execution, all action branches, later chapters/ending, complete presentation or hardware parity. Savestate-linked original observations remain distinct from remake acceptance. |
-| English design | [Roadmap](../design/documentation-roadmap.md#current-baseline-and-near-term-synthesis), [story framework](../design/synthesis/themes/story-progression.md) and accepted [Battle27 activation/first-call guide](../design/synthesis/chapters/northern-travel-mitula/battle27-activation-and-first-turn-dispatch.md); [PR1044](https://github.com/FrankHZ/md-sf2-reverse-engineering/pull/1044), merge `dee915fd`. | Research after that boundary has not automatically become English synthesis; the indexed design corpus has accepted Chinese mirrors under the [continuing synchronization policy](../design/documentation-roadmap.md#bounded-translation-repair-agreement). |
+| Design synthesis | The [story framework](../design/synthesis/themes/story-progression.md) and bilingual chapter overviews reach the epilogue and Battle00. Detailed guides through [Battle27 activation and first dispatch](../design/synthesis/chapters/northern-travel-mitula/battle27-activation-and-first-turn-dispatch.md) have a narrower scope. | The [roadmap](../design/documentation-roadmap.md#current-baseline-and-near-term-synthesis) distinguishes those overviews from detailed guides. Follow later chapters to English research for individual source conditions. |
 | Remake production | The [Map3–Battle01 milestone](../design/synthesis/milestones/map3-battle01-readiness.md#accepted-current-milestone) has its own acceptance. The [private selection](../../remake/docs/application/campaign-ending-publication.md) includes the Witch farewell and Battle00 terminal. The [campaign trace](../../remake/docs/capability-status.md#campaign-feature-trace) identifies the start and evidence for each segment. | [Natural continuity, late save carryover and restart](../../remake/docs/application/remaining-campaign-risk-baseline.md#risks-in-blocking-order), coverage of a particular Windows export or evidence of original behavior. |
 
 The [acquisition owner](./chapters/grans-opening/map3-messenger-acceptance.md#native-victory-and-stable-field-readiness)
@@ -79,11 +79,9 @@ keep their own narrower projections. R2d's seeded actor1 and the [frozen replay
 failures](./methods/original-reference-replay-capability.md#current-lineage-hard-stop)
 do not downgrade the later accepted natural admission/winning observations.
 
-The [capability document](../../remake/docs/capability-status.md#current-engineering-frontier)
-and current production owners record the accepted bounded implementations.
-Their merged Git objects establish integration; this does not extend original observations.
-Human-play/aesthetic acceptance and original timing limits remain distinct.
-The research frontier below changes neither consumer frontier.
+For the selected remake inputs and their consumers see [cross-chapter consumption gaps](#cross-chapter-consumption-gaps).
+The chapter accounts below describe the original. Read their importer and engine
+audits against the revisions they inspected, including any failed or partial conversions.
 
 ## Grans: opening, captivity and the first tower
 
@@ -103,7 +101,7 @@ followers, recruitment and battle admission remain separate.
 | Battle06 return; Granseal3/19, tower58; Battle07 | [Occupied town, optional Kiwi, royal following](./chapters/grans-opening/battle06-to-battle07-content-route.md), [complete Battle07 opening/initialization/first dispatch](./chapters/grans-opening/battle07-opening-and-first-control.md), then [Battle07 aftermath](./chapters/grans-opening/battle07-outcomes-and-aftermath-handoff.md). | Earlier before-program supplies407; victory supplies506. Seven templates do not require Kiwi. Before actors, ten enemies and five completion-gated neutrals are separate populations. After07 posts a return before later follower/flag work. |
 
 Battles02–13 now have their own complete selected static initialization, activation and
-first-dispatch accounts. Their natural-state, all-action and production limits
+first-dispatch accounts. Their natural-state and all-action limits
 remain separate from that selected static completeness.
 
 ## Leaving Grans and establishing New Granseal
@@ -122,7 +120,7 @@ conditionally to Battle08/Map72. Its [initialization/upgrades/first dispatch](./
 connects13/11/4/1 to actual party/capacity, F508 type selection, sloping regions
 and conditional control. Thirteen templates do not recruit thirteen allies or
 require Kiwi; the prone worker is a separate completion-gated HP0 neutral. No
-fresh region triggers, fixed first actor or production8 support is implied.
+fresh region trigger or fixed first actor is implied.
 [Outcomes/construction](./chapters/eastern-parmecia/battle08-outcomes-through-new-granseal-handoff.md)
 lead through Map73 to the separate [year-later castle7 init](./chapters/eastern-parmecia/new-granseal-castle-year-later-control.md).
 [Town6 introductions](./chapters/eastern-parmecia/new-granseal-town-through-peter-introduction.md) and
@@ -229,6 +227,8 @@ reach departure. Shop/church entry does not complete every service or revisit.
 
 ## Tristan, Mitula and restored-rain returns
 
+Design · [Mitula and the return of rain](../design/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md)
+
 [Tristan](./chapters/northern-travel-mitula/tristan-entry-interactions-and-exits.md) separates F530 populations,
 conversations/services and cave requests. [Caves35](./chapters/northern-travel-mitula/tristan-caves-and-shrine-exterior-admission.md)
 cover chests and CURRENT/external warps through Map0 admission. This route is
@@ -243,6 +243,8 @@ immediately follow27.
 | Battle31, Pacalon2→Battle32, Map74 | [31 opening](./chapters/northern-travel-mitula/battle31-initialization-and-opening.md), [activation](./chapters/northern-travel-mitula/battle31-activation-and-first-turn-dispatch.md), [outcomes/32 admission](./chapters/northern-travel-mitula/battle31-outcomes-and-battle32-admission.md). | Victory neither joins Frayja nor writes432. Later zone/scan is required; eligible27 can win first. |
 
 ## Moun, Jaro and the Nazca approach
+
+Design · [Moun and the Nazca Ship](../design/synthesis/chapters/moun-nazca-grans/chapter-overview.md)
 
 [Battle32 opening](./chapters/moun-nazca-grans/battle32-initialization-and-opening.md), [Jaro side-change/first dispatch](./chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md)
 and [outcomes/Moun](./chapters/moun-nazca-grans/battle32-outcomes-and-moun-entry.md) separate the region
@@ -260,6 +262,8 @@ retains population on west scroll; a later explicit55 request can select34.
 
 ## Nazca ship, optional Dojo and Roft
 
+Design · [The voyage](../design/synthesis/chapters/moun-nazca-grans/chapter-overview.md) · [The road to Granseal](../design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md)
+
 | Boundary | Accepted owners | Conditional or missing relation |
 | --- | --- | --- |
 | Battle34/Cameela, Map55 | [Opening](./chapters/moun-nazca-grans/battle34-initialization-and-opening.md), [activation](./chapters/moun-nazca-grans/battle34-activation-and-first-turn-dispatch.md), [outcomes/Sky Orb](./chapters/moun-nazca-grans/battle34-outcomes-and-sky-orb-handoff.md). | Inventory/discard differs from hidden scene Orb; return rebuilds current following. |
@@ -270,14 +274,18 @@ retains population on west scroll; a later explicit55 request can select34.
 
 ## Grans return: Prism Flowers, Lemon and Geshp
 
+Design · [The road to Granseal](../design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md)
+
 | Encounter | Accepted owners | Limits on connection |
 | --- | --- | --- |
 | Battle36, Prism Flowers53 | [Opening](./chapters/moun-nazca-grans/battle36-initialization-and-opening.md), [activation/control](./chapters/moun-nazca-grans/battle36-activation-and-first-turn-dispatch.md), [laser/results](./chapters/moun-nazca-grans/battle36-prism-flower-laser.md), [outcomes](./chapters/moun-nazca-grans/battle36-outcomes-and-galam-return.md). | Laser is a deeper action slice, not every action.36 completion is not a predicate of the separate37 zone/coordinate row. |
 | Battle37, Red Baron77 | [Opening](./chapters/moun-nazca-grans/battle37-initialization-and-opening.md), [double-turn/control](./chapters/moun-nazca-grans/battle37-activation-and-first-turn-dispatch.md), [outcomes/Lemon](./chapters/moun-nazca-grans/battle37-outcomes-and-lemon-aftermath.md). | Aftermath does not recruit Lemon. No full Red Baron action audit. |
-| Map77→66; Battle38/Geshp | [Admission](./chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md), [opening](./chapters/moun-nazca-grans/battle38-initialization-and-opening.md), [spawns/control](./chapters/moun-nazca-grans/battle38-activation-and-first-turn-dispatch.md), [Burst Rocks](./chapters/moun-nazca-grans/battle38-burst-rock-explosion.md), [outcomes](./chapters/moun-nazca-grans/battle38-outcomes-and-geshp-aftermath.md). | Earlier66 encounter rows can win. Rock construction/HP restoration is not observed playback/all Geshp actions. Early engine66 selection does not cover late content. |
-| Late Yeel05, Chaz and Lemon | [Complete selected chapter](./chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md) covers both66 entrances, late residents/search, piano/stairs, both930 story branches, distinct joins and return/revisit. | Static coverage only; membership, active party, actor pose and following differ. Natural terrain/service/save and late production bindings remain unproved. |
+| Map77→66; Battle38/Geshp | [Admission](./chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md), [opening](./chapters/moun-nazca-grans/battle38-initialization-and-opening.md), [spawns/control](./chapters/moun-nazca-grans/battle38-activation-and-first-turn-dispatch.md), [Burst Rocks](./chapters/moun-nazca-grans/battle38-burst-rock-explosion.md), [outcomes](./chapters/moun-nazca-grans/battle38-outcomes-and-geshp-aftermath.md). | Earlier66 encounter rows can win. Rock construction/HP restoration is not observed playback/all Geshp actions. |
+| Late Yeel05, Chaz and Lemon | [Complete selected chapter](./chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md) covers both66 entrances, late residents/search, piano/stairs, both930 story branches, distinct joins and return/revisit. | Static coverage only; membership, active party, actor pose and following differ. Natural traversal, service completion and save durability remain unproved. |
 
 ## Force Sword, Devils Head and the final tower
+
+Design · [The final tower](../design/synthesis/chapters/final-confrontations-ending/chapter-overview.md)
 
 [Battle39 opening/control](./chapters/final-confrontations-ending/battle39-opening-and-first-control.md) and
 [outcomes/Force Sword](./chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md) cover
@@ -297,6 +305,8 @@ puzzle-completion predicate is inferred.
 
 ## Epilogue, credits and the hidden battle
 
+Design · [Epilogue, credits and Battle00](../design/synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md)
+
 [Zeon aftermath/sealing/return](./chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md) organizes
 the admitted scene through shared tail, party reset and posted two-years-later
 Granseal3 request. Ordinary543 init returns; posted request and earlier scene
@@ -313,9 +323,8 @@ Wing returns lead to start-vector reset, not exploration. Ordinary Suspend is
 rejected to the menu before prompt, SaveGame,88 or WitchSuspend. Software reset
 does not prove hardware persistence, resulting menus or saved later outcomes.
 
-These source accounts close the named **reading spine's ending boundary** with
-omissions below still explicit. They do not prove naturally completed ending,
-playable Godot epilogue, all boss moves or Epic1053 acceptance.
+The original reset caller and the [remake terminal](#cross-chapter-consumption-gaps)
+have separate evidence. Natural ending play and all boss actions remain unproved.
 
 ## Encounter omission check
 
@@ -325,40 +334,41 @@ and [cutscene data](./battle/battle-cutscene-data.md) own built table domains. E
 coordinate table have slots0–44; cutscene routing has a different larger domain.
 Structural presence/empty hooks are not content acceptance. This check maps
 **0–43** to the chapters and44 to its separate optional trial account. It does not
-count documents as completion units.
+count documents as completion units. For remake admission and observed play see
+[the consumer boundary](#cross-chapter-consumption-gaps).
 
 | Slots | Content-account boundary |
 | --- | --- |
 | 0 | Hidden chapter: selected formation/control/laser/actual returns. Other boss actions remain outside it. |
 | 1 | Accepted savestate-linked original route/admission, selected winning actions, victory/after-program/stable return and one subsequent Down input/effect; [current original frontier](../design/synthesis/milestones/map3-battle01-readiness.md#accepted-original-frontier). All action branches, natural New/load, uninterrupted execution and hardware/full-presentation claims remain outside that bounded acceptance. |
-| 2 | [Initialization/first dispatch](./chapters/grans-opening/battle02-initialization-and-first-control.md) joins the complete4/6/0/1 declaration to fresh/suspended entry, changed joined/active/dead/capacity state, enemy refresh, no-region AI and randomized control routing. Existing entrance/outcome owners retain conditional links; natural arrival/first actor, all actions and general production-party equivalence remain unproved. |
-| 3 | [Initialization/first dispatch](./chapters/grans-opening/battle03-initialization-and-first-control.md) joins12/6/1/0 formation, conditional Yeel EGRESS, region0 versus15/15, masked bat item and503 repeat upgrades to the actual consumers. Natural state/first actor, unsafe airborne scan results, all actions and general production equivalence remain unproved. |
-| 4 | [Opening/initialization/first dispatch](./chapters/grans-opening/battle04-initialization-and-first-control.md) joins5/8/3/1, complete before scene/text keys, non-upgradable definitions/equipment, three regions and point/follow orders to consumers. No fresh initial trigger; two15/15 enemies bypass standby. Natural state/first actor and all actions remain unproved; current conversion does not admit4. |
-| 5 | [Initialization/first dispatch](./chapters/grans-opening/battle05-initialization-and-first-control.md) joins6/8/1/1, empty hooks, actual party, equipped enemies/BLAZE1, region0 standby and five15/15 enemies with distinct SENTRY/follow bindings to consumers. No fresh initial trigger; natural state/first actor and all actions remain unproved; current conversion does not admit5. |
-| 6 | [Opening/initialization/first dispatch](./chapters/grans-opening/battle06-opening-and-first-control.md) joins6/9/1/0, complete guard scene/text, actual party, Dark Cleric HEAL1/HEALER3/live-follow129, equipped Galam enemies, initially untriggered region0 and distinct NONE/special-order standby to consumers. No repeat upgrade; natural state/first actor/all actions remain unproved; current conversion excludes6. |
-| 7 | [Opening/initialization/first dispatch](./chapters/grans-opening/battle07-opening-and-first-control.md) joins7/10/4/1, complete confrontation/text, actual party, five F507-gated neutrals, Smoke extra turns/DISPEL, equipped Galam enemies, initially untriggered regions and distinct standby/live-follow routing to consumers. No repeat upgrade; natural state/first actor/all actions remain unproved; current conversion excludes7. |
-| 8 | [Initialization/upgrades/first dispatch](./chapters/eastern-parmecia/battle08-initialization-and-first-control.md) joins13/11/4/1, actual party versus thirteen templates, F508 category/level/RNG type selection, one HP0 neutral, four initially untriggered sloping regions and distinct point0/enemy128/ally0 orders to consumers. Existing before/outcome owners retain surrounding content. Natural state/substitutions/first actor/all actions remain unproved; current conversion excludes8. |
-| 9 | [Initialization/upgrades/first dispatch](./chapters/eastern-parmecia/battle09-initialization-and-first-control.md) joins12/11/2/0, actual party/Peter joined-active-AI-follower distinctions, F509 level/category/RNG upgrades with the airborne count0 defect, two initially untriggered ordered regions, NONE/follow standby and conditional control to consumers. Surrounding admission/outcome owners remain separate. Natural state/substitutions/first actor/all actions stay unproved; production excludes9. |
-| 10 | [Initialization/first dispatch/Power Ring](./chapters/eastern-parmecia/battle10-initialization-and-first-control.md) joins12/12/3/1, actual May/Peter state, F510 upgrades, three initially untriggered regions and point0/live137/134/ally0 bindings to conditional control. Ring129 initialization masks declared EQUIPPED; actual item19/action targetDies/bit4/capacity/RARE deals govern custody. Natural state/substitutions/actions/custody stay unproved; production excludes10. |
-| 11 | [Initialization/regions/first control](./chapters/eastern-parmecia/battle11-initialization-and-first-control.md) joins12/10/4/1 to actual party/scene replacement, base gear/spells/difficulty refresh, no repeat substitution/drop, four initially untriggered regions and sets6/7/9/14. Three15/15 enemies, fixed point0/live128/ally0 and NONE/follow standby remain distinct. Natural party/first actor/all actions/darkness stay unproved; production excludes11. |
-| 12 | [Initialization/dual regions/first control](./chapters/eastern-parmecia/battle12-initialization-and-first-control.md) joins12/12/4/1, actual party/Peter, empty hooks, five base definitions/gear/HEAL2/BLAST1/FREEZE1 and no random substitution/drop. Four fresh regions miss; primary/secondary1/3 and0/1 activation, six15/15 enemies, NONE standby movement, fixed point0/live128 and sets0/2/6/7/14 remain distinct. Natural party/first actor/all actions remain unproved; production excludes12. |
-| 13 | [Initialization/actual party/neutral/first control](./chapters/eastern-parmecia/battle13-initialization-and-first-control.md) joins12/16/3/1, Gerhalt F9/F41 versus capacity/HP, prior Peter bit2 clear, F513-gated neutral159 versus Luke membership, empty hooks, six complete base definitions/gear/prowess/BLAZE2/HEAL2/BLAST1 and no random substitution/drop. Three fresh regions miss; primary-first2/2 on134/136, NONE/follow standby, point0/live128/135 and sets2/6/7/9/14 remain distinct. Natural state/first actor/all tactics are unproved; production excludes13. |
-| 14 | [Southeast Desert account](./chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md): Map70 request/cooldown and10-before14 scan, complete formation/empty hooks, conditional repeat upgrades, region/control predicates, Power Stick conditions and outcomes/returns/exits. Natural reach, unsafe airborne scan results, all tactics and production14 remain outside its static boundary. |
-| 15 | [Shrine account](./chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md):69/61 approach, full exterior population/opening, both50 admissions, complete scenes/formation/control boundary, hidden Golem/chest/drop conditions, outcomes and three exits. Natural paths, all tactics and implementation remain outside its static boundary; [Panel/Sword custody](./chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) retains its separate scope. |
-| 16 | [Initialization/SWARM/first control](./chapters/southern-travel-creed/battle16-initialization-and-first-control.md) joins12/11/0/0, actual party/scene replacement, three complete Kraken definitions/AQUA1 and no random substitution/drop. Eight SWARM actors use thresholds5/4/2/2/3/0/0/4/1/3/0; ALLIES12−2/DBF checks exactly128–138, fresh count0. Three ordinary legs bypass it; live135/131 orders, distinct Aquatic/Kraken costs and Head double turns reach conditional control. Natural state/first actor/all actions remain unproved; production excludes16. |
-| 17 | [Initialization/repeat upgrades/first control](./chapters/southern-travel-creed/battle17-initialization-and-first-control.md) joins12/14/2/0, ordered Map69 selection, actual party/refresh, six bases and F517 substitution. BRASS_GUNNER uses melee bounds/fallback; FLYING count0 overread remains unsafe. Both regions initially miss; only135/136 assign0, while1 is still tested. Live ally1/0/enemy141 and exact sets0/2/6/7 differ;0/6 have no MOVE_ORDER. Natural state/first actor/all actions remain unproved; production excludes17. |
-| 18 | [Initialization/Taros equipment/first control](./chapters/southern-travel-creed/battle18-initialization-and-first-control.md) joins12/14/5/0, seven full definitions, no repeat upgrade, five fresh region misses, exact2/6/7/9/14 streams and live128/137/ally0 follows. LEADER reads absent point0 through the following header before MOV0; Taros has two round entries and equipped BOLT2 use. Bowie0's equipped Achilles gate, counter direction, conditional Sword drop/deals and neutral159/lookup31 remain distinct. Natural state/actions/loot are unproved; production excludes18. |
-| 19 | [Initialization/Shining Ball/first control](./chapters/southern-travel-creed/battle19-initialization-and-first-control.md) joins12/15/3/1, actual party/final-CURSE refresh, six bases, F519 effective-level29+ substitution and BRASS_GUNNER/unsafe FLYING boundaries. All72 triangle substitutions miss; primary1/0/2 versus15/15, NONE/follow standby, declared point0/live128/133/135/139/140 and exact2/6/7/9/14 streams differ. Learned HEAL3/BLAST2/FREEZE2, masked Ball16 and no-RNG conditional action-drop/deals do not prove actions/loot; production excludes19. |
-| 20 | [Initialization/SWARM/neutral/first control](./chapters/southern-travel-creed/battle20-initialization-and-first-control.md) joins12/12/0/0, actual party/final-CURSE refresh, five complete definitions/gear/poison/DISPEL/HEAL3/BLAST2/FREEZE2 and no random substitution/drop. All15/15/STARTING, zero-region cache return, exact2/6/9/15 streams and live131/129/133/136 orders differ. SWARM128/134/139 use3/2/1 and HP-only128–138 count0, omitting real139; damage bypass/re-healed wait is conditional. Neutral159 writes31/read63, separate from ally13/active45; production excludes20. |
-| 21 | [Initialization/regions/upgrades/items/first control](./chapters/southern-travel-creed/battle21-initialization-and-first-control.md) joins12/12/4/0, six full bases, all96 fresh triangle misses, F521 selection/unsafe airborne scan, live128/131/135 and exact0/2/6/9 streams. Masked Herb/Ring custody and independent62/20 drops/once7/8 remain conditional. Existing opening/outcome owners retain scenes/returns. Natural party/repeated roster/actions/loot remain unproved; production excludes21. |
-| 22 | [Initialization/SWARM/dual neutrals/first control](./chapters/southern-travel-creed/battle22-initialization-and-first-control.md) joins12/16/0/1, six full bases and actual party/final-CURSE refresh. Nine actual SWARM actors use thresholds1/3/6; HP-only128–138 omits139–143. Exact2/3/7/9/14/15 streams, valid King point0/live128/137/136/132/134, candidate-local HEAL3 and King extra entry differ. F522-gated159/158 write31/30 while ordinary readers use63/62. Natural state/actions/first actor remain unproved; production excludes22. |
-| 23 | [Initialization/region/AQUA2/first control](./chapters/southern-travel-creed/battle23-initialization-and-first-control.md) joins12/12/1/1, actual party/final-CURSE, one initially missed region, live ally0 versus point0 and complete6/7/9/14 streams. AQUA2 costs0 but its packed`$68` misses AQUA1's`$28` shortcut; Willard165 gives37/30 round bases. No repeat substitution/drop/neutral/SWARM. Natural state/first actor/actions remain unproved; production excludes23. |
-| 24 | [Initialization/regions/upgrades/spells/items/first control](./chapters/northern-travel-mitula/battle24-initialization-and-first-control.md) joins12/16/3/1, actual party/final-CURSE, all72 fresh triangle misses, primary/secondary activation and full2/6/7/9/14 streams. F524 E34/category/retry/unsafe airborne selection, AURA1 local rank/area priority, BLAST3/BLAZE3 category choices, unreachable automatic BOOST2, masked Blizzard/Herb and independent17/0 drops retain actual conditions. No natural state/first actor/action/loot claim; production excludes24. |
-| 25 | [Initialization/regions/follow chains/spells/items/first control](./chapters/northern-travel-mitula/battle25-initialization-and-first-control.md) joins12/15/3/0, five full bases, all72 fresh triangle misses, equal1/1 primary priority, live128/132/133/139/142 and exact2/6/9 streams. No repeat substitution, point/LEADER/SWARM or neutral is selected. Learned ATTACK/BOOST fail SUPPORT’s early gate; AURA/BLAST/BLAZE and masked Herbs/independent133/142 once22/23 drops retain actual conditions. Admission/opening/outcome/return owners retain scope. Natural state/first actor/actions/loot remain unproved; production excludes25. |
+| 2 | [Initialization/first dispatch](./chapters/grans-opening/battle02-initialization-and-first-control.md) joins the complete4/6/0/1 declaration to fresh/suspended entry, changed joined/active/dead/capacity state, enemy refresh, no-region AI and randomized control routing. Existing entrance/outcome owners retain conditional links; natural arrival/first actor and all actions remain unproved. |
+| 3 | [Initialization/first dispatch](./chapters/grans-opening/battle03-initialization-and-first-control.md) joins12/6/1/0 formation, conditional Yeel EGRESS, region0 versus15/15, masked bat item and503 repeat upgrades to the actual consumers. Natural state/first actor, unsafe airborne scan results and all actions remain unproved. |
+| 4 | [Opening/initialization/first dispatch](./chapters/grans-opening/battle04-initialization-and-first-control.md) joins5/8/3/1, complete before scene/text keys, non-upgradable definitions/equipment, three regions and point/follow orders to consumers. No fresh initial trigger; two15/15 enemies bypass standby. Natural state/first actor and all actions remain unproved. |
+| 5 | [Initialization/first dispatch](./chapters/grans-opening/battle05-initialization-and-first-control.md) joins6/8/1/1, empty hooks, actual party, equipped enemies/BLAZE1, region0 standby and five15/15 enemies with distinct SENTRY/follow bindings to consumers. No fresh initial trigger; natural state/first actor and all actions remain unproved. |
+| 6 | [Opening/initialization/first dispatch](./chapters/grans-opening/battle06-opening-and-first-control.md) joins6/9/1/0, complete guard scene/text, actual party, Dark Cleric HEAL1/HEALER3/live-follow129, equipped Galam enemies, initially untriggered region0 and distinct NONE/special-order standby to consumers. No repeat upgrade; natural state/first actor/all actions remain unproved. |
+| 7 | [Opening/initialization/first dispatch](./chapters/grans-opening/battle07-opening-and-first-control.md) joins7/10/4/1, complete confrontation/text, actual party, five F507-gated neutrals, Smoke extra turns/DISPEL, equipped Galam enemies, initially untriggered regions and distinct standby/live-follow routing to consumers. No repeat upgrade; natural state/first actor/all actions remain unproved. |
+| 8 | [Initialization/upgrades/first dispatch](./chapters/eastern-parmecia/battle08-initialization-and-first-control.md) joins13/11/4/1, actual party versus thirteen templates, F508 category/level/RNG type selection, one HP0 neutral, four initially untriggered sloping regions and distinct point0/enemy128/ally0 orders to consumers. Existing before/outcome owners retain surrounding content. Natural state/substitutions/first actor/all actions remain unproved. |
+| 9 | [Initialization/upgrades/first dispatch](./chapters/eastern-parmecia/battle09-initialization-and-first-control.md) joins12/11/2/0, actual party/Peter joined-active-AI-follower distinctions, F509 level/category/RNG upgrades with the airborne count0 defect, two initially untriggered ordered regions, NONE/follow standby and conditional control to consumers. Surrounding admission/outcome owners remain separate. Natural state/substitutions/first actor/all actions stay unproved. |
+| 10 | [Initialization/first dispatch/Power Ring](./chapters/eastern-parmecia/battle10-initialization-and-first-control.md) joins12/12/3/1, actual May/Peter state, F510 upgrades, three initially untriggered regions and point0/live137/134/ally0 bindings to conditional control. Ring129 initialization masks declared EQUIPPED; actual item19/action targetDies/bit4/capacity/RARE deals govern custody. Natural state/substitutions/actions/custody stay unproved. |
+| 11 | [Initialization/regions/first control](./chapters/eastern-parmecia/battle11-initialization-and-first-control.md) joins12/10/4/1 to actual party/scene replacement, base gear/spells/difficulty refresh, no repeat substitution/drop, four initially untriggered regions and sets6/7/9/14. Three15/15 enemies, fixed point0/live128/ally0 and NONE/follow standby remain distinct. Natural party/first actor/all actions/darkness stay unproved. |
+| 12 | [Initialization/dual regions/first control](./chapters/eastern-parmecia/battle12-initialization-and-first-control.md) joins12/12/4/1, actual party/Peter, empty hooks, five base definitions/gear/HEAL2/BLAST1/FREEZE1 and no random substitution/drop. Four fresh regions miss; primary/secondary1/3 and0/1 activation, six15/15 enemies, NONE standby movement, fixed point0/live128 and sets0/2/6/7/14 remain distinct. Natural party/first actor/all actions remain unproved. |
+| 13 | [Initialization/actual party/neutral/first control](./chapters/eastern-parmecia/battle13-initialization-and-first-control.md) joins12/16/3/1, Gerhalt F9/F41 versus capacity/HP, prior Peter bit2 clear, F513-gated neutral159 versus Luke membership, empty hooks, six complete base definitions/gear/prowess/BLAZE2/HEAL2/BLAST1 and no random substitution/drop. Three fresh regions miss; primary-first2/2 on134/136, NONE/follow standby, point0/live128/135 and sets2/6/7/9/14 remain distinct. Natural state/first actor/all tactics are unproved. |
+| 14 | [Southeast Desert account](./chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md): Map70 request/cooldown and10-before14 scan, complete formation/empty hooks, conditional repeat upgrades, region/control predicates, Power Stick conditions and outcomes/returns/exits. Natural reach, unsafe airborne scan results, and all tactics remain outside its static boundary. |
+| 15 | [Shrine account](./chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md):69/61 approach, full exterior population/opening, both50 admissions, complete scenes/formation/control boundary, hidden Golem/chest/drop conditions, outcomes and three exits. Natural paths and all tactics remain outside its static boundary; [Panel/Sword custody](./chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) retains its separate scope. |
+| 16 | [Initialization/SWARM/first control](./chapters/southern-travel-creed/battle16-initialization-and-first-control.md) joins12/11/0/0, actual party/scene replacement, three complete Kraken definitions/AQUA1 and no random substitution/drop. Eight SWARM actors use thresholds5/4/2/2/3/0/0/4/1/3/0; ALLIES12−2/DBF checks exactly128–138, fresh count0. Three ordinary legs bypass it; live135/131 orders, distinct Aquatic/Kraken costs and Head double turns reach conditional control. Natural state/first actor/all actions remain unproved. |
+| 17 | [Initialization/repeat upgrades/first control](./chapters/southern-travel-creed/battle17-initialization-and-first-control.md) joins12/14/2/0, ordered Map69 selection, actual party/refresh, six bases and F517 substitution. BRASS_GUNNER uses melee bounds/fallback; FLYING count0 overread remains unsafe. Both regions initially miss; only135/136 assign0, while1 is still tested. Live ally1/0/enemy141 and exact sets0/2/6/7 differ;0/6 have no MOVE_ORDER. Natural state/first actor/all actions remain unproved. |
+| 18 | [Initialization/Taros equipment/first control](./chapters/southern-travel-creed/battle18-initialization-and-first-control.md) joins12/14/5/0, seven full definitions, no repeat upgrade, five fresh region misses, exact2/6/7/9/14 streams and live128/137/ally0 follows. LEADER reads absent point0 through the following header before MOV0; Taros has two round entries and equipped BOLT2 use. Bowie0's equipped Achilles gate, counter direction, conditional Sword drop/deals and neutral159/lookup31 remain distinct. Natural state/actions/loot are unproved. |
+| 19 | [Initialization/Shining Ball/first control](./chapters/southern-travel-creed/battle19-initialization-and-first-control.md) joins12/15/3/1, actual party/final-CURSE refresh, six bases, F519 effective-level29+ substitution and BRASS_GUNNER/unsafe FLYING boundaries. All72 triangle substitutions miss; primary1/0/2 versus15/15, NONE/follow standby, declared point0/live128/133/135/139/140 and exact2/6/7/9/14 streams differ. Learned HEAL3/BLAST2/FREEZE2, masked Ball16 and no-RNG conditional action-drop/deals do not prove actions/loot. |
+| 20 | [Initialization/SWARM/neutral/first control](./chapters/southern-travel-creed/battle20-initialization-and-first-control.md) joins12/12/0/0, actual party/final-CURSE refresh, five complete definitions/gear/poison/DISPEL/HEAL3/BLAST2/FREEZE2 and no random substitution/drop. All15/15/STARTING, zero-region cache return, exact2/6/9/15 streams and live131/129/133/136 orders differ. SWARM128/134/139 use3/2/1 and HP-only128–138 count0, omitting real139; damage bypass/re-healed wait is conditional. Neutral159 writes31/read63, separate from ally13/active45. |
+| 21 | [Initialization/regions/upgrades/items/first control](./chapters/southern-travel-creed/battle21-initialization-and-first-control.md) joins12/12/4/0, six full bases, all96 fresh triangle misses, F521 selection/unsafe airborne scan, live128/131/135 and exact0/2/6/9 streams. Masked Herb/Ring custody and independent62/20 drops/once7/8 remain conditional. Existing opening/outcome owners retain scenes/returns. Natural party/repeated roster/actions/loot remain unproved. |
+| 22 | [Initialization/SWARM/dual neutrals/first control](./chapters/southern-travel-creed/battle22-initialization-and-first-control.md) joins12/16/0/1, six full bases and actual party/final-CURSE refresh. Nine actual SWARM actors use thresholds1/3/6; HP-only128–138 omits139–143. Exact2/3/7/9/14/15 streams, valid King point0/live128/137/136/132/134, candidate-local HEAL3 and King extra entry differ. F522-gated159/158 write31/30 while ordinary readers use63/62. Natural state/actions/first actor remain unproved. |
+| 23 | [Initialization/region/AQUA2/first control](./chapters/southern-travel-creed/battle23-initialization-and-first-control.md) joins12/12/1/1, actual party/final-CURSE, one initially missed region, live ally0 versus point0 and complete6/7/9/14 streams. AQUA2 costs0 but its packed`$68` misses AQUA1's`$28` shortcut; Willard165 gives37/30 round bases. No repeat substitution/drop/neutral/SWARM. Natural state/first actor/actions remain unproved. |
+| 24 | [Initialization/regions/upgrades/spells/items/first control](./chapters/northern-travel-mitula/battle24-initialization-and-first-control.md) joins12/16/3/1, actual party/final-CURSE, all72 fresh triangle misses, primary/secondary activation and full2/6/7/9/14 streams. F524 E34/category/retry/unsafe airborne selection, AURA1 local rank/area priority, BLAST3/BLAZE3 category choices, unreachable automatic BOOST2, masked Blizzard/Herb and independent17/0 drops retain actual conditions. No natural state/first actor/action/loot claim. |
+| 25 | [Initialization/regions/follow chains/spells/items/first control](./chapters/northern-travel-mitula/battle25-initialization-and-first-control.md) joins12/15/3/0, five full bases, all72 fresh triangle misses, equal1/1 primary priority, live128/132/133/139/142 and exact2/6/9 streams. No repeat substitution, point/LEADER/SWARM or neutral is selected. Learned ATTACK/BOOST fail SUPPORT’s early gate; AURA/BLAST/BLAZE and masked Herbs/independent133/142 once22/23 drops retain actual conditions. Admission/opening/outcome/return owners retain scope. Natural state/first actor/actions/loot remain unproved. |
 | 26–27 | Separate opening/init, activation/first-call and outcome owners; first call is not an executed individual action. |
-| 28 | [Bridge47 account](./chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md): both74 entrances, full before/after programs, live formation/sixteen enemies/neutral alias, first dispatch/control predicates, conditional terminal/escape/Suspend and retained/fresh returns. All tactical choices, natural traversal and implementation remain outside its static boundary; Tristan/Caves still enters0/29 independently. |
+| 28 | [Bridge47 account](./chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md): both74 entrances, full before/after programs, live formation/sixteen enemies/neutral alias, first dispatch/control predicates, conditional terminal/escape/Suspend and retained/fresh returns. All tactical choices and natural traversal remain outside its static boundary; Tristan/Caves still enters0/29 independently. |
 | 29–43 | Late entry/opening, activation or first-control and outcome owners. Laser/Burst Rock exceptions do not establish all-AI coverage. |
-| 44, outside0–43 | [Fairy Woods trial](./chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md):23 east exit/24 invitation, complete12/15/14/1 declaration, hidden/respawn/leader terminal, timer/snapshot/record, chest availability and conditional returns. Distinct from Fairy Cave32; natural play, all tactics, persistence and production44 remain outside its static boundary. |
+| 44, outside0–43 | [Fairy Woods trial](./chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md):23 east exit/24 invitation, complete12/15/14/1 declaration, hidden/respawn/leader terminal, timer/snapshot/record, chest availability and conditional returns. Distinct from Fairy Cave32; natural play, all tactics and persistence remain outside its static boundary. |
 
 ### Direct evidence for encounter gaps and the bridge branch
 
@@ -413,17 +423,17 @@ set, not proof that no source or generic helper evidence exists.
 | Branch | Current account | Missing or intentionally unreviewed boundary |
 | --- | --- | --- |
 | Opening extras, May, East Shrine, Bedoe demonstration/rescue, Polca choices | Accepted bounded chapter owners. | Every NPC/item/itinerary and all future consequences are not exhaustively reviewed. Independent gates must not become a mandatory quest chain. |
-| Panel/tree/Sword and shrine approach | Accepted bounded [custody/tree](./chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) and [61/15 chapter](./chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md), with Rohde's possession predicate separate. |50 storage regions are not a proven continuous route; complete tactics, natural actor/service completion and production15 remain outside the static account. |
+| Panel/tree/Sword and shrine approach | Accepted bounded [custody/tree](./chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) and [61/15 chapter](./chapters/southern-travel-creed/battle15-shrine-approach-and-outcomes.md), with Rohde's possession predicate separate. |50 storage regions are not a proven continuous route; complete tactics and natural actor/service completion remain outside the static account. |
 | Rick, Elric, Taya, Skreech, Janet, Rohde, Higins, Jaro, Frayja, Gyan, Zynk, Sheela | Accepted selected joining/following/capacity scenes. | Not all-recruits/all-entries census. Skreech rescue and Jaro/Frayja multi-stage transitions retain conditions; membership/following differ. |
 | Creed choices/later alternatives | Accepted selected static account: [recruitment owner](./chapters/southern-travel-creed/creed-return-fairy-and-recruitment-choices.md) covers the complete shared interaction table, initial/F22 offers, refusal and actual join/follow paths for all four candidates; [restoration](./chapters/southern-travel-creed/creed-restoration-and-basement-departure.md) and [Oddler handoff](./chapters/southern-travel-creed/oddler-stays-and-fairy-handoff.md) retain setup/init alternatives. | F22's late population and offers are already explained. Natural return, ordinary contact, every travel itinerary and recruiting everyone on a naturally reached save remain unproved; they do not imply another missing recruitment scene. See the [bounded reassessment](#remaining-labels-and-next-content-task). |
-| Dwarven Village29 and smith; separate mine30 | [Village29 lifecycle](./chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md) connects77 admission, seven residents/search/eighteen warps, actual smith placement/readiness/collection and exit/revisit. Earlier30 recovery/Cannon remains a separate accepted chapter via68. | Complete static account; natural access, full church/shop services, presentation, saves and production smithing remain unproved. Existing helper/transaction/caller H3 retains only its bounded seams. Source interior/exterior names do not connect29 and30. |
-| Arm/Claude and Magic Tunnel63/64 | [Moun Arm award](./chapters/moun-nazca-grans/moun-town-painter-and-golem-arm.md) and [Hub/Claude account](./chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md) connect acquisition boundary, both talk/item-use entries, actual removal, complete awakening/join/follow, bridge/pipe transitions and exits/revisit. | Complete selected static branch; no natural journey from Moun, custody by a fixed member, guaranteed active/following Claude, production binding or save durability follows. |
-| Later Yeel/Chaz | [Late Yeel account](./chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md) connects530/28 population selection, all late interactions/search, piano and underground scenes, Chaz talk/join/follow and return/revisit. | Complete selected static chapter; no natural route, guaranteed active/following Chaz, service presentation, save or late production acceptance. |
+| Dwarven Village29 and smith; separate mine30 | [Village29 lifecycle](./chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md) connects77 admission, seven residents/search/eighteen warps, actual smith placement/readiness/collection and exit/revisit. Earlier30 recovery/Cannon remains a separate accepted chapter via68. | Complete static account; natural access, full church/shop services, presentation and saves remain unproved. Existing helper/transaction/caller H3 retains only its bounded seams. Source interior/exterior names do not connect29 and30. |
+| Arm/Claude and Magic Tunnel63/64 | [Moun Arm award](./chapters/moun-nazca-grans/moun-town-painter-and-golem-arm.md) and [Hub/Claude account](./chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md) connect acquisition boundary, both talk/item-use entries, actual removal, complete awakening/join/follow, bridge/pipe transitions and exits/revisit. | Complete selected static branch; no natural journey from Moun, custody by a fixed member, guaranteed active/following Claude, or save durability follows. |
+| Later Yeel/Chaz | [Late Yeel account](./chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md) connects530/28 population selection, all late interactions/search, piano and underground scenes, Chaz talk/join/follow and return/revisit. | Complete selected static chapter; natural travel, active or following Chaz, service presentation and durable saves remain conditional or unobserved. |
 | Lemon | [Red Baron aftermath](./chapters/moun-nazca-grans/battle37-outcomes-and-lemon-aftermath.md), [Map41 sword/head entry](./chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md) and [Yeel zone recruitment](./chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md#chaz-join-lemon-join-and-changed-party-states) retain their separate gates and lifetimes. | After37 does not recruit;41 and05 conditional joins are organized. F28/active60/F71/F945 differ; no all-entrances/all-recruits census follows. |
 | Dojo45 and hidden Battle0 | Accepted bounded chapter owners. | Optional Dojo and special EndGame/reset caller do not close other optional encounters. |
-| Battle14 | Dedicated [static encounter/repeat/outcome account](./chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md). | Natural order/state, actual airborne overread results, full tactics/runtime and production consumption remain unproved. |
+| Battle14 | Dedicated [static encounter/repeat/outcome account](./chapters/southern-travel-creed/battle14-desert-encounter-and-outcomes.md). | Natural order/state, actual airborne overread results, and full tactics/runtime remain unproved. |
 | Fairy Woods44 | Dedicated [static trial/records account](./chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md). | Complete declared formation/regions and hidden/respawn/leader/timer/result/return consumers; natural play, all tactics, chest custody, exact presentation/time and persistence remain unproved. |
-| Battle28 bridge branch | Dedicated [static entry/scenes/formation/control/outcome/return account](./chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md). | All action/AI decisions, natural traversal and late production consumption remain unproved; no physical collapse/countdown inferred from staging. |
+| Battle28 bridge branch | Dedicated [static entry/scenes/formation/control/outcome/return account](./chapters/northern-travel-mitula/battle28-bridge-and-outcomes.md). | All action/AI decisions and natural traversal remain unproved; no physical collapse/countdown inferred from staging. |
 | Late town revisits, shop/church/Caravan, promotion/equipment | Selected alternatives/services/warps where linked; [Hub63/Pipe64](./chapters/moun-nazca-grans/magic-tunnel-hub-and-claude-recruitment.md) and [late Yeel05](./chapters/moun-nazca-grans/late-yeel-chaz-and-lemon-recruitment.md) own those bounded returns. Global [menus](./presentation/common-menus.md), [map content](./world/map-content.md), [search](./world/field-search-control.md), [item effects](./world/field-item-effects.md) retain mechanisms. | No exhaustive late-state NPC/chest/travel census was selected. Generic service state machines already have static owners; their runtime/UI/persistence limits and production support are separate. A new content task needs a named missing selector/callback relationship, not this broad label. See the [dispositions below](#remaining-labels-and-next-content-task). |
 
 The29 smith entry and Chaz declarations use pinned
@@ -438,22 +448,52 @@ its Chaz account extends beyond the declaration identities.
 
 ## Cross-chapter consumption gaps
 
-**Confirmed by accepted production-code inspection:** these recurring categories
-can guide a concrete consumer task; they do not authorize all later content or
-import allowlist expansion now.
+**Confirmed at [9558c4b3](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/9558c4b32cf4c4bb3cb8deaa9147def28088aa92).**
+Use the [engineering frontier](../../remake/docs/capability-status.md#current-engineering-frontier)
+for selected content and the [campaign feature trace](../../remake/docs/capability-status.md#campaign-feature-trace)
+for the start, actions and limits of each observed segment. The [chapter handoffs](../../remake/docs/application/remaining-campaign-risk-baseline.md#chapter-handoffs)
+link back to the original conditions above.
 
-| Category | Existing expression / actual boundary | Representative owner |
-| --- | --- | --- |
-| Directly expressible primitives | Typed flag branches, text/portrait, calls/returns, position/follow, scene/reload and queued warps exist. Each needs admitted content, aliases and correct caller lifetime. | [Application](../../remake/docs/application/session-and-programs.md), [Content](../../remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs), [after00 audit](./chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md#actual-producer-and-production-consumers). Types are not execution of later scenes. |
-| Conversion/selection | Map/setup/events, formation, refreshed stats, equipment metadata and live selectors need trusted conversion. `prepare_encounter` admits2/3; scenario region-program assembly admits1/2/3. | [Producer](../../src/sf2tool/remake_exploration_battles.py), [reader](../../remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs), [third encounter](../../remake/docs/content/profiles-and-trust.md#selected-third-encounter). Exports are not full-game production bindings. |
-| Native / Unsupported | `native-call` becomes `UnsupportedInstruction`; runner rejects before advancing/committing that instruction, preserving earlier committed prefixes. Native actions also have explicit unsupported form. | [Reader](../../remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs), [runner](../../remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs), [voyage](./chapters/moun-nazca-grans/nazca-voyage-and-map59-arrival.md), [aftermath audit](./chapters/final-confrontations-ending/zeon-aftermath-and-granseal-return.md#actual-producer-and-current-consumers). Typed suffixes cannot bypass native setBlocks/setDest/mapLoad/special effects or partial compiler failure. |
-| Battle rules/return caller | Current physical/heal/item/AI subsets do not supply all late spells, loadouts, SENTRY8, lasers, explosions or bosses. Generic outcomes do not implement EndGame reset. | [Actual consumer limits](./chapters/final-confrontations-ending/battle00-bonus-battle-and-reset.md#actual-producer-and-production-consumers), [Guard laser](./chapters/final-confrontations-ending/battle43-zeon-guard-laser.md), [Burst Rock](./chapters/moun-nazca-grans/battle38-burst-rock-explosion.md). Static mechanism is not implemented encounter. |
-| Scene/service/persistence | Retained/rebuilt actors, request publication, real branch/wait completion, status refresh, service UI/save require actual consumers. Generic projection is insufficient. | [Epilogue](./chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md#actual-content-importer-and-runtime-consumers), [council](./chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md), [kiss](./chapters/final-confrontations-ending/granseal-chamber-interactions-and-ending-kiss.md), [deferred surfaces](../../remake/docs/capability-status.md#milestone-and-deferred-surfaces). |
+- **Preparation and admission.** [`prepare_encounter`](../../src/sf2tool/remake_exploration_battles.py)
+  accepts Battle00 and 02–44 (`SUPPORTED_ENCOUNTERS`). [Battle01 opening inputs](../../src/sf2tool/remake_media_selection.py)
+  supply the root separately. [PrivateExplorationReader](../../remake/src/Sf2.Remake.Content/Scenarios/PrivateExplorationReader.cs)
+  reads it before [PrivateWorldEncounterReader](../../remake/src/Sf2.Remake.Content/Scenarios/PrivateWorldEncounterReader.cs)
+  adds the selected 44 distinct rows. [Encounter pins](../../remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleEncounterReader.cs)
+  cover IDs 0–44. The controlled path without `newGame` allows only one extra row.
+  The [optional Battle44 trial](../../remake/docs/application/fairy-woods.md) is untimed.
+- **Region programs.** [PrivateBattleContentReader](../../remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleContentReader.cs)
+  calls [`Assemble`](../../remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
+  with `campaign: true`. Only two battles bind region scenes in the
+  [source table](./chapters/final-confrontations-ending/battle40-regions-terrain-and-first-control.md).
+  [Battle32](../../remake/src/Sf2.Remake.Content/Scenarios/PrivateBattle32Bindings.cs)
+  requires campaign assembly. Regions 0 and 1 share F386 and Jaro's program.
+  [Battle40](../../src/sf2tool/remake_battle40_content.py) uses F387 and F388 for
+  two [layout changes](../../remake/docs/application/battle40-odd-eye.md#region-scenes-and-live-drawing).
+  Standalone 40 without a mounted story retains unsupported placeholders.
+  Other IDs receive no region program and can still have activation regions.
+- **Execution.** The same assembler maps SENTRY to 8, supplies SWARM thresholds
+  for 16/20/22, binds the [Taros weapon check](../../remake/src/Sf2.Remake.Domain/Gameplay/Sf2/TarosEffectiveness.cs)
+  for 18 and sets laser directions for 00/36/43. See
+  [source AI](../../remake/src/Sf2.Remake.Domain/Gameplay/Sf2/SourceEnemyAi.cs),
+  [lasers](../../remake/src/Sf2.Remake.Domain/Gameplay/Sf2/PrismLaser.cs) and
+  [Battle38 Burst Rocks](../../remake/src/Sf2.Remake.Domain/Gameplay/Sf2/BurstRock.cs).
+  A remaining `native-call` in [exploration content](../../remake/src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
+  still becomes `UnsupportedInstruction` and [stops execution](../../remake/src/Sf2.Remake.Application/Runtime/Exploration/ProgramRunner.cs)
+  if reached. Check the selected program before applying an older compiler failure.
+- **Ending.** The [Witch runner](../../remake/src/Sf2.Remake.Application/Runtime/Exploration/EndingWitchRunner.cs)
+  handles completion and the Map63 request. The [bonus continuation](../../remake/src/Sf2.Remake.Application/Runtime/Exploration/BonusBattleContinuation.cs)
+  reaches `BattleEnded` after victory, defeat or paid retreat. The
+  [terminal checks](../../remake/docs/application/battle00-terminal-design.md#connected-verification)
+  cover managed outcomes and a separate native EGRESS → title → Continue.
+  Natural all-boss victory and an unassisted run from
+  New Game through title remain **Unknown**.
 
-No source lowering, historical recipe replay, material package or engine/adapter run was used.
-Linked audits retain failed/partial compilation and native boundaries, including
-HP/choice/rotation/portrait/ending limits. Research to ending does not change
-playable scope.
+**Historical scope.** At [06fd758e](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06fd758ea660ec7ebefc70d15b7d255a582d4f82/docs/research/story-content-coverage.md#cross-chapter-consumption-gaps)
+the [producer](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06fd758ea660ec7ebefc70d15b7d255a582d4f82/src/sf2tool/remake_exploration_battles.py)
+accepted only 02/03 and the [assembly guard](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06fd758ea660ec7ebefc70d15b7d255a582d4f82/remake/src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
+allowed 01–03. The [encounter audits through Battle25](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06fd758ea660ec7ebefc70d15b7d255a582d4f82/docs/research/story-content-coverage.md#remaining-labels-and-next-content-task)
+preserve the conversion gaps at that revision. Later admission alone cannot
+establish parity for arbitrary parties, actions, saves or presentation.
 
 ## Unknowns, retained failures and next decision
 
@@ -465,7 +505,7 @@ under [ADR0014](../decisions/0014-static-first-runtime-evidence-after-map3-battl
 and [ADR0016](../decisions/0016-remake-start-evidence-deferral.md); no automatic
 emulator/capture/comparison/per-NPC closure queue is created.
 
-The [verification owner](../../remake/docs/verification/field-programs.md#yeel-guide-through-battle03)
+The [special mechanics owner](../../remake/docs/domain/special-mechanics-design.md#current-support-and-the-real-gaps)
 retains #1047's **twelve completed unresolved comparisons**: nine old-start
 full-fade-state cases, selected seed, first actor and activation rejection.
 [Retained comparisons](../../remake/docs/evidence/retained-comparisons.md) and
@@ -483,13 +523,13 @@ those limits do not reopen the same static content tasks.
 
 This is an incremental review within the chapter/encounter/selected-branch
 denominator above. **Confirmed** below describes the inspected owner and source
-boundary. **Inferred** prioritizes a useful next account. A category left
-unassessed is not an assertion that all its source is missing or already explained.
+boundary. A new task needs a concrete missing source or caller and a product
+outcome. Unassessed categories remain open.
 
 | Remaining label | Disposition and semantic evidence | Consequence for planning |
 | --- | --- | --- |
 | Creed late return/recruitment | **Confirmed:** `data/maps/mapsetups.asm` selects Map33's baseline last for F22, overriding F786. Baseline `s1_entities.asm` declares the four recruits; `s6_initfunction.asm:byte_5ABEE` still independently gates their placement on F784 and each joined flag. `s2_entityevents.asm:Map33_EntityEvent3–6` tests F22 before F787. The complete offers/successes, layout copy and current/fresh actor differences are already in the [recruitment](./chapters/southern-travel-creed/creed-return-fairy-and-recruitment-choices.md), [restoration](./chapters/southern-travel-creed/creed-restoration-and-basement-departure.md) and [handoff](./chapters/southern-travel-creed/oddler-stays-and-fairy-handoff.md) owners. F22 is Frayja's joined flag: [Battle33's join consumer](./chapters/moun-nazca-grans/battle33-initialization-and-opening.md#keyed-texts-join-ceremony-and-actual-replacement-rule) connects `data/battles/entries/battle33/cs_beforebattle.asm:join ALLY_FRAYJA` through JoinForce. | No additional four-recruit scene investigation is justified by the old partial label. F22 is not a Battle22-completion gate. Existing Map33 exits to34/67 and the accepted return selectors do not prove a natural late journey, collision access or four successful recruitments on one save. Keep those runtime/itinerary questions at their owners. |
-| Early encounter initialization | **Confirmed:** the [Battle02 account](./chapters/grans-opening/battle02-initialization-and-first-control.md) joins all selected formation/order operands to fresh/suspended entry, enemy refresh, activation/spawn/round and first-control consumers. The [Battle03 account](./chapters/grans-opening/battle03-initialization-and-first-control.md) adds12/6/1/0, conditional Yeel egress, region0/15, masked bat item and503 upgrades with the airborne defect retained. The [Battle04 account](./chapters/grans-opening/battle04-initialization-and-first-control.md) adds5/8/3/1, complete before/scene rebuild, live party versus templates, three initially untriggered regions and non-upgradable equipped enemies with distinct point/follow orders. The [Battle05 account](./chapters/grans-opening/battle05-initialization-and-first-control.md) adds6/8/1/1, empty hooks, CASTLE background, equipped knight/archer/mage/soldier, BLAZE1 and SENTRY versus region0 standby. The [Battle06 account](./chapters/grans-opening/battle06-opening-and-first-control.md) adds6/9/1/0, complete before scene/text and F407, Dark Cleric HEAL1/HEALER3/live-follow129 and NONE versus special-order standby. The [Battle07 account](./chapters/grans-opening/battle07-opening-and-first-control.md) adds7/10/4/1, complete confrontation/text, five F507-gated neutrals, Smoke extra turns/DISPEL, four initially untriggered regions and live-follow129/133/136. The [Battle08 account](./chapters/eastern-parmecia/battle08-initialization-and-first-control.md) adds13/11/4/1, actual party/capacity, F508 effective-level/category/RNG upgrades, one HP0 neutral, four initially untriggered sloping regions and distinct point0/enemy128/ally0 orders. The [Battle09 account](./chapters/eastern-parmecia/battle09-initialization-and-first-control.md) adds12/11/2/0, Peter's four independent states, F509 upgrades including the airborne defect, two initially untriggered regions, NONE versus follow standby, live enemy128/ally0 and no point destination. The [Battle10 account](./chapters/eastern-parmecia/battle10-initialization-and-first-control.md) adds12/12/3/1, May/Peter state, F510 upgrades, three initially untriggered regions, point0/live137/134/ally0 and the selected Power Ring mask/use/drop/rare-deals relationship. The [Battle11 account](./chapters/eastern-parmecia/battle11-initialization-and-first-control.md) adds12/10/4/1, separate scene/party states, base definitions without random upgrades, four initially untriggered regions and point0/live128/ally0 with sets6/7/9/14. The [Battle12 account](./chapters/eastern-parmecia/battle12-initialization-and-first-control.md) adds12/12/4/1, empty hooks, five base definitions, dual-region1/3 and0/1 activation, four fresh misses, Monk HEAL2/BLAST1 and point0/live128 with sets0/2/6/7/14. The [Battle13 account](./chapters/eastern-parmecia/battle13-initialization-and-first-control.md) adds12/16/3/1, actual Gerhalt/Peter participation, F513-gated HP0 Luke neutral159, six base definitions, three fresh misses, same-region2/2 on134/136 and point0/live128/135 with sets2/6/7/9/14. The [Battle16 account](./chapters/southern-travel-creed/battle16-initialization-and-first-control.md) adds12/11/0/0, eight SWARM actors/three ordinary legs, exact HP-only128–138 count, live135/131 orders, full Kraken definitions/AQUA1 and Head double turns. The [Battle17 account](./chapters/southern-travel-creed/battle17-initialization-and-first-control.md) adds12/14/2/0, six full bases, F517 upgrades with BRASS_GUNNER melee fallback and unsafe FLYING count0, two fresh misses including unassigned1, actual ally1/0/enemy141 orders and exact0/2/6/7 streams. The [Battle18 account](./chapters/southern-travel-creed/battle18-initialization-and-first-control.md) adds12/14/5/0, seven full bases, five fresh misses, neutral159/lookup31, Taros LEADER absent-point access, equipped BOLT2, Bowie0 equipped61 gate and conditional110 drop/deals. The [Battle19 account](./chapters/southern-travel-creed/battle19-initialization-and-first-control.md) adds12/15/3/1, six full bases, F519 upgrades from E29, three fresh misses, declared point0/live128/133/135/139/140 and exact2/6/7/9/14 streams. HEAL3 current-input keys/costs/promotion and failed-candidate local downgrade, Ball16 mask/getter termination and independent no-RNG action-drop/deals retain their actual conditions. The [Battle20 account](./chapters/southern-travel-creed/battle20-initialization-and-first-control.md) adds12/12/0/0, five complete definitions, omitted139 in the128–138 HP count, three SWARM gates3/2/1, exact2/6/9/15 streams, live131/129/133/136 orders, DISPEL SUPPORT and candidate-local HEAL. Neutral159 writes31/read63 separately from Elric13. The [Battle21 account](./chapters/southern-travel-creed/battle21-initialization-and-first-control.md) adds12/12/4/0, six full bases,96 fresh triangle misses, F521 E31/category/RNG/unsafe airborne selection, live128/131/135 and0/2/6/9 streams. Masked Herb/Ring additions and independent Broad Sword135/Ring129 once7/8 drops retain actual inventory/actor/death conditions. The [Battle22 account](./chapters/southern-travel-creed/battle22-initialization-and-first-control.md) adds12/16/0/1, six full chess definitions, nine SWARM actors and HP-only128–138/omitted139–143, exact2/3/7/9/14/15 streams, valid point0/live orders, candidate-local HEAL3, King extra entry and dual-neutral31/30 versus63/62 mappings. | These finite static accounts add no natural arrival, fixed first actor, all-action or arbitrary-party production claim. The importer admits2/3, not4/5/6/7/8/9/10/11/12/13/16/17/18/19/20/21/22; controlled identities, capacity rejection, general refresh, upgrade selection, ranged/equipped support and suspended-entry limits remain explicit. Battle05 also requires currently Unsupported SENTRY/MAGE/BLAZE behavior; Battle06 adds HEALER3 and the cleric's prowess/healer-AI loadout boundary. Battle07 additionally requires Smoke silence/double/counter prowess and DISPEL execution; its hovering and extra-round-action data are expressible but do not establish encounter support. Battle08 adds STEALTH_ARCHER/Hunter prowess/range2–2 and Witch MAGE/FREEZE limits; repeated-entry admission does not implement F508 upgrades. Battle09 also requires Bat poison prowess/BLAZE2 and conditional Peter AI/class support; Flying/Hovering are already expressible, while F509 upgrades, equipment/refresh/capacity and saved-state limits remain. Battle10 additionally requires the selected Ring initialization/use, actual action-drop inventory/once-bit and rare-deals consumers; descriptive item fields are not executable support. Battle11 adds Hobgoblin/Middle Axe descriptive conversion, coordinate-trigger admission and the existing weapon/general-refresh limits; set14/point/follow/NONE and Flying already exist. It needs no original repeat-upgrade mechanism. Battle12 adds trusted Death Archer/Cloud/Monk definition conversion, ARCHER/range2–2, Monk prowess/HEALER3/sets0/2 AI and BLAST/FREEZE/equipped-refresh limits. Hovering, dual-region activation and wildcard-route structure already exist; descriptive resistance is not executable spell/attack support. Battle12 needs no original repeat-upgrade mechanism. Battle13 adds trusted Mage/Black Monk/Zombie selection, Rod/equipped and BLAZE/BLAST/healing-spell AI, Zombie poison/Monk prowess, actual Gerhalt/Peter/Luke classes/join/control and neutral159/F513 placement requirements. Existing primary-first2/2, generic definition lookup, formation/orders/round and Hovering are reusable; descriptive resistance is not execution. It also needs no original repeat-upgrade mechanism. Battle16 additionally requires trusted conversion, SWARM threshold/count/re-wait and exact15 stream, AQUATIC/Kraken move-cost profiles, Arm/Head ranges, all three prowess expressions, AQUA execution and Head special mapping/services. Formation/NONE/live-order/round primitives exist; no original repeat substitution is needed. Battle17 adds trusted conversion/selected17 admission, F517 definition selection and unsafe airborne behavior, BRASS_GUNNER/MAGE and Steel Arrow2–2, Soulsower stun/Golem/Monk prowess, exact0/2 healing AI and BLAZE/BLAST/equipped-refresh requirements. Generic definition/formation/live-order/dead-target/round and Flying mechanisms already exist; no special17 drop or new fixed-point mechanism is required. Battle18 additionally requires trusted admission, type3 region/signed projection/cache behavior, LEADER out-of-table point access, selected gear/ranges/prowess, MAGE/BRASS_GUNNER/HEALER3 and item/spell AI, Bowie gate/counter/drop/deals and neutral mapping/services. Generic definitions, formation, Flying, LEADER and extra turns exist; no original repeat upgrade is needed. Battle19 adds trusted admission/conversion,519 substitution, selected gear/ranges/prowess, MAGE/BRASS_GUNNER, HEALER3/HEAL3/spell/item AI, actual16 consumption/drop/deals and party/refresh/control/suspend limits. Its type4 rectangles, valid point0, generic LEADER/live orders, formation and Flying reuse existing mechanisms; a new enemy name is not a new mechanism. Battle20 adds trusted conversion, SWARM count/threshold/re-wait/stream15, HEALER3/candidate-local healing/DISPEL and offensive-spell decisions, poison/Orc prowess, selected gear/range/movers, neutral mapping/services and actual party/status/control/suspend limits. Existing Flying/live-order/zero-region/round mechanisms remain reusable; no fixed-point mechanism is needed. Battle21 adds selected21 conversion, original signed geometry/cache, ENHANCED Skeleton, MAGE/BRASS_GUNNER/prowess/gear, exact0/2 AI, candidate-local HEAL/DISPEL/offensive spells, Ring/Herb use/drop/deals/once state,521 substitution and actual party/refresh/control/suspend limits. Formation/live orders/Flying/round mechanisms remain reusable; no SWARM or fixed-point platform is needed. Battle22 adds selected22 trusted conversion, SWARM HP-only128–138/omitted139–143 count, thresholds/re-wait/exact15, HEALER3/4 exact2/3 fallbacks, enhanced/gear/prowess/spell/mover support, dual-neutral mapping and actual party/status/control/suspend limits. Generic LEADER/valid point0/live-order/zero-region/extra-round mechanisms are reusable; no geometry or scene platform is required. No implementation is changed. Other early-encounter limits remain qualified and have not each been traced into new tasks. |
+| Early encounter initialization | [Encounter accounts](#encounter-omission-check) and the detailed notes below distinguish formation templates, live parties, activation and first dispatch through Battle25. | Natural arrival, a fixed first actor and every tactical action remain unproved. Check [current consumers](#cross-chapter-consumption-gaps) separately. |
 | Town revisits | **Confirmed:** named changed populations already occur in the chapter owners, including [restored Pacalon/Frayja](./chapters/northern-travel-mitula/pacalon-return-frayja-and-battle31-admission.md#fresh-towncastle-lifetime-and-restored-population), the F22 Creed alternatives, Hub63 and late Yeel above. Pacalon's F530 selector changes the castle entity/event pointers while shared init tests joined22; it is a real selected return account, not just a first-visit label. | Do not reopen those selected returns. No full-map/state comparison was made to identify every other late NPC/chest/service variation. The residual census is intentionally unassessed: its state combinations and user outcome are not specified by this denominator. No concrete additional town chapter is recommended from that absence alone. |
 | Generic services, promotion/equipment | **Confirmed:** [common menus](./presentation/common-menus.md#static-service-menu-state-machines) owns the complete built eight-source service state machines, including Church promotion selection/item removal/SetClass→Promote and Caravan Join/Depot/Item/Purge. Its [caller inventory](./presentation/common-menus.md#static-service-menu-state-machines) retains all69 direct transfers and selected bounded return observations. [Common stats](./party/common-stats.md), [field items](./world/field-item-effects.md) and [smith29](./chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md) retain their helper and local lifecycle boundaries. | No new generic service inventory is warranted by a town's call to ShopMenu/ChurchMenu/CaravanMenu. Original UI/service completion, persistence and unobserved callers stay Unknown; actual service implementation is a consumer task. This does not assert all equipment/promotions or every location's eligibility has been semantically exhausted. A future local account must name the omitted caller/state relationship. |
 
@@ -536,18 +576,6 @@ six use its actual predicates. Point0, ally0 and enemy128 are distinct order
 targets. Battle04 misses the random-upgrade selector, even with504 set. Scene
 Lemon does not become an enemy deployment or a required active member.
 
-The accounts check the existing producer, Content reader, common initialization,
-Application entry/round flow and selected source-order AI. These already admit
-Battles02/03, while Battle04 is not admitted or converted. Controlled ally
-identity admission, capacity rejection, general refresh, repeat upgrade selection
-and suspended-state limits remain distinct from original behavior. No engine
-change, new fixture, natural original observation or all-action completion is
-implied. Battle04 additionally exposes existing class/movement/AI-word, ranged
-weapon and equipped-enemy refresh boundaries; no allowlist or engine code changes.
-Existing entrance/outcome owners keep their separate conditional
-connections and provenance. Runtime and production Unknowns do not reopen the
-same static organization task.
-
 ### Battle05 initialization through first dispatch
 
 The [dedicated account](./chapters/grans-opening/battle05-initialization-and-first-control.md) connects
@@ -560,13 +588,6 @@ two stored FOLLOW_ENEMY0 orders; its ATTACK1 can still construct an attack
 path. BLAZE1 availability is separate from first-action selection. Battle05
 misses the upgrade selector even with505 set.
 
-Actual production inspection retains the2/3 producer and1/2/3 reader/program
-admission boundary. Existing SENTRY, ARCHER/MAGE, BIT4, ranged weapons,
-equipment refresh, BLAZE, capacity and suspended-state limits prevent treating
-shared primitives as Battle05 support. No allowlist or engine change, natural
-observation, all-action claim or frontier advancement is implied. The existing
-captivity/admission and Jewel/Slade/outcome accounts keep their own endpoints.
-
 ### Battle06 opening through first dispatch
 
 The [dedicated account](./chapters/grans-opening/battle06-opening-and-first-control.md) connects all6/9/1/0
@@ -578,13 +599,6 @@ enemies bypass standby, while cleric128's special-order stop differs from the
 three NONE/0/15 enemies' conditional local movement with STAY. HEALER3 is not
 HEAL level3; its stored FOLLOW_ENEMY1 binds129's live position. Battle06 misses
 the random-upgrade selector even with506 set.
-
-Production remains at2/3 producer and1/2/3 reader/program admission. HEALER3,
-SENTRY, cleric prowess, ARCHER/MAGE/BIT4, ranged/equipped enemies, attack-spell
-execution and healer-AI loadout remain unsupported at their named consumers.
-No natural arrival, fixed first actor, all-action audit or production support
-follows. Existing admission and outcome owners keep the surrounding story;
-this account changes no fixture count or runtime/design/production frontier.
 
 ### Battle07 opening through first dispatch
 
@@ -600,13 +614,6 @@ stop until activation. Follow orders bind live129/133/136; point0 is unused.
 Dark Smoke AGI13+128 supplies extra round entries, with DISPEL SUPPORT separate
 from physical silence prowess. Battle07 misses the actual upgrade selector.
 
-Production remains at2/3 producer and1/2/3 reader/program admission. Hovering,
-extra-round-action and follow mechanisms are expressible; Smoke prowess and
-DISPEL, HEALER3, cleric prowess, ranged/equipped and mage/healer AI remain at
-explicit unsupported consumers. No natural arrival, fixed party/first actor,
-all-action audit or production support follows. Existing admission and outcome
-owners retain the surrounding story and long aftermath. Fixture counts and
-original-runtime/design/production frontiers are unchanged.
 
 ### Battle08 initialization through first dispatch
 
@@ -625,11 +632,7 @@ integer projection/CCR branches. Six assigned-region special-order enemies
 stop on inactive standby; five15/15 enemies bypass it. Point0, enemy128 and
 ally0 are distinct destinations. Primary/secondary activation does not itself
 swap orders; dead-follow promotion and NONE have their actual consumers.
-No fixed first actor, natural party/substitution/region crossing, all-action
-acceptance or production8 support follows. Actual2/3 producer and1/2/3
-reader/program admission, missing repeat-upgrade logic, STEALTH_ARCHER/ranged,
-Hunter prowess, MAGE/FREEZE, equipment/refresh/capacity and suspend limits
-remain explicit. No fixture count or runtime/design/production frontier changes.
+No fixed first actor, natural party, substitution, region crossing or all-action coverage follows.
 
 ### Battle09 initialization through first dispatch
 
@@ -646,12 +649,7 @@ All twelve fresh positions miss both ordered regions under signed integer
 projection/CCR. Region-assigned NONE permits conditional local standby movement;
 non-NONE follow stops inactive standby; three15/15 enemies bypass it. Live enemy128
 and ally0 remain distinct from nonexistent point0; first dispatch is conditional
-player/AI/no-action with correct opponent-control polarity. Production excludes9.
-Existing Flying/Hovering/standby/follow/round mechanisms are reusable; Bat poison
-prowess/BLAZE2, Hunter STEALTH_ARCHER/ranged/prowess, Witch MAGE/FREEZE, equipped
-loadouts/general refresh, actual Peter AI/class/party and suspend support remain
-explicit limits. Admission/outcome/Ribble owners retain surrounding content;
-no fixture count or runtime/design/production frontier changes.
+player/AI/no-action with correct opponent-control polarity.
 
 ### Battle10 initialization, first dispatch and Power Ring custody
 
@@ -673,12 +671,6 @@ action-drop requires actual held19/targetDies/ally actor/enemy129, once-bit4 and
 recipient capacity; dead/full recipient uses Ring RARE deals, with saturation.
 This is neither generic death cleanup nor an automatic victory reward.
 
-Production excludes10. Shared formation/point/follow/standby/round mechanisms
-exist; general refresh/gear/spells/movement/prowess, Peter/party/suspend, F510
-selection and Ring/action-drop/rare-deals custody remain explicit consumer limits.
-No natural party/substitution/action/custody, fixture count or runtime/design/
-production frontier is added. Admission/outcome/shrine owners retain their scope.
-
 ### Battle11 initialization, regions and first conditional control
 
 The [dedicated account](./chapters/eastern-parmecia/battle11-initialization-and-first-control.md) joins
@@ -698,13 +690,7 @@ conditional local movement. Fixed point0(15,4), live128 and ally0 differ. Set6
 has no MOVE_ORDER; set7 NONE first fails MOVE_ORDER1 then tries its remaining
 stream; sets9/14 reach their actual modes. First actor/control remains conditional.
 
-Production excludes11. Hobgoblin/Middle Axe descriptive/adjacent-physical fields,
-sets6/7/9/14, formation/point/follow/standby/Flying/round mechanisms already exist;
-coordinate-trigger admission, general refresh/equipped AI, Hunter/Witch/Bat
-movement/prowess/spells, arbitrary party/Peter and suspend limits remain explicit.
-No natural state/action/darkness/timing/persistence, fixture count or runtime/
-design/production frontier is added. Retained failures and corrections above
-remain unchanged.
+Natural state, actions, darkness, timing and persistence remain Unknown.
 
 ### Battle12 initialization, dual regions and first conditional control
 
@@ -724,14 +710,6 @@ sets0/2/6/7/14 reach conditional control. Monk HEALER3 is commandset2 with HEAL2
 and BLAST1, not HEAL3; its actual AI selects HEAL1 while testing the unmasked
 HEAL2 operand's5 MP cost. Weapons, spell getters, prowess, difficulty and no-drop
 consumers are explicit, without a fixed first actor or performed action.
-
-Production excludes12. Definition lookup, formation/point/follow/NONE/standby,
-Hovering, dual-region activation and round mechanisms exist. Trusted conversion,
-ARCHER/MAGE/range2–2, Monk prowess/sets0/2 AI, general gear/CURSE refresh,
-BLAST/FREEZE/healing-spell AI, Peter/arbitrary party and suspend remain consumer
-limits. Descriptive Cloud resistance is not executable damage/spell support.
-No natural state/action, fixture count, runtime/design/production frontier or
-preserved failure is changed.
 
 ### Battle13 actual party, neutral entity and first conditional control
 
@@ -755,19 +733,6 @@ Same-region2/2 on134/136 hits primary first and does not select a secondary orde
 stops inactive standby, and five15/15 enemies bypass it. Point0(9,24), live128 and
 live135 differ; all sets2/6/7/9/14 reach conditional control without a fixed actor.
 
-Production excludes13. Generic descriptive lookup, formation/point/follow/NONE/
-standby, Hovering, primary-first/sticky-secondary activation and round mechanisms
-exist. Trusted selection, MAGE/ARCHER/range2–2, Monk/Zombie prowess, general gear/
-CURSE refresh, attack/healing-spell AI, Gerhalt/Peter/Luke actual classes/join/
-control, neutral159/F513 and suspend remain consumer limits. Descriptive
-resistance grants no executable attack/spell/status support. No natural state/
-action, fixture count, runtime/design/production frontier or retained failure changes.
-
-This owner selects no replacement task automatically. The other early-encounter
-limits and unassessed town/state census remain as qualified above; a further
-task needs a concrete missing source/caller relationship and product outcome.
-Epic1053 and the four frontiers remain unchanged.
-
 ### Battle16 Kraken SWARM, live orders and first conditional control
 
 The [dedicated account](./chapters/southern-travel-creed/battle16-initialization-and-first-control.md) connects
@@ -788,17 +753,6 @@ normal-path tested-cache clearing are distinct. Complete15/6 streams consume
 live135/131 arm orders conditionally; ordinary AQUATIC water costs and special
 Kraken approach costs differ. Head's two round entries do not guarantee first
 action/control. No natural state/actor/target/action is asserted.
-
-Production excludes16. Existing descriptive definition lookup, formation,
-NONE/live-follow/dead-target promotion, zero-region/15/15 and randomized/extra
-turns are reusable. Trusted conversion, SWARM threshold/count/re-wait and exact15
-stream, AQUATIC/Kraken costs, Arm/Head ranges, all three prowess expressions,
-AQUA execution, arbitrary party/Peter/Luke/control, general refresh, saved-state
-and Head special mapping/services remain explicit limits. Descriptive records
-do not grant executable resistance/spell/status support. Fixture counters,
-retained failures and all four frontiers remain unchanged. All-action/natural-state and
-special-battle limits
-remain qualified; this owner selects no next task automatically.
 
 ### Battle17 repeat upgrades, live follows and first conditional control
 
@@ -826,15 +780,6 @@ actual MOVE_ORDER consumers:0/6 have none. Monk's selected HEAL2 input can retur
 HEAL1 while checking5MP. Base round/control and repeated definitions remain
 conditional; there is no fixed first actor, action or usable-input promise.
 
-Production excludes17. Existing generic definition lookup, formation, Flying,
-standby/live-order/dead-target/round primitives differ from trusted conversion,
-F517 upgrades, BRASS_GUNNER/MAGE, ranged/equipped refresh, stun/Golem/Monk prowess,
-exact0/2 healing/spell AI, arbitrary parties/control and suspend requirements.
-No fixture metrics, original observation, design/production frontier or retained
-failure status changes. All-action/natural-state and special-battle limits remain
-qualified; no next task
-is selected automatically.
-
 ### Battle18 Taros equipment, regions and first conditional control
 
 The [dedicated account](./chapters/southern-travel-creed/battle18-initialization-and-first-control.md) joins
@@ -858,15 +803,6 @@ counter resets it, but actual swapped-pointer validation excludes Taros-origin
 attacks, so no ordinary bypass follows. Sword loot needs actual held110,
 ally-caused target death, range32 zero and clear once-bit24 before removal and
 inventory/rare-deals handling. Two Taros entries do not fix actor order or loot.
-
-Production excludes18. Reusable definitions, formation, dual activation, Flying,
-LEADER and extra turns differ from trusted admission, type3 region rejection,
-signed geometry/cache, out-of-table point access, selected prowess/gear/ranges,
-MAGE/BRASS_GUNNER, HEALER3/spell/item AI, Bowie gate/counter/drop/deals and
-neutral mapping/services. General refresh, actual parties/control and suspend
-remain limited. No fixture count, original observation, design/production
-frontier or completed failure is changed; all-action/natural-state and special-battle
-limits remain qualified.
 
 ### Battle19 repeat selection, Shining Ball and first conditional control
 
@@ -896,13 +832,6 @@ item16/bit6 requires actual target death/held item, no drop RNG, removal and
 living-actor capacity or RARE-deals fallback. Leader sweep is not action loot.
 No first actor/action, natural Ball use/drop or victory trajectory is established.
 
-Production excludes19. Generic formation/rectangular regions/Flying/LEADER/valid
-point/live-order/round mechanisms exist, separately from trusted admission,
-selected519 conversion, gear/range/prowess, MAGE/BRASS_GUNNER, HEALER3/healing/
-spell/item decisions,16 use/drop/deals and actual party/refresh/control/suspend
-requirements. No code, fixture count, original runtime/design/production frontier
-or retained failure changes; all-action/natural-state and special-battle limits stay qualified.
-
 ### Battle20 Harpy SWARM, neutral Elric and first conditional control
 
 **Confirmed:** the [complete account](./chapters/southern-travel-creed/battle20-initialization-and-first-control.md)
@@ -926,13 +855,6 @@ HEAL3 downgrade differ from learned-slot descriptions. No actor/action is fixed.
 F520-clear neutral159 hasHP0, X/Y6,6 and physical ENTNUM, but writes lookup31
 while159 reads63/FF on fresh state. Its immersion/double-speed four-facing loop
 does not establish rendered timing or Elric13 joined/active45/recruitment.
-Production excludes20. Flying/live-order/dead-target/zero-region/round support
-is reusable, separately from trusted conversion, SWARM thresholds/count/re-wait/
-stream15, HEALER3/healing/DISPEL/spell decisions, poison/Orc prowess, gear/ranges,
-MAGE/BRASS_GUNNER, neutral mapping/services and party/status/control/suspend.
-No fixture metric, four-frontier or retained failure changes; all-action/natural-state and special-battle
-limits stay qualified. This does not select another task automatically.
-
 ### Battle21 regions, repeat upgrades, item custody and first control
 
 **Confirmed:** the [complete account](./chapters/southern-travel-creed/battle21-initialization-and-first-control.md)
@@ -955,14 +877,6 @@ not establish automatic use. Separate target135 held62/once7 and129 held20/
 once8 drops require an ally actor and action death; neither selected item
 uses drop RNG. Removal, capacity/actorHP, Ring RARE deals, once-state and
 conditional use/break/consumption/MP consumers do not guarantee loot.
-
-Production excludes21. Existing formation/live-order/Flying/region/round
-mechanisms are reusable, separately from trusted conversion, signed geometry/
-cache, ENHANCED/gear/movers/prowess, exact0/2/healing/DISPEL/spell/item/drop/
-repeat and actual party/refresh/control/suspend gaps. No fixture metric, four-
-frontier or completed failure changes; natural state/actions/loot remain
-Unknown and all-action/natural-state and special-battle limits remain qualified. No next
-task is selected.
 
 ### Battle22 chess SWARM, dual neutrals and first conditional control
 
@@ -987,13 +901,6 @@ plus extra score, independently of leadership/SWARM; no first actor is fixed.
 F522-clear neutral159 Ponpei/158 Maid receiveHP0 and distinct physical cursors;
 predecrement writes31/30 differ from ordinary readers63/62. They are not King128
 or party members; both round and SWARM exclusion reasons remain explicit.
-Production excludes22. Existing LEADER/valid-point/live-order/zero-region/round
-mechanisms are reusable, separately from trusted conversion, SWARM count/threshold/
-re-wait/exact15, exact2/3 AI, gear/prowess/enhanced/spell/mover, neutral and actual
-party/status/control/suspend gaps. No fixture metric, four-frontier or completed
-failure changes; natural state/actions remain Unknown; all-action and special-battle
-limits stay qualified.
-
 ### Battle23 region activation, AQUA2 and first conditional control
 
 **Confirmed:** the [complete account](./chapters/southern-travel-creed/battle23-initialization-and-first-control.md)
@@ -1020,13 +927,6 @@ misses exact`$28` AQUA1 shortcut: with spell/physical candidates RNG6 selects sp
 on2/4, otherwise physical; spell-only still draws. Priorities/stations/paths and
 earlier order success remain necessary. Willard enhanced has no learned spell.
 Willard165 gives ordinary37/extra30 bases, not a fixed first actor or usable input.
-
-Production excludes23. Existing STEALTH, LEADER, valid point/live-follow,
-standby and round mechanisms are reusable; precise gaps are trusted selection,
-signed geometry/cache lifetime, ENHANCED/prowess/AQUA decisions/effects, actual
-party/refresh/status/control/suspend and actor/services composition. No new
-fixture metric, natural observation, runtime/design/production frontier or
-completed failure change follows. All-action/natural-state and special-battle limits stay qualified.
 
 ### Battle24 initialization, regions, spells, items and first control
 
@@ -1059,15 +959,6 @@ weapon can terminate attack-item search before slot1. Conditional use keeps
 actual range/MP/consumption distinctions; independent slot135/133/140 held17/0,
 once9/20/21 and remove/receipt/rare-deals order do not grant loot from table shape.
 
-Production excludes24. Reusable formation/point/live-order/Flying/round/control
-mechanisms differ from trusted24 selection, signed geometry/cache, F524
-selection, ENHANCED/prowess/gear/STEALTH_ARCHER/ranged support, exact2 AI,
-AURA/offensive/item decisions and actual party/status/suspend/service gaps.
-The actual Content mover switch rejects STEALTH_ARCHER despite generic Stealth
-terrain costs. Existing departure/cave/outcome owners retain their scope.
-No fixture metric, four-frontier, natural observation or retained failure changes;
-all-action/natural-state and special-battle limits stay qualified.
-
 ### Battle25 regions, live follow chains and first conditional control
 
 **Confirmed:** the [complete account](./chapters/northern-travel-mitula/battle25-initialization-and-first-control.md)
@@ -1097,29 +988,11 @@ Weapon NOTHING getter termination, conditional Herb use/consumption and
 independent133/142 held0 once22/23 no-RNG action drops require actual
 actor/death/inventory/once/remove/receipt/capacity/deals order.
 
-Production excludes25, including exact coordinate-trigger producer/trust
-selection. Formation/live orders/Flying/round/control mechanisms are reusable;
-signed geometry/cache, ENHANCED/prowess/gear/STEALTH_ARCHER, exact2 and spell/
-item/party/status/suspend/services remain conversion limits. Existing admission,
-opening and outcome/return owners retain scope. No fixture metric, four-frontier,
-natural observation or completed failure changes. All-action, natural-state,
-special-battle/production limits and unassessed town/state census remain;
-this selected set is not full-game completion or an automatic next queue.
-
 ## Verification boundary
 
-Read complete root README, documentation index and source-coverage, then the
-complete related owner and relevant complete sections of adjacent chapter owners,
-actual table/producer records and production owners for asserted relationships.
-Check negative claims against declared scope as well as positive references.
-Filenames/keywords alone cannot prove coverage.
-
-Direct checks cover links/anchors, UTF-8/LF, exact declared path scope, unchanged
-fixture-counter table and four-frontier section, finite source selectors/callers,
-current production relationships and private boundary. The ignored recipe and semantic claim-to-owner review are
-provided in the Issue handoff with full dependencies; use a fresh receipt name.
-On clean committed head load existing private config in the same process, then
-run `uv run sf2 verify plan --base origin/main --head HEAD` and inspect actual
-exact-head scoped CI. Normal/full, SDK/Godot/emulator/H3/H4, screenshots, old
-recipes/comparisons/lowering and acquisition are outside this documentation
-acceptance. Mechanical PASS is not whole-game coverage or independent acceptance.
+Check chapter links and incoming anchors against the [source ledger](./source-coverage.md),
+design overviews and campaign handoffs. Compare producer IDs, root selection,
+reader pins, program dispatch and outcome handling at the cited revisions.
+Preserve original Unknowns and historical failures. Follow the
+[repository planner](../../remake/docs/development-and-verification.md#repository-planner)
+on a clean commit with public inputs. This documentation check adds no runtime observation.
