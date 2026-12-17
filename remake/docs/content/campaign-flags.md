@@ -5,12 +5,14 @@ reads it. It covers the connected route, named optional branches and guards at t
 accepted implementation. The original columns trace the pinned US baseline. The remake evidence
 names the observed caller and start conditions.
 
-The [selected late Yeel content](../application/late-yeel-return.md#publication-and-rollback) implements
+The [late Yeel chapter](../application/late-yeel-return.md#private-implementation-and-observed-acceptance) implements
 F530/F28 setup priority and F940–945 local progress, with F27/F28 membership and F71 following
 kept independent. [Late flag details](campaign-flags-late-campaign.md#late-yeel-return)
 
-The [selected gameplay and Chinese catalog](../application/campaign-ending-publication.md)
-cover the late town and drawbridge on the route through the Witch farewell and Battle00 terminal. Beyond the rain-state Pacalon return the chapters cover
+The [village release](../application/campaign-ending-publication.md#resolved-content) defaults to
+the original crossing and offers `--mod continuous-voyage@2`. Use the [save and rollback table](../application/remaining-campaign-risk-baseline.md#campaign-saves-and-rollback)
+for earlier builds. Chapter evidence spans the late town and drawbridge through the Witch
+farewell and Battle00 terminal. Beyond the rain-state Pacalon return the chapters cover
 Jaro's conversion, Moun's restoration, the Sky Orb voyage, the Dojo, Roft and the Prism Flowers.
 The [late-campaign table](campaign-flags-late-campaign.md) follows Battle37 through Lemon's
 departure, the Map77/66 scroll, Galam’s F530 setups, the F920 audience and F76/F921 departure,
