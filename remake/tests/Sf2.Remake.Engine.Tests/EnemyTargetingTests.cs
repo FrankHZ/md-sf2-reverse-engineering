@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Gameplay.Sf2;
 using Xunit;
+using static Sf2.Remake.Domain.Battles.EnemyTargeting;
 using static Sf2.Remake.Engine.Tests.EnemySpellDecisionTests;
 
 namespace Sf2.Remake.Engine.Tests;
@@ -94,6 +95,89 @@ public sealed class EnemyTargetingTests
         Assert.Equal(5, Score(EnemyTargeting.Focused));
     }
 
+    [Theory]
+    [InlineData(UsaNormal, 11, 15)]
+    [InlineData(Hard, 16, 16)]
+    [InlineData(Super, 18, 18)]
+    [InlineData(Ouch, 18, 18)]
+    public void FourRowsChooseBeforeResolutionAndOnlyScriptThreeDraws(EnemyTargeting choice, int melee, int spell)
+    {
+        foreach (var (magic, command) in new[] { (false, 6), (true, 6), (true, 9) })
+        {
+            var b = Routed(Duel(magic, command), choice);
+            var action = Decide(b, Mage);
+            bool near = choice == UsaNormal;
+            Assert.Equal(near ? Scout : Wounded, action.Target);
+            Assert.Equal(new(near ? 4 : magic ? 5 : 6, 3), action.Destination);
+            Assert.Equal(magic, action.ChosenAction?.Kind == BattleActionKind.AttackSpell);
+            string kind = magic ? "ai-spell-candidate" : "ai-candidate";
+            Assert.Equal(new long?[] { magic ? spell : melee, near ? 19 : 1 },
+                action.Effects.Where(e => e.Kind == kind).Select(e => e.After));
+            Assert.Equal(near ? magic ? new ushort?[] { 1, 2, 0, 1 } : [1, 2] : [],
+                action.Effects.Where(e => e.Kind == "thinking-rng").Select(e => e.RandomValue));
+            if (!near) Assert.Equal(b.ThinkingSeed, action.Battle.ThinkingSeed);
+            if (magic) Assert.Equal((ushort)4, Assert.Single(action.Effects, e => e.Kind == "rng-ai-attack-category").RandomValue);
+            else Assert.Equal(b.MainSeed, action.Battle.MainSeed);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 16, 0)]
+    [InlineData(3, 17, 0)]
+    [InlineData(5, 18, 2)]
+    public void NormalUsesLiveColumnAndMasksOnlySpells(int column, int expected, int draws)
+    {
+        var b = Duel(true);
+        ushort word = (ushort)((column << 12) | 1);
+        b = b.With(actors: b.Actors.Select(a => a.Actor == Mage ? a.With(activationWord: word) : a));
+        var action = Decide(Routed(b, UsaNormal), Mage);
+        Assert.Equal(expected, Assert.Single(action.Effects, e => e.Kind == "ai-spell-candidate" && e.Target == Wounded).After);
+        Assert.Equal(draws, action.Effects.Count(e => e.Kind == "thinking-rng"));
+        Assert.Equal(word, action.Battle.GetActor(Mage).ActivationWord);
+        var legacy = Decide(Routed(b, Normal), Mage);
+        Assert.Equal(column == 3 ? 0 : 4, legacy.Effects.Count(e => e.Kind == "thinking-rng"));
+    }
+
+    [Fact]
+    public void HardAndOuchDistinguishMemoryFromBothInclusiveWoundTests()
+    {
+        var b = Duel(false, enemyTargetMaxHp: 10);
+        b = b.With(actors: b.Actors.Select(a => a.Actor == Wounded ? a.With(hp: 6, position: new(3, 3)) :
+            a.Actor == Scout ? a.With(position: new(7, 3)) : a));
+        Assert.Equal(Scout, Decide(Routed(b, Hard), Mage).Target);
+        Assert.Equal(Wounded, Decide(Routed(b, Ouch), Mage).Target);
+        b = b.With(actors: b.Actors.Select(a => a.Actor == Mage ? a.With(lastTarget: Wounded) : a));
+        long? Score(EnemyTargeting choice) => Assert.Single(Decide(Routed(b, choice), Mage).Effects,
+            e => e.Kind == "ai-candidate" && e.Target == Wounded).After;
+        Assert.Equal(3, Score(Hard));
+        Assert.Equal(5, Score(Ouch));
+    }
+
+    [Fact]
+    public void AllyUsesPairedEnemyMemoryAndSkipsInvalidClassLookups()
+    {
+        var b = Routed(Duel(false), Hard);
+        var hero = b.GetActor(Scout).With(status: 0x10);
+        var foe = b.GetActor(Mage);
+        byte Score(ActorRef? previous, BattleActorState recipient, bool confused = false)
+        {
+            var current = b.With(actors: b.Actors.Select(a => a.Actor == Mage ? a.With(lastTarget: previous) : a));
+            var actor = confused ? hero.With(status: 0x18) : hero;
+            var scoring = PhysicalTargetRules.ForAttack(current, actor, BattleOffense.AutomaticSide(actor), spell: false);
+            uint seed = b.ThinkingSeed;
+            return PhysicalTargetRules.Score(actor, recipient, 0, 0, scoring, ref seed, []);
+        }
+        Assert.Equal(5, Score(null, foe));
+        Assert.Equal(4, Score(Wounded, foe)); // Slot 1 selects Mage.
+        Assert.Equal(7, Score(Mage, foe));
+        Assert.Equal(1, Score(null, b.GetActor(Wounded), confused: true));
+        var enhanced = new BattleActorState(foe.Deployment with
+        {
+            Definition = new(Mage, BattleClassRule.Ordinary, 1, 10, 0, 1, 1, 1, false, 1, [], enhancedSpellPower: true),
+        }, 10, 0, null, foe.Position, null, null);
+        Assert.Equal(1, Score(null, enhanced));
+    }
+
     [Fact]
     public void AuthoredStayEnemyKeepsOrdinaryPhysicalScoring()
     {
@@ -103,8 +187,9 @@ public sealed class EnemyTargetingTests
         Assert.Single(search.Effects, e => e.Kind == "thinking-rng");
     }
 
-    [Fact]
-    public void CrowdedBreathCenterSaturatesBeforeSignedSelection()
+    [Theory]
+    [InlineData(Focused)] [InlineData(Super)] [InlineData(Ouch)] [InlineData(Hard)]
+    public void CrowdedBreathCenterSaturatesBeforeSignedSelection(EnemyTargeting difficulty)
     {
         var b = Battle(d =>
         {
@@ -131,7 +216,7 @@ public sealed class EnemyTargetingTests
                 slots.Add(new JsonObject { ["slot"] = slot, ["actor"] = id });
             }
         });
-        var choice = Decide(Routed(b.With(mainSeed: 0x10000000)), Mage);
+        var choice = Decide(Routed(b.With(mainSeed: 0x10000000), difficulty), Mage);
         var target = Assert.Single(choice.Effects, e => e.Kind == "ai-spell-target");
         Assert.Equal(127, target.Before);
         Assert.Equal(15, target.After);

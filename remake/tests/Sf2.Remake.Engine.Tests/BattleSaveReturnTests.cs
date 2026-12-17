@@ -95,7 +95,7 @@ public sealed class BattleSaveReturnTests
         }
         var live = BattleSaveFixture.At(battle, story.Copy(null, fieldPlayer: story.FieldPlayer! with
             { Player = new(authoredPlayer ? "authored-player" : "entity-0"),
-                NextEnemyTargeting = authoredPlayer ? EnemyTargeting.Normal : EnemyTargeting.Focused,
+                NextEnemyTargeting = authoredPlayer ? EnemyTargeting.Normal : EnemyTargeting.Super,
                 RetainedAllies = story.FieldPlayer.RetainedAllies!.Select(a => a with
                     { Absent = false, Status = parked && a.Hp == 0 ? (ushort)(a.Status | 0x30) : a.Status }).ToArray() }));
         var saved = BattleSaveFixture.Capture(definition, live);

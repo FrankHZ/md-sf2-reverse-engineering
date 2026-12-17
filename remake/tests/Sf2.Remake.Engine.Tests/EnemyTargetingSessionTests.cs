@@ -10,9 +10,11 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed class EnemyTargetingSessionTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void OnlyNextBattleChangesAndEveryRejectionPreservesTheSnapshot(bool battle)
+    [InlineData(false, EnemyTargeting.Focused)]
+    [InlineData(true, EnemyTargeting.Focused)]
+    [InlineData(false, EnemyTargeting.UsaNormal)]
+    [InlineData(true, EnemyTargeting.Super)]
+    public void OnlyNextBattleChangesAndEveryRejectionPreservesTheSnapshot(bool battle, EnemyTargeting choice)
     {
         var session = Start();
         var before = session.Current;
@@ -20,7 +22,7 @@ public sealed class EnemyTargetingSessionTests
         Assert.True(offer.Allowed, offer.Error);
         Assert.Equal(battle ? EnemyTargeting.Normal : null, offer.ThisBattle);
         Assert.Equal(EnemyTargeting.Normal, offer.NextBattle);
-        var apply = new CommandEnvelope(offer.SessionId, offer.Revision, offer.Actor, new SetEnemyTargeting(EnemyTargeting.Focused));
+        var apply = new CommandEnvelope(offer.SessionId, offer.Revision, offer.Actor, new SetEnemyTargeting(choice));
         Reject(apply with { SessionId = Guid.NewGuid() }, "stale-input");
         Reject(apply with { Actor = battle ? null : new ActorRef("wrong") }, "wrong-actor");
         Reject(apply with { Command = new SetEnemyTargeting((EnemyTargeting)7) }, "enemy-targeting");
@@ -31,19 +33,19 @@ public sealed class EnemyTargetingSessionTests
         Assert.Equal(before.ObservationSequence + 1, after.ObservationSequence);
         Assert.Equal("enemy-targeting-changed", Assert.Single(result.Observations).Kind);
         Assert.Equal(before.Story.SimulationTick, after.Story.SimulationTick);
-        Assert.Equal(EnemyTargeting.Focused, session.QueryEnemyTargeting().NextBattle);
+        Assert.Equal(choice, session.QueryEnemyTargeting().NextBattle);
         if (battle)
         {
             Assert.Same(before.Active, after.Active);
             Assert.Equal(EnemyTargeting.Normal, session.QueryEnemyTargeting().ThisBattle);
-            Assert.Equal(before.Story.FieldPlayer! with { NextEnemyTargeting = EnemyTargeting.Focused }, after.Story.FieldPlayer);
+            Assert.Equal(before.Story.FieldPlayer! with { NextEnemyTargeting = choice }, after.Story.FieldPlayer);
         }
         else
         {
             Assert.Same(before.Story, after.Story);
             var old = before.Exploration!.Party;
             var party = after.Exploration!.Party;
-            Assert.Equal(old.NewBattle! with { EnemyTargeting = EnemyTargeting.Focused }, party.NewBattle);
+            Assert.Equal(old.NewBattle! with { EnemyTargeting = choice }, party.NewBattle);
             Assert.Equal((old.MainSeed, old.ThinkingSeed, old.Gold), (party.MainSeed, party.ThinkingSeed, party.Gold));
             Assert.Same(old.ItemCustody, party.ItemCustody);
             Assert.Equal(old.Actors, party.Actors);
@@ -51,8 +53,13 @@ public sealed class EnemyTargetingSessionTests
         Reject(apply, "stale-input");
         Assert.Empty(Accept(session, apply.Command).Observations);
         Assert.Same(after, session.Current);
-        Accept(session, new SetEnemyTargeting(EnemyTargeting.Normal));
-        Assert.Equal(EnemyTargeting.Normal, session.QueryEnemyTargeting().NextBattle);
+        if (choice >= EnemyTargeting.UsaNormal)
+        {
+            foreach (var legacy in new[] { EnemyTargeting.Normal, EnemyTargeting.Focused })
+                Reject(apply with { Command = new SetEnemyTargeting(legacy), ExpectedRevision = after.Revision }, "enemy-targeting");
+        }
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Hard));
+        Assert.Equal(EnemyTargeting.Hard, session.QueryEnemyTargeting().NextBattle);
         if (battle)
         {
             Accept(session, new Move(ExplorationDirection.East));

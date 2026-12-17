@@ -32,8 +32,10 @@ public sealed class MuddleAllyTurnTests
         Assert.NotEqual(before.ThinkingSeed, after.Battle.ThinkingSeed);
     }
 
-    [Fact]
-    public void TemporaryMageUsesExistingSpellAndCategoryRngWithItsRealBook()
+    [Theory]
+    [InlineData(EnemyTargeting.Focused)]
+    [InlineData(EnemyTargeting.Hard)]
+    public void TemporaryMageUsesExistingSpellAndCategoryRngWithItsRealBook(EnemyTargeting choice)
     {
         var before = Battle(d =>
         {
@@ -45,11 +47,13 @@ public sealed class MuddleAllyTurnTests
             d["terrains"]![0]!["rows"]![2] = "pppppppppp";
         });
         before = Status(before, Mage, 0x10);
-        var (after, events) = Play(EnemyTargetingTests.Routed(before), Mage, mainWord: 1700);
+        var (after, events) = Play(EnemyTargetingTests.Routed(before, choice), Mage, mainWord: 1700);
         Assert.Equal(Smoke, Assert.Single(events, e => e.Kind == "ai-spell-target").Target);
         var category = Assert.Single(events, e => e.Kind == "rng-ai-attack-category");
         Assert.Equal((ushort?)2, category.RandomValue);
-        Assert.True(events.FindIndex(e => e.Kind == "thinking-rng") < events.IndexOf(category));
+        if (choice == EnemyTargeting.Focused)
+            Assert.InRange(events.FindIndex(e => e.Kind == "thinking-rng"), 0, events.IndexOf(category) - 1);
+        else Assert.DoesNotContain(events, e => e.Kind == "thinking-rng");
         Assert.Single(events, e => e.Kind == "rng-spell-critical");
         Assert.DoesNotContain(events, e => e.Kind == "rng-desoul");
         Assert.Equal(18, after.Battle.GetActor(Mage).Mp);

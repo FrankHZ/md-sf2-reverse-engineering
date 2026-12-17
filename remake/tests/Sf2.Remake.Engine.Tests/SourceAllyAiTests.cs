@@ -44,6 +44,20 @@ public sealed class SourceAllyAiTests
         Assert.Single(action.Effects, e => e.Kind == "thinking-rng");
     }
 
+    [Theory]
+    [InlineData(EnemyTargeting.Hard)]
+    [InlineData(EnemyTargeting.Super)]
+    [InlineData(EnemyTargeting.Ouch)]
+    public void JaroUsesTheAllyColumnWithoutWritingEnemyMemory(EnemyTargeting choice)
+    {
+        var b = EnemyTargetingTests.Routed(Initial(), choice);
+        var action = Decide(b);
+        Assert.Equal(Sentry, action.Target);
+        Assert.Equal(Leader, action.Battle.GetActor(Ally).LastTarget);
+        Assert.Equal(b.ThinkingSeed, action.Battle.ThinkingSeed);
+        Assert.DoesNotContain(action.Effects, e => e.Kind == "thinking-rng");
+    }
+
     [Fact]
     public void PermanentAutomaticAllyGrowsFromPhysicalExperienceWithAnActiveMuddleOneCounter()
     {

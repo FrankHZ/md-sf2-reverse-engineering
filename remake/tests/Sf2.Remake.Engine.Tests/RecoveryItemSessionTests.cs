@@ -69,7 +69,9 @@ public sealed class RecoveryItemSessionTests
     [Theory]
     [InlineData(true, 109)]
     [InlineData(false, 93)]
-    public void EquippedEnemyPaysForRainAndReturnsControlWithTheSameAttack(bool newBattle, byte expectedAttack)
+    [InlineData(true, 129, EnemyTargeting.Super)]
+    public void EquippedEnemyPaysForRainAndReturnsControlWithTheSameAttack(bool newBattle, byte expectedAttack,
+        EnemyTargeting difficulty = EnemyTargeting.Normal)
     {
         var (_, current) = BattleSaveFixture.Create();
         var b = current.Battle;
@@ -88,9 +90,9 @@ public sealed class RecoveryItemSessionTests
             d.Deployments.Select(unit => unit.Actor == id ? healer : unit), [], d.Rewards, d.Initialization, d.Outcome, [Rain]);
         // Slot 128 at half HP triggers the ordinary healer decision on its own turn.
         var active = new BattleActorState(healer, 250, 60, null, healer.Position, null, null,
-            attack: newBattle ? (byte)109 : null, activationWord: 0x2001);
+            attack: newBattle ? expectedAttack : null, activationWord: 0x2001);
         var battle = new EngineBattleState(definition, b.Actors.Select(a => a.Actor == id ? active : a),
-            b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold, newBattle ? b.StartPolicy : null,
+            b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold, newBattle ? b.StartPolicy! with { EnemyTargeting = difficulty } : null,
             b.Regions, itemCustody: b.ItemCustody, deathCredit: b.DeathCredit);
 
         var next = BattleSaveFixture.Stay(BattleSaveFixture.At(battle, current.Story));
