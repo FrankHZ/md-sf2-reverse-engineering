@@ -1666,6 +1666,12 @@ msgstr "{0}碎裂了。"
 msgid "battle.inspect.status.attack"
 msgstr "攻击提升"
 
+msgid "smith.title"
+msgstr "铁匠铺 · 持有 {0} 金币"
+
+msgid "smith.empty"
+msgstr "队伍中没有人携带物品。"
+
 msgid "shop.repair-owner"
 msgstr "要修理谁的物品？"
 

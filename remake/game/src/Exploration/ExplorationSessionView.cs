@@ -95,6 +95,8 @@ public sealed partial class ExplorationSessionView : Control
             "field-menu-resource-invalid", "presentation.fieldMenu", fieldError) : null) ??
         (_mandatory?.AssetError is { } mandatoryError ? new SessionFailure(SessionFailureKind.AdapterError,
             "mandatory-item-resource-invalid", "presentation.mandatoryItem", mandatoryError) : null) ??
+        (_smith?.AssetError is { } smithError ? new SessionFailure(SessionFailureKind.AdapterError,
+            "smith-resource-invalid", "presentation.smith", smithError) : null) ??
         (_church?.AssetError is { } churchError ? new SessionFailure(SessionFailureKind.AdapterError,
             "church-menu-resource-invalid", "presentation.churchMenu", churchError) : null) ??
         (_presentation?.Error is { } error ? new(SessionFailureKind.AdapterError,
@@ -253,7 +255,7 @@ public sealed partial class ExplorationSessionView : Control
         { SuspendClock(); return; }
         ReleaseDialogueSkipInput();
         if (!_input.GameplayHeld) _skipRequiresRelease = false;
-        if (_session.Current.Story.Wait is ChurchWait or ShopWait or CaravanWait or MandatoryItemWait)
+        if (ServiceActive)
         {
             PresentServices(); _tickTime = 0; return;
         }
@@ -381,6 +383,7 @@ public sealed partial class ExplorationSessionView : Control
         var current = _session.Current;
         if (current.Story.Wait is EndingCreditsWait || BlocksDialogueSkipInput) return false;
         if (current.Story.Wait is ChurchWait) { _church.Handle(action); return true; }
+        if (current.Story.Wait is SmithWait) { _smith.Handle(action); return true; }
         if (current.Story.Wait is ShopWait) { _shop.Handle(action); return true; }
         if (current.Story.Wait is CaravanWait) { _caravan.Handle(action); return true; }
         if (current.Story.Wait is MandatoryItemWait) { _mandatory.Handle(action); return true; }
@@ -527,10 +530,17 @@ public sealed partial class ExplorationSessionView : Control
     private SessionResult Send(SessionCommand command, long? revision = null, bool recoverable = false)
     {
         var current = _session!.Current;
+        return SendEnvelope(new(current.SessionId, revision ?? current.Revision, null, command), recoverable);
+    }
+
+    private SessionResult SendEnvelope(CommandEnvelope envelope, bool recoverable)
+    {
+        var current = _session!.Current;
+        var command = envelope.Command;
         // Observe the actual adapter handoff before Submit can resume its caller.
         // The last draw keeps its own identity; this signal neither draws nor completes anything.
         if (command is CompletePresentation completion) PublishResult("presentation-completion-before-submit", completion);
-        var submitted = _session.Submit(new(current.SessionId, revision ?? current.Revision, null, command));
+        var submitted = _session.Submit(envelope);
         if (recoverable && submitted.Failure is not null && ReferenceEquals(current, submitted.Snapshot)) return submitted;
         _result = submitted;
         if (!EndingOwnsView) _presentation?.ObserveTransition(current, submitted);
@@ -611,7 +621,8 @@ public sealed partial class ExplorationSessionView : Control
         if (!layoutOnly && _session.Current.CanWaitAtInput && _releaseBattle is not null)
         { _releaseBattle(); _releaseBattle = null; _battleMounted = false; }
         if (!_battleMounted) _lastWorld = _session.Current.Exploration ?? _lastWorld;
-        _dialogueView.Visible = PresentationFailure is null && !PartyMenuOpen && _session.Current.Story.Wait is not (EndingKissWait or EndingCreditsWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait);
+        _dialogueView.Visible = PresentationFailure is null && !PartyMenuOpen && !ServiceActive &&
+            _session.Current.Story.Wait is not (EndingKissWait or EndingCreditsWait);
         PresentServices(layoutOnly);
         _dialogueView.ReturnNotice = _returnFeedback.Notice(_session.Current);
         if (PresentationFailure is not null) _partyStatus.Hide();

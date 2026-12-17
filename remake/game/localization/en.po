@@ -1666,6 +1666,12 @@ msgstr "{0} breaks and is lost."
 msgid "battle.inspect.status.attack"
 msgstr "Attack up"
 
+msgid "smith.title"
+msgstr "Blacksmith · Gold {0}"
+
+msgid "smith.empty"
+msgstr "No one is carrying any items."
+
 msgid "shop.repair-owner"
 msgstr "Whose item will you repair?"
 

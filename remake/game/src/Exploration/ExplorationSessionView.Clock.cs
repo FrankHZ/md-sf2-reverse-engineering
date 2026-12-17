@@ -16,12 +16,12 @@ public sealed partial class ExplorationSessionView
     internal string? OpeningFailure => PresentationFailure?.Code;
     private long _rateGeneration;
     internal bool CanAccelerate => _session is { } session && IsVisibleInTree() && CanProcess() && GetWindow().HasFocus() &&
-        !MenuEntryPending && !PartyMenuOpen && !_handedOff && !_battleHandoffPending && PresentationFailure is null &&
+        !MenuEntryPending && !PartyMenuOpen && !ServiceActive && !_handedOff && !_battleHandoffPending && PresentationFailure is null &&
         session.Current.StopReason is not (SessionStopReason.Unsupported or SessionStopReason.Faulted) &&
         session.Current.Story is { Ending: null, EntrySkip: null, SegmentSkip: null } && !SessionPresentationOwner.IsBattle(session.Current) &&
         !session.Current.CanWaitForText && !session.Current.CanWaitForChoice &&
         session.Current.Story.Wait is not (EndingCreditsWait or DialogueWait or W1TextWait or
-            FieldSearchWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait or ChoiceWait { Work: null } or ChoiceWait { Work.Automatic: false }) &&
+            FieldSearchWait or ChoiceWait { Work: null } or ChoiceWait { Work.Automatic: false }) &&
         (session.Current.Story.Wait is not FieldTextWait { LogicalDone: true } || AutomaticOpeningPlayback);
 
     internal void SuspendPacing()
