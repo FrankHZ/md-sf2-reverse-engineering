@@ -16,11 +16,17 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
   `206f42802ccd06ddb880bcd453069f0c6284c8a6`. The preparation CSV points to one or the other.
   **Original PCM** describes the material's provenance. Playback, timing and human listening
   acceptance have their own boundaries.
-- **Pre-voyage** and **PGNT** name the two [registered package selections](asset-inventory.md#registered-selections).
-  Package cells describe the selected world and entry documents. All common world music rows
-  in these two packages share the same PCM identities except command 12. Both entry documents
-  carry 10 and 28 with the same identities. **Prepared only** means the candidate exists in the
-  retail library and is absent from both selections. The table covers these named packages.
+- **Pre-voyage** and **PGNT** are [historical packages](asset-inventory.md#registered-selections).
+  Their world music rows share the same PCM identities where both carry the command, except
+  for 12. Both entries carry 10 and 28 with the same identities. **Prepared only** marks
+  15 retail candidates absent from both packages.
+- For **current bindings**, filter [current-media.tsv](metadata/current-media.tsv) by
+  `category=music` and read each consumer against [selection.json](metadata/selection.json)
+  at the same revision. With `campaign-ending-village-original-v1`, seven of those 15 commands
+  (7, 14, 15, 17, 36, 40, 41) have `gameplay` bindings. The other eight (3, 11, 18, 21, 22,
+  23, 24, 26) are `prepared-only` with consumer `unbound` and resource `-`. The
+  [silent command 32](#silent-slots-and-the-modern-encounter-cue) is separate from both groups.
+  A binding alone establishes neither caller reach nor playback.
 - **Loop** and **finite** describe the selected clip, or the prepared clip when unmounted.
   The hex value is its recorded Timer B. A finite clip's end is a resource boundary. Check
   the caller's [wait/history policy](../application/session-and-programs.md#modern-finite-music)
@@ -33,7 +39,7 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
 
 ## Non-silent commands
 
-| ID | Pinned command and role | Prepared material | Selected resource | Consumer and checked boundary |
+| ID | Pinned command and role | Prepared material | Pre-voyage / PGNT resource | Consumer and checked boundary |
 | --- | --- | --- | --- | --- |
 | 1 | `MUSIC_MAIN_THEME` · main theme | Base original PCM | World · loop C2 | Area and story selections bound. [Field audio][audio] |
 | 2 | `MUSIC_ATTACK` · ally attack | Base original PCM | World · loop C6 | Ordinary physical scene selects 2 for allies. Actual scene audio and a controlled loop witness. [Physical scenes][physical] · [Audio][audio] |
@@ -41,7 +47,7 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
 | 4 | `MUSIC_PROMOTED_ATTACK_LOOP` · promoted attack loop | Retail original PCM | World · loop C9 | Bounded native playback in the retail priority package. The ordinary physical scene's current side-based choice uses 2/5. [Retail first consumers](asset-inventory.md#first-consumers) · [Physical scenes][physical] |
 | 5 | `MUSIC_ENEMY_ATTACK` · enemy attack | Base original PCM | World · loop CC | Ordinary physical scene selects 5 for enemies. Actual scene audio and a controlled loop witness. [Physical scenes][physical] · [Audio][audio] |
 | 6 | `MUSIC_BOSS_ATTACK` · boss attack | Base original PCM | World · loop CC | Area/story selection bound, including the Battle07 outcome program. Source capture and bounded delivery under the Stage C owner. [Stage C audio][stage-c] |
-| 7 | `MUSIC_ZEON_ATTACK` · Zeon attack | Retail original PCM | Prepared only · loop CA | Later scene admission and actual attack cue selection. [#1818][campaign] |
+| 7 | `MUSIC_ZEON_ATTACK` · Zeon attack | Retail original PCM | Prepared only · loop CA | Check attack cue selection in the Zeon scene. [#1818][campaign] |
 | 8 | `MUSIC_TOWN` · town | Base original PCM | World · loop CB | Field defaults including Map3. Observed native loop and ordinary JOIN replacement and restart. [Audio][audio] |
 | 9 | `MUSIC_INTRO` · intro theme | Retail original PCM | World · loop C4 | Selected as area music for the southern shrine route. [Shrine selection and scope][south-shrine] |
 | 10 | `MUSIC_WITCH` · witch theme | Base original PCM | World + entry · loop C1 | Observed title-to-Witch playback. Creed reuses the same PCM as area music. [Entry witness][entry] · [Creed][creed] |
@@ -49,7 +55,7 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
 | 12 | `MUSIC_SAD_THEME_2` · sad theme 2 | Retail original PCM. Base has the defeat placeholder. | Pre-voyage world original · loop C4. PGNT world **placeholder** · loop C4. | Flag-506 Map3 init and ordinary defeat requests are compiled. Native playback, loop/previous and controlled invaded Map3 movement were observed with original PCM. House stairs continuity has a separate issue. [Sad theme](../godot/audio.md#invasion-map3-sad-theme) · [#2165][map-music] |
 | 13 | `MUSIC_ELVEN_TOWN` · elven town | Base original PCM | World · loop CF | Area music bound. [Elven Village caller](../application/battle19-village.md) · [Audio][audio] |
 | 14 | `MUSIC_MITULA` · Mitula theme | Retail original PCM | Prepared only · loop CF | Check the first admitted source caller under campaign admission. [#1818][campaign] |
-| 15 | `MUSIC_SAD_THEME_3` · sad theme 3 | Retail original PCM | Prepared only · loop C0 | The compiled Map72 `return-4ff40` request follows the terminator. All three init branches enter at the terminator, matching the pinned source `rts` before the unused suspend scene. Bind and verify the clip when a later active caller needs it. [Roft source caller](../../../docs/research/chapters/moun-nazca-grans/roft-town-interactions-and-zynk-recruitment.md) · [#1818][campaign] |
+| 15 | `MUSIC_SAD_THEME_3` · sad theme 3 | Retail original PCM | Prepared only · loop C0 | The compiled Map72 `return-4ff40` request follows the terminator. All three init branches enter at the terminator, matching the pinned source `rts` before the unused suspend scene. The gameplay binding does not make this request reachable. [Roft source caller](../../../docs/research/chapters/moun-nazca-grans/roft-town-interactions-and-zynk-recruitment.md) · [#1818][campaign] |
 | 16 | `MUSIC_SAD_THEME_1` · sad theme 1 | Base original PCM | World · loop D1 | Actual Hawel house/Kazin delivery observed. [Hawel][hawel] |
 | 17 | `MUSIC_PIANO_THEME` · piano | Retail original PCM | Prepared only · loop C9 | Check the actual interaction on admission. [#1818][campaign] |
 | 18 | `MUSIC_CORRUPTED_SAVE` · damaged save | Retail original PCM | Prepared only · finite CC | Original cue available for a future accepted save-recovery caller. Current entry recovery has its own bounded behavior. [Entry owner](../application/opening-session-lifecycle.md#entry-confirmation-responsiveness) |
@@ -66,12 +72,12 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
 | 33 | `MUSIC_BATTLE_THEME_3` · battlefield theme 3 | Base original PCM | World · loop C0 | Battle defaults bound, including Map3. [Scene music selection](../godot/audio.md#scene-music-context-observation) |
 | 34 | `MUSIC_BATTLE_THEME_1` · battlefield theme 1 | Base original PCM | World · loop BD | Battle defaults and controlled native loop witness. [Audio][audio] |
 | 35 | `MUSIC_SHRINE` · shrine | Base original PCM | World · loop BD | Shrine and story selections bound. [East Shrine](../application/new-granseal-east-shrine.md#content-and-verification) |
-| 36 | `MUSIC_FINAL_BATTLE` · final battle | Retail original PCM | Prepared only · loop CD | Admit with the final encounter and verify its battlefield selection. [#1818][campaign] |
+| 36 | `MUSIC_FINAL_BATTLE` · final battle | Retail original PCM | Prepared only · loop CD | Check battlefield selection at the final encounter. [#1818][campaign] |
 | 37 | `MUSIC_MITHRIL_DIGGERS` · mine | Base original PCM | World · loop C6 | Dwarven mine area binding and original-driver recurrence. [Cannon][cannon] |
 | 38 | `MUSIC_CASTLE` · castle | Base original PCM | World · loop D2 | Field default, controlled loop and actual restart after native promotion. [Audio][audio] · [Promotion][promotion] |
 | 39 | `MUSIC_HEADQUARTERS` · headquarters | Base original PCM | World · loop C3 | Map46 area and Caravan support request bound. [Tactical base](../application/tactical-base-design.md) · [Caravan program](../../src/Sf2.Remake.Application/Runtime/Exploration/CaravanPrograms.cs) |
-| 40 | `MUSIC_MITULA_SHRINE` · Mitula Shrine | Retail original PCM | Prepared only · loop C5 | Admit with its location and check visit-specific selection. [#1818][campaign] |
-| 41 | `MUSIC_ENDING` · ending | Retail original PCM | Prepared only · finite C6 | Admit with the ending and check its actual final transition. [#1818][campaign] |
+| 40 | `MUSIC_MITULA_SHRINE` · Mitula Shrine | Retail original PCM | Prepared only · loop C5 | Check visit-specific selection at the shrine. [#1818][campaign] |
+| 41 | `MUSIC_ENDING` · ending | Retail original PCM | Prepared only · finite C6 | Check the final transition at the ending. [#1818][campaign] |
 
 ## Silent slots and the modern encounter cue
 
@@ -79,7 +85,7 @@ owns the fixed revision, ROM parity and bank/alias interpretation.
 | --- | --- | --- |
 | 0 | `MUSIC_NOTHING` · ignored command outside the 64 pointer slots | No clip. `SessionAudio.Play(int)` skips 0. [Sound source][sound] · [Adapter][adapter] |
 | 29–31 | Aliases of silent bank-0 target `Music_32` | Both selected packages omit clips. [Sound source][sound] |
-| 32 | `MUSIC_STOP` · silent bank-0 target `Music_32`, Timer B C8. All ten pointers select the same channel end. | Both selected packages omit clips. The private Nazca candidate represents the target with one generated zero PCM16 stereo frame at 44.1 kHz, without a loop or modern end step. The Map37 script selects it through ordinary music playback. [Post-crash ship](../application/battle34-nazca-voyage.md#post-crash-ship-and-nazca-overworld-return) · [Sound source][sound] |
+| 32 | `MUSIC_STOP` · silent bank-0 target `Music_32`, Timer B C8. All ten pointers select the same channel end. | Pre-voyage and PGNT omit this clip. The current [media table](metadata/current-media.tsv) binds `MUSIC_STOP/32/c8` to `gameplay/world.json#world.presentation.audio[MUSIC_STOP]`. The Nazca cue uses one generated zero PCM16 stereo frame at 44.1 kHz, without a loop or modern end step. The Map37 script selects it through ordinary music playback. [Post-crash ship](../application/battle34-nazca-voyage.md#post-crash-ship-and-nazca-overworld-return) · [Sound source][sound] |
 | 42–64 inclusive | All 23 slots select silent bank-1 target `Music_64` | Inapplicable in retail preparation. Both selected packages omit clips. [Sound source][sound] |
 | 109 | `SFX_BOOST` · SFX command outside the music bank | Both worlds carry the accepted **modern** 240 ms encounter notification, finite C2. The base CSV's prepared row refers to the authored clip. Native entry reports actual start/Finished and pulse completion, including ReducedFlash. Original waveform coverage remains **Unknown**. [Encounter notification][encounter] |
 
@@ -109,7 +115,7 @@ git -C $assetRoot show "${assetRevision}:manifests/retail-v1-coverage.csv" |
     Format-Table id, source_symbol, retail_status, retail_selection
 ```
 
-In each package compare `world.presentation.audio` in `world.json` with
+In each historical package compare `world.presentation.audio` in `world.json` with
 `presentation.audio` in `entry/entry.json`. Read the `cue`, `command`, `timerB`,
 `sampleFrames`, `loopBegin` and `loopEnd` fields. Check the world-relative runtime WAV
 where the row selects external media. For 12/C4, Pre-voyage carries 2,747,385 stereo frames

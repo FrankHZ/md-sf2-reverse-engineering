@@ -2715,7 +2715,7 @@ music	MUSIC_SAD_THEME_2/12/c4	mode-independent	gameplay	gameplay/world.json#worl
 music	MUSIC_SAD_THEME_3/15/c0	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[MUSIC_SAD_THEME_3] + gameplay/audio-0f-c0/command-0f-timer-c0.wav	music-command-inventory.md#non-silent-commands
 music	MUSIC_SAVE/21/d1	prepared-only	unbound	-	music-command-inventory.md#non-silent-commands
 music	MUSIC_SHRINE/35/bd	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[MUSIC_SHRINE] + gameplay/audio-23-bd/command-23-timer-bd.wav	music-command-inventory.md#non-silent-commands
-music	MUSIC_STOP/32/c8	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[MUSIC_STOP]	music-command-inventory.md#non-silent-commands
+music	MUSIC_STOP/32/c8	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[MUSIC_STOP]	music-command-inventory.md#silent-slots-and-the-modern-encounter-cue
 music	MUSIC_SUSPEND/11/c2	prepared-only	unbound	-	music-command-inventory.md#non-silent-commands
 music	MUSIC_TITLE/28/c2	mode-independent	title-witch	entry/entry.json#presentation.audio[MUSIC_TITLE]	music-command-inventory.md#non-silent-commands
 music	MUSIC_TOWN/8/cb	mode-independent	gameplay	gameplay/world.json#world.presentation.audio[MUSIC_TOWN] + gameplay/audio-08-cb/command-08-timer-cb.wav	music-command-inventory.md#non-silent-commands
