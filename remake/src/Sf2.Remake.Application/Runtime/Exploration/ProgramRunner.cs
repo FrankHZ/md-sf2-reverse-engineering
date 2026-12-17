@@ -181,6 +181,9 @@ internal static class ProgramRunner
                         current = ExplorationPortraitRunner.Open(definition, current, default, servicePortrait.Flags, observations, false,
                             servicePortrait.Portrait);
                         story = current.Story.Wait is null ? current.Story.Copy(Next(cursor)) : current.Story; break;
+                    case OpenSmith when current.Exploration is not null:
+                        story = story.Copy(story.Cursor, SmithService.Open(definition, current, token));
+                        break;
                     case OpenShop shop when current.Exploration is not null:
                         story = story.Copy(story.Cursor, new ShopWait(token, shop.Definition));
                         break;
@@ -888,7 +891,7 @@ internal static class ProgramRunner
             EndingKissWait { Phase: not EndingKissPhase.Running } => SessionStopReason.PresentationWait,
             SceneEndWait or ScenePaletteWait { LogicalDone: true } or FullFadeWait { LogicalDone: true } or FieldTextWait { LogicalDone: true } or NodWait { LogicalDone: true } or MusicWait { LogicalDone: true } => SessionStopReason.PresentationWait,
             ChoiceWait { Work.Automatic: true } => SessionStopReason.SimulationWait,
-            DialogueWait or W1TextWait or ChoiceWait or NameWait or ChurchWait or ShopWait or CaravanWait or MandatoryItemWait or PresentationWait or EntitySpriteWait or EntitySetSpriteWait => SessionStopReason.PresentationWait,
+            DialogueWait or W1TextWait or ChoiceWait or NameWait or ChurchWait or ShopWait or SmithWait or CaravanWait or MandatoryItemWait or PresentationWait or EntitySpriteWait or EntitySetSpriteWait => SessionStopReason.PresentationWait,
             EntityWait or PhysicalEntityWait or TickWait => SessionStopReason.SimulationWait,
             _ => SessionStopReason.SimulationWait,
         };

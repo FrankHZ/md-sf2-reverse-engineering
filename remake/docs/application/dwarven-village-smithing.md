@@ -3,12 +3,12 @@
 A party with the Dry Stone should be able to open the crossing, explore the village, pay for a
 weapon, leave and collect it on return. [This branch](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3042)
 uses **High rigor** because the paid result, pack and RNG must agree across field and
-battle saves, and a different campaign must never claim them. The current milestone covers the
-smith rules and paid-order persistence. The live service and campaign selection remain open.
-Main-gate reviews compatibility and rollback before selection.
-
-The [verified but unselected candidate](../evidence/dwarven-village-access.md) opens the village
-without smith orders, while Dry Stone use still stops the registered campaign.
+battle saves, and a different campaign must never claim them. The current milestone is
+[managed smith service](../evidence/dwarven-village-smith.md) on a private candidate.
+The [access-only control](../evidence/dwarven-village-access.md) still opens the village
+with the smith unavailable. Both remain unselected. Dry Stone use still stops the registered
+campaign. Native bilingual interaction, compatibility review and release remain with the
+host and main-gate before selection.
 
 ## Where play stops
 
@@ -115,30 +115,38 @@ It returns the updated orders, written index, compacted pack, gold and main seed
 The thinking seed stays with the caller. `Collect` checks the slot and expected nonzero weapon,
 then returns the orders, pack and actual insertion index together. A full pack raises
 `give-full`. A rejected transaction leaves the inputs available for retry.
-[Focused cases](../../tests/Sf2.Remake.Engine.Tests/MithrilSmithTests.cs) exercise the rules
-without enabling payment in play.
+[Focused cases](../../tests/Sf2.Remake.Engine.Tests/MithrilSmithTests.cs) exercise these rules.
+The [save checks](../verification/battle-save.md#paid-mithril-orders) use their controlled results.
 
-**Still to integrate.** Application must resolve known custody, joined members, current class,
-packs, gold, readiness and the live offer before calling either rule. Slot and word equality
-cannot distinguish a later identical order in the same slot. Check the revision and wait even
-for identical words. Publish the returned values together with refreshed actor state and any
-F80 change. Handle optional equipment after delivery. Service and content integration remain open.
-The [save checks](../verification/battle-save.md#paid-mithril-orders) use controlled results
-from these rules.
+**Managed candidate.** [SmithService](../../src/Sf2.Remake.Application/Runtime/Exploration/SmithService.cs)
+owns the visit. It checks the live offer, joined actors, custody, packs and current class.
+The same weapon or material can recur in the same slot. Keep the original session, revision
+and wait with each choice. Payment updates the party, RNG and flag together. Optional equipment
+starts in a separate revision after delivery.
 
 Use the [service order](../../../docs/design/contracts/party/service-interactions.md#blacksmith-source-boundary),
 [weapon catalog](../../../docs/design/contracts/party/item-definition-data.md#mithril-catalog) and
 [actual menu loops](../../../docs/research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md#smith-entry-party-list-and-order-classification).
-Lower resident 128's `j_BlacksmithMenu` tail to one service instruction and end.
-Content validates the ordered table, classes and price against the pinned definitions.
-Domain picks the weapon. The adapter projects the wait and sends choices.
-Application owns the wait token and commands as in [ShopService](../../src/Sf2.Remake.Application/Runtime/Exploration/ShopService.cs).
-Use [joined members](../../src/Sf2.Remake.Application/Runtime/Exploration/PartyDetailsQuery.cs)
-in ally order, including reserves and fallen members. Holder, class customer and later
-recipient are independent. Show the current question, gold, pack, choices and result
-in English and Chinese. Keep the hidden roll out of the order prompt. Only the matching
-session, revision, wait and offer may answer. Block walking and other services.
-On exit resume the entity wrapper once, restore 128's facing, close windows and return control.
+The [producer](../../../src/sf2tool/remake_dwarven_village_content.py) lowers resident 128's
+`j_BlacksmithMenu` tail to `smith` then `end` with `--smithing`.
+[Content](../../src/Sf2.Remake.Content/Scenarios/SmithInstructionReader.cs) validates the ordered
+table, classes and price against Domain. The existing service wrapper handles speech 194
+and 198, closes the windows and resumes the entity caller, restoring its facing.
+
+**Host input.** Read [SmithWait](../../src/Sf2.Remake.Application/Runtime/Exploration/SmithWait.cs)
+from `Current.Story.Wait`. Show `Messages` in order with each row's `Text` and `Names` through
+`DisplayCatalog.Canonical` or `Resolve`. Read gold and inventory with `QueryPartyDetails()`.
+Use `Offer` for the customer or recipient, material holder, price, mature weapon and actual
+delivery slot. Placement and pending messages reveal no weapon. Keep the projected token
+and offer with the command. Walking, other services and saving are blocked throughout.
+
+| Phase | Command |
+| --- | --- |
+| Holder, Customer, Recipient | `SelectSmithMember` from `Members` in ally order. Include reserves and fallen members. Only holders need a nonempty pack. |
+| Material | `SelectSmithMaterial` with index and complete word from `MaterialPack`. Skip empty slots. |
+| Confirm, Another, Full, Carry, Equip | `AnswerSmith` with the matching offer and Yes or No. |
+| Any selection or question above | `BackSmith` follows the cancellation paths below. |
+| Other phases | `ContinueSmith` after the message or result. MoreWork leads directly to materials. Only Another asks Yes or No after a payment. |
 
 **Orders.** `MithrilOrders` lives in [BattleItemCustody](../../src/Sf2.Remake.Domain/Battles/State/BattleItemCustody.cs).
 Each slot holds zero or one bare output ID. Preserve holes and duplicates. Store no person,

@@ -148,6 +148,8 @@ internal static class ExplorationContentReader
             programs.AddRange(RaftRuntime.Programs(new(Id(start, "player"))));
         Require(partyFlags is not null || !programs.Any(program => program.Instructions.Any(op => op is OpenCaravan)),
             "caravan-party-layout", "world.partyFlags");
+        if (programs.Any(program => program.Instructions.Any(op => op is OpenSmith)))
+            SmithInstructionReader.RequireService(partyFlags is not null, texts);
         setStage?.Invoke("visuals");
         var visuals = world.TryGetProperty("presentation", out var presentation)
             ? ExplorationAssetReader.Read(presentation, worldDirectory) : null;
@@ -249,11 +251,12 @@ internal static class ExplorationContentReader
             "leader-cleanup-outcome", "encounter.leaderCleanup", true);
         if (!authored && battle.Definition.PrivateDefinitions is { } iconDefinitions)
             IdentityIconReader.Bindings(definition.Visuals?.IdentityIcons, iconDefinitions);
-        bool shops = battle.Definition.PrivateDefinitions is not null && programs.Any(program => program.Instructions.Any(instruction => instruction is OpenShop));
-        return new(new(package, shops ? encounters.Select(encounter => PrivateFieldPreparation.Equipment(encounter, battle.Definition.PrivateDefinitions!)) : encounters,
+        bool equipment = battle.Definition.PrivateDefinitions is not null &&
+            programs.Any(program => program.Instructions.Any(instruction => instruction is OpenShop or OpenSmith));
+        return new(new(package, equipment ? encounters.Select(encounter => PrivateFieldPreparation.Equipment(encounter, battle.Definition.PrivateDefinitions!)) : encounters,
                 battle.Definition.PrivateDefinitions, definition, battle.Definition.BattleScenes,
                 battle.Definition.EncounterStarts.Values, battle.Definition.EncounterScenes.Values)
-            { FieldPreparation = authored ? battle.Definition.FieldPreparation : shops ? PrivateFieldPreparation.Read(battle.Definition.PrivateDefinitions!, definition) : null },
+            { FieldPreparation = authored ? battle.Definition.FieldPreparation : equipment ? PrivateFieldPreparation.Read(battle.Definition.PrivateDefinitions!, definition) : null },
             new(selectedMap, new(Id(start, "player")), Position(start.GetProperty("position")),
                 (byte)Number(start, "facing", 0, 3), (ushort)Number(start, "speed", 1, 384), flags, battle.Start, entryProgram, entityPhases,
                 start.TryGetProperty("display", out var display) ? ReadDisplay(display) : null,
@@ -549,6 +552,7 @@ internal static class ExplorationContentReader
         {
             case "caravan": Object(row, opcode, "op"); return new OpenCaravan();
             case "shop": return ShopInstructionReader.Read(row, source);
+            case "smith": return SmithInstructionReader.Read(row, source);
             case "church":
                 Object(row, opcode, "op", "raisePerLevel", "promotedExtra", "raisedHpCap", "poisonCost", "stunCost");
                 return new OpenChurch(new((ushort)Number(row, "raisePerLevel", 1, 65535),

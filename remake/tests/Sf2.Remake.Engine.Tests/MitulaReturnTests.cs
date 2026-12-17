@@ -173,7 +173,7 @@ public sealed class MitulaReturnTests
         }
     }
 
-    internal static GameSession ColdRestore(GameSession session)
+    internal static GameSession ColdRestore(GameSession session, int? expectedVersion = null)
     {
         for (int tick = 0; tick < 180; tick++)
         {
@@ -188,6 +188,7 @@ public sealed class MitulaReturnTests
         Assert.Null(capture.Error);
         var bytes = OpeningSaveJson.WriteRecord(new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, capture.Data!));
         var record = Assert.IsType<FieldSnapshotRecord>(OpeningSaveJson.ReadRecord(bytes, 1));
+        if (expectedVersion is { } version) Assert.Equal(version, record.FormatVersion);
         var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition, record, session.Rules)).Session;
         var recapture = cold.CaptureFieldSnapshot(cold.Current.SessionId, cold.Current.Revision);
         Assert.Null(recapture.Error);

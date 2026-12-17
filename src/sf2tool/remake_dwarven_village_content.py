@@ -17,7 +17,7 @@ from sf2tool.remake_candidate import copy_candidate, write_candidate
 from sf2tool.remake_exploration_content import checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
 from sf2tool.remake_hd_actors import encode
-from sf2tool.remake_localization import _require
+from sf2tool.remake_localization import _require, _world_row
 from sf2tool.remake_map3_hd import block_images
 from sf2tool.remake_media_selection import debug_environment, read_selection, shared_root
 from sf2tool.remake_pre_voyage_terrain import phase_blocks
@@ -52,19 +52,23 @@ def village_animation(library, visual, pin):
     visual["tileAnimation"] = dict(target=768, count=32, capacity=64, phases=phases)
 
 
-def village_routes(world, canonical, upstream):
+def village_routes(world, canonical, upstream, smithing):
     maps = {row["id"]: row for row in world["maps"]}
     _require("map-29" not in maps, "village already mounted")
     road = maps["map-77"]
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
     selection.update(maps=[29, 77], eventMaps=[29, 77], itemEventMaps=[77],
                      searchMaps=[29], churchSavepointMaps=[29],
-                     unavailablePrograms=["Map29_EntityEvent0"])
+                     unavailablePrograms=[] if smithing else ["Map29_EntityEvent0"])
     compiler = map_compiler(canonical, upstream, selection, selection["eventMaps"])
     village, west = compile_maps(compiler, canonical, selection, {})
     smith, = (e for e in village["events"] if e.get("entity") == "entity-128")
     _require(smith["program"]["program"] == "map29-entityevent0", "expected smith callback")
-    smith["unavailable"] = "This interaction is unavailable."
+    if smithing:
+        instructions = compiler.programs["Map29_EntityEvent0"]["instructions"]
+        _require([op["op"] for op in instructions] == ["smith", "end"], "expected smith tail")
+    else:
+        smith["unavailable"] = "This interaction is unavailable."
 
     stone, = (e for e in west["events"] if e["kind"] == "use-item")
     previous = dry_stone_frontier(compiler, canonical)
@@ -77,12 +81,28 @@ def village_routes(world, canonical, upstream):
                          ("map-77-dry-stone", compiler.programs["map-77-dry-stone"]["source"])):
         world["programs"].remove(dict(id=name, source=source,
                                       instructions=[compiler.native(name, source)]))
-    programs = include_approach_programs(compiler, world, [village, stone], {"map29-entityevent0"})
+    later = set() if smithing else {"map29-entityevent0"}
+    programs = include_approach_programs(compiler, world, [village, stone], later)
     world["maps"].append(village)
     return compiler, village, programs
 
 
-def prepare(upstream, output):
+def smith_catalog(world, inputs, service):
+    # This price is a source constant. Bind the single numeric operand in both languages
+    # before ordinary text admission, without enabling arbitrary dialogue number tokens.
+    price = str(service["price"])
+    original, = (row for row in world["texts"] if row["id"] == 202)
+    with inputs.corpus.open(encoding="utf-8") as stream:
+        row = next(r for r in map(json.loads, stream) if r["id"] == 202)
+    _require(row["source"] == original["text"] and price == "5000", "smith price source")
+    for field in ("source", "translation"):
+        _require(row[field].count("{#}") == 1, "expected one smith price operand")
+        row[field] = row[field].replace("{#}", price)
+    original["text"] = row["source"]
+    return _world_row({202: row}, 202)
+
+
+def prepare(upstream, output, smithing=False):
     root = shared_root()
     selected = debug_environment(read_selection(), root)
     base = Path(selected["SF2_PRIVATE_EXPLORATION_CONTENT"])
@@ -90,7 +110,7 @@ def prepare(upstream, output):
     canonical = checked_canonical(root / "derived/canonical-map-import.json", upstream)
     package = read_json(base)
     world = package["world"]
-    compiler, village, programs = village_routes(world, canonical, upstream)
+    compiler, village, programs = village_routes(world, canonical, upstream, smithing)
     library = root / "media/retail-preparation/v1/retail-v1"
     pin = {key: package["provenance"][key] for key in ("repository", "commit", "romSha256")}
     mount_field_maps(library, canonical, world, [village], pin)
@@ -99,9 +119,17 @@ def prepare(upstream, output):
     include_sources(package, upstream, compiler.sources)
     source = root / "sources/localization/v1/full-text"
     inputs = argparse.Namespace(corpus=source / "source.jsonl", names=source / "names.zh-CN.jsonl")
+    texts = [421, 422, 427, 4175, *range(2125, 2132)]
+    items = {6, 23, 101, 115}
+    if smithing:
+        service = compiler.programs["Map29_EntityEvent0"]["instructions"][0]
+        items.add(service["material"])
+        items.update(choice["item"] for row in service["weapons"] for choice in row)
+        texts.extend([166, 167, *range(173, 177), *range(194, 202), *range(203, 213)])
     catalog = extend_catalog(Path(selected["SF2_DISPLAY_CATALOG"]), package, pin, inputs,
-                             [421, 422, 427, 4175, *range(2125, 2132)],
-                             {("name.item", item) for item in (6, 23, 101, 115)})
+                             texts, {("name.item", item) for item in items})
+    if smithing:
+        catalog["texts"].append(smith_catalog(world, inputs, service))
     previous = copy_candidate(base.parent, output)
     return write_candidate(output, package, encoded(catalog), programs, previous)
 
@@ -110,4 +138,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--smithing", action="store_true", help="Enable the smith service")
     print(json.dumps(prepare(**vars(parser.parse_args())), indent=2))

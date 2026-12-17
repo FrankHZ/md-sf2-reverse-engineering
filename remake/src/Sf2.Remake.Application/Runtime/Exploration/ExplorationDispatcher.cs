@@ -62,7 +62,7 @@ internal static class ExplorationDispatcher
             return Reject(current, "session-stopped", "command");
         if (current.Story.Wait is MandatoryItemWait || command is MandatoryItemCommand)
             return MandatoryItemReceipt.Submit(definition, current, command, rules);
-        if (current.Story.Wait is ChurchWait or ShopWait or CaravanWait) return Reject(current, "service-owns-control", "command");
+        if (current.Story.Wait is ChurchWait or ShopWait or SmithWait or CaravanWait) return Reject(current, "service-owns-control", "command");
         List<SessionObservation> observations = [];
         try
         {
