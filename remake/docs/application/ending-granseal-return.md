@@ -229,15 +229,37 @@ blocked there. The same three actors occupied the passage with F26 clear.
 Setting all three reserves to zero HP in a separate rebuilt visit also left it
 blocked. With F640 held the switched exit remained unavailable.
 
+### The west tower guard
+
+**Confirmed in managed play** for [#3077](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3077).
+Start the [west tower case](../../tests/Sf2.Remake.Engine.Tests/Ending/EpilogueCastleTests.cs)
+on Map20 (23,38) with F543 and F981–984 held, F640 clear. North returns to
+Map19 (23,3) Left. Walk West 5, South, West 13, North 2, East to Map20 (6,37).
+West twice reaches (4,37). With the reviewed village default and empty Mod list
+(`VoyageModJourneyTests.Read(false)`) or the [castle-only producer](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4db7aa22f0e3e037cb7f6e36b74390e195df66a3/src/sf2tool/remake_epilogue_content.py),
+West toward (3,36) yielded Unavailable. After acknowledgement both the live session
+and a serialized field snapshot restored at (4,37) allowed East to (5,37).
+
+The joint candidate takes that step to Map21 (3,16) Right. Its
+[original F543 setup](../../../docs/research/rom-story-data-consumers.md#epilogue-exits)
+plays Town and fades in from black. East reaches (4,16). The fixed guard at
+(5,16), sprite 206 facing down, blocks another East. Talk selects entity 128.
+Both 568 and 569 bind that speaker and resolve in English and zh-CN. The
+window closes. West from (4,16) takes the party back to Map20 (3,36) Right.
+East reaches (4,37) with the initial flags intact. The same return passed from
+a cold field snapshot after Talk. No route beyond the guard was exercised.
+
 ### Reproduce the unselected castle route
 
 Use the [locked workflow](../development-and-verification.md#locked-net-workflow)
 and [serial 2 GiB Jobs](campaign-ending-publication.md#reproducing-the-readback).
-Verify the registered USA ROM. From the checkout root use fresh ignored scratch
-and the reviewed village roles. Run the filter after a locked Release Engine.Tests build.
+Verify the registered USA ROM. Use the pinned checkout and registered canonical
+map import, fresh ignored scratch and the reviewed village roles. From the checkout
+root run the filter after a locked Release Engine.Tests build.
 
 ```powershell
-uv run --locked python -m sf2tool.remake_epilogue_content --output "$scratch/candidate" > "$scratch/producer.json"
+uv run --locked python -m sf2tool.remake_epilogue_content --upstream local/upstream/SF2DISASM `
+    --output "$scratch/candidate" > "$scratch/producer.json"
 if ($LASTEXITCODE) { throw 'Castle preparation failed' }
 $env:SF2_PRIVATE_EPILOGUE_WORLD = (Resolve-Path "$scratch/candidate").Path
 $env:SF2_REQUIRE_PRIVATE_TESTS = '1'
@@ -249,12 +271,18 @@ try {
 } finally { Pop-Location }
 ```
 
-All three cases passed. Compare every relative file against gameplay plus its separate
-catalog. Of 260 files, 259 matched byte for byte. Replacing the F543 row and removing
-`map-3-warp-0` from the old JSON gave structural equality. The bundle is 660,638,597 B,
-138 B smaller. Receipt growth includes the separately supplied 366,800 B catalog.
+All four cases passed. Compare every relative file against village gameplay plus
+its separate catalog. Of 260 files, 259 matched byte for byte, including the
+366,800 B catalog. Both guard translations already exist. The 660,646,710 B
+bundle grew by 7,975 B (8,113 B over the castle-only candidate). Receipt growth
+also includes the catalog. To recover structural equality in `world.json`, undo
+the two F543 warp replacements (Map3 row 0 and Map20 row 3), restore their
+removed stubs, and drop the appended Map21 setup, four programs and four source
+paths. Earlier bodies retain the [guarded zone](campaign-optional-area-coverage.md#map21-and-map44-default-zone-reachability).
+None of Map21's 4,096 layout words matched the zone marker.
 
-From Map3 (29,2) before invitation, use the same party and `MitulaReturnTests.ColdRestore`
+For the castle-only comparison at `4db7aa22`, start on Map3 (29,2) before
+invitation. Use the same party and `MitulaReturnTests.ColdRestore`
 with each definition. Registered default, explicit @2 and the standalone candidate
 (no composition) each restored its own serialized field snapshot and accepted movement.
 Passing the other records to `SaveRecordRestore.Restore` rejected a different composition
@@ -280,7 +308,7 @@ In the session the second hint turns the Minister down, then the return crossing
 runs the held-F982 placement and turns him left again. Both ending Castle2F setups
 bind the six Map20 destinations and the wildcard town exit with its F640 switch.
 Map20 binds the six return rows and both CURRENT stair pairs in source order.
-The Map21 west-tower exit remains a frontier.
+The [joint candidate](#the-west-tower-guard) also opens the west tower.
 [Source interactions and warp tables](../../../docs/research/chapters/final-confrontations-ending/granseal-chamber-interactions-and-ending-kiss.md)
 
 | Player input | Observed result |
@@ -295,7 +323,7 @@ The chamber carries six ordered descriptions, empty chest and other-item tables,
 and the returning default item handler. These visits retain the party records,
 joined and active lists, Force Sword, gold, item custody and Map56 refuge.
 The retained chamber predecessor ends at `Map20_21F_ZoneEvent0`. The kiss
-candidate extends that callback. The Map21 exit remains a separate frontier.
+candidate extends that callback. The kiss candidate alone leaves the Map21 exit guarded.
 
 ## The bedside choice and picture
 
