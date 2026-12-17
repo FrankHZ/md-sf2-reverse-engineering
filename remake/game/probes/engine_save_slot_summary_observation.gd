@@ -132,7 +132,7 @@ func review_tristan() -> void:
 func review_tristan_rows(label: String) -> void:
     var place := "特里斯坦" if chinese else "Tristan"
     var expected := [place, place, "密图拉神殿外" if chinese else "Mitula Shrine exterior",
-        "密图拉神殿" if chinese else "Mitula Shrine", "地点未知" if chinese else "Location unknown"]
+        "密图拉神殿" if chinese else "Mitula Shrine", "特里斯坦洞窟" if chinese else "Tristan caves"]
     var choices: Array = slots().get("choices", [])
     var offset := 1 if label == "save" else 0
     check(choices.size() == expected.size() + offset, label + " shows the five stored records")

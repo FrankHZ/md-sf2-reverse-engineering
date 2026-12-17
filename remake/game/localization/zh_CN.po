@@ -710,6 +710,27 @@ msgstr "东南沙漠"
 msgid "slot.place.road-from-hassan"
 msgstr "哈桑城外的道路"
 
+msgid "slot.place.north-of-pacalon"
+msgstr "帕卡隆以北"
+
+msgid "slot.place.dojo"
+msgstr "道场"
+
+msgid "slot.place.road-to-roft"
+msgstr "通往罗夫特的道路"
+
+msgid "slot.place.southern-approach"
+msgstr "通往南部遗迹的道路"
+
+msgid "slot.place.labyrinth"
+msgstr "迷宫"
+
+msgid "slot.place.beyond-labyrinth"
+msgstr "迷宫彼端"
+
+msgid "slot.place.magic-tunnel"
+msgstr "魔法隧道"
+
 msgid "slot.level"
 msgstr "等级 {0}"
 

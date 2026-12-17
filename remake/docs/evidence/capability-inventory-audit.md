@@ -73,6 +73,7 @@ Blue Shaman with Holy Staff and two copies of Healing Rain. With Zeon at 250/500
   still lists Claude as open despite [recruitment and cold restore](voyage-mod-journey.md#tunnel-payment-and-restart).
   Align those descriptions with the chapter trace and [#2403](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2403) when editing their owners.
 - **Save destinations.** [Map37](mid-late-showcase-e2e.md#nazca) showed an unknown place
-  but resumed successfully. [Location lookup](../../game/src/Localization/SaveLocationNames.cs)
-  also lacks Map63, Battles27–28 and Battles33–43. Check a tunnel field and late battle offer in both
-  languages before claiming complete labels. [#2897](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2897) concerns paging.
+  but resumed successfully. At the reviewed revision Map63, Battles27–28 and Battles33–43
+  also lacked labels. [#3028 verification](../verification/host.md#late-save-locations-3028)
+  covers the expanded [location lookup](../../game/src/Localization/SaveLocationNames.cs)
+  and bilingual ship, tunnel and tower saves. [#2897](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2897) concerns paging.

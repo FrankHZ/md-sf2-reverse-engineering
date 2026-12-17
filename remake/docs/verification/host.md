@@ -716,7 +716,7 @@ Tristan as the refuge. Use sequence 1 and the Unix epoch timestamp. Add the rout
 | 2 | Map15 (12,16), rainy revisit | F479/F480/F529/F530 |
 | 3 | Map0 (14,30), shrine exterior | F479/F529 |
 | 4 | Map1 (10,31), shrine interior | F479/F480/F529/F530 |
-| 5 | Map35 (4,14), unknown-label control | — |
+| 5 | Map35 (4,14), Tristan caves (unknown in the original #2804 observation) | — |
 
 Capture the v8 records with `CaptureFieldSnapshot`, serialize with `OpeningSaveJson.WriteRecord`,
 and read and restore them with `OpeningSaveJson.ReadRecord`, `OpeningRestoreReader` and
@@ -738,6 +738,57 @@ The probe reads the live row buttons in Witch Continue and field Menu → Save. 
 slot 1 in English and slot 2 in Simplified Chinese, checks both landings, and compares primary
 and backup bytes before and after each language. Run against the baseline and the repaired
 adapter with the same files. See the [observed results](../evidence/host-verification-records.md#tristan-save-location-observation-2804).
+
+## Late save locations (#3028)
+
+**Confirmed in native Debug.** With the [registered roles](../content/metadata/selection.json),
+reviewed pins and no Mods, the Save heading, saved message and numbered rows in Save,
+Witch Continue and System Load used the following names. The intervening overwrite prompt
+identified the slot. Battle headings and saved messages also kept round 1 and Peter.
+
+| Controlled record | English | Simplified Chinese | Independent readback |
+| --- | --- | --- | --- |
+| v8 legacy Normal, post-crash Map37 | Nazca Ship | 纳斯卡飞船 | (8,12), then (9,12) after Right and another Save |
+| v14 Hard, Map63 | Magic Tunnel | 魔法隧道 | (37,57), Exploring |
+| v15 Super, Battle43 | Ancient Tower | 古代之塔 | Map59, Movement at (14,16), player input |
+
+Use the [isolated launch](../development-and-verification.md#locked-net-workflow) and
+[verify each connection](debug-port.md#verify-the-operating-connection) before input.
+Prepare disposable slots 1–3 with the reader, pins and seeds from the [difficulty trial](#difficulty-trial).
+Use the initialized party, 60 gold, speed 32, Up, text settings (2,0,0), base palette restored,
+step counter zero and the indicated party policy. Settle presentations before capture.
+
+1. Start Map37 (9,12), Map45 refuge, F0/32/399/436/440/442/443/534/700/999.
+   The initializer places Bowie at (8,12).
+2. Start Map66 (40,8), Map56 refuge with
+   [NorthFlags](../../tests/Sf2.Remake.Engine.Tests/MagicTunnelAccessTests.cs). Step north once.
+3. Use the [tower stairs](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs)
+   at Map60 (8,52) with extra flags 443/493/542, Bowie at 80 HP and 100 Defense,
+   Map56 refuge. Step north once, reach player Movement and observe the area 0 battle music.
+   Keep Super for both the active and next battle.
+
+Serialize the field or battle capture with `OpeningSaveJson.WriteRecord` at sequence 1
+and Unix epoch. Check `ReadRecord` and `SaveRecordRestore.Restore`. In the 1920×1080
+background client use Continue or Load, System → Save → same slot → Save and Return.
+Read the English writes in fresh Chinese processes and the Chinese writes in a fresh English
+process. Check `observe slots` for the actual message and button text and `observe state`
+for the new session and landing. The final read kept all three primary files byte-identical.
+
+**Limits and retries.** Direct tunnel initialization left an action pending. The one-step entry
+settled it. One Load observation sampled the prior session. Two immediate ship menu attempts
+could not select Save. Waiting for the replacement session and an allowed field offer after
+movement resolved these checks. One clean exit warned of two leaked ObjectDB instances.
+The cause is **Unknown**.
+
+**Projection coverage.** A separate managed check used the
+[location selector](../../game/src/Localization/SaveLocationNames.cs) against the selected
+definitions and checked the keys in both PO files. It sampled every map and encounter.
+Only scene-only Map64 and unsavable Battle00 returned the unknown key in that sample.
+The same fallback applied to missing IDs, unbound campaign data, a missing encounter binding
+and unassigned Map41/75 coordinates. Map63 (17,2), (21,26) and (37,57) all read Magic Tunnel.
+On Map75, `OriginalMapTraversal.TryMove` from (48,16) and (3,27), stopping at warp tiles,
+kept the two regions separate. These checks cover name selection. Native saves at every
+location and a continuous campaign remain **Unknown**.
 
 ## Slot protection and recovery
 
