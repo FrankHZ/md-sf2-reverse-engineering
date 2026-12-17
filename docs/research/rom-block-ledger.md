@@ -1,6 +1,6 @@
 # USA ROM block ledger
 
-Find a zero-based file offset in the section table, then follow its layout and research links. The [split lookup](#look-up-a-split-file) accepts an offset or a named binary path and returns all same-range names, their [family and topic](rom-split-families.md), and any documented child. The [documented subranges](#documented-subranges) have stable IDs for citations from research and issues. All ends are exclusive. The last byte belongs to S18 at `0x1FFFFF`. [ROM identity](../../manifests/roms/sf2-us.json) · [Byte-identical reconstruction](reproducible-original.md#result)
+Find a zero-based file offset in the section table, then follow its layout and research links. The [split lookup](#look-up-a-split-file) accepts an offset or a named binary path and returns all same-range names, their [family and topic](rom-split-families.md), and any documented child. The [documented subranges](#documented-subranges) have stable IDs for citations from research and issues. For a section-only result, use the [H1 lookup](rom-residual-ranges.md#lookup-and-reproduction). All ends are exclusive. The last byte belongs to S18 at `0x1FFFFF`. [ROM identity](../../manifests/roms/sf2-us.json) · [Byte-identical reconstruction](reproducible-original.md#result)
 
 ## Physical sections
 
@@ -96,7 +96,7 @@ blocks, *_ = decode_map_blocks(rom[ptr(h + 6):ptr(h + 10)])
 words, *_ = decode_map_layout(rom[ptr(h + 10):ptr(h + 42)], len(blocks) // 9)
 for x, y in [(47, 29), (48, 30)]:
     print(x, y, hex(words[64*y + x] & 0x3C00))
-'@ | uv run python -X utf8 - $rom
+'@ | uv run --locked python -X utf8 - $rom
 ```
 
 At `(47,29)` the decoded marker is `0x1400`. Walking opcode 2 can request event 6 here. Map68's default zone callback selects battle 19. With F519 clear it sets F419 and requests a reload. On reload, `CheckBattle` admits the F419-enabled Map68 row with wildcard trigger coordinates. The row's `(5,19)` origin and 48×32 size describe the battle crop. Driving opcode 7 has no zone request. At `(48,30)` the marker is `0x1000`. The pointer at header offset 30 selects `Map68s6_WarpEvents` at `0x0BDA5E`. Its zero-based row 2 supplies Map23 `(22,29)`, facing Right, independently of F519. [Walking and reload](chapters/southern-travel-creed/caravan-boarding-and-southwest-parmecia-travel.md#walking-zone-callback-and-battle19-admission) · [Village warp](chapters/southern-travel-creed/battle19-outcomes-through-elven-village-entry.md#independent-map68-entrance-to-map23)
@@ -112,13 +112,13 @@ locates the first match for each in-bound Gargoyle candidate and gives the resul
 From the worktree root, run the query against the local object named in the [toolchain manifest](../../manifests/toolchain.json). The default checkout is the manifest's `localPath`. Use `--upstream <checkout>` to select another local repository containing the pin. No ROM, extracted bins or emulator are needed. A 68k listing address applies directly only when its symbol maps into this ROM image. RAM addresses, banked Z80 addresses and offsets in decoded assets need their own mapping.
 
 ```powershell
-. ./local/private-inputs.ps1
-uv run python -m sf2tool.rom_split_lookup 0x1DDF44
-uv run python -m sf2tool.rom_split_lookup data/graphics/icons/item/icon127.bin
-uv run python -m sf2tool.rom_split_lookup data/maps/entries/map07/1-layout.bin
-uv run python -m sf2tool.rom_split_lookup 0x0176A6
-uv run python -m sf2tool.rom_split_lookup --family debug-script
-uv run python -m sf2tool.rom_split_lookup --summary
+& ./src/sf2tool/worktree.ps1
+uv run --locked python -m sf2tool.rom_split_lookup 0x1DDF44
+uv run --locked python -m sf2tool.rom_split_lookup data/graphics/icons/item/icon127.bin
+uv run --locked python -m sf2tool.rom_split_lookup data/maps/entries/map07/1-layout.bin
+uv run --locked python -m sf2tool.rom_split_lookup 0x0176A6
+uv run --locked python -m sf2tool.rom_split_lookup --family debug-script
+uv run --locked python -m sf2tool.rom_split_lookup --summary
 ```
 
 The first two queries return both icon names at the same 192-byte interval. The map query returns the Map07 layout row and both selecting maps, 07 and 46. The spell boundary returns S03-spells. An offset with no split or documented child, such as `0x000000`, returns its enclosing section and layout entry.
@@ -134,7 +134,22 @@ The [family table](rom-split-families.md) assigns the 1,748 names to 38 families
 | Location only, internal semantics **Unknown** | 1 | 1 | 120 |
 | All active splits | 1,748 | 1,744 | 1,732,587 |
 
-Of the 364,565 bytes outside active splits, 15 disjoint children cover 120,269 bytes, including the 12 with **Unknown** purpose at [S17-ally-tail](#s17-ally-tail). The remaining 244,296 bytes route to the containing section and its vanilla layout. Behavioral evidence stays attached to each owner's named observation, such as the [four-command music sample](presentation/sound-data-inventory.md#concentrated-runtime-matrix).
+The 173 children intersect splits in **324,530** bytes (154 map ranges, Battle19 terrain, 52 portraits and both music banks). After subtracting this intersection, 15 children add 120,269 bytes. The [residual ranges](rom-residual-ranges.md) classify everything the lookup reports at section granularity. For example, `000000` starts the initial stack longword in `code/romheader.asm`. [Music observations](presentation/sound-data-inventory.md#concentrated-runtime-matrix) retain their own denominator.
+
+## Whole image check
+
+**Confirmed** disjoint union. Sort the 1,744 distinct split ranges, 15 outside children and 161 residual runs cut at section boundaries. Check that each start equals the previous exclusive end, beginning at zero, and that each length is positive. The 1,920 intervals cover `[0x000000,0x200000)` with **zero unassigned bytes**. The last residual byte `0x1EFFFF` precedes [bank 1](#s18-bank1). [Bank 0](#s18-bank0) owns `0x1FFFFF`.
+
+| Physical owner, in counting order | Bytes |
+| --- | ---: |
+| [Named splits and consumer routes](rom-split-families.md#village-selection) | 1,732,587 |
+| [Children outside splits](#documented-subranges) | 120,269 |
+| [Remaining instructions, data and alignment](rom-residual-ranges.md#lookup-and-reproduction) | 244,296 |
+| Total | 2,097,152 |
+
+**Unknown** meanings include 120 opaque [debug bytes](rom-split-families.md#debug-script), 12 [ally start bytes](#s17-ally-tail) and [397 bytes with specific open questions](rom-residual-ranges.md#debug-unused-and-open-meanings). Those 529 bytes count only these explicit questions. Partial uses such as PCM sample windows, unused labels and unobserved branches have no exhaustive semantic byte count.
+
+The inventory meets [#1819](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1819)'s offset and evidence goals. The [epilogue exits](rom-story-data-consumers.md#epilogue-exits) remain with [#3076](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3076) and [#3077](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3077), and [battle growth items](rom-engine-consumers.md#battle-use-of-growth-items) with [#3079](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3079). This static comparison found no additional gameplay omission.
 
 For a boundary disagreement, compare the vanilla layout, active split directive and H1 listing or ROM-parity owner. An approximate free-space comment alone cannot classify a byte as padding. Keep conflicting claims and their source separate until the endpoints are resolved. Add a disjoint child row when its boundary and evidence owner can be named. Put pointers, aliases and decoded views in that row's explanation. Keep existing IDs linkable when subdividing. Track unresolved research by block ID in [the ROM inventory epic](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1819).
 
