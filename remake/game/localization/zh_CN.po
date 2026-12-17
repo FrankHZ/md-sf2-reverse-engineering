@@ -3791,6 +3791,15 @@ msgstr "站在里布尔村大树凹槽的正南面，朝向凹槽，从道具菜
 msgid "item-description.cotton-balloon"
 msgstr "经过桌面王国的守卫，站到有标记的桌沿，从道具菜单选择「使用」。"
 
+msgid "item-description.self"
+msgstr "仅限自己。{0}"
+
+msgid "item-description.self-level"
+msgstr "自身等级提升一级，先清零经验。"
+
+msgid "item-description.self-mp"
+msgstr "自身 MP 上限非零时，永久提升 MP 上限。"
+
 msgid "item-description.growth.attack"
 msgstr "永久提升攻击。"
 

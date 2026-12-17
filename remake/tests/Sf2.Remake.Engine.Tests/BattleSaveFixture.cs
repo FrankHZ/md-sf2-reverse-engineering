@@ -7,13 +7,15 @@ using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
+using Sf2.Remake.Domain.Gameplay.Sf2;
 using Xunit;
 
 namespace Sf2.Remake.Engine.Tests;
 
 internal static class BattleSaveFixture
 {
-    internal static (ScenarioDefinition Definition, SessionSnapshot Current) Create(uint main = 0x1234ABCD, uint thinking = 0x80ABCDEF, string encounterId = "battle01")
+    internal static (ScenarioDefinition Definition, SessionSnapshot Current) Create(uint main = 0x1234ABCD, uint thinking = 0x80ABCDEF, string encounterId = "battle01",
+        GrowthItemDefinition? growthItem = null)
     {
         var (basis, fieldData) = OpeningFixture.Create(true);
         var field = Assert.IsType<SessionStarted>(GameSession.Start(basis, fieldData, RuleCompositions.Sf2())).Session.Current;
@@ -31,7 +33,11 @@ internal static class BattleSaveFixture
             ProcessingOrder = 129, Position = new(9, 9), Initialization = new(0x2000, 2, 7, 15, 0x60, 6, 255, 255) };
         var encounter = new BattleDefinition(encounterId, new("battle-map"), 20, 20,
             Enumerable.Repeat(new BattleTerrain(TerrainSurface.Open, TerrainProtection.None), 2304), [ally, enemy, dormant], [],
-            new(false), new([new(6, [new(17, 17), new(19, 17), new(19, 19)]), new(7, [new(17, 17), new(19, 17), new(19, 19)])], BattleRegionProgram.None, [ally.Position], sourceCombatants: new Dictionary<int, ActorRef> { [0] = ally.Actor, [128] = enemy.Actor, [129] = dormant.Actor }, enemyCount: 2), new(ally.Actor, enemy.Actor));
+            new(false), new([new(6, [new(17, 17), new(19, 17), new(19, 19)]), new(7, [new(17, 17), new(19, 17), new(19, 19)])], BattleRegionProgram.None, [ally.Position], sourceCombatants: new Dictionary<int, ActorRef> { [0] = ally.Actor, [128] = enemy.Actor, [129] = dormant.Actor }, enemyCount: 2), new(ally.Actor, enemy.Actor))
+        {
+            GrowthItems = growthItem is null ? System.Collections.ObjectModel.ReadOnlyDictionary<byte, GrowthItemDefinition>.Empty :
+                new Dictionary<byte, GrowthItemDefinition> { [growthItem.ItemId] = growthItem }.AsReadOnly(),
+        };
         var outcome = new ExplorationOutcomeRoute(new("after", 0), 1, new("empty", 0), new("empty", 0),
             new("return", 0), new("map-57"), 3, new("map-3"), new(32, 13), 1);
         var route = new ExplorationBattleRoute(encounterId, 401, 501, 451, null, null, Outcome: outcome);

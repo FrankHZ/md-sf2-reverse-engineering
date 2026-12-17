@@ -3791,6 +3791,15 @@ msgstr "Stand just south of the recess in Ribble’s tree, face it, then Use fro
 msgid "item-description.cotton-balloon"
 msgstr "Use from Items at the marked table edge past the guard."
 
+msgid "item-description.self"
+msgstr "Self only. {0}"
+
+msgid "item-description.self-level"
+msgstr "Raises your level by one. Resets EXP first."
+
+msgid "item-description.self-mp"
+msgstr "Raises your maximum MP if you have MP."
+
 msgid "item-description.growth.attack"
 msgstr "Permanently raises Attack."
 

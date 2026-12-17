@@ -347,6 +347,7 @@ public sealed class BattleDefinition
         give ?? source.Give, discard ?? source.Discard, source.Poison, source.AttackSpells.Values, source.SupportSpells.Values, search ?? source.Search, source.AttackItems.Values, source.SupportItems.Values)
     {
         RequiresConversionVisuals = source.RequiresConversionVisuals;
+        GrowthItems = source.GrowthItems;
     }
     internal BattleDefinition WithOutcome(BattleOutcomeDefinition outcome, IEnumerable<RetreatSpellDefinition>? retreatSpells = null,
         IEnumerable<RetreatItemDefinition>? retreatItems = null) => new(this, outcome: outcome, retreatSpells: retreatSpells, retreatItems: retreatItems);
@@ -367,6 +368,8 @@ public sealed class BattleDefinition
     public IReadOnlyDictionary<SpellRef, HealingSpellDefinition> Spells { get; }
     public IReadOnlyDictionary<SpellRef, AttackSpellDefinition> AttackSpells { get; }
     public IReadOnlyDictionary<SpellRef, SupportSpellDefinition> SupportSpells { get; }
+    internal IReadOnlyDictionary<byte, GrowthItemDefinition> GrowthItems { get; init; } =
+        ReadOnlyDictionary<byte, GrowthItemDefinition>.Empty;
     public IReadOnlyDictionary<byte, HealingItemDefinition> HealingItems { get; }
     public IReadOnlyDictionary<byte, AttackItemDefinition> AttackItems { get; }
     public IReadOnlyDictionary<byte, SupportItemDefinition> SupportItems { get; }

@@ -20,7 +20,8 @@ internal sealed class Sf2ItemAction : IBattleActionRule
             string label = empty ? "Empty" : battle.Definition.HealingItems.TryGetValue(id, out var item)
                 ? item.Name : battle.Definition.RetreatItems.TryGetValue(id, out var wing) ? wing.Name :
                 battle.Definition.AttackItems.TryGetValue(id, out var attack) ? attack.Name :
-                battle.Definition.SupportItems.TryGetValue(id, out var support) ? support.Name : $"Item {id}";
+                battle.Definition.SupportItems.TryGetValue(id, out var support) ? support.Name :
+                battle.Definition.GrowthItems.TryGetValue(id, out var growth) ? growth.Name : $"Item {id}";
             return new BattleActionOffer(new(Kind, ItemSlot: slot), label, empty);
         }).ToArray());
     }
@@ -57,6 +58,13 @@ internal sealed class Sf2ItemAction : IBattleActionRule
             support.RequireOwner(battle, owner);
             return new(support.Effect.MinimumRange, support.Effect.MaximumRange, SupportItem: support);
         }
+        if (battle.Definition.GrowthItems.TryGetValue(id, out var growth))
+        {
+            if (word != id || (owner.ActivationWord.GetValueOrDefault() & 8) != 0 || owner.Progress is null || owner.Exp is null || owner.Definition.Growth is null ||
+                growth.Effect == GrowthItemEffect.Level && owner.Definition.Growth.Stats.Count != 5)
+                throw new BattleRuleException("growth-item-owner", "actor.progress", true);
+            return new(0, 0, GrowthItem: growth);
+        }
         var item = RequireItem(battle, actor, slot);
         return new(item.MinimumRange, item.MaximumRange, Item: item);
     }
@@ -68,7 +76,7 @@ internal sealed class Sf2ItemAction : IBattleActionRule
             { AttackItem: not null } => Sf2AttackSpellAction.TargetChoices(battle, actor, side),
             _ when side == OffensiveTargetSide.OwnSide => throw new BattleRuleException("offensive-target-side", "item.slot"),
             { SupportItem: { } support } => Sf2SupportSpellAction.TargetChoices(battle, actor, support.Effect),
-            { RetreatItem: not null } or { Item.Effect: HealingItemEffect.FullPartyHp } => [actor],
+            { GrowthItem: not null } or { RetreatItem: not null } or { Item.Effect: HealingItemEffect.FullPartyHp } => [actor],
             _ => HealingTargetRules.QueryTargets(battle, actor),
         };
     public BattleActorState RequireTarget(EngineBattleState battle, ActorRef actor, MapPosition destination,
@@ -95,7 +103,8 @@ internal sealed class Sf2ItemAction : IBattleActionRule
             return battle.GetActor(target);
         }
         BattleMovement.RequireStop(battle, actor, destination);
-        if (target != actor) throw new BattleRuleException("invalid-retreat-target", "target");
+        if (target != actor) throw new BattleRuleException(admission.GrowthItem is null
+            ? "invalid-retreat-target" : "invalid-growth-target", "target");
         return battle.GetActor(actor);
     }
     public BattleActionResolution Prepare(EngineBattleState battle, ActorRef actor, MapPosition destination,
@@ -112,6 +121,12 @@ internal sealed class Sf2ItemAction : IBattleActionRule
         if (admission.SupportItem is { } support)
             return Sf2SupportSpellAction.PrepareEffect(battle, actor, destination, support.Effect, target,
                 progression, support, action.ItemSlot);
+        if (admission.GrowthItem is { } growth)
+        {
+            var holder = RequireTarget(battle, actor, destination, action,
+                target ?? throw new BattleRuleException("invalid-growth-target", "target"));
+            return BattleGrowthItems.Prepare(battle, holder, destination, action.ItemSlot!.Value, growth, progression);
+        }
         if (admission.RetreatItem is { } wing)
         {
             _ = RequireTarget(battle, actor, destination, action,

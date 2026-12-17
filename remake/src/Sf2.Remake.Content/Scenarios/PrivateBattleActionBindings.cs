@@ -68,6 +68,34 @@ internal static class PrivateBattleActionBindings
         }
     }
 
+    internal static IEnumerable<GrowthItemDefinition> GrowthItems(PrivateBattleDefinitions definitions)
+    {
+        foreach (var (id, code, spellCode, spellId, power, effect) in
+            new (byte, string, string, byte, ushort, GrowthItemEffect)[]
+        {
+            (9, "POWER_WATER", "POWER", 20, 4, GrowthItemEffect.Attack),
+            (10, "PROTECT_MILK", "GUARD", 21, 4, GrowthItemEffect.Defense),
+            (11, "QUICK_CHICKEN", "SPEED", 22, 4, GrowthItemEffect.Agility),
+            (12, "RUNNING_PIMENTO", "IDATEN", 23, 2, GrowthItemEffect.Move),
+            (13, "CHEERFUL_BREAD", "HEALTH", 24, 4, GrowthItemEffect.Hp),
+            (14, "BRIGHT_HONEY", "HANNY", 35, 4, GrowthItemEffect.Mp),
+            (15, "BRAVE_APPLE", "BRAVE", 36, 1, GrowthItemEffect.Level),
+        })
+        {
+            if (!definitions.Items.TryGetValue(id, out var item)) continue;
+            Require(item.Code == code && item.UseSpell == spellCode && item.UseSpellLevel == 1 &&
+                item.ItemTypeExpression == "CONSUMABLE" && item.EquipFlagsExpression == "NONE" &&
+                item.MinimumRange == 0 && item.MaximumRange == 0 &&
+                item.EquipEffects.All(e => e is { Type: "NONE", Parameter: 0 }), "source-growth-item", "items", true);
+            Require(definitions.Spells.TryGetValue(new(spellCode.ToLowerInvariant(), 1), out var spell) &&
+                spell.BaseId == spellId && spell.Code == spellCode && spell.Power == power &&
+                spell is { Level: 1, MpCost: 0, MinimumRange: 0, MaximumRange: 0, Radius: 0,
+                    PropertiesExpression: "TYPE_SPECIAL|TARGET_TEAMMATES", AnimationExpression: "NONE" },
+                "source-growth-item-effect", "items.useSpell", true);
+            yield return new(id, item.DisplayName, effect);
+        }
+    }
+
     internal static IEnumerable<SupportItemDefinition> SupportItems(PrivateBattleDefinitions definitions)
     {
         foreach (var item in definitions.Items.Values.Where(item => item.ItemTypeExpression.Split('|').Contains("BREAKABLE") &&

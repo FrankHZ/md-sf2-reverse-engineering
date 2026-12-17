@@ -1,13 +1,16 @@
 # Permanent growth items
 
-This design covers the seven permanent growth consumables in Field and Caravan Item → Use through
-the current Pacalon and Battle26 campaign boundary. A joined member spends a specific carried item
-on a selected joined member, and the result travels with that member into later play and Continue.
+This design covers the seven permanent growth consumables in Item → Use. Field and Caravan
+allow a joined member to select another joined member. In battle the holder targets only
+themselves. The result travels with the recipient into later play and Continue.
 Use the [L2 progression and equipment agreement](../../../docs/design/synthesis/themes/progression-and-economy.md#party-development)
 and the [L3 level-up contract](../../../docs/design/contracts/party/level-up.md#confirmed-original-sequence)
 for earned bases, current stats and learned spell ranks. This document supplies the item callers,
 payment, mutation and save decisions for [#1943](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1943).
-Battle Item Use has its own spell/target/payment path. The scope also excludes Field Magic,
+[#3079](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3079) covers the separate
+battle caller. Require self-targeting at the confirmed stop, a single spend with battle RNG and
+feedback, then verify the next turn, suspend and party return. Use existing campaign definitions
+and saves. Keep automatic enemy actions unchanged. The scope also excludes Field Magic,
 new supplies or chapters, and wider class and spell admission.
 
 High rigor applies because the same spend changes carried resources, battle stats and two save
@@ -46,9 +49,9 @@ admission and dispatch come from `IsItemUsableOnField` and `UseItemOnField`.
 
 ### Effects and feedback
 
-Each of Water, Milk, Chicken and Bread draws once on the main RNG with range 3, adds 2, then
+In Field and Caravan, each of Water, Milk, Chicken and Bread draws once on the main RNG with range 3, adds 2, then
 sets the amount for the source message before writing the base or maximum and then the current
-value. An eligible Honey takes the same path. Pimento draws nothing. These amounts are the
+value. An eligible Honey takes the same path. Pimento draws nothing in these menus. These amounts are the
 requested increments, including when the wrappers clamp a smaller actual change. No stat-cap
 precheck prevents payment. Stat and seed changes below are scoped to the effect itself. Input,
 text and ordinary field simulation have their own clocks. [RNG routine](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/tech/randomnumbergenerator.asm#L10-L27) ·
@@ -175,6 +178,63 @@ recovery consumables continue to use the existing live HP/MP fields.
 [#1946](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1946) ·
 [Promotion families](../application/ordinary-promotion-classes.md#family-inventory-and-actual-consumers) ·
 [Battle recovery items](recovery-items-design.md)
+
+## Battle self-use
+
+**Confirmed from USA code.** The [item and spell rows](../../../docs/research/rom-engine-consumers.md#battle-use-of-growth-items)
+bind seven zero-range, zero-radius teammate effects. The
+[battle handlers](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/castspell.asm#L582-L867)
+operate on the living holder at the selected stop. They report the requested gain before clamping.
+
+| ID | Battle effect | Main RNG before EXP |
+| --- | --- | --- |
+| 9 Power Water | Raise base ATT by 2–4, cap 200. | One draw of range 3 plus 2 |
+| 10 Protect Milk | Raise base DEF by 2–4, cap 200. | Same |
+| 11 Quick Chicken | Raise base AGI by 2–4, cap 100. Retain the extra-action bit. | Same |
+| 12 Running Pimento | Base MOV 9 gives +0, 8 gives +1, all others +2, cap 200. An equipped ring affects the refreshed result. | None |
+| 13 Cheerful Bread | Raise max HP by 2–4, cap 200. Current HP stays fixed. | One draw of range 3 plus 2 |
+| 14 Bright Honey | Raise nonzero max MP by 2–4, cap 200. Current MP stays fixed. Zero max MP gives no effect. | One range-3 draw plus 2, or one range-8 failure draw at zero |
+| 15 Brave Apple | Clear EXP, call [LevelUp](../../../docs/design/contracts/party/level-up.md#confirmed-original-sequence) once. Report level, nonzero raw gains and any learned spell or rank. Class IDs below 12 cap at 40, others at 99. | Ordinary growth draws on success, one range-8 failure draw at cap |
+
+The [failure check](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/castspell.asm#L953-L976)
+compares a draw in 0–7 against 8 and returns directly to the caller. Even then,
+[BreakUsedItem](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/breakuseditem.asm#L49-L54)
+removes the selected slot. Removal refreshes stats from the changed bases, counters and remaining
+equipment. None of these effects adds healing or status EXP. The
+[living ally end path](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/battleactionsengine_2.asm#L42-L68)
+still calls [GiveExpAndGold](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battleactions/giveexpandgold.asm#L30-L70).
+Two range-16 draws adjust zero with a minimum award of 1. Apple therefore finishes at 1 EXP,
+including at cap. Other supplies can trigger an ordinary threshold after the EXP message.
+
+**Remake.** [BattleGrowthItems](../../src/Sf2.Remake.Domain/Gameplay/Sf2/BattleGrowthItems.cs)
+uses the admitted item and the existing level-up, pack removal and reward paths. Only confirmed
+actions publish the changed progress, book, inventory and construction seed. The item scene
+uses the ordinary item sequence and mandatory result messages, including in compact mode.
+Acknowledgement never reapplies growth. The existing Movement and settled field records
+store the resulting party. No pending item operation is serialized.
+
+### Controlled battle observations
+
+**Confirmed in the remake.** On the [pre-repair tree](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/b9cab44a449ca5f168570b76ffc55096d611952e)
+a MOV 6 holder with words `[0,12,127,127]` had a disabled second slot. SelectItem(1) returned
+`item-effect`. The [engine cases](../../tests/Sf2.Remake.Engine.Tests/BattleGrowthItemTests.cs)
+exercise all seven at the command boundary. From (4,5) preview east, cancel a selected target,
+then move east again and spend Pimento. The next Movement reaches (13,5). Round-trip through
+the battle codec, use Angel Wing and restore the settled field record. Base MOV remains 8 and
+only the herb remains. Separate cases cover class caps, a learned spell, priest EXP at 99,
+equipment plus ATT counters and stale current stats.
+
+For a short native check, use the [cave predecessor](../verification/debug-port.md#preparing-a-progression-start)
+with the selected epilogue campaign and no Mods. Supply Map72 (58,50), facing Up, flags
+0/32/64/65/67/68/80/411/510, only Bowie active, base AGI 90 and pack `[199,12,15,127]`.
+Use the source party, 60 gold, initial seeds 305441741/305397760 and a disposable field save.
+Up enters Battle11. Stay on Bowie's square, choose Item, select slot 2, cancel at self, then
+select it again and confirm. MOV 6→8, +1 EXP. On the next turn use Apple from the shifted
+slot. Level 1→2, +2 max HP, +1 ATT/DEF/AGI, then +1 EXP. English close-ups and Chinese
+compact playback both returned to round 3 Movement with only the sword. English Save and Quit
+followed by a fresh process loading that battle record retained MOV 8 and both seed words
+977513421/36962304. Stay reached round 4 without another grant. This sample uses controlled
+custody. Natural Hassan-to-battle continuity and original-console playback remain **Unknown**.
 
 ## Acceptance and inputs
 

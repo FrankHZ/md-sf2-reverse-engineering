@@ -83,6 +83,7 @@ public sealed class BattleSceneState
     public ActorRef? MpDrainTarget => !AbsorbsMp ? null : MpDrainDebit ? Target : Action.Reactions[ReactionIndex - 1].Target;
     private ActorRef? PhysicalDefender => IsPhysicalMpDrain || IsCurseRecoil
         ? Action.Reactions.Take(ReactionIndex).Last(r => r.Action is "physical-first" or "physical-second" or "physical-counter").Target : Target;
+    public GrowthItemDefinition? GrowthItem => _action?.GrowthItem;
     public HealingItemDefinition? Item => _action?.Item;
     public BattleItemReceipt? ItemReceipt => !HasReaction ? null : Reaction.Receipt;
     public HealingSpellDefinition? Spell => _action?.Spell;
@@ -137,13 +138,13 @@ public sealed class BattleSceneState
     private ActorRef? BurstSide(bool ally) => BurstDisplayed is { } unit && Action.Prepared.GetActor(unit).IsAlly == ally ? unit : null;
     public ActorRef? DisplayedAlly => IsAfterTurnNotice || IsFieldDeath ? null : IsBurstRock ? BurstSide(true) : OwnSideAttack
         ? Action.Prepared.GetActor(OffensiveDisplayed).IsAlly ? OffensiveDisplayed : null : Laser is not null
-        ? HasReaction && LaserTargetsVisible && Action.Prepared.GetActor(Reaction.Target).IsAlly ? Reaction.Target : null : Item is not null || Spell is not null || FriendlySupport
+        ? HasReaction && LaserTargetsVisible && Action.Prepared.GetActor(Reaction.Target).IsAlly ? Reaction.Target : null : Item is not null || GrowthItem is not null || Spell is not null || FriendlySupport
         ? Action.Prepared.GetActor(RecoveryDisplayed).IsAlly ? RecoveryDisplayed : null
         : Action.Prepared.GetActor(Actor).IsAlly ? Actor : PhysicalDefender;
     private bool LaserTargetsVisible => Phase is BattleScenePhase.TargetEnter or BattleScenePhase.Reaction or
         BattleScenePhase.ResultMessage or BattleScenePhase.DeathMessage;
     public ActorRef? DisplayedEnemy => IsAfterTurnNotice || IsFieldDeath ? null : IsBurstRock ? BurstSide(false) : OwnSideAttack
-        ? !Action.Prepared.GetActor(OffensiveDisplayed).IsAlly ? OffensiveDisplayed : null : Item is not null || Spell is not null || FriendlySupport
+        ? !Action.Prepared.GetActor(OffensiveDisplayed).IsAlly ? OffensiveDisplayed : null : Item is not null || GrowthItem is not null || Spell is not null || FriendlySupport
         ? !Action.Prepared.GetActor(RecoveryDisplayed).IsAlly ? RecoveryDisplayed : null
         : Laser is not null ? HasReaction && LaserTargetsVisible && !Action.Prepared.GetActor(Reaction.Target).IsAlly ? Reaction.Target : Action.Actor
         : SupportSpell?.AbsorbsMp == true ? Action.Reactions[0].Target
@@ -159,7 +160,8 @@ public sealed class BattleSceneState
     public int RewardAmount => _action?.Reward?.Amount ?? 0;
     internal IReadOnlyList<BattleGrowthNotice> Growth { get; }
     internal int NoticeIndex { get; }
-    public BattleGrowthNotice? GrowthNotice => Phase == BattleScenePhase.GrowthMessage ? Growth[NoticeIndex] : null;
+    public BattleGrowthNotice? GrowthNotice => Phase == BattleScenePhase.GrowthMessage ||
+        Phase == BattleScenePhase.ResultMessage && Growth.Count > 0 ? Growth[NoticeIndex] : null;
     public int GoldAmount => IsAfterTurnNotice || IsFieldDeath ? 0 : (int)(Action.ConstructionEffects.Where(effect => effect.Kind == "gold")
         .Sum(effect => effect.After!.Value - effect.Before!.Value));
     public bool IsHealingMessage => Healing is not null && Phase is BattleScenePhase.ActionMessage or BattleScenePhase.ResultMessage;
@@ -201,6 +203,8 @@ internal static class BattleSceneContinuation
         var recoveryEffect = action.Spell ?? action.Item?.EquipmentEffect;
         bool authoredAura = recoveryEffect?.IsAura == true && sceneContent is null && action.Prepared.GetActor(action.Actor).IsAlly;
         var scene = new BattleSceneState(action, BattleScenePhase.Initialize, 0, new(sequence),
+            growth: action.AppleGains.Count == 0 ? null : GrowthNotices(current.Battle.GetActor(action.Actor),
+                action.Prepared.GetActor(action.Actor), action.AppleGains),
             passIndex: action.Reactions.Count == 0 && action.Explosions.Count > 0 ? 0 : -1,
             healing: recoveryEffect is { CuresPoison: false } && action.Silenced is null && !authoredAura
                 ? HealingSceneCursor.Create(action, sceneContent, current.Story) : null);
@@ -355,6 +359,10 @@ internal static class BattleSceneContinuation
                 break;
             case BattleScenePhase.Reaction:
                 next = scene.IsInstantDeath ? BattleScenePhase.DeathMessage : BattleScenePhase.ResultMessage; break;
+            case BattleScenePhase.ResultMessage when noticeIndex + 1 < growthNotices.Count:
+                noticeIndex++;
+                next = BattleScenePhase.ResultMessage;
+                break;
             case BattleScenePhase.ResultMessage when (scene.Reaction.ClearedStatus & PoisonCureRules.PoisonAndStun) == PoisonCureRules.PoisonAndStun:
                 next = BattleScenePhase.CureStunMessage; break;
             case BattleScenePhase.ResultMessage when CurseRules.Present(scene.Reaction.ClearedStatus) && scene.Reaction.ClearedStatus != CurseRules.Mask:
@@ -467,6 +475,7 @@ internal static class BattleSceneContinuation
                 catch (BattleRuleException error) { return BattleCommandDispatcher.Reject(current, error.Code, error.Field, error.Unsupported); }
                 battle = grown.Battle;
                 foreach (var effect in grown.Effects) observations.Add(Observe(effect, ++sequence, revision));
+                noticeIndex = 0;
                 growthNotices = GrowthNotices(before, battle.GetActor(before.Actor));
                 next = growthNotices.Count > 0 ? BattleScenePhase.GrowthMessage : scene.GoldAmount > 0 ? BattleScenePhase.GoldMessage : BattleScenePhase.End;
                 break;
@@ -514,14 +523,17 @@ internal static class BattleSceneContinuation
 
     }
 
-    private static IReadOnlyList<BattleGrowthNotice> GrowthNotices(BattleActorState before, BattleActorState after)
+    private static IReadOnlyList<BattleGrowthNotice> GrowthNotices(BattleActorState before, BattleActorState after,
+        IReadOnlyList<int>? raw = null)
     {
         if (before.Level == after.Level) return [];
         List<BattleGrowthNotice> notices = [new(BattleGrowthNoticeKind.Level, after.Level)];
-        foreach (var (kind, gain) in new[] { (BattleGrowthNoticeKind.MaxHp, after.MaxHp-before.MaxHp),
-            (BattleGrowthNoticeKind.MaxMp, after.MaxMp-before.MaxMp), (BattleGrowthNoticeKind.Attack, after.BaseAttack-before.BaseAttack),
-            (BattleGrowthNoticeKind.Defense, after.BaseDefense-before.BaseDefense), (BattleGrowthNoticeKind.Agility, after.BaseAgility-before.BaseAgility) })
-            if (gain > 0) notices.Add(new(kind, gain));
+        BattleGrowthNoticeKind[] stats = [BattleGrowthNoticeKind.MaxHp, BattleGrowthNoticeKind.MaxMp,
+            BattleGrowthNoticeKind.Attack, BattleGrowthNoticeKind.Defense, BattleGrowthNoticeKind.Agility];
+        var gains = raw ?? [after.MaxHp - before.MaxHp, after.MaxMp - before.MaxMp, after.BaseAttack - before.BaseAttack,
+            after.BaseDefense - before.BaseDefense, after.BaseAgility - before.BaseAgility];
+        for (int i = 0; i < stats.Length; i++)
+            if (gains[i] > 0) notices.Add(new(stats[i], gains[i]));
         foreach (var spell in after.Spells.Except(before.Spells)) notices.Add(new(BattleGrowthNoticeKind.Spell, spell.Level, spell));
         return notices.AsReadOnly();
     }

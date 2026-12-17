@@ -101,7 +101,7 @@ the mapped item. The holder can differ from the candidate. Accepting special pro
 that held slot before the class and Promote calls. Missing or declined special offers can reach
 regular promotion, with an extra confirmation for SORC. There is no direct Equip or Use for these
 supplies. Complete original promotion effects and persistence remain **Unknown** at the cited
-boundary. Bowie’s ordinary HERO rite spends no item. Eligible special-item routes remain unavailable. [Church promotion](../application/church-promotion-design.md#playable-hero-and-reproduction) [Original promotion flow](../../../docs/design/synthesis/themes/progression-and-economy.md#definitions-current-class-and-promotion) ·
+boundary. Bowie’s ordinary HERO rite spends no item. The individual special rites and their required items are listed below. [Church promotion](../application/church-promotion-design.md#playable-hero-and-reproduction) [Original promotion flow](../../../docs/design/synthesis/themes/progression-and-economy.md#definitions-current-class-and-promotion) ·
 [Pinned class/item mapping](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/allies/classes/promotions.asm) ·
 [Remake service boundary](../application/caravan-services-design.md#acceptance-and-reproduction-boundary) ·
 [Promotion design #1945](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1945)
@@ -172,12 +172,13 @@ and the chapter consumers supply the class and effect definitions below.
   A confirmed valid target spends the selected holder's slot even when the effect finds no matching
   status. [Caller rules and ordinary Pacalon verification](../application/pacalon-first-visit.md#fairy-powder-use) ·
   [Caravan Item](../application/caravan-services-design.md#current-item-implementation)
-- **Permanent growth supplies** (9–15) use the selected pack slot in Field and Caravan. Ordinary
+- **Permanent growth supplies** (9–15) use the selected pack slot in Field, Caravan and battle. Ordinary
   evidence covers Running Pimento (Hassan F153), Cheerful Bread (Pacalon F172), Bright Honey
   (Ketto F170) and Brave Apple (Fairy Cave F161), including paid no-effect results and remembered
   MOV and learned ranks. Controlled engine cases cover Use of Power Water, Protect Milk and Quick
   Chicken. Battle15 F151 records trap activation separately from Golem 143's Power Water drop bit
-  29. Battle Use is outside the current growth support. [Growth rules and ordinary observations](../domain/permanent-growth-items-design.md#ordinary-input-observations) ·
+  29. [Battle Use](../domain/permanent-growth-items-design.md#battle-self-use) targets only the
+  holder and spends the turn even for zero-max-MP Honey or capped Apple. [Growth rules and ordinary observations](../domain/permanent-growth-items-design.md#ordinary-input-observations) ·
   [Battle15 trap](../application/east-shrine-panel.md#optional-battle-chest)
 - **Advanced recovery supplies** include Healing Water (Taros F155 or Ketto F171), Fairy Tear
   (North Cave F168) and Healing Rain (Creed F164). In the connected witnesses Gerhalt received
