@@ -19,7 +19,7 @@ bedside visit reaches the [choice, picture and credits entry](#the-bedside-choic
 ## One party from the tower through credits
 
 **Confirmed** in one managed [GameSession](../../tests/Sf2.Remake.Engine.Tests/Ending/InheritedEndingJourneyTests.cs)
-with the [selected roles](../content/metadata/selection.json). The production reader verified
+with the [marked tunnel roles](campaign-ending-publication.md#marked-tunnel-build). The production reader verified
 `campaign-ending-tunnel-original-v1` against the registered base pin, with an empty Mod list.
 The paired Chinese catalog resolved the bedside prompt. The only prepared state is Map60
 (8,52) Up, with seeds 123/456, 21 joined allies, 12 active and the Map56 refuge.
@@ -201,7 +201,7 @@ zone, search descriptions and item tables.
 ## Walking to the castle
 
 **Confirmed in managed play** for [#3076](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3076).
-The [village default](campaign-ending-publication.md#resolved-content) blocks the castle
+The [village default](campaign-ending-publication.md#marked-village-build) blocks the castle
 **before Astral's invitation**. Follow the [session route](../../tests/Sf2.Remake.Engine.Tests/Ending/EpilogueCastleTests.cs)
 from home (56,3) to Map3 (29,2) with F543 held and F640/F981/F982 clear. With
 `VoyageModJourneyTests.Read(false)`, the reviewed village pins and empty Mod list,
@@ -209,7 +209,7 @@ North against working word 0x1015 yielded Unavailable at (29,2). Acknowledge and
 South reached (29,3). A controlled start south of the hall at Map19
 (26,30) with F981–984 held gave the same failure after South then North.
 
-The [unselected candidate](../../../src/sf2tool/remake_epilogue_content.py) reuses
+The [epilogue producer](../../../src/sf2tool/remake_epilogue_content.py) reuses
 [Map3 row 0](../../../docs/research/chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md#west-side-restriction-and-all-nine-warp-rows)
 at $978F0. From home the same North entered Map19 (26,30) Up. Leave, walk back
 in and take the stairs. The Minister at (27,51) blocked the bedside and asked
@@ -240,7 +240,7 @@ West twice reaches (4,37). With the reviewed village default and empty Mod list
 West toward (3,36) yielded Unavailable. After acknowledgement both the live session
 and a serialized field snapshot restored at (4,37) allowed East to (5,37).
 
-The joint candidate takes that step to Map21 (3,16) Right. Its
+The [selected epilogue build](../evidence/epilogue-publication.md) takes that step to Map21 (3,16) Right. Its
 [original F543 setup](../../../docs/research/rom-story-data-consumers.md#epilogue-exits)
 plays Town and fades in from black. East reaches (4,16). The fixed guard at
 (5,16), sprite 206 facing down, blocks another East. Talk selects entity 128.
@@ -251,6 +251,8 @@ a cold field snapshot after Talk. No route beyond the guard was exercised.
 
 ### Reproduce the unselected castle route
 
+To reproduce the unselected case, use the [preselection tests](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/1cfdc458a7e529f008b41fad074fea24b9e55b16/remake/tests/Sf2.Remake.Engine.Tests/Ending)
+at `1cfdc458`. Current tests read the [registered release](../evidence/epilogue-publication.md#independent-readback).
 Use the [locked workflow](../development-and-verification.md#locked-net-workflow)
 and [serial 2 GiB Jobs](campaign-ending-publication.md#reproducing-the-readback).
 Verify the registered USA ROM. Use the pinned checkout and registered canonical
@@ -287,8 +289,7 @@ with each definition. Registered default, explicit @2 and the standalone candida
 (no composition) each restored its own serialized field snapshot and accepted movement.
 Passing the other records to `SaveRecordRestore.Restore` rejected a different composition
 in both directions between default and each alternative, and for @2 into the candidate.
-These checks cover managed records only. Selection, reviewed release identity, native
-Continue and closure await joint publication. No installed game changed.
+These checks cover managed records only. See the [joint release](../evidence/epilogue-publication.md) for the selected identity and native Continue.
 
 ## Exploring the royal chamber
 
@@ -308,7 +309,7 @@ In the session the second hint turns the Minister down, then the return crossing
 runs the held-F982 placement and turns him left again. Both ending Castle2F setups
 bind the six Map20 destinations and the wildcard town exit with its F640 switch.
 Map20 binds the six return rows and both CURRENT stair pairs in source order.
-The [joint candidate](#the-west-tower-guard) also opens the west tower.
+The [epilogue build](#the-west-tower-guard) also opens the west tower.
 [Source interactions and warp tables](../../../docs/research/chapters/final-confrontations-ending/granseal-chamber-interactions-and-ending-kiss.md)
 
 | Player input | Observed result |

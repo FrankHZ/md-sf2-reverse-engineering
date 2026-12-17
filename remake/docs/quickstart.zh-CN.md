@@ -9,7 +9,7 @@
 | 你想做什么 | 需要准备什么 | 直接跳转 |
 | --- | --- | --- |
 | **直接试玩已打包的本地 Windows 版** | 解压好的本地候选包目录（含 `Sf2Remake.exe` 及相邻资源） | [路线 A · 已打包玩家](#路线-a--试玩已打包的本地-windows-版) |
-| **找铁匠打造武器、取货** | 村庄版战役，两种渡海方式都可以 | [矮人村](#矮人村) |
+| **找铁匠打造武器、取货** | 当前战役，两种渡海方式都可以 | [矮人村](#矮人村) |
 | **开发或测试公开自制场景** | Git 仓库 + `uv` + .NET SDK `10.0.405` + Godot `4.7.2` Mono（无需私密输入） | [路线 B · 公共样例开发者](#路线-b--开发或运行公开自制场景) |
 | **运行所选私密战役或打包 Windows 候选版** | 路线 B 工具 + 本机忽略配置 `local/private-inputs.ps1` + 已配置的共享素材根目录 | [路线 C · 私密内容协作者](#路线-c--使用完整私密战役与本地打包) |
 
@@ -26,10 +26,10 @@
    - `content/`
    - 当前版本另有 `mods/`
 2. **双击 `Sf2Remake.exe`** 默认走原版渡海。要启用连续渡海，在 PowerShell 运行
-   `& .\Sf2Remake.exe -- --mod continuous-voyage@2`。去掉参数重启即可恢复原版。
-   **两种走法都有矮人村。** 请分开使用存档目录。即使还没到码头，读档也要选相同的战役版本和渡海方式。
+   `& .\Sf2Remake.exe -- --mod continuous-voyage@3`。去掉参数重启即可恢复原版。
+   **两种走法都包含矮人村和[结局城堡路线](application/ending-granseal-return.md#walking-to-the-castle)。** 请分开使用存档目录。即使还没到码头，读档也要选相同的战役版本和渡海方式。
    [旧档](application/campaign-ending-publication.md#rollback)请用原构建、原内容和对应存档目录。
-   只有带组合标记的隧道版用 `continuous-voyage@1` 开启连续渡海。无标记旧档请用原安装版本。存档不会跨版本或渡海方式迁移。
+   旧村庄版用 `continuous-voyage@2`，带组合标记的隧道版用 `continuous-voyage@1` 开启连续渡海。无标记旧档请用原安装版本。存档不会跨版本或渡海方式迁移。
 3. **存档与设置位置：** 默认情况下，偏好设置与编号存档保存在 `%LOCALAPPDATA%/Sf2Remake/saves/local-candidate/`（内分 `sf2-preferences/` 与 `sf2-opening/`）。复制安装目录**不会**一并复制存档。
 4. **可选——沿用匹配的玩家档案：** 若想沿用已有玩家档案（`<operator-root>/local/player-data/saves/<profile>`），在启动命令行里先设置 `SF2_SAVE_ROOT` 为其上级 `saves` 目录、`SF2_SAVE_NAMESPACE` 为 `<profile>`（或在仓库内使用 `remake/tools/select_save_profile.ps1`），再启动 `Sf2Remake.exe`。切勿把存档目录设在安装目录或 Git 仓库内部。
 5. **查看键位与操作：** 阅读[玩家操作手册](player-guide.zh-CN.md)，或在游戏内打开 **设置 → 操作 → 操作帮助（Settings → Controls → Help）**。
@@ -151,7 +151,7 @@ $media = uv run --locked python -m sf2tool.remake_media_selection | ConvertFrom-
 foreach ($k in $media.Keys) { [Environment]::SetEnvironmentVariable($k, $media[$k], 'Process') }
 
 & $env:GODOT_BIN --path remake/game
-# 如需连续渡海，在上一行命令末尾加 -- --mod continuous-voyage@2
+# 如需连续渡海，在上一行命令末尾加 -- --mod continuous-voyage@3
 ```
 
 普通启动不会开启本地调试端口（`SF2_DEBUG_PORT` 未设置），且**调试自动胜利（Debug Auto Victory）**默认关闭。
@@ -171,7 +171,7 @@ python remake/tools/debug_dev.py --port 42332 --run-dir '<runs>/save-check' --sa
 python remake/tools/debug_dev.py --port 42332 --run-dir '<runs>/slade-check' --campaign-field remake/tools/showcase_starts/slade-join.json --foreground
 
 # 完整片头 → 标题 → 女巫入口检查
-# 连续渡海可在 --entry、--save 或 --campaign-field 命令末尾直接加 --mod continuous-voyage@2
+# 连续渡海可在 --entry、--save 或 --campaign-field 命令末尾直接加 --mod continuous-voyage@3
 python remake/tools/debug_dev.py --port 42332 --run-dir '<runs>/entry-check' --entry --foreground --audio
 ```
 

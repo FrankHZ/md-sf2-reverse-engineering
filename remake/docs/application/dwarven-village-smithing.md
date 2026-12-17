@@ -228,7 +228,7 @@ instead of `count - 1`. A later equipment or presentation failure preserves comm
   requires a next choice of 2–5. Only a next choice of 2–5 requires `superBase` on
   slot 143. [Managed checks](../verification/battle-save.md#paid-mithril-orders) cover
   slot protection on rollback.
-- The [current default](campaign-ending-publication.md#resolved-content) and
+- The [village default](campaign-ending-publication.md#marked-village-build) and
   `continuous-voyage@2` share the village base. [One ID names one immutable base](../content/modding-design.md#resolve-a-selection-or-explain-why-it-failed).
   The optional script differs from @1 only in the required base and version header.
   It retains the captain and Map73 replacements, voyage program, chart, terrain
